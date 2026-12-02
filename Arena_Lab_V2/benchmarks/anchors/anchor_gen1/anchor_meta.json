@@ -1,0 +1,18 @@
+{
+  "version": 4,
+  "anchor_name": "Anchor-Gen1",
+  "source_model_id": "free_05",
+  "source_dir": "Y:\\saved_models",
+  "matches_trained": 35152,
+  "frozen_at": "2026-11-26 16:51:16",
+  "brain_sha256_16": "ca9641b41bc7e603",
+  "canonical_sha256_16": "2099b5ae9415a5d6",
+  "anchored_elo": 1502.1,
+  "elo_low": 1469.8,
+  "elo_high": 1538.0,
+  "elo_ci_half": 34.1,
+  "calib_vs_random_wr": 100.0,
+  "calib_vs_heuristic_wr": 91.9,
+  "calib_vs_oneply_wr": 26.9,
+  "calib_games_total": 400
+}

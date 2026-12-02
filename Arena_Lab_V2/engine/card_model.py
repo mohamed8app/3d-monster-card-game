@@ -1,0 +1,811 @@
+# -*- coding: utf-8 -*-
+"""
+Core data structures and Constitution constants for Arena_Lab_V2.
+All stats, percentages, and damage values are strictly rounded to integers.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from typing import Any, Dict, List, Optional, Tuple
+
+# === Constitution Constants ===
+LEADER_HP = 500
+DECK_SIZE = 40
+MAX_COPIES = 2
+MAX_HAND = 7
+BOARD_SLOTS = 6
+CENTER_SLOTS = (2, 3)
+FLANK_SLOTS = (0, 1, 4, 5)
+BUFF_CAP_ATK = 10
+BUFF_CAP_DEF = 15
+MAX_MANA_CAP = 999  # Unbounded Aether (unless restricted by an explicit Covenant cap)
+MAX_TURNS = 60
+
+ELEMENTS = ("Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Desert")
+TRIBES = ("Celestials", "Demons", "Ghosts", "Mages", "Warriors", "Dwarves", "Giants", "Elves", "Beasts", "Insects")
+PLAYSTYLES = ("Alpha", "Sparta", "Pyro", "Viper", "Bastion", "Mirage", "Hive", "Reaper", "Tactician", "Arcane")
+ROLES = ("Attacker", "Assassin", "Defender", "Barrier", "Support", "Disruptor")
+
+DEFAULT_CARDS_JSON = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "data", "cards_v2_2270.json")
+)
+
+
+def ri(value: float) -> int:
+    """Strictly round any calculated numeric game value to the nearest integer."""
+    return int(round(value))
+
+
+def pct_of(base: int, pct: int) -> int:
+    """Strictly integer-rounded percentage of an integer base stat or damage."""
+    return int(round(base * pct / 100.0))
+
+
+def extract_settled_deck_ids(data: Any, expected_len: int = DECK_SIZE) -> List[int]:
+    """Extracts settled deck card IDs from a settled_deck.json payload (supporting 40-card & legacy keys)."""
+    if not isinstance(data, dict):
+        return []
+    raw = data.get("deck_40_ids") or data.get("deck_ids") or data.get("deck_50_ids") or []
+    if not isinstance(raw, list):
+        return []
+    if expected_len > 0 and len(raw) != expected_len:
+        return []
+    return [int(x) for x in raw]
+
+
+class CardDef:
+    __slots__ = (
+        "id", "type", "name", "element", "element_name", "tribe", "tribe_name",
+        "playstyle", "playstyle_name", "role", "role_name", "tier", "mana",
+        "atk", "deff", "is_barrier", "is_all_attack", "p_cnt", "a_cnt",
+        "env_id", "leader_ops", "covenant_ops", "spell_ops", "passives", "actives",
+    )
+
+    def __init__(self, raw: Dict[str, Any]) -> None:
+        self.id: int = int(raw["id"])
+        self.type: str = str(raw["type"])
+        self.name: str = str(raw["name"])
+        self.element: int = int(raw["element"])
+        self.element_name: str = str(raw["element_name"])
+        self.tribe: int = int(raw["tribe"])
+        self.tribe_name: str = str(raw["tribe_name"])
+        self.playstyle: int = int(raw["playstyle"])
+        self.playstyle_name: str = str(raw["playstyle_name"])
+        self.role: int = int(raw["role"])
+        self.role_name: str = str(raw["role_name"])
+        self.tier: int = int(raw["tier"])
+        self.mana: int = int(raw["mana"])
+        self.is_barrier: bool = bool(raw.get("is_barrier", False))
+        # Hard Constitution rule: Barriers ALWAYS have 0 ATK and Neutral tribe (-1)
+        self.atk: int = 0 if self.is_barrier else int(raw["atk"])
+        self.deff: int = int(raw["def"])
+        self.p_cnt: int = int(raw.get("p_cnt", 0))
+        self.a_cnt: int = 0 if self.is_barrier else int(raw.get("a_cnt", 0))
+        self.env_id: int = int(raw.get("env_id", -1))
+        self.leader_ops: Optional[Dict[str, Any]] = raw.get("leader_ops")
+        self.covenant_ops: Optional[Dict[str, Any]] = raw.get("covenant_ops")
+        self.spell_ops: Optional[Dict[str, Any]] = raw.get("spell_ops")
+        self.passives: List[Dict[str, Any]] = raw.get("passives", [])
+        self.actives: List[Dict[str, Any]] = [] if self.is_barrier else raw.get("actives", [])
+        self.is_all_attack: bool = any(p.get("kind") == "all_attack" for p in self.passives)
+
+
+class CardDB:
+    """Fast in-memory database of all 1,470 compiled cards (IDs 1..1470)."""
+
+    def __init__(self, json_path: str = DEFAULT_CARDS_JSON) -> None:
+        with open(json_path, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+        self.version: str = payload.get("version", "2.0")
+        self.cards: Dict[int, CardDef] = {}
+        self.all_ids: List[int] = []
+        self.envs: List[int] = []
+        self.leaders: List[int] = []
+        self.covenants: List[int] = []
+        self.spells: List[int] = []
+        self.monsters: List[int] = []
+        self.barriers: List[int] = []
+        self.combat_monsters: List[int] = []
+        self.by_element: Dict[int, List[int]] = {i: [] for i in range(10)}
+        self.by_tribe: Dict[int, List[int]] = {i: [] for i in range(10)}
+        self.by_style: Dict[int, List[int]] = {i: [] for i in range(10)}
+        self.leaders_by_tribe: Dict[int, List[int]] = {i: [] for i in range(10)}
+
+        for raw in payload["cards"]:
+            c = CardDef(raw)
+            self.cards[c.id] = c
+            self.all_ids.append(c.id)
+            if c.type == "environment":
+                self.envs.append(c.id)
+            elif c.type == "leader":
+                self.leaders.append(c.id)
+                if 0 <= c.tribe < 10:
+                    self.leaders_by_tribe[c.tribe].append(c.id)
+            elif c.type == "covenant":
+                self.covenants.append(c.id)
+            elif c.type == "spell":
+                self.spells.append(c.id)
+            elif c.type == "monster":
+                self.monsters.append(c.id)
+                if c.is_barrier:
+                    self.barriers.append(c.id)
+                else:
+                    self.combat_monsters.append(c.id)
+                if 0 <= c.element < 10:
+                    self.by_element[c.element].append(c.id)
+                if 0 <= c.tribe < 10:
+                    self.by_tribe[c.tribe].append(c.id)
+            if 0 <= c.playstyle < 10:
+                self.by_style[c.playstyle].append(c.id)
+
+        self.all_ids.sort()
+        self.num_cards: int = len(self.all_ids)
+        assert self.num_cards == 1470, f"Expected 1470 cards, found {self.num_cards}"
+
+    def get(self, card_id: int) -> CardDef:
+        return self.cards[card_id]
+
+
+_SINGLETON_DB: Optional[CardDB] = None
+
+
+def get_card_db(json_path: str = DEFAULT_CARDS_JSON) -> CardDB:
+    global _SINGLETON_DB
+    if _SINGLETON_DB is None:
+        _SINGLETON_DB = CardDB(json_path)
+    return _SINGLETON_DB
+
+
+class HandCard:
+    __slots__ = ("card_id", "cost_mod", "drawn_turn")
+
+    def __init__(self, card_id: int, cost_mod: int = 0, drawn_turn: int = 0) -> None:
+        self.card_id: int = int(card_id)
+        self.cost_mod: int = int(cost_mod)
+        self.drawn_turn: int = int(drawn_turn)
+
+
+class MonsterUnit:
+    __slots__ = (
+        "card_id", "name", "owner", "slot", "element", "tribe", "playstyle", "role",
+        "tier", "mana", "base_atk", "base_def", "atk", "deff", "max_def",
+        "perm_atk_buff", "perm_def_buff", "temp_atk_buff", "temp_def_buff",
+        "is_barrier", "atk_locked", "is_all_attack", "is_spy", "spy_dmg", "spy_poison",
+        "is_token", "is_clone", "is_resurrected", "summoned_turn",
+        "can_attack", "attacked_this_turn", "skills_used_this_turn", "skill_uses_this_turn",
+        "double_skill_1t", "double_strike_temp",
+        "own_turns_survived", "last_own_turn", "attacks_made",
+        "skills_used_total", "dmg_taken_total", "first_impact_turn", "had_impact",
+        "dmg_dealt_total", "hits_taken_total",
+        "burn", "poison", "bleed", "frozen", "silenced", "rooted", "weakened",
+        "stealth", "taunt", "haste", "double_strike", "evasion_pct", "life_leech_pct",
+        "reflect_flat", "reflect_pct", "cleave_pct", "bypass_pct",
+        "spell_immune", "status_immune", "enrage_atk", "enrage_reflect", "enrage_active",
+        "undying_ready", "undying_used", "ascend_turns", "ascend_kills", "ascended",
+        "hydra_split_turn", "shifting_curse_dmg", "shifting_curse_enemy_only",
+        "prev_turn_def", "temp_mc_orig_owner",
+        "passives", "actives", "chameleon", "lone_wolf_atk", "lone_wolf_def",
+        "open_lane_atk", "flank_atk", "pack_atk", "pack_def", "skill_conduit",
+        "spell_power", "cost_discount_mode", "grave_scale_atk", "grave_scale_def",
+        "aura_weaken_opp", "on_spell_atk", "on_spell_def", "on_skill_atk", "on_skill_def",
+        "on_death_atk", "on_death_def", "on_death_dmg", "on_death_regen_def", "on_death_regen_hp",
+        "on_hit_burn", "on_hit_poison", "on_hit_bleed", "strip_buffs_bonus",
+        "turn_heal_def", "turn_heal_hp", "cleanse_aura_def", "dmg_reduce_flat",
+        "spell_ping_dmg", "leader_def_applied", "steal_aether_face",
+        "cov_def_applied", "cov_taunt_applied",
+    )
+
+    def __init__(
+        self,
+        card_id: int,
+        name: str,
+        owner: int,
+        slot: int,
+        element: int,
+        tribe: int,
+        playstyle: int,
+        role: int,
+        tier: int,
+        mana: int,
+        atk: int,
+        deff: int,
+        is_barrier: bool = False,
+        is_all_attack: bool = False,
+        is_token: bool = False,
+        is_clone: bool = False,
+        is_resurrected: bool = False,
+        is_spy: bool = False,
+        passives: Optional[List[Dict[str, Any]]] = None,
+        actives: Optional[List[Dict[str, Any]]] = None,
+        summoned_turn: int = 1,
+    ) -> None:
+        self.card_id: int = int(card_id)
+        self.name: str = name
+        self.owner: int = int(owner)
+        self.slot: int = int(slot)
+        self.element: int = int(element)
+        self.tribe: int = -1 if is_barrier else int(tribe)
+        self.playstyle: int = int(playstyle)
+        self.role: int = int(role)
+        self.tier: int = int(tier)
+        self.mana: int = int(mana)
+
+        self.is_barrier: bool = bool(is_barrier)
+        self.is_all_attack: bool = bool(is_all_attack)
+        self.atk_locked: bool = bool(is_barrier or is_all_attack or is_spy)
+        self.is_spy: bool = bool(is_spy)
+        self.spy_dmg: int = 0
+        self.spy_poison: bool = False
+        self.is_token: bool = bool(is_token)
+        self.is_clone: bool = bool(is_clone)
+        self.is_resurrected: bool = bool(is_resurrected)
+
+        base_a = 0 if (self.is_barrier or self.is_spy) else max(0, int(atk))
+        base_d = max(1, int(deff))
+        self.base_atk: int = base_a
+        self.base_def: int = base_d
+        self.atk: int = base_a
+        self.deff: int = base_d
+        self.max_def: int = base_d
+        self.prev_turn_def: int = base_d
+
+        self.perm_atk_buff: int = 0
+        self.perm_def_buff: int = 0
+        self.temp_atk_buff: int = 0
+        self.temp_def_buff: int = 0
+        self.leader_def_applied: int = 0
+        self.cov_def_applied: int = 0
+        self.cov_taunt_applied: bool = False
+
+        self.summoned_turn: int = int(summoned_turn)
+        self.own_turns_survived: int = 0
+        self.last_own_turn: int = int(summoned_turn)
+        self.attacks_made: int = 0
+        self.skills_used_total: int = 0
+        self.dmg_taken_total: int = 0
+        self.first_impact_turn: int = -1
+        self.had_impact: bool = False
+        self.dmg_dealt_total: int = 0
+        self.hits_taken_total: int = 0
+        self.can_attack: bool = False
+        self.attacked_this_turn: bool = False
+        self.skills_used_this_turn: int = 0
+        self.skill_uses_this_turn: List[int] = [0, 0]
+        self.double_skill_1t: bool = False
+        self.double_strike_temp: bool = False
+
+        # Status effects (all integers)
+        self.burn: int = 0
+        self.poison: int = 0
+        self.bleed: int = 0
+        self.frozen: int = 0
+        self.silenced: int = 0
+        self.rooted: int = 0
+        self.weakened: int = 0
+
+        # Keywords / passive caches (all integers / bools)
+        self.stealth: bool = False
+        self.taunt: bool = False
+        self.haste: bool = False
+        self.double_strike: bool = False
+        self.evasion_pct: int = 0
+        self.life_leech_pct: int = 0
+        self.reflect_flat: int = 0
+        self.reflect_pct: int = 0
+        self.cleave_pct: int = 0
+        self.bypass_pct: int = 0
+        self.spell_immune: bool = False
+        self.status_immune: bool = False
+        self.enrage_atk: int = 0
+        self.enrage_reflect: int = 0
+        self.enrage_active: bool = False
+
+        self.undying_ready: bool = False
+        self.undying_used: bool = False
+        self.ascend_turns: int = 0
+        self.ascend_kills: int = 0
+        self.ascended: bool = False
+        self.hydra_split_turn: int = -1
+        self.shifting_curse_dmg: int = 0
+        self.shifting_curse_enemy_only: bool = False
+        self.temp_mc_orig_owner: int = -1
+
+        self.passives: List[Dict[str, Any]] = list(passives) if passives else []
+        self.actives: List[Dict[str, Any]] = [] if (self.is_barrier or self.is_spy) else (list(actives) if actives else [])
+
+        self.chameleon: bool = False
+        self.lone_wolf_atk: int = 0
+        self.lone_wolf_def: int = 0
+        self.open_lane_atk: int = 0
+        self.flank_atk: int = 0
+        self.pack_atk: int = 0
+        self.pack_def: int = 0
+        self.skill_conduit: int = 0
+        self.spell_power: int = 0
+        self.cost_discount_mode: int = -1
+        self.grave_scale_atk: int = 0
+        self.grave_scale_def: int = 0
+        self.aura_weaken_opp: int = 0
+        self.on_spell_atk: int = 0
+        self.on_spell_def: int = 0
+        self.on_skill_atk: int = 0
+        self.on_skill_def: int = 0
+        self.on_death_atk: int = 0
+        self.on_death_def: int = 0
+        self.on_death_dmg: int = 0
+        self.on_death_regen_def: int = 0
+        self.on_death_regen_hp: int = 0
+        self.on_hit_burn: int = 0
+        self.on_hit_poison: int = 0
+        self.on_hit_bleed: int = 0
+        self.strip_buffs_bonus: int = 0
+        self.turn_heal_def: int = 0
+        self.turn_heal_hp: int = 0
+        self.cleanse_aura_def: int = 0
+        self.dmg_reduce_flat: int = 0
+        self.spell_ping_dmg: int = 0
+        self.steal_aether_face: bool = False
+
+    def apply_perm_buff(self, d_atk: int = 0, d_def: int = 0) -> Tuple[int, int]:
+        """Applies permanent buff respecting Constitution caps (+10 ATK / +15 DEF) & Barrier/All-Attack ATK Lock."""
+        d_atk = int(d_atk)
+        d_def = int(d_def)
+        if self.is_barrier or self.atk_locked or self.is_spy:
+            d_atk = 0
+        if d_atk > 0:
+            allowed_a = max(0, BUFF_CAP_ATK - self.perm_atk_buff)
+            d_atk = min(d_atk, allowed_a)
+            self.perm_atk_buff += d_atk
+            self.atk += d_atk
+        if d_def > 0:
+            allowed_d = max(0, BUFF_CAP_DEF - self.perm_def_buff)
+            d_def = min(d_def, allowed_d)
+            self.perm_def_buff += d_def
+            self.deff += d_def
+            self.max_def += d_def
+        return d_atk, d_def
+
+    def apply_temp_buff(self, d_atk: int = 0, d_def: int = 0) -> None:
+        """Applies 1-turn temporary buff; Barriers and ATK-locked units NEVER gain ATK."""
+        d_atk = int(d_atk)
+        d_def = int(d_def)
+        if self.is_barrier or self.atk_locked or self.is_spy:
+            d_atk = 0
+        if d_atk != 0:
+            self.temp_atk_buff += d_atk
+        if d_def > 0:
+            self.temp_def_buff += d_def
+            self.deff += d_def
+            self.max_def += d_def
+
+    def heal_def(self, amount: int) -> int:
+        amt = max(0, int(amount))
+        if amt <= 0 or self.deff >= self.max_def:
+            return 0
+        healed = min(amt, self.max_def - self.deff)
+        self.deff += healed
+        return healed
+
+    def cleanse(self) -> bool:
+        had = (self.burn > 0 or self.poison > 0 or self.bleed > 0
+               or self.frozen > 0 or self.silenced > 0 or self.rooted > 0
+               or self.weakened > 0 or self.shifting_curse_dmg > 0)
+        self.burn = 0
+        self.poison = 0
+        self.bleed = 0
+        self.frozen = 0
+        self.silenced = 0
+        self.rooted = 0
+        self.weakened = 0
+        self.shifting_curse_dmg = 0
+        return had
+
+    def is_silenced(self) -> bool:
+        return self.silenced > 0
+
+    def can_ever_attack(self) -> bool:
+        return (not self.is_barrier) and (not self.is_spy)
+
+
+class MatchTelemetry:
+    __slots__ = (
+        "dmg_to_face", "dmg_to_monsters", "dot_dmg_dealt", "hp_healed", "def_healed",
+        "reflect_dmg_dealt", "monsters_killed", "spells_cast", "actives_used",
+        "tokens_spawned", "clones_made", "revives_done", "grave_returns",
+        "disruptions_applied", "evasions_triggered", "cards_drawn", "cards_burned_hand7",
+        "max_board_units", "cards_played_ids", "cards_drawn_ids", "cards_opp_wasted", "final_hp", "max_hp_end",
+        "turns_with_full_board", "direct_face_spells", "sacrifices_made",
+        "max_turn_dmg", "peak_turn_num", "max_unit_atk", "max_unit_def",
+        "multi_kill_turns", "highlight_triggers", "comeback_deficit",
+        "lead_swings", "clutch_win", "excitement_score", "highlight_tags",
+        "hand_sum_start", "hand_sum_end", "hand_turns", "empty_hand_turns",
+        "went_first",
+        "units_died_count", "units_died_rounds_sum",
+        "units_died_0rnd", "units_died_1rnd", "units_died_2rnd", "units_died_3p_rnd",
+        "combat_died_count", "combat_died_0atk",
+        "units_survived_end", "units_survived_rounds_sum", "board_units_turn_sum",
+        "kills_by_active", "kills_by_attack", "kills_by_spell",
+        "kills_by_counter", "kills_by_dot", "kills_by_passive",
+        "dmg_m_by_active", "dmg_m_by_attack", "dmg_m_by_spell",
+        "dmg_m_by_counter", "dmg_m_by_dot", "dmg_m_by_passive",
+        "pace_first_summon", "pace_first_attack", "pace_first_death", "pace_first_defense",
+        "pace_zero_card_turns", "pace_dead_turns", "pace_total_actions",
+        "pace_impact_gaps_sum", "pace_impact_gaps_cnt", "pace_decisive_turn",
+        "unit_life_hist", "unit_tier_sum", "unit_tier_cnt",
+        "unit_role_sum", "unit_role_cnt", "unit_tribe_sum", "unit_tribe_cnt",
+        "unit_elem_sum", "unit_elem_cnt",
+        "unit_dmg_absorbed_sum", "unit_base_def_sum", "unit_zero_impact_died",
+        "unit_attacks_died_sum", "unit_skill_holders_died", "unit_skills_died_sum",
+        "unit_first_impact_wait_sum", "unit_first_impact_cnt",
+        "empty_board_turns", "exits_sacrifice", "exits_recalled",
+        "cq_unit_dmg_dealt_sum", "cq_hits_to_kill_sum",
+        "cq_total_strikes", "cq_unit_clashes", "cq_face_strikes",
+        "cq_lethal_strikes", "cq_whiff_strikes", "cq_intercepted_strikes",
+        "cq_mutual_kills", "cq_fair_trades", "cq_clean_kills", "cq_swing_strikes",
+        "cq_overkill_dmg", "cq_raw_unit_dmg", "cq_barrier_dmg_absorbed",
+        "cq_near_death_hits", "cq_total_unit_hits", "cq_skill_dmg_total",
+        "cu_played_count", "cu_played_on_draw_turn", "cu_play_turn_sum",
+        "cu_played_by_type", "cu_cond_attempts", "cu_cond_success",
+        "cu_hand_end_remaining", "cu_hand_checks_cards", "cu_hand_unplayable_cards",
+        "cu_low_value_plays", "cu_deck_cycles_done",
+        "re_mana_avail", "re_mana_spent", "re_mana_wasted", "re_turns_unspent",
+        "re_early_mana_avail", "re_early_mana_spent",
+        "re_mana_spent_cards", "re_mana_spent_monsters", "re_mana_spent_spells",
+        "re_mana_spent_skills", "re_mana_spent_other", "re_aether_draws",
+        "re_mana_offense", "re_mana_defense",
+        "re_card_cost_played", "re_turn_mana_avail", "re_turn_mana_spent",
+        "re_turn_mana_cnt", "re_reach_cap_turn",
+        "mp_passive_triggers", "mp_env_upgrades", "mp_ascends", "mp_last_breaths",
+        "vc_face_by_ch", "vc_kill_channel", "vc_final_turn_face_dmg", "vc_end_board_cnt",
+        "si_legal_actions_sum", "si_distinct_choices_sum", "si_choice_hist",
+        "si_forced_pass_turns", "si_multi_action_turns", "si_decision_chain_sum",
+        "si_slot_summons", "si_sac_avail_turns", "si_restraint_passes",
+        "si_reactive_decisions", "si_total_decisions",
+        "en_close_hp_turns", "en_hp_turns",
+        "cf_open_playable", "cf_early_special", "cf_t4_hp_diff", "cf_t4_recorded",
+        "mf_t6_lead_side", "mf_garbage_turns",
+        "mf_lockout_unit_turns", "mf_active_unit_turns",
+        "mf_stalemate_turns", "mf_solitaire_loss",
+        "mf_lane_occ", "mf_lane_moves", "mf_open_lane_strikes",
+        "mf_env_flips", "mf_env_played_mask", "mf_env_active_turns",
+        "mf_peak_aether", "mf_new15_uses",
+        "skill_telemetry",
+    )
+
+    def __init__(self) -> None:
+        self.dmg_to_face: int = 0
+        self.dmg_to_monsters: int = 0
+        self.dot_dmg_dealt: int = 0
+        self.hp_healed: int = 0
+        self.def_healed: int = 0
+        self.reflect_dmg_dealt: int = 0
+        self.monsters_killed: int = 0
+        self.spells_cast: int = 0
+        self.actives_used: int = 0
+        self.tokens_spawned: int = 0
+        self.clones_made: int = 0
+        self.revives_done: int = 0
+        self.grave_returns: int = 0
+        self.disruptions_applied: int = 0
+        self.evasions_triggered: int = 0
+        self.cards_drawn: int = 0
+        self.cards_burned_hand7: int = 0
+        self.max_board_units: int = 0
+        self.cards_played_ids: List[int] = []
+        self.cards_drawn_ids: List[int] = []
+        self.cards_opp_wasted: Dict[int, int] = {}
+        self.final_hp: int = LEADER_HP
+        self.max_hp_end: int = LEADER_HP
+        self.turns_with_full_board: int = 0
+        self.direct_face_spells: int = 0
+        self.sacrifices_made: int = 0
+        # Excitement & Anomaly metrics (all integers / fast counters)
+        self.max_turn_dmg: int = 0
+        self.peak_turn_num: int = 1
+        self.max_unit_atk: int = 0
+        self.max_unit_def: int = 0
+        self.multi_kill_turns: int = 0
+        self.highlight_triggers: int = 0
+        self.comeback_deficit: int = 0
+        self.lead_swings: int = 0
+        self.clutch_win: bool = False
+        self.excitement_score: int = 0
+        self.highlight_tags: Dict[str, int] = {}
+        self.hand_sum_start: int = 0
+        self.hand_sum_end: int = 0
+        self.hand_turns: int = 0
+        self.empty_hand_turns: int = 0
+        self.went_first: bool = False
+        # Monster board lifespan & survival telemetry
+        self.units_died_count: int = 0
+        self.units_died_rounds_sum: int = 0
+        self.units_died_0rnd: int = 0
+        self.units_died_1rnd: int = 0
+        self.units_died_2rnd: int = 0
+        self.units_died_3p_rnd: int = 0
+        self.combat_died_count: int = 0
+        self.combat_died_0atk: int = 0
+        self.units_survived_end: int = 0
+        self.units_survived_rounds_sum: int = 0
+        self.board_units_turn_sum: int = 0
+        # Kill & monster damage source telemetry
+        self.kills_by_active: int = 0
+        self.kills_by_attack: int = 0
+        self.kills_by_spell: int = 0
+        self.kills_by_counter: int = 0
+        self.kills_by_dot: int = 0
+        self.kills_by_passive: int = 0
+        self.dmg_m_by_active: int = 0
+        self.dmg_m_by_attack: int = 0
+        self.dmg_m_by_spell: int = 0
+        self.dmg_m_by_counter: int = 0
+        self.dmg_m_by_dot: int = 0
+        self.dmg_m_by_passive: int = 0
+        # Pillar #1: Game Pace telemetry
+        self.pace_first_summon: int = 0
+        self.pace_first_attack: int = 0
+        self.pace_first_death: int = 0
+        self.pace_first_defense: int = 0
+        self.pace_zero_card_turns: int = 0
+        self.pace_dead_turns: int = 0
+        self.pace_total_actions: int = 0
+        self.pace_impact_gaps_sum: int = 0
+        self.pace_impact_gaps_cnt: int = 0
+        self.pace_decisive_turn: int = 0
+        # Pillar #2: Detailed Monster Survival & Battlefield telemetry
+        self.unit_life_hist: List[int] = [0, 0, 0, 0, 0, 0, 0]
+        self.unit_tier_sum: List[int] = [0] * 8
+        self.unit_tier_cnt: List[int] = [0] * 8
+        self.unit_role_sum: List[int] = [0] * 6
+        self.unit_role_cnt: List[int] = [0] * 6
+        self.unit_tribe_sum: List[int] = [0] * 10
+        self.unit_tribe_cnt: List[int] = [0] * 10
+        self.unit_elem_sum: List[int] = [0] * 10
+        self.unit_elem_cnt: List[int] = [0] * 10
+        self.unit_dmg_absorbed_sum: int = 0
+        self.unit_base_def_sum: int = 0
+        self.unit_zero_impact_died: int = 0
+        self.unit_attacks_died_sum: int = 0
+        self.unit_skill_holders_died: int = 0
+        self.unit_skills_died_sum: int = 0
+        self.unit_first_impact_wait_sum: int = 0
+        self.unit_first_impact_cnt: int = 0
+        self.empty_board_turns: int = 0
+        self.exits_sacrifice: int = 0
+        self.exits_recalled: int = 0
+        # Pillar #3: Combat Quality telemetry
+        self.cq_unit_dmg_dealt_sum: int = 0
+        self.cq_hits_to_kill_sum: int = 0
+        self.cq_total_strikes: int = 0
+        self.cq_unit_clashes: int = 0
+        self.cq_face_strikes: int = 0
+        self.cq_lethal_strikes: int = 0
+        self.cq_whiff_strikes: int = 0
+        self.cq_intercepted_strikes: int = 0
+        self.cq_mutual_kills: int = 0
+        self.cq_fair_trades: int = 0
+        self.cq_clean_kills: int = 0
+        self.cq_swing_strikes: int = 0
+        self.cq_overkill_dmg: int = 0
+        self.cq_raw_unit_dmg: int = 0
+        self.cq_barrier_dmg_absorbed: int = 0
+        self.cq_near_death_hits: int = 0
+        self.cq_total_unit_hits: int = 0
+        self.cq_skill_dmg_total: int = 0
+        # Pillar #4: Card Utilization telemetry
+        self.cu_played_count: int = 0
+        self.cu_played_on_draw_turn: int = 0
+        self.cu_play_turn_sum: int = 0
+        self.cu_played_by_type: List[int] = [0, 0, 0, 0, 0, 0]  # [monster, barrier, spell, leader, covenant, env]
+        self.cu_cond_attempts: int = 0
+        self.cu_cond_success: int = 0
+        self.cu_hand_end_remaining: int = 0
+        self.cu_hand_checks_cards: int = 0
+        self.cu_hand_unplayable_cards: int = 0
+        self.cu_low_value_plays: int = 0
+        self.cu_deck_cycles_done: int = 0
+        # Pillar #5: Resource Economy telemetry
+        self.re_mana_avail: int = 0
+        self.re_mana_spent: int = 0
+        self.re_mana_wasted: int = 0
+        self.re_turns_unspent: int = 0
+        self.re_early_mana_avail: int = 0
+        self.re_early_mana_spent: int = 0
+        self.re_mana_spent_cards: int = 0
+        self.re_mana_spent_monsters: int = 0
+        self.re_mana_spent_spells: int = 0
+        self.re_mana_spent_skills: int = 0
+        self.re_mana_spent_other: int = 0
+        self.re_aether_draws: int = 0
+        self.re_mana_offense: int = 0
+        self.re_mana_defense: int = 0
+        self.re_card_cost_played: List[int] = [0] * 8  # cost 0..7
+        self.re_turn_mana_avail: List[int] = [0] * 15  # turns 1..15+
+        self.re_turn_mana_spent: List[int] = [0] * 15
+        self.re_turn_mana_cnt: List[int] = [0] * 15
+        self.re_reach_cap_turn: int = 0
+        # Pillar #7: Mechanics Performance telemetry
+        self.mp_passive_triggers: int = 0
+        self.mp_env_upgrades: int = 0
+        self.mp_ascends: int = 0
+        self.mp_last_breaths: int = 0
+        # Pillar #8: Victory Conditions & Win Channels telemetry
+        self.vc_face_by_ch: List[int] = [0, 0, 0, 0, 0, 0]  # [attack, active, spell, dot, passive, self/sd]
+        self.vc_kill_channel: int = 5
+        self.vc_final_turn_face_dmg: int = 0
+        self.vc_end_board_cnt: int = 0
+        # Pillar #9: Strategic Intelligence & Decision Depth telemetry
+        self.si_legal_actions_sum: int = 0
+        self.si_distinct_choices_sum: int = 0
+        self.si_choice_hist: List[int] = [0, 0, 0, 0, 0, 0]  # [0, 1, 2-3, 4-5, 6-7, 8+]
+        self.si_forced_pass_turns: int = 0
+        self.si_multi_action_turns: int = 0
+        self.si_decision_chain_sum: int = 0
+        self.si_slot_summons: List[int] = [0, 0, 0, 0, 0, 0]
+        self.si_sac_avail_turns: int = 0
+        self.si_restraint_passes: int = 0
+        self.si_reactive_decisions: int = 0
+        self.si_total_decisions: int = 0
+        # Pillar #10: Gameplay Enjoyment & Tension telemetry
+        self.en_close_hp_turns: int = 0
+        self.en_hp_turns: int = 0
+        # Pillar #11: Competitive Fairness telemetry
+        self.cf_open_playable: bool = False
+        self.cf_early_special: bool = False
+        self.cf_t4_hp_diff: int = 0
+        self.cf_t4_recorded: bool = False
+        # Pillar #16: Master Fun, Anti-Frustration, Spatial Lanes & 10-Environment Radar telemetry
+        self.mf_t6_lead_side: int = -1
+        self.mf_garbage_turns: int = 0
+        self.mf_lockout_unit_turns: int = 0
+        self.mf_active_unit_turns: int = 0
+        self.mf_stalemate_turns: int = 0
+        self.mf_solitaire_loss: int = 0
+        self.mf_lane_occ: List[int] = [0, 0, 0, 0, 0, 0]
+        self.mf_lane_moves: int = 0
+        self.mf_open_lane_strikes: int = 0
+        self.mf_env_flips: int = 0
+        self.mf_env_played_mask: int = 0
+        self.mf_env_active_turns: List[int] = [0] * 10
+        self.mf_peak_aether: int = 0
+        self.mf_new15_uses: int = 0
+        # Pillar #17: Per-Active-Skill Mana Pricing & Impact Telemetry ("kind|base_cost" -> [uses, mana, dmg_mon, dmg_face, heal_buff, kills, disrupt, util])
+        self.skill_telemetry: Dict[str, List[int]] = {}
+
+
+class PlayerState:
+    __slots__ = (
+        "side", "hp", "max_hp", "mana", "max_mana", "temp_mana", "locked_mana_next",
+        "sacrificed_this_turn", "aether_drawn_this_turn", "base_deck", "deck", "deck_cycles", "hand", "graveyard", "board",
+        "leader_card_id", "leader_active", "leader_muted_turns", "leader_exorcised",
+        "leader_ops", "covenant_card_id", "covenant_active", "covenant_muted_turns", "covenant_destroyed",
+        "covenant_ops", "echo_next_spell", "spell_power_temp", "next_spell_power_bonus", "skill_bonus_temp",
+        "skill_discount_temp", "no_draw_turns", "deck_out_lost", "cards_played_turn",
+        "summons_turn", "telemetry", "cov_perm_hp_lost",
+    )
+
+    def __init__(self, side: int, deck_ids: List[int]) -> None:
+        self.side: int = int(side)
+        self.hp: int = LEADER_HP
+        self.max_hp: int = LEADER_HP
+        self.mana: int = 0
+        self.max_mana: int = 0
+        self.temp_mana: int = 0
+        self.locked_mana_next: int = 0
+        self.sacrificed_this_turn: bool = False
+        self.aether_drawn_this_turn: bool = False
+        self.base_deck: List[int] = list(deck_ids)
+        self.deck: List[int] = list(deck_ids)
+        self.deck_cycles: int = 1
+        self.hand: List[HandCard] = []
+        self.graveyard: List[int] = []
+        self.board: List[Optional[MonsterUnit]] = [None] * BOARD_SLOTS
+
+        self.leader_card_id: int = 0
+        self.leader_active: bool = False
+        self.leader_muted_turns: int = 0
+        self.leader_exorcised: bool = False
+        self.leader_ops: Optional[Dict[str, Any]] = None
+
+        self.covenant_card_id: int = 0
+        self.covenant_active: bool = False
+        self.covenant_muted_turns: int = 0
+        self.covenant_destroyed: bool = False
+        self.covenant_ops: Optional[Dict[str, Any]] = None
+
+        self.echo_next_spell: bool = False
+        self.spell_power_temp: int = 0
+        self.next_spell_power_bonus: int = 0
+        self.skill_bonus_temp: int = 0
+        self.skill_discount_temp: int = 0
+        self.no_draw_turns: int = 0
+        self.deck_out_lost: bool = False
+        self.cards_played_turn: int = 0
+        self.summons_turn: int = 0
+        self.cov_perm_hp_lost: int = 0
+        self.telemetry: MatchTelemetry = MatchTelemetry()
+
+    def active_covenant_ops(self) -> Optional[Dict[str, Any]]:
+        if self.covenant_active and self.covenant_ops and self.covenant_muted_turns <= 0:
+            return self.covenant_ops
+        return None
+
+    def hand_limit(self) -> int:
+        cov = self.active_covenant_ops()
+        if cov:
+            return min(MAX_HAND, int(cov.get("max_hand_self", MAX_HAND)))
+        return MAX_HAND
+
+    def board_limit(self) -> int:
+        cov = self.active_covenant_ops()
+        if cov:
+            return min(BOARD_SLOTS, int(cov.get("max_board_self", BOARD_SLOTS)))
+        return BOARD_SLOTS
+
+    def mana_cap(self) -> int:
+        cov = self.active_covenant_ops()
+        if cov:
+            cm = int(cov.get("max_mana_self", 0))
+            if 0 < cm < 10:
+                return cm
+        return MAX_MANA_CAP
+
+    def add_to_hand(self, card_id: int, cost_mod: int = 0, drawn_turn: int = 0) -> Optional[int]:
+        """Adds card to hand. If hand is already at limit (Max 7), burns OLDEST card to graveyard."""
+        burned: Optional[int] = None
+        cap = self.hand_limit()
+        while len(self.hand) >= cap and self.hand:
+            oldest = self.hand.pop(0)
+            self.graveyard.append(oldest.card_id)
+            self.telemetry.cards_burned_hand7 += 1
+            burned = oldest.card_id
+        self.hand.append(HandCard(card_id, cost_mod, drawn_turn))
+        self.telemetry.cards_drawn_ids.append(int(card_id))
+        return burned
+
+    def board_units(self) -> List[MonsterUnit]:
+        return [u for u in self.board if u is not None]
+
+    def board_count(self) -> int:
+        return sum(1 for u in self.board if u is not None)
+
+    def empty_slots(self) -> List[int]:
+        return [i for i in range(BOARD_SLOTS) if self.board[i] is None]
+
+    def heal_hp(self, amount: int) -> int:
+        cov = self.active_covenant_ops()
+        if cov and cov.get("ban_self_heal"):
+            return 0
+        amt = max(0, int(amount))
+        if amt <= 0 or self.hp <= 0:
+            return 0
+        healed = min(amt, self.max_hp - self.hp)
+        if healed > 0:
+            self.hp += healed
+            self.telemetry.hp_healed += healed
+        return healed
+
+
+class MatchResult:
+    __slots__ = ("winner", "turns", "win_reason", "telemetry", "final_hp", "decks", "turn_events")
+
+    def __init__(
+        self,
+        winner: int,
+        turns: int,
+        win_reason: str,
+        telemetry: Tuple[MatchTelemetry, MatchTelemetry],
+        final_hp: Tuple[int, int],
+        decks: Tuple[List[int], List[int]],
+        turn_events: Optional[List[Tuple[int, int, int, int, int]]] = None,
+    ) -> None:
+        self.winner: int = int(winner)  # 0 or 1 (-1 draw)
+        self.turns: int = int(turns)
+        self.win_reason: str = win_reason
+        self.telemetry: Tuple[MatchTelemetry, MatchTelemetry] = telemetry
+        self.final_hp: Tuple[int, int] = final_hp
+        self.decks: Tuple[List[int], List[int]] = decks
+        # Per-turn tuple: (turn_num, dmg_dealt, kills, lead_swing, highlights)
+        self.turn_events: List[Tuple[int, int, int, int, int]] = turn_events or []

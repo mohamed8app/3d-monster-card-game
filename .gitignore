@@ -1,0 +1,78 @@
+# ==============================================================================
+# Unity Engine & Build Outputs / Caches
+# ==============================================================================
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+UnityGame/build/
+UnityGame/[Bb]uilds/
+UnityGame/.utmp/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+/[Aa]ssets/AssetStoreTools*
+UnityGame/[Aa]ssets/AssetStoreTools*
+
+# Standalone Windows & Android Builds / Caches
+Game_Windows_Exe/
+Game_Android_Apk/
+_AndroidBuildCache/
+*.apk
+*.aab
+*.exe
+!UnityHubSetup*.exe
+*.log
+
+# Visual Studio / Rider / Unity IDE Generated Files
+.vs/
+.idea/
+.vsconfig
+*.csproj
+*.slnx
+*.sln
+*.user
+*.suo
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.opendb
+
+# ==============================================================================
+# Python & Arena_Lab_V2 (Training Models, Checkpoints, Logs & Local Links)
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+.env
+.pytest_cache/
+venv/
+ENV/
+
+Arena_Lab_V2/saved_models/
+Arena_Lab_V2/logs/
+Arena_Lab_V2/benchmarks/anchors/*/brain.pt
+*.pt
+*.pth
+*.bak
+*.tmp
+*.jsonl
+*.lnk
+
+# ==============================================================================
+# OS, Drafts & Archives / Vaults
+# ==============================================================================
+Thumbs.db
+Desktop.ini
+.DS_Store
+~$*
+_Project_Archive_And_Offline_Tools/
+_Isolated_Cards_Art_Vault/
+Docs/VFX_Drafts/
+Spell_VFX_Demo/
+مجلد صور البطاقات/
