@@ -61,6 +61,14 @@
 ### 🗝️ ج. البديل عند التجريد أو تعذر التمثيل الحسي (Esoteric Sigil Fallback)
 * إذا كانت التعويذة ذات تأثير مجرد يصعب رسمه حرفياً، يتم رسم **رمز سحري غريب، نادر، وبدائي (Rare Esoteric Arcane Sigil / Occult Geometry / Mystic Seal)** مرسوم بالحبر الأسود المتآكل والبني الداكن وكأنه ختم استحضار سحري من مخطوطة محرمة.
 
+### 🌀 د. شرط التنوع ومنع تكرار الوحوش + الرموز الغريبة غير المفهومة (Visual Diversity & Cryptic Glyphs — إلزامي)
+* **إبراز أثر التعويذة مباشرة:** يجب أن يعبّر الرسم عن **الأثر الفعلي للتعويذة** بوضوح فوري (حركة التأثير والنتيجة)، وتجنب الأشكال الجامدة العامة التي لا تدل على الميكانيكا (مثل الاكتفاء بكأس أو كرة طاقة عامة).
+* **ممنوع تكرار الوحوش في بطاقات السحر (NO Repetitive Monster Imagery):** لتفادي النمط المكرر والحفاظ على فرق واضح بين كروت الوحوش وكروت السحر، **يُمنع إدخال وحوش أو كائنات حية في كل تعويذة**. يجب التنويع الإلزامي في بطاقات السحر بين:
+  1. **الأختام والمخططات السحرية الغامضة:** دوائر هندسية محرمة، أسطرلابات، أختام حصن محطمة أو مُرمَّمة، ومخططات طاقية.
+  2. **الأدوات والظواهر المجردة (بدون وحوش):** مخطوطات متطايرة، أختام دروع، سلاسل منكسرة، موجات حبرية، سيوف أو صواعق هندسية، قوارير وموازين أثرية.
+  3. **المشاهد الرمزية الجزئية عند اللزوم فقط:** مثل يد سحرية تلمس ختماً أو تنبثق من حجر مشقوق، مع تجنب تكرارها في البطاقات المتتالية.
+* **رموز وكتابات غريبة وغير مفهومة (Strange Incomprehensible Occult Glyphs):** تُطعَّم بطاقات السحر بطلاسم وكتابات غريبة وعشوائية غير مفهومة ولا قابلة للقراءة (Alien/Cryptic Esoteric Calligraphy & Non-Human Geometry على طراز المخطوطات السحرية المحرمة)، مع **منع أي حروف مقروءة (إنجليزية/عربية/لاتينية) أو رموز فرعونية أو واقعية**.
+
 ---
 
 ## 🚫 4. الممنوعات العامة الصارمة (Negative Prompt & Strict Exclusions)
@@ -105,22 +113,24 @@ Exclusions: Absolutely NO cartoon, NO anime, NO comic outlines, NO cel-shading, 
 ### 📜 ثانياً: قالب كروت السحر (Spell / Ancient Scroll Template)
 
 ```text
-ارسم لي: تعويذة سحرية لكارت بعنوان [<اسم التعويذة ووظيفتها في اللعبة، مثلاً: استدعاء من المقبرة>]
+ارسم لي: تعويذة سحرية لكارت بعنوان [<اسم التعويذة وأثرها الدقيق في اللعبة، مثلاً: لمسة الترميم وتدعيم الدفاع +14>]
 
 المواصفات الفنية الإجبارية لبطاقات السحر:
 - نوع الرسم والأسلوب: رسمة مخطوطة سحرية أثرية قديمة من العصور الوسطى (Ancient Grimoire Manuscript Illustration) مخصصة للعرض داخل فريم سكرول عتيق.
 - لوحة الألوان الإجبارية: تدرجات الأسود الحبري، الفحم الداكن، والبني العتيق فقط (Sepia, Charcoal, Deep Black Ink on Aged Parchment)، ممنوع تماماً أي ألوان ملونة أو فاقعة.
-- التعبير البصري عن التعويذة: رسم يجسد ميكانيكا السحر مباشرة [<مثلاً: مقبرة حجرية متصدعة ويد كائن تنبثق للأعلى محاطة بطلاسم ورونية>، وإذا كانت التعويذة مجردة: رسم رمز سحري نادر وغريب ومفصل محفور بالحبر والرماد].
+- التعبير البصري والتنوع (بدون تكرار وحوش): رسم يجسد أثر التعويذة وميكانيكيتها مباشرة عبر مخططات سحرية أو أدوات أثرية أو موجات وأختام محطمة/مُرمَّمة **بدون وضع وحوش أو كائنات حية إلا عند الضرورة القصوى وبلا تكرار**، لمنع تحوّل بطاقات السحر إلى نمط مكرر.
+- الرموز الغريبة وغير المفهومة: تزيين وتطعيم الرسم برموز وطلاسم هندسية غريبة وغير مفهومة وغير قابلة للقراءة (Cryptic Alien Grimoire Calligraphy & Occult Seals) خالية تماماً من أي حروف مقروءة.
 - المقاس: عمودي بنسبة 3:4 (Portrait)، الرسم يتوسط الكادر بوضوح وتناسق مع ملمس الورق القديم.
-- الممنوعات: ممنوع أي ألوان أخرى غير البني والأسود، ممنوع الكرتون أو الأنيمي، ممنوع الرموز الفرعونية أو رموز أي دولة أو حضارة حقيقية، وممنوع رسم إطارات كروت أو نصوص حديثة.
+- الممنوعات: ممنوع أي ألوان أخرى غير البني والأسود، ممنوع تكرار الوحوش في السحر، ممنوع الكرتون أو الأنيمي، ممنوع الرموز الفرعونية أو رموز أي دولة أو حضارة حقيقية، وممنوع الحروف المقروءة أو إطارات الكروت أو النصوص الحديثة.
 ```
 
 **صيغة الإنجليزية للتعاويذ (For English Generation):**
 ```text
-An authentic ancient grimoire manuscript illustration of a fantasy spell: [Insert Spell Mechanics, e.g., Necromantic Resurrection: an ancient cracked stone crypt with a skeletal hand emerging reaching upwards, surrounded by faint dark ink arcane runes].
-Art Style & Medium: Medieval manuscript ink-wash and sepia etching, designed specifically for an antique scroll parchment frame.
-Color Palette: STRICTLY MONOCHROMATIC aged vintage brown sepia, charcoal, and deep black ink wash. Absolutely NO colorful pigments, NO vibrant hues.
-Composition: Centered mystical visual directly depicting the magical effect (or a rare esoteric occult sigil if abstract), delicate aged line work and faded ink stains.
+An authentic forbidden medieval grimoire manuscript illustration depicting the exact spell effect of [Insert Spell Name & Concrete Visual Action, e.g., Mending Touch: a geometric ink-etched hand-seal touching a cracked stone bastion emblem as radiant parchment veins fuse the fractures shut and build concentric fortification rings].
+Art Style & Medium: Medieval manuscript ink-wash, fine dip-pen cross-hatching, and aged sepia etching, designed specifically for an antique scroll parchment frame.
+Color Palette: STRICTLY MONOCHROMATIC aged vintage brown sepia, charcoal, deep black ink, and uninked aged parchment highlights. Absolutely NO colorful pigments, NO vibrant hues.
+Visual Diversity & Cryptic Symbols: Emphasize the magical mechanism directly using arcane diagrams, artifacts, shattering/healing seals, or energy waves — strictly NO repetitive monsters or creatures so spells retain an ancient codex identity. Incorporate clusters of strange, asymmetrical, incomprehensible esoteric glyphs and unreadable occult calligraphy.
+Composition: Centered vertical mystical visual with clear high-contrast silhouette readable at small card sizes, soft faded ink/parchment edges.
 Orientation: Vertical portrait 3:4 aspect ratio.
-Exclusions: NO colors, NO cartoon, NO anime, NO modern CGI glow, NO Pharaonic/hieroglyphic symbols or real-world country/civilization emblems, NO card frames, borders, or printed UI text.
+Exclusions: NO colors, NO repetitive monsters/characters, NO readable English/Arabic/Latin letters, NO cartoon, NO anime, NO modern CGI glow, NO Pharaonic/hieroglyphic symbols or real-world country/civilization emblems, NO card frames, borders, or printed UI text.
 ```
