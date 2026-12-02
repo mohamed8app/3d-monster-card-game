@@ -1,0 +1,1871 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using UnityEngine.UI;
+using MonsterCardGame.Core;
+using MonsterCardGame.Data;
+using MonsterCardGame.Utils;
+
+namespace MonsterCardGame.UI
+{
+    [Serializable]
+    public class CardQARecord
+    {
+        public int card_id;
+        public string card_name;
+        public string card_type;
+        public string element;
+        public string tribe;
+        public int cost;
+        public int atk;
+        public int def;
+        public string description;
+        public string v2_ops_json;
+        public string status; // "approved" | "issue"
+        public List<string> tags = new List<string>();
+        public string note = "";
+        public string board_snapshot = "";
+        public List<string> recent_combat_log = new List<string>();
+        public string timestamp = "";
+    }
+
+    [Serializable]
+    public class CardQAAuditFile
+    {
+        public string updated_at = "";
+        public int total_reviewed = 0;
+        public int total_approved = 0;
+        public int total_issues = 0;
+        public List<CardQARecord> records = new List<CardQARecord>();
+    }
+
+    /// <summary>
+    /// Interactive Virtual Battlefield Card QA Simulator (`CardSimulatorManager`):
+    ///   - Lets the developer set up both Ally and Enemy boards freely (dummies or any specific card).
+    ///   - Deals every card in the 1,470-card database sequentially in ascending ID order (filterable by type/status).
+    ///   - Provides one-click Approve (OK) and Report Issue (+ quick tags + custom note) buttons both on the
+    ///     top bar AND directly on every card in hand.
+    ///   - Persists every verdict immediately to `Card_QA_Audit_Log.json` and `Card_QA_Issues_Report.md`
+    ///     in the workspace root (`d:\deck game\`) for automated review and bug fixing.
+    /// </summary>
+    public class CardSimulatorManager : MonoBehaviour
+    {
+        public static CardSimulatorManager Instance { get; private set; }
+
+        public enum SimFilter
+        {
+            All,
+            Monsters,
+            Spells,
+            Leaders,
+            Covenants,
+            Environments,
+            PendingOnly,
+            IssuesOnly
+        }
+
+        private static readonly string[] QuickIssueTags =
+        {
+            "Wrong Description",
+            "Passive Broken",
+            "Active Skill Broken",
+            "Spell Effect Wrong",
+            "Targeting Bug",
+            "Wrong Stats/Cost",
+            "Visual/UI Bug"
+        };
+
+        // Persistent QA state (card_id -> record)
+        private readonly Dictionary<int, CardQARecord> qaRecords = new Dictionary<int, CardQARecord>();
+        private readonly List<CardData> orderedCatalog = new List<CardData>();
+        private readonly List<CardData> filteredQueue = new List<CardData>();
+        private SimFilter activeFilter = SimFilter.All;
+        private int currentIndex = 0;
+        private CardData activeFocusCard = null;
+        private Font dynamicUiFont = null;
+
+        // UI references
+        private GameObject simulatorRoot;
+        private GameObject topBarPanel;
+        private Text progressText;
+        private Text currentCardTitleText;
+        private Text currentCardStatusText;
+        private Text enemyAtkToggleText;
+        private InputField jumpIdInput;
+        private readonly Dictionary<SimFilter, Image> filterBtnImages = new Dictionary<SimFilter, Image>();
+
+        // Issue Report Modal UI
+        private GameObject issueModalRoot;
+        private Text issueHeaderText;
+        private Text issueDescPreviewText;
+        private InputField issueNoteInput;
+        private CardData issueTargetCard = null;
+        private bool issueAutoAdvanceOnSave = true;
+        private readonly HashSet<string> selectedIssueTags = new HashSet<string>();
+        private readonly Dictionary<string, Image> tagBtnImages = new Dictionary<string, Image>();
+
+        public enum SpawnPickerCategory
+        {
+            Monsters,
+            Environments,
+            Leaders,
+            Covenants
+        }
+
+        // Spawn / Arena Setup Picker Modal UI
+        private GameObject spawnModalRoot;
+        private InputField spawnSearchInput;
+        private Transform spawnListContent;
+        private Text spawnCountStatusText;
+        private GameObject spawnPresetsRow;
+        private GameObject spawnEnvControlsRow;
+        private bool spawnTargetPlayerSide = false; // default Enemy side
+        private int spawnTargetSlot = -1;           // -1 = Auto first empty
+        private SpawnPickerCategory spawnCategory = SpawnPickerCategory.Monsters;
+        private int spawnEnvLevel = 1;
+        private Image spawnSideAllyImg;
+        private Image spawnSideEnemyImg;
+        private readonly Image[] spawnSlotBtnImages = new Image[7]; // 0=Auto, 1..6=Slots 1..6
+        private readonly Dictionary<SpawnPickerCategory, Image> spawnCatBtnImages = new Dictionary<SpawnPickerCategory, Image>();
+        private readonly Image[] spawnEnvLevelBtnImages = new Image[3]; // 0=Lv1, 1=Lv2, 2=Lv3
+        private bool isSwappingCard = false;
+
+        // Negative Status Effect Applicator Modal UI
+        private GameObject debuffModalRoot;
+        private bool debuffTargetPlayerSide = true; // Default ALLY ("كروتي")
+        private int debuffTargetSlot = -1;          // -1 = ALL occupied slots on that side
+        private Image debuffSideAllyImg;
+        private Image debuffSideEnemyImg;
+        private readonly Image[] debuffSlotBtnImages = new Image[7]; // 0=ALL, 1..6=S1..S6
+
+        private string jsonLogPath = "";
+        private string mdReportPath = "";
+
+        private void Awake()
+        {
+            Instance = this;
+            ResolveAuditPaths();
+            try
+            {
+                dynamicUiFont = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial", "Tahoma" }, 15);
+            }
+            catch
+            {
+                dynamicUiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        private void LateUpdate()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || !gm.isSimulatorMode || simulatorRoot == null || !simulatorRoot.activeSelf)
+                return;
+            if (isSwappingCard || activeFocusCard == null || activeFocusCard.id >= 9000 || gm.humanPlayer == null)
+                return;
+
+            // Keep the active QA card pinned in hand no matter what combat/skill/discard/spell fires until the tester gives a verdict.
+            bool stillInHand = gm.humanPlayer.hand.Exists(c => c != null && c.id == activeFocusCard.id);
+            if (!stillInHand)
+            {
+                var restoreClone = gm.CloneCardById(activeFocusCard.id) ?? activeFocusCard;
+                gm.humanPlayer.hand.Insert(0, restoreClone);
+                activeFocusCard = restoreClone;
+                if (gm.humanPlayer.currentMana < 20) gm.humanPlayer.currentMana = 20;
+                BattleUIManager.Instance?.UpdateUI();
+            }
+        }
+
+        public static CardSimulatorManager AttachToBattleScreen(Transform screenRoot, BattleUIManager ui)
+        {
+            if (screenRoot == null) return null;
+            var existing = screenRoot.GetComponentInChildren<CardSimulatorManager>(true);
+            if (existing != null) return existing;
+
+            var hostObj = new GameObject("CardSimulatorOverlay");
+            hostObj.transform.SetParent(screenRoot, false);
+            var rect = hostObj.AddComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.sizeDelta = Vector2.zero;
+            rect.anchoredPosition = Vector2.zero;
+
+            var mgr = hostObj.AddComponent<CardSimulatorManager>();
+            mgr.simulatorRoot = hostObj;
+            mgr.BuildSimulatorUI(hostObj.transform);
+            hostObj.SetActive(false);
+            return mgr;
+        }
+
+        private void ResolveAuditPaths()
+        {
+            string preferredRoot = "";
+            try
+            {
+                string candidate = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
+                if (Directory.Exists(candidate))
+                {
+                    // Quick writeability check
+                    string probe = Path.Combine(candidate, ".qa_write_probe.tmp");
+                    File.WriteAllText(probe, "ok");
+                    File.Delete(probe);
+                    preferredRoot = candidate;
+                }
+            }
+            catch
+            {
+                preferredRoot = "";
+            }
+
+            if (string.IsNullOrEmpty(preferredRoot))
+            {
+                preferredRoot = Application.persistentDataPath;
+            }
+
+            jsonLogPath = Path.Combine(preferredRoot, "Card_QA_Audit_Log.json");
+            mdReportPath = Path.Combine(preferredRoot, "Card_QA_Issues_Report.md");
+        }
+
+        public string GetAuditLogPath() => jsonLogPath;
+        public string GetIssuesReportPath() => mdReportPath;
+
+        // =========================================================================
+        // LIFECYCLE: ENTER / EXIT SIMULATOR MODE
+        // =========================================================================
+        public void EnterSimulator()
+        {
+            ResolveAuditPaths();
+            LoadAuditRecords();
+            RebuildOrderedCatalog();
+
+            if (simulatorRoot != null)
+            {
+                simulatorRoot.SetActive(true);
+                simulatorRoot.transform.SetAsLastSibling();
+            }
+            if (issueModalRoot != null) issueModalRoot.SetActive(false);
+            if (spawnModalRoot != null) spawnModalRoot.SetActive(false);
+            if (debuffModalRoot != null) debuffModalRoot.SetActive(false);
+
+            ApplyFilter(SimFilter.All, keepCurrentCardId: false);
+
+            // Auto-resume at first unreviewed card if some cards were already reviewed
+            if (qaRecords.Count > 0 && filteredQueue.Count > 0)
+            {
+                int firstUnreviewed = filteredQueue.FindIndex(c => !qaRecords.ContainsKey(c.id));
+                if (firstUnreviewed >= 0)
+                {
+                    currentIndex = firstUnreviewed;
+                }
+            }
+
+            // Populate an initial balanced 3v3 test arena & deal ONLY 1 sequential card into hand
+            FillTestArena(3);
+            DealSingleCardSequential(filteredQueue.Count > 0 ? filteredQueue[currentIndex] : null);
+            RefreshTopBarUI();
+        }
+
+        public void ExitSimulatorUI()
+        {
+            if (issueModalRoot != null) issueModalRoot.SetActive(false);
+            if (spawnModalRoot != null) spawnModalRoot.SetActive(false);
+            if (debuffModalRoot != null) debuffModalRoot.SetActive(false);
+            if (simulatorRoot != null) simulatorRoot.SetActive(false);
+        }
+
+        public void NotifyCardInspected(CardData card)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || !gm.isSimulatorMode || card == null || card.id >= 9000) return;
+
+            // Only switch the active QA focus if the inspected card is actually in the player's QA hand
+            // (so clicking/hovering Enemy monsters, Allies on board, or Graveyard units won't hijack QA verdict target).
+            bool inHand = gm.humanPlayer != null && gm.humanPlayer.hand.Exists(c => c != null && c.id == card.id);
+            if (!inHand) return;
+
+            activeFocusCard = card;
+            int idx = filteredQueue.FindIndex(c => c.id == card.id);
+            if (idx >= 0)
+            {
+                currentIndex = idx;
+            }
+            RefreshTopBarUI();
+        }
+
+        // =========================================================================
+        // CATALOG & SEQUENTIAL QUEUE
+        // =========================================================================
+        private void RebuildOrderedCatalog()
+        {
+            orderedCatalog.Clear();
+            var gm = GameManager.Instance;
+            if (gm == null) return;
+
+            var seen = new HashSet<int>();
+            foreach (var kv in gm.masterCardIndex)
+            {
+                if (kv.Value == null || kv.Key <= 0 || kv.Key >= 9000 || seen.Contains(kv.Key)) continue;
+                seen.Add(kv.Key);
+                orderedCatalog.Add(kv.Value);
+            }
+            orderedCatalog.Sort((a, b) => a.id.CompareTo(b.id));
+        }
+
+        private void ApplyFilter(SimFilter filter, bool keepCurrentCardId = true)
+        {
+            int prevId = (keepCurrentCardId && activeFocusCard != null) ? activeFocusCard.id : -1;
+            activeFilter = filter;
+            filteredQueue.Clear();
+
+            foreach (var c in orderedCatalog)
+            {
+                if (c == null) continue;
+                bool match = filter switch
+                {
+                    SimFilter.Monsters => c.cardType == CardType.Monster,
+                    SimFilter.Spells => c.cardType == CardType.Spell,
+                    SimFilter.Leaders => c.cardType == CardType.Leader,
+                    SimFilter.Covenants => c.cardType == CardType.Covenant,
+                    SimFilter.Environments => c.cardType == CardType.Environment,
+                    SimFilter.PendingOnly => !qaRecords.ContainsKey(c.id),
+                    SimFilter.IssuesOnly => qaRecords.TryGetValue(c.id, out var rec) && rec.status == "issue",
+                    _ => true
+                };
+                if (match) filteredQueue.Add(c);
+            }
+
+            if (filteredQueue.Count == 0)
+            {
+                currentIndex = 0;
+                activeFocusCard = null;
+            }
+            else
+            {
+                int found = prevId > 0 ? filteredQueue.FindIndex(c => c.id == prevId) : -1;
+                currentIndex = found >= 0 ? found : Mathf.Clamp(currentIndex, 0, filteredQueue.Count - 1);
+                activeFocusCard = filteredQueue[currentIndex];
+            }
+
+            UpdateFilterButtonHighlights();
+            RefreshTopBarUI();
+        }
+
+        private void StepQueue(int delta, bool dealSingleToHand)
+        {
+            if (filteredQueue.Count == 0) return;
+            currentIndex = (currentIndex + delta + filteredQueue.Count) % filteredQueue.Count;
+            activeFocusCard = filteredQueue[currentIndex];
+
+            if (dealSingleToHand)
+            {
+                DealSingleCardSequential(activeFocusCard);
+                return;
+            }
+            BattleUIManager.Instance?.ShowCardDetails(activeFocusCard);
+            RefreshTopBarUI();
+        }
+
+        private void JumpToFirstUnreviewed()
+        {
+            if (filteredQueue.Count == 0) return;
+            int idx = filteredQueue.FindIndex(c => c != null && !qaRecords.ContainsKey(c.id));
+            if (idx < 0)
+            {
+                BattleUIManager.Instance?.LogCombatMessage("🎉 [SIM] All cards in the current filter already have QA verdicts!");
+                return;
+            }
+            currentIndex = idx;
+            activeFocusCard = filteredQueue[currentIndex];
+            DealSingleCardSequential(activeFocusCard);
+        }
+
+        private void JumpToCardIdFromInput()
+        {
+            if (jumpIdInput == null || string.IsNullOrWhiteSpace(jumpIdInput.text)) return;
+            if (!int.TryParse(jumpIdInput.text.Trim(), out int targetId)) return;
+
+            int idx = filteredQueue.FindIndex(c => c.id == targetId);
+            if (idx < 0)
+            {
+                ApplyFilter(SimFilter.All, keepCurrentCardId: false);
+                idx = filteredQueue.FindIndex(c => c.id == targetId);
+            }
+            if (idx >= 0)
+            {
+                currentIndex = idx;
+                activeFocusCard = filteredQueue[idx];
+                DealSingleCardSequential(activeFocusCard);
+            }
+            else
+            {
+                BattleUIManager.Instance?.LogCombatMessage($"⚠️ [SIM] Card ID #{targetId} not found in catalog.");
+            }
+        }
+
+        public void DealSingleCardSequential(CardData proto)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.humanPlayer == null) return;
+
+            isSwappingCard = true;
+            try
+            {
+                gm.humanPlayer.hand.Clear();
+                if (proto == null)
+                {
+                    activeFocusCard = null;
+                    BattleUIManager.Instance?.UpdateUI();
+                    RefreshTopBarUI();
+                    return;
+                }
+
+                var clone = gm.CloneCardById(proto.id) ?? proto;
+                gm.humanPlayer.hand.Add(clone);
+                gm.humanPlayer.currentMana = Mathf.Max(20, gm.humanPlayer.currentMana);
+                activeFocusCard = clone;
+
+                if (BattleUIManager.Instance != null)
+                {
+                    BattleUIManager.Instance.ClearBoardSelection();
+                    BattleUIManager.Instance.ShowCardDetails(clone);
+                    BattleUIManager.Instance.UpdateUI();
+                }
+                RefreshTopBarUI();
+            }
+            finally
+            {
+                isSwappingCard = false;
+            }
+        }
+
+        public void DealCardToHand(CardData proto, bool ensureVisible = true)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.humanPlayer == null || proto == null) return;
+
+            var clone = gm.CloneCardById(proto.id);
+            if (clone == null) return;
+
+            while (gm.humanPlayer.hand.Count >= PlayerState.DefaultMaxHandSize)
+            {
+                gm.humanPlayer.hand.RemoveAt(0);
+            }
+            gm.humanPlayer.hand.Add(clone);
+            activeFocusCard = clone;
+
+            if (ensureVisible && BattleUIManager.Instance != null)
+            {
+                BattleUIManager.Instance.ShowCardDetails(clone);
+                BattleUIManager.Instance.UpdateUI();
+            }
+            RefreshTopBarUI();
+        }
+
+        private void DealNextBatchToHand(int count, bool clearHandFirst)
+        {
+            if (count <= 1)
+            {
+                DealSingleCardSequential(filteredQueue.Count > 0 ? filteredQueue[Mathf.Clamp(currentIndex, 0, filteredQueue.Count - 1)] : null);
+                return;
+            }
+            var gm = GameManager.Instance;
+            if (gm == null || gm.humanPlayer == null) return;
+            if (filteredQueue.Count == 0)
+            {
+                BattleUIManager.Instance?.LogCombatMessage("🧪 [SIM] No cards match the current filter.");
+                return;
+            }
+
+            isSwappingCard = true;
+            try
+            {
+                if (clearHandFirst)
+                {
+                    gm.humanPlayer.hand.Clear();
+                }
+
+                int dealt = 0;
+                int startIdx = Mathf.Clamp(currentIndex, 0, filteredQueue.Count - 1);
+                CardData firstDealt = null;
+
+                for (int offset = 0; offset < filteredQueue.Count && dealt < count && gm.humanPlayer.hand.Count < PlayerState.DefaultMaxHandSize; offset++)
+                {
+                    var proto = filteredQueue[(startIdx + offset) % filteredQueue.Count];
+                    if (proto == null) continue;
+                    var clone = gm.CloneCardById(proto.id);
+                    if (clone == null) continue;
+                    gm.humanPlayer.hand.Add(clone);
+                    if (firstDealt == null) firstDealt = clone;
+                    dealt++;
+                }
+
+                if (firstDealt != null)
+                {
+                    activeFocusCard = firstDealt;
+                    BattleUIManager.Instance?.ShowCardDetails(firstDealt);
+                }
+                BattleUIManager.Instance?.UpdateUI();
+                RefreshTopBarUI();
+            }
+            finally
+            {
+                isSwappingCard = false;
+            }
+        }
+
+        private void FillTestArena(int perSide)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null) return;
+
+            gm.SimulatorClearBoard();
+            // Place varied targets across Left Flank (0), Center (2), Right Flank (4) so AoE/Cleave/Flank/Center/Barrier can all be tested!
+            int[] slots = { 0, 2, 4, 1, 3, 5 };
+            for (int i = 0; i < Mathf.Min(perSide, slots.Length); i++)
+            {
+                var allyDummy = gm.CreateSimulatorDummyCard($"Ally Dummy #{i + 1}", 14 + i * 3, 45 + i * 10, false);
+                var enemyDummy = gm.CreateSimulatorDummyCard($"Enemy Dummy #{i + 1}", 10 + i * 2, 50 + i * 15, i == 1);
+                SpawnDummyDirectly(true, allyDummy, slots[i]);
+                SpawnDummyDirectly(false, enemyDummy, slots[i]);
+            }
+            gm.SimulatorRefreshResourcesAndReadiness();
+        }
+
+        private void SpawnDummyDirectly(bool playerSide, MonsterData dummyData, int slotIndex)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null) return;
+            var owner = playerSide ? gm.humanPlayer : gm.aiPlayer;
+            if (owner == null || slotIndex < 0 || slotIndex >= owner.slots.Length) return;
+
+            owner.slots[slotIndex].ClearSlot();
+            var inst = new MonsterInstance(dummyData, gm.currentTurn);
+            if (!dummyData.is_barrier) inst.canAttack = true;
+            owner.slots[slotIndex].PlaceMonster(inst);
+        }
+
+        private void AddGraveyardTestUnits()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.allMonsters == null || gm.allMonsters.Count == 0) return;
+
+            var m1 = gm.CloneCardById(gm.allMonsters[0].id);
+            var m2 = gm.CloneCardById(gm.allMonsters[Mathf.Min(5, gm.allMonsters.Count - 1)].id);
+            var m3 = gm.CloneCardById(gm.allMonsters[0].id);
+            if (m1 != null) gm.humanPlayer.graveyard.Add(m1);
+            if (m2 != null) gm.humanPlayer.graveyard.Add(m2);
+            if (m3 != null) gm.aiPlayer.graveyard.Add(m3);
+
+            BattleUIManager.Instance?.LogCombatMessage($"💀 [SIM] Added test monsters to Ally Graveyard ({gm.humanPlayer.graveyard.Count}) & Enemy Graveyard ({gm.aiPlayer.graveyard.Count}).");
+            BattleUIManager.Instance?.UpdateUI();
+        }
+
+        // =========================================================================
+        // QA APPROVAL & ISSUE LOGGING (PERSISTENT JSON + MARKDOWN)
+        // =========================================================================
+        public void ApproveCard(CardData card, bool advanceAfter = true)
+        {
+            if (card == null || card.id >= 9000) return;
+            var rec = BuildBaseRecord(card, "approved", new List<string>(), "");
+            qaRecords[card.id] = rec;
+            SaveAuditFiles();
+
+            BattleUIManager.Instance?.LogCombatMessage($"✅ [QA APPROVED] #{card.id} {card.name} saved to audit log.", card);
+
+            // Remove reviewed copy from hand and bring next card in sequence
+            ReplaceReviewedCardInHandAndAdvance(card, advanceAfter);
+            RefreshTopBarUI();
+        }
+
+        public void OpenIssueReportModal(CardData card, bool autoAdvanceOnSave = true)
+        {
+            if (card == null || card.id >= 9000) return;
+            issueTargetCard = card;
+            issueAutoAdvanceOnSave = autoAdvanceOnSave;
+            selectedIssueTags.Clear();
+
+            if (issueHeaderText != null)
+            {
+                issueHeaderText.text = $"❌ REPORT ISSUE — #{card.id}  {card.name}  ({card.cardType} • {card.element} • Cost {card.cost})";
+            }
+            if (issueDescPreviewText != null)
+            {
+                string stats = card.cardType == CardType.Monster ? $"ATK {card.atk} / DEF {card.def}  |  " : "";
+                string desc = string.IsNullOrWhiteSpace(card.description) ? "(Empty description)" : card.description;
+                issueDescPreviewText.text = $"{stats}Displayed Text:\n{desc}";
+            }
+
+            if (qaRecords.TryGetValue(card.id, out var existing))
+            {
+                if (existing.tags != null)
+                {
+                    foreach (var t in existing.tags) selectedIssueTags.Add(t);
+                }
+                if (issueNoteInput != null) issueNoteInput.text = existing.note ?? "";
+            }
+            else if (issueNoteInput != null)
+            {
+                issueNoteInput.text = "";
+            }
+
+            RefreshIssueTagButtonColors();
+            if (issueModalRoot != null)
+            {
+                issueModalRoot.SetActive(true);
+                issueModalRoot.transform.SetAsLastSibling();
+            }
+            if (issueNoteInput != null)
+            {
+                issueNoteInput.ActivateInputField();
+            }
+        }
+
+        private void CommitIssueReport(bool advanceAfter)
+        {
+            if (issueTargetCard == null) return;
+            string note = issueNoteInput != null ? issueNoteInput.text.Trim() : "";
+            var tags = new List<string>(selectedIssueTags);
+            if (tags.Count == 0 && string.IsNullOrEmpty(note))
+            {
+                tags.Add("General Issue");
+            }
+
+            var rec = BuildBaseRecord(issueTargetCard, "issue", tags, note);
+            qaRecords[issueTargetCard.id] = rec;
+            SaveAuditFiles();
+
+            BattleUIManager.Instance?.LogCombatMessage(
+                $"❌ [QA ISSUE LOGGED] #{issueTargetCard.id} {issueTargetCard.name} | Tags: {string.Join(", ", tags)} | Note: {note}",
+                issueTargetCard);
+
+            var reported = issueTargetCard;
+            issueTargetCard = null;
+            if (issueModalRoot != null) issueModalRoot.SetActive(false);
+
+            ReplaceReviewedCardInHandAndAdvance(reported, advanceAfter);
+            RefreshTopBarUI();
+        }
+
+        private void ReplaceReviewedCardInHandAndAdvance(CardData reviewedCard, bool advance)
+        {
+            var gm = GameManager.Instance;
+            isSwappingCard = true;
+            try
+            {
+                if (gm != null && gm.humanPlayer != null && reviewedCard != null)
+                {
+                    gm.humanPlayer.hand.RemoveAll(c => c != null && c.id == reviewedCard.id);
+                }
+
+                int prevIdx = currentIndex;
+                if (activeFilter == SimFilter.PendingOnly || activeFilter == SimFilter.IssuesOnly)
+                {
+                    ApplyFilter(activeFilter, keepCurrentCardId: false);
+                }
+
+                if (!advance || filteredQueue.Count == 0)
+                {
+                    if (filteredQueue.Count == 0)
+                    {
+                        activeFocusCard = null;
+                        gm?.humanPlayer?.hand.Clear();
+                    }
+                    BattleUIManager.Instance?.UpdateUI();
+                    return;
+                }
+
+                int nextIdx = (prevIdx + 1) % filteredQueue.Count;
+                if (activeFilter == SimFilter.PendingOnly)
+                {
+                    nextIdx = Mathf.Clamp(prevIdx, 0, filteredQueue.Count - 1);
+                }
+
+                currentIndex = nextIdx;
+                DealSingleCardSequential(filteredQueue[currentIndex]);
+            }
+            finally
+            {
+                isSwappingCard = false;
+            }
+        }
+
+        private CardQARecord BuildBaseRecord(CardData card, string status, List<string> tags, string note)
+        {
+            var gm = GameManager.Instance;
+            CardData master = (gm != null && gm.masterCardIndex.TryGetValue(card.id, out var proto)) ? proto : card;
+
+            var rec = new CardQARecord
+            {
+                card_id = master.id,
+                card_name = master.name ?? "",
+                card_type = master.cardType.ToString(),
+                element = master.element ?? "",
+                tribe = master.tribe ?? "",
+                cost = master.cost,
+                atk = master.atk,
+                def = master.def,
+                description = master.description ?? "",
+                v2_ops_json = master.v2_ops_json ?? "",
+                status = status,
+                tags = tags ?? new List<string>(),
+                note = note ?? "",
+                board_snapshot = CaptureBoardSnapshot(),
+                recent_combat_log = BattleUIManager.Instance != null
+                    ? BattleUIManager.Instance.GetRecentCombatLogs(12)
+                    : new List<string>(),
+                timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+            };
+            return rec;
+        }
+
+        private string CaptureBoardSnapshot()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null) return "";
+            var sb = new StringBuilder();
+            sb.Append($"Turn {gm.currentTurn} | ");
+            sb.Append($"You HP={gm.humanPlayer.currentHp}/{gm.humanPlayer.maxHp} Mana={gm.humanPlayer.currentMana}/{gm.humanPlayer.power} ");
+            sb.Append($"AllyBoard=[");
+            for (int i = 0; i < 6; i++)
+            {
+                var s = gm.humanPlayer.slots[i];
+                if (s != null && s.IsOccupied && s.currentMonster != null)
+                {
+                    var m = s.currentMonster;
+                    int effAtk = m.GetEffectiveAtk(gm.activeEnvironment, gm.humanPlayer);
+                    sb.Append($"S{i + 1}:#{m.data.id}({effAtk}/{m.currentDef}) ");
+                }
+            }
+            sb.Append($"] | Enemy HP={gm.aiPlayer.currentHp}/{gm.aiPlayer.maxHp} EnemyBoard=[");
+            for (int i = 0; i < 6; i++)
+            {
+                var s = gm.aiPlayer.slots[i];
+                if (s != null && s.IsOccupied && s.currentMonster != null)
+                {
+                    var m = s.currentMonster;
+                    int effAtk = m.GetEffectiveAtk(gm.activeEnvironment, gm.aiPlayer);
+                    sb.Append($"S{i + 1}:#{m.data.id}({effAtk}/{m.currentDef}) ");
+                }
+            }
+            sb.Append("]");
+            if (gm.activeEnvironment != null) sb.Append($" | Env={gm.activeEnvironment.name} Lv{gm.activeEnvironment.level}");
+            if (gm.humanPlayer.activeLeader != null) sb.Append($" | AllyLeader=#{gm.humanPlayer.activeLeader.id}");
+            if (gm.humanPlayer.activeCovenant != null) sb.Append($" | AllyCov=#{gm.humanPlayer.activeCovenant.id}");
+            return sb.ToString();
+        }
+
+        private void LoadAuditRecords()
+        {
+            qaRecords.Clear();
+            if (string.IsNullOrEmpty(jsonLogPath) || !File.Exists(jsonLogPath)) return;
+            try
+            {
+                string raw = File.ReadAllText(jsonLogPath, Encoding.UTF8);
+                var fileObj = JsonUtility.FromJson<CardQAAuditFile>(raw);
+                if (fileObj != null && fileObj.records != null)
+                {
+                    foreach (var r in fileObj.records)
+                    {
+                        if (r != null && r.card_id > 0)
+                        {
+                            qaRecords[r.card_id] = r;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[CardSimulator] Could not load existing QA log: {ex.Message}");
+            }
+        }
+
+        private void SaveAuditFiles()
+        {
+            try
+            {
+                var sorted = new List<CardQARecord>(qaRecords.Values);
+                sorted.Sort((a, b) => a.card_id.CompareTo(b.card_id));
+
+                int okCount = 0;
+                int issueCount = 0;
+                foreach (var r in sorted)
+                {
+                    if (r.status == "approved") okCount++;
+                    else if (r.status == "issue") issueCount++;
+                }
+
+                var fileObj = new CardQAAuditFile
+                {
+                    updated_at = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                    total_reviewed = sorted.Count,
+                    total_approved = okCount,
+                    total_issues = issueCount,
+                    records = sorted
+                };
+
+                string json = JsonUtility.ToJson(fileObj, true);
+                WriteFileAtomic(jsonLogPath, json);
+
+                // Also write clean Markdown report focused on Issues for effortless human + AI triage
+                var md = new StringBuilder();
+                md.AppendLine("# Card QA Simulator — Reported Issues Log");
+                md.AppendLine();
+                md.AppendLine($"- **Last Updated:** {fileObj.updated_at}");
+                md.AppendLine($"- **Total Reviewed:** {fileObj.total_reviewed} / {orderedCatalog.Count}");
+                md.AppendLine($"- **Approved (OK):** {okCount}");
+                md.AppendLine($"- **Reported Issues:** {issueCount}");
+                md.AppendLine();
+                md.AppendLine("---");
+                md.AppendLine();
+
+                if (issueCount == 0)
+                {
+                    md.AppendLine("_No card issues reported yet._");
+                }
+                else
+                {
+                    foreach (var r in sorted)
+                    {
+                        if (r.status != "issue") continue;
+                        md.AppendLine($"## Card #{r.card_id} — {r.card_name} ({r.card_type})");
+                        md.AppendLine($"- **Element / Tribe:** {r.element} / {(string.IsNullOrEmpty(r.tribe) ? "None" : r.tribe)} | **Cost:** {r.cost} | **Stats:** {r.atk} ATK / {r.def} DEF");
+                        md.AppendLine($"- **Tags:** {(r.tags != null && r.tags.Count > 0 ? string.Join(", ", r.tags) : "None")}");
+                        md.AppendLine($"- **User Note:** {(string.IsNullOrWhiteSpace(r.note) ? "(No note)" : r.note)}");
+                        md.AppendLine($"- **Displayed Description:** `{r.description}`");
+                        if (!string.IsNullOrWhiteSpace(r.v2_ops_json))
+                        {
+                            md.AppendLine($"- **Engine v2_ops_json:** `{r.v2_ops_json}`");
+                        }
+                        if (!string.IsNullOrWhiteSpace(r.board_snapshot))
+                        {
+                            md.AppendLine($"- **Board Snapshot:** {r.board_snapshot}");
+                        }
+                        if (r.recent_combat_log != null && r.recent_combat_log.Count > 0)
+                        {
+                            md.AppendLine("- **Recent Combat Log:**");
+                            foreach (var line in r.recent_combat_log)
+                            {
+                                md.AppendLine($"  - {line}");
+                            }
+                        }
+                        md.AppendLine($"- **Reported At:** {r.timestamp}");
+                        md.AppendLine();
+                    }
+                }
+
+                WriteFileAtomic(mdReportPath, md.ToString());
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[CardSimulator] Failed saving QA files: {ex.Message}");
+            }
+        }
+
+        private static void WriteFileAtomic(string path, string content)
+        {
+            if (string.IsNullOrEmpty(path)) return;
+            string dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
+            string tmp = path + ".tmp";
+            File.WriteAllText(tmp, content, new UTF8Encoding(false));
+            if (File.Exists(path)) File.Delete(path);
+            File.Move(tmp, path);
+        }
+
+        // =========================================================================
+        // INLINE PER-CARD QA BUTTONS ON EVERY HAND CARD (IN SIMULATOR MODE)
+        // =========================================================================
+        public void AttachHandCardQAButtons(GameObject cardObj, CardData card)
+        {
+            if (cardObj == null || card == null || card.id >= 9000) return;
+
+            var visualRoot = cardObj.transform.Find("VisualRoot") ?? cardObj.transform;
+
+            // Top-right Approve (✓) button
+            var okBtn = CreateSmallCornerButton(
+                visualRoot, "SimCardApproveBtn", "✓",
+                new Color(0.10f, 0.56f, 0.28f, 0.96f), Color.white,
+                new Vector2(36f, 74f), new Vector2(28f, 24f), 14,
+                () => ApproveCard(card, advanceAfter: true));
+
+            // Top-right Issue (✗) button right next to Approve
+            var bugBtn = CreateSmallCornerButton(
+                visualRoot, "SimCardIssueBtn", "✗",
+                new Color(0.72f, 0.14f, 0.16f, 0.96f), Color.white,
+                new Vector2(6f, 74f), new Vector2(28f, 24f), 14,
+                () => OpenIssueReportModal(card, autoAdvanceOnSave: true));
+
+            // Show existing verdict status pill if already reviewed
+            if (qaRecords.TryGetValue(card.id, out var rec))
+            {
+                bool isOk = rec.status == "approved";
+                var badge = GameBootstrapper.CreatePanel(
+                    visualRoot, "SimVerdictPill",
+                    isOk ? new Color(0.08f, 0.45f, 0.22f, 0.95f) : new Color(0.68f, 0.12f, 0.14f, 0.95f),
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(22f, 48f), new Vector2(44f, 18f));
+                badge.GetComponent<Image>().raycastTarget = false;
+                var txt = GameBootstrapper.CreateText(
+                    badge.transform, "SimVerdictTxt", isOk ? "OK" : "BUG", 10,
+                    Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(42f, 18f));
+                txt.fontStyle = FontStyle.Bold;
+                txt.raycastTarget = false;
+            }
+        }
+
+        // =========================================================================
+        // UI BUILDER (TOP SANDBOX DOCK + ISSUE MODAL + SPAWN PICKER MODAL)
+        // =========================================================================
+        private void BuildSimulatorUI(Transform root)
+        {
+            // Top Dock cleanly occupies the top-center 1200x176 zone (Enemy hand area hidden during Simulator Mode)
+            topBarPanel = GameBootstrapper.CreateOrnatePanel(
+                root, "SimulatorTopDock",
+                new Color(0.04f, 0.06f, 0.11f, 0.97f),
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -92f), new Vector2(1190f, 174f));
+            var dockOut = topBarPanel.AddComponent<Outline>();
+            dockOut.effectColor = new Color(0.24f, 0.68f, 0.96f, 0.92f);
+            dockOut.effectDistance = new Vector2(2f, 2f);
+
+            // ---------------- ROW 1 (y = +58): Category Filters + Jump ID + Exit ----------------
+            var filters = new (SimFilter f, string lbl, float x, float w)[]
+            {
+                (SimFilter.All, "ALL", -548f, 58f),
+                (SimFilter.Monsters, "MONSTERS", -468f, 92f),
+                (SimFilter.Spells, "SPELLS", -380f, 74f),
+                (SimFilter.Leaders, "LEADERS", -300f, 78f),
+                (SimFilter.Covenants, "COVENANTS", -208f, 96f),
+                (SimFilter.Environments, "ENVS", -126f, 58f),
+                (SimFilter.PendingOnly, "PENDING", -52f, 80f),
+                (SimFilter.IssuesOnly, "ISSUES", 32f, 76f),
+            };
+            foreach (var item in filters)
+            {
+                var captured = item.f;
+                var b = GameBootstrapper.CreateBeveledButton(
+                    topBarPanel.transform, $"SimFilter_{item.f}", item.lbl,
+                    new Color(0.12f, 0.18f, 0.28f, 0.98f), Color.white,
+                    new Vector2(item.x, 58f), new Vector2(item.w, 28f), 10,
+                    () =>
+                    {
+                        ApplyFilter(captured, keepCurrentCardId: false);
+                        DealSingleCardSequential(filteredQueue.Count > 0 ? filteredQueue[currentIndex] : null);
+                    });
+                filterBtnImages[captured] = b.GetComponent<Image>();
+            }
+
+            progressText = GameBootstrapper.CreateText(
+                topBarPanel.transform, "SimProgressText",
+                "Card 1/1470 | OK: 0 | Issues: 0", 11,
+                new Color(0.95f, 0.88f, 0.62f), TextAnchor.MiddleCenter,
+                new Vector2(215f, 58f), new Vector2(270f, 28f));
+            progressText.fontStyle = FontStyle.Bold;
+
+            jumpIdInput = CreateInputField(topBarPanel.transform, "JumpIdInput", "#ID", new Vector2(394f, 58f), new Vector2(72f, 28f), 12, false);
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnJumpGo", "GO",
+                new Color(0.18f, 0.36f, 0.56f, 0.98f), Color.white,
+                new Vector2(454f, 58f), new Vector2(40f, 28f), 11,
+                JumpToCardIdFromInput);
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnExitSimulator", "EXIT SIM",
+                new Color(0.46f, 0.14f, 0.18f, 0.98f), Color.white,
+                new Vector2(534f, 58f), new Vector2(100f, 28f), 11,
+                () =>
+                {
+                    GameManager.Instance?.ExitSimulatorMode();
+                    ExitSimulatorUI();
+                    CardGalleryUIManager.Instance?.ShowMainMenu();
+                });
+
+            // ---------------- ROW 2 (y = +4): Active Card Display + QA Review + Queue ----------------
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnPrevCard", "◀ PREV",
+                new Color(0.16f, 0.24f, 0.36f, 0.98f), Color.white,
+                new Vector2(-534f, 4f), new Vector2(84f, 38f), 12,
+                () => StepQueue(-1, dealSingleToHand: true));
+
+            var cardInfoBox = GameBootstrapper.CreatePanel(
+                topBarPanel.transform, "ActiveCardInfoBox",
+                new Color(0.08f, 0.11f, 0.18f, 0.98f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(-282f, 4f), new Vector2(406f, 40f));
+            var infoOut = cardInfoBox.AddComponent<Outline>();
+            infoOut.effectColor = new Color(0.30f, 0.42f, 0.62f, 0.85f);
+
+            currentCardTitleText = GameBootstrapper.CreateText(
+                cardInfoBox.transform, "CurrentCardTitle", "Testing: #1 ...", 12,
+                new Color(0.95f, 0.97f, 1f), TextAnchor.MiddleLeft,
+                new Vector2(-42f, 8f), new Vector2(304f, 20f));
+            currentCardTitleText.fontStyle = FontStyle.Bold;
+            currentCardTitleText.resizeTextForBestFit = true;
+            currentCardTitleText.resizeTextMinSize = 9;
+            currentCardTitleText.resizeTextMaxSize = 13;
+
+            currentCardStatusText = GameBootstrapper.CreateText(
+                cardInfoBox.transform, "CurrentCardStatus", "UNREVIEWED", 10,
+                new Color(0.75f, 0.84f, 0.95f), TextAnchor.MiddleLeft,
+                new Vector2(-42f, -10f), new Vector2(304f, 18f));
+            currentCardStatusText.fontStyle = FontStyle.Bold;
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnNextCard", "NEXT ▶",
+                new Color(0.16f, 0.24f, 0.36f, 0.98f), Color.white,
+                new Vector2(-30f, 4f), new Vector2(84f, 38f), 12,
+                () => StepQueue(1, dealSingleToHand: true));
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnApproveActive", "✓ APPROVE (OK)",
+                new Color(0.10f, 0.52f, 0.26f, 0.98f), Color.white,
+                new Vector2(96f, 4f), new Vector2(152f, 38f), 12,
+                () => ApproveCard(activeFocusCard, advanceAfter: true));
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnReportActive", "✗ REPORT ISSUE",
+                new Color(0.68f, 0.14f, 0.16f, 0.98f), Color.white,
+                new Vector2(256f, 4f), new Vector2(152f, 38f), 12,
+                () => OpenIssueReportModal(activeFocusCard, autoAdvanceOnSave: true));
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnDealFive", "NEXT PENDING",
+                new Color(0.16f, 0.38f, 0.62f, 0.98f), Color.white,
+                new Vector2(402f, 4f), new Vector2(124f, 38f), 11,
+                JumpToFirstUnreviewed);
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnRedealCopy", "RE-DEAL 1",
+                new Color(0.28f, 0.22f, 0.48f, 0.98f), Color.white,
+                new Vector2(526f, 4f), new Vector2(110f, 38f), 11,
+                () => DealSingleCardSequential(activeFocusCard));
+
+            // ---------------- ROW 3 (y = -54): Virtual Battlefield Setup Controls ----------------
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnFill3v3", "FILL 3v3",
+                new Color(0.20f, 0.34f, 0.50f, 0.98f), Color.white,
+                new Vector2(-530f, -54f), new Vector2(106f, 34f), 10,
+                () => FillTestArena(3));
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnAddAlly", "+ ALLY DUMMY",
+                new Color(0.14f, 0.42f, 0.28f, 0.98f), Color.white,
+                new Vector2(-419f, -54f), new Vector2(104f, 34f), 10,
+                () => GameManager.Instance?.SimulatorSpawnMonster(true, null));
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnAddEnemy", "+ ENEMY DUMMY",
+                new Color(0.48f, 0.18f, 0.20f, 0.98f), Color.white,
+                new Vector2(-308f, -54f), new Vector2(108f, 34f), 10,
+                () => GameManager.Instance?.SimulatorSpawnMonster(false, null));
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnSpawnAny", "SETUP BOARD",
+                new Color(0.46f, 0.30f, 0.12f, 0.98f), Color.white,
+                new Vector2(-190f, -54f), new Vector2(116f, 34f), 10,
+                OpenSpawnPickerModal);
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnSpawnCurEnemy", "CUR -> ENEMY",
+                new Color(0.42f, 0.16f, 0.44f, 0.98f), Color.white,
+                new Vector2(-71f, -54f), new Vector2(110f, 34f), 10,
+                () =>
+                {
+                    if (activeFocusCard == null) return;
+                    if (activeFocusCard.cardType == CardType.Monster)
+                    {
+                        GameManager.Instance?.SimulatorSpawnMonster(false, activeFocusCard);
+                    }
+                    else if (activeFocusCard.cardType == CardType.Leader)
+                    {
+                        GameManager.Instance?.SimulatorEquipLeader(false, activeFocusCard);
+                    }
+                    else if (activeFocusCard.cardType == CardType.Covenant)
+                    {
+                        GameManager.Instance?.SimulatorEquipCovenant(false, activeFocusCard);
+                    }
+                    else if (activeFocusCard.cardType == CardType.Environment)
+                    {
+                        GameManager.Instance?.SimulatorSetEnvironment(activeFocusCard, spawnEnvLevel);
+                    }
+                    else
+                    {
+                        BattleUIManager.Instance?.LogCombatMessage("⚠️ [SIM] Current card is a Spell — use SETUP BOARD to equip Enemy units/Env/Leaders.");
+                    }
+                });
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnDebuffModal", "+ DEBUFFS",
+                new Color(0.54f, 0.16f, 0.34f, 0.98f), Color.white,
+                new Vector2(44f, -54f), new Vector2(106f, 34f), 10,
+                OpenDebuffModal);
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnAddGrave", "+ GRAVEYARD",
+                new Color(0.24f, 0.22f, 0.32f, 0.98f), Color.white,
+                new Vector2(153f, -54f), new Vector2(100f, 34f), 10,
+                AddGraveyardTestUnits);
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnFullManaHp", "FULL HP/MANA",
+                new Color(0.12f, 0.40f, 0.48f, 0.98f), Color.white,
+                new Vector2(266f, -54f), new Vector2(114f, 34f), 10,
+                () => GameManager.Instance?.SimulatorRefreshResourcesAndReadiness());
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnClearBoard", "CLEAR",
+                new Color(0.32f, 0.20f, 0.20f, 0.98f), Color.white,
+                new Vector2(374f, -54f), new Vector2(88f, 34f), 10,
+                () => GameManager.Instance?.SimulatorClearBoard());
+
+            var enemyAtkBtn = GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnToggleEnemyAtk", "ENEMY ATK: OFF",
+                new Color(0.22f, 0.26f, 0.34f, 0.98f), Color.white,
+                new Vector2(494f, -54f), new Vector2(138f, 34f), 10,
+                () =>
+                {
+                    var gm = GameManager.Instance;
+                    if (gm != null)
+                    {
+                        gm.simulatorEnemyAttacks = !gm.simulatorEnemyAttacks;
+                        RefreshTopBarUI();
+                    }
+                });
+            enemyAtkToggleText = enemyAtkBtn.GetComponentInChildren<Text>();
+
+            BuildIssueReportModal(root);
+            BuildSpawnPickerModal(root);
+            BuildDebuffModal(root);
+        }
+
+        private void BuildIssueReportModal(Transform root)
+        {
+            issueModalRoot = GameBootstrapper.CreatePanel(
+                root, "SimulatorIssueModalBackdrop",
+                new Color(0f, 0f, 0f, 0.72f),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+
+            var card = GameBootstrapper.CreateOrnatePanel(
+                issueModalRoot.transform, "IssueModalCard",
+                new Color(0.06f, 0.08f, 0.14f, 0.99f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(820f, 560f));
+            var outl = card.AddComponent<Outline>();
+            outl.effectColor = new Color(0.92f, 0.28f, 0.30f, 0.95f);
+            outl.effectDistance = new Vector2(2f, 2f);
+
+            issueHeaderText = GameBootstrapper.CreateText(
+                card.transform, "IssueModalHeader", "REPORT CARD ISSUE", 17,
+                new Color(1f, 0.84f, 0.62f), TextAnchor.MiddleCenter,
+                new Vector2(0f, 242f), new Vector2(780f, 36f));
+            issueHeaderText.fontStyle = FontStyle.Bold;
+
+            var descBox = GameBootstrapper.CreatePanel(
+                card.transform, "IssueDescBox",
+                new Color(0.04f, 0.05f, 0.09f, 0.96f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 152f), new Vector2(760f, 118f));
+            issueDescPreviewText = GameBootstrapper.CreateText(
+                descBox.transform, "IssueDescPreview", "", 13,
+                new Color(0.86f, 0.92f, 0.98f), TextAnchor.UpperLeft,
+                Vector2.zero, new Vector2(736f, 102f));
+            issueDescPreviewText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            issueDescPreviewText.verticalOverflow = VerticalWrapMode.Truncate;
+
+            var tagLbl = GameBootstrapper.CreateText(
+                card.transform, "QuickTagsLabel", "SELECT ISSUE TYPE TAGS (OPTIONAL):", 11,
+                new Color(0.70f, 0.84f, 0.96f), TextAnchor.MiddleLeft,
+                new Vector2(-200f, 72f), new Vector2(360f, 22f));
+            tagLbl.fontStyle = FontStyle.Bold;
+
+            // 7 Quick-Tag Toggle Buttons across 2 crisp rows
+            for (int i = 0; i < QuickIssueTags.Length; i++)
+            {
+                string tag = QuickIssueTags[i];
+                int row = i / 4;
+                int col = i % 4;
+                float x = -282f + col * 188f;
+                float y = 38f - row * 38f;
+                var b = GameBootstrapper.CreateBeveledButton(
+                    card.transform, $"TagBtn_{i}", tag,
+                    new Color(0.14f, 0.18f, 0.28f, 0.98f), Color.white,
+                    new Vector2(x, y), new Vector2(178f, 30f), 11,
+                    () =>
+                    {
+                        if (selectedIssueTags.Contains(tag)) selectedIssueTags.Remove(tag);
+                        else selectedIssueTags.Add(tag);
+                        RefreshIssueTagButtonColors();
+                    });
+                tagBtnImages[tag] = b.GetComponent<Image>();
+            }
+
+            var noteLbl = GameBootstrapper.CreateText(
+                card.transform, "NoteInputLabel", "DESCRIBE THE ISSUE (ENGLISH OR ARABIC — SAVED TO Card_QA_Issues_Report.md):", 11,
+                new Color(0.95f, 0.88f, 0.65f), TextAnchor.MiddleLeft,
+                new Vector2(-30f, -44f), new Vector2(700f, 22f));
+            noteLbl.fontStyle = FontStyle.Bold;
+
+            issueNoteInput = CreateInputField(
+                card.transform, "IssueNoteInput",
+                "Write what did not match or what failed on the battlefield...",
+                new Vector2(0f, -130f), new Vector2(760f, 136f), 14, true);
+
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnSaveIssueNext", "SAVE ISSUE & NEXT",
+                new Color(0.72f, 0.16f, 0.18f, 0.98f), Color.white,
+                new Vector2(-210f, -234f), new Vector2(230f, 44f), 13,
+                () => CommitIssueReport(advanceAfter: true));
+
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnSaveIssueOnly", "SAVE ONLY",
+                new Color(0.26f, 0.34f, 0.50f, 0.98f), Color.white,
+                new Vector2(20f, -234f), new Vector2(160f, 44f), 13,
+                () => CommitIssueReport(advanceAfter: false));
+
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnCancelIssue", "CANCEL",
+                new Color(0.20f, 0.22f, 0.28f, 0.98f), new Color(0.88f, 0.90f, 0.95f),
+                new Vector2(210f, -234f), new Vector2(150f, 44f), 13,
+                () =>
+                {
+                    issueTargetCard = null;
+                    issueModalRoot.SetActive(false);
+                });
+
+            issueModalRoot.SetActive(false);
+        }
+
+        private void BuildSpawnPickerModal(Transform root)
+        {
+            spawnModalRoot = GameBootstrapper.CreatePanel(
+                root, "SimulatorSpawnModalBackdrop",
+                new Color(0f, 0f, 0f, 0.72f),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+
+            var card = GameBootstrapper.CreateOrnatePanel(
+                spawnModalRoot.transform, "SpawnModalCard",
+                new Color(0.06f, 0.08f, 0.14f, 0.99f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(840f, 610f));
+            var outl = card.AddComponent<Outline>();
+            outl.effectColor = new Color(0.32f, 0.72f, 0.98f, 0.95f);
+            outl.effectDistance = new Vector2(2f, 2f);
+
+            var hdr = GameBootstrapper.CreateText(
+                card.transform, "SpawnHeader", "BOARD & ARENA SETUP — MONSTERS, ENVIRONMENTS, LEADERS & COVENANTS", 15,
+                new Color(0.96f, 0.88f, 0.62f), TextAnchor.MiddleCenter,
+                new Vector2(0f, 276f), new Vector2(800f, 28f));
+            hdr.fontStyle = FontStyle.Bold;
+
+            // Row A (y = +238): Category Tabs
+            var cats = new (SpawnPickerCategory cat, string lbl, float x, float w)[]
+            {
+                (SpawnPickerCategory.Monsters, "MONSTERS", -270f, 160f),
+                (SpawnPickerCategory.Environments, "ENVIRONMENTS", -92f, 172f),
+                (SpawnPickerCategory.Leaders, "COMMANDER SPIRITS", 96f, 184f),
+                (SpawnPickerCategory.Covenants, "COVENANTS", 276f, 152f),
+            };
+            foreach (var item in cats)
+            {
+                var captured = item.cat;
+                var cb = GameBootstrapper.CreateBeveledButton(
+                    card.transform, $"BtnSpawnCat_{item.cat}", item.lbl,
+                    new Color(0.14f, 0.20f, 0.30f, 0.98f), Color.white,
+                    new Vector2(item.x, 238f), new Vector2(item.w, 30f), 11,
+                    () =>
+                    {
+                        spawnCategory = captured;
+                        RefreshSpawnTargetButtons();
+                        PopulateSpawnMonsterList();
+                    });
+                spawnCatBtnImages[captured] = cb.GetComponent<Image>();
+            }
+
+            // Row B (y = +198): Side Selector (Ally vs Enemy) + Slot Selector (Auto, 1..6)
+            var bAlly = GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnSpawnSideAlly", "TARGET: ALLY SIDE",
+                new Color(0.14f, 0.44f, 0.28f, 0.98f), Color.white,
+                new Vector2(-290f, 198f), new Vector2(180f, 30f), 11,
+                () => { spawnTargetPlayerSide = true; RefreshSpawnTargetButtons(); });
+            spawnSideAllyImg = bAlly.GetComponent<Image>();
+
+            var bEnemy = GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnSpawnSideEnemy", "TARGET: ENEMY SIDE",
+                new Color(0.58f, 0.18f, 0.20f, 0.98f), Color.white,
+                new Vector2(-98f, 198f), new Vector2(184f, 30f), 11,
+                () => { spawnTargetPlayerSide = false; RefreshSpawnTargetButtons(); });
+            spawnSideEnemyImg = bEnemy.GetComponent<Image>();
+
+            string[] slotLabels = { "AUTO", "S1", "S2", "S3", "S4", "S5", "S6" };
+            for (int i = 0; i < 7; i++)
+            {
+                int slotVal = i - 1;
+                var sb = GameBootstrapper.CreateBeveledButton(
+                    card.transform, $"BtnSpawnSlot_{i}", slotLabels[i],
+                    new Color(0.16f, 0.22f, 0.34f, 0.98f), Color.white,
+                    new Vector2(38f + i * 50f, 198f), new Vector2(46f, 30f), 10,
+                    () => { spawnTargetSlot = slotVal; RefreshSpawnTargetButtons(); });
+                spawnSlotBtnImages[i] = sb.GetComponent<Image>();
+            }
+
+            // Row C1 (y = +158): Monster Quick Dummy Presets Row
+            spawnPresetsRow = new GameObject("SpawnPresetsRow");
+            spawnPresetsRow.transform.SetParent(card.transform, false);
+            var prRect = spawnPresetsRow.AddComponent<RectTransform>();
+            prRect.anchorMin = new Vector2(0.5f, 0.5f);
+            prRect.anchorMax = new Vector2(0.5f, 0.5f);
+            prRect.anchoredPosition = new Vector2(0f, 158f);
+            prRect.sizeDelta = new Vector2(800f, 30f);
+
+            GameBootstrapper.CreateBeveledButton(spawnPresetsRow.transform, "PresetTank", "Tank (8/75)",
+                new Color(0.20f, 0.30f, 0.44f, 0.98f), Color.white, new Vector2(-300f, 0f), new Vector2(140f, 28f), 10,
+                () => SpawnPresetDummy("Tank Dummy", 8, 75, false));
+            GameBootstrapper.CreateBeveledButton(spawnPresetsRow.transform, "PresetStriker", "Striker (24/35)",
+                new Color(0.44f, 0.22f, 0.20f, 0.98f), Color.white, new Vector2(-150f, 0f), new Vector2(140f, 28f), 10,
+                () => SpawnPresetDummy("Striker Dummy", 24, 35, false));
+            GameBootstrapper.CreateBeveledButton(spawnPresetsRow.transform, "PresetBarrier", "Barrier (0/70)",
+                new Color(0.18f, 0.38f, 0.36f, 0.98f), Color.white, new Vector2(0f, 0f), new Vector2(140f, 28f), 10,
+                () => SpawnPresetDummy("Barrier Dummy", 0, 70, true));
+            GameBootstrapper.CreateBeveledButton(spawnPresetsRow.transform, "PresetWeak", "Low HP (6/12)",
+                new Color(0.36f, 0.28f, 0.16f, 0.98f), Color.white, new Vector2(150f, 0f), new Vector2(140f, 28f), 10,
+                () => SpawnPresetDummy("Low HP Dummy", 6, 12, false));
+            GameBootstrapper.CreateBeveledButton(spawnPresetsRow.transform, "BtnClearTargetSlot", "CLEAR SIDE SLOTS",
+                new Color(0.46f, 0.16f, 0.18f, 0.98f), Color.white, new Vector2(304f, 0f), new Vector2(146f, 28f), 10,
+                () =>
+                {
+                    var gm = GameManager.Instance;
+                    var owner = spawnTargetPlayerSide ? gm?.humanPlayer : gm?.aiPlayer;
+                    if (owner == null) return;
+                    if (spawnTargetSlot >= 0 && spawnTargetSlot < owner.slots.Length)
+                        owner.slots[spawnTargetSlot]?.ClearSlot();
+                    else
+                        for (int s = 0; s < owner.slots.Length; s++) owner.slots[s]?.ClearSlot();
+                    BattleUIManager.Instance?.UpdateUI();
+                });
+
+            // Row C2 (y = +158): Environment Level & Clear Controls Row
+            spawnEnvControlsRow = new GameObject("SpawnEnvControlsRow");
+            spawnEnvControlsRow.transform.SetParent(card.transform, false);
+            var envRect = spawnEnvControlsRow.AddComponent<RectTransform>();
+            envRect.anchorMin = new Vector2(0.5f, 0.5f);
+            envRect.anchorMax = new Vector2(0.5f, 0.5f);
+            envRect.anchoredPosition = new Vector2(0f, 158f);
+            envRect.sizeDelta = new Vector2(800f, 30f);
+
+            for (int lvl = 1; lvl <= 3; lvl++)
+            {
+                int capturedLvl = lvl;
+                var lb = GameBootstrapper.CreateBeveledButton(
+                    spawnEnvControlsRow.transform, $"BtnEnvLvl_{lvl}", $"SET ARENA LV {lvl}",
+                    new Color(0.18f, 0.34f, 0.52f, 0.98f), Color.white,
+                    new Vector2(-340f + lvl * 136f, 0f), new Vector2(126f, 28f), 10,
+                    () =>
+                    {
+                        spawnEnvLevel = capturedLvl;
+                        var gm = GameManager.Instance;
+                        if (gm != null && gm.activeEnvironment != null)
+                            gm.SimulatorSetEnvironment(gm.activeEnvironment, spawnEnvLevel);
+                        RefreshSpawnTargetButtons();
+                    });
+                spawnEnvLevelBtnImages[lvl - 1] = lb.GetComponent<Image>();
+            }
+            GameBootstrapper.CreateBeveledButton(
+                spawnEnvControlsRow.transform, "BtnClearActiveEnv", "CLEAR SHARED ENV",
+                new Color(0.48f, 0.18f, 0.18f, 0.98f), Color.white,
+                new Vector2(246f, 0f), new Vector2(170f, 28f), 10,
+                () => GameManager.Instance?.SimulatorSetEnvironment(null, 0));
+
+            // Row D (y = +116): Search Input + Match Count + Close
+            spawnSearchInput = CreateInputField(card.transform, "SpawnSearchInput", "Filter by #ID, Name, Element, Tribe, or Effect...",
+                new Vector2(-120f, 116f), new Vector2(520f, 32f), 12, false);
+            spawnSearchInput.onValueChanged.AddListener(_ => PopulateSpawnMonsterList());
+
+            spawnCountStatusText = GameBootstrapper.CreateText(
+                card.transform, "SpawnCountStatus", "0 shown", 11,
+                new Color(0.75f, 0.88f, 0.98f), TextAnchor.MiddleCenter,
+                new Vector2(204f, 116f), new Vector2(114f, 30f));
+
+            GameBootstrapper.CreateBeveledButton(card.transform, "BtnSpawnClose", "CLOSE",
+                new Color(0.42f, 0.16f, 0.18f, 0.98f), Color.white, new Vector2(328f, 116f), new Vector2(110f, 32f), 11,
+                () => spawnModalRoot.SetActive(false));
+
+            // Scrollable List
+            var scrollObj = GameBootstrapper.CreatePanel(
+                card.transform, "SpawnScrollRect",
+                new Color(0.04f, 0.05f, 0.09f, 0.96f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -96f), new Vector2(786f, 376f));
+            var sr = scrollObj.AddComponent<ScrollRect>();
+            sr.horizontal = false;
+            sr.vertical = true;
+            sr.scrollSensitivity = 32f;
+
+            var viewport = GameBootstrapper.CreatePanel(scrollObj.transform, "Viewport", new Color(0, 0, 0, 0.01f),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            viewport.AddComponent<RectMask2D>();
+            sr.viewport = viewport.GetComponent<RectTransform>();
+
+            var content = new GameObject("Content");
+            content.transform.SetParent(viewport.transform, false);
+            var cRect = content.AddComponent<RectTransform>();
+            cRect.anchorMin = new Vector2(0f, 1f);
+            cRect.anchorMax = new Vector2(1f, 1f);
+            cRect.pivot = new Vector2(0.5f, 1f);
+            cRect.sizeDelta = new Vector2(0f, 0f);
+            var vlg = content.AddComponent<VerticalLayoutGroup>();
+            vlg.spacing = 4f;
+            vlg.padding = new RectOffset(8, 8, 8, 8);
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = false;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+            var csf = content.AddComponent<ContentSizeFitter>();
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            sr.content = cRect;
+            spawnListContent = content.transform;
+
+            spawnModalRoot.SetActive(false);
+        }
+
+        private void OpenSpawnPickerModal()
+        {
+            if (spawnModalRoot == null) return;
+            RefreshSpawnTargetButtons();
+            PopulateSpawnMonsterList();
+            spawnModalRoot.SetActive(true);
+            spawnModalRoot.transform.SetAsLastSibling();
+        }
+
+        private void SpawnPresetDummy(string label, int atk, int def, bool isBarrier)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null) return;
+            var owner = spawnTargetPlayerSide ? gm.humanPlayer : gm.aiPlayer;
+            int slot = spawnTargetSlot;
+            if (slot < 0)
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    if (owner.slots[i] != null && !owner.slots[i].IsOccupied) { slot = i; break; }
+                }
+            }
+            if (slot < 0) slot = 0;
+            var d = gm.CreateSimulatorDummyCard(label, atk, def, isBarrier);
+            SpawnDummyDirectly(spawnTargetPlayerSide, d, slot);
+            BattleUIManager.Instance?.LogCombatMessage($"🧪 [SIM] Spawned preset [{label}] ({atk}/{def}) on {(spawnTargetPlayerSide ? "ALLY" : "ENEMY")} Slot {slot + 1}.");
+            BattleUIManager.Instance?.UpdateUI();
+        }
+
+        private void PopulateSpawnMonsterList()
+        {
+            if (spawnListContent == null) return;
+            for (int i = spawnListContent.childCount - 1; i >= 0; i--)
+            {
+                Destroy(spawnListContent.GetChild(i).gameObject);
+            }
+
+            if (spawnCategory == SpawnPickerCategory.Leaders || spawnCategory == SpawnPickerCategory.Covenants)
+            {
+                string clearLbl = spawnCategory == SpawnPickerCategory.Leaders
+                    ? $"[CLEAR] Remove {(spawnTargetPlayerSide ? "ALLY" : "ENEMY")} Commander Spirit"
+                    : $"[CLEAR] Remove {(spawnTargetPlayerSide ? "ALLY" : "ENEMY")} Covenant";
+                var clrBtn = GameBootstrapper.CreateBeveledButton(
+                    spawnListContent, "SpawnItem_ClearSlot", clearLbl,
+                    new Color(0.36f, 0.14f, 0.16f, 0.98f), new Color(1f, 0.88f, 0.88f),
+                    Vector2.zero, new Vector2(750f, 30f), 11,
+                    () =>
+                    {
+                        if (spawnCategory == SpawnPickerCategory.Leaders)
+                            GameManager.Instance?.SimulatorEquipLeader(spawnTargetPlayerSide, null);
+                        else
+                            GameManager.Instance?.SimulatorEquipCovenant(spawnTargetPlayerSide, null);
+                    });
+                var cle = clrBtn.gameObject.AddComponent<LayoutElement>();
+                cle.preferredHeight = 30f;
+                cle.minHeight = 30f;
+            }
+
+            CardType targetType = spawnCategory switch
+            {
+                SpawnPickerCategory.Environments => CardType.Environment,
+                SpawnPickerCategory.Leaders => CardType.Leader,
+                SpawnPickerCategory.Covenants => CardType.Covenant,
+                _ => CardType.Monster
+            };
+
+            string q = spawnSearchInput != null ? spawnSearchInput.text.Trim().ToLowerInvariant() : "";
+            int totalMatches = 0;
+            int shown = 0;
+            const int MaxVisibleRows = 250;
+
+            foreach (var c in orderedCatalog)
+            {
+                if (c == null || c.cardType != targetType) continue;
+                if (!string.IsNullOrEmpty(q))
+                {
+                    bool idMatch = c.id.ToString().Contains(q);
+                    bool nameMatch = !string.IsNullOrEmpty(c.name) && c.name.ToLowerInvariant().Contains(q);
+                    bool elemMatch = !string.IsNullOrEmpty(c.element) && c.element.ToLowerInvariant().Contains(q);
+                    bool tribeMatch = !string.IsNullOrEmpty(c.tribe) && c.tribe.ToLowerInvariant().Contains(q);
+                    bool descMatch = !string.IsNullOrEmpty(c.description) && c.description.ToLowerInvariant().Contains(q);
+                    if (!idMatch && !nameMatch && !elemMatch && !tribeMatch && !descMatch) continue;
+                }
+
+                totalMatches++;
+                if (shown >= MaxVisibleRows) continue;
+
+                var captured = c;
+                string label;
+                if (targetType == CardType.Monster)
+                {
+                    label = $"#{c.id}  {c.name}  |  {c.element} {c.tribe}  |  Cost {c.cost}  •  ATK {c.atk} / DEF {c.def}";
+                }
+                else
+                {
+                    string briefDesc = string.IsNullOrEmpty(c.description) ? "" : c.description.Replace("\n", " ");
+                    if (briefDesc.Length > 52) briefDesc = briefDesc.Substring(0, 52) + "...";
+                    label = $"#{c.id}  {c.name}  |  {c.element} {c.cardType}  |  {briefDesc}";
+                }
+
+                var rowBtn = GameBootstrapper.CreateBeveledButton(
+                    spawnListContent, $"SpawnItem_{c.id}", label,
+                    new Color(0.10f, 0.14f, 0.22f, 0.98f), new Color(0.92f, 0.96f, 1f),
+                    Vector2.zero, new Vector2(750f, 30f), 11,
+                    () =>
+                    {
+                        var gm = GameManager.Instance;
+                        if (gm == null) return;
+                        if (captured.cardType == CardType.Monster)
+                            gm.SimulatorSpawnMonster(spawnTargetPlayerSide, captured, spawnTargetSlot);
+                        else if (captured.cardType == CardType.Environment)
+                            gm.SimulatorSetEnvironment(captured, spawnEnvLevel);
+                        else if (captured.cardType == CardType.Leader)
+                            gm.SimulatorEquipLeader(spawnTargetPlayerSide, captured);
+                        else if (captured.cardType == CardType.Covenant)
+                            gm.SimulatorEquipCovenant(spawnTargetPlayerSide, captured);
+                    });
+                var le = rowBtn.gameObject.AddComponent<LayoutElement>();
+                le.preferredHeight = 30f;
+                le.minHeight = 30f;
+                var txt = rowBtn.GetComponentInChildren<Text>();
+                if (txt != null) txt.alignment = TextAnchor.MiddleLeft;
+
+                shown++;
+            }
+
+            if (spawnCountStatusText != null)
+            {
+                spawnCountStatusText.text = totalMatches > shown ? $"{shown}/{totalMatches} shown" : $"{totalMatches} match{(totalMatches == 1 ? "" : "es")}";
+            }
+        }
+
+        // =========================================================================
+        // UI REFRESH HELPERS
+        // =========================================================================
+        private void RefreshTopBarUI()
+        {
+            int okCnt = 0;
+            int bugCnt = 0;
+            foreach (var kv in qaRecords)
+            {
+                if (kv.Value.status == "approved") okCnt++;
+                else if (kv.Value.status == "issue") bugCnt++;
+            }
+
+            if (progressText != null)
+            {
+                int pos = filteredQueue.Count > 0 ? (currentIndex + 1) : 0;
+                progressText.text = $"Queue {pos}/{filteredQueue.Count}  |  OK: {okCnt}  •  Issues: {bugCnt}";
+            }
+
+            if (activeFocusCard != null)
+            {
+                if (currentCardTitleText != null)
+                {
+                    currentCardTitleText.text = $"#{activeFocusCard.id}  {activeFocusCard.name}  ({activeFocusCard.cardType} • {activeFocusCard.cost} Mana)";
+                }
+                if (currentCardStatusText != null)
+                {
+                    if (qaRecords.TryGetValue(activeFocusCard.id, out var rec))
+                    {
+                        if (rec.status == "approved")
+                        {
+                            currentCardStatusText.text = "STATUS: APPROVED (OK)";
+                            currentCardStatusText.color = new Color(0.30f, 0.94f, 0.56f);
+                        }
+                        else
+                        {
+                            string brief = string.IsNullOrEmpty(rec.note) ? string.Join(", ", rec.tags) : rec.note;
+                            if (brief.Length > 34) brief = brief.Substring(0, 34) + "...";
+                            currentCardStatusText.text = $"STATUS: ISSUE ({brief})";
+                            currentCardStatusText.color = new Color(1f, 0.42f, 0.42f);
+                        }
+                    }
+                    else
+                    {
+                        currentCardStatusText.text = "STATUS: UNREVIEWED — Play card then Approve or Report";
+                        currentCardStatusText.color = new Color(0.76f, 0.84f, 0.96f);
+                    }
+                }
+            }
+            else
+            {
+                if (currentCardTitleText != null) currentCardTitleText.text = "No cards in current filter";
+                if (currentCardStatusText != null) currentCardStatusText.text = "Switch filter tab above";
+            }
+
+            if (enemyAtkToggleText != null && GameManager.Instance != null)
+            {
+                enemyAtkToggleText.text = GameManager.Instance.simulatorEnemyAttacks ? "ENEMY ATK: ON" : "ENEMY ATK: OFF";
+            }
+        }
+
+        private void UpdateFilterButtonHighlights()
+        {
+            foreach (var kv in filterBtnImages)
+            {
+                if (kv.Value == null) continue;
+                bool active = kv.Key == activeFilter;
+                kv.Value.color = active
+                    ? new Color(0.18f, 0.46f, 0.78f, 1f)
+                    : (kv.Key == SimFilter.IssuesOnly
+                        ? new Color(0.36f, 0.14f, 0.16f, 0.96f)
+                        : new Color(0.12f, 0.18f, 0.28f, 0.96f));
+            }
+        }
+
+        private void RefreshIssueTagButtonColors()
+        {
+            foreach (var kv in tagBtnImages)
+            {
+                if (kv.Value == null) continue;
+                kv.Value.color = selectedIssueTags.Contains(kv.Key)
+                    ? new Color(0.76f, 0.22f, 0.22f, 1f)
+                    : new Color(0.14f, 0.18f, 0.28f, 0.98f);
+            }
+        }
+
+        private void RefreshSpawnTargetButtons()
+        {
+            foreach (var kv in spawnCatBtnImages)
+            {
+                if (kv.Value == null) continue;
+                kv.Value.color = kv.Key == spawnCategory
+                    ? new Color(0.22f, 0.50f, 0.82f, 1f)
+                    : new Color(0.14f, 0.20f, 0.30f, 0.96f);
+            }
+
+            if (spawnPresetsRow != null) spawnPresetsRow.SetActive(spawnCategory == SpawnPickerCategory.Monsters);
+            if (spawnEnvControlsRow != null) spawnEnvControlsRow.SetActive(spawnCategory == SpawnPickerCategory.Environments);
+
+            for (int i = 0; i < spawnEnvLevelBtnImages.Length; i++)
+            {
+                if (spawnEnvLevelBtnImages[i] == null) continue;
+                bool activeLvl = (i + 1) == spawnEnvLevel;
+                spawnEnvLevelBtnImages[i].color = activeLvl
+                    ? new Color(0.18f, 0.58f, 0.36f, 1f)
+                    : new Color(0.14f, 0.24f, 0.36f, 0.95f);
+            }
+
+            if (spawnSideAllyImg != null)
+                spawnSideAllyImg.color = spawnTargetPlayerSide ? new Color(0.14f, 0.56f, 0.30f, 1f) : new Color(0.14f, 0.20f, 0.28f, 0.95f);
+            if (spawnSideEnemyImg != null)
+                spawnSideEnemyImg.color = !spawnTargetPlayerSide ? new Color(0.68f, 0.18f, 0.20f, 1f) : new Color(0.14f, 0.20f, 0.28f, 0.95f);
+
+            for (int i = 0; i < spawnSlotBtnImages.Length; i++)
+            {
+                if (spawnSlotBtnImages[i] == null) continue;
+                bool active = (i - 1) == spawnTargetSlot;
+                spawnSlotBtnImages[i].color = active
+                    ? new Color(0.22f, 0.52f, 0.84f, 1f)
+                    : new Color(0.14f, 0.20f, 0.30f, 0.95f);
+            }
+        }
+
+        private void BuildDebuffModal(Transform root)
+        {
+            debuffModalRoot = GameBootstrapper.CreatePanel(
+                root, "SimulatorDebuffModalBackdrop",
+                new Color(0f, 0f, 0f, 0.72f),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+
+            var card = GameBootstrapper.CreateOrnatePanel(
+                debuffModalRoot.transform, "DebuffModalCard",
+                new Color(0.06f, 0.08f, 0.14f, 0.99f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(680f, 430f));
+            var outl = card.AddComponent<Outline>();
+            outl.effectColor = new Color(0.92f, 0.36f, 0.58f, 0.95f);
+            outl.effectDistance = new Vector2(2f, 2f);
+
+            var hdr = GameBootstrapper.CreateText(
+                card.transform, "DebuffHeader", "APPLY NEGATIVE STATUS EFFECTS TO BOARD CARDS", 15,
+                new Color(0.96f, 0.88f, 0.62f), TextAnchor.MiddleCenter,
+                new Vector2(0f, 182f), new Vector2(640f, 28f));
+            hdr.fontStyle = FontStyle.Bold;
+
+            // Side Selector (Default: MY CARDS / ALLY)
+            var bAlly = GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnDebuffSideAlly", "TARGET: MY CARDS (ALLY)",
+                new Color(0.14f, 0.56f, 0.30f, 1f), Color.white,
+                new Vector2(-150f, 138f), new Vector2(250f, 32f), 11,
+                () => { debuffTargetPlayerSide = true; RefreshDebuffTargetButtons(); });
+            debuffSideAllyImg = bAlly.GetComponent<Image>();
+
+            var bEnemy = GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnDebuffSideEnemy", "TARGET: ENEMY CARDS",
+                new Color(0.14f, 0.20f, 0.28f, 0.95f), Color.white,
+                new Vector2(150f, 138f), new Vector2(250f, 32f), 11,
+                () => { debuffTargetPlayerSide = false; RefreshDebuffTargetButtons(); });
+            debuffSideEnemyImg = bEnemy.GetComponent<Image>();
+
+            // Slot Selector (ALL, S1..S6)
+            string[] slotLabels = { "ALL", "S1", "S2", "S3", "S4", "S5", "S6" };
+            for (int i = 0; i < 7; i++)
+            {
+                int slotVal = i - 1;
+                var sb = GameBootstrapper.CreateBeveledButton(
+                    card.transform, $"BtnDebuffSlot_{i}", slotLabels[i],
+                    new Color(0.16f, 0.22f, 0.34f, 0.98f), Color.white,
+                    new Vector2(-216f + i * 72f, 94f), new Vector2(64f, 30f), 11,
+                    () => { debuffTargetSlot = slotVal; RefreshDebuffTargetButtons(); });
+                debuffSlotBtnImages[i] = sb.GetComponent<Image>();
+            }
+
+            // 7 Negative Status Effect Buttons
+            var debuffs = new (string kind, string label, Color bg, Vector2 pos)[]
+            {
+                ("burn",    "+6 BURN (DoT)",        new Color(0.76f, 0.22f, 0.08f, 0.98f), new Vector2(-210f, 34f)),
+                ("poison",  "+5 POISON (DoT)",      new Color(0.10f, 0.54f, 0.20f, 0.98f), new Vector2(0f,    34f)),
+                ("bleed",   "+4 BLEED (DoT)",       new Color(0.68f, 0.10f, 0.18f, 0.98f), new Vector2(210f,  34f)),
+                ("freeze",  "FROZEN (2T)",          new Color(0.12f, 0.48f, 0.72f, 0.98f), new Vector2(-210f, -18f)),
+                ("silence", "SILENCED (2T)",        new Color(0.46f, 0.16f, 0.68f, 0.98f), new Vector2(0f,    -18f)),
+                ("root",    "ROOTED (2T)",          new Color(0.32f, 0.50f, 0.16f, 0.98f), new Vector2(210f,  -18f)),
+                ("weaken",  "WEAKENED (-30% ATK)",  new Color(0.62f, 0.18f, 0.38f, 0.98f), new Vector2(-110f, -70f)),
+            };
+
+            foreach (var d in debuffs)
+            {
+                string k = d.kind;
+                GameBootstrapper.CreateBeveledButton(
+                    card.transform, $"BtnApply_{k}", d.label,
+                    d.bg, Color.white,
+                    d.pos, new Vector2(194f, 38f), 11,
+                    () => GameManager.Instance?.SimulatorApplyStatusEffect(debuffTargetPlayerSide, debuffTargetSlot, k));
+            }
+
+            // Apply ALL 7 + Cleanse All + Close
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnApplyAll7", "APPLY ALL 7 DEBUFFS",
+                new Color(0.58f, 0.14f, 0.42f, 0.98f), Color.white,
+                new Vector2(110f, -70f), new Vector2(204f, 38f), 11,
+                () => GameManager.Instance?.SimulatorApplyStatusEffect(debuffTargetPlayerSide, debuffTargetSlot, "all7"));
+
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnCleanseTarget", "CLEANSE ALL DEBUFFS",
+                new Color(0.12f, 0.48f, 0.38f, 0.98f), Color.white,
+                new Vector2(-110f, -138f), new Vector2(220f, 38f), 11,
+                () => GameManager.Instance?.SimulatorApplyStatusEffect(debuffTargetPlayerSide, debuffTargetSlot, "cleanse"));
+
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnDebuffClose", "CLOSE",
+                new Color(0.36f, 0.16f, 0.18f, 0.98f), Color.white,
+                new Vector2(150f, -138f), new Vector2(160f, 38f), 12,
+                () => debuffModalRoot.SetActive(false));
+
+            debuffModalRoot.SetActive(false);
+        }
+
+        private void OpenDebuffModal()
+        {
+            if (debuffModalRoot == null) return;
+            RefreshDebuffTargetButtons();
+            debuffModalRoot.SetActive(true);
+            debuffModalRoot.transform.SetAsLastSibling();
+        }
+
+        private void RefreshDebuffTargetButtons()
+        {
+            if (debuffSideAllyImg != null)
+                debuffSideAllyImg.color = debuffTargetPlayerSide ? new Color(0.14f, 0.56f, 0.30f, 1f) : new Color(0.14f, 0.20f, 0.28f, 0.95f);
+            if (debuffSideEnemyImg != null)
+                debuffSideEnemyImg.color = !debuffTargetPlayerSide ? new Color(0.68f, 0.18f, 0.20f, 1f) : new Color(0.14f, 0.20f, 0.28f, 0.95f);
+
+            for (int i = 0; i < debuffSlotBtnImages.Length; i++)
+            {
+                if (debuffSlotBtnImages[i] == null) continue;
+                bool active = (i - 1) == debuffTargetSlot;
+                debuffSlotBtnImages[i].color = active
+                    ? new Color(0.72f, 0.24f, 0.48f, 1f)
+                    : new Color(0.14f, 0.20f, 0.30f, 0.95f);
+            }
+        }
+
+        private Button CreateSmallCornerButton(
+            Transform parent, string name, string label, Color bg, Color fg,
+            Vector2 pos, Vector2 size, int fontSize, UnityEngine.Events.UnityAction onClick)
+        {
+            var go = GameBootstrapper.CreatePanel(parent, name, bg,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, size);
+            var outl = go.AddComponent<Outline>();
+            outl.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            var btn = go.AddComponent<Button>();
+            btn.onClick.AddListener(onClick);
+            var txt = GameBootstrapper.CreateText(go.transform, "Lbl", label, fontSize, fg, TextAnchor.MiddleCenter, Vector2.zero, size);
+            txt.fontStyle = FontStyle.Bold;
+            txt.raycastTarget = false;
+            return btn;
+        }
+
+        private InputField CreateInputField(Transform parent, string name, string placeholder, Vector2 pos, Vector2 size, int fontSize, bool multiLine)
+        {
+            var go = GameBootstrapper.CreatePanel(parent, name, new Color(0.03f, 0.04f, 0.08f, 1f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, size);
+            var outl = go.AddComponent<Outline>();
+            outl.effectColor = new Color(0.32f, 0.48f, 0.72f, 0.9f);
+
+            var phObj = new GameObject("Placeholder");
+            phObj.transform.SetParent(go.transform, false);
+            var phRect = phObj.AddComponent<RectTransform>();
+            phRect.anchorMin = Vector2.zero;
+            phRect.anchorMax = Vector2.one;
+            phRect.offsetMin = new Vector2(8f, 6f);
+            phRect.offsetMax = new Vector2(-8f, -6f);
+            var phTxt = phObj.AddComponent<Text>();
+            phTxt.font = dynamicUiFont != null ? dynamicUiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            phTxt.fontSize = fontSize;
+            phTxt.fontStyle = FontStyle.Italic;
+            phTxt.color = new Color(0.55f, 0.62f, 0.72f, 0.75f);
+            phTxt.alignment = multiLine ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            phTxt.text = placeholder;
+
+            var txtObj = new GameObject("Text");
+            txtObj.transform.SetParent(go.transform, false);
+            var txtRect = txtObj.AddComponent<RectTransform>();
+            txtRect.anchorMin = Vector2.zero;
+            txtRect.anchorMax = Vector2.one;
+            txtRect.offsetMin = new Vector2(8f, 6f);
+            txtRect.offsetMax = new Vector2(-8f, -6f);
+            var mainTxt = txtObj.AddComponent<Text>();
+            mainTxt.font = dynamicUiFont != null ? dynamicUiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            mainTxt.fontSize = fontSize;
+            mainTxt.color = Color.white;
+            mainTxt.supportRichText = false;
+            mainTxt.alignment = multiLine ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            mainTxt.horizontalOverflow = multiLine ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow;
+            mainTxt.verticalOverflow = multiLine ? VerticalWrapMode.Truncate : VerticalWrapMode.Truncate;
+
+            var input = go.AddComponent<InputField>();
+            input.textComponent = mainTxt;
+            input.placeholder = phTxt;
+            input.lineType = multiLine ? InputField.LineType.MultiLineNewline : InputField.LineType.SingleLine;
+            return input;
+        }
+    }
+}
