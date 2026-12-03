@@ -1,17 +1,16 @@
 # -*- coding: utf-8 -*-
 """
-Arena_Lab_V2 — Unified Direct Python Launcher Hub (Tkinter GUI).
-Double-click this .py file directly in Windows File Explorer (no .bat needed!):
-  - Automatically switches into the local .\venv Python environment
-  - Launches Arena_Trainer.py (42-Model CPU Trainer)
-  - Launches Arena_Analytics.py (Offline Balance & Deck Viewer)
-  - Reconnects Drive Y: & syncs code/models/logs between Main PC and PC #2 over LAN in pure Python
+Arena Lab V3 — Unified Direct Python Launcher Hub (Tkinter GUI, 100% English).
+Double-click this .py file directly in Windows File Explorer:
+  - Launches Arena_Trainer.py (V3 Master Fighter + Frozen-Master 42-Deck League)
+  - Launches Arena_Analytics.py (V3 13-Pillar Analytics + Master/Ladder Dashboard)
+  - Syncs latest V3 code to PC #2 over LAN safely (never overwrites PC #2 checkpoints)
 """
 
 from __future__ import annotations
 
+import json
 import os
-import shutil
 import subprocess
 import sys
 import threading
@@ -24,10 +23,7 @@ if ROOT_DIR not in sys.path:
 
 from engine.venv_bootstrap import ensure_venv, find_venv_python
 
-ensure_venv(__file__, require_torch=True)
-
-from engine.ai_brain import get_warm_start_info
-from trainer.stats_store import StatsStore
+ensure_venv(__file__, require_torch=False)
 
 BG_DARK = "#12151C"
 BG_PANEL = "#1B202B"
@@ -40,33 +36,42 @@ ACCENT_GOLD = "#F59E0B"
 ACCENT_PURPLE = "#8B5CF6"
 
 
+def _read_json(path: str) -> dict:
+    try:
+        if os.path.isfile(path):
+            with open(path, "r", encoding="utf-8") as f:
+                d = json.load(f)
+            if isinstance(d, dict):
+                return d
+    except Exception:
+        pass
+    return {}
+
+
 class ArenaLabHubApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
-        self.root.title("Arena Lab V2 — Main Control Hub")
-        self.root.geometry("620x470")
+        self.root.title("Arena Lab V3 — Main Control Hub")
+        self.root.geometry("640x430")
         self.root.resizable(False, False)
         self.root.configure(bg=BG_DARK)
 
-        self.store = StatsStore()
-        self.host_ip_var = tk.StringVar(value="192.168.1.2")
-        self.status_var = tk.StringVar(value="Loading status...")
-        self.ws_var = tk.StringVar(value="Warm-Start Base: Checking...")
+        self.status_var = tk.StringVar(value="Loading Arena Lab V3 status...")
+        self.pc2_var = tk.StringVar(value="PC #2 Share: Checking...")
         self.sync_var = tk.StringVar(value="Ready.")
 
         self._build_ui()
         self._refresh_status()
 
     def _build_ui(self) -> None:
-        # Banner
         hdr = tk.Frame(self.root, bg=BG_PANEL, padx=20, pady=16)
         hdr.pack(fill="x", padx=14, pady=(14, 8))
         tk.Label(
-            hdr, text="ARENA LAB V2 — CONTROL HUB",
+            hdr, text="ARENA LAB V3 — CONTROL HUB",
             bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 16, "bold"),
         ).pack(anchor="w")
         tk.Label(
-            hdr, text="42 Independent AI Models (incl. Blitz_42) | 1,470 Cards | Mandatory Fair League",
+            hdr, text="Universal Master Fighter (123 Actions) | 5-Tier Ladder | Frozen-Master 42-Deck League",
             bg=BG_PANEL, fg=FG_MUTED, font=("Segoe UI", 9),
         ).pack(anchor="w", pady=(2, 8))
         tk.Label(
@@ -74,58 +79,48 @@ class ArenaLabHubApp:
             bg=BG_INPUT, fg=FG_TEXT, font=("Consolas", 9), padx=10, pady=5, anchor="w",
         ).pack(fill="x")
         tk.Label(
-            hdr, textvariable=self.ws_var,
+            hdr, textvariable=self.pc2_var,
             bg=BG_PANEL, fg=ACCENT_GOLD, font=("Segoe UI", 9, "bold"), anchor="w",
         ).pack(fill="x", pady=(6, 0))
 
-        # Main Launch Buttons
         body = tk.Frame(self.root, bg=BG_DARK, padx=14, pady=6)
         body.pack(fill="x")
 
         tk.Button(
             body,
-            text="OPEN AI TRAINER  (42 Models • PC #2 Remote + Fair League)",
+            text="OPEN V3 TRAINER  (Master Fighter P2 • 42-Deck League P3 • Unity Export P4)",
             command=self._launch_trainer,
             bg=ACCENT_GREEN, fg="#0B1215", activebackground="#059669",
-            font=("Segoe UI", 11, "bold"), relief="flat", pady=14, cursor="hand2",
+            font=("Segoe UI", 10, "bold"), relief="flat", pady=14, cursor="hand2",
         ).pack(fill="x", pady=(4, 8))
 
         tk.Button(
             body,
-            text="OPEN ANALYTICS & BALANCE VIEWER  (Decks • ELO • OP/Weak Cards)",
+            text="OPEN V3 ANALYTICS & BALANCE VIEWER  (18 Tabs • Master Funnel • 42 Decks)",
             command=self._launch_analytics,
             bg=ACCENT_BLUE, fg="#FFFFFF", activebackground="#2563EB",
-            font=("Segoe UI", 11, "bold"), relief="flat", pady=14, cursor="hand2",
+            font=("Segoe UI", 10, "bold"), relief="flat", pady=14, cursor="hand2",
         ).pack(fill="x", pady=(0, 8))
 
-        # LAN Sync Panel
         sync_box = tk.Frame(self.root, bg=BG_PANEL, padx=16, pady=12)
         sync_box.pack(fill="x", padx=14, pady=6)
-
         row1 = tk.Frame(sync_box, bg=BG_PANEL)
         row1.pack(fill="x")
         tk.Label(
-            row1, text="LAN Sync Host IP:", bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 9, "bold")
+            row1, text="Dual-PC LAN Sync (Safe — Protects Checkpoints):",
+            bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 9, "bold"),
         ).pack(side="left")
-        tk.Entry(
-            row1, textvariable=self.host_ip_var, width=15,
-            bg=BG_INPUT, fg=FG_TEXT, insertbackground=FG_TEXT,
-            font=("Consolas", 10), relief="flat", justify="center",
-        ).pack(side="left", padx=8)
-
         self.btn_sync = tk.Button(
-            row1, text="Connect Y: & Sync Code -> PC #2", command=self._sync_lan,
+            row1, text="Sync Code -> PC #2 (Y:\\)", command=self._sync_lan,
             bg=ACCENT_PURPLE, fg="#FFFFFF", activebackground="#7C3AED",
             font=("Segoe UI", 9, "bold"), relief="flat", padx=12, pady=5, cursor="hand2",
         )
         self.btn_sync.pack(side="right")
-
         tk.Label(
             sync_box, textvariable=self.sync_var, bg=BG_PANEL, fg=FG_MUTED,
             font=("Segoe UI", 8), anchor="w",
         ).pack(fill="x", pady=(6, 0))
 
-        # Footer
         foot = tk.Frame(self.root, bg=BG_DARK, padx=14, pady=4)
         foot.pack(fill="x")
         tk.Button(
@@ -141,81 +136,50 @@ class ArenaLabHubApp:
         return find_venv_python(ROOT_DIR, prefer_windowless=False) or sys.executable
 
     def _launch_trainer(self) -> None:
-        script = os.path.join(ROOT_DIR, "Arena_Trainer.py")
-        subprocess.Popen([self._python_exe(), script])
-        self.sync_var.set("Launched Arena_Trainer.py")
+        subprocess.Popen([self._python_exe(), os.path.join(ROOT_DIR, "Arena_Trainer.py")])
+        self.sync_var.set("Launched Arena_Trainer.py (Arena Lab V3)")
 
     def _launch_analytics(self) -> None:
-        script = os.path.join(ROOT_DIR, "Arena_Analytics.py")
-        subprocess.Popen([self._python_exe(), script])
-        self.sync_var.set("Launched Arena_Analytics.py")
+        args = [self._python_exe(), os.path.join(ROOT_DIR, "Arena_Analytics.py")]
+        if os.path.isdir(r"Y:\logs") or os.path.isdir(r"Y:\benchmarks"):
+            args.extend(["--remote", r"Y:\\", "--auto-refresh"])
+        subprocess.Popen(args)
+        self.sync_var.set("Launched Arena_Analytics.py (Arena Lab V3)")
 
     def _refresh_status(self) -> None:
-        self.store.reload()
-        total_m = sum(r["matches"] for r in self.store.roster.values()) // 2
-        trained = sum(1 for r in self.store.roster.values() if r["matches"] > 0)
-        cards_seen = sum(1 for v in self.store.card_stats.values() if v.get("drafted", 0) > 0)
-        self.status_var.set(f"Matches: {total_m}  |  Trained Models: {trained}/{len(self.store.roster)}  |  Cards Tested: {cards_seen}/1470")
-        self.ws_var.set("Mode: Mandatory 42-Model Fair League (Warm-Start DISABLED)")
+        pc2_ok = os.path.isdir(r"Y:\benchmarks") or os.path.isdir(r"Y:\logs")
+        base = r"Y:\\" if pc2_ok else ROOT_DIR
+        tstate = _read_json(os.path.join(base, "benchmarks", "master_fighter_v3", "trainer_state.json"))
+        bal = _read_json(os.path.join(base, "logs", "v3_deck_league", "balance_report_v3.json"))
+        cyc = int(tstate.get("cycle", 0))
+        prom = int(tstate.get("promotions", 0))
+        gen = int(bal.get("generation", 0))
+        settled = int(bal.get("settled_count", 0))
+        where = "PC #2 (Y:\\)" if pc2_ok else "Local"
+        self.status_var.set(f"[{where}] Master V3: Cycle {cyc} (Promoted {prom}) | P3 Decks: Gen {gen} ({settled}/42 Settled)")
+        self.pc2_var.set("PC #2 LAN Share (Y:\\): CONNECTED" if pc2_ok else "PC #2 LAN Share (Y:\\): Not Connected (Local Mode)")
 
     def _sync_lan(self) -> None:
-        ip = self.host_ip_var.get().strip()
-        if not ip:
+        sync_bat = os.path.join(ROOT_DIR, "LAN_Setup", "4_Sync_Code_To_PC2.bat")
+        if not os.path.isfile(sync_bat):
+            messagebox.showerror("Missing Script", f"Not found: {sync_bat}")
             return
-        dest_root = rf"\\{ip}\Arena_Lab_V2"
-        if not os.path.isdir(dest_root):
-            messagebox.showerror(
-                "LAN Share Unreachable",
-                f"Cannot access {dest_root}\n\nOpen {dest_root} in File Explorer once first (User: ArenaLAN / Pass: Arena2026).",
-            )
-            return
-        if os.path.normcase(os.path.abspath(dest_root)) == os.path.normcase(os.path.abspath(ROOT_DIR)):
-            messagebox.showinfo("Already on Host", "You are already running directly inside the shared Host folder!")
-            return
-
         self.btn_sync.configure(state="disabled")
-        self.sync_var.set(f"Syncing code, rules, models & logs to {dest_root} ...")
+        self.sync_var.set("Syncing latest V3 code to PC #2...")
 
         def _worker() -> None:
-            copied = 0
-            try:
-                for fn in os.listdir(ROOT_DIR):
-                    if fn.lower().endswith((".py", ".bat")):
-                        s_file = os.path.join(ROOT_DIR, fn)
-                        d_file = os.path.join(dest_root, fn)
-                        if os.path.isfile(s_file) and ((not os.path.exists(d_file)) or (os.path.getmtime(s_file) > os.path.getmtime(d_file) + 0.5) or (os.path.getsize(s_file) != os.path.getsize(d_file))):
-                            shutil.copy2(s_file, d_file)
-                            copied += 1
-                for sub in ("data", "engine", "trainer", "benchmarks", "tests", "LAN_Setup", "saved_models", "logs"):
-                    src_dir = os.path.join(ROOT_DIR, sub)
-                    if not os.path.isdir(src_dir):
-                        continue
-                    for dirpath, _dirnames, filenames in os.walk(src_dir):
-                        rel = os.path.relpath(dirpath, ROOT_DIR)
-                        target_dir = os.path.join(dest_root, rel)
-                        os.makedirs(target_dir, exist_ok=True)
-                        for fn in filenames:
-                            if fn.endswith(".tmp") or "__pycache__" in dirpath:
-                                continue
-                            s_file = os.path.join(dirpath, fn)
-                            d_file = os.path.join(target_dir, fn)
-                            if (not os.path.exists(d_file)) or (os.path.getmtime(s_file) > os.path.getmtime(d_file) + 0.5) or (os.path.getsize(s_file) != os.path.getsize(d_file)):
-                                shutil.copy2(s_file, d_file)
-                                copied += 1
-                self.root.after(0, lambda c=copied: self._on_sync_done(f"Synced {c} updated files to {dest_root}!", None))
-            except Exception as exc:
-                self.root.after(0, lambda e=exc: self._on_sync_done("", e))
+            proc = subprocess.run(
+                ["cmd", "/c", sync_bat],
+                cwd=ROOT_DIR,
+                capture_output=True,
+                text=True,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            ok = proc.returncode == 0
+            msg = "Code synced safely to PC #2 (checkpoints preserved)." if ok else (proc.stderr or proc.stdout)
+            self.root.after(0, lambda: (self.btn_sync.configure(state="normal"), self.sync_var.set(msg), self._refresh_status()))
 
         threading.Thread(target=_worker, daemon=True).start()
-
-    def _on_sync_done(self, msg: str, err: Exception | None) -> None:
-        self.btn_sync.configure(state="normal")
-        if err is not None:
-            self.sync_var.set(f"Sync error: {err}")
-            messagebox.showerror("LAN Sync Error", str(err))
-        else:
-            self.sync_var.set(msg)
-            messagebox.showinfo("LAN Sync Complete", msg)
 
 
 def main() -> None:

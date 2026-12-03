@@ -38,8 +38,100 @@ from .card_model import (
 # === Fixed RL Interface Dimensions ===
 AETHER_DRAW_COST = 2
 AETHER_DRAW_ACTION = 62
-ACTION_DIM = 63   # 0: EndTurn, 1..7: Sacrifice h, 8..49: Play h at slot s, 50..61: Active slot s skill k, 62: Aether Draw (2 Mana, 1x/turn)
-OBS_DIM = 220     # 160 core state features + 60 raw passive/active/status indicator lights (18 ally + 42 enemy)
+ACTION_DIM = 63   # Legacy V2: 0: EndTurn, 1..7: Sacrifice h, 8..49: Play h@s, 50..61: Active (s,k), 62: Aether Draw
+OBS_DIM = 220     # Legacy V2 flat observation vector
+
+# === Arena Lab V3 Explicit-Target Action Space (123 Actions) ===
+#   0      : EndTurn (Combat + End Turn)
+#   1..7   : Sacrifice hand card h (0..6) for +1 Permanent Aether
+#   8..49  : Play hand card h (0..6) on target/board slot s (0..5) -> 8 + h*6 + s
+#   50..121: Active skill (caster slot s in 0..5, skill k in 0..1, target slot t in 0..5)
+#            -> 50 + (s*2 + k)*6 + t
+#   122    : Aether Well Draw (2 Mana, 1x/turn)
+AETHER_DRAW_ACTION_V3 = 122
+ACTION_DIM_V3 = 123
+
+# Exact static target-side mapping for all 38 V2/V3 Active Skill kinds
+# (100% parity with Unity CombatSystem.GetV2OpTargetMode: 10 SingleEnemy, 8 SingleAlly, 20 None)
+ACTIVE_TARGET_SIDE: Dict[str, str] = {
+    # 10 SingleEnemy kinds (target = enemy slot 0..5)
+    "dmg_single": "enemy",
+    "cleave_enemy": "enemy",
+    "recall_enemy": "enemy",
+    "mind_control_temp": "enemy",
+    "devour_3": "enemy",
+    "pull_hook": "enemy",
+    "shifting_curse": "enemy",
+    "flip_enemy_stats": "enemy",
+    "mirror_enemy_exact": "enemy",
+    "betray_commander": "enemy",
+    # 8 SingleAlly kinds (target = ally slot 0..5)
+    "buff_ally": "ally",
+    "double_skill_1t": "ally",
+    "grant_double_strike": "ally",
+    "recall_ally": "ally",
+    "sac_ally_draw2": "ally",
+    "sac_ally_aether": "ally",
+    "reposition_ally": "ally",
+    "ally_atk_to_def": "ally",
+    # 20 Non-Targeted / Global kinds (target = t=0 only)
+    "absorb_ally_atk": "none",
+    "aoe_ally": "none",
+    "aoe_enemy": "none",
+    "buff_center": "none",
+    "copy_enemy_hand": "none",
+    "def_to_atk": "none",
+    "detonate_dots": "none",
+    "discard_hand_2aether": "none",
+    "discard_hand_mana": "none",
+    "discount_hand_spells": "none",
+    "dmg_face_aether": "none",
+    "dmg_leader": "none",
+    "drain_enemy_mana": "none",
+    "gain_temp_mana": "none",
+    "grave_to_hand": "none",
+    "heal_leader": "none",
+    "relocate_self": "none",
+    "revive_board": "none",
+    "spawn_token": "none",
+    "warrior_call": "none",
+}
+
+
+def get_active_target_side(kind: str) -> str:
+    """Returns deterministic target side ('enemy', 'ally', or 'none') for any Active Skill kind."""
+    return ACTIVE_TARGET_SIDE.get(str(kind or ""), "none")
+
+
+def get_spell_target_side(spell_ops: Optional[Dict[str, Any]]) -> str:
+    """
+    Returns deterministic target side ('enemy', 'ally', 'empty_enemy', or 'none')
+    for all 46 V2/V3 Spell kinds (100% parity with Unity cards_10000.json after stat_flip Ally alignment).
+    """
+    if not spell_ops:
+        return "enemy"
+    sk = str(spell_ops.get("kind", "dmg_single") or "dmg_single")
+    if sk == "spy_plant_spell":
+        return "empty_enemy"
+    if sk == "melt_enemy_def":
+        return "none" if spell_ops.get("aoe") else "enemy"
+    if sk == "def_slam":
+        return "none" if spell_ops.get("center_aoe") else "enemy"
+    if sk == "recall_spell":
+        return "enemy" if spell_ops.get("enemy") else "ally"
+    if sk == "clone_board":
+        return "enemy" if spell_ops.get("from_enemy") else "ally"
+    if sk in (
+        "dmg_single", "execute_enemy", "polymorph", "pull_hook_spell",
+        "mind_control", "shifting_curse", "cleave_enemy",
+    ):
+        return "enemy"
+    if sk in (
+        "buff_ally", "stat_flip", "grant_double_strike", "double_skill_1t",
+        "trigger_lb", "swap_lanes", "swap_atk_enemy",
+    ):
+        return "ally"
+    return "none"
 
 
 class BattleEngine:
@@ -737,34 +829,79 @@ class BattleEngine:
                 elif c.type == "spell":
                     if ban_spells:
                         continue
-                    sk = c.spell_ops["kind"] if c.spell_ops else "dmg_single"
+                    sop = c.spell_ops or {}
+                    sk = sop.get("kind", "dmg_single")
                     if cov and cov.get("ban_face_spell") and sk == "dmg_leader":
                         continue
-                    if sk in ("clone_board", "doppelganger_spell", "spawn_tokens", "revive_board"):
+                    s_side = get_spell_target_side(sop)
+                    cost_cap = int(sop.get("cap", 99) or 99)
+                    if sk in ("doppelganger_spell", "spawn_tokens", "revive_board"):
                         if b_cnt >= b_lim:
                             continue
-                        if sk == "revive_board" and not p.graveyard:
+                        if sk == "revive_board":
+                            if cov and cov.get("ban_self_revive"):
+                                continue
+                            has_rev = self._has_eligible_grave_card(p.graveyard, cost_cap, allow_spells=False)
+                            if not has_rev and sop.get("from_enemy"):
+                                has_rev = self._has_eligible_grave_card(opp.graveyard, cost_cap, allow_spells=False)
+                            if not has_rev:
+                                continue
+                        elif sk == "doppelganger_spell":
+                            if not any(
+                                not eu.stealth and not eu.is_spy and eu.mana <= cost_cap
+                                for eu in opp.board_units()
+                            ):
+                                continue
+                        mask[base] = True
+                    elif sk == "grave_to_hand":
+                        if len(p.hand) >= p.hand_limit():
+                            continue
+                        if not self._has_eligible_grave_card(p.graveyard, cost_cap, allow_spells=True):
                             continue
                         mask[base] = True
-                    elif sk in ("dmg_single", "execute_enemy", "polymorph", "pull_hook_spell", "mind_control",
-                              "shifting_curse", "cleave_enemy", "melt_enemy_def"):
+                    elif sk == "clone_board":
+                        if b_cnt >= b_lim:
+                            continue
+                        if s_side == "enemy":
+                            for slot in range(BOARD_SLOTS):
+                                u = opp.board[slot]
+                                if u is not None and not u.stealth and not u.is_spy and u.mana <= cost_cap:
+                                    mask[base + slot] = True
+                        else:
+                            for slot in range(BOARD_SLOTS):
+                                u = p.board[slot]
+                                if u is not None and not u.is_spy and u.mana <= cost_cap:
+                                    mask[base + slot] = True
+                    elif s_side == "enemy":
                         any_t = False
                         for slot in range(BOARD_SLOTS):
                             u = opp.board[slot]
-                            if u is not None and not u.stealth and not u.spell_immune:
-                                mask[base + slot] = True
-                                any_t = True
-                        if not any_t and sk in ("dmg_single", "cleave_enemy"):
-                            if opp.board_count() > 0:
-                                mask[base] = True
-                    elif sk in ("buff_ally", "stat_flip", "grant_double_strike", "double_skill_1t", "trigger_lb", "swap_lanes"):
-                        for slot in range(BOARD_SLOTS):
-                            u = p.board[slot]
-                            if u is not None:
-                                if sk == "stat_flip" and (u.is_barrier or u.atk_locked):
+                            if u is not None and not u.stealth and not u.is_spy and not u.spell_immune:
+                                if cost_cap < 99 and u.mana > cost_cap:
+                                    continue
+                                if sk == "mind_control" and b_cnt >= b_lim:
                                     continue
                                 mask[base + slot] = True
-                    elif sk == "spy_plant_spell":
+                                any_t = True
+                        if not any_t and sk in ("dmg_single", "cleave_enemy", "def_slam"):
+                            if opp.board_count() > 0 or sk == "def_slam":
+                                if sk != "def_slam" or p.board_count() > 0:
+                                    mask[base] = True
+                    elif s_side == "ally":
+                        for slot in range(BOARD_SLOTS):
+                            u = p.board[slot]
+                            if u is not None and not u.is_spy:
+                                if sk in ("stat_flip", "swap_atk_enemy") and (u.is_barrier or u.atk_locked):
+                                    continue
+                                if sk == "recall_spell" and cost_cap < 99 and u.mana > cost_cap:
+                                    continue
+                                if sk == "swap_atk_enemy" and not any(
+                                    not eu.is_barrier and not eu.is_spy and not eu.atk_locked and not eu.spell_immune and not eu.stealth
+                                    for eu in opp.board_units()
+                                ):
+                                    continue
+                                mask[base + slot] = True
+                    elif s_side == "empty_enemy":
                         empties = opp.empty_slots()
                         if empties:
                             for slot in empties:
@@ -790,7 +927,7 @@ class BattleEngine:
                 if sc <= avail_mana:
                     ak = op.get("kind", "")
                     if ak == "devour_3":
-                        if not self._find_devour_target(s, u):
+                        if not self._find_devour_target(s, u, max_cost=int(op.get("max_cost", 3) or 3)):
                             continue
                     elif ak == "absorb_ally_atk":
                         if u.atk_locked or not any(
@@ -863,16 +1000,30 @@ class BattleEngine:
                         if p.board_count() >= p.board_limit():
                             continue
                     elif ak == "revive_board":
-                        if p.board_count() >= p.board_limit() or not p.graveyard:
+                        if (
+                            (cov and cov.get("ban_self_revive"))
+                            or p.board_count() >= p.board_limit()
+                            or not self._has_eligible_grave_card(p.graveyard, int(op.get("cap", 99) or 99), allow_spells=False)
+                        ):
                             continue
                     elif ak in ("cleave_enemy", "pull_hook", "aoe_enemy"):
                         if opp.board_count() <= 0:
                             continue
                     elif ak == "mind_control_temp":
-                        if opp.board_count() <= 0 or p.board_count() >= p.board_limit():
+                        mc_cap = int(op.get("cap", 99) or 99)
+                        if (
+                            p.board_count() >= p.board_limit()
+                            or not any(
+                                not eu.stealth and not eu.is_spy and eu.mana <= mc_cap
+                                for eu in opp.board_units()
+                            )
+                        ):
                             continue
                     elif ak == "grave_to_hand":
-                        if not p.graveyard or len(p.hand) >= p.hand_limit():
+                        if (
+                            len(p.hand) >= p.hand_limit()
+                            or not self._has_eligible_grave_card(p.graveyard, int(op.get("cap", 99) or 99), allow_spells=True)
+                        ):
                             continue
                     elif ak == "copy_enemy_hand":
                         if not opp.hand or len(p.hand) >= p.hand_limit():
@@ -894,6 +1045,155 @@ class BattleEngine:
             mask[AETHER_DRAW_ACTION] = True
 
         return mask
+
+    def _valid_active_target_slots(self, side: int, caster_slot: int, op: Dict[str, Any]) -> List[int]:
+        """Returns exact legal target slots (0..5) for an Active Skill in V3 123-action space."""
+        p = self.players[side]
+        opp = self.players[1 - side]
+        u = p.board[caster_slot]
+        if u is None:
+            return []
+        ak = str(op.get("kind", "dmg_single") or "dmg_single")
+        t_side = get_active_target_side(ak)
+        if t_side == "none":
+            return [0]
+
+        if t_side == "enemy":
+            slots: List[int] = []
+            if ak == "devour_3":
+                max_c = int(op.get("max_cost", 3) or 3)
+                for ts in range(BOARD_SLOTS):
+                    eu = opp.board[ts]
+                    if eu is not None and not eu.stealth and not eu.spell_immune and not eu.is_spy and eu.mana <= max_c:
+                        slots.append(ts)
+            elif ak == "flip_enemy_stats":
+                for ts in range(BOARD_SLOTS):
+                    eu = opp.board[ts]
+                    if eu is not None and not eu.is_barrier and not eu.is_spy and not eu.atk_locked and not eu.spell_immune and not eu.stealth:
+                        slots.append(ts)
+            elif ak == "mirror_enemy_exact":
+                for ts in range(BOARD_SLOTS):
+                    eu = opp.board[ts]
+                    if eu is not None and not eu.is_barrier and not eu.is_spy and not eu.stealth:
+                        slots.append(ts)
+            elif ak == "betray_commander":
+                for ts in range(BOARD_SLOTS):
+                    eu = opp.board[ts]
+                    if eu is not None and not eu.is_barrier and not eu.is_spy and not eu.spell_immune and not eu.stealth and self._effective_atk(1 - side, eu) > 0:
+                        slots.append(ts)
+            elif ak in ("mind_control_temp", "recall_enemy"):
+                cap_v = int(op.get("cap", 99) or 99)
+                for ts in range(BOARD_SLOTS):
+                    eu = opp.board[ts]
+                    if eu is not None and not eu.stealth and not eu.is_spy and eu.mana <= cap_v:
+                        slots.append(ts)
+            elif ak in ("cleave_enemy", "pull_hook", "shifting_curse"):
+                for ts in range(BOARD_SLOTS):
+                    eu = opp.board[ts]
+                    if eu is not None and not eu.stealth and not eu.is_spy:
+                        if ak == "pull_hook" and eu.spell_immune:
+                            continue
+                        slots.append(ts)
+            else:
+                # dmg_single: target any visible enemy unit, OR t=0 fallback to strike enemy commander face
+                for ts in range(BOARD_SLOTS):
+                    eu = opp.board[ts]
+                    if eu is not None and not eu.stealth and not eu.is_spy:
+                        slots.append(ts)
+                if not slots:
+                    slots = [0]
+            return slots
+
+        # t_side == "ally"
+        slots = []
+        if ak == "reposition_ally":
+            for ts in range(BOARD_SLOTS):
+                au = p.board[ts]
+                if au is not None and au is not u and au.rooted <= 0 and not (self.env_id == 5 and au.element != 5):
+                    slots.append(ts)
+        elif ak in ("sac_ally_aether", "sac_ally_draw2", "recall_ally"):
+            for ts in range(BOARD_SLOTS):
+                au = p.board[ts]
+                if au is not None and au is not u and not au.is_spy:
+                    slots.append(ts)
+        elif ak == "ally_atk_to_def":
+            for ts in range(BOARD_SLOTS):
+                au = p.board[ts]
+                if au is not None and au is not u and not au.is_barrier and not au.is_spy and not au.atk_locked and au.atk > 0:
+                    slots.append(ts)
+        elif ak == "double_skill_1t":
+            for ts in range(BOARD_SLOTS):
+                au = p.board[ts]
+                if au is not None and not au.is_barrier and not au.is_spy:
+                    slots.append(ts)
+            if not slots:
+                slots = [caster_slot]
+        elif ak == "grant_double_strike":
+            for ts in range(BOARD_SLOTS):
+                au = p.board[ts]
+                if au is not None and not au.is_barrier and not au.is_spy:
+                    slots.append(ts)
+            if not slots:
+                slots = [caster_slot]
+        else:
+            # buff_ally: any occupied ally slot (including self)
+            for ts in range(BOARD_SLOTS):
+                au = p.board[ts]
+                if au is not None and not au.is_spy:
+                    slots.append(ts)
+        return slots
+
+    def get_legal_mask_v3(self, side: Optional[int] = None) -> np.ndarray:
+        """
+        Returns V3 123-action boolean legal mask:
+          0      : EndTurn
+          1..7   : Sacrifice hand card h
+          8..49  : Play hand card h at target/board slot s
+          50..121: Active skill (caster slot s, skill k, explicit target slot t)
+          122    : Aether Well Draw
+        """
+        s = self.active if side is None else side
+        v2_mask = self.get_legal_mask(s)
+        mask = np.zeros(ACTION_DIM_V3, dtype=bool)
+        mask[:50] = v2_mask[:50]
+        mask[AETHER_DRAW_ACTION_V3] = v2_mask[AETHER_DRAW_ACTION]
+
+        p = self.players[s]
+        for slot in range(BOARD_SLOTS):
+            u = p.board[slot]
+            if u is None:
+                continue
+            for k in range(min(2, len(u.actives))):
+                if not v2_mask[50 + slot * 2 + k]:
+                    continue
+                op = u.actives[k]
+                valid_targets = self._valid_active_target_slots(s, slot, op)
+                base_idx = 50 + (slot * 2 + k) * BOARD_SLOTS
+                for ts in valid_targets:
+                    mask[base_idx + ts] = True
+
+        return mask
+
+    def step_v3(self, action: int) -> bool:
+        """Executes one V3 123-space action for `self.active`. Returns True if match ended."""
+        if self.done:
+            return True
+        action = int(action)
+        if 0 <= action <= 49:
+            return self.step(action)
+        if action == AETHER_DRAW_ACTION_V3:
+            return self.step(AETHER_DRAW_ACTION)
+        if 50 <= action < AETHER_DRAW_ACTION_V3:
+            s = self.active
+            self.actions_this_turn += 1
+            rel = action - 50
+            sk_flat = rel // BOARD_SLOTS
+            target_slot = rel % BOARD_SLOTS
+            slot = sk_flat // 2
+            k = sk_flat % 2
+            self._use_active_skill(s, slot, k, target_slot=target_slot)
+            return self.done
+        return self.done
 
     def step(self, action: int) -> bool:
         """Executes one action for `self.active`. Returns True if match ended."""
@@ -1744,7 +2044,7 @@ class BattleEngine:
     # ------------------------------------------------------------------
     # Active Skills (Monster Slots 0..5, Skill 0..1)
     # ------------------------------------------------------------------
-    def _use_active_skill(self, side: int, slot: int, skill_idx: int) -> None:
+    def _use_active_skill(self, side: int, slot: int, skill_idx: int, target_slot: int = -1) -> None:
         p = self.players[side]
         opp = self.players[1 - side]
         u = p.board[slot]
@@ -1765,13 +2065,26 @@ class BattleEngine:
         # Strict Execution Precondition Guards:
         if k in ("spawn_token", "warrior_call") and p.board_count() >= p.board_limit():
             return
-        if k == "revive_board" and (p.board_count() >= p.board_limit() or not p.graveyard):
+        if k == "revive_board" and (
+            (cov and cov.get("ban_self_revive"))
+            or p.board_count() >= p.board_limit()
+            or not self._has_eligible_grave_card(p.graveyard, int(op.get("cap", 99) or 99), allow_spells=False)
+        ):
             return
         if k in ("cleave_enemy", "pull_hook", "aoe_enemy") and opp.board_count() <= 0:
             return
-        if k == "mind_control_temp" and (opp.board_count() <= 0 or p.board_count() >= p.board_limit()):
+        if k == "mind_control_temp" and (
+            p.board_count() >= p.board_limit()
+            or not any(
+                not eu.stealth and not eu.is_spy and eu.mana <= int(op.get("cap", 99) or 99)
+                for eu in opp.board_units()
+            )
+        ):
             return
-        if k == "grave_to_hand" and (not p.graveyard or len(p.hand) >= p.hand_limit()):
+        if k == "grave_to_hand" and (
+            len(p.hand) >= p.hand_limit()
+            or not self._has_eligible_grave_card(p.graveyard, int(op.get("cap", 99) or 99), allow_spells=True)
+        ):
             return
         if k == "copy_enemy_hand" and (not opp.hand or len(p.hand) >= p.hand_limit()):
             return
@@ -1868,7 +2181,8 @@ class BattleEngine:
         if k == "warrior_call":
             self._exec_warrior_call(side, op)
         elif k == "devour_3":
-            target_info = self._find_devour_target(side, u)
+            max_c = int(op.get("max_cost", 3) or 3)
+            target_info = self._find_devour_target(side, u, max_cost=max_c, target_slot=target_slot)
             if target_info is not None:
                 t_side, t_unit = target_info
                 pct = int(op.get("pct", 50))
@@ -1877,15 +2191,16 @@ class BattleEngine:
                 self._destroy_unit(t_side, t_unit, killer_side=side)
                 u.apply_perm_buff(g_atk, g_def)
         elif k == "pull_hook":
-            self._exec_pull_hook(side, u.slot, dmg=v1 + bonus)
+            self._exec_pull_hook(side, u.slot, dmg=v1 + bonus, victim_slot=target_slot)
         elif k == "shifting_curse":
-            t = self._best_enemy_unit(side)
+            t = self._pick_enemy_target(side, target_slot) if target_slot >= 0 else self._best_enemy_unit(side)
             if t:
                 t.shifting_curse_dmg = max(t.shifting_curse_dmg, v1 + bonus)
                 t.shifting_curse_enemy_only = bool(op.get("enemy_only", True))
                 p.telemetry.disruptions_applied += 1
         elif k == "mind_control_temp":
-            t = self._best_enemy_unit(side, max_mana=int(op.get("cap", 99)))
+            mc_cap = int(op.get("cap", 99) or 99)
+            t = self._pick_enemy_target(side, target_slot, max_mana=mc_cap) if target_slot >= 0 else self._best_enemy_unit(side, max_mana=mc_cap)
             empties = p.empty_slots()
             if t and empties and p.board_count() < p.board_limit():
                 opp.board[t.slot] = None
@@ -1899,15 +2214,19 @@ class BattleEngine:
                 p.telemetry.disruptions_applied += 1
                 p.telemetry.clones_made += 1
         elif k == "double_skill_1t":
-            ally = self._best_ally_unit(side, exclude=u, non_barrier=True) or u
+            ally = self._pick_ally_target(side, target_slot, non_barrier=True) if target_slot >= 0 else (self._best_ally_unit(side, exclude=u, non_barrier=True) or u)
+            if ally is None:
+                ally = u
             ally.double_skill_1t = True
             p.skill_bonus_temp += max(0, v1)
         elif k == "grant_double_strike":
-            ally = self._best_ally_unit(side, non_barrier=True) or u
+            ally = self._pick_ally_target(side, target_slot, non_barrier=True) if target_slot >= 0 else (self._best_ally_unit(side, non_barrier=True) or u)
+            if ally is None:
+                ally = u
             ally.double_strike_temp = True
             ally.apply_temp_buff(v1, 0)
         elif k == "recall_ally":
-            ally = self._best_ally_unit(side, exclude=u)
+            ally = self._pick_ally_target(side, target_slot, exclude=u) if target_slot >= 0 else self._best_ally_unit(side, exclude=u)
             if ally:
                 if self._recall_unit(side, ally, source_side=side):
                     if v1 > 0:
@@ -1915,7 +2234,8 @@ class BattleEngine:
                     if op.get("mana", 0) > 0:
                         p.temp_mana += int(op["mana"])
         elif k == "recall_enemy":
-            t = self._best_enemy_unit(side, max_mana=int(op.get("cap", 99)))
+            rc_cap = int(op.get("cap", 99) or 99)
+            t = self._pick_enemy_target(side, target_slot, max_mana=rc_cap) if target_slot >= 0 else self._best_enemy_unit(side, max_mana=rc_cap)
             if t:
                 if v1 > 0:
                     self._damage_unit(1 - side, t, v1 + bonus, source_side=side)
@@ -1937,7 +2257,7 @@ class BattleEngine:
             if op.get("cleanse"):
                 u.cleanse()
         elif k == "cleave_enemy":
-            t = self._best_enemy_unit(side)
+            t = self._pick_enemy_target(side, target_slot) if target_slot >= 0 else self._best_enemy_unit(side)
             if t:
                 dmg = max(1, v1 + bonus)
                 fx = op.get("fx", "")
@@ -1970,7 +2290,9 @@ class BattleEngine:
             if op.get("hp", 0) > 0:
                 p.heal_hp(int(op["hp"]) + bonus)
         elif k == "buff_ally":
-            au = self._best_ally_unit(side) or u
+            au = self._pick_ally_target(side, target_slot) if target_slot >= 0 else (self._best_ally_unit(side) or u)
+            if au is None:
+                au = u
             au.apply_perm_buff(int(op.get("atk", 0)), int(op.get("deff", 0)) + (bonus if op.get("deff", 0) > 0 else 0))
             if op.get("cleanse"):
                 au.cleanse()
@@ -2071,13 +2393,20 @@ class BattleEngine:
                         u.max_def = max(u.deff, u.max_def - gained_a)
         elif k == "flip_enemy_stats":
             p.telemetry.mf_new15_uses += 1
-            cands = [
-                eu for eu in opp.board_units()
-                if not eu.is_barrier and not eu.is_spy and not eu.atk_locked and not eu.spell_immune and not eu.stealth
-            ]
-            if cands:
-                cands.sort(key=lambda eu: (abs(eu.atk - eu.deff) + eu.atk, eu.deff), reverse=True)
-                t = cands[0]
+            t = None
+            if 0 <= target_slot < BOARD_SLOTS:
+                cand_t = opp.board[target_slot]
+                if cand_t is not None and not cand_t.is_barrier and not cand_t.is_spy and not cand_t.atk_locked and not cand_t.spell_immune and not cand_t.stealth:
+                    t = cand_t
+            if t is None:
+                cands = [
+                    eu for eu in opp.board_units()
+                    if not eu.is_barrier and not eu.is_spy and not eu.atk_locked and not eu.spell_immune and not eu.stealth
+                ]
+                if cands:
+                    cands.sort(key=lambda eu: (abs(eu.atk - eu.deff) + eu.atk, eu.deff), reverse=True)
+                    t = cands[0]
+            if t is not None:
                 old_a, old_d = max(0, t.atk), max(1, t.deff)
                 t.atk = old_d
                 t.deff = max(1, old_a)
@@ -2085,10 +2414,14 @@ class BattleEngine:
                 p.telemetry.disruptions_applied += 1
         elif k == "sac_ally_draw2":
             p.telemetry.mf_new15_uses += 1
-            others = [au for au in p.board_units() if au is not u]
-            if others:
-                others.sort(key=lambda au: (0 if au.is_token else 1, au.atk + au.deff))
-                self._destroy_unit(side, others[0], killer_side=side)
+            sac_u = self._pick_ally_target(side, target_slot, exclude=u) if target_slot >= 0 else None
+            if sac_u is None:
+                others = [au for au in p.board_units() if au is not u]
+                if others:
+                    others.sort(key=lambda au: (0 if au.is_token else 1, au.atk + au.deff))
+                    sac_u = others[0]
+            if sac_u is not None:
+                self._destroy_unit(side, sac_u, killer_side=side)
                 draw_cnt = max(1, v1 if v1 > 0 else 2)
                 ban_xd_s = bool(cov and cov.get("ban_self_extra_draw"))
                 if not ban_xd_s and p.no_draw_turns <= 0:
@@ -2097,10 +2430,14 @@ class BattleEngine:
                             self._draw_card(side, check_deckout=False)
         elif k == "sac_ally_aether":
             p.telemetry.mf_new15_uses += 1
-            others = [au for au in p.board_units() if au is not u]
-            if others:
-                others.sort(key=lambda au: (0 if au.is_token else 1, au.atk + au.deff))
-                self._destroy_unit(side, others[0], killer_side=side)
+            sac_u = self._pick_ally_target(side, target_slot, exclude=u) if target_slot >= 0 else None
+            if sac_u is None:
+                others = [au for au in p.board_units() if au is not u]
+                if others:
+                    others.sort(key=lambda au: (0 if au.is_token else 1, au.atk + au.deff))
+                    sac_u = others[0]
+            if sac_u is not None:
+                self._destroy_unit(side, sac_u, killer_side=side)
                 if p.max_mana < p.mana_cap():
                     p.max_mana = min(p.mana_cap(), p.max_mana + max(1, v1 if v1 > 0 else 1))
                     if p.max_mana >= min(10, p.mana_cap()) and p.telemetry.re_reach_cap_turn == 0:
@@ -2108,13 +2445,20 @@ class BattleEngine:
                 p.mana += 1
         elif k == "mirror_enemy_exact":
             p.telemetry.mf_new15_uses += 1
-            cands = [
-                eu for eu in opp.board_units()
-                if not eu.is_barrier and not eu.is_spy and not eu.stealth
-            ]
-            if cands:
-                cands.sort(key=lambda eu: (eu.atk + eu.deff, eu.mana), reverse=True)
-                src = cands[0]
+            src = None
+            if 0 <= target_slot < BOARD_SLOTS:
+                cand_m = opp.board[target_slot]
+                if cand_m is not None and not cand_m.is_barrier and not cand_m.is_spy and not cand_m.stealth:
+                    src = cand_m
+            if src is None:
+                cands = [
+                    eu for eu in opp.board_units()
+                    if not eu.is_barrier and not eu.is_spy and not eu.stealth
+                ]
+                if cands:
+                    cands.sort(key=lambda eu: (eu.atk + eu.deff, eu.mana), reverse=True)
+                    src = cands[0]
+            if src is not None:
                 u.card_id = src.card_id
                 u.name = src.name
                 u.element = src.element
@@ -2232,11 +2576,17 @@ class BattleEngine:
         elif k == "reposition_ally":
             p.telemetry.mf_new15_uses += 1
             empties = p.empty_slots()
-            movables = [au for au in p.board_units() if au is not u and au.rooted <= 0 and not (self.env_id == 5 and au.element != 5)]
-            if empties and movables:
-                # Prefer moving an ally that is not currently blocking an enemy
-                movables.sort(key=lambda au: (1 if opp.board[au.slot] is not None else 0, -(au.deff + au.atk)))
-                ally = movables[0]
+            ally = None
+            if 0 <= target_slot < BOARD_SLOTS:
+                cand_r = p.board[target_slot]
+                if cand_r is not None and cand_r is not u and cand_r.rooted <= 0 and not (self.env_id == 5 and cand_r.element != 5):
+                    ally = cand_r
+            if ally is None:
+                movables = [au for au in p.board_units() if au is not u and au.rooted <= 0 and not (self.env_id == 5 and au.element != 5)]
+                if movables:
+                    movables.sort(key=lambda au: (1 if opp.board[au.slot] is not None else 0, -(au.deff + au.atk)))
+                    ally = movables[0]
+            if empties and ally is not None:
                 opp_lanes = [sl for sl in empties if opp.board[sl] is not None]
                 if opp_lanes:
                     opp_lanes.sort(key=lambda sl: (self._effective_atk(1 - side, opp.board[sl]), opp.board[sl].deff), reverse=True)
@@ -2249,13 +2599,20 @@ class BattleEngine:
                 p.telemetry.mf_lane_moves += 1
         elif k == "ally_atk_to_def":
             p.telemetry.mf_new15_uses += 1
-            cands = [
-                au for au in p.board_units()
-                if au is not u and not au.is_barrier and not au.is_spy and not au.atk_locked and au.atk > 0
-            ]
-            if cands:
-                cands.sort(key=lambda au: (au.atk, -au.deff), reverse=True)
-                ally = cands[0]
+            ally = None
+            if 0 <= target_slot < BOARD_SLOTS:
+                cand_a = p.board[target_slot]
+                if cand_a is not None and cand_a is not u and not cand_a.is_barrier and not cand_a.is_spy and not cand_a.atk_locked and cand_a.atk > 0:
+                    ally = cand_a
+            if ally is None:
+                cands = [
+                    au for au in p.board_units()
+                    if au is not u and not au.is_barrier and not au.is_spy and not au.atk_locked and au.atk > 0
+                ]
+                if cands:
+                    cands.sort(key=lambda au: (au.atk, -au.deff), reverse=True)
+                    ally = cands[0]
+            if ally is not None:
                 gain_d = max(1, ally.atk)
                 ally.deff += gain_d
                 ally.max_def += gain_d
@@ -2267,20 +2624,27 @@ class BattleEngine:
                 ally.taunt = True
         elif k == "betray_commander":
             p.telemetry.mf_new15_uses += 1
-            cands = [
-                eu for eu in opp.board_units()
-                if not eu.is_barrier and not eu.is_spy and not eu.spell_immune and not eu.stealth and self._effective_atk(1 - side, eu) > 0
-            ]
-            if cands:
-                cands.sort(key=lambda eu: self._effective_atk(1 - side, eu), reverse=True)
-                traitor = cands[0]
+            traitor = None
+            if 0 <= target_slot < BOARD_SLOTS:
+                cand_b = opp.board[target_slot]
+                if cand_b is not None and not cand_b.is_barrier and not cand_b.is_spy and not cand_b.spell_immune and not cand_b.stealth and self._effective_atk(1 - side, cand_b) > 0:
+                    traitor = cand_b
+            if traitor is None:
+                cands = [
+                    eu for eu in opp.board_units()
+                    if not eu.is_barrier and not eu.is_spy and not eu.spell_immune and not eu.stealth and self._effective_atk(1 - side, eu) > 0
+                ]
+                if cands:
+                    cands.sort(key=lambda eu: self._effective_atk(1 - side, eu), reverse=True)
+                    traitor = cands[0]
+            if traitor is not None:
                 betray_dmg = self._effective_atk(1 - side, traitor)
                 if betray_dmg > 0:
                     self._damage_commander(1 - side, betray_dmg, source_side=side)
                     p.telemetry.disruptions_applied += 1
         else:
             # Single-target damage / status active
-            t = self._best_enemy_unit(side)
+            t = self._pick_enemy_target(side, target_slot) if target_slot >= 0 else self._best_enemy_unit(side)
             dmg = max(1, v1 + bonus)
             if t is not None:
                 dealt = self._damage_unit(1 - side, t, dmg, source_side=side)
@@ -2496,8 +2860,11 @@ class BattleEngine:
         elif k == "clone_board":
             cnt = int(op.get("cnt", 1))
             pct = int(op.get("pct", 100))
-            cap = int(op.get("cap", 99))
-            src = self._best_enemy_unit(side, max_mana=cap) if op.get("from_enemy") else self._best_ally_unit(side)
+            cap = int(op.get("cap", 99) or 99)
+            if op.get("from_enemy"):
+                src = self._pick_enemy_target(side, slot, max_mana=cap)
+            else:
+                src = self._pick_ally_target(side, slot, max_mana=cap)
             if src and src.card_id > 0:
                 for _ in range(cnt):
                     empties = p.empty_slots()
@@ -2550,14 +2917,15 @@ class BattleEngine:
                 p.temp_mana += int(op["mana"])
         elif k == "recall_spell":
             cnt = int(op.get("cnt", 1))
+            rc_cap = int(op.get("cap", 99) or 99)
             if op.get("enemy"):
-                for _ in range(cnt):
-                    t = self._best_enemy_unit(side, max_mana=int(op.get("cap", 99)))
+                for ri in range(cnt):
+                    t = self._pick_enemy_target(side, slot if ri == 0 else -1, max_mana=rc_cap)
                     if t and not t.spell_immune:
                         self._recall_unit(1 - side, t, source_side=side)
             else:
-                for _ in range(cnt):
-                    au = self._best_ally_unit(side)
+                for ri in range(cnt):
+                    au = self._pick_ally_target(side, slot if ri == 0 else -1, max_mana=rc_cap)
                     if au:
                         self._recall_unit(side, au, source_side=side)
             if op.get("hp", 0) > 0:
@@ -2882,13 +3250,13 @@ class BattleEngine:
                 au = max(p.board_units(), key=lambda u: u.deff, default=None)
                 if au:
                     dmg = min(cap_v, max(1, pct_of(au.deff, int(op.get("pct", 50))))) + sp
-                    t = self._best_enemy_unit(side)
+                    t = self._pick_enemy_target(side, slot)
                     if t and not t.spell_immune:
                         self._damage_unit(1 - side, t, dmg, source_side=side)
                     else:
                         self._damage_commander(1 - side, dmg, source_side=side)
         elif k == "swap_atk_enemy":
-            au = self._best_ally_unit(side, non_barrier=True)
+            au = self._pick_ally_target(side, slot, non_barrier=True)
             eu = self._best_enemy_unit(side)
             if au and eu and not eu.is_barrier and not eu.atk_locked and not au.atk_locked and not eu.spell_immune:
                 au.atk, eu.atk = eu.atk, au.atk
@@ -3723,12 +4091,22 @@ class BattleEngine:
         else:
             p.add_to_hand(cid, cost_mod=-int(op.get("disc", 0)))
 
-    def _exec_pull_hook(self, side: int, target_slot: int, dmg: int = 0, burn: int = 0, root: bool = False) -> None:
+    def _exec_pull_hook(
+        self, side: int, target_slot: int, dmg: int = 0, burn: int = 0, root: bool = False, victim_slot: int = -1
+    ) -> None:
         opp = self.players[1 - side]
-        flanks = [opp.board[s] for s in FLANK_SLOTS if opp.board[s] is not None and not opp.board[s].spell_immune]
-        if not flanks:
-            return
-        victim = max(flanks, key=lambda u: u.atk + u.deff)
+        victim = None
+        if 0 <= victim_slot < BOARD_SLOTS:
+            cand_v = opp.board[victim_slot]
+            if cand_v is not None and not cand_v.spell_immune and not cand_v.is_spy and not cand_v.stealth:
+                victim = cand_v
+        if victim is None:
+            flanks = [opp.board[s] for s in FLANK_SLOTS if opp.board[s] is not None and not opp.board[s].spell_immune]
+            if not flanks:
+                flanks = [eu for eu in opp.board_units() if not eu.spell_immune and not eu.is_spy and not eu.stealth]
+            if not flanks:
+                return
+            victim = max(flanks, key=lambda u: u.atk + u.deff)
         old_s = victim.slot
         dest = target_slot if (0 <= target_slot < BOARD_SLOTS) else 2
         if old_s != dest:
@@ -3823,27 +4201,64 @@ class BattleEngine:
             self.players[source_side].telemetry.disruptions_applied += 1
         return True
 
+    def _has_eligible_grave_card(self, graveyard: List[int], cap: int = 99, allow_spells: bool = False) -> bool:
+        """Checks whether `graveyard` holds at least 1 eligible non-token card with mana <= cap."""
+        cap_v = int(cap) if (cap is not None and int(cap) > 0) else 99
+        for cid in graveyard:
+            if cid <= 0 or cid >= 9000:
+                continue
+            c = self.db.get(cid)
+            if c.mana > cap_v:
+                continue
+            if c.type == "monster" or (allow_spells and c.type == "spell"):
+                return True
+        return False
+
     def _revive_from_grave(
         self, side: int, cap: int = 99, count: int = 1, haste: bool = False,
         bonus_atk: int = 0, from_enemy: bool = False
     ) -> int:
+        """
+        Revives highest-mana Monster(s) <= cap using exact Unity V2 parity:
+          - Reverse iteration (LIFO: most recent entry breaks mana ties)
+          - When from_enemy=True, searches BOTH caster graveyard AND enemy graveyard
+            (caster wins ties; enemy wins only on strictly higher mana)
+        """
         p = self.players[side]
-        src_p = self.players[1 - side] if from_enemy else p
+        opp = self.players[1 - side]
+        cap_v = int(cap) if (cap is not None and int(cap) > 0) else 99
         revived = 0
         for _ in range(count):
             empties = p.empty_slots()
             if not empties or p.board_count() >= p.board_limit():
                 break
+            best_src = None
             best_i = -1
             best_m = -1
-            for i, cid in enumerate(src_p.graveyard):
+            # 1. Search caster graveyard in LIFO order (most recent wins ties)
+            for i in range(len(p.graveyard) - 1, -1, -1):
+                cid = p.graveyard[i]
+                if cid <= 0 or cid >= 9000:
+                    continue
                 c = self.db.get(cid)
-                if c.type == "monster" and c.mana <= cap and c.mana > best_m:
+                if c.type == "monster" and c.mana <= cap_v and c.mana > best_m:
                     best_m = c.mana
                     best_i = i
-            if best_i < 0:
+                    best_src = p
+            # 2. If from_enemy=True, also search enemy graveyard in LIFO order (strictly higher mana beats caster)
+            if from_enemy:
+                for i in range(len(opp.graveyard) - 1, -1, -1):
+                    cid = opp.graveyard[i]
+                    if cid <= 0 or cid >= 9000:
+                        continue
+                    c = self.db.get(cid)
+                    if c.type == "monster" and c.mana <= cap_v and c.mana > best_m:
+                        best_m = c.mana
+                        best_i = i
+                        best_src = opp
+            if best_i < 0 or best_src is None:
                 break
-            cid = src_p.graveyard.pop(best_i)
+            cid = best_src.graveyard.pop(best_i)
             nu = self._summon_monster(side, self.db.get(cid), empties[0], is_resurrected=True)
             if nu:
                 if haste and nu.can_ever_attack():
@@ -3856,16 +4271,27 @@ class BattleEngine:
         return revived
 
     def _grave_to_hand(self, side: int, count: int = 1, disc: int = 1, cap: int = 99) -> int:
+        """
+        Recovers highest-mana Monster or Spell <= cap to hand using exact Unity V2 parity:
+          - Reverse iteration (LIFO: most recent entry breaks mana ties)
+          - Allows Monster or Spell cards (excludes tokens id <= 0 or >= 9000)
+        """
         p = self.players[side]
         got = 0
+        cap_v = int(cap) if (cap is not None and int(cap) > 0) else 99
         cov_rev = p.active_covenant_ops()
         cov_disc = int(cov_rev.get("rew_revive_disc", 0)) if cov_rev else 0
         for _ in range(count):
+            if len(p.hand) >= p.hand_limit():
+                break
             best_i = -1
             best_m = -1
-            for i, cid in enumerate(p.graveyard):
+            for i in range(len(p.graveyard) - 1, -1, -1):
+                cid = p.graveyard[i]
+                if cid <= 0 or cid >= 9000:
+                    continue
                 c = self.db.get(cid)
-                if c.type == "monster" and c.mana <= cap and c.mana > best_m:
+                if c.type in ("monster", "spell") and c.mana <= cap_v and c.mana > best_m:
                     best_m = c.mana
                     best_i = i
             if best_i < 0:
@@ -3961,32 +4387,48 @@ class BattleEngine:
         return self._best_enemy_unit(side, max_mana=max_mana)
 
     def _best_ally_unit(
-        self, side: int, exclude: Optional[MonsterUnit] = None, non_barrier: bool = False
+        self, side: int, exclude: Optional[MonsterUnit] = None, non_barrier: bool = False, max_mana: int = 99
     ) -> Optional[MonsterUnit]:
         cands = [
             u for u in self.players[side].board_units()
-            if u is not exclude and not u.is_spy and (not non_barrier or not u.is_barrier)
+            if u is not exclude and not u.is_spy and u.mana <= max_mana and (not non_barrier or not u.is_barrier)
         ]
         if not cands:
             return None
         return max(cands, key=lambda u: u.atk * 2 + u.deff)
 
-    def _find_devour_target(self, side: int, caster: MonsterUnit) -> Optional[Tuple[int, MonsterUnit]]:
-        # Prefer consuming strongest enemy monster with mana <= 3; else weakest ally <= 3 mana
+    def _pick_ally_target(
+        self, side: int, slot: int, exclude: Optional[MonsterUnit] = None, non_barrier: bool = False, max_mana: int = 99
+    ) -> Optional[MonsterUnit]:
+        p = self.players[side]
+        if 0 <= slot < BOARD_SLOTS:
+            u = p.board[slot]
+            if (
+                u is not None
+                and u is not exclude
+                and not u.is_spy
+                and u.mana <= max_mana
+                and (not non_barrier or not u.is_barrier)
+            ):
+                return u
+        return self._best_ally_unit(side, exclude=exclude, non_barrier=non_barrier, max_mana=max_mana)
+
+    def _find_devour_target(
+        self, side: int, caster: MonsterUnit, max_cost: int = 3, target_slot: int = -1
+    ) -> Optional[Tuple[int, MonsterUnit]]:
+        # Unity CombatSystem.cs:1185,2934 parity: SingleEnemy strictly (enemy monster with mana <= max_cost)
+        opp = self.players[1 - side]
+        if 0 <= target_slot < BOARD_SLOTS:
+            eu = opp.board[target_slot]
+            if eu is not None and eu.mana <= max_cost and not eu.stealth and not eu.spell_immune and not eu.is_spy:
+                return (1 - side, eu)
         opp_cands = [
-            u for u in self.players[1 - side].board_units()
-            if u.mana <= 3 and not u.stealth and not u.spell_immune and not u.is_spy
+            u for u in opp.board_units()
+            if u.mana <= max_cost and not u.stealth and not u.spell_immune and not u.is_spy
         ]
         if opp_cands:
             best_e = max(opp_cands, key=lambda u: u.atk + u.deff)
             return (1 - side, best_e)
-        ally_cands = [
-            u for u in self.players[side].board_units()
-            if u is not caster and u.mana <= 3 and not u.is_spy
-        ]
-        if ally_cands:
-            weak_a = min(ally_cands, key=lambda u: u.atk + u.deff)
-            return (side, weak_a)
         return None
 
     def _record_turn_excitement(self, side: int) -> None:

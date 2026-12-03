@@ -1,5 +1,5 @@
 @echo off
-title Arena Lab V2 - Tkinter AI Trainer GUI
+title Arena Lab V3 - Master Fighter ^& 42-Deck Trainer GUI
 pushd "%~dp0"
 
 :: Auto-heal Drive Y: (PC #2 LAN Share) silently so Trainer sees PC #2 immediately after reboot

@@ -1,5 +1,5 @@
 @echo off
-title Arena Lab V2 - Sync Latest Code ^& 40-Card Rules to PC #2
+title Arena Lab V3 - Sync Latest Code ^& Cards to PC #2 (Checkpoint-Safe)
 setlocal
 
 pushd "%~dp0.."
@@ -11,14 +11,15 @@ if not exist "Y:\logs" (
     exit /b 1
 )
 
-echo Syncing latest Arena_Lab_V2 code, rules, cards ^& benchmarks to Y:\ ...
+echo Syncing latest Arena Lab V3 code, rules, cards ^& immutable benchmarks to Y:\ ...
+echo (Trained checkpoints in Y:\benchmarks\master_fighter_v3* and difficulty_ladder are PROTECTED!)
 robocopy "%cd%\data" "Y:\data" /E /R:2 /W:1 >nul
 robocopy "%cd%\engine" "Y:\engine" /E /R:2 /W:1 >nul
 robocopy "%cd%\trainer" "Y:\trainer" /E /R:2 /W:1 >nul
-robocopy "%cd%\benchmarks" "Y:\benchmarks" /E /R:2 /W:1 >nul
+robocopy "%cd%\benchmarks" "Y:\benchmarks" /E /XD "master_fighter_v3" "master_fighter_v3_frozen" "difficulty_ladder" /R:2 /W:1 >nul
 robocopy "%cd%\tests" "Y:\tests" /E /R:2 /W:1 >nul
 robocopy "%cd%\LAN_Setup" "Y:\LAN_Setup" /E /R:2 /W:1 >nul
-robocopy "%cd%" "Y:\\" *.py *.bat /R:2 /W:1 >nul
-echo [OK] Code, 40-card rules, and card data synced to PC #2 ^(Y:\^).
+robocopy "%cd%" "Y:\\" *.py *.bat *.txt /R:2 /W:1 >nul
+echo [OK] Arena Lab V3 code, rules, cards ^& guide synced safely to PC #2 ^(Y:\^).
 popd
 exit /b 0

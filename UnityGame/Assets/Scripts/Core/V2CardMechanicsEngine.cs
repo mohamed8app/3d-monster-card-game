@@ -2312,7 +2312,7 @@ namespace MonsterCardGame.Core
                     }
                     else
                     {
-                        var sfs = PickAllySlot(caster, targetSlotIdx) ?? PickEnemySlot(target, targetSlotIdx);
+                        var sfs = PickAllySlot(caster, targetSlotIdx);
                         if (sfs != null && sfs.IsOccupied && sfs.currentMonster != null &&
                             !sfs.currentMonster.IsBarrier && !sfs.currentMonster.IsAllAttack)
                         {

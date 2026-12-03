@@ -1,0 +1,137 @@
+{
+  "env_fire|env_water": {
+    "a": "env_fire",
+    "b": "env_water",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  },
+  "env_fire|free_01": {
+    "a": "env_fire",
+    "b": "free_01",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  },
+  "env_fire|style_bastion": {
+    "a": "env_fire",
+    "b": "style_bastion",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  },
+  "env_fire|style_reaper": {
+    "a": "env_fire",
+    "b": "style_reaper",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  },
+  "env_fire|tribe_insects": {
+    "a": "env_fire",
+    "b": "tribe_insects",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  },
+  "env_water|free_01": {
+    "a": "env_water",
+    "b": "free_01",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  },
+  "env_water|style_bastion": {
+    "a": "env_water",
+    "b": "style_bastion",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  },
+  "env_water|style_reaper": {
+    "a": "env_water",
+    "b": "style_reaper",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  },
+  "env_water|tribe_insects": {
+    "a": "env_water",
+    "b": "tribe_insects",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  },
+  "free_01|style_bastion": {
+    "a": "free_01",
+    "b": "style_bastion",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  },
+  "free_01|style_reaper": {
+    "a": "free_01",
+    "b": "style_reaper",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  },
+  "free_01|tribe_insects": {
+    "a": "free_01",
+    "b": "tribe_insects",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  },
+  "style_bastion|style_reaper": {
+    "a": "style_bastion",
+    "b": "style_reaper",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  },
+  "style_bastion|tribe_insects": {
+    "a": "style_bastion",
+    "b": "tribe_insects",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  },
+  "style_reaper|tribe_insects": {
+    "a": "style_reaper",
+    "b": "tribe_insects",
+    "m": 2,
+    "wa": 0,
+    "wb": 0,
+    "d": 2,
+    "turns": 90
+  }
+}

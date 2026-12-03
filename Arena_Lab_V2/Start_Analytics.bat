@@ -1,5 +1,5 @@
 @echo off
-title Arena Lab V2 - Tkinter Analytics Viewer GUI
+title Arena Lab V3 - Analytics ^& Balance Viewer GUI
 pushd "%~dp0"
 
 set "PY_EXE="

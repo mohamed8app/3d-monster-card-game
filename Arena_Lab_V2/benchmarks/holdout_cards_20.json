@@ -1,0 +1,170 @@
+{
+  "version": "v3.1",
+  "count": 20,
+  "sha256_16": "74afffe25cad5cf0",
+  "note": "Functional generalization probe ONLY. Strictly excluded from training, opponent pools, deck builders, and tuning.",
+  "card_ids": [
+    43,
+    123,
+    262,
+    338,
+    686,
+    757,
+    810,
+    820,
+    824,
+    838,
+    864,
+    959,
+    1023,
+    1061,
+    1129,
+    1135,
+    1143,
+    1165,
+    1250,
+    1268
+  ],
+  "cards": [
+    {
+      "id": 838,
+      "name": "Electric Ghosts Defender #838",
+      "type": "monster",
+      "mana": 4,
+      "stratum": "graveyard_revive"
+    },
+    {
+      "id": 1268,
+      "name": "Light Insects Assassin #1268",
+      "type": "monster",
+      "mana": 7,
+      "stratum": "graveyard_revive"
+    },
+    {
+      "id": 686,
+      "name": "Nature Beasts Disruptor #686",
+      "type": "monster",
+      "mana": 1,
+      "stratum": "dot_status"
+    },
+    {
+      "id": 1129,
+      "name": "Dark Insects Support #1129",
+      "type": "monster",
+      "mana": 3,
+      "stratum": "dot_status"
+    },
+    {
+      "id": 820,
+      "name": "Electric Insects Assassin #820",
+      "type": "monster",
+      "mana": 3,
+      "stratum": "positioning_lane"
+    },
+    {
+      "id": 1165,
+      "name": "Dark Beasts Attacker #1165",
+      "type": "monster",
+      "mana": 7,
+      "stratum": "positioning_lane"
+    },
+    {
+      "id": 810,
+      "name": "Electric Ghosts Disruptor #810",
+      "type": "monster",
+      "mana": 2,
+      "stratum": "disruption_removal"
+    },
+    {
+      "id": 1250,
+      "name": "Light Ghosts Defender #1250",
+      "type": "monster",
+      "mana": 5,
+      "stratum": "disruption_removal"
+    },
+    {
+      "id": 864,
+      "name": "Electric Giants Defender #864",
+      "type": "monster",
+      "mana": 6,
+      "stratum": "ally_combo_buff"
+    },
+    {
+      "id": 1023,
+      "name": "Earth Celestials Defender #1023",
+      "type": "monster",
+      "mana": 3,
+      "stratum": "ally_combo_buff"
+    },
+    {
+      "id": 824,
+      "name": "Electric Barrier #824",
+      "type": "monster",
+      "mana": 3,
+      "stratum": "barrier_defender"
+    },
+    {
+      "id": 1143,
+      "name": "Dark Barrier #1143",
+      "type": "monster",
+      "mana": 4,
+      "stratum": "barrier_defender"
+    },
+    {
+      "id": 757,
+      "name": "Nature Elves Support #757",
+      "type": "monster",
+      "mana": 5,
+      "stratum": "sacrifice_aether"
+    },
+    {
+      "id": 1061,
+      "name": "Earth Insects Attacker #1061",
+      "type": "monster",
+      "mana": 6,
+      "stratum": "sacrifice_aether"
+    },
+    {
+      "id": 959,
+      "name": "Ice Beasts Support #959",
+      "type": "monster",
+      "mana": 5,
+      "stratum": "token_clone_mirror"
+    },
+    {
+      "id": 1135,
+      "name": "Dark Elves Assassin #1135",
+      "type": "monster",
+      "mana": 4,
+      "stratum": "token_clone_mirror"
+    },
+    {
+      "id": 262,
+      "name": "Artery Slash",
+      "type": "spell",
+      "mana": 1,
+      "stratum": "tactical_spells"
+    },
+    {
+      "id": 338,
+      "name": "Twin Bounce",
+      "type": "spell",
+      "mana": 3,
+      "stratum": "tactical_spells"
+    },
+    {
+      "id": 123,
+      "name": "Vow of the Mimic Shadow",
+      "type": "covenant",
+      "mana": 1,
+      "stratum": "covenant_leader"
+    },
+    {
+      "id": 43,
+      "name": "Runesmith Brunda",
+      "type": "leader",
+      "mana": 1,
+      "stratum": "covenant_leader"
+    }
+  ]
+}

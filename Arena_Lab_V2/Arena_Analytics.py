@@ -74,25 +74,26 @@ ACCENT_RED = "#EF4444"
 FONT_UI = "Segoe UI"
 
 CONFIG_PATH = os.path.join(ROOT_DIR, "logs", "analytics_config.json")
-LOCAL_LOGS_DIR = os.path.join(ROOT_DIR, "logs")
-LOCAL_MODELS_DIR = os.path.join(ROOT_DIR, "saved_models")
+LOCAL_LOGS_DIR = os.path.join(ROOT_DIR, "logs_v3")
+LOCAL_MODELS_DIR = os.path.join(ROOT_DIR, "saved_models_v3_decks")
+LEGACY_LOGS_DIR = os.path.join(ROOT_DIR, "logs")
 EXPORTS_DIR = os.path.join(ROOT_DIR, "exports")
 
 
 def resolve_remote_dirs(raw_path: str) -> Tuple[str, str, str]:
     """
-    Resolves any user-provided PC #2 folder path (e.g. Z:\\, \\\\192.168.1.3\\Arena_Lab_V2,
-    or directly ...\\Arena_Lab_V2\\logs) into (remote_root, remote_logs_dir, remote_saved_models_dir).
+    Resolves any user-provided PC #2 folder path (e.g. Y:\\, \\\\192.168.1.6\\Arena_Lab_V2,
+    or directly ...\\Arena_Lab_V2\\logs) into V3 (remote_root, remote_logs_v3, remote_v3_decks).
     """
     p = (raw_path or "").strip().strip('"').strip("'")
     if not p:
         return ("", "", "")
     p_norm = os.path.normpath(p)
     base = os.path.basename(p_norm).lower()
-    if base in ("logs", "saved_models"):
+    if base in ("logs", "logs_v3", "saved_models", "saved_models_v3_decks"):
         parent = os.path.dirname(p_norm)
-        return (parent, os.path.join(parent, "logs"), os.path.join(parent, "saved_models"))
-    return (p_norm, os.path.join(p_norm, "logs"), os.path.join(p_norm, "saved_models"))
+        return (parent, os.path.join(parent, "logs_v3"), os.path.join(parent, "saved_models_v3_decks"))
+    return (p_norm, os.path.join(p_norm, "logs_v3"), os.path.join(p_norm, "saved_models_v3_decks"))
 
 
 def _safe_copy_atomic(src: str, dst: str, allow_bak_fallback: bool = True) -> bool:
@@ -136,89 +137,79 @@ def _safe_copy_atomic(src: str, dst: str, allow_bak_fallback: bool = True) -> bo
     return False
 
 
+def _pull_tree_atomic(src_dir: str, dst_dir: str) -> Tuple[int, int]:
+    copied = 0
+    skipped = 0
+    if not os.path.isdir(src_dir):
+        return 0, 0
+    for root, _, files in os.walk(src_dir):
+        rel = os.path.relpath(root, src_dir)
+        out_root = dst_dir if rel == "." else os.path.join(dst_dir, rel)
+        os.makedirs(out_root, exist_ok=True)
+        for fn in files:
+            low = fn.lower()
+            if low.endswith(".tmp") or low.endswith(".bak"):
+                continue
+            src = os.path.join(root, fn)
+            dst = os.path.join(out_root, fn)
+            if _safe_copy_atomic(src, dst, allow_bak_fallback=low.endswith(".json")):
+                copied += 1
+            else:
+                skipped += 1
+    return copied, skipped
+
+
 def pull_training_results_from_remote(
     remote_path: str,
     local_root: str = ROOT_DIR,
     progress_cb: Optional[Callable[[str], None]] = None,
 ) -> Dict[str, Any]:
     """
-    Safely pulls ALL training logs (logs/*.json, *.jsonl) AND ALL trained AI models
-    (saved_models/<model_id>/* including brain.pt & settled_deck.json) from PC #2 to Main PC.
-    Works safely even while PC #2 is actively training (read-only on remote + atomic replace locally).
+    Safely pulls ALL Arena Lab V3 artifacts from PC #2 to Main PC:
+      - `benchmarks/master_fighter_v3/` & `benchmarks/master_fighter_v3_frozen/`
+      - `benchmarks/difficulty_ladder/` (5-Tier Single-Player Difficulty Ladder)
+      - `logs/v3_master/`, `logs/v3_deck_league/`, and `logs_v3/` (StatsStore for all 17 tabs)
+      - `saved_models_v3_decks/` (42 settled V3 decks)
     """
-    rem_root, rem_logs, rem_saved = resolve_remote_dirs(remote_path)
-    if not rem_root or (not os.path.isdir(rem_logs) and not os.path.isdir(rem_saved)):
-        raise FileNotFoundError(f"المسار غير متاح أو لا يحتوي على logs / saved_models: {remote_path}")
-
-    loc_logs = os.path.join(local_root, "logs")
-    loc_saved = os.path.join(local_root, "saved_models")
-    os.makedirs(loc_logs, exist_ok=True)
-    os.makedirs(loc_saved, exist_ok=True)
-
-    skip_log_names = {
-        "analytics_config.json",
-        "live_probe_snapshot.json",
-        "balance_probe_v22.json",
-        "integrity_audit.json",
-    }
+    rem_root, _, _ = resolve_remote_dirs(remote_path)
+    if not rem_root or not os.path.isdir(rem_root):
+        raise FileNotFoundError(f"Remote PC #2 path is unreachable: {remote_path}")
 
     logs_copied = 0
     models_copied = 0
-    model_dirs = 0
     skipped = 0
     errors: List[str] = []
 
-    # 1. Pull all training logs
-    if os.path.isdir(rem_logs):
+    log_trees = [
+        ("logs_v3", "1/3 Pulling V3 Analytics Store (logs_v3)..."),
+        (os.path.join("logs", "v3_master"), "1/3 Pulling V3 Master Fighter logs..."),
+        (os.path.join("logs", "v3_deck_league"), "1/3 Pulling V3 42-Deck League logs..."),
+    ]
+    for rel, msg in log_trees:
         if progress_cb:
-            progress_cb("1/2 جاري سحب ملفات السجلات والإحصائيات من الجهاز الثاني...")
-        for fn in sorted(os.listdir(rem_logs)):
-            low = fn.lower()
-            if low in skip_log_names or low.endswith(".tmp") or low.endswith(".bak"):
-                continue
-            if not (low.endswith(".json") or low.endswith(".jsonl")):
-                continue
-            src = os.path.join(rem_logs, fn)
-            if not os.path.isfile(src):
-                continue
-            dst = os.path.join(loc_logs, fn)
-            if _safe_copy_atomic(src, dst, allow_bak_fallback=low.endswith(".json")):
-                logs_copied += 1
-            else:
-                skipped += 1
-                errors.append(f"logs/{fn}")
+            progress_cb(msg)
+        c, sk = _pull_tree_atomic(os.path.join(rem_root, rel), os.path.join(local_root, rel))
+        logs_copied += c
+        skipped += sk
 
-    # 2. Pull all saved_models folders (brains + settled_deck.json)
-    if os.path.isdir(rem_saved):
-        entries = sorted(os.listdir(rem_saved))
-        total_dirs = sum(1 for e in entries if os.path.isdir(os.path.join(rem_saved, e)))
-        done_dirs = 0
-        for entry in entries:
-            s_dir = os.path.join(rem_saved, entry)
-            if not os.path.isdir(s_dir):
-                continue
-            done_dirs += 1
-            if progress_cb and (done_dirs == 1 or done_dirs % 5 == 0 or done_dirs == total_dirs):
-                progress_cb(f"2/2 جاري سحب النماذج والديكات ({done_dirs}/{total_dirs}): {entry}...")
-            d_dir = os.path.join(loc_saved, entry)
-            os.makedirs(d_dir, exist_ok=True)
-            dir_had_files = False
-            for fn in sorted(os.listdir(s_dir)):
-                low = fn.lower()
-                if low.endswith(".tmp") or low.endswith(".bak"):
-                    continue
-                src = os.path.join(s_dir, fn)
-                if not os.path.isfile(src):
-                    continue
-                dst = os.path.join(d_dir, fn)
-                if _safe_copy_atomic(src, dst, allow_bak_fallback=low.endswith(".json")):
-                    models_copied += 1
-                    dir_had_files = True
-                else:
-                    skipped += 1
-                    errors.append(f"saved_models/{entry}/{fn}")
-            if dir_had_files:
-                model_dirs += 1
+    model_trees = [
+        (os.path.join("benchmarks", "master_fighter_v3"), "2/3 Pulling Master Fighter V3 checkpoints..."),
+        (os.path.join("benchmarks", "master_fighter_v3_frozen"), "2/3 Pulling Graduated Frozen Master Fighter..."),
+        (os.path.join("benchmarks", "difficulty_ladder"), "2/3 Pulling 5-Tier Single-Player Difficulty Ladder..."),
+        ("saved_models_v3_decks", "3/3 Pulling 42 V3 Settled Decks..."),
+    ]
+    for rel, msg in model_trees:
+        if progress_cb:
+            progress_cb(msg)
+        c, sk = _pull_tree_atomic(os.path.join(rem_root, rel), os.path.join(local_root, rel))
+        models_copied += c
+        skipped += sk
+
+    decks_dir = os.path.join(local_root, "saved_models_v3_decks")
+    model_dirs = (
+        sum(1 for e in os.listdir(decks_dir) if os.path.isdir(os.path.join(decks_dir, e)))
+        if os.path.isdir(decks_dir) else 0
+    )
 
     return {
         "logs_copied": logs_copied,
@@ -231,9 +222,9 @@ def pull_training_results_from_remote(
 
 
 def _default_remote_path() -> str:
-    if os.path.isdir(r"Y:\logs"):
+    if os.path.isdir(r"Y:\logs") or os.path.isdir(r"Y:\benchmarks"):
         return r"Y:\\"
-    info_p = os.path.join(LOCAL_LOGS_DIR, "pc2_host_info.json")
+    info_p = os.path.join(LEGACY_LOGS_DIR, "pc2_host_info.json")
     if os.path.isfile(info_p):
         try:
             with open(info_p, "r", encoding="utf-8") as f:
@@ -283,7 +274,7 @@ class ArenaAnalyticsApp:
         cli_auto_refresh: Optional[bool] = None,
     ) -> None:
         self.root = root
-        self.root.title(rtl("مختبر Arena Lab V2 — منظومة التحليل والمعايير الـ 13 (بيانات التدريب المباشرة)"))
+        self.root.title("Arena Lab V3 — Analytics & 13-Pillar Balance Suite (Frozen Master + 42 Decks)")
         self.root.geometry("1440x880")
         self.root.minsize(1000, 680)
         try:
@@ -398,7 +389,7 @@ class ArenaAnalyticsApp:
         right_box.pack(side="right", fill="x", expand=True)
         tk.Label(
             right_box,
-            text=rtl("مختبر ARENA LAB V2 — منظومة التحليل الـ 13 (بيانات التدريب المباشرة • اضغط أي عنوان عمود للترتيب)"),
+            text="ARENA LAB V3 — 13-PILLAR ANALYTICS, MASTER FIGHTER & 42-DECK BALANCE VIEWER",
             bg=BG_PANEL, fg=FG_TEXT, font=(FONT_UI, 12, "bold"), anchor="e", justify="right",
         ).pack(anchor="e")
         self.summary_var = tk.StringVar(value=rtl("جاري تحميل إحصائيات التدريب..."))
@@ -484,7 +475,7 @@ class ArenaAnalyticsApp:
         # Left side: Pull All Training Results Button + Live Status
         self.pull_btn = tk.Button(
             net_bar,
-            text=rtl("سحب كل نتائج التدريب من الجهاز التاني"),
+            text="Pull V3 Results from PC #2",
             command=self._on_pull_from_pc2,
             bg=ACCENT_AMBER, fg="#111827", relief="flat",
             font=(FONT_UI, 9, "bold"), padx=12, pady=4, cursor="hand2",
@@ -671,7 +662,7 @@ class ArenaAnalyticsApp:
             try:
                 self.refresh_all()
                 # Also detect when PC #2 transitions from running -> idle while Analytics is watching!
-                st_p = os.path.join(self.store.logs_dir, "pc2_status.json")
+                st_p = os.path.join(os.path.dirname(self.store.logs_dir), "logs", "pc2_status.json")
                 if os.path.isfile(st_p):
                     with open(st_p, "r", encoding="utf-8") as sf:
                         st_d = json.load(sf)
@@ -691,66 +682,46 @@ class ArenaAnalyticsApp:
         if mode == "remote":
             raw_p = self.remote_path_var.get().strip()
             rem_root, rem_logs, rem_saved = resolve_remote_dirs(raw_p)
-            if rem_root and os.path.isdir(rem_logs):
+            if rem_root and os.path.isdir(rem_root):
                 from pc2_headless_worker import resolve_pc2_remote_logs_dir
-                # Guard against remote drive (e.g. Y:\) looping back to this PC's own empty local folder
-                probe_name = f"_analytics_loop_{os.getpid()}.tmp"
-                is_self_loop = False
-                if os.path.abspath(rem_logs).lower() == os.path.abspath(LOCAL_LOGS_DIR).lower():
-                    is_self_loop = True
-                elif os.path.isfile(os.path.join(rem_logs, "pc2_status.json")) and os.path.isfile(os.path.join(LOCAL_LOGS_DIR, "pc2_status.json")):
-                    try:
-                        with open(os.path.join(LOCAL_LOGS_DIR, probe_name), "w", encoding="utf-8") as pf:
-                            pf.write("1")
-                        is_self_loop = os.path.isfile(os.path.join(rem_logs, probe_name))
-                    finally:
-                        try:
-                            os.remove(os.path.join(LOCAL_LOGS_DIR, probe_name))
-                        except Exception:
-                            pass
-
+                # Guard against remote drive looping back to this PC's own folder
+                is_self_loop = os.path.abspath(rem_root).lower() == os.path.abspath(ROOT_DIR).lower()
                 if is_self_loop:
                     alt_logs = resolve_pc2_remote_logs_dir(ROOT_DIR)
-                    if os.path.abspath(alt_logs).lower() != os.path.abspath(LOCAL_LOGS_DIR).lower() and os.path.isdir(alt_logs):
-                        alt_root = os.path.dirname(alt_logs)
-                        alt_saved = os.path.join(alt_root, "saved_models")
-                        rem_root, rem_logs, rem_saved = alt_root, alt_logs, alt_saved
+                    alt_root = os.path.dirname(alt_logs) if alt_logs else ""
+                    if alt_root and os.path.abspath(alt_root).lower() != os.path.abspath(ROOT_DIR).lower() and os.path.isdir(alt_root):
+                        rem_root = alt_root
+                        rem_logs = os.path.join(alt_root, "logs_v3")
+                        rem_saved = os.path.join(alt_root, "saved_models_v3_decks")
                         self.remote_path_var.set(alt_root)
                         self._save_current_config()
                     else:
                         self.store.set_source(logs_dir=LOCAL_LOGS_DIR, saved_models_dir=LOCAL_MODELS_DIR, read_only=True)
-                        self.active_source_label = "تنبيه: المسار البعيد يشير لنفس الجهاز الحالي!"
+                        self.active_source_label = "Warning: Remote path points to this PC!"
                         self.sync_status_lbl.config(fg=ACCENT_RED)
-                        self.sync_status_var.set(
-                            rtl(f"🔴 المسار {raw_p} متصل بنفس جهازك الحالي بدلاً من الجهاز الثاني! أعد تشغيل رابط الجهاز الثاني أو اكتب \\\\192.168.x.x\\Arena_Lab_V2")
-                        )
+                        self.sync_status_var.set(f"Remote path {raw_p} points to this PC — reconnect Y:\\ to PC #2!")
                         self.refresh_all()
                         return
 
                 self.store.set_source(logs_dir=rem_logs, saved_models_dir=rem_saved, read_only=True)
-                self.active_source_label = f"مباشر من الجهاز الثاني ({rem_root})"
+                self.active_source_label = f"PC #2 Live V3 ({rem_root})"
                 self.sync_status_lbl.config(fg="#38BDF8")
-                self.sync_status_var.set(
-                    rtl(f"🟢 متصل مباشرةً بالجهاز الثاني (قراءة آمنة بدون مقاطعة التدريب):  {rem_root}")
-                )
+                self.sync_status_var.set(f"LIVE V3 Connected to PC #2 (Read-Only Safe): {rem_root}")
             else:
-                # Fall back safely to local if remote path is unreachable right now
                 self.store.set_source(logs_dir=LOCAL_LOGS_DIR, saved_models_dir=LOCAL_MODELS_DIR, read_only=True)
-                self.active_source_label = "الجهاز الحالي (محلي — تعذّر الوصول للجهاز الثاني)"
+                self.active_source_label = "Local V3 (PC #2 unreachable)"
                 self.sync_status_lbl.config(fg=ACCENT_RED)
-                self.sync_status_var.set(
-                    rtl(f"🔴 تعذّر الوصول لمجلد الجهاز الثاني ({raw_p}) — تأكد من المشاركة الشبكية أو اضغط استعراض...")
-                )
+                self.sync_status_var.set(f"Cannot reach PC #2 ({raw_p}) — showing Local V3: {LOCAL_LOGS_DIR}")
                 if not silent:
                     messagebox.showwarning(
-                        "تعذّر الاتصال بالجهاز الثاني",
-                        f"المسار غير متاح حالياً:\n{raw_p}\n\nتأكد أن الجهاز الثاني يعمل ومجلد Arena_Lab_V2 مشارك على الشبكة (مثل Z:\\ أو \\\\IP\\Arena_Lab_V2).",
+                        "PC #2 Unreachable",
+                        f"Cannot access PC #2 share:\n{raw_p}\n\nMake sure PC #2 is on and Y:\\ is connected.",
                     )
         else:
             self.store.set_source(logs_dir=LOCAL_LOGS_DIR, saved_models_dir=LOCAL_MODELS_DIR, read_only=True)
-            self.active_source_label = "الجهاز الحالي (محلي)"
+            self.active_source_label = "Local Arena Lab V3"
             self.sync_status_lbl.config(fg="#4ADE80")
-            self.sync_status_var.set(rtl(f"🟢 يعرض مباشرة من بيانات التدريب المحلية:  {LOCAL_LOGS_DIR}"))
+            self.sync_status_var.set(f"Showing Local Arena Lab V3 Data: {LOCAL_LOGS_DIR}")
 
         self.refresh_all()
 
@@ -759,52 +730,52 @@ class ArenaAnalyticsApp:
             return
         raw_p = self.remote_path_var.get().strip()
         rem_root, rem_logs, rem_saved = resolve_remote_dirs(raw_p)
-        if not rem_root or (not os.path.isdir(rem_logs) and not os.path.isdir(rem_saved)):
+        if not rem_root or not os.path.isdir(rem_root):
             messagebox.showwarning(
-                "مسار الجهاز الثاني غير متاح",
-                f"لم يتم العثور على مجلد logs أو saved_models في:\n{raw_p}\n\nاضغط (استعراض...) واختر مجلد Arena_Lab_V2 على الجهاز الثاني أولاً.",
+                "PC #2 Path Unreachable",
+                f"Cannot reach PC #2 Arena Lab share at:\n{raw_p}\n\nMake sure PC #2 is powered on and Y:\\ is mapped.",
             )
             return
 
         self._pull_running = True
         self._save_current_config()
-        self.pull_btn.config(state="disabled", text=rtl("جاري سحب نتائج التدريب..."))
+        self.pull_btn.config(state="disabled", text="Pulling V3 Results...")
         self.sync_status_lbl.config(fg=ACCENT_GOLD)
-        self.sync_status_var.set(rtl("⏳ جاري سحب كل السجلات والنماذج والديكات من الجهاز الثاني بأمان..."))
+        self.sync_status_var.set("Pulling V3 Master Fighter, 5-Tier Ladder, logs_v3 & 42 Decks safely from PC #2...")
 
         def _worker() -> None:
             try:
                 res = pull_training_results_from_remote(
                     raw_p,
                     local_root=ROOT_DIR,
-                    progress_cb=lambda msg: self.root.after(0, lambda m=msg: self.sync_status_var.set(rtl(f"⏳ {m}"))),
+                    progress_cb=lambda msg: self.root.after(0, lambda m=msg: self.sync_status_var.set(m)),
                 )
 
                 def _done_ok() -> None:
                     self._pull_running = False
-                    self.pull_btn.config(state="normal", text=rtl("سحب كل نتائج التدريب من الجهاز التاني"))
+                    self.pull_btn.config(state="normal", text="Pull V3 Results from PC #2")
                     self.sync_status_lbl.config(fg="#4ADE80")
                     summary = (
-                        f"تم سحب نتائج التدريب بنجاح! "
-                        f"({res['logs_copied']} ملف سجلات • {res['models_copied']} ملف عبر {res['model_dirs']} نموذجاً)"
+                        f"Pulled V3 results from PC #2 successfully! "
+                        f"({res['logs_copied']} log files | {res['models_copied']} V3 model/ladder/deck files | "
+                        f"{res['model_dirs']} V3 deck folders)"
                     )
                     if res["skipped"] > 0:
-                        summary += f" — تم تخطي {res['skipped']} ملف مشغول لحظياً"
-                    self.sync_status_var.set(rtl(f"🟢 {summary}"))
-                    # Switch to local or reload active store so the newly pulled results are live right away
+                        summary += f" — skipped {res['skipped']} transiently locked file(s)"
+                    self.sync_status_var.set(summary)
                     if self.mode_var.get() != "remote":
                         self.store.set_source(logs_dir=LOCAL_LOGS_DIR, saved_models_dir=LOCAL_MODELS_DIR, read_only=True)
                     self.refresh_all()
-                    messagebox.showinfo("اكتمل سحب نتائج التدريب", summary)
+                    messagebox.showinfo("V3 Pull Complete", summary)
 
                 self.root.after(0, _done_ok)
             except Exception as err:
                 def _done_err(msg: str = str(err)) -> None:
                     self._pull_running = False
-                    self.pull_btn.config(state="normal", text=rtl("سحب كل نتائج التدريب من الجهاز التاني"))
+                    self.pull_btn.config(state="normal", text="Pull V3 Results from PC #2")
                     self.sync_status_lbl.config(fg=ACCENT_RED)
-                    self.sync_status_var.set(rtl(f"🔴 خطأ أثناء السحب: {msg[:80]}"))
-                    messagebox.showerror("خطأ أثناء السحب", msg)
+                    self.sync_status_var.set(f"Pull Error: {msg[:80]}")
+                    messagebox.showerror("V3 Pull Error", msg)
 
                 self.root.after(0, _done_err)
 
@@ -956,7 +927,7 @@ class ArenaAnalyticsApp:
 
     def _build_tab_ai_iq(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("18. ذكاء النماذج 🧠"))
+        self.nb.add(tab, text="18. V3 Master & Ladder")
         self.ai_iq_tab = ModelIntelligenceTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def refresh_all(self, force_all: bool = False) -> None:

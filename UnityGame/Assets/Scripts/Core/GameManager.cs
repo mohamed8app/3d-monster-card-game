@@ -1746,14 +1746,9 @@ namespace MonsterCardGame.Core
                     bool hasFlippable = false;
                     foreach (var a in allies)
                         if (a.currentMonster != null && !a.currentMonster.IsBarrier && !a.currentMonster.IsAllAttack) { hasFlippable = true; break; }
-                    if (!hasFlippable && !v2op.twin)
-                    {
-                        foreach (var e in validEnemies)
-                            if (e.currentMonster != null && !e.currentMonster.IsBarrier && !e.currentMonster.IsAllAttack) { hasFlippable = true; break; }
-                    }
                     if (!hasFlippable)
                     {
-                        reason = $"[{spellCard.name}] requires a non-Barrier monster on the battlefield.";
+                        reason = $"[{spellCard.name}] requires a non-Barrier allied monster on the battlefield.";
                         return false;
                     }
                 }

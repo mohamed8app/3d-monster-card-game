@@ -1,5 +1,5 @@
 @echo off
-title Arena Lab V2 - Live Analytics Viewer (PC #2)
+title Arena Lab V3 - Live Analytics Viewer (PC #2)
 pushd "%~dp0"
 
 :: Always validate & auto-heal Drive Y: (guards against Y: pointing to self after a reboot)

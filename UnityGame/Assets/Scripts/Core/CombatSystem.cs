@@ -2820,7 +2820,9 @@ namespace MonsterCardGame.Core
                         for (int gi = player.graveyard.Count - 1; gi >= 0; gi--)
                         {
                             var g = player.graveyard[gi];
-                            if (g != null && (op.cap <= 0 || g.cost <= op.cap))
+                            if (g != null && g.id > 0 && g.id < 9000 &&
+                                (g.cardType == CardType.Monster || g.cardType == CardType.Spell) &&
+                                (op.cap <= 0 || g.cost <= op.cap))
                             {
                                 if (bestDead == null || g.cost > bestDead.cost) bestDead = g;
                             }
