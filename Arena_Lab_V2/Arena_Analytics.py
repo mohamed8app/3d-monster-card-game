@@ -58,6 +58,7 @@ from abilities_eval_tab import AbilitiesAndSpellsEvalTab
 from master_fun_tab import MasterFunTab
 from skill_pricing_tab import SkillPricingAdvisorTab
 from ai_iq_tab import ModelIntelligenceTab
+from deck_convergence_tab import DeckConvergenceTab
 
 BG_DARK = "#12151C"
 BG_PANEL = "#1B202B"
@@ -311,9 +312,13 @@ class ArenaAnalyticsApp:
 
         self._setup_styles()
         self._build_ui()
-        if cli_tab and cli_tab.lower() in ("v3", "master", "iq", "18"):
+        if cli_tab:
+            t_low = cli_tab.lower()
             try:
-                self.nb.select(len(self._all_tabs) - 1)
+                if t_low in ("conv", "convergence", "19", "settled"):
+                    self.nb.select(len(self._all_tabs) - 1)
+                elif t_low in ("v3", "master", "iq", "18"):
+                    self.nb.select(len(self._all_tabs) - 2)
             except Exception:
                 pass
         self._apply_data_source(silent=True)
@@ -527,6 +532,7 @@ class ArenaAnalyticsApp:
         self._build_tab_master_fun()
         self._build_tab_skill_pricing()
         self._build_tab_ai_iq()
+        self._build_tab_deck_convergence()
 
         self._all_tabs = [
             self.pace_tab,
@@ -547,6 +553,7 @@ class ArenaAnalyticsApp:
             self.master_fun_tab,
             self.skill_pricing_tab,
             self.ai_iq_tab,
+            self.deck_convergence_tab,
         ]
         # Central global mousewheel handlers (replaces the overwritten per-tab bind_all so ALL tabs scroll smoothly!)
         self.root.bind_all("<MouseWheel>", self._on_global_mousewheel)
@@ -941,6 +948,11 @@ class ArenaAnalyticsApp:
         tab = tk.Frame(self.nb, bg=BG_DARK)
         self.nb.add(tab, text="18. V3 Master & Ladder")
         self.ai_iq_tab = ModelIntelligenceTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
+
+    def _build_tab_deck_convergence(self) -> None:
+        tab = tk.Frame(self.nb, bg=BG_DARK)
+        self.nb.add(tab, text=rtl("19. استقرار الديكات 🔒"))
+        self.deck_convergence_tab = DeckConvergenceTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def refresh_all(self, force_all: bool = False) -> None:
         self.store.reload()

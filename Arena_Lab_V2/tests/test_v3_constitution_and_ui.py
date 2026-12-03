@@ -162,9 +162,10 @@ def test_4_v3_desktop_ui_smoke() -> None:
     r3 = tk.Tk()
     r3.withdraw()
     app_a = Arena_Analytics.ArenaAnalyticsApp(r3)
-    assert len(app_a._all_tabs) == 18
+    assert len(app_a._all_tabs) == 19
     assert os.path.basename(app_a.store.logs_dir) == "logs_v3"
     app_a.ai_iq_tab.refresh()
+    app_a.deck_convergence_tab.refresh()
     r3.update_idletasks()
     r3.destroy()
 

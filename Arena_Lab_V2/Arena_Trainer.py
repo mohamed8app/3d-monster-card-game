@@ -516,13 +516,15 @@ class ArenaTrainerApp:
             rem_root = os.path.dirname(os.path.abspath(rem_logs))
             is_remote_avail = rem_root.lower() != ROOT_DIR.lower() and os.path.isdir(rem_root)
 
-            # 1. Check PC #2 Headless Worker heartbeat (`pc2_status.json`)
+            # 1. Check PC #2 Headless Worker heartbeat (`pc2_status.json`) + Live P2/P3 progress files
             st = _read_json_safe(os.path.join(rem_logs, "pc2_status.json")) if is_remote_avail else {}
-            live_v3 = _read_json_safe(os.path.join(rem_root, "logs", "v3_master", "live_progress.json")) if is_remote_avail else {}
-            live_mtime = 0.0
-            live_p = os.path.join(rem_root, "logs", "v3_master", "live_progress.json")
-            if is_remote_avail and os.path.isfile(live_p):
-                live_mtime = time.time() - os.path.getmtime(live_p)
+            live_p2_p = os.path.join(rem_root, "logs", "v3_master", "live_progress.json")
+            live_p3_p = os.path.join(rem_root, "logs", "v3_deck_league", "live_progress.json")
+            p2_age = (time.time() - os.path.getmtime(live_p2_p)) if (is_remote_avail and os.path.isfile(live_p2_p)) else 999999.0
+            p3_age = (time.time() - os.path.getmtime(live_p3_p)) if (is_remote_avail and os.path.isfile(live_p3_p)) else 999999.0
+            live_is_p3 = (p3_age < p2_age) and (p3_age <= 300.0)
+            live_v3 = _read_json_safe(live_p3_p if live_is_p3 else live_p2_p) if is_remote_avail else {}
+            live_mtime = p3_age if live_is_p3 else p2_age
 
             worker_online = False
             worker_state = "offline"
@@ -546,10 +548,15 @@ class ArenaTrainerApp:
                         self.log_text.see("end")
                         self.log_text.configure(state="disabled")
 
-            # 2. Detect direct standalone `Start_Master_Fighter_V3.bat` run on PC #2 via `live_progress.json`!
-            direct_v3_active = bool(live_v3) and live_mtime <= 120.0
+            # 2. Detect direct P2 or P3 run on PC #2 via `live_progress.json`!
+            direct_v3_active = bool(live_v3) and live_mtime <= 300.0
             if not worker_online:
-                if direct_v3_active:
+                if direct_v3_active and live_is_p3:
+                    self.pc2_badge_var.set(
+                        f"PC #2 LIVE P3 DECK LEAGUE (Gen {live_v3.get('generation', '?')} — {live_v3.get('pct', 0)}%)"
+                    )
+                    self.pc2_badge_lbl.configure(fg="#38BDF8")
+                elif direct_v3_active:
                     self.pc2_badge_var.set(
                         f"PC #2 DIRECT V3 ACTIVE (Cycle {live_v3.get('cycle', '?')} — {live_v3.get('phase', 'Running')})"
                     )
@@ -574,6 +581,20 @@ class ArenaTrainerApp:
                     self.progress["value"] = min(p_done, p_tot)
                     self.prog_pct_var.set(f"{100.0 * min(p_done, p_tot) / p_tot:.1f}%")
                     self.prog_stats_var.set(str(st.get("prog_stats", "")))
+                elif direct_v3_active and live_is_p3:
+                    p_tot = max(1, int(live_v3.get("total", 43)))
+                    p_done = int(live_v3.get("done", 0))
+                    g_now = int(live_v3.get("generation", 1))
+                    g_tgt = max(g_now, int(live_v3.get("generations_target", 10)))
+                    self.prog_title_var.set(f"[PC #2 LIVE P3] {live_v3.get('title', '42-Deck League Running...')}")
+                    self.progress["maximum"] = p_tot
+                    self.progress["value"] = min(p_done, p_tot)
+                    self.prog_pct_var.set(f"{100.0 * min(p_done, p_tot) / p_tot:.1f}%")
+                    self.overall_title_var.set(f"Overall PC #2 P3 League: Gen {g_now} / {g_tgt}")
+                    self.overall_progress["maximum"] = max(1, g_tgt)
+                    self.overall_progress["value"] = min(g_now, g_tgt)
+                    self.overall_pct_var.set(f"{100.0 * min(g_now, g_tgt) / max(1, g_tgt):.1f}%")
+                    self.prog_stats_var.set(str(live_v3.get("stats", "")))
                 elif direct_v3_active:
                     p_tot = max(1, int(live_v3.get("total", 100)))
                     p_done = int(live_v3.get("done", 0))
@@ -783,29 +804,46 @@ class ArenaTrainerApp:
                 pilot, pinfo = load_frozen_master_v3(self.db, allow_champion_fallback=allow_fb)
                 cfg = DeckLeagueConfigV3(generations=gens, rounds_per_model_per_gen=rounds)
                 league = GenerationalDeckLeagueV3(pilot, pinfo, cfg=cfg, db=self.db)
+                start_g = league.generation
+                target_g = start_g + gens
+
+                def _on_p3_prog(snap: Dict[str, Any]) -> None:
+                    done_gens = max(0, int(snap["generation"]) - start_g - 1)
+                    self.root.after(
+                        0,
+                        lambda s=snap, dg=done_gens: self._apply_local_progress(
+                            s["title"],
+                            int(s["done"]),
+                            max(1, int(s["total"])),
+                            s["stats"],
+                            overall_title=f"Overall P3 League: Gen {s['generation']} / {target_g} ({dg}/{gens} generations completed)",
+                            overall_done=dg,
+                            overall_tot=gens,
+                        ),
+                    )
+
                 for g in range(gens):
                     if self.stop_event.is_set():
                         break
-                    self.root.after(
-                        0,
-                        lambda gi=g: self._apply_local_progress(
-                            f"[V3 42-Deck League (P3)] Generation {gi + 1}/{gens} (Frozen Master SHA-256 Verified)",
-                            gi,
-                            gens,
-                            "Evolving 42 decks + writing pure V3 logs_v3/ analytics audit...",
-                        ),
+                    rep = league.run_generation(
+                        log_fn=lambda m: self.root.after(0, lambda msg=m: self._log(msg)),
+                        progress_cb=_on_p3_prog,
+                        stop_event=self.stop_event,
+                        gen_target=target_g,
                     )
-                    rep = league.run_generation(log_fn=lambda m: self.root.after(0, lambda msg=m: self._log(msg)))
                     done_g = g + 1
                     self.root.after(
                         0,
                         lambda r=rep, dg=done_g: (
                             self._apply_local_progress(
-                                f"[V3 42-Deck League (P3)] Completed Gen {r['generation']}/{gens}",
-                                dg,
-                                gens,
+                                f"[V3 42-Deck League (P3)] Completed Gen {r['generation']}/{target_g}",
+                                100,
+                                100,
                                 f"Swaps={r['accepted_swaps']} | Settled={r['settled_count']}/{r['models_evaluated']} | "
                                 f"Analytics Matches={r.get('analytics_matches_recorded', 0)} | FreezeSHA=OK",
+                                overall_title=f"Overall P3 League: Gen {r['generation']} / {target_g} ({dg}/{gens} generations completed)",
+                                overall_done=dg,
+                                overall_tot=gens,
                             ),
                             self._refresh_checkpoint_banner(),
                         ),
