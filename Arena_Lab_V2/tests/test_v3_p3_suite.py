@@ -92,6 +92,8 @@ def test_2_generational_league_and_freeze_guard(db) -> None:
             seed=20261202,
             decks_dir=os.path.join(tmp_root, "decks_v3"),
             logs_dir=os.path.join(tmp_root, "logs_v3"),
+            analytics_store_dir=os.path.join(tmp_root, "analytics_v3"),
+            audit_opponents_per_model=1,
         )
         league = GenerationalDeckLeagueV3(pilot, pinfo, cfg=cfg, db=db)
         rep1 = league.run_generation()
@@ -99,8 +101,11 @@ def test_2_generational_league_and_freeze_guard(db) -> None:
 
         assert rep1["generation"] == 1 and rep2["generation"] == 2
         assert rep2["freeze_verified"] is True
+        assert rep1["analytics_matches_recorded"] > 0 and rep2["analytics_matches_recorded"] > 0
         assert len(league.hall_of_fame) == 2
         assert os.path.isfile(os.path.join(cfg.logs_dir, "balance_report_v3.json"))
+        assert os.path.isfile(os.path.join(cfg.analytics_store_dir, "roster_stats.json"))
+        assert os.path.isfile(os.path.join(cfg.analytics_store_dir, "card_stats.json"))
         for mid in cfg.model_ids:
             assert os.path.isfile(os.path.join(cfg.decks_dir, mid, "settled_deck.json"))
 

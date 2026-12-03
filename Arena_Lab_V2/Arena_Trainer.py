@@ -411,7 +411,7 @@ class ArenaTrainerApp:
         if os.path.isdir(ladder_dir):
             ladder_cnt = sum(
                 1 for fn in os.listdir(ladder_dir)
-                if fn.startswith("tier_") and fn.endswith(".pt")
+                if fn.startswith("tier") and fn.endswith(".pt")
             )
 
         if tstate:
@@ -421,15 +421,19 @@ class ArenaTrainerApp:
             tgames = int(tstate.get("total_games", 0))
             grad = bool(tstate.get("graduated", False))
             oneply = "--"
-            hist = tstate.get("ruler_history", [])
-            if isinstance(hist, list) and hist:
-                last_r = hist[-1]
-                if isinstance(last_r, dict) and "vs_one_ply" in last_r:
-                    oneply = f"{float(last_r['vs_one_ply'].get('wr_pct', 0.0)):.1f}%"
+            heur = "--"
+            rm = tstate.get("last_ruler_metrics") or {}
+            if isinstance(rm, dict):
+                r1 = rm.get("vs_oneply") or {}
+                rh = rm.get("vs_heuristic") or {}
+                if isinstance(r1, dict) and "wr_pct" in r1:
+                    oneply = f"{float(r1.get('wr_pct', 0.0)):.1f}%"
+                if isinstance(rh, dict) and "wr_pct" in rh:
+                    heur = f"{float(rh.get('wr_pct', 0.0)):.1f}%"
             status_word = "GRADUATED & FROZEN" if grad else "TRAINING"
             self.p2_banner_var.set(
                 f"[{where}] P2 Master Fighter: Cycle {cyc} | Promoted: {prom} / Rejected: {rej} | "
-                f"Total Games: {tgames:,} | vs 1-Ply: {oneply} | Ladder Tiers: {ladder_cnt}/5 | Status: {status_word}"
+                f"Games: {tgames:,} | vs Heur: {heur} | vs 1-Ply: {oneply} | Ladder: {ladder_cnt}/5 | {status_word}"
             )
         else:
             self.p2_banner_var.set(
@@ -443,7 +447,7 @@ class ArenaTrainerApp:
             gen = int(bal.get("generation", 0))
             settled = int(bal.get("settled_count", 0))
             total_m = int(bal.get("models_evaluated", len(ROSTER_40)))
-            sha = str(bal.get("master_sha256", ""))[:12]
+            sha = str(bal.get("master_ram_sha256", ""))[:12]
             self.p3_banner_var.set(
                 f"[{where}] P3 42-Deck League: Gen {gen} | Settled Decks: {settled}/{total_m} | "
                 f"V3 Analytics Matches (logs_v3): {v3_matches:,} | Frozen Master SHA: {sha or 'OK'}"
