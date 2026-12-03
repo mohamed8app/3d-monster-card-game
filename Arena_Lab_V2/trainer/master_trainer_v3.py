@@ -299,6 +299,7 @@ class DifficultyLadderRegistry:
         {"key": "tier3_tactician", "label": "Tier 3 - Tactician", "target_elo": 1500, "min_rand": 92.0, "min_heur": 82.0, "min_1ply": 45.0},
         {"key": "tier4_veteran", "label": "Tier 4 - Veteran", "target_elo": 1650, "min_rand": 95.0, "min_heur": 88.0, "min_1ply": 58.0},
         {"key": "tier5_grandmaster", "label": "Tier 5 - Grandmaster", "target_elo": 1760, "min_rand": 96.0, "min_heur": 90.0, "min_1ply": 68.0},
+        {"key": "tier6_apex", "label": "Tier 6 - Apex Mythic", "target_elo": 1920, "min_rand": 98.0, "min_heur": 95.0, "min_1ply": 85.0},
     )
 
     def __init__(self, ladder_dir: str = DIFFICULTY_LADDER_DIR) -> None:
@@ -332,8 +333,10 @@ class DifficultyLadderRegistry:
             if force_tier_key is not None and tkey != force_tier_key:
                 continue
             already = tkey in tiers_dict
-            # Capture tier1..tier4 once when first crossed; always upgrade tier5_grandmaster on graduation
-            if already and tkey != "tier5_grandmaster":
+            # Capture tier1..tier4 once when first crossed; allow upgrading tier5/tier6 when stronger
+            if already and tkey not in ("tier5_grandmaster", "tier6_apex"):
+                continue
+            if already and tkey == "tier5_grandmaster" and force_tier_key != "tier5_grandmaster":
                 continue
             qualifies = (
                 force_tier_key == tkey
@@ -413,6 +416,8 @@ class TrainerConfigV3:
     grad_oneply_pairs: int = 500      # 1,000 games vs 1-Ply for Graduation Gate (q_0.05 >= 68.0%)
     grad_heur_pairs: int = 300        # 600 games vs SmartHeuristic (q_0.05 >= 90.0%)
     grad_rand_pairs: int = 300        # 600 games vs Random (q_0.05 >= 96.0%)
+    continue_after_graduation: bool = False  # Continue refining after Tier 5 toward Tier 6 Apex Mythic!
+    apex_target_oneply_lb: float = 0.85      # 1-sided 95% LB >= 85.0% vs 1-Ply over 500 pairs (1,000 games)
     holdout_probe_pairs: int = 30     # 60 games functional generalization probe on 20 unseen cards
     eval_workers: int = 0             # 0 = auto (max(1, cpu_count - 2)) for multi-core promo/ruler eval
     seed: int = 20261202
@@ -455,6 +460,8 @@ class MasterFighterTrainerV3:
         self.promotions: int = 0
         self.rejections: int = 0
         self.graduated: bool = False
+        self.apex_graduated: bool = False
+        self.best_frozen_oneply_wr: float = 0.0
         self.last_ruler_metrics: Dict[str, Any] = {}
         self.last_holdout_metrics: Dict[str, Any] = {}
         self._last_live_write: float = 0.0
@@ -466,8 +473,23 @@ class MasterFighterTrainerV3:
 
         if self.cfg.resume:
             self._try_resume()
+        self._load_best_frozen_baseline()
+        self._run_target_cycle: int = self.cycle + self.cfg.cycles
         if not self.pfsp.entries:
             self.pfsp.add_snapshot(self.champion, cycle=0)
+
+    def _load_best_frozen_baseline(self) -> None:
+        mp = os.path.join(self.cfg.frozen_dir, "master_frozen_meta.json")
+        if os.path.isfile(mp):
+            try:
+                meta = json.load(open(mp, "r", encoding="utf-8"))
+                gm = meta.get("graduation_metrics") or {}
+                r1 = gm.get("vs_oneply") or {}
+                self.best_frozen_oneply_wr = max(self.best_frozen_oneply_wr, float(r1.get("wr_pct", 0.0)))
+                if float(r1.get("ci95_1s_lo", 0.0)) >= self.cfg.apex_target_oneply_lb:
+                    self.apex_graduated = True
+            except Exception:
+                pass
             self._save_champion_checkpoint()
 
     def _champion_path(self) -> str:
@@ -543,8 +565,21 @@ class MasterFighterTrainerV3:
             return False
 
     def _sample_opponent_for_game(self) -> Tuple[str, Any, Optional[Dict[str, Any]]]:
-        """Exact 35% Current Champion / 35% Smoothed PFSP Pool / 30% Fixed Rulers."""
+        """
+        Pre-graduation : 35% Current Champion / 35% Smoothed PFSP Pool / 30% Fixed Rulers.
+        Post-graduation Apex mode: 40% Current Champion / 35% Smoothed PFSP Pool / 25% Strong 1-Ply (0% Random!).
+        """
         r = self.rng.random()
+        if self.graduated and self.cfg.continue_after_graduation:
+            if r < 0.40:
+                return "champion", FrozenMasterPlayerV3(self.champion, db=self.db, deterministic=False), None
+            if r < 0.75 and self.pfsp.entries:
+                picked = self.pfsp.sample_historical(self.catalog, self.rng)
+                if picked is not None:
+                    entry, hist_model = picked
+                    return f"pfsp:{entry['id']}", FrozenMasterPlayerV3(hist_model, db=self.db, deterministic=False), entry
+            return "ruler:1ply_strong", OnePlyTacticalPlayerV3(self.db, max_candidates=24), None
+
         if r < 0.35:
             return "champion", FrozenMasterPlayerV3(self.champion, db=self.db, deterministic=False), None
         if r < 0.70 and self.pfsp.entries:
@@ -575,10 +610,12 @@ class MasterFighterTrainerV3:
             return
         self._last_live_write = now
         bar = _format_bar(done, total)
-        title = f"[V3 Master Cycle {self.cycle}/{self.cfg.cycles} | {phase}] {bar}"
+        tgt_c = max(self.cycle, getattr(self, "_run_target_cycle", self.cfg.cycles))
+        mode_tag = "V3 Apex" if (self.graduated and self.cfg.continue_after_graduation) else "V3 Master"
+        title = f"[{mode_tag} Cycle {self.cycle}/{tgt_c} | {phase}] {bar}"
         payload = {
             "cycle": self.cycle,
-            "cycles_target": self.cfg.cycles,
+            "cycles_target": tgt_c,
             "phase": phase,
             "done": int(done),
             "total": int(max(1, total)),
@@ -1030,16 +1067,18 @@ class MasterFighterTrainerV3:
             "pairs": stats["pairs"],
         }
 
-    def freeze_graduated_master(self, grad_metrics: Dict[str, Any]) -> Dict[str, Any]:
-        """Permanently freezes the graduated MasterFighterV3 with RAM & Disk SHA-256."""
+    def freeze_graduated_master(self, grad_metrics: Dict[str, Any], is_apex_upgrade: bool = False) -> Dict[str, Any]:
+        """Permanently freezes (or upgrades on verified Apex gain) MasterFighterV3 with RAM & Disk SHA-256."""
         os.makedirs(self.cfg.frozen_dir, exist_ok=True)
         pt_path = os.path.join(self.cfg.frozen_dir, "master_fighter_v3_frozen.pt")
         ram_sha = freeze_master_fighter(self.champion)
+        tier_tag = "tier6_apex" if is_apex_upgrade else "tier5_grandmaster"
         disk_sha = _atomic_save_pt(pt_path, {
             "arch_version": ARCH_VERSION_V3,
             "schema_hash": self.champion.schema_hash,
             "cycle": self.cycle,
             "total_games": self.total_games,
+            "tier": tier_tag,
             "ram_sha256": ram_sha,
             "graduation_metrics": grad_metrics,
             "state_dict": {k: v.detach().cpu() for k, v in self.champion.state_dict().items()},
@@ -1050,6 +1089,7 @@ class MasterFighterTrainerV3:
             "graduated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
             "cycle": self.cycle,
             "total_games": self.total_games,
+            "tier": tier_tag,
             "checkpoint_file": "master_fighter_v3_frozen.pt",
             "ram_sha256": ram_sha,
             "disk_sha256": disk_sha,
@@ -1057,16 +1097,19 @@ class MasterFighterTrainerV3:
             "funnel_summary": self.funnel.summary(),
         }
         _atomic_write_json(os.path.join(self.cfg.frozen_dir, "master_frozen_meta.json"), meta)
-        # Also record as Tier 5 Grandmaster in Single-Player Difficulty Ladder!
+        # Preserve original Tier 5 Grandmaster when upgrading to Tier 6 Apex Mythic!
         self.ladder.maybe_capture_tier(
             self.champion,
             cycle=self.cycle,
             wr_random_pct=grad_metrics["vs_random"]["wr_pct"],
             wr_heuristic_pct=grad_metrics["vs_heuristic"]["wr_pct"],
             wr_oneply_pct=grad_metrics["vs_oneply"]["wr_pct"],
-            force_tier_key="tier5_grandmaster",
+            force_tier_key=tier_tag,
         )
         self.graduated = True
+        self.best_frozen_oneply_wr = max(self.best_frozen_oneply_wr, float(grad_metrics["vs_oneply"]["wr_pct"]))
+        if float(grad_metrics["vs_oneply"]["ci95_1s_lo"]) >= self.cfg.apex_target_oneply_lb:
+            self.apex_graduated = True
         return meta
 
     def run_single_cycle(
@@ -1083,6 +1126,14 @@ class MasterFighterTrainerV3:
         self.challenger.load_state_dict(self.champion.state_dict())
         for p in self.challenger.parameters():
             p.requires_grad_(True)
+
+        # Post-graduation Apex refinement uses a finer learning rate & tighter entropy for surgical tactical gains
+        if self.graduated and self.cfg.continue_after_graduation:
+            for pg in self.optimizer.param_groups:
+                if pg["lr"] > 1.5e-4:
+                    pg["lr"] = 1.5e-4
+            if self.cfg.ent_coef > 0.008:
+                self.cfg.ent_coef = 0.008
 
         batch, roll_info = self.collect_rollout(
             self.cfg.games_per_cycle, progress_cb=progress_cb, console_progress=console_progress
@@ -1136,7 +1187,36 @@ class MasterFighterTrainerV3:
                     and grad_m["vs_heuristic"]["ci95_1s_lo"] >= 0.90
                     and grad_m["vs_random"]["ci95_1s_lo"] >= 0.96
                 ):
-                    self.freeze_graduated_master(grad_m)
+                    self.freeze_graduated_master(grad_m, is_apex_upgrade=False)
+
+            # Post-graduation Apex Mythic Upgrade Audit: triggers whenever quick 1-Ply jumps >= +3.0% over frozen best (or >= 85%)
+            elif (
+                self.graduated
+                and self.cfg.continue_after_graduation
+                and promo_info["promoted"]
+                and rm["vs_oneply"]["wr_pct"] >= max(78.0, min(85.0, self.best_frozen_oneply_wr + 3.0))
+            ):
+                apex_m = self.evaluate_fixed_rulers(
+                    self.champion,
+                    oneply_pairs=self.cfg.grad_oneply_pairs,
+                    heur_pairs=self.cfg.grad_heur_pairs,
+                    rand_pairs=self.cfg.grad_rand_pairs,
+                    seed_offset=1999000 + self.cycle,
+                    progress_cb=progress_cb,
+                    console_progress=console_progress,
+                )
+                if (
+                    apex_m["vs_oneply"]["wr_pct"] > self.best_frozen_oneply_wr + 0.5
+                    and apex_m["vs_heuristic"]["ci95_1s_lo"] >= 0.90
+                    and apex_m["vs_random"]["ci95_1s_lo"] >= 0.96
+                ):
+                    self.freeze_graduated_master(apex_m, is_apex_upgrade=True)
+                    captured_tiers.append("tier6_apex")
+                    if log_fn:
+                        log_fn(
+                            f"[V3 APEX UPGRADE] New verified Frozen Master at Cycle {self.cycle}: "
+                            f"1-Ply={apex_m['vs_oneply']['wr_pct']:.2f}% (1sLB={apex_m['vs_oneply']['ci95_1s_lo_pct']:.2f}%)!"
+                        )
 
         self._save_champion_checkpoint()
         dt = round(time.time() - t0, 1)
@@ -1197,9 +1277,16 @@ class MasterFighterTrainerV3:
             last_res = self.run_single_cycle(
                 log_fn=log_fn, progress_cb=progress_cb, console_progress=console_progress
             )
-            if self.graduated:
+            if self.graduated and (not self.cfg.continue_after_graduation):
                 if log_fn:
                     log_fn("[V3 Master] GRADUATION GATE PASSED! MasterFighterV3 permanently frozen.")
+                break
+            if self.apex_graduated and self.cfg.continue_after_graduation:
+                if log_fn:
+                    log_fn(
+                        f"[V3 Master] APEX MYTHIC TARGET REACHED (1-Ply 1sLB >= {self.cfg.apex_target_oneply_lb * 100:.1f}%)! "
+                        f"Frozen Apex Master upgraded & sealed."
+                    )
                 break
         return last_res
 
@@ -1211,6 +1298,8 @@ def main() -> None:
     parser.add_argument("--promo-pairs", type=int, default=400)
     parser.add_argument("--ruler-every", type=int, default=2)
     parser.add_argument("--workers", type=int, default=0)
+    parser.add_argument("--continue-after-graduation", action="store_true")
+    parser.add_argument("--apex-target", type=float, default=0.85)
     parser.add_argument("--no-resume", action="store_true")
     args = parser.parse_args()
 
@@ -1220,6 +1309,8 @@ def main() -> None:
         promo_pairs=args.promo_pairs,
         ruler_eval_every=args.ruler_every,
         eval_workers=args.workers,
+        continue_after_graduation=bool(args.continue_after_graduation),
+        apex_target_oneply_lb=float(args.apex_target),
         resume=(not args.no_resume),
     )
     trainer = MasterFighterTrainerV3(cfg)

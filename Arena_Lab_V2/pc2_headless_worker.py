@@ -407,11 +407,12 @@ class PC2HeadlessWorker:
             cycles = int(cmd.get("cycles", 50))
             games_per_cycle = int(cmd.get("games_per_cycle", 64))
             promo_pairs = int(cmd.get("promo_pairs", 400))
+            cont_grad = bool(cmd.get("continue_after_graduation", False))
             self.stop_event.clear()
             self.state = "running"
             self.worker_thread = threading.Thread(
                 target=self._run_v3_master_worker,
-                args=(cmd, cycles, games_per_cycle, promo_pairs),
+                args=(cmd, cycles, games_per_cycle, promo_pairs, cont_grad),
                 daemon=True,
             )
             self.worker_thread.start()
@@ -433,10 +434,16 @@ class PC2HeadlessWorker:
             self._mark_cmd(cmd, "ignored")
 
     def _run_v3_master_worker(
-        self, cmd: Dict[str, Any], cycles: int, games_per_cycle: int, promo_pairs: int
+        self,
+        cmd: Dict[str, Any],
+        cycles: int,
+        games_per_cycle: int,
+        promo_pairs: int,
+        continue_after_graduation: bool = False,
     ) -> None:
         self._append_log(
-            f"Started ARENA LAB V3 MASTER FIGHTER (P2) on PC #2 | cycles={cycles}, games/cycle={games_per_cycle}, promo={promo_pairs}p"
+            f"Started ARENA LAB V3 MASTER FIGHTER (P2) on PC #2 | cycles={cycles}, games/cycle={games_per_cycle}, "
+            f"promo={promo_pairs}p, apex_continue={continue_after_graduation}"
         )
         try:
             from trainer.master_trainer_v3 import MasterFighterTrainerV3, TrainerConfigV3
@@ -445,6 +452,7 @@ class PC2HeadlessWorker:
                 cycles=cycles,
                 games_per_cycle=games_per_cycle,
                 promo_pairs=promo_pairs,
+                continue_after_graduation=continue_after_graduation,
                 resume=True,
             )
             trainer = MasterFighterTrainerV3(cfg, db=self.db)
@@ -474,8 +482,11 @@ class PC2HeadlessWorker:
                     )
                 self._write_status()
                 gc.collect()
-                if trainer.graduated:
+                if trainer.graduated and not continue_after_graduation:
                     self._append_log("V3 Master Fighter GRADUATED & PERMANENTLY FROZEN!")
+                    break
+                if trainer.apex_graduated and continue_after_graduation:
+                    self._append_log("V3 Master Fighter REACHED APEX MYTHIC (>=85% 1sLB vs 1-Ply)!")
                     break
 
             stopped = self.stop_event.is_set()

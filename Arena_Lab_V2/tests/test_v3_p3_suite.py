@@ -88,7 +88,7 @@ def test_2_generational_league_and_freeze_guard(db) -> None:
             field_size=4,
             require_ci_positive=False,
             patience_to_settle=2,
-            model_ids=["free_01", "env_fire", "env_water", "tribe_insects", "style_bastion", "style_reaper"],
+            model_ids=["free_01", "free_02", "env_fire", "tribe_insects", "style_pyro", "style_bastion"],
             seed=20261202,
             decks_dir=os.path.join(tmp_root, "decks_v3"),
             logs_dir=os.path.join(tmp_root, "logs_v3"),
@@ -96,8 +96,18 @@ def test_2_generational_league_and_freeze_guard(db) -> None:
             audit_opponents_per_model=1,
         )
         league = GenerationalDeckLeagueV3(pilot, pinfo, cfg=cfg, db=db)
+        # Verify Playstyles keep 100% open 1,470-card pool (ZERO card forcing!)
+        assert len(league.builders["style_pyro"].legal_pool) == 1470
+        assert len(league.builders["style_bastion"].legal_pool) == 1470
+        # Verify Free-10 mutual disjointness from initial decks
+        assert set(league.builders["free_01"].deck).isdisjoint(set(league.builders["free_02"].deck))
+
         rep1 = league.run_generation()
         rep2 = league.run_generation()
+
+        # Verify Free-10 mutual disjointness STILL holds strictly after 2 full generations
+        assert set(league.builders["free_01"].deck).isdisjoint(set(league.builders["free_02"].deck))
+        assert all("style_mastery_pct" in row for row in rep2["rankings"])
 
         assert rep1["generation"] == 1 and rep2["generation"] == 2
         assert rep2["freeze_verified"] is True

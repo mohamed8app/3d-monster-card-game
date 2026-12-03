@@ -33,7 +33,7 @@ from .benchmark_ruler import deal_seed
 from .card_model import DECK_SIZE, MAX_COPIES, CardDB, CardDef, get_card_db
 from .deck_sampler_v3 import load_holdout_20_ids, paired_bootstrap_stats, play_single_game_v3
 from .master_fighter_v3 import FrozenMasterPlayerV3
-from .roster_40 import ModelSpec, build_legal_card_mask
+from .roster_40 import ModelSpec, build_legal_card_mask, compute_style_score
 
 
 def validate_deck_40(
@@ -41,6 +41,7 @@ def validate_deck_40(
     spec: ModelSpec,
     db: CardDB,
     forbidden_ids: Optional[Set[int]] = None,
+    free_excluded_ids: Optional[Set[int]] = None,
 ) -> Tuple[bool, str]:
     """Strictly validates 40-card length, max-2-copies rule, roster legality mask, and forbidden IDs."""
     if len(deck_ids) != DECK_SIZE:
@@ -53,7 +54,7 @@ def validate_deck_40(
         leaked = set(cnts.keys()) & forbidden_ids
         if leaked:
             return False, f"Forbidden cards present: {sorted(leaked)}"
-    mask = build_legal_card_mask(spec, db)
+    mask = build_legal_card_mask(spec, db, free_excluded_ids=free_excluded_ids)
     id_to_pos = {cid: idx for idx, cid in enumerate(db.all_ids)}
     for cid in cnts:
         if cid not in id_to_pos or not mask[id_to_pos[cid]]:
@@ -66,9 +67,10 @@ def build_initial_legal_deck(
     db: CardDB,
     rng: random.Random,
     forbidden_ids: Optional[Set[int]] = None,
+    free_excluded_ids: Optional[Set[int]] = None,
 ) -> List[int]:
     """Constructs a strong, mana-balanced initial 40-card legal deck for any of the 42 roster specs."""
-    mask = build_legal_card_mask(spec, db)
+    mask = build_legal_card_mask(spec, db, free_excluded_ids=free_excluded_ids)
     id_to_pos = {cid: idx for idx, cid in enumerate(db.all_ids)}
     forb = forbidden_ids or set()
     legal_ids = [cid for cid in db.all_ids if mask[id_to_pos[cid]] and cid not in forb]
@@ -129,6 +131,24 @@ def build_initial_legal_deck(
     return deck
 
 
+def _game_objective_score(
+    spec: Optional[ModelSpec], win_score: float, style_score: float
+) -> float:
+    """
+    Pure behavioral outcome objective (ZERO card forcing!):
+      - Environment / Tribe / Free: 100% pure Win Rate (`win_score`).
+      - Blitz: win-only speed reward (`compute_style_score` is strictly 0.0 on loss).
+      - Playstyle / Anomaly: winning is ALWAYS dominant (+0.72), plus behavioral execution
+        from live battle telemetry (+0.28 on win, +0.08 on loss so losing never beats winning).
+    """
+    if spec is None or spec.category not in ("Playstyle", "Anomaly", "Blitz"):
+        return win_score
+    if spec.category == "Blitz":
+        return 0.72 * win_score + 0.28 * style_score
+    style_w = 0.28 if win_score >= 0.99 else (0.14 if win_score >= 0.49 else 0.08)
+    return 0.72 * win_score + style_w * style_score
+
+
 def evaluate_deck_vs_field(
     db: CardDB,
     frozen_pilot: FrozenMasterPlayerV3,
@@ -137,53 +157,77 @@ def evaluate_deck_vs_field(
     pairs_per_opponent: int,
     base_seed: int,
     eng: Optional[BattleEngine] = None,
+    spec: Optional[ModelSpec] = None,
 ) -> Dict[str, Any]:
     """
     Evaluates `tested_deck` piloted by the SAME Frozen MasterFighterV3 on BOTH sides
     against every opponent deck in `field_decks` using exact duplicate-bridge paired deals.
 
     Returns:
-      - mean_wr           : overall mean win rate across the entire field
-      - worst_matchup_wr  : minimum win rate across individual field opponents
-      - fitness           : 0.75 * mean_wr + 0.25 * worst_matchup_wr
-      - pair_scores       : flat list of all pair scores (for paired-difference bootstrap!)
-      - per_opponent      : dict[opp_name -> wr]
+      - mean_wr           : 100% pure true mean win rate across the field (never skewed!)
+      - worst_matchup_wr  : 100% pure true minimum win rate across individual field opponents
+      - style_mastery     : mean behavioral execution score [0..1] from live battle telemetry
+      - fitness           : 0.75 * mean_obj + 0.25 * worst_obj (equals pure WR for Env/Tribe/Free,
+                            and pure WR + live behavioral execution for Playstyle/Anomaly/Blitz)
+      - pair_scores       : flat list of paired objective scores (for paired-difference bootstrap!)
+      - per_opponent      : dict[opp_name -> true wr %]
     """
     if eng is None:
         eng = BattleEngine(db)
-    all_pair_scores: List[float] = []
-    per_opp: Dict[str, float] = {}
+    all_wr_scores: List[float] = []
+    all_obj_scores: List[float] = []
+    all_style_scores: List[float] = []
+    per_opp_wr: Dict[str, float] = {}
+    per_opp_obj: Dict[str, float] = {}
 
     for opp_idx, (opp_name, opp_deck) in enumerate(field_decks):
-        opp_scores: List[float] = []
+        opp_wr: List[float] = []
+        opp_obj: List[float] = []
         for p_idx in range(max(1, int(pairs_per_opponent))):
             d_seed = deal_seed(base_seed, 5000 + opp_idx * 97, p_idx)
             # Seat 0: tested_deck vs opp_deck
             w_a = play_single_game_v3(eng, tested_deck, opp_deck, frozen_pilot, frozen_pilot, d_seed)
             sc_a = 1.0 if w_a == 0 else (0.5 if w_a < 0 else 0.0)
+            st_a = compute_style_score(spec, eng.get_result(), 0) if spec is not None else 0.0
+            ob_a = _game_objective_score(spec, sc_a, st_a)
+
             # Seat 1: opp_deck vs tested_deck (EXACT SAME deal_seed!)
             w_b = play_single_game_v3(eng, opp_deck, tested_deck, frozen_pilot, frozen_pilot, d_seed)
             sc_b = 1.0 if w_b == 1 else (0.5 if w_b < 0 else 0.0)
-            ps = 0.5 * (sc_a + sc_b)
-            opp_scores.append(ps)
-            all_pair_scores.append(ps)
-        per_opp[opp_name] = float(np.mean(opp_scores))
+            st_b = compute_style_score(spec, eng.get_result(), 1) if spec is not None else 0.0
+            ob_b = _game_objective_score(spec, sc_b, st_b)
 
-    mean_wr = float(np.mean(all_pair_scores)) if all_pair_scores else 0.5
-    worst_wr = min(per_opp.values()) if per_opp else 0.5
-    fitness = 0.75 * mean_wr + 0.25 * worst_wr
-    boot = paired_bootstrap_stats(all_pair_scores, boot_b=2000, seed=base_seed ^ 7711)
+            ps_wr = 0.5 * (sc_a + sc_b)
+            ps_obj = 0.5 * (ob_a + ob_b)
+            opp_wr.append(ps_wr)
+            opp_obj.append(ps_obj)
+            all_wr_scores.append(ps_wr)
+            all_obj_scores.append(ps_obj)
+            all_style_scores.append(0.5 * (st_a + st_b))
+        per_opp_wr[opp_name] = float(np.mean(opp_wr))
+        per_opp_obj[opp_name] = float(np.mean(opp_obj))
+
+    mean_wr = float(np.mean(all_wr_scores)) if all_wr_scores else 0.5
+    worst_wr = min(per_opp_wr.values()) if per_opp_wr else 0.5
+    mean_obj = float(np.mean(all_obj_scores)) if all_obj_scores else 0.5
+    worst_obj = min(per_opp_obj.values()) if per_opp_obj else 0.5
+    style_mean = float(np.mean(all_style_scores)) if all_style_scores else 0.0
+    fitness = 0.75 * mean_obj + 0.25 * worst_obj
+    boot = paired_bootstrap_stats(all_wr_scores, boot_b=2000, seed=base_seed ^ 7711)
     return {
         "mean_wr": mean_wr,
         "mean_wr_pct": round(mean_wr * 100.0, 2),
         "worst_matchup_wr": worst_wr,
         "worst_matchup_pct": round(worst_wr * 100.0, 2),
+        "style_mastery": style_mean,
+        "style_mastery_pct": round(style_mean * 100.0, 2),
         "fitness": fitness,
         "fitness_pct": round(fitness * 100.0, 2),
         "ci95_1s_lo_pct": boot["ci95_1s_lo_pct"],
         "ci95_2s_pct": [boot["ci95_2s_lo_pct"], boot["ci95_2s_hi_pct"]],
-        "pair_scores": all_pair_scores,
-        "per_opponent": {k: round(v * 100.0, 2) for k, v in per_opp.items()},
+        "pair_scores": all_obj_scores,
+        "pair_wr_scores": all_wr_scores,
+        "per_opponent": {k: round(v * 100.0, 2) for k, v in per_opp_wr.items()},
     }
 
 
@@ -237,31 +281,64 @@ class DeckBuilderV3:
         db: Optional[CardDB] = None,
         initial_deck: Optional[List[int]] = None,
         exclude_holdout: bool = False,
+        free_excluded_ids: Optional[Set[int]] = None,
         seed: int = 20261202,
     ) -> None:
         self.spec = spec
         self.db = db if db is not None else get_card_db()
         self.rng = random.Random(seed)
         self.forbidden_ids: Set[int] = load_holdout_20_ids() if exclude_holdout else set()
-
-        mask = build_legal_card_mask(spec, self.db)
-        id_to_pos = {cid: idx for idx, cid in enumerate(self.db.all_ids)}
-        self.legal_pool: List[int] = [
-            cid for cid in self.db.all_ids if mask[id_to_pos[cid]] and cid not in self.forbidden_ids
-        ]
+        self.free_excluded_ids: Set[int] = set(free_excluded_ids) if free_excluded_ids else set()
+        self.legal_pool: List[int] = []
         self.legal_by_type: Dict[str, List[int]] = {}
-        for cid in self.legal_pool:
-            self.legal_by_type.setdefault(self.db.get(cid).type, []).append(cid)
+        self._rebuild_legal_pool()
 
         if initial_deck is not None:
-            ok, _ = validate_deck_40(initial_deck, spec, self.db, self.forbidden_ids)
-            self.deck: List[int] = list(initial_deck) if ok else build_initial_legal_deck(spec, self.db, self.rng, self.forbidden_ids)
+            ok, _ = validate_deck_40(initial_deck, spec, self.db, self.forbidden_ids, self.free_excluded_ids)
+            self.deck: List[int] = (
+                list(initial_deck)
+                if ok
+                else build_initial_legal_deck(spec, self.db, self.rng, self.forbidden_ids, self.free_excluded_ids)
+            )
         else:
-            self.deck = build_initial_legal_deck(spec, self.db, self.rng, self.forbidden_ids)
+            self.deck = build_initial_legal_deck(spec, self.db, self.rng, self.forbidden_ids, self.free_excluded_ids)
 
         self.stale_rounds: int = 0
         self.settled: bool = False
         self.history: List[Dict[str, Any]] = []
+
+    def _rebuild_legal_pool(self) -> None:
+        mask = build_legal_card_mask(self.spec, self.db, free_excluded_ids=self.free_excluded_ids)
+        id_to_pos = {cid: idx for idx, cid in enumerate(self.db.all_ids)}
+        self.legal_pool = [
+            cid for cid in self.db.all_ids if mask[id_to_pos[cid]] and cid not in self.forbidden_ids
+        ]
+        self.legal_by_type = {}
+        for cid in self.legal_pool:
+            self.legal_by_type.setdefault(self.db.get(cid).type, []).append(cid)
+
+    def set_free_excluded_ids(self, excluded_ids: Set[int]) -> None:
+        """Dynamically updates mutually disjoint card exclusions for Free-10 models."""
+        self.free_excluded_ids = set(excluded_ids)
+        self._rebuild_legal_pool()
+        ok, _ = validate_deck_40(self.deck, self.spec, self.db, self.forbidden_ids, self.free_excluded_ids)
+        if not ok:
+            # Repair only the colliding slots while keeping every valid card intact
+            cnts = Counter(self.deck)
+            legal_set = set(self.legal_pool)
+            repaired = list(self.deck)
+            for i, cid in enumerate(repaired):
+                if cid not in legal_set:
+                    ctype = self.db.get(cid).type
+                    pool = self.legal_by_type.get(ctype, self.legal_pool)
+                    cands = [x for x in pool if cnts.get(x, 0) < MAX_COPIES]
+                    if not cands:
+                        cands = [x for x in self.legal_pool if cnts.get(x, 0) < MAX_COPIES]
+                    pick = self.rng.choice(cands)
+                    cnts[cid] -= 1
+                    cnts[pick] = cnts.get(pick, 0) + 1
+                    repaired[i] = pick
+            self.deck = repaired
 
     def propose_mutation(self, num_swaps: int = 2) -> List[int]:
         """
@@ -305,7 +382,7 @@ class DeckBuilderV3:
             cnts[add_cid] = cnts.get(add_cid, 0) + 1
             cand[drop_idx] = add_cid
 
-        ok, msg = validate_deck_40(cand, self.spec, self.db, self.forbidden_ids)
+        ok, msg = validate_deck_40(cand, self.spec, self.db, self.forbidden_ids, self.free_excluded_ids)
         if not ok:
             raise RuntimeError(f"Mutation produced illegal deck for {self.spec.model_id}: {msg}")
         return cand
@@ -326,7 +403,7 @@ class DeckBuilderV3:
         if eng is None:
             eng = BattleEngine(self.db)
         base_eval = evaluate_deck_vs_field(
-            self.db, frozen_pilot, self.deck, field_decks, pairs_per_opponent, base_seed, eng=eng
+            self.db, frozen_pilot, self.deck, field_decks, pairs_per_opponent, base_seed, eng=eng, spec=self.spec
         )
 
         best_cand = None
@@ -337,7 +414,7 @@ class DeckBuilderV3:
             n_swaps = 1 if (ci == 0) else self.rng.choice([1, 2, 3])
             cand_deck = self.propose_mutation(num_swaps=n_swaps)
             c_eval = evaluate_deck_vs_field(
-                self.db, frozen_pilot, cand_deck, field_decks, pairs_per_opponent, base_seed, eng=eng
+                self.db, frozen_pilot, cand_deck, field_decks, pairs_per_opponent, base_seed, eng=eng, spec=self.spec
             )
             acc, dec = paired_difference_accept(
                 c_eval["pair_scores"],
@@ -374,6 +451,7 @@ class DeckBuilderV3:
             "stale_rounds": self.stale_rounds,
             "mean_wr_pct": final_eval["mean_wr_pct"],
             "worst_matchup_pct": final_eval["worst_matchup_pct"],
+            "style_mastery_pct": final_eval["style_mastery_pct"],
             "fitness_pct": final_eval["fitness_pct"],
             "ci95_2s_pct": final_eval["ci95_2s_pct"],
             "decision": best_decision,

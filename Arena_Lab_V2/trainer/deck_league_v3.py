@@ -46,7 +46,7 @@ from engine.master_fighter_v3 import (
     assert_frozen_unchanged,
     compute_file_sha256,
 )
-from engine.roster_40 import ROSTER_40, ROSTER_MAP
+from engine.roster_40 import ROSTER_40, ROSTER_MAP, compute_style_score
 from trainer.stats_store import StatsStore
 
 FROZEN_MASTER_DIR = os.path.join(ROOT_DIR, "benchmarks", "master_fighter_v3_frozen")
@@ -162,15 +162,21 @@ class GenerationalDeckLeagueV3:
 
         specs = [ROSTER_MAP[m] for m in self.cfg.model_ids] if self.cfg.model_ids else list(ROSTER_40)
         self.builders: Dict[str, DeckBuilderV3] = {}
+        claimed_free: set[int] = set()
         for idx, spec in enumerate(specs):
             init_dk = self._try_load_existing_deck(spec.model_id)
-            self.builders[spec.model_id] = DeckBuilderV3(
+            excl = set(claimed_free) if spec.category == "Free" else None
+            b = DeckBuilderV3(
                 spec=spec,
                 db=self.db,
                 initial_deck=init_dk,
                 exclude_holdout=self.cfg.exclude_holdout,
+                free_excluded_ids=excl,
                 seed=self.cfg.seed + idx * 101,
             )
+            self.builders[spec.model_id] = b
+            if spec.category == "Free":
+                claimed_free.update(b.deck)
 
         self.generation: int = 0
         self.hall_of_fame: List[Tuple[str, List[int]]] = []
@@ -277,12 +283,18 @@ class GenerationalDeckLeagueV3:
 
                 # Game A: mid_a on Seat 0 vs mid_b on Seat 1
                 play_single_game_v3(eng, dk_a, dk_b, self.pilot, self.pilot, d_seed)
-                self.stats_store.record_match(mid_a, mid_b, eng.get_result(), (1.0, 1.0), pending_hist)
+                res_a = eng.get_result()
+                st_a0 = compute_style_score(self.builders[mid_a].spec, res_a, 0)
+                st_b1 = compute_style_score(self.builders[mid_b].spec, res_a, 1)
+                self.stats_store.record_match(mid_a, mid_b, res_a, (st_a0, st_b1), pending_hist)
                 matches_recorded += 1
 
                 # Game B: mid_b on Seat 0 vs mid_a on Seat 1 (EXACT SAME deal_seed!)
                 play_single_game_v3(eng, dk_b, dk_a, self.pilot, self.pilot, d_seed)
-                self.stats_store.record_match(mid_b, mid_a, eng.get_result(), (1.0, 1.0), pending_hist)
+                res_b = eng.get_result()
+                st_b0 = compute_style_score(self.builders[mid_b].spec, res_b, 0)
+                st_a1 = compute_style_score(self.builders[mid_a].spec, res_b, 1)
+                self.stats_store.record_match(mid_b, mid_a, res_b, (st_b0, st_a1), pending_hist)
                 matches_recorded += 1
 
         self.stats_store.flush_history(pending_hist)
@@ -307,6 +319,14 @@ class GenerationalDeckLeagueV3:
         accepted_total = 0
 
         for m_idx, (mid, builder) in enumerate(self.builders.items()):
+            # Enforce strict Free-10 mutual disjointness dynamically across every generation
+            if builder.spec.category == "Free":
+                other_free_cards: set[int] = set()
+                for omid, ob in self.builders.items():
+                    if omid != mid and ob.spec.category == "Free":
+                        other_free_cards.update(ob.deck)
+                builder.set_free_excluded_ids(other_free_cards)
+
             last_rec: Dict[str, Any] = {}
             for r_i in range(max(1, self.cfg.rounds_per_model_per_gen)):
                 if builder.settled and r_i > 0:
@@ -333,6 +353,7 @@ class GenerationalDeckLeagueV3:
                 "display_name": builder.spec.display_name,
                 "mean_wr_pct": last_rec["mean_wr_pct"],
                 "worst_matchup_pct": last_rec["worst_matchup_pct"],
+                "style_mastery_pct": last_rec.get("style_mastery_pct", 0.0),
                 "fitness_pct": last_rec["fitness_pct"],
                 "settled": builder.settled,
                 "accepted_in_gen": last_rec["accepted"],

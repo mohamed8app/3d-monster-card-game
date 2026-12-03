@@ -45,6 +45,7 @@ LADDER_TIER_ORDER = [
     ("tier3_tactician", "Tier 3 - Tactician", 1500, "1-Ply>=45%"),
     ("tier4_veteran", "Tier 4 - Veteran", 1650, "1-Ply>=58%"),
     ("tier5_grandmaster", "Tier 5 - Grandmaster", 1760, "Graduated (1sLB>=68%)"),
+    ("tier6_apex", "Tier 6 - Apex Mythic", 1920, "Apex (1sLB>=85% vs 1-Ply)"),
 ]
 
 
@@ -187,16 +188,17 @@ class ModelIntelligenceTab:
             bg=BG_PANEL, fg=COL_GREEN, font=(FONT_UI, 10, "bold"),
         ).pack(anchor="w", pady=(0, 6))
 
-        r_cols = ("model", "cat", "wr", "worst", "fit", "settled", "diag")
+        r_cols = ("model", "cat", "wr", "worst", "style", "fit", "settled", "diag")
         self.deck_tree = ttk.Treeview(right, columns=r_cols, show="headings", height=16)
         for c, h, w in (
-            ("model", "Model ID", 130),
-            ("cat", "Category", 90),
-            ("wr", "Mean WR %", 82),
-            ("worst", "Worst Match %", 96),
-            ("fit", "Fitness %", 78),
-            ("settled", "Settled", 68),
-            ("diag", "Balance Diagnosis", 145),
+            ("model", "Model ID", 125),
+            ("cat", "Category", 82),
+            ("wr", "Mean WR %", 78),
+            ("worst", "Worst %", 72),
+            ("style", "Style %", 70),
+            ("fit", "Fitness %", 74),
+            ("settled", "Settled", 64),
+            ("diag", "Balance Diagnosis", 140),
         ):
             self.deck_tree.heading(c, text=h)
             self.deck_tree.column(c, width=w, anchor="center" if c not in ("model", "diag") else "w")
@@ -340,6 +342,7 @@ class ModelIntelligenceTab:
                     r.get("category", ""),
                     f"{wr:.1f}%",
                     f"{float(r.get('worst_matchup_pct', 0.0)):.1f}%",
+                    f"{float(r.get('style_mastery_pct', 0.0)):.1f}%",
                     f"{float(r.get('fitness_pct', 0.0)):.1f}%",
                     "YES" if r.get("settled") else "Evolving",
                     diag,

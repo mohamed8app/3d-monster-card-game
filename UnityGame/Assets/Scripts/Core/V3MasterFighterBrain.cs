@@ -763,8 +763,16 @@ namespace MonsterCardGame.Core
 
         /// <summary>
         /// Extracts strictly zero-leakage V3 observation from Unity PlayerState (NEVER reads `opp.hand` IDs!).
+        /// Returns chosen action in [0..122], along with Critic value, Lethal probability, and softmax confidence %.
         /// </summary>
-        public int SelectAction(PlayerState ai, PlayerState opp, bool[] legalMask123, out float outValue, out float outLethalProb)
+        public int SelectAction(
+            PlayerState ai,
+            PlayerState opp,
+            bool[] legalMask123,
+            out float outValue,
+            out float outLethalProb,
+            out float outConfPct,
+            int actionsThisTurn = 0)
         {
             Array.Clear(tokenCardIds, 0, tokenCardIds.Length);
             Array.Clear(tokenLive, 0, tokenLive.Length);
@@ -773,11 +781,14 @@ namespace MonsterCardGame.Core
             Array.Clear(handTargetSide, 0, handTargetSide.Length);
             Array.Clear(skillTargetSide, 0, skillTargetSide.Length);
 
-            int curTurn = GameManager.Instance != null ? GameManager.Instance.currentTurn : 1;
+            var gm = GameManager.Instance;
+            int rawTurn = gm != null ? gm.currentTurn : 1;
+            int fullRound = Math.Max(1, (rawTurn + 1) / 2);
+            var activeEnv = gm != null ? gm.activeEnvironment : null;
 
             // 1. Ally Board (0..5) & Enemy Board (6..11)
-            FillBoardTokens(ai, V3BrainCore.IdxAllyBoard);
-            FillBoardTokens(opp, V3BrainCore.IdxEnemyBoard);
+            int allyBoardCount = FillBoardTokens(ai, V3BrainCore.IdxAllyBoard);
+            int enemyBoardCount = FillBoardTokens(opp, V3BrainCore.IdxEnemyBoard);
 
             // 2. Ally Hand (12..18) — strictly AI's OWN hand
             int availMana = ai.currentMana;
@@ -790,9 +801,10 @@ namespace MonsterCardGame.Core
                 tokenCardIds[tokIdx] = (c.id > 0 && c.id < Core.NumCards) ? c.id : 0;
                 tokenMask[tokIdx] = 1.0f;
                 int lo = tokIdx * V3BrainCore.LiveFeatDim;
-                int effCost = Math.Max(0, c.cost);
+                int effCost = Math.Max(0, ai.GetEffectiveCardCost(c));
                 tokenLive[lo + 0] = 1.0f;
                 tokenLive[lo + 1] = effCost / 10.0f;
+                tokenLive[lo + 2] = (effCost - c.cost) / 4.0f;
                 tokenLive[lo + 3] = effCost <= availMana ? 1.0f : 0.0f;
                 int ts = c.cardType == CardType.Monster ? 1 : (c.cardType == CardType.Spell ? GetTargetSideCodeForSpell(c) : 0);
                 handTargetSide[h] = ts;
@@ -800,18 +812,22 @@ namespace MonsterCardGame.Core
                 tokenLive[lo + 9] = h / (float)V3BrainCore.MaxHand;
             }
 
-            // 3. Active Public Leaders, Covenants, Environment
+            // 3. Active Public Leaders, Covenants, and Shared Environment (19..23)
             if (ai.activeLeader != null && !ai.leaderExorcised)
             {
                 tokenCardIds[V3BrainCore.IdxAllyLeader] = ai.activeLeader.id;
                 tokenMask[V3BrainCore.IdxAllyLeader] = 1.0f;
-                tokenLive[V3BrainCore.IdxAllyLeader * V3BrainCore.LiveFeatDim] = 1.0f;
+                int lo = V3BrainCore.IdxAllyLeader * V3BrainCore.LiveFeatDim;
+                tokenLive[lo + 0] = 1.0f;
+                tokenLive[lo + 1] = V2CardMechanicsEngine.IsLeaderActiveForPlayer(ai) ? 1.0f : 0.0f;
             }
             if (opp.activeLeader != null && !opp.leaderExorcised)
             {
                 tokenCardIds[V3BrainCore.IdxEnemyLeader] = opp.activeLeader.id;
                 tokenMask[V3BrainCore.IdxEnemyLeader] = 1.0f;
-                tokenLive[V3BrainCore.IdxEnemyLeader * V3BrainCore.LiveFeatDim] = 1.0f;
+                int lo = V3BrainCore.IdxEnemyLeader * V3BrainCore.LiveFeatDim;
+                tokenLive[lo + 0] = 1.0f;
+                tokenLive[lo + 1] = V2CardMechanicsEngine.IsLeaderActiveForPlayer(opp) ? 1.0f : 0.0f;
             }
             if (ai.activeCovenant != null && !ai.covenantDestroyed)
             {
@@ -824,6 +840,24 @@ namespace MonsterCardGame.Core
                 tokenCardIds[V3BrainCore.IdxEnemyCovenant] = opp.activeCovenant.id;
                 tokenMask[V3BrainCore.IdxEnemyCovenant] = 1.0f;
                 tokenLive[V3BrainCore.IdxEnemyCovenant * V3BrainCore.LiveFeatDim] = 1.0f;
+            }
+
+            int envIdx = -1;
+            int envLevel = 0;
+            if (activeEnv != null)
+            {
+                envIdx = V2NeuralBrain.ResolveEnvElementIndex(activeEnv.element);
+                envLevel = Math.Max(1, Math.Min(3, activeEnv.level));
+                if (envIdx >= 0 && envIdx < 10)
+                {
+                    int envCid = (activeEnv.id > 0 && activeEnv.id <= 10) ? activeEnv.id : (envIdx + 1);
+                    tokenCardIds[V3BrainCore.IdxEnvironment] = envCid;
+                    tokenMask[V3BrainCore.IdxEnvironment] = 1.0f;
+                    int lo = V3BrainCore.IdxEnvironment * V3BrainCore.LiveFeatDim;
+                    tokenLive[lo + 0] = 1.0f;
+                    tokenLive[lo + 1] = envLevel / 3.0f;
+                    tokenLive[lo + 2] = Math.Min(10, Math.Max(0, activeEnv.turnsRemaining)) / 10.0f;
+                }
             }
 
             // 4. Lossless LIFO Graveyard Candidates (Ally 24..31, Enemy 32..38)
@@ -848,13 +882,14 @@ namespace MonsterCardGame.Core
             }
 
             // 6. Global Public Scalars (STRICTLY PUBLIC COUNTS — NEVER reads opp.hand IDs!)
+            int manaCap = V2CardMechanicsEngine.GetPlayerManaCap(ai);
             globalFeats[0] = ai.currentHp / 500.0f;
             globalFeats[1] = ai.maxHp / 500.0f;
             globalFeats[2] = opp.currentHp / 500.0f;
             globalFeats[3] = opp.maxHp / 500.0f;
             globalFeats[4] = Math.Min(3.0f, ai.currentMana / 10.0f);
             globalFeats[6] = Math.Min(3.0f, ai.Aether / 10.0f);
-            globalFeats[7] = 1.0f;
+            globalFeats[7] = Math.Min(3.0f, manaCap / 10.0f);
             globalFeats[8] = Math.Min(3.0f, opp.currentMana / 10.0f);
             globalFeats[9] = Math.Min(3.0f, opp.Aether / 10.0f);
             globalFeats[10] = hCount / 7.0f;
@@ -864,7 +899,11 @@ namespace MonsterCardGame.Core
             globalFeats[14] = (opp.deck != null ? opp.deck.Count : 0) / 40.0f;
             globalFeats[15] = Math.Min(2.0f, (ai.graveyard != null ? ai.graveyard.Count : 0) / 30.0f);
             globalFeats[16] = Math.Min(2.0f, (opp.graveyard != null ? opp.graveyard.Count : 0) / 30.0f);
-            globalFeats[20] = Math.Min(1.0f, curTurn / 40.0f);
+            globalFeats[17] = allyBoardCount / 6.0f;
+            globalFeats[18] = 1.0f;
+            globalFeats[19] = enemyBoardCount / 6.0f;
+            globalFeats[20] = Math.Min(1.0f, fullRound / 40.0f);
+            globalFeats[21] = Math.Min(1.0f, actionsThisTurn / 15.0f);
             globalFeats[22] = ai.hasSacrificedThisTurn ? 1.0f : 0.0f;
             globalFeats[23] = ai.hasAetherDrawnThisTurn ? 1.0f : 0.0f;
             globalFeats[24] = ai.nextSpellRepeats > 0 ? 1.0f : 0.0f;
@@ -873,6 +912,8 @@ namespace MonsterCardGame.Core
             globalFeats[27] = Math.Min(20, ai.freeSkillBonus) / 20.0f;
             globalFeats[28] = Math.Min(4, ai.turnSkillCostDiscount) / 4.0f;
             globalFeats[29] = Math.Min(20, ai.tempSpellPowerBonus + ai.nextSpellBonusPower) / 20.0f;
+            globalFeats[30] = envIdx >= 0 ? (envIdx + 1) / 10.0f : 0.0f;
+            globalFeats[31] = envLevel / 3.0f;
 
             Core.Evaluate(
                 tokenCardIds, tokenLive, tokenMask, globalFeats,
@@ -887,34 +928,264 @@ namespace MonsterCardGame.Core
             {
                 if (maskedLogits[a] > bestVal) { bestVal = maskedLogits[a]; bestAct = a; }
             }
+            double sumExp = 0.0;
+            for (int a = 0; a < V3BrainCore.ActionDim; a++)
+            {
+                if (legalMask123[a]) sumExp += Math.Exp(maskedLogits[a] - bestVal);
+            }
+            outConfPct = sumExp > 0.0 ? (float)(100.0 / sumExp) : 100.0f;
             return bestAct;
         }
 
-        private void FillBoardTokens(PlayerState owner, int baseTokIdx)
+        public int SelectAction(PlayerState ai, PlayerState opp, bool[] legalMask123, out float outValue, out float outLethalProb)
         {
-            if (owner == null || owner.slots == null) return;
+            return SelectAction(ai, opp, legalMask123, out outValue, out outLethalProb, out _, 0);
+        }
+
+        /// <summary>
+        /// Builds the exact 123-action legality mask mirroring `battle_engine.py::get_legal_mask_v3()`:
+        ///   0       : End Turn
+        ///   1..7    : Sacrifice hand[h]
+        ///   8..49   : Play hand[h] targeting slot s (8 + h * 6 + s)
+        ///   50..121 : Active skill (casterSlot 0..5, skillIdx 0..1, targetSlot 0..5) = 50 + (sl * 2 + k) * 6 + t
+        ///   122     : Aether Well Extra Draw (2 Mana -> +1 Card)
+        /// </summary>
+        public static bool[] BuildLegalActionMask123(PlayerState p, PlayerState opp, GameManager gm)
+        {
+            var mask = new bool[V3BrainCore.ActionDim];
+            mask[0] = true; // End Turn is always legal
+            if (p == null || opp == null || gm == null) return mask;
+
+            int handCount = Math.Min(V3BrainCore.MaxHand, p.hand != null ? p.hand.Count : 0);
+
+            // 1..7: Sacrifice hand[h]
+            if (!p.hasSacrificedThisTurn && p.denyDrawSacTurns <= 0 && p.power < V2CardMechanicsEngine.GetPlayerManaCap(p))
+            {
+                for (int h = 0; h < handCount; h++)
+                    if (p.hand[h] != null) mask[1 + h] = true;
+            }
+
+            // 8..49: Play hand[h] at slot s
+            bool canPlayAnyCard = V2CardMechanicsEngine.CanPlayerPlayAnyCard(p, out _);
+            for (int h = 0; h < handCount && canPlayAnyCard; h++)
+            {
+                var c = p.hand[h];
+                if (c == null) continue;
+                int effCost = p.GetEffectiveCardCost(c);
+                if (effCost > p.currentMana) continue;
+
+                int baseAct = 8 + h * 6;
+                if (c.cardType == CardType.Monster)
+                {
+                    if (!V2CardMechanicsEngine.CanPlayerSummonMonster(p, c, out _)) continue;
+                    for (int sl = 0; sl < 6; sl++)
+                    {
+                        if (p.slots != null && sl < p.slots.Length && p.slots[sl] != null && !p.slots[sl].IsOccupied)
+                            mask[baseAct + sl] = true;
+                    }
+                }
+                else if (c.cardType == CardType.Spell)
+                {
+                    if (V2CardMechanicsEngine.IsCovenantActiveForPlayer(p))
+                    {
+                        var cov = V2CardMechanicsEngine.GetCovenantOps(p.activeCovenant);
+                        if (cov != null && cov.ban_self_spells) continue;
+                    }
+                    if (!gm.IsSpellPlayable(p, opp, c, out _)) continue;
+                    int ts = GetTargetSideCodeForSpell(c);
+                    if (ts == 3)
+                    {
+                        // spy_plant_spell: empty enemy slot
+                        for (int sl = 0; sl < 6; sl++)
+                            if (opp.slots != null && sl < opp.slots.Length && opp.slots[sl] != null && !opp.slots[sl].IsOccupied)
+                                mask[baseAct + sl] = true;
+                    }
+                    else if (ts == 2)
+                    {
+                        bool anyTgt = false;
+                        for (int sl = 0; sl < 6; sl++)
+                        {
+                            var es = opp.slots != null && sl < opp.slots.Length ? opp.slots[sl] : null;
+                            if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsStealthed)
+                            {
+                                mask[baseAct + sl] = true;
+                                anyTgt = true;
+                            }
+                        }
+                        if (!anyTgt) mask[baseAct] = true;
+                    }
+                    else if (ts == 1)
+                    {
+                        bool anyTgt = false;
+                        for (int sl = 0; sl < 6; sl++)
+                        {
+                            var al = p.slots != null && sl < p.slots.Length ? p.slots[sl] : null;
+                            if (al != null && al.IsOccupied && al.currentMonster != null && al.currentMonster.IsAlive)
+                            {
+                                mask[baseAct + sl] = true;
+                                anyTgt = true;
+                            }
+                        }
+                        if (!anyTgt) mask[baseAct] = true;
+                    }
+                    else
+                    {
+                        mask[baseAct] = true;
+                    }
+                }
+                else if (c.cardType == CardType.Environment)
+                {
+                    mask[baseAct] = true;
+                }
+                else if (c.cardType == CardType.Leader)
+                {
+                    if (!p.leaderExorcised && (p.activeLeader == null || p.activeLeader.id != c.id))
+                        mask[baseAct] = true;
+                }
+                else if (c.cardType == CardType.Covenant)
+                {
+                    if (!p.covenantDestroyed && (p.activeCovenant == null || p.activeCovenant.id != c.id))
+                    {
+                        var cops = V2CardMechanicsEngine.GetCovenantOps(c);
+                        if (cops == null || cops.self_hp_init_loss <= 0 || p.currentHp > cops.self_hp_init_loss)
+                            mask[baseAct] = true;
+                    }
+                }
+            }
+
+            // 50..121: Active skill (sl, k) targeting exact slot t (0..5)
+            for (int sl = 0; sl < 6; sl++)
+            {
+                var bs = p.slots != null && sl < p.slots.Length ? p.slots[sl] : null;
+                if (bs == null || !bs.IsOccupied || bs.currentMonster == null) continue;
+                var m = bs.currentMonster;
+                if (!m.IsAlive || m.frozenTurns > 0 || m.silencedTurns > 0 || !m.HasActiveSkill) continue;
+                var mops = V2CardMechanicsEngine.GetMonsterOps(m.data);
+                for (int k = 0; k < Math.Min(2, m.ActiveSkillCount); k++)
+                {
+                    if (m.IsActiveSkillUsed(k, p)) continue;
+                    int skillCost = CombatSystem.Instance != null
+                        ? CombatSystem.Instance.GetActiveSkillCost(p, opp, sl, m.actives[k], k)
+                        : ((mops != null && mops.actives != null && k < mops.actives.Count && mops.actives[k] != null) ? Math.Max(0, mops.actives[k].cost) : 1);
+                    if (p.freeSkillManaZero) skillCost = 0;
+                    if (V2CardMechanicsEngine.IsSkillAbove1ManaBanned(p) && skillCost > 1) continue;
+                    if (skillCost > p.currentMana) continue;
+
+                    var v2op = (mops != null && mops.actives != null && k < mops.actives.Count) ? mops.actives[k] : null;
+                    string ak = (v2op != null && !string.IsNullOrEmpty(v2op.kind)) ? v2op.kind : "";
+                    int tSide = GetTargetSideCodeForActive(ak);
+                    int baseAct = 50 + (sl * 2 + k) * 6;
+
+                    if (tSide == 2)
+                    {
+                        // Explicit Enemy Target Slot (0..5)
+                        for (int t = 0; t < 6; t++)
+                        {
+                            var es = opp.slots != null && t < opp.slots.Length ? opp.slots[t] : null;
+                            if (es == null || !es.IsOccupied || es.currentMonster == null || !es.currentMonster.IsAlive) continue;
+                            var eu = es.currentMonster;
+                            if (eu.IsStealthed) continue;
+                            if (ak == "devour_3" && (eu.IsBarrier || eu.data == null || eu.data.cost > 3)) continue;
+                            if (ak == "flip_enemy_stats" && (eu.IsBarrier || eu.IsAllAttack || V2CardMechanicsEngine.UnitHasPassiveKind(eu, "spell_immune"))) continue;
+                            if (ak == "mirror_enemy_exact" && eu.IsBarrier) continue;
+                            if (ak == "betray_commander" && (eu.IsBarrier || V2CardMechanicsEngine.UnitHasPassiveKind(eu, "spell_immune") || (eu.baseAtk + eu.bonusAtk) <= 0)) continue;
+                            mask[baseAct + t] = true;
+                        }
+                    }
+                    else if (tSide == 1)
+                    {
+                        // Explicit Ally Target Slot (0..5)
+                        if (ak == "sac_ally_draw2" && (V2CardMechanicsEngine.IsExtraDrawBanned(p) || p.denyDrawSacTurns > 0 || p.hand.Count >= p.maxHandSize)) continue;
+                        if (ak == "sac_ally_aether" && p.power >= V2CardMechanicsEngine.GetPlayerManaCap(p)) continue;
+                        if (ak == "reposition_ally" && !HasEmptySlot(p)) continue;
+
+                        for (int t = 0; t < 6; t++)
+                        {
+                            var al = p.slots != null && t < p.slots.Length ? p.slots[t] : null;
+                            if (al == null || !al.IsOccupied || al.currentMonster == null || !al.currentMonster.IsAlive) continue;
+                            var au = al.currentMonster;
+                            if ((ak == "sac_ally_draw2" || ak == "sac_ally_aether" || ak == "reposition_ally" || ak == "ally_atk_to_def") && t == sl) continue;
+                            if (ak == "reposition_ally" && au.IsLocked) continue;
+                            if (ak == "ally_atk_to_def" && (au.IsBarrier || au.IsAllAttack || (au.baseAtk + au.bonusAtk) <= 0)) continue;
+                            mask[baseAct + t] = true;
+                        }
+                    }
+                    else
+                    {
+                        // Untargeted / Self / AoE active -> target slot 0 ONLY
+                        bool ok = true;
+                        if (ak == "revive_board")
+                            ok = !V2CardMechanicsEngine.IsSelfReviveBanned(p) && V2CardMechanicsEngine.CanAddMonsterToBoard(p) && p.graveyard != null && p.graveyard.Count > 0;
+                        else if (ak == "spawn_token" || ak == "warrior_call")
+                            ok = V2CardMechanicsEngine.CanAddMonsterToBoard(p);
+                        else if (ak == "def_to_atk")
+                        {
+                            int req = (v2op != null && v2op.v1 > 0) ? v2op.v1 : 4;
+                            ok = !m.IsBarrier && !m.IsAllAttack && m.currentDef > req + 1 && m.bonusAtk < MonsterInstance.MaxPermBonusAtk;
+                        }
+                        else if (ak == "discard_hand_mana")
+                            ok = p.hand != null && p.hand.Count > 0;
+                        else if (ak == "discard_hand_2aether")
+                            ok = p.hand != null && p.hand.Count > 0 && p.power < V2CardMechanicsEngine.GetPlayerManaCap(p);
+                        else if (ak == "dmg_face_aether")
+                            ok = p.power > 0;
+                        else if (ak == "relocate_self")
+                            ok = !m.IsLocked && HasEmptySlot(p);
+                        if (ok) mask[baseAct] = true;
+                    }
+                }
+            }
+
+            // 122: Aether Well Extra Draw (2 Mana -> +1 Card, once per turn)
+            if (p.CanAetherDraw(out _))
+                mask[V3BrainCore.ActionDim - 1] = true;
+
+            return mask;
+        }
+
+        private static bool HasEmptySlot(PlayerState p)
+        {
+            if (p == null || p.slots == null) return false;
+            for (int i = 0; i < p.slots.Length; i++)
+                if (p.slots[i] != null && !p.slots[i].IsOccupied) return true;
+            return false;
+        }
+
+        private int FillBoardTokens(PlayerState owner, int baseTokIdx)
+        {
+            int count = 0;
+            if (owner == null || owner.slots == null) return 0;
             for (int sl = 0; sl < V3BrainCore.BoardSlots && sl < owner.slots.Length; sl++)
             {
                 var bs = owner.slots[sl];
                 if (bs == null || !bs.IsOccupied || bs.currentMonster == null || !bs.currentMonster.IsAlive) continue;
+                count++;
                 var m = bs.currentMonster;
                 int tok = baseTokIdx + sl;
                 tokenCardIds[tok] = (m.data != null && m.data.id > 0 && m.data.id < Core.NumCards) ? m.data.id : 0;
                 tokenMask[tok] = 1.0f;
                 int lo = tok * V3BrainCore.LiveFeatDim;
                 int effAtk = m.IsBarrier ? 0 : Math.Max(0, m.baseAtk + m.bonusAtk + m.tempTurnAtk);
-                int maxDef = Math.Max(1, m.baseDef);
+                int maxDef = Math.Max(1, m.baseDef + m.permBonusDef + m.leaderDefApplied + m.covDefApplied);
+                int maxPer = m.GetMaxUsesPerSkill(owner);
                 tokenLive[lo + 0] = 1.0f;
                 tokenLive[lo + 1] = effAtk / 35.0f;
                 tokenLive[lo + 2] = m.currentDef / 60.0f;
                 tokenLive[lo + 3] = maxDef / 60.0f;
                 tokenLive[lo + 4] = m.currentDef / (float)maxDef;
                 tokenLive[lo + 5] = m.canAttack ? 1.0f : 0.0f;
-                tokenLive[lo + 7] = m.tauntGranted ? 1.0f : 0.0f;
-                tokenLive[lo + 8] = m.stealthGranted ? 1.0f : 0.0f;
+                tokenLive[lo + 7] = V2NeuralBrain.UnitHasTaunt(m.data, m.silencedTurns, m.covTauntApplied, m.passives) ? 1.0f : 0.0f;
+                tokenLive[lo + 8] = m.IsStealthed ? 1.0f : 0.0f;
                 tokenLive[lo + 9] = m.IsBarrier ? 1.0f : 0.0f;
+                tokenLive[lo + 10] = m.spyParasiteDmg > 0 ? 1.0f : 0.0f;
+                tokenLive[lo + 11] = (m.data != null && m.data.id >= 9000) ? 1.0f : 0.0f;
                 tokenLive[lo + 12] = m.IsAllAttack ? 1.0f : 0.0f;
+                tokenLive[lo + 13] = (m.IsBarrier || m.IsAllAttack) ? 1.0f : 0.0f;
+                tokenLive[lo + 15] = m.doubleStrike ? 1.0f : 0.0f;
+                tokenLive[lo + 16] = m.doubleSkillOneTurn ? 1.0f : 0.0f;
+                tokenLive[lo + 17] = V2CardMechanicsEngine.UnitHasPassiveKind(m, "spell_immune") ? 1.0f : 0.0f;
                 tokenLive[lo + 18] = m.statusImmune ? 1.0f : 0.0f;
+                tokenLive[lo + 19] = (V2CardMechanicsEngine.UnitHasPassiveKind(m, "undying_1def") && !m.salvationUsed) ? 1.0f : 0.0f;
                 tokenLive[lo + 20] = Math.Min(3, m.frozenTurns) / 3.0f;
                 tokenLive[lo + 21] = Math.Min(3, m.silencedTurns) / 3.0f;
                 tokenLive[lo + 22] = Math.Min(3, m.rootedTurns) / 3.0f;
@@ -928,8 +1199,11 @@ namespace MonsterCardGame.Core
                 tokenLive[lo + 30] = Math.Min(100, m.bonusReflectPct) / 100.0f;
                 tokenLive[lo + 31] = Math.Min(100, m.bonusEvasionPct) / 100.0f;
                 tokenLive[lo + 32] = Math.Min(100, m.bonusLeechPct) / 100.0f;
+                tokenLive[lo + 33] = m.HasActiveSkillAt(0) ? Math.Max(0, maxPer - m.GetActiveSkillUses(0)) / 2.0f : 0.0f;
+                tokenLive[lo + 34] = m.HasActiveSkillAt(1) ? Math.Max(0, maxPer - m.GetActiveSkillUses(1)) / 2.0f : 0.0f;
                 tokenLive[lo + 35] = (sl == 2 || sl == 3) ? 1.0f : 0.0f;
             }
+            return count;
         }
 
         private void FillGraveyardTokens(List<CardData> gy, int baseTokIdx, bool includeTopSpell)

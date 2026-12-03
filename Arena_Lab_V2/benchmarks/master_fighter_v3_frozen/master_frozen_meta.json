@@ -1,0 +1,99 @@
+{
+  "arch_version": "master_fighter_v3.1",
+  "schema_hash": "e1bd24f2f700914c",
+  "graduated_at": "2026-12-03 05:11:34",
+  "cycle": 22,
+  "total_games": 1408,
+  "checkpoint_file": "master_fighter_v3_frozen.pt",
+  "ram_sha256": "2166025a007a51e5127d9d67f65c5e5387e8c5759fea07f6fdbfdb2041c36cc7",
+  "disk_sha256": "209e4b39f0807be0fb275a46ed867564dfed5ade96c50aaf8a85a6f768a0974d",
+  "graduation_metrics": {
+    "vs_random": {
+      "pairs": 300,
+      "games": 600,
+      "mean_wr": 0.9983333333333333,
+      "wr_pct": 99.83,
+      "ci95_1s_lo": 0.995,
+      "ci95_1s_lo_pct": 99.5,
+      "ci95_2s_lo": 0.995,
+      "ci95_2s_hi": 1.0,
+      "ci95_2s_lo_pct": 99.5,
+      "ci95_2s_hi_pct": 100.0,
+      "var_pair": 0.00083,
+      "sd_pair": 0.0289,
+      "se_mean_pct": 0.17,
+      "vr": 1.002,
+      "dist": {
+        "0.50": 1,
+        "1.00": 299
+      },
+      "wins": 599,
+      "losses": 1,
+      "draws": 0
+    },
+    "vs_heuristic": {
+      "pairs": 300,
+      "games": 600,
+      "mean_wr": 0.96,
+      "wr_pct": 96.0,
+      "ci95_1s_lo": 0.9466666666666667,
+      "ci95_1s_lo_pct": 94.67,
+      "ci95_2s_lo": 0.9433333333333334,
+      "ci95_2s_hi": 0.975,
+      "ci95_2s_lo_pct": 94.33,
+      "ci95_2s_hi_pct": 97.5,
+      "var_pair": 0.01846,
+      "sd_pair": 0.1359,
+      "se_mean_pct": 0.78,
+      "vr": 0.962,
+      "dist": {
+        "0.50": 24,
+        "1.00": 276
+      },
+      "wins": 576,
+      "losses": 24,
+      "draws": 0
+    },
+    "vs_oneply": {
+      "pairs": 500,
+      "games": 1000,
+      "mean_wr": 0.7415,
+      "wr_pct": 74.15,
+      "ci95_1s_lo": 0.7185,
+      "ci95_1s_lo_pct": 71.85,
+      "ci95_2s_lo": 0.7135,
+      "ci95_2s_hi": 0.7695,
+      "ci95_2s_lo_pct": 71.35,
+      "ci95_2s_hi_pct": 76.95,
+      "var_pair": 0.101,
+      "sd_pair": 0.3178,
+      "se_mean_pct": 1.42,
+      "vr": 1.054,
+      "dist": {
+        "0.00": 38,
+        "0.25": 2,
+        "0.50": 178,
+        "0.75": 3,
+        "1.00": 279
+      },
+      "wins": 739,
+      "losses": 256,
+      "draws": 5
+    }
+  },
+  "funnel_summary": {
+    "trainable_total": 1450,
+    "stage1_seen_in_deck": 1450,
+    "stage1_pct": 100.0,
+    "stage2_drawn": 1450,
+    "stage2_pct": 100.0,
+    "stage3_playable": 1450,
+    "stage3_pct": 100.0,
+    "stage4_played": 1450,
+    "stage4_pct": 100.0,
+    "stage5_effective_impact": 1450,
+    "stage5_pct": 100.0,
+    "stage6_winning_mastery": 236,
+    "stage6_pct": 16.3
+  }
+}

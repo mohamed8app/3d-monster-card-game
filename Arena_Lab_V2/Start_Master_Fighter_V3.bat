@@ -1,5 +1,5 @@
 @echo off
-title Arena Lab V3 - Master Fighter (P2) Trainer
+title Arena Lab V3 - Master Fighter (P2) CLI Trainer
 pushd "%~dp0"
 
 set "PY_EXE="
@@ -9,12 +9,12 @@ if "%PY_EXE%"=="" if exist "%cd%\..\_Project_Archive_And_Offline_Tools\Offline_T
 if "%PY_EXE%"=="" set "PY_EXE=python"
 
 echo ========================================================================
-echo  ARENA LAB V3 - MASTER FIGHTER (P2) TRAINING LAUNCHER
-echo  - 123 Explicit-Target Actions | Smoothed PFSP (35/35/30)
-echo  - 400-Pair Promotion Gate | Auto 5-Tier Difficulty Ladder | Auto-Resume
+echo  ARENA LAB V3 - MASTER FIGHTER (P2) APEX TRAINING LAUNCHER
+echo  - 123 Explicit-Target Actions ^| Smoothed PFSP ^| Auto-Resume
+echo  - 400-Pair Promotion Gate ^| 6-Tier Ladder (incl. Apex Mythic 85%%+)
 echo ========================================================================
 echo.
-"%PY_EXE%" -u "%cd%\trainer\master_trainer_v3.py" --cycles 50 --games-per-cycle 64 --promo-pairs 400
+"%PY_EXE%" -u "%cd%\trainer\master_trainer_v3.py" --cycles 150 --games-per-cycle 128 --promo-pairs 400 --continue-after-graduation
 set "ERR=%errorlevel%"
 popd
 if not "%ERR%"=="0" pause

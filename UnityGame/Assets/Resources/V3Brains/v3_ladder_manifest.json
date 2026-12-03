@@ -1,5 +1,86 @@
 {
   "arch_version": "master_fighter_v3.1",
-  "source": "untrained_architecture_smoke",
-  "tiers": {}
+  "source": "graduated_frozen_master",
+  "tiers": {
+    "tier1_novice": {
+      "label": "Tier 1 - Novice",
+      "target_elo": 1150,
+      "cycle": 6,
+      "file": "tier1_novice.pt",
+      "ram_sha256": "19890ee359e354fb4e50a0dc8fa2010a53c18c04239059baaa7d9d5dcd735184",
+      "disk_sha256": "8e54d89fa20e8653745b8f5a39463af376e10a732ddc8d6712d6023fc9b90da9",
+      "wr_random_pct": 78.75,
+      "wr_heuristic_pct": 92.5,
+      "wr_oneply_pct": 0.0,
+      "captured_at": "2026-12-03 02:46:42",
+      "fp32_resource": "V3Brains/tier1_novice",
+      "fp16_resource": "V3Brains/tier1_novice_fp16",
+      "fp32_sha256": "01801cbcf2028c26dae46a8a5dcbccbf5a67581d588505b35dda1f7f2c0ef2d2",
+      "fp16_sha256": "100a39a82baeed3de8a29b0e399597ee4d9e2c881405031d70b11ce94476a4db"
+    },
+    "tier2_apprentice": {
+      "label": "Tier 2 - Apprentice",
+      "target_elo": 1300,
+      "cycle": 8,
+      "file": "tier2_apprentice.pt",
+      "ram_sha256": "b33342593673bf17b0b18e7f85f1c39b0af2f6b60d45eae238d25a3f9b43f726",
+      "disk_sha256": "056068e8083bc3aa3b3c591e815f3a94c902f169b9118bb9f137cbd70cb1cb25",
+      "wr_random_pct": 88.75,
+      "wr_heuristic_pct": 87.5,
+      "wr_oneply_pct": 5.0,
+      "captured_at": "2026-12-03 03:15:14",
+      "fp32_resource": "V3Brains/tier2_apprentice",
+      "fp16_resource": "V3Brains/tier2_apprentice_fp16",
+      "fp32_sha256": "a56d9768f1df7c3aeb30475b6d6223b9212a4163bcae658112ea850dd2123356",
+      "fp16_sha256": "9e1de00ed44fa95f5d19fbc52c9821dc45738ec23b9ac767aeeeb1630b2672cd"
+    },
+    "tier3_tactician": {
+      "label": "Tier 3 - Tactician",
+      "target_elo": 1500,
+      "cycle": 12,
+      "file": "tier3_tactician.pt",
+      "ram_sha256": "21e000f86d8bc7fd86987d590929f51bef1c3325e5e613d8537eeb5936076861",
+      "disk_sha256": "55deef33ecef01e8c5f8cad89dd6819baa7da9125984f83cac34f2ab99491ba7",
+      "wr_random_pct": 100.0,
+      "wr_heuristic_pct": 98.75,
+      "wr_oneply_pct": 51.25,
+      "captured_at": "2026-12-03 03:43:22",
+      "fp32_resource": "V3Brains/tier3_tactician",
+      "fp16_resource": "V3Brains/tier3_tactician_fp16",
+      "fp32_sha256": "2fdf7fd34b24fcfc0598b06a6e4862da8fc2aee11644c63f66d75fa2af4e7018",
+      "fp16_sha256": "59935f39c0b6d7b1dcc664811d9da0b770417ce70e217e1d13db125d0cc3bd77"
+    },
+    "tier4_veteran": {
+      "label": "Tier 4 - Veteran",
+      "target_elo": 1650,
+      "cycle": 16,
+      "file": "tier4_veteran.pt",
+      "ram_sha256": "2e3383770808920c61b895488e24c88de370acb7913de71e6dea1b2d42fe1bbb",
+      "disk_sha256": "bd0e7cb4966475cedd213893a9d637d467a1b4cb5e59e559665afe8b4c15f94a",
+      "wr_random_pct": 100.0,
+      "wr_heuristic_pct": 98.75,
+      "wr_oneply_pct": 67.5,
+      "captured_at": "2026-12-03 04:13:33",
+      "fp32_resource": "V3Brains/tier4_veteran",
+      "fp16_resource": "V3Brains/tier4_veteran_fp16",
+      "fp32_sha256": "5d64146b411aed053c2fc4ec2ad47427c830be2f9ccbf7c3b018a9db7158f36f",
+      "fp16_sha256": "73baccf8976014dffcb8c8eebb939f4e4a210508801a14a959a566d81c44c3e5"
+    },
+    "tier5_grandmaster": {
+      "label": "Tier 5 - Grandmaster",
+      "target_elo": 1760,
+      "cycle": 22,
+      "file": "tier5_grandmaster.pt",
+      "ram_sha256": "2166025a007a51e5127d9d67f65c5e5387e8c5759fea07f6fdbfdb2041c36cc7",
+      "disk_sha256": "37a8b8e5222ce95f094513e389d1129228b23a386032b2275b763afe57bc4855",
+      "wr_random_pct": 99.83,
+      "wr_heuristic_pct": 96.0,
+      "wr_oneply_pct": 74.15,
+      "captured_at": "2026-12-03 05:11:34",
+      "fp32_resource": "V3Brains/tier5_grandmaster",
+      "fp16_resource": "V3Brains/tier5_grandmaster_fp16",
+      "fp32_sha256": "a3bd2e0f8664c0866ae4a552dfcbd0e88558e212bc5a5042fd91ad3fe5a667f7",
+      "fp16_sha256": "ed5b26d80ea3934504c2f380fc9adb992c523486115eef7e82ecfd0eb577a8e3"
+    }
+  }
 }

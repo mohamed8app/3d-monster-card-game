@@ -542,6 +542,7 @@ namespace MonsterCardGame.Core
         public void ReloadLiveArenaLabV2()
         {
             V2NeuralBrain.ClearCache();
+            V3MasterFighterBrain.ClearCache();
             lastLiveStatsTicks = -1;
             LoadV2Roster41(forceReload: true);
         }
@@ -887,13 +888,16 @@ namespace MonsterCardGame.Core
             string oppId = oppEntry != null ? oppEntry.model_id : "free_01";
             string oppName = oppEntry != null ? oppEntry.display_name : "[Free] Free_01 (Vanguard)";
 
-            aiPlayer.playerName = $"{oppName} [Neural AI]";
             if (aiOpponent != null)
             {
+                aiOpponent.useV3MasterBrain = true;
                 aiOpponent.useNeuralBrain = true;
                 aiOpponent.combatStyle = AICombatStyle.Neural41;
                 aiOpponent.SetNeuralModel(oppId, oppName);
             }
+            aiPlayer.playerName = (aiOpponent != null && aiOpponent.IsV3MasterActive)
+                ? $"{oppName} [V3 Grandmaster]"
+                : $"{oppName} [Neural AI]";
 
             humanPlayer.InitializeDeck(deckA);
             aiPlayer.InitializeDeck(deckB);

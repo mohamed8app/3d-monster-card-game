@@ -89,9 +89,10 @@ class ArenaTrainerApp:
         self.exec_target_var = tk.StringVar(value=default_exec)
 
         # Phase 2 (Master Fighter) parameters
-        self.cycles_var = tk.StringVar(value="50")
-        self.games_per_cycle_var = tk.StringVar(value="64")
+        self.cycles_var = tk.StringVar(value="150")
+        self.games_per_cycle_var = tk.StringVar(value="128")
         self.promo_pairs_var = tk.StringVar(value="400")
+        self.continue_grad_var = tk.BooleanVar(value=True)
 
         # Phase 3 (42-Deck League) parameters
         self.generations_var = tk.StringVar(value="5")
@@ -102,8 +103,11 @@ class ArenaTrainerApp:
         self.pc2_badge_var = tk.StringVar(value="PC #2 Status: Checking...")
         self.p2_banner_var = tk.StringVar(value="P2 Master Fighter: Checking checkpoint...")
         self.p3_banner_var = tk.StringVar(value="P3 42-Deck League: Checking checkpoint...")
-        self.prog_title_var = tk.StringVar(value="Idle — Ready to start Phase 2 (Master Fighter) or Phase 3 (42-Deck League).")
-        self.prog_stats_var = tk.StringVar(value="Cycle --  |  Promotions --  |  Ladder Tiers --/5  |  Speed: --")
+        self.prog_title_var = tk.StringVar(value="Idle — Ready to start Phase 2 (Master Fighter / Apex Mode) or Phase 3 (42-Deck League).")
+        self.prog_pct_var = tk.StringVar(value="0.0%")
+        self.overall_title_var = tk.StringVar(value="Overall Session: Idle (0 / 0)")
+        self.overall_pct_var = tk.StringVar(value="0.0%")
+        self.prog_stats_var = tk.StringVar(value="Cycle --  |  Promotions --  |  Ladder Tiers --/6  |  Speed: --")
 
         self.exec_target_var.trace_add("write", lambda *_: self._refresh_checkpoint_banner())
 
@@ -133,6 +137,13 @@ class ArenaTrainerApp:
             background=ACCENT_GREEN,
             borderwidth=0,
             thickness=20,
+        )
+        style.configure(
+            "Cyan.Horizontal.TProgressbar",
+            troughcolor=BG_INPUT,
+            background=ACCENT_CYAN,
+            borderwidth=0,
+            thickness=14,
         )
 
     def _build_ui(self) -> None:
@@ -237,37 +248,56 @@ class ArenaTrainerApp:
         cfg = tk.Frame(self.root, bg=BG_PANEL, padx=16, pady=12)
         cfg.pack(fill="x", padx=12, pady=4)
 
-        # Row 1: Phase 2 (Master Fighter)
+        # Row 1: Phase 2 (Master Fighter / Apex Mythic)
         r1 = tk.Frame(cfg, bg=BG_PANEL)
         r1.pack(fill="x", pady=(0, 8))
         tk.Label(
-            r1, text="Phase 2 (Master Fighter):", bg=BG_PANEL, fg=ACCENT_GREEN,
-            font=("Segoe UI", 10, "bold"), width=23, anchor="w",
+            r1, text="Phase 2 (Master / Apex):", bg=BG_PANEL, fg=ACCENT_GREEN,
+            font=("Segoe UI", 10, "bold"), width=22, anchor="w",
         ).pack(side="left")
 
         tk.Label(r1, text="Cycles:", bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 9, "bold")).pack(side="left")
         tk.Entry(
-            r1, textvariable=self.cycles_var, width=6, bg=BG_INPUT, fg=FG_TEXT,
+            r1, textvariable=self.cycles_var, width=5, bg=BG_INPUT, fg=FG_TEXT,
             insertbackground=FG_TEXT, font=("Segoe UI", 10, "bold"), relief="flat", justify="center",
         ).pack(side="left", padx=(4, 6))
-        for preset in (10, 50, 200, 500):
-            tk.Button(
-                r1, text=str(preset), command=lambda n=preset: self.cycles_var.set(str(n)),
-                bg=BG_INPUT, fg=FG_TEXT, activebackground=ACCENT_BLUE, relief="flat",
-                font=("Segoe UI", 8, "bold"), padx=7, pady=2, cursor="hand2",
-            ).pack(side="left", padx=2)
 
-        tk.Label(r1, text="  Games/Cycle:", bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(10, 4))
+        tk.Button(
+            r1, text="Quick (50c/64g)",
+            command=lambda: (self.cycles_var.set("50"), self.games_per_cycle_var.set("64"), self.promo_pairs_var.set("400")),
+            bg=BG_INPUT, fg=FG_TEXT, activebackground=ACCENT_BLUE, relief="flat",
+            font=("Segoe UI", 8, "bold"), padx=7, pady=2, cursor="hand2",
+        ).pack(side="left", padx=2)
+        tk.Button(
+            r1, text="Apex Night (150c/128g)",
+            command=lambda: (self.cycles_var.set("150"), self.games_per_cycle_var.set("128"), self.promo_pairs_var.set("400"), self.continue_grad_var.set(True)),
+            bg="#78350F", fg="#FDE68A", activebackground=ACCENT_GOLD, activeforeground="#111827", relief="flat",
+            font=("Segoe UI", 8, "bold"), padx=7, pady=2, cursor="hand2",
+        ).pack(side="left", padx=2)
+        tk.Button(
+            r1, text="Deep (300c/128g)",
+            command=lambda: (self.cycles_var.set("300"), self.games_per_cycle_var.set("128"), self.promo_pairs_var.set("400"), self.continue_grad_var.set(True)),
+            bg=BG_INPUT, fg=FG_TEXT, activebackground=ACCENT_PURPLE, relief="flat",
+            font=("Segoe UI", 8, "bold"), padx=7, pady=2, cursor="hand2",
+        ).pack(side="left", padx=2)
+
+        tk.Label(r1, text="  Games/Cyc:", bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(8, 3))
         tk.Entry(
-            r1, textvariable=self.games_per_cycle_var, width=5, bg=BG_INPUT, fg=FG_TEXT,
+            r1, textvariable=self.games_per_cycle_var, width=4, bg=BG_INPUT, fg=FG_TEXT,
             insertbackground=FG_TEXT, font=("Segoe UI", 10, "bold"), relief="flat", justify="center",
         ).pack(side="left")
 
-        tk.Label(r1, text="  Promo Pairs:", bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(10, 4))
+        tk.Label(r1, text="  Promo:", bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(8, 3))
         tk.Entry(
-            r1, textvariable=self.promo_pairs_var, width=5, bg=BG_INPUT, fg=FG_TEXT,
+            r1, textvariable=self.promo_pairs_var, width=4, bg=BG_INPUT, fg=FG_TEXT,
             insertbackground=FG_TEXT, font=("Segoe UI", 10, "bold"), relief="flat", justify="center",
         ).pack(side="left")
+
+        tk.Checkbutton(
+            r1, text="Apex Mode (>85%)",
+            variable=self.continue_grad_var, bg=BG_PANEL, fg=ACCENT_GOLD, selectcolor=BG_INPUT,
+            activebackground=BG_PANEL, activeforeground=ACCENT_GOLD, font=("Segoe UI", 8, "bold"), cursor="hand2",
+        ).pack(side="left", padx=(10, 0))
 
         # Row 2: Phase 3 (42-Deck League)
         r2 = tk.Frame(cfg, bg=BG_PANEL)
@@ -333,15 +363,36 @@ class ArenaTrainerApp:
         )
         self.btn_stop.pack(side="left")
 
-        # --- Live Progress Panel ---
+        # --- Live Dual Progress Panel (Current Phase + Overall Session) ---
         prog_box = tk.Frame(self.root, bg=BG_PANEL, padx=16, pady=10)
         prog_box.pack(fill="x", padx=12, pady=4)
+
+        p_hdr1 = tk.Frame(prog_box, bg=BG_PANEL)
+        p_hdr1.pack(fill="x")
         tk.Label(
-            prog_box, textvariable=self.prog_title_var, bg=BG_PANEL, fg=FG_TEXT,
+            p_hdr1, textvariable=self.prog_title_var, bg=BG_PANEL, fg=FG_TEXT,
             font=("Consolas", 10, "bold"), anchor="w",
-        ).pack(fill="x")
+        ).pack(side="left", fill="x", expand=True)
+        tk.Label(
+            p_hdr1, textvariable=self.prog_pct_var, bg=BG_PANEL, fg=ACCENT_GREEN,
+            font=("Consolas", 11, "bold"), anchor="e", width=7,
+        ).pack(side="right")
         self.progress = ttk.Progressbar(prog_box, style="Green.Horizontal.TProgressbar", mode="determinate")
-        self.progress.pack(fill="x", pady=(6, 4))
+        self.progress.pack(fill="x", pady=(4, 6))
+
+        p_hdr2 = tk.Frame(prog_box, bg=BG_PANEL)
+        p_hdr2.pack(fill="x")
+        tk.Label(
+            p_hdr2, textvariable=self.overall_title_var, bg=BG_PANEL, fg="#38BDF8",
+            font=("Consolas", 9, "bold"), anchor="w",
+        ).pack(side="left", fill="x", expand=True)
+        tk.Label(
+            p_hdr2, textvariable=self.overall_pct_var, bg=BG_PANEL, fg="#38BDF8",
+            font=("Consolas", 9, "bold"), anchor="e", width=7,
+        ).pack(side="right")
+        self.overall_progress = ttk.Progressbar(prog_box, style="Cyan.Horizontal.TProgressbar", mode="determinate")
+        self.overall_progress.pack(fill="x", pady=(3, 5))
+
         tk.Label(
             prog_box, textvariable=self.prog_stats_var, bg=BG_PANEL, fg=ACCENT_GOLD,
             font=("Consolas", 9), anchor="w",
@@ -430,10 +481,12 @@ class ArenaTrainerApp:
                     oneply = f"{float(r1.get('wr_pct', 0.0)):.1f}%"
                 if isinstance(rh, dict) and "wr_pct" in rh:
                     heur = f"{float(rh.get('wr_pct', 0.0)):.1f}%"
-            status_word = "GRADUATED & FROZEN" if grad else "TRAINING"
+            fn = tstate.get("funnel_summary") or {}
+            s6_pct = f"{float(fn.get('stage6_pct', 0.0)):.1f}%" if isinstance(fn, dict) and "stage6_pct" in fn else "--"
+            status_word = "GRADUATED (APEX READY)" if grad else "TRAINING"
             self.p2_banner_var.set(
-                f"[{where}] P2 Master Fighter: Cycle {cyc} | Promoted: {prom} / Rejected: {rej} | "
-                f"Games: {tgames:,} | vs Heur: {heur} | vs 1-Ply: {oneply} | Ladder: {ladder_cnt}/5 | {status_word}"
+                f"[{where}] P2 Master: Cycle {cyc} | Promo: {prom}/{prom + rej} | Games: {tgames:,} | "
+                f"vs Heur: {heur} | vs 1-Ply: {oneply} | Stage6: {s6_pct} | Ladder: {ladder_cnt}/6 | {status_word}"
             )
         else:
             self.p2_banner_var.set(
@@ -514,14 +567,26 @@ class ArenaTrainerApp:
                     if not self.is_running:
                         self._remote_monitoring = True
                         self._set_controls_state(True)
+                    p_tot = max(1, int(st.get("prog_total", 100)))
+                    p_done = int(st.get("prog_done", 0))
                     self.prog_title_var.set(str(st.get("prog_title", "PC #2 Running V3...")))
-                    self.progress["maximum"] = max(1, int(st.get("prog_total", 100)))
-                    self.progress["value"] = int(st.get("prog_done", 0))
+                    self.progress["maximum"] = p_tot
+                    self.progress["value"] = min(p_done, p_tot)
+                    self.prog_pct_var.set(f"{100.0 * min(p_done, p_tot) / p_tot:.1f}%")
                     self.prog_stats_var.set(str(st.get("prog_stats", "")))
                 elif direct_v3_active:
+                    p_tot = max(1, int(live_v3.get("total", 100)))
+                    p_done = int(live_v3.get("done", 0))
+                    c_now = int(live_v3.get("cycle", 0))
+                    c_tgt = max(c_now, int(live_v3.get("cycles_target", 50)))
                     self.prog_title_var.set(f"[PC #2 LIVE] {live_v3.get('title', 'Master Fighter V3 Running...')}")
-                    self.progress["maximum"] = max(1, int(live_v3.get("total", 100)))
-                    self.progress["value"] = int(live_v3.get("done", 0))
+                    self.progress["maximum"] = p_tot
+                    self.progress["value"] = min(p_done, p_tot)
+                    self.prog_pct_var.set(f"{100.0 * min(p_done, p_tot) / p_tot:.1f}%")
+                    self.overall_title_var.set(f"Overall PC #2 Run: Cycle {c_now} / {c_tgt}")
+                    self.overall_progress["maximum"] = max(1, c_tgt)
+                    self.overall_progress["value"] = min(c_now, c_tgt)
+                    self.overall_pct_var.set(f"{100.0 * min(c_now, c_tgt) / max(1, c_tgt):.1f}%")
                     self.prog_stats_var.set(
                         f"{live_v3.get('stats', '')} | Promoted={live_v3.get('promotions', 0)} "
                         f"| Rejected={live_v3.get('rejections', 0)} | Total Games={int(live_v3.get('total_games', 0)):,}"
@@ -552,6 +617,18 @@ class ArenaTrainerApp:
                 "PC #2 LAN share (Y:\\) is not connected. Switch to 'THIS PC (Local CPU)' or reconnect Y:\\.",
             )
             return
+        if payload.get("action") in ("start_v3_master", "start_v3_deck_league"):
+            st = _read_json_safe(os.path.join(rem_logs, "pc2_status.json"))
+            age = time.time() - float(st.get("epoch", 0.0)) if st else 9999.0
+            if age > 15.0:
+                messagebox.showwarning(
+                    "PC #2 Headless Worker Not Running",
+                    "PC #2's background worker is currently OFFLINE.\n\n"
+                    "To train on PC #2, choose ONE of these:\n"
+                    "  1) Double-click 'Start_Trainer.bat' directly on PC #2 (GUI with live progress bar!), OR\n"
+                    "  2) Double-click 'Start_PC2_Headless_Worker.bat' on PC #2, then click Start here.",
+                )
+                return
         cmd_file = os.path.join(rem_logs, "pc2_remote_cmd.json")
         cmd = dict(payload)
         cmd["cmd_id"] = f"cmd_{int(time.time() * 1000)}"
@@ -576,6 +653,7 @@ class ArenaTrainerApp:
         if cycles is None or gpc is None or pp is None:
             return
 
+        cont_grad = bool(self.continue_grad_var.get())
         if self.exec_target_var.get() == "pc2":
             self._send_remote_command(
                 {
@@ -583,14 +661,15 @@ class ArenaTrainerApp:
                     "cycles": cycles,
                     "games_per_cycle": gpc,
                     "promo_pairs": pp,
+                    "continue_after_graduation": cont_grad,
                 },
-                f"Dispatched Phase 2 V3 Master Fighter to PC #2 (cycles={cycles}, games/cycle={gpc}, promo={pp}p)...",
+                f"Dispatched Phase 2 V3 Master Fighter to PC #2 (cycles={cycles}, games/cycle={gpc}, promo={pp}p, apex={cont_grad})...",
             )
             return
 
         self.stop_event.clear()
         self._set_controls_state(True)
-        self._log(f"Started Phase 2 V3 Master Fighter locally (cycles={cycles}, games/cycle={gpc}, promo={pp}p).")
+        self._log(f"Started Phase 2 V3 Master Fighter locally (cycles={cycles}, games/cycle={gpc}, promo={pp}p, apex={cont_grad}).")
 
         def _worker() -> None:
             err_obj: Optional[Exception] = None
@@ -599,21 +678,34 @@ class ArenaTrainerApp:
             try:
                 from trainer.master_trainer_v3 import MasterFighterTrainerV3, TrainerConfigV3
 
-                cfg = TrainerConfigV3(cycles=cycles, games_per_cycle=gpc, promo_pairs=pp, resume=True)
+                cfg = TrainerConfigV3(
+                    cycles=cycles,
+                    games_per_cycle=gpc,
+                    promo_pairs=pp,
+                    continue_after_graduation=cont_grad,
+                    resume=True,
+                )
                 trainer = MasterFighterTrainerV3(cfg, db=self.db)
 
+                start_c = trainer.cycle
+                target_c = start_c + cycles
+
                 def _on_prog(snap: Dict[str, Any]) -> None:
+                    done_c = max(0, int(snap["cycle"]) - start_c - 1)
                     self.root.after(
                         0,
-                        lambda s=snap: self._apply_local_progress(
+                        lambda s=snap, dc=done_c: self._apply_local_progress(
                             s["title"],
                             int(s["done"]),
                             max(1, int(s["total"])),
                             f"{s['stats']} | Promoted={s['promotions']} | Rejected={s['rejections']} | Games={s['total_games']:,}",
+                            overall_title=f"Overall Session: Cycle {s['cycle']} / {target_c} ({dc}/{cycles} cycles completed)",
+                            overall_done=dc,
+                            overall_tot=cycles,
                         ),
                     )
 
-                for _ in range(cycles):
+                for ci in range(cycles):
                     if self.stop_event.is_set():
                         break
                     res = trainer.run_single_cycle(
@@ -623,9 +715,25 @@ class ArenaTrainerApp:
                     )
                     final_cycle = int(res["cycle"])
                     graduated = bool(res["graduated"])
-                    self.root.after(0, self._refresh_checkpoint_banner)
+                    self.root.after(
+                        0,
+                        lambda c_now=final_cycle, done_k=ci + 1: (
+                            self._apply_local_progress(
+                                self.prog_title_var.get(),
+                                100,
+                                100,
+                                self.prog_stats_var.get(),
+                                overall_title=f"Overall Session: Cycle {c_now} / {target_c} ({done_k}/{cycles} cycles completed)",
+                                overall_done=done_k,
+                                overall_tot=cycles,
+                            ),
+                            self._refresh_checkpoint_banner(),
+                        ),
+                    )
                     gc.collect()
-                    if graduated:
+                    if graduated and not cont_grad:
+                        break
+                    if trainer.apex_graduated and cont_grad:
                         break
             except Exception as exc:
                 err_obj = exc
@@ -755,11 +863,30 @@ class ArenaTrainerApp:
     # ------------------------------------------------------------------
     # Stop, Sync, Pull, Reset, Analytics
     # ------------------------------------------------------------------
-    def _apply_local_progress(self, title_s: str, done_n: int, tot_n: int, stat_s: str) -> None:
+    def _apply_local_progress(
+        self,
+        title_s: str,
+        done_n: int,
+        tot_n: int,
+        stat_s: str,
+        overall_title: Optional[str] = None,
+        overall_done: Optional[int] = None,
+        overall_tot: Optional[int] = None,
+    ) -> None:
+        tot_safe = max(1, tot_n)
+        done_safe = min(done_n, tot_safe)
         self.prog_title_var.set(title_s)
-        self.progress["maximum"] = max(1, tot_n)
-        self.progress["value"] = min(done_n, max(1, tot_n))
+        self.progress["maximum"] = tot_safe
+        self.progress["value"] = done_safe
+        self.prog_pct_var.set(f"{100.0 * done_safe / tot_safe:.1f}%")
         self.prog_stats_var.set(stat_s)
+        if overall_title is not None and overall_done is not None and overall_tot is not None:
+            ot = max(1, overall_tot)
+            od = min(overall_done, ot)
+            self.overall_title_var.set(overall_title)
+            self.overall_progress["maximum"] = ot
+            self.overall_progress["value"] = od
+            self.overall_pct_var.set(f"{100.0 * od / ot:.1f}%")
 
     def _on_local_done(self, label: str, count: int, graduated: bool, err: Optional[Exception]) -> None:
         self._set_controls_state(False)

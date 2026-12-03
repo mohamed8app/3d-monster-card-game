@@ -11,7 +11,7 @@ if "%PY_EXE%"=="" set "PY_EXE=python"
 echo ========================================================================
 echo  ARENA LAB V3 - 42-MODEL GENERATIONAL DECK LEAGUE (P3)
 echo  - Cryptographically Frozen Master Fighter (RAM + Disk SHA-256)
-echo  - Full-Field + Hall of Fame | Mean WR + Worst-Matchup Floor
+echo  - Full-Field + Hall of Fame ^| Pure Behavioral Styles + Free-10 Disjoint
 echo ========================================================================
 echo.
 "%PY_EXE%" -u "%cd%\trainer\deck_league_v3.py" --generations 5 --rounds 2 --allow-champion-fallback

@@ -16,7 +16,7 @@ if "%PY_EXE%"=="" set "PY_EXE=python"
 "%PY_EXE%" -c "import torch, numpy, tkinter" >nul 2>&1
 if errorlevel 1 goto :need_install
 
-echo Launching Arena Lab V2 Trainer Tkinter GUI...
+echo Launching Arena Lab V3 Trainer GUI...
 "%PY_EXE%" "%cd%\Arena_Trainer.py"
 set "ERR=%errorlevel%"
 popd
