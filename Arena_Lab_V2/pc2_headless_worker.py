@@ -38,7 +38,8 @@ if ROOT_DIR not in sys.path:
 
 from engine.venv_bootstrap import ensure_venv
 
-ensure_venv(__file__, require_torch=True)
+if __name__ == "__main__":
+    ensure_venv(__file__, require_torch=True)
 
 from engine.card_model import get_card_db
 from trainer.stats_store import _atomic_write_json, _read_json

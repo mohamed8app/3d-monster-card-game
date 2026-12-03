@@ -19,8 +19,11 @@ from collections import Counter
 from tkinter import ttk
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from engine.ai_brain import DeckDrafter
-from engine.card_model import DECK_SIZE, CardDB, CardDef, extract_settled_deck_ids
+try:
+    from engine.ai_brain import DeckDrafter
+except Exception:
+    DeckDrafter = None  # type: ignore[misc, assignment]
+from engine.card_model import DECK_SIZE, MAX_COPIES, CardDB, CardDef, extract_settled_deck_ids
 from engine.roster_40 import ROSTER_40, ROSTER_MAP, build_legal_card_mask
 from trainer.stats_store import StatsStore
 from pace_tab import rtl
@@ -79,7 +82,7 @@ class FinalDecksTab:
         self._cat_buttons: Dict[str, tk.Button] = {}
         self._combo_label_to_id: Dict[str, str] = {}
         self._decks_cache: Dict[str, Tuple[List[int], bool]] = {}  # model_id -> (50 card IDs, is_settled_from_training)
-        self._fallback_drafter: Optional[DeckDrafter] = None
+        self._fallback_drafter: Optional[Any] = None
         self._current_deck_stats: Dict[str, Any] = {}
         self._suppress_tree_select = False
 
@@ -310,8 +313,11 @@ class FinalDecksTab:
             "saved_models_dir",
             os.path.abspath(os.path.join(self.store.logs_dir, "..", "saved_models")),
         )
-        if self._fallback_drafter is None:
-            self._fallback_drafter = DeckDrafter(self.db)
+        if self._fallback_drafter is None and DeckDrafter is not None:
+            try:
+                self._fallback_drafter = DeckDrafter(self.db)
+            except Exception:
+                self._fallback_drafter = None
 
         self._decks_cache.clear()
         claimed_free: set = set()
@@ -341,7 +347,20 @@ class FinalDecksTab:
                 # Build deterministic initial 40-card Constitution deck so tab is 100% functional even at 0 matches!
                 excl = claimed_free if spec.category == "Free" else None
                 lmask = build_legal_card_mask(spec, self.db, free_excluded_ids=excl)
-                cids = [int(x) for x in self._fallback_drafter.build_deck(lmask, spec.required_card_id, deterministic=True)]
+                if self._fallback_drafter is not None:
+                    cids = [int(x) for x in self._fallback_drafter.build_deck(lmask, spec.required_card_id, deterministic=True)]
+                else:
+                    # Pure-Python zero-torch deterministic legal deck fallback
+                    cids = []
+                    if spec.required_card_id and spec.required_card_id > 0:
+                        cids.append(int(spec.required_card_id))
+                    for idx_c, cid_v in enumerate(self.db.all_ids):
+                        if len(cids) >= DECK_SIZE:
+                            break
+                        if lmask[idx_c]:
+                            need = min(MAX_COPIES - cids.count(int(cid_v)), DECK_SIZE - len(cids))
+                            for _ in range(max(0, need)):
+                                cids.append(int(cid_v))
                 is_settled = False
 
             if spec.category == "Free":

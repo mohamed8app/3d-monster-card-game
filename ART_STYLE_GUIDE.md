@@ -23,7 +23,16 @@
 * **بطاقات الدفاع ذات الهجوم (`ATK > 0` / `Defender`) — ممنوع الأسلحة الهجومية:** بطاقات الوحوش الدفاعية التي تملك هجوماً أكبر من 0 يمكن أن تكون كائنات حية، لكن **يُمنع منعاً باتاً** أن تظهر ممسكة بسيف، خنجر، رمح هجومي، أو أي سلاح اشتباك قتالي.
 * **البدائل المعتمدة لـ `Defender` (`ATK > 0`):** يُرسم الكائن ممسكاً بترس ضخم (Tower Shield)، دروع حجرية/معدنية ثقيلة، عصا حراسة (Staff of Warding)، أو في وضعية ثبات دفاعي (Defensive Stance / Guarding Posture) كجدار صامد، أو تحيط به هالة حماية وحراسة.
 
-### 🎭 ب. كسر رتابة الوضعيات و"استوديو التصوير" (Life, Storytelling & Context)
+### 🎭 ب. قاعدة الخيال والغموض ومنع تطابق حيوانات العالم الحقيقي (Original Fantasy Strangeness & Tier Scaling) - إلزامي
+* **ممنوع عالم الحيوان الواقعي (NO Real-World Wildlife / Animal Lookalikes):** يُمنع منعاً باتاً رسم كروت الوحوش (`Beasts`, `Insects`, إلخ) كحيوانات حقيقية مألوفة من عالمنا الواقعي (مثل: أسد، ذئب، غرير، سلحفاة، خنفساء عادية، وشق، أو أيل عادي) بمجرد إضافة نار أو توهج عليها؛ يجب ألا تشبه اللوحة وثائقيات الحيوانات أبداً.
+* **إحساس الألعاب والغموض والغرابة (Game-Ready Fantasy, Mystery & Uncanny Anatomy):** يجب أن يمتلك كل كائن **تشريحاً خيالياً أصيلاً ولمسة غموض وغرابة وشراسة** مستوحاة من ألعاب الخيال الكلاسيكية (`HoMM III` و`Astral Masters` و`1999 MTG`) — مثل: هجائن كيميرية غامضة، صفائح عظمية أو صخرية أو بلورية ملتحمة بالجلد، قرون متفرعة غير طبيعية، فكوك مزدوجة، عيون متعددة أو وجوه مقنّعة خالية من الملامح البشرية المعتادة، وأجنحة أو أطراف أثرية سحرية.
+* **تدرج الشراسة والهيبة والغرابة حسب التاير (`Tier-Scaled Ferocity`):**
+  - **Tier 1:** كائنات غامضة غريبة ومقنّعة أو مسوخ سحرية صغيرة مخيفة تثير التساؤل والفضول.
+  - **Tier 2:** مفترسات ومحاربون متحورون أشد شراسة وحدّة بتصميم غير مألوف وعتاد سحري غريب.
+  - **Tier 3:** وحوش وهجائن أسطورية شرسة وكيانات مهجّنة مرعبة ذات حضور قتالي قوي.
+  - **Tier 4–7:** زعماء وكيانات ملحمية مرعبة وخارقة للطبيعة (تنانين وحشية، هيدرا، شياطين متعددة الأذرع/القرون، أمراء أطياف ملكية، وملائكة سماوية غريبة مهيبة).
+
+### 🌍 ج. كسر رتابة الوضعيات و"استوديو التصوير" (Life, Storytelling & Context)
 * **ممنوع الوضعيات الثابتة الساذجة (NO Stiff Studio Photoshoot Poses):** لا تجعل كل الوحوش واقفة بمفردها تنظر للكاميرا كأنها في جلسة تصوير فوتوغرافي، ولا تجعل كل محارب يقف فقط في وضعية قتال مكررة.
 * **إبراز دور ووظيفة الكائن في بيئته الطبيعية الحية (World-Building & Life Activity):**
   - محارب يؤدي عملاً في قريته، أو يرمم درعه قرب كوخ خشبي.
@@ -32,7 +41,7 @@
   - حداد عملاق يطرق معدناً ملتهباً، صياد يتربص بين الأدغال، كائن أسطوري يرعى بيوضه أو صغاره في عشه الجبلي، حارس يراقب الليل من شرفة قلعة متآكلة.
 * **الخلفيات والتكوين:** الكائن ما زال هو بطل الكادر الرئيسي (يشغل مساحة بارزة ~70-80%)، ولكن المشهد يروي قصة بيئية وحياة حقيقية للكائن.
 
-### 🎨 ج. التميز والجرأة اللونية - كسر نمطية ألوان العناصر (Color Diversity)
+### 🎨 د. التميز والجرأة اللونية - كسر نمطية ألوان العناصر (Color Diversity)
 * **تجنب الرتابة النمطية المعتادة لـ Gemini:** لا تحصر الوحوش في قوالب لونية مستهلكة (مثل جعل كل وحش نار أحمر وبني داكن فقط، وكل وحش ماء أزرق فقط، وكل وحش نور أصفر ساطع).
 * **الإبحار بريشة فنان مبدع:** يجب استخدام تناغمات لونية غنية وغير متوقعة مع الحفاظ على الأسلوب الزيتي الكلاسيكي:
   - **عنصر النار (Fire):** لهب أزرق سماوي حارق، أحجار بركانية سوداء مع شقوق بنفسجية، رماد فضي وبياض ناصع في قلب الحرارة، لمعات نحاسية وذهبية عتيقة.
@@ -92,7 +101,8 @@
 المواصفات الفنية الإجبارية لأسلوب الرسم:
 - نوع الرسم: لوحة فنية زيتية وإكريليك واقعية كلاسيكية تحاكي فنون ألعاب أواخر التسعينيات وأوائل الألفينات (Astral Masters, Heroes of Might and Magic III, classic 1999 MTG art).
 - التجسيم والملمس: تجسيم ثلاثي الأبعاد واقعي، ملمس عضوي خشن (حراشف، جلد، عضلات، قماش، دروع) بفرشاة زيتية دقيقة واضحة الملمس.
-- تكوين المشهد والحياة: مشهد حي يروي قصة ووظيفة الكائن وبيئته دون وضعيات استوديو تصوير متصلبة. [إذا كان الكارت بدون هجوم `ATK == 0`: ممنوع رسم أي وحش أو كائن حي، يُرسم حصراً كحاجز أو جرف صخري أو سور حصين جامد. أما إذا كان دفاعياً `ATK > 0`: ممنوع تماماً حمل السيوف أو أسلحة الهجوم، التركيز على الدروع الضخمة أو وضعية الحراسة والثبات].
+- التشريح والخيال وتدرج التاير: ممنوع تماماً نسخ حيوانات العالم الحقيقي أو الكائنات المألوفة؛ صمّم كائناً خيالياً أصيلاً غامضاً وشريراً/شجاعاً بتفاصيل تشريحية غريبة غير مألوفة تتناسب شراستها وهيبتها مع التاير (Tier).
+- التكوين والحياة: مشهد حي يروي قصة ووظيفة الكائن وبيئته دون وضعيات استوديو تصوير متصلبة. [إذا كان الكارت بدون هجوم `ATK == 0`: ممنوع رسم أي وحش أو كائن حي، يُرسم حصراً كحاجز أو جرف صخري أو سور حصين جامد. أما إذا كان دفاعياً `ATK > 0`: ممنوع تماماً حمل السيوف أو أسلحة الهجوم، التركيز على الدروع الضخمة أو وضعية الحراسة والثبات].
 - التنوع اللوني: ألوان زيتية غنية وجريئة غير نمطية متناسقة، بعيداً عن حصر العنصر في لون واحد مستهلك، مع إضاءة طبيعية واضحة تكشف ملامح وتشريح الكائن.
 - المقاس: عمودي بنسبة 3:4 (Portrait)، الكائن يملأ 75-80% من الكادر دون تشتيت في الخلفية.
 - الممنوعات: ممنوع الكرتون، الأنيمي، خطوط الكوميكس، المظهر البلاستيكي، الرموز الفرعونية أو رموز أي دولة أو حضارة حقيقية، وأي نصوص أو أرقام أو إطارات مرسومة.
@@ -102,10 +112,10 @@
 ```text
 A classic fantasy masterwork oil painting of [Insert Monster & Action, e.g., a serene swamp herbalist shaman brewing glowing elixirs inside an ancient overgrown hut].
 Art Style: Authentic late 1990s & early 2000s PC fantasy game oil illustration (Astral Masters, HoMM3, 1999 classic MTG art).
-Composition & Action: Dynamic environmental storytelling scene showing the character actively engaged in its lore/role, strictly NO stiff studio photoshoot poses. [If 0 ATK Barrier: NO monsters, NO living creatures, NO golems—depict ONLY an inanimate physical or elemental barrier such as an ice wall, rocky cliff, or stone bastion. If Defender with ATK > 0: NO swords or offensive weapons; equipped with a heavy tower shield or guarding stance].
-Rendering & Color: High-relief realistic 3D volume, rich unconventional harmonious color palette avoiding monochrome cliches, refined visible canvas brushstrokes, clear daylight revealing full anatomy.
+Composition & Action: Original otherworldly dark-fantasy creature with mysterious, uncanny game-ready anatomy scaled in ferocity and grandeur to its Tier (STRICTLY NO ordinary real-world animals or wildlife lookalikes). Dynamic environmental storytelling scene showing the entity actively engaged in its lore/role, strictly NO stiff studio photoshoot poses. [If 0 ATK Barrier: NO monsters, NO living creatures, NO golems—depict ONLY an inanimate physical or elemental barrier such as an ice wall, rocky cliff, or stone bastion. If Defender with ATK > 0: NO swords or offensive weapons; equipped with a heavy tower shield or guarding stance].
+Rendering & Color: High-relief realistic 3D volume, rich unconventional harmonious color palette avoiding monochrome cliches, refined visible canvas brushstrokes, mysterious dramatic lighting revealing uncanny anatomy.
 Orientation: Vertical portrait 3:4 aspect ratio, creature fills 75-80% of the frame.
-Exclusions: Absolutely NO cartoon, NO anime, NO comic outlines, NO cel-shading, NO glossy 3D CGI plastic look, NO Pharaonic/hieroglyphic symbols or real-world country/civilization emblems, and NO text, borders, or watermarks.
+Exclusions: Absolutely NO real-world zoo/wildlife animal anatomy, NO cartoon, NO anime, NO comic outlines, NO cel-shading, NO glossy 3D CGI plastic look, NO Pharaonic/hieroglyphic symbols or real-world country/civilization emblems, and NO text, borders, or watermarks.
 ```
 
 ---

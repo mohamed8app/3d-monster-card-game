@@ -59,7 +59,27 @@ def test_1_all_42_roster_deck_legality_and_mutations(db) -> None:
             cand = b.propose_mutation(num_swaps=(m % 3) + 1)
             ok2, msg2 = validate_deck_40(cand, spec, db)
             assert ok2, f"Mutation failed for {spec.model_id}: {msg2}"
-    print("[PASS] Test 1: All 42 Roster models built legal 40-card decks and passed 840 constrained mutations (0 violations)!")
+
+    # Verify 70/30 Smart Weak-Card Eviction strongly prioritizes weak cards while keeping 100% legal pool
+    b_ev = DeckBuilderV3(ROSTER_40[10], db=db, seed=555)  # env_fire
+    weak_cid = b_ev.deck[0]
+    strong_cid = next(c for c in b_ev.deck if c != weak_cid)
+    b_ev.card_perf_scores = {c: (0.12 if c == weak_cid else (0.90 if c == strong_cid else 0.55)) for c in set(b_ev.deck)}
+    evicted_weak = 0
+    evicted_strong = 0
+    for _ in range(400):
+        idx_d = b_ev._pick_drop_index(b_ev.deck, smart_evict_prob=0.70)
+        if b_ev.deck[idx_d] == weak_cid:
+            evicted_weak += 1
+        elif b_ev.deck[idx_d] == strong_cid:
+            evicted_strong += 1
+    assert evicted_weak > evicted_strong * 2.5, (
+        f"Smart eviction must target weak cards much more often than strong cards ({evicted_weak} vs {evicted_strong})"
+    )
+    print(
+        f"[PASS] Test 1: All 42 Roster models passed 840 constrained mutations (0 violations) "
+        f"+ 70/30 Smart Eviction verified (weak={evicted_weak} vs strong={evicted_strong})!"
+    )
 
 
 def test_2_generational_league_and_freeze_guard(db) -> None:
@@ -108,6 +128,7 @@ def test_2_generational_league_and_freeze_guard(db) -> None:
         # Verify Free-10 mutual disjointness STILL holds strictly after 2 full generations
         assert set(league.builders["free_01"].deck).isdisjoint(set(league.builders["free_02"].deck))
         assert all("style_mastery_pct" in row for row in rep2["rankings"])
+        assert len(league.builders["env_fire"].card_perf_scores) > 0, "Smart Eviction EMA card_perf_scores must be populated!"
 
         assert rep1["generation"] == 1 and rep2["generation"] == 2
         assert rep2["freeze_verified"] is True

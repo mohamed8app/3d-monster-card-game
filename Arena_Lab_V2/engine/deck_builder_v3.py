@@ -180,6 +180,24 @@ def evaluate_deck_vs_field(
     per_opp_wr: Dict[str, float] = {}
     per_opp_obj: Dict[str, float] = {}
 
+    # Per-card live telemetry for Smart Weak-Card Eviction (70% targeted / 30% legal exploration)
+    card_drawn: Dict[int, int] = {}
+    card_played: Dict[int, int] = {}
+    card_obj_sum: Dict[int, float] = {}
+
+    def _accum_card_telemetry(res_obj: Any, side_idx: int, game_obj: float) -> None:
+        t = res_obj.telemetry[side_idx]
+        drawn_set = set(int(c) for c in t.cards_drawn_ids if int(c) > 0)
+        played_set = set(int(c) for c in t.cards_played_ids if int(c) > 0)
+        for cid in drawn_set:
+            card_drawn[cid] = card_drawn.get(cid, 0) + 1
+            card_obj_sum[cid] = card_obj_sum.get(cid, 0.0) + game_obj
+        for cid in played_set:
+            card_played[cid] = card_played.get(cid, 0) + 1
+            if cid not in drawn_set:
+                card_drawn[cid] = card_drawn.get(cid, 0) + 1
+                card_obj_sum[cid] = card_obj_sum.get(cid, 0.0) + game_obj
+
     for opp_idx, (opp_name, opp_deck) in enumerate(field_decks):
         opp_wr: List[float] = []
         opp_obj: List[float] = []
@@ -187,15 +205,19 @@ def evaluate_deck_vs_field(
             d_seed = deal_seed(base_seed, 5000 + opp_idx * 97, p_idx)
             # Seat 0: tested_deck vs opp_deck
             w_a = play_single_game_v3(eng, tested_deck, opp_deck, frozen_pilot, frozen_pilot, d_seed)
+            res_a = eng.get_result()
             sc_a = 1.0 if w_a == 0 else (0.5 if w_a < 0 else 0.0)
-            st_a = compute_style_score(spec, eng.get_result(), 0) if spec is not None else 0.0
+            st_a = compute_style_score(spec, res_a, 0) if spec is not None else 0.0
             ob_a = _game_objective_score(spec, sc_a, st_a)
+            _accum_card_telemetry(res_a, 0, ob_a)
 
             # Seat 1: opp_deck vs tested_deck (EXACT SAME deal_seed!)
             w_b = play_single_game_v3(eng, opp_deck, tested_deck, frozen_pilot, frozen_pilot, d_seed)
+            res_b = eng.get_result()
             sc_b = 1.0 if w_b == 1 else (0.5 if w_b < 0 else 0.0)
-            st_b = compute_style_score(spec, eng.get_result(), 1) if spec is not None else 0.0
+            st_b = compute_style_score(spec, res_b, 1) if spec is not None else 0.0
             ob_b = _game_objective_score(spec, sc_b, st_b)
+            _accum_card_telemetry(res_b, 1, ob_b)
 
             ps_wr = 0.5 * (sc_a + sc_b)
             ps_obj = 0.5 * (ob_a + ob_b)
@@ -206,6 +228,15 @@ def evaluate_deck_vs_field(
             all_style_scores.append(0.5 * (st_a + st_b))
         per_opp_wr[opp_name] = float(np.mean(opp_wr))
         per_opp_obj[opp_name] = float(np.mean(opp_obj))
+
+    # Empirical-Bayes smoothed per-card performance score [0..1] (penalizes drawn-but-bricked cards)
+    card_perf: Dict[int, float] = {}
+    for cid in set(int(x) for x in tested_deck):
+        dr = card_drawn.get(cid, 0)
+        pl = card_played.get(cid, 0)
+        drawn_perf = (card_obj_sum.get(cid, 0.0) + 2.0 * 0.50) / (dr + 2.0)
+        play_ratio = (pl + 1.0) / (dr + 2.0)
+        card_perf[cid] = round(0.75 * drawn_perf + 0.25 * play_ratio, 4)
 
     mean_wr = float(np.mean(all_wr_scores)) if all_wr_scores else 0.5
     worst_wr = min(per_opp_wr.values()) if per_opp_wr else 0.5
@@ -228,6 +259,7 @@ def evaluate_deck_vs_field(
         "pair_scores": all_obj_scores,
         "pair_wr_scores": all_wr_scores,
         "per_opponent": {k: round(v * 100.0, 2) for k, v in per_opp_wr.items()},
+        "card_perf": card_perf,
     }
 
 
@@ -306,6 +338,7 @@ class DeckBuilderV3:
         self.stale_rounds: int = 0
         self.settled: bool = False
         self.history: List[Dict[str, Any]] = []
+        self.card_perf_scores: Dict[int, float] = {}  # EMA empirical performance per card ID in deck
 
     def _rebuild_legal_pool(self) -> None:
         mask = build_legal_card_mask(self.spec, self.db, free_excluded_ids=self.free_excluded_ids)
@@ -340,16 +373,39 @@ class DeckBuilderV3:
                     repaired[i] = pick
             self.deck = repaired
 
-    def propose_mutation(self, num_swaps: int = 2) -> List[int]:
+    def _pick_drop_index(self, cand: List[int], smart_evict_prob: float = 0.70) -> int:
         """
-        Proposes a strictly legal 40-card neighbor deck by mutating `num_swaps` card slots
-        (preserving max 2 copies, roster legality, and balanced card-type proportions).
+        Smart Weak-Card Eviction:
+          - 70% of mutations target lower-performing / bricked cards (weighted by `(1 - perf)^2.5`).
+          - 30% of mutations explore uniformly across all 40 slots (strictly within the model's legal pool).
+        """
+        if self.card_perf_scores and self.rng.random() < smart_evict_prob:
+            weights = [
+                max(0.04, 1.0 - float(self.card_perf_scores.get(cid, 0.50))) ** 2.5
+                for cid in cand
+            ]
+            return self.rng.choices(range(len(cand)), weights=weights, k=1)[0]
+        return self.rng.randrange(len(cand))
+
+    def _update_card_perf(self, perf_map: Optional[Dict[int, float]]) -> None:
+        if not perf_map:
+            return
+        for cid, val in perf_map.items():
+            prev = self.card_perf_scores.get(cid)
+            self.card_perf_scores[cid] = float(val) if prev is None else (0.55 * float(val) + 0.45 * prev)
+
+    def propose_mutation(self, num_swaps: int = 2, smart_evict_prob: float = 0.70) -> List[int]:
+        """
+        Proposes a strictly legal 40-card neighbor deck by mutating `num_swaps` card slots:
+          - 70% Smart Weak-Card Eviction targeting weakest/bricked cards in the current deck.
+          - 30% Uniform Free Exploration across all 40 slots.
+          - 100% of replacement candidates strictly obey this model's legal pool (Element / Tribe / Free-10 / Open Playstyle).
         """
         cand = list(self.deck)
         cnts = Counter(cand)
 
         for _ in range(max(1, num_swaps)):
-            drop_idx = self.rng.randrange(len(cand))
+            drop_idx = self._pick_drop_index(cand, smart_evict_prob=smart_evict_prob)
             drop_cid = cand[drop_idx]
             drop_card: CardDef = self.db.get(drop_cid)
 
@@ -405,6 +461,7 @@ class DeckBuilderV3:
         base_eval = evaluate_deck_vs_field(
             self.db, frozen_pilot, self.deck, field_decks, pairs_per_opponent, base_seed, eng=eng, spec=self.spec
         )
+        self._update_card_perf(base_eval.get("card_perf"))
 
         best_cand = None
         best_eval = None
@@ -412,7 +469,7 @@ class DeckBuilderV3:
 
         for ci in range(max(1, num_candidates)):
             n_swaps = 1 if (ci == 0) else self.rng.choice([1, 2, 3])
-            cand_deck = self.propose_mutation(num_swaps=n_swaps)
+            cand_deck = self.propose_mutation(num_swaps=n_swaps, smart_evict_prob=0.70)
             c_eval = evaluate_deck_vs_field(
                 self.db, frozen_pilot, cand_deck, field_decks, pairs_per_opponent, base_seed, eng=eng, spec=self.spec
             )
@@ -435,6 +492,7 @@ class DeckBuilderV3:
             self.stale_rounds = 0
             self.settled = False
             final_eval = best_eval
+            self._update_card_perf(best_eval.get("card_perf"))
             accepted = True
         else:
             self.stale_rounds += 1

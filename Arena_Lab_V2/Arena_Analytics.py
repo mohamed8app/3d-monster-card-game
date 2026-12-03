@@ -272,9 +272,16 @@ class ArenaAnalyticsApp:
         root: tk.Tk,
         cli_remote: Optional[str] = None,
         cli_auto_refresh: Optional[bool] = None,
+        cli_tab: Optional[str] = None,
     ) -> None:
         self.root = root
         self.root.title("Arena Lab V3 — Analytics & 13-Pillar Balance Suite (Frozen Master + 42 Decks)")
+        try:
+            ico_p = os.path.join(ROOT_DIR, "assets", "v3_analytics_pc2.ico")
+            if os.path.isfile(ico_p):
+                self.root.iconbitmap(ico_p)
+        except Exception:
+            pass
         self.root.geometry("1440x880")
         self.root.minsize(1000, 680)
         try:
@@ -304,6 +311,11 @@ class ArenaAnalyticsApp:
 
         self._setup_styles()
         self._build_ui()
+        if cli_tab and cli_tab.lower() in ("v3", "master", "iq", "18"):
+            try:
+                self.nb.select(len(self._all_tabs) - 1)
+            except Exception:
+                pass
         self._apply_data_source(silent=True)
         self._schedule_auto_refresh()
 
@@ -964,6 +976,7 @@ class ArenaAnalyticsApp:
 def main() -> None:
     cli_remote: Optional[str] = None
     cli_auto: Optional[bool] = None
+    cli_tab: Optional[str] = None
     args = sys.argv[1:]
     i = 0
     while i < len(args):
@@ -973,10 +986,13 @@ def main() -> None:
         elif args[i] == "--auto-refresh":
             cli_auto = True
             i += 1
+        elif args[i] == "--tab" and i + 1 < len(args):
+            cli_tab = args[i + 1]
+            i += 2
         else:
             i += 1
     root = tk.Tk()
-    ArenaAnalyticsApp(root, cli_remote=cli_remote, cli_auto_refresh=cli_auto)
+    ArenaAnalyticsApp(root, cli_remote=cli_remote, cli_auto_refresh=cli_auto, cli_tab=cli_tab)
     root.mainloop()
 
 
