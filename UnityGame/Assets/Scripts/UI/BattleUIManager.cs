@@ -2506,21 +2506,22 @@ namespace MonsterCardGame.UI
                     txtCost.raycastTarget = false;
                     GameBootstrapper.AddTextShadow(txtCost);
 
-                    // Full-parchment antique grimoire spell manuscript filling the open scroll
+                    // Full-parchment antique grimoire spell manuscript filling the open scroll interior cleanly
                     if (customArt != null)
                     {
                         var artObj = new GameObject("CardArt");
                         artObj.transform.SetParent(cardObj.transform, false);
                         var rectArt = artObj.AddComponent<RectTransform>();
-                        rectArt.anchorMin = new Vector2(0.5f, 0.5f);
-                        rectArt.anchorMax = new Vector2(0.5f, 0.5f);
-                        rectArt.sizeDelta = new Vector2(94f, 114f);
-                        rectArt.anchoredPosition = new Vector2(0f, 4f);
+                        rectArt.anchorMin = new Vector2(0.165f, 0.127f);
+                        rectArt.anchorMax = new Vector2(0.835f, 0.838f);
+                        rectArt.offsetMin = Vector2.zero;
+                        rectArt.offsetMax = Vector2.zero;
                         var artImg = artObj.AddComponent<Image>();
                         artImg.sprite = customArt;
                         artImg.preserveAspect = true;
                         artImg.color = Color.white;
                         artImg.raycastTarget = false;
+                        txtCost.transform.SetAsLastSibling();
                     }
                     else
                     {
@@ -3022,10 +3023,10 @@ namespace MonsterCardGame.UI
                         }
                         if (symRect != null)
                         {
-                            symRect.anchorMin = new Vector2(0.5f, 0.5f);
-                            symRect.anchorMax = new Vector2(0.5f, 0.5f);
-                            symRect.sizeDelta = new Vector2(96f, 128f);
-                            symRect.anchoredPosition = new Vector2(0f, -2f);
+                            symRect.anchorMin = new Vector2(0.165f, 0.127f);
+                            symRect.anchorMax = new Vector2(0.835f, 0.838f);
+                            symRect.offsetMin = Vector2.zero;
+                            symRect.offsetMax = Vector2.zero;
                         }
                         if (symImg != null)
                         {

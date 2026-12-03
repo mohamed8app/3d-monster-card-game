@@ -34,7 +34,7 @@ namespace MonsterCardGame.Utils
 
         public static Sprite GetCardSprite(CardData data)
         {
-            bool allowCustomArt = (data != null && (data.cardType == CardType.Leader || data.cardType == CardType.Monster || data.cardType == CardType.Covenant));
+            bool allowCustomArt = (data != null && (data.cardType == CardType.Leader || data.cardType == CardType.Monster || data.cardType == CardType.Covenant || data.cardType == CardType.Spell));
             if (IsolateCardArtwork && !allowCustomArt) return null;
             string key = ResolveCardIdKey(data);
             if (string.IsNullOrEmpty(key)) return null;
@@ -175,7 +175,7 @@ namespace MonsterCardGame.Utils
 
         public static Sprite GetInspectorSprite(CardData data)
         {
-            bool allowCustomArt = (data != null && (data.cardType == CardType.Leader || data.cardType == CardType.Monster || data.cardType == CardType.Covenant));
+            bool allowCustomArt = (data != null && (data.cardType == CardType.Leader || data.cardType == CardType.Monster || data.cardType == CardType.Covenant || data.cardType == CardType.Spell));
             if (IsolateCardArtwork && !allowCustomArt) return null;
             string key = ResolveCardIdKey(data);
             if (string.IsNullOrEmpty(key)) return null;
@@ -469,7 +469,7 @@ namespace MonsterCardGame.Utils
         /// </summary>
         public static bool HasCustomCardArt(CardData data)
         {
-            bool allowCustomArt = (data != null && (data.cardType == CardType.Leader || data.cardType == CardType.Monster || data.cardType == CardType.Covenant));
+            bool allowCustomArt = (data != null && (data.cardType == CardType.Leader || data.cardType == CardType.Monster || data.cardType == CardType.Covenant || data.cardType == CardType.Spell));
             if (IsolateCardArtwork && !allowCustomArt) return false;
             string key = ResolveCardIdKey(data);
             if (string.IsNullOrEmpty(key)) return false;
