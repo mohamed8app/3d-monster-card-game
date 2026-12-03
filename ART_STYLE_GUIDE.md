@@ -32,6 +32,8 @@
   - **Tier 3:** وحوش وهجائن أسطورية شرسة وكيانات مهجّنة مرعبة ذات حضور قتالي قوي.
   - **Tier 4–7:** زعماء وكيانات ملحمية مرعبة وخارقة للطبيعة (تنانين وحشية، هيدرا، شياطين متعددة الأذرع/القرون، أمراء أطياف ملكية، وملائكة سماوية غريبة مهيبة).
 
+* **ممنوع المظاهر الحديثة أو الصناعية (ZERO Modernity & Zero Industrial Tech — إلزامي):** يُمنع منعاً باتاً وجود أي مظهر من مظاهر العصر الحديث أو الثورة الصناعية داخل الرسومات؛ **ممنوع قضبان القطار أو عربات المناجم (NO minecart rails / railway tracks)، مداخن المصانع (NO factory chimneys)، الصمامات أو الأنابيب البخارية أو العدادات، النظارات الصناعية، التروس أو المعاطف الحديثة**. كل البيئات والأدوات يجب أن تنتمي حصرياً إلى **عالم الفانتازيا المظلمة القديم والعصور الوسطى** (كهوف طبيعية، صخور منحوتة، أنقاض أثرية، مواقد حجرية بدائية، معادن مطروقة يدوياً، قلاع عتيقة).
+
 ### 🌍 ج. كسر رتابة الوضعيات و"استوديو التصوير" (Life, Storytelling & Context)
 * **ممنوع الوضعيات الثابتة الساذجة (NO Stiff Studio Photoshoot Poses):** لا تجعل كل الوحوش واقفة بمفردها تنظر للكاميرا كأنها في جلسة تصوير فوتوغرافي، ولا تجعل كل محارب يقف فقط في وضعية قتال مكررة.
 * **إبراز دور ووظيفة الكائن في بيئته الطبيعية الحية (World-Building & Life Activity):**
@@ -105,7 +107,7 @@
 - التكوين والحياة: مشهد حي يروي قصة ووظيفة الكائن وبيئته دون وضعيات استوديو تصوير متصلبة. [إذا كان الكارت بدون هجوم `ATK == 0`: ممنوع رسم أي وحش أو كائن حي، يُرسم حصراً كحاجز أو جرف صخري أو سور حصين جامد. أما إذا كان دفاعياً `ATK > 0`: ممنوع تماماً حمل السيوف أو أسلحة الهجوم، التركيز على الدروع الضخمة أو وضعية الحراسة والثبات].
 - التنوع اللوني: ألوان زيتية غنية وجريئة غير نمطية متناسقة، بعيداً عن حصر العنصر في لون واحد مستهلك، مع إضاءة طبيعية واضحة تكشف ملامح وتشريح الكائن.
 - المقاس: عمودي بنسبة 3:4 (Portrait)، الكائن يملأ 75-80% من الكادر دون تشتيت في الخلفية.
-- الممنوعات: ممنوع الكرتون، الأنيمي، خطوط الكوميكس، المظهر البلاستيكي، الرموز الفرعونية أو رموز أي دولة أو حضارة حقيقية، وأي نصوص أو أرقام أو إطارات مرسومة.
+- الممنوعات: ممنوع عالم الحيوان الواقعي، ممنوع أي مظهر حداثة أو صناعة (لا قضبان قطار أو مناجم، لا مداخن أو أنابيب بخار)، ممنوع الكرتون، الأنيمي، خطوط الكوميكس، المظهر البلاستيكي، الرموز الفرعونية أو رموز أي دولة أو حضارة حقيقية، وأي نصوص أو أرقام أو إطارات مرسومة.
 ```
 
 **صيغة الإنجليزية للوحوش (For English Generation):**
@@ -115,7 +117,7 @@ Art Style: Authentic late 1990s & early 2000s PC fantasy game oil illustration (
 Composition & Action: Original otherworldly dark-fantasy creature with mysterious, uncanny game-ready anatomy scaled in ferocity and grandeur to its Tier (STRICTLY NO ordinary real-world animals or wildlife lookalikes). Dynamic environmental storytelling scene showing the entity actively engaged in its lore/role, strictly NO stiff studio photoshoot poses. [If 0 ATK Barrier: NO monsters, NO living creatures, NO golems—depict ONLY an inanimate physical or elemental barrier such as an ice wall, rocky cliff, or stone bastion. If Defender with ATK > 0: NO swords or offensive weapons; equipped with a heavy tower shield or guarding stance].
 Rendering & Color: High-relief realistic 3D volume, rich unconventional harmonious color palette avoiding monochrome cliches, refined visible canvas brushstrokes, mysterious dramatic lighting revealing uncanny anatomy.
 Orientation: Vertical portrait 3:4 aspect ratio, creature fills 75-80% of the frame.
-Exclusions: Absolutely NO real-world zoo/wildlife animal anatomy, NO cartoon, NO anime, NO comic outlines, NO cel-shading, NO glossy 3D CGI plastic look, NO Pharaonic/hieroglyphic symbols or real-world country/civilization emblems, and NO text, borders, or watermarks.
+Exclusions: Absolutely NO real-world zoo/wildlife animal anatomy, NO modernity or industrial elements (NO railway/minecart rails, NO trains, NO factory chimneys, NO steam valves/pipes, NO gears, NO goggles, NO modern clothes), NO cartoon, NO anime, NO comic outlines, NO cel-shading, NO glossy 3D CGI plastic look, NO Pharaonic/hieroglyphic symbols or real-world country/civilization emblems, and NO text, borders, or watermarks.
 ```
 
 ---
