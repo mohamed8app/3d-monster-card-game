@@ -48,6 +48,7 @@ namespace MonsterCardGame.UI
             public float currentAlpha = 0f;
             public float targetAlpha = 0f;
             public bool isPreparing = false;
+            public bool needsPrepareOnEnable = false;
             public bool hasRenderedFrame = false;
             public float prepareElapsed = 0f;
             public long lastObservedFrame = -1;
@@ -94,6 +95,10 @@ namespace MonsterCardGame.UI
         [NonSerialized] private AudioSource ambientAudioSource;
         [NonSerialized] private Coroutine ambientRoutine;
         [NonSerialized] private string activeAudioKey = "";
+        [NonSerialized] private bool hasPendingAudio = false;
+        [NonSerialized] private string pendingAudioElem = "";
+        [NonSerialized] private string pendingAudioKey = "default";
+        [NonSerialized] private int pendingAudioLvl = 0;
 
         public static BattlefieldAtmosphereEngine EnsureInstance(Transform canvasTransform, Image groundImg = null, Image overlayImg = null)
         {
@@ -160,12 +165,24 @@ namespace MonsterCardGame.UI
 
         private void OnEnable()
         {
-            if (isInitialized && activeChannel != null && activeChannel.obj != null && activeChannel.obj.activeSelf &&
+            if (!isInitialized) return;
+
+            if (hasPendingAudio)
+            {
+                string pElem = pendingAudioElem;
+                string pKey = pendingAudioKey;
+                int pLvl = pendingAudioLvl;
+                hasPendingAudio = false;
+                TransitionToAudio(pElem, pKey, pLvl);
+            }
+
+            if (activeChannel != null && activeChannel.obj != null && activeChannel.obj.activeSelf &&
                 activeChannel.player != null && !activeChannel.isPreparing && !fadingOutActiveToStatic &&
                 !string.IsNullOrEmpty(activeChannel.activePath) && !activeChannel.player.isPlaying)
             {
                 activeChannel.lastObservedFrame = -1;
                 activeChannel.stallElapsed = 0f;
+                activeChannel.player.enabled = true;
                 activeChannel.player.isLooping = true;
                 if (activeChannel.player.isPrepared)
                 {
@@ -175,6 +192,34 @@ namespace MonsterCardGame.UI
                 {
                     activeChannel.player.Prepare();
                 }
+            }
+
+            if (inactiveChannel != null && inactiveChannel.obj != null && inactiveChannel.obj.activeInHierarchy &&
+                inactiveChannel.player != null && !string.IsNullOrEmpty(inactiveChannel.activePath) &&
+                (inactiveChannel.needsPrepareOnEnable || (inactiveChannel.isPreparing && !inactiveChannel.player.isPrepared)))
+            {
+                BeginPrepareChannelUrl(inactiveChannel, inactiveChannel.activePath);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (ambientRoutine != null)
+            {
+                StopCoroutine(ambientRoutine);
+                ambientRoutine = null;
+            }
+            if (ambientAudioSource != null && ambientAudioSource.isPlaying)
+            {
+                ambientAudioSource.Stop();
+                ambientAudioSource.volume = 0f;
+            }
+            if (!string.IsNullOrEmpty(activeAudioKey))
+            {
+                pendingAudioElem = currentElement ?? "";
+                pendingAudioKey = activeAudioKey;
+                pendingAudioLvl = Mathf.Max(0, currentLevel);
+                hasPendingAudio = true;
             }
         }
 
@@ -281,6 +326,10 @@ namespace MonsterCardGame.UI
             {
                 baseGroundPos = arenaGroundImage.rectTransform.anchoredPosition;
                 arenaGroundImage.color = Color.white;
+                if (arenaGroundImage.transform.parent != null && arenaGroundImage.transform.parent.GetComponent<RectMask2D>() == null)
+                {
+                    arenaGroundImage.transform.parent.gameObject.AddComponent<RectMask2D>();
+                }
                 if (arenaGroundImage.GetComponent<RectMask2D>() == null)
                 {
                     arenaGroundImage.gameObject.AddComponent<RectMask2D>();
@@ -453,6 +502,7 @@ namespace MonsterCardGame.UI
             ch.rawImage.texture = rt;
 
             var player = ch.obj.GetComponent<VideoPlayer>() ?? ch.obj.AddComponent<VideoPlayer>();
+            player.enabled = true;
             player.playOnAwake = false;
             player.isLooping = true;
             player.waitForFirstFrame = false; // Avoid blocking native loop wraps on EOF->0 seek
@@ -555,7 +605,7 @@ namespace MonsterCardGame.UI
                 Path.Combine(Application.streamingAssetsPath, "Environments"),
                 Path.Combine(Application.streamingAssetsPath, "Audio/Environments"),
                 @"D:\deck game\UnityGame\Assets\StreamingAssets\Environments",
-                @"D:\deck game\Game_Windows_Exe\MonsterCardGame_Data\StreamingAssets\Environments",
+                @"D:\deck game\Builds\Game_Windows_Exe\MonsterCardGame_Data\StreamingAssets\Environments",
                 Path.GetFullPath(Path.Combine(dataPath, "../Environments")),
                 Path.GetFullPath(Path.Combine(dataPath, "../../Environments")),
                 Path.GetFullPath(Path.Combine(dataPath, "Resources/Environments")),
@@ -582,10 +632,10 @@ namespace MonsterCardGame.UI
             {
                 Path.Combine(Application.streamingAssetsPath, "Environments/Videos"),
                 @"D:\deck game\UnityGame\Assets\StreamingAssets\Environments\Videos",
-                @"D:\deck game\Game_Windows_Exe\MonsterCardGame_Data\StreamingAssets\Environments\Videos",
+                @"D:\deck game\Builds\Game_Windows_Exe\MonsterCardGame_Data\StreamingAssets\Environments\Videos",
                 Path.Combine(Application.streamingAssetsPath, "Environments"),
                 @"D:\deck game\UnityGame\Assets\StreamingAssets\Environments",
-                @"D:\deck game\Game_Windows_Exe\MonsterCardGame_Data\StreamingAssets\Environments",
+                @"D:\deck game\Builds\Game_Windows_Exe\MonsterCardGame_Data\StreamingAssets\Environments",
                 Path.GetFullPath(Path.Combine(dataPath, "../Environments/Videos")),
                 Path.GetFullPath(Path.Combine(dataPath, "../../Environments/Videos")),
                 Path.GetFullPath(Path.Combine(dataPath, "Resources/Environments"))
@@ -904,6 +954,17 @@ namespace MonsterCardGame.UI
 
         private void TransitionToAudio(string elem, string key, int lvl)
         {
+            if (!gameObject.activeInHierarchy)
+            {
+                hasPendingAudio = true;
+                pendingAudioElem = elem;
+                pendingAudioKey = key;
+                pendingAudioLvl = lvl;
+                activeAudioKey = "";
+                return;
+            }
+
+            hasPendingAudio = false;
             string audioKey = $"{elem}_{lvl}";
             if (audioKey == activeAudioKey) return;
             activeAudioKey = audioKey;
@@ -996,10 +1057,10 @@ namespace MonsterCardGame.UI
                 while (t < fade && ambientAudioSource.isPlaying)
                 {
                     t += Time.deltaTime;
-                    ambientAudioSource.volume = Mathf.Lerp(0f, ambientVolume, t / fade);
+                    ambientAudioSource.volume = Mathf.Lerp(0f, GetTargetAmbientVolume(), t / fade);
                     yield return null;
                 }
-                ambientAudioSource.volume = ambientVolume;
+                ambientAudioSource.volume = GetTargetAmbientVolume();
 
                 // Play clip until near the end
                 float clipDuration = clip.length;
@@ -1011,7 +1072,7 @@ namespace MonsterCardGame.UI
                 while (t < fade && ambientAudioSource.isPlaying)
                 {
                     t += Time.deltaTime;
-                    ambientAudioSource.volume = Mathf.Lerp(ambientVolume, 0f, t / fade);
+                    ambientAudioSource.volume = Mathf.Lerp(GetTargetAmbientVolume(), 0f, t / fade);
                     yield return null;
                 }
                 ambientAudioSource.Stop();
@@ -1022,6 +1083,20 @@ namespace MonsterCardGame.UI
                 {
                     yield return new WaitForSeconds(loopSilenceDuration);
                 }
+            }
+        }
+
+        private float GetTargetAmbientVolume()
+        {
+            var sm = MonsterCardGame.Audio.SoundManager.Instance;
+            return sm != null ? sm.EffectiveAmbientVolume : ambientVolume;
+        }
+
+        public void ApplyLiveAmbientVolume()
+        {
+            if (ambientAudioSource != null && ambientAudioSource.isPlaying)
+            {
+                ambientAudioSource.volume = GetTargetAmbientVolume();
             }
         }
 
@@ -1037,6 +1112,7 @@ namespace MonsterCardGame.UI
         {
             if (ch == null) return;
             ch.isPreparing = false;
+            ch.needsPrepareOnEnable = false;
             ch.hasRenderedFrame = false;
             ch.prepareElapsed = 0f;
             ch.currentAlpha = 0f;
@@ -1177,19 +1253,6 @@ namespace MonsterCardGame.UI
                 incoming.player.Stop();
                 incoming.hasRenderedFrame = false;
 
-                #if UNITY_ANDROID && !UNITY_EDITOR
-                if (!string.IsNullOrEmpty(videoPath) && videoPath.Contains("://"))
-                {
-                    if (androidExtractRoutine != null)
-                    {
-                        StopCoroutine(androidExtractRoutine);
-                        androidExtractRoutine = null;
-                    }
-                    androidExtractRoutine = StartCoroutine(ExtractAndPlayAndroidVideoRoutine(incoming, videoPath));
-                    return;
-                }
-                #endif
-
                 BeginPrepareChannelUrl(incoming, videoPath);
             }
             catch (Exception ex)
@@ -1202,10 +1265,11 @@ namespace MonsterCardGame.UI
         private void BeginPrepareChannelUrl(VideoChannel ch, string playableUrl)
         {
             if (ch == null || ch.player == null || string.IsNullOrEmpty(playableUrl)) return;
-            ch.player.Stop();
+            ch.player.enabled = true;
             ch.hasRenderedFrame = false;
             ch.lastObservedFrame = -1;
             ch.stallElapsed = 0f;
+            ch.prepareElapsed = 0f;
             ch.player.source = VideoSource.Url;
             ch.player.url = playableUrl;
             ch.player.isLooping = true;
@@ -1214,9 +1278,34 @@ namespace MonsterCardGame.UI
             #else
             ch.player.skipOnDrop = false;
             #endif
-            ch.player.sendFrameReadyEvents = true; // Auto-disabled inside frameReadyHandler after frame 0
             ch.player.targetTexture = ch.renderTexture;
             ch.rawImage.texture = ch.renderTexture;
+
+            if (!gameObject.activeInHierarchy || ch.obj == null || !ch.obj.activeInHierarchy)
+            {
+                // Never call VideoPlayer.Prepare() or StartCoroutine() while parent container is inactive!
+                ch.isPreparing = true;
+                ch.needsPrepareOnEnable = true;
+                return;
+            }
+
+            ch.needsPrepareOnEnable = false;
+
+            #if UNITY_ANDROID && !UNITY_EDITOR
+            if (playableUrl.Contains("://"))
+            {
+                if (androidExtractRoutine != null)
+                {
+                    StopCoroutine(androidExtractRoutine);
+                    androidExtractRoutine = null;
+                }
+                androidExtractRoutine = StartCoroutine(ExtractAndPlayAndroidVideoRoutine(ch, playableUrl));
+                return;
+            }
+            #endif
+
+            ch.player.Stop();
+            ch.player.sendFrameReadyEvents = true; // Auto-disabled inside frameReadyHandler after frame 0
             ch.player.Prepare(); // prepareCompleted handler starts Play() cleanly with zero race
         }
 
@@ -1313,6 +1402,11 @@ namespace MonsterCardGame.UI
             // 1. Check if incoming video finished preparing and delivered its first rendered frame
             if (inactiveChannel != null && inactiveChannel.isPreparing && inactiveChannel.player != null)
             {
+                if (inactiveChannel.needsPrepareOnEnable && inactiveChannel.obj != null && inactiveChannel.obj.activeInHierarchy)
+                {
+                    BeginPrepareChannelUrl(inactiveChannel, inactiveChannel.activePath);
+                }
+
                 inactiveChannel.prepareElapsed += dt;
                 bool frameDecoded = inactiveChannel.player.isPrepared &&
                                     (inactiveChannel.hasRenderedFrame || inactiveChannel.player.frame >= 1);
@@ -1537,12 +1631,14 @@ namespace MonsterCardGame.UI
                 waterVortexTimer = 0f;
             }
 
+            float groundShakeX = 0f;
+            float groundShakeY = 0f;
+
             if (shakeIntensity > 0.001f)
             {
                 float t = Time.time;
                 float shakeOffsetX = 0f;
                 float shakeOffsetY = 0f;
-                float shakeRot = 0f;
 
                 if (string.Equals(currentElement, "Ice", StringComparison.OrdinalIgnoreCase))
                 {
@@ -1554,7 +1650,6 @@ namespace MonsterCardGame.UI
 
                     if (cyclePos < ShiverDuration)
                     {
-                        // Smooth envelope: 0.3s ramp-up, steady shiver, 0.3s ramp-down to rest
                         float envelope;
                         if (cyclePos < 0.3f)
                             envelope = cyclePos / 0.3f;
@@ -1563,39 +1658,24 @@ namespace MonsterCardGame.UI
                         else
                             envelope = 1.0f;
 
-                        // Subtle rhythmic chill spasm pulses
                         float spasmPulse = 0.80f + 0.20f * Mathf.Abs(Mathf.Sin(iceShiverTimer * 10f));
-
-                        // High frequency refined micro-shudder (55Hz - 70Hz)
                         float shiverJitterX = Mathf.Sin(t * 58f) * 0.70f + Mathf.Sin(t * 41f) * 0.30f;
                         float shiverJitterY = Mathf.Cos(t * 64f) * 0.70f + Mathf.Cos(t * 47f) * 0.30f;
                         float microNoiseX = (Mathf.PerlinNoise(t * 50f, 0f) - 0.5f) * 2f;
                         float microNoiseY = (Mathf.PerlinNoise(0f, t * 50f) - 0.5f) * 2f;
 
-                        // Refined subtle intensity
                         float totalPower = envelope * spasmPulse * shakeIntensity;
                         shakeOffsetX = (shiverJitterX * 0.85f + microNoiseX * 0.55f) * totalPower;
                         shakeOffsetY = (shiverJitterY * 0.70f + microNoiseY * 0.45f) * totalPower;
-                        shakeRot = Mathf.Sin(t * 52f) * 0.025f * totalPower;
-                    }
-                    else
-                    {
-                        // 3.0s to 8.0s: 5 full seconds of completely steady rest
-                        shakeOffsetX = 0f;
-                        shakeOffsetY = 0f;
-                        shakeRot = 0f;
                     }
                 }
                 else if (string.Equals(currentElement, "Water", StringComparison.OrdinalIgnoreCase))
                 {
-                    // === WATER CATACLYSM: Continuous Orbital Vortex Sway + Periodic Deep Tidal Surge (Option 1) ===
-                    // 1. Continuous smooth orbital rotation drift matching whirlpool direction (~3.5s per cycle)
+                    // === WATER CATACLYSM: Gentle Ground Orbital Sway + Periodic Tidal Pulse ===
                     float orbitSpeed = 1.8f;
                     float orbitX = Mathf.Cos(waterVortexTimer * orbitSpeed) * 1.6f;
                     float orbitY = Mathf.Sin(waterVortexTimer * orbitSpeed) * 1.2f;
-                    float orbitRot = Mathf.Sin(waterVortexTimer * orbitSpeed) * 0.08f;
 
-                    // 2. Periodic Tidal Surge Pulse: every 5.0 seconds, a 1.2s deep oceanic surge rumble hits
                     const float SurgeCadence = 5.0f;
                     const float SurgeDuration = 1.2f;
                     float surgeCycle = waterVortexTimer % SurgeCadence;
@@ -1603,24 +1683,19 @@ namespace MonsterCardGame.UI
                     float surgePower = 0f;
                     if (surgeCycle < SurgeDuration)
                     {
-                        // Smooth sine bell envelope for the surge (peaks gently at midpoint)
                         float surgeNorm = surgeCycle / SurgeDuration;
                         surgePower = Mathf.Sin(surgeNorm * Mathf.PI);
                     }
 
-                    // Deep low-frequency heavy water rumble (8Hz - 14Hz)
                     float tidalRumbleX = (Mathf.Sin(t * 14f) * 0.7f + Mathf.Sin(t * 8f) * 0.3f) * 1.8f;
                     float tidalRumbleY = (Mathf.Cos(t * 12f) * 0.7f + Mathf.Cos(t * 7f) * 0.3f) * 1.6f;
-                    float tidalRot = Mathf.Sin(t * 10f) * 0.05f;
 
-                    float totalPower = shakeIntensity;
-                    shakeOffsetX = (orbitX + tidalRumbleX * surgePower) * totalPower;
-                    shakeOffsetY = (orbitY + tidalRumbleY * surgePower) * totalPower;
-                    shakeRot = (orbitRot + tidalRot * surgePower) * totalPower;
+                    shakeOffsetX = (orbitX + tidalRumbleX * surgePower) * shakeIntensity;
+                    shakeOffsetY = (orbitY + tidalRumbleY * surgePower) * shakeIntensity;
                 }
                 else
                 {
-                    // === FIRE & OTHER CATACLYSMS: Continuous Heavy Volcanic Rumble ===
+                    // === FIRE / LIGHT / SHADOW / EARTH CATACLYSMS: Subtle Battlefield-Only Micro-Tremor ===
                     float rumbleX = (Mathf.Sin(t * 26f) * 0.55f + Mathf.Sin(t * 13.5f) * 0.45f);
                     float rumbleY = (Mathf.Cos(t * 22f) * 0.55f + Mathf.Cos(t * 11.2f) * 0.45f);
                     float perlinX = (Mathf.PerlinNoise(t * 18f, 0f) - 0.5f) * 2f;
@@ -1628,40 +1703,38 @@ namespace MonsterCardGame.UI
 
                     shakeOffsetX = (rumbleX * 1.9f + perlinX * 1.4f) * shakeIntensity;
                     shakeOffsetY = (rumbleY * 1.6f + perlinY * 1.2f) * shakeIntensity;
-                    shakeRot = (Mathf.Sin(t * 15f) * 0.10f + (Mathf.PerlinNoise(t * 13f, t * 13f) - 0.5f) * 0.12f) * shakeIntensity;
                 }
 
-                if (wholeScreenRect != null)
-                {
-                    wholeScreenRect.anchoredPosition = new Vector2(shakeOffsetX, shakeOffsetY);
-                    wholeScreenRect.localRotation = Quaternion.Euler(0f, 0f, shakeRot);
-                }
-                else if (battleBoardRect != null)
-                {
-                    battleBoardRect.anchoredPosition = baseBoardPos + new Vector2(shakeOffsetX, shakeOffsetY);
-                    battleBoardRect.localRotation = Quaternion.Euler(0f, 0f, shakeRot);
-                }
-
-                if (arenaGroundImage != null)
-                {
-                    arenaGroundImage.rectTransform.anchoredPosition = baseGroundPos + new Vector2(shakeOffsetX * 0.25f, shakeOffsetY * 0.25f);
-                }
+                // Restrict Level 3 tremor purely to the battlefield ground floor (never shake HUD/frame/cards)
+                groundShakeX = shakeOffsetX * 0.30f;
+                groundShakeY = shakeOffsetY * 0.30f;
             }
-            else
+
+            if (arenaGroundImage != null)
             {
-                if (wholeScreenRect != null)
+                var rt = arenaGroundImage.rectTransform;
+                var parentRt = rt.parent as RectTransform;
+                if (parentRt != null && parentRt.rect.width > 10f && parentRt.rect.height > 10f)
                 {
-                    wholeScreenRect.anchoredPosition = Vector2.zero;
-                    wholeScreenRect.localRotation = Quaternion.identity;
+                    // Preserve strict 16:9 aspect ratio via EnvelopeParent inside CenterBattleBoard RectMask2D
+                    // so circular sigils (e.g., env_light_3 center circle) stay 100% geometrically round.
+                    float pw = parentRt.rect.width;
+                    float ph = parentRt.rect.height;
+                    const float targetAspect = 16f / 9f;
+                    float overscan = (shakeIntensity > 0.001f) ? 1.015f : 1.0f;
+                    float fitW = Mathf.Max(pw, ph * targetAspect) * overscan;
+                    float fitH = Mathf.Max(ph, pw / targetAspect) * overscan;
+                    float padX = (fitW - pw) * 0.5f;
+                    float padY = (fitH - ph) * 0.5f;
+
+                    rt.anchorMin = Vector2.zero;
+                    rt.anchorMax = Vector2.one;
+                    rt.offsetMin = new Vector2(-padX + groundShakeX, -padY + groundShakeY);
+                    rt.offsetMax = new Vector2(padX + groundShakeX, padY + groundShakeY);
                 }
-                if (battleBoardRect != null)
+                else
                 {
-                    battleBoardRect.anchoredPosition = baseBoardPos;
-                    battleBoardRect.localRotation = Quaternion.identity;
-                }
-                if (arenaGroundImage != null)
-                {
-                    arenaGroundImage.rectTransform.anchoredPosition = baseGroundPos;
+                    rt.anchoredPosition = baseGroundPos + new Vector2(groundShakeX, groundShakeY);
                 }
             }
         }

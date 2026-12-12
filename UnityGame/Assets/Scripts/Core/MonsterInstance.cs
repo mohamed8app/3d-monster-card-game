@@ -18,6 +18,7 @@ namespace MonsterCardGame.Core
         public int permBonusDef;
         public int leaderDefApplied = 0;
         public int covDefApplied = 0;
+        public int envDefApplied = 0;
         public int covDefCapApplied = 0;
         public bool covTauntApplied = false;
         public int summonedTurn;
@@ -49,6 +50,8 @@ namespace MonsterCardGame.Core
         public int tempTurnAtk = 0;
         public bool soulPhylacteryUsed = false;
         public bool cycloneDiveUsed = false;
+        public bool attackedThisTurn = false;
+        public bool hasHaste = false;
 
         // Spell-granted keywords, curses & temporary control state
         public bool statusImmune = false;
@@ -63,21 +66,87 @@ namespace MonsterCardGame.Core
         public bool shiftingCurseEnemyOnly = false;
         public int spyParasiteDmg = 0;
         public bool spyParasitePoison = false;
+        public string spyParasiteEffect = "none"; // "none", "poison", "freeze", "burn", "bleed", "weaken"
+        public string spyArtResource = "";        // e.g. "Tokens/spy_parasite" or "Tokens/spy_saboteur"
+        public bool IsSpy => spyParasiteDmg > 0;
         public PlayerState tempMindControlReturnOwner = null;
         public int tempMindControlReturnSlot = -1;
+
+        // V2.6 Strategic Passive & Active Status Fields
+        public int abilityImmuneTurns = 0;
+        public int vulnerableTurns = 0;
+        public int guardLinkSlot = -1;
+        public bool freezeLockSlot = false;
+        public int spellInterceptTurn = -1;
+        public bool isSummonedSpawn = false;
+        public int hydraSplitTurn = -1;
+
+        // V2.8 Evolving Trait state (Stage 1 -> Stage 2 -> Stage 3 cap)
+        public bool isEvolving = false;
+        public string evoCond = "";
+        public int evoTargetS2 = 0;
+        public int evoTargetS3 = 0;
+        public int evoStage = 1;
+        public int evoProgress = 0;
+        public bool evoEvolvedThisTurn = false;
+        public int evoMana10DoneTurn = -1;
+        public string evoDisplayName = "";
+        public V2CardMechanicsEngine.V2MonsterOps evoStageOps = null;
+
+        // V4.2 Hidden Dual-Stance state (mode: 0=unarmed, 1=Stance A, 2=Stance B)
+        public bool hasHiddenStance = false;
+        public int hiddenStanceMode = 0;
+        public int hiddenStanceId = 0;
+        public int hiddenStanceV1 = 0;
+        public int hiddenStanceV2 = 0;
+        public bool hiddenStanceArmedOnce = false;
+
+        // V4.2 10 Brand-New Mythic Evolution Passive cached values
+        public int corrodeMaxDef = 0;
+        public int damageCapArmor = 0;
+        public int overhealShieldV1 = 0;
+        public int overhealPingV2 = 0;
+        public int saviorSacrificeHp = 0;
+        public int unspentManaAtk = 0;
+        public int unspentManaDef = 0;
+        public int burnEscalateV = 0;
+        public int killChainDmg = 0;
+        public int fullDefDoubleAtk = 0;
+        public int lowHandFrenzyAtk = 0;
+        public bool lowHandDouble = false;
+        public int copyDiscAtk = 0;
+        public int copyDiscDef = 0;
+
+        public string GetHiddenStanceBadgeText(bool isOwner)
+        {
+            if (!hasHiddenStance || hiddenStanceMode == 0) return "";
+            if (isOwner) return hiddenStanceMode == 1 ? "🔒 STANCE A" : "🔒 STANCE B";
+            return "❓ SECRET";
+        }
+
+        public string DisplayName => !string.IsNullOrEmpty(evoDisplayName) ? evoDisplayName : (data != null ? data.name : "Monster");
+        public int CurrentEvoTarget => evoStage == 1 ? evoTargetS2 : (evoStage == 2 ? evoTargetS3 : 0);
+        public string GetEvoBadgeText()
+        {
+            if (!isEvolving) return "";
+            if (evoStage >= 3) return "★S3 APEX";
+            int tgt = Mathf.Max(1, CurrentEvoTarget);
+            return $"⚡S{evoStage} {Mathf.Min(evoProgress, tgt)}/{tgt}";
+        }
 
         public bool IsAlive => currentDef > 0;
         public bool IsStealthed => stealthGranted || (silencedTurns <= 0 && HasPassiveSubstr("Night Stealth") != null);
         public bool IsBarrier => data != null && (data.is_barrier ||
             string.Equals(data.role, "Barrier", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(data.role, "Pure Shield", StringComparison.OrdinalIgnoreCase));
-        public bool IsAllAttack => data != null && (data.is_all_attack || HasPassiveSubstr("All-Attack") != null);
-        public bool IsLocked => rootedTurns > 0 || HasPassiveSubstr("Tectonic Anchor") != null || HasPassiveSubstr("Locked") != null ||
-            (data != null && GameManager.Instance != null && GameManager.Instance.activeEnvironment != null &&
-             EnvironmentCardData.AreSameElement(GameManager.Instance.activeEnvironment.element, "Earth") &&
-             !EnvironmentCardData.AreSameElement(data.element, "Earth"));
-        public bool HasActiveSkill => !IsBarrier && actives != null && actives.Count > 0;
-        public int ActiveSkillCount => (!IsBarrier && actives != null) ? actives.Count : 0;
+        public bool IsAllAttack => data != null && (data.is_all_attack || HasPassiveSubstr("All-Attack") != null || V2CardMechanicsEngine.UnitHasPassiveKind(this, "all_attack"));
+        public bool IsStrikeLaneAndCommander => silencedTurns <= 0 && (V2CardMechanicsEngine.UnitHasPassiveKind(this, "strike_lane_and_commander") || HasPassiveSubstr("Dual Assault") != null);
+        public bool IsAllBoardAndCommander => silencedTurns <= 0 && (V2CardMechanicsEngine.UnitHasPassiveKind(this, "all_board_and_commander") || HasPassiveSubstr("Total Sweep") != null);
+        public bool IsAtkLocked => IsAllAttack || IsStrikeLaneAndCommander || IsAllBoardAndCommander;
+        public bool IsAbilityImmune => abilityImmuneTurns > 0 || (silencedTurns <= 0 && (V2CardMechanicsEngine.UnitHasPassiveKind(this, "ability_immune") || HasPassiveSubstr("Ability Immunity") != null));
+        public bool IsLocked => rootedTurns > 0 || HasPassiveSubstr("Tectonic Anchor") != null || HasPassiveSubstr("Locked") != null;
+        public bool HasActiveSkill => (!IsBarrier || hasHiddenStance) && actives != null && actives.Count > 0;
+        public int ActiveSkillCount => ((!IsBarrier || hasHiddenStance) && actives != null) ? actives.Count : 0;
 
         public bool HasActiveSkillAt(int skillIndex)
         {
@@ -106,7 +175,9 @@ namespace MonsterCardGame.Core
 
         public bool IsActiveSkillUsed(int skillIndex, PlayerState owner = null)
         {
-            if (IsBarrier || !HasActiveSkillAt(skillIndex)) return true;
+            if ((IsBarrier && !hasHiddenStance) || !HasActiveSkillAt(skillIndex)) return true;
+            // V4.2 Same-Turn Lock: arming either Hidden Stance A or B immediately locks BOTH buttons for this turn!
+            if (hasHiddenStance && skillsUsedThisTurn >= 1) return true;
             int maxPerSkill = GetMaxUsesPerSkill(owner);
             return GetActiveSkillUses(skillIndex) >= maxPerSkill;
         }
@@ -135,8 +206,20 @@ namespace MonsterCardGame.Core
             while (activeUseCountsThisTurn.Count < targetLen)
                 activeUseCountsThisTurn.Add(0);
 
-            activeUseCountsThisTurn[skillIndex]++;
-            activeUsedThisTurn[skillIndex] = (activeUseCountsThisTurn[skillIndex] >= maxPerSkill);
+            if (hasHiddenStance)
+            {
+                // V4.2 Same-Turn Lock: arming either A or B immediately disables BOTH stance buttons for the rest of this turn!
+                for (int i = 0; i < targetLen; i++)
+                {
+                    activeUseCountsThisTurn[i] = Mathf.Max(activeUseCountsThisTurn[i], maxPerSkill);
+                    activeUsedThisTurn[i] = true;
+                }
+            }
+            else
+            {
+                activeUseCountsThisTurn[skillIndex]++;
+                activeUsedThisTurn[skillIndex] = (activeUseCountsThisTurn[skillIndex] >= maxPerSkill);
+            }
             hasUsedActiveThisTurn = (skillsUsedThisTurn > 0);
         }
 
@@ -167,6 +250,17 @@ namespace MonsterCardGame.Core
             permBonusDef = 0;
             summonedTurn = currentTurn;
             canAttack = false;
+            if (monsterData != null && monsterData.is_evolving)
+            {
+                isEvolving = true;
+                evoCond = monsterData.evo_cond ?? "";
+                evoTargetS2 = monsterData.evo_target_s2;
+                evoTargetS3 = monsterData.evo_target_s3;
+                evoStage = 1;
+                evoProgress = 0;
+                evoEvolvedThisTurn = false;
+                evoDisplayName = monsterData.name ?? "";
+            }
 
             if (monsterData.passives != null && monsterData.passives.Count > 0)
             {
@@ -182,7 +276,23 @@ namespace MonsterCardGame.Core
                 }
             }
 
-            if (!IsBarrier)
+            // Detect V4.2 Hidden Dual-Stance cards (including 30 Hidden-Stance Barriers!)
+            var initMops = V2CardMechanicsEngine.GetMonsterOps(monsterData);
+            if (initMops != null && initMops.actives != null && initMops.actives.Count > 0)
+            {
+                foreach (var aop in initMops.actives)
+                {
+                    if (aop != null && (aop.kind == "arm_stance_a" || aop.kind == "arm_stance_b"))
+                    {
+                        hasHiddenStance = true;
+                        if (aop.stance_id > 0) hiddenStanceId = aop.stance_id;
+                        if (aop.v1 > 0 && hiddenStanceV1 == 0) hiddenStanceV1 = aop.v1;
+                        if (aop.v2 > 0 && hiddenStanceV2 == 0) hiddenStanceV2 = aop.v2;
+                    }
+                }
+            }
+
+            if (!IsBarrier || hasHiddenStance)
             {
                 if (monsterData.active_skills != null && monsterData.active_skills.Count > 0)
                 {
@@ -198,6 +308,8 @@ namespace MonsterCardGame.Core
                     }
                 }
             }
+
+            V2CardMechanicsEngine.SyncMythicEvoPassives(this);
 
             activeUsedThisTurn = new List<bool>();
             activeUseCountsThisTurn = new List<int>();
@@ -221,10 +333,7 @@ namespace MonsterCardGame.Core
 
         public bool HasEarthSteadfastness(EnvironmentCardData activeEnv)
         {
-            if (HasPassiveSubstr("Earth Steadfastness") != null) return true;
-            return activeEnv != null &&
-                   EnvironmentCardData.AreSameElement(activeEnv.buffedElement, "Earth") &&
-                   EnvironmentCardData.AreSameElement(data.element, "Earth");
+            return HasPassiveSubstr("Earth Steadfastness") != null;
         }
 
         public int GetEffectiveAtk(EnvironmentCardData activeEnv) => GetEffectiveAtk(activeEnv, null);
@@ -234,8 +343,8 @@ namespace MonsterCardGame.Core
             // V2 Constitution Rule #31: Barrier cards are strictly locked at 0 ATK forever!
             if (IsBarrier) return 0;
 
-            // V2 Constitution Rule #35: All-Attack monsters cannot gain ATK from any buff or aura
-            if (IsAllAttack)
+            // V2 Constitution Rule #35 & V2.6: All-Attack / Dual Assault / Total Sweep monsters cannot gain ATK from any buff or aura
+            if (IsAtkLocked)
             {
                 int lockedAtk = Mathf.Max(0, baseAtk - weakenedAtkFlat);
                 if (weakenedTurns > 0) lockedAtk = Mathf.RoundToInt(lockedAtk * 0.70f);
@@ -248,21 +357,23 @@ namespace MonsterCardGame.Core
 
             int slotIdx = currentSlot != null ? currentSlot.slotIndex : -1;
 
-            if (activeEnv != null)
+            if (activeEnv != null && data != null)
             {
                 int lvlIdx = Mathf.Clamp(activeEnv.level - 1, 0, 2);
                 bool matchesEnvElem = EnvironmentCardData.AreSameElement(activeEnv.element, data.element);
-                if (matchesEnvElem && EnvironmentCardData.AreSameElement(activeEnv.element, "Fire"))
+                if (matchesEnvElem)
                 {
-                    // Fire Arena: +3/+5/+8 ATK for Fire monsters ONLY
-                    totalAtk += new[] { 3, 5, 8 }[lvlIdx];
-                }
-                else if (!matchesEnvElem && totalAtk > 0 &&
-                         (EnvironmentCardData.AreSameElement(activeEnv.element, "Water") ||
-                          EnvironmentCardData.AreSameElement(activeEnv.element, "Ice")))
-                {
-                    // Water / Ice Arena: mild -1/-2/-3 ATK drag/chill on Foreign monsters (min 1)
-                    totalAtk = Mathf.Max(1, totalAtk - new[] { 1, 2, 3 }[lvlIdx]);
+                    if (EnvironmentCardData.AreSameElement(activeEnv.element, "Fire"))
+                    {
+                        // Fire Arena: +3/+6/+10 ATK for Fire monsters ONLY
+                        totalAtk += new[] { 3, 6, 10 }[lvlIdx];
+                    }
+                    else if (EnvironmentCardData.AreSameElement(activeEnv.element, "Ice") ||
+                             EnvironmentCardData.AreSameElement(activeEnv.element, "Light"))
+                    {
+                        // Ice & Light Arena: +2/+4/+6 ATK for matching monsters ONLY
+                        totalAtk += new[] { 2, 4, 6 }[lvlIdx];
+                    }
                 }
             }
             if (owner == null && CommanderSpiritEffects.TryResolveOwner(this, out PlayerState resolvedOwner, out _, out _))
@@ -333,6 +444,10 @@ namespace MonsterCardGame.Core
                 totalAtk += Mathf.Max(2, Mathf.RoundToInt(totalAtk * 0.15f));
             }
             totalAtk += CommanderSpiritEffects.GetContinuousAtkBonusForInstance(this);
+            if (silencedTurns <= 0 && fullDefDoubleAtk > 0 && currentDef >= baseDef)
+            {
+                totalAtk += fullDefDoubleAtk;
+            }
             if (owner != null)
             {
                 totalAtk += V2CardMechanicsEngine.GetUnitAuraAndCovenantAtkDelta(this, owner);
@@ -349,16 +464,39 @@ namespace MonsterCardGame.Core
         public void TakeDamage(int damage)
         {
             if (damage <= 0) return;
+            // V4.2 Mythic Evolution Passive: damage_cap_armor caps maximum single-hit damage!
+            if (silencedTurns <= 0 && damageCapArmor > 0 && damage > damageCapArmor)
+            {
+                damage = damageCapArmor;
+            }
             // V2 Constitution Rule #20: Bubble Shield & Digital Armor are eliminated; all protection is explicit +DEF
             bubbleShield = false;
             currentDef = Mathf.Max(0, currentDef - damage);
-            Debug.Log($"[{data.name}] took {damage} damage. Remaining DEF: {currentDef}");
+            Debug.Log($"[{DisplayName}] took {damage} damage. Remaining DEF: {currentDef}");
+            if (currentDef > 0)
+            {
+                if (isEvolving && evoCond == "self_dmg_taken")
+                {
+                    V2CardMechanicsEngine.OnUnitSurvivedDamage(this);
+                }
+                // V4.2 HS-19B: Ally takes non-lethal damage on opponent's turn -> Chain Lightning!
+                if (GameManager.Instance != null && CommanderSpiritEffects.TryResolveOwner(this, out PlayerState uOwner, out PlayerState uOpp, out _))
+                {
+                    bool isOwnersTurn = (uOwner == GameManager.Instance.humanPlayer && GameManager.Instance.isPlayerTurn) ||
+                                        (uOwner == GameManager.Instance.aiPlayer && !GameManager.Instance.isPlayerTurn);
+                    if (!isOwnersTurn && uOpp != null)
+                    {
+                        V2CardMechanicsEngine.TryTriggerHiddenStances(uOwner, uOpp, "ally_nonlethal_dmg", defenderUnit: this, amount: damage);
+                    }
+                }
+            }
         }
 
         public void HealDefense(int amount)
         {
             if (amount <= 0) return;
-            int maxCap = baseDef + MaxPermBonusDef;
+            // baseDef already includes permBonusDef (up to +MaxPermBonusDef = +15); never double-add MaxPermBonusDef!
+            int maxCap = baseDef;
             int covCap = V2CardMechanicsEngine.GetUnitCovenantDefCap(this);
             if (covCap > 0) maxCap = Mathf.Min(maxCap, covCap);
             currentDef = Mathf.Min(maxCap, currentDef + amount);
@@ -392,7 +530,7 @@ namespace MonsterCardGame.Core
 
         public void ApplyPermBuff(int atkDelta, int defDelta)
         {
-            if (!IsBarrier && !IsAllAttack && atkDelta > 0)
+            if (!IsBarrier && !IsAtkLocked && atkDelta > 0)
             {
                 bonusAtk = Mathf.Min(MaxPermBonusAtk, bonusAtk + atkDelta);
             }
@@ -407,11 +545,17 @@ namespace MonsterCardGame.Core
             if (IsAlive)
             {
                 prevTurnDef = currentDef;
+                attackedThisTurn = false;
                 ResetActiveSkillsUsage();
                 doubleSkillOneTurn = false; // V2 Constitution Rule #36: Double Skill lasts 1 turn only!
                 tempTurnAtk = 0;
                 cycloneDiveUsed = false;
-                doubleStrike = HasPassiveSubstr("Twin Strike") != null;
+                guardLinkSlot = -1;
+                if (abilityImmuneTurns > 0) abilityImmuneTurns--;
+                if (vulnerableTurns > 0) vulnerableTurns--;
+                doubleStrike = HasPassiveSubstr("Twin Strike") != null || V2CardMechanicsEngine.UnitHasPassiveKind(this, "double_strike");
+                evoEvolvedThisTurn = false;
+                if (isEvolving && evoCond == "turn_summon_burst") evoProgress = 0;
                 if (rootedTurns > 0) rootedTurns--;
                 if (!IsBarrier && currentTurn > summonedTurn && frozenTurns <= 0)
                 {

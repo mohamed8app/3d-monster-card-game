@@ -15,6 +15,7 @@ Pure Arena Lab V3 Architecture (100% Local D: Drive Speed on PC #2):
 
 from __future__ import annotations
 
+import ctypes
 import gc
 import math
 import os
@@ -26,6 +27,29 @@ import threading
 import time
 import wave
 from typing import Any, Dict, List, Optional
+
+
+def _disable_windows_console_quickedit() -> None:
+    """
+    Disables Windows Console QuickEdit Mode (`ENABLE_QUICK_EDIT_MODE = 0x0040`) so
+    accidentally clicking or focusing the CMD window NEVER blocks `print()` / training!
+    """
+    if os.name != "nt":
+        return
+    try:
+        k32 = ctypes.windll.kernel32
+        STD_INPUT_HANDLE = -10
+        ENABLE_QUICK_EDIT_MODE = 0x0040
+        ENABLE_EXTENDED_FLAGS = 0x0080
+        h_in = k32.GetStdHandle(STD_INPUT_HANDLE)
+        if not h_in or h_in == -1:
+            return
+        mode = ctypes.c_uint32()
+        if k32.GetConsoleMode(h_in, ctypes.byref(mode)):
+            new_mode = (mode.value & ~ENABLE_QUICK_EDIT_MODE) | ENABLE_EXTENDED_FLAGS
+            k32.SetConsoleMode(h_in, new_mode)
+    except Exception:
+        pass
 
 try:
     import winsound
@@ -286,11 +310,19 @@ class PC2HeadlessWorker:
     def _append_log(self, msg: str) -> None:
         ts = time.strftime("%H:%M:%S")
         line = f"[{ts}] [PC2:{self.hostname}] {msg}"
-        print(line, flush=True)
         with self._lock:
             self.recent_logs.append(line)
             if len(self.recent_logs) > 80:
                 self.recent_logs = self.recent_logs[-80:]
+        try:
+            with open(os.path.join(LOGS_DIR, "pc2_worker.log"), "a", encoding="utf-8") as lf:
+                lf.write(line + "\n")
+        except Exception:
+            pass
+        try:
+            print(line, flush=True)
+        except Exception:
+            pass
 
     def _write_status(self) -> None:
         with self._lock:
@@ -380,6 +412,29 @@ class PC2HeadlessWorker:
             self._write_status()
             os._exit(0)
 
+        if action == "warm_transfer_v42":
+            self.last_cmd_id = cmd_id
+            self._mark_cmd(cmd, "acknowledged")
+            if self.worker_thread and self.worker_thread.is_alive():
+                self.stop_event.set()
+                self.worker_thread.join(timeout=15.0)
+            try:
+                from warm_transfer_v3_checkpoint import run_warm_transfer
+
+                self._append_log("Running V4.2 Zero-Drift Warm-Transfer on PC #2 checkpoints...")
+                run_warm_transfer(ROOT_DIR, dry_run=False)
+                self.state = "idle"
+                self.prog_title = "PC #2 V4.2 Warm-Transfer Completed (Ready to train from Cycle 78!)"
+                self._append_log(self.prog_title)
+                self._mark_cmd(cmd, "completed")
+            except Exception as exc:
+                self.state = "idle"
+                self.prog_title = f"PC #2 V4.2 Warm-Transfer ERROR: {exc}"
+                self._append_log(self.prog_title)
+                self._mark_cmd(cmd, "error")
+            self._write_status()
+            return
+
         if action == "reset_v3_all":
             self.last_cmd_id = cmd_id
             self._mark_cmd(cmd, "acknowledged")
@@ -430,6 +485,18 @@ class PC2HeadlessWorker:
                 daemon=True,
             )
             self.worker_thread.start()
+        elif action == "run_final_clean_audit":
+            passes = int(cmd.get("audit_passes", 3))
+            use_anc = bool(cmd.get("use_anchor_decks", True))
+            allow_fb = bool(cmd.get("allow_champion_fallback", True))
+            self.stop_event.clear()
+            self.state = "running"
+            self.worker_thread = threading.Thread(
+                target=self._run_final_clean_audit_worker,
+                args=(cmd, passes, use_anc, allow_fb),
+                daemon=True,
+            )
+            self.worker_thread.start()
         else:
             self._append_log(f"Ignored unsupported command action: {action}")
             self._mark_cmd(cmd, "ignored")
@@ -446,6 +513,7 @@ class PC2HeadlessWorker:
             f"Started ARENA LAB V3 MASTER FIGHTER (P2) on PC #2 | cycles={cycles}, games/cycle={games_per_cycle}, "
             f"promo={promo_pairs}p, apex_continue={continue_after_graduation}"
         )
+        trainer = None
         try:
             from trainer.master_trainer_v3 import MasterFighterTrainerV3, TrainerConfigV3
 
@@ -486,9 +554,7 @@ class PC2HeadlessWorker:
                 if trainer.graduated and not continue_after_graduation:
                     self._append_log("V3 Master Fighter GRADUATED & PERMANENTLY FROZEN!")
                     break
-                if trainer.apex_graduated and continue_after_graduation:
-                    self._append_log("V3 Master Fighter REACHED APEX MYTHIC (>=85% 1sLB vs 1-Ply)!")
-                    break
+                # When continue_after_graduation=True, keep training continuously through all requested cycles!
 
             stopped = self.stop_event.is_set()
             with self._lock:
@@ -508,13 +574,18 @@ class PC2HeadlessWorker:
                 self.prog_title = f"PC #2 V3 Master Error: {exc}"
             self._mark_cmd(cmd, "error")
         finally:
+            if trainer is not None:
+                try:
+                    trainer.close()
+                except Exception:
+                    pass
             self._write_status()
 
     def _run_v3_deck_league_worker(
         self, cmd: Dict[str, Any], generations: int, rounds: int, allow_fb: bool
     ) -> None:
         self._append_log(
-            f"Started ARENA LAB V3 42-DECK LEAGUE (P3 - FROZEN MASTER) on PC #2 | gens={generations}, rounds={rounds}"
+            f"Started ARENA LAB V4 42-DECK LEAGUE (P3 - FROZEN MASTER) on PC #2 | gens={generations}, rounds={rounds}"
         )
         try:
             from trainer.deck_league_v3 import (
@@ -524,24 +595,61 @@ class PC2HeadlessWorker:
             )
 
             pilot, pinfo = load_frozen_master_v3(self.db, allow_champion_fallback=allow_fb)
-            cfg = DeckLeagueConfigV3(generations=generations, rounds_per_model_per_gen=rounds)
+            cfg_kwargs: Dict[str, Any] = {
+                "generations": generations,
+                "rounds_per_model_per_gen": rounds,
+            }
+            for k_cmd, k_cfg in (
+                ("candidates", "candidates_per_round"),
+                ("screen_pairs", "screen_pairs_per_opponent"),
+                ("top_k_confirm", "top_k_confirm"),
+                ("pairs_per_opp", "pairs_per_opponent"),
+                ("field_size", "field_size"),
+                ("audit_opponents_per_model", "audit_opponents_per_model"),
+                ("workers", "workers"),
+            ):
+                if k_cmd in cmd and cmd[k_cmd] is not None:
+                    cfg_kwargs[k_cfg] = int(cmd[k_cmd])
+            if isinstance(cmd.get("model_ids"), list) and cmd["model_ids"]:
+                cfg_kwargs["model_ids"] = [str(x) for x in cmd["model_ids"]]
+            if "fresh_start" in cmd:
+                cfg_kwargs["fresh_start"] = bool(cmd["fresh_start"])
+
+            cfg = DeckLeagueConfigV3(**cfg_kwargs)
             league = GenerationalDeckLeagueV3(pilot, pinfo, cfg=cfg, db=self.db)
+            start_gen = int(league.generation)
+            target_gen = start_gen + max(1, generations)
+
+            def _on_p3_prog(snap: Dict[str, Any]) -> None:
+                with self._lock:
+                    self.prog_title = f"[PC #2] {snap.get('title', '')}"
+                    self.prog_done = int(snap.get("done", 0))
+                    self.prog_total = max(1, int(snap.get("total", 1)))
+                    self.prog_stats = str(snap.get("stats", ""))
+                self._write_status()
+
             for g in range(generations):
                 if self.stop_event.is_set():
                     break
                 with self._lock:
-                    self.prog_title = f"[PC #2 V3 42-Deck League (P3)] Generation {g + 1}/{generations} (Frozen Master SHA OK)"
-                    self.prog_done = g
-                    self.prog_total = max(1, generations)
-                    self.prog_stats = f"Evolving 42 decks + writing pure V3 logs_v3/ analytics audit (Gen {g + 1}/{generations})..."
+                    self.prog_title = f"[PC #2 V4 42-Deck League] Generation {league.generation + 1}/{target_gen} (Frozen Master SHA OK)"
+                    self.prog_done = 0
+                    self.prog_total = max(1, len(league.builders) + 1)
+                    self.prog_stats = f"Evolving {len(league.builders)} decks + Dev Warehouse + SynergyNet V4..."
                 self._write_status()
-                rep = league.run_generation(log_fn=self._append_log)
+                rep = league.run_generation(
+                    log_fn=self._append_log,
+                    progress_cb=_on_p3_prog,
+                    stop_event=self.stop_event,
+                    gen_target=target_gen,
+                )
                 with self._lock:
-                    self.prog_done = g + 1
+                    self.prog_done = max(1, len(league.builders) + 1)
                     self.prog_stats = (
                         f"Gen {rep['generation']} | Swaps={rep['accepted_swaps']} | "
-                        f"Settled={rep['settled_count']}/{rep['models_evaluated']} | "
-                        f"Analytics Matches={rep.get('analytics_matches_recorded', 0)} | FreezeSHA=OK"
+                        f"DevM={rep.get('dev_matches_recorded', 0):,} | "
+                        f"ExpDecks={len(league.exp_store.deck_records):,} | "
+                        f"Settled={rep['settled_count']}/{rep['models_evaluated']} | FreezeSHA=OK"
                     )
                 self._write_status()
                 gc.collect()
@@ -549,22 +657,66 @@ class PC2HeadlessWorker:
             with self._lock:
                 self.state = "idle"
                 self.prog_title = (
-                    "PC #2 V3 42-Deck League Paused cleanly."
+                    f"PC #2 V4 42-Deck League Paused cleanly (Gen {league.generation} saved)."
                     if stopped
-                    else "PC #2 V3 42-Deck League Complete (logs_v3/ & 42 Decks Ready)!"
+                    else f"PC #2 V4 42-Deck League Complete (Gen {league.generation} | logs_v3 + logs_v3_dev Ready)!"
                 )
             self._mark_cmd(cmd, "stopped" if stopped else "done")
-            if not stopped:
+            if not stopped and not bool(cmd.get("silent", False)):
                 play_training_complete_sound_10s()
         except Exception as exc:
-            self._append_log(f"ERROR in V3 Deck League (P3): {exc}")
+            self._append_log(f"ERROR in V4 Deck League (P3): {exc}")
             with self._lock:
                 self.state = "idle"
-                self.prog_title = f"PC #2 V3 Deck League Error: {exc}"
+                self.prog_title = f"PC #2 V4 Deck League Error: {exc}"
+            self._mark_cmd(cmd, "error")
+        finally:
+            self._write_status()
+
+    def _run_final_clean_audit_worker(
+        self, cmd: Dict[str, Any], audit_passes: int, use_anchors: bool, allow_fb: bool
+    ) -> None:
+        self._append_log(
+            f"Started FINAL COMPETITIVE AUDIT V4 on PC #2 | passes={audit_passes}, anchors={use_anchors}"
+        )
+        try:
+            from trainer.deck_league_v3 import (
+                DeckLeagueConfigV3,
+                GenerationalDeckLeagueV3,
+                load_frozen_master_v3,
+            )
+
+            pilot, pinfo = load_frozen_master_v3(self.db, allow_champion_fallback=allow_fb)
+            cfg = DeckLeagueConfigV3(use_anchor_decks=use_anchors, fresh_start=False)
+            league = GenerationalDeckLeagueV3(pilot, pinfo, cfg=cfg, db=self.db)
+            meta = league.run_final_clean_round_robin_audit(
+                rounds_multiplier=audit_passes,
+                use_anchors=use_anchors,
+                log_fn=self._append_log,
+            )
+            sc = meta.get("statistical_confidence") or {}
+            with self._lock:
+                self.state = "idle"
+                self.prog_done = 100
+                self.prog_total = 100
+                self.prog_title = f"PC #2 Final Clean Audit V4 Complete ({meta['total_matches_recorded']:,} matches)"
+                self.prog_stats = (
+                    f"RR={meta['round_robin_matches']:,} + Anchors={meta['anchor_matches']:,} | "
+                    f"95% CI=±{sc.get('median_model_ci95_halfwidth_pct', '?')}% | Dev/Cand preserved"
+                )
+            self._mark_cmd(cmd, "done")
+            if not bool(cmd.get("silent", False)):
+                play_training_complete_sound_10s()
+        except Exception as exc:
+            self._append_log(f"ERROR in Final Clean Audit V4: {exc}")
+            with self._lock:
+                self.state = "idle"
+                self.prog_title = f"PC #2 Final Clean Audit Error: {exc}"
             self._mark_cmd(cmd, "error")
         finally:
             self._write_status()
 
 
 if __name__ == "__main__":
+    _disable_windows_console_quickedit()
     PC2HeadlessWorker().run_forever()

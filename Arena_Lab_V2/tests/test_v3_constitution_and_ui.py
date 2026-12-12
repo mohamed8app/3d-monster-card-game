@@ -33,19 +33,20 @@ from engine.roster_40 import ROSTER_40, build_legal_card_mask
 
 
 def test_1_card_database(db: CardDB) -> None:
-    assert db.num_cards == 1470
+    assert db.num_cards == 1500
     assert len(db.envs) == 10
     assert len(db.leaders) == 60
     assert len(db.covenants) == 100
     assert len(db.spells) == 300
-    assert len(db.monsters) == 1000
+    assert len(db.monsters) == 1030
     assert len(db.barriers) == 200
-    assert len(db.combat_monsters) == 800
+    assert len(db.combat_monsters) == 830
+    assert len(db.evolving_monsters) == 30
     assert len(ROSTER_40) == 42
     for bid in db.barriers:
         c = db.get(bid)
         assert c.is_barrier and c.atk == 0 and c.tribe == -1 and c.a_cnt == 0 and len(c.actives) == 0
-    print("[PASS] Test 1: 1,470-card DB & 42-model roster integrity verified.")
+    print("[PASS] Test 1: 1,500-card DB (incl. 30 Evolving) & 42-model roster integrity verified.")
 
 
 def test_2_constitution_rules(db: CardDB) -> None:

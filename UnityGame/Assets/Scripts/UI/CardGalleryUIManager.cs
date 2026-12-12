@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using MonsterCardGame.Audio;
 using MonsterCardGame.Core;
 using MonsterCardGame.Data;
 using MonsterCardGame.Utils;
@@ -47,6 +49,11 @@ namespace MonsterCardGame.UI
         private GameObject mainMenuOverlay;
         private GameObject galleryOverlay;
         private GameObject modelPickerOverlay;
+        public bool IsAnyOverlayActive =>
+            (mainMenuOverlay != null && mainMenuOverlay.activeInHierarchy) ||
+            (galleryOverlay != null && galleryOverlay.activeInHierarchy) ||
+            (deckBuilderOverlay != null && deckBuilderOverlay.activeInHierarchy) ||
+            (modelPickerOverlay != null && modelPickerOverlay.activeInHierarchy);
         private Text mainMenuStatsText;
         private Text startBtnLabelText;
         private Text opponentStatusText;
@@ -56,7 +63,7 @@ namespace MonsterCardGame.UI
         private enum ModelPickerMode { OpponentBrainAndDeck, PlayerDeckOnly }
         private ModelPickerMode modelPickerMode = ModelPickerMode.OpponentBrainAndDeck;
         private string modelPickerCategoryFilter = "All";
-        private string modelPickerPreviewId = "free_01";
+        private string modelPickerPreviewId = "style_pyro";
         private bool pendingFreshMatchOnSelectionChange = false;
         private bool galleryNeedsRefresh = true;
         private string cachedMainMenuSummaryText = null;
@@ -147,7 +154,18 @@ namespace MonsterCardGame.UI
         private void Start()
         {
             // Refresh catalog after GameManager has loaded the card database in Start()
-            Invoke(nameof(DelayedInitialize), 0.05f);
+            if (GameManager.Instance == null || !GameManager.Instance.deferAutoInit)
+            {
+                Invoke(nameof(DelayedInitialize), 0.05f);
+            }
+        }
+
+        public void RefreshAfterBootLoading()
+        {
+            RebuildMasterCatalog();
+            RefreshMainMenuSummary(forceRescan: true);
+            galleryNeedsRefresh = true;
+            HandleCliRandomDuelIfNeeded();
         }
 
         private void DelayedInitialize()
@@ -187,34 +205,22 @@ namespace MonsterCardGame.UI
 
         private void BuildBattleTopBarButtons(Transform rightWingTopBar)
         {
-            if (rightWingTopBar == null) return;
-
-            GameBootstrapper.CreateBeveledButton(rightWingTopBar, "OpenGalleryTopBtn", "🎴 GALLERY",
-                new Color(0.14f, 0.28f, 0.46f, 0.96f), new Color(0.92f, 0.97f, 1f),
-                new Vector2(-118f, 0f), new Vector2(76f, 26f), 10,
-                () => OpenGallery(TypeFilter.All, ArtStatusFilter.All));
-
-            GameBootstrapper.CreateBeveledButton(rightWingTopBar, "OpenDeckBuilderTopBtn", "🛠️ DECK",
-                new Color(0.42f, 0.24f, 0.12f, 0.96f), new Color(1f, 0.94f, 0.85f),
-                new Vector2(0f, 0f), new Vector2(72f, 26f), 10,
-                () => OpenDeckBuilder());
-
-            GameBootstrapper.CreateBeveledButton(rightWingTopBar, "OpenMainMenuTopBtn", "🏠 MENU",
-                new Color(0.22f, 0.18f, 0.34f, 0.96f), new Color(0.95f, 0.92f, 1f),
-                new Vector2(118f, 0f), new Vector2(72f, 26f), 10,
-                () => ShowMainMenu());
-
-            GameBootstrapper.CreateBeveledButton(rightWingTopBar, "OpenSpellVfxBtn", "✦ VFX",
-                new Color(0.34f, 0.18f, 0.50f, 0.96f), new Color(0.96f, 0.90f, 1f),
-                new Vector2(-236f, 0f), new Vector2(76f, 26f), 10,
-                () => SpellVFXGallery.Open());
+            // Legacy in-battle top navigation bar (VFX / GALLERY / DECK / MENU) removed by design.
+            // Players access Quick Settings and Return to Main Menu cleanly via the Left Gear Icon (or Escape).
         }
 
         public void ShowMainMenu()
         {
+            Time.timeScale = 0f;
+            BattleUIManager.Instance?.ResetAndIsolateForMenuExit();
             CardSimulatorManager.Instance?.ExitSimulatorUI();
+            AICoachReplayManager.Instance?.ExitCoachReplayUI();
             if (GameManager.Instance != null)
             {
+                if (GameManager.Instance.isCoachReplayMode)
+                {
+                    GameManager.Instance.ExitCoachReplayMode();
+                }
                 GameManager.Instance.CancelAutoEndTurn();
             }
 
@@ -222,6 +228,9 @@ namespace MonsterCardGame.UI
             {
                 battleScreenRoot.SetActive(false);
             }
+
+            // Guarantee Menu/Gallery host always renders cleanly on top of MainCanvas
+            transform.SetAsLastSibling();
 
             var gm = GameManager.Instance;
             if (gm != null && gm.allMonsters != null && gm.allMonsters.Count > 0 && masterCatalog.Count == 0)
@@ -237,11 +246,47 @@ namespace MonsterCardGame.UI
                 mainMenuOverlay.SetActive(true);
                 mainMenuOverlay.transform.SetAsLastSibling();
             }
+
+            SoundManager.Instance?.PlayMainMenuBgm(1.6f);
+
+            if (gm == null || !gm.deferAutoInit)
+            {
+                HandleCliRandomDuelIfNeeded();
+            }
         }
+
+        private void HandleCliRandomDuelIfNeeded()
+        {
+            if (cliRandomDuelHandled) return;
+            cliRandomDuelHandled = true;
+            try
+            {
+                var gm = GameManager.Instance;
+                var cliArgs = System.Environment.GetCommandLineArgs();
+                for (int i = 0; i < cliArgs.Length; i++)
+                {
+                    if (string.Equals(cliArgs[i], "--random-duel", System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (gm != null)
+                        {
+                            gm.ConfigureRandomDeckDuel();
+                            pendingFreshMatchOnSelectionChange = true;
+                        }
+                        StartOrResumeMatch();
+                        break;
+                    }
+                }
+            }
+            catch { }
+        }
+        private bool cliRandomDuelHandled = false;
 
         public void StartOrResumeMatch()
         {
+            Time.timeScale = 1f;
+            SoundManager.Instance?.StopBGM(0.85f);
             CardSimulatorManager.Instance?.ExitSimulatorUI();
+            AICoachReplayManager.Instance?.ExitCoachReplayUI();
             if (mainMenuOverlay != null) mainMenuOverlay.SetActive(false);
             if (galleryOverlay != null) galleryOverlay.SetActive(false);
             if (deckBuilderOverlay != null) deckBuilderOverlay.SetActive(false);
@@ -262,9 +307,10 @@ namespace MonsterCardGame.UI
             var gm = GameManager.Instance;
             if (gm != null)
             {
-                if (gm.isSimulatorMode)
+                if (gm.isSimulatorMode || gm.isCoachReplayMode)
                 {
-                    gm.ExitSimulatorMode();
+                    if (gm.isSimulatorMode) gm.ExitSimulatorMode();
+                    if (gm.isCoachReplayMode) gm.ExitCoachReplayMode();
                     pendingFreshMatchOnSelectionChange = false;
                     gm.StartGame();
                     justStartedOrRestarted = true;
@@ -275,7 +321,7 @@ namespace MonsterCardGame.UI
                     gm.StartGame();
                     justStartedOrRestarted = true;
                 }
-                else if (pendingFreshMatchOnSelectionChange)
+                else if (pendingFreshMatchOnSelectionChange || gm.currentPhase == GamePhase.GameOver)
                 {
                     pendingFreshMatchOnSelectionChange = false;
                     gm.RestartGame();
@@ -291,6 +337,13 @@ namespace MonsterCardGame.UI
 
         public void OpenCardSimulator()
         {
+            Time.timeScale = 1f;
+            SoundManager.Instance?.StopBGM(0.6f);
+            AICoachReplayManager.Instance?.ExitCoachReplayUI();
+            if (GameManager.Instance != null && GameManager.Instance.isCoachReplayMode)
+            {
+                GameManager.Instance.ExitCoachReplayMode();
+            }
             if (mainMenuOverlay != null) mainMenuOverlay.SetActive(false);
             if (galleryOverlay != null) galleryOverlay.SetActive(false);
             if (deckBuilderOverlay != null) deckBuilderOverlay.SetActive(false);
@@ -330,8 +383,52 @@ namespace MonsterCardGame.UI
             }
         }
 
+        public void OpenAICoachReplay()
+        {
+            Time.timeScale = 1f;
+            SoundManager.Instance?.StopBGM(0.6f);
+            CardSimulatorManager.Instance?.ExitSimulatorUI();
+            if (GameManager.Instance != null && GameManager.Instance.isSimulatorMode)
+            {
+                GameManager.Instance.ExitSimulatorMode();
+            }
+            if (mainMenuOverlay != null) mainMenuOverlay.SetActive(false);
+            if (galleryOverlay != null) galleryOverlay.SetActive(false);
+            if (deckBuilderOverlay != null) deckBuilderOverlay.SetActive(false);
+            if (modelPickerOverlay != null) modelPickerOverlay.SetActive(false);
+
+            if (battleScreenRoot != null)
+            {
+                battleScreenRoot.SetActive(true);
+            }
+
+            var ui = BattleUIManager.Instance;
+            if (ui != null)
+            {
+                ui.EnsureAtmosphereEngine();
+            }
+
+            var coach = AICoachReplayManager.Instance;
+            if (coach == null && battleScreenRoot != null)
+            {
+                coach = AICoachReplayManager.AttachToBattleScreen(battleScreenRoot.transform, ui);
+            }
+
+            if (coach != null)
+            {
+                coach.EnterCoachReplay(loadFeaturedIfAvailable: true);
+            }
+
+            if (ui != null)
+            {
+                ui.StartBattleArenaVisuals(syncAllUi: true);
+            }
+        }
+
         public void OpenGallery(TypeFilter typeFilter = TypeFilter.All, ArtStatusFilter statusFilter = ArtStatusFilter.All)
         {
+            Time.timeScale = 0f;
+            BattleUIManager.Instance?.ResetAndIsolateForMenuExit();
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.CancelAutoEndTurn();
@@ -341,6 +438,7 @@ namespace MonsterCardGame.UI
             {
                 battleScreenRoot.SetActive(false);
             }
+            transform.SetAsLastSibling();
 
             if (masterCatalog.Count == 0)
             {
@@ -369,69 +467,600 @@ namespace MonsterCardGame.UI
         private void BuildMainMenuOverlay(Transform parent)
         {
             mainMenuOverlay = GameBootstrapper.CreatePanel(parent, "MainMenuOverlay",
-                new Color(0.02f, 0.03f, 0.06f, 1f),
+                new Color(0.02f, 0.02f, 0.04f, 1f),
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
 
-            // Full-Screen Standalone Title Card (1840 x 1020)
-            var centerCard = GameBootstrapper.CreateOrnatePanel(mainMenuOverlay.transform, "MainMenuCenterCard",
-                new Color(0.04f, 0.06f, 0.11f, 1f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1840f, 1020f));
-            var cardOutline = centerCard.AddComponent<Outline>();
-            cardOutline.effectColor = new Color(0.38f, 0.64f, 0.92f, 0.85f);
-            cardOutline.effectDistance = new Vector2(2f, 2f);
+            // =========================================================================
+            // 3-SLIDE SMOOTH CROSSFADE PANORAMA + 2.5D BREATHING + CENTER MIST + FIXED CREST
+            // =========================================================================
+            var slideTextures = new List<Texture2D>();
+            for (int s = 1; s <= 3; s++)
+            {
+                var t = Resources.Load<Texture2D>($"UI/main_menu_bg_{s}");
+                if (t != null) slideTextures.Add(t);
+            }
+            if (slideTextures.Count == 0)
+            {
+                var fallbackBg = Resources.Load<Texture2D>("UI/main_menu_bg");
+                if (fallbackBg != null) slideTextures.Add(fallbackBg);
+            }
 
-            // Title Banner
-            var titleBanner = GameBootstrapper.CreateOrnatePanel(centerCard.transform, "TitleBanner",
-                new Color(0.08f, 0.12f, 0.22f, 0.98f),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(1680f, 96f));
-            var titleTxt = GameBootstrapper.CreateText(titleBanner.transform, "TitleText",
-                "⚔️ ASTRAL COMMANDERS • TACTICAL CARD ARENA ⚔️", 28,
-                new Color(0.96f, 0.88f, 0.62f), TextAnchor.MiddleCenter, new Vector2(0f, 12f), new Vector2(1600f, 44f));
-            titleTxt.fontStyle = FontStyle.Bold;
-            GameBootstrapper.AddTextShadow(titleTxt);
+            if (slideTextures.Count > 0)
+            {
+                // Dedicated ISOLATED Sub-Canvas so animating zoom/fade NEVER triggers a parent Canvas mesh rebuild!
+                var backdropRoot = new GameObject("MainMenuBackdropRoot", typeof(RectTransform), typeof(Canvas));
+                backdropRoot.transform.SetParent(mainMenuOverlay.transform, false);
+                var brt = backdropRoot.GetComponent<RectTransform>();
+                brt.anchorMin = Vector2.zero;
+                brt.anchorMax = Vector2.one;
+                brt.offsetMin = Vector2.zero;
+                brt.offsetMax = Vector2.zero;
+                var subCanvas = backdropRoot.GetComponent<Canvas>();
+                subCanvas.overrideSorting = false;
+                subCanvas.pixelPerfect = false;
 
-            var subTitleTxt = GameBootstrapper.CreateText(titleBanner.transform, "SubTitleText",
-                "10 Elements • 10 Clans • Tiered Environments • Commander Spirits", 15,
-                new Color(0.76f, 0.88f, 0.98f), TextAnchor.MiddleCenter, new Vector2(0f, -22f), new Vector2(1600f, 28f));
-            GameBootstrapper.AddTextShadow(subTitleTxt);
+                var slideLayers = new RawImage[slideTextures.Count];
+                var slideGroups = new CanvasGroup[slideTextures.Count];
+                for (int i = 0; i < slideTextures.Count; i++)
+                {
+                    var go = new GameObject($"MainMenuBgSlide_{i}", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter), typeof(CanvasGroup));
+                    go.transform.SetParent(backdropRoot.transform, false);
+                    var rt = go.GetComponent<RectTransform>();
+                    rt.anchorMin = Vector2.zero;
+                    rt.anchorMax = Vector2.one;
+                    rt.offsetMin = Vector2.zero;
+                    rt.offsetMax = Vector2.zero;
 
-            // Primary Action Buttons Row (4 Balanced Actions: Battle, Card Simulator, Deck Builder, Card Gallery)
-            var startBtn = GameBootstrapper.CreateBeveledButton(centerCard.transform, "BtnStartMatch",
-                "⚔️ START BATTLE",
-                new Color(0.14f, 0.44f, 0.24f, 0.98f), new Color(0.94f, 1f, 0.95f),
-                new Vector2(-618f, 275f), new Vector2(392f, 64f), 17,
+                    var raw = go.GetComponent<RawImage>();
+                    raw.texture = slideTextures[i];
+                    raw.color = Color.white;
+                    raw.raycastTarget = false;
+
+                    var cg = go.GetComponent<CanvasGroup>();
+                    cg.alpha = (i == 0) ? 1f : 0f;
+                    cg.interactable = false;
+                    cg.blocksRaycasts = false;
+
+                    var arf = go.GetComponent<AspectRatioFitter>();
+                    arf.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                    arf.aspectRatio = (float)slideTextures[i].width / Mathf.Max(1, slideTextures[i].height);
+                    slideLayers[i] = raw;
+                    slideGroups[i] = cg;
+                }
+
+                if (slideLayers.Length > 1)
+                {
+                    var fader = backdropRoot.AddComponent<MainMenuBackdropFader>();
+                    fader.Initialize(slideLayers, slideGroups, holdSeconds: 10.0f, fadeSeconds: 4.5f);
+                }
+            }
+
+            // Smooth Gaussian Center Twilight Mist Scrim (graduated darkness behind center crest & menu only)
+            var mistTex = Resources.Load<Texture2D>("UI/menu_center_mist_vignette");
+            if (mistTex != null)
+            {
+                var mistGo = new GameObject("MainMenuCenterMistScrim", typeof(RectTransform), typeof(RawImage));
+                mistGo.transform.SetParent(mainMenuOverlay.transform, false);
+                var mrt = mistGo.GetComponent<RectTransform>();
+                mrt.anchorMin = Vector2.zero;
+                mrt.anchorMax = Vector2.one;
+                mrt.offsetMin = Vector2.zero;
+                mrt.offsetMax = Vector2.zero;
+                var mraw = mistGo.GetComponent<RawImage>();
+                mraw.texture = mistTex;
+                mraw.color = Color.white;
+                mraw.raycastTarget = false;
+            }
+
+            // Fixed Standalone DECK OF VEILS Engraved Title & Parted-Veil Card Crest (stays rock-steady across all 3 slides)
+            var crestTex = Resources.Load<Texture2D>("UI/deck_of_veils_title_crest");
+            if (crestTex != null)
+            {
+                var crestGo = new GameObject("MainMenuTitleCrest", typeof(RectTransform), typeof(RawImage));
+                crestGo.transform.SetParent(mainMenuOverlay.transform, false);
+                var crt = crestGo.GetComponent<RectTransform>();
+                crt.anchorMin = new Vector2(0.5f, 0.5f);
+                crt.anchorMax = new Vector2(0.5f, 0.5f);
+                crt.pivot = new Vector2(0.5f, 0.5f);
+                float crestH = 346f;
+                float crestW = crestH * ((float)crestTex.width / Mathf.Max(1, crestTex.height));
+                crt.sizeDelta = new Vector2(crestW, crestH);
+                crt.anchoredPosition = new Vector2(0f, 336f);
+
+                var craw = crestGo.GetComponent<RawImage>();
+                craw.texture = crestTex;
+                craw.color = Color.white;
+                craw.raycastTarget = false;
+            }
+
+            // =========================================================================
+            // SHIP-READY UNIFIED PRODUCTION MAIN MENU (Floating Ornate Obsidian-Gold Plaques)
+            // Zero heavy dark container box — floats directly over the dark sanctuary mist!
+            // =========================================================================
+            var heroTex = Resources.Load<Texture2D>("UI/menu_btn_hero");
+            var normTex = Resources.Load<Texture2D>("UI/menu_btn_normal");
+            var hoverTex = Resources.Load<Texture2D>("UI/menu_btn_hover");
+            Sprite heroSpr = heroTex != null ? Sprite.Create(heroTex, new Rect(0, 0, heroTex.width, heroTex.height), new Vector2(0.5f, 0.5f)) : null;
+            Sprite normSpr = normTex != null ? Sprite.Create(normTex, new Rect(0, 0, normTex.width, normTex.height), new Vector2(0.5f, 0.5f)) : null;
+            Sprite hoverSpr = hoverTex != null ? Sprite.Create(hoverTex, new Rect(0, 0, hoverTex.width, hoverTex.height), new Vector2(0.5f, 0.5f)) : null;
+
+            // Official Deck of Veils Antique Fantasy Font: Metamorphous (Normal weight — crisp carved stone look)
+            Font activeMenuFont = Resources.Load<Font>("Fonts/Metamorphous-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            // Helper to spawn a custom ornate dark-fantasy plaque button (no emojis, hover sprite swap)
+            Func<string, string, Vector2, Vector2, int, bool, Action, Button> createPlaqueBtn =
+                (btnName, label, pos, size, fontSize, isHero, onClick) =>
+                {
+                    var go = new GameObject(btnName, typeof(RectTransform), typeof(Image), typeof(Button));
+                    go.transform.SetParent(mainMenuOverlay.transform, false);
+                    var rt = go.GetComponent<RectTransform>();
+                    rt.anchorMin = new Vector2(0.5f, 0.5f);
+                    rt.anchorMax = new Vector2(0.5f, 0.5f);
+                    rt.pivot = new Vector2(0.5f, 0.5f);
+                    rt.anchoredPosition = pos;
+                    rt.sizeDelta = size;
+
+                    var img = go.GetComponent<Image>();
+                    img.sprite = isHero ? (heroSpr ?? normSpr) : normSpr;
+                    img.type = Image.Type.Simple;
+                    img.preserveAspect = false;
+                    img.color = img.sprite != null ? Color.white : (isHero ? new Color(0.12f, 0.36f, 0.22f, 0.94f) : new Color(0.08f, 0.09f, 0.14f, 0.88f));
+
+                    var btn = go.GetComponent<Button>();
+                    btn.targetGraphic = img;
+                    if (hoverSpr != null)
+                    {
+                        btn.transition = Selectable.Transition.SpriteSwap;
+                        btn.spriteState = new SpriteState
+                        {
+                            highlightedSprite = hoverSpr,
+                            pressedSprite = hoverSpr,
+                            selectedSprite = hoverSpr,
+                        };
+                    }
+                    else
+                    {
+                        var cb = btn.colors;
+                        cb.highlightedColor = new Color(1.25f, 1.15f, 0.92f, 1f);
+                        cb.pressedColor = new Color(0.90f, 0.80f, 0.60f, 1f);
+                        btn.colors = cb;
+                    }
+
+                    btn.onClick.AddListener(() =>
+                    {
+                        if (btnName == "BtnQuitApp") SoundManager.Instance?.PlayUiBack();
+                        else SoundManager.Instance?.PlayUiClick();
+                        onClick?.Invoke();
+                    });
+                    AttachUiHoverSfx(go);
+
+                    var txtGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+                    txtGo.transform.SetParent(go.transform, false);
+                    var trt = txtGo.GetComponent<RectTransform>();
+                    trt.anchorMin = Vector2.zero;
+                    trt.anchorMax = Vector2.one;
+                    trt.offsetMin = new Vector2(18f, 2f);
+                    trt.offsetMax = new Vector2(-18f, -2f);
+
+                    var txt = txtGo.GetComponent<Text>();
+                    txt.text = label;
+                    txt.font = activeMenuFont;
+                    txt.fontSize = fontSize;
+                    txt.fontStyle = FontStyle.Normal;
+                    txt.alignment = TextAnchor.MiddleCenter;
+                    txt.color = isHero ? new Color(0.99f, 0.92f, 0.72f) : new Color(0.93f, 0.86f, 0.70f);
+                    txt.raycastTarget = false;
+                    var sh = txtGo.AddComponent<Shadow>();
+                    sh.effectColor = new Color(0f, 0f, 0f, 0.92f);
+                    sh.effectDistance = new Vector2(1.5f, -1.5f);
+
+                    return btn;
+                };
+
+            // Reusable Info/Feature Modal builder for Tournaments, Shop, Quests, Leaderboards, Codex
+            Func<string, string, string, (string label, Action action)[], GameObject> createFeatureModal =
+                (modalName, titleStr, bodyStr, actions) =>
+                {
+                    var modal = GameBootstrapper.CreateOrnatePanel(mainMenuOverlay.transform, modalName,
+                        new Color(0.04f, 0.05f, 0.08f, 0.96f),
+                        new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 440f));
+                    var mo = modal.AddComponent<Outline>();
+                    mo.effectColor = new Color(0.86f, 0.70f, 0.36f, 0.85f);
+                    mo.effectDistance = new Vector2(2f, 2f);
+
+                    var t = GameBootstrapper.CreateText(modal.transform, "Title", titleStr, 24,
+                        new Color(0.96f, 0.86f, 0.56f), TextAnchor.MiddleCenter, new Vector2(0f, 174f), new Vector2(580f, 38f));
+                    t.font = activeMenuFont;
+                    t.fontStyle = FontStyle.Normal;
+                    GameBootstrapper.AddTextShadow(t);
+
+                    var b = GameBootstrapper.CreateText(modal.transform, "Body", bodyStr, 13,
+                        new Color(0.86f, 0.90f, 0.96f), TextAnchor.MiddleCenter, new Vector2(0f, 92f), new Vector2(560f, 110f));
+                    b.lineSpacing = 1.32f;
+                    GameBootstrapper.AddTextShadow(b);
+
+                    if (actions != null)
+                    {
+                        float stepY = actions.Length >= 4 ? 46f : 52f;
+                        float btnH = actions.Length >= 4 ? 40f : 44f;
+                        float startY = actions.Length >= 4 ? 12f : -6f;
+                        for (int i = 0; i < actions.Length; i++)
+                        {
+                            var act = actions[i];
+                            bool isSoon = act.label.Contains("SOON");
+                            Color bg = isSoon
+                                ? new Color(0.10f, 0.11f, 0.16f, 0.88f)
+                                : (i == 0 || act.label.Contains("PRACTICE") || act.label.Contains("PLAY")
+                                    ? new Color(0.14f, 0.40f, 0.24f, 0.96f)
+                                    : new Color(0.15f, 0.19f, 0.28f, 0.94f));
+                            Color fg = isSoon ? new Color(0.64f, 0.64f, 0.70f) : new Color(0.96f, 0.94f, 0.86f);
+                            GameBootstrapper.CreateBeveledButton(modal.transform, $"BtnAct_{i}", act.label,
+                                bg, fg,
+                                new Vector2(0f, startY - i * stepY), new Vector2(500f, btnH), 13,
+                                () => act.action?.Invoke());
+                        }
+                    }
+
+                    GameBootstrapper.CreateBeveledButton(modal.transform, "BtnClose", "BACK TO MENU",
+                        new Color(0.36f, 0.14f, 0.16f, 0.96f), Color.white,
+                        new Vector2(0f, -172f), new Vector2(200f, 38f), 13,
+                        () => { SoundManager.Instance?.PlayUiBack(); modal.SetActive(false); });
+                    modal.SetActive(false);
+                    return modal;
+                };
+
+            // Production Settings Modal (Hidden by Default — Ornate Image Plaques & Gold Sliders)
+            var settingsModal = GameBootstrapper.CreateOrnatePanel(mainMenuOverlay.transform, "SettingsModal",
+                new Color(0.035f, 0.045f, 0.075f, 0.98f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 540f));
+            var settingsOutline = settingsModal.GetComponent<Outline>() ?? settingsModal.AddComponent<Outline>();
+            settingsOutline.effectColor = new Color(0.86f, 0.70f, 0.36f, 0.88f);
+            settingsOutline.effectDistance = new Vector2(2.5f, 2.5f);
+
+            var settingsTitle = GameBootstrapper.CreateText(settingsModal.transform, "SettingsTitle",
+                "SETTINGS", 28,
+                new Color(0.97f, 0.87f, 0.58f), TextAnchor.MiddleCenter, new Vector2(0f, 224f), new Vector2(520f, 38f));
+            settingsTitle.font = activeMenuFont;
+            settingsTitle.fontStyle = FontStyle.Normal;
+            settingsTitle.raycastTarget = false;
+            GameBootstrapper.AddTextShadow(settingsTitle);
+
+            var setDiv = GameBootstrapper.CreatePanel(settingsModal.transform, "SettingsHeaderDivider",
+                new Color(0.84f, 0.68f, 0.34f, 0.55f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 194f), new Vector2(500f, 2f));
+            setDiv.GetComponent<Image>().raycastTarget = false;
+
+            var setAudioCard = GameBootstrapper.CreatePanel(settingsModal.transform, "MainMenuSettingsAudioCard",
+                new Color(0.020f, 0.028f, 0.052f, 0.96f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 34f), new Vector2(572f, 290f));
+            var setCardOut = setAudioCard.AddComponent<Outline>();
+            setCardOut.effectColor = new Color(0.76f, 0.60f, 0.30f, 0.40f);
+            setCardOut.effectDistance = new Vector2(1.5f, 1.5f);
+
+            Slider setBgmSlider = null;
+            Text setBgmPct = null;
+            Text setMusicLabel = null;
+            Slider setSfxSlider = null;
+            Text setSfxPct = null;
+            Text setSfxLabel = null;
+            Slider setAmbSlider = null;
+            Text setAmbPct = null;
+            Text setAmbLabel = null;
+            Text setFsLabel = null;
+
+            Action refreshMainMenuSettingsUi = () =>
+            {
+                var sm = SoundManager.Instance;
+                if (sm != null)
+                {
+                    if (setBgmSlider != null) setBgmSlider.SetValueWithoutNotify(sm.bgmVolume);
+                    if (setBgmPct != null)
+                    {
+                        setBgmPct.text = sm.IsBgmMuted ? "MUTED" : $"{Mathf.RoundToInt(sm.bgmVolume * 100f)}%";
+                        setBgmPct.color = sm.IsBgmMuted ? new Color(0.95f, 0.56f, 0.52f) : new Color(0.99f, 0.89f, 0.60f);
+                    }
+                    if (setMusicLabel != null) setMusicLabel.text = sm.IsBgmMuted ? "MUTED" : "ON";
+
+                    if (setSfxSlider != null) setSfxSlider.SetValueWithoutNotify(sm.sfxVolume);
+                    if (setSfxPct != null)
+                    {
+                        setSfxPct.text = sm.IsSfxMuted ? "MUTED" : $"{Mathf.RoundToInt(sm.sfxVolume * 100f)}%";
+                        setSfxPct.color = sm.IsSfxMuted ? new Color(0.95f, 0.56f, 0.52f) : new Color(0.99f, 0.89f, 0.60f);
+                    }
+                    if (setSfxLabel != null) setSfxLabel.text = sm.IsSfxMuted ? "MUTED" : "ON";
+
+                    if (setAmbSlider != null) setAmbSlider.SetValueWithoutNotify(sm.ambientVolume);
+                    if (setAmbPct != null)
+                    {
+                        setAmbPct.text = sm.IsAmbientMuted ? "MUTED" : $"{Mathf.RoundToInt(sm.ambientVolume * 100f)}%";
+                        setAmbPct.color = sm.IsAmbientMuted ? new Color(0.95f, 0.56f, 0.52f) : new Color(0.99f, 0.89f, 0.60f);
+                    }
+                    if (setAmbLabel != null) setAmbLabel.text = sm.IsAmbientMuted ? "MUTED" : "ON";
+                }
+                if (setFsLabel != null) setFsLabel.text = Screen.fullScreen ? "DISPLAY: FULLSCREEN" : "DISPLAY: WINDOWED";
+            };
+
+            var initSm = Application.isPlaying ? SoundManager.Instance : null;
+
+            // Row 1: Menu Music
+            var bgmLbl = GameBootstrapper.CreateText(setAudioCard.transform, "LblMenuMusic", "MENU MUSIC", 14,
+                new Color(0.92f, 0.85f, 0.68f), TextAnchor.MiddleLeft, new Vector2(-114f, 114f), new Vector2(280f, 24f));
+            bgmLbl.font = activeMenuFont; bgmLbl.fontStyle = FontStyle.Normal; bgmLbl.raycastTarget = false;
+            GameBootstrapper.AddTextShadow(bgmLbl);
+            setBgmPct = GameBootstrapper.CreateText(setAudioCard.transform, "PctMenuMusic", "72%", 14,
+                new Color(0.99f, 0.89f, 0.60f), TextAnchor.MiddleRight, new Vector2(114f, 114f), new Vector2(140f, 24f));
+            setBgmPct.raycastTarget = false; GameBootstrapper.AddTextShadow(setBgmPct);
+            setBgmSlider = GameBootstrapper.CreateOrnateVolumeSlider(setAudioCard.transform, "SliderMenuMusic",
+                new Vector2(-66f, 78f), new Vector2(356f, 34f), initSm != null ? initSm.bgmVolume : 0.72f,
+                v => { SoundManager.Instance?.SetBgmVolume(v); refreshMainMenuSettingsUi(); });
+            var setMusicBtn = GameBootstrapper.CreateMenuPlaqueButton(setAudioCard.transform, "BtnSettingsMusic", "ON",
+                new Vector2(200f, 78f), new Vector2(112f, 34f), 13, false,
+                () => { SoundManager.Instance?.ToggleBgmMute(); refreshMainMenuSettingsUi(); });
+            setMusicLabel = setMusicBtn.GetComponentInChildren<Text>();
+
+            // Row 2: Sound Effects
+            var sfxLbl = GameBootstrapper.CreateText(setAudioCard.transform, "LblMenuSfx", "SOUND EFFECTS", 14,
+                new Color(0.92f, 0.85f, 0.68f), TextAnchor.MiddleLeft, new Vector2(-114f, 26f), new Vector2(280f, 24f));
+            sfxLbl.font = activeMenuFont; sfxLbl.fontStyle = FontStyle.Normal; sfxLbl.raycastTarget = false;
+            GameBootstrapper.AddTextShadow(sfxLbl);
+            setSfxPct = GameBootstrapper.CreateText(setAudioCard.transform, "PctMenuSfx", "88%", 14,
+                new Color(0.99f, 0.89f, 0.60f), TextAnchor.MiddleRight, new Vector2(114f, 26f), new Vector2(140f, 24f));
+            setSfxPct.raycastTarget = false; GameBootstrapper.AddTextShadow(setSfxPct);
+            setSfxSlider = GameBootstrapper.CreateOrnateVolumeSlider(setAudioCard.transform, "SliderMenuSfx",
+                new Vector2(-66f, -10f), new Vector2(356f, 34f), initSm != null ? initSm.sfxVolume : 0.88f,
+                v => { SoundManager.Instance?.SetSfxVolume(v); refreshMainMenuSettingsUi(); });
+            var setSfxBtn = GameBootstrapper.CreateMenuPlaqueButton(setAudioCard.transform, "BtnSettingsSfx", "ON",
+                new Vector2(200f, -10f), new Vector2(112f, 34f), 13, false,
+                () => { SoundManager.Instance?.ToggleSfxMute(); refreshMainMenuSettingsUi(); });
+            setSfxLabel = setSfxBtn.GetComponentInChildren<Text>();
+
+            // Row 3: Arena Ambience
+            var ambLbl = GameBootstrapper.CreateText(setAudioCard.transform, "LblMenuAmb", "ARENA AMBIENCE", 14,
+                new Color(0.92f, 0.85f, 0.68f), TextAnchor.MiddleLeft, new Vector2(-114f, -62f), new Vector2(280f, 24f));
+            ambLbl.font = activeMenuFont; ambLbl.fontStyle = FontStyle.Normal; ambLbl.raycastTarget = false;
+            GameBootstrapper.AddTextShadow(ambLbl);
+            setAmbPct = GameBootstrapper.CreateText(setAudioCard.transform, "PctMenuAmb", "75%", 14,
+                new Color(0.99f, 0.89f, 0.60f), TextAnchor.MiddleRight, new Vector2(114f, -62f), new Vector2(140f, 24f));
+            setAmbPct.raycastTarget = false; GameBootstrapper.AddTextShadow(setAmbPct);
+            setAmbSlider = GameBootstrapper.CreateOrnateVolumeSlider(setAudioCard.transform, "SliderMenuAmb",
+                new Vector2(-66f, -98f), new Vector2(356f, 34f), initSm != null ? initSm.ambientVolume : 0.75f,
+                v => { SoundManager.Instance?.SetAmbientVolume(v); refreshMainMenuSettingsUi(); });
+            var setAmbBtn = GameBootstrapper.CreateMenuPlaqueButton(setAudioCard.transform, "BtnSettingsAmb", "ON",
+                new Vector2(200f, -98f), new Vector2(112f, 34f), 13, false,
+                () => { SoundManager.Instance?.ToggleAmbientMute(); refreshMainMenuSettingsUi(); });
+            setAmbLabel = setAmbBtn.GetComponentInChildren<Text>();
+
+            // Display Mode Toggle (Main Menu Image Plaque)
+            var setFsBtn = GameBootstrapper.CreateMenuPlaqueButton(settingsModal.transform, "BtnSettingsFullscreen",
+                Screen.fullScreen ? "DISPLAY: FULLSCREEN" : "DISPLAY: WINDOWED",
+                new Vector2(0f, -148f), new Vector2(440f, 44f), 16, false,
+                () =>
+                {
+                    if (BattleUIManager.Instance != null) BattleUIManager.Instance.ToggleFullScreen();
+                    else Screen.fullScreen = !Screen.fullScreen;
+                    refreshMainMenuSettingsUi();
+                });
+            setFsLabel = setFsBtn.GetComponentInChildren<Text>();
+
+            // Close Button (Main Menu Image Plaque)
+            GameBootstrapper.CreateMenuPlaqueButton(settingsModal.transform, "BtnSettingsClose",
+                "CLOSE",
+                new Vector2(0f, -214f), new Vector2(300f, 46f), 18, true,
+                () => settingsModal.SetActive(false), playBackSfx: true);
+            settingsModal.SetActive(false);
+
+            // Feature Modals for Campaign, Online Arena, Tournaments, Shop, Quests, Leaderboards, Codex
+            GameObject campaignModal = null;
+            campaignModal = createFeatureModal("CampaignModal", "CAMPAIGN — CHRONICLES OF THE VEIL",
+                "Challenge the Guardians of the 10 Elements, conquer sacred arenas,\nand unlock ancient Covenants across the story chapters.",
+                new (string, Action)[]
+                {
+                    ("CHAPTER I: TRIAL OF THE FIRST VEIL  (PLAY NOW)", () => { campaignModal.SetActive(false); pendingFreshMatchOnSelectionChange = true; StartOrResumeMatch(); }),
+                    ("CHAPTER II: CITADEL OF ASH & FROST  (COMING SOON)", () => { }),
+                    ("CHAPTER III: THE ECLIPSE SANCTUARY  (COMING SOON)", () => { }),
+                });
+
+            GameObject onlineModal = null;
+            onlineModal = createFeatureModal("OnlineArenaModal", "MULTIPLAYER",
+                "Online Ranked & Co-Op Tag servers are being prepared for launch.\nSharpen your 40-card deck against our Champion AI right now!",
+                new (string, Action)[]
+                {
+                    ("1v1 RANKED DUEL  —  SOON", () => { }),
+                    ("2v2 TAG DUEL (RANKED)  —  SOON", () => { }),
+                    ("PRIVATE FRIEND DUEL  —  SOON", () => { }),
+                    ("PRACTICE VS CHAMPION AI", () => { onlineModal.SetActive(false); StartOrResumeMatch(); }),
+                });
+
+            GameObject tournamentsModal = null;
+            tournamentsModal = createFeatureModal("TournamentsModal", "GRAND TOURNAMENTS",
+                "Compete in 8-Player & 64-Player Elimination Cups for exclusive\nCommander Spirits, gilded Covenant frames, and Championship titles.",
+                new (string, Action)[]
+                {
+                    ("ENTER TRIAL GAUNTLET VS CHAMPION AI", () => { tournamentsModal.SetActive(false); pendingFreshMatchOnSelectionChange = true; StartOrResumeMatch(); }),
+                    ("WEEKLY VEIL CUP  (OPENING SEASON 1)", () => { }),
+                    ("GRAND CHAMPIONSHIP BRACKET  (OPENING SEASON 1)", () => { }),
+                });
+
+            GameObject shopModal = null;
+            shopModal = createFeatureModal("ShopModal", "THE ARCANE VAULT — SHOP",
+                "Acquire Elemental Card Packs, Covenant Relic VFX, Commander Spirits,\nand Sanctuary Cosmetics. Zero pay-to-win — all 1,500 cards are earnable!",
+                new (string, Action)[]
+                {
+                    ("BROWSE ALL 1,500 CARDS IN COLLECTION", () => { shopModal.SetActive(false); OpenGallery(TypeFilter.All, ArtStatusFilter.All); }),
+                    ("ELEMENTAL BOOSTER PACKS  (SEASON 1)", () => { }),
+                    ("COMMANDER SPIRITS & RELICS  (SEASON 1)", () => { }),
+                });
+
+            var questsModal = createFeatureModal("QuestsModal", "QUESTS & ACHIEVEMENTS",
+                "DAILY TRIALS:\n• Win 1 Tactical Duel  (0 / 1)  —  Reward: 250 Aether Shards\n• Activate 2 Covenants in Battle  (0 / 2)  —  Reward: 150 Aether Shards\n• Evolve a Monster to Stage 3  (0 / 1)  —  Reward: 300 Aether Shards",
+                new (string, Action)[]
+                {
+                    ("PLAY A DUEL TO PROGRESS QUESTS", () => { StartOrResumeMatch(); }),
+                });
+
+            var leaderboardsModal = createFeatureModal("LeaderboardsModal", "GLOBAL LEADERBOARDS",
+                "SEASON 0 PRE-LAUNCH STANDINGS:\n#1  Master Fighter V4 (Apex Neural Champion) — 2,850 MMR\n#2  Gora (Aggressive Combat AI) — 2,420 MMR\n#3  Navi (Tactical Control AI) — 2,390 MMR\nYour Rank: Unranked — Win duels to climb the Veil Ladder!",
+                new (string, Action)[]
+                {
+                    ("CHALLENGE THE LADDER NOW", () => { StartOrResumeMatch(); }),
+                });
+
+            var codexModal = createFeatureModal("CodexModal", "CODEX — RULES OF THE VEIL",
+                "• AETHER MANA: Sacrifice cards from hand to generate permanent Mana.\n• COVENANTS: Bind yourself with a strict rule to unlock massive power.\n• EVOLUTION: Ascend Evolving Monsters from Stage 1 → Stage 2 → Stage 3.\n• HIDDEN STANCES (A/B): Deploy secret tactical traps that trigger on clash.",
+                null);
+
+            // =========================================================================
+            // SINGLE UNIFIED VERTICAL MENU (Floating Cleanly Lower in Center Dark Void)
+            // =========================================================================
+            var startBtn = createPlaqueBtn("BtnStartMatch", "PLAY",
+                new Vector2(0f, 114f), new Vector2(404f, 56f), 28, true,
                 () => StartOrResumeMatch());
             startBtnLabelText = startBtn.GetComponentInChildren<Text>();
 
-            GameBootstrapper.CreateBeveledButton(centerCard.transform, "BtnOpenSimulator",
-                "🧪 CARD SIMULATOR",
-                new Color(0.08f, 0.42f, 0.52f, 0.98f), new Color(0.90f, 1f, 1f),
-                new Vector2(-206f, 275f), new Vector2(392f, 64f), 17,
-                () => OpenCardSimulator());
+            float y = 56f;
+            float step = 40f;
+            Vector2 itemSize = new Vector2(364f, 37f);
 
-            GameBootstrapper.CreateBeveledButton(centerCard.transform, "BtnOpenDeckBuilder",
-                "🛠️ CUSTOM DECK BUILDER",
-                new Color(0.48f, 0.28f, 0.12f, 0.98f), new Color(1f, 0.95f, 0.84f),
-                new Vector2(206f, 275f), new Vector2(392f, 64f), 16,
+            createPlaqueBtn("BtnOpenCampaign", "CAMPAIGN", new Vector2(0f, y), itemSize, 18, false,
+                () => { campaignModal.SetActive(true); campaignModal.transform.SetAsLastSibling(); });
+            y -= step;
+
+            createPlaqueBtn("BtnOpenOnlineArena", "MULTIPLAYER", new Vector2(0f, y), itemSize, 18, false,
+                () => { onlineModal.SetActive(true); onlineModal.transform.SetAsLastSibling(); });
+            y -= step;
+
+            createPlaqueBtn("BtnOpenTournaments", "TOURNAMENTS", new Vector2(0f, y), itemSize, 18, false,
+                () => { tournamentsModal.SetActive(true); tournamentsModal.transform.SetAsLastSibling(); });
+            y -= step;
+
+            createPlaqueBtn("BtnOpenDeckBuilder", "DECK BUILDER", new Vector2(0f, y), itemSize, 18, false,
                 () => OpenDeckBuilder());
+            y -= step;
 
-            GameBootstrapper.CreateBeveledButton(centerCard.transform, "BtnOpenGallery",
-                "🎴 CARD GALLERY",
-                new Color(0.14f, 0.30f, 0.56f, 0.98f), new Color(0.92f, 0.97f, 1f),
-                new Vector2(618f, 275f), new Vector2(392f, 64f), 17,
+            createPlaqueBtn("BtnOpenGallery", "COLLECTION", new Vector2(0f, y), itemSize, 18, false,
                 () => OpenGallery(TypeFilter.All, ArtStatusFilter.All));
+            y -= step;
 
-            // Opponent Selection Row (42 Trained Neural AI Models — Brain + 40-Card Deck)
-            var oppBox = GameBootstrapper.CreateOrnatePanel(centerCard.transform, "OpponentSelectionPanel",
+            createPlaqueBtn("BtnOpenShop", "SHOP", new Vector2(0f, y), itemSize, 18, false,
+                () => { shopModal.SetActive(true); shopModal.transform.SetAsLastSibling(); });
+            y -= step;
+
+            createPlaqueBtn("BtnOpenReplays", "REPLAYS", new Vector2(0f, y), itemSize, 18, false,
+                () => OpenAICoachReplay());
+            y -= step;
+
+            createPlaqueBtn("BtnOpenQuests", "QUESTS", new Vector2(0f, y), itemSize, 18, false,
+                () => { questsModal.SetActive(true); questsModal.transform.SetAsLastSibling(); });
+            y -= step;
+
+            createPlaqueBtn("BtnOpenLeaderboards", "LEADERBOARDS", new Vector2(0f, y), itemSize, 18, false,
+                () => { leaderboardsModal.SetActive(true); leaderboardsModal.transform.SetAsLastSibling(); });
+            y -= step;
+
+            createPlaqueBtn("BtnOpenCodex", "CODEX", new Vector2(0f, y), itemSize, 18, false,
+                () => { codexModal.SetActive(true); codexModal.transform.SetAsLastSibling(); });
+            y -= (step + 6f);
+
+            // Stacked Bottom Pair: SETTINGS above QUIT (Quit at the very bottom)
+            createPlaqueBtn("BtnOpenSettings", "SETTINGS", new Vector2(0f, y), new Vector2(320f, 36f), 17, false,
+                () =>
+                {
+                    refreshMainMenuSettingsUi();
+                    settingsModal.SetActive(true);
+                    settingsModal.transform.SetAsLastSibling();
+                });
+            y -= 42f;
+
+            var quitBtn = createPlaqueBtn("BtnQuitApp", "QUIT", new Vector2(0f, y), new Vector2(268f, 36f), 17, false,
+                () => Application.Quit());
+            var quitTxt = quitBtn.GetComponentInChildren<Text>();
+            if (quitTxt != null) quitTxt.color = new Color(0.96f, 0.72f, 0.68f);
+
+            // =========================================================================
+            // DEV & AI LAB MODAL (Hidden Behind Discreet Bottom-Right "DEV LAB" Button)
+            // =========================================================================
+            var devLabModal = GameBootstrapper.CreateOrnatePanel(mainMenuOverlay.transform, "DevLabOverlayModal",
+                new Color(0.03f, 0.05f, 0.09f, 0.97f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1140f, 700f));
+            var devLabOutline = devLabModal.AddComponent<Outline>();
+            devLabOutline.effectColor = new Color(0.84f, 0.68f, 0.36f, 0.82f);
+            devLabOutline.effectDistance = new Vector2(2f, 2f);
+
+            var devTitle = GameBootstrapper.CreateText(devLabModal.transform, "DevLabTitle",
+                "🧪  DECK OF VEILS — DEVELOPER & AI TESTING LAB", 20,
+                new Color(0.96f, 0.86f, 0.55f), TextAnchor.MiddleCenter, new Vector2(0f, 312f), new Vector2(960f, 34f));
+            devTitle.fontStyle = FontStyle.Bold;
+            GameBootstrapper.AddTextShadow(devTitle);
+
+            GameBootstrapper.CreateBeveledButton(devLabModal.transform, "BtnOpenAudioLab",
+                "🔊 AUDIO SOUND LAB",
+                new Color(0.14f, 0.34f, 0.42f, 0.96f), new Color(0.95f, 0.96f, 1f),
+                new Vector2(-468f, 312f), new Vector2(174f, 34f), 11,
+                () => AudioSoundLab.Open());
+
+            GameBootstrapper.CreateBeveledButton(devLabModal.transform, "BtnDevLabClose",
+                "✕ CLOSE",
+                new Color(0.40f, 0.14f, 0.16f, 0.96f), Color.white,
+                new Vector2(495f, 312f), new Vector2(110f, 34f), 12,
+                () => devLabModal.SetActive(false));
+
+            // Row 1: Simulator, AI Coach, VFX Lab, Random Duel, Fresh Match
+            GameBootstrapper.CreateBeveledButton(devLabModal.transform, "BtnOpenSimulator",
+                "🧪 CARD SIMULATOR",
+                new Color(0.08f, 0.36f, 0.46f, 0.96f), new Color(0.90f, 1f, 1f),
+                new Vector2(-436f, 250f), new Vector2(204f, 44f), 12,
+                () => { devLabModal.SetActive(false); OpenCardSimulator(); });
+
+            GameBootstrapper.CreateBeveledButton(devLabModal.transform, "BtnOpenCoachReplay",
+                "🎬 AI REPLAY COACH",
+                new Color(0.42f, 0.30f, 0.08f, 0.96f), new Color(1f, 0.95f, 0.78f),
+                new Vector2(-218f, 250f), new Vector2(204f, 44f), 12,
+                () => { devLabModal.SetActive(false); OpenAICoachReplay(); });
+
+            GameBootstrapper.CreateBeveledButton(devLabModal.transform, "BtnSpellVfxGallery",
+                "✦ SPELL VFX LAB",
+                new Color(0.28f, 0.16f, 0.46f, 0.96f), new Color(0.95f, 0.90f, 1f),
+                new Vector2(0f, 250f), new Vector2(204f, 44f), 12,
+                () => SpellVFXGallery.Open());
+
+            GameBootstrapper.CreateBeveledButton(devLabModal.transform, "BtnRandomDeckDuelV4",
+                "🎲 RANDOM DUEL (V4)",
+                new Color(0.10f, 0.42f, 0.26f, 0.96f), new Color(0.95f, 1f, 0.90f),
+                new Vector2(218f, 250f), new Vector2(204f, 44f), 12,
+                () =>
+                {
+                    devLabModal.SetActive(false);
+                    if (GameManager.Instance != null)
+                    {
+                        GameManager.Instance.ConfigureRandomDeckDuel();
+                        pendingFreshMatchOnSelectionChange = true;
+                    }
+                    RefreshOpponentAndDeckBadges();
+                    StartOrResumeMatch();
+                });
+
+            GameBootstrapper.CreateBeveledButton(devLabModal.transform, "BtnRestartFreshMatch",
+                "🔄 FRESH MATCH",
+                new Color(0.16f, 0.24f, 0.34f, 0.96f), new Color(0.90f, 0.95f, 1f),
+                new Vector2(436f, 250f), new Vector2(204f, 44f), 12,
+                () =>
+                {
+                    devLabModal.SetActive(false);
+                    pendingFreshMatchOnSelectionChange = true;
+                    StartOrResumeMatch();
+                });
+
+            // Row 2: AI Opponent Selection (42 Brains)
+            var oppBox = GameBootstrapper.CreateOrnatePanel(devLabModal.transform, "OpponentSelectionPanel",
                 new Color(0.06f, 0.09f, 0.16f, 0.95f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 202f), new Vector2(1180f, 52f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 182f), new Vector2(1076f, 52f));
             var oppBoxOutline = oppBox.AddComponent<Outline>();
-            oppBoxOutline.effectColor = new Color(0.32f, 0.52f, 0.78f, 0.85f);
+            oppBoxOutline.effectColor = new Color(0.32f, 0.52f, 0.78f, 0.80f);
 
             GameBootstrapper.CreateBeveledButton(oppBox.transform, "BtnOppPrev",
                 "◀ PREV AI",
                 new Color(0.16f, 0.24f, 0.38f, 0.98f), Color.white,
-                new Vector2(-515f, 0f), new Vector2(116f, 36f), 11,
+                new Vector2(-470f, 0f), new Vector2(110f, 34f), 11,
                 () =>
                 {
                     if (GameManager.Instance != null)
@@ -445,19 +1074,19 @@ namespace MonsterCardGame.UI
             GameBootstrapper.CreateBeveledButton(oppBox.transform, "BtnPickOpponent41",
                 "🧠 CHOOSE AI OPPONENT (42 BRAINS)",
                 new Color(0.24f, 0.18f, 0.52f, 0.98f), new Color(0.96f, 0.92f, 1f),
-                new Vector2(-305f, 0f), new Vector2(280f, 36f), 12,
+                new Vector2(-268f, 0f), new Vector2(268f, 34f), 11,
                 () => OpenModelPicker(ModelPickerMode.OpponentBrainAndDeck));
 
             opponentStatusText = GameBootstrapper.CreateText(oppBox.transform, "OpponentStatusText",
-                "Active AI Brain & Deck: [Free] Free_01 (Vanguard) • Neural OBS-220", 12,
-                new Color(0.96f, 0.90f, 0.72f), TextAnchor.MiddleCenter, new Vector2(140f, 0f), new Vector2(580f, 38f));
+                "Active AI Brain & Deck: [Style] Pyro • V3 Apex Mythic", 12,
+                new Color(0.96f, 0.90f, 0.72f), TextAnchor.MiddleCenter, new Vector2(142f, 0f), new Vector2(520f, 36f));
             opponentStatusText.fontStyle = FontStyle.Bold;
             GameBootstrapper.AddTextShadow(opponentStatusText);
 
             GameBootstrapper.CreateBeveledButton(oppBox.transform, "BtnOppNext",
                 "NEXT AI ▶",
                 new Color(0.16f, 0.24f, 0.38f, 0.98f), Color.white,
-                new Vector2(515f, 0f), new Vector2(116f, 36f), 11,
+                new Vector2(470f, 0f), new Vector2(110f, 34f), 11,
                 () =>
                 {
                     if (GameManager.Instance != null)
@@ -468,26 +1097,21 @@ namespace MonsterCardGame.UI
                     RefreshOpponentAndDeckBadges();
                 });
 
-            // Player Deck Selection Panel (Choose ANY of the 42 AI Decks, Mirror Opponent, Draft, or Custom)
-            var deckBox = GameBootstrapper.CreateOrnatePanel(centerCard.transform, "PlayerDeckSelectionPanel",
+            // Row 3: Player Deck Selection (42 AI Decks / Mirror / Draft / Custom)
+            var deckBox = GameBootstrapper.CreateOrnatePanel(devLabModal.transform, "PlayerDeckSelectionPanel",
                 new Color(0.05f, 0.07f, 0.12f, 0.95f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(1180f, 84f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 102f), new Vector2(1076f, 78f));
             var deckBoxOutline = deckBox.AddComponent<Outline>();
-            deckBoxOutline.effectColor = new Color(0.24f, 0.42f, 0.62f, 0.85f);
-
-            var deckHeader = GameBootstrapper.CreateText(deckBox.transform, "DeckHeader",
-                "🎮 SELECT YOUR 40-CARD BATTLE DECK (EVALUATE ANY OF THE 42 AI DECKS):", 12,
-                new Color(0.78f, 0.90f, 1f), TextAnchor.MiddleCenter, new Vector2(0f, 25f), new Vector2(1120f, 20f));
-            deckHeader.fontStyle = FontStyle.Bold;
+            deckBoxOutline.effectColor = new Color(0.24f, 0.42f, 0.62f, 0.80f);
 
             GameBootstrapper.CreateBeveledButton(deckBox.transform, "BtnPickPlayerDeck41",
-                "📚 CHOOSE FROM 42 AI DECKS (40)", new Color(0.16f, 0.36f, 0.58f, 0.98f), Color.white,
-                new Vector2(-415f, -6f), new Vector2(290f, 34f), 12,
+                "📚 CHOOSE FROM 42 AI DECKS", new Color(0.16f, 0.36f, 0.58f, 0.98f), Color.white,
+                new Vector2(-385f, 12f), new Vector2(260f, 32f), 11,
                 () => OpenModelPicker(ModelPickerMode.PlayerDeckOnly));
 
             GameBootstrapper.CreateBeveledButton(deckBox.transform, "BtnMirrorOppDeck",
                 "🪞 MIRROR OPPONENT DECK", new Color(0.36f, 0.22f, 0.50f, 0.98f), new Color(0.95f, 0.92f, 1f),
-                new Vector2(-120f, -6f), new Vector2(260f, 34f), 12,
+                new Vector2(-115f, 12f), new Vector2(246f, 32f), 11,
                 () =>
                 {
                     if (GameManager.Instance != null)
@@ -500,24 +1124,23 @@ namespace MonsterCardGame.UI
 
             GameBootstrapper.CreateBeveledButton(deckBox.transform, "BtnDeckDraft",
                 "🎲 BALANCED DRAFT", new Color(0.18f, 0.38f, 0.28f, 0.95f), Color.white,
-                new Vector2(165f, -6f), new Vector2(240f, 34f), 12,
+                new Vector2(145f, 12f), new Vector2(236f, 32f), 11,
                 () => SetPlayerDeckInMenu(GameManager.PlayerDeckSelection.BalancedDraft));
 
             GameBootstrapper.CreateBeveledButton(deckBox.transform, "BtnDeckCustom",
                 "🛠️ CUSTOM BUILDER", new Color(0.44f, 0.26f, 0.14f, 0.95f), new Color(1f, 0.95f, 0.85f),
-                new Vector2(435f, -6f), new Vector2(240f, 34f), 12,
-                () => OpenDeckBuilder());
+                new Vector2(398f, 12f), new Vector2(236f, 32f), 11,
+                () => { devLabModal.SetActive(false); OpenDeckBuilder(); });
 
             playerDeckStatusText = GameBootstrapper.CreateText(deckBox.transform, "PlayerDeckStatus",
                 "Selected Deck: [Free] Free_02 (Apex) Settled Deck (40 Cards)", 11,
-                new Color(0.85f, 1f, 0.90f), TextAnchor.MiddleCenter, new Vector2(0f, -30f), new Vector2(1120f, 18f));
+                new Color(0.85f, 1f, 0.90f), TextAnchor.MiddleCenter, new Vector2(0f, -22f), new Vector2(1020f, 20f));
             GameBootstrapper.AddTextShadow(playerDeckStatusText);
 
-            // Quick Category Shortcuts Row (5 V2 Categories incl. Covenants + Live Arena_Lab_V2 Sync!)
-            GameBootstrapper.CreateBeveledButton(centerCard.transform, "BtnSyncArenaLabLive",
-                "🔄 SYNC ARENA_LAB_V2",
-                new Color(0.12f, 0.42f, 0.30f, 0.98f), new Color(0.90f, 1f, 0.94f),
-                new Vector2(-480f, 45f), new Vector2(215f, 38f), 11,
+            // Row 4: Arena Lab Sync & Category Shortcuts
+            GameBootstrapper.CreateBeveledButton(devLabModal.transform, "BtnSyncArenaLabLive",
+                "🔄 SYNC ARENA_LAB_V2", new Color(0.12f, 0.40f, 0.28f, 0.96f), new Color(0.90f, 1f, 0.94f),
+                new Vector2(-436f, 30f), new Vector2(204f, 36f), 11,
                 () =>
                 {
                     if (GameManager.Instance != null)
@@ -525,74 +1148,67 @@ namespace MonsterCardGame.UI
                         GameManager.Instance.ReloadLiveArenaLabV2();
                         pendingFreshMatchOnSelectionChange = true;
                     }
-                    RefreshMainMenuSummary(forceRescan: false);
+                    RefreshMainMenuSummary(forceRescan: true);
                 });
 
-            GameBootstrapper.CreateBeveledButton(centerCard.transform, "BtnQuickMonsters",
-                "🐺 MONSTERS (1,800)",
-                new Color(0.16f, 0.22f, 0.34f, 0.96f), new Color(0.90f, 0.95f, 1f),
-                new Vector2(-240f, 45f), new Vector2(215f, 38f), 11,
-                () => OpenGallery(TypeFilter.Monsters, ArtStatusFilter.All));
+            GameBootstrapper.CreateBeveledButton(devLabModal.transform, "BtnQuickMonsters",
+                "🐺 MONSTERS", new Color(0.16f, 0.22f, 0.34f, 0.96f), new Color(0.90f, 0.95f, 1f),
+                new Vector2(-218f, 30f), new Vector2(204f, 36f), 11,
+                () => { devLabModal.SetActive(false); OpenGallery(TypeFilter.Monsters, ArtStatusFilter.All); });
 
-            GameBootstrapper.CreateBeveledButton(centerCard.transform, "BtnQuickSpells",
-                "📜 SPELLS (300)",
-                new Color(0.26f, 0.16f, 0.38f, 0.96f), new Color(0.94f, 0.90f, 1f),
-                new Vector2(0f, 45f), new Vector2(215f, 38f), 11,
-                () => OpenGallery(TypeFilter.Spells, ArtStatusFilter.All));
+            GameBootstrapper.CreateBeveledButton(devLabModal.transform, "BtnQuickSpells",
+                "📜 SPELLS", new Color(0.26f, 0.16f, 0.38f, 0.96f), new Color(0.94f, 0.90f, 1f),
+                new Vector2(0f, 30f), new Vector2(204f, 36f), 11,
+                () => { devLabModal.SetActive(false); OpenGallery(TypeFilter.Spells, ArtStatusFilter.All); });
 
-            GameBootstrapper.CreateBeveledButton(centerCard.transform, "BtnQuickCovenants",
-                "⚖️ COVENANTS (100)",
-                new Color(0.46f, 0.14f, 0.18f, 0.98f), new Color(1f, 0.92f, 0.72f),
-                new Vector2(240f, 45f), new Vector2(215f, 38f), 11,
-                () => OpenGallery(TypeFilter.Covenants, ArtStatusFilter.All));
+            GameBootstrapper.CreateBeveledButton(devLabModal.transform, "BtnQuickCovenants",
+                "⚖️ COVENANTS", new Color(0.46f, 0.14f, 0.18f, 0.96f), new Color(1f, 0.92f, 0.72f),
+                new Vector2(218f, 30f), new Vector2(204f, 36f), 11,
+                () => { devLabModal.SetActive(false); OpenGallery(TypeFilter.Covenants, ArtStatusFilter.All); });
 
-            GameBootstrapper.CreateBeveledButton(centerCard.transform, "BtnQuickEnvsAndSpirits",
-                "🌋 ENVS & SPIRITS (70)",
-                new Color(0.12f, 0.28f, 0.32f, 0.96f), new Color(0.88f, 0.98f, 1f),
-                new Vector2(480f, 45f), new Vector2(215f, 38f), 11,
-                () => OpenGallery(TypeFilter.Environments, ArtStatusFilter.All));
+            GameBootstrapper.CreateBeveledButton(devLabModal.transform, "BtnQuickEnvsAndSpirits",
+                "🌋 ENVS & SPIRITS", new Color(0.12f, 0.28f, 0.32f, 0.96f), new Color(0.88f, 0.98f, 1f),
+                new Vector2(436f, 30f), new Vector2(204f, 36f), 11,
+                () => { devLabModal.SetActive(false); OpenGallery(TypeFilter.Environments, ArtStatusFilter.All); });
 
-            // Asset Completion Audit Panel
-            var auditPanel = GameBootstrapper.CreateOrnatePanel(centerCard.transform, "AssetAuditPanel",
-                new Color(0.03f, 0.05f, 0.09f, 0.98f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -145f), new Vector2(1180f, 300f));
+            // Row 5: Asset Completion Audit Box
+            var auditPanel = GameBootstrapper.CreateOrnatePanel(devLabModal.transform, "AssetAuditPanel",
+                new Color(0.02f, 0.04f, 0.07f, 0.96f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -162f), new Vector2(1076f, 310f));
             var auditOutline = auditPanel.AddComponent<Outline>();
-            auditOutline.effectColor = new Color(0.24f, 0.36f, 0.52f, 0.85f);
+            auditOutline.effectColor = new Color(0.24f, 0.36f, 0.52f, 0.80f);
 
             var auditHeader = GameBootstrapper.CreateText(auditPanel.transform, "AuditHeader",
-                "📊 PROJECT CARD & ARTWORK COMPLETION STATUS", 17,
-                new Color(0.96f, 0.86f, 0.55f), TextAnchor.MiddleCenter, new Vector2(0f, 120f), new Vector2(1120f, 28f));
+                "📊 PROJECT CARD & ARTWORK COMPLETION STATUS", 15,
+                new Color(0.96f, 0.86f, 0.55f), TextAnchor.MiddleCenter, new Vector2(0f, 128f), new Vector2(1020f, 26f));
             auditHeader.fontStyle = FontStyle.Bold;
             GameBootstrapper.AddTextShadow(auditHeader);
 
             mainMenuStatsText = GameBootstrapper.CreateText(auditPanel.transform, "MainMenuStatsText",
-                "Scanning card database and artwork assets...", 14,
-                new Color(0.88f, 0.94f, 1f), TextAnchor.MiddleCenter, new Vector2(0f, -10f), new Vector2(1120f, 220f));
+                "Scanning card database and artwork assets...", 13,
+                new Color(0.88f, 0.94f, 1f), TextAnchor.MiddleCenter, new Vector2(0f, -12f), new Vector2(1020f, 240f));
             mainMenuStatsText.lineSpacing = 1.25f;
             GameBootstrapper.AddTextShadow(mainMenuStatsText);
 
-            // Bottom Row: Fresh Match & Quit Game
-            GameBootstrapper.CreateBeveledButton(centerCard.transform, "BtnRestartFreshMatch",
-                "🔄 START FRESH NEW MATCH (RESET BOARD & DECKS)",
-                new Color(0.18f, 0.24f, 0.32f, 0.95f), new Color(0.86f, 0.92f, 1f),
-                new Vector2(-140f, -380f), new Vector2(440f, 44f), 13,
+            devLabModal.SetActive(false);
+
+            // Discreet Bottom-Right "DEV LAB" Button
+            var devLabBtn = GameBootstrapper.CreateBeveledButton(mainMenuOverlay.transform, "BtnOpenDevLab",
+                "🧪 DEV LAB",
+                new Color(0.06f, 0.08f, 0.12f, 0.82f), new Color(0.76f, 0.82f, 0.92f),
+                Vector2.zero, new Vector2(124f, 34f), 11,
                 () =>
                 {
-                    if (GameManager.Instance != null) GameManager.Instance.RestartGame();
-                    StartOrResumeMatch();
+                    RefreshMainMenuSummary(forceRescan: true);
+                    RefreshOpponentAndDeckBadges();
+                    devLabModal.SetActive(true);
+                    devLabModal.transform.SetAsLastSibling();
                 });
-
-            GameBootstrapper.CreateBeveledButton(centerCard.transform, "BtnQuitApp",
-                "🚪 QUIT GAME",
-                new Color(0.42f, 0.14f, 0.16f, 0.95f), new Color(1f, 0.88f, 0.88f),
-                new Vector2(220f, -380f), new Vector2(220f, 44f), 13,
-                () => Application.Quit());
-
-            GameBootstrapper.CreateBeveledButton(centerCard.transform, "BtnSpellVfxGallery",
-                "✦ SPELL VFX GALLERY",
-                new Color(0.30f, 0.18f, 0.48f, 0.98f), new Color(0.95f, 0.90f, 1f),
-                new Vector2(480f, -380f), new Vector2(240f, 44f), 13,
-                () => SpellVFXGallery.Open());
+            var devRt = devLabBtn.GetComponent<RectTransform>();
+            devRt.anchorMin = new Vector2(1f, 0f);
+            devRt.anchorMax = new Vector2(1f, 0f);
+            devRt.pivot = new Vector2(1f, 0f);
+            devRt.anchoredPosition = new Vector2(-24f, 22f);
         }
 
         private void SetPlayerDeckInMenu(GameManager.PlayerDeckSelection deck)
@@ -613,15 +1229,23 @@ namespace MonsterCardGame.UI
             string oppDisplay = gm.GetOpponentDisplayName();
             if (opponentStatusText != null)
             {
-                var entry = gm.GetModelEntryById(gm.selectedOpponentModelId);
-                if (entry != null)
+                if (gm.aiUseRandomDeck)
                 {
                     opponentStatusText.text =
-                        $"🧠 {entry.display_name}  |  M:{entry.matches}  ELO:{entry.elo:0}  |  {gm.liveArenaSyncStatus}";
+                        $"🎲 Master Fighter V4 (Cycle 139)  |  Random 40-Card Deck  |  V4B1 Brain Active";
                 }
                 else
                 {
-                    opponentStatusText.text = $"Active Opponent: {oppDisplay}";
+                    var entry = gm.GetModelEntryById(gm.selectedOpponentModelId);
+                    if (entry != null)
+                    {
+                        opponentStatusText.text =
+                            $"🧠 {entry.display_name}  |  M:{entry.matches}  ELO:{entry.elo:0}  |  {gm.liveArenaSyncStatus}";
+                    }
+                    else
+                    {
+                        opponentStatusText.text = $"Active Opponent: {oppDisplay}";
+                    }
                 }
             }
 
@@ -632,15 +1256,9 @@ namespace MonsterCardGame.UI
 
             if (startBtnLabelText != null)
             {
-                string shortName = oppDisplay;
-                int bracketIdx = shortName.IndexOf(']');
-                if (bracketIdx >= 0 && bracketIdx + 1 < shortName.Length)
-                    shortName = shortName.Substring(bracketIdx + 1).Trim();
-                if (shortName.Length > 22) shortName = shortName.Substring(0, 22);
-
                 startBtnLabelText.text = (gm.isMatchStarted && !pendingFreshMatchOnSelectionChange)
-                    ? $"⚔️ RESUME VS {shortName.ToUpper()}"
-                    : $"⚔️ BATTLE VS {shortName.ToUpper()}";
+                    ? "RESUME DUEL"
+                    : "PLAY";
             }
         }
 
@@ -1085,74 +1703,166 @@ namespace MonsterCardGame.UI
         }
 
         // =========================================================================
-        // 2. FULL-SCREEN CARD GALLERY OVERLAY
+        // 2. FULL-SCREEN ARCANE CARD COLLECTION (DARK FANTASY GRIMOIRE VAULT)
         // =========================================================================
+        private Font GetFantasyFont()
+        {
+            return Resources.Load<Font>("Fonts/Metamorphous-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        }
+
         private void BuildGalleryOverlay(Transform parent)
         {
+            Font fantasyFont = GetFantasyFont();
+            Color goldBorder = new Color(0.84f, 0.68f, 0.36f, 0.72f);
+            Color goldBright = new Color(0.98f, 0.88f, 0.60f, 1f);
+            Color parchmentText = new Color(0.93f, 0.88f, 0.76f, 1f);
+            Color obsidianDeep = new Color(0.04f, 0.035f, 0.055f, 0.96f);
+            Color obsidianPanel = new Color(0.06f, 0.055f, 0.08f, 0.94f);
+
             galleryOverlay = GameBootstrapper.CreatePanel(parent, "CardGalleryOverlay",
-                new Color(0.02f, 0.03f, 0.06f, 0.99f),
+                new Color(0.025f, 0.02f, 0.035f, 1f),
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
 
-            // 2.1 Top Header Bar (y = 514, height = 44)
+            // Subtle Sanctuary Key Art Backdrop (low alpha for atmospheric continuity with Main Menu)
+            var bgTex = Resources.Load<Texture2D>("UI/main_menu_bg");
+            if (bgTex != null)
+            {
+                var bgGo = new GameObject("GalleryAtmosphereBg", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
+                bgGo.transform.SetParent(galleryOverlay.transform, false);
+                var bgRt = bgGo.GetComponent<RectTransform>();
+                bgRt.anchorMin = Vector2.zero;
+                bgRt.anchorMax = Vector2.one;
+                bgRt.offsetMin = Vector2.zero;
+                bgRt.offsetMax = Vector2.zero;
+                var raw = bgGo.GetComponent<RawImage>();
+                raw.texture = bgTex;
+                raw.color = new Color(0.45f, 0.40f, 0.36f, 0.16f);
+                raw.raycastTarget = false;
+                var arf = bgGo.GetComponent<AspectRatioFitter>();
+                arf.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                arf.aspectRatio = (float)bgTex.width / Mathf.Max(1, bgTex.height);
+            }
+
+            // Load custom ornate button plaques for primary gallery controls
+            var heroTex = Resources.Load<Texture2D>("UI/menu_btn_hero");
+            var normTex = Resources.Load<Texture2D>("UI/menu_btn_normal");
+            var hoverTex = Resources.Load<Texture2D>("UI/menu_btn_hover");
+            Sprite heroSpr = heroTex != null ? Sprite.Create(heroTex, new Rect(0, 0, heroTex.width, heroTex.height), new Vector2(0.5f, 0.5f)) : null;
+            Sprite normSpr = normTex != null ? Sprite.Create(normTex, new Rect(0, 0, normTex.width, normTex.height), new Vector2(0.5f, 0.5f)) : null;
+            Sprite hoverSpr = hoverTex != null ? Sprite.Create(hoverTex, new Rect(0, 0, hoverTex.width, hoverTex.height), new Vector2(0.5f, 0.5f)) : null;
+
+            Func<Transform, string, string, Vector2, Vector2, int, bool, Action, Button> createGalleryPlaque =
+                (p, n, lbl, pos, sz, fs, isHero, onClick) =>
+                {
+                    var go = new GameObject(n, typeof(RectTransform), typeof(Image), typeof(Button));
+                    go.transform.SetParent(p, false);
+                    var rt = go.GetComponent<RectTransform>();
+                    rt.anchorMin = new Vector2(0.5f, 0.5f);
+                    rt.anchorMax = new Vector2(0.5f, 0.5f);
+                    rt.pivot = new Vector2(0.5f, 0.5f);
+                    rt.anchoredPosition = pos;
+                    rt.sizeDelta = sz;
+
+                    var img = go.GetComponent<Image>();
+                    img.sprite = isHero ? (heroSpr ?? normSpr) : normSpr;
+                    img.color = Color.white;
+
+                    var btn = go.GetComponent<Button>();
+                    btn.targetGraphic = img;
+                    if (hoverSpr != null)
+                    {
+                        btn.transition = Selectable.Transition.SpriteSwap;
+                        btn.spriteState = new SpriteState { highlightedSprite = hoverSpr, pressedSprite = hoverSpr, selectedSprite = hoverSpr };
+                    }
+                    btn.onClick.AddListener(() =>
+                    {
+                        if (n == "BtnBackToMenu") SoundManager.Instance?.PlayUiBack();
+                        else SoundManager.Instance?.PlayUiClick();
+                        onClick?.Invoke();
+                    });
+                    AttachUiHoverSfx(go);
+
+                    var tGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+                    tGo.transform.SetParent(go.transform, false);
+                    var trt = tGo.GetComponent<RectTransform>();
+                    trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
+                    trt.offsetMin = new Vector2(10f, 1f); trt.offsetMax = new Vector2(-10f, -1f);
+                    var t = tGo.GetComponent<Text>();
+                    t.text = lbl;
+                    t.font = fantasyFont;
+                    t.fontSize = fs;
+                    t.fontStyle = FontStyle.Normal;
+                    t.alignment = TextAnchor.MiddleCenter;
+                    t.color = isHero ? goldBright : parchmentText;
+                    t.raycastTarget = false;
+                    var sh = tGo.AddComponent<Shadow>();
+                    sh.effectColor = new Color(0f, 0f, 0f, 0.92f);
+                    sh.effectDistance = new Vector2(1.2f, -1.2f);
+                    return btn;
+                };
+
+            // 2.1 Top Header Bar (y = 514, height = 48)
             var topBar = GameBootstrapper.CreateOrnatePanel(galleryOverlay.transform, "GalleryTopBar",
-                new Color(0.06f, 0.09f, 0.16f, 0.98f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 514f), new Vector2(1896f, 44f));
+                obsidianPanel,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 514f), new Vector2(1896f, 48f));
+            var topOut = topBar.AddComponent<Outline>();
+            topOut.effectColor = goldBorder;
+            topOut.effectDistance = new Vector2(1.5f, 1.5f);
 
-            GameBootstrapper.CreateBeveledButton(topBar.transform, "BtnBackToMenu", "🏠 MAIN MENU",
-                new Color(0.22f, 0.16f, 0.34f, 0.96f), new Color(0.95f, 0.92f, 1f),
-                new Vector2(-860f, 0f), new Vector2(150f, 32f), 11,
-                () => ShowMainMenu());
+            createGalleryPlaque(topBar.transform, "BtnBackToMenu", "MAIN MENU",
+                new Vector2(-854f, 0f), new Vector2(166f, 34f), 13, false, () => ShowMainMenu());
 
-            GameBootstrapper.CreateBeveledButton(topBar.transform, "BtnGoToBattle", "⚔️ START / BATTLE",
-                new Color(0.14f, 0.42f, 0.24f, 0.96f), new Color(0.92f, 1f, 0.94f),
-                new Vector2(-695f, 0f), new Vector2(150f, 32f), 11,
-                () => StartOrResumeMatch());
+            createGalleryPlaque(topBar.transform, "BtnGoToBattle", "PLAY DUEL",
+                new Vector2(-682f, 0f), new Vector2(160f, 34f), 13, true, () => StartOrResumeMatch());
 
             headerStatsText = GameBootstrapper.CreateText(topBar.transform, "GalleryHeaderStats",
-                "🎴 CARD GALLERY — HAND VIEW + BATTLEFIELD VIEW", 14,
-                new Color(0.96f, 0.88f, 0.62f), TextAnchor.MiddleCenter, new Vector2(-40f, 0f), new Vector2(880f, 34f));
-            headerStatsText.fontStyle = FontStyle.Bold;
+                "THE ARCANE COLLECTION", 19,
+                goldBright, TextAnchor.MiddleCenter, new Vector2(-30f, 0f), new Vector2(880f, 38f));
+            headerStatsText.font = fantasyFont;
+            headerStatsText.fontStyle = FontStyle.Normal;
             GameBootstrapper.AddTextShadow(headerStatsText);
 
             // View Mode Toggle Buttons on Right of Top Bar
-            AddViewModeButton(topBar.transform, "Both", "✋+🏟️ HAND + FIELD", new Vector2(535f, 0f), new Vector2(170f, 30f), GalleryViewMode.BothHandAndField);
-            AddViewModeButton(topBar.transform, "Hand", "✋ HAND ONLY", new Vector2(705f, 0f), new Vector2(126f, 30f), GalleryViewMode.HandOnly);
-            AddViewModeButton(topBar.transform, "Field", "🏟️ FIELD ONLY", new Vector2(842f, 0f), new Vector2(138f, 30f), GalleryViewMode.FieldOnly);
+            AddViewModeButton(topBar.transform, "Both", "HAND & FIELD", new Vector2(540f, 0f), new Vector2(164f, 30f), GalleryViewMode.BothHandAndField);
+            AddViewModeButton(topBar.transform, "Hand", "HAND ONLY", new Vector2(708f, 0f), new Vector2(132f, 30f), GalleryViewMode.HandOnly);
+            AddViewModeButton(topBar.transform, "Field", "FIELD ONLY", new Vector2(848f, 0f), new Vector2(134f, 30f), GalleryViewMode.FieldOnly);
 
-            // 2.2 Filter Row 1: Card Types + Art Completion Status + Tier (y = 468, height = 38)
+            // 2.2 Filter Row 1: Card Types + Status + Tier (y = 466, height = 38)
             var filterRow1 = GameBootstrapper.CreatePanel(galleryOverlay.transform, "FilterRow1_TypeAndStatus",
-                new Color(0.05f, 0.07f, 0.12f, 0.96f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 468f), new Vector2(1896f, 36f));
+                obsidianDeep,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 466f), new Vector2(1896f, 38f));
+            var f1Out = filterRow1.AddComponent<Outline>();
+            f1Out.effectColor = new Color(0.68f, 0.54f, 0.28f, 0.42f);
 
-            AddTypeFilterButton(filterRow1.transform, "All", "ALL TYPES", new Vector2(-894f, 0f), new Vector2(82f, 28f), TypeFilter.All);
-            AddTypeFilterButton(filterRow1.transform, "Monsters", "🐺 MONSTERS", new Vector2(-800f, 0f), new Vector2(96f, 28f), TypeFilter.Monsters);
-            AddTypeFilterButton(filterRow1.transform, "Spells", "📜 SPELLS", new Vector2(-700f, 0f), new Vector2(88f, 28f), TypeFilter.Spells);
-            AddTypeFilterButton(filterRow1.transform, "Covenants", "⚖️ COVENANTS", new Vector2(-598f, 0f), new Vector2(106f, 28f), TypeFilter.Covenants);
-            AddTypeFilterButton(filterRow1.transform, "Environments", "🌋 ENVS", new Vector2(-498f, 0f), new Vector2(82f, 28f), TypeFilter.Environments);
-            AddTypeFilterButton(filterRow1.transform, "Leaders", "👑 SPIRITS", new Vector2(-406f, 0f), new Vector2(90f, 28f), TypeFilter.Leaders);
+            AddTypeFilterButton(filterRow1.transform, "All", "ALL", new Vector2(-898f, 0f), new Vector2(76f, 28f), TypeFilter.All);
+            AddTypeFilterButton(filterRow1.transform, "Monsters", "MONSTERS", new Vector2(-802f, 0f), new Vector2(104f, 28f), TypeFilter.Monsters);
+            AddTypeFilterButton(filterRow1.transform, "Spells", "SPELLS", new Vector2(-698f, 0f), new Vector2(92f, 28f), TypeFilter.Spells);
+            AddTypeFilterButton(filterRow1.transform, "Covenants", "COVENANTS", new Vector2(-588f, 0f), new Vector2(114f, 28f), TypeFilter.Covenants);
+            AddTypeFilterButton(filterRow1.transform, "Environments", "ARENAS", new Vector2(-482f, 0f), new Vector2(88f, 28f), TypeFilter.Environments);
+            AddTypeFilterButton(filterRow1.transform, "Leaders", "SPIRITS", new Vector2(-388f, 0f), new Vector2(88f, 28f), TypeFilter.Leaders);
 
-            // Status filter buttons (to see what's done vs what's missing!)
-            AddStatusFilterButton(filterRow1.transform, "All", "ALL STATUS", new Vector2(-318f, 0f), new Vector2(98f, 28f), ArtStatusFilter.All, new Color(0.14f, 0.18f, 0.26f));
-            AddStatusFilterButton(filterRow1.transform, "HasArt", "✅ HAS ART", new Vector2(-202f, 0f), new Vector2(118f, 28f), ArtStatusFilter.HasArt, new Color(0.12f, 0.32f, 0.20f));
-            AddStatusFilterButton(filterRow1.transform, "MissingArt", "⚠️ MISSING ART", new Vector2(-66f, 0f), new Vector2(128f, 28f), ArtStatusFilter.MissingArt, new Color(0.42f, 0.20f, 0.12f));
-            AddStatusFilterButton(filterRow1.transform, "Has25D", "🎬 2.5D READY", new Vector2(68f, 0f), new Vector2(118f, 28f), ArtStatusFilter.Has25D, new Color(0.20f, 0.26f, 0.44f));
+            // Status filter buttons (clean muted obsidian-gold pills)
+            AddStatusFilterButton(filterRow1.transform, "All", "ALL ART", new Vector2(-276f, 0f), new Vector2(94f, 28f), ArtStatusFilter.All, new Color(0.11f, 0.10f, 0.14f, 0.96f));
+            AddStatusFilterButton(filterRow1.transform, "HasArt", "READY", new Vector2(-176f, 0f), new Vector2(94f, 28f), ArtStatusFilter.HasArt, new Color(0.10f, 0.18f, 0.13f, 0.96f));
+            AddStatusFilterButton(filterRow1.transform, "MissingArt", "PENDING", new Vector2(-72f, 0f), new Vector2(102f, 28f), ArtStatusFilter.MissingArt, new Color(0.22f, 0.12f, 0.10f, 0.96f));
+            AddStatusFilterButton(filterRow1.transform, "Has25D", "ANIMATED", new Vector2(36f, 0f), new Vector2(102f, 28f), ArtStatusFilter.Has25D, new Color(0.14f, 0.13f, 0.22f, 0.96f));
 
             // Tier filter buttons (All, T1..T7)
-            AddTierFilterButton(filterRow1.transform, 0, "ALL T", new Vector2(226f, 0f), new Vector2(62f, 28f));
+            AddTierFilterButton(filterRow1.transform, 0, "ALL TIERS", new Vector2(194f, 0f), new Vector2(92f, 28f));
             for (int t = 1; t <= 7; t++)
             {
-                AddTierFilterButton(filterRow1.transform, t, $"T{t}", new Vector2(226f + t * 56f, 0f), new Vector2(48f, 28f));
+                AddTierFilterButton(filterRow1.transform, t, $"T{t}", new Vector2(228f + t * 56f, 0f), new Vector2(48f, 28f));
             }
 
-            // 2.3 Filter Row 2: 10 Elements (y = 428, height = 34)
+            // 2.3 Filter Row 2: 10 Elements (y = 426, height = 34)
             var filterRow2 = GameBootstrapper.CreatePanel(galleryOverlay.transform, "FilterRow2_Elements",
-                new Color(0.04f, 0.06f, 0.10f, 0.96f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 428f), new Vector2(1896f, 34f));
+                new Color(0.035f, 0.03f, 0.05f, 0.94f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 426f), new Vector2(1896f, 34f));
 
             string[] elemKeys = { "All", "Fire", "Water", "Ice", "Electric", "Earth", "Nature", "Air", "Light", "Dark", "Desert" };
             string[] elemLabels = {
-                "ALL ELEMENTS", "🔥 Fire", "💧 Water", "❄️ Ice", "⚡ Electric",
-                "🪨 Earth", "🌿 Nature", "🌪️ Air", "✨ Light", "🌑 Dark", "🏜️ Desert"
+                "ALL ELEMENTS", "FIRE", "WATER", "ICE", "ELECTRIC",
+                "EARTH", "NATURE", "AIR", "LIGHT", "DARK", "DESERT"
             };
             for (int i = 0; i < elemKeys.Length; i++)
             {
@@ -1160,15 +1870,15 @@ namespace MonsterCardGame.UI
                 AddElementFilterButton(filterRow2.transform, elemKeys[i], elemLabels[i], new Vector2(x, 0f), new Vector2(150f, 26f));
             }
 
-            // 2.4 Filter Row 3: 10 Clans / Tribes (y = 390, height = 34)
+            // 2.4 Filter Row 3: 10 Clans / Tribes (y = 388, height = 34)
             var filterRow3 = GameBootstrapper.CreatePanel(galleryOverlay.transform, "FilterRow3_Tribes",
-                new Color(0.04f, 0.06f, 0.10f, 0.96f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 390f), new Vector2(1896f, 34f));
+                new Color(0.035f, 0.03f, 0.05f, 0.94f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 388f), new Vector2(1896f, 34f));
 
             string[] tribeKeys = { "All", "Beasts", "Ghosts", "Dwarves", "Elves", "Warriors", "Giants", "Insects", "Mages", "Demons", "Celestials" };
             string[] tribeLabels = {
-                "ALL CLANS", "🐺 Beasts", "👻 Ghosts", "⛏️ Dwarves", "🏹 Elves",
-                "⚔️ Warriors", "🗿 Giants", "🕷️ Insects", "🧙 Mages", "👹 Demons", "👼 Celestials"
+                "ALL CLANS", "BEASTS", "GHOSTS", "DWARVES", "ELVES",
+                "WARRIORS", "GIANTS", "INSECTS", "MAGES", "DEMONS", "CELESTIALS"
             };
             for (int i = 0; i < tribeKeys.Length; i++)
             {
@@ -1178,8 +1888,11 @@ namespace MonsterCardGame.UI
 
             // 2.5 Left/Center Paginated Grid Area (1330 x 824, centered at x = -280, y = -48)
             var gridPanel = GameBootstrapper.CreateOrnatePanel(galleryOverlay.transform, "GalleryGridPanel",
-                new Color(0.03f, 0.04f, 0.08f, 0.98f),
+                new Color(0.03f, 0.025f, 0.045f, 0.92f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-280f, -48f), new Vector2(1330f, 824f));
+            var gridOut = gridPanel.AddComponent<Outline>();
+            gridOut.effectColor = new Color(0.76f, 0.60f, 0.32f, 0.58f);
+            gridOut.effectDistance = new Vector2(1.5f, 1.5f);
 
             var gridObj = new GameObject("CardsGridContainer");
             gridObj.transform.SetParent(gridPanel.transform, false);
@@ -1192,67 +1905,63 @@ namespace MonsterCardGame.UI
 
             // Bottom Pagination Controls inside Grid Panel
             var pageBar = GameBootstrapper.CreatePanel(gridPanel.transform, "PaginationBar",
-                new Color(0.06f, 0.09f, 0.15f, 0.98f),
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(1306f, 42f));
+                obsidianPanel,
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(1306f, 44f));
+            var pageOut = pageBar.AddComponent<Outline>();
+            pageOut.effectColor = new Color(0.72f, 0.58f, 0.30f, 0.45f);
 
-            GameBootstrapper.CreateBeveledButton(pageBar.transform, "BtnFirstPage", "⏮️ FIRST",
-                new Color(0.14f, 0.20f, 0.30f), Color.white, new Vector2(-560f, 0f), new Vector2(110f, 30f), 11,
-                () => ChangePage(-99999));
-
-            GameBootstrapper.CreateBeveledButton(pageBar.transform, "BtnPrev10Page", "⏪ -10",
-                new Color(0.14f, 0.20f, 0.30f), Color.white, new Vector2(-436f, 0f), new Vector2(96f, 30f), 11,
-                () => ChangePage(-10));
-
-            GameBootstrapper.CreateBeveledButton(pageBar.transform, "BtnPrevPage", "◀️ PREV",
-                new Color(0.16f, 0.28f, 0.44f), Color.white, new Vector2(-310f, 0f), new Vector2(130f, 30f), 12,
-                () => ChangePage(-1));
+            createGalleryPlaque(pageBar.transform, "BtnFirstPage", "FIRST", new Vector2(-560f, 0f), new Vector2(116f, 32f), 12, false, () => ChangePage(-99999));
+            createGalleryPlaque(pageBar.transform, "BtnPrev10Page", "-10", new Vector2(-440f, 0f), new Vector2(96f, 32f), 12, false, () => ChangePage(-10));
+            createGalleryPlaque(pageBar.transform, "BtnPrevPage", "PREV", new Vector2(-316f, 0f), new Vector2(132f, 32f), 13, false, () => ChangePage(-1));
 
             pageIndicatorText = GameBootstrapper.CreateText(pageBar.transform, "PageIndicatorText",
-                "Page 1 / 1", 13, new Color(0.92f, 0.96f, 1f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(440f, 32f));
-            pageIndicatorText.fontStyle = FontStyle.Bold;
+                "Page 1 / 1", 15, goldBright, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(440f, 34f));
+            pageIndicatorText.font = fantasyFont;
+            pageIndicatorText.fontStyle = FontStyle.Normal;
+            GameBootstrapper.AddTextShadow(pageIndicatorText);
 
-            GameBootstrapper.CreateBeveledButton(pageBar.transform, "BtnNextPage", "NEXT ▶️",
-                new Color(0.16f, 0.28f, 0.44f), Color.white, new Vector2(310f, 0f), new Vector2(130f, 30f), 12,
-                () => ChangePage(1));
+            createGalleryPlaque(pageBar.transform, "BtnNextPage", "NEXT", new Vector2(316f, 0f), new Vector2(132f, 32f), 13, false, () => ChangePage(1));
+            createGalleryPlaque(pageBar.transform, "BtnNext10Page", "+10", new Vector2(440f, 0f), new Vector2(96f, 32f), 12, false, () => ChangePage(10));
+            createGalleryPlaque(pageBar.transform, "BtnLastPage", "LAST", new Vector2(560f, 0f), new Vector2(116f, 32f), 12, false, () => ChangePage(99999));
 
-            GameBootstrapper.CreateBeveledButton(pageBar.transform, "BtnNext10Page", "+10 ⏩",
-                new Color(0.14f, 0.20f, 0.30f), Color.white, new Vector2(436f, 0f), new Vector2(96f, 30f), 11,
-                () => ChangePage(10));
-
-            GameBootstrapper.CreateBeveledButton(pageBar.transform, "BtnLastPage", "LAST ⏭️",
-                new Color(0.14f, 0.20f, 0.30f), Color.white, new Vector2(560f, 0f), new Vector2(110f, 30f), 11,
-                () => ChangePage(99999));
-
-            // 2.6 Right Side Panel: Live Side-by-Side (Hand + Field) Showcase & Missing Asset Checklist (550 x 824 at x = 670, y = -48)
+            // 2.6 Right Side Panel: Arcane Card Showcase Pedestal (550 x 824 at x = 670, y = -48)
             var inspectorPanel = GameBootstrapper.CreateOrnatePanel(galleryOverlay.transform, "GalleryInspectorPanel",
-                new Color(0.04f, 0.06f, 0.11f, 0.98f),
+                new Color(0.045f, 0.038f, 0.06f, 0.95f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(670f, -48f), new Vector2(550f, 824f));
             var inspOut = inspectorPanel.AddComponent<Outline>();
-            inspOut.effectColor = new Color(0.32f, 0.54f, 0.82f, 0.85f);
+            inspOut.effectColor = goldBorder;
+            inspOut.effectDistance = new Vector2(2f, 2f);
 
             inspectorTitleText = GameBootstrapper.CreateText(inspectorPanel.transform, "InspectorTitle",
-                "CARD PREVIEW (HAND + BATTLEFIELD)", 16,
-                new Color(0.98f, 0.88f, 0.58f), TextAnchor.MiddleCenter, new Vector2(0f, 386f), new Vector2(520f, 28f));
-            inspectorTitleText.fontStyle = FontStyle.Bold;
+                "CARD SHOWCASE", 20,
+                goldBright, TextAnchor.MiddleCenter, new Vector2(0f, 384f), new Vector2(520f, 34f));
+            inspectorTitleText.font = fantasyFont;
+            inspectorTitleText.fontStyle = FontStyle.Normal;
             GameBootstrapper.AddTextShadow(inspectorTitleText);
 
             inspectorMetaText = GameBootstrapper.CreateText(inspectorPanel.transform, "InspectorMeta",
-                "", 12, new Color(0.78f, 0.90f, 1f), TextAnchor.MiddleCenter, new Vector2(0f, 358f), new Vector2(520f, 22f));
+                "", 12, new Color(0.84f, 0.78f, 0.64f), TextAnchor.MiddleCenter, new Vector2(0f, 354f), new Vector2(520f, 22f));
 
-            // Dual Preview Stage (524 x 294 at y = 190)
+            // Dual Preview Stage (524 x 294 at y = 188)
             var dualStage = GameBootstrapper.CreateOrnatePanel(inspectorPanel.transform, "DualPreviewStage",
-                new Color(0.02f, 0.03f, 0.06f, 0.98f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 190f), new Vector2(524f, 294f));
+                new Color(0.025f, 0.02f, 0.035f, 0.96f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 188f), new Vector2(524f, 294f));
+            var stageOut = dualStage.AddComponent<Outline>();
+            stageOut.effectColor = new Color(0.76f, 0.60f, 0.30f, 0.52f);
 
             var lblHand = GameBootstrapper.CreateText(dualStage.transform, "LblHand",
-                "✋ PLAYER HAND VIEW", 12, new Color(0.84f, 0.92f, 1f),
-                TextAnchor.MiddleCenter, new Vector2(-130f, 128f), new Vector2(230f, 22f));
-            lblHand.fontStyle = FontStyle.Bold;
+                "HAND VIEW", 13, goldBright,
+                TextAnchor.MiddleCenter, new Vector2(-130f, 128f), new Vector2(230f, 24f));
+            lblHand.font = fantasyFont;
+            lblHand.fontStyle = FontStyle.Normal;
+            GameBootstrapper.AddTextShadow(lblHand);
 
             var lblField = GameBootstrapper.CreateText(dualStage.transform, "LblField",
-                "🏟️ BATTLEFIELD SLOT VIEW", 12, new Color(0.84f, 0.98f, 0.88f),
-                TextAnchor.MiddleCenter, new Vector2(130f, 128f), new Vector2(230f, 22f));
-            lblField.fontStyle = FontStyle.Bold;
+                "BATTLEFIELD VIEW", 13, goldBright,
+                TextAnchor.MiddleCenter, new Vector2(130f, 128f), new Vector2(230f, 24f));
+            lblField.font = fantasyFont;
+            lblField.fontStyle = FontStyle.Normal;
+            GameBootstrapper.AddTextShadow(lblField);
 
             var handHolderObj = new GameObject("InspectorHandHolder");
             handHolderObj.transform.SetParent(dualStage.transform, false);
@@ -1274,33 +1983,36 @@ namespace MonsterCardGame.UI
 
             // Compact Asset Status Strip
             var checklistPanel = GameBootstrapper.CreateOrnatePanel(inspectorPanel.transform, "AssetChecklistPanel",
-                new Color(0.05f, 0.08f, 0.14f, 0.96f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), new Vector2(524f, 66f));
+                new Color(0.055f, 0.048f, 0.072f, 0.94f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(524f, 64f));
+            var chkOut = checklistPanel.AddComponent<Outline>();
+            chkOut.effectColor = new Color(0.68f, 0.54f, 0.28f, 0.38f);
 
             inspectorChecklistText = GameBootstrapper.CreateText(checklistPanel.transform, "ChecklistBody",
-                "", 10, new Color(0.88f, 0.94f, 1f), TextAnchor.MiddleLeft, Vector2.zero, new Vector2(502f, 54f));
+                "", 10, parchmentText, TextAnchor.MiddleLeft, Vector2.zero, new Vector2(502f, 52f));
             inspectorChecklistText.lineSpacing = 1.15f;
             inspectorChecklistText.supportRichText = true;
             inspectorChecklistText.resizeTextForBestFit = true;
             inspectorChecklistText.resizeTextMinSize = 8;
             inspectorChecklistText.resizeTextMaxSize = 11;
 
-            // Prominent Card Traits, Passives & Active Skills Box
+            // Prominent Card Traits, Passives & Active Skills Grimoire Box
             var abilitiesPanel = GameBootstrapper.CreateOrnatePanel(inspectorPanel.transform, "AbilitiesPanel",
-                new Color(0.03f, 0.05f, 0.09f, 0.97f),
+                new Color(0.035f, 0.03f, 0.05f, 0.96f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -212f), new Vector2(524f, 346f));
             var abOut = abilitiesPanel.AddComponent<Outline>();
-            abOut.effectColor = new Color(0.28f, 0.50f, 0.78f, 0.72f);
+            abOut.effectColor = new Color(0.76f, 0.60f, 0.30f, 0.55f);
 
             inspectorAbilitiesHeaderText = GameBootstrapper.CreateText(abilitiesPanel.transform, "AbilitiesHeader",
-                "✨ MONSTER TRAITS, PASSIVES & ACTIVE SKILLS", 12,
-                new Color(0.98f, 0.86f, 0.48f), TextAnchor.MiddleLeft, new Vector2(0f, 152f), new Vector2(496f, 24f));
-            inspectorAbilitiesHeaderText.fontStyle = FontStyle.Bold;
+                "TRAITS, PASSIVES & ACTIVE SKILLS", 14,
+                goldBright, TextAnchor.MiddleLeft, new Vector2(0f, 152f), new Vector2(496f, 26f));
+            inspectorAbilitiesHeaderText.font = fantasyFont;
+            inspectorAbilitiesHeaderText.fontStyle = FontStyle.Normal;
             GameBootstrapper.AddTextShadow(inspectorAbilitiesHeaderText);
 
             inspectorAbilitiesText = GameBootstrapper.CreateText(abilitiesPanel.transform, "AbilitiesBody",
-                "", 12, new Color(0.90f, 0.94f, 1f), TextAnchor.UpperLeft, new Vector2(0f, -14f), new Vector2(496f, 298f));
-            inspectorAbilitiesText.lineSpacing = 1.2f;
+                "", 12, parchmentText, TextAnchor.UpperLeft, new Vector2(0f, -14f), new Vector2(496f, 298f));
+            inspectorAbilitiesText.lineSpacing = 1.24f;
             inspectorAbilitiesText.resizeTextForBestFit = true;
             inspectorAbilitiesText.resizeTextMinSize = 10;
             inspectorAbilitiesText.resizeTextMaxSize = 13;
@@ -1362,7 +2074,7 @@ namespace MonsterCardGame.UI
             AddDeckBuilderTypeButton(typeBar.transform, TypeFilter.Covenants, "⚖️ COVENANTS (100)", new Vector2(-192f, 0f), new Vector2(168f, 26f));
             AddDeckBuilderTypeButton(typeBar.transform, TypeFilter.Environments, "🌋 ENVS (10)", new Vector2(-46f, 0f), new Vector2(112f, 26f));
             AddDeckBuilderTypeButton(typeBar.transform, TypeFilter.Leaders, "👑 SPIRITS (60)", new Vector2(88f, 0f), new Vector2(140f, 26f));
-            AddDeckBuilderTypeButton(typeBar.transform, TypeFilter.All, "🎴 ALL (1470)", new Vector2(226f, 0f), new Vector2(124f, 26f));
+            AddDeckBuilderTypeButton(typeBar.transform, TypeFilter.All, "🎴 ALL (1500)", new Vector2(226f, 0f), new Vector2(124f, 26f));
 
             deckBuilderFilterCountText = GameBootstrapper.CreateText(typeBar.transform, "FilterCountText",
                 "Showing 240 Monsters", 11,
@@ -1676,10 +2388,17 @@ namespace MonsterCardGame.UI
 
         public void OpenDeckBuilder()
         {
+            Time.timeScale = 0f;
+            BattleUIManager.Instance?.ResetAndIsolateForMenuExit();
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.CancelAutoEndTurn();
             }
+            if (battleScreenRoot != null)
+            {
+                battleScreenRoot.SetActive(false);
+            }
+            transform.SetAsLastSibling();
 
             RebuildMasterCatalog();
 
@@ -2437,13 +3156,8 @@ namespace MonsterCardGame.UI
         public static bool HasCardArtwork(CardData card)
         {
             if (card == null) return false;
-            if (card.cardType == CardType.Environment)
-            {
-                int lv = Mathf.Max(1, card.envLevel);
-                return BattlefieldAtmosphereEngine.GetOrLoadGroundSprite(card.element, lv) != null
-                    || MonsterArtLoader.GetCardSprite(card) != null;
-            }
-            return MonsterArtLoader.GetCardSprite(card) != null;
+            // Zero-VRAM instant check! Never decode/upload 1,470 full-res Texture2Ds just to count artwork.
+            return MonsterArtLoader.HasCardArtworkFast(card);
         }
 
         private void ApplyFiltersAndRefresh(int targetPage)
@@ -3412,16 +4126,41 @@ namespace MonsterCardGame.UI
         // =========================================================================
         // 6. FILTER BUTTON HELPERS
         // =========================================================================
+        private static void AttachUiHoverSfx(GameObject go)
+        {
+            if (go == null) return;
+            var trigger = go.GetComponent<EventTrigger>() ?? go.AddComponent<EventTrigger>();
+            var entry = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            entry.callback.AddListener(_ => SoundManager.Instance?.PlayUiHover());
+            trigger.triggers.Add(entry);
+        }
+
+        private void ApplyFantasyChipStyle(Button btn, int fontSize)
+        {
+            if (btn == null) return;
+            AttachUiHoverSfx(btn.gameObject);
+            var t = btn.GetComponentInChildren<Text>();
+            if (t != null)
+            {
+                t.font = GetFantasyFont();
+                t.fontStyle = FontStyle.Normal;
+                t.fontSize = fontSize;
+                t.color = new Color(0.94f, 0.88f, 0.74f, 1f);
+            }
+        }
+
         private void AddTypeFilterButton(Transform parent, string key, string label, Vector2 pos, Vector2 size, TypeFilter filter)
         {
-            Color baseCol = new Color(0.12f, 0.18f, 0.28f, 0.96f);
+            Color baseCol = new Color(0.09f, 0.08f, 0.12f, 0.96f);
             var btn = GameBootstrapper.CreateBeveledButton(parent, $"BtnType_{key}", label,
-                baseCol, Color.white, pos, size, 11,
+                baseCol, new Color(0.94f, 0.88f, 0.74f), pos, size, 12,
                 () =>
                 {
+                    SoundManager.Instance?.PlayUiClick();
                     currentTypeFilter = filter;
                     ApplyFiltersAndRefresh(0);
                 });
+            ApplyFantasyChipStyle(btn, 12);
             typeButtons.Add(new ButtonHighlightPair
             {
                 key = filter.ToString(),
@@ -3434,12 +4173,14 @@ namespace MonsterCardGame.UI
         private void AddStatusFilterButton(Transform parent, string key, string label, Vector2 pos, Vector2 size, ArtStatusFilter filter, Color baseCol)
         {
             var btn = GameBootstrapper.CreateBeveledButton(parent, $"BtnStatus_{key}", label,
-                baseCol, Color.white, pos, size, 11,
+                baseCol, new Color(0.94f, 0.88f, 0.74f), pos, size, 11,
                 () =>
                 {
+                    SoundManager.Instance?.PlayUiClick();
                     currentStatusFilter = filter;
                     ApplyFiltersAndRefresh(0);
                 });
+            ApplyFantasyChipStyle(btn, 11);
             statusButtons.Add(new ButtonHighlightPair
             {
                 key = filter.ToString(),
@@ -3451,14 +4192,16 @@ namespace MonsterCardGame.UI
 
         private void AddViewModeButton(Transform parent, string key, string label, Vector2 pos, Vector2 size, GalleryViewMode mode)
         {
-            Color baseCol = new Color(0.14f, 0.22f, 0.34f, 0.96f);
+            Color baseCol = new Color(0.10f, 0.09f, 0.14f, 0.96f);
             var btn = GameBootstrapper.CreateBeveledButton(parent, $"BtnViewMode_{key}", label,
-                baseCol, Color.white, pos, size, 10,
+                baseCol, new Color(0.94f, 0.88f, 0.74f), pos, size, 11,
                 () =>
                 {
+                    SoundManager.Instance?.PlayUiClick();
                     currentViewMode = mode;
                     ApplyFiltersAndRefresh(0);
                 });
+            ApplyFantasyChipStyle(btn, 11);
             viewModeButtons.Add(new ButtonHighlightPair
             {
                 key = mode.ToString(),
@@ -3471,16 +4214,18 @@ namespace MonsterCardGame.UI
         private void AddElementFilterButton(Transform parent, string elemKey, string label, Vector2 pos, Vector2 size)
         {
             Color baseCol = elemKey == "All"
-                ? new Color(0.14f, 0.18f, 0.26f, 0.96f)
-                : Color.Lerp(new Color(0.08f, 0.10f, 0.16f, 0.96f), MonsterArtLoader.GetElementColor(elemKey), 0.32f);
+                ? new Color(0.10f, 0.09f, 0.13f, 0.96f)
+                : Color.Lerp(new Color(0.07f, 0.06f, 0.09f, 0.96f), MonsterArtLoader.GetElementColor(elemKey), 0.28f);
 
             var btn = GameBootstrapper.CreateBeveledButton(parent, $"BtnElem_{elemKey}", label,
-                baseCol, Color.white, pos, size, 10,
+                baseCol, new Color(0.94f, 0.88f, 0.74f), pos, size, 11,
                 () =>
                 {
+                    SoundManager.Instance?.PlayUiClick();
                     currentElementFilter = elemKey;
                     ApplyFiltersAndRefresh(0);
                 });
+            ApplyFantasyChipStyle(btn, 11);
             elementButtons.Add(new ButtonHighlightPair
             {
                 key = elemKey,
@@ -3492,14 +4237,16 @@ namespace MonsterCardGame.UI
 
         private void AddTribeFilterButton(Transform parent, string tribeKey, string label, Vector2 pos, Vector2 size)
         {
-            Color baseCol = new Color(0.12f, 0.16f, 0.24f, 0.96f);
+            Color baseCol = new Color(0.09f, 0.08f, 0.12f, 0.96f);
             var btn = GameBootstrapper.CreateBeveledButton(parent, $"BtnTribe_{tribeKey}", label,
-                baseCol, Color.white, pos, size, 10,
+                baseCol, new Color(0.94f, 0.88f, 0.74f), pos, size, 11,
                 () =>
                 {
+                    SoundManager.Instance?.PlayUiClick();
                     currentTribeFilter = tribeKey;
                     ApplyFiltersAndRefresh(0);
                 });
+            ApplyFantasyChipStyle(btn, 11);
             tribeButtons.Add(new ButtonHighlightPair
             {
                 key = tribeKey,
@@ -3511,14 +4258,16 @@ namespace MonsterCardGame.UI
 
         private void AddTierFilterButton(Transform parent, int tierNum, string label, Vector2 pos, Vector2 size)
         {
-            Color baseCol = new Color(0.12f, 0.16f, 0.24f, 0.96f);
+            Color baseCol = new Color(0.09f, 0.08f, 0.12f, 0.96f);
             var btn = GameBootstrapper.CreateBeveledButton(parent, $"BtnTier_{tierNum}", label,
-                baseCol, Color.white, pos, size, 10,
+                baseCol, new Color(0.94f, 0.88f, 0.74f), pos, size, 11,
                 () =>
                 {
+                    SoundManager.Instance?.PlayUiClick();
                     currentTierFilter = tierNum;
                     ApplyFiltersAndRefresh(0);
                 });
+            ApplyFantasyChipStyle(btn, 11);
             tierButtons.Add(new ButtonHighlightPair
             {
                 key = tierNum.ToString(),
@@ -3546,15 +4295,125 @@ namespace MonsterCardGame.UI
                 if (item.bg != null)
                 {
                     item.bg.color = active
-                        ? Color.Lerp(item.baseColor, new Color(0.28f, 0.62f, 0.98f, 1f), 0.55f)
+                        ? Color.Lerp(item.baseColor, new Color(0.56f, 0.42f, 0.16f, 1f), 0.65f)
                         : item.baseColor;
                 }
                 if (item.outline != null)
                 {
                     item.outline.effectColor = active
-                        ? new Color(1f, 0.88f, 0.42f, 1f)
-                        : new Color(0.32f, 0.40f, 0.54f, 0.75f);
+                        ? new Color(0.99f, 0.86f, 0.48f, 1f)
+                        : new Color(0.54f, 0.44f, 0.24f, 0.48f);
                 }
+            }
+        }
+
+        private class MainMenuBackdropFader : MonoBehaviour
+        {
+            private RawImage[] layers;
+            private CanvasGroup[] groups;
+            private float[] breathAges;
+            private float holdDuration = 10.0f;
+            private float fadeDuration = 4.5f;
+
+            private int currentIdx = 0;
+            private int nextIdx = 1;
+            private float timer = 0f;
+            private bool fading = false;
+
+            private void Awake()
+            {
+                QualitySettings.vSyncCount = 1;
+                Application.targetFrameRate = 60;
+            }
+
+            public void Initialize(RawImage[] slideLayers, CanvasGroup[] slideGroups, float holdSeconds = 10.0f, float fadeSeconds = 4.5f)
+            {
+                layers = slideLayers;
+                groups = slideGroups;
+                holdDuration = Mathf.Max(3f, holdSeconds);
+                fadeDuration = Mathf.Max(1.0f, fadeSeconds);
+                currentIdx = 0;
+                nextIdx = (layers != null && layers.Length > 1) ? 1 : 0;
+                timer = 0f;
+                fading = false;
+
+                if (layers != null)
+                {
+                    breathAges = new float[layers.Length];
+                    for (int i = 0; i < layers.Length; i++)
+                    {
+                        if (groups != null && i < groups.Length && groups[i] != null)
+                            groups[i].alpha = (i == 0) ? 1f : 0f;
+                        if (layers[i] != null)
+                            layers[i].uvRect = new Rect(0f, 0f, 1f, 1f);
+                    }
+                }
+            }
+
+            private void Update()
+            {
+                if (layers == null || groups == null || layers.Length < 2) return;
+                float dt = Mathf.Min(Time.unscaledDeltaTime, 0.033f);
+                timer += dt;
+
+                float totalSpan = holdDuration + fadeDuration * 2f;
+
+                breathAges[currentIdx] += dt;
+                ApplyUvZoom(currentIdx, totalSpan);
+
+                if (!fading)
+                {
+                    if (timer >= holdDuration)
+                    {
+                        fading = true;
+                        timer = 0f;
+                        nextIdx = (currentIdx + 1) % layers.Length;
+                        breathAges[nextIdx] = 0f;
+                        layers[nextIdx].uvRect = new Rect(0f, 0f, 1f, 1f);
+                        groups[nextIdx].alpha = (nextIdx < currentIdx) ? 1f : 0f;
+                    }
+                }
+                else
+                {
+                    breathAges[nextIdx] += dt;
+                    ApplyUvZoom(nextIdx, totalSpan);
+
+                    float t = Mathf.Clamp01(timer / fadeDuration);
+                    float smooth = t * t * t * (t * (t * 6f - 15f) + 10f);
+
+                    if (nextIdx > currentIdx)
+                    {
+                        groups[currentIdx].alpha = 1f;
+                        groups[nextIdx].alpha = smooth;
+                    }
+                    else
+                    {
+                        groups[nextIdx].alpha = 1f;
+                        groups[currentIdx].alpha = 1f - smooth;
+                    }
+
+                    if (t >= 1f)
+                    {
+                        groups[currentIdx].alpha = 0f;
+                        layers[currentIdx].uvRect = new Rect(0f, 0f, 1f, 1f);
+                        breathAges[currentIdx] = 0f;
+                        groups[nextIdx].alpha = 1f;
+                        currentIdx = nextIdx;
+                        fading = false;
+                        timer = 0f;
+                    }
+                }
+            }
+
+            private void ApplyUvZoom(int idx, float totalSpan)
+            {
+                if (layers[idx] == null) return;
+                float u = Mathf.Clamp01(breathAges[idx] / Mathf.Max(1f, totalSpan));
+                // Ultra-smooth bilinear GPU UV zoom (zero RectTransform layout rebuild!)
+                float ease = 0.5f - 0.5f * Mathf.Cos(u * Mathf.PI);
+                float inset = 0.018f * ease;
+                float span = 1f - 2f * inset;
+                layers[idx].uvRect = new Rect(inset, inset, span, span);
             }
         }
     }

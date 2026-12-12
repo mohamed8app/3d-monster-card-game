@@ -24,10 +24,31 @@ namespace MonsterCardGame.Core
         private V3MasterFighterBrain activeV3Brain = null;
         public bool IsV3MasterActive => useV3MasterBrain && activeV3Brain != null;
 
+        [Header("Arena Lab V3 — Turn Pacing")]
+        public float aiSkillActivationDelaySeconds = 1.05f;
+        public float aiSpellCastDelaySeconds = 0.85f;
+
+        [Header("Arena Lab V3 — Execution Diagnostics (P0-B2)")]
+        public int lastTurnExecutedActions { get; private set; } = 0;
+        public int lastTurnFailedExecutions { get; private set; } = 0;
+        public readonly List<string> lastTurnFailureMessages = new List<string>();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || P0B3_TEST_HOOKS
+        internal Func<int, string> testActionRejector = null;
+#endif
+
+        internal void RecordFailedMasterStep(int actionId, string reason)
+        {
+            lastTurnFailedExecutions++;
+            string msg = $"❌ [V3 Master Execution Rejected] Action #{actionId}: {(string.IsNullOrEmpty(reason) ? "Execution returned false" : reason)}";
+            lastTurnFailureMessages.Add(msg);
+            Debug.LogError(msg);
+            MonsterCardGame.UI.BattleUIManager.Instance?.LogCombatMessage(msg);
+        }
+
         [Header("Legacy V2 Neural Brain Fallback")]
         public bool useNeuralBrain = true;
-        public string activeModelId = "free_01";
-        public string activeModelDisplayName = "[Free] Free_01 (Vanguard)";
+        public string activeModelId = "style_pyro";
+        public string activeModelDisplayName = "[Style] Pyro";
         private V2NeuralBrain activeNeuralBrain = null;
 
         public void SetV3DifficultyTier(string tierKey)
@@ -143,39 +164,66 @@ namespace MonsterCardGame.Core
             var gm = GameManager.Instance;
             var ui = MonsterCardGame.UI.BattleUIManager.Instance;
             string tierLabel = activeV3Brain != null ? activeV3Brain.TierKey : "master_fighter_v3";
-            string modelLabel = $"V3 Grandmaster ({tierLabel})";
+            string modelLabel = $"V3 Apex Mythic ({tierLabel})";
 
             Debug.Log($"🏆 [{modelLabel}] thinking on Turn {currentTurn} (123 explicit actions)...");
             yield return new WaitForSeconds(0.42f);
 
             int maxSteps = 24;
-            var blockedThisTurn = new HashSet<int>();
+            int maxFailedRetries = 4;
+            int successfulSteps = 0;
+            int failedRetries = 0;
+            lastTurnExecutedActions = 0;
+            lastTurnFailedExecutions = 0;
+            lastTurnFailureMessages.Clear();
+            var rejectedThisTurn = new HashSet<int>();
 
-            for (int step = 0; step < maxSteps; step++)
+            while (successfulSteps < maxSteps)
             {
                 if (!aiPlayer.IsAlive || !humanPlayer.IsAlive || gm.currentPhase == GamePhase.GameOver)
                     yield break;
 
-                bool[] mask123 = V3MasterFighterBrain.BuildLegalActionMask123(aiPlayer, humanPlayer, gm);
-                foreach (int badAct in blockedThisTurn)
+                bool[] mask123 = V3MasterFighterBrain.BuildLegalActionMask123(aiPlayer, humanPlayer, gm, successfulSteps);
+                foreach (int badAct in rejectedThisTurn)
                 {
                     if (badAct > 0 && badAct < mask123.Length) mask123[badAct] = false;
                 }
 
                 int act = activeV3Brain.SelectAction(
                     aiPlayer, humanPlayer, mask123,
-                    out float valEst, out float lethalProb, out float confPct, step
+                    out float valEst, out float lethalProb, out float confPct, successfulSteps
                 );
                 V3MasterFighterBrain.DecodeActionV3(act, out int actType, out int a, out int b, out int c);
 
                 if (actType == 0)
                 {
-                    if (step == 0 && ui != null)
+                    if (successfulSteps == 0 && ui != null)
                         ui.LogCombatMessage($"🏆 [{modelLabel}] holds resources & enters Combat (Eval: {valEst:+0.00;-0.00} | Lethal: {lethalProb * 100f:0}% | {confPct:0}%).");
                     break;
                 }
 
                 bool executed = false;
+                string failReason = string.Empty;
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || P0B3_TEST_HOOKS
+                if (testActionRejector != null)
+                {
+                    string injectedFail = testActionRejector(act);
+                    if (!string.IsNullOrEmpty(injectedFail))
+                    {
+                        failReason = injectedFail;
+                        RecordFailedMasterStep(act, failReason);
+                        rejectedThisTurn.Add(act);
+                        failedRetries++;
+                        if (failedRetries >= maxFailedRetries)
+                        {
+                            Debug.LogError($"❌ [{modelLabel}] reached maxFailedRetries ({maxFailedRetries}) — ending Action Phase cleanly.");
+                            break;
+                        }
+                        continue;
+                    }
+                }
+#endif
 
                 // 1..7: Sacrifice hand[a]
                 if (actType == 1)
@@ -196,7 +244,9 @@ namespace MonsterCardGame.Core
                             }
                             yield return new WaitForSeconds(0.32f);
                         }
+                        else failReason = $"SacrificeCard rejected [{sacCard.name}]";
                     }
+                    else failReason = $"Sacrifice precondition failed at hand index {h}";
                 }
                 // 8..49: Play hand[a] at explicit slot b
                 else if (actType == 2)
@@ -227,7 +277,9 @@ namespace MonsterCardGame.Core
                                     }
                                     yield return new WaitForSeconds(0.28f);
                                 }
+                                else failReason = $"SummonMonster failed for [{card.name}] at slot {slot}";
                             }
+                            else failReason = $"Monster slot {slot} occupied or invalid";
                         }
                         else if (card.cardType == CardType.Environment)
                         {
@@ -242,6 +294,7 @@ namespace MonsterCardGame.Core
                                 }
                                 yield return new WaitForSeconds(0.32f);
                             }
+                            else failReason = $"PlayEnvironmentCard rejected [{card.name}]";
                         }
                         else if (card.cardType == CardType.Leader)
                         {
@@ -263,22 +316,22 @@ namespace MonsterCardGame.Core
                                 if (ui != null) ui.UpdateUI();
                                 yield return new WaitForSeconds(0.34f);
                             }
+                            else failReason = $"PlayCovenantCard rejected [{card.name}]";
                         }
                         else if (card.cardType == CardType.Spell)
                         {
                             SpellDatabase.NormalizeSpellMetadata(card);
                             int ts = V3MasterFighterBrain.GetTargetSideCodeForSpell(card);
                             SpellTargetMode tmode = SpellDatabase.GetResolvedTargetMode(card);
-                            int priSlot = slot;
+                            int priSlot = ts == 0 ? -1 : slot;
                             int secSlot = -1;
                             bool priIsAlly = (ts == 1) || (ts == 0 && tmode == SpellTargetMode.Ally);
-                            if (ts == 0 && (tmode == SpellTargetMode.Any || tmode == SpellTargetMode.AllyToEmptySlot || tmode == SpellTargetMode.Global))
+                            if (ts == 0 && (tmode == SpellTargetMode.Any || tmode == SpellTargetMode.AllyToEmptySlot))
                             {
                                 PickTargetsForSpell(card, out priSlot, out secSlot, out priIsAlly);
                             }
                             else if (tmode == SpellTargetMode.AllyToEmptySlot)
                             {
-                                // Keep V3's chosen ally slot as priSlot and find best empty ally slot for secSlot
                                 for (int s2 = 0; s2 < 6; s2++)
                                 {
                                     if (aiPlayer.slots != null && s2 < aiPlayer.slots.Length && aiPlayer.slots[s2] != null && !aiPlayer.slots[s2].IsOccupied)
@@ -298,10 +351,12 @@ namespace MonsterCardGame.Core
                                     ui.LogCombatMessage($"🏆 [{modelLabel}] cast [{card.name}]{tgtNote} ({confPct:0}%).", card);
                                     ui.UpdateUI();
                                 }
-                                yield return new WaitForSeconds(0.32f);
+                                yield return new WaitForSeconds(aiSpellCastDelaySeconds);
                             }
+                            else failReason = $"CastSpell rejected [{card.name}] (targetSlot={priSlot})";
                         }
                     }
+                    else failReason = $"Invalid hand index {h}";
                 }
                 // 50..121: Active skill (casterSlot=a, skillIdx=b) targeting explicit slot c
                 else if (actType == 3 && CombatSystem.Instance != null)
@@ -320,7 +375,7 @@ namespace MonsterCardGame.Core
                             : 0;
                         int targetSlot = (tSide == 1 || tSide == 2)
                             ? explicitTarget
-                            : CombatSystem.Instance.ChooseSmartSkillTargetSlot(actText, casterSlot, m, aiPlayer, humanPlayer, aiPlayer.freeSkillBonus);
+                            : -1;
 
                         if (CombatSystem.Instance.ActivateMonsterAbility(aiPlayer, humanPlayer, casterSlot, skillIdx, targetSlot, out string msg))
                         {
@@ -336,14 +391,16 @@ namespace MonsterCardGame.Core
                                 gm.CheckGameOver();
                                 yield break;
                             }
-                            yield return new WaitForSeconds(0.65f);
+                            yield return new WaitForSeconds(aiSkillActivationDelaySeconds);
                         }
+                        else failReason = msg;
                     }
+                    else failReason = $"Monster or skill unavailable at slot {casterSlot}, skill {skillIdx}";
                 }
                 // 122: Aether Well Extra Draw (2 Mana -> +1 Card)
                 else if (actType == 4)
                 {
-                    if (aiPlayer.TryAetherDraw(out _))
+                    if (aiPlayer.TryAetherDraw(out string aeReason))
                     {
                         executed = true;
                         MonsterCardGame.Audio.SoundManager.Instance?.PlayCardDraw();
@@ -354,15 +411,24 @@ namespace MonsterCardGame.Core
                         }
                         yield return new WaitForSeconds(0.30f);
                     }
+                    else failReason = aeReason;
                 }
 
-                if (!executed)
+                if (executed)
                 {
-                    blockedThisTurn.Add(act);
+                    successfulSteps++;
+                    lastTurnExecutedActions = successfulSteps;
                 }
                 else
                 {
-                    blockedThisTurn.Clear();
+                    RecordFailedMasterStep(act, failReason);
+                    rejectedThisTurn.Add(act);
+                    failedRetries++;
+                    if (failedRetries >= maxFailedRetries)
+                    {
+                        Debug.LogError($"❌ [{modelLabel}] reached maxFailedRetries ({maxFailedRetries}) — ending Action Phase cleanly.");
+                        break;
+                    }
                 }
             }
 

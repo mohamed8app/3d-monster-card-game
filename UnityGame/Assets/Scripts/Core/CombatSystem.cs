@@ -323,30 +323,10 @@ namespace MonsterCardGame.Core
 
             V2CardMechanicsEngine.ApplyCovenantPreTurnCleanse(player);
 
-            bool hasNatAlly = false, hasEleAlly = false, hasLgtAlly = false;
-            for (int i = 0; i < 6; i++)
-            {
-                var s = player.slots[i];
-                if (s == null || !s.IsOccupied || !s.currentMonster.IsAlive) continue;
-                string el = s.currentMonster.data.element;
-                if (el == "Nature") hasNatAlly = true;
-                else if (el == "Electric") hasEleAlly = true;
-                else if (el == "Light") hasLgtAlly = true;
-            }
-
-            if (IsEnvElement(activeEnv, "Electric") && hasEleAlly)
-            {
-                player.currentMana += (lvlIdx == 2 ? 2 : 1);
-            }
-            else if (IsEnvElement(activeEnv, "Nature") && hasNatAlly)
-            {
-                player.HealLeader(new[] { 6, 10, 14 }[lvlIdx], opponent);
-            }
-            else if (IsEnvElement(activeEnv, "Light") && hasLgtAlly)
-            {
-                // V2 Constitution: ZERO Shields — Light Arena heals Commander +7/+12/+16 HP
-                player.HealLeader(new[] { 7, 12, 16 }[lvlIdx], opponent);
-            }
+            // Pure-Positive Environment Start-of-Turn Rule:
+            // ONLY Nature Arena grants +3/+6/+10 permanent DEF growth at start of owner's turn to alive Nature monsters ONLY!
+            bool natureArenaActive = IsEnvElement(activeEnv, "Nature");
+            int natureGrowth = natureArenaActive ? new[] { 3, 6, 10 }[lvlIdx] : 0;
 
             for (int slot = 0; slot < 6; slot++)
             {
@@ -354,45 +334,17 @@ namespace MonsterCardGame.Core
                 if (pSlot == null || !pSlot.IsOccupied) continue;
                 var m = pSlot.currentMonster;
 
-                if (IsEnvElement(activeEnv, "Water") && m.data.element == "Water")
+                if (natureArenaActive && m.IsAlive && m.data != null &&
+                    EnvironmentCardData.AreSameElement(m.data.element, "Nature"))
                 {
-                    m.burnDmg = 0;
-                    m.poisonDmg = 0;
-                    m.bleedDmg = 0;
-                    m.weakenedTurns = 0;
-                    m.HealDefense(new[] { 3, 5, 8 }[lvlIdx]);
-                }
-                else if (IsEnvElement(activeEnv, "Nature"))
-                {
-                    if (m.data.element == "Nature")
+                    m.baseDef += natureGrowth;
+                    m.currentDef += natureGrowth;
+                    int covCap = V2CardMechanicsEngine.GetUnitCovenantDefCap(m);
+                    if (covCap > 0)
                     {
-                        m.ApplyPermBuff(0, new[] { 1, 2, 3 }[lvlIdx]);
+                        m.baseDef = Mathf.Min(m.baseDef, covCap);
+                        m.currentDef = Mathf.Min(m.currentDef, covCap);
                     }
-                    else if (m.currentDef > 1)
-                    {
-                        int loss = Mathf.Min(new[] { 1, 2, 3 }[lvlIdx], m.currentDef - 1);
-                        m.currentDef -= loss;
-                        m.baseDef = Mathf.Max(m.currentDef, m.baseDef - loss);
-                    }
-                }
-                else if (IsEnvElement(activeEnv, "Light") && m.data.element == "Light")
-                {
-                    m.poisonDmg = 0;
-                    m.burnDmg = 0;
-                    m.bleedDmg = 0;
-                    m.weakenedTurns = 0;
-                    m.HealDefense(new[] { 3, 5, 8 }[lvlIdx]);
-                }
-                else if (IsEnvElement(activeEnv, "Fire") && m.data.element != "Fire")
-                {
-                    // Fire Arena Scorch on Foreign units (1/2/3 dmg)
-                    m.currentDef -= new[] { 1, 2, 3 }[lvlIdx];
-                }
-                else if (IsEnvElement(activeEnv, "Desert") && m.data.element != "Desert")
-                {
-                    // Desert Arena Sandstorm on Foreign units (2/3/4 dmg + 1/1/2 Bleed)
-                    m.currentDef -= new[] { 2, 3, 4 }[lvlIdx];
-                    if (m.currentDef > 0) m.bleedDmg += new[] { 1, 1, 2 }[lvlIdx];
                 }
 
                 if (m.statusImmune)
@@ -436,9 +388,15 @@ namespace MonsterCardGame.Core
                     m.currentDef -= m.shiftingCurseDmg;
                 }
 
-                // Spy Parasite planted on board deals start-of-turn damage (& Poison) to adjacent allies
+                // Spy Infiltrator planted on board deals start-of-turn sabotage damage & diversified effect to adjacent allies
                 if (m.spyParasiteDmg > 0 && player.slots != null)
                 {
+                    string sfx = string.IsNullOrEmpty(m.spyParasiteEffect)
+                        ? (m.spyParasitePoison ? "poison" : "none")
+                        : m.spyParasiteEffect.ToLowerInvariant();
+                    MonsterInstance freezePick = null;
+                    int freezeBestAtk = -1;
+
                     foreach (int adj in new[] { slot - 1, slot + 1 })
                     {
                         if (adj < 0 || adj >= player.slots.Length) continue;
@@ -446,15 +404,47 @@ namespace MonsterCardGame.Core
                         if (adjSlot == null || !adjSlot.IsOccupied || adjSlot.currentMonster == null || !adjSlot.currentMonster.IsAlive) continue;
                         var adjM = adjSlot.currentMonster;
                         if (adjM.spyParasiteDmg > 0) continue;
+
                         adjM.currentDef -= m.spyParasiteDmg;
-                        if (m.spyParasitePoison && !adjM.statusImmune && adjM.HasPassiveSubstr("Immunity to Poison") == null)
+
+                        if (adjM.IsAlive && !adjM.statusImmune)
                         {
-                            adjM.poisonDmg += Mathf.Max(2, m.spyParasiteDmg);
+                            if (sfx == "poison" && adjM.HasPassiveSubstr("Immunity to Poison") == null)
+                            {
+                                adjM.poisonDmg += Mathf.Max(2, (m.spyParasiteDmg / 2) + 1);
+                            }
+                            else if (sfx == "burn" && adjM.HasPassiveSubstr("Immunity to Fire") == null && adjM.HasPassiveSubstr("Immunity to Burn") == null)
+                            {
+                                adjM.burnDmg += Mathf.Max(2, m.spyParasiteDmg / 2);
+                            }
+                            else if (sfx == "bleed")
+                            {
+                                adjM.bleedDmg += Mathf.Max(2, m.spyParasiteDmg / 2);
+                            }
+                            else if (sfx == "weaken")
+                            {
+                                adjM.bonusAtk = Mathf.Max(-adjM.baseAtk + 1, adjM.bonusAtk - 2);
+                            }
+                            else if (sfx == "freeze" && adjM.frozenTurns <= 0 && adjM.HasPassiveSubstr("Immunity to Ice") == null)
+                            {
+                                int effA = Mathf.Max(0, adjM.baseAtk + adjM.bonusAtk);
+                                if (effA > freezeBestAtk)
+                                {
+                                    freezeBestAtk = effA;
+                                    freezePick = adjM;
+                                }
+                            }
                         }
+
                         if (!adjM.IsAlive && !TrySalvationSave(player, adj, adjM))
                         {
                             HandleMonsterDeath(player, opponent, adj, adjM, m);
                         }
+                    }
+
+                    if (sfx == "freeze" && freezePick != null && freezePick.IsAlive)
+                    {
+                        freezePick.frozenTurns = Mathf.Max(freezePick.frozenTurns, 1);
                     }
                 }
 
@@ -646,13 +636,57 @@ namespace MonsterCardGame.Core
             if (TrySalvationSave(owner, slot, deadM)) return false;
 
             BattleUIManager.Instance?.PlayMonsterDeathEffect(owner, slot, deadM);
-            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardDeath();
+            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardDeath(deadM.data != null && deadM.data.is_barrier);
 
             if (slot >= 0 && slot < 6 && owner.slots[slot] != null && owner.slots[slot].currentMonster == deadM)
             {
+                // V4.2 HS-20A: Fire self_died_hs BEFORE ClearSlot so deadM.currentSlot is preserved for lane-lock!
+                if (deadM.hiddenStanceMode == 1 && deadM.hiddenStanceId == 20 && killerOwner != null && killerOwner != owner)
+                {
+                    V2CardMechanicsEngine.TryTriggerHiddenStances(owner, killerOwner, "self_died_hs", deadUnit: deadM);
+                }
                 owner.slots[slot].ClearSlot();
+                if (deadM.freezeLockSlot && owner.laneLockedTurns != null && slot < owner.laneLockedTurns.Length)
+                {
+                    owner.laneLockedTurns[slot] = Mathf.Max(owner.laneLockedTurns[slot], 1);
+                }
             }
-            if (deadM.data != null && deadM.data.id < 9000)
+            // V4.2 Mythic Evolution Passive: kill_chain_explode
+            if (killerM != null && killerM.IsAlive && killerM.silencedTurns <= 0 && killerM.killChainDmg > 0 && killerOwner != null && killerOwner != owner)
+            {
+                int kcDmg = killerM.killChainDmg;
+                owner.TakeLeaderDamage(kcDmg);
+                if (owner.slots != null)
+                {
+                    foreach (int adj in new[] { slot - 1, slot + 1 })
+                    {
+                        if (adj >= 0 && adj < 6 && owner.slots[adj] != null && owner.slots[adj].IsOccupied &&
+                            owner.slots[adj].currentMonster != null && owner.slots[adj].currentMonster.IsAlive)
+                        {
+                            var adjM = owner.slots[adj].currentMonster;
+                            adjM.TakeDamage(kcDmg);
+                            if (!adjM.IsAlive) HandleMonsterDeath(owner, killerOwner, adj, adjM, killerM);
+                        }
+                    }
+                }
+            }
+            // V4.2 Hidden Stance death hooks: HS-06A/10A (ally_died), HS-10B (enemy_died)
+            if (GameManager.Instance != null && owner != null)
+            {
+                var oppDeath = (owner == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer;
+                bool isOwnersTurn = (owner == GameManager.Instance.humanPlayer && GameManager.Instance.isPlayerTurn) ||
+                                    (owner == GameManager.Instance.aiPlayer && !GameManager.Instance.isPlayerTurn);
+                if (!isOwnersTurn && oppDeath != null)
+                {
+                    owner.hsAllyDiedOppTurn = true;
+                    V2CardMechanicsEngine.TryTriggerHiddenStances(owner, oppDeath, "ally_died", deadUnit: deadM);
+                }
+                else if (isOwnersTurn && oppDeath != null)
+                {
+                    V2CardMechanicsEngine.TryTriggerHiddenStances(oppDeath, owner, "enemy_died", deadUnit: deadM);
+                }
+            }
+            if (deadM.data != null && deadM.data.id < 9000 && !deadM.isSummonedSpawn)
             {
                 owner.graveyard.Add(deadM.data);
                 owner.RecordMonsterDeath(deadM.data.id, GameManager.Instance != null ? GameManager.Instance.currentTurn : 1);
@@ -694,7 +728,7 @@ namespace MonsterCardGame.Core
 
             if (deadM.silencedTurns <= 0)
             {
-                V2CardMechanicsEngine.ApplyV2LastBreath(owner, killerOwner, deadM);
+                V2CardMechanicsEngine.ApplyV2LastBreath(owner, killerOwner, deadM, slot);
                 foreach (var p in deadM.passives)
                 {
                     if (p.Contains("Shadow Chitin"))
@@ -805,31 +839,29 @@ namespace MonsterCardGame.Core
                 }
             }
 
-            var activeEnv = GameManager.Instance != null ? GameManager.Instance.activeEnvironment : null;
-            int envLvlIdx = activeEnv != null ? Mathf.Clamp(activeEnv.level - 1, 0, 2) : 0;
-            int darkBonus = new[] { 2, 3, 4 }[envLvlIdx];
-            bool darkActive = IsEnvElement(activeEnv, "Dark");
-
             foreach (var pair in new[] { (owner, killerOwner), (killerOwner, owner) })
             {
                 var poss = pair.Item1;
                 var enemy = pair.Item2;
-                int darkCount = 0;
                 foreach (var s in GetAliveSlots(poss))
                 {
                     if (s.currentMonster.HasPassiveSubstr("Nightmare Harvest") != null)
                         enemy.TakeLeaderDamage(4);
-                    if (darkActive && s.currentMonster.data.element == "Dark")
-                    {
-                        s.currentMonster.bonusAtk += darkBonus;
-                        darkCount++;
-                    }
                 }
-                if (darkActive && darkCount > 0)
-                    enemy.TakeLeaderDamage(darkBonus);
             }
 
             CommanderSpiritEffects.OnMonsterDied(owner, killerOwner, deadM, killerM);
+            // V2.8 Evolving death & kill triggers (#1474 ally_deaths, #1488 enemy_deaths, #1479 self_kills)
+            if (killerM != null && killerM.IsAlive && killerOwner != null && killerOwner != owner && killerM.isEvolving)
+            {
+                V2CardMechanicsEngine.AdvanceEvolution(killerOwner, owner, killerM, "self_kills", 1);
+            }
+            if (deadM.spyParasiteDmg <= 0)
+            {
+                V2CardMechanicsEngine.AdvanceBoardEvolution(owner, killerOwner, "ally_deaths", 1, exclude: deadM);
+                if (killerOwner != null && killerOwner != owner)
+                    V2CardMechanicsEngine.AdvanceBoardEvolution(killerOwner, owner, "enemy_deaths", 1);
+            }
             return true;
         }
 
@@ -1003,6 +1035,8 @@ namespace MonsterCardGame.Core
                 {
                     if (!bypassStealth && s.currentMonster.IsStealthed)
                         continue;
+                    if (s.currentMonster.IsAbilityImmune)
+                        continue;
                     result.Add(s);
                 }
             }
@@ -1012,6 +1046,8 @@ namespace MonsterCardGame.Core
         public static string GetShortSkillName(string act)
         {
             if (string.IsNullOrEmpty(act)) return "Special Ability";
+            if (act.StartsWith("[Hidden Stance A]", StringComparison.OrdinalIgnoreCase)) return "Stance A";
+            if (act.StartsWith("[Hidden Stance B]", StringComparison.OrdinalIgnoreCase)) return "Stance B";
             int colon = act.IndexOf(':');
             if (colon > 0) return act.Substring(0, colon).Trim();
             int paren = act.IndexOf('(');
@@ -1028,11 +1064,6 @@ namespace MonsterCardGame.Core
                     pen = Mathf.Max(pen, 1f);
                 if (srcM.HasPassiveSubstr("Aerial Pierce") != null)
                     pen = Mathf.Max(pen, 0.40f);
-                if (IsEnvElement(activeEnv, "Air") && srcM.data != null && srcM.data.element == "Air")
-                {
-                    int li = Mathf.Clamp(activeEnv.level - 1, 0, 2);
-                    pen = Mathf.Max(pen, new[] { 0.25f, 0.35f, 0.50f }[li]);
-                }
             }
             return Mathf.Min(1f, pen);
         }
@@ -1080,17 +1111,14 @@ namespace MonsterCardGame.Core
                 }
             }
 
-            if (activeEnv != null)
+            // Pure-Positive Environment Damage Reduction:
+            // Water Arena: -2 / -4 / -7 incoming non-DoT damage reduction for Water monsters ONLY (min 1; applies to combat, spells, and active skills!)
+            if (activeEnv != null && IsEnvElement(activeEnv, "Water") &&
+                EnvironmentCardData.AreSameElement(targetElem, "Water") && dmg > 0)
             {
-                float defArmor = activeEnv.GetDefenseArmor(targetElem);
-                if (defArmor > 0f && !ignoreImmunity)
-                {
-                    float effArmor = defArmor * (1f - pen);
-                    dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * (1f - effArmor)));
-                }
-                float oppVuln = activeEnv.GetEnemyVulnerability(targetElem);
-                if (oppVuln > 0f)
-                    dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * (1f + oppVuln)));
+                int wIdx = Mathf.Clamp(activeEnv.level - 1, 0, 2);
+                int wRed = new[] { 2, 4, 7 }[wIdx];
+                dmg = Mathf.Max(1, dmg - wRed);
             }
 
             if (!ignoreImmunity && pen < 1f)
@@ -1126,6 +1154,25 @@ namespace MonsterCardGame.Core
         {
             if (targetM == null || !targetM.IsAlive) return;
 
+            // V2.6 Guard Link redirect: allied guardian absorbs incoming non-DoT skill/spell damage
+            if (opponent != null && opponent.slots != null && targetSlot >= 0 && targetSlot < 6)
+            {
+                foreach (var gs in opponent.slots)
+                {
+                    if (gs != null && gs.IsOccupied && gs.currentMonster != null && gs.currentMonster != targetM &&
+                        gs.currentMonster.IsAlive && gs.currentMonster.guardLinkSlot == targetSlot)
+                    {
+                        targetM = gs.currentMonster;
+                        targetSlot = gs.slotIndex;
+                        break;
+                    }
+                }
+            }
+            if (targetM.vulnerableTurns > 0 && dmg > 0)
+            {
+                dmg += Mathf.Max(1, dmg / 2);
+            }
+
             bool targetIsHuman = GameManager.Instance != null && (opponent == GameManager.Instance.humanPlayer);
 
             if (targetM.bubbleShield && !ignoreImmunity)
@@ -1155,12 +1202,16 @@ namespace MonsterCardGame.Core
                     BattleUIManager.Instance.SpawnDamageNumber(sv.transform.position, appliedDmg, false);
                 }
                 if (MonsterCardGame.Audio.SoundManager.Instance != null)
-                    MonsterCardGame.Audio.SoundManager.Instance.PlayCardHit();
+                    MonsterCardGame.Audio.SoundManager.Instance.PlaySkillHit();
             }
 
             if (!targetM.IsAlive)
             {
                 HandleMonsterDeath(opponent, player, targetSlot, targetM, sourceM);
+            }
+            else if (appliedDmg > 0)
+            {
+                V2CardMechanicsEngine.TryTriggerHydraSplit(opponent, player, targetM);
             }
         }
 
@@ -1177,6 +1228,12 @@ namespace MonsterCardGame.Core
                 case "sac_ally_aether":
                 case "reposition_ally":
                 case "ally_atk_to_def":
+                case "swap_ally_lanes":
+                case "grant_ability_ward":
+                case "trigger_ally_lb":
+                case "heal_to_damage":
+                case "guard_link_ally":
+                case "copy_ally_to_hand":
                     return AbilityTargetMode.SingleAlly;
                 case "dmg_single":
                 case "cleave_enemy":
@@ -1188,6 +1245,23 @@ namespace MonsterCardGame.Core
                 case "flip_enemy_stats":
                 case "mirror_enemy_exact":
                 case "betray_commander":
+                case "execute_wounded":
+                case "def_crush_strike":
+                case "siphon_stat_strike":
+                case "pierce_column_shot":
+                case "strip_passives_1t":
+                case "curse_vulnerable":
+                case "steal_buffs_enemy":
+                case "swap_atk_with_enemy":
+                case "poison_spread":
+                case "freeze_lane_lock":
+                case "mirror_aether_strike":
+                case "polymorph_weak_1t":
+                case "copy_enemy_to_hand":
+                case "molt_venom_strike":
+                case "wounded_hunter_leap":
+                case "steal_atk_to_def":
+                case "mana_spent_lance":
                     return AbilityTargetMode.SingleEnemy;
                 default:
                     return AbilityTargetMode.None;
@@ -1207,7 +1281,7 @@ namespace MonsterCardGame.Core
         public static bool IsTokenMonster(MonsterInstance m)
         {
             if (m == null || m.data == null) return false;
-            return m.data.id <= 0 || m.data.id >= 9000 || (!string.IsNullOrEmpty(m.data.name) && m.data.name.Contains("Token"));
+            return m.isSummonedSpawn || m.data.id <= 0 || m.data.id >= 9000 || (!string.IsNullOrEmpty(m.data.name) && m.data.name.Contains("Token"));
         }
 
         public static bool HasEmptyBoardSlot(PlayerState p)
@@ -1255,6 +1329,8 @@ namespace MonsterCardGame.Core
                     case "reposition_ally":
                     case "ally_atk_to_def":
                     case "recall_ally":
+                    case "swap_ally_lanes":
+                    case "guard_link_ally":
                         return true;
                 }
             }
@@ -1293,14 +1369,19 @@ namespace MonsterCardGame.Core
             var v2op = V2CardMechanicsEngine.GetV2ActiveOp(caster, skillIndex);
             if (v2op != null)
             {
-                if (v2op.kind == "reposition_ally" && candidate.IsLocked)
+                if ((v2op.kind == "reposition_ally" || v2op.kind == "swap_ally_lanes") && candidate.IsLocked)
                 {
                     rejectReason = $"[{candidate.data?.name}] is Locked/Rooted and cannot be moved!";
                     return false;
                 }
-                if (v2op.kind == "ally_atk_to_def" && (candidate.IsBarrier || candidate.IsAllAttack || (candidate.baseAtk + candidate.bonusAtk) <= 0))
+                if (v2op.kind == "ally_atk_to_def" && (candidate.IsBarrier || candidate.IsAtkLocked || (candidate.baseAtk + candidate.bonusAtk) <= 0))
                 {
                     rejectReason = $"[{candidate.data?.name}] cannot convert ATK into DEF!";
+                    return false;
+                }
+                if ((v2op.kind == "grant_double_strike" || v2op.kind == "double_skill_1t") && candidate.IsBarrier)
+                {
+                    rejectReason = $"[{candidate.data?.name}] is a Barrier and cannot receive combat skill/strike buffs!";
                     return false;
                 }
             }
@@ -1328,6 +1409,18 @@ namespace MonsterCardGame.Core
                 case "flip_enemy_stats":
                 case "mirror_enemy_exact":
                 case "betray_commander":
+                case "execute_wounded":
+                case "def_crush_strike":
+                case "siphon_stat_strike":
+                case "strip_passives_1t":
+                case "curse_vulnerable":
+                case "steal_buffs_enemy":
+                case "swap_atk_with_enemy":
+                case "poison_spread":
+                case "freeze_lane_lock":
+                case "polymorph_weak_1t":
+                case "push_swap_enemies":
+                case "silence_all_enemies_1t":
                     return true;
                 default:
                     return false;
@@ -1347,7 +1440,14 @@ namespace MonsterCardGame.Core
                 int resolvedIdx = skillIndex;
                 if (resolvedIdx < 0 && myM.actives != null) resolvedIdx = myM.actives.IndexOf(act);
                 var v2op = V2CardMechanicsEngine.GetV2ActiveOp(myM, resolvedIdx);
-                if (v2op != null) baseSkillCost = Mathf.Max(0, v2op.cost);
+                if (v2op != null)
+                {
+                    if (v2op.kind == "arm_stance_a" || v2op.kind == "arm_stance_b")
+                    {
+                        return (!myM.hiddenStanceArmedOnce && v2op.cost == 0) ? 0 : Mathf.Max(1, v2op.cost);
+                    }
+                    baseSkillCost = Mathf.Max(0, v2op.cost);
+                }
             }
             if (baseSkillCost < 0)
             {
@@ -1369,7 +1469,6 @@ namespace MonsterCardGame.Core
 
             var oppSlot = (opponent != null && slotIndex >= 0 && slotIndex < 6) ? opponent.slots[slotIndex] : null;
             var oppM = (oppSlot != null && oppSlot.IsOccupied) ? oppSlot.currentMonster : null;
-            var activeEnv = GameManager.Instance != null ? GameManager.Instance.activeEnvironment : null;
 
             int extraCost = (oppM != null && oppM.HasPassiveSubstr("Frost Aura") != null) ? 1 : 0;
             int covDisc = 0;
@@ -1378,20 +1477,11 @@ namespace MonsterCardGame.Core
                 var cov = V2CardMechanicsEngine.GetCovenantOps(player.activeCovenant);
                 if (cov != null) covDisc = cov.rew_skill_disc;
             }
-            int envDisc = 0;
-            if (activeEnv != null && IsEnvElement(activeEnv, "Electric") && myM != null && myM.data != null)
-            {
-                int stepE = activeEnv.level >= 3 ? 2 : 1;
-                if (EnvironmentCardData.AreSameElement(myM.data.element, "Electric"))
-                    envDisc = stepE;
-                else
-                    extraCost += stepE; // Static Jam: +1/+1/+2 Mana tax on Foreign units' actives!
-            }
+            // Pure-Positive Environment Rule: Electric Arena discounts Electric Monster summon cost in hand ONLY (not active skills, ZERO foreign tax!)
             int discount = ((player != null && player.freeSkillBonus > 0) ? 1 : 0)
                 + (player != null ? player.turnSkillCostDiscount : 0)
                 + CommanderSpiritEffects.GetSkillManaDiscount(player, myM)
                 + covDisc
-                + envDisc
                 + ((myM != null && myM.HasPassiveSubstr("Runic Conduit") != null) ? 1 : 0);
             return Mathf.Max(0, baseSkillCost + extraCost - discount);
         }
@@ -1511,6 +1601,15 @@ namespace MonsterCardGame.Core
                 return AbilityReadyState.Frozen;
             }
 
+            if (v2op != null && (v2op.kind == "arm_stance_a" || v2op.kind == "arm_stance_b"))
+            {
+                if (m.skillsUsedThisTurn >= 1)
+                {
+                    reason = $"🔒 [{m.DisplayName}] already locked its Hidden Stance this turn. You can choose again next turn.";
+                    return AbilityReadyState.AlreadyUsed;
+                }
+            }
+
             if (m.IsActiveSkillUsed(skillIndex, owner))
             {
                 reason = $"✓ [{m.data.name}] already used [{shortName}] this turn.";
@@ -1612,7 +1711,7 @@ namespace MonsterCardGame.Core
                 else if (vk == "def_to_atk")
                 {
                     int req = v2op.v1 > 0 ? v2op.v1 : 4;
-                    if (m.IsBarrier || m.IsAllAttack || m.currentDef <= req + 1 || m.bonusAtk >= MonsterInstance.MaxPermBonusAtk)
+                    if (m.IsBarrier || m.IsAtkLocked || m.currentDef <= req + 1 || m.bonusAtk >= MonsterInstance.MaxPermBonusAtk)
                     {
                         reason = $"⚠️ [{shortName}] cannot convert more DEF into ATK right now!";
                         return AbilityReadyState.NoValidTarget;
@@ -1629,7 +1728,7 @@ namespace MonsterCardGame.Core
                             break;
                         }
                     }
-                    if (m.IsBarrier || m.IsAllAttack || !hasPosAlly)
+                    if (m.IsBarrier || m.IsAtkLocked || !hasPosAlly)
                     {
                         reason = $"⚠️ [{shortName}] requires another attacking ally with positive ATK!";
                         return AbilityReadyState.NoValidTarget;
@@ -1658,7 +1757,7 @@ namespace MonsterCardGame.Core
                     foreach (var es in GetTargetableEnemySlots(opponent, act))
                     {
                         var em = es.currentMonster;
-                        if (!em.IsBarrier && !em.IsAllAttack && !V2CardMechanicsEngine.UnitHasPassiveKind(em, "spell_immune"))
+                        if (!em.IsBarrier && !em.IsAtkLocked && !V2CardMechanicsEngine.UnitHasPassiveKind(em, "spell_immune"))
                         {
                             hasFlipEnemy = true;
                             break;
@@ -1703,15 +1802,42 @@ namespace MonsterCardGame.Core
                 }
                 else if (vk == "mind_control_temp")
                 {
-                    if (!hasEmptySlot || GetTargetableEnemySlots(opponent, act).Count == 0)
+                    int mcCap = v2op.cap > 0 ? v2op.cap : 99;
+                    bool hasMcEnemy = false;
+                    foreach (var es in GetTargetableEnemySlots(opponent, act))
+                    {
+                        var em = es.currentMonster;
+                        if (em != null && (mcCap >= 99 || em.data == null || em.data.cost <= mcCap)) { hasMcEnemy = true; break; }
+                    }
+                    if (!hasEmptySlot || !hasMcEnemy)
                     {
                         reason = !hasEmptySlot
                             ? $"🚫 Board is full — [{shortName}] needs an empty slot!"
-                            : $"🎯 [{shortName}] needs a valid enemy monster!";
+                            : $"🎯 [{shortName}] needs an eligible enemy monster (Cost <= {mcCap})!";
                         return AbilityReadyState.NoValidTarget;
                     }
                 }
-                else if (vk == "cleave_enemy" || vk == "aoe_enemy" || vk == "pull_hook" || vk == "recall_enemy" || vk == "devour_3")
+                else if (vk == "devour_3")
+                {
+                    int devCap = v2op.max_cost > 0 ? v2op.max_cost : 3;
+                    bool hasDevourEnemy = false;
+                    foreach (var es in GetTargetableEnemySlots(opponent, act))
+                    {
+                        var em = es.currentMonster;
+                        if (em != null && em.data != null && em.data.cost <= devCap) { hasDevourEnemy = true; break; }
+                    }
+                    if (!hasDevourEnemy)
+                    {
+                        reason = $"🎯 [{shortName}] needs an enemy monster with Cost <= {devCap}!";
+                        return AbilityReadyState.NoValidTarget;
+                    }
+                }
+                else if (vk == "recall_ally" && GetAliveSlots(owner).Count <= 1)
+                {
+                    reason = $"⚠️ [{shortName}] requires at least 1 other allied monster to recall!";
+                    return AbilityReadyState.NoValidTarget;
+                }
+                else if (vk == "cleave_enemy" || vk == "aoe_enemy" || vk == "pull_hook" || vk == "recall_enemy")
                 {
                     int cnt = vk == "aoe_enemy" ? GetAliveSlots(opponent).Count : GetTargetableEnemySlots(opponent, act).Count;
                     if (cnt == 0)
@@ -1730,11 +1856,122 @@ namespace MonsterCardGame.Core
                     reason = $"🚫 Aether is already at Covenant cap!";
                     return AbilityReadyState.NoValidTarget;
                 }
+                else if (vk == "swap_atk_with_enemy")
+                {
+                    bool hasSwapEnemy = false;
+                    foreach (var es in GetTargetableEnemySlots(opponent, act))
+                    {
+                        var em = es.currentMonster;
+                        if (!em.IsBarrier && !em.IsAtkLocked) { hasSwapEnemy = true; break; }
+                    }
+                    if (m.IsBarrier || m.IsAtkLocked || !hasSwapEnemy)
+                    {
+                        reason = $"🎯 [{shortName}] needs an eligible enemy combat monster to swap ATK with!";
+                        return AbilityReadyState.NoValidTarget;
+                    }
+                }
+                else if (vk == "polymorph_weak_1t")
+                {
+                    int pmCap = v2op.cap > 0 ? v2op.cap : 6;
+                    bool hasPmEnemy = false;
+                    foreach (var es in GetTargetableEnemySlots(opponent, act))
+                    {
+                        var em = es.currentMonster;
+                        if (em != null && !em.IsBarrier && (em.data == null || em.data.cost <= pmCap)) { hasPmEnemy = true; break; }
+                    }
+                    if (!hasPmEnemy)
+                    {
+                        reason = $"🎯 [{shortName}] needs a non-Barrier enemy monster with Cost <= {pmCap}!";
+                        return AbilityReadyState.NoValidTarget;
+                    }
+                }
+                else if (vk == "swap_ally_lanes")
+                {
+                    if (m.IsLocked || !HasMovableOtherAlly(owner, slotIndex))
+                    {
+                        reason = $"⚠️ [{shortName}] needs another unlocked allied monster to swap lanes with!";
+                        return AbilityReadyState.NoValidTarget;
+                    }
+                }
+                else if (vk == "guard_link_ally" && GetAliveSlots(owner).Count <= 1)
+                {
+                    reason = $"⚠️ [{shortName}] needs another allied monster to guard!";
+                    return AbilityReadyState.NoValidTarget;
+                }
+                else if (vk == "push_swap_enemies" && GetAliveSlots(opponent).Count < 2)
+                {
+                    reason = $"🎯 [{shortName}] requires at least 2 enemy monsters on the battlefield!";
+                    return AbilityReadyState.NoValidTarget;
+                }
+                else if (vk == "corpse_explosion" && (owner.graveyard == null || owner.graveyard.Count == 0))
+                {
+                    reason = $"⚠️ [{shortName}] requires at least 1 card in your Graveyard!";
+                    return AbilityReadyState.NoValidTarget;
+                }
+                else if (vk == "recycle_hand_draw" && (owner.hand == null || owner.hand.Count == 0))
+                {
+                    reason = $"⚠️ [{shortName}] requires at least 1 card in hand to recycle!";
+                    return AbilityReadyState.NoValidTarget;
+                }
+                else if (vk == "blood_pact_strike" && owner.currentHp <= Mathf.Max(4, v2op.v1))
+                {
+                    reason = $"🩸 [{shortName}] requires more Commander HP to pay the Blood Pact!";
+                    return AbilityReadyState.NoValidTarget;
+                }
+                else if (vk == "tax_enemy_hand" && (opponent.hand == null || opponent.hand.Count == 0) && v2op.v2 <= 0)
+                {
+                    reason = $"🎯 [{shortName}] requires cards in the opponent's hand!";
+                    return AbilityReadyState.NoValidTarget;
+                }
+                else if (vk == "grave_empower_self" && (owner.graveyard == null || owner.graveyard.Count < 2))
+                {
+                    reason = $"⚠️ [{shortName}] requires at least 2 cards in your Graveyard!";
+                    return AbilityReadyState.NoValidTarget;
+                }
+                else if (vk == "copy_ally_to_hand")
+                {
+                    if (owner.hand != null && owner.hand.Count >= owner.maxHandSize)
+                    {
+                        reason = $"✋ Hand is full ({owner.hand.Count}/{owner.maxHandSize}) — cannot copy ally!";
+                        return AbilityReadyState.NoValidTarget;
+                    }
+                    bool hasCopyAlly = false;
+                    foreach (var al in GetAliveSlots(owner))
+                    {
+                        if (al != null && al.currentMonster != null && al.currentMonster.spyParasiteDmg <= 0 && al.currentMonster.data != null && al.currentMonster.data.id > 0)
+                        { hasCopyAlly = true; break; }
+                    }
+                    if (!hasCopyAlly)
+                    {
+                        reason = $"🎯 [{shortName}] requires an allied monster on the battlefield to copy!";
+                        return AbilityReadyState.NoValidTarget;
+                    }
+                }
+                else if (vk == "copy_enemy_to_hand")
+                {
+                    if (owner.hand != null && owner.hand.Count >= owner.maxHandSize)
+                    {
+                        reason = $"✋ Hand is full ({owner.hand.Count}/{owner.maxHandSize}) — cannot copy enemy!";
+                        return AbilityReadyState.NoValidTarget;
+                    }
+                    bool hasCopyEnemy = false;
+                    foreach (var es in GetTargetableEnemySlots(opponent, act))
+                    {
+                        if (es != null && es.currentMonster != null && es.currentMonster.spyParasiteDmg <= 0 && es.currentMonster.data != null && es.currentMonster.data.id > 0)
+                        { hasCopyEnemy = true; break; }
+                    }
+                    if (!hasCopyEnemy)
+                    {
+                        reason = $"🎯 [{shortName}] requires a targetable enemy monster on the battlefield to copy!";
+                        return AbilityReadyState.NoValidTarget;
+                    }
+                }
             }
 
-            // 1. Sacrifice Preconditions: requires at least 1 other alive ally on the battlefield
-            bool isSacrificeSkill = (v2op != null && (v2op.sac || v2op.kind.StartsWith("sac_") || v2op.kind == "absorb_ally_atk" || v2op.kind == "ally_atk_to_def" || v2op.kind == "devour_3"))
-                                   || act.ToLower().Contains("sacrifice") || act.ToLower().Contains("absorb ally");
+            // 1. Sacrifice Preconditions: requires at least 1 other alive ALLY on the battlefield (never enemy-targeted devour_3 or HP-cost blood_pact_strike!)
+            bool isSacrificeSkill = (v2op != null)
+                ? (v2op.sac || v2op.kind.StartsWith("sac_") || v2op.kind == "absorb_ally_atk" || v2op.kind == "ally_atk_to_def")
+                : (act.ToLower().Contains("sacrifice") || act.ToLower().Contains("absorb ally"));
             if (isSacrificeSkill && GetAliveSlots(owner).Count <= 1)
             {
                 reason = $"⚠️ [{shortName}] requires at least 1 other allied monster on the battlefield to sacrifice!";
@@ -1742,9 +1979,12 @@ namespace MonsterCardGame.Core
             }
 
             // 2. Summon / Spawn / Revive Preconditions: requires at least 1 empty slot within board limit
-            bool isSpawnSkill = (v2op != null && (v2op.kind == "spawn_token" || v2op.kind == "warrior_call" || v2op.kind == "revive_board" || v2op.spawn != null))
-                                || act.Contains("Wrath of Nature") || act.Contains("Graveyard Summoning") || act.Contains("Hive Swarm Call") || act.ToLower().Contains("spawn") || act.ToLower().Contains("summon");
-            bool isReviveSkill = (v2op != null && v2op.kind == "revive_board") || act.ToLower().Contains("revive");
+            bool isSpawnSkill = (v2op != null)
+                ? (v2op.kind == "spawn_token" || v2op.kind == "warrior_call" || v2op.kind == "revive_board" || v2op.spawn != null)
+                : (act.Contains("Wrath of Nature") || act.Contains("Graveyard Summoning") || act.Contains("Hive Swarm Call") || act.ToLower().Contains("spawn") || act.ToLower().Contains("summon"));
+            bool isReviveSkill = (v2op != null)
+                ? (v2op.kind == "revive_board")
+                : act.ToLower().Contains("revive");
             if (isReviveSkill && V2CardMechanicsEngine.IsSelfReviveBanned(owner))
             {
                 reason = $"🚫 Covenant [{owner.activeCovenant.name}] forbids reviving monsters from your Graveyard!";
@@ -1787,8 +2027,10 @@ namespace MonsterCardGame.Core
                 return AbilityReadyState.NoValidTarget;
             }
 
-            // 5. Leader Healing Preconditions: cannot heal if already at max HP
-            bool isHealLeaderSkill = (v2op != null && v2op.kind == "heal_leader") || act.ToLower().Contains("heal commander");
+            // 5. Leader Healing Preconditions: cannot heal if already at max HP (unless skill also grants DEF/allies buff or evolves)
+            bool isHealLeaderSkill = (v2op != null)
+                ? (v2op.kind == "heal_leader" && v2op.v2 <= 0 && !(m.isEvolving && m.evoStage < 3))
+                : act.ToLower().Contains("heal commander");
             if (isHealLeaderSkill && owner.currentHp >= owner.maxHp)
             {
                 reason = $"❤️ Commander is already at maximum health ({owner.maxHp} HP)!";
@@ -1851,16 +2093,40 @@ namespace MonsterCardGame.Core
             {
                 if (targetMode == AbilityTargetMode.SingleEnemy)
                 {
+                    bool dmgSingleEmptyFallback = (v2op != null && v2op.kind == "dmg_single" && GetAliveSlots(opponent).Count == 0);
+                    if (dmgSingleEmptyFallback)
+                    {
+                        // Python parity: dmg_single strikes Enemy Commander directly when enemy board is empty!
+                        targetSlotIndex = -1;
+                    }
+                    else
+                    {
                     if (targetSlotIndex >= opponent.slots.Length || opponent.slots[targetSlotIndex] == null || !opponent.slots[targetSlotIndex].IsOccupied)
                     {
                         message = $"🎯 Select an occupied ENEMY monster slot to target with [{shortName}]!";
                         return false;
                     }
                     var tMon = opponent.slots[targetSlotIndex].currentMonster;
-                    if (!SkillTargetsCanHitStealth(act) && tMon.HasPassiveSubstr("Night Stealth") != null)
+                    if (tMon == null || !tMon.IsAlive)
                     {
-                        message = $"🌫️ [{tMon.data.name}] has Night Stealth and cannot be targeted directly by [{shortName}]!";
+                        message = $"🎯 Selected ENEMY monster slot has no living monster for [{shortName}]!";
                         return false;
+                    }
+                    if (!SkillTargetsCanHitStealth(act) && tMon.IsStealthed)
+                    {
+                        message = $"🌫️ [{tMon.data?.name}] has Night Stealth and cannot be targeted directly by [{shortName}]!";
+                        return false;
+                    }
+                    if (tMon.IsAbilityImmune)
+                    {
+                        message = $"🛡️ [{tMon.data?.name}] has Ability Immunity and cannot be targeted by enemy abilities!";
+                        return false;
+                    }
+                    if (v2op != null && !IsValidExplicitEnemySkillTarget(player, v2op, tMon, shortName, out string enemyRej))
+                    {
+                        message = enemyRej;
+                        return false;
+                    }
                     }
                 }
                 else if (targetMode == AbilityTargetMode.SingleAlly)
@@ -1887,6 +2153,7 @@ namespace MonsterCardGame.Core
             }
 
             player.currentMana -= actCost;
+            player.RecordManaSpent(actCost);
             if (actPowerCost > 0) player.power -= actPowerCost;
             player.usedSkillThisTurn = true;
             m.MarkActiveSkillUsed(skillIndex, player);
@@ -1919,14 +2186,29 @@ namespace MonsterCardGame.Core
                 }
             }
 
+            var actV2Check = V2CardMechanicsEngine.GetV2ActiveOp(m, skillIndex);
+            bool isStanceArm = actV2Check != null && (actV2Check.kind == "arm_stance_a" || actV2Check.kind == "arm_stance_b");
+            bool isEnemy = (GameManager.Instance != null && player == GameManager.Instance.aiPlayer);
+            if (isStanceArm)
+            {
+                ResolveSingleActive(act, slotIndex, m, player, opponent, bonusEff, showVfx: true, explicitTargetSlot: targetSlotIndex, skillIndex: skillIndex);
+                string colorB = skillIndex == 0 ? "🔵" : "🔴";
+                message = isEnemy
+                    ? $"❓ Enemy Monster [{m.DisplayName}] armed a Secret Stance!"
+                    : $"{colorB} [{m.DisplayName}] armed Hidden {(skillIndex == 0 ? "Stance A" : "Stance B")}!";
+                return true;
+            }
+
             int repeats = (m.HasPassiveSubstr("Spell Multiplier") != null && UnityEngine.Random.value < 0.50f) ? 2 : 1;
             for (int r = 0; r < repeats; r++)
             {
                 ResolveSingleActive(act, slotIndex, m, player, opponent, bonusEff, showVfx: true, explicitTargetSlot: targetSlotIndex, skillIndex: skillIndex);
             }
 
+            // V2.6 Trigger allied board on-ability synergy ping passives (same Element / same Tribe)
+            V2CardMechanicsEngine.TriggerV2OnAbilityUsedPassives(player, opponent, m);
+
             string colorBadge = skillIndex == 0 ? "🔵" : "🔴";
-            bool isEnemy = (GameManager.Instance != null && player == GameManager.Instance.aiPlayer);
             string sidePrefix = isEnemy ? "💀 Enemy " : "";
             message = $"{colorBadge} {sidePrefix}Monster #{m.data.name} activated [{shortName}]!";
             return true;
@@ -2236,23 +2518,115 @@ namespace MonsterCardGame.Core
             return list;
         }
 
+        private static bool IsValidExplicitEnemySkillTarget(PlayerState player, V2CardMechanicsEngine.V2OpItem v2op, MonsterInstance tMon, string shortName, out string rejectReason)
+        {
+            rejectReason = string.Empty;
+            if (v2op == null || tMon == null) return true;
+            switch (v2op.kind)
+            {
+                case "devour_3":
+                {
+                    int maxCost = v2op.max_cost > 0 ? v2op.max_cost : 3;
+                    if (tMon.data == null || tMon.data.cost > maxCost)
+                    {
+                        rejectReason = $"⚠️ [{shortName}]: [{tMon.data?.name}] exceeds Cost <= {maxCost} limit!";
+                        return false;
+                    }
+                    return true;
+                }
+                case "mind_control_temp":
+                {
+                    if (!V2CardMechanicsEngine.CanAddMonsterToBoard(player))
+                    {
+                        rejectReason = $"🚫 [{shortName}]: Allied battlefield is full or capped!";
+                        return false;
+                    }
+                    int cap = v2op.cap > 0 ? v2op.cap : 99;
+                    if (cap < 99 && tMon.data != null && tMon.data.cost > cap)
+                    {
+                        rejectReason = $"⚠️ [{shortName}]: [{tMon.data?.name}] exceeds Cost <= {cap} limit!";
+                        return false;
+                    }
+                    return true;
+                }
+                case "flip_enemy_stats":
+                    if (tMon.IsBarrier || tMon.IsAtkLocked || V2CardMechanicsEngine.UnitHasPassiveKind(tMon, "spell_immune"))
+                    {
+                        rejectReason = $"⚠️ [{shortName}]: [{tMon.data?.name}] cannot have stats flipped!";
+                        return false;
+                    }
+                    return true;
+                case "swap_atk_with_enemy":
+                    if (tMon.IsBarrier || tMon.IsAtkLocked)
+                    {
+                        rejectReason = $"⚠️ [{shortName}]: [{tMon.data?.name}] cannot have ATK swapped!";
+                        return false;
+                    }
+                    return true;
+                case "polymorph_weak_1t":
+                {
+                    int pmCap = v2op.cap > 0 ? v2op.cap : 6;
+                    if (tMon.IsBarrier || (tMon.data != null && tMon.data.cost > pmCap))
+                    {
+                        rejectReason = $"⚠️ [{shortName}]: [{tMon.data?.name}] cannot be polymorphed (requires non-Barrier Cost <= {pmCap})!";
+                        return false;
+                    }
+                    return true;
+                }
+                case "mirror_enemy_exact":
+                    if (tMon.IsBarrier)
+                    {
+                        rejectReason = $"⚠️ [{shortName}]: Cannot mirror a Barrier [{tMon.data?.name}]!";
+                        return false;
+                    }
+                    return true;
+                case "betray_commander":
+                    if (tMon.IsBarrier || V2CardMechanicsEngine.UnitHasPassiveKind(tMon, "spell_immune") || (tMon.baseAtk + tMon.bonusAtk) <= 0)
+                    {
+                        rejectReason = $"⚠️ [{shortName}]: [{tMon.data?.name}] is invalid for betrayal!";
+                        return false;
+                    }
+                    return true;
+                default:
+                    return true;
+            }
+        }
+
         private BoardSlot GetEnemyTarget(int preferredSlot, List<BoardSlot> enemies, PlayerState opponent, bool preferMaxAtk = false, int explicitTargetSlot = -1)
         {
-            if (enemies == null || enemies.Count == 0) return null;
-            if (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && opponent.slots[explicitTargetSlot] != null && opponent.slots[explicitTargetSlot].IsOccupied)
+            if (explicitTargetSlot >= 0)
             {
-                return opponent.slots[explicitTargetSlot];
+                if (opponent != null && explicitTargetSlot < opponent.slots.Length &&
+                    opponent.slots[explicitTargetSlot] != null && opponent.slots[explicitTargetSlot].IsOccupied &&
+                    opponent.slots[explicitTargetSlot].currentMonster != null && opponent.slots[explicitTargetSlot].currentMonster.IsAlive &&
+                    !opponent.slots[explicitTargetSlot].currentMonster.IsAbilityImmune)
+                {
+                    return opponent.slots[explicitTargetSlot];
+                }
+                return null;
             }
-            if (preferredSlot >= 0 && preferredSlot < 6 && opponent.slots[preferredSlot] != null && opponent.slots[preferredSlot].IsOccupied)
+            if (enemies == null || enemies.Count == 0) return null;
+            var filtered = new List<BoardSlot>();
+            foreach (var e in enemies)
+            {
+                if (e != null && e.IsOccupied && e.currentMonster != null && e.currentMonster.IsAlive &&
+                    !e.currentMonster.IsAbilityImmune && !e.currentMonster.IsStealthed)
+                {
+                    filtered.Add(e);
+                }
+            }
+            if (filtered.Count == 0) return null;
+            if (preferredSlot >= 0 && preferredSlot < 6 && opponent.slots[preferredSlot] != null && opponent.slots[preferredSlot].IsOccupied &&
+                filtered.Contains(opponent.slots[preferredSlot]))
             {
                 return opponent.slots[preferredSlot];
             }
 
             if (preferMaxAtk)
             {
-                BoardSlot best = enemies[0];
+                BoardSlot best = filtered[0];
                 int bestAtk = -1;
-                foreach (var e in enemies)
+                foreach (var e in filtered)
                 {
                     int atk = e.currentMonster.baseAtk + e.currentMonster.bonusAtk;
                     if (atk > bestAtk)
@@ -2264,15 +2638,20 @@ namespace MonsterCardGame.Core
                 return best;
             }
 
-            return enemies[0];
+            return filtered[0];
         }
 
         private MonsterInstance GetAllyTarget(MonsterInstance self, List<BoardSlot> allies, PlayerState player, bool offensive, int explicitTargetSlot = -1)
         {
-            if (explicitTargetSlot >= 0 && player != null && explicitTargetSlot < player.slots.Length &&
-                player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied)
+            if (explicitTargetSlot >= 0)
             {
-                return player.slots[explicitTargetSlot].currentMonster;
+                if (player != null && explicitTargetSlot < player.slots.Length &&
+                    player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied &&
+                    player.slots[explicitTargetSlot].currentMonster != null && player.slots[explicitTargetSlot].currentMonster.IsAlive)
+                {
+                    return player.slots[explicitTargetSlot].currentMonster;
+                }
+                return null;
             }
             return offensive ? GetBestAllyForOffensiveBuff(self, allies) : GetBestAllyForDefensiveBuff(self, allies);
         }
@@ -2312,7 +2691,7 @@ namespace MonsterCardGame.Core
             return best;
         }
 
-        private void SpawnSlotStatusVfx(bool targetIsHuman, int slotIdx, string label, Color color)
+        public void SpawnSlotStatusVfx(bool targetIsHuman, int slotIdx, string label, Color color)
         {
             if (BattleUIManager.Instance == null) return;
             var sv = BattleUIManager.Instance.GetSlotView(slotIdx, targetIsHuman);
@@ -2436,18 +2815,10 @@ namespace MonsterCardGame.Core
                 var cov = V2CardMechanicsEngine.GetCovenantOps(player.activeCovenant);
                 if (cov != null) covSkillBonus = cov.rew_skill_power;
             }
+            // Pure-Positive Environment Rule: ZERO active skill power bonuses or foreign penalties from Environments!
             var activeEnv = GameManager.Instance != null ? GameManager.Instance.activeEnvironment : null;
-            int envLvl = activeEnv != null ? Mathf.Clamp(activeEnv.level - 1, 0, 2) : 0;
-            int envSkillBonus = 0;
-            if (activeEnv != null && m != null && m.data != null)
-            {
-                if (IsEnvElement(activeEnv, "Desert") && EnvironmentCardData.AreSameElement(m.data.element, "Desert"))
-                    envSkillBonus = new[] { 2, 3, 5 }[envLvl];
-                else if (IsEnvElement(activeEnv, "Light") && !EnvironmentCardData.AreSameElement(m.data.element, "Light"))
-                    envSkillBonus = -new[] { 1, 2, 3 }[envLvl]; // Blinding Glare on Foreign units
-            }
             int leaderSkillBonus = V2CardMechanicsEngine.GetLeaderSkillPowerBonus(player, m);
-            int bonus = bonusEff + covSkillBonus + envSkillBonus + leaderSkillBonus;
+            int bonus = bonusEff + covSkillBonus + leaderSkillBonus;
             int v1 = op.v1;
             int v2 = op.v2;
 
@@ -2557,13 +2928,21 @@ namespace MonsterCardGame.Core
 
                 case "buff_ally":
                 {
-                    MonsterInstance targetAlly = m;
+                    MonsterInstance targetAlly = null;
                     int tSlot = slot;
-                    if (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied)
+                    if (explicitTargetSlot >= 0)
                     {
-                        targetAlly = player.slots[explicitTargetSlot].currentMonster;
-                        tSlot = explicitTargetSlot;
+                        if (explicitTargetSlot < 6 && player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied)
+                        {
+                            targetAlly = player.slots[explicitTargetSlot].currentMonster;
+                            tSlot = explicitTargetSlot;
+                        }
                     }
+                    else
+                    {
+                        targetAlly = m;
+                    }
+                    if (targetAlly == null || !targetAlly.IsAlive) return true;
                     int addAtk = op.atk;
                     int addDef = op.deff + (op.deff > 0 ? bonus : 0);
                     if (addAtk > 0 || addDef > 0) targetAlly.ApplyPermBuff(addAtk, addDef);
@@ -2572,7 +2951,7 @@ namespace MonsterCardGame.Core
                         targetAlly.burnDmg = 0; targetAlly.poisonDmg = 0; targetAlly.bleedDmg = 0;
                         targetAlly.frozenTurns = 0; targetAlly.silencedTurns = 0; targetAlly.weakenedTurns = 0;
                     }
-                    if (op.haste && !targetAlly.IsBarrier) targetAlly.canAttack = true;
+                    if (op.haste && !targetAlly.IsBarrier) { targetAlly.canAttack = true; targetAlly.hasHaste = true; }
                     if (op.self_dmg > 0) player.TakeLeaderDamage(op.self_dmg);
                     if (showVfx)
                     {
@@ -2599,7 +2978,7 @@ namespace MonsterCardGame.Core
                             au.burnDmg = 0; au.poisonDmg = 0; au.bleedDmg = 0;
                             au.frozenTurns = 0; au.silencedTurns = 0; au.weakenedTurns = 0;
                         }
-                        if (op.haste && !au.IsBarrier) au.canAttack = true;
+                        if (op.haste && !au.IsBarrier) { au.canAttack = true; au.hasHaste = true; }
                         if (showVfx)
                         {
                             string lbl = (addAtk > 0 && addDef > 0) ? $"+{addAtk}/+{addDef}"
@@ -2657,21 +3036,14 @@ namespace MonsterCardGame.Core
                     int cnt = Mathf.Max(1, op.count > 0 ? op.count : 1);
                     int tAtk = Mathf.Max(2, v1);
                     int tDef = Mathf.Max(2, v2 > 0 ? v2 : v1);
-                    int spawned = 0;
-                    int maxBoard = V2CardMechanicsEngine.GetMaxBoardSlots(player);
-                    for (int s = 0; s < 6 && spawned < cnt; s++)
+                    for (int ti = 0; ti < cnt; ti++)
                     {
-                        if (V2CardMechanicsEngine.CountAliveBoardMonsters(player) >= maxBoard) break;
-                        if (player.slots[s] != null && !player.slots[s].IsOccupied)
-                        {
-                            var tokData = CreateTokenData(9500 + s, m.data.element, m.data.tribe, "Attacker", 1, 1, tAtk, tDef, "", "Summoned Swarm Token");
-                            tokData.name = "Swarm Token";
-                            var tok = new MonsterInstance(tokData, turn) { canAttack = op.haste };
-                            player.slots[s].PlaceMonster(tok);
-                            V2CardMechanicsEngine.ApplyV2OnMonsterSummoned(player, opponent, s, tok);
-                            if (showVfx) SpawnSlotStatusVfx(playerIsHuman, s, $"✨ TOKEN {tAtk}/{tDef}", Color.yellow);
-                            spawned++;
-                        }
+                        var tok = V2CardMechanicsEngine.SpawnRealCatalogMonster(player, opponent, op.spawn_id, haste: op.haste,
+                            fallbackAtk: tAtk, fallbackDef: tDef, fallbackName: "Summoned Spawn",
+                            fallbackTribe: m.data != null ? m.data.tribe : "Insects");
+                        if (tok == null) break;
+                        if (showVfx && tok.currentSlot != null)
+                            SpawnSlotStatusVfx(playerIsHuman, tok.currentSlot.slotIndex, $"✨ {tok.data.name}!", Color.yellow);
                     }
                     return true;
                 }
@@ -2742,9 +3114,8 @@ namespace MonsterCardGame.Core
 
                 case "recall_ally":
                 {
-                    int tSlot = (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied)
-                        ? explicitTargetSlot : slot;
-                    var aSlot = player.slots[tSlot];
+                    int tSlot = explicitTargetSlot >= 0 ? explicitTargetSlot : slot;
+                    var aSlot = (tSlot >= 0 && tSlot < 6) ? player.slots[tSlot] : null;
                     if (aSlot != null && aSlot.IsOccupied && aSlot.currentMonster != null)
                     {
                         var au = aSlot.currentMonster;
@@ -2759,26 +3130,26 @@ namespace MonsterCardGame.Core
 
                 case "double_skill_1t":
                 {
-                    int tSlot = (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied)
-                        ? explicitTargetSlot : slot;
-                    var au = player.slots[tSlot].currentMonster;
+                    int tSlot = explicitTargetSlot >= 0 ? explicitTargetSlot : slot;
+                    var aSl = (tSlot >= 0 && tSlot < 6) ? player.slots[tSlot] : null;
+                    var au = (aSl != null && aSl.IsOccupied) ? aSl.currentMonster : null;
                     if (au != null && !au.IsBarrier) au.doubleSkillOneTurn = true;
-                    if (v1 > 0) player.freeSkillBonus += v1;
-                    if (showVfx) SpawnSlotStatusVfx(playerIsHuman, tSlot, "⚡ 2x SKILL THIS TURN!", Color.yellow);
+                    if (au != null && !au.IsBarrier && v1 > 0) player.freeSkillBonus += v1;
+                    if (au != null && !au.IsBarrier && showVfx) SpawnSlotStatusVfx(playerIsHuman, tSlot, "⚡ 2x SKILL THIS TURN!", Color.yellow);
                     return true;
                 }
 
                 case "grant_double_strike":
                 {
-                    int tSlot = (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied)
-                        ? explicitTargetSlot : slot;
-                    var au = player.slots[tSlot].currentMonster;
+                    int tSlot = explicitTargetSlot >= 0 ? explicitTargetSlot : slot;
+                    var aSl = (tSlot >= 0 && tSlot < 6) ? player.slots[tSlot] : null;
+                    var au = (aSl != null && aSl.IsOccupied) ? aSl.currentMonster : null;
                     if (au != null && !au.IsBarrier)
                     {
                         au.doubleStrike = true;
                         if (v1 > 0 && !au.IsAllAttack) au.tempTurnAtk += v1;
+                        if (showVfx) SpawnSlotStatusVfx(playerIsHuman, tSlot, $"⚔️ DOUBLE STRIKE (+{v1})", Color.yellow);
                     }
-                    if (showVfx) SpawnSlotStatusVfx(playerIsHuman, tSlot, $"⚔️ DOUBLE STRIKE (+{v1})", Color.yellow);
                     return true;
                 }
 
@@ -3050,7 +3421,7 @@ namespace MonsterCardGame.Core
                         if (em != null && em.IsAlive && !em.IsBarrier && !em.IsAllAttack && !V2CardMechanicsEngine.UnitHasPassiveKind(em, "spell_immune"))
                             pick = opponent.slots[explicitTargetSlot];
                     }
-                    if (pick == null)
+                    if (pick == null && explicitTargetSlot < 0)
                     {
                         int bestScore = -1;
                         foreach (var es in enemies)
@@ -3081,7 +3452,7 @@ namespace MonsterCardGame.Core
                     BoardSlot victimSlot = null;
                     if (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && explicitTargetSlot != slot && player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied)
                         victimSlot = player.slots[explicitTargetSlot];
-                    if (victimSlot == null)
+                    if (victimSlot == null && explicitTargetSlot < 0)
                     {
                         int minPower = int.MaxValue;
                         foreach (var al in allies)
@@ -3120,7 +3491,7 @@ namespace MonsterCardGame.Core
                     BoardSlot victimSlot = null;
                     if (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && explicitTargetSlot != slot && player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied)
                         victimSlot = player.slots[explicitTargetSlot];
-                    if (victimSlot == null)
+                    if (victimSlot == null && explicitTargetSlot < 0)
                     {
                         int minPower = int.MaxValue;
                         foreach (var al in allies)
@@ -3153,7 +3524,7 @@ namespace MonsterCardGame.Core
                         var em = opponent.slots[explicitTargetSlot].currentMonster;
                         if (em != null && em.IsAlive && !em.IsBarrier) srcSlot = opponent.slots[explicitTargetSlot];
                     }
-                    if (srcSlot == null)
+                    if (srcSlot == null && explicitTargetSlot < 0)
                     {
                         int bestPw = -1;
                         foreach (var es in enemies)
@@ -3293,7 +3664,7 @@ namespace MonsterCardGame.Core
                         {
                             allySlot = player.slots[explicitTargetSlot];
                         }
-                        if (allySlot == null)
+                        if (allySlot == null && explicitTargetSlot < 0)
                         {
                             int bestScore = int.MinValue;
                             foreach (var al in allies)
@@ -3339,17 +3710,17 @@ namespace MonsterCardGame.Core
                         player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied)
                     {
                         var am = player.slots[explicitTargetSlot].currentMonster;
-                        if (am != null && am.IsAlive && !am.IsBarrier && !am.IsAllAttack && (am.baseAtk + am.bonusAtk) > 0)
+                        if (am != null && am.IsAlive && !am.IsBarrier && !am.IsAtkLocked && (am.baseAtk + am.bonusAtk) > 0)
                             allySlot = player.slots[explicitTargetSlot];
                     }
-                    if (allySlot == null)
+                    if (allySlot == null && explicitTargetSlot < 0)
                     {
                         int bestAtk = 0;
                         foreach (var al in allies)
                         {
                             if (al == null || al.slotIndex == slot || al.currentMonster == null) continue;
                             var am = al.currentMonster;
-                            if (am.IsBarrier || am.IsAllAttack) continue;
+                            if (am.IsBarrier || am.IsAtkLocked) continue;
                             int aVal = am.baseAtk + am.bonusAtk;
                             if (aVal > bestAtk) { bestAtk = aVal; allySlot = al; }
                         }
@@ -3379,7 +3750,7 @@ namespace MonsterCardGame.Core
                         if (em != null && em.IsAlive && !em.IsBarrier && !V2CardMechanicsEngine.UnitHasPassiveKind(em, "spell_immune") && em.GetEffectiveAtk(activeEnv, opponent) > 0)
                             pick = opponent.slots[explicitTargetSlot];
                     }
-                    if (pick == null)
+                    if (pick == null && explicitTargetSlot < 0)
                     {
                         int bestAtk = 0;
                         foreach (var es in enemies)
@@ -3405,18 +3776,959 @@ namespace MonsterCardGame.Core
                     }
                     return true;
                 }
+
+                // ==============================================================
+                // V2.6 — 30 NEW STRATEGIC ACTIVE ABILITIES (1-to-1 with Python)
+                // ==============================================================
+                case "execute_wounded":
+                {
+                    var ts = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    if (ts != null && ts.currentMonster != null && ts.currentMonster.IsAlive)
+                    {
+                        var tm = ts.currentMonster;
+                        int thresh = Mathf.Max(4, v1 + bonus);
+                        if (tm.currentDef < tm.baseDef && tm.currentDef <= thresh)
+                        {
+                            if (showVfx) SpawnSlotStatusVfx(oppIsHuman, ts.slotIndex, "💀 EXECUTED!", new Color(1f, 0.20f, 0.25f));
+                            tm.currentDef = 0;
+                            HandleMonsterDeath(opponent, player, ts.slotIndex, tm, m);
+                        }
+                        else
+                        {
+                            int rawD = Mathf.Max(4, (v2 > 0 ? v2 : v1) + bonus);
+                            int finalD = tm.currentDef < tm.baseDef ? rawD : Mathf.Max(2, rawD / 2);
+                            DealSpellOrSkillDamage(ts.slotIndex, tm, finalD, m, opponent, player, true, showVfx);
+                        }
+                    }
+                    return true;
+                }
+
+                case "def_crush_strike":
+                {
+                    var ts = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    if (ts != null && ts.currentMonster != null && ts.currentMonster.IsAlive)
+                    {
+                        int pct = Mathf.Max(25, op.pct > 0 ? op.pct : 50);
+                        int dmgDc = Mathf.Max(3, V2CardMechanicsEngine.StrictRoundPct(m.currentDef, pct) + bonus);
+                        DealSpellOrSkillDamage(ts.slotIndex, ts.currentMonster, dmgDc, m, opponent, player, true, showVfx);
+                    }
+                    return true;
+                }
+
+                case "siphon_stat_strike":
+                {
+                    var ts = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    if (ts != null && ts.currentMonster != null && ts.currentMonster.IsAlive)
+                    {
+                        var tm = ts.currentMonster;
+                        int stA = Mathf.Max(1, v1);
+                        int stD = Mathf.Max(1, v2 + bonus);
+                        int gA = 0;
+                        if (!tm.IsBarrier && !tm.IsAtkLocked && (tm.baseAtk + tm.bonusAtk) > 0)
+                        {
+                            int curA = Mathf.Max(0, tm.baseAtk + tm.bonusAtk);
+                            gA = Mathf.Min(stA, curA);
+                            tm.baseAtk = Mathf.Max(0, tm.baseAtk - gA);
+                        }
+                        int preDef = tm.currentDef;
+                        DealSpellOrSkillDamage(ts.slotIndex, tm, stD, m, opponent, player, true, showVfx);
+                        int dealtS = Mathf.Max(0, preDef - (tm.IsAlive ? tm.currentDef : 0));
+                        m.ApplyPermBuff(gA, Mathf.Max(1, Mathf.Min(stD, dealtS > 0 ? dealtS : stD)));
+                        if (showVfx) SpawnSlotStatusVfx(playerIsHuman, slot, $"🩸 SIPHON +{gA}/+{stD}", new Color(0.85f, 0.35f, 0.95f));
+                    }
+                    return true;
+                }
+
+                case "pierce_column_shot":
+                {
+                    var ts = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    int dmgPc = Mathf.Max(2, v1 + bonus);
+                    if (ts != null && ts.currentMonster != null && ts.currentMonster.IsAlive)
+                    {
+                        DealSpellOrSkillDamage(ts.slotIndex, ts.currentMonster, dmgPc, m, opponent, player, true, showVfx);
+                        int faceD = Mathf.Max(1, dmgPc / 2);
+                        opponent.TakeLeaderDamage(faceD);
+                        if (showVfx) SpawnLeaderStatusVfx(oppIsHuman, $"-{faceD} HP", new Color(1f, 0.45f, 0.25f));
+                    }
+                    else
+                    {
+                        opponent.TakeLeaderDamage(dmgPc);
+                        if (showVfx) SpawnLeaderStatusVfx(oppIsHuman, $"-{dmgPc} HP", new Color(1f, 0.35f, 0.25f));
+                    }
+                    return true;
+                }
+
+                case "strip_passives_1t":
+                {
+                    var ts = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    if (ts != null && ts.currentMonster != null && ts.currentMonster.IsAlive)
+                    {
+                        var tm = ts.currentMonster;
+                        int durS = Mathf.Max(1, op.dur > 0 ? op.dur : 2);
+                        ApplyV2SkillStatusFx(tm, "silence", 0, durS, oppIsHuman, ts.slotIndex, showVfx, player);
+                        tm.tauntGranted = false;
+                        tm.covTauntApplied = false;
+                        if (tm.bonusAtk > 0) tm.bonusAtk = 0;
+                        tm.tempTurnAtk = 0;
+                        if (v1 > 0) DealSpellOrSkillDamage(ts.slotIndex, tm, v1 + bonus, m, opponent, player, true, showVfx);
+                    }
+                    return true;
+                }
+
+                case "curse_vulnerable":
+                {
+                    var ts = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    if (ts != null && ts.currentMonster != null && ts.currentMonster.IsAlive)
+                    {
+                        var tm = ts.currentMonster;
+                        tm.vulnerableTurns = Mathf.Max(tm.vulnerableTurns, 1);
+                        if (showVfx) SpawnSlotStatusVfx(oppIsHuman, ts.slotIndex, "🎯 +50% VULNERABLE!", new Color(1f, 0.35f, 0.55f));
+                        if (v1 > 0) DealSpellOrSkillDamage(ts.slotIndex, tm, v1 + bonus, m, opponent, player, true, showVfx);
+                    }
+                    return true;
+                }
+
+                case "steal_buffs_enemy":
+                {
+                    var ts = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    if (ts != null && ts.currentMonster != null && ts.currentMonster.IsAlive)
+                    {
+                        var tm = ts.currentMonster;
+                        int stolenA = Mathf.Max(0, tm.bonusAtk + tm.tempTurnAtk);
+                        int stolenD = Mathf.Max(0, tm.permBonusDef);
+                        if (tm.bonusAtk > 0) tm.bonusAtk = 0;
+                        tm.tempTurnAtk = 0;
+                        if (tm.permBonusDef > 0)
+                        {
+                            tm.baseDef = Mathf.Max(1, tm.baseDef - tm.permBonusDef);
+                            tm.currentDef = Mathf.Min(tm.currentDef, tm.baseDef);
+                            tm.permBonusDef = 0;
+                        }
+                        int minB = Mathf.Max(2, v1);
+                        m.ApplyPermBuff(Mathf.Max(minB, stolenA), Mathf.Max(minB, stolenD));
+                        if (showVfx)
+                        {
+                            SpawnSlotStatusVfx(oppIsHuman, ts.slotIndex, "💨 BUFFS STOLEN!", new Color(0.85f, 0.55f, 1f));
+                            SpawnSlotStatusVfx(playerIsHuman, slot, $"✨ +{Mathf.Max(minB, stolenA)}/+{Mathf.Max(minB, stolenD)}", new Color(0.55f, 0.95f, 1f));
+                        }
+                    }
+                    return true;
+                }
+
+                case "swap_atk_with_enemy":
+                {
+                    if (!m.IsBarrier && !m.IsAtkLocked)
+                    {
+                        BoardSlot ts = null;
+                        if (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && opponent.slots[explicitTargetSlot] != null && opponent.slots[explicitTargetSlot].IsOccupied)
+                        {
+                            var em = opponent.slots[explicitTargetSlot].currentMonster;
+                            if (em != null && em.IsAlive && !em.IsBarrier && !em.IsAtkLocked && !em.IsAbilityImmune)
+                                ts = opponent.slots[explicitTargetSlot];
+                        }
+                        if (ts == null && explicitTargetSlot < 0)
+                        {
+                            int bestA = -1;
+                            foreach (var es in enemies)
+                            {
+                                var em = es.currentMonster;
+                                if (em == null || !em.IsAlive || em.IsBarrier || em.IsAtkLocked || em.IsAbilityImmune || em.IsStealthed) continue;
+                                int ea = em.baseAtk + em.bonusAtk;
+                                if (ea > bestA) { bestA = ea; ts = es; }
+                            }
+                        }
+                        if (ts != null && ts.currentMonster != null)
+                        {
+                            var tm = ts.currentMonster;
+                            int ua = m.baseAtk + m.bonusAtk;
+                            int ta = tm.baseAtk + tm.bonusAtk;
+                            m.baseAtk = ta; m.bonusAtk = 0;
+                            tm.baseAtk = ua; tm.bonusAtk = 0;
+                            if (showVfx)
+                            {
+                                SpawnSlotStatusVfx(playerIsHuman, slot, $"⇄ ATK {ta}", Color.cyan);
+                                SpawnSlotStatusVfx(oppIsHuman, ts.slotIndex, $"⇄ ATK {ua}", new Color(1f, 0.55f, 0.35f));
+                            }
+                        }
+                    }
+                    return true;
+                }
+
+                case "poison_spread":
+                {
+                    var ts = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    if (ts != null && ts.currentMonster != null && ts.currentMonster.IsAlive)
+                    {
+                        var tm = ts.currentMonster;
+                        string dotKind = !string.IsNullOrEmpty(op.fx) ? op.fx : "poison";
+                        ApplyV2SkillStatusFx(tm, dotKind, Mathf.Max(1, v1), 1, oppIsHuman, ts.slotIndex, showVfx, player);
+                        int bV = tm.burnDmg, pV = tm.poisonDmg, blV = tm.bleedDmg;
+                        foreach (int adjS in new[] { ts.slotIndex - 1, ts.slotIndex + 1 })
+                        {
+                            if (adjS >= 0 && adjS < 6 && opponent.slots[adjS] != null && opponent.slots[adjS].IsOccupied)
+                            {
+                                var adjU = opponent.slots[adjS].currentMonster;
+                                if (adjU == null || !adjU.IsAlive || adjU.spyParasiteDmg > 0) continue;
+                                if (bV > 0) ApplyV2SkillStatusFx(adjU, "burn", bV, 1, oppIsHuman, adjS, showVfx, player);
+                                if (pV > 0) ApplyV2SkillStatusFx(adjU, "poison", pV, 1, oppIsHuman, adjS, showVfx, player);
+                                if (blV > 0) ApplyV2SkillStatusFx(adjU, "bleed", blV, 1, oppIsHuman, adjS, showVfx, player);
+                            }
+                        }
+                    }
+                    return true;
+                }
+
+                case "freeze_lane_lock":
+                {
+                    var ts = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    if (ts != null && ts.currentMonster != null && ts.currentMonster.IsAlive)
+                    {
+                        var tm = ts.currentMonster;
+                        ApplyV2SkillStatusFx(tm, "freeze", 0, 1, oppIsHuman, ts.slotIndex, showVfx, player);
+                        tm.freezeLockSlot = true;
+                        if (v1 > 0) DealSpellOrSkillDamage(ts.slotIndex, tm, v1 + bonus, m, opponent, player, true, showVfx);
+                    }
+                    return true;
+                }
+
+                case "mirror_aether_strike":
+                {
+                    var ts = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    int dmgMa = Mathf.Max(2, opponent.power + v1 + bonus);
+                    if (ts != null && ts.currentMonster != null && ts.currentMonster.IsAlive)
+                    {
+                        DealSpellOrSkillDamage(ts.slotIndex, ts.currentMonster, dmgMa, m, opponent, player, true, showVfx);
+                    }
+                    else
+                    {
+                        opponent.TakeLeaderDamage(dmgMa);
+                        if (showVfx) SpawnLeaderStatusVfx(oppIsHuman, $"-{dmgMa} HP", new Color(1f, 0.35f, 0.25f));
+                    }
+                    return true;
+                }
+
+                case "polymorph_weak_1t":
+                {
+                    int pmCap = op.cap > 0 ? op.cap : 6;
+                    BoardSlot ts = null;
+                    if (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && opponent.slots[explicitTargetSlot] != null && opponent.slots[explicitTargetSlot].IsOccupied)
+                    {
+                        var em = opponent.slots[explicitTargetSlot].currentMonster;
+                        if (em != null && em.IsAlive && !em.IsBarrier && !em.IsAbilityImmune && (em.data == null || em.data.cost <= pmCap))
+                            ts = opponent.slots[explicitTargetSlot];
+                    }
+                    if (ts == null && explicitTargetSlot < 0)
+                    {
+                        int bestScore = -1;
+                        foreach (var es in enemies)
+                        {
+                            var em = es.currentMonster;
+                            if (em == null || !em.IsAlive || em.IsBarrier || em.IsAbilityImmune || em.IsStealthed) continue;
+                            if (em.data != null && em.data.cost > pmCap) continue;
+                            int sc = (em.baseAtk + em.bonusAtk) + em.currentDef;
+                            if (sc > bestScore) { bestScore = sc; ts = es; }
+                        }
+                    }
+                    if (ts != null && ts.currentMonster != null)
+                    {
+                        var tm = ts.currentMonster;
+                        tm.baseAtk = Mathf.Min(tm.baseAtk, 3); tm.bonusAtk = 0; tm.tempTurnAtk = 0;
+                        tm.baseDef = Mathf.Min(tm.baseDef, 3); tm.currentDef = Mathf.Min(tm.currentDef, 3); tm.permBonusDef = 0;
+                        tm.silencedTurns = Mathf.Max(tm.silencedTurns, 1);
+                        if (showVfx) SpawnSlotStatusVfx(oppIsHuman, ts.slotIndex, "🐸 POLYMORPH 3/3!", new Color(0.75f, 0.55f, 1f));
+                    }
+                    return true;
+                }
+
+                case "swap_ally_lanes":
+                {
+                    if (!m.IsLocked)
+                    {
+                        BoardSlot allySlot = null;
+                        if (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && explicitTargetSlot != slot &&
+                            player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied)
+                        {
+                            var cand = player.slots[explicitTargetSlot].currentMonster;
+                            if (cand != null && cand.IsAlive && !cand.IsLocked) allySlot = player.slots[explicitTargetSlot];
+                        }
+                        if (allySlot == null && explicitTargetSlot < 0)
+                        {
+                            foreach (var al in allies)
+                            {
+                                if (al.slotIndex != slot && al.currentMonster != null && al.currentMonster.IsAlive && !al.currentMonster.IsLocked)
+                                { allySlot = al; break; }
+                            }
+                        }
+                        if (allySlot != null && allySlot.currentMonster != null)
+                        {
+                            var ally = allySlot.currentMonster;
+                            int s1 = slot, s2 = allySlot.slotIndex;
+                            player.slots[s1].ClearSlot();
+                            player.slots[s2].ClearSlot();
+                            player.slots[s1].PlaceMonster(ally);
+                            player.slots[s2].PlaceMonster(m);
+                            if (v1 > 0)
+                            {
+                                m.ApplyPermBuff(0, v1);
+                                ally.ApplyPermBuff(0, v1);
+                            }
+                            if (showVfx)
+                            {
+                                SpawnSlotStatusVfx(playerIsHuman, s1, "⇄ SWAPPED!", Color.cyan);
+                                SpawnSlotStatusVfx(playerIsHuman, s2, "⇄ SWAPPED!", Color.cyan);
+                            }
+                        }
+                    }
+                    return true;
+                }
+
+                case "grant_ability_ward":
+                {
+                    BoardSlot allySlot = (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied)
+                        ? player.slots[explicitTargetSlot]
+                        : player.slots[slot];
+                    if (allySlot != null && allySlot.currentMonster != null && allySlot.currentMonster.IsAlive)
+                    {
+                        var ally = allySlot.currentMonster;
+                        ally.abilityImmuneTurns = Mathf.Max(ally.abilityImmuneTurns, 2);
+                        if (v1 > 0)
+                        {
+                            ally.HealDefense(v1 + bonus);
+                            ally.ApplyPermBuff(0, Mathf.Max(1, v1 / 2));
+                        }
+                        if (showVfx) SpawnSlotStatusVfx(playerIsHuman, allySlot.slotIndex, "🛡️ ABILITY WARD!", new Color(0.55f, 0.90f, 1f));
+                    }
+                    return true;
+                }
+
+                case "trigger_ally_lb":
+                {
+                    BoardSlot allySlot = null;
+                    if (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied)
+                        allySlot = player.slots[explicitTargetSlot];
+                    if (allySlot == null)
+                    {
+                        foreach (var al in allies)
+                            if (al.currentMonster != null && V2CardMechanicsEngine.UnitHasLastBreath(al.currentMonster)) { allySlot = al; break; }
+                    }
+                    if (allySlot == null) allySlot = player.slots[slot];
+                    if (allySlot != null && allySlot.currentMonster != null && allySlot.currentMonster.IsAlive)
+                    {
+                        var ally = allySlot.currentMonster;
+                        if (V2CardMechanicsEngine.UnitHasLastBreath(ally) && ally.silencedTurns <= 0)
+                        {
+                            V2CardMechanicsEngine.TriggerLastBreathDirect(player, opponent, allySlot.slotIndex, ally);
+                            if (v1 > 0) ally.HealDefense(v1);
+                            if (showVfx) SpawnSlotStatusVfx(playerIsHuman, allySlot.slotIndex, "⚡ LAST BREATH ECHO!", new Color(0.95f, 0.70f, 0.25f));
+                        }
+                        else
+                        {
+                            ally.ApplyPermBuff(Mathf.Max(2, v1), Mathf.Max(2, v1));
+                            if (showVfx) SpawnSlotStatusVfx(playerIsHuman, allySlot.slotIndex, $"+{Mathf.Max(2, v1)}/+{Mathf.Max(2, v1)}", Color.green);
+                        }
+                    }
+                    return true;
+                }
+
+                case "heal_to_damage":
+                {
+                    BoardSlot allySlot = (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied)
+                        ? player.slots[explicitTargetSlot]
+                        : player.slots[slot];
+                    int valH = Mathf.Max(4, v1 + bonus);
+                    if (allySlot != null && allySlot.currentMonster != null && allySlot.currentMonster.IsAlive)
+                    {
+                        allySlot.currentMonster.HealDefense(valH);
+                        if (showVfx) SpawnSlotStatusVfx(playerIsHuman, allySlot.slotIndex, $"+{valH} DEF", Color.green);
+                        var oppSlot = (opponent.slots != null && allySlot.slotIndex < opponent.slots.Length) ? opponent.slots[allySlot.slotIndex] : null;
+                        if (oppSlot != null && oppSlot.IsOccupied && oppSlot.currentMonster != null && oppSlot.currentMonster.IsAlive && !oppSlot.currentMonster.IsAbilityImmune)
+                        {
+                            DealSpellOrSkillDamage(oppSlot.slotIndex, oppSlot.currentMonster, valH, m, opponent, player, true, showVfx);
+                        }
+                        else
+                        {
+                            int faceD = Mathf.Max(2, valH / 2);
+                            opponent.TakeLeaderDamage(faceD);
+                            if (showVfx) SpawnLeaderStatusVfx(oppIsHuman, $"-{faceD} HP", new Color(1f, 0.45f, 0.25f));
+                        }
+                    }
+                    return true;
+                }
+
+                case "guard_link_ally":
+                {
+                    BoardSlot allySlot = null;
+                    if (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && explicitTargetSlot != slot &&
+                        player.slots[explicitTargetSlot] != null && player.slots[explicitTargetSlot].IsOccupied)
+                        allySlot = player.slots[explicitTargetSlot];
+                    if (allySlot == null && explicitTargetSlot < 0)
+                    {
+                        int lowestDef = int.MaxValue;
+                        foreach (var al in allies)
+                        {
+                            if (al.slotIndex != slot && al.currentMonster != null && al.currentMonster.IsAlive && al.currentMonster.spyParasiteDmg <= 0)
+                            {
+                                if (al.currentMonster.currentDef < lowestDef) { lowestDef = al.currentMonster.currentDef; allySlot = al; }
+                            }
+                        }
+                    }
+                    if (allySlot != null && allySlot.currentMonster != null)
+                    {
+                        m.guardLinkSlot = allySlot.slotIndex;
+                        if (v1 > 0) m.ApplyPermBuff(0, v1 + bonus);
+                        if (showVfx)
+                        {
+                            SpawnSlotStatusVfx(playerIsHuman, slot, "🛡️ GUARDING!", Color.cyan);
+                            SpawnSlotStatusVfx(playerIsHuman, allySlot.slotIndex, "🛡️ GUARDED!", Color.cyan);
+                        }
+                    }
+                    return true;
+                }
+
+                case "elem_surge_buff":
+                {
+                    foreach (var al in allies)
+                    {
+                        var au = al.currentMonster;
+                        if (au != null && au.IsAlive && au.data != null && m.data != null &&
+                            EnvironmentCardData.AreSameElement(au.data.element, m.data.element))
+                        {
+                            au.ApplyPermBuff(v1, v2 + bonus);
+                            if (showVfx) SpawnSlotStatusVfx(playerIsHuman, al.slotIndex, $"+{v1}/+{v2 + bonus}", Color.cyan);
+                        }
+                    }
+                    return true;
+                }
+
+                case "tribe_rally_buff":
+                {
+                    foreach (var al in allies)
+                    {
+                        var au = al.currentMonster;
+                        if (au != null && au.IsAlive && au.data != null && m.data != null &&
+                            (V2CardMechanicsEngine.UnitHasPassiveKind(au, "chameleon") ||
+                             string.Equals(au.data.tribe, m.data.tribe, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            au.ApplyPermBuff(v1, v2 + bonus);
+                            au.burnDmg = 0; au.poisonDmg = 0; au.bleedDmg = 0;
+                            au.frozenTurns = 0; au.silencedTurns = 0; au.rootedTurns = 0;
+                            au.weakenedTurns = 0; au.weakenedAtkFlat = 0;
+                            if (showVfx) SpawnSlotStatusVfx(playerIsHuman, al.slotIndex, $"✨ RALLY +{v1}/+{v2 + bonus}", Color.green);
+                        }
+                    }
+                    return true;
+                }
+
+                case "push_swap_enemies":
+                {
+                    var validE = new List<BoardSlot>();
+                    foreach (var es in enemies)
+                        if (es.currentMonster != null && es.currentMonster.IsAlive && es.currentMonster.spyParasiteDmg <= 0) validE.Add(es);
+                    if (validE.Count >= 2)
+                    {
+                        var s1 = validE[0];
+                        var s2 = validE[validE.Count - 1];
+                        var e1 = s1.currentMonster;
+                        var e2 = s2.currentMonster;
+                        s1.ClearSlot();
+                        s2.ClearSlot();
+                        s1.PlaceMonster(e2);
+                        s2.PlaceMonster(e1);
+                        int wk = Mathf.Max(1, v1);
+                        e1.weakenedAtkFlat += wk;
+                        e2.weakenedAtkFlat += wk;
+                        if (showVfx)
+                        {
+                            SpawnSlotStatusVfx(oppIsHuman, s1.slotIndex, $"⇄ DISPLACED -{wk} ATK", new Color(1f, 0.55f, 0.35f));
+                            SpawnSlotStatusVfx(oppIsHuman, s2.slotIndex, $"⇄ DISPLACED -{wk} ATK", new Color(1f, 0.55f, 0.35f));
+                        }
+                    }
+                    return true;
+                }
+
+                case "tax_enemy_hand":
+                {
+                    int nTax = Mathf.Max(1, v1);
+                    if (opponent.hand != null && opponent.hand.Count > 0)
+                    {
+                        for (int ti = 0; ti < nTax; ti++)
+                        {
+                            var hc = opponent.hand[UnityEngine.Random.Range(0, opponent.hand.Count)];
+                            if (hc != null)
+                            {
+                                int curTax = opponent.exactCardManaTaxes.TryGetValue(hc, out int et) ? et : 0;
+                                opponent.exactCardManaTaxes[hc] = Mathf.Min(4, curTax + 1);
+                            }
+                        }
+                    }
+                    if (v2 > 0)
+                    {
+                        opponent.TakeLeaderDamage(v2 + bonus);
+                        if (showVfx) SpawnLeaderStatusVfx(oppIsHuman, $"💸 TAX -{v2 + bonus} HP", new Color(1f, 0.45f, 0.25f));
+                    }
+                    return true;
+                }
+
+                case "corpse_explosion":
+                {
+                    int consumed = 0;
+                    while (consumed < 2 && player.graveyard != null && player.graveyard.Count > 0)
+                    {
+                        player.graveyard.RemoveAt(player.graveyard.Count - 1);
+                        consumed++;
+                    }
+                    if (consumed > 0)
+                    {
+                        int dmgCe = Mathf.Max(3, ((v1 + bonus) * consumed) / 2);
+                        if (enemies.Count > 0)
+                        {
+                            foreach (var es in new List<BoardSlot>(enemies))
+                                if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive)
+                                    DealSpellOrSkillDamage(es.slotIndex, es.currentMonster, dmgCe, m, opponent, player, true, showVfx);
+                        }
+                        else
+                        {
+                            opponent.TakeLeaderDamage(dmgCe);
+                            if (showVfx) SpawnLeaderStatusVfx(oppIsHuman, $"-{dmgCe} HP", new Color(1f, 0.35f, 0.25f));
+                        }
+                    }
+                    return true;
+                }
+
+                case "split_damage_enemies":
+                {
+                    int bolts = Mathf.Max(2, op.cnt > 0 ? op.cnt : 3);
+                    int boltD = Mathf.Max(2, v1 + (bonus >= 3 ? 1 : 0));
+                    for (int bi = 0; bi < bolts; bi++)
+                    {
+                        if (!opponent.IsAlive) break;
+                        var curE = new List<BoardSlot>();
+                        foreach (var es in GetAliveSlots(opponent))
+                            if (es.currentMonster != null && es.currentMonster.IsAlive && es.currentMonster.spyParasiteDmg <= 0) curE.Add(es);
+                        if (curE.Count > 0)
+                        {
+                            var pickE = curE[UnityEngine.Random.Range(0, curE.Count)];
+                            DealSpellOrSkillDamage(pickE.slotIndex, pickE.currentMonster, boltD, m, opponent, player, true, showVfx);
+                        }
+                        else
+                        {
+                            opponent.TakeLeaderDamage(boltD);
+                            if (showVfx) SpawnLeaderStatusVfx(oppIsHuman, $"-{boltD} HP", new Color(1f, 0.45f, 0.25f));
+                        }
+                    }
+                    return true;
+                }
+
+                case "blood_pact_strike":
+                {
+                    int hpCost = Mathf.Max(4, v1);
+                    if (player.currentHp > hpCost)
+                    {
+                        player.TakeLeaderDamage(hpCost);
+                        if (player.IsAlive)
+                        {
+                            int boost = Mathf.Max(3, v2 + bonus);
+                            if (!m.IsAtkLocked) m.tempTurnAtk += boost;
+                            var ts = GetEnemyTarget(slot, enemies, opponent, false, -1);
+                            if (ts != null && ts.currentMonster != null && ts.currentMonster.IsAlive)
+                                DealSpellOrSkillDamage(ts.slotIndex, ts.currentMonster, Mathf.Max(4, v2 + bonus), m, opponent, player, true, showVfx);
+                            else
+                            {
+                                opponent.TakeLeaderDamage(Mathf.Max(4, v2 + bonus));
+                                if (showVfx) SpawnLeaderStatusVfx(oppIsHuman, $"-{Mathf.Max(4, v2 + bonus)} HP", new Color(1f, 0.25f, 0.25f));
+                            }
+                        }
+                    }
+                    return true;
+                }
+
+                case "recycle_hand_draw":
+                {
+                    if (player.hand != null && player.hand.Count > 0)
+                    {
+                        int rIdx = UnityEngine.Random.Range(0, player.hand.Count);
+                        var hc = player.hand[rIdx];
+                        player.hand.RemoveAt(rIdx);
+                        if (hc != null) player.deck.Insert(0, hc);
+                        int dCnt = Mathf.Max(1, v1);
+                        if (!V2CardMechanicsEngine.IsExtraDrawBanned(player))
+                        {
+                            for (int di = 0; di < dCnt; di++) player.DrawCard();
+                        }
+                        if (showVfx) SpawnSlotStatusVfx(playerIsHuman, slot, $"🔄 DRAW {dCnt}", Color.cyan);
+                    }
+                    return true;
+                }
+
+                case "echo_spell_ready":
+                {
+                    player.nextSpellRepeats = Mathf.Max(player.nextSpellRepeats, 1);
+                    if (v1 > 0)
+                    {
+                        player.HealLeader(v1 + bonus, opponent);
+                        if (showVfx) SpawnLeaderStatusVfx(playerIsHuman, $"+{v1 + bonus} HP", Color.green, true, v1 + bonus);
+                    }
+                    if (showVfx) SpawnSlotStatusVfx(playerIsHuman, slot, "🔮 SPELL ECHO READY!", new Color(0.65f, 0.45f, 1f));
+                    return true;
+                }
+
+                case "fortress_heal_self":
+                {
+                    int missing = Mathf.Max(0, m.baseDef - m.currentDef);
+                    int healAmt = Mathf.Max(v1 + bonus, missing / 2);
+                    m.ApplyPermBuff(0, Mathf.Max(2, v1));
+                    m.HealDefense(healAmt);
+                    if (showVfx) SpawnSlotStatusVfx(playerIsHuman, slot, $"🏰 FORTRESS +{healAmt} DEF", Color.green);
+                    return true;
+                }
+
+                case "swarm_bite_strike":
+                {
+                    int dmgSb = Mathf.Max(3, Mathf.Max(1, v1) * allies.Count + bonus);
+                    var ts = GetEnemyTarget(slot, enemies, opponent, false, -1);
+                    if (ts != null && ts.currentMonster != null && ts.currentMonster.IsAlive)
+                        DealSpellOrSkillDamage(ts.slotIndex, ts.currentMonster, dmgSb, m, opponent, player, true, showVfx);
+                    else
+                    {
+                        opponent.TakeLeaderDamage(dmgSb);
+                        if (showVfx) SpawnLeaderStatusVfx(oppIsHuman, $"-{dmgSb} HP", new Color(1f, 0.35f, 0.25f));
+                    }
+                    return true;
+                }
+
+                case "grave_empower_self":
+                {
+                    int stacks = player.graveyard != null ? (player.graveyard.Count / 2) : 0;
+                    int gainG = Mathf.Min(14, Mathf.Max(2, v1 * stacks));
+                    if (!m.IsAtkLocked) m.tempTurnAtk += gainG;
+                    m.baseDef += gainG;
+                    m.currentDef += gainG;
+                    if (showVfx) SpawnSlotStatusVfx(playerIsHuman, slot, $"💀 EMPOWER +{gainG}/+{gainG}", new Color(0.75f, 0.45f, 1f));
+                    return true;
+                }
+
+                case "silence_all_enemies_1t":
+                {
+                    foreach (var es in new List<BoardSlot>(enemies))
+                    {
+                        if (es == null || !es.IsOccupied || es.currentMonster == null || !es.currentMonster.IsAlive || es.currentMonster.spyParasiteDmg > 0) continue;
+                        var em = es.currentMonster;
+                        ApplyV2SkillStatusFx(em, "silence", 0, 1, oppIsHuman, es.slotIndex, showVfx, player);
+                        if (v1 > 0) DealSpellOrSkillDamage(es.slotIndex, em, v1 + bonus, m, opponent, player, true, showVfx);
+                    }
+                    return true;
+                }
+
+                case "copy_ally_to_hand":
+                {
+                    BoardSlot pickA = null;
+                    if (explicitTargetSlot >= 0 && player.slots != null && explicitTargetSlot < player.slots.Length)
+                    {
+                        var cs = player.slots[explicitTargetSlot];
+                        if (cs != null && cs.IsOccupied && cs.currentMonster != null && cs.currentMonster.IsAlive &&
+                            cs.currentMonster.spyParasiteDmg <= 0 && cs.currentMonster.data != null && cs.currentMonster.data.id > 0)
+                            pickA = cs;
+                    }
+                    if (pickA == null)
+                    {
+                        int bestScore = int.MinValue;
+                        foreach (var al in allies)
+                        {
+                            if (al == null || al.currentMonster == null || al.currentMonster.spyParasiteDmg > 0 || al.currentMonster.data == null || al.currentMonster.data.id <= 0) continue;
+                            int sc = al.currentMonster.data.cost * 10 + al.currentMonster.baseAtk + al.currentMonster.currentDef;
+                            if (sc > bestScore) { bestScore = sc; pickA = al; }
+                        }
+                    }
+                    if (pickA != null && GameManager.Instance != null)
+                    {
+                        var clone = GameManager.Instance.CloneCardById(pickA.currentMonster.data.id);
+                        if (clone != null)
+                        {
+                            player.AddCardToHandWithBurnLimit(clone);
+                            if (op.disc > 0) player.exactCardManaDiscounts[clone] = op.disc;
+                            V2CardMechanicsEngine.NotifyCopyAcquired(player);
+                            if (v1 > 0) m.ApplyPermBuff(v1, 0);
+                            if (showVfx) SpawnSlotStatusVfx(playerIsHuman, slot, $"🪞 COPIED {clone.name}!", new Color(0.65f, 0.85f, 1f));
+                        }
+                    }
+                    return true;
+                }
+
+                case "copy_enemy_to_hand":
+                {
+                    var pickE = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    if (pickE != null && pickE.currentMonster != null && pickE.currentMonster.data != null && pickE.currentMonster.data.id > 0 && GameManager.Instance != null)
+                    {
+                        var clone = GameManager.Instance.CloneCardById(pickE.currentMonster.data.id);
+                        if (clone != null)
+                        {
+                            player.AddCardToHandWithBurnLimit(clone);
+                            if (op.disc > 0) player.exactCardManaDiscounts[clone] = op.disc;
+                            V2CardMechanicsEngine.NotifyCopyAcquired(player);
+                            if (v1 > 0) m.ApplyPermBuff(v1, 0);
+                            if (showVfx) SpawnSlotStatusVfx(playerIsHuman, slot, $"🪞 COPIED {clone.name}!", new Color(0.85f, 0.55f, 1f));
+                        }
+                    }
+                    return true;
+                }
+
+                // --- V4.2 Hidden Dual-Stance Fast Arming (A / B) ---
+                case "arm_stance_a":
+                case "arm_stance_b":
+                {
+                    int newMode = (op.kind == "arm_stance_a") ? 1 : 2;
+                    m.hasHiddenStance = true;
+                    m.hiddenStanceMode = newMode;
+                    if (op.stance_id > 0) m.hiddenStanceId = op.stance_id;
+                    if (op.v1 > 0) m.hiddenStanceV1 = op.v1;
+                    if (op.v2 > 0) m.hiddenStanceV2 = op.v2;
+                    m.hiddenStanceArmedOnce = true;
+                    if (showVfx)
+                    {
+                        string vfxTxt = playerIsHuman ? (newMode == 1 ? "🔒 STANCE A ARMED" : "🔒 STANCE B ARMED") : "❓ SECRET ARMED";
+                        SpawnSlotStatusVfx(playerIsHuman, slot, vfxTxt, new Color(0.96f, 0.72f, 0.22f));
+                    }
+                    return true;
+                }
+
+                // --- V4.2 8 Brand-New Mythic Evolution Active Abilities (100% Parity with Python battle_engine.py!) ---
+                case "molt_venom_strike":
+                {
+                    m.burnDmg = 0; m.poisonDmg = 0; m.bleedDmg = 0;
+                    m.frozenTurns = 0; m.silencedTurns = 0; m.rootedTurns = 0;
+                    m.weakenedTurns = 0; m.weakenedAtkFlat = 0;
+                    m.HealDefense(Mathf.Max(4, v1));
+                    var tgt = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    if (tgt != null && tgt.currentMonster != null)
+                    {
+                        var tm = tgt.currentMonster;
+                        int dotsTot = tm.poisonDmg + tm.burnDmg + tm.bleedDmg;
+                        int dmg = Mathf.Max(4, v2 + bonus + dotsTot * 3);
+                        DealSpellOrSkillDamage(tgt.slotIndex, tm, dmg, m, opponent, player, true, showVfx);
+                        if (tm.IsAlive && !tm.statusImmune && !V2CardMechanicsEngine.IsSelfDotsBanned(player) && tm.HasPassiveSubstr("Immunity to Poison") == null)
+                            tm.poisonDmg += 2;
+                    }
+                    else if (opponent != null)
+                    {
+                        opponent.TakeLeaderDamage(Mathf.Max(4, v2 + bonus));
+                    }
+                    return true;
+                }
+
+                case "mana_burst_freeze":
+                {
+                    int extra = Mathf.Min(3, Mathf.Max(0, player.currentMana));
+                    if (extra > 0)
+                    {
+                        player.currentMana -= extra;
+                        player.RecordManaSpent(extra);
+                    }
+                    int hitsN = Mathf.Max(1, extra);
+                    var candsF = new List<BoardSlot>();
+                    foreach (var es in enemies)
+                        if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive &&
+                            es.currentMonster.spyParasiteDmg <= 0 && !es.currentMonster.IsAbilityImmune)
+                            candsF.Add(es);
+                    for (int hi = 0; hi < hitsN; hi++)
+                    {
+                        if (candsF.Count == 0) break;
+                        var pickF = candsF[UnityEngine.Random.Range(0, candsF.Count)];
+                        var tm = pickF.currentMonster;
+                        if (tm != null && tm.IsAlive)
+                        {
+                            DealSpellOrSkillDamage(pickF.slotIndex, tm, Mathf.Max(3, v1 + bonus), m, opponent, player, true, showVfx);
+                            if (tm.IsAlive)
+                                ApplyV2SkillStatusFx(tm, "freeze", 0, 1, oppIsHuman, pickF.slotIndex, showVfx, player);
+                            else
+                                candsF.Remove(pickF);
+                        }
+                    }
+                    if (enemies.Count == 0 && opponent != null && opponent.IsAlive)
+                        opponent.TakeLeaderDamage(Mathf.Max(4, v1 * hitsN));
+                    return true;
+                }
+
+                case "wounded_hunter_leap":
+                {
+                    var tgt = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    if (tgt != null && tgt.currentMonster != null)
+                    {
+                        var tm = tgt.currentMonster;
+                        bool wounded = tm.currentDef < tm.baseDef;
+                        int dmg = Mathf.Max(4, (v1 + bonus) * (wounded ? 2 : 1));
+                        DealSpellOrSkillDamage(tgt.slotIndex, tm, dmg, m, opponent, player, true, showVfx);
+                        if (!tm.IsAlive)
+                        {
+                            m.HealDefense(Mathf.Max(4, v2));
+                            if (opponent != null && opponent.IsAlive)
+                                opponent.TakeLeaderDamage(Mathf.Max(4, v2));
+                        }
+                    }
+                    else if (opponent != null)
+                    {
+                        opponent.TakeLeaderDamage(Mathf.Max(4, v1 + bonus));
+                    }
+                    return true;
+                }
+
+                case "solar_arena_burst":
+                {
+                    int dmg = Mathf.Max(4, v1 + bonus);
+                    foreach (var es in new List<BoardSlot>(enemies))
+                    {
+                        if (es == null || !es.IsOccupied || es.currentMonster == null || !es.currentMonster.IsAlive ||
+                            es.currentMonster.spyParasiteDmg > 0 || es.currentMonster.IsAbilityImmune) continue;
+                        DealSpellOrSkillDamage(es.slotIndex, es.currentMonster, dmg, m, opponent, player, true, showVfx);
+                    }
+                    if (GameManager.Instance != null && m.data != null && !string.IsNullOrEmpty(m.data.element))
+                    {
+                        GameManager.Instance.ApplySharedEnvironmentChange(player, m.data.element, $"{m.data.element} Arena", null);
+                    }
+                    return true;
+                }
+
+                case "steal_atk_to_def":
+                {
+                    var tgt = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    if (tgt != null && tgt.currentMonster != null)
+                    {
+                        var tm = tgt.currentMonster;
+                        int steal = Mathf.Max(2, v1);
+                        if (!tm.statusImmune) tm.weakenedAtkFlat += steal;
+                        m.ApplyPermBuff(0, steal * 2);
+                        DealSpellOrSkillDamage(tgt.slotIndex, tm, steal + bonus, m, opponent, player, true, showVfx);
+                        if (showVfx) SpawnSlotStatusVfx(playerIsHuman, slot, $"🛡️ +{steal * 2} DEF!", new Color(0.45f, 0.90f, 1f));
+                    }
+                    return true;
+                }
+
+                case "phantom_boss_clone":
+                {
+                    BoardSlot strongestE = null;
+                    int bestSc = int.MinValue;
+                    var envNow = GameManager.Instance != null ? GameManager.Instance.activeEnvironment : null;
+                    foreach (var es in enemies)
+                    {
+                        if (es == null || !es.IsOccupied || es.currentMonster == null || !es.currentMonster.IsAlive ||
+                            es.currentMonster.spyParasiteDmg > 0 || es.currentMonster.IsStealthed) continue;
+                        int sc = es.currentMonster.GetEffectiveAtk(envNow, opponent) + es.currentMonster.currentDef;
+                        if (sc > bestSc) { bestSc = sc; strongestE = es; }
+                    }
+                    var emp = V2CardMechanicsEngine.FindEmptySlotRespectingCap(player);
+                    if (strongestE != null && strongestE.currentMonster != null && emp != null)
+                    {
+                        var src = strongestE.currentMonster;
+                        int pctC = Mathf.Max(40, v1 > 0 ? v1 : 55);
+                        int paC = Mathf.Max(2, V2CardMechanicsEngine.StrictRoundPct(Mathf.Max(2, src.GetEffectiveAtk(envNow, opponent)), pctC));
+                        int pdC = Mathf.Max(4, V2CardMechanicsEngine.StrictRoundPct(Mathf.Max(4, src.baseDef), pctC));
+                        int cloneId = src.data != null ? src.data.id : 0;
+                        var cloned = V2CardMechanicsEngine.SpawnRealCatalogMonster(player, opponent, cloneId, haste: true,
+                            fallbackAtk: paC, fallbackDef: pdC,
+                            fallbackName: $"Phantom {src.DisplayName}", fallbackTribe: src.data?.tribe ?? "Ghosts",
+                            overrideStats: true, forcedSlot: emp);
+                        if (cloned != null && showVfx)
+                            SpawnSlotStatusVfx(playerIsHuman, emp.slotIndex, $"👻 PHANTOM ({paC}/{pdC})!", new Color(0.76f, 0.52f, 1f));
+                    }
+                    return true;
+                }
+
+                case "suicide_phoenix_revive":
+                {
+                    int revCap = op.cap > 0 ? op.cap : 6;
+                    CardData bestDead = null;
+                    int bestIdx = -1;
+                    if (player.graveyard != null && !V2CardMechanicsEngine.IsSelfReviveBanned(player))
+                    {
+                        for (int gi = player.graveyard.Count - 1; gi >= 0; gi--)
+                        {
+                            var gc = player.graveyard[gi];
+                            if (gc != null && gc.cardType == CardType.Monster && gc.id > 0 && gc.id < 9000 && gc.cost <= revCap)
+                            {
+                                if (bestDead == null || gc.cost > bestDead.cost) { bestDead = gc; bestIdx = gi; }
+                            }
+                        }
+                    }
+                    var emp = V2CardMechanicsEngine.FindEmptySlotRespectingCap(player);
+                    if (bestDead != null && bestIdx >= 0 && emp != null)
+                    {
+                        player.graveyard.RemoveAt(bestIdx);
+                        var revInst = V2CardMechanicsEngine.SpawnRealCatalogMonster(player, opponent, bestDead.id, haste: true,
+                            fallbackAtk: bestDead.atk, fallbackDef: bestDead.def,
+                            fallbackName: bestDead.name, fallbackTribe: bestDead.tribe ?? "",
+                            overrideStats: false, forcedSlot: emp);
+                        if (revInst != null)
+                        {
+                            revInst.ApplyPermBuff(Mathf.Max(2, v1), 0);
+                            if (showVfx) SpawnSlotStatusVfx(playerIsHuman, emp.slotIndex, $"🔥 PHOENIX REVIVE +{Mathf.Max(2, v1)} ATK!", new Color(1f, 0.55f, 0.20f));
+                        }
+                        if (v2 > 0 && opponent != null && opponent.IsAlive)
+                            opponent.TakeLeaderDamage(v2);
+                    }
+                    return true;
+                }
+
+                case "mana_spent_lance":
+                {
+                    int dmg = Mathf.Max(4, v1 + bonus + Mathf.Min(24, player.manaSpentThisTurn * 2));
+                    var tgt = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
+                    if (tgt != null && tgt.currentMonster != null)
+                        DealSpellOrSkillDamage(tgt.slotIndex, tgt.currentMonster, dmg, m, opponent, player, true, showVfx);
+                    else if (opponent != null)
+                        opponent.TakeLeaderDamage(dmg);
+                    return true;
+                }
             }
             return false;
         }
 
         private void ResolveSingleActive(string act, int slot, MonsterInstance m, PlayerState player, PlayerState opponent, int bonusEff, bool showVfx = true, int explicitTargetSlot = -1, int skillIndex = -1)
         {
-            // PRIORITY 1: Execute exact Arena_Lab_V2 structured active skill (all 25 V2 mechanics!)
+            // PRIORITY 1: Execute exact Arena_Lab_V2 structured active skill (all 25+ V2 mechanics!)
             int resolvedIdx = skillIndex;
             if (resolvedIdx < 0 && m != null && m.actives != null) resolvedIdx = m.actives.IndexOf(act);
             var v2op = V2CardMechanicsEngine.GetV2ActiveOp(m, resolvedIdx);
+            // V4.2 Hidden Stance Interception on Enemy Active Skill (HS-02B Absorb / HS-07B Deflect / HS-08A Silence!)
+            if (v2op == null || (v2op.kind != "arm_stance_a" && v2op.kind != "arm_stance_b"))
+            {
+                MonsterInstance tgtEnemyM = (explicitTargetSlot >= 0 && opponent != null && opponent.slots != null &&
+                    explicitTargetSlot < opponent.slots.Length && opponent.slots[explicitTargetSlot] != null && opponent.slots[explicitTargetSlot].IsOccupied)
+                    ? opponent.slots[explicitTargetSlot].currentMonster : null;
+                if (V2CardMechanicsEngine.TryTriggerHiddenStances(opponent, player, "active_skill", casterUnit: m, targetUnit: tgtEnemyM))
+                    return;
+                if (m == null || !m.IsAlive)
+                    return;
+            }
+            int preOppHp = opponent != null ? opponent.currentHp : 0;
             if (v2op != null && TryResolveV2ActiveSkill(v2op, slot, m, player, opponent, bonusEff, showVfx, explicitTargetSlot))
             {
+                // V2.8 Evolving triggers on Active Skill execution
+                string sk = v2op.kind ?? "";
+                V2CardMechanicsEngine.AdvanceBoardEvolution(player, opponent, "ally_abilities_used", 1);
+                if (opponent != null)
+                    V2CardMechanicsEngine.AdvanceBoardEvolution(opponent, player, "opp_abilities_used", 1);
+                if (sk == "copy_ally_to_hand" || sk == "copy_enemy_to_hand" || sk == "copy_enemy_hand" || sk == "mirror_enemy_exact")
+                    V2CardMechanicsEngine.AdvanceBoardEvolution(player, opponent, "copy_effects_used", 1);
+                if (sk == "sac_ally_aether" || sk == "sac_ally_draw2")
+                    V2CardMechanicsEngine.AdvanceBoardEvolution(player, opponent, "self_sac_ally_used", 1);
+                if (m != null && m.IsAlive && m.isEvolving)
+                {
+                    if (sk == "buff_ally" || sk == "aoe_ally" || sk == "double_skill_1t" || sk == "grant_ability_ward" || sk == "elem_surge_buff")
+                        V2CardMechanicsEngine.AdvanceEvolution(player, opponent, m, "self_buff_skill_used", 1);
+                    if (sk == "heal_leader" || sk == "heal_to_damage")
+                        V2CardMechanicsEngine.AdvanceEvolution(player, opponent, m, "self_heal_skill_used", 1);
+                    if (sk == "drain_enemy_mana" || sk == "tax_enemy_hand")
+                        V2CardMechanicsEngine.AdvanceEvolution(player, opponent, m, "self_mana_lock_used", 1);
+                    if (sk == "relocate_self")
+                        V2CardMechanicsEngine.AdvanceEvolution(player, opponent, m, "self_relocate_used", 1);
+                    if ((sk == "dmg_single" && v2op.fx == "burn") || sk == "curse_vulnerable" || sk == "detonate_dots")
+                        V2CardMechanicsEngine.AdvanceEvolution(player, opponent, m, "self_burn_skill_used", 1);
+                    if (sk == "corpse_explosion" || sk == "grave_empower_self" || sk == "revive_board")
+                        V2CardMechanicsEngine.AdvanceEvolution(player, opponent, m, "self_corpse_skill_used", 1);
+                    if (opponent != null && opponent.currentHp < preOppHp)
+                        V2CardMechanicsEngine.AdvanceEvolution(player, opponent, m, "self_hits_commander", 1);
+                }
+                if (sk == "reposition_ally" || sk == "swap_ally_lanes")
+                    V2CardMechanicsEngine.AdvanceBoardEvolution(player, opponent, "self_relocate_used", 1);
                 return;
             }
 
@@ -4410,10 +5722,6 @@ namespace MonsterCardGame.Core
                 if (m.HasPassiveSubstr("Ice Blade") != null && oppM.frozenTurns > 0) atk += 5;
                 if (m.HasPassiveSubstr("Frostbite Claw") != null && (oppM.frozenTurns > 0 || oppM.weakenedTurns > 0)) atk += 3;
                 if (hasGlacialCmd && m.data.element == "Ice" && oppM.frozenTurns > 0) atk += 4;
-                if (IsEnvElement(activeEnv, "Ice") && m.data.element == "Ice" && (oppM.frozenTurns > 0 || oppM.weakenedTurns > 0))
-                    atk += new[] { 3, 5, 7 }[lvlIdx];
-                if (IsEnvElement(activeEnv, "Air") && oppM.data.element == "Air" && m.data.element != "Air" && atk > 0)
-                    atk = Mathf.Max(1, atk - new[] { 1, 2, 3 }[lvlIdx]); // Crosswind penalty vs Air defenders
                 if (m.HasPassiveSubstr("Boulder Bash") != null && (oppM.data.role == "Defender" || oppM.data.role == "Pure Shield")) atk += 3;
                 if (m.HasPassiveSubstr("Sunlit Fang") != null && (oppM.data.element == "Dark" || oppM.data.tribe == "Ghosts")) atk += 3;
                 if (m.HasPassiveSubstr("Valkyrie Charge") != null && oppM.data.cost > m.data.cost) atk += 3;
@@ -4527,9 +5835,13 @@ namespace MonsterCardGame.Core
                         break;
                 }
 
-                int strikes = attackerMonster.doubleStrike ? 2 : 1;
+                bool mythicDouble = attackerMonster.silencedTurns <= 0 &&
+                    ((attackerMonster.fullDefDoubleAtk > 0 && attackerMonster.currentDef >= attackerMonster.baseDef) ||
+                     (attackerMonster.lowHandDouble && attacker.hand != null && attacker.hand.Count <= 3));
+                int strikes = (attackerMonster.doubleStrike || mythicDouble) ? 2 : 1;
                 attackerMonster.doubleStrike = false;
                 attackerMonster.canAttack = false;
+                attackerMonster.attackedThisTurn = true;
 
                 for (int st = 0; st < strikes; st++)
                 {
@@ -4539,43 +5851,84 @@ namespace MonsterCardGame.Core
                     }
                     if (!attackerMonster.IsAlive) break;
 
-                    // Re-resolve target per strike in case first strike cleared a blocker/Taunt
-                    int strikeTargetIdx = slotIdx;
-                    int tauntIdx = V2CardMechanicsEngine.FindBestTauntSlot(defender, slotIdx);
-                    var laneDefSlot = defender.slots[slotIdx];
-                    bool laneHasTaunt = laneDefSlot != null && laneDefSlot.IsOccupied && V2CardMechanicsEngine.IsMonsterTaunt(laneDefSlot.currentMonster);
-                    if (!laneHasTaunt && tauntIdx >= 0) strikeTargetIdx = tauntIdx;
-
-                    var defenderSlot = defender.slots[strikeTargetIdx];
-                    var oppM = (defenderSlot != null && defenderSlot.IsOccupied && defenderSlot.currentMonster.IsAlive) ? defenderSlot.currentMonster : null;
-                    bool isDirectToLeader = (oppM == null);
-                    if (isDirectToLeader && V2CardMechanicsEngine.IsFaceAttackBanned(attacker)) break;
-
-                    int atkPower = ComputeAttackPower(slotIdx, attackerMonster, oppM, activeEnv, defender, attacker);
-                    if (atkPower <= 0) continue;
-
+                    // V2.6 Multi-Target Combat Strikes: Total Sweep (all board + commander), All-Attack (all board), Dual Assault (lane + commander)
+                    bool banFace = V2CardMechanicsEngine.IsFaceAttackBanned(attacker);
                     var attackerSlotView = BattleUIManager.Instance != null ? BattleUIManager.Instance.GetSlotView(slotIdx, isAttackerPlayer) : null;
-                    var defenderSlotView = BattleUIManager.Instance != null ? BattleUIManager.Instance.GetSlotView(strikeTargetIdx, !isAttackerPlayer) : null;
                     var defenderLeaderTransform = BattleUIManager.Instance != null ? BattleUIManager.Instance.GetLeaderTransform(!isAttackerPlayer) : null;
 
-                    Vector3 targetPos = (!isDirectToLeader && defenderSlotView != null)
-                        ? defenderSlotView.transform.position
-                        : (defenderLeaderTransform != null ? defenderLeaderTransform.position : Vector3.zero);
-
-                    if (attackerSlotView != null)
+                    if (attackerMonster.IsAllBoardAndCommander || attackerMonster.IsAllAttack)
                     {
-                        attackerSlotView.SetStandbyPaused(true);
-                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack();
-                        yield return BattleAnimations.AnimateCardAttack(attackerSlotView.transform, targetPos, () =>
+                        int sweepAtk = ComputeAttackPower(slotIdx, attackerMonster, null, activeEnv, defender, attacker);
+                        if (sweepAtk <= 0) continue;
+                        var enemyTargets = GetAliveSlots(defender);
+                        bool hitFaceAfter = attackerMonster.IsAllBoardAndCommander || enemyTargets.Count == 0;
+
+                        if (enemyTargets.Count > 0)
                         {
-                            ApplyDamageImpact(attacker, attackerMonster, atkPower, slotIdx, defender, strikeTargetIdx, defenderSlot, defenderSlotView, defenderLeaderTransform, isDirectToLeader);
-                        });
-                        attackerSlotView.SetStandbyPaused(false);
+                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack();
+                            foreach (var es in enemyTargets)
+                            {
+                                if (!attacker.IsAlive || !defender.IsAlive || !attackerMonster.IsAlive) break;
+                                if (es == null || !es.IsOccupied || es.currentMonster == null || !es.currentMonster.IsAlive) continue;
+                                var esView = BattleUIManager.Instance != null ? BattleUIManager.Instance.GetSlotView(es.slotIndex, !isAttackerPlayer) : null;
+                                int targetAtk = ComputeAttackPower(slotIdx, attackerMonster, es.currentMonster, activeEnv, defender, attacker);
+                                ApplyDamageImpact(attacker, attackerMonster, targetAtk, slotIdx, defender, es.slotIndex, es, esView, defenderLeaderTransform, false);
+                            }
+                        }
+                        if (hitFaceAfter && !banFace && attacker.IsAlive && defender.IsAlive && attackerMonster.IsAlive)
+                        {
+                            if (enemyTargets.Count == 0) MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack();
+                            ApplyDamageImpact(attacker, attackerMonster, sweepAtk, slotIdx, defender, slotIdx, null, null, defenderLeaderTransform, true);
+                        }
                     }
                     else
                     {
-                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack();
-                        ApplyDamageImpact(attacker, attackerMonster, atkPower, slotIdx, defender, strikeTargetIdx, defenderSlot, defenderSlotView, defenderLeaderTransform, isDirectToLeader);
+                        // Re-resolve target per strike in case first strike cleared a blocker/Taunt
+                        int strikeTargetIdx = slotIdx;
+                        int tauntIdx = V2CardMechanicsEngine.FindBestTauntSlot(defender, slotIdx);
+                        var laneDefSlot = defender.slots[slotIdx];
+                        bool laneHasTaunt = laneDefSlot != null && laneDefSlot.IsOccupied && V2CardMechanicsEngine.IsMonsterTaunt(laneDefSlot.currentMonster);
+                        if (!laneHasTaunt && tauntIdx >= 0) strikeTargetIdx = tauntIdx;
+
+                        var defenderSlot = defender.slots[strikeTargetIdx];
+                        var oppM = (defenderSlot != null && defenderSlot.IsOccupied && defenderSlot.currentMonster.IsAlive) ? defenderSlot.currentMonster : null;
+                        bool isDirectToLeader = (oppM == null);
+                        if (isDirectToLeader && banFace) break;
+
+                        int atkPower = ComputeAttackPower(slotIdx, attackerMonster, oppM, activeEnv, defender, attacker);
+                        if (atkPower <= 0) continue;
+
+                        var defenderSlotView = BattleUIManager.Instance != null ? BattleUIManager.Instance.GetSlotView(strikeTargetIdx, !isAttackerPlayer) : null;
+                        Vector3 targetPos = (!isDirectToLeader && defenderSlotView != null)
+                            ? defenderSlotView.transform.position
+                            : (defenderLeaderTransform != null ? defenderLeaderTransform.position : Vector3.zero);
+
+                        if (attackerSlotView != null)
+                        {
+                            attackerSlotView.SetStandbyPaused(true);
+                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack();
+                            yield return BattleAnimations.AnimateCardAttack(attackerSlotView.transform, targetPos, () =>
+                            {
+                                ApplyDamageImpact(attacker, attackerMonster, atkPower, slotIdx, defender, strikeTargetIdx, defenderSlot, defenderSlotView, defenderLeaderTransform, isDirectToLeader);
+                            });
+                            attackerSlotView.SetStandbyPaused(false);
+                        }
+                        else
+                        {
+                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack();
+                            ApplyDamageImpact(attacker, attackerMonster, atkPower, slotIdx, defender, strikeTargetIdx, defenderSlot, defenderSlotView, defenderLeaderTransform, isDirectToLeader);
+                        }
+
+                        // V2.6 Dual Assault (strike_lane_and_commander): after striking opposing monster, ALSO strike Enemy Commander!
+                        if (!isDirectToLeader && attackerMonster.IsStrikeLaneAndCommander && !banFace &&
+                            attacker.IsAlive && defender.IsAlive && attackerMonster.IsAlive)
+                        {
+                            int facePower = ComputeAttackPower(slotIdx, attackerMonster, null, activeEnv, defender, attacker);
+                            if (facePower > 0)
+                            {
+                                ApplyDamageImpact(attacker, attackerMonster, facePower, slotIdx, defender, slotIdx, null, null, defenderLeaderTransform, true);
+                            }
+                        }
                     }
 
                     // Check instantly if the blow killed the leader
@@ -4586,6 +5939,12 @@ namespace MonsterCardGame.Core
                     }
 
                     yield return new WaitForSeconds(0.28f);
+                }
+
+                // V2.8 Evolving: survived combat attack (#1472 self_attacks_survive)
+                if (attacker.IsAlive && defender.IsAlive && attackerMonster.IsAlive && attackerMonster.isEvolving)
+                {
+                    V2CardMechanicsEngine.AdvanceEvolution(attacker, defender, attackerMonster, "self_attacks_survive", 1);
                 }
 
                 if (!attacker.IsAlive || !defender.IsAlive || (GameManager.Instance != null && GameManager.Instance.currentPhase == GamePhase.GameOver))
@@ -4619,6 +5978,36 @@ namespace MonsterCardGame.Core
             if (!isDirectToLeader && defenderSlot != null && defenderSlot.IsOccupied && defenderSlot.currentMonster.IsAlive)
             {
                 var enemyMonster = defenderSlot.currentMonster;
+                // V4.2 Hidden Stance Interception on Combat Unit Attack (smart Spy guard: 1-ATK undercover spy never wastes planter's Hidden Stance!)
+                if (!attackerMonster.IsSpy && V2CardMechanicsEngine.TryTriggerHiddenStances(defender, attacker, "attack_unit", attackerUnit: attackerMonster, defenderUnit: enemyMonster, amount: atkPower))
+                {
+                    BattleUIManager.Instance?.UpdateUI();
+                    return;
+                }
+                if (!attackerMonster.IsAlive || !enemyMonster.IsAlive)
+                {
+                    BattleUIManager.Instance?.UpdateUI();
+                    return;
+                }
+                // V2.6 Guard Link redirect: allied guardian absorbs incoming combat strike!
+                if (defender != null && defender.slots != null && defSlotIdx >= 0 && defSlotIdx < 6)
+                {
+                    foreach (var gs in defender.slots)
+                    {
+                        if (gs != null && gs.IsOccupied && gs.currentMonster != null && gs.currentMonster != enemyMonster &&
+                            gs.currentMonster.IsAlive && gs.currentMonster.guardLinkSlot == defSlotIdx)
+                        {
+                            enemyMonster = gs.currentMonster;
+                            defSlotIdx = gs.slotIndex;
+                            defenderSlot = gs;
+                            break;
+                        }
+                    }
+                }
+                if (enemyMonster.vulnerableTurns > 0 && atkPower > 0)
+                {
+                    atkPower += Mathf.Max(1, atkPower / 2);
+                }
                 bool defIsHuman = GameManager.Instance != null && defender == GameManager.Instance.humanPlayer;
 
                 if (enemyMonster.bubbleShield && !cyclonePierce)
@@ -4685,9 +6074,9 @@ namespace MonsterCardGame.Core
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "👻 ETHEREAL!", new Color(0.80f, 0.70f, 1f));
                         return;
                     }
-                    if (IsEnvElement(activeEnv, "Air") && enemyMonster.data.element == "Air")
+                    if (IsEnvElement(activeEnv, "Air") && enemyMonster.data != null && EnvironmentCardData.AreSameElement(enemyMonster.data.element, "Air"))
                     {
-                        float airEv = new[] { 0.12f, 0.18f, 0.25f }[lvlIdx];
+                        float airEv = new[] { 0.05f, 0.10f, 0.15f }[lvlIdx];
                         if (UnityEngine.Random.value < airEv)
                         {
                             MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
@@ -4695,13 +6084,13 @@ namespace MonsterCardGame.Core
                             return;
                         }
                     }
-                    else if (IsEnvElement(activeEnv, "Dark") && enemyMonster.data.element == "Dark")
+                    else if (IsEnvElement(activeEnv, "Desert") && enemyMonster.data != null && EnvironmentCardData.AreSameElement(enemyMonster.data.element, "Desert"))
                     {
-                        float darkEv = new[] { 0.08f, 0.12f, 0.18f }[lvlIdx];
-                        if (UnityEngine.Random.value < darkEv)
+                        float desertEv = new[] { 0.03f, 0.06f, 0.09f }[lvlIdx];
+                        if (UnityEngine.Random.value < desertEv)
                         {
                             MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
-                            SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "🌑 SHADOW EVADE!", new Color(0.65f, 0.45f, 0.95f));
+                            SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "🏜️ MIRAGE EVADE!", new Color(0.95f, 0.82f, 0.45f));
                             return;
                         }
                     }
@@ -4720,16 +6109,9 @@ namespace MonsterCardGame.Core
                     }
                 }
 
-                // Immunity / Resistance / Env Armor & Vuln / Flat Reductions
+                // Immunity / Resistance / Water Env Reduction / Flat Reductions
                 atkPower = ApplyIncomingDefenseMods(enemyMonster, defender, attackerMonster, atkPower,
                     isCombat: true, isSpell: false, isSingleSpell: false, ignoreImmunity: cyclonePierce);
-                if (activeEnv != null)
-                {
-                    if (IsEnvElement(activeEnv, "Ice") && enemyMonster.data.element == "Ice" && atkPower > 0)
-                        atkPower = Mathf.Max(1, atkPower - new[] { 3, 5, 7 }[lvlIdx]);
-                    else if (IsEnvElement(activeEnv, "Earth") && enemyMonster.data.element != "Earth" && atkPower > 0)
-                        atkPower += new[] { 1, 2, 3 }[lvlIdx];
-                }
                 if (atkPower <= 0)
                 {
                     MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
@@ -4759,6 +6141,7 @@ namespace MonsterCardGame.Core
                 }
 
                 int preDef = enemyMonster.currentDef;
+                bool enemyWasWounded = enemyMonster.currentDef < enemyMonster.baseDef;
                 bool hadBubbleBeforeTake = enemyMonster.bubbleShield;
                 if (cyclonePierce && hadBubbleBeforeTake)
                 {
@@ -4771,6 +6154,32 @@ namespace MonsterCardGame.Core
                     return;
                 }
                 enemyMonster.TakeDamage(atkPower);
+                // V4.2 Mythic Evolution Passive: corrode_max_def permanently reduces target max DEF & applies DoT!
+                if (dealtM > 0 && attackerMonster.silencedTurns <= 0 && attackerMonster.corrodeMaxDef > 0 && enemyMonster.IsAlive)
+                {
+                    enemyMonster.baseDef = Mathf.Max(1, enemyMonster.baseDef - attackerMonster.corrodeMaxDef);
+                    enemyMonster.currentDef = Mathf.Min(enemyMonster.currentDef, enemyMonster.baseDef);
+                    if (!enemyMonster.statusImmune && !V2CardMechanicsEngine.IsSelfDotsBanned(attacker))
+                    {
+                        var aMopsC = V2CardMechanicsEngine.GetMonsterOps(attackerMonster);
+                        if (aMopsC != null && aMopsC.passives != null)
+                        {
+                            foreach (var cp in aMopsC.passives)
+                            {
+                                if (cp != null && cp.kind == "corrode_max_def" && cp.dot_v > 0)
+                                {
+                                    if (cp.dot_k == "poison" && enemyMonster.HasPassiveSubstr("Immunity to Poison") == null) enemyMonster.poisonDmg += cp.dot_v;
+                                    else if (cp.dot_k == "burn") enemyMonster.burnDmg += cp.dot_v;
+                                    else if (cp.dot_k == "bleed") enemyMonster.bleedDmg += cp.dot_v;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (dealtM > 0 && enemyWasWounded && attackerMonster.IsAlive && attackerMonster.isEvolving)
+                {
+                    V2CardMechanicsEngine.AdvanceEvolution(attacker, defender, attackerMonster, "attack_wounded_enemy", 1);
+                }
                 if (MonsterCardGame.Audio.SoundManager.Instance != null)
                     MonsterCardGame.Audio.SoundManager.Instance.PlayCardHit();
 
@@ -4802,40 +6211,30 @@ namespace MonsterCardGame.Core
                     if (attackerMonster.HasPassiveSubstr("Venomous Fang") != null && enemyMonster.HasPassiveSubstr("Immunity to Poison") == null)
                         enemyMonster.poisonDmg += 4;
                 }
-                if (IsEnvElement(activeEnv, "Fire") && attackerMonster.data.element == "Fire" &&
-                    !enemyMonster.statusImmune &&
-                    enemyMonster.HasPassiveSubstr("Immunity to Fire") == null &&
-                    enemyMonster.HasPassiveSubstr("Moisture Shield") == null &&
-                    enemyMonster.HasPassiveSubstr("Water Resilience") == null)
+                // Pure-Positive Environment Combat Hooks:
+                // 1. Dark Arena: Dark non-Barrier attackers restore +3/+6/+10 fixed DEF to themselves on attack (NO Commander heal, NO shields!)
+                if (IsEnvElement(activeEnv, "Dark") && dealtM > 0 && attackerMonster.IsAlive && !attackerMonster.IsBarrier &&
+                    attackerMonster.data != null && EnvironmentCardData.AreSameElement(attackerMonster.data.element, "Dark"))
                 {
-                    enemyMonster.burnDmg = Mathf.Max(enemyMonster.burnDmg, new[] { 2, 3, 5 }[lvlIdx]);
-                }
-                else if (IsEnvElement(activeEnv, "Ice") && attackerMonster.data.element == "Ice" && enemyMonster.IsAlive && !enemyMonster.statusImmune)
-                {
-                    float frzCh = new[] { 0.20f, 0.30f, 0.45f }[lvlIdx];
-                    if (UnityEngine.Random.value < frzCh)
-                        enemyMonster.frozenTurns = Mathf.Max(enemyMonster.frozenTurns, 1);
-                }
-                else if (IsEnvElement(activeEnv, "Desert") && attackerMonster.data.element == "Desert" && enemyMonster.IsAlive && !enemyMonster.statusImmune)
-                {
-                    enemyMonster.bleedDmg += new[] { 2, 4, 6 }[lvlIdx];
-                }
-                else if (IsEnvElement(activeEnv, "Dark") && dealtM > 0)
-                {
-                    if (attackerMonster.data.element == "Dark")
+                    int darkHeal = new[] { 3, 6, 10 }[lvlIdx];
+                    int maxDefCap = attackerMonster.baseDef;
+                    int covCap = V2CardMechanicsEngine.GetUnitCovenantDefCap(attackerMonster);
+                    if (covCap > 0) maxDefCap = Mathf.Min(maxDefCap, covCap);
+                    if (attackerMonster.currentDef < maxDefCap)
                     {
-                        int lhPct = new[] { 15, 25, 35 }[lvlIdx];
-                        attacker.HealLeader(V2CardMechanicsEngine.StrictRoundPct(dealtM, lhPct), defender);
-                    }
-                    else if (attackerMonster.currentDef > 1)
-                    {
-                        int recoil = Mathf.Min(new[] { 1, 2, 3 }[lvlIdx], attackerMonster.currentDef - 1);
-                        attackerMonster.currentDef -= recoil;
+                        attackerMonster.currentDef = Mathf.Min(maxDefCap, attackerMonster.currentDef + darkHeal);
                     }
                 }
-                if (IsEnvElement(activeEnv, "Earth") && enemyMonster.data.element == "Earth" && attackerMonster.IsAlive)
+                // 2. Earth Arena (+3/+6/+10) & Ice Arena (+2/+4/+6): Flat combat Reflect for matching-element defenders ONLY
+                if (IsEnvElement(activeEnv, "Earth") && enemyMonster.data != null &&
+                    EnvironmentCardData.AreSameElement(enemyMonster.data.element, "Earth") && attackerMonster.IsAlive)
                 {
-                    attackerMonster.TakeDamage(new[] { 3, 5, 8 }[lvlIdx]);
+                    attackerMonster.TakeDamage(new[] { 3, 6, 10 }[lvlIdx]);
+                }
+                else if (IsEnvElement(activeEnv, "Ice") && enemyMonster.data != null &&
+                    EnvironmentCardData.AreSameElement(enemyMonster.data.element, "Ice") && attackerMonster.IsAlive)
+                {
+                    attackerMonster.TakeDamage(new[] { 2, 4, 6 }[lvlIdx]);
                 }
                 if (attackerMonster.HasPassiveSubstr("Psychic Drain") != null)
                 {
@@ -4878,7 +6277,9 @@ namespace MonsterCardGame.Core
                     }
                 }
 
-                // Defensive Counter-Passives & Spell Reflect Buffs
+                // Defensive Counter-Passives & Spell Reflect Buffs (smart Spy guard: 1-ATK undercover spy never kills itself on planter's Thorns/Reflect!)
+                if (!attackerMonster.IsSpy)
+                {
                 if (enemyMonster.bonusReflectFlat > 0)
                     attackerMonster.TakeDamage(enemyMonster.bonusReflectFlat);
                 if (enemyMonster.bonusReflectPct > 0 && atkPower > 0)
@@ -4911,6 +6312,7 @@ namespace MonsterCardGame.Core
                     attackerMonster.TakeDamage(4);
                     if (enemyMonster.IsAlive) enemyMonster.AddBonusDef(2);
                 }
+                }
                 if (enemyMonster.HasPassiveSubstr("Protective Flame") != null)
                     attackerMonster.TakeDamage(2);
                 if (enemyMonster.HasPassiveSubstr("Burning Embers") != null)
@@ -4932,6 +6334,10 @@ namespace MonsterCardGame.Core
                     }
                     HandleMonsterDeath(defender, attacker, defSlotIdx, enemyMonster, attackerMonster);
                 }
+                else if (dealtM > 0)
+                {
+                    V2CardMechanicsEngine.TryTriggerHydraSplit(defender, attacker, enemyMonster);
+                }
 
                 if (!attackerMonster.IsAlive)
                 {
@@ -4940,6 +6346,17 @@ namespace MonsterCardGame.Core
             }
             else
             {
+                // V4.2 Hidden Stance Interception on Direct Commander Face Attack (smart Spy guard)
+                if (!attackerMonster.IsSpy && V2CardMechanicsEngine.TryTriggerHiddenStances(defender, attacker, "attack_face", attackerUnit: attackerMonster, amount: atkPower))
+                {
+                    BattleUIManager.Instance?.UpdateUI();
+                    return;
+                }
+                if (!attackerMonster.IsAlive)
+                {
+                    BattleUIManager.Instance?.UpdateUI();
+                    return;
+                }
                 if (attackerMonster.HasPassiveSubstr("Volt Dash") != null) atkPower += 2;
                 if (attackerMonster.HasPassiveSubstr("Ember Fangs") != null || attackerMonster.HasPassiveSubstr("Eternal Flame") != null)
                     attackerMonster.bonusAtk += 2;
@@ -4947,6 +6364,21 @@ namespace MonsterCardGame.Core
                 int dealtDirect = GetLeaderDmgDealt(defender, atkPower);
                 if (dealtDirect > 0)
                 {
+                    if (attackerMonster.IsAlive && attackerMonster.isEvolving)
+                        V2CardMechanicsEngine.AdvanceEvolution(attacker, defender, attackerMonster, "self_hits_commander", 1);
+                    // Dark Arena: Dark non-Barrier attackers restore +3/+6/+10 fixed DEF to themselves on direct attack too!
+                    if (IsEnvElement(activeEnv, "Dark") && attackerMonster.IsAlive && !attackerMonster.IsBarrier &&
+                        attackerMonster.data != null && EnvironmentCardData.AreSameElement(attackerMonster.data.element, "Dark"))
+                    {
+                        int darkHeal = new[] { 3, 6, 10 }[lvlIdx];
+                        int maxDefCap = attackerMonster.baseDef;
+                        int covCap = V2CardMechanicsEngine.GetUnitCovenantDefCap(attackerMonster);
+                        if (covCap > 0) maxDefCap = Mathf.Min(maxDefCap, covCap);
+                        if (attackerMonster.currentDef < maxDefCap)
+                        {
+                            attackerMonster.currentDef = Mathf.Min(maxDefCap, attackerMonster.currentDef + darkHeal);
+                        }
+                    }
                     if (attackerMonster.bonusLeechPct > 0)
                         attacker.HealLeader(Mathf.Max(1, V2CardMechanicsEngine.StrictRoundPct(dealtDirect, attackerMonster.bonusLeechPct)), defender);
                     V2CardMechanicsEngine.OnLeaderCombatHitDealt(attacker, attackerMonster, defender, null, dealtDirect);
@@ -4971,6 +6403,14 @@ namespace MonsterCardGame.Core
                     bool atkIsHuman = GameManager.Instance != null && (attacker == GameManager.Instance.humanPlayer);
                     SpawnLeaderStatusVfx(atkIsHuman, "⚡ +1 AETHER STOLEN!", new Color(0.45f, 0.90f, 1f));
                     SpawnLeaderStatusVfx(!atkIsHuman, "⚡ -1 AETHER!", new Color(1f, 0.35f, 0.35f));
+                }
+                else if (dealtDirect > 0 && attackerMonster.silencedTurns <= 0 &&
+                    V2CardMechanicsEngine.UnitHasPassiveKind(attackerMonster, "burn_enemy_aether_face") &&
+                    defender.power > 0)
+                {
+                    defender.power = Mathf.Max(0, defender.power - 1);
+                    bool atkIsHuman = GameManager.Instance != null && (attacker == GameManager.Instance.humanPlayer);
+                    SpawnLeaderStatusVfx(!atkIsHuman, "🔥 -1 AETHER BURNED!", new Color(1f, 0.35f, 0.25f));
                 }
 
                 if (BattleUIManager.Instance != null)

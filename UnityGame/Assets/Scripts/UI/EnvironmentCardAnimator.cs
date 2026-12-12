@@ -41,7 +41,7 @@ namespace MonsterCardGame.UI
             string[] candidatePaths = {
                 Path.Combine(Application.streamingAssetsPath, "Environments", "desert_card_frames"),
                 Path.Combine(Application.streamingAssetsPath, "Environments/desert_card_frames"),
-                @"D:\deck game\Game_Windows_Exe\MonsterCardGame_Data\StreamingAssets\Environments\desert_card_frames",
+                @"D:\deck game\Builds\Game_Windows_Exe\MonsterCardGame_Data\StreamingAssets\Environments\desert_card_frames",
                 @"D:\deck game\UnityGame\Assets\StreamingAssets\Environments\desert_card_frames"
             };
 

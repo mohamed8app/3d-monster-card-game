@@ -6,6 +6,7 @@ Free-10 disjoint deck locks, and 1,470-card telemetry.
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import shutil
@@ -70,11 +71,21 @@ def _read_json(path: str, default: Any) -> Any:
 
 
 def _default_model_record(model_id: str) -> Dict[str, Any]:
-    spec = ROSTER_MAP[model_id]
+    spec = ROSTER_MAP.get(model_id)
+    if spec is not None:
+        display_name = spec.display_name
+        category = spec.category
+    elif model_id.startswith("open_"):
+        idx_s = model_id.split("_", 1)[1]
+        display_name = f"Open Meta #{idx_s} (Free)"
+        category = "open_meta"
+    else:
+        display_name = model_id
+        category = "custom"
     return {
         "model_id": model_id,
-        "display_name": spec.display_name,
-        "category": spec.category,
+        "display_name": display_name,
+        "category": category,
         "matches": 0,
         "wins": 0,
         "losses": 0,
@@ -361,6 +372,15 @@ def _default_excitement_data() -> Dict[str, Any]:
             "new15_wins": 0,
         },
         "skill_pricing": {},
+        "evo_stats": {
+            "matches": 0,
+            "matches_with_evo": 0,
+            "s2_total": 0,
+            "s3_total": 0,
+            "evo_sides": 0,
+            "evo_wins": 0,
+            "evo_draws": 0,
+        },
         "turn_curve": {
             str(t): {
                 "turns": 0, "dmg": 0, "kills": 0, "swings": 0, "bursts": 0,
@@ -374,6 +394,29 @@ def _default_excitement_data() -> Dict[str, Any]:
     }
 
 
+def _default_deep_mechanics_data() -> Dict[str, Any]:
+    return {
+        "schema_version": 1,
+        "matches_tracked": 0,
+        # cid_str -> [arm_a, arm_b, trig_a, trig_b, switches, games_a, wins_a, games_b, wins_b]
+        "hidden_stance": {},
+        # cid_str -> [games, wins, active_turns, reward_trig, penalty_trig, blocked_plays, tax_paid]
+        "covenant_balance": {},
+        # cid_str -> [open_g, open_w, late_g, late_w, ahead_g, ahead_w, even_g, even_w, behind_g, behind_w, hp_diff_sum, play_cnt]
+        "card_context": {},
+        # Per-turn T1..T20 Mana, Wasted, Aether & Hand curve
+        "turn_mana_curve": {
+            "avail": [0] * 20,
+            "spent": [0] * 20,
+            "aether": [0] * 20,
+            "hand": [0] * 20,
+            "cnt": [0] * 20,
+        },
+        # "cidA|cidB" (cidA < cidB) -> [games, wins]
+        "coplay_pairs": {},
+    }
+
+
 class StatsStore:
     """Thread-safe-at-batch-boundary persistent statistics store."""
 
@@ -382,8 +425,12 @@ class StatsStore:
         logs_dir: str = LOGS_DIR,
         saved_models_dir: Optional[str] = None,
         read_only: bool = False,
+        enable_deep_mechanics: bool = True,
+        roster_ids: Optional[List[str]] = None,
     ) -> None:
         self.read_only = bool(read_only)
+        self.enable_deep_mechanics = bool(enable_deep_mechanics)
+        self.roster_ids: Optional[List[str]] = list(roster_ids) if roster_ids else None
         self._recovered_once = False
         self.roster: Dict[str, Dict[str, Any]] = {}
         self.free10_decks: Dict[str, List[int]] = {}
@@ -391,17 +438,27 @@ class StatsStore:
         self.model_card_stats: Dict[str, Dict[str, List[int]]] = {}
         self.head_to_head: Dict[str, Dict[str, int]] = {}
         self.excitement: Dict[str, Any] = _default_excitement_data()
-        self.set_source(logs_dir=logs_dir, saved_models_dir=saved_models_dir, read_only=read_only)
+        self.deep_mechanics: Dict[str, Any] = _default_deep_mechanics_data()
+        self.recorded_uids: Set[str] = set()
+        self._uids_dirty: bool = False
+        self.set_source(
+            logs_dir=logs_dir,
+            saved_models_dir=saved_models_dir,
+            read_only=read_only,
+            roster_ids=self.roster_ids,
+        )
 
     def set_source(
         self,
         logs_dir: str,
         saved_models_dir: Optional[str] = None,
         read_only: bool = False,
+        roster_ids: Optional[List[str]] = None,
     ) -> None:
         self.logs_dir = logs_dir
-        self.saved_models_dir = saved_models_dir or os.path.abspath(os.path.join(logs_dir, "..", "saved_models"))
+        self.saved_models_dir = saved_models_dir or os.path.abspath(os.path.join(logs_dir, "..", "saved_models_v3_decks"))
         self.read_only = bool(read_only)
+        self.roster_ids = list(roster_ids) if roster_ids else None
         self.roster_path = os.path.join(logs_dir, "roster_stats.json")
         self.free10_path = os.path.join(logs_dir, "free10_latest_decks.json")
         self.card_stats_path = os.path.join(logs_dir, "card_stats.json")
@@ -409,6 +466,8 @@ class StatsStore:
         self.h2h_path = os.path.join(logs_dir, "head_to_head.json")
         self.history_path = os.path.join(logs_dir, "match_history.jsonl")
         self.excitement_path = os.path.join(logs_dir, "excitement_anomalies.json")
+        self.deep_mechanics_path = os.path.join(logs_dir, "deep_mechanics_stats.json")
+        self.uids_path = os.path.join(logs_dir, "recorded_match_uids.txt.gz")
         if not self.read_only:
             os.makedirs(self.logs_dir, exist_ok=True)
         self.reload()
@@ -416,13 +475,26 @@ class StatsStore:
     def reload(self) -> None:
         raw_roster = _read_json(self.roster_path, {})
         self.roster = {}
-        for spec in ROSTER_40:
-            rec = _default_model_record(spec.model_id)
-            if spec.model_id in raw_roster:
-                rec.update(raw_roster[spec.model_id])
+        is_open_meta = (
+            (self.roster_ids is not None and any(str(x).startswith("open_") for x in self.roster_ids))
+            or os.path.basename(os.path.normpath(self.logs_dir)).startswith("logs_open_meta")
+            or (isinstance(raw_roster, dict) and any(str(k).startswith("open_") for k in raw_roster.keys()))
+        )
+        if self.roster_ids:
+            target_ids = list(self.roster_ids)
+        elif is_open_meta:
+            existing_open = sorted(k for k in (raw_roster.keys() if isinstance(raw_roster, dict) else []) if str(k).startswith("open_"))
+            target_ids = existing_open if existing_open else [f"open_{i:02d}" for i in range(1, 21)]
+        else:
+            target_ids = [spec.model_id for spec in ROSTER_40]
+
+        for mid in target_ids:
+            rec = _default_model_record(mid)
+            if isinstance(raw_roster, dict) and mid in raw_roster:
+                rec.update(raw_roster[mid])
             if isinstance(rec.get("settled_deck"), list) and len(rec["settled_deck"]) != DECK_SIZE:
                 rec["settled_deck"] = []
-            self.roster[spec.model_id] = rec
+            self.roster[mid] = rec
 
         raw_free10 = _read_json(self.free10_path, {})
         self.free10_decks = {
@@ -433,6 +505,21 @@ class StatsStore:
         self.card_stats = _read_json(self.card_stats_path, {})
         self.model_card_stats = _read_json(self.model_card_stats_path, {})
         self.head_to_head = _read_json(self.h2h_path, {})
+        raw_dm = _read_json(self.deep_mechanics_path, {})
+        self.deep_mechanics = _default_deep_mechanics_data()
+        if isinstance(raw_dm, dict):
+            self.deep_mechanics["matches_tracked"] = int(raw_dm.get("matches_tracked", 0))
+            for dk in ("hidden_stance", "covenant_balance", "card_context", "coplay_pairs"):
+                if isinstance(raw_dm.get(dk), dict):
+                    self.deep_mechanics[dk] = raw_dm[dk]
+            if isinstance(raw_dm.get("turn_mana_curve"), dict):
+                tmc = self.deep_mechanics["turn_mana_curve"]
+                for tk in ("avail", "spent", "aether", "hand", "cnt"):
+                    arr = raw_dm["turn_mana_curve"].get(tk)
+                    if isinstance(arr, list) and len(arr) == 20:
+                        tmc[tk] = [int(x) for x in arr]
+        self.recorded_uids = self._load_recorded_uids()
+        self._uids_dirty = False
 
         raw_ex = _read_json(self.excitement_path, {})
         self.excitement = _default_excitement_data()
@@ -444,7 +531,7 @@ class StatsStore:
             ):
                 if k in raw_ex:
                     self.excitement[k] = raw_ex[k]
-            for dict_key in ("match_len_bins", "monster_survival", "kill_causes", "dmg_sources", "game_pace", "combat_quality", "card_utilization", "resource_economy", "mechanics_perf", "victory_cond", "strategic_intel", "enjoyment", "comp_fairness", "master_fun", "skill_pricing"):
+            for dict_key in ("match_len_bins", "monster_survival", "kill_causes", "dmg_sources", "game_pace", "combat_quality", "card_utilization", "resource_economy", "mechanics_perf", "victory_cond", "strategic_intel", "enjoyment", "comp_fairness", "master_fun", "skill_pricing", "evo_stats"):
                 if dict_key in raw_ex and isinstance(raw_ex[dict_key], dict):
                     self.excitement[dict_key].update(raw_ex[dict_key])
             if "turn_curve" in raw_ex and isinstance(raw_ex["turn_curve"], dict):
@@ -458,6 +545,9 @@ class StatsStore:
             self._auto_recover_from_history_and_brains()
 
     def _auto_recover_from_history_and_brains(self) -> None:
+        # Skip ROSTER_40 legacy recovery for isolated custom leagues (e.g. Open Meta 20)
+        if any(k.startswith("open_") for k in self.roster.keys()):
+            return
         saved_models_root = self.saved_models_dir
         hist_recs: Dict[str, Dict[str, Any]] = {
             spec.model_id: {
@@ -681,22 +771,25 @@ class StatsStore:
                 continue
             fset = set(int(x) for x in fdeck)
             if fset & claimed_free:
-                # Rebuild this Free model's settled deck excluding all already-claimed Free cards
-                try:
-                    from engine.card_model import get_card_db
-                    from engine.roster_40 import build_legal_card_mask, get_model_spec
-                    from engine.ai_brain import ModelBrain
-                    db = get_card_db()
-                    sp = get_model_spec(fmid)
-                    b_obj = ModelBrain.load_or_create(fmid, db)
-                    clean_mask = build_legal_card_mask(sp, db, free_excluded_ids=claimed_free)
-                    new_deck = [int(x) for x in b_obj.drafter.build_deck(clean_mask, 0, deterministic=True)]
-                    frec["settled_deck"] = new_deck
-                    self.free10_decks[fmid] = new_deck
-                    b_obj.save_settled_deck_file(new_deck)
-                    claimed_free.update(new_deck)
-                    changed = True
-                except Exception:
+                # Only rebuild legacy V2 brain.pt decks if brain.pt actually exists; never overwrite V3 decks with V2 drafter!
+                if os.path.isfile(os.path.join(saved_models_root, fmid, "brain.pt")):
+                    try:
+                        from engine.card_model import get_card_db
+                        from engine.roster_40 import build_legal_card_mask, get_model_spec
+                        from engine.ai_brain import ModelBrain
+                        db = get_card_db()
+                        sp = get_model_spec(fmid)
+                        b_obj = ModelBrain.load_or_create(fmid, db)
+                        clean_mask = build_legal_card_mask(sp, db, free_excluded_ids=claimed_free)
+                        new_deck = [int(x) for x in b_obj.drafter.build_deck(clean_mask, 0, deterministic=True)]
+                        frec["settled_deck"] = new_deck
+                        self.free10_decks[fmid] = new_deck
+                        b_obj.save_settled_deck_file(new_deck)
+                        claimed_free.update(new_deck)
+                        changed = True
+                    except Exception:
+                        claimed_free.update(fset)
+                else:
                     claimed_free.update(fset)
             else:
                 if frec.get("settled_deck") != list(fdeck):
@@ -710,6 +803,51 @@ class StatsStore:
         if changed:
             self.save_all()
 
+    def _load_recorded_uids(self) -> Set[str]:
+        uids: Set[str] = set()
+        for p in (self.uids_path, self.uids_path + ".bak"):
+            if not os.path.isfile(p):
+                continue
+            try:
+                with gzip.open(p, "rt", encoding="utf-8") as gf:
+                    for ln in gf:
+                        s = ln.strip()
+                        if s:
+                            uids.add(s)
+                if uids:
+                    return uids
+            except Exception:
+                continue
+        return uids
+
+    def _save_recorded_uids(self) -> None:
+        if not self._uids_dirty or not self.recorded_uids:
+            return
+        os.makedirs(self.logs_dir, exist_ok=True)
+        tmp = f"{self.uids_path}.{os.getpid()}.tmp"
+        try:
+            with gzip.open(tmp, "wt", encoding="utf-8", compresslevel=3) as gf:
+                for u in sorted(self.recorded_uids):
+                    gf.write(u + "\n")
+            for attempt in range(8):
+                try:
+                    if os.path.isfile(self.uids_path) and os.path.getsize(self.uids_path) > 20:
+                        try:
+                            shutil.copy2(self.uids_path, self.uids_path + ".bak")
+                        except Exception:
+                            pass
+                    os.replace(tmp, self.uids_path)
+                    self._uids_dirty = False
+                    return
+                except PermissionError:
+                    time.sleep(0.05)
+        except Exception:
+            try:
+                if os.path.isfile(tmp):
+                    os.remove(tmp)
+            except OSError:
+                pass
+
     def save_all(self, include_heavy: bool = True) -> None:
         _atomic_write_json(self.roster_path, self.roster)
         _atomic_write_json(self.free10_path, self.free10_decks)
@@ -718,6 +856,15 @@ class StatsStore:
         if include_heavy:
             _atomic_write_json(self.card_stats_path, self.card_stats, compact=True)
             _atomic_write_json(self.model_card_stats_path, self.model_card_stats, compact=True)
+            if self.enable_deep_mechanics or int(self.deep_mechanics.get("matches_tracked", 0)) > 0:
+                cp = self.deep_mechanics.get("coplay_pairs")
+                if isinstance(cp, dict) and len(cp) > 30000:
+                    # Prune 1-game noise pairs only when table grows very large
+                    self.deep_mechanics["coplay_pairs"] = {
+                        k: v for k, v in cp.items() if isinstance(v, list) and len(v) >= 2 and int(v[0]) >= 2
+                    }
+                _atomic_write_json(self.deep_mechanics_path, self.deep_mechanics, compact=True)
+            self._save_recorded_uids()
 
     def get_anomaly_excluded_ids(self, top_k: int = 60) -> Set[int]:
         """
@@ -758,7 +905,55 @@ class StatsStore:
                 self.roster[mid]["settled_deck"] = []
         self.save_all()
 
+    def compute_card_deck_adjusted_lifts(self) -> Dict[int, Tuple[float, int, float]]:
+        """
+        Computes Deck-Adjusted Win-Rate Lift (ΔWR) for every card across all 42 models:
+          lift(card) = sum_m( plays(card, m) * (WR(card, m) - WR(m)) ) / sum_m( plays(card, m) )
+        Eliminates deck-strength confounding (weak cards carried by strong 62% decks vs strong cards
+        trapped inside weak 38% decks)! Works immediately on both historical and live `model_card_stats`.
+        Returns: dict[cid -> (lift_pct, total_plays, expected_deck_wr_pct)]
+        """
+        model_wr: Dict[str, float] = {}
+        for mid, rec in self.roster.items():
+            m = int(rec.get("matches", 0))
+            if m > 0:
+                w = int(rec.get("wins", 0))
+                d = int(rec.get("draws", 0))
+                model_wr[mid] = 100.0 * (w + 0.5 * d) / m
+
+        num_lift: Dict[int, float] = {}
+        num_exp: Dict[int, float] = {}
+        den_pl: Dict[int, int] = {}
+        for mid, cdict in (self.model_card_stats or {}).items():
+            m_base = model_wr.get(mid)
+            if m_base is None or not isinstance(cdict, dict):
+                continue
+            for cid_s, arr in cdict.items():
+                if not isinstance(arr, (list, tuple)) or len(arr) < 4:
+                    continue
+                pl = int(arr[2])
+                if pl <= 0:
+                    continue
+                pw = int(arr[3])
+                c_wr = 100.0 * pw / pl
+                cid = int(cid_s)
+                num_lift[cid] = num_lift.get(cid, 0.0) + pl * (c_wr - m_base)
+                num_exp[cid] = num_exp.get(cid, 0.0) + pl * m_base
+                den_pl[cid] = den_pl.get(cid, 0) + pl
+
+        out: Dict[int, Tuple[float, int, float]] = {}
+        for cid, pl_tot in den_pl.items():
+            if pl_tot > 0:
+                out[cid] = (
+                    round(num_lift[cid] / pl_tot, 2),
+                    pl_tot,
+                    round(num_exp[cid] / pl_tot, 2),
+                )
+        return out
+
     def set_settled_deck(self, model_id: str, deck_ids: List[int], warm_started: bool = False) -> None:
+        if model_id not in self.roster and model_id.startswith("open_"):
+            self.roster[model_id] = _default_model_record(model_id)
         if model_id in self.roster:
             self.roster[model_id]["settled_deck"] = [int(cid) for cid in deck_ids]
             self.roster[model_id]["warm_started"] = bool(warm_started)
@@ -773,12 +968,26 @@ class StatsStore:
         result: MatchResult,
         style_scores: Tuple[float, float],
         pending_history: List[str],
-    ) -> None:
-        ra = self.roster[model_a_id]
-        rb = self.roster[model_b_id]
+        match_uid: Optional[str] = None,
+        meta: Optional[Dict[str, Any]] = None,
+    ) -> bool:
+        if match_uid:
+            uid_s = str(match_uid)
+            if uid_s in self.recorded_uids:
+                return False
+            self.recorded_uids.add(uid_s)
+            self._uids_dirty = True
 
-        # Standard Elo update (K=20)
-        if model_a_id != model_b_id:
+        if model_a_id not in self.roster and model_a_id.startswith("open_"):
+            self.roster[model_a_id] = _default_model_record(model_a_id)
+        if model_b_id not in self.roster and model_b_id.startswith("open_"):
+            self.roster[model_b_id] = _default_model_record(model_b_id)
+
+        ra = self.roster.get(model_a_id)
+        rb = self.roster.get(model_b_id)
+
+        # Standard Elo update (K=20) — only between two Roster-42 models
+        if ra is not None and rb is not None and model_a_id != model_b_id:
             ea = 1.0 / (1.0 + 10.0 ** ((rb["elo"] - ra["elo"]) / 400.0))
             eb = 1.0 - ea
             sa = 1.0 if result.winner == 0 else (0.0 if result.winner == 1 else 0.5)
@@ -787,94 +996,283 @@ class StatsStore:
             rb["elo"] = round(rb["elo"] + 20.0 * (sb - eb), 2)
 
         now_str = time.strftime("%Y-%m-%d %H:%M:%S")
-        for side, rec in ((0, ra), (1, rb)):
-            m_prev = rec["matches"]
-            rec["matches"] = m_prev + 1
-            if result.winner == side:
-                rec["wins"] += 1
-            elif result.winner == (1 - side):
-                rec["losses"] += 1
-            else:
-                rec["draws"] += 1
-            rec["avg_style_score"] = round(
-                (rec["avg_style_score"] * m_prev + style_scores[side]) / (m_prev + 1), 4
-            )
-            rec["avg_turns"] = round(
-                (rec["avg_turns"] * m_prev + result.turns) / (m_prev + 1), 2
-            )
+        for side, mid_cur, rec, other_rec in (
+            (0, model_a_id, ra, rb),
+            (1, model_b_id, rb, ra),
+        ):
             tel = result.telemetry[side]
-            inv_n = 1.0 / (m_prev + 1)
-            rec["avg_final_hp"] = round((rec.get("avg_final_hp", 0.0) * m_prev + result.final_hp[side]) * inv_n, 1)
-            rec["avg_dmg_face"] = round((rec.get("avg_dmg_face", 0.0) * m_prev + tel.dmg_to_face) * inv_n, 1)
-            rec["avg_dmg_monsters"] = round((rec.get("avg_dmg_monsters", 0.0) * m_prev + tel.dmg_to_monsters) * inv_n, 1)
-            rec["avg_dot_dmg"] = round((rec.get("avg_dot_dmg", 0.0) * m_prev + tel.dot_dmg_dealt) * inv_n, 1)
-            rec["avg_healed"] = round((rec.get("avg_healed", 0.0) * m_prev + tel.hp_healed + tel.def_healed) * inv_n, 1)
-            rec["avg_reflect"] = round((rec.get("avg_reflect", 0.0) * m_prev + tel.reflect_dmg_dealt) * inv_n, 1)
-            rec["avg_kills"] = round((rec.get("avg_kills", 0.0) * m_prev + tel.monsters_killed) * inv_n, 2)
-            rec["avg_spells"] = round((rec.get("avg_spells", 0.0) * m_prev + tel.spells_cast) * inv_n, 2)
-            rec["avg_actives"] = round((rec.get("avg_actives", 0.0) * m_prev + tel.actives_used) * inv_n, 2)
-            rec["avg_tokens"] = round((rec.get("avg_tokens", 0.0) * m_prev + tel.tokens_spawned) * inv_n, 2)
-            rec["avg_disruptions"] = round((rec.get("avg_disruptions", 0.0) * m_prev + tel.disruptions_applied) * inv_n, 2)
-            rec["avg_excitement"] = round((rec.get("avg_excitement", 0.0) * m_prev + tel.excitement_score) * inv_n, 1)
-            ht = max(1, tel.hand_turns)
-            rec["avg_hand_start"] = round((rec.get("avg_hand_start", 0.0) * m_prev + tel.hand_sum_start / ht) * inv_n, 2)
-            rec["avg_hand_end"] = round((rec.get("avg_hand_end", 0.0) * m_prev + tel.hand_sum_end / ht) * inv_n, 2)
-            rec["empty_hand_pct"] = round((rec.get("empty_hand_pct", 0.0) * m_prev + 100.0 * tel.empty_hand_turns / ht) * inv_n, 1)
-            rec["avg_board_units"] = round((rec.get("avg_board_units", 0.0) * m_prev + tel.board_units_turn_sum / ht) * inv_n, 2)
-            if tel.units_died_count > 0:
-                u_life = tel.units_died_rounds_sum / tel.units_died_count
-                prev_life = float(rec.get("avg_unit_lifespan", 0.0))
-                rec["avg_unit_lifespan"] = round(((prev_life * m_prev + u_life) * inv_n) if prev_life > 0 else u_life, 2)
-            if tel.combat_died_count > 0:
-                z_pct = 100.0 * tel.combat_died_0atk / tel.combat_died_count
-                prev_z = float(rec.get("died_0atk_pct", 0.0))
-                rec["died_0atk_pct"] = round(((prev_z * m_prev + z_pct) * inv_n) if prev_z > 0 else z_pct, 1)
-            if tel.max_turn_dmg > int(rec.get("max_burst_dmg", 0)):
-                rec["max_burst_dmg"] = int(tel.max_turn_dmg)
-            if result.winner == side:
-                if tel.comeback_deficit >= 100:
-                    rec["comeback_wins"] = int(rec.get("comeback_wins", 0)) + 1
-                if tel.clutch_win:
-                    rec["clutch_wins"] = int(rec.get("clutch_wins", 0)) + 1
-            rec["last_updated"] = now_str
-
-            # Per-card telemetry (global + per-model personal card win rates!)
             won = 1 if result.winner == side else 0
-            mid_cur = rec["model_id"]
-            m_cdict = self.model_card_stats.get(mid_cur)
-            if m_cdict is None:
-                m_cdict = {}
-                self.model_card_stats[mid_cur] = m_cdict
-            deck_unique = set(result.decks[side])
-            played_unique = set(result.telemetry[side].cards_played_ids)
+            is_draw = 1 if result.winner not in (0, 1) else 0
+
+            if rec is not None:
+                m_prev = rec["matches"]
+                rec["matches"] = m_prev + 1
+                if result.winner == side:
+                    rec["wins"] += 1
+                elif result.winner == (1 - side):
+                    rec["losses"] += 1
+                else:
+                    rec["draws"] += 1
+                if other_rec is None:
+                    rec["anchor_matches"] = int(rec.get("anchor_matches", 0)) + 1
+                    rec["anchor_wins"] = int(rec.get("anchor_wins", 0)) + won
+                    rec["anchor_draws"] = int(rec.get("anchor_draws", 0)) + is_draw
+                rec["avg_style_score"] = round(
+                    (rec["avg_style_score"] * m_prev + style_scores[side]) / (m_prev + 1), 4
+                )
+                rec["avg_turns"] = round(
+                    (rec["avg_turns"] * m_prev + result.turns) / (m_prev + 1), 2
+                )
+                inv_n = 1.0 / (m_prev + 1)
+                rec["avg_final_hp"] = round((rec.get("avg_final_hp", 0.0) * m_prev + result.final_hp[side]) * inv_n, 1)
+                rec["avg_dmg_face"] = round((rec.get("avg_dmg_face", 0.0) * m_prev + tel.dmg_to_face) * inv_n, 1)
+                rec["avg_dmg_monsters"] = round((rec.get("avg_dmg_monsters", 0.0) * m_prev + tel.dmg_to_monsters) * inv_n, 1)
+                rec["avg_dot_dmg"] = round((rec.get("avg_dot_dmg", 0.0) * m_prev + tel.dot_dmg_dealt) * inv_n, 1)
+                rec["avg_healed"] = round((rec.get("avg_healed", 0.0) * m_prev + tel.hp_healed + tel.def_healed) * inv_n, 1)
+                rec["avg_reflect"] = round((rec.get("avg_reflect", 0.0) * m_prev + tel.reflect_dmg_dealt) * inv_n, 1)
+                rec["avg_kills"] = round((rec.get("avg_kills", 0.0) * m_prev + tel.monsters_killed) * inv_n, 2)
+                rec["avg_spells"] = round((rec.get("avg_spells", 0.0) * m_prev + tel.spells_cast) * inv_n, 2)
+                rec["avg_actives"] = round((rec.get("avg_actives", 0.0) * m_prev + tel.actives_used) * inv_n, 2)
+                rec["avg_tokens"] = round((rec.get("avg_tokens", 0.0) * m_prev + tel.tokens_spawned) * inv_n, 2)
+                rec["avg_disruptions"] = round((rec.get("avg_disruptions", 0.0) * m_prev + tel.disruptions_applied) * inv_n, 2)
+                rec["avg_excitement"] = round((rec.get("avg_excitement", 0.0) * m_prev + tel.excitement_score) * inv_n, 1)
+                ht = max(1, tel.hand_turns)
+                rec["avg_hand_start"] = round((rec.get("avg_hand_start", 0.0) * m_prev + tel.hand_sum_start / ht) * inv_n, 2)
+                rec["avg_hand_end"] = round((rec.get("avg_hand_end", 0.0) * m_prev + tel.hand_sum_end / ht) * inv_n, 2)
+                rec["empty_hand_pct"] = round((rec.get("empty_hand_pct", 0.0) * m_prev + 100.0 * tel.empty_hand_turns / ht) * inv_n, 1)
+                rec["avg_board_units"] = round((rec.get("avg_board_units", 0.0) * m_prev + tel.board_units_turn_sum / ht) * inv_n, 2)
+                if tel.units_died_count > 0:
+                    u_life = tel.units_died_rounds_sum / tel.units_died_count
+                    prev_life = float(rec.get("avg_unit_lifespan", 0.0))
+                    rec["avg_unit_lifespan"] = round(((prev_life * m_prev + u_life) * inv_n) if prev_life > 0 else u_life, 2)
+                if tel.combat_died_count > 0:
+                    z_pct = 100.0 * tel.combat_died_0atk / tel.combat_died_count
+                    prev_z = float(rec.get("died_0atk_pct", 0.0))
+                    rec["died_0atk_pct"] = round(((prev_z * m_prev + z_pct) * inv_n) if prev_z > 0 else z_pct, 1)
+                if tel.max_turn_dmg > int(rec.get("max_burst_dmg", 0)):
+                    rec["max_burst_dmg"] = int(tel.max_turn_dmg)
+                if result.winner == side:
+                    if tel.comeback_deficit >= 100:
+                        rec["comeback_wins"] = int(rec.get("comeback_wins", 0)) + 1
+                    if tel.clutch_win:
+                        rec["clutch_wins"] = int(rec.get("clutch_wins", 0)) + 1
+                rec["last_updated"] = now_str
+
+            # Per-card telemetry (global + per-model personal card win rates, draws, drawn, sac, waste, evolving!)
+            m_cdict = None
+            if rec is not None:
+                m_cdict = self.model_card_stats.get(mid_cur)
+                if m_cdict is None:
+                    m_cdict = {}
+                    self.model_card_stats[mid_cur] = m_cdict
+            deck_unique = set(int(x) for x in result.decks[side] if int(x) > 0)
+            drawn_unique = set(int(x) for x in (getattr(tel, "cards_drawn_ids", None) or []) if int(x) > 0)
+            played_unique = set(int(x) for x in (tel.cards_played_ids or []) if int(x) > 0)
+            drawn_unique |= played_unique
+            s2_unique = set(int(x) for x in (getattr(tel, "evo_s2_cids", None) or []) if int(x) > 0)
+            s3_unique = set(int(x) for x in (getattr(tel, "evo_s3_cids", None) or []) if int(x) > 0)
+            s2_turns = getattr(tel, "evo_s2_turns", None) or {}
+            s3_turns = getattr(tel, "evo_s3_turns", None) or {}
+            sac_ctx = getattr(tel, "cards_sac_context", None) or {}
+            unpl_ctx = getattr(tel, "cards_unplayed_context", None) or {}
+
+            def _ensure_cs(key_s: str) -> Dict[str, int]:
+                cs_cur = self.card_stats.get(key_s)
+                if cs_cur is None:
+                    cs_cur = {"drafted": 0, "wins": 0, "played": 0, "played_wins": 0}
+                    self.card_stats[key_s] = cs_cur
+                return cs_cur
+
             for cid in deck_unique:
                 key = str(cid)
-                cs = self.card_stats.get(key)
-                if cs is None:
-                    cs = {"drafted": 0, "wins": 0, "played": 0, "played_wins": 0}
-                    self.card_stats[key] = cs
-                cs["drafted"] += 1
-                cs["wins"] += won
-                mcs = m_cdict.get(key)
-                if mcs is None:
-                    mcs = [0, 0, 0, 0]  # [drafted, wins, played, played_wins]
-                    m_cdict[key] = mcs
-                mcs[0] += 1
-                mcs[1] += won
+                cs = _ensure_cs(key)
+                cs["drafted"] = int(cs.get("drafted", 0)) + 1
+                cs["wins"] = int(cs.get("wins", 0)) + won
+                if is_draw:
+                    cs["draws"] = int(cs.get("draws", 0)) + 1
+                if m_cdict is not None:
+                    mcs = m_cdict.get(key)
+                    if mcs is None:
+                        mcs = [0, 0, 0, 0]  # [drafted, wins, played, played_wins]
+                        m_cdict[key] = mcs
+                    mcs[0] += 1
+                    mcs[1] += won
+            for cid in drawn_unique:
+                key = str(cid)
+                cs = _ensure_cs(key)
+                cs["drawn"] = int(cs.get("drawn", 0)) + 1
+                cs["drawn_wins"] = int(cs.get("drawn_wins", 0)) + won
+                if is_draw:
+                    cs["drawn_draws"] = int(cs.get("drawn_draws", 0)) + 1
             for cid in played_unique:
                 key = str(cid)
-                cs = self.card_stats.get(key)
-                if cs is None:
-                    cs = {"drafted": 0, "wins": 0, "played": 0, "played_wins": 0}
-                    self.card_stats[key] = cs
-                cs["played"] += 1
-                cs["played_wins"] += won
-                mcs = m_cdict.get(key)
-                if mcs is None:
-                    mcs = [0, 0, 0, 0]
-                    m_cdict[key] = mcs
-                mcs[2] += 1
-                mcs[3] += won
+                cs = _ensure_cs(key)
+                cs["played"] = int(cs.get("played", 0)) + 1
+                cs["played_wins"] = int(cs.get("played_wins", 0)) + won
+                if is_draw:
+                    cs["played_draws"] = int(cs.get("played_draws", 0)) + 1
+                if m_cdict is not None:
+                    mcs = m_cdict.get(key)
+                    if mcs is None:
+                        mcs = [0, 0, 0, 0]
+                        m_cdict[key] = mcs
+                    mcs[2] += 1
+                    mcs[3] += won
+            for cid, sctx in sac_ctx.items():
+                if isinstance(sctx, (list, tuple)) and len(sctx) >= 2 and int(sctx[1]) > 0:
+                    cs = _ensure_cs(str(int(cid)))
+                    cs["sac_playable"] = int(cs.get("sac_playable", 0)) + int(sctx[1])
+            for cid, uctx in unpl_ctx.items():
+                if isinstance(uctx, (list, tuple)) and len(uctx) >= 3:
+                    ps, ml_u, bl_u = int(uctx[0]), int(uctx[1]), int(uctx[2])
+                    if ps or ml_u or bl_u:
+                        cs = _ensure_cs(str(int(cid)))
+                        if ps:
+                            cs["playable_skipped"] = int(cs.get("playable_skipped", 0)) + ps
+                        if ml_u:
+                            cs["mana_locked"] = int(cs.get("mana_locked", 0)) + ml_u
+                        if bl_u:
+                            cs["blocked_hand"] = int(cs.get("blocked_hand", 0)) + bl_u
+            for cid in s2_unique:
+                cs = _ensure_cs(str(cid))
+                cs["evo_s2"] = int(cs.get("evo_s2", 0)) + 1
+                cs["evo_s2_wins"] = int(cs.get("evo_s2_wins", 0)) + won
+                if is_draw:
+                    cs["evo_s2_draws"] = int(cs.get("evo_s2_draws", 0)) + 1
+                if cid in s2_turns:
+                    cs["evo_s2_turn_sum"] = int(cs.get("evo_s2_turn_sum", 0)) + int(s2_turns[cid])
+            for cid in s3_unique:
+                cs = _ensure_cs(str(cid))
+                cs["evo_s3"] = int(cs.get("evo_s3", 0)) + 1
+                cs["evo_s3_wins"] = int(cs.get("evo_s3_wins", 0)) + won
+                if is_draw:
+                    cs["evo_s3_draws"] = int(cs.get("evo_s3_draws", 0)) + 1
+                if cid in s3_turns:
+                    cs["evo_s3_turn_sum"] = int(cs.get("evo_s3_turn_sum", 0)) + int(s3_turns[cid])
+
+            # V4.5 Deep Mechanics Telemetry (5 Pillars)
+            if self.enable_deep_mechanics:
+                dm = self.deep_mechanics
+                if side == 0:
+                    dm["matches_tracked"] = int(dm.get("matches_tracked", 0)) + 1
+
+                # Pillar 1: Hidden Stance A/B
+                hs_map = dm["hidden_stance"]
+                hs_tel = getattr(tel, "hs_card_stats", None) or {}
+                for cid_hs, arr_hs in hs_tel.items():
+                    if not isinstance(arr_hs, (list, tuple)) or len(arr_hs) < 5:
+                        continue
+                    k_hs = str(int(cid_hs))
+                    rec_hs = hs_map.get(k_hs)
+                    if rec_hs is None:
+                        rec_hs = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+                        hs_map[k_hs] = rec_hs
+                    arm_a, arm_b, trig_a, trig_b, sw = (
+                        int(arr_hs[0]), int(arr_hs[1]), int(arr_hs[2]), int(arr_hs[3]), int(arr_hs[4])
+                    )
+                    rec_hs[0] += arm_a
+                    rec_hs[1] += arm_b
+                    rec_hs[2] += trig_a
+                    rec_hs[3] += trig_b
+                    rec_hs[4] += sw
+                    if arm_a > 0:
+                        rec_hs[5] += 1
+                        rec_hs[6] += won
+                    if arm_b > 0:
+                        rec_hs[7] += 1
+                        rec_hs[8] += won
+
+                # Pillar 2: Covenant Reward vs Penalty Balance
+                cov_map = dm["covenant_balance"]
+                cov_tel = getattr(tel, "cov_card_stats", None) or {}
+                for cid_c, arr_c in cov_tel.items():
+                    if not isinstance(arr_c, (list, tuple)) or len(arr_c) < 5:
+                        continue
+                    k_c = str(int(cid_c))
+                    rec_c = cov_map.get(k_c)
+                    if rec_c is None:
+                        rec_c = [0, 0, 0, 0, 0, 0, 0]
+                        cov_map[k_c] = rec_c
+                    rec_c[0] += 1
+                    rec_c[1] += won
+                    rec_c[2] += int(arr_c[0])
+                    rec_c[3] += int(arr_c[1])
+                    rec_c[4] += int(arr_c[2])
+                    rec_c[5] += int(arr_c[3])
+                    rec_c[6] += int(arr_c[4])
+
+                # Pillar 3: Opening Hand WR vs Late Draw + Win-More vs Comeback
+                ctx_map = dm["card_context"]
+                open_set = set(int(x) for x in (getattr(tel, "opening_hand_ids", None) or []) if int(x) > 0)
+                late_set = drawn_unique - open_set
+                for cid_o in open_set:
+                    ko = str(cid_o)
+                    rc = ctx_map.get(ko)
+                    if rc is None:
+                        rc = [0] * 12
+                        ctx_map[ko] = rc
+                    rc[0] += 1
+                    rc[1] += won
+                for cid_l in late_set:
+                    kl = str(cid_l)
+                    rc = ctx_map.get(kl)
+                    if rc is None:
+                        rc = [0] * 12
+                        ctx_map[kl] = rc
+                    rc[2] += 1
+                    rc[3] += won
+                play_st = getattr(tel, "card_play_state", None) or {}
+                for cid_p, arr_p in play_st.items():
+                    if not isinstance(arr_p, (list, tuple)) or len(arr_p) < 4:
+                        continue
+                    kp = str(int(cid_p))
+                    rc = ctx_map.get(kp)
+                    if rc is None:
+                        rc = [0] * 12
+                        ctx_map[kp] = rc
+                    ah, ev, bh, hds = int(arr_p[0]), int(arr_p[1]), int(arr_p[2]), int(arr_p[3])
+                    if ah > 0:
+                        rc[4] += 1
+                        rc[5] += won
+                    if ev > 0:
+                        rc[6] += 1
+                        rc[7] += won
+                    if bh > 0:
+                        rc[8] += 1
+                        rc[9] += won
+                    rc[10] += hds
+                    rc[11] += (ah + ev + bh)
+
+                # Pillar 4: Per-Turn T1..T20 Mana, Wasted, Aether & Hand Curve
+                tmc = dm["turn_mana_curve"]
+                dm_av = getattr(tel, "dm_turn_mana_avail", None)
+                dm_sp = getattr(tel, "dm_turn_mana_spent", None)
+                dm_ae = getattr(tel, "dm_turn_aether_sum", None)
+                dm_hd = getattr(tel, "dm_turn_hand_sum", None)
+                dm_cn = getattr(tel, "dm_turn_cnt", None)
+                if dm_av and dm_sp and dm_ae and dm_hd and dm_cn and len(dm_cn) == 20:
+                    for ti in range(20):
+                        if dm_cn[ti]:
+                            tmc["avail"][ti] += int(dm_av[ti])
+                            tmc["spent"][ti] += int(dm_sp[ti])
+                            tmc["aether"][ti] += int(dm_ae[ti])
+                            tmc["hand"][ti] += int(dm_hd[ti])
+                            tmc["cnt"][ti] += int(dm_cn[ti])
+
+                # Pillar 5: Same-Turn Co-Play Combo Lift
+                cp_map = dm["coplay_pairs"]
+                st_pairs = getattr(tel, "same_turn_pairs", None) or []
+                for pair in st_pairs:
+                    if isinstance(pair, (list, tuple)) and len(pair) == 2:
+                        a_c, b_c = int(pair[0]), int(pair[1])
+                        if a_c > 0 and b_c > 0 and a_c != b_c:
+                            pk = f"{a_c}|{b_c}" if a_c < b_c else f"{b_c}|{a_c}"
+                            pr = cp_map.get(pk)
+                            if pr is None:
+                                pr = [0, 0]
+                                cp_map[pk] = pr
+                            pr[0] += 1
+                            pr[1] += won
 
         # Head-to-Head permanent pair matrix (never lost when match_history rotates!)
         a_id, b_id = (model_a_id, model_b_id) if model_a_id <= model_b_id else (model_b_id, model_a_id)
@@ -1376,8 +1774,23 @@ class StatsStore:
 
         # Pillar #17: Per-Active-Skill Mana Pricing & Impact aggregation
         sp_map = ex.setdefault("skill_pricing", {})
+        evo_s = ex.setdefault("evo_stats", _default_excitement_data()["evo_stats"])
+        evo_s["matches"] = int(evo_s.get("matches", 0)) + 1
+        any_evo_match = False
         for side_i, st_cur in enumerate((t0, t1)):
             won_s = (result.winner == side_i)
+            draw_s = (result.winner not in (0, 1))
+            s2_cnt = len(getattr(st_cur, "evo_s2_cids", None) or [])
+            s3_cnt = len(getattr(st_cur, "evo_s3_cids", None) or [])
+            if s2_cnt > 0 or s3_cnt > 0:
+                any_evo_match = True
+                evo_s["s2_total"] = int(evo_s.get("s2_total", 0)) + s2_cnt
+                evo_s["s3_total"] = int(evo_s.get("s3_total", 0)) + s3_cnt
+                evo_s["evo_sides"] = int(evo_s.get("evo_sides", 0)) + 1
+                if won_s:
+                    evo_s["evo_wins"] = int(evo_s.get("evo_wins", 0)) + 1
+                elif draw_s:
+                    evo_s["evo_draws"] = int(evo_s.get("evo_draws", 0)) + 1
             sk_tel = getattr(st_cur, "skill_telemetry", None)
             if sk_tel:
                 for skey, svals in sk_tel.items():
@@ -1392,6 +1805,8 @@ class StatsStore:
                     acc[8] = int(acc[8]) + 1
                     if won_s:
                         acc[9] = int(acc[9]) + 1
+        if any_evo_match:
+            evo_s["matches_with_evo"] = int(evo_s.get("matches_with_evo", 0)) + 1
 
         tc = ex["turn_curve"]
         for ev in result.turn_events:
@@ -1483,7 +1898,14 @@ class StatsStore:
             "style_a": round(style_scores[0], 3),
             "style_b": round(style_scores[1], 3),
         }
+        if match_uid:
+            hist_row["match_uid"] = str(match_uid)
+        if meta:
+            for mk in ("phase", "generation", "mutation_kind"):
+                if mk in meta:
+                    hist_row[mk] = meta[mk]
         pending_history.append(json.dumps(hist_row, ensure_ascii=False))
+        return True
 
     def flush_history(self, lines: List[str], max_lines_keep: int = 250000) -> None:
         if not lines:

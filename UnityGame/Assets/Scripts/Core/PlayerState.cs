@@ -19,6 +19,7 @@ namespace MonsterCardGame.Core
         public int Aether { get => power; set => power = value; }
         public int currentMana = 0;
         public int lockedManaNext = 0;
+        public int lockedManaThisTurn = 0;
         public bool hasSacrificedThisTurn = false;
         public bool hasAetherDrawnThisTurn = false;
         public int fatigueCount = 0;
@@ -36,7 +37,16 @@ namespace MonsterCardGame.Core
         public bool usedSkillThisTurn = false;
         public readonly Dictionary<int, int> discountedCardIds = new Dictionary<int, int>();
         public readonly Dictionary<CardData, int> exactCardManaDiscounts = new Dictionary<CardData, int>();
+        public readonly Dictionary<CardData, int> exactCardManaTaxes = new Dictionary<CardData, int>();
         public readonly HashSet<CardData> exactCardManaCap1 = new HashSet<CardData>();
+        public int[] laneLockedTurns = new int[6];
+
+        public bool IsSlotLocked(int idx)
+            => laneLockedTurns != null && idx >= 0 && idx < laneLockedTurns.Length && laneLockedTurns[idx] > 0;
+        [NonSerialized] public readonly Dictionary<CardData, int> handDrawnTurn = new Dictionary<CardData, int>();
+
+        public bool WasCardDrawnThisTurn(CardData card, int currentTurn)
+            => card != null && handDrawnTurn.TryGetValue(card, out int t) && t == currentTurn;
 
         public const int DefaultMaxHandSize = 7;
         public const int MaxCopiesPerCard = 2;
@@ -61,13 +71,46 @@ namespace MonsterCardGame.Core
         public int lastCovEnemyManaLockTurn = -1;
         public int cardsPlayedThisTurn = 0;
         public int monstersSummonedThisTurn = 0;
+        public int manaSpentThisTurn = 0;
+        // V4.2 Hidden Dual-Stance & Mythic Evolution tracking
+        public bool saviorSacrificeUsedMatch = false;
+        public bool hsAllyDiedOppTurn = false;
+        public bool hsSpecialPlayedTurn = false;
+        public int hsFaceDmgTakenTurn = 0;
+        public bool copyDiscUsedTurn = false;
         [NonSerialized] public string lastSummonFailReason = "";
+
+        public int GetMaxHandTax()
+        {
+            int maxTax = 0;
+            if (hand != null && exactCardManaTaxes != null && exactCardManaTaxes.Count > 0)
+            {
+                foreach (var c in hand)
+                {
+                    if (c != null && exactCardManaTaxes.TryGetValue(c, out int t) && t > maxTax)
+                        maxTax = t;
+                }
+            }
+            return maxTax;
+        }
+
+        public int GetLockedLaneCount()
+        {
+            int cnt = 0;
+            if (laneLockedTurns != null)
+            {
+                for (int i = 0; i < laneLockedTurns.Length; i++)
+                    if (laneLockedTurns[i] > 0) cnt++;
+            }
+            return cnt;
+        }
 
         [Header("6 Board Slots")]
         public BoardSlot[] slots = new BoardSlot[6];
 
         // Non-repeating, escalating pity & fallen-comeback endless draw state
         public readonly HashSet<int> drawnCardIdsThisMatch = new HashSet<int>();
+        public readonly HashSet<int> drawnCardIdsThisCycle = new HashSet<int>();
         public readonly Dictionary<int, int> fallenMonsterDeathCount = new Dictionary<int, int>();
         public readonly Dictionary<int, int> fallenMonsterDeathTurn = new Dictionary<int, int>();
         public readonly Dictionary<int, int> revivedFromDeathCount = new Dictionary<int, int>();
@@ -75,6 +118,7 @@ namespace MonsterCardGame.Core
         private int consecutiveNonMonsterDraws = 0;
         private int consecutiveMonsterDraws = 0;
         private string lastDrawnElement = "";
+        private int lastDrawnCardId = -1;
         public int waveNumber = 1;
 
         public Func<PlayerState, List<CardData>> onDeckExhaustedRefill;
@@ -110,12 +154,14 @@ namespace MonsterCardGame.Core
             deck = new List<CardData>();
             cardTurnsWaiting.Clear();
             drawnCardIdsThisMatch.Clear();
+            drawnCardIdsThisCycle.Clear();
             fallenMonsterDeathCount.Clear();
             fallenMonsterDeathTurn.Clear();
             revivedFromDeathCount.Clear();
             consecutiveNonMonsterDraws = 0;
             consecutiveMonsterDraws = 0;
             lastDrawnElement = "";
+            lastDrawnCardId = -1;
             waveNumber = 1;
             deckCycleCount = 1;
 
@@ -151,6 +197,7 @@ namespace MonsterCardGame.Core
             lastCovEnemyManaLockTurn = -1;
             cardsPlayedThisTurn = 0;
             monstersSummonedThisTurn = 0;
+            manaSpentThisTurn = 0;
             maxHandSize = DefaultMaxHandSize;
             maxHp = 500;
             currentHp = maxHp;
@@ -158,7 +205,13 @@ namespace MonsterCardGame.Core
             power = 0;
             currentMana = 0;
             lockedManaNext = 0;
+            lockedManaThisTurn = 0;
             fatigueCount = 0;
+            saviorSacrificeUsedMatch = false;
+            hsAllyDiedOppTurn = false;
+            hsSpecialPlayedTurn = false;
+            hsFaceDmgTakenTurn = 0;
+            copyDiscUsedTurn = false;
             monstersSummonedTotal = 0;
             hasSacrificedThisTurn = false;
             denyDrawSacTurns = 0;
@@ -170,14 +223,25 @@ namespace MonsterCardGame.Core
             nextSpellRepeats = 0;
             nextSpellBonusPower = 0;
             usedSkillThisTurn = false;
+            handDrawnTurn.Clear();
             discountedCardIds.Clear();
             exactCardManaDiscounts.Clear();
+            exactCardManaTaxes.Clear();
             exactCardManaCap1.Clear();
+            laneLockedTurns = new int[6];
         }
 
         public void AddRefillCardsToDeck(List<CardData> refillCards)
         {
             if (refillCards == null || refillCards.Count == 0) return;
+
+            // Reset per-cycle draw tracking & wait counters when starting a fresh deck cycle
+            // so Cycle 2+ shuffles genuinely unpredictably instead of replaying Cycle 1 FIFO order.
+            if (deck.Count == 0)
+            {
+                drawnCardIdsThisCycle.Clear();
+                cardTurnsWaiting.Clear();
+            }
 
             var copyCounts = new Dictionary<int, int>();
             foreach (var c in deck)
@@ -189,9 +253,9 @@ namespace MonsterCardGame.Core
             foreach (var c in refillCards)
             {
                 if (c == null) continue;
-                // Omit already-active Leader or Covenant on Cycle 2+ refills
-                if (activeLeader != null && c.id == activeLeader.id) continue;
-                if (activeCovenant != null && c.id == activeCovenant.id) continue;
+                // Omit already-active or consumed 1-time Leader / Covenant on Cycle 2+ refills (Python parity)
+                if (c.cardType == CardType.Leader && (activeLeader != null || leaderExorcised)) continue;
+                if (c.cardType == CardType.Covenant && (activeCovenant != null || covenantDestroyed)) continue;
                 int cur = copyCounts.TryGetValue(c.id, out int cc) ? cc : 0;
                 if (cur < MaxCopiesPerCard)
                 {
@@ -242,21 +306,31 @@ namespace MonsterCardGame.Core
             if (power > manaCap) power = manaCap;
             int locked = lockedManaNext;
             lockedManaNext = 0;
+            lockedManaThisTurn = locked;
             int baseTurnMana = Mathf.Min(manaCap, power + 1);
             currentMana = Mathf.Max(0, baseTurnMana - locked);
             hasSacrificedThisTurn = false;
             hasAetherDrawnThisTurn = false;
             cardsPlayedThisTurn = 0;
             monstersSummonedThisTurn = 0;
+            manaSpentThisTurn = 0;
+            hsSpecialPlayedTurn = false;
+            copyDiscUsedTurn = false;
             tempSpellPowerBonus = 0;
             turnSkillCostDiscount = 0;
             nextSpellRepeats = 0;
             nextSpellBonusPower = 0;
             usedSkillThisTurn = false;
+            handDrawnTurn.Clear();
 
             if (leaderBetrayedTurns > 0) leaderBetrayedTurns--;
             if (leaderMutedTurns > 0) leaderMutedTurns--;
             if (covenantMutedTurns > 0) covenantMutedTurns--;
+            if (laneLockedTurns != null)
+            {
+                for (int li = 0; li < laneLockedTurns.Length; li++)
+                    if (laneLockedTurns[li] > 0) laneLockedTurns[li]--;
+            }
 
             // 2. Check Total Eclipse effect (denies draw & sacrifice for 1 turn) or explicit Turn-1 skip
             if (denyDrawSacTurns > 0)
@@ -270,12 +344,48 @@ namespace MonsterCardGame.Core
                 DrawCard();
             }
 
-            // 3. Refresh monster attack readiness
+            // 3. Refresh monster attack readiness & reset evolution per-turn gates on BOTH boards
             foreach (var slot in slots)
             {
                 if (slot != null && slot.IsOccupied)
                 {
                     slot.currentMonster.ResetTurnReadiness(turnNumber);
+                }
+            }
+            if (GameManager.Instance != null)
+            {
+                var opp = (this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer;
+                if (opp != null && opp.slots != null)
+                {
+                    opp.hsAllyDiedOppTurn = false;
+                    opp.hsFaceDmgTakenTurn = 0;
+                    foreach (var os in opp.slots)
+                    {
+                        if (os != null && os.IsOccupied && os.currentMonster != null)
+                            os.currentMonster.evoEvolvedThisTurn = false;
+                    }
+                }
+            }
+        }
+
+        public void RecordManaSpent(int amount)
+        {
+            if (amount <= 0) return;
+            manaSpentThisTurn += amount;
+            if (manaSpentThisTurn >= 10 && GameManager.Instance != null && slots != null)
+            {
+                int curTurn = GameManager.Instance.currentTurn;
+                var opp = (this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    var s = slots[i];
+                    if (s == null || !s.IsOccupied || s.currentMonster == null) continue;
+                    var u = s.currentMonster;
+                    if (u.IsAlive && u.isEvolving && u.evoCond == "spend_10_mana_turn" && u.evoMana10DoneTurn != curTurn)
+                    {
+                        u.evoMana10DoneTurn = curTurn;
+                        V2CardMechanicsEngine.AdvanceEvolution(this, opp, u, "spend_10_mana_turn", 1);
+                    }
                 }
             }
         }
@@ -355,6 +465,8 @@ namespace MonsterCardGame.Core
                 }
 
                 drawnCardIdsThisMatch.Add(card.id);
+                drawnCardIdsThisCycle.Add(card.id);
+                lastDrawnCardId = card.id;
                 lastDrawnElement = card.element ?? "";
                 if (card.cardType == CardType.Monster)
                 {
@@ -369,6 +481,8 @@ namespace MonsterCardGame.Core
 
                 onCardDrawnCallback?.Invoke(card.id);
 
+                if (GameManager.Instance != null)
+                    handDrawnTurn[card] = GameManager.Instance.currentTurn;
                 AddCardToHandWithBurnLimit(card);
                 onCardDrawnToHand?.Invoke(this, card);
                 if (MonsterCardGame.Audio.SoundManager.Instance != null)
@@ -397,9 +511,13 @@ namespace MonsterCardGame.Core
             deck.RemoveAt(idx);
             cardTurnsWaiting.Remove(card.id);
             drawnCardIdsThisMatch.Add(card.id);
+            drawnCardIdsThisCycle.Add(card.id);
+            lastDrawnCardId = card.id;
             adjustBeforeAdd?.Invoke(card);
 
             onCardDrawnCallback?.Invoke(card.id);
+            if (GameManager.Instance != null)
+                handDrawnTurn[card] = GameManager.Instance.currentTurn;
             AddCardToHandWithBurnLimit(card);
             onCardDrawnToHand?.Invoke(this, card);
             return card;
@@ -409,7 +527,9 @@ namespace MonsterCardGame.Core
         {
             if (deck.Count <= 1) return 0;
 
-            bool isOpeningDraw = hand.Count < 6;
+            bool isFirstCycle = deckCycleCount <= 1;
+            // Opening-hand smoothing applies ONLY to the true initial opening hand (first 5 draws of Cycle 1)
+            bool isOpeningDraw = isFirstCycle && drawnCardIdsThisMatch.Count < 5;
             int openingMonsters = 0;
             int openingLowCost = 0;
             if (isOpeningDraw)
@@ -422,7 +542,6 @@ namespace MonsterCardGame.Core
                 }
             }
 
-            int turnNow = GameManager.Instance != null ? GameManager.Instance.currentTurn : 1;
             float[] weights = new float[deck.Count];
             float totalWeight = 0f;
 
@@ -435,54 +554,51 @@ namespace MonsterCardGame.Core
                     continue;
                 }
 
+                // Per-cycle wait counter (reset cleanly at the start of every new deck cycle)
                 int waited = cardTurnsWaiting.TryGetValue(c.id, out int w) ? w : 0;
-                float waitBoost = 1.0f + waited * 0.45f;
-                float pityBoost = getCardDrawWeightMultiplier != null ? Mathf.Max(0.1f, getCardDrawWeightMultiplier(c.id)) : 1.0f;
+                float waitBoost = 1.0f + Mathf.Min(3.0f, waited * 0.15f);
+
+                // Cross-match pity applies ONLY on Cycle 1 to cards not yet drawn this match;
+                // Cycle 2+ MUST NOT use global missed-draw counters or it replays Cycle 1 in FIFO order!
+                bool unseenThisCycle = !drawnCardIdsThisCycle.Contains(c.id);
+                bool unseenThisMatch = !drawnCardIdsThisMatch.Contains(c.id);
+                float pityBoost = 1.0f;
+                if (isFirstCycle && unseenThisMatch && getCardDrawWeightMultiplier != null)
+                {
+                    pityBoost = Mathf.Clamp(getCardDrawWeightMultiplier(c.id), 0.75f, 2.5f);
+                }
+
+                // Prioritize cards that have NOT appeared yet in the current cycle over 2nd copies,
+                // while treating Monsters, Spells, Environments, and Covenants fairly (no Spell suppression!)
+                float noveltyBoost = unseenThisCycle ? 3.2f : 1.0f;
+
                 float patternBoost = 1.0f;
+                if (c.id == lastDrawnCardId)
+                    patternBoost *= 0.20f; // Prevent back-to-back duplicate draws
 
                 if (isOpeningDraw)
                 {
-                    if (openingMonsters < 3 && c.cardType == CardType.Monster)
-                        patternBoost *= 3.2f;
+                    if (openingMonsters < 2 && c.cardType == CardType.Monster)
+                        patternBoost *= 2.5f;
                     if (openingLowCost < 2 && c.cost <= 3)
-                        patternBoost *= 3.0f;
+                        patternBoost *= 2.2f;
                 }
                 else
                 {
-                    if (c.cardType == CardType.Monster && consecutiveNonMonsterDraws >= 2)
-                        patternBoost *= 3.5f + (consecutiveNonMonsterDraws - 2) * 2.5f;
+                    // Gentle anti-streak diversity (never buries Spells behind Monsters)
+                    if (c.cardType == CardType.Monster && consecutiveNonMonsterDraws >= 3)
+                        patternBoost *= 1.8f;
                     else if (c.cardType != CardType.Monster && consecutiveMonsterDraws >= 4)
                         patternBoost *= 1.8f;
 
-                    // Soft element diversity so players don't pull monotonous elemental streaks
                     if (!string.IsNullOrEmpty(lastDrawnElement) && c.element == lastDrawnElement)
-                        patternBoost *= 0.55f;
-
-                    // Dynamic excitement curve: as Power scales, high-tier bosses gain dramatic presence while mixed tiers stay in play
-                    if (c.cardType == CardType.Monster && c.tier_num >= 4 && power >= 5)
-                        patternBoost *= 1.0f + Mathf.Min(0.75f, (power - 4) * 0.12f);
+                        patternBoost *= 0.70f;
                 }
 
-                // Match novelty vs Fallen Veteran comeback mix:
-                // Never-drawn-yet cards surge; dead veterans retain ~15-22% thrilling comeback weight; other repeats stay suppressed
-                float stateFactor;
-                if (c.cardType == CardType.Environment || !drawnCardIdsThisMatch.Contains(c.id))
-                {
-                    stateFactor = 2.8f + Mathf.Min(3.0f, turnNow * 0.06f);
-                }
-                else if (c.cardType == CardType.Monster && fallenMonsterDeathCount.TryGetValue(c.id, out int dCount) && dCount > 0)
-                {
-                    stateFactor = 0.65f * GetFallenComebackWeight(c.id, turnNow);
-                }
-                else
-                {
-                    stateFactor = 0.08f;
-                }
+                // Fresh stochastic jitter guarantees genuinely unpredictable order every cycle
+                float chaosJitter = UnityEngine.Random.Range(0.65f, 1.50f);
 
-                // Stochastic chaos jitter prevents deterministic sorted order while honoring probability ratios
-                float chaosJitter = UnityEngine.Random.Range(0.55f, 1.65f);
-
-                float wVal = Mathf.Max(0.01f, waitBoost * pityBoost * patternBoost * stateFactor * chaosJitter);
+                float wVal = Mathf.Max(0.01f, waitBoost * pityBoost * noveltyBoost * patternBoost * chaosJitter);
                 weights[i] = wVal;
                 totalWeight += wVal;
             }
@@ -550,6 +666,8 @@ namespace MonsterCardGame.Core
             {
                 var opponent = (this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer;
                 CommanderSpiritEffects.OnCardSacrificed(this, opponent);
+                V2CardMechanicsEngine.AdvanceBoardEvolution(this, opponent, "aether_well_actions", 1);
+                V2CardMechanicsEngine.TryTriggerHiddenStances(opponent, this, "aether_sac");
             }
 
             Debug.Log($"[{playerName}] sacrificed [{cardToSacrifice.name}]. +1 Aether (Total Aether: {power}), +1 Mana (Current Mana: {currentMana})");
@@ -594,7 +712,14 @@ namespace MonsterCardGame.Core
 
             currentMana -= AetherDrawCost;
             hasAetherDrawnThisTurn = true;
+            RecordManaSpent(AetherDrawCost);
             DrawCard();
+            if (GameManager.Instance != null)
+            {
+                var opponent = (this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer;
+                V2CardMechanicsEngine.AdvanceBoardEvolution(this, opponent, "aether_well_actions", 1);
+                V2CardMechanicsEngine.TryTriggerHiddenStances(opponent, this, "aether_draw");
+            }
             Debug.Log($"✨ [{playerName}] used Aether Draw (-{AetherDrawCost} Mana -> +1 Card | Mana: {currentMana}/{power}).");
             return true;
         }
@@ -602,13 +727,14 @@ namespace MonsterCardGame.Core
         public int GetEffectiveCardCost(CardData card)
         {
             if (card == null) return 0;
+            int exactTax = exactCardManaTaxes.TryGetValue(card, out int et) ? et : 0;
             if (exactCardManaCap1.Contains(card))
-                return Mathf.Max(0, Mathf.Min(1, card.cost) + V2CardMechanicsEngine.GetCardCostDelta(this, card));
+                return Mathf.Max(0, Mathf.Min(1, card.cost) + exactTax + V2CardMechanicsEngine.GetCardCostDelta(this, card));
             int exactDisc = exactCardManaDiscounts.TryGetValue(card, out int ed) ? ed : 0;
             int idDisc = (discountedCardIds.TryGetValue(card.id, out int charges) && charges > 0) ? 1 : 0;
             int disc = Mathf.Max(exactDisc, idDisc);
             int covDelta = V2CardMechanicsEngine.GetCardCostDelta(this, card);
-            return Mathf.Max(0, card.cost - disc + covDelta);
+            return Mathf.Max(0, card.cost - disc + exactTax + covDelta);
         }
 
         public void ConsumeCardDiscount(CardData card)
@@ -616,6 +742,7 @@ namespace MonsterCardGame.Core
             if (card == null) return;
             exactCardManaCap1.Remove(card);
             exactCardManaDiscounts.Remove(card);
+            exactCardManaTaxes.Remove(card);
             if (discountedCardIds.TryGetValue(card.id, out int rem) && rem > 0)
             {
                 if (rem <= 1) discountedCardIds.Remove(card.id);
@@ -635,6 +762,13 @@ namespace MonsterCardGame.Core
             if (slots[targetSlotIndex].IsOccupied)
             {
                 lastSummonFailReason = $"Slot {targetSlotIndex + 1} is already occupied!";
+                Debug.LogWarning(lastSummonFailReason);
+                return false;
+            }
+
+            if (IsSlotLocked(targetSlotIndex))
+            {
+                lastSummonFailReason = $"Slot {targetSlotIndex + 1} is frozen-locked for {laneLockedTurns[targetSlotIndex]} turn(s)!";
                 Debug.LogWarning(lastSummonFailReason);
                 return false;
             }
@@ -659,6 +793,7 @@ namespace MonsterCardGame.Core
                 && this == GameManager.Instance.humanPlayer;
 
             currentMana -= effCost;
+            RecordManaSpent(effCost);
             ConsumeCardDiscount(card);
             if (!simKeepHand)
                 hand.Remove(card);
@@ -682,6 +817,8 @@ namespace MonsterCardGame.Core
                     CombatSystem.Instance.ApplyOnSummonPassives(this, opponent, targetSlotIndex, instance);
                 }
                 CommanderSpiritEffects.OnMonsterSummoned(this, opponent, targetSlotIndex, instance);
+                V2CardMechanicsEngine.CheckBoardBurstEvolution(this, opponent, "turn_summon_burst", monstersSummonedThisTurn);
+                V2CardMechanicsEngine.TryTriggerHiddenStances(opponent, this, "summon_unit", unit: instance);
             }
 
             Debug.Log($"[{playerName}] summoned Monster [{card.name}] in Slot {targetSlotIndex}");
@@ -711,9 +848,48 @@ namespace MonsterCardGame.Core
 
             if (damage > 0)
             {
+                // V4.2 Mythic Evolution Passive: savior_sacrifice (once per match saves Commander from lethal!)
+                if (currentHp - damage <= 0 && !saviorSacrificeUsedMatch && slots != null)
+                {
+                    for (int si = 0; si < slots.Length; si++)
+                    {
+                        var sl = slots[si];
+                        if (sl != null && sl.IsOccupied && sl.currentMonster != null && sl.currentMonster.IsAlive &&
+                            sl.currentMonster.silencedTurns <= 0 && sl.currentMonster.saviorSacrificeHp > 0)
+                        {
+                            var savior = sl.currentMonster;
+                            int saveHp = savior.saviorSacrificeHp;
+                            saviorSacrificeUsedMatch = true;
+                            currentHp = Mathf.Min(maxHp, Mathf.Max(1, saveHp));
+                            savior.currentDef = 0;
+                            var oppS = GameManager.Instance != null
+                                ? ((this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer)
+                                : null;
+                            CombatSystem.Instance?.HandleMonsterDeath(this, oppS, si, savior, null);
+                            MonsterCardGame.UI.BattleUIManager.Instance?.LogCombatMessage(
+                                $"🛡️✨ [SAVIOR SACRIFICE] [{savior.DisplayName}] sacrificed itself to save [{playerName}] at {currentHp} HP!", savior.data);
+                            MonsterCardGame.UI.BattleUIManager.Instance?.ShowBanner($"🛡️ SAVIOR SACRIFICE! +{saveHp} HP", new Color(1f, 0.88f, 0.32f));
+                            return;
+                        }
+                    }
+                }
+
                 currentHp = Mathf.Max(0, currentHp - damage);
                 Debug.Log($"🚨 [{playerName}] took {damage} direct Commander damage. Remaining HP: {currentHp}/{maxHp}");
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayHpDamage();
+
+                // V4.2 HS-19A: Track Commander damage taken during opponent's turn
+                if (GameManager.Instance != null && currentHp > 0)
+                {
+                    bool isDefendersOwnTurn = (this == GameManager.Instance.humanPlayer && GameManager.Instance.isPlayerTurn) ||
+                                              (this == GameManager.Instance.aiPlayer && !GameManager.Instance.isPlayerTurn);
+                    if (!isDefendersOwnTurn)
+                    {
+                        hsFaceDmgTakenTurn += damage;
+                        var attackerP = (this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer;
+                        V2CardMechanicsEngine.TryTriggerHiddenStances(this, attackerP, "face_dmg_taken", amount: damage);
+                    }
+                }
 
                 if (currentHp <= 0)
                 {
@@ -739,12 +915,32 @@ namespace MonsterCardGame.Core
                 }
             }
 
+            // V4.2 HS-16A: Enemy Hidden Stance can reverse Commander heal into damage!
+            if (GameManager.Instance != null)
+            {
+                var oppP = opponent ?? ((this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer);
+                bool isHealersTurn = (this == GameManager.Instance.humanPlayer && GameManager.Instance.isPlayerTurn) ||
+                                     (this == GameManager.Instance.aiPlayer && !GameManager.Instance.isPlayerTurn);
+                if (isHealersTurn && oppP != null && V2CardMechanicsEngine.TryTriggerHiddenStances(oppP, this, "enemy_heal", amount: healAmount))
+                {
+                    return;
+                }
+            }
+
             int previousHp = currentHp;
             currentHp = Mathf.Min(maxHp, currentHp + healAmount);
             Debug.Log($"💚 [{playerName}] healed Commander for {healAmount} HP. Current HP: {currentHp}/{maxHp}");
             if (currentHp > previousHp)
             {
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayHpHeal();
+            }
+            // V4.2 Mythic Evolution Passive: overheal_to_shield triggers shield + enemy ping on Commander heal!
+            if (slots != null)
+            {
+                var oppH = opponent ?? (GameManager.Instance != null
+                    ? ((this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer)
+                    : null);
+                V2CardMechanicsEngine.TriggerOverhealToShield(this, oppH);
             }
         }
     }

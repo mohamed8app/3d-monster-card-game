@@ -20,7 +20,6 @@ def find_venv_python(root_dir: str, prefer_windowless: bool = False) -> Optional
     candidate_roots = [
         os.path.join(root_dir, "venv", "Scripts"),
         r"C:\Arena_Lab_V2_Venv\Scripts",
-        os.path.abspath(os.path.join(root_dir, "..", "_Project_Archive_And_Offline_Tools", "Offline_Tools", "venv", "Scripts")),
     ]
     for folder in candidate_roots:
         for name in exe_names:

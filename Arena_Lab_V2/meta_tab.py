@@ -101,7 +101,6 @@ class MetaDiscoveryTab:
         self._inner_win = self.scroll_canvas.create_window((0, 0), window=self.inner, anchor="nw")
         self.inner.bind("<Configure>", lambda _e: self.scroll_canvas.configure(scrollregion=self.scroll_canvas.bbox("all")))
         self.scroll_canvas.bind("<Configure>", lambda e: self.scroll_canvas.itemconfigure(self._inner_win, width=max(400, e.width)))
-        self.scroll_canvas.bind_all("<MouseWheel>", self._on_mousewheel)
 
         # Hero Score Banner
         hero = tk.Frame(self.inner, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1, padx=14, pady=10)
@@ -213,8 +212,8 @@ class MetaDiscoveryTab:
         return ("🔴 يحتاج تعديل", "bad", 28)
 
     def _load_all_settled_decks(self) -> Dict[str, List[int]]:
-        saved_dir = getattr(self.store, "saved_models_dir", os.path.abspath(os.path.join(self.store.logs_dir, "..", "saved_models")))
-        local_saved = os.path.abspath(os.path.join(os.path.dirname(__file__), "saved_models"))
+        saved_dir = getattr(self.store, "saved_models_dir", os.path.abspath(os.path.join(self.store.logs_dir, "..", "saved_models_v3_decks")))
+        local_saved = os.path.abspath(os.path.join(os.path.dirname(__file__), "saved_models_v3_decks"))
         decks: Dict[str, List[int]] = {}
         for spec in ROSTER_40:
             mid = spec.model_id
@@ -294,8 +293,8 @@ class MetaDiscoveryTab:
         for cnt in card_slot_freq.values():
             p = cnt / float(tot_slots)
             ent -= p * math.log2(p)
-        # Max theoretical unique cards in n_decks of 50 (with 2x copies each -> 25*n_decks capped at 1,470)
-        max_ent = math.log2(min(self.db.num_cards, max(2, 25 * n_decks)))
+        # Max theoretical unique cards in n_decks of 40 (with 2x copies each -> 20*n_decks capped at db.num_cards)
+        max_ent = math.log2(min(self.db.num_cards, max(2, (DECK_SIZE // 2) * n_decks)))
         meta_entropy = min(100.0, 100.0 * ent / max_ent)
 
         # 3 & 4. Pairwise Jaccard Similarity across all N*(N-1)/2 pairs

@@ -696,6 +696,7 @@ class ArenaTrainerApp:
             err_obj: Optional[Exception] = None
             final_cycle = 0
             graduated = False
+            trainer = None
             try:
                 from trainer.master_trainer_v3 import MasterFighterTrainerV3, TrainerConfigV3
 
@@ -754,10 +755,15 @@ class ArenaTrainerApp:
                     gc.collect()
                     if graduated and not cont_grad:
                         break
-                    if trainer.apex_graduated and cont_grad:
-                        break
+                    # When Continue-After-Graduation is checked, keep training through all requested cycles!
             except Exception as exc:
                 err_obj = exc
+            finally:
+                if trainer is not None:
+                    try:
+                        trainer.close()
+                    except Exception:
+                        pass
             self.root.after(0, lambda: self._on_local_done("Phase 2 Master Fighter", final_cycle, graduated, err_obj))
 
         self.worker_thread = threading.Thread(target=_worker, daemon=True)

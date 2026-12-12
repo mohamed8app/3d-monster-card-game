@@ -58,6 +58,7 @@ namespace MonsterCardGame.UI
         {
             All,
             Monsters,
+            Evolving,
             Spells,
             Leaders,
             Covenants,
@@ -83,6 +84,7 @@ namespace MonsterCardGame.UI
         private readonly List<CardData> filteredQueue = new List<CardData>();
         private SimFilter activeFilter = SimFilter.All;
         private int currentIndex = 0;
+        private int evolvingBatchOffset = 0;
         private CardData activeFocusCard = null;
         private Font dynamicUiFont = null;
 
@@ -329,6 +331,7 @@ namespace MonsterCardGame.UI
                 bool match = filter switch
                 {
                     SimFilter.Monsters => c.cardType == CardType.Monster,
+                    SimFilter.Evolving => IsEvolvingMonsterCard(c),
                     SimFilter.Spells => c.cardType == CardType.Spell,
                     SimFilter.Leaders => c.cardType == CardType.Leader,
                     SimFilter.Covenants => c.cardType == CardType.Covenant,
@@ -564,6 +567,172 @@ namespace MonsterCardGame.UI
 
             BattleUIManager.Instance?.LogCombatMessage($"💀 [SIM] Added test monsters to Ally Graveyard ({gm.humanPlayer.graveyard.Count}) & Enemy Graveyard ({gm.aiPlayer.graveyard.Count}).");
             BattleUIManager.Instance?.UpdateUI();
+        }
+
+        private static bool IsEvolvingMonsterCard(CardData c)
+        {
+            if (c == null || c.cardType != CardType.Monster) return false;
+            if (c.id >= 1471 && c.id <= 1500) return true;
+            return !string.IsNullOrEmpty(c.v2_ops_json) &&
+                   c.v2_ops_json.IndexOf("evolve", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        /// <summary>
+        /// Cycles through all Evolving Monsters in batches of 3 on Slots 1, 3, 5 (leaving Slots 2, 4, 6 empty
+        /// so summon-triggered evolutions can be tested immediately) and populates Hand + Enemy test targets.
+        /// </summary>
+        private void SpawnNextEvolvingBatch()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.humanPlayer == null || gm.aiPlayer == null) return;
+
+            var evolvingList = new List<CardData>();
+            foreach (var c in orderedCatalog)
+            {
+                if (IsEvolvingMonsterCard(c)) evolvingList.Add(c);
+            }
+            if (evolvingList.Count == 0)
+            {
+                BattleUIManager.Instance?.LogCombatMessage("⚠️ [SIM] No Evolving Monsters found in loaded card database.");
+                return;
+            }
+
+            if (evolvingBatchOffset >= evolvingList.Count) evolvingBatchOffset = 0;
+
+            int batchCount = Mathf.Min(3, evolvingList.Count);
+            var batch = new List<CardData>(batchCount);
+            for (int i = 0; i < batchCount; i++)
+            {
+                batch.Add(evolvingList[(evolvingBatchOffset + i) % evolvingList.Count]);
+            }
+
+            int[] allyTestSlots = { 0, 2, 4 };
+            isSwappingCard = true;
+            V2CardMechanicsEngine.SuppressEvolutionTracking = true;
+            try
+            {
+                gm.SimulatorClearBoard();
+                gm.humanPlayer.hand.Clear();
+
+                // Spawn 3 evolving monsters onto Slots 1, 3, 5 (leaving Slots 2, 4, 6 open for summoning!)
+                for (int i = 0; i < batch.Count; i++)
+                {
+                    CardData proto = batch[i];
+                    gm.SimulatorSpawnMonster(true, proto, requestedSlot: allyTestSlots[i], readyToAttack: true);
+                    CardData handClone = gm.CloneCardById(proto.id);
+                    if (handClone != null) gm.humanPlayer.hand.Add(handClone);
+                }
+
+                // Also add 2 cheap Fire fodder monsters into Hand so summon conditions can be tested right away
+                int fireAdded = 0;
+                foreach (var c in orderedCatalog)
+                {
+                    if (c != null && c.cardType == CardType.Monster && !c.is_barrier && !IsEvolvingMonsterCard(c) &&
+                        string.Equals(c.element, "Fire", StringComparison.OrdinalIgnoreCase) && c.cost <= 2)
+                    {
+                        var fc = gm.CloneCardById(c.id);
+                        if (fc != null)
+                        {
+                            gm.humanPlayer.hand.Add(fc);
+                            fireAdded++;
+                            if (fireAdded >= 2) break;
+                        }
+                    }
+                }
+
+                // Populate Enemy targets covering wounded, lethal-kill, and sturdy facing-lane evolution triggers
+                var woundedDummy = gm.CreateSimulatorDummyCard("Wounded Target", 6, 28, false);
+                SpawnDummyDirectly(false, woundedDummy, 0);
+                if (gm.aiPlayer.slots[0]?.currentMonster != null)
+                {
+                    gm.aiPlayer.slots[0].currentMonster.currentDef = 16;
+                }
+
+                var fragileDummy1 = gm.CreateSimulatorDummyCard("Fragile Target A", 4, 8, false);
+                SpawnDummyDirectly(false, fragileDummy1, 1);
+
+                var tankDummy = gm.CreateSimulatorDummyCard("Facing Guardian", 6, 65, false);
+                SpawnDummyDirectly(false, tankDummy, 2);
+
+                var fragileDummy2 = gm.CreateSimulatorDummyCard("Fragile Target B", 4, 9, false);
+                SpawnDummyDirectly(false, fragileDummy2, 3);
+
+                var barrierDummy = gm.CreateSimulatorDummyCard("Barrier Target", 0, 50, true);
+                SpawnDummyDirectly(false, barrierDummy, 4);
+
+                gm.SimulatorRefreshResourcesAndReadiness();
+
+                ApplyFilter(SimFilter.Evolving, keepCurrentCardId: false);
+                int idxInFilter = filteredQueue.FindIndex(c => c.id == batch[0].id);
+                if (idxInFilter >= 0) currentIndex = idxInFilter;
+                activeFocusCard = gm.humanPlayer.hand.Count > 0 ? gm.humanPlayer.hand[0] : batch[0];
+
+                BattleUIManager.Instance?.ClearBoardSelection();
+                if (activeFocusCard != null) BattleUIManager.Instance?.ShowCardDetails(activeFocusCard);
+                BattleUIManager.Instance?.UpdateUI();
+                RefreshTopBarUI();
+            }
+            finally
+            {
+                V2CardMechanicsEngine.SuppressEvolutionTracking = false;
+                isSwappingCard = false;
+            }
+
+            BattleUIManager.Instance?.LogCombatMessage(
+                $"⚡ [SIM EVOLVING SET] Spawned #{batch[0].id}..#{batch[batch.Count - 1].id} on Slots 1, 3, 5 (Slots 2, 4, 6 empty for testing — click again for next 3)!");
+            foreach (var c in batch)
+            {
+                BattleUIManager.Instance?.LogCombatMessage($"   • #{c.id} {c.name}: {c.description}", c);
+            }
+
+            evolvingBatchOffset = (evolvingBatchOffset + batchCount) % evolvingList.Count;
+        }
+
+        /// <summary>
+        /// Immediately advances all live Evolving Monsters on board by +1 Stage using V2CardMechanicsEngine.EvolveUnit
+        /// so artwork stages, stats, passives, SFX, and morph VFX can be inspected instantly.
+        /// </summary>
+        private void ForceEvolveBoardUnits()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null) return;
+
+            int evolvedCount = 0;
+            if (gm.humanPlayer != null && gm.humanPlayer.slots != null)
+            {
+                foreach (var s in gm.humanPlayer.slots)
+                {
+                    var u = s?.currentMonster;
+                    if (u != null && u.IsAlive && u.isEvolving && u.evoStage < 3)
+                    {
+                        u.evoEvolvedThisTurn = false;
+                        V2CardMechanicsEngine.EvolveUnit(gm.humanPlayer, gm.aiPlayer, u);
+                        evolvedCount++;
+                    }
+                }
+            }
+            if (gm.aiPlayer != null && gm.aiPlayer.slots != null)
+            {
+                foreach (var s in gm.aiPlayer.slots)
+                {
+                    var u = s?.currentMonster;
+                    if (u != null && u.IsAlive && u.isEvolving && u.evoStage < 3)
+                    {
+                        u.evoEvolvedThisTurn = false;
+                        V2CardMechanicsEngine.EvolveUnit(gm.aiPlayer, gm.humanPlayer, u);
+                        evolvedCount++;
+                    }
+                }
+            }
+
+            if (evolvedCount == 0)
+            {
+                BattleUIManager.Instance?.LogCombatMessage("ℹ️ [SIM] No Stage 1 or Stage 2 Evolving Monsters on board to advance — click EVOLVING SET first.");
+            }
+            else
+            {
+                BattleUIManager.Instance?.UpdateUI();
+            }
         }
 
         // =========================================================================
@@ -924,12 +1093,12 @@ namespace MonsterCardGame.UI
         // =========================================================================
         private void BuildSimulatorUI(Transform root)
         {
-            // Top Dock cleanly occupies the top-center 1200x176 zone (Enemy hand area hidden during Simulator Mode)
+            // Top Dock cleanly occupies the top-center 1320x174 zone (Enemy hand area hidden during Simulator Mode)
             topBarPanel = GameBootstrapper.CreateOrnatePanel(
                 root, "SimulatorTopDock",
                 new Color(0.04f, 0.06f, 0.11f, 0.97f),
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -92f), new Vector2(1190f, 174f));
+                new Vector2(0f, -92f), new Vector2(1320f, 174f));
             var dockOut = topBarPanel.AddComponent<Outline>();
             dockOut.effectColor = new Color(0.24f, 0.68f, 0.96f, 0.92f);
             dockOut.effectDistance = new Vector2(2f, 2f);
@@ -937,14 +1106,15 @@ namespace MonsterCardGame.UI
             // ---------------- ROW 1 (y = +58): Category Filters + Jump ID + Exit ----------------
             var filters = new (SimFilter f, string lbl, float x, float w)[]
             {
-                (SimFilter.All, "ALL", -548f, 58f),
-                (SimFilter.Monsters, "MONSTERS", -468f, 92f),
-                (SimFilter.Spells, "SPELLS", -380f, 74f),
-                (SimFilter.Leaders, "LEADERS", -300f, 78f),
-                (SimFilter.Covenants, "COVENANTS", -208f, 96f),
-                (SimFilter.Environments, "ENVS", -126f, 58f),
-                (SimFilter.PendingOnly, "PENDING", -52f, 80f),
-                (SimFilter.IssuesOnly, "ISSUES", 32f, 76f),
+                (SimFilter.All, "ALL", -612f, 52f),
+                (SimFilter.Monsters, "MONSTERS", -542f, 80f),
+                (SimFilter.Evolving, "EVOLVING", -454f, 84f),
+                (SimFilter.Spells, "SPELLS", -374f, 66f),
+                (SimFilter.Leaders, "LEADERS", -300f, 72f),
+                (SimFilter.Covenants, "COVENANTS", -214f, 88f),
+                (SimFilter.Environments, "ENVS", -138f, 54f),
+                (SimFilter.PendingOnly, "PENDING", -66f, 74f),
+                (SimFilter.IssuesOnly, "ISSUES", 10f, 68f),
             };
             foreach (var item in filters)
             {
@@ -963,22 +1133,22 @@ namespace MonsterCardGame.UI
 
             progressText = GameBootstrapper.CreateText(
                 topBarPanel.transform, "SimProgressText",
-                "Card 1/1470 | OK: 0 | Issues: 0", 11,
+                "Card 1/1500 | OK: 0 | Issues: 0", 11,
                 new Color(0.95f, 0.88f, 0.62f), TextAnchor.MiddleCenter,
-                new Vector2(215f, 58f), new Vector2(270f, 28f));
+                new Vector2(186f, 58f), new Vector2(266f, 28f));
             progressText.fontStyle = FontStyle.Bold;
 
             jumpIdInput = CreateInputField(topBarPanel.transform, "JumpIdInput", "#ID", new Vector2(394f, 58f), new Vector2(72f, 28f), 12, false);
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnJumpGo", "GO",
                 new Color(0.18f, 0.36f, 0.56f, 0.98f), Color.white,
-                new Vector2(454f, 58f), new Vector2(40f, 28f), 11,
+                new Vector2(456f, 58f), new Vector2(42f, 28f), 11,
                 JumpToCardIdFromInput);
 
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnExitSimulator", "EXIT SIM",
                 new Color(0.46f, 0.14f, 0.18f, 0.98f), Color.white,
-                new Vector2(534f, 58f), new Vector2(100f, 28f), 11,
+                new Vector2(584f, 58f), new Vector2(104f, 28f), 11,
                 () =>
                 {
                     GameManager.Instance?.ExitSimulatorMode();
@@ -1050,31 +1220,31 @@ namespace MonsterCardGame.UI
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnFill3v3", "FILL 3v3",
                 new Color(0.20f, 0.34f, 0.50f, 0.98f), Color.white,
-                new Vector2(-530f, -54f), new Vector2(106f, 34f), 10,
+                new Vector2(-594f, -54f), new Vector2(88f, 34f), 10,
                 () => FillTestArena(3));
 
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnAddAlly", "+ ALLY DUMMY",
                 new Color(0.14f, 0.42f, 0.28f, 0.98f), Color.white,
-                new Vector2(-419f, -54f), new Vector2(104f, 34f), 10,
+                new Vector2(-496f, -54f), new Vector2(96f, 34f), 10,
                 () => GameManager.Instance?.SimulatorSpawnMonster(true, null));
 
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnAddEnemy", "+ ENEMY DUMMY",
                 new Color(0.48f, 0.18f, 0.20f, 0.98f), Color.white,
-                new Vector2(-308f, -54f), new Vector2(108f, 34f), 10,
+                new Vector2(-394f, -54f), new Vector2(98f, 34f), 10,
                 () => GameManager.Instance?.SimulatorSpawnMonster(false, null));
 
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnSpawnAny", "SETUP BOARD",
                 new Color(0.46f, 0.30f, 0.12f, 0.98f), Color.white,
-                new Vector2(-190f, -54f), new Vector2(116f, 34f), 10,
+                new Vector2(-289f, -54f), new Vector2(102f, 34f), 10,
                 OpenSpawnPickerModal);
 
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnSpawnCurEnemy", "CUR -> ENEMY",
                 new Color(0.42f, 0.16f, 0.44f, 0.98f), Color.white,
-                new Vector2(-71f, -54f), new Vector2(110f, 34f), 10,
+                new Vector2(-181f, -54f), new Vector2(102f, 34f), 10,
                 () =>
                 {
                     if (activeFocusCard == null) return;
@@ -1103,31 +1273,31 @@ namespace MonsterCardGame.UI
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnDebuffModal", "+ DEBUFFS",
                 new Color(0.54f, 0.16f, 0.34f, 0.98f), Color.white,
-                new Vector2(44f, -54f), new Vector2(106f, 34f), 10,
+                new Vector2(-81f, -54f), new Vector2(86f, 34f), 10,
                 OpenDebuffModal);
 
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnAddGrave", "+ GRAVEYARD",
                 new Color(0.24f, 0.22f, 0.32f, 0.98f), Color.white,
-                new Vector2(153f, -54f), new Vector2(100f, 34f), 10,
+                new Vector2(15f, -54f), new Vector2(94f, 34f), 10,
                 AddGraveyardTestUnits);
 
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnFullManaHp", "FULL HP/MANA",
                 new Color(0.12f, 0.40f, 0.48f, 0.98f), Color.white,
-                new Vector2(266f, -54f), new Vector2(114f, 34f), 10,
+                new Vector2(117f, -54f), new Vector2(98f, 34f), 10,
                 () => GameManager.Instance?.SimulatorRefreshResourcesAndReadiness());
 
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnClearBoard", "CLEAR",
                 new Color(0.32f, 0.20f, 0.20f, 0.98f), Color.white,
-                new Vector2(374f, -54f), new Vector2(88f, 34f), 10,
+                new Vector2(208f, -54f), new Vector2(72f, 34f), 10,
                 () => GameManager.Instance?.SimulatorClearBoard());
 
             var enemyAtkBtn = GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnToggleEnemyAtk", "ENEMY ATK: OFF",
                 new Color(0.22f, 0.26f, 0.34f, 0.98f), Color.white,
-                new Vector2(494f, -54f), new Vector2(138f, 34f), 10,
+                new Vector2(312f, -54f), new Vector2(122f, 34f), 10,
                 () =>
                 {
                     var gm = GameManager.Instance;
@@ -1138,6 +1308,18 @@ namespace MonsterCardGame.UI
                     }
                 });
             enemyAtkToggleText = enemyAtkBtn.GetComponentInChildren<Text>();
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnSpawnEvolvingSet", "EVOLVING SET",
+                new Color(0.66f, 0.42f, 0.06f, 0.98f), Color.white,
+                new Vector2(452f, -54f), new Vector2(142f, 34f), 10,
+                SpawnNextEvolvingBatch);
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnForceEvolveBoard", "EVOLVE +1",
+                new Color(0.46f, 0.18f, 0.66f, 0.98f), Color.white,
+                new Vector2(584f, -54f), new Vector2(108f, 34f), 10,
+                ForceEvolveBoardUnits);
 
             BuildIssueReportModal(root);
             BuildSpawnPickerModal(root);
@@ -1632,11 +1814,20 @@ namespace MonsterCardGame.UI
             {
                 if (kv.Value == null) continue;
                 bool active = kv.Key == activeFilter;
-                kv.Value.color = active
-                    ? new Color(0.18f, 0.46f, 0.78f, 1f)
-                    : (kv.Key == SimFilter.IssuesOnly
-                        ? new Color(0.36f, 0.14f, 0.16f, 0.96f)
-                        : new Color(0.12f, 0.18f, 0.28f, 0.96f));
+                if (kv.Key == SimFilter.Evolving)
+                {
+                    kv.Value.color = active
+                        ? new Color(0.84f, 0.56f, 0.10f, 1f)
+                        : new Color(0.42f, 0.28f, 0.08f, 0.96f);
+                }
+                else
+                {
+                    kv.Value.color = active
+                        ? new Color(0.18f, 0.46f, 0.78f, 1f)
+                        : (kv.Key == SimFilter.IssuesOnly
+                            ? new Color(0.36f, 0.14f, 0.16f, 0.96f)
+                            : new Color(0.12f, 0.18f, 0.28f, 0.96f));
+                }
             }
         }
 

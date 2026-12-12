@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.Networking;
 using UnityEngine.UI;
 using UnityEngine.Video;
 using MonsterCardGame.Core;
@@ -47,10 +48,37 @@ namespace MonsterCardGame.UI
         public Button playCardButton;
         public Button quitButton;
 
+        // V4.2 Live Timed-Status HUD Strips (Mana Lock, No Draw/Sac, Hand Tax, Muted Altars, Locked Lanes, Echo/Spell Buffs)
+        private struct PlayerStatusPill
+        {
+            public GameObject root;
+            public Image bg;
+            public Outline outline;
+            public Text label;
+        }
+        [NonSerialized] private GameObject playerStatusStripRoot;
+        [NonSerialized] private GameObject enemyStatusStripRoot;
+        [NonSerialized] private readonly PlayerStatusPill[] playerStatusPills = new PlayerStatusPill[6];
+        [NonSerialized] private readonly PlayerStatusPill[] enemyStatusPills = new PlayerStatusPill[6];
+
         [Header("Containers")]
+        public GameObject battleScreenRoot;
+        public RectTransform battleTransientVfxLayer;
         public Transform playerHandContainer;
         public SlotView[] playerSlotViews = new SlotView[6];
         public SlotView[] enemySlotViews = new SlotView[6];
+
+        public bool IsBattleScreenVisible =>
+            battleScreenRoot != null && battleScreenRoot.activeInHierarchy &&
+            (CardGalleryUIManager.Instance == null || !CardGalleryUIManager.Instance.IsAnyOverlayActive);
+
+        public Transform GetBattleTransientLayer()
+        {
+            if (battleTransientVfxLayer != null) return battleTransientVfxLayer;
+            if (cardFlightLayer != null) return cardFlightLayer;
+            if (battleScreenRoot != null) return battleScreenRoot.transform;
+            return transform;
+        }
 
         [Header("Shared Environment Slot")]
         public GameObject envAltarPanel;
@@ -193,14 +221,38 @@ namespace MonsterCardGame.UI
             }
         }
 
+        [Header("In-Battle Quick Settings Modal")]
+        public GameObject battleSettingsPanel;
+        public Transform battleSettingsModalBox;
+        public Slider settingsSfxSlider;
+        public Text settingsSfxPercentText;
+        public Text settingsSfxMuteText;
+        public Slider settingsAmbSlider;
+        public Text settingsAmbPercentText;
+        public Text settingsAmbMuteText;
+        public Text settingsFullscreenText;
+
         [Header("Game Over Modal")]
         public GameObject gameOverPanel;
+        public RawImage gameOverHeroArtImage;
+        public Outline gameOverHeroFrameOutline;
+        public Outline gameOverTitleRibbonOutline;
+        public Image gameOverDividerImage;
+        public Image gameOverDividerJewel;
         public Text gameOverTitleText;
         public Text gameOverSubtitleText;
         public Text gameOverStatsText;
+        public Text gameOverNextInfoText;
+        public Text[] gameOverStatValueTexts;
+        public Outline[] gameOverStatTileOutlines;
         public Outline gameOverModalOutline;
         public Button restartGameButton;
+        private float nextAllowedSkillActivationTime = 0f;
+        private const float PlayerSkillActivationCooldownSeconds = 1.0f;
         public Button gameOverQuitButton;
+        private Texture2D cachedVictoryArtTex;
+        private Texture2D cachedDefeatArtTex;
+        private Coroutine modalPopInRoutine;
 
         [Header("Monster & Card Details Inspector")]
         public GameObject cardDetailsPanel;
@@ -548,12 +600,28 @@ namespace MonsterCardGame.UI
                 sb.Append($"<color=#FFD866><b>🛡️ {pLabel}:</b></color> <color=#FFFFFF>{pText}</color>");
             }
 
+            bool isHiddenStanceCard = !string.IsNullOrEmpty(data.v2_ops_json) && data.v2_ops_json.Contains("arm_stance_a");
             for (int i = 0; i < actives.Count; i++)
             {
                 string aText = SanitizeAbilityText(actives[i]);
                 if (string.IsNullOrEmpty(aText)) continue;
                 if (sb.Length > 0) sb.Append("\n\n");
-                if (i == 0)
+                bool isStanceItem = isHiddenStanceCard
+                    || aText.StartsWith("[Hidden Stance A]", StringComparison.OrdinalIgnoreCase)
+                    || aText.StartsWith("[Hidden Stance B]", StringComparison.OrdinalIgnoreCase);
+                if (isStanceItem)
+                {
+                    string cleanStance = aText;
+                    if (cleanStance.StartsWith("[Hidden Stance A]", StringComparison.OrdinalIgnoreCase))
+                        cleanStance = cleanStance.Substring("[Hidden Stance A]".Length).Trim();
+                    else if (cleanStance.StartsWith("[Hidden Stance B]", StringComparison.OrdinalIgnoreCase))
+                        cleanStance = cleanStance.Substring("[Hidden Stance B]".Length).Trim();
+                    if (i == 0)
+                        sb.Append($"<color=#C4B5FD><b>🔒 HIDDEN STANCE A:</b></color> <color=#F3E8FF>{cleanStance}</color>");
+                    else
+                        sb.Append($"<color=#FBBF24><b>🔒 HIDDEN STANCE B:</b></color> <color=#FEF3C7>{cleanStance}</color>");
+                }
+                else if (i == 0)
                 {
                     string aLabel = actives.Count > 1 ? "ACTIVE SKILL 1" : "ACTIVE SKILL";
                     sb.Append($"<color=#38E1FF><b>⚡ {aLabel}:</b></color> <color=#E2F6FF>{aText}</color>");
@@ -723,7 +791,25 @@ namespace MonsterCardGame.UI
                     UpdatePlayCardButtonState();
                     return;
                 }
-                OnQuitClicked();
+                if (battleSettingsPanel != null && battleSettingsPanel.activeSelf)
+                {
+                    MonsterCardGame.Audio.SoundManager.Instance?.PlayUiBack();
+                    CloseBattleSettingsModal();
+                    return;
+                }
+                if (combatLogPanelObj != null && combatLogPanelObj.activeSelf)
+                {
+                    combatLogPanelObj.SetActive(false);
+                    return;
+                }
+                bool inMenuOrOverlay = CardGalleryUIManager.Instance != null && CardGalleryUIManager.Instance.IsAnyOverlayActive;
+                bool isGameOver = gameOverPanel != null && gameOverPanel.activeSelf;
+                if (!inMenuOrOverlay && !isGameOver)
+                {
+                    MonsterCardGame.Audio.SoundManager.Instance?.PlayUiClick();
+                    OpenBattleSettingsModal();
+                    return;
+                }
             }
             else if (Input.GetMouseButtonDown(1) && IsSelectingAnyTarget)
             {
@@ -776,6 +862,7 @@ namespace MonsterCardGame.UI
                 LogCombatMessage($"🌍 [Weather Test {currentTestEnvIndex + 1}/12]: Activated [{gm.activeEnvironment.name}] ({elem} - Level {currentLvl})!");
             }
 
+            V2CardMechanicsEngine.SyncEnvironmentDefAura();
             UpdateEnvironmentVisuals();
             UpdateUI();
         }
@@ -799,12 +886,13 @@ namespace MonsterCardGame.UI
                 gm.activeEnvironment.SetLevelStats(nextLevel);
             }
 
+            V2CardMechanicsEngine.SyncEnvironmentDefAura();
             if (BattlefieldAtmosphereEngine.Instance != null)
             {
                 Color c = MonsterArtLoader.GetElementColor(gm.activeEnvironment.element);
                 BattlefieldAtmosphereEngine.Instance.TriggerActionPulse(c, 1.5f);
             }
-            LogCombatMessage($"⭐ [Level Test]: [{gm.activeEnvironment.name}] is now Level {gm.activeEnvironment.level} (+{Mathf.RoundToInt(gm.activeEnvironment.buffPct * 100)}% ATK Buff)!");
+            LogCombatMessage($"⭐ [Level Test]: [{gm.activeEnvironment.name}] is now Level {gm.activeEnvironment.level} ({gm.activeEnvironment.GetPerkSummary()})!");
 
             UpdateEnvironmentVisuals();
             UpdateUI();
@@ -968,6 +1056,9 @@ namespace MonsterCardGame.UI
                 playerPowerText.text = (playerAetherText != null)
                     ? gm.humanPlayer.currentMana.ToString()
                     : FormatManaPowerText(gm.humanPlayer.currentMana, gm.humanPlayer.power);
+                playerPowerText.color = (gm.humanPlayer.lockedManaThisTurn > 0 || gm.humanPlayer.lockedManaNext > 0)
+                    ? new Color(1.0f, 0.42f, 0.42f)
+                    : new Color(0.92f, 0.97f, 1.0f);
             }
             if (playerAetherText != null)
             {
@@ -979,6 +1070,9 @@ namespace MonsterCardGame.UI
                 enemyPowerText.text = (enemyAetherText != null)
                     ? gm.aiPlayer.currentMana.ToString()
                     : FormatManaPowerText(gm.aiPlayer.currentMana, gm.aiPlayer.power);
+                enemyPowerText.color = (gm.aiPlayer.lockedManaThisTurn > 0 || gm.aiPlayer.lockedManaNext > 0)
+                    ? new Color(1.0f, 0.42f, 0.42f)
+                    : new Color(0.92f, 0.97f, 1.0f);
             }
             if (enemyAetherText != null && gm.aiPlayer != null)
             {
@@ -1010,12 +1104,20 @@ namespace MonsterCardGame.UI
                 aetherDrawButton.interactable = canDraw;
                 if (aetherDrawButtonText != null)
                 {
-                    aetherDrawButtonText.text = gm.humanPlayer.hasAetherDrawnThisTurn
-                        ? "✓ DRAWN (1/1)"
-                        : $"✨ DRAW ({PlayerState.AetherDrawCost}💧)";
-                    aetherDrawButtonText.color = canDraw
-                        ? new Color(0.86f, 0.98f, 1.0f)
-                        : new Color(0.54f, 0.62f, 0.72f);
+                    if (gm.humanPlayer.denyDrawSacTurns > 0)
+                    {
+                        aetherDrawButtonText.text = $"🚫 LOCKED ({gm.humanPlayer.denyDrawSacTurns}T)";
+                        aetherDrawButtonText.color = new Color(1.0f, 0.42f, 0.42f);
+                    }
+                    else
+                    {
+                        aetherDrawButtonText.text = gm.humanPlayer.hasAetherDrawnThisTurn
+                            ? "✓ DRAWN (1/1)"
+                            : $"✨ DRAW ({PlayerState.AetherDrawCost}💧)";
+                        aetherDrawButtonText.color = canDraw
+                            ? new Color(0.86f, 0.98f, 1.0f)
+                            : new Color(0.54f, 0.62f, 0.72f);
+                    }
                 }
             }
 
@@ -1056,6 +1158,148 @@ namespace MonsterCardGame.UI
             // 8. Update Shared Environment & Side Leader Slots
             UpdateEnvironmentVisuals();
             UpdateLeaderSlotsUI();
+
+            // 9. V4.2 Live Timed-Status HUD Strips (Mana Lock, No Draw/Sac, Hand Tax, Muted Altars, Locked Lanes, Echo/Spell Buffs)
+            UpdatePlayerTimedStatusHUD(gm.humanPlayer, isPlayerSide: true);
+            UpdatePlayerTimedStatusHUD(gm.aiPlayer, isPlayerSide: false);
+        }
+
+        private void EnsurePlayerStatusStripCreated(bool isPlayerSide)
+        {
+            GameObject existing = isPlayerSide ? playerStatusStripRoot : enemyStatusStripRoot;
+            if (existing != null) return;
+
+            Text anchorTxt = isPlayerSide ? playerPowerText : enemyPowerText;
+            if (anchorTxt == null || anchorTxt.transform.parent == null || anchorTxt.transform.parent.parent == null)
+                return;
+
+            Transform screenRoot = anchorTxt.transform.parent.parent;
+            Vector2 ancMin = isPlayerSide ? new Vector2(0.0103f, 0.1710f) : new Vector2(0.0103f, 0.7490f);
+            Vector2 ancMax = isPlayerSide ? new Vector2(0.2180f, 0.2210f) : new Vector2(0.2180f, 0.7990f);
+            var rootObj = new GameObject(isPlayerSide ? "PlayerTimedStatusStrip" : "EnemyTimedStatusStrip");
+            rootObj.transform.SetParent(screenRoot, false);
+            var rt = rootObj.AddComponent<RectTransform>();
+            rt.anchorMin = ancMin;
+            rt.anchorMax = ancMax;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            var grid = rootObj.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(126f, 22f);
+            grid.spacing = new Vector2(5f, 4f);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 3;
+            grid.childAlignment = isPlayerSide ? TextAnchor.LowerLeft : TextAnchor.UpperLeft;
+
+            var pool = isPlayerSide ? playerStatusPills : enemyStatusPills;
+            for (int i = 0; i < pool.Length; i++)
+            {
+                var pillObj = new GameObject($"StatusPill_{i}");
+                pillObj.transform.SetParent(rootObj.transform, false);
+                var pImg = pillObj.AddComponent<Image>();
+                pImg.color = new Color(0.55f, 0.10f, 0.14f, 0.94f);
+                pImg.raycastTarget = false;
+                var pOut = pillObj.AddComponent<Outline>();
+                pOut.effectColor = new Color(1.0f, 0.45f, 0.42f, 0.95f);
+                pOut.effectDistance = new Vector2(1.2f, 1.2f);
+
+                var lblObj = new GameObject("Label");
+                lblObj.transform.SetParent(pillObj.transform, false);
+                var lRt = lblObj.AddComponent<RectTransform>();
+                lRt.anchorMin = Vector2.zero; lRt.anchorMax = Vector2.one;
+                lRt.offsetMin = new Vector2(4f, 1f); lRt.offsetMax = new Vector2(-4f, -1f);
+                var lbl = lblObj.AddComponent<Text>();
+                lbl.font = GameBootstrapper.GetFont();
+                lbl.fontStyle = FontStyle.Bold;
+                lbl.fontSize = 11;
+                lbl.alignment = TextAnchor.MiddleCenter;
+                lbl.resizeTextForBestFit = true;
+                lbl.resizeTextMinSize = 8;
+                lbl.resizeTextMaxSize = 11;
+                lbl.color = Color.white;
+                lbl.raycastTarget = false;
+                GameBootstrapper.AddTextShadow(lbl);
+
+                pillObj.SetActive(false);
+                pool[i] = new PlayerStatusPill { root = pillObj, bg = pImg, outline = pOut, label = lbl };
+            }
+
+            if (isPlayerSide) playerStatusStripRoot = rootObj;
+            else enemyStatusStripRoot = rootObj;
+        }
+
+        private void UpdatePlayerTimedStatusHUD(PlayerState p, bool isPlayerSide)
+        {
+            if (p == null) return;
+            var badges = new List<(string text, Color bg, Color border, Color fg)>(8);
+
+            // 1. Mana Lock (Active this turn OR queued for next turn!)
+            if (p.lockedManaThisTurn > 0)
+                badges.Add(($"🔒 -{p.lockedManaThisTurn} MANA NOW", new Color(0.62f, 0.10f, 0.14f, 0.95f), new Color(1.0f, 0.45f, 0.42f, 1f), Color.white));
+            if (p.lockedManaNext > 0)
+                badges.Add(($"🔒 -{p.lockedManaNext} MANA NEXT", new Color(0.54f, 0.18f, 0.08f, 0.95f), new Color(1.0f, 0.65f, 0.25f, 1f), new Color(1f, 0.96f, 0.86f)));
+
+            // 2. Deny Draw / Sacrifice lock
+            if (p.denyDrawSacTurns > 0)
+                badges.Add(($"🚫 NO DRAW ({p.denyDrawSacTurns}T)", new Color(0.58f, 0.08f, 0.16f, 0.95f), new Color(1.0f, 0.35f, 0.48f, 1f), Color.white));
+
+            // 3. Hand Mana Tax
+            int handTax = p.GetMaxHandTax();
+            if (handTax > 0)
+                badges.Add(($"💰 HAND TAX +{handTax}", new Color(0.48f, 0.28f, 0.06f, 0.95f), new Color(1.0f, 0.80f, 0.28f, 1f), new Color(1f, 0.96f, 0.82f)));
+
+            // 4. Leader / Covenant Muted or Betrayed
+            if (p.leaderMutedTurns > 0)
+                badges.Add(($"🔇 SPIRIT MUTED ({p.leaderMutedTurns}T)", new Color(0.36f, 0.12f, 0.44f, 0.95f), new Color(0.86f, 0.52f, 1.0f, 1f), Color.white));
+            else if (p.leaderBetrayedTurns > 0)
+                badges.Add(($"💀 BETRAYED ({p.leaderBetrayedTurns}T)", new Color(0.52f, 0.10f, 0.24f, 0.95f), new Color(1.0f, 0.42f, 0.62f, 1f), Color.white));
+            if (p.covenantMutedTurns > 0)
+                badges.Add(($"🔇 COV MUTED ({p.covenantMutedTurns}T)", new Color(0.36f, 0.12f, 0.44f, 0.95f), new Color(0.86f, 0.52f, 1.0f, 1f), Color.white));
+
+            // 5. Frozen-Locked Board Lanes
+            int lockedLanes = p.GetLockedLaneCount();
+            if (lockedLanes > 0)
+                badges.Add(($"❄️ {lockedLanes} LANE LOCK", new Color(0.08f, 0.28f, 0.46f, 0.95f), new Color(0.45f, 0.88f, 1.0f, 1f), new Color(0.92f, 0.98f, 1f)));
+
+            // 6. Active Timed Positive Buffs (Echo Spell, Spell Power, Skill Cost Discount)
+            if (p.nextSpellRepeats > 0)
+                badges.Add(("⚡ ECHO SPELL", new Color(0.10f, 0.36f, 0.52f, 0.95f), new Color(0.38f, 0.92f, 1.0f, 1f), Color.white));
+            if (p.tempSpellPowerBonus > 0)
+                badges.Add(($"✨ +{p.tempSpellPowerBonus} SPELL PWR", new Color(0.14f, 0.38f, 0.26f, 0.95f), new Color(0.45f, 1.0f, 0.72f, 1f), Color.white));
+            if (p.turnSkillCostDiscount > 0)
+                badges.Add(($"💠 -{p.turnSkillCostDiscount} SKILL COST", new Color(0.12f, 0.34f, 0.48f, 0.95f), new Color(0.50f, 0.88f, 1.0f, 1f), Color.white));
+
+            if (badges.Count == 0)
+            {
+                GameObject existing = isPlayerSide ? playerStatusStripRoot : enemyStatusStripRoot;
+                if (existing != null) existing.SetActive(false);
+                return;
+            }
+
+            EnsurePlayerStatusStripCreated(isPlayerSide);
+            GameObject strip = isPlayerSide ? playerStatusStripRoot : enemyStatusStripRoot;
+            var pool = isPlayerSide ? playerStatusPills : enemyStatusPills;
+            if (strip == null) return;
+
+            strip.SetActive(true);
+            strip.transform.SetAsLastSibling();
+            for (int i = 0; i < pool.Length; i++)
+            {
+                var pill = pool[i];
+                if (pill.root == null) continue;
+                if (i < badges.Count)
+                {
+                    var b = badges[i];
+                    pill.root.SetActive(true);
+                    if (pill.bg != null) pill.bg.color = b.bg;
+                    if (pill.outline != null) pill.outline.effectColor = b.border;
+                    if (pill.label != null) { pill.label.text = b.text; pill.label.color = b.fg; }
+                }
+                else
+                {
+                    pill.root.SetActive(false);
+                }
+            }
         }
 
         private static string FormatManaPowerText(int mana, int permPower)
@@ -1089,6 +1333,11 @@ namespace MonsterCardGame.UI
                 {
                     playerSlotViews[i].ClearDisplay();
                 }
+                if (i < playerSlotViews.Length && playerSlotViews[i] != null && gm.humanPlayer != null)
+                {
+                    int pLockT = (gm.humanPlayer.laneLockedTurns != null && i < gm.humanPlayer.laneLockedTurns.Length) ? gm.humanPlayer.laneLockedTurns[i] : 0;
+                    playerSlotViews[i].UpdateLaneLockVisual(pLockT);
+                }
 
                 var eSlot = gm.aiPlayer.slots[i];
                 if (eSlot != null && eSlot.IsOccupied && i < enemySlotViews.Length && enemySlotViews[i] != null)
@@ -1098,6 +1347,11 @@ namespace MonsterCardGame.UI
                 else if (i < enemySlotViews.Length && enemySlotViews[i] != null)
                 {
                     enemySlotViews[i].ClearDisplay();
+                }
+                if (i < enemySlotViews.Length && enemySlotViews[i] != null && gm.aiPlayer != null)
+                {
+                    int eLockT = (gm.aiPlayer.laneLockedTurns != null && i < gm.aiPlayer.laneLockedTurns.Length) ? gm.aiPlayer.laneLockedTurns[i] : 0;
+                    enemySlotViews[i].UpdateLaneLockVisual(eLockT);
                 }
             }
         }
@@ -1975,19 +2229,26 @@ namespace MonsterCardGame.UI
             {
                 var cardObj = CreateDynamicCardUI(playerHandContainer, card);
                 var cg = EnsureCanvasGroup(cardObj);
-                if (inFlightPlayerDrawCards.Contains(card))
+                if (!gm.isCoachReplayMode && inFlightPlayerDrawCards.Contains(card))
                 {
                     cg.alpha = 0f;
                 }
-                var draggable = cardObj.AddComponent<DraggableCard>();
-                draggable.Setup(card, mainCanvas);
-                if (gm.isSimulatorMode && CardSimulatorManager.Instance != null)
+                if (gm.isCoachReplayMode)
                 {
-                    CardSimulatorManager.Instance.AttachHandCardQAButtons(cardObj, card);
+                    AttachCoachInspectClick(cardObj, card);
                 }
-                if (selectedCardForAction != null && selectedCardForAction == card)
+                else
                 {
-                    draggable.SetSelected(true);
+                    var draggable = cardObj.AddComponent<DraggableCard>();
+                    draggable.Setup(card, mainCanvas);
+                    if (gm.isSimulatorMode && CardSimulatorManager.Instance != null)
+                    {
+                        CardSimulatorManager.Instance.AttachHandCardQAButtons(cardObj, card);
+                    }
+                    if (selectedCardForAction != null && selectedCardForAction == card)
+                    {
+                        draggable.SetSelected(true);
+                    }
                 }
                 createdItems.Add(cardObj);
                 createdCards.Add(card);
@@ -2084,6 +2345,22 @@ namespace MonsterCardGame.UI
 
             ConfigureHandLayout(enemyHandContainer);
             int handCount = gm.aiPlayer.hand.Count;
+
+            if (gm.isCoachReplayMode)
+            {
+                for (int i = 0; i < handCount; i++)
+                {
+                    var card = gm.aiPlayer.hand[i];
+                    if (card == null) continue;
+                    var faceUpObj = CreateDynamicCardUI(enemyHandContainer, card);
+                    AttachCoachInspectClick(faceUpObj, card);
+                }
+                pendingEnemyDrawnCount = 0;
+                inFlightEnemyDrawCount = 0;
+                Canvas.ForceUpdateCanvases();
+                LayoutRebuilder.ForceRebuildLayoutImmediate(enemyHandContainer as RectTransform);
+                return;
+            }
 
             var createdBacks = new List<GameObject>();
             for (int i = 0; i < handCount; i++)
@@ -2486,7 +2763,7 @@ namespace MonsterCardGame.UI
             }
             else if (card.cardType == CardType.Spell)
             {
-                Sprite scrollSprite = MonsterArtLoader.GetSpellScrollSprite();
+                Sprite scrollSprite = MonsterArtLoader.GetSpellScrollSprite(card);
                 var cardImg = cardObj.GetComponent<Image>();
 
                 if (scrollSprite != null && cardImg != null)
@@ -2921,10 +3198,12 @@ namespace MonsterCardGame.UI
             return cardRootObj;
         }
 
-        private void UpdateDetailArtNumber(CardData data)
+        private void UpdateDetailArtNumber(CardData data, MonsterInstance instance = null)
         {
             if (detailCardArt == null || data == null) return;
-            Sprite customArt = MonsterArtLoader.GetInspectorSprite(data);
+            Sprite customArt = (instance != null && instance.isEvolving && instance.evoStage >= 2)
+                ? (MonsterArtLoader.GetInspectorStageSprite(instance) ?? MonsterArtLoader.GetInspectorSprite(data))
+                : MonsterArtLoader.GetInspectorSprite(data);
             if (customArt == null && data.cardType == CardType.Environment)
             {
                 customArt = BattlefieldAtmosphereEngine.GetOrLoadGroundSprite(data.element, Mathf.Max(1, data.envLevel));
@@ -2996,7 +3275,7 @@ namespace MonsterCardGame.UI
             if (data.cardType == CardType.Spell)
             {
                 if (detailStandby != null) detailStandby.ClearStandby();
-                Sprite scrollSprite = MonsterArtLoader.GetSpellScrollSprite();
+                Sprite scrollSprite = MonsterArtLoader.GetSpellScrollSprite(data);
                 if (scrollSprite != null)
                 {
                     detailCardArt.sprite = scrollSprite;
@@ -3147,7 +3426,7 @@ namespace MonsterCardGame.UI
             if (data == null) return;
             if (cardDetailsPanel != null) cardDetailsPanel.SetActive(true);
 
-            UpdateDetailArtNumber(data);
+            UpdateDetailArtNumber(data, instance);
 
             if (detailCostText != null)
             {
@@ -3157,8 +3436,12 @@ namespace MonsterCardGame.UI
             if (detailNameText != null)
             {
                 string sideEmoji = isPlayer ? "👑" : "💀";
-                detailNameText.text = $"{sideEmoji} Card #{data.name}";
-                detailNameText.color = isPlayer ? new Color(0.88f, 0.94f, 1f) : new Color(0.95f, 0.62f, 0.64f);
+                string displayName = (instance != null && !string.IsNullOrEmpty(instance.DisplayName)) ? instance.DisplayName : data.name;
+                string evoTag = (instance != null && instance.isEvolving && instance.evoStage >= 2) ? $" [Stage {instance.evoStage}]" : "";
+                detailNameText.text = $"{sideEmoji} {displayName}{evoTag}";
+                detailNameText.color = (instance != null && instance.isEvolving && instance.evoStage >= 3)
+                    ? new Color(1f, 0.88f, 0.42f)
+                    : (isPlayer ? new Color(0.88f, 0.94f, 1f) : new Color(0.95f, 0.62f, 0.64f));
             }
 
             if (detailMetaText != null)
@@ -3232,25 +3515,46 @@ namespace MonsterCardGame.UI
                         if (instance.HasActiveSkill && CombatSystem.Instance != null && instance.currentSlot != null)
                         {
                             var st1 = CombatSystem.Instance.GetAbilityState(gm.humanPlayer, gm.aiPlayer, instance.currentSlot.slotIndex, 0, out int c1, out string _);
-                            string tag1 = st1 == CombatSystem.AbilityReadyState.Ready
-                                ? $"<color=#2EE6FF>🔵 Skill 1 Ready ({c1}💧)</color>"
-                                : (st1 == CombatSystem.AbilityReadyState.AlreadyUsed ? "<color=#78B890>🔵 Skill 1 Used ✓</color>" : $"<color=#8CA8C8>🔵 Skill 1 ({c1}💧)</color>");
-
-                            if (instance.ActiveSkillCount >= 2)
+                            if (instance.hasHiddenStance)
                             {
                                 var st2 = CombatSystem.Instance.GetAbilityState(gm.humanPlayer, gm.aiPlayer, instance.currentSlot.slotIndex, 1, out int c2, out string _);
-                                string tag2 = st2 == CombatSystem.AbilityReadyState.Ready
-                                    ? $"<color=#FF5263>🔴 Skill 2 Ready ({c2}💧)</color>"
-                                    : (st2 == CombatSystem.AbilityReadyState.AlreadyUsed ? "<color=#78B890>🔴 Skill 2 Used ✓</color>" : $"<color=#C88C94>🔴 Skill 2 ({c2}💧)</color>");
-                                detailStatusText.text = $"{atkStatus}\n{tag1}   |   {tag2}";
+                                string tagA = instance.hiddenStanceMode == 1
+                                    ? "<color=#65FF9A>🔒 Stance A ARMED ✓</color>"
+                                    : (st1 == CombatSystem.AbilityReadyState.Ready
+                                        ? $"<color=#C4B5FD>🅰️ Arm Stance A ({c1}💧)</color>"
+                                        : $"<color=#94A3B8>🅰️ Stance A ({c1}💧)</color>");
+                                string tagB = instance.hiddenStanceMode == 2
+                                    ? "<color=#65FF9A>🔒 Stance B ARMED ✓</color>"
+                                    : (st2 == CombatSystem.AbilityReadyState.Ready
+                                        ? $"<color=#FBBF24>🅱️ Arm Stance B ({c2}💧)</color>"
+                                        : $"<color=#94A3B8>🅱️ Stance B ({c2}💧)</color>");
+                                detailStatusText.text = $"{atkStatus}\n{tagA}   |   {tagB}";
                                 detailStatusText.color = (st1 == CombatSystem.AbilityReadyState.Ready || st2 == CombatSystem.AbilityReadyState.Ready)
-                                    ? new Color(0.88f, 0.96f, 1f)
+                                    ? new Color(0.95f, 0.90f, 1f)
                                     : statusCol;
                             }
                             else
                             {
-                                detailStatusText.text = $"{atkStatus}\n{tag1}";
-                                detailStatusText.color = (st1 == CombatSystem.AbilityReadyState.Ready) ? new Color(0.35f, 1f, 0.75f) : statusCol;
+                                string tag1 = st1 == CombatSystem.AbilityReadyState.Ready
+                                    ? $"<color=#2EE6FF>🔵 Skill 1 Ready ({c1}💧)</color>"
+                                    : (st1 == CombatSystem.AbilityReadyState.AlreadyUsed ? "<color=#78B890>🔵 Skill 1 Used ✓</color>" : $"<color=#8CA8C8>🔵 Skill 1 ({c1}💧)</color>");
+
+                                if (instance.ActiveSkillCount >= 2)
+                                {
+                                    var st2 = CombatSystem.Instance.GetAbilityState(gm.humanPlayer, gm.aiPlayer, instance.currentSlot.slotIndex, 1, out int c2, out string _);
+                                    string tag2 = st2 == CombatSystem.AbilityReadyState.Ready
+                                        ? $"<color=#FF5263>🔴 Skill 2 Ready ({c2}💧)</color>"
+                                        : (st2 == CombatSystem.AbilityReadyState.AlreadyUsed ? "<color=#78B890>🔴 Skill 2 Used ✓</color>" : $"<color=#C88C94>🔴 Skill 2 ({c2}💧)</color>");
+                                    detailStatusText.text = $"{atkStatus}\n{tag1}   |   {tag2}";
+                                    detailStatusText.color = (st1 == CombatSystem.AbilityReadyState.Ready || st2 == CombatSystem.AbilityReadyState.Ready)
+                                        ? new Color(0.88f, 0.96f, 1f)
+                                        : statusCol;
+                                }
+                                else
+                                {
+                                    detailStatusText.text = $"{atkStatus}\n{tag1}";
+                                    detailStatusText.color = (st1 == CombatSystem.AbilityReadyState.Ready) ? new Color(0.35f, 1f, 0.75f) : statusCol;
+                                }
                             }
                         }
                         else
@@ -3285,26 +3589,38 @@ namespace MonsterCardGame.UI
 
                         if (instance.HasActiveSkill && CombatSystem.Instance != null && instance.currentSlot != null && gm != null)
                         {
-                            var st1 = CombatSystem.Instance.GetAbilityState(gm.aiPlayer, gm.humanPlayer, instance.currentSlot.slotIndex, 0, out int c1, out string _);
-                            string sName1 = CombatSystem.GetShortSkillName(instance.actives[0]);
-                            string tag1 = st1 == CombatSystem.AbilityReadyState.AlreadyUsed
-                                ? $"<color=#65FF9A>🔵 {sName1}: USED ✓</color>"
-                                : $"<color=#2EE6FF>🔵 {sName1} ({c1}💧)</color>";
-
-                            if (instance.ActiveSkillCount >= 2)
+                            if (instance.hasHiddenStance)
                             {
-                                var st2 = CombatSystem.Instance.GetAbilityState(gm.aiPlayer, gm.humanPlayer, instance.currentSlot.slotIndex, 1, out int c2, out string _);
-                                string sName2 = CombatSystem.GetShortSkillName(instance.actives[1]);
-                                string tag2 = st2 == CombatSystem.AbilityReadyState.AlreadyUsed
-                                    ? $"<color=#65FF9A>🔴 {sName2}: USED ✓</color>"
-                                    : $"<color=#FF5263>🔴 {sName2} ({c2}💧)</color>";
-                                detailStatusText.text = $"{enemyBaseStatus}\n{tag1}   |   {tag2}";
+                                // V4.2 Anti-Leakage: Show ONLY public Armed/Unarmed status, NEVER reveal A vs B!
+                                string secLine = (instance.hiddenStanceMode == 1 || instance.hiddenStanceMode == 2)
+                                    ? "<color=#FBBF24>❓ SECRET STANCE ARMED (A or B — Hidden until triggered!)</color>"
+                                    : "<color=#C4B5FD>🔒 Hidden Stance (A / B — Unarmed)</color>";
+                                detailStatusText.text = $"{enemyBaseStatus}\n{secLine}";
+                                detailStatusText.color = enemyStatusCol;
                             }
                             else
                             {
-                                detailStatusText.text = $"{enemyBaseStatus}\n{tag1}";
+                                var st1 = CombatSystem.Instance.GetAbilityState(gm.aiPlayer, gm.humanPlayer, instance.currentSlot.slotIndex, 0, out int c1, out string _);
+                                string sName1 = CombatSystem.GetShortSkillName(instance.actives[0]);
+                                string tag1 = st1 == CombatSystem.AbilityReadyState.AlreadyUsed
+                                    ? $"<color=#65FF9A>🔵 {sName1}: USED ✓</color>"
+                                    : $"<color=#2EE6FF>🔵 {sName1} ({c1}💧)</color>";
+
+                                if (instance.ActiveSkillCount >= 2)
+                                {
+                                    var st2 = CombatSystem.Instance.GetAbilityState(gm.aiPlayer, gm.humanPlayer, instance.currentSlot.slotIndex, 1, out int c2, out string _);
+                                    string sName2 = CombatSystem.GetShortSkillName(instance.actives[1]);
+                                    string tag2 = st2 == CombatSystem.AbilityReadyState.AlreadyUsed
+                                        ? $"<color=#65FF9A>🔴 {sName2}: USED ✓</color>"
+                                        : $"<color=#FF5263>🔴 {sName2} ({c2}💧)</color>";
+                                    detailStatusText.text = $"{enemyBaseStatus}\n{tag1}   |   {tag2}";
+                                }
+                                else
+                                {
+                                    detailStatusText.text = $"{enemyBaseStatus}\n{tag1}";
+                                }
+                                detailStatusText.color = enemyStatusCol;
                             }
-                            detailStatusText.color = enemyStatusCol;
                         }
                         else
                         {
@@ -3780,6 +4096,24 @@ namespace MonsterCardGame.UI
             }
         }
 
+        private void AttachCoachInspectClick(GameObject cardObj, CardData card)
+        {
+            if (cardObj == null || card == null) return;
+            var btn = cardObj.GetComponent<Button>();
+            if (btn == null) btn = cardObj.AddComponent<Button>();
+            var img = cardObj.GetComponent<Image>();
+            if (img != null)
+            {
+                img.raycastTarget = true;
+                btn.targetGraphic = img;
+            }
+            btn.transition = Selectable.Transition.None;
+            btn.navigation = new Navigation { mode = Navigation.Mode.None };
+            var captured = card;
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(() => ShowCardDetails(captured));
+        }
+
         public void OnSlotClicked(int slotIndex, bool isPlayerSide)
         {
             var gm = GameManager.Instance;
@@ -3787,6 +4121,15 @@ namespace MonsterCardGame.UI
 
             var targetPlayer = isPlayerSide ? gm.humanPlayer : gm.aiPlayer;
             var slot = (slotIndex >= 0 && slotIndex < targetPlayer.slots.Length) ? targetPlayer.slots[slotIndex] : null;
+
+            if (gm.isCoachReplayMode)
+            {
+                if (slot != null && slot.IsOccupied && slot.currentMonster != null)
+                {
+                    ShowMonsterDetails(slot.currentMonster.data, slot.currentMonster, isPlayerSide);
+                }
+                return;
+            }
 
             // 0A. If currently in Spell Target Selection Mode, validate & execute or advance step!
             if (IsSelectingSpellTarget)
@@ -4145,7 +4488,15 @@ namespace MonsterCardGame.UI
                 }
             }
 
-            // 3. Execute the ability on the chosen target (or immediately for AOE/Global skills)
+            // 3. Enforce mandatory 1.0s pacing cooldown between monster skill activations so VFX & effects remain smooth and readable
+            if (Time.unscaledTime < nextAllowedSkillActivationTime)
+            {
+                float remain = nextAllowedSkillActivationTime - Time.unscaledTime;
+                LogCombatMessage($"⏳ Please wait {remain:0.0}s before activating another monster skill...");
+                return;
+            }
+
+            // 4. Execute the ability on the chosen target (or immediately for AOE/Global skills)
             if (!CombatSystem.Instance.ActivateMonsterAbility(gm.humanPlayer, gm.aiPlayer, slotIndex, skillIndex, explicitTargetSlot, out string msg))
             {
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
@@ -4154,6 +4505,7 @@ namespace MonsterCardGame.UI
                 UpdatePlayCardButtonState();
                 return;
             }
+            nextAllowedSkillActivationTime = Time.unscaledTime + PlayerSkillActivationCooldownSeconds;
 
             CancelPendingAbilityTargeting();
 
@@ -4889,6 +5241,12 @@ namespace MonsterCardGame.UI
 
         public void ShowBanner(string text, Color color)
         {
+            if (!IsBattleScreenVisible) return;
+            if (IsCovenantVfxActive)
+            {
+                deferredBannersWhileVfx.Enqueue(() => ShowBanner(text, color));
+                return;
+            }
             var canvas = GetComponentInParent<Canvas>();
             if (canvas != null)
             {
@@ -4898,6 +5256,12 @@ namespace MonsterCardGame.UI
 
         public void ShowSpellBanner(CardData spellCard, string casterName)
         {
+            if (!IsBattleScreenVisible) return;
+            if (IsCovenantVfxActive)
+            {
+                deferredBannersWhileVfx.Enqueue(() => ShowSpellBanner(spellCard, casterName));
+                return;
+            }
             var canvas = GetComponentInParent<Canvas>();
             if (canvas != null)
             {
@@ -4958,6 +5322,12 @@ namespace MonsterCardGame.UI
 
         public void ShowAbilityBanner(CardData monsterData, string abilityText)
         {
+            if (!IsBattleScreenVisible) return;
+            if (IsCovenantVfxActive)
+            {
+                deferredBannersWhileVfx.Enqueue(() => ShowAbilityBanner(monsterData, abilityText));
+                return;
+            }
             var canvas = GetComponentInParent<Canvas>();
             if (canvas != null && monsterData != null)
             {
@@ -4972,6 +5342,12 @@ namespace MonsterCardGame.UI
 
         public void ShowEnvironmentBanner(EnvironmentCardData envData, string activatorName, string actionVerb = "activated")
         {
+            if (!IsBattleScreenVisible) return;
+            if (IsCovenantVfxActive)
+            {
+                deferredBannersWhileVfx.Enqueue(() => ShowEnvironmentBanner(envData, activatorName, actionVerb));
+                return;
+            }
             var canvas = GetComponentInParent<Canvas>();
             if (canvas != null)
             {
@@ -4986,6 +5362,7 @@ namespace MonsterCardGame.UI
 
         public void SpawnDamageNumber(Vector3 worldPos, int damage, bool isLeaderHit)
         {
+            if (!IsBattleScreenVisible) return;
             var canvas = GetComponentInParent<Canvas>();
             if (canvas != null)
             {
@@ -5000,10 +5377,11 @@ namespace MonsterCardGame.UI
 
         public void ShakeScreen()
         {
-            var canvas = GetComponentInParent<Canvas>();
-            if (canvas != null)
+            if (!IsBattleScreenVisible) return;
+            Transform target = battleScreenRoot != null ? battleScreenRoot.transform : GetComponentInParent<Canvas>()?.transform;
+            if (target != null)
             {
-                StartCoroutine(BattleAnimations.AnimateScreenShake(canvas.transform));
+                StartCoroutine(BattleAnimations.AnimateScreenShake(target));
             }
         }
 
@@ -5038,83 +5416,333 @@ namespace MonsterCardGame.UI
                 : (enemyHpText != null ? enemyHpText.transform.parent : null);
         }
 
-        #region Game Over & Conclusion
+        #region In-Battle Quick Settings & Game Over Conclusion
+
+        public void ToggleBattleSettingsModal()
+        {
+            if (battleSettingsPanel == null) return;
+            if (battleSettingsPanel.activeSelf) CloseBattleSettingsModal();
+            else OpenBattleSettingsModal();
+        }
+
+        public void OpenBattleSettingsModal()
+        {
+            if (battleSettingsPanel == null) return;
+            if (gameOverPanel != null && gameOverPanel.activeSelf) return;
+
+            RefreshBattleSettingsUI();
+            battleSettingsPanel.SetActive(true);
+            battleSettingsPanel.transform.SetAsLastSibling();
+            Time.timeScale = 0f;
+
+            if (battleSettingsModalBox != null)
+            {
+                if (modalPopInRoutine != null) StopCoroutine(modalPopInRoutine);
+                modalPopInRoutine = StartCoroutine(AnimateModalPopInUnscaled(battleSettingsModalBox));
+            }
+        }
+
+        public void CloseBattleSettingsModal(bool resumeTime = true)
+        {
+            if (battleSettingsPanel != null)
+            {
+                battleSettingsPanel.SetActive(false);
+            }
+            if (resumeTime)
+            {
+                bool inMenuOrOverlay = CardGalleryUIManager.Instance != null && CardGalleryUIManager.Instance.IsAnyOverlayActive;
+                if (!inMenuOrOverlay) Time.timeScale = 1f;
+            }
+        }
+
+        public void RefreshBattleSettingsUI()
+        {
+            var sm = MonsterCardGame.Audio.SoundManager.Instance;
+            if (sm != null)
+            {
+                if (settingsSfxSlider != null) settingsSfxSlider.SetValueWithoutNotify(sm.sfxVolume);
+                if (settingsSfxPercentText != null)
+                {
+                    settingsSfxPercentText.text = sm.IsSfxMuted ? "MUTED" : $"{Mathf.RoundToInt(sm.sfxVolume * 100f)}%";
+                    settingsSfxPercentText.color = sm.IsSfxMuted ? new Color(0.95f, 0.56f, 0.52f) : new Color(0.99f, 0.89f, 0.60f);
+                }
+                if (settingsSfxMuteText != null)
+                {
+                    settingsSfxMuteText.text = sm.IsSfxMuted ? "MUTED" : "ON";
+                    settingsSfxMuteText.color = sm.IsSfxMuted ? new Color(0.96f, 0.68f, 0.64f) : new Color(0.93f, 0.86f, 0.70f);
+                }
+
+                if (settingsAmbSlider != null) settingsAmbSlider.SetValueWithoutNotify(sm.ambientVolume);
+                if (settingsAmbPercentText != null)
+                {
+                    settingsAmbPercentText.text = sm.IsAmbientMuted ? "MUTED" : $"{Mathf.RoundToInt(sm.ambientVolume * 100f)}%";
+                    settingsAmbPercentText.color = sm.IsAmbientMuted ? new Color(0.95f, 0.56f, 0.52f) : new Color(0.99f, 0.89f, 0.60f);
+                }
+                if (settingsAmbMuteText != null)
+                {
+                    settingsAmbMuteText.text = sm.IsAmbientMuted ? "MUTED" : "ON";
+                    settingsAmbMuteText.color = sm.IsAmbientMuted ? new Color(0.96f, 0.68f, 0.64f) : new Color(0.93f, 0.86f, 0.70f);
+                }
+            }
+
+            if (settingsFullscreenText != null)
+            {
+                settingsFullscreenText.text = Screen.fullScreen ? "DISPLAY: FULLSCREEN" : "DISPLAY: WINDOWED";
+            }
+        }
+
+        public void OnRestartFromSettings()
+        {
+            CloseBattleSettingsModal(resumeTime: true);
+            OnRestartClicked();
+        }
+
+        /// <summary>
+        /// Completely isolates and cleans all transient battle modals, banners, floating text,
+        /// flying cards, dragged cards, Covenant VFX, and Spell VFX whenever exiting to menus.
+        /// </summary>
+        public void ResetAndIsolateForMenuExit()
+        {
+            CloseBattleSettingsModal(resumeTime: false);
+            if (gameOverPanel != null) gameOverPanel.SetActive(false);
+            if (combatLogPanelObj != null) combatLogPanelObj.SetActive(false);
+
+            CancelPendingAbilityTargeting(silent: true);
+            CancelPendingSpellTargeting(silent: true);
+            HighlightSacrificeDropZone(false, false);
+
+            if (activeDraggingCard != null)
+            {
+                if (activeDraggingCard.gameObject != null)
+                {
+                    Destroy(activeDraggingCard.gameObject);
+                }
+                activeDraggingCard = null;
+            }
+
+            if (covenantVfxRoutine != null)
+            {
+                StopCoroutine(covenantVfxRoutine);
+                covenantVfxRoutine = null;
+            }
+            CleanupActiveCovenantVfx();
+            deferredBannersWhileVfx.Clear();
+
+            // Clear every transient battle banner, floating damage/status text, shockwave, and flying card
+            ClearTransformChildren(battleTransientVfxLayer);
+            ClearTransformChildren(cardFlightLayer);
+            activeFlightVisuals.Clear();
+
+            if (SpellVFXSystem.Instance != null)
+            {
+                SpellVFXSystem.Instance.Clear();
+            }
+
+            if (battleScreenRoot != null)
+            {
+                battleScreenRoot.transform.localPosition = Vector3.zero;
+            }
+
+            // Safety-belt sweep: remove any stray transient battle overlays accidentally sitting directly on MainCanvas
+            var rootCanvas = GetComponentInParent<Canvas>();
+            if (rootCanvas != null)
+            {
+                rootCanvas.transform.localPosition = Vector3.zero;
+                for (int i = rootCanvas.transform.childCount - 1; i >= 0; i--)
+                {
+                    var child = rootCanvas.transform.GetChild(i);
+                    if (child == null) continue;
+                    string n = child.name;
+                    if (n == "TurnBanner" || n == "SpellCastBanner" || n == "EnvShiftBanner" ||
+                        n == "AbilityCastBanner" || n == "FloatingDamage" || n == "FloatingStatus" ||
+                        n == "FloatingHealText" || n == "AbilityShockwaveRing" || n == "AbilityBurstFlash")
+                    {
+                        Destroy(child.gameObject);
+                    }
+                }
+            }
+        }
+
+        private static void ClearTransformChildren(Transform parent)
+        {
+            if (parent == null) return;
+            for (int i = parent.childCount - 1; i >= 0; i--)
+            {
+                var c = parent.GetChild(i);
+                if (c != null) Destroy(c.gameObject);
+            }
+        }
+
+        public void OnReturnToMainMenuClicked()
+        {
+            ResetAndIsolateForMenuExit();
+
+            if (CardGalleryUIManager.Instance != null)
+            {
+                CardGalleryUIManager.Instance.ShowMainMenu();
+            }
+            else
+            {
+                OnQuitClicked();
+            }
+        }
+
+        private IEnumerator AnimateModalPopInUnscaled(Transform target)
+        {
+            if (target == null) yield break;
+            target.localScale = Vector3.one * 0.82f;
+            float t = 0f;
+            const float dur = 0.22f;
+            while (t < dur)
+            {
+                t += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                float p = Mathf.Clamp01(t / dur);
+                float ease = 1f - Mathf.Pow(1f - p, 3f);
+                target.localScale = Vector3.one * Mathf.Lerp(0.82f, 1f, ease);
+                yield return null;
+            }
+            target.localScale = Vector3.one;
+            modalPopInRoutine = null;
+        }
+
+        private static string StripTrailingWeatherEmoji(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return "Stable Weather";
+            string cleaned = raw.Replace("☀️", "").Replace("☀", "").Replace("🔥", "").Replace("💧", "").Replace("❄️", "").Replace("⚡", "").Replace("🌪️", "").Trim();
+            return string.IsNullOrEmpty(cleaned) ? "Stable Weather" : cleaned;
+        }
 
         public void ShowGameOverScreen(bool isVictory, int turns, int playerHp, int enemyHp, int monstersSummoned, int spellsCast, string envName, int finalPower)
         {
             if (gameOverPanel == null) return;
 
+            CloseBattleSettingsModal(resumeTime: false);
+            Time.timeScale = 1f;
+
             gameOverPanel.SetActive(true);
+            gameOverPanel.transform.SetAsLastSibling();
 
             var gm = GameManager.Instance;
             string currentOppName = (gm != null && gm.aiPlayer != null) ? gm.aiPlayer.playerName : "Opponent";
             string nextOppName = (gm != null) ? gm.GetOpponentDisplayName() : "AI Opponent";
+            string cleanEnv = StripTrailingWeatherEmoji(envName);
+
+            // Swap bespoke dark-fantasy Victory / Defeat artwork
+            if (gameOverHeroArtImage != null)
+            {
+                if (cachedVictoryArtTex == null) cachedVictoryArtTex = Resources.Load<Texture2D>("UI/victory_art");
+                if (cachedDefeatArtTex == null) cachedDefeatArtTex = Resources.Load<Texture2D>("UI/defeat_art");
+                Texture2D targetArt = isVictory ? cachedVictoryArtTex : cachedDefeatArtTex;
+                if (targetArt != null) gameOverHeroArtImage.texture = targetArt;
+            }
+
+            Color frameAccent = isVictory
+                ? new Color(0.88f, 0.72f, 0.36f, 0.94f)
+                : new Color(0.82f, 0.28f, 0.32f, 0.94f);
+            Color tileAccent = isVictory
+                ? new Color(0.78f, 0.64f, 0.34f, 0.38f)
+                : new Color(0.78f, 0.30f, 0.34f, 0.42f);
 
             if (isVictory)
             {
                 if (gameOverTitleText != null)
                 {
-                    gameOverTitleText.text = "🏆 LEGENDARY VICTORY!";
-                    gameOverTitleText.color = new Color(0.88f, 0.94f, 1f);
+                    gameOverTitleText.text = "VICTORY";
+                    gameOverTitleText.color = new Color(0.99f, 0.89f, 0.60f);
                 }
                 if (gameOverSubtitleText != null)
                 {
-                    gameOverSubtitleText.text = $"You crushed {currentOppName}!\n🔁 Next Opponent: {nextOppName}";
-                    gameOverSubtitleText.color = new Color(0.85f, 1f, 0.9f);
-                }
-                if (gameOverModalOutline != null)
-                {
-                    gameOverModalOutline.effectColor = new Color(0.42f, 0.56f, 0.72f, 0.95f);
+                    gameOverSubtitleText.text = $"You triumphed over {currentOppName} and claimed dominion over the arena.";
+                    gameOverSubtitleText.color = new Color(0.94f, 0.92f, 0.84f);
                 }
             }
             else
             {
                 if (gameOverTitleText != null)
                 {
-                    gameOverTitleText.text = "💀 DEFEAT IN BATTLE!";
-                    gameOverTitleText.color = new Color(0.95f, 0.3f, 0.3f);
+                    gameOverTitleText.text = "DEFEAT";
+                    gameOverTitleText.color = new Color(0.97f, 0.48f, 0.48f);
                 }
                 if (gameOverSubtitleText != null)
                 {
-                    gameOverSubtitleText.text = $"{currentOppName} overpowered your forces... Regroup for the next battle!\n🔁 Next Opponent: {nextOppName}";
-                    gameOverSubtitleText.color = new Color(1f, 0.8f, 0.8f);
+                    gameOverSubtitleText.text = $"{currentOppName} prevailed in battle. Regroup your forces and strike back.";
+                    gameOverSubtitleText.color = new Color(0.96f, 0.84f, 0.84f);
                 }
-                if (gameOverModalOutline != null)
+            }
+
+            if (gameOverModalOutline != null) gameOverModalOutline.effectColor = frameAccent;
+            if (gameOverHeroFrameOutline != null) gameOverHeroFrameOutline.effectColor = new Color(frameAccent.r, frameAccent.g, frameAccent.b, 0.72f);
+            if (gameOverTitleRibbonOutline != null) gameOverTitleRibbonOutline.effectColor = new Color(frameAccent.r, frameAccent.g, frameAccent.b, 0.50f);
+            if (gameOverDividerImage != null) gameOverDividerImage.color = new Color(frameAccent.r, frameAccent.g, frameAccent.b, 0.85f);
+            if (gameOverDividerJewel != null) gameOverDividerJewel.color = isVictory ? new Color(0.99f, 0.88f, 0.56f, 1f) : new Color(0.96f, 0.44f, 0.46f, 1f);
+
+            if (gameOverStatTileOutlines != null)
+            {
+                for (int i = 0; i < gameOverStatTileOutlines.Length; i++)
                 {
-                    gameOverModalOutline.effectColor = new Color(0.9f, 0.25f, 0.3f, 0.95f);
+                    if (gameOverStatTileOutlines[i] != null) gameOverStatTileOutlines[i].effectColor = tileAccent;
                 }
+            }
+
+            // Populate 6 isolated high-contrast stat tiles
+            int clampedPlayerHp = Mathf.Max(0, playerHp);
+            int clampedEnemyHp = Mathf.Max(0, enemyHp);
+            if (gameOverStatValueTexts != null && gameOverStatValueTexts.Length >= 6)
+            {
+                if (gameOverStatValueTexts[0] != null)
+                {
+                    gameOverStatValueTexts[0].text = turns.ToString();
+                    gameOverStatValueTexts[0].color = new Color(0.96f, 0.94f, 0.88f);
+                }
+                if (gameOverStatValueTexts[1] != null)
+                {
+                    gameOverStatValueTexts[1].text = $"{clampedPlayerHp} / 500";
+                    gameOverStatValueTexts[1].color = clampedPlayerHp > 0 ? new Color(0.58f, 0.94f, 0.72f) : new Color(0.96f, 0.48f, 0.48f);
+                }
+                if (gameOverStatValueTexts[2] != null)
+                {
+                    gameOverStatValueTexts[2].text = $"{clampedEnemyHp} / 500";
+                    gameOverStatValueTexts[2].color = clampedEnemyHp <= 0 ? new Color(0.70f, 0.74f, 0.82f) : new Color(0.98f, 0.58f, 0.54f);
+                }
+                if (gameOverStatValueTexts[3] != null)
+                {
+                    gameOverStatValueTexts[3].text = monstersSummoned.ToString();
+                    gameOverStatValueTexts[3].color = new Color(0.96f, 0.94f, 0.88f);
+                }
+                if (gameOverStatValueTexts[4] != null)
+                {
+                    gameOverStatValueTexts[4].text = spellsCast.ToString();
+                    gameOverStatValueTexts[4].color = new Color(0.76f, 0.88f, 1.0f);
+                }
+                if (gameOverStatValueTexts[5] != null)
+                {
+                    gameOverStatValueTexts[5].text = finalPower.ToString();
+                    gameOverStatValueTexts[5].color = new Color(0.99f, 0.86f, 0.52f);
+                }
+            }
+
+            if (gameOverNextInfoText != null)
+            {
+                gameOverNextInfoText.text = $"FINAL ENVIRONMENT: {cleanEnv}   |   NEXT OPPONENT: {nextOppName}";
             }
 
             if (restartGameButton != null)
             {
                 var btnTxt = restartGameButton.GetComponentInChildren<Text>();
-                if (btnTxt != null) btnTxt.text = $"🔁 NEXT BATTLE VS {nextOppName}";
-            }
-
-            if (gameOverStatsText != null)
-            {
-                string stats =
-                    $"⏱️ Tactical Turns Elapsed: {turns}\n" +
-                    $"❤️ Your Commander Remaining HP: {playerHp} / 500 HP\n" +
-                    $"💀 Enemy Commander HP: {enemyHp} / 500 HP\n" +
-                    $"⚔️ Monsters Summoned: {monstersSummoned}\n" +
-                    $"🔮 Spells Cast: {spellsCast}\n" +
-                    $"🌍 Final Weather: {envName}\n" +
-                    $"⚡ Final Power Capacity: {finalPower} (Unlimited ∞)";
-
-                gameOverStatsText.text = stats;
+                if (btnTxt != null) btnTxt.text = "PLAY AGAIN";
             }
 
             var modalBox = gameOverPanel.transform.Find("ModalBox");
             if (modalBox != null)
             {
-                StartCoroutine(BattleAnimations.AnimateModalPopIn(modalBox));
+                if (modalPopInRoutine != null) StopCoroutine(modalPopInRoutine);
+                modalPopInRoutine = StartCoroutine(AnimateModalPopInUnscaled(modalBox));
             }
         }
 
         public void OnRestartClicked()
         {
-            MonsterCardGame.Audio.SoundManager.Instance?.PlayUiClick();
+            CloseBattleSettingsModal(resumeTime: true);
             if (gameOverPanel != null) gameOverPanel.SetActive(false);
             var gm = GameManager.Instance;
             if (gm != null)
@@ -5125,35 +5753,73 @@ namespace MonsterCardGame.UI
 
         #endregion
 
-        #region Covenant Video VFX Overlay
+        #region Covenant Battlefield Cut-In VFX (Light Translucent Veil + Exact-Arena Soft Vignette + Card Settle)
 
+        private RectTransform covenantCutInHost;
+        private Image covenantSpotlightDimmer;
         private RawImage covenantVfxOverlayImage;
         private VideoPlayer covenantVfxPlayer;
         private RenderTexture covenantVfxRenderTex;
+        private Material covenantBlackKeyMaterial;
         private Coroutine covenantVfxRoutine;
+        private readonly Queue<Action> deferredBannersWhileVfx = new Queue<Action>();
+        public bool IsCovenantVfxActive => covenantVfxRoutine != null;
 
-        public void PlayCovenantVfxOverlay(CardData covCard)
+        public static bool HasCovenantVfxVideo(int cardId)
         {
+            return ResolveCovenantCutInVideoPath(cardId) != null;
+        }
+
+        private void FlushDeferredBannersAfterVfx()
+        {
+            while (deferredBannersWhileVfx.Count > 0)
+            {
+                var act = deferredBannersWhileVfx.Dequeue();
+                act?.Invoke();
+            }
+        }
+
+        public void PlayCovenantVfxOverlay(CardData covCard, bool isPlayerSide = true)
+        {
+            if (!IsBattleScreenVisible) return;
             if (covCard == null) return;
-            string videoPath = ResolveCovenantVfxVideoPath(covCard.id);
+            string videoPath = ResolveCovenantCutInVideoPath(covCard.id);
             if (string.IsNullOrEmpty(videoPath)) return;
 
+            CleanupActiveCovenantVfx();
+            string covBannerTitle = $"📜 ALTAR COVENANT: {covCard.name}";
+            deferredBannersWhileVfx.Enqueue(() => ShowBanner(covBannerTitle, new Color(0.92f, 0.72f, 0.25f)));
+            covenantVfxRoutine = StartCoroutine(PlayCovenantCutInRoutine(covCard, videoPath, isPlayerSide));
+        }
+
+        private void CleanupActiveCovenantVfx()
+        {
             if (covenantVfxRoutine != null)
             {
                 StopCoroutine(covenantVfxRoutine);
                 covenantVfxRoutine = null;
             }
-            covenantVfxRoutine = StartCoroutine(PlayCovenantVfxRoutine(videoPath));
+            if (covenantVfxPlayer != null && covenantVfxPlayer.isPlaying)
+                covenantVfxPlayer.Stop();
+            if (covenantCutInHost != null)
+                covenantCutInHost.gameObject.SetActive(false);
+            if (covenantVfxOverlayImage != null)
+                covenantVfxOverlayImage.gameObject.SetActive(false);
+            if (covenantSpotlightDimmer != null)
+            {
+                covenantSpotlightDimmer.color = new Color(0.01f, 0.01f, 0.02f, 0f);
+                covenantSpotlightDimmer.gameObject.SetActive(false);
+            }
         }
 
-        private static string ResolveCovenantVfxVideoPath(int cardId)
+        private static string ResolveCovenantCutInVideoPath(int cardId)
         {
             if (cardId <= 0) return null;
             string[] roots =
             {
                 Path.Combine(Application.streamingAssetsPath, "VFX", "Covenants"),
                 @"D:\deck game\UnityGame\Assets\StreamingAssets\VFX\Covenants",
-                @"D:\deck game\Game_Windows_Exe\MonsterCardGame_Data\StreamingAssets\VFX\Covenants"
+                @"D:\deck game\Builds\Game_Windows_Exe\MonsterCardGame_Data\StreamingAssets\VFX\Covenants"
             };
             string[] exts = { ".mp4", ".webm" };
             foreach (var r in roots)
@@ -5168,40 +5834,61 @@ namespace MonsterCardGame.UI
             return null;
         }
 
-        private void EnsureCovenantVfxOverlayInitialized()
+        private void EnsureCovenantCutInInitialized()
         {
-            if (covenantVfxOverlayImage != null && covenantVfxPlayer != null) return;
+            if (covenantVfxOverlayImage != null && covenantVfxPlayer != null && covenantSpotlightDimmer != null && covenantCutInHost != null) return;
 
-            Canvas rootCanvas = GetComponentInParent<Canvas>() ?? FindFirstObjectByType<Canvas>();
-            if (rootCanvas == null) return;
+            Transform screenHost = (centerBoardRect != null && centerBoardRect.parent != null)
+                ? centerBoardRect.parent
+                : (GetComponentInParent<Canvas>()?.transform ?? FindFirstObjectByType<Canvas>()?.transform);
+            if (screenHost == null) return;
 
+            // Create a masked arena-exact host ABOVE BattleSlotsOverlay (cards) and BELOW CardFlightLayer!
+            var hostObj = new GameObject("CovenantCutInArenaHost");
+            hostObj.transform.SetParent(screenHost, false);
+            covenantCutInHost = hostObj.AddComponent<RectTransform>();
+            covenantCutInHost.anchorMin = new Vector2(0.2289f, 0.1850f);
+            covenantCutInHost.anchorMax = new Vector2(0.7711f, 0.8150f);
+            covenantCutInHost.offsetMin = Vector2.zero;
+            covenantCutInHost.offsetMax = Vector2.zero;
+            hostObj.AddComponent<RectMask2D>();
+            PositionCovenantHostAboveBoardCards();
+
+            // 1. Light Translucent Arena Veil (22% tint) covering the EXACT inner battlefield above all monster cards
+            var dimObj = new GameObject("CovenantSpotlightDimmer");
+            dimObj.transform.SetParent(covenantCutInHost, false);
+            var dimRt = dimObj.AddComponent<RectTransform>();
+            dimRt.anchorMin = Vector2.zero;
+            dimRt.anchorMax = Vector2.one;
+            dimRt.offsetMin = Vector2.zero;
+            dimRt.offsetMax = Vector2.zero;
+            covenantSpotlightDimmer = dimObj.AddComponent<Image>();
+            covenantSpotlightDimmer.color = new Color(0.01f, 0.01f, 0.02f, 0f);
+            covenantSpotlightDimmer.raycastTarget = false;
+            dimObj.SetActive(false);
+
+            // 2. Full-HD 16:9 Cut-In Video Layer fitted edge-to-edge inside CovenantCutInArenaHost
             var overlayObj = new GameObject("CovenantVfxOverlay");
-            overlayObj.transform.SetParent(rootCanvas.transform, false);
+            overlayObj.transform.SetParent(covenantCutInHost, false);
             var rt = overlayObj.AddComponent<RectTransform>();
-            if (centerBoardRect != null)
-            {
-                rt.anchorMin = centerBoardRect.anchorMin;
-                rt.anchorMax = centerBoardRect.anchorMax;
-                rt.offsetMin = centerBoardRect.offsetMin;
-                rt.offsetMax = centerBoardRect.offsetMax;
-            }
-            else
-            {
-                rt.anchorMin = new Vector2(0.2378f, 0.1806f);
-                rt.anchorMax = new Vector2(0.7622f, 0.8194f);
-                rt.offsetMin = Vector2.zero;
-                rt.offsetMax = Vector2.zero;
-            }
-            overlayObj.AddComponent<RectMask2D>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            var fitter = overlayObj.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = 16f / 9f;
 
             covenantVfxOverlayImage = overlayObj.AddComponent<RawImage>();
             covenantVfxOverlayImage.raycastTarget = false;
             covenantVfxOverlayImage.color = new Color(1f, 1f, 1f, 0f);
 
-            Shader blackKeyShader = Shader.Find("UI/BlackKeyOverlay");
-            if (blackKeyShader != null)
+            Shader vigShader = Shader.Find("UI/BlackKeyOverlay");
+            if (vigShader != null)
             {
-                covenantVfxOverlayImage.material = new Material(blackKeyShader);
+                covenantBlackKeyMaterial = new Material(vigShader);
+                covenantVfxOverlayImage.material = covenantBlackKeyMaterial;
             }
 
             covenantVfxRenderTex = new RenderTexture(1280, 720, 0, RenderTextureFormat.ARGB32);
@@ -5217,60 +5904,174 @@ namespace MonsterCardGame.UI
             covenantVfxPlayer.source = VideoSource.Url;
 
             overlayObj.SetActive(false);
+            hostObj.SetActive(false);
         }
 
-        private IEnumerator PlayCovenantVfxRoutine(string videoPath)
+        private void PositionCovenantHostAboveBoardCards()
         {
-            EnsureCovenantVfxOverlayInitialized();
-            if (covenantVfxOverlayImage == null || covenantVfxPlayer == null) yield break;
+            if (covenantCutInHost == null || covenantCutInHost.parent == null) return;
+            Transform parent = covenantCutInHost.parent;
+            Transform slotsTr = parent.Find("BattleSlotsOverlay");
+            Transform flightTr = (cardFlightLayer != null) ? cardFlightLayer : parent.Find("CardFlightLayer");
+            if (flightTr != null && flightTr.parent == parent)
+            {
+                covenantCutInHost.SetSiblingIndex(Mathf.Max(0, flightTr.GetSiblingIndex() - 1));
+            }
+            else if (slotsTr != null)
+            {
+                covenantCutInHost.SetSiblingIndex(slotsTr.GetSiblingIndex() + 1);
+            }
+            else
+            {
+                covenantCutInHost.SetAsLastSibling();
+            }
+        }
 
+        private IEnumerator PlayCovenantCutInRoutine(CardData covCard, string videoPath, bool isPlayerSide)
+        {
+            EnsureCovenantCutInInitialized();
+            if (covenantVfxOverlayImage == null || covenantVfxPlayer == null || covenantSpotlightDimmer == null)
+            {
+                covenantVfxRoutine = null;
+                FlushDeferredBannersAfterVfx();
+                yield break;
+            }
+
+            if (covenantVfxRenderTex != null)
+            {
+                RenderTexture prevActive = RenderTexture.active;
+                RenderTexture.active = covenantVfxRenderTex;
+                GL.Clear(true, true, Color.clear);
+                RenderTexture.active = prevActive;
+            }
+
+            covenantVfxOverlayImage.material = covenantBlackKeyMaterial;
+            PositionCovenantHostAboveBoardCards();
+            covenantCutInHost.gameObject.SetActive(true);
+            covenantSpotlightDimmer.transform.SetAsLastSibling();
             covenantVfxOverlayImage.transform.SetAsLastSibling();
+
+            covenantSpotlightDimmer.color = new Color(0.01f, 0.01f, 0.02f, 0f);
+            covenantSpotlightDimmer.gameObject.SetActive(true);
+            covenantVfxOverlayImage.color = new Color(1f, 1f, 1f, 0f);
             covenantVfxOverlayImage.gameObject.SetActive(true);
-            covenantVfxOverlayImage.color = Color.white;
 
             string uri = videoPath.StartsWith("http", StringComparison.OrdinalIgnoreCase)
                 ? videoPath
                 : "file:///" + videoPath.Replace("\\", "/");
             covenantVfxPlayer.Stop();
             covenantVfxPlayer.url = uri;
+            float vol = (MonsterCardGame.Audio.SoundManager.Instance != null)
+                ? (MonsterCardGame.Audio.SoundManager.Instance.IsSfxMuted ? 0f : MonsterCardGame.Audio.SoundManager.Instance.signatureSfxVolume)
+                : 0.95f;
+            covenantVfxPlayer.SetDirectAudioVolume(0, vol);
             covenantVfxPlayer.Prepare();
 
+            // Smoothly fade in a light 22% translucent veil while video prepares (0.18s) so board & cards stay visible
             float prepTimeout = 1.5f;
-            while (!covenantVfxPlayer.isPrepared && prepTimeout > 0f)
+            float dimTime = 0f;
+            while ((!covenantVfxPlayer.isPrepared || dimTime < 0.16f) && prepTimeout > 0f)
             {
-                prepTimeout -= Time.unscaledDeltaTime;
+                float dt = Time.unscaledDeltaTime;
+                prepTimeout -= dt;
+                dimTime += dt;
+                float da = Mathf.Clamp01(dimTime / 0.18f) * 0.22f;
+                covenantSpotlightDimmer.color = new Color(0.01f, 0.01f, 0.02f, da);
                 yield return null;
             }
 
             if (!covenantVfxPlayer.isPrepared)
             {
-                covenantVfxOverlayImage.gameObject.SetActive(false);
-                covenantVfxRoutine = null;
+                CleanupActiveCovenantVfx();
+                FlushDeferredBannersAfterVfx();
                 yield break;
             }
 
+            covenantSpotlightDimmer.color = new Color(0.01f, 0.01f, 0.02f, 0.22f);
             covenantVfxPlayer.Play();
 
-            float maxDuration = 2.5f;
+            float maxDuration = 2.50f;
+            float fadeInDur = 0.14f;
+            float fadeOutStart = maxDuration - 0.34f;
             float elapsed = 0f;
-            while (elapsed < maxDuration && (covenantVfxPlayer.isPlaying || elapsed < 0.2f))
+            bool launchedSettleCard = false;
+
+            Button targetSlotBtn = isPlayerSide ? playerCovenantSlotButton : enemyCovenantSlotButton;
+
+            while (elapsed < maxDuration && (covenantVfxPlayer.isPlaying || elapsed < 0.25f))
             {
+                if (elapsed < fadeInDur)
+                {
+                    covenantVfxOverlayImage.color = new Color(1f, 1f, 1f, Mathf.Clamp01(elapsed / fadeInDur));
+                }
+                else if (elapsed >= fadeOutStart)
+                {
+                    if (!launchedSettleCard)
+                    {
+                        launchedSettleCard = true;
+                        LaunchCovenantSettleFlight(covCard, targetSlotBtn);
+                    }
+                    float u = Mathf.Clamp01((elapsed - fadeOutStart) / (maxDuration - fadeOutStart));
+                    covenantVfxOverlayImage.color = new Color(1f, 1f, 1f, Mathf.Clamp01(1f - u));
+                    covenantSpotlightDimmer.color = new Color(0.01f, 0.01f, 0.02f, 0.22f * Mathf.Clamp01(1f - u));
+                }
+                else
+                {
+                    covenantVfxOverlayImage.color = Color.white;
+                    covenantSpotlightDimmer.color = new Color(0.01f, 0.01f, 0.02f, 0.22f);
+                }
+
                 elapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
 
-            float fadeOut = 0.2f;
-            float t = 0f;
-            while (t < fadeOut)
+            if (!launchedSettleCard)
             {
-                t += Time.unscaledDeltaTime;
-                covenantVfxOverlayImage.color = new Color(1f, 1f, 1f, Mathf.Clamp01(1f - t / fadeOut));
-                yield return null;
+                LaunchCovenantSettleFlight(covCard, targetSlotBtn);
             }
 
-            covenantVfxPlayer.Stop();
-            covenantVfxOverlayImage.gameObject.SetActive(false);
-            covenantVfxRoutine = null;
+            CleanupActiveCovenantVfx();
+            FlushDeferredBannersAfterVfx();
+        }
+
+        private void LaunchCovenantSettleFlight(CardData covCard, Button targetSlotBtn)
+        {
+            if (covCard == null) return;
+            Vector3 startPos = (centerBoardRect != null) ? centerBoardRect.position : transform.position;
+            Vector3 targetPos = (targetSlotBtn != null) ? targetSlotBtn.transform.position : startPos;
+            var visual = CreateFlyingCardVisual(covCard, false, out _);
+            if (visual == null) return;
+            StartCoroutine(BattleAnimations.AnimateBoardCardFlight(
+                visual,
+                startPos,
+                targetPos,
+                0.38f,
+                0.92f,
+                0.42f,
+                26f,
+                null,
+                0.08f,
+                () =>
+                {
+                    if (targetSlotBtn != null)
+                        StartCoroutine(PulseCovenantSlotLanding(targetSlotBtn.transform));
+                }));
+        }
+
+        private IEnumerator PulseCovenantSlotLanding(Transform slotTr)
+        {
+            if (slotTr == null) yield break;
+            float t = 0f;
+            float d = 0.24f;
+            while (t < d && slotTr != null)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / d);
+                float s = 1f + 0.18f * Mathf.Sin(u * Mathf.PI);
+                slotTr.localScale = new Vector3(s, s, 1f);
+                yield return null;
+            }
+            if (slotTr != null) slotTr.localScale = Vector3.one;
         }
 
         #endregion

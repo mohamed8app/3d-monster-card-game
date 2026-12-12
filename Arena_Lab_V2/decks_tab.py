@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import tkinter as tk
 from collections import Counter
 from tkinter import ttk
@@ -81,7 +82,7 @@ class FinalDecksTab:
 
         self._cat_buttons: Dict[str, tk.Button] = {}
         self._combo_label_to_id: Dict[str, str] = {}
-        self._decks_cache: Dict[str, Tuple[List[int], bool]] = {}  # model_id -> (50 card IDs, is_settled_from_training)
+        self._decks_cache: Dict[str, Tuple[List[int], bool]] = {}  # model_id -> (40 card IDs, is_settled_from_training)
         self._fallback_drafter: Optional[Any] = None
         self._current_deck_stats: Dict[str, Any] = {}
         self._suppress_tree_select = False
@@ -278,7 +279,7 @@ class FinalDecksTab:
         # Visual Charts Stacked Vertically at Full Screen Width
         # ==================================================================
         p_types = self._make_panel(
-            self.inner, "الشكل البياني السريع لأنواع البطاقات والأدوار القتالية في الديك (50 بطاقة)", COL_GOLD
+            self.inner, "الشكل البياني السريع لأنواع البطاقات والأدوار القتالية في الديك (40 بطاقة)", COL_GOLD
         )
         p_types.pack(fill="x", pady=(0, 8))
         self.cv_types = tk.Canvas(p_types, bg=BG_PANEL, height=240, highlightthickness=0)
@@ -311,7 +312,7 @@ class FinalDecksTab:
         saved_dir = getattr(
             self.store,
             "saved_models_dir",
-            os.path.abspath(os.path.join(self.store.logs_dir, "..", "saved_models")),
+            os.path.abspath(os.path.join(self.store.logs_dir, "..", "saved_models_v3_decks")),
         )
         if self._fallback_drafter is None and DeckDrafter is not None:
             try:
@@ -350,17 +351,55 @@ class FinalDecksTab:
                 if self._fallback_drafter is not None:
                     cids = [int(x) for x in self._fallback_drafter.build_deck(lmask, spec.required_card_id, deterministic=True)]
                 else:
-                    # Pure-Python zero-torch deterministic legal deck fallback
+                    # Pure-Python zero-torch balanced legal 40-card preview (never fills with 20 envs + 20 leaders!)
+                    rng_fb = random.Random(20261202 + spec.sub_index * 97 + hash(spec.model_id) % 997)
+                    legal_ids = [int(cid_v) for idx_c, cid_v in enumerate(self.db.all_ids) if lmask[idx_c]]
+                    envs = [c for c in legal_ids if self.db.get(c).type == "environment"]
+                    leaders = [c for c in legal_ids if self.db.get(c).type == "leader"]
+                    covs = [c for c in legal_ids if self.db.get(c).type == "covenant"]
+                    spells = [c for c in legal_ids if self.db.get(c).type == "spell"]
+                    barriers = [c for c in legal_ids if self.db.get(c).type == "monster" and self.db.get(c).is_barrier]
+                    combat = [c for c in legal_ids if self.db.get(c).type == "monster" and not self.db.get(c).is_barrier]
+                    for lst in (envs, leaders, covs, spells, barriers, combat):
+                        rng_fb.shuffle(lst)
                     cids = []
+                    cnt_fb: Dict[int, int] = {}
+
+                    def _add_fb(cid_x: int, n_x: int = 1) -> None:
+                        for _ in range(n_x):
+                            if len(cids) >= DECK_SIZE or cnt_fb.get(cid_x, 0) >= MAX_COPIES:
+                                return
+                            cnt_fb[cid_x] = cnt_fb.get(cid_x, 0) + 1
+                            cids.append(cid_x)
+
                     if spec.required_card_id and spec.required_card_id > 0:
-                        cids.append(int(spec.required_card_id))
-                    for idx_c, cid_v in enumerate(self.db.all_ids):
+                        _add_fb(int(spec.required_card_id), 1)
+                    if leaders:
+                        _add_fb(leaders[0], 1)
+                    if covs:
+                        _add_fb(covs[0], 1)
+                    for e_id in envs[:2]:
+                        _add_fb(e_id, 1)
+                    for sp_id in spells[:5]:
+                        _add_fb(sp_id, 2)
+                    for br_id in barriers[:2]:
+                        _add_fb(br_id, 2)
+                    low_m = [c for c in combat if self.db.get(c).mana <= 2]
+                    mid_m = [c for c in combat if 3 <= self.db.get(c).mana <= 4]
+                    hi_m = [c for c in combat if self.db.get(c).mana >= 5]
+                    bks = [low_m, mid_m, mid_m, hi_m]
+                    bi = 0
+                    gd = 0
+                    while len(cids) < DECK_SIZE and gd < 400:
+                        gd += 1
+                        bk = bks[bi % len(bks)]
+                        bi += 1
+                        if bk:
+                            _add_fb(bk.pop(0), min(2, DECK_SIZE - len(cids)))
+                    for cid_v in legal_ids:
                         if len(cids) >= DECK_SIZE:
                             break
-                        if lmask[idx_c]:
-                            need = min(MAX_COPIES - cids.count(int(cid_v)), DECK_SIZE - len(cids))
-                            for _ in range(max(0, need)):
-                                cids.append(int(cid_v))
+                        _add_fb(cid_v, min(MAX_COPIES - cnt_fb.get(cid_v, 0), DECK_SIZE - len(cids)))
                 is_settled = False
 
             if spec.category == "Free":

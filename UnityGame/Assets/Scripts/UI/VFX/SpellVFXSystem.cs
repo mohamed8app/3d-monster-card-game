@@ -96,6 +96,45 @@ namespace MonsterCardGame.UI
             return sys;
         }
 
+        public static SpellVFXSystem EnsureOnBattleCanvas()
+        {
+            if (Instance != null) return Instance;
+            var ui = BattleUIManager.Instance;
+            if (ui == null) return null;
+
+            Transform parent = null;
+            if (ui.cardFlightLayer != null && ui.cardFlightLayer.parent != null)
+            {
+                parent = ui.cardFlightLayer.parent;
+            }
+            else
+            {
+                var canvasComp = ui.GetComponentInParent<Canvas>();
+                parent = canvasComp != null ? canvasComp.transform : ui.transform;
+            }
+
+            var existing = parent.Find("BattleSpellVFXLayer") as RectTransform;
+            if (existing == null)
+            {
+                var go = new GameObject("BattleSpellVFXLayer", typeof(RectTransform));
+                existing = (RectTransform)go.transform;
+                existing.SetParent(parent, false);
+                existing.anchorMin = Vector2.zero;
+                existing.anchorMax = Vector2.one;
+                existing.offsetMin = Vector2.zero;
+                existing.offsetMax = Vector2.zero;
+                if (ui.cardFlightLayer != null)
+                {
+                    existing.SetSiblingIndex(ui.cardFlightLayer.GetSiblingIndex() + 1);
+                }
+                else
+                {
+                    existing.SetAsLastSibling();
+                }
+            }
+            return Attach(existing);
+        }
+
         private void Awake()
         {
             Instance = this;
@@ -443,6 +482,195 @@ namespace MonsterCardGame.UI
             Debug.Log("[SpellVFX] Play " + kind + " target=" + (ctx.target != null ? ctx.target.name : "null") +
                       " caster=" + (ctx.caster != null ? ctx.caster.name : "null") + " speed=" + Speed);
             StartCoroutine(Run(kind, ctx));
+        }
+
+        /// <summary>
+        /// Dramatic multi-stage monster evolution transition burst centered on a board slot.
+        /// Phase 1 (0.00-0.28s): inward energy vortex & rune charge synchronized with card contraction.
+        /// Phase 2 (0.28s+): blind white-gold metamorphosis burst right as card artwork swaps Stage N -> N+1.
+        /// </summary>
+        public void PlayEvolution(RectTransform slotRt, Color elemColor, int newStage)
+        {
+            if (slotRt == null || !gameObject.activeInHierarchy) return;
+            StartCoroutine(FxEvolution(slotRt, elemColor, newStage));
+        }
+
+        private IEnumerator FxEvolution(RectTransform slotRt, Color elemColor, int newStage)
+        {
+            Vector2 p = T(slotRt);
+            bool isApex = newStage >= 3;
+            Color gold = new Color(1.0f, 0.86f, 0.28f);
+            Color coreColor = isApex ? Color.Lerp(elemColor, gold, 0.45f) : Color.Lerp(elemColor, Color.white, 0.28f);
+
+            // Phase 1 (0.00-0.28s): inward vortex pull & contracting rune circle
+            Shadow(p, isApex ? 290f : 240f, 0.38f, 0.48f);
+
+            var chargeGlow = Glow(p, elemColor, isApex ? 280f : 230f, 0.30f, 0.90f, 0.20f);
+            chargeGlow.s0 = new Vector2(1.45f, 1.45f);
+            chargeGlow.s1 = new Vector2(0.40f, 0.40f);
+            chargeGlow.a0 = 0.20f;
+            chargeGlow.a1 = 0.95f;
+
+            var chargeRune = Rune(p, isApex ? gold : Color.white, isApex ? 330f : 280f, 0.30f, 0f, isApex ? 240f : 180f, 0.88f, 0.30f);
+            chargeRune.s0 = new Vector2(1.25f, 1.25f);
+            chargeRune.s1 = new Vector2(0.32f, 0.32f);
+
+            int pullCount = isApex ? 20 : 14;
+            for (int i = 0; i < pullCount; i++)
+            {
+                float ang = (i / (float)pullCount) * Mathf.PI * 2f + Random.Range(-0.18f, 0.18f);
+                float dist = Random.Range(115f, isApex ? 210f : 175f);
+                Vector2 start = p + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * dist;
+                Color ptCol = (i % 2 == 0) ? gold : coreColor;
+                var mote = NewFx(SpellVFXTextures.Glow, ptCol, start, Random.Range(12f, 22f), Random.Range(12f, 22f));
+                mote.life = 0.28f;
+                mote.from = start;
+                mote.to = p;
+                mote.a0 = 0.95f;
+                mote.a1 = 0.25f;
+                mote.s0 = new Vector2(1.1f, 1.1f);
+                mote.s1 = new Vector2(0.35f, 0.35f);
+                mote.ease = 2;
+            }
+
+            yield return Wait(0.28f);
+
+            // Re-sample position at exact peak in case board shifted
+            if (slotRt != null) p = T(slotRt);
+
+            // Phase 2 (0.28s): Apex Metamorphosis Explosion (synced with Stage 2/3 sprite swap!)
+            Burst(p, Color.white, isApex ? 440f : 360f, 0.44f, 0.98f);
+            Star(p, isApex ? gold : coreColor, isApex ? 480f : 390f, 0.56f, 1.0f);
+            Glow(p, coreColor, isApex ? 490f : 400f, 0.68f, 0.92f, 0.25f);
+
+            Ring(p, Color.white, isApex ? 290f : 240f, 0.42f, 0.95f);
+            Ring(p, elemColor, isApex ? 420f : 350f, 0.58f, 0.90f);
+            if (isApex)
+            {
+                Ring(p, gold, 540f, 0.72f, 0.95f);
+
+                // Vertical Ascension Pillar for Stage 3 Apex Evolution
+                var pillar = NewFx(SpellVFXTextures.Streak, gold, p + new Vector2(0f, 40f), 110f, 520f);
+                pillar.life = 0.60f;
+                pillar.r0 = 90f;
+                pillar.r1 = 90f;
+                pillar.s0 = new Vector2(0.4f, 1.1f);
+                pillar.s1 = new Vector2(1.5f, 0.1f);
+                pillar.a0 = 0.85f;
+                pillar.a1 = 0f;
+                pillar.aHold = 0.25f;
+
+                var outerRune = Rune(p, gold, 380f, 0.75f, 0f, -150f, 0.80f, 0.30f);
+                outerRune.s0 = new Vector2(0.75f, 0.75f);
+                outerRune.s1 = new Vector2(1.20f, 1.20f);
+            }
+
+            Shards(p, coreColor, isApex ? 24 : 16, isApex ? 1.45f : 1.15f);
+
+            int risingCount = isApex ? 18 : 12;
+            for (int i = 0; i < risingCount; i++)
+            {
+                Vector2 rx = p + new Vector2(Random.Range(-72f, 72f), Random.Range(-70f, 20f));
+                Color rc = (i % 3 == 0) ? Color.white : (i % 2 == 0 ? gold : elemColor);
+                var spark = NewFx(i % 4 == 0 ? SpellVFXTextures.Star : SpellVFXTextures.Glow, rc, rx,
+                    Random.Range(14f, 28f), Random.Range(14f, 28f));
+                spark.life = Random.Range(0.45f, 0.82f);
+                spark.delay = Random.Range(0f, 0.18f);
+                spark.from = rx;
+                spark.to = rx + new Vector2(Random.Range(-32f, 32f), Random.Range(95f, isApex ? 210f : 160f));
+                spark.a0 = 0.95f;
+                spark.a1 = 0f;
+            }
+
+            Shake(isApex ? 11f : 7f, isApex ? 0.36f : 0.24f);
+            TextPop(isApex ? "STAGE 3 APEX!" : "EVOLVED!",
+                p + new Vector2(0f, 128f),
+                isApex ? 34 : 30,
+                isApex ? gold : Color.white);
+        }
+
+        /// <summary>
+        /// Distinct crimson-scarlet snare-burst VFX played right on the board slot when a Hidden Dual-Stance
+        /// condition triggers on the opponent's turn. Visual identity is sharply distinct from Evolution:
+        /// dark-crimson snare lock -> crossed scarlet X-slash snap -> triple crimson shockwave & ember shards.
+        /// </summary>
+        public void PlayHiddenStanceTrigger(RectTransform slotRt, string stanceTag = "A", string detailLabel = "")
+        {
+            if (slotRt == null || !gameObject.activeInHierarchy) return;
+            StartCoroutine(FxHiddenStanceTrigger(slotRt, stanceTag, detailLabel));
+        }
+
+        private IEnumerator FxHiddenStanceTrigger(RectTransform slotRt, string stanceTag, string detailLabel)
+        {
+            Vector2 p = T(slotRt);
+            Color deepCrimson = new Color(0.76f, 0.05f, 0.14f);
+            Color vividScarlet = new Color(1.00f, 0.16f, 0.24f);
+            Color roseHot = new Color(1.00f, 0.80f, 0.84f);
+
+            // Phase 1 (0.00-0.14s): Instant crimson snare-clamp + reverse-spinning crimson seal + crossed X-slashes
+            Shadow(p, 300f, 0.42f, 0.58f);
+
+            var sealRune = Rune(p, vividScarlet, 310f, 0.52f, 20f, -240f, 0.94f, 0.22f);
+            sealRune.s0 = new Vector2(0.55f, 0.55f);
+            sealRune.s1 = new Vector2(1.32f, 1.32f);
+
+            // Crossed crimson trap-snap slashes (+45 and -45 degrees)
+            for (int si = 0; si < 2; si++)
+            {
+                float ang = si == 0 ? 45f : -45f;
+                var slash = NewFx(SpellVFXTextures.Streak, si == 0 ? vividScarlet : roseHot, p, 340f, 44f);
+                slash.life = 0.26f;
+                slash.r0 = ang;
+                slash.r1 = ang;
+                slash.s0 = new Vector2(0.18f, 1.35f);
+                slash.s1 = new Vector2(1.45f, 0.12f);
+                slash.a0 = 1.0f;
+                slash.a1 = 0f;
+                slash.aHold = 0.22f;
+            }
+
+            Ring(p, roseHot, 220f, 0.22f, 0.96f);
+
+            yield return Wait(0.14f);
+            if (slotRt != null) p = T(slotRt);
+
+            // Phase 2 (0.14s): Crimson Seal Detonation — scarlet starburst, triple rings, shards & crimson embers
+            Burst(p, roseHot, 390f, 0.36f, 0.98f);
+            Star(p, vividScarlet, 450f, 0.50f, 1.0f);
+            Glow(p, deepCrimson, 470f, 0.64f, 0.92f, 0.22f);
+
+            Ring(p, roseHot, 270f, 0.34f, 0.95f);
+            Ring(p, vividScarlet, 410f, 0.50f, 0.92f);
+            Ring(p, deepCrimson, 530f, 0.66f, 0.88f);
+
+            var outerCrimsonRune = Rune(p, deepCrimson, 390f, 0.68f, -35f, 120f, 0.78f, 0.26f);
+            outerCrimsonRune.s0 = new Vector2(0.85f, 0.85f);
+            outerCrimsonRune.s1 = new Vector2(1.30f, 1.30f);
+
+            Shards(p, vividScarlet, 22, 1.35f);
+
+            // Outward crimson sparks spiraling out like a sprung magic trap
+            for (int i = 0; i < 16; i++)
+            {
+                float ang = (i / 16f) * Mathf.PI * 2f + Random.Range(-0.14f, 0.14f);
+                float dist = Random.Range(95f, 195f);
+                Vector2 end = p + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * dist;
+                Color sc = (i % 3 == 0) ? roseHot : (i % 2 == 0 ? vividScarlet : deepCrimson);
+                var sp = NewFx(i % 3 == 0 ? SpellVFXTextures.Star : SpellVFXTextures.Glow, sc, p,
+                    Random.Range(14f, 26f), Random.Range(14f, 26f));
+                sp.life = Random.Range(0.36f, 0.68f);
+                sp.delay = Random.Range(0f, 0.08f);
+                sp.from = p;
+                sp.to = end;
+                sp.s0 = new Vector2(1.15f, 1.15f);
+                sp.s1 = new Vector2(0.25f, 0.25f);
+                sp.a0 = 0.98f;
+                sp.a1 = 0f;
+            }
+
+            Shake(10f, 0.30f);
+            string tag = string.IsNullOrEmpty(stanceTag) ? "SECRET" : $"STANCE {stanceTag}";
+            TextPop($"{tag} TRIGGERED!", p + new Vector2(0f, 128f), 32, vividScarlet);
         }
 
         public void PlayAll(SpellVFXContext ctx)

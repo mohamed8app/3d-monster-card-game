@@ -59,6 +59,10 @@ from master_fun_tab import MasterFunTab
 from skill_pricing_tab import SkillPricingAdvisorTab
 from ai_iq_tab import ModelIntelligenceTab
 from deck_convergence_tab import DeckConvergenceTab
+from benchmark_tab import CompetitiveBenchmarkTab
+from synergy_proof_tab import SynergyIdentityProofTab
+from candidate_analytics_tab import CandidateAnalyticsTab
+from deep_mechanics_tab import DeepMechanicsTab
 
 BG_DARK = "#12151C"
 BG_PANEL = "#1B202B"
@@ -182,9 +186,13 @@ def pull_training_results_from_remote(
     errors: List[str] = []
 
     log_trees = [
-        ("logs_v3", "1/3 Pulling V3 Analytics Store (logs_v3)..."),
-        (os.path.join("logs", "v3_master"), "1/3 Pulling V3 Master Fighter logs..."),
-        (os.path.join("logs", "v3_deck_league"), "1/3 Pulling V3 42-Deck League logs..."),
+        ("logs_v3", "1/5 Pulling Final Competitive Analytics (logs_v3)..."),
+        ("logs_v3_dev", "1/5 Pulling Development Analytics Warehouse (logs_v3_dev)..."),
+        ("logs_v3_candidates", "1/5 Pulling Candidate Deck Analytics (logs_v3_candidates)..."),
+        (os.path.join("logs", "v3_master"), "2/5 Pulling Master Fighter logs..."),
+        (os.path.join("logs", "v3_deck_league"), "2/5 Pulling 42-Deck League, SynergyNet & ExperienceStore..."),
+        ("logs_open_meta", "3/5 Pulling Open Meta 20 Stats (logs_open_meta)..."),
+        ("logs_open_meta_league", "3/5 Pulling Open Meta 20 Reports & Ablation..."),
     ]
     for rel, msg in log_trees:
         if progress_cb:
@@ -194,10 +202,11 @@ def pull_training_results_from_remote(
         skipped += sk
 
     model_trees = [
-        (os.path.join("benchmarks", "master_fighter_v3"), "2/3 Pulling Master Fighter V3 checkpoints..."),
-        (os.path.join("benchmarks", "master_fighter_v3_frozen"), "2/3 Pulling Graduated Frozen Master Fighter..."),
-        (os.path.join("benchmarks", "difficulty_ladder"), "2/3 Pulling 5-Tier Single-Player Difficulty Ladder..."),
-        ("saved_models_v3_decks", "3/3 Pulling 42 V3 Settled Decks..."),
+        (os.path.join("benchmarks", "master_fighter_v3"), "4/5 Pulling Master Fighter V3 checkpoints..."),
+        (os.path.join("benchmarks", "master_fighter_v3_frozen"), "4/5 Pulling Graduated Frozen Master Fighter..."),
+        (os.path.join("benchmarks", "difficulty_ladder"), "4/5 Pulling 5-Tier Single-Player Difficulty Ladder..."),
+        ("saved_models_v3_decks", "5/5 Pulling 42 V3 Settled Decks..."),
+        ("saved_models_open_meta", "5/5 Pulling Open Meta 20 Settled Decks..."),
     ]
     for rel, msg in model_trees:
         if progress_cb:
@@ -244,6 +253,7 @@ def _load_config() -> Dict[str, Any]:
         "mode": "local",
         "remote_dir": _default_remote_path(),
         "auto_refresh": False,
+        "analytics_layer": "competitive",
     }
     if os.path.isfile(CONFIG_PATH):
         try:
@@ -303,6 +313,7 @@ class ArenaAnalyticsApp:
         self.active_source_label = "الجهاز الحالي (محلي)"
 
         self.mode_var = tk.StringVar(value=str(self.cfg.get("mode", "local")))
+        self.layer_var = tk.StringVar(value=str(self.cfg.get("analytics_layer", "competitive")))
         self.remote_path_var = tk.StringVar(value=str(self.cfg.get("remote_dir", _default_remote_path())))
         self.auto_refresh_var = tk.BooleanVar(value=bool(self.cfg.get("auto_refresh", False)))
         self.sync_status_var = tk.StringVar(value=rtl("🟢 متصل ببيانات التدريب المحلية (قراءة آمنة)"))
@@ -315,10 +326,16 @@ class ArenaAnalyticsApp:
         if cli_tab:
             t_low = cli_tab.lower()
             try:
-                if t_low in ("conv", "convergence", "19", "settled"):
+                if t_low in ("cand", "candidates", "22", "evolution"):
                     self.nb.select(len(self._all_tabs) - 1)
-                elif t_low in ("v3", "master", "iq", "18"):
+                elif t_low in ("synergy", "proof", "21", "identity"):
                     self.nb.select(len(self._all_tabs) - 2)
+                elif t_low in ("bench", "benchmark", "20", "comp", "competitors"):
+                    self.nb.select(len(self._all_tabs) - 3)
+                elif t_low in ("conv", "convergence", "19", "settled"):
+                    self.nb.select(len(self._all_tabs) - 4)
+                elif t_low in ("v3", "master", "iq", "18"):
+                    self.nb.select(len(self._all_tabs) - 5)
             except Exception:
                 pass
         self._apply_data_source(silent=True)
@@ -499,8 +516,8 @@ class ArenaAnalyticsApp:
         )
         self.pull_btn.pack(side="left")
 
-        # Status micro-strip under Row 2
-        st_bar = tk.Frame(self.root, bg=BG_DARK, padx=12)
+        # Status + 3-Layer Analytics Switcher micro-strip under Row 2
+        st_bar = tk.Frame(self.root, bg=BG_DARK, padx=12, pady=2)
         st_bar.pack(fill="x")
         self.sync_status_lbl = tk.Label(
             st_bar, textvariable=self.sync_status_var,
@@ -508,10 +525,53 @@ class ArenaAnalyticsApp:
         )
         self.sync_status_lbl.pack(side="right")
 
+        layer_box = tk.Frame(st_bar, bg=BG_SUB, highlightbackground="#2A3346", highlightthickness=1, padx=8, pady=2)
+        layer_box.pack(side="left")
+        tk.Label(
+            layer_box, text=rtl("طبقة التحليل:"), bg=BG_SUB, fg=ACCENT_GOLD, font=(FONT_UI, 8, "bold"),
+        ).pack(side="right", padx=(4, 2))
+        tk.Radiobutton(
+            layer_box, text=rtl("🏆 التقييم التنافسي النهائي (logs_v3)"),
+            variable=self.layer_var, value="competitive",
+            command=lambda: self._apply_data_source(silent=True),
+            bg=BG_SUB, fg="#4ADE80", selectcolor=BG_INPUT, activebackground=BG_SUB, activeforeground="#4ADE80",
+            font=(FONT_UI, 8, "bold"), cursor="hand2",
+        ).pack(side="right", padx=4)
+        tk.Radiobutton(
+            layer_box, text=rtl("🔬 تحليلات التطوير الشاملة (logs_v3_dev)"),
+            variable=self.layer_var, value="dev",
+            command=lambda: self._apply_data_source(silent=True),
+            bg=BG_SUB, fg="#38BDF8", selectcolor=BG_INPUT, activebackground=BG_SUB, activeforeground="#38BDF8",
+            font=(FONT_UI, 8, "bold"), cursor="hand2",
+        ).pack(side="right", padx=4)
+        tk.Radiobutton(
+            layer_box, text=rtl("🌐 الدوري الحر (20 نموذجاً)"),
+            variable=self.layer_var, value="open_meta",
+            command=lambda: self._apply_data_source(silent=True),
+            bg=BG_SUB, fg="#F59E0B", selectcolor=BG_INPUT, activebackground=BG_SUB, activeforeground="#F59E0B",
+            font=(FONT_UI, 8, "bold"), cursor="hand2",
+        ).pack(side="right", padx=4)
+        tk.Button(
+            layer_box, text=rtl("🧬 المرشحون والتعلّم (Tab 22)"),
+            command=lambda: self.nb.select(len(self._all_tabs) - 1),
+            bg="#4C1D95", fg="#FFFFFF", relief="flat", font=(FONT_UI, 8, "bold"), padx=7, pady=1, cursor="hand2",
+        ).pack(side="left", padx=(6, 0))
+
         # ==============================================================
-        # Notebook Tabs — All 13 Independent Arabic RTL Pillars
+        # 2-Row Wrapped Tab Bar + Hidden-Header Notebook (All 23 Tabs)
         # ==============================================================
-        self.nb = ttk.Notebook(self.root)
+        try:
+            _nb_style = ttk.Style()
+            _nb_style.layout("Hidden.TNotebook.Tab", [])
+            _nb_style.configure("Hidden.TNotebook", background=BG_DARK, borderwidth=0, tabmargins=0)
+        except Exception:
+            pass
+
+        self._tab_bar_container = tk.Frame(self.root, bg=BG_DARK, padx=10, pady=(4, 2))
+        self._tab_bar_container.pack(fill="x")
+        self._custom_tab_buttons: list[tk.Button] = []
+
+        self.nb = ttk.Notebook(self.root, style="Hidden.TNotebook")
         self.nb.pack(fill="both", expand=True, padx=10, pady=(2, 8))
 
         self._build_tab_game_pace()
@@ -533,6 +593,10 @@ class ArenaAnalyticsApp:
         self._build_tab_skill_pricing()
         self._build_tab_ai_iq()
         self._build_tab_deck_convergence()
+        self._build_tab_benchmark()
+        self._build_tab_synergy_proof()
+        self._build_tab_candidate_analytics()
+        self._build_tab_deep_mechanics()
 
         self._all_tabs = [
             self.pace_tab,
@@ -554,11 +618,75 @@ class ArenaAnalyticsApp:
             self.skill_pricing_tab,
             self.ai_iq_tab,
             self.deck_convergence_tab,
+            self.benchmark_tab,
+            self.synergy_proof_tab,
+            self.candidate_analytics_tab,
+            self.deep_mechanics_tab,
         ]
+        # Build the 2-row stacked tab bar from all registered Notebook tabs
+        self._build_two_row_tab_bar()
+
         # Central global mousewheel handlers (replaces the overwritten per-tab bind_all so ALL tabs scroll smoothly!)
         self.root.bind_all("<MouseWheel>", self._on_global_mousewheel)
         self.root.bind_all("<Shift-MouseWheel>", self._on_global_shift_mousewheel)
         self.nb.bind("<<NotebookTabChanged>>", self._on_notebook_tab_changed)
+        self._refresh_custom_tab_bar(0)
+
+    def _build_two_row_tab_bar(self) -> None:
+        """Render all Notebook tabs across 2 clean stacked rows to prevent horizontal crowding."""
+        for w in self._tab_bar_container.winfo_children():
+            w.destroy()
+        self._custom_tab_buttons.clear()
+
+        tab_ids = list(self.nb.tabs())
+        total = len(tab_ids)
+        if total == 0:
+            return
+        split_at = (total + 1) // 2  # Row 0 gets first half (12), Row 1 gets second half (11)
+
+        row_frames = [
+            tk.Frame(self._tab_bar_container, bg=BG_DARK),
+            tk.Frame(self._tab_bar_container, bg=BG_DARK),
+        ]
+        row_frames[0].pack(fill="x", pady=(0, 3))
+        row_frames[1].pack(fill="x")
+
+        for idx, tid in enumerate(tab_ids):
+            label_text = str(self.nb.tab(tid, "text") or f"Tab {idx + 1}").strip()
+            r = 0 if idx < split_at else 1
+            c = idx if r == 0 else (idx - split_at)
+            rf = row_frames[r]
+            rf.columnconfigure(c, weight=1, uniform=f"tabrow_{r}")
+
+            btn = tk.Button(
+                rf,
+                text=label_text,
+                command=lambda i=idx: self.nb.select(i),
+                bg="#1B2230",
+                fg="#CBD5E1",
+                activebackground="#2563EB",
+                activeforeground="#FFFFFF",
+                relief="flat",
+                bd=0,
+                highlightthickness=1,
+                highlightbackground="#2A3346",
+                font=(FONT_UI, 8, "bold"),
+                padx=4,
+                pady=4,
+                cursor="hand2",
+            )
+            btn.grid(row=0, column=c, sticky="nsew", padx=2)
+            self._custom_tab_buttons.append(btn)
+
+    def _refresh_custom_tab_bar(self, active_idx: int) -> None:
+        """Highlight the currently active tab button across both stacked rows."""
+        for i, btn in enumerate(self._custom_tab_buttons):
+            if not btn.winfo_exists():
+                continue
+            if i == active_idx:
+                btn.configure(bg="#2563EB", fg="#FFFFFF", highlightbackground="#FBBF24")
+            else:
+                btn.configure(bg="#1B2230", fg="#CBD5E1", highlightbackground="#2A3346")
 
     def _on_notebook_tab_changed(self, event: Optional[tk.Event] = None) -> None:
         """Auto-expands all Treeviews in the newly selected tab and lazily refreshes dirty tabs."""
@@ -567,6 +695,7 @@ class ArenaAnalyticsApp:
             if not sel:
                 return
             idx = int(self.nb.index(sel))
+            self._refresh_custom_tab_bar(idx)
             if 0 <= idx < len(self._all_tabs):
                 tab_obj = self._all_tabs[idx]
                 if getattr(tab_obj, "_is_dirty", False):
@@ -646,6 +775,7 @@ class ArenaAnalyticsApp:
         self.cfg["mode"] = self.mode_var.get()
         self.cfg["remote_dir"] = self.remote_path_var.get().strip()
         self.cfg["auto_refresh"] = bool(self.auto_refresh_var.get())
+        self.cfg["analytics_layer"] = self.layer_var.get()
         _save_config(self.cfg)
 
     def _on_browse_remote(self) -> None:
@@ -697,10 +827,27 @@ class ArenaAnalyticsApp:
 
     def _apply_data_source(self, silent: bool = False) -> None:
         mode = self.mode_var.get()
+        layer = self.layer_var.get()
+        if layer == "open_meta":
+            layer_folder = "logs_open_meta"
+            models_folder = "saved_models_open_meta"
+            layer_badge = "🌐 Open Meta 20 (logs_open_meta)"
+            badge_color = "#F59E0B"
+        elif layer == "dev":
+            layer_folder = "logs_v3_dev"
+            models_folder = "saved_models_v3_decks"
+            layer_badge = "🔬 Development (logs_v3_dev)"
+            badge_color = "#38BDF8"
+        else:
+            layer_folder = "logs_v3"
+            models_folder = "saved_models_v3_decks"
+            layer_badge = "🏆 Competitive (logs_v3)"
+            badge_color = "#4ADE80"
+        local_models_target = os.path.join(ROOT_DIR, models_folder)
         self._save_current_config()
         if mode == "remote":
             raw_p = self.remote_path_var.get().strip()
-            rem_root, rem_logs, rem_saved = resolve_remote_dirs(raw_p)
+            rem_root, _rem_logs, _rem_saved = resolve_remote_dirs(raw_p)
             if rem_root and os.path.isdir(rem_root):
                 from pc2_headless_worker import resolve_pc2_remote_logs_dir
                 # Guard against remote drive looping back to this PC's own folder
@@ -710,37 +857,40 @@ class ArenaAnalyticsApp:
                     alt_root = os.path.dirname(alt_logs) if alt_logs else ""
                     if alt_root and os.path.abspath(alt_root).lower() != os.path.abspath(ROOT_DIR).lower() and os.path.isdir(alt_root):
                         rem_root = alt_root
-                        rem_logs = os.path.join(alt_root, "logs_v3")
-                        rem_saved = os.path.join(alt_root, "saved_models_v3_decks")
                         self.remote_path_var.set(alt_root)
                         self._save_current_config()
                     else:
-                        self.store.set_source(logs_dir=LOCAL_LOGS_DIR, saved_models_dir=LOCAL_MODELS_DIR, read_only=True)
-                        self.active_source_label = "Warning: Remote path points to this PC!"
+                        local_target = os.path.join(ROOT_DIR, layer_folder)
+                        self.store.set_source(logs_dir=local_target, saved_models_dir=local_models_target, read_only=True)
+                        self.active_source_label = f"Warning: Remote path points to this PC! [{layer_badge}]"
                         self.sync_status_lbl.config(fg=ACCENT_RED)
                         self.sync_status_var.set(f"Remote path {raw_p} points to this PC — reconnect Y:\\ to PC #2!")
                         self.refresh_all()
                         return
 
-                self.store.set_source(logs_dir=rem_logs, saved_models_dir=rem_saved, read_only=True)
-                self.active_source_label = f"PC #2 Live V3 ({rem_root})"
-                self.sync_status_lbl.config(fg="#38BDF8")
-                self.sync_status_var.set(f"LIVE V3 Connected to PC #2 (Read-Only Safe): {rem_root}")
+                rem_target = os.path.join(rem_root, layer_folder)
+                rem_models_target = os.path.join(rem_root, models_folder)
+                self.store.set_source(logs_dir=rem_target, saved_models_dir=rem_models_target, read_only=True)
+                self.active_source_label = f"PC #2 Live [{layer_badge}] ({rem_root})"
+                self.sync_status_lbl.config(fg=badge_color)
+                self.sync_status_var.set(f"LIVE PC #2 ({layer_badge}): {rem_target}")
             else:
-                self.store.set_source(logs_dir=LOCAL_LOGS_DIR, saved_models_dir=LOCAL_MODELS_DIR, read_only=True)
-                self.active_source_label = "Local V3 (PC #2 unreachable)"
+                local_target = os.path.join(ROOT_DIR, layer_folder)
+                self.store.set_source(logs_dir=local_target, saved_models_dir=local_models_target, read_only=True)
+                self.active_source_label = f"Local [{layer_badge}] (PC #2 unreachable)"
                 self.sync_status_lbl.config(fg=ACCENT_RED)
-                self.sync_status_var.set(f"Cannot reach PC #2 ({raw_p}) — showing Local V3: {LOCAL_LOGS_DIR}")
+                self.sync_status_var.set(f"Cannot reach PC #2 ({raw_p}) — showing Local ({layer_badge}): {local_target}")
                 if not silent:
                     messagebox.showwarning(
                         "PC #2 Unreachable",
                         f"Cannot access PC #2 share:\n{raw_p}\n\nMake sure PC #2 is on and Y:\\ is connected.",
                     )
         else:
-            self.store.set_source(logs_dir=LOCAL_LOGS_DIR, saved_models_dir=LOCAL_MODELS_DIR, read_only=True)
-            self.active_source_label = "Local Arena Lab V3"
-            self.sync_status_lbl.config(fg="#4ADE80")
-            self.sync_status_var.set(f"Showing Local Arena Lab V3 Data: {LOCAL_LOGS_DIR}")
+            local_target = os.path.join(ROOT_DIR, layer_folder)
+            self.store.set_source(logs_dir=local_target, saved_models_dir=local_models_target, read_only=True)
+            self.active_source_label = f"Local [{layer_badge}]"
+            self.sync_status_lbl.config(fg=badge_color)
+            self.sync_status_var.set(f"Local ({layer_badge}): {local_target}")
 
         self.refresh_all()
 
@@ -783,8 +933,9 @@ class ArenaAnalyticsApp:
                         summary += f" — skipped {res['skipped']} transiently locked file(s)"
                     self.sync_status_var.set(summary)
                     if self.mode_var.get() != "remote":
-                        self.store.set_source(logs_dir=LOCAL_LOGS_DIR, saved_models_dir=LOCAL_MODELS_DIR, read_only=True)
-                    self.refresh_all()
+                        self._apply_data_source(silent=True)
+                    else:
+                        self.refresh_all()
                     messagebox.showinfo("V3 Pull Complete", summary)
 
                 self.root.after(0, _done_ok)
@@ -954,16 +1105,37 @@ class ArenaAnalyticsApp:
         self.nb.add(tab, text=rtl("19. استقرار الديكات 🔒"))
         self.deck_convergence_tab = DeckConvergenceTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
+    def _build_tab_benchmark(self) -> None:
+        tab = tk.Frame(self.nb, bg=BG_DARK)
+        self.nb.add(tab, text=rtl("20. مقارنة المنافسين 🏆"))
+        self.benchmark_tab = CompetitiveBenchmarkTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
+
+    def _build_tab_synergy_proof(self) -> None:
+        tab = tk.Frame(self.nb, bg=BG_DARK)
+        self.nb.add(tab, text=rtl("21. إثبات التآزر 🔗"))
+        self.synergy_proof_tab = SynergyIdentityProofTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
+
+    def _build_tab_candidate_analytics(self) -> None:
+        tab = tk.Frame(self.nb, bg=BG_DARK)
+        self.nb.add(tab, text=rtl("22. تطور المرشحين 🧬"))
+        self.candidate_analytics_tab = CandidateAnalyticsTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
+
+    def _build_tab_deep_mechanics(self) -> None:
+        tab = tk.Frame(self.nb, bg=BG_DARK)
+        self.nb.add(tab, text=rtl("23. الميكانيكس العميقة 🔬"))
+        self.deep_mechanics_tab = DeepMechanicsTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
+
     def refresh_all(self, force_all: bool = False) -> None:
         self.store.reload()
-        total_entries = sum(r["matches"] for r in self.store.roster.values()) // 2
+        total_entries = int(self.store.excitement.get("total_matches", 0)) or (sum(r["matches"] for r in self.store.roster.values()) // 2)
         trained_cnt = sum(1 for r in self.store.roster.values() if r["matches"] > 0)
         cards_seen = sum(1 for v in self.store.card_stats.values() if v.get("drafted", 0) > 0)
         now_s = time.strftime("%H:%M:%S")
+        layer_txt = "طبقة التطوير الشاملة (logs_v3_dev)" if self.layer_var.get() == "dev" else "طبقة التقييم التنافسي (logs_v3)"
         self.summary_var.set(
             rtl(
-                f"إجمالي المباريات المسجلة: {total_entries:,}  |  النماذج المدرّبة: {trained_cnt} / {len(self.store.roster)}  |  "
-                f"البطاقات المختبرة: {cards_seen:,} / 1,470  |  آخر تحديث: {now_s}"
+                f"[{layer_txt}]  |  المباريات المسجلة: {total_entries:,}  |  النماذج: {trained_cnt} / {len(self.store.roster)}  |  "
+                f"البطاقات المختبرة: {cards_seen:,} / {self.db.num_cards:,}  |  آخر تحديث: {now_s}"
             )
         )
         cur_idx = -1

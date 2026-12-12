@@ -34,12 +34,13 @@ from collections import Counter, defaultdict
 from tkinter import ttk
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from engine.card_model import CardDB, CardDef
+from engine.card_model import CardDB, CardDef, DECK_SIZE, extract_settled_deck_ids
 from trainer.stats_store import StatsStore
 from pace_tab import rtl
 from arabic_glossary import (
     ACTIVE_AR,
     ELEM_AR,
+    PASSIVE_AR,
     ROLE_AR,
     SPELL_AR,
     TRIBE_AR,
@@ -230,21 +231,121 @@ def recommend_mana_pricing(
     return ("🟢 تكلفة مثالية", "ideal", cur_cost, f"تسعير عادل عند {cur_cost} مانا — أبقِها كما هي ({why}).")
 
 
+def _wilson_ci_95(wins_eff: float, n: int) -> Tuple[float, float]:
+    """Computes the 95% Wilson score confidence interval (in %) for win rate."""
+    if n <= 0:
+        return (0.0, 100.0)
+    z = 1.96
+    p = max(0.0, min(1.0, wins_eff / float(n)))
+    denom = 1.0 + (z * z) / n
+    center = p + (z * z) / (2.0 * n)
+    half = z * math.sqrt((p * (1.0 - p) + (z * z) / (4.0 * n)) / n)
+    lo = max(0.0, (center - half) / denom) * 100.0
+    hi = min(1.0, (center + half) / denom) * 100.0
+    return (lo, hi)
+
+
+def build_balance_context(
+    db: CardDB,
+    card_stats: Dict[str, Dict[str, Any]],
+    sp_map: Dict[str, List[int]],
+) -> Dict[str, Any]:
+    """
+    Precomputes exact catalog baselines & live component Win Rates for 5-Lever Mathematical
+    Blame Attribution (ATK vs DEF vs Active Skill vs Passive vs Summon Mana):
+      1. role_baselines[(mana, role)] = (mean_atk, std_atk, mean_def, std_def)
+      2. passive_wrs[kind]            = (wr_pct, total_plays)
+      3. active_perf["kind|cost"]     = (wr_pct, vpm_ratio, uses)
+    """
+    grp: Dict[Tuple[int, str], List[Tuple[int, int]]] = defaultdict(list)
+    pas_pl: Dict[str, int] = defaultdict(int)
+    pas_wn: Dict[str, float] = defaultdict(float)
+
+    for c in db.cards.values():
+        if c.type == "monster":
+            r_key = "Barrier" if c.is_barrier else c.role_name
+            if not getattr(c, "is_evolving", False) and c.id < 1471:
+                grp[(int(c.mana), r_key)].append((int(c.atk), int(c.deff)))
+            st = card_stats.get(str(c.id), {})
+            pl = int(st.get("played", 0))
+            if pl > 0:
+                pw = float(st.get("played_wins", 0)) + 0.5 * float(st.get("played_draws", 0))
+                seen_p = set()
+                for pa in (c.passives or []):
+                    pk = str(pa.get("kind", ""))
+                    if pk and pk not in seen_p:
+                        seen_p.add(pk)
+                        pas_pl[pk] += pl
+                        pas_wn[pk] += pw
+
+    role_baselines: Dict[Tuple[int, str], Tuple[float, float, float, float]] = {}
+    for k, vals in grp.items():
+        atks = [v[0] for v in vals]
+        defs = [v[1] for v in vals]
+        ma = statistics.mean(atks)
+        md = statistics.mean(defs)
+        sa = statistics.pstdev(atks) if len(atks) >= 2 else 2.5
+        sd = statistics.pstdev(defs) if len(defs) >= 2 else 4.0
+        role_baselines[k] = (ma, max(2.0, sa), md, max(3.0, sd))
+
+    passive_wrs: Dict[str, Tuple[float, int]] = {}
+    for pk, pl in pas_pl.items():
+        if pl >= 20:
+            passive_wrs[pk] = (100.0 * pas_wn[pk] / pl, pl)
+
+    # Live active skill VPM & WR from sp_map
+    raw_vpms: Dict[str, float] = {}
+    raw_info: Dict[str, Tuple[Optional[float], int]] = {}
+    for skey, acc in (sp_map or {}).items():
+        if not isinstance(acc, list) or len(acc) < 10:
+            continue
+        uses = int(acc[0])
+        if uses < 15:
+            continue
+        mana_s = max(1, int(acc[1]))
+        imp = compute_skill_impact_value(
+            acc[2] / uses, acc[3] / uses, acc[4] / uses,
+            acc[5] / uses, acc[6] / uses, acc[7] / uses,
+        )
+        eff_c = max(0.5, mana_s / uses)
+        raw_vpms[skey] = imp / eff_c
+        sides = int(acc[8])
+        wr_s = (100.0 * int(acc[9]) / sides) if sides >= 15 else None
+        raw_info[skey] = (wr_s, uses)
+
+    med_vpm = statistics.median(raw_vpms.values()) if raw_vpms else 10.0
+    active_perf: Dict[str, Tuple[Optional[float], float, int]] = {}
+    for skey, vpm_v in raw_vpms.items():
+        wr_s, uses = raw_info[skey]
+        active_perf[skey] = (wr_s, vpm_v / max(0.5, med_vpm), uses)
+
+    return {
+        "role_baselines": role_baselines,
+        "passive_wrs": passive_wrs,
+        "active_perf": active_perf,
+    }
+
+
 def recommend_card_surgical_pricing(
     card: CardDef,
     st: Dict[str, Any],
     tot_matches: int,
     sp_map: Dict[str, List[int]],
+    deck_lift: Optional[float] = None,
+    balance_ctx: Optional[Dict[str, Any]] = None,
 ) -> Tuple[str, str, str, int, str]:
     """
-    Surgical Diagnostic Evaluator for ANY card across all 1,470 cards.
+    Surgical Diagnostic Evaluator for ANY card across all 1,500 cards (including Evolving 30).
+    Uses Wilson 95% CI + Deck-Adjusted Win-Rate Lift (ΔWR) + Draw-aware WR so weak cards
+    carried by strong decks (or strong cards inside weak decks) are NEVER misdiagnosed!
     Returns: (verdict_badge, tag, target_element, suggested_cost, surgical_reason)
-      - target_element: 'مانا المهارة' | 'مانا الوحش' | 'أثر السحر' | 'مانا السحر' | 'هالة العهد' | 'مانا العهد' | 'أثر الباسف' | 'متوازن'
     """
     cur_cost = int(card.mana)
     pl = int(st.get("played", 0))
-    pw = int(st.get("played_wins", 0))
+    pw = float(st.get("played_wins", 0)) + 0.5 * float(st.get("played_draws", 0))
     wr = (100.0 * pw / pl) if pl >= 10 else None
+    ci_lo, ci_hi = _wilson_ci_95(pw, pl) if pl >= 10 else (0.0, 100.0)
+    lift_txt = f" | ΔWR={deck_lift:+.1f}%" if deck_lift is not None else ""
 
     if tot_matches < 40:
         return (
@@ -255,125 +356,385 @@ def recommend_card_surgical_pricing(
             f"عدد المباريات المسجلة ({tot_matches}) أقل من 40 — ابدأ جولة تدريب لإصدار التشخيص الجراحي.",
         )
 
-    if pl < 12 or wr is None:
-        if pl == 0 and tot_matches >= 150:
+    dr = int(st.get("drafted", 0))
+    if pl < 25 or wr is None:
+        if pl == 0 and dr >= 20:
+            # Genuinely drafted into decks >=20 times yet NEVER played once -> truly overpriced/unplayable!
             if cur_cost >= 2:
                 return (
-                    "🔵 خفّض -1 مانا",
+                    "🔵 خفّض -1 مانا (مهجورة باليد)",
                     "drop",
                     "مانا الاستدعاء",
                     cur_cost - 1,
-                    f"بطاقة مهجورة تماماً (0 لعب رغم وجود {tot_matches} مباراة) — خفّض تكلفتها من {cur_cost} ← {cur_cost - 1} مانا لتشجيع تجربتها.",
+                    f"بطاقة دخلت الديكات {dr:,} مرة لكن لم تُلعب ولا مرة (0 لعب) — خفّض تكلفتها من {cur_cost} ← {cur_cost - 1} مانا.",
                 )
             return (
-                "🟣 قوّي الأثر",
+                "🟣 قوّي الأثر (مهجورة باليد)",
                 "buff",
                 "قوة الأثر",
                 cur_cost,
-                f"بطاقة مهجورة وسعرها بالفعل {cur_cost} مانا — قوِّ هجومها أو تأثيرها بـ +25% لجذب الذكاء الاصطناعي لاختيارها.",
+                f"بطاقة دخلت الديكات {dr:,} مرة وسعرها {cur_cost} مانا ولم تُلعب أبداً — قوِّ تأثيرها بـ +25%.",
+            )
+        if pl >= 10 and wr is not None:
+            hint_dir = "يميل للقوة" if wr >= 55.0 else ("يميل للضعف" if wr <= 45.0 else "قريب من التوازن")
+            return (
+                f"🟡 رصد أولي ({pl} لعب)",
+                "nodata",
+                "رصد أولي",
+                cur_cost,
+                f"مؤشر أولي مبكر: فوز {wr:.1f}%{lift_txt} عبر {pl} لعب ({hint_dir}) — يتأكد القرار الجراحي عند 25+ لعب.",
+            )
+        if pl == 0:
+            return (
+                "⚪ لم تُجرَّب بالديكات",
+                "nodata",
+                "غير مختبرة",
+                cur_cost,
+                f"لم تدخل أي ديك وتُلعب بعد (0 لعب من {tot_matches:,} مباراة) — بانتظار استكشافها في الأجيال القادمة.",
             )
         return (
             "⚪ عيّنة صغيرة",
             "nodata",
             "قيد الملاحظة",
             cur_cost,
-            f"لُعبت {pl} مرات فقط — بانتظار مزيد من المباريات لإصدار نصيحة جراحية مؤكدة.",
+            f"لُعبت {pl} مرة فقط (الحد الأدنى 10 للرصد الأولي و25 للقرار الجراحي المؤكد).",
         )
 
-    # 1. MONSTERS & BARRIERS
-    if card.type == "monster":
-        body_stat = card.atk + card.deff
-        expected_stat = card.mana * 7 + 8
-        has_active = bool(card.actives)
-        ar_act_name = ""
-        act_cost = 1
-        if has_active:
-            act = card.actives[0]
-            act_kind = str(act.get("kind", ""))
-            act_cost = int(act.get("cost", 1))
-            ar_act_name = ACTIVE_AR.get(act_kind, (act_kind, ""))[0]
+    # Statistical significance guard: require either n >= 40 OR 95% Wilson CI clearly away from 50%!
+    stat_sig_high = (wr >= 54.0 and (pl >= 40 or ci_lo > 50.5))
+    stat_sig_low = (wr <= 46.0 and (pl >= 40 or ci_hi < 49.5))
 
-        # Case A: Overperforming Monster (WR >= 54.0%)
-        if wr >= 54.0:
-            # Did active skill cause the dominance while body is modest?
-            if has_active and card.atk <= (card.mana * 4 + 2) and act_cost <= 2:
-                sug = act_cost + 1
+    # Deck-Strength Confounding Guard (prevents nerfing mediocre cards riding a 62% deck or buffing gems inside a 38% deck!)
+    if stat_sig_high and deck_lift is not None and deck_lift <= -1.5:
+        return (
+            "🟢 راكبة موجة ديك قوي",
+            "ideal",
+            "متوازن (لا تضعف)",
+            cur_cost,
+            f"تحذير إحصائي: فوزها الخام {wr:.1f}% مرتفع، لكنها فعلياً تُنقص ديكها بـ ({deck_lift:+.1f}%)! قوتها ناتجة عن قوة الديك الحامل لها — أبقِها عند {cur_cost} مانا.",
+        )
+    if stat_sig_low and deck_lift is not None and deck_lift >= 2.5:
+        return (
+            "🟢 نجمة داخل ديك ضعيف",
+            "ideal",
+            "متوازن (قوِّ الفئة)",
+            cur_cost,
+            f"تحذير إحصائي: فوزها الخام {wr:.1f}% منخفض، لكنها ترفع ديكها بـ ({deck_lift:+.1f}%)! البطاقة قوية فعلاً والمشكلة ببقية بطاقات فئتها — لا تعدّلها.",
+        )
+
+    # 0. EVOLVING 30 MONSTERS (#1471-#1500) — Stage 1->2->3 Aware Surgical Evaluator!
+    if getattr(card, "is_evolving", False) or card.id >= 1471:
+        s2_c = int(st.get("evo_s2", 0))
+        s3_c = int(st.get("evo_s3", 0))
+        s2_pct = (100.0 * s2_c / pl) if pl > 0 else 0.0
+        s3_pct = (100.0 * s3_c / pl) if pl > 0 else 0.0
+        evo_info = f" | S2:{s2_pct:.0f}% / S3:{s3_pct:.0f}%" if (s2_c > 0 or s3_c > 0) else ""
+        if stat_sig_high:
+            if s2_c > 0 and s2_pct >= 65.0:
                 return (
-                    f"🟠 ارفع مانا المهارة ({act_cost}←{sug})",
-                    "raise1",
-                    "مانا المهارة",
-                    sug,
-                    f"جسد الوحش متوازن ({card.atk} هـ / {card.deff} د مقابل {cur_cost} مانا)، لكن مهارته [{ar_act_name}] رخيصة جداً ({act_cost} مانا) وتسبب تفوقه (فوز {wr:.1f}%) — ارفع تكلفة مانا المهارة لـ {sug} مانا بدل رفع مانا الوحش.",
+                    "🔴 صعّب شرط التطور / S2-S3",
+                    "raise2" if wr >= 57.5 else "raise1",
+                    "شرط التطور",
+                    cur_cost,
+                    f"وحش متطور مسيطر (فوز {wr:.1f}%{lift_txt}{evo_info}) ويتطور بسهولة مفرطة — صعّب شرط تطوره أو قلّص زيادة المرحلة 2/3 مع إبقاء مانا الاستدعاء ({cur_cost}).",
                 )
-            # Did oversized base stats cause the dominance?
-            elif body_stat >= (expected_stat + 5) or card.atk >= (card.mana * 5 + 3) or not has_active:
-                sug = min(7, cur_cost + 1)
-                tag = "raise2" if wr >= 57.5 else "raise1"
+            if cur_cost < 7:
+                sug = cur_cost + 1
+                return (
+                    f"🟠 ارفع مانا المتطور ({cur_cost}←{sug})",
+                    "raise2" if wr >= 57.5 else "raise1",
+                    "مانا / سقف التطور",
+                    sug,
+                    f"وحش متطور فائق القوة (فوز {wr:.1f}%{lift_txt}{evo_info}) عبر {pl:,} لعب — ارفع تكلفة استدعائه لـ {sug} مانا أو قلّص إحصائيات S2/S3.",
+                )
+            return (
+                "🔴 قلّص إحصائيات S2/S3 (سقف 7 مانا)",
+                "raise2" if wr >= 57.5 else "raise1",
+                "إحصائيات S2/S3",
+                cur_cost,
+                f"وحش متطور عند سقف المانا (7) وفوزه مفرط ({wr:.1f}%{lift_txt}{evo_info}) — لا ترفع المانا فوق 7؛ قلّص هجوم/دفاع المرحلتين 2 و3 بـ 15–20%.",
+            )
+        elif stat_sig_low:
+            if pl >= 30 and s2_pct < 20.0:
+                return (
+                    "🟣 سهّل شرط التطور",
+                    "buff",
+                    "شرط التطور",
+                    cur_cost,
+                    f"وحش متطور ضعيف (فوز {wr:.1f}%{lift_txt}{evo_info}) ونادراً ما يصل للمرحلة 2 — سهّل شرط التطور أو زِد دفاع المرحلة 1 (+3) ليصمد حتى يتطور.",
+                )
+            sug = max(1, cur_cost - 1) if cur_cost >= 2 else cur_cost
+            return (
+                f"🔵 خفّض مانا المتطور ({cur_cost}←{sug})" if sug < cur_cost else "🟣 قوّ S1/S2 للمتطور",
+                "drop" if sug < cur_cost else "buff",
+                "مانا / المرحلة 1",
+                sug,
+                f"وحش متطور أضعف من المتوسط (فوز {wr:.1f}%{lift_txt}{evo_info}) — خفّض تكلفته أو ارفع دفاع المرحلة 1 ليكمل مسار تطوره.",
+            )
+        return (
+            "🟢 متطور متوازن",
+            "ideal",
+            "متوازن",
+            cur_cost,
+            f"وحش متطور في نطاق متوازن (فوز {wr:.1f}% [CI {ci_lo:.0f}–{ci_hi:.0f}%]{lift_txt}{evo_info} عبر {pl:,} لعب) — أبقِه عند {cur_cost} مانا.",
+        )
+
+    # 1. MONSTERS & BARRIERS — 5-Lever Mathematical Blame-Attribution Engine!
+    #    Decomposes power into: ATK Z-score | DEF Z-score | Live Active Score | Live Passive Score | Mana Cap (1..7)
+    if card.type == "monster":
+        role_key = "Barrier" if card.is_barrier else card.role_name
+        rb = (balance_ctx or {}).get("role_baselines", {}).get((cur_cost, role_key))
+        if rb is not None:
+            mu_atk, sd_atk, mu_def, sd_def = rb
+        else:
+            # Sensible role-aware fallback if called standalone without balance_ctx
+            mu_atk = 0.0 if card.is_barrier else (cur_cost * 2.5 + 5.0)
+            mu_def = (cur_cost * 10.0 + 26.0) if card.is_barrier else (cur_cost * 5.2 + 12.0)
+            sd_atk, sd_def = 2.5, 4.5
+
+        atk_z = 0.0 if card.is_barrier else ((card.atk - mu_atk) / max(2.0, sd_atk))
+        def_z = (card.deff - mu_def) / max(3.0, sd_def)
+
+        # Active Skill live attribution score from sp_map
+        has_active = bool(card.actives)
+        best_act_hi = (-9.0, "", 1, 1.0, 50.0)   # (score, ar_name, cost, vpm_ratio, wr)
+        best_act_lo = (+9.0, "", 1, 1.0, 50.0)
+        act_perf_map = (balance_ctx or {}).get("active_perf", {})
+        if has_active:
+            for ac in card.actives:
+                ak = str(ac.get("kind", ""))
+                ac_cost = int(ac.get("cost", 1))
+                ar_nm = ACTIVE_AR.get(ak, (ak, ""))[0]
+                ap = act_perf_map.get(f"{ak}|{ac_cost}")
+                if ap is not None:
+                    a_wr, a_vpm_r, _ = ap
+                    wr_term = ((a_wr - 50.0) / 5.0) if a_wr is not None else 0.0
+                    vpm_term = (a_vpm_r - 1.0) / 0.45
+                    a_sc = 0.55 * wr_term + 0.45 * vpm_term
+                    if a_sc > best_act_hi[0]:
+                        best_act_hi = (a_sc, ar_nm, ac_cost, a_vpm_r, a_wr if a_wr is not None else 50.0)
+                    if a_sc < best_act_lo[0]:
+                        best_act_lo = (a_sc, ar_nm, ac_cost, a_vpm_r, a_wr if a_wr is not None else 50.0)
+                else:
+                    # Fallback if active has <15 uses
+                    if best_act_hi[0] < -5.0:
+                        best_act_hi = (0.0, ar_nm, ac_cost, 1.0, 50.0)
+                    if best_act_lo[0] > 5.0:
+                        best_act_lo = (0.0, ar_nm, ac_cost, 1.0, 50.0)
+
+        act_z_hi = best_act_hi[0] if best_act_hi[0] > -5.0 else 0.0
+        act_z_lo = best_act_lo[0] if best_act_lo[0] < 5.0 else 0.0
+
+        # Passive global attribution score across all monsters sharing the same passive
+        pas_wrs = (balance_ctx or {}).get("passive_wrs", {})
+        best_pas_hi = (-9.0, "", 50.0)
+        best_pas_lo = (+9.0, "", 50.0)
+        for pa in (card.passives or []):
+            pk = str(pa.get("kind", ""))
+            p_ar = PASSIVE_AR.get(pk, (pk, ""))[0]
+            pw_info = pas_wrs.get(pk)
+            if pw_info is not None:
+                p_wr = pw_info[0]
+                p_sc = (p_wr - 50.0) / 4.2
+                if p_sc > best_pas_hi[0]:
+                    best_pas_hi = (p_sc, p_ar, p_wr)
+                if p_sc < best_pas_lo[0]:
+                    best_pas_lo = (p_sc, p_ar, p_wr)
+            else:
+                if best_pas_hi[0] < -5.0:
+                    best_pas_hi = (0.0, p_ar, 50.0)
+                if best_pas_lo[0] > 5.0:
+                    best_pas_lo = (0.0, p_ar, 50.0)
+
+        pas_z_hi = best_pas_hi[0] if best_pas_hi[0] > -5.0 else 0.0
+        pas_z_lo = best_pas_lo[0] if best_pas_lo[0] < 5.0 else 0.0
+
+        # Case A: Overperforming Monster (statistically confirmed WR >= 54.0%)
+        if stat_sig_high:
+            diff_w = max(4.0, wr - 50.0)
+            sev_tag = "raise2" if wr >= 57.5 else "raise1"
+            diag_vec = f"[تشريح: هـ{atk_z:+.1f}σ | د{def_z:+.1f}σ | مهارة{act_z_hi:+.1f} | باسف{pas_z_hi:+.1f}]"
+
+            # Lever 1: Raise Summon Mana (+1) ONLY if cur_cost < 7 AND overall package is a full tier above!
+            multi_hi = sum(1 for v in (atk_z, def_z, act_z_hi, pas_z_hi) if v >= 0.75)
+            if cur_cost < 7 and ((atk_z + def_z) >= 1.6 or multi_hi >= 2 or (wr >= 59.0 and atk_z >= 0.35 and def_z >= 0.35)):
+                sug = cur_cost + 1
                 return (
                     f"🔴 ارفع مانا الوحش ({cur_cost}←{sug})",
-                    tag,
+                    sev_tag,
                     "مانا الوحش",
                     sug,
-                    f"قوة الوحش الأساسية ({card.atk} هجوم / {card.deff} دفاع) مرتفعة للغاية مقارنة بتكلفة {cur_cost} مانا (فوز {wr:.1f}%) — ارفع تكلفة استدعائه لـ {sug} مانا لحماية توازن الكيرف.",
-                )
-            # Passive aura driver
-            elif card.passives:
-                return (
-                    "🟣 قلّص أثر الباسف (-20%)",
-                    "raise1",
-                    "أثر الباسف",
-                    cur_cost,
-                    f"هالة الباسف تمنح أفضلية تراكمية مفرطة (فوز {wr:.1f}%) — قلّص قيمة الباسف بـ 20% وأبقِ مانا الاستدعاء عند {cur_cost} مانا.",
-                )
-            else:
-                sug = min(7, cur_cost + 1)
-                return (
-                    f"🟠 ارفع مانا الوحش ({cur_cost}←{sug})",
-                    "raise1",
-                    "مانا الوحش",
-                    sug,
-                    f"وحش متفوق إجمالاً (فوز {wr:.1f}%) — ارفع تكلفة استدعائه لـ {sug} مانا.",
+                    f"مجموع حزمة الوحش (جسد {card.atk}/{card.deff} + قدرات) يفوق مستوى {cur_cost} مانا بالكامل (فوز {wr:.1f}%{lift_txt}) {diag_vec} — ارفع تكلفة استدعائه لـ {sug} مانا.",
                 )
 
-        # Case B: Underperforming Monster (WR <= 46.0%)
-        elif wr <= 46.0:
-            # Is active skill overpriced and blocking the card?
-            if has_active and act_cost >= 2 and act_cost >= card.mana:
-                sug = max(1, act_cost - 1)
+            # Lever 2: Active Skill is the primary driver
+            if has_active and act_z_hi >= max(0.70, atk_z, def_z, pas_z_hi):
+                _, a_nm, a_cost, a_vpm_r, a_wr = best_act_hi
+                if a_cost <= 3:
+                    sug_a = a_cost + 1
+                    return (
+                        f"🟠 ارفع مانا المهارة ({a_cost}←{sug_a})",
+                        sev_tag,
+                        "مانا المهارة",
+                        sug_a,
+                        f"المهارة [{a_nm}] هي السبب الأول لتفوق الوحش (عائد {a_vpm_r:.1f}× المتوسط، فوز مهارة {a_wr:.0f}% | وحش {wr:.1f}%{lift_txt}) {diag_vec} — ارفع تكلفتها لـ {sug_a} مانا وأبقِ مانا الوحش {cur_cost}.",
+                    )
+                pct_cut = min(25, max(15, int(round(diff_w * 2.2))))
                 return (
-                    f"🔵 خفّض مانا المهارة ({act_cost}←{sug})",
-                    "drop",
-                    "مانا المهارة",
-                    sug,
-                    f"مهارة الوحش [{ar_act_name}] مكلفة جداً ({act_cost} مانا) وتعيق تفعيله (فوز {wr:.1f}%) — خفّض مانا المهارة لـ {sug} مانا لتنشيط دوره التكتيكي.",
+                    f"🔴 قلّص قيمة المهارة (-{pct_cut}%)",
+                    sev_tag,
+                    "قيمة المهارة",
+                    cur_cost,
+                    f"المهارة [{a_nm}] مكلفة بالفعل ({a_cost}م) لكنها السبب الأول للتفوق (فوز {wr:.1f}%{lift_txt}) {diag_vec} — قلّص ضررها/أثرها بـ -{pct_cut}% وأبقِ المانا عند {cur_cost}.",
                 )
-            # Is summon mana too heavy for body stats?
-            elif cur_cost >= 2 and body_stat <= (expected_stat - 3):
+
+            # Lever 3: Passive is the primary driver across catalog
+            if card.passives and pas_z_hi >= max(0.65, atk_z, def_z):
+                _, p_nm, p_wr = best_pas_hi
+                pct_cut = min(25, max(15, int(round(diff_w * 2.0))))
+                return (
+                    f"🟣 قلّص أثر الباسف (-{pct_cut}%)",
+                    sev_tag,
+                    "أثر الباسف",
+                    cur_cost,
+                    f"الباسف [{p_nm}] متفوق عالمياً ({p_wr:.1f}% عبر بطاقاته) ويقود فوز هذا الوحش ({wr:.1f}%{lift_txt}) {diag_vec} — قلّص قيمة الباسف بـ -{pct_cut}% وأبقِ مانا الاستدعاء {cur_cost}.",
+                )
+
+            # Lever 4: ATK is specifically oversized vs (mana, role) baseline
+            if (not card.is_barrier) and atk_z >= def_z + 0.35 and atk_z >= 0.25:
+                cut_a = max(2, min(6, int(round(diff_w * 0.42 + max(0.0, atk_z) * 1.1))))
+                new_a = max(1, card.atk - cut_a)
+                return (
+                    f"🔴 خفّض الهجوم ({card.atk}←{new_a})",
+                    sev_tag,
+                    "هجوم الوحش (ATK)",
+                    cur_cost,
+                    f"هجوم الوحش ({card.atk}) أعلى من متوسط دوره عند {cur_cost} مانا ({mu_atk:.0f}) بينما دفاعه طبيعي ({card.deff}/{mu_def:.0f}) (فوز {wr:.1f}%{lift_txt}) {diag_vec} — خفّض الهجوم فقط إلى {new_a}.",
+                )
+
+            # Lever 5: DEF is specifically oversized (or Barrier!)
+            if card.is_barrier or (def_z >= atk_z + 0.35 and def_z >= 0.25):
+                cut_d = max(3, min(14, int(round(diff_w * 0.80 + max(0.0, def_z) * 2.2))))
+                new_d = max(4, card.deff - cut_d)
+                return (
+                    f"🔴 خفّض الدفاع ({card.deff}←{new_d})",
+                    sev_tag,
+                    "دفاع الوحش (DEF)",
+                    cur_cost,
+                    f"دفاع الوحش ({card.deff}) مرتفع جداً مقارنة بمتوسط دوره عند {cur_cost} مانا ({mu_def:.0f}) (فوز {wr:.1f}%{lift_txt}) {diag_vec} — خفّض الدفاع إلى {new_d} وأبقِ المانا عند {cur_cost}.",
+                )
+
+            # Lever 6: Mana-7 Boss Cap (NEVER suggest 7->7!) OR balanced body trim
+            if cur_cost >= 7:
+                if has_active and best_act_hi[2] <= 3:
+                    sug_a = best_act_hi[2] + 1
+                    return (
+                        f"🟠 ارفع مانا المهارة ({best_act_hi[2]}←{sug_a}) [سقف 7م]",
+                        sev_tag,
+                        "مانا المهارة (سقف 7م)",
+                        sug_a,
+                        f"وصل الوحش لسقف المانا الأقصى (7) وفوزه مرتفع ({wr:.1f}%{lift_txt}) {diag_vec} — لا ترفع المانا فوق 7؛ ارفع تكلفة مهارته [{best_act_hi[1]}] إلى {sug_a} مانا.",
+                    )
+                cut_a = 0 if card.is_barrier else max(2, min(5, int(round(diff_w * 0.35))))
+                cut_d = max(4, min(10, int(round(diff_w * 0.65))))
+                return (
+                    f"🔴 خفّض الجسد (-{cut_a} هـ / -{cut_d} د) [سقف 7م]",
+                    sev_tag,
+                    "هجوم/دفاع (سقف 7م)",
+                    cur_cost,
+                    f"وحش عند سقف المانا (7) وفوزه مفرط ({wr:.1f}%{lift_txt}) {diag_vec} — لا ترفع المانا فوق 7؛ خفّض إحصائياته إلى {max(0, card.atk - cut_a)}/{max(5, card.deff - cut_d)}.",
+                )
+
+            # Clean stat trim when cur_cost < 7 and body is balanced
+            cut_a = 0 if card.is_barrier else max(1, min(4, int(round(diff_w * 0.30))))
+            cut_d = max(2, min(8, int(round(diff_w * 0.55))))
+            return (
+                f"🟠 خفّض الجسد (-{cut_a} هـ / -{cut_d} د)",
+                sev_tag,
+                "هجوم/دفاع الوحش",
+                cur_cost,
+                f"الوحش متفوق قليلاً ككل ({wr:.1f}%{lift_txt}) دون تجاوز مانا كاملة {diag_vec} — خفّضه جراحياً إلى {max(0, card.atk - cut_a)}/{max(3, card.deff - cut_d)} وأبقِه عند {cur_cost} مانا.",
+            )
+
+        # Case B: Underperforming Monster (statistically confirmed WR <= 46.0%)
+        elif stat_sig_low:
+            diff_l = max(4.0, 50.0 - wr)
+            diag_vec = f"[تشريح: هـ{atk_z:+.1f}σ | د{def_z:+.1f}σ | مهارة{act_z_lo:+.1f} | باسف{pas_z_lo:+.1f}]"
+
+            # Lever 1: Drop Summon Mana (-1) ONLY if cur_cost >= 2 AND overall package belongs one tier lower!
+            if cur_cost >= 2 and ((atk_z + def_z) <= -1.4 or (wr <= 42.0 and atk_z <= -0.30 and def_z <= -0.30)):
                 sug = cur_cost - 1
                 return (
                     f"🔵 خفّض مانا الوحش ({cur_cost}←{sug})",
                     "drop",
                     "مانا الوحش",
                     sug,
-                    f"تكلفة استدعاء الوحش ({cur_cost} مانا) ثقيلة مقارنة بإحصائياته ({card.atk} هـ / {card.deff} د) — خفّض مانا الاستدعاء لـ {sug} مانا ليصبح جذاباً.",
+                    f"إحصائيات الوحش ({card.atk}/{card.deff}) أضعف بكثير من متوسط {cur_cost} مانا ({mu_atk:.0f}/{mu_def:.0f}) (فوز {wr:.1f}%{lift_txt}) {diag_vec} — خفّض تكلفة استدعائه لـ {sug} مانا.",
                 )
-            elif cur_cost == 1:
+
+            # Lever 2: Active Skill is overpriced or weak
+            if has_active and (act_z_lo <= min(-0.70, atk_z, def_z, pas_z_lo) or best_act_lo[2] >= max(2, cur_cost)):
+                _, a_nm, a_cost, a_vpm_r, _ = best_act_lo
+                if a_cost >= 2:
+                    sug_a = a_cost - 1
+                    return (
+                        f"🔵 خفّض مانا المهارة ({a_cost}←{sug_a})",
+                        "drop",
+                        "مانا المهارة",
+                        sug_a,
+                        f"مهارة الوحش [{a_nm}] مكلفة ({a_cost}م) وعائدها ضعيف ({a_vpm_r:.1f}×) (فوز {wr:.1f}%{lift_txt}) {diag_vec} — خفّض مانا المهارة إلى {sug_a} مانا.",
+                    )
                 return (
-                    "🟣 قوّ الهجوم (+3) أو الدفاع",
+                    "🟣 قوّ أثر المهارة (+25%)",
                     "buff",
-                    "إحصائيات الوحش",
+                    "قيمة المهارة",
                     cur_cost,
-                    f"الوحش بالفعل عند الحد الأدنى (1 مانا) وفوزه باهت ({wr:.1f}%) — زده +3 هجوم أو +4 دفاع لجعله قادراً على المنافسة.",
+                    f"مهارة الوحش [{a_nm}] بالفعل 1 مانا لكن عائدها باهت (فوز {wr:.1f}%{lift_txt}) {diag_vec} — ارفع قيمة تأثيرها بـ +25%.",
                 )
-            else:
-                sug = max(1, cur_cost - 1)
+
+            # Lever 3: Passive is weak across catalog
+            if card.passives and pas_z_lo <= min(-0.65, atk_z, def_z):
+                _, p_nm, p_wr = best_pas_lo
                 return (
-                    f"🔵 خفّض مانا الوحش ({cur_cost}←{sug})",
-                    "drop",
-                    "مانا الوحش",
-                    sug,
-                    f"أداء ضعيف عموماً (فوز {wr:.1f}%) — خفّض تكلفة استدعائه لـ {sug} مانا.",
+                    "🟣 قوّ أثر الباسف (+25%)",
+                    "buff",
+                    "أثر الباسف",
+                    cur_cost,
+                    f"الباسف [{p_nm}] ضعيف عبر الكتالوج ({p_wr:.1f}%) ويُسقط فوز هذا الوحش ({wr:.1f}%{lift_txt}) {diag_vec} — قوِّ قيمة الباسف بـ +25%.",
                 )
+
+            # Lever 4: DEF is the weaker stat (or Barrier!)
+            if card.is_barrier or def_z < atk_z - 0.35:
+                add_d = max(3, min(10, int(round(diff_l * 0.65))))
+                return (
+                    f"🟣 ارفع الدفاع ({card.deff}←{card.deff + add_d})",
+                    "buff",
+                    "دفاع الوحش (DEF)",
+                    cur_cost,
+                    f"دفاع الوحش ({card.deff}) أقل من متوسط دوره عند {cur_cost} مانا ({mu_def:.0f}) ويموت قبل أن يؤثر (فوز {wr:.1f}%{lift_txt}) {diag_vec} — ارفع دفاعه +{add_d}.",
+                )
+
+            # Lever 5: ATK is the weaker stat
+            if (not card.is_barrier) and (atk_z <= def_z - 0.35 or card.role_name in ("Attacker", "Assassin")):
+                add_a = max(2, min(5, int(round(diff_l * 0.38))))
+                return (
+                    f"🟣 ارفع الهجوم ({card.atk}←{card.atk + add_a})",
+                    "buff",
+                    "هجوم الوحش (ATK)",
+                    cur_cost,
+                    f"هجوم الوحش ({card.atk}) أضعف من متوسط دوره عند {cur_cost} مانا ({mu_atk:.0f}) (فوز {wr:.1f}%{lift_txt}) {diag_vec} — ارفع هجومه +{add_a}.",
+                )
+
+            # Lever 6: Joint Stat Buff (keeps mana curve intact — ideal for Cost 1-2 under-statted cards!)
+            add_a = 0 if card.is_barrier else max(2, min(4, int(round(diff_l * 0.30))))
+            add_d = max(3, min(8, int(round(diff_l * 0.55))))
+            return (
+                f"🟣 قوّ الجسد (+{add_a} هـ / +{add_d} د)",
+                "buff",
+                "هجوم/دفاع الوحش",
+                cur_cost,
+                f"الوحش أضعف من مستوى {cur_cost} مانا (فوز {wr:.1f}%{lift_txt}) {diag_vec} — قوّ جسده إلى {card.atk + add_a}/{card.deff + add_d} مع إبقائه عند {cur_cost} مانا.",
+            )
 
         # Case C: Balanced
         else:
@@ -382,7 +743,7 @@ def recommend_card_surgical_pricing(
                 "ideal",
                 "متوازن",
                 cur_cost,
-                f"الوحش وإحصائياته ({card.atk} هـ / {card.deff} د) ومهاراته في توازن ممتاز (فوز {wr:.1f}% عبر {pl:,} مباراة) — أبقِه عند {cur_cost} مانا.",
+                f"الوحش وإحصائياته ({card.atk} هـ / {card.deff} د مقابل متوسط دوره {mu_atk:.0f}/{mu_def:.0f}) ومهاراته في توازن ممتاز (فوز {wr:.1f}% [CI {ci_lo:.0f}–{ci_hi:.0f}%]{lift_txt} عبر {pl:,} لعب) — أبقِه عند {cur_cost} مانا.",
             )
 
     # 2. SPELL CARDS
@@ -390,14 +751,14 @@ def recommend_card_surgical_pricing(
         sk = str((card.spell_ops or {}).get("kind", ""))
         ar_k = SPELL_AR.get(sk, (sk, ""))[0]
 
-        if wr >= 54.0:
+        if stat_sig_high:
             if cur_cost >= 4:
                 return (
                     "🔴 خفّض قوة الأثر (-15%)",
                     "raise2" if wr >= 58.0 else "raise1",
                     "أثر السحر",
                     cur_cost,
-                    f"السحر مرتفع التكلفة بالفعل ({cur_cost} مانا) وفوزه كاسح ({wr:.1f}%) — رفع المانا أكثر قد يعطله تماماً، الأفضل تقليص الضرر/الأثر بـ 15–20% مع إبقاء تكلفته.",
+                    f"السحر مرتفع التكلفة بالفعل ({cur_cost} مانا) وفوزه كاسح ({wr:.1f}%{lift_txt}) — رفع المانا أكثر قد يعطله تماماً، الأفضل تقليص الضرر/الأثر بـ 15–20% مع إبقاء تكلفته.",
                 )
             else:
                 sug = cur_cost + 1
@@ -406,9 +767,9 @@ def recommend_card_surgical_pricing(
                     "raise1",
                     "مانا السحر / الأثر",
                     sug,
-                    f"سحر قوي وتكراره مرتفع (فوز {wr:.1f}%) — ارفع تكلفته من {cur_cost} إلى {sug} مانا، أو قلّص ضرره بـ 20% إن رغبت في الحفاظ على سرعة الكيرف.",
+                    f"سحر قوي وتكراره مرتفع (فوز {wr:.1f}%{lift_txt}) — ارفع تكلفته من {cur_cost} إلى {sug} مانا، أو قلّص ضرره بـ 20% إن رغبت في الحفاظ على سرعة الكيرف.",
                 )
-        elif wr <= 46.0:
+        elif stat_sig_low:
             if cur_cost >= 2:
                 sug = cur_cost - 1
                 return (
@@ -416,7 +777,7 @@ def recommend_card_surgical_pricing(
                     "drop",
                     "مانا السحر",
                     sug,
-                    f"السحر ضعيف الجدوى مقارنة بتكلفته (فوز {wr:.1f}%) — خفّض تكلفته من {cur_cost} إلى {sug} مانا لتشجيع اللعب به.",
+                    f"السحر ضعيف الجدوى مقارنة بتكلفته (فوز {wr:.1f}%{lift_txt}) — خفّض تكلفته من {cur_cost} إلى {sug} مانا لتشجيع اللعب به.",
                 )
             else:
                 return (
@@ -424,7 +785,7 @@ def recommend_card_surgical_pricing(
                     "buff",
                     "أثر السحر",
                     cur_cost,
-                    f"السحر بالفعل عند الحد الأدنى (1 مانا) لكن تأثيره باهت (فوز {wr:.1f}%) — قوِّ قيمة الضرر/الشفاء بـ +25% ليصبح مؤثراً.",
+                    f"السحر بالفعل عند الحد الأدنى (1 مانا) لكن تأثيره باهت (فوز {wr:.1f}%{lift_txt}) — قوِّ قيمة الضرر/الشفاء بـ +25% ليصبح مؤثراً.",
                 )
         else:
             return (
@@ -432,7 +793,7 @@ def recommend_card_surgical_pricing(
                 "ideal",
                 "متوازن",
                 cur_cost,
-                f"تسعير السحر عادل ومناسب للكيرف ({cur_cost} مانا، فوز {wr:.1f}% عبر {pl:,} مباراة) — أبقِه كما هو.",
+                f"تسعير السحر عادل ومناسب للكيرف ({cur_cost} مانا، فوز {wr:.1f}%{lift_txt} عبر {pl:,} لعب) — أبقِه كما هو.",
             )
 
     # 3. COVENANTS & LEADERS
@@ -441,7 +802,7 @@ def recommend_card_surgical_pricing(
         max_cost = 3 if is_cov else 2
         name_t = "العهد" if is_cov else "القائد"
 
-        if wr >= 54.0:
+        if stat_sig_high:
             if cur_cost < max_cost:
                 sug = cur_cost + 1
                 return (
@@ -449,7 +810,7 @@ def recommend_card_surgical_pricing(
                     "raise1",
                     f"مانا {name_t}",
                     sug,
-                    f"هالة {name_t} تحقق فوزاً مرتفعاً ({wr:.1f}%) مقابل تكلفة {cur_cost} مانا فقط — ارفع تكلفتها لـ {sug} مانا.",
+                    f"هالة {name_t} تحقق فوزاً مرتفعاً ({wr:.1f}%{lift_txt}) مقابل تكلفة {cur_cost} مانا فقط — ارفع تكلفتها لـ {sug} مانا.",
                 )
             else:
                 return (
@@ -457,9 +818,9 @@ def recommend_card_surgical_pricing(
                     "raise2",
                     f"هالة {name_t}",
                     cur_cost,
-                    f"وصلت للحد الأقصى للتكلفة ({cur_cost} مانا) وفوزها مرتفع ({wr:.1f}%) — قلّص قوة الهالة بـ 20% أو زِد ضرر التضحية والشروط.",
+                    f"وصلت للحد الأقصى للتكلفة ({cur_cost} مانا) وفوزها مرتفع ({wr:.1f}%{lift_txt}) — قلّص قوة الهالة بـ 20% أو زِد ضرر التضحية والشروط.",
                 )
-        elif wr <= 46.0:
+        elif stat_sig_low:
             if cur_cost >= 2:
                 sug = cur_cost - 1
                 return (
@@ -467,7 +828,7 @@ def recommend_card_surgical_pricing(
                     "drop",
                     f"مانا {name_t}",
                     sug,
-                    f"هالة {name_t} ضعيفة الفائدة مقابل تكلفتها (فوز {wr:.1f}%) — خفّض تكلفتها من {cur_cost} إلى {sug} مانا.",
+                    f"هالة {name_t} ضعيفة الفائدة مقابل تكلفتها (فوز {wr:.1f}%{lift_txt}) — خفّض تكلفتها من {cur_cost} إلى {sug} مانا.",
                 )
             else:
                 return (
@@ -475,7 +836,7 @@ def recommend_card_surgical_pricing(
                     "buff",
                     f"هالة {name_t}",
                     cur_cost,
-                    f"التكلفة بالفعل 1 مانا (الحد الأدنى) — قوِّ الميزة التكتيكية أو خفّض الجزاء المفروض على اللاعب.",
+                    f"التكلفة بالفعل 1 مانا (الحد الأدنى | فوز {wr:.1f}%{lift_txt}) — قوِّ الميزة التكتيكية أو خفّض الجزاء المفروض على اللاعب.",
                 )
         else:
             return (
@@ -483,7 +844,7 @@ def recommend_card_surgical_pricing(
                 "ideal",
                 "متوازن",
                 cur_cost,
-                f"تسعير هالة {name_t} متوازن ومقبول ({cur_cost} مانا، فوز {wr:.1f}%) — أبقِها كما هي.",
+                f"تسعير هالة {name_t} متوازن ومقبول ({cur_cost} مانا، فوز {wr:.1f}%{lift_txt}) — أبقِها كما هي.",
             )
 
     # 4. ENVIRONMENTS
@@ -550,6 +911,17 @@ class SkillPricingAdvisorTab:
         self.cv_meta.pack(fill="x")
         self.cv_meta.bind("<Configure>", lambda _e: self._draw_meta_strip())
 
+        # 1.75. Live Mana Cost Curve (1..7 Mana) Plays, Share %, Win Rate % & Deck-Adjusted Lift Panel
+        cost_panel = self._make_panel(
+            self.inner,
+            "أداء البطاقات حسب تكلفة المانا (1 ← 7 مانا): عدد مرات اللعب + الحصة % + نسبة الفوز + متوسط رفع الديك ΔWR",
+            COL_CYAN,
+        )
+        cost_panel.pack(fill="x", pady=(0, 6))
+        self.cv_cost_curve = tk.Canvas(cost_panel, bg=BG_PANEL, height=118, highlightthickness=0)
+        self.cv_cost_curve.pack(fill="x", padx=8, pady=(0, 6))
+        self.cv_cost_curve.bind("<Configure>", lambda _e: self._draw_cost_curve_panel())
+
         # 2. Mode & Filter Toolbar (2 Clean Non-Cramped Rows)
         ctrl = tk.Frame(self.inner, bg=BG_PANEL, highlightbackground=BG_BORDER, highlightthickness=1, padx=10, pady=6)
         ctrl.pack(fill="x", pady=(0, 8))
@@ -558,12 +930,17 @@ class SkillPricingAdvisorTab:
         m_box = tk.Frame(ctrl, bg=BG_PANEL)
         m_box.pack(fill="x", pady=(0, 4))
         tk.Label(m_box, text=rtl("نطاق التقييم الجراحي:"), bg=BG_PANEL, fg=FG_MUTED, font=(FONT_UI, 8, "bold")).pack(side="right", padx=(6, 0))
+        n_mon = sum(1 for c in self.db.cards.values() if c.type == "monster")
+        n_evo = sum(1 for c in self.db.cards.values() if getattr(c, "is_evolving", False) or c.id >= 1471)
+        n_sp = sum(1 for c in self.db.cards.values() if c.type == "spell")
+        n_cl = sum(1 for c in self.db.cards.values() if c.type in ("covenant", "leader"))
         for val, lbl in (
-            ("all_cards", "🌐 كل البطاقات (1,470)"),
-            ("monsters", "⚔️ الوحوش والمصدات (1,000)"),
-            ("spells", "📜 بطاقات السحر (300)"),
-            ("covenants", "📜 العهود والقادة (160)"),
-            ("skill_tier", "⚡ مهارات الوحوش × التكلفة"),
+            ("all_cards", f"🌐 كل البطاقات ({self.db.num_cards:,})"),
+            ("monsters", f"⚔️ الوحوش والمصدات ({n_mon:,})"),
+            ("evolving", f"🧬 المتطورة ({n_evo})"),
+            ("spells", f"📜 السحر ({n_sp})"),
+            ("covenants", f"📜 العهود والقادة ({n_cl})"),
+            ("skill_tier", "⚡ مهارات × تكلفة"),
         ):
             tk.Radiobutton(
                 m_box, text=rtl(lbl), variable=self._mode_var, value=val,
@@ -585,6 +962,7 @@ class SkillPricingAdvisorTab:
             ("raise", "🔴 ارفع السعر", "#FCA5A5"),
             ("drop", "🔵 خفّض / قوّي", "#93C5FD"),
             ("ideal", "🟢 مثالي", "#86EFAC"),
+            ("om_flag", "🌐 دوري 20 / Ablation", "#FBBF24"),
         ):
             tk.Radiobutton(
                 f_box, text=rtl(lbl), variable=self._filter_var, value=val,
@@ -617,23 +995,24 @@ class SkillPricingAdvisorTab:
         sp_fr.pack(fill="both", expand=True, padx=8, pady=(2, 8))
 
         headers = [
-            ("reason", "التشخيص الجراحي والنصيحة والسبب الرياضي", 360),
-            ("verdict", "قرار التسعير", 135),
-            ("target", "عنصر التعديل", 100),
-            ("vpm", "القيمة/مانا", 88),
-            ("impact", "الأثر/المواصفات", 120),
-            ("wr", "نسبة الفوز", 80),
-            ("upm", "لعب/مباراة", 80),
-            ("sug", "المقترح", 88),
-            ("cur", "الحالي", 68),
-            ("cards", "النوع", 72),
-            ("skill", "البطاقة / المهارة", 210),
+            ("reason", "التشخيص الجراحي والنصيحة والسبب الرياضي", 340),
+            ("om_col", "الدمج الذكي (دوري 20 + Ablation)", 190),
+            ("verdict", "قرار التسعير", 130),
+            ("target", "عنصر التعديل", 96),
+            ("vpm", "القيمة/مانا", 84),
+            ("impact", "الأثر/المواصفات", 116),
+            ("wr", "نسبة الفوز", 78),
+            ("upm", "لعب/مباراة", 78),
+            ("sug", "المقترح", 86),
+            ("cur", "الحالي", 66),
+            ("cards", "النوع", 70),
+            ("skill", "البطاقة / المهارة", 205),
             ("num", "#", 34),
         ]
         self.sp_tree = ttk.Treeview(sp_fr, columns=tuple(c for c, _, _ in headers), show="headings", height=18)
         for c, txt, w in headers:
             self.sp_tree.heading(c, text=rtl(txt))
-            self.sp_tree.column(c, width=w, anchor="e" if c in ("skill", "reason") else "center")
+            self.sp_tree.column(c, width=w, anchor="e" if c in ("skill", "reason", "om_col") else "center")
         self.sp_tree.tag_configure("raise2", foreground="#FCA5A5", background="#2E1619")
         self.sp_tree.tag_configure("raise1", foreground="#FDBA74", background="#2B1F15")
         self.sp_tree.tag_configure("ideal", foreground="#4ADE80", background="#142620")
@@ -717,11 +1096,16 @@ class SkillPricingAdvisorTab:
         return f
 
     def _compute_meta_duplicate_stats(self) -> Dict[str, Any]:
-        """Scans saved_models/*/settled_deck.json to track live 1-of vs 2-of drafting ratio."""
-        models_dir = os.path.join(os.path.dirname(__file__), "saved_models")
+        """Scans active V3 saved_models_v3_decks/*/settled_deck.json (local or remote PC #2) for 1-of vs 2-of ratio."""
+        models_dir = getattr(
+            self.store,
+            "saved_models_dir",
+            os.path.abspath(os.path.join(self.store.logs_dir, "..", "saved_models_v3_decks")),
+        )
         files = glob.glob(os.path.join(models_dir, "*", "settled_deck.json"))
         total_singles = 0
         total_pairs = 0
+        valid_models = 0
         card_single_counts: Dict[int, int] = defaultdict(int)
         card_pair_counts: Dict[int, int] = defaultdict(int)
 
@@ -729,9 +1113,11 @@ class SkillPricingAdvisorTab:
             try:
                 with open(f, "r", encoding="utf-8") as fp:
                     data = json.load(fp)
-                for item in data.get("cards", []):
-                    cid = int(item.get("id", 0))
-                    copies = int(item.get("copies", 0))
+                cids = extract_settled_deck_ids(data, expected_len=DECK_SIZE)
+                if len(cids) != DECK_SIZE:
+                    continue
+                valid_models += 1
+                for cid, copies in Counter(cids).items():
                     if copies == 1:
                         total_singles += 1
                         card_single_counts[cid] += 1
@@ -749,7 +1135,7 @@ class SkillPricingAdvisorTab:
         top_pairs = sorted(card_pair_counts.items(), key=lambda kv: kv[1], reverse=True)[:4]
 
         return {
-            "models_count": len(files),
+            "models_count": valid_models,
             "total_singles": total_singles,
             "total_pairs": total_pairs,
             "single_pct": s_pct,
@@ -758,12 +1144,259 @@ class SkillPricingAdvisorTab:
             "top_pairs": [(self.db.get(cid).name, cnt) for cid, cnt in top_pairs if self.db.get(cid)],
         }
 
+    def _compute_cost_curve_stats(self) -> List[Dict[str, Any]]:
+        """Computes per-mana-cost (1..7) total plays, share %, play-weighted WR %, and average ΔWR lift."""
+        ex = self.store.excitement or {}
+        re_d = ex.get("resource_economy") or {}
+        ccp = re_d.get("card_cost_played") or [0] * 8
+        ccw = re_d.get("card_cost_wins") or [0] * 8
+        tot_plays = max(1, sum(int(x) for x in ccp))
+
+        lifts_map = self.store.compute_card_deck_adjusted_lifts() if hasattr(self.store, "compute_card_deck_adjusted_lifts") else {}
+        lift_num: Dict[int, float] = defaultdict(float)
+        lift_den: Dict[int, int] = defaultdict(int)
+        for cid, (lv, pl_l, _) in lifts_map.items():
+            c = self.db.cards.get(cid)
+            if c is not None:
+                bucket = max(0, min(7, int(c.mana)))
+                lift_num[bucket] += lv * pl_l
+                lift_den[bucket] += pl_l
+
+        out: List[Dict[str, Any]] = []
+        for cost in range(1, 8):
+            pl = int(ccp[cost]) if cost < len(ccp) else 0
+            wn = int(ccw[cost]) if cost < len(ccw) else 0
+            share = (100.0 * pl / tot_plays) if sum(int(x) for x in ccp) > 0 else 0.0
+            wr = (100.0 * wn / pl) if pl >= 10 else None
+            avg_lift = (lift_num[cost] / lift_den[cost]) if lift_den[cost] >= 10 else None
+            out.append({
+                "cost": cost,
+                "played": pl,
+                "wins": wn,
+                "share": share,
+                "wr": wr,
+                "avg_lift": avg_lift,
+            })
+        return out
+
+    def _draw_cost_curve_panel(self) -> None:
+        cv = getattr(self, "cv_cost_curve", None)
+        if cv is None:
+            return
+        cv.delete("all")
+        w = max(780, cv.winfo_width())
+        h = max(112, cv.winfo_height())
+        tiers = getattr(self, "_cost_curve_stats", None) or []
+        if not tiers or sum(t["played"] for t in tiers) == 0:
+            cv.create_text(
+                w / 2, h / 2,
+                text=rtl("بانتظار مباريات التدريب لعرض منحنى أداء تكلفة المانا (1 ← 7 مانا)..."),
+                fill=FG_MUTED, font=(FONT_UI, 9),
+            )
+            return
+
+        # Auto-diagnostic summary line on top
+        valid_t = [t for t in tiers if t["wr"] is not None]
+        if len(valid_t) >= 2:
+            lo_t = min(valid_t, key=lambda x: x["wr"])
+            hi_t = max(valid_t, key=lambda x: x["wr"])
+            gap = hi_t["wr"] - lo_t["wr"]
+            diag_col = COL_RED if gap >= 10.0 else (COL_GOLD if gap >= 6.0 else COL_GREEN)
+            diag_txt = (
+                f"أضعف فئة: [{lo_t['cost']} مانا] ({lo_t['wr']:.1f}% فوز | {lo_t['share']:.1f}% حصة)  •  "
+                f"أقوى فئة: [{hi_t['cost']} مانا] ({hi_t['wr']:.1f}% فوز | {hi_t['share']:.1f}% حصة)  •  "
+                f"الفجوة: {gap:.1f}%"
+            )
+            cv.create_text(w - 10, 12, text=rtl(diag_txt), fill=diag_col, font=(FONT_UI, 8, "bold"), anchor="e")
+
+        # 7 RTL tier cards (Cost 1 on right -> Cost 7 on left)
+        n_cards = len(tiers)
+        pad_x = 8
+        gap_x = 8
+        card_w = (w - 2 * pad_x - gap_x * (n_cards - 1)) / n_cards
+        y1, y2 = 24, h - 6
+
+        for idx, t in enumerate(tiers):
+            x2 = w - pad_x - idx * (card_w + gap_x)
+            x1 = x2 - card_w
+            cx = (x1 + x2) / 2.0
+            wr = t["wr"]
+            lv = t["avg_lift"]
+            if wr is None:
+                col = FG_MUTED
+            elif wr >= 52.0:
+                col = COL_ORANGE
+            elif wr <= 42.0:
+                col = COL_RED
+            elif wr <= 46.0:
+                col = COL_GOLD
+            else:
+                col = COL_GREEN
+
+            cv.create_rectangle(x1, y1, x2, y2, fill=BG_CARD, outline=col, width=1)
+            cv.create_text(cx, y1 + 13, text=rtl(f"{t['cost']} مانا"), fill=FG_TEXT, font=(FONT_UI, 9, "bold"))
+            wr_s = f"{wr:.1f}%" if wr is not None else "--"
+            cv.create_text(cx, y1 + 33, text=wr_s, fill=col, font=(FONT_UI, 13, "bold"))
+            cv.create_text(
+                cx, y1 + 52,
+                text=rtl(f"{t['played']:,} لعب ({t['share']:.1f}%)"),
+                fill=FG_MUTED, font=(FONT_UI, 7, "bold"),
+            )
+            lv_s = f"ΔWR {lv:+.1f}%" if lv is not None else "ΔWR --"
+            lv_col = COL_GREEN if (lv is not None and lv >= 0.5) else (COL_RED if (lv is not None and lv <= -1.5) else FG_MUTED)
+            cv.create_text(cx, y1 + 67, text=lv_s, fill=lv_col, font=(FONT_UI, 7, "bold"))
+
+            # Mini visual WR bar along bottom edge (25%..65% scale, golden tick at 50%)
+            bx1, bx2 = x1 + 8, x2 - 8
+            by1, by2 = y2 - 10, y2 - 4
+            cv.create_rectangle(bx1, by1, bx2, by2, fill="#141923", outline="")
+            if wr is not None:
+                frac = max(0.05, min(1.0, (wr - 25.0) / 40.0))
+                cv.create_rectangle(bx1, by1, bx1 + (bx2 - bx1) * frac, by2, fill=col, outline="")
+            x50 = bx1 + (bx2 - bx1) * ((50.0 - 25.0) / 40.0)
+            cv.create_line(x50, by1 - 2, x50, by2 + 2, fill=COL_GOLD, width=1)
+
+    def _load_open_meta_cross_intel(self) -> Dict[str, Any]:
+        """
+        Smart Cross-League Side-by-Side Loader (ZERO raw data mixing!):
+        Reads sibling `logs_open_meta_league/balance_report_open_meta.json`,
+        `ablation_top20_report.json`, and `saved_models_open_meta/*/settled_deck.json`
+        relative to the active store root (works identically for Local AND Remote PC #2 Y:\\).
+        """
+        base_root = os.path.abspath(os.path.join(self.store.logs_dir, ".."))
+        om_league_dir = os.path.join(base_root, "logs_open_meta_league")
+        om_models_dir = os.path.join(base_root, "saved_models_open_meta")
+
+        pick_map: Dict[int, Dict[str, Any]] = {}
+        ablation_map: Dict[int, Dict[str, Any]] = {}
+        om_gen = 0
+        has_om = False
+
+        # 1. Scan settled Open Meta 20 decks for live Pick Density across ALL picked cards
+        deck_files = glob.glob(os.path.join(om_models_dir, "open_*", "settled_deck.json"))
+        if deck_files:
+            m_cnt: Counter = Counter()
+            c_cnt: Counter = Counter()
+            for df in deck_files:
+                try:
+                    with open(df, "r", encoding="utf-8") as fp:
+                        raw = json.load(fp)
+                    cids = extract_settled_deck_ids(raw, expected_len=DECK_SIZE)
+                    if len(cids) == DECK_SIZE:
+                        has_om = True
+                        om_gen = max(om_gen, int(raw.get("generation", 0)))
+                        for cid_i, copies in Counter(cids).items():
+                            m_cnt[int(cid_i)] += 1
+                            c_cnt[int(cid_i)] += int(copies)
+                except Exception:
+                    pass
+            for cid_i, mc in m_cnt.items():
+                pick_map[cid_i] = {"models_picking": int(mc), "total_copies": int(c_cnt[cid_i]), "play_wr_pct": None}
+
+        # 2. Enrich with balance_report_open_meta.json (gen + WR + Lift for Top-30 staples)
+        bal_p = os.path.join(om_league_dir, "balance_report_open_meta.json")
+        if os.path.isfile(bal_p):
+            try:
+                with open(bal_p, "r", encoding="utf-8") as fp:
+                    bal = json.load(fp)
+                if isinstance(bal, dict):
+                    has_om = True
+                    om_gen = max(om_gen, int(bal.get("generation", 0)))
+                    for row in (bal.get("top_30_staples") or []):
+                        cid_i = int(row.get("card_id", 0))
+                        if cid_i > 0:
+                            cur = pick_map.setdefault(cid_i, {})
+                            cur["models_picking"] = int(row.get("models_picking", cur.get("models_picking", 0)))
+                            cur["total_copies"] = int(row.get("total_copies", cur.get("total_copies", 0)))
+                            cur["play_wr_pct"] = row.get("play_wr_pct")
+                            cur["lift_pp"] = row.get("deck_adjusted_lift_pp")
+            except Exception:
+                pass
+
+        # 3. Load Top-20 Staple Ablation Verdict (`BROKEN_CARRY` / `STRONG_STAPLE` / `PASSENGER_OR_REPLACABLE`)
+        abl_p = os.path.join(om_league_dir, "ablation_top20_report.json")
+        if os.path.isfile(abl_p):
+            try:
+                with open(abl_p, "r", encoding="utf-8") as fp:
+                    abl = json.load(fp)
+                if isinstance(abl, dict):
+                    has_om = True
+                    for row in (abl.get("cards") or []):
+                        cid_i = int(row.get("card_id", 0))
+                        if cid_i > 0:
+                            ablation_map[cid_i] = {
+                                "verdict": str(row.get("verdict", "")),
+                                "delta_pp": float(row.get("delta_pp", 0.0)),
+                                "models_picking": int(row.get("models_picking", 0)),
+                                "wr_with": float(row.get("wr_with_pct", 0.0)),
+                                "wr_without": float(row.get("wr_without_pct", 0.0)),
+                            }
+            except Exception:
+                pass
+
+        return {
+            "has_om": has_om,
+            "generation": om_gen,
+            "pick_map": pick_map,
+            "ablation_map": ablation_map,
+            "ablation_count": len(ablation_map),
+            "broken_count": sum(1 for v in ablation_map.values() if v.get("verdict") == "BROKEN_CARRY"),
+        }
+
+    def _compute_cross_league_signal(self, row: Dict[str, Any], om_intel: Dict[str, Any]) -> Tuple[str, bool]:
+        """Combines 42-Model Pricing Verdict + Open Meta 20 Pick Density + Ablation into one clear Smart Signal."""
+        if not om_intel.get("has_om"):
+            return ("⏳ بانتظار الدوري الحر (20)", False)
+
+        cards: List[CardDef] = row.get("cards") or []
+        if len(cards) != 1:
+            return ("--", False)
+        cid = int(cards[0].id)
+        tag = str(row.get("tag", ""))
+        pk = (om_intel.get("pick_map") or {}).get(cid)
+        ab = (om_intel.get("ablation_map") or {}).get(cid)
+        m_cnt = int(pk.get("models_picking", 0)) if pk else (int(ab.get("models_picking", 0)) if ab else 0)
+
+        if ab is not None:
+            v = ab["verdict"]
+            dp = float(ab["delta_pp"])
+            if v == "BROKEN_CARRY":
+                if tag in ("raise2", "raise1"):
+                    return (f"🔴 Nerf مؤكد 100% ({m_cnt}/20 | Δ{dp:+.1f}%)", True)
+                return (f"🟠 كسر ميتا حر ({m_cnt}/20 | Δ{dp:+.1f}%)", True)
+            if v == "STRONG_STAPLE":
+                return (f"🟡 ركيزة حرة ({m_cnt}/20 | Δ{dp:+.1f}%)", True)
+            return (f"🟢 راكبة موجة ({m_cnt}/20 | Δ{dp:+.1f}%)", True)
+
+        if m_cnt >= 8:
+            wr_om = pk.get("play_wr_pct") if pk else None
+            wr_t = f" | {wr_om:.0f}%" if wr_om is not None else ""
+            if tag in ("raise2", "raise1"):
+                return (f"🔥 مرشحة Nerf ({m_cnt}/20{wr_t})", True)
+            return (f"🔥 شائعة حراً ({m_cnt}/20{wr_t})", True)
+
+        if m_cnt >= 3:
+            return (f"🌐 حُر ({m_cnt}/20)", True)
+
+        if tag in ("raise2", "raise1") and m_cnt <= 1:
+            return (f"✅ تآزر فصيلي صحي ({m_cnt}/20 حُر)", False)
+
+        if tag in ("drop", "buff") and m_cnt == 0:
+            return ("🔵 Buff مؤكد (0/20 حُر)", False)
+
+        if m_cnt > 0:
+            return (f"🌐 حُر ({m_cnt}/20)", False)
+        return ("0/20 حُر", False)
+
     def refresh(self) -> None:
+        self._om_intel = self._load_open_meta_cross_intel()
         self._meta_stats = self._compute_meta_duplicate_stats()
+        self._cost_curve_stats = self._compute_cost_curve_stats()
         self._compute_rows()
         self._apply_filter_and_fill()
         self._draw_hero_banner()
         self._draw_meta_strip()
+        self._draw_cost_curve_panel()
         self._draw_spam_chart()
         self._draw_vpm_chart()
 
@@ -785,13 +1418,17 @@ class SkillPricingAdvisorTab:
             "environment": "بيئة",
         }
 
-        # MODES 1..4: Individual Card Evaluation (Surgical Diagnostics)
-        if mode in ("all_cards", "monsters", "spells", "covenants"):
+        # MODES 1..5: Individual Card Evaluation (Surgical Diagnostics with 5-Lever Attribution + Deck-Adjusted Lift!)
+        if mode in ("all_cards", "monsters", "evolving", "spells", "covenants"):
+            lifts_map = self.store.compute_card_deck_adjusted_lifts() if hasattr(self.store, "compute_card_deck_adjusted_lifts") else {}
+            bal_ctx = build_balance_context(self.db, self.store.card_stats, sp_map)
             target_cards: List[CardDef] = []
             for c in self.db.cards.values():
                 if mode == "all_cards":
                     target_cards.append(c)
                 elif mode == "monsters" and c.type == "monster":
+                    target_cards.append(c)
+                elif mode == "evolving" and (getattr(c, "is_evolving", False) or c.id >= 1471):
                     target_cards.append(c)
                 elif mode == "spells" and c.type == "spell":
                     target_cards.append(c)
@@ -801,20 +1438,30 @@ class SkillPricingAdvisorTab:
             for c in target_cards:
                 st = self.store.card_stats.get(str(c.id), {})
                 pl = int(st.get("played", 0))
-                pw = int(st.get("played_wins", 0))
+                pw = float(st.get("played_wins", 0)) + 0.5 * float(st.get("played_draws", 0))
                 wr = (100.0 * pw / pl) if pl >= 10 else None
                 upm = pl / tot_matches if raw_tot_matches > 0 else 0.0
+                li = lifts_map.get(c.id)
+                lift_v = li[0] if li else None
+                vpm_str = f"Δ{lift_v:+.1f}%" if lift_v is not None else "--"
 
                 verdict, tag, target_elem, sug_cost, reason = recommend_card_surgical_pricing(
                     card=c,
                     st=st,
                     tot_matches=raw_tot_matches,
                     sp_map=sp_map,
+                    deck_lift=lift_v,
+                    balance_ctx=bal_ctx,
                 )
 
                 if c.type == "monster":
-                    t_badge = "مصدّة" if c.is_barrier else "وحش"
-                    imp_str = f"{c.atk} هـ / {c.deff} د"
+                    is_ev = getattr(c, "is_evolving", False) or c.id >= 1471
+                    t_badge = "متطور 🧬" if is_ev else ("مصدّة" if c.is_barrier else "وحش")
+                    if is_ev and getattr(c, "evo_stages", None):
+                        s3 = c.evo_stages[-1]
+                        imp_str = f"{c.atk}/{c.deff}→{s3['atk']}/{s3['def']}"
+                    else:
+                        imp_str = f"{c.atk} هـ / {c.deff} د"
                 elif c.type == "spell":
                     t_badge = "سحر"
                     sk = str((c.spell_ops or {}).get("kind", ""))
@@ -843,8 +1490,8 @@ class SkillPricingAdvisorTab:
                     "upm": upm,
                     "wr": wr,
                     "impact_str": imp_str,
-                    "vpm": None,
-                    "vpm_str": "--",
+                    "vpm": lift_v,
+                    "vpm_str": vpm_str,
                     "verdict": verdict,
                     "tag": tag,
                     "reason": reason,
@@ -988,6 +1635,13 @@ class SkillPricingAdvisorTab:
                 pr["live_telemetry"] = has_live_sp
                 rows.append(pr)
 
+        # Annotate every row with Smart Cross-League (Open Meta 20 + Ablation) signal
+        om_intel = getattr(self, "_om_intel", None) or {"has_om": False}
+        for r in rows:
+            sig, flagged = self._compute_cross_league_signal(r, om_intel)
+            r["om_signal"] = sig
+            r["om_flagged"] = flagged
+
         # Priority Sort: raise2 -> raise1 -> drop -> buff -> ideal -> nodata, then by WR desc
         prio = {"raise2": 0, "raise1": 1, "drop": 2, "buff": 3, "ideal": 4, "nodata": 5}
         rows.sort(key=lambda r: (prio.get(r["tag"], 9), -(r["wr"] or 0.0), -r["uses"]))
@@ -1031,8 +1685,10 @@ class SkillPricingAdvisorTab:
                 continue
             if flt == "ideal" and r["tag"] != "ideal":
                 continue
+            if flt == "om_flag" and not r.get("om_flagged"):
+                continue
             if q:
-                hay = f"{r['skill_label']} {r['reason']} {r['key']} {r.get('target', '')}".casefold()
+                hay = f"{r['skill_label']} {r['reason']} {r['key']} {r.get('target', '')} {r.get('om_signal', '')}".casefold()
                 if q not in hay:
                     continue
             out.append(r)
@@ -1052,6 +1708,7 @@ class SkillPricingAdvisorTab:
                 iid=str(idx - 1),
                 values=(
                     rtl(r["reason"]),
+                    rtl(r.get("om_signal", "--")),
                     rtl(r["verdict"]),
                     rtl(r.get("target", "متوازن")),
                     rtl(r["vpm_str"]),
@@ -1133,22 +1790,30 @@ class SkillPricingAdvisorTab:
         cv.create_rectangle(bx1, 8, bx2, h - 8, fill="#141A24", outline=sc_col, width=2)
         cv.create_text((bx1 + bx2) / 2, 26, text=rtl("عدالة تسعير المانا"), fill=FG_MUTED, font=(FONT_UI, 9, "bold"))
         cv.create_text((bx1 + bx2) / 2, 62, text=f"{sc} / 100" if has_data else "--", fill=sc_col, font=(FONT_UI, 20, "bold"))
+        n_mon = sum(1 for c in self.db.cards.values() if c.type == "monster")
+        n_evo = sum(1 for c in self.db.cards.values() if getattr(c, "is_evolving", False) or c.id >= 1471)
         mode_lbl = {
-            "all_cards": "1,470 بطاقة شاملة",
-            "monsters": "1,000 وحش ومصدّة",
-            "spells": "300 بطاقة سحر",
+            "all_cards": f"{self.db.num_cards:,} بطاقة شاملة",
+            "monsters": f"{n_mon:,} وحش ومصدّة",
+            "evolving": f"{n_evo} وحش متطور 🧬",
+            "spells": f"{len(self.db.spells)} بطاقة سحر",
             "covenants": "160 عهد وقائد",
             "skill_tier": "مهارات الوحوش × التكلفة",
         }.get(m.get("mode", "all_cards"), "")
         cv.create_text((bx1 + bx2) / 2, h - 18, text=rtl(mode_lbl), fill=FG_TEXT, font=(FONT_UI, 8))
 
         if m.get("has_live_sp"):
-            src_txt = f"🟢 قياس مباشر جراحي لكل بطاقة ومهارة (من {m.get('tot_matches', 0):,} مباراة — التقييم دقيق 100%)"
+            src_txt = f"🟢 قياس مباشر جراحي لكل بطاقة ومهارة (من {m.get('tot_matches', 0):,} مباراة)"
             src_col = "#4ADE80"
         else:
-            src_txt = f"🟡 وضع التقدير الأولي من {m.get('tot_matches', 0):,} مباراة مسجلة — يبدأ التحديث الجراحي فور بدء التدريب"
+            src_txt = f"🟡 وضع التقدير الأولي من {m.get('tot_matches', 0):,} مباراة مسجلة"
             src_col = COL_GOLD
-        cv.create_text(bx1 - 14, 18, text=rtl(src_txt), fill=src_col, font=(FONT_UI, 8, "bold"), anchor="e")
+        om_i = getattr(self, "_om_intel", None) or {}
+        if om_i.get("has_om"):
+            om_txt = f"  •  🌐 دمج ذكي مع الدوري الحر (جيل {om_i.get('generation', 0)} | Ablation: {om_i.get('ablation_count', 0)} | مكسور مؤكد: {om_i.get('broken_count', 0)})"
+        else:
+            om_txt = "  •  ⏳ بانتظار بيانات الدوري الحر (20)"
+        cv.create_text(bx1 - 14, 18, text=rtl(src_txt + om_txt), fill=src_col, font=(FONT_UI, 8, "bold"), anchor="e")
 
         kpis = [
             ("🔴 ارفع (+2 مانا)", m.get("raise2", 0), COL_RED),
@@ -1234,7 +1899,9 @@ class SkillPricingAdvisorTab:
         h = max(210, cv.winfo_height())
         valid_wr = [r for r in self._all_rows if r.get("wr") is not None and r["uses"] >= 15]
         if not valid_wr:
-            cv.create_text(w / 2, h / 2, text=rtl("بانتظار بيانات تدريب كافية للرسم البياني..."), fill=FG_MUTED, font=(FONT_UI, 9))
+            valid_wr = [r for r in self._all_rows if r.get("wr") is not None and r["uses"] >= 10]
+        if not valid_wr:
+            cv.create_text(w / 2, h / 2, text=rtl("بانتظار وصول بطاقات لـ 10+ مرات لعب لرسم المنحنى..."), fill=FG_MUTED, font=(FONT_UI, 9))
             return
 
         valid_wr.sort(key=lambda r: r["wr"], reverse=True)

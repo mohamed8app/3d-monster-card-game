@@ -40,21 +40,78 @@ namespace MonsterCardGame.Editor
             }
         }
 
+        public static void ApplyDeckOfVeilsBranding()
+        {
+            PlayerSettings.productName = "Deck of Veils";
+
+            string iconPath = "Assets/Resources/UI/deck_of_veils_icon.png";
+            string emblemPath = "Assets/Resources/UI/deck_of_veils_emblem.png";
+
+            // Ensure emblem is imported as Sprite so Unity Splash Screen accepts it
+            var emblemImporter = AssetImporter.GetAtPath(emblemPath) as TextureImporter;
+            if (emblemImporter != null && emblemImporter.textureType != TextureImporterType.Sprite)
+            {
+                emblemImporter.textureType = TextureImporterType.Sprite;
+                emblemImporter.alphaIsTransparency = true;
+                emblemImporter.mipmapEnabled = false;
+                emblemImporter.SaveAndReimport();
+            }
+
+            var iconTex = AssetDatabase.LoadAssetAtPath<Texture2D>(iconPath);
+            if (iconTex != null)
+            {
+                PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new Texture2D[] { iconTex }, IconKind.Any);
+                int[] winSizes = PlayerSettings.GetIconSizes(NamedBuildTarget.Standalone, IconKind.Application);
+                if (winSizes != null && winSizes.Length > 0)
+                {
+                    var winIcons = new Texture2D[winSizes.Length];
+                    for (int i = 0; i < winIcons.Length; i++) winIcons[i] = iconTex;
+                    PlayerSettings.SetIcons(NamedBuildTarget.Standalone, winIcons, IconKind.Application);
+                }
+                int[] andSizes = PlayerSettings.GetIconSizes(NamedBuildTarget.Android, IconKind.Application);
+                if (andSizes != null && andSizes.Length > 0)
+                {
+                    var andIcons = new Texture2D[andSizes.Length];
+                    for (int i = 0; i < andIcons.Length; i++) andIcons[i] = iconTex;
+                    PlayerSettings.SetIcons(NamedBuildTarget.Android, andIcons, IconKind.Application);
+                }
+                Debug.Log("✅ [Branding] Set Deck of Veils App Icon for Windows (.exe) & Android (.apk).");
+            }
+
+            var emblemSprite = AssetDatabase.LoadAssetAtPath<Sprite>(emblemPath);
+            if (emblemSprite != null)
+            {
+                PlayerSettings.SplashScreen.show = true;
+                PlayerSettings.SplashScreen.showUnityLogo = false;
+                PlayerSettings.SplashScreen.backgroundColor = new Color(0.025f, 0.02f, 0.035f, 1f);
+                PlayerSettings.SplashScreen.animationMode = PlayerSettings.SplashScreen.AnimationMode.Dolly;
+                PlayerSettings.SplashScreen.drawMode = PlayerSettings.SplashScreen.DrawMode.AllSequential;
+                PlayerSettings.SplashScreen.logos = new PlayerSettings.SplashScreenLogo[]
+                {
+                    PlayerSettings.SplashScreenLogo.Create(2.4f, emblemSprite)
+                };
+                Debug.Log("✅ [Branding] Configured Deck of Veils Splash Screen Logo.");
+            }
+
+            AssetDatabase.SaveAssets();
+        }
+
         [MenuItem("Monster Game/📦 Build Windows Game .EXE")]
         public static void BuildWindowsExe()
         {
-            Debug.Log("🚀 Building Windows Executable (MonsterCardGame.exe)...");
+            Debug.Log("🚀 Building Windows Executable (DeckOfVeils.exe)...");
 
+            ApplyDeckOfVeilsBranding();
             BuildScene();
 
             string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
-            string buildFolder = Path.Combine(projectRoot, "Game_Windows_Exe");
+            string buildFolder = Path.Combine(projectRoot, "Builds", "Game_Windows_Exe");
             if (!Directory.Exists(buildFolder))
             {
                 Directory.CreateDirectory(buildFolder);
             }
 
-            string exePath = buildFolder + "/MonsterCardGame.exe";
+            string exePath = buildFolder + "/DeckOfVeils.exe";
             string[] scenes = new string[] { "Assets/Scenes/MainBattleScene.unity" };
 
             BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions();
@@ -80,16 +137,17 @@ namespace MonsterCardGame.Editor
         public static void BuildCompressedAndroidApk()
         {
             Debug.Log("🚀 Preparing maximum-compression Android APK build...");
+            ApplyDeckOfVeilsBranding();
 
             string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
             string saFullPath = Path.Combine(Application.dataPath, "StreamingAssets");
             string saBackupPath = Path.Combine(projectRoot, "_AndroidBackup_StreamingAssets");
-            string compressedVideosDir = Path.Combine(projectRoot, "_AndroidBuildCache", "Videos");
+            string compressedVideosDir = Path.Combine(projectRoot, "Builds", "_AndroidBuildCache", "Videos");
             string tempResEnv = Path.Combine(Application.dataPath, "Resources", "Environments");
             string tempResCardsArt = Path.Combine(Application.dataPath, "Resources", "CardsArt");
-            string apkFolder = Path.Combine(projectRoot, "Game_Android_Apk");
+            string apkFolder = Path.Combine(projectRoot, "Builds", "Game_Android_Apk");
             if (!Directory.Exists(apkFolder)) Directory.CreateDirectory(apkFolder);
-            string apkPath = Path.Combine(apkFolder, "MonsterCardGame.apk");
+            string apkPath = Path.Combine(apkFolder, "DeckOfVeils.apk");
 
             bool movedStreamingAssets = false;
 

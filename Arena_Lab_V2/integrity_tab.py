@@ -68,7 +68,7 @@ def run_full_integrity_audit(
 
     t_start = time.time()
     project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-    saved_dir = saved_models_dir or os.path.abspath(os.path.join(logs_dir, "..", "saved_models"))
+    saved_dir = saved_models_dir or os.path.abspath(os.path.join(logs_dir, "..", "saved_models_v3_decks"))
     unity_json = os.path.join(project_root, "UnityGame", "Assets", "Resources", "cards_10000.json")
 
     # 1. Python <-> Unity Card DB Sync (all cards)
@@ -142,14 +142,14 @@ def run_full_integrity_audit(
             if free10_sets[f_keys[i]] & free10_sets[f_keys[j]]:
                 free10_overlaps += 1
 
-    # Build Fuzz Decks covering EVERY SINGLE ONE of the 1,470 cards!
+    # Build 40-card Fuzz Decks covering EVERY SINGLE ONE of all 1,500 cards (incl. Evolving 30)!
     rng = random.Random(20261212)
     all_ids = list(range(1, db.num_cards + 1))
     rng.shuffle(all_ids)
     fuzz_decks: List[List[int]] = []
-    for start in range(0, len(all_ids), 50):
-        chunk = all_ids[start : start + 50]
-        while len(chunk) < 50:
+    for start in range(0, len(all_ids), DECK_SIZE):
+        chunk = all_ids[start : start + DECK_SIZE]
+        while len(chunk) < DECK_SIZE:
             chunk.append(rng.choice(all_ids))
         fuzz_decks.append(chunk)
 
@@ -168,10 +168,10 @@ def run_full_integrity_audit(
             eng.reset(d0, d1, seed=seed_i)
             st_c = 0
             while not eng.done and st_c < 700:
-                m = eng.get_legal_mask(eng.active)
+                m = eng.get_legal_mask_v3(eng.active)
                 leg = np.flatnonzero(m)
                 act = int(leg[(st_c * 13 + eng.turn * 5) % len(leg)])
-                eng.step(act)
+                eng.step_v3(act)
                 st_c += 1
             res = eng.get_result()
             snaps.append((
@@ -182,9 +182,9 @@ def run_full_integrity_audit(
         if snaps[0] == snaps[1]:
             det_passed += 1
 
-    # 5..9 & 12..13: 150 Fuzz Stress Matches auditing ALL invariants step-by-step
+    # 5..9 & 12..13: 150 V3 123-Action Fuzz Stress Matches auditing ALL invariants step-by-step
     if progress_cb:
-        progress_cb(f"3/5 تشغيل اختبار الضغط الفوضوي ({n_fuzz} مباراة Fuzz على كل الـ 1,470 بطاقة)...")
+        progress_cb(f"3/5 تشغيل اختبار الضغط الفوضوي V3 ({n_fuzz} مباراة Fuzz على كل الـ {db.num_cards:,} بطاقة)...")
     crashes = 0
     stalls = 0
     nan_obs_errs = 0
@@ -204,7 +204,7 @@ def run_full_integrity_audit(
             steps = 0
             while not eng.done and steps < 1600:
                 s = eng.active
-                mask = eng.get_legal_mask(s)
+                mask = eng.get_legal_mask_v3(s)
                 if (not bool(mask[0])) or int(mask.sum()) < 1:
                     nan_obs_errs += 1
                 if steps % 3 == 0:
@@ -218,7 +218,7 @@ def run_full_integrity_audit(
                     act = int(rng.choice(non_pass))
                 else:
                     act = int(rng.choice(leg))
-                eng.step(act)
+                eng.step_v3(act)
                 steps += 1
                 total_steps_checked += 1
 
@@ -273,7 +273,7 @@ def run_full_integrity_audit(
             if c.type == "monster" and not c.is_barrier and len(c.actives) >= 2
             and all(op.get("kind") not in ("double_skill_1t", "devour_3", "recall_ally") for op in c.actives[:2])
         )
-        base_d = [dual_c.id] * 2 + [db.monsters[0]] * 48
+        base_d = [dual_c.id] * 2 + [db.monsters[0]] * (DECK_SIZE - 2)
         eng.reset(base_d, base_d, seed=7771)
         s = eng.active
         p = eng.players[s]
@@ -503,7 +503,6 @@ class SimulationIntegrityTab:
         self._inner_win = self.scroll_canvas.create_window((0, 0), window=self.inner, anchor="nw")
         self.inner.bind("<Configure>", lambda _e: self.scroll_canvas.configure(scrollregion=self.scroll_canvas.bbox("all")))
         self.scroll_canvas.bind("<Configure>", lambda e: self.scroll_canvas.itemconfigure(self._inner_win, width=max(400, e.width)))
-        self.scroll_canvas.bind_all("<MouseWheel>", self._on_mousewheel)
 
         # Hero Score Banner
         hero = tk.Frame(self.inner, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1, padx=14, pady=10)

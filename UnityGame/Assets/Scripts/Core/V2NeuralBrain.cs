@@ -114,6 +114,15 @@ namespace MonsterCardGame.Core
             foreach (var dir in candidates)
             {
                 if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) continue;
+                string v3DecksDir = Path.Combine(dir, "saved_models_v3_decks");
+                if (Directory.Exists(v3DecksDir) &&
+                    (File.Exists(Path.Combine(v3DecksDir, "style_sparta", "settled_deck.json")) ||
+                     File.Exists(Path.Combine(v3DecksDir, "free_01", "settled_deck.json"))))
+                {
+                    cachedLiveArenaDir = dir;
+                    Debug.Log($"🔗 Live Arena Lab V3 Directory Linked: {cachedLiveArenaDir}");
+                    return cachedLiveArenaDir;
+                }
                 string savedDir = Path.Combine(dir, "saved_models");
                 if (Directory.Exists(savedDir) &&
                     File.Exists(Path.Combine(savedDir, "free_01", "brain_unity.bytes")))
@@ -485,15 +494,15 @@ namespace MonsterCardGame.Core
 
         internal static bool UnitIsMultiStrikeOrAllAttack(CardData data, bool doubleStrike, bool isAllAttack, int silencedTurns)
         {
-            return doubleStrike || isAllAttack || HasAnyPassiveKind(data, silencedTurns, "double_strike", "all_attack");
+            return doubleStrike || isAllAttack || HasAnyPassiveKind(data, silencedTurns, "double_strike", "all_attack", "strike_lane_and_commander", "all_board_and_commander");
         }
 
         internal static bool UnitIsDefenseOrImmune(CardData data, int silencedTurns)
         {
             return HasAnyPassiveKind(data, silencedTurns,
                 "reflect", "reflect_flat", "reflect_pct", "taunt_reflect_pct",
-                "evasion", "taunt_evasion", "spell_immune", "status_immune",
-                "rooted_immune_regen", "undying_1def", "undying_once");
+                "evasion", "taunt_evasion", "spell_immune", "ability_immune", "spell_intercept",
+                "status_immune", "rooted_immune_regen", "undying_1def", "undying_once");
         }
 
         internal static bool UnitIsEngineOrAura(CardData data, int silencedTurns)
@@ -502,7 +511,11 @@ namespace MonsterCardGame.Core
                 "turn_heal_aura", "turn_heal_def", "turn_heal_hp", "cleanse_heal_aura", "cleanse_aura",
                 "spell_power_aura", "spell_ping", "skill_conduit", "cost_discount",
                 "on_spell_grow", "on_spell_buff", "on_skill_grow", "on_death_grow", "death_growth",
-                "on_death_dmg", "aura_weaken_opp", "hydra_split", "ascend", "grave_scaling", "pack_aura");
+                "on_death_dmg", "aura_weaken_opp", "hydra_split", "ascend", "grave_scaling", "pack_aura",
+                "on_summon_ping_leader", "on_elem_summon_ping_leader", "on_tribe_summon_ping_leader",
+                "on_elem_summon_ping_opp", "on_tribe_summon_ping_opp",
+                "on_elem_ability_ping_leader", "on_tribe_ability_ping_leader",
+                "aura_tribe_atk_pct", "aura_elem_atk_pct", "aura_adj_atk");
         }
 
         internal static bool UnitIsLeechOrOnHitDot(CardData data, int silencedTurns)
@@ -868,12 +881,12 @@ namespace MonsterCardGame.Core
                             }
                             else if (ak == "absorb_ally_atk")
                             {
-                                ok = !m.IsBarrier && !m.IsAllAttack && HasOtherAlly(p, sl, nonBarrierOnly: true, requirePositiveAtk: true);
+                                ok = !m.IsBarrier && !m.IsAtkLocked && HasOtherAlly(p, sl, nonBarrierOnly: true, requirePositiveAtk: true);
                             }
                             else if (ak == "def_to_atk")
                             {
                                 int req = v2op.v1 > 0 ? v2op.v1 : 4;
-                                ok = !m.IsBarrier && !m.IsAllAttack && m.currentDef > req + 1 && m.bonusAtk < MonsterInstance.MaxPermBonusAtk;
+                                ok = !m.IsBarrier && !m.IsAtkLocked && m.currentDef > req + 1 && m.bonusAtk < MonsterInstance.MaxPermBonusAtk;
                             }
                             else if (ak == "flip_enemy_stats")
                             {

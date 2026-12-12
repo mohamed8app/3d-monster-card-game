@@ -14,7 +14,7 @@ echo  - 123 Explicit-Target Actions ^| Smoothed PFSP ^| Auto-Resume
 echo  - 400-Pair Promotion Gate ^| 6-Tier Ladder (incl. Apex Mythic 85%%+)
 echo ========================================================================
 echo.
-"%PY_EXE%" -u "%cd%\trainer\master_trainer_v3.py" --cycles 150 --games-per-cycle 128 --promo-pairs 400 --continue-after-graduation
+"%PY_EXE%" -u "%cd%\trainer\master_trainer_v3.py" --cycles 150 --games-per-cycle 128 --promo-pairs 400 --continue-after-graduation --no-apex-stop
 set "ERR=%errorlevel%"
 popd
 if not "%ERR%"=="0" pause

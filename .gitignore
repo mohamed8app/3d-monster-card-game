@@ -1,5 +1,5 @@
 # ==============================================================================
-# Unity Engine & Build Outputs / Caches
+# Unity Engine & Build Outputs / Caches (LOCAL ONLY)
 # ==============================================================================
 [Ll]ibrary/
 [Tt]emp/
@@ -15,7 +15,11 @@ UnityGame/.utmp/
 /[Aa]ssets/AssetStoreTools*
 UnityGame/[Aa]ssets/AssetStoreTools*
 
-# Standalone Windows & Android Builds / Caches
+# Heavy Media Assets (4.6 GB+ Card Art, Videos, Audio — Backup on Drive, NOT GitHub)
+UnityGame/Assets/StreamingAssets/
+
+# Standalone Windows & Android Builds / Caches (LOCAL ONLY)
+Builds/
 Game_Windows_Exe/
 Game_Android_Apk/
 _AndroidBuildCache/
@@ -32,6 +36,7 @@ _AndroidBuildCache/
 *.csproj
 *.slnx
 *.sln
+*.iml
 *.user
 *.suo
 *.userprefs
@@ -42,7 +47,7 @@ _AndroidBuildCache/
 *.opendb
 
 # ==============================================================================
-# Python & Arena_Lab_V2 (Training Models, Checkpoints, Logs & Local Links)
+# Python & Arena_Lab_V2 (Training Models, Checkpoints, Logs & Local Caches)
 # ==============================================================================
 __pycache__/
 *.py[cod]
@@ -55,8 +60,16 @@ venv/
 ENV/
 
 Arena_Lab_V2/saved_models/
+Arena_Lab_V2/saved_models_open_meta/
+Arena_Lab_V2/benchmarks/
 Arena_Lab_V2/logs/
-Arena_Lab_V2/benchmarks/anchors/*/brain.pt
+Arena_Lab_V2/logs_v3/
+Arena_Lab_V2/logs_v3_dev/
+Arena_Lab_V2/logs_v3_candidates/
+Arena_Lab_V2/logs_open_meta/
+Arena_Lab_V2/logs_open_meta_league/
+Arena_Lab_V2/_backups/
+Arena_Lab_V2/_old_logs_trash/
 *.pt
 *.pth
 *.bak
@@ -65,9 +78,10 @@ Arena_Lab_V2/benchmarks/anchors/*/brain.pt
 *.lnk
 
 # ==============================================================================
-# OS, Drafts & Archives / Vaults
+# OS, Folder Icons & Archives (LOCAL ONLY)
 # ==============================================================================
 Thumbs.db
+desktop.ini
 Desktop.ini
 .DS_Store
 ~$*
@@ -75,4 +89,3 @@ _Project_Archive_And_Offline_Tools/
 _Isolated_Cards_Art_Vault/
 Docs/VFX_Drafts/
 Spell_VFX_Demo/
-مجلد صور البطاقات/

@@ -71,23 +71,30 @@ def run_skill_audit(
     rng = random.Random(seed)
     eng = BattleEngine(db)
 
-    # 1. Trained AI vs Random Legal Player
+    # 1. Trained V3/V4 Pilot vs Random Legal Player (123-action V3 space)
     rand_wins = 0
     for i in range(n_rand):
         m0, m1 = rng.sample(mids, 2)
         eng.reset(decks[m0], decks[m1], seed=seed + 100 + i)
         ai_side = i % 2
         ai_brain = agents[m0 if ai_side == 0 else m1]
+        is_v3 = hasattr(ai_brain, "select_action_v3")
         steps = 0
         while not eng.done and steps < 800:
             s = eng.active
-            mask = eng.get_legal_mask(s)
+            mask = eng.get_legal_mask_v3(s) if is_v3 else eng.get_legal_mask(s)
             if s == ai_side:
-                act, _, _ = ai_brain.select_action(eng.get_obs(s), mask, deterministic=True)
+                if is_v3:
+                    act = ai_brain.select_action_v3(eng, s, mask)
+                else:
+                    act, _, _ = ai_brain.select_action(eng.get_obs(s), mask, deterministic=True)
             else:
                 legal_ids = np.flatnonzero(mask)
                 act = int(rng.choice(legal_ids))
-            eng.step(act)
+            if is_v3:
+                eng.step_v3(act)
+            else:
+                eng.step(act)
             steps += 1
         if eng.winner == ai_side:
             rand_wins += 1
@@ -102,52 +109,67 @@ def run_skill_audit(
         eng.reset(decks[m0], decks[m1], seed=seed + 500 + i)
         opt_side = i % 2
         pair = [agents[m0], agents[m1]]
+        is_v3 = hasattr(pair[0], "select_action_v3")
         cf_done_match = 0
         steps = 0
         while not eng.done and steps < 800:
             s = eng.active
-            mask = eng.get_legal_mask(s)
-            obs = eng.get_obs(s)
+            mask = eng.get_legal_mask_v3(s) if is_v3 else eng.get_legal_mask(s)
             legal_ids = np.flatnonzero(mask)
             n_leg = len(legal_ids)
 
             if s == opt_side:
-                # Sample Policy Entropy & 1-Step Value Regret cleanly with torch.no_grad()
-                if n_leg >= 3 and (steps % 4 == 0):
-                    with torch.no_grad():
-                        obs_t = torch.from_numpy(obs).unsqueeze(0)
-                        logits, _ = pair[s].fighter(obs_t)
-                        l_sub = logits[0, legal_ids]
+                if is_v3 and hasattr(pair[s], "model") and n_leg >= 3 and (steps % 4 == 0):
+                    from engine.state_encoder_v3 import encode_state_v3
+                    with torch.inference_mode():
+                        obs_v3 = encode_state_v3(eng, s, db)
+                        m_obj = pair[s].model
+                        dev = m_obj.cls_token.device
+                        out = m_obj.forward(
+                            token_card_ids=torch.from_numpy(obs_v3["token_card_ids"]).unsqueeze(0).to(dev),
+                            token_live_feats=torch.from_numpy(obs_v3["token_live_feats"]).unsqueeze(0).to(dev),
+                            token_mask=torch.from_numpy(obs_v3["token_mask"]).unsqueeze(0).to(dev),
+                            global_feats=torch.from_numpy(obs_v3["global_feats"]).unsqueeze(0).to(dev),
+                            hand_target_side=torch.from_numpy(obs_v3["hand_target_side"]).unsqueeze(0).to(dev),
+                            skill_target_side=torch.from_numpy(obs_v3["skill_target_side"]).unsqueeze(0).to(dev),
+                            legal_mask=torch.from_numpy(mask.astype(np.bool_)).unsqueeze(0).to(dev),
+                            use_cache=True,
+                        )
+                        l_sub = out["logits"][0, legal_ids]
                         probs = torch.softmax(l_sub, dim=0).cpu().numpy()
                         ent = float(-np.sum(probs * np.log(np.clip(probs, 1e-9, 1.0))))
                         ent_samples.append(100.0 * ent / math.log(n_leg))
-
                         best_act = int(legal_ids[int(np.argmax(probs))])
-                        # 2 counterfactual regret checks per match (mid-game turns >= 3)
                         if cf_done_match < 2 and eng.turn >= 3 and n_leg >= 4:
                             others = [int(a) for a in legal_ids if int(a) != best_act]
                             alt_act = rng.choice(others)
-                            e_best = copy.deepcopy(eng)
-                            e_best.step(best_act)
-                            e_alt = copy.deepcopy(eng)
-                            e_alt.step(alt_act)
-                            _, vb = pair[s].fighter(torch.from_numpy(e_best.get_obs(s)).unsqueeze(0))
-                            _, va = pair[s].fighter(torch.from_numpy(e_alt.get_obs(s)).unsqueeze(0))
-                            # Map value [-1, +1] to win-prob [0%, 100%] via tanh scaling
-                            pb = 50.0 * (math.tanh(float(vb.item())) + 1.0)
-                            pa = 50.0 * (math.tanh(float(va.item())) + 1.0)
+                            e_best = copy.deepcopy(eng); e_best.step_v3(best_act)
+                            e_alt = copy.deepcopy(eng); e_alt.step_v3(alt_act)
+                            ob_b = encode_state_v3(e_best, s, db)
+                            ob_a = encode_state_v3(e_alt, s, db)
+                            _, _, vb = m_obj.select_action_from_obs(ob_b, e_best.get_legal_mask_v3(s), deterministic=True, device=dev)
+                            _, _, va = m_obj.select_action_from_obs(ob_a, e_alt.get_legal_mask_v3(s), deterministic=True, device=dev)
+                            pb = 50.0 * (math.tanh(float(vb)) + 1.0)
+                            pa = 50.0 * (math.tanh(float(va)) + 1.0)
                             regret_samples.append(abs(pb - pa))
                             cf_done_match += 1
                     act = best_act
+                elif is_v3:
+                    act = pair[s].select_action_v3(eng, s, mask)
                 else:
-                    act, _, _ = pair[s].select_action(obs, mask, deterministic=True)
+                    act, _, _ = pair[s].select_action(eng.get_obs(s), mask, deterministic=True)
             else:
                 if n_leg > 1 and rng.random() < 0.35:
                     act = int(rng.choice(legal_ids))
+                elif is_v3:
+                    act = pair[s].select_action_v3(eng, s, mask)
                 else:
-                    act, _, _ = pair[s].select_action(obs, mask, deterministic=False)
+                    act, _, _ = pair[s].select_action(eng.get_obs(s), mask, deterministic=False)
 
-            eng.step(act)
+            if is_v3:
+                eng.step_v3(act)
+            else:
+                eng.step(act)
             steps += 1
         if eng.winner == opt_side:
             noisy_wins += 1
@@ -215,7 +237,6 @@ class StrategicIntelligenceTab:
         self._inner_win = self.scroll_canvas.create_window((0, 0), window=self.inner, anchor="nw")
         self.inner.bind("<Configure>", lambda _e: self.scroll_canvas.configure(scrollregion=self.scroll_canvas.bbox("all")))
         self.scroll_canvas.bind("<Configure>", lambda e: self.scroll_canvas.itemconfigure(self._inner_win, width=max(400, e.width)))
-        self.scroll_canvas.bind_all("<MouseWheel>", self._on_mousewheel)
 
         # Hero Score Banner
         hero = tk.Frame(self.inner, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1, padx=14, pady=10)
@@ -657,24 +678,20 @@ class StrategicIntelligenceTab:
 
     def _run_probe_worker(self) -> None:
         try:
-            from engine.ai_brain import ModelBrain
             from engine.battle_engine import BattleEngine
+            from engine.v3_probe_runner import load_v3_probe_decks, load_v3_probe_pilot, run_v3_probe_match
 
             candidates = [f"free_{i:02d}" for i in range(1, 11)] + ["style_alpha", "style_bastion", "style_pyro", "style_arcane"]
-            agents, decks = {}, {}
-            saved_dir = os.path.abspath(os.path.join(self.store.logs_dir, "..", "saved_models"))
-            for mid in candidates:
-                dp = os.path.join(saved_dir, mid, "settled_deck.json")
-                if os.path.isfile(dp):
-                    with open(dp, "r", encoding="utf-8") as f:
-                        sd_raw = json.load(f)
-                        cids = sd_raw.get("deck_40_ids") or sd_raw.get("deck_ids") or sd_raw.get("deck_50_ids") or []
-                    if len(cids) == 40:
-                        decks[mid] = [int(x) for x in cids]
-                        agents[mid] = ModelBrain.load_or_create(mid, self.db, use_warm_start=False)
+            decks = load_v3_probe_decks(self.store, candidates)
+            if len(decks) < 2:
+                decks = load_v3_probe_decks(self.store)
+            mids = list(decks.keys())
+            if len(mids) < 2:
+                raise RuntimeError("تحتاج نموذجين مدرّبين على الأقل.")
 
-            mids = list(agents.keys())
             fresh_db = CardDB()
+            pilot, _ = load_v3_probe_pilot(fresh_db, self.store, deterministic=True)
+            agents = {mid: pilot for mid in mids}
             eng = BattleEngine(fresh_db)
             rng = random.Random(int(time.time()) & 0xFFFF)
 
@@ -682,15 +699,8 @@ class StrategicIntelligenceTab:
             n_matches = 80
             for i in range(n_matches):
                 m0, m1 = rng.sample(mids, 2)
-                eng.reset(decks[m0], decks[m1], seed=rng.randrange(1, 10_000_000))
-                pair = [agents[m0], agents[m1]]
-                steps = 0
-                while not eng.done and steps < 800:
-                    s = eng.active
-                    act, _, _ = pair[s].select_action(eng.get_obs(s), eng.get_legal_mask(s), deterministic=False)
-                    eng.step(act)
-                    steps += 1
-                GamePaceTab.accumulate_probe_result(ex, eng.get_result())
+                res = run_v3_probe_match(eng, decks[m0], decks[m1], pilot, pilot, rng.randrange(1, 10_000_000))
+                GamePaceTab.accumulate_probe_result(ex, res)
                 if (i + 1) % 20 == 0:
                     self.parent.after(0, lambda k=i + 1: self.probe_status_var.set(rtl(f"المباريات الحية: {k}/{n_matches}...")))
 

@@ -71,7 +71,7 @@ def _make_unit(db, cid: int, owner: int, slot: int) -> MonsterUnit:
 
 def test_1_lossless_roundtrip_and_param_mask(catalog: CardCatalogEncoderV3, model: MasterFighterV3) -> None:
     passed, total, errs = catalog.verify_lossless_roundtrip()
-    assert passed == total == 1470, f"Round-trip failed: {passed}/{total} errors={errs[:5]}"
+    assert passed == total == 1500, f"Round-trip failed: {passed}/{total} errors={errs[:5]}"
 
     # Explicitly test Parameter_Mask: v1=0 (present, mask=1) vs v1 absent (mask=0)
     model.eval()

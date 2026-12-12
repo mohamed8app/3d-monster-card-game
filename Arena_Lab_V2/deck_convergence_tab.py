@@ -213,6 +213,7 @@ class DeckConvergenceTab:
             self.tree.heading(c, text=rtl(h), command=lambda col_k=c: self._sort_by(col_k))
             self.tree.column(c, width=w, anchor="e" if c in ("model", "status") else "center")
         self.tree.tag_configure("settled", foreground="#4ADE80")
+        self.tree.tag_configure("weak_cap", foreground="#F87171")
         self.tree.tag_configure("near", foreground="#38BDF8")
         self.tree.tag_configure("evolving", foreground="#FBBF24")
         self.tree.tag_configure("pending", foreground="#94A6C0")
@@ -270,11 +271,16 @@ class DeckConvergenceTab:
         decks_dir = os.path.join(lab_root, "saved_models_v3_decks")
         live = _read_json_safe(os.path.join(lab_root, "logs", "v3_deck_league", "live_progress.json")) or {}
         rep = _read_json_safe(os.path.join(lab_root, "logs", "v3_deck_league", "balance_report_v3.json")) or {}
+        frozen_meta = _read_json_safe(os.path.join(lab_root, "benchmarks", "master_fighter_v3_frozen", "master_frozen_meta.json")) or {}
+        active_sha = str(rep.get("master_ram_sha256") or frozen_meta.get("ram_sha256") or "").strip()
+        cur_gen = int(rep.get("generation", live.get("generation", 0)))
 
         rows: List[Dict[str, Any]] = []
         self._deck_cards_cache.clear()
         saved_count = 0
         settled_count = 0
+        weak_cap_count = 0
+        stale_old_run_count = 0
         streak_sum = 0
 
         cat_tot: Dict[str, int] = {}
@@ -289,36 +295,70 @@ class DeckConvergenceTab:
             dp = os.path.join(decks_dir, mid, "settled_deck.json")
             data = _read_json_safe(dp)
             if data:
-                saved_count += 1
-                met = data.get("metrics") or {}
-                dec = met.get("decision") or {}
-                is_set = bool(data.get("settled", met.get("settled", False)))
-                streak = int(met.get("stale_rounds", PATIENCE_TARGET if is_set else 0))
+                deck_sha = str(data.get("master_ram_sha256", "")).strip()
                 gen = int(data.get("generation", 0))
-                wr = float(met.get("mean_wr_pct", 0.0))
-                worst = float(met.get("worst_matchup_pct", 0.0))
-                style = float(met.get("style_mastery_pct", 0.0))
-                delta = float(dec.get("wr_delta_pct", 0.0))
-                acc = bool(met.get("accepted", False))
-                cards = extract_settled_deck_ids(data)
-                if cards:
-                    self._deck_cards_cache[mid] = cards
-                if is_set:
-                    settled_count += 1
-                    cat_set[cat] = cat_set.get(cat, 0) + 1
-                streak_sum += min(PATIENCE_TARGET, streak)
-                if is_set:
-                    status_txt = "🔒 مستقر نهائياً"
-                    swap_txt = "ثابت (مثالي)"
-                    tag = "settled"
-                elif streak >= 2:
-                    status_txt = f"⏳ قريب ({streak}/{PATIENCE_TARGET})"
-                    swap_txt = "تم التبديل (+)" if acc else "مرفوض"
-                    tag = "near"
+                # Reject stale decks from a previous Frozen Master SHA or a future gen > current fresh run gen!
+                is_stale_run = (
+                    (bool(active_sha) and bool(deck_sha) and deck_sha != active_sha)
+                    or (cur_gen > 0 and gen > cur_gen + 1)
+                )
+                if is_stale_run:
+                    stale_old_run_count += 1
+                    is_set = False
+                    streak = 0
+                    wr = 0.0
+                    worst = 0.0
+                    style = 0.0
+                    delta = 0.0
+                    status_txt = "⏳ من تشغيل قديم (ينتظر التحديث)"
+                    swap_txt = "--"
+                    tag = "pending"
+                    gen = 0
                 else:
-                    status_txt = "🔄 قيد التطوير"
-                    swap_txt = "تم التبديل (+)" if acc else "مرفوض"
-                    tag = "evolving"
+                    saved_count += 1
+                    met = data.get("metrics") or {}
+                    dec = met.get("decision") or {}
+                    raw_set = bool(data.get("settled", met.get("settled", False)))
+                    streak = int(met.get("stale_rounds", PATIENCE_TARGET if raw_set else 0))
+                    wr = float(met.get("mean_wr_pct", 0.0))
+                    worst = float(met.get("worst_matchup_pct", 0.0))
+                    style = float(met.get("style_mastery_pct", 0.0))
+                    delta = float(dec.get("wr_delta_pct", 0.0))
+                    acc = bool(met.get("accepted", False))
+                    cards = extract_settled_deck_ids(data)
+                    if cards:
+                        self._deck_cards_cache[mid] = cards
+                    pat_lim = 8 if wr < 40.0 else PATIENCE_TARGET
+                    streak_sum += min(pat_lim, streak)
+                    # Only genuinely competitive decks (WR >= 40% & Gen >= 3) count as true Ideal Settled!
+                    if raw_set and wr < 40.0:
+                        is_set = False
+                        weak_cap_count += 1
+                        status_txt = "⚠️ سقف ضعيف (<40% — يحتاج Buff)"
+                        swap_txt = "حدّ الفئة"
+                        tag = "weak_cap"
+                    elif raw_set and gen < 3:
+                        is_set = False
+                        status_txt = f"⏳ ثبات مبكر (G{gen} < G3)"
+                        swap_txt = "مرفوض"
+                        tag = "near"
+                    elif raw_set:
+                        is_set = True
+                        settled_count += 1
+                        cat_set[cat] = cat_set.get(cat, 0) + 1
+                        status_txt = "🔒 مستقر نهائياً"
+                        swap_txt = "ثابت (تنافسي)"
+                        tag = "settled"
+                    elif streak >= 2:
+                        is_set = False
+                        status_txt = f"⏳ قريب ({streak}/{pat_lim})"
+                        swap_txt = "تم التبديل (+)" if acc else "مرفوض"
+                        tag = "near"
+                    else:
+                        is_set = False
+                        status_txt = "🔄 قيد التطوير"
+                        swap_txt = "تم التبديل (+)" if acc else "مرفوض"
+                        tag = "evolving"
             else:
                 is_set = False
                 streak = 0
@@ -350,16 +390,21 @@ class DeckConvergenceTab:
 
         self._rows_cache = rows
         total_m = len(ROSTER_40)
-        evolving_cnt = total_m - settled_count
+        evolving_cnt = total_m - settled_count - weak_cap_count
         conv_pct = 100.0 * settled_count / max(1, total_m)
         avg_streak = streak_sum / max(1, saved_count) if saved_count > 0 else 0.0
-        cur_gen = int(rep.get("generation", live.get("generation", 0)))
         last_swaps = int(rep.get("accepted_swaps", 0))
 
         self.kpi_vars["settled"].set(f"{settled_count} / {total_m}")
-        self.kpi_sub_vars["settled"].set(rtl(f"{conv_pct:.1f}% استقرت على أفضل ديك"))
-        self.kpi_vars["evolving"].set(f"{evolving_cnt} / {total_m}")
-        self.kpi_sub_vars["evolving"].set(rtl(f"تم حفظ {saved_count} ديك حتى الآن"))
+        sub_set = f"{conv_pct:.1f}% استقرار تنافسي (>=40%)"
+        if weak_cap_count > 0:
+            sub_set += f" | ⚠️ {weak_cap_count} سقف ضعيف"
+        self.kpi_sub_vars["settled"].set(rtl(sub_set))
+        self.kpi_vars["evolving"].set(f"{max(0, evolving_cnt)} / {total_m}")
+        sub_ev = f"تم حفظ {saved_count} ديك حالي"
+        if stale_old_run_count > 0:
+            sub_ev += f" ({stale_old_run_count} قديم مستبعد)"
+        self.kpi_sub_vars["evolving"].set(rtl(sub_ev))
         self.kpi_vars["gen"].set(rtl(f"الجيل {cur_gen}") if cur_gen > 0 else "--")
         self.kpi_sub_vars["gen"].set(rtl(f"الهدف: {live.get('generations_target', '--')} أجيال") if live else rtl("شغّل P3 من المدرّب"))
         self.kpi_vars["swaps"].set(str(last_swaps) if rep else "--")
@@ -379,6 +424,10 @@ class DeckConvergenceTab:
             self.kpi_vars["verdict"].set(rtl("🔄 قيد التطوير"))
             self.kpi_val_labels["verdict"].config(fg=COL_GOLD)
             self.kpi_sub_vars["verdict"].set(rtl("الديكات تكتشف أقوى التركيبات"))
+        elif live:
+            self.kpi_vars["verdict"].set(rtl("⏳ الجيل 1 شغّال..."))
+            self.kpi_val_labels["verdict"].config(fg=COL_GOLD)
+            self.kpi_sub_vars["verdict"].set(rtl("بانتظار حفظ أول دفعة نماذج (~10 د)"))
         else:
             self.kpi_vars["verdict"].set(rtl("لم يبدأ بعد"))
             self.kpi_val_labels["verdict"].config(fg=FG_MUTED)
@@ -452,7 +501,7 @@ class DeckConvergenceTab:
                     f"{r['worst']:.1f}%" if r["gen"] > 0 else "--",
                     f"{r['wr']:.1f}%" if r["gen"] > 0 else "--",
                     f"G{r['gen']}" if r["gen"] > 0 else "--",
-                    f"{min(PATIENCE_TARGET, r['streak'])}/{PATIENCE_TARGET}" if r["gen"] > 0 else "--",
+                    f"{min(8 if r['wr'] < 40.0 else PATIENCE_TARGET, r['streak'])}/{8 if r['wr'] < 40.0 else PATIENCE_TARGET}" if r["gen"] > 0 else "--",
                     rtl(r["status"]),
                     rtl(r["cat_ar"]),
                     rtl(r["model_ar"]),

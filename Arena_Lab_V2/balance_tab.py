@@ -116,8 +116,9 @@ def analyze_global_vs_h2h(
         r = (roster or {}).get(mid, {})
         m = int(r.get("matches", 0))
         w = int(r.get("wins", 0))
+        d = int(r.get("draws", 0))
         elo = float(r.get("elo", 1000.0))
-        wr = (100.0 * w / m) if m > 0 else 50.0
+        wr = (100.0 * (w + 0.5 * d) / m) if m > 0 else 50.0
         g_info[mid] = {
             "model_id": mid,
             "label": arabic_model_name(mid),
@@ -131,8 +132,8 @@ def analyze_global_vs_h2h(
     # Build per-model opponent lists
     opps_by_model: Dict[str, List[Dict[str, Any]]] = {s.model_id: [] for s in ROSTER_40}
     for a, b, mh, wa, wb, d in valid_pairs:
-        wr_a = 100.0 * wa / mh
-        wr_b = 100.0 * wb / mh
+        wr_a = 100.0 * (wa + 0.5 * d) / mh
+        wr_b = 100.0 * (wb + 0.5 * d) / mh
         opps_by_model[a].append({
             "opp_id": b,
             "opp_label": g_info[b]["label"],
@@ -241,8 +242,8 @@ def analyze_global_vs_h2h(
     # Ranked pairwise H2H watchlist (most one-sided pairs first)
     pair_rows: List[Dict[str, Any]] = []
     for a, b, mh, wa, wb, d in valid_pairs:
-        wr_a = 100.0 * wa / mh
-        wr_b = 100.0 * wb / mh
+        wr_a = 100.0 * (wa + 0.5 * d) / mh
+        wr_b = 100.0 * (wb + 0.5 * d) / mh
         if wr_a >= wr_b:
             hi_id, lo_id, hi_wr, lo_wr, hi_w, lo_w = a, b, wr_a, wr_b, wa, wb
         else:
@@ -367,7 +368,6 @@ class ArchetypeBalanceTab:
         self._inner_win = self.scroll_canvas.create_window((0, 0), window=self.inner, anchor="nw")
         self.inner.bind("<Configure>", lambda _e: self.scroll_canvas.configure(scrollregion=self.scroll_canvas.bbox("all")))
         self.scroll_canvas.bind("<Configure>", lambda e: self.scroll_canvas.itemconfigure(self._inner_win, width=max(400, e.width)))
-        self.scroll_canvas.bind_all("<MouseWheel>", self._on_mousewheel)
 
         # 1. Hero Score Banner
         hero = tk.Frame(self.inner, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1, padx=14, pady=10)
@@ -700,6 +700,7 @@ class ArchetypeBalanceTab:
             r = roster.get(spec.model_id, {})
             m = int(r.get("matches", 0))
             w = int(r.get("wins", 0))
+            d = int(r.get("draws", 0))
             elo = float(r.get("elo", 1000.0))
             if m >= min_m:
                 item = {
@@ -708,7 +709,7 @@ class ArchetypeBalanceTab:
                     "cat": spec.category,
                     "matches": m,
                     "wins": w,
-                    "wr": 100.0 * w / m,
+                    "wr": 100.0 * (w + 0.5 * d) / m,
                     "elo": elo,
                 }
                 trained.append(item)
@@ -784,14 +785,14 @@ class ArchetypeBalanceTab:
         cat_spread = (max(cat_avgs.values()) - min(cat_avgs.values())) if len(cat_avgs) >= 2 else 0.0
 
         # Catalog-level Tribe / Element / Role Win-Rate balance from card_stats
-        tr_c_p, tr_c_w = [0] * 10, [0] * 10
-        el_c_p, el_c_w = [0] * 10, [0] * 10
-        rl_c_p, rl_c_w = [0] * 6, [0] * 6
+        tr_c_p, tr_c_w = [0] * 10, [0.0] * 10
+        el_c_p, el_c_w = [0] * 10, [0.0] * 10
+        rl_c_p, rl_c_w = [0] * 6, [0.0] * 6
         for cid_s, st in cstats.items():
             pl = int(st.get("played", 0))
             if pl <= 0:
                 continue
-            pw = int(st.get("played_wins", 0))
+            pw = float(st.get("played_wins", 0)) + 0.5 * float(st.get("played_draws", 0))
             c = self.db.cards.get(int(cid_s))
             if not c or c.type != "monster":
                 continue
@@ -1411,28 +1412,16 @@ class ArchetypeBalanceTab:
 
     def _run_balance_probe_worker(self) -> None:
         try:
-            from engine.ai_brain import ModelBrain
             from engine.battle_engine import BattleEngine
+            from engine.v3_probe_runner import load_v3_probe_decks, load_v3_probe_pilot, run_v3_probe_match
 
-            saved_dir = os.path.abspath(os.path.join(self.store.logs_dir, "..", "saved_models"))
             fresh_db = CardDB()
-            agents: Dict[str, Any] = {}
-            decks: Dict[str, List[int]] = {}
-            for spec in ROSTER_40:
-                mid = spec.model_id
-                dp = os.path.join(saved_dir, mid, "settled_deck.json")
-                if os.path.isfile(dp):
-                    with open(dp, "r", encoding="utf-8") as f:
-                        sd_raw = json.load(f)
-                        cids = sd_raw.get("deck_40_ids") or sd_raw.get("deck_ids") or sd_raw.get("deck_50_ids") or []
-                    if len(cids) == 40:
-                        decks[mid] = [int(x) for x in cids]
-                        agents[mid] = ModelBrain.load_or_create(mid, fresh_db, use_warm_start=False)
-
-            mids = list(agents.keys())
+            decks = load_v3_probe_decks(self.store)
+            mids = list(decks.keys())
             if len(mids) < 2:
-                raise RuntimeError("تحتاج نموذجين على الأقل.")
+                raise RuntimeError("تحتاج نموذجين بملف settled_deck.json صالح على الأقل.")
 
+            pilot, pilot_lbl = load_v3_probe_pilot(fresh_db, self.store, deterministic=False)
             rng = random.Random(int(time.time()) & 0xFFFF)
             eng = BattleEngine(fresh_db)
 
@@ -1452,15 +1441,7 @@ class ArchetypeBalanceTab:
 
             tot_m = len(pairs)
             for idx_m, (m0, m1) in enumerate(pairs):
-                eng.reset(decks[m0], decks[m1], seed=rng.randrange(1, 10_000_000))
-                pair_a = [agents[m0], agents[m1]]
-                steps = 0
-                while not eng.done and steps < 800:
-                    s = eng.active
-                    act, _, _ = pair_a[s].select_action(eng.get_obs(s), eng.get_legal_mask(s), deterministic=False)
-                    eng.step(act)
-                    steps += 1
-                res = eng.get_result()
+                res = run_v3_probe_match(eng, decks[m0], decks[m1], pilot, pilot, rng.randrange(1, 10_000_000))
 
                 ra, rb = roster_out[m0], roster_out[m1]
                 ra["matches"] += 1
@@ -1489,14 +1470,17 @@ class ArchetypeBalanceTab:
 
                 for s_i in (0, 1):
                     won_s = (res.winner == s_i)
-                    for cid in res.telemetry[s_i].cards_played_ids:
-                        cs = cstats_out.setdefault(str(cid), {"played": 0, "played_wins": 0})
+                    draw_s = (res.winner not in (0, 1))
+                    for cid in set(res.telemetry[s_i].cards_played_ids):
+                        cs = cstats_out.setdefault(str(cid), {"played": 0, "played_wins": 0, "played_draws": 0})
                         cs["played"] += 1
                         if won_s:
                             cs["played_wins"] += 1
+                        elif draw_s:
+                            cs["played_draws"] += 1
 
                 if (idx_m + 1) % 25 == 0:
-                    self.parent.after(0, lambda k=idx_m + 1, t=tot_m: self.probe_status_var.set(rtl(f"بطولة التوازن V2.2: {k}/{t} مباراة...")))
+                    self.parent.after(0, lambda k=idx_m + 1, t=tot_m: self.probe_status_var.set(rtl(f"بطولة التوازن V4 ({pilot_lbl}): {k}/{t} مباراة...")))
 
             payload = {
                 "probe_ts": time.strftime("%Y-%m-%d %H:%M:%S"),

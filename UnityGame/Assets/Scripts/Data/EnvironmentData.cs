@@ -39,61 +39,61 @@ namespace MonsterCardGame.Data
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Fire Home: +3/+5/+8 ATK, +2/+3/+5 Burn & Spell Damage | Foreign Penalty: 1/2/3 Scorch damage end of turn."
+                "Fire Monsters Only: +3/+6/+10 ATK (Lv 1/2/3)."
             ),
             ["Water"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Water Home: +3/+5/+7 DEF on summon, Cleanse & +3/+5/+8 DEF heal at turn start | Foreign Penalty: -1/-2/-3 ATK."
+                "Water Monsters Only: -2/-4/-7 incoming damage reduction per hit (Lv 1/2/3)."
             ),
             ["Ice"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Ice Home: -3/-5/-7 incoming damage reduction & 20%/30%/45% Freeze on hit | Foreign Penalty: -1/-2/-3 ATK & no Haste (Lv2+)."
+                "Ice Monsters Only: +2/+4/+6 ATK & +2/+4/+6 combat Reflect (Lv 1/2/3)."
             ),
             ["Earth"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Earth Home: +3/+6/+9 DEF on summon & +3/+5/+8 Reflect | Foreign Penalty: Rooted against relocate & +1/+2/+3 combat vulnerability."
+                "Earth Monsters Only: +3/+6/+10 combat Reflect (Lv 1/2/3)."
             ),
             ["Electric"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Electric Home: +1/+1/+2 Temp Mana, -1/-1/-2 Skill Cost & +2/+3/+5 Spell Damage | Foreign Penalty: +1/+1/+2 Skill Cost Static Jam."
+                "Electric Monsters Only: -1/-2/-3 Mana cost in hand (minimum 0 Mana, Lv 1/2/3)."
             ),
             ["Air"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Air Home: +12%/+18%/+25% Evasion & Haste on summon | Foreign Penalty: -6%/-10%/-15% Evasion & -1/-2/-3 ATK vs Air."
+                "Air Monsters Only: +5%/+10%/+15% Evasion (Lv 1/2/3)."
             ),
             ["Nature"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Nature Home: +2/+4/+6 DEF on summon, +1/+2/+3 DEF growth & +6/+10/+14 Commander HP/turn | Foreign Penalty: -1/-2/-3 DEF erosion."
+                "Nature Monsters Only: +3/+6/+10 permanent DEF growth at the start of your turn (Lv 1/2/3)."
             ),
             ["Light"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Light Home: +7/+12/+16 Commander HP, Cleanse & +3/+5/+8 DEF heal at turn start (ZERO Shields) | Foreign Penalty: -1/-2/-3 Active Skill Bonus."
+                "Light Monsters Only: +2/+4/+6 ATK & +2/+4/+6 DEF (Lv 1/2/3)."
             ),
             ["Dark"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Dark Home: +15%/+25%/+35% Life Leech & +8%/+12%/+18% Evasion | Foreign Penalty: 1/2/3 DEF Shadow Recoil when attacking."
+                "Dark Monsters Only: Restores +3/+6/+10 DEF to self when attacking (Lv 1/2/3)."
             ),
             ["Desert"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Desert Home: +2/+3/+5 Active Skill Bonus & +2/+4/+6 Bleed on hit | Foreign Penalty: 2/3/4 Sandstorm damage & 1/1/2 Bleed."
+                "Desert Monsters Only: +3%/+6%/+9% Evasion & +2/+4/+6 DEF (Lv 1/2/3)."
             )
         };
 

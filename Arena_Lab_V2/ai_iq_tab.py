@@ -293,7 +293,7 @@ class ModelIntelligenceTab:
         fs = funnel_raw.get("summary") or state.get("funnel_summary") or {}
         if fs:
             self.funnel_var.set(
-                f"6-Stage Card Mastery Funnel ({fs.get('trainable_total', 1450)} Trainable Cards):  "
+                f"6-Stage Card Mastery Funnel ({fs.get('trainable_total', max(1, self.db.num_cards - 20))} Trainable Cards):  "
                 f"S1 Seen {fs.get('stage1_pct', 0)}% ({fs.get('stage1_seen_in_deck', 0)})  ->  "
                 f"S2 Drawn {fs.get('stage2_pct', 0)}%  ->  "
                 f"S3 Playable {fs.get('stage3_pct', 0)}%  ->  "

@@ -72,6 +72,28 @@ namespace MonsterCardGame.Utils
             return null;
         }
 
+        public static Sprite GetMonsterStageSprite(MonsterCardGame.Core.MonsterInstance unit)
+        {
+            if (unit == null || unit.data == null) return null;
+            if (unit.isEvolving && unit.evoStage >= 2 && unit.data.id > 0)
+            {
+                string stageKey = $"{unit.data.id}_s{unit.evoStage}";
+                if (spriteCache.TryGetValue(stageKey, out Sprite cachedStage) && cachedStage != null)
+                    return cachedStage;
+                Texture2D stageTex = LoadCardTexture(stageKey);
+                if (stageTex != null)
+                {
+                    Sprite sp = CreateFocusedSpriteFromTexture(stageTex, 0.02f, 0.06f, 0.96f, 0.92f);
+                    if (sp != null)
+                    {
+                        spriteCache[stageKey] = sp;
+                        return sp;
+                    }
+                }
+            }
+            return GetCardSprite(unit.data);
+        }
+
         private static string ResolveLeaderFallbackKey(CardData data)
         {
             if (data == null || data.cardType != CardType.Leader) return null;
@@ -220,6 +242,29 @@ namespace MonsterCardGame.Utils
             }
 
             return GetCardSprite(data);
+        }
+
+        public static Sprite GetInspectorStageSprite(MonsterCardGame.Core.MonsterInstance unit)
+        {
+            if (unit == null || unit.data == null) return null;
+            if (unit.isEvolving && unit.evoStage >= 2 && unit.data.id > 0)
+            {
+                string stageKey = $"{unit.data.id}_s{unit.evoStage}";
+                string cacheKey = $"insp_{stageKey}";
+                if (inspectorSpriteCache.TryGetValue(cacheKey, out Sprite cachedStage) && cachedStage != null)
+                    return cachedStage;
+                Texture2D stageTex = LoadCardTexture(stageKey);
+                if (stageTex != null)
+                {
+                    Sprite showcase = CreateFocusedSpriteFromTexture(stageTex, 0.02f, 0.22f, 0.96f, 0.75f);
+                    if (showcase != null)
+                    {
+                        inspectorSpriteCache[cacheKey] = showcase;
+                        return showcase;
+                    }
+                }
+            }
+            return GetInspectorSprite(unit.data);
         }
 
         private static readonly Dictionary<string, Sprite> _elementalFrameCache = new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
@@ -548,65 +593,94 @@ namespace MonsterCardGame.Utils
         /// <summary>
         /// Scans all custom art folders on disk and Resources/CardsArt to return all Card IDs that currently have custom artwork.
         /// </summary>
-        public static HashSet<int> GetAvailableCustomArtCardIds()
-        {
-            var foundIds = new HashSet<int>();
-            string[] baseDirs = GetSearchDirectories();
+        private static HashSet<int> _cachedArtIds = null;
+        private static HashSet<string> _cachedArtNames = null;
 
+        public static void InvalidateArtAvailabilityCache()
+        {
+            _cachedArtIds = null;
+            _cachedArtNames = null;
+        }
+
+        private static void EnsureArtAvailabilityIndex()
+        {
+            if (_cachedArtIds != null && _cachedArtNames != null) return;
+            _cachedArtIds = new HashSet<int>();
+            _cachedArtNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            string[] baseDirs = GetSearchDirectories();
             foreach (string baseDir in baseDirs)
             {
                 if (string.IsNullOrEmpty(baseDir) || !Directory.Exists(baseDir)) continue;
-
                 foreach (string sub in SubfolderCandidates)
                 {
                     string targetDir = string.IsNullOrEmpty(sub) ? baseDir : Path.Combine(baseDir, sub);
                     if (!Directory.Exists(targetDir)) continue;
-
                     try
                     {
                         string[] files = Directory.GetFiles(targetDir);
-                        foreach (string file in files)
+                        for (int f = 0; f < files.Length; f++)
                         {
+                            string file = files[f];
                             string ext = Path.GetExtension(file).ToLowerInvariant();
                             bool validExt = false;
                             for (int i = 0; i < SupportedExtensions.Length; i++)
                             {
-                                if (SupportedExtensions[i] == ext)
-                                {
-                                    validExt = true;
-                                    break;
-                                }
+                                if (SupportedExtensions[i] == ext) { validExt = true; break; }
                             }
                             if (!validExt) continue;
 
                             string rawName = Path.GetFileNameWithoutExtension(file).Trim();
-                            if (TryParseCardIdFromFileName(rawName, out int parsedId))
+                            if (!string.IsNullOrEmpty(rawName))
                             {
-                                foundIds.Add(parsedId);
+                                _cachedArtNames.Add(rawName);
+                                if (TryParseCardIdFromFileName(rawName, out int parsedId))
+                                {
+                                    _cachedArtIds.Add(parsedId);
+                                }
                             }
                         }
                     }
                     catch { }
                 }
             }
+        }
 
-            try
+        /// <summary>
+        /// Zero-VRAM, instant (<0.01ms) artwork existence check using cached disk filename index.
+        /// Never loads or uploads any Texture2D to GPU VRAM!
+        /// </summary>
+        public static bool HasCardArtworkFast(CardData data)
+        {
+            if (data == null) return false;
+            EnsureArtAvailabilityIndex();
+
+            if (data.cardType == CardType.Environment)
             {
-                var resTextures = Resources.LoadAll<Texture2D>("CardsArt");
-                if (resTextures != null)
-                {
-                    foreach (var tex in resTextures)
-                    {
-                        if (tex != null && TryParseCardIdFromFileName(tex.name, out int parsedId))
-                        {
-                            foundIds.Add(parsedId);
-                        }
-                    }
-                }
+                return data.id >= 1 && data.id <= 10;
             }
-            catch { }
+            if (data.cardType == CardType.Leader)
+            {
+                return (data.id >= 11 && data.id <= 70) || _cachedArtIds.Contains(data.id);
+            }
 
-            return foundIds;
+            if (data.id > 0 && _cachedArtIds.Contains(data.id)) return true;
+            string key = ResolveCardIdKey(data);
+            if (!string.IsNullOrEmpty(key))
+            {
+                if (_cachedArtNames.Contains(key)) return true;
+                if (_cachedArtNames.Contains("monster_" + key)) return true;
+                if (_cachedArtNames.Contains("spell_" + key)) return true;
+                if (_cachedArtNames.Contains("card_" + key)) return true;
+                if (_cachedArtNames.Contains("covenant_" + key)) return true;
+            }
+            return false;
+        }
+
+        public static HashSet<int> GetAvailableCustomArtCardIds()
+        {
+            EnsureArtAvailabilityIndex();
+            return new HashSet<int>(_cachedArtIds);
         }
 
         private static bool TryParseCardIdFromFileName(string rawName, out int cardId)
@@ -638,9 +712,10 @@ namespace MonsterCardGame.Utils
             {
                 Path.Combine(Application.streamingAssetsPath, "CardsArt"),
                 @"D:\deck game\UnityGame\Assets\StreamingAssets\CardsArt",
-                @"D:\deck game\Game_Windows_Exe\MonsterCardGame_Data\StreamingAssets\CardsArt",
+                @"D:\deck game\Builds\Game_Windows_Exe\MonsterCardGame_Data\StreamingAssets\CardsArt",
                 Path.GetFullPath(Path.Combine(dataPath, "../CardsArt")),
-                Path.GetFullPath(Path.Combine(dataPath, "Resources/CardsArt"))
+                Path.GetFullPath(Path.Combine(dataPath, "Resources/CardsArt")),
+                @"D:\deck game\UnityGame\Assets\Resources\CardsArt"
             };
             #endif
         }
@@ -672,9 +747,33 @@ namespace MonsterCardGame.Utils
 
         private static Sprite _cardBackSprite;
         private static Sprite _spellScrollSprite;
+        private static readonly Dictionary<string, Sprite> _spellCategoryScrollSprites = new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
         private static Sprite _covenantFrameSprite;
         private static Sprite _playerAvatarSprite;
         private static Sprite _enemyAvatarSprite;
+
+        [Serializable]
+        private class SpellKindProbe { public string kind; }
+
+        private static readonly HashSet<string> AttackSpellKinds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "dmg_single", "aoe_enemy", "dmg_leader", "cleave_enemy", "execute_enemy",
+            "def_slam", "detonate_dots", "random_bolts", "solar_sacrifice", "swarm_bite"
+        };
+
+        private static readonly HashSet<string> CurseSpellKinds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "recall_spell", "mind_control", "melt_enemy_def", "pull_hook_spell", "drain_enemy_mana",
+            "reduce_enemy_max_mana", "deck_burn_spell", "shifting_curse", "spy_plant_spell", "polymorph",
+            "hand_discard_spell", "counter_betrayal", "counter_stand_alone", "counter_oblivion",
+            "counter_exorcism", "swap_atk_enemy"
+        };
+
+        private static readonly HashSet<string> BuffSpellKinds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "buff_ally", "aoe_ally", "heal_leader", "double_skill_1t",
+            "grant_double_strike", "boost_skills", "stat_flip", "time_rewind"
+        };
 
         public static Sprite GetCardBackSprite()
         {
@@ -683,11 +782,46 @@ namespace MonsterCardGame.Utils
             return _cardBackSprite;
         }
 
+        public static string GetSpellScrollCategory(CardData card)
+        {
+            if (card == null || string.IsNullOrEmpty(card.v2_ops_json)) return "attack";
+            try
+            {
+                var probe = JsonUtility.FromJson<SpellKindProbe>(card.v2_ops_json);
+                string kind = probe != null ? probe.kind : "";
+                if (string.IsNullOrEmpty(kind)) return "attack";
+                if (AttackSpellKinds.Contains(kind)) return "attack";
+                if (CurseSpellKinds.Contains(kind)) return "curse";
+                if (BuffSpellKinds.Contains(kind)) return "buff";
+                return "utility";
+            }
+            catch
+            {
+                return "attack";
+            }
+        }
+
         public static Sprite GetSpellScrollSprite()
         {
             if (_spellScrollSprite != null) return _spellScrollSprite;
             _spellScrollSprite = LoadSpriteByKey("card_scroll_spell");
             return _spellScrollSprite;
+        }
+
+        public static Sprite GetSpellScrollSprite(CardData card)
+        {
+            string cat = GetSpellScrollCategory(card);
+            if (_spellCategoryScrollSprites.TryGetValue(cat, out var cached) && cached != null)
+            {
+                return cached;
+            }
+            Sprite loaded = LoadSpriteByKey($"card_scroll_spell_{cat}");
+            if (loaded != null)
+            {
+                _spellCategoryScrollSprites[cat] = loaded;
+                return loaded;
+            }
+            return GetSpellScrollSprite();
         }
 
         public static Sprite GetCovenantFrameSprite()

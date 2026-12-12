@@ -239,6 +239,7 @@ def evaluate_board_position(eng: Any, side: int) -> float:
                 + len(u_my.actives) * 6.5
                 + (11.0 if (u_my.double_strike or u_my.double_strike_temp or u_my.is_all_attack) else 0.0)
                 + (9.0 if u_my.undying_ready else 0.0)
+                + (6.5 if (u_my.has_hidden_stance and u_my.hidden_stance_mode in (1, 2)) else 0.0)
                 + u_my.reflect_flat * 1.4
                 + (6.0 if u_my.life_leech_pct > 0 else 0.0)
                 - (u_my.burn + u_my.poison + u_my.bleed) * 2.1
@@ -260,6 +261,7 @@ def evaluate_board_position(eng: Any, side: int) -> float:
                 + len(u_op.actives) * 6.5
                 + (11.0 if (u_op.double_strike or u_op.double_strike_temp or u_op.is_all_attack) else 0.0)
                 + (9.0 if u_op.undying_ready else 0.0)
+                + (6.5 if (u_op.has_hidden_stance and u_op.hidden_stance_mode in (1, 2)) else 0.0)
                 + u_op.reflect_flat * 1.4
                 + (6.0 if u_op.life_leech_pct > 0 else 0.0)
                 - (u_op.burn + u_op.poison + u_op.bleed) * 2.1

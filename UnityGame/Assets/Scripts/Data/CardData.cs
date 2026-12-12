@@ -7,7 +7,7 @@ namespace MonsterCardGame.Data
     [Serializable]
     public enum CardType
     {
-        Monster = 0,        // Field Monster Card occupying a tactical slot (IDs 471..1470)
+        Monster = 0,        // Field Monster Card occupying a tactical slot (IDs 471..1500)
         Spell = 1,          // Instant Tactical Magic Spell Card (IDs 171..470)
         Environment = 2,    // Shared Global Battlefield Environment Card (IDs 1..10)
         Leader = 3,         // Dedicated Owner-Only Commander Spirit Talisman Card (IDs 11..70)
@@ -158,6 +158,12 @@ namespace MonsterCardGame.Data
         public int def = 20;
         public bool is_barrier = false;
         public bool is_all_attack = false;
+        public bool is_evolving = false;
+        public string evo_cond = "";
+        public int evo_target_s2 = 0;
+        public int evo_target_s3 = 0;
+        public string evo_desc = "";
+        public string evo_stages_json = "";
         public string v2_ops_json = "";
         public string passives_text = "";
         public string active_skill = "";

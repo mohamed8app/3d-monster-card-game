@@ -116,9 +116,9 @@ def test_2_generational_league_and_freeze_guard(db) -> None:
             audit_opponents_per_model=1,
         )
         league = GenerationalDeckLeagueV3(pilot, pinfo, cfg=cfg, db=db)
-        # Verify Playstyles keep 100% open 1,470-card pool (ZERO card forcing!)
-        assert len(league.builders["style_pyro"].legal_pool) == 1470
-        assert len(league.builders["style_bastion"].legal_pool) == 1470
+        # Verify Playstyles keep 100% open 1,500-card pool (ZERO card forcing!)
+        assert len(league.builders["style_pyro"].legal_pool) == 1500
+        assert len(league.builders["style_bastion"].legal_pool) == 1500
         # Verify Free-10 mutual disjointness from initial decks
         assert set(league.builders["free_01"].deck).isdisjoint(set(league.builders["free_02"].deck))
 

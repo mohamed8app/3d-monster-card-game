@@ -21,7 +21,7 @@ from collections import Counter
 from tkinter import ttk
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from engine.card_model import CardDB, CardDef
+from engine.card_model import CardDB, CardDef, DECK_SIZE, extract_settled_deck_ids
 from engine.roster_40 import ROSTER_40
 from trainer.stats_store import StatsStore
 from pace_tab import rtl
@@ -182,10 +182,10 @@ class AbilitiesAndSpellsEvalTab:
         ).pack(side="right", padx=(4, 4))
 
         modes = [
-            ("passives", "1. القدرات السلبية (70 Passive)"),
-            ("actives", "2. المهارات الفعّالة (25 Active)"),
-            ("spells_kind", "3. أنواع تأثيرات السحر (45 نوع)"),
-            ("spells_cards", "4. بطاقات السحر الفردية (300 بطاقة)"),
+            ("passives", f"1. القدرات السلبية ({len(PASSIVE_AR)} Passive)"),
+            ("actives", f"2. المهارات الفعّالة ({len(ACTIVE_AR)} Active)"),
+            ("spells_kind", f"3. أنواع تأثيرات السحر ({len(SPELL_AR)} نوع)"),
+            ("spells_cards", f"4. بطاقات السحر الفردية ({len(self.db.spells)} بطاقة)"),
         ]
         for key, lbl in modes:
             btn = tk.Button(
@@ -365,7 +365,7 @@ class AbilitiesAndSpellsEvalTab:
         saved_dir = getattr(
             self.store,
             "saved_models_dir",
-            os.path.abspath(os.path.join(self.store.logs_dir, "..", "saved_models")),
+            os.path.abspath(os.path.join(self.store.logs_dir, "..", "saved_models_v3_decks")),
         )
         deck_card_cnt = Counter()
         for spec in ROSTER_40:
@@ -375,13 +375,12 @@ class AbilitiesAndSpellsEvalTab:
             if os.path.isfile(dp):
                 try:
                     with open(dp, "r", encoding="utf-8") as f:
-                        sd_raw = json.load(f)
-                        cids = [int(x) for x in (sd_raw.get("deck_40_ids") or sd_raw.get("deck_ids") or sd_raw.get("deck_50_ids") or [])]
+                        cids = extract_settled_deck_ids(json.load(f), expected_len=DECK_SIZE)
                 except Exception:
                     cids = []
-            if len(cids) != 40:
+            if len(cids) != DECK_SIZE:
                 rd = self.store.roster.get(mid, {}).get("settled_deck") or self.store.free10_decks.get(mid) or []
-                if len(rd) == 40:
+                if len(rd) == DECK_SIZE:
                     cids = [int(x) for x in rd]
             for cid in cids:
                 deck_card_cnt[cid] += 1
@@ -411,29 +410,48 @@ class AbilitiesAndSpellsEvalTab:
                     "vals": [],
                     "costs": [],
                     "played": 0,
-                    "played_wins": 0,
+                    "played_wins": 0.0,
                     "drafted": 0,
-                    "draft_wins": 0,
+                    "draft_wins": 0.0,
                     "deck_copies": 0,
                 }
                 for k, (nm, desc) in ref_map.items()
             }
 
+            def _get_or_add_bucket(k_code: str) -> Dict[str, Any]:
+                b_cur = buckets.get(k_code)
+                if b_cur is None:
+                    b_cur = {
+                        "code": k_code,
+                        "ar_name": k_code,
+                        "desc": f"قدرة/تأثير ({k_code}).",
+                        "cids": [],
+                        "vals": [],
+                        "costs": [],
+                        "played": 0,
+                        "played_wins": 0.0,
+                        "drafted": 0,
+                        "draft_wins": 0.0,
+                        "deck_copies": 0,
+                    }
+                    buckets[k_code] = b_cur
+                return b_cur
+
             for cid, c in self.db.cards.items():
                 st = cstats.get(str(cid), {})
                 pl = int(st.get("played", 0))
-                pw = int(st.get("played_wins", 0))
+                pw = float(st.get("played_wins", 0)) + 0.5 * float(st.get("played_draws", 0))
                 dr = int(st.get("drafted", 0))
-                dw = int(st.get("wins", 0))
+                dw = float(st.get("wins", 0)) + 0.5 * float(st.get("draws", 0))
                 dc = int(deck_cnts.get(cid, 0))
 
                 if mode == "passives":
                     seen_k = set()
                     for pa in c.passives:
                         k = str(pa.get("kind", ""))
-                        if k in buckets and k not in seen_k:
+                        if k and k not in seen_k:
                             seen_k.add(k)
-                            b = buckets[k]
+                            b = _get_or_add_bucket(k)
                             b["cids"].append(cid)
                             v = _extract_op_value(pa)
                             if v > 0:
@@ -449,9 +467,9 @@ class AbilitiesAndSpellsEvalTab:
                     seen_k = set()
                     for ac in c.actives:
                         k = str(ac.get("kind", ""))
-                        if k in buckets and k not in seen_k:
+                        if k and k not in seen_k:
                             seen_k.add(k)
-                            b = buckets[k]
+                            b = _get_or_add_bucket(k)
                             b["cids"].append(cid)
                             v = _extract_op_value(ac)
                             if v > 0:
@@ -465,8 +483,8 @@ class AbilitiesAndSpellsEvalTab:
 
                 elif mode == "spells_kind" and c.type == "spell" and c.spell_ops:
                     k = str(c.spell_ops.get("kind", ""))
-                    if k in buckets:
-                        b = buckets[k]
+                    if k:
+                        b = _get_or_add_bucket(k)
                         b["cids"].append(cid)
                         v = _extract_op_value(c.spell_ops)
                         if v > 0:
@@ -577,10 +595,10 @@ class AbilitiesAndSpellsEvalTab:
 
         mode = self.mode_var.get()
         mode_titles = {
-            "passives": "تقييم القدرات السلبية للوحوش والحواجز (70 Passive)",
-            "actives": "تقييم المهارات الفعّالة للوحوش (25 Active Ability)",
-            "spells_kind": "تقييم أنواع تأثيرات بطاقات السحر (45 Spell Type)",
-            "spells_cards": "تقييم جميع بطاقات السحر الفردية (300 Spell Card)",
+            "passives": f"تقييم القدرات السلبية للوحوش والحواجز ({len(PASSIVE_AR)} Passive)",
+            "actives": f"تقييم المهارات الفعّالة للوحوش ({len(ACTIVE_AR)} Active Ability)",
+            "spells_kind": f"تقييم أنواع تأثيرات بطاقات السحر ({len(SPELL_AR)} Spell Type)",
+            "spells_cards": f"تقييم جميع بطاقات السحر الفردية ({len(self.db.spells)} Spell Card)",
         }
 
         op_cnt = sum(1 for x in self._evaluated_items if x["tag"] == "op")
@@ -718,7 +736,7 @@ class AbilitiesAndSpellsEvalTab:
             )
             cv.create_text(
                 w // 2, h // 2 + 14,
-                text=rtl("الجدول بالأسفل يعرض حالياً كل الـ 70 باسف والـ 25 مهارة والـ 260 تعويذة بقيمها وشرحها العربي وتواجدها في الديكات!"),
+                text=rtl(f"الجدول بالأسفل يعرض حالياً كل الـ {len(PASSIVE_AR)} باسف والـ {len(ACTIVE_AR)} مهارة والـ {len(self.db.spells)} تعويذة بقيمها وشرحها العربي وتواجدها في الديكات!"),
                 fill=FG_MUTED, font=(FONT_UI, 8),
             )
             return

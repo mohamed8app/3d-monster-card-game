@@ -27,6 +27,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import hashlib
 import json
+import math
 import os
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -39,9 +40,9 @@ from .battle_engine import (
     get_active_target_side,
     get_spell_target_side,
 )
-from .card_model import BOARD_SLOTS, CENTER_SLOTS, DECK_SIZE, MAX_HAND, CardDB, CardDef, get_card_db
+from .card_model import BOARD_SLOTS, CENTER_SLOTS, DECK_SIZE, EVO_COND_TO_ID, MAX_HAND, CardDB, CardDef, get_card_db
 
-SCHEMA_VERSION_V3 = "v3.1"
+SCHEMA_VERSION_V3 = "v4.0"
 K_EFFECT_SLOTS = 6
 
 # Effect slot semantic role IDs
@@ -89,10 +90,11 @@ TOKEN_ZONE_IDS_V3 = np.array(
     dtype=np.int64,
 )
 
-# Dimensions
-BASE_CARD_DIM_V3 = 64
-LIVE_FEAT_DIM_V3 = 36
-GLOBAL_FEAT_DIM_V3 = 32
+# Dimensions (V4.2 Hidden Dual-Stance & Mythic Evolution Perception: +4 live stance features, +4 priv stance critic features)
+BASE_CARD_DIM_V3 = 68
+LIVE_FEAT_DIM_V3 = 56
+GLOBAL_FEAT_DIM_V3 = 80
+PRIVILEGED_FEAT_DIM_V4 = 36  # Training-only Asymmetric Privileged Critic (NEVER seen by Actor or Unity!)
 
 # String enum vocabularies (index 0 = empty/none)
 FX_ENUM: Tuple[str, ...] = ("", "bleed", "burn", "freeze", "poison", "root", "silence", "weaken")
@@ -206,6 +208,7 @@ PARAM_SPECS: Tuple[Tuple[str, str, float], ...] = (
     ("sp", "int", 20.0),
     ("spawn_atk", "int", 40.0),
     ("spawn_def", "int", 60.0),
+    ("spawn_id", "int", 1470.0),
     ("spell_imm", "bool", 1.0),
     ("splash", "int", 40.0),
     ("stealth", "bool", 1.0),
@@ -221,6 +224,8 @@ PARAM_SPECS: Tuple[Tuple[str, str, float], ...] = (
     # Scalar & boolean value slots for Leader auras and Covenant modifier ops
     ("op_int_val", "int", 100.0),
     ("op_bool_val", "bool", 1.0),
+    # V4.2 Hidden Dual-Stance archetype identifier (1..20)
+    ("stance_id", "int", 20.0),
 )
 
 PARAM_DIM_V3 = len(PARAM_SPECS)
@@ -252,7 +257,7 @@ def _canonical_active_leader_ops(leader_ops: Optional[Dict[str, Any]]) -> Dict[s
         return {}
     out: Dict[str, Any] = {}
     for k in sorted(leader_ops.keys()):
-        if not k.startswith("aura_"):
+        if not (k.startswith("aura_") or k.startswith("on_play_")):
             continue
         v = leader_ops[k]
         if v in (None, False, 0, "", []):
@@ -296,7 +301,7 @@ class CardCatalogEncoderV3:
 
     def __init__(self, db: Optional[CardDB] = None) -> None:
         self.db: CardDB = db if db is not None else get_card_db()
-        self.max_card_id: int = max(self.db.all_ids) if self.db.all_ids else 1470
+        self.max_card_id: int = max(self.db.all_ids) if self.db.all_ids else 1500
         self.vocab_size_cards: int = self.max_card_id + 1
 
         # Build canonical deterministic effect vocabulary from CardDB
@@ -344,6 +349,11 @@ class CardCatalogEncoderV3:
                     p_kinds.add(str(p.get("kind", "")))
                 for a in c.actives:
                     a_kinds.add(str(a.get("kind", "")))
+                for st in (c.evo_stages or ()):
+                    for p in (st.get("passives") or ()):
+                        p_kinds.add(str(p.get("kind", "")))
+                    for a in (st.get("actives") or ()):
+                        a_kinds.add(str(a.get("kind", "")))
             elif c.type == "spell" and c.spell_ops:
                 s_kinds.add(str(c.spell_ops.get("kind", "")))
             elif c.type == "leader":
@@ -419,6 +429,12 @@ class CardCatalogEncoderV3:
         if len(card.actives) >= 2:
             f[62] = float(card.actives[1].get("cost", 0)) / 5.0
         f[63] = 1.0  # valid card indicator (0 for PAD row)
+        # 64..67: V2.8 Evolving Trait static metadata
+        if card.is_evolving:
+            f[64] = 1.0
+            f[65] = EVO_COND_TO_ID.get(card.evo_cond, 0) / 30.0
+            f[66] = float(card.evo_targets[0]) / 10.0
+            f[67] = float(card.evo_targets[1]) / 10.0
         return f
 
     def _fill_op_params(self, p_vals: np.ndarray, p_mask: np.ndarray, op: Dict[str, Any]) -> None:
@@ -445,13 +461,19 @@ class CardCatalogEncoderV3:
                 p_mask[idx] = 1.0
                 continue
             if k == "fx":
+                sv = str(v)
+                if sv.lower() in ("", "none", "null"):
+                    continue
                 idx = PARAM_KEY_TO_IDX["fx"]
-                p_vals[idx] = float(FX_TO_ID[str(v)]) / PARAM_SCALES[idx]
+                p_vals[idx] = float(FX_TO_ID.get(sv, 0)) / PARAM_SCALES[idx]
                 p_mask[idx] = 1.0
                 continue
             if k == "dot_k":
+                sv = str(v)
+                if sv.lower() in ("", "none", "null"):
+                    continue
                 idx = PARAM_KEY_TO_IDX["dot_k"]
-                p_vals[idx] = float(DOT_K_TO_ID[str(v)]) / PARAM_SCALES[idx]
+                p_vals[idx] = float(DOT_K_TO_ID.get(sv, 0)) / PARAM_SCALES[idx]
                 p_mask[idx] = 1.0
                 continue
             if k not in PARAM_KEY_TO_IDX:
@@ -722,7 +744,7 @@ class StateTokenizerV3:
         v = np.zeros(LIVE_FEAT_DIM_V3, dtype=np.float32)
         if u is None:
             return 0, v
-        cid = int(u.card_id) if (0 < int(u.card_id) <= 1470) else 0
+        cid = int(u.card_id) if (0 < int(u.card_id) <= self.db.num_cards) else 0
         cov = p.active_covenant_ops()
         max_per = 2 if (u.double_skill_1t or (cov and cov.get("rew_double_skill"))) else 1
 
@@ -762,6 +784,80 @@ class StateTokenizerV3:
         v[33] = max(0, max_per - u.skill_uses_this_turn[0]) / 2.0 if len(u.actives) >= 1 else 0.0
         v[34] = max(0, max_per - u.skill_uses_this_turn[1]) / 2.0 if len(u.actives) >= 2 else 0.0
         v[35] = 1.0 if slot in CENTER_SLOTS else 0.0
+
+        # --- V4 Tactical Combat Math Features (36..47 — 100% public, instant O(1) math!) ---
+        opp_side = 1 - owner_side
+        opp_p = eng.players[opp_side]
+        eff_atk = eng._effective_atk(owner_side, u)
+        r_flat, _ = eng._effective_reflect(owner_side, u)
+        eff_ev = eng._effective_evasion(owner_side, u)
+        # Water Arena + flat dmg reduction
+        w_red = (2, 4, 7)[min(2, max(0, eng.env_level - 1))] if (eng.env_id == 1 and eng.env_level > 0 and u.element == 1) else 0
+        eff_red = max(0, int(u.dmg_reduce_flat) + w_red)
+        dot_sum = max(0, int(u.burn) + int(u.poison) + int(u.bleed) + int(u.shifting_curse_dmg))
+
+        opp_u = opp_p.board[slot]
+        opp_has_taunt = any(eu is not None and eu.taunt for eu in opp_p.board)
+        # Resolve actual combat target (opposing lane unless redirected to Taunt)
+        tgt_u = opp_u
+        if (tgt_u is None or not tgt_u.taunt) and opp_has_taunt:
+            best_t = None
+            best_dist = 99
+            for t_sl in range(BOARD_SLOTS):
+                eu = opp_p.board[t_sl]
+                if eu is not None and eu.taunt and abs(t_sl - slot) < best_dist:
+                    best_dist = abs(t_sl - slot)
+                    best_t = eu
+            tgt_u = best_t
+
+        lane_kills = 0.0
+        lane_dies = 0.0
+        net_clash = 0.0
+        if tgt_u is not None and eff_atk > 0:
+            t_w_red = (2, 4, 7)[min(2, max(0, eng.env_level - 1))] if (eng.env_id == 1 and eng.env_level > 0 and tgt_u.element == 1) else 0
+            t_red = max(0, int(tgt_u.dmg_reduce_flat) + t_w_red)
+            dealt_to_t = max(1, eff_atk - t_red) if eff_atk > 0 else 0
+            if dealt_to_t >= tgt_u.deff:
+                lane_kills = 1.0
+            t_ref_flat, t_ref_pct = eng._effective_reflect(opp_side, tgt_u)
+            t_ref = t_ref_flat + (int(round(eff_atk * t_ref_pct / 100.0)) if t_ref_pct > 0 else 0)
+            t_cnt_atk = eng._effective_atk(opp_side, tgt_u) if (dealt_to_t < tgt_u.deff and tgt_u.can_ever_attack() and tgt_u.frozen <= 0) else 0
+            taken_from_t = t_ref + (max(1, t_cnt_atk - eff_red) if t_cnt_atk > 0 else 0)
+            if taken_from_t >= u.deff:
+                lane_dies = 1.0
+            net_clash = math.tanh((dealt_to_t - taken_from_t) / 30.0)
+        elif tgt_u is None and eff_atk > 0:
+            net_clash = math.tanh(eff_atk / 30.0)
+
+        v[36] = min(30, r_flat) / 30.0
+        v[37] = min(100, eff_ev) / 100.0
+        v[38] = 1.0 if opp_u is not None else 0.0
+        v[39] = lane_kills
+        v[40] = lane_dies
+        v[41] = 1.0 if (dot_sum > 0 and dot_sum >= u.deff) else 0.0
+        v[42] = 1.0 if (eng.env_id >= 0 and eng.env_level > 0 and u.element == eng.env_id) else 0.0
+        v[43] = 1.0 if eng._unit_matches_leader(owner_side, u) else 0.0
+        v[44] = float(net_clash)
+        v[45] = 1.0 if (u.can_attack and not u.attacked_this_turn and u.frozen <= 0 and eff_atk > 0 and tgt_u is None) else 0.0
+        v[46] = min(15, eff_red) / 15.0
+        v[47] = min(30, dot_sum) / 30.0
+        # --- V4.1 Evolving Trait Live Features (48..51) ---
+        if u.is_evolving:
+            v[48] = 1.0
+            v[49] = max(0.0, min(1.0, (u.evo_stage - 1) / 2.0))
+            if u.evo_stage >= 3:
+                v[50] = 1.0
+            else:
+                tgt_e = u.evo_targets[0] if u.evo_stage == 1 else u.evo_targets[1]
+                v[50] = min(1.0, u.evo_progress / float(max(1, tgt_e)))
+            v[51] = 1.0 if u.evo_evolved_this_turn else 0.0
+        # --- V4.2 Hidden Dual-Stance Live Features (52..55 — STRICT ANTI-LEAKAGE!) ---
+        if u.has_hidden_stance:
+            v[52] = 1.0
+            v[53] = 1.0 if u.hidden_stance_mode in (1, 2) else 0.0  # PUBLIC: armed (unknown A vs B to opponent)
+            if is_ally:
+                v[54] = 1.0 if u.hidden_stance_mode == 1 else 0.0   # OWNER ONLY: Stance A
+                v[55] = 1.0 if u.hidden_stance_mode == 2 else 0.0   # OWNER ONLY: Stance B
         return cid, v
 
     def extract(self, eng: BattleEngine, side: Optional[int] = None) -> Dict[str, np.ndarray]:
@@ -799,6 +895,25 @@ class StateTokenizerV3:
         # 3. Ally Hand (12..18) — strictly player `s`'s OWN hand (NEVER `opp.hand`!)
         avail_mana = p.mana + p.temp_mana
         hand_target_side = np.zeros(MAX_HAND, dtype=np.int64)
+        # Precompute element counts on ally board+hand & enemy board for instant Environment / Domain Herald synergy math
+        ally_elem_board_hand = [0] * 10
+        opp_elem_board = [0] * 10
+        for bu in p.board:
+            if bu is not None and 0 <= bu.element < 10:
+                ally_elem_board_hand[bu.element] += 1
+        for hc_i in p.hand:
+            cc_i = self.db.get(hc_i.card_id)
+            if cc_i.type == "monster" and 0 <= cc_i.element < 10:
+                ally_elem_board_hand[cc_i.element] += 1
+        for eu in opp.board:
+            if eu is not None and 0 <= eu.element < 10:
+                opp_elem_board[eu.element] += 1
+
+        my_cov = p.active_covenant_ops()
+        my_lops = p.leader_ops if eng._leader_aura_on(s) else None
+        my_leader_tribe = int(my_lops.get("tribe", -1)) if my_lops else -1
+        my_sp_pow = eng._effective_spell_power(s)
+
         for h in range(min(MAX_HAND, len(p.hand))):
             hc = p.hand[h]
             c = self.db.get(hc.card_id)
@@ -821,6 +936,56 @@ class StateTokenizerV3:
             hand_target_side[h] = ts_idx
             lv[5 + ts_idx] = 1.0
             lv[9] = float(h) / float(MAX_HAND)
+
+            # --- V4 Hand Synergy & Random-Deck Utility Features (36..47) ---
+            card_env_e = -1
+            if c.type == "environment" and 0 <= c.env_id < 10:
+                card_env_e = c.env_id
+            elif c.type == "monster":
+                for pa in c.passives:
+                    if pa.get("kind") == "env_summon":
+                        ev = int(pa.get("v1", c.element))
+                        if 0 <= ev < 10:
+                            card_env_e = ev
+                        break
+
+            if 0 <= card_env_e < 10:
+                lv[36] = min(6, ally_elem_board_hand[card_env_e]) / 6.0
+                lv[37] = min(6, opp_elem_board[card_env_e]) / 6.0
+                lv[38] = 1.0 if (eng.env_id == card_env_e and eng.env_level > 0) else 0.0
+                if eng.env_id >= 0 and eng.env_level > 0 and eng.env_id != card_env_e:
+                    lv[39] = 1.0 if opp_elem_board[eng.env_id] > ally_elem_board_hand[eng.env_id] else 0.0
+
+            if c.type == "monster":
+                if my_leader_tribe >= 0 and c.tribe == my_leader_tribe:
+                    lv[40] = 1.0
+                if eng.env_id >= 0 and eng.env_level > 0 and c.element == eng.env_id:
+                    lv[41] = 1.0
+                if my_cov:
+                    ban_ge = int(my_cov.get("ban_hand_monster_ge", 99))
+                    if c.mana >= ban_ge:
+                        lv[42] = 1.0
+                lv[44] = 1.0
+                lv[47] = min(1.0, (c.atk + c.deff) / 65.0)
+            elif c.type == "spell":
+                if my_cov and my_cov.get("ban_spells"):
+                    lv[42] = 1.0
+                lv[45] = 1.0
+                sop = c.spell_ops or {}
+                sk = str(sop.get("kind", ""))
+                sv1 = int(sop.get("v1", 0))
+                if sv1 > 0 and sk in ("dmg_single", "dmg_aoe", "dmg_all_enemy", "dmg_chain", "dmg_lane", "exec_or_dmg"):
+                    eff_sdmg = sv1 + my_sp_pow
+                    kills = sum(1 for eu in opp.board if eu is not None and not eu.spell_immune and eff_sdmg >= eu.deff)
+                    lv[47] = min(6, kills) / 6.0
+                else:
+                    lv[47] = min(1.0, c.mana / 7.0)
+            else:
+                lv[46] = 1.0
+                lv[47] = 1.0 if (card_env_e >= 0 and ally_elem_board_hand[card_env_e] >= 2) else 0.3
+
+            if eff_cost <= avail_mana and avail_mana > 0:
+                lv[43] = min(1.0, eff_cost / float(avail_mana))
 
         # 4. Active Leaders, Covenants, and Shared Environment (19..23) — ONLY publicly active cards!
         if p.leader_active and p.leader_card_id > 0 and not p.leader_exorcised:
@@ -920,6 +1085,139 @@ class StateTokenizerV3:
         g[30] = (eng.env_id + 1) / 10.0 if eng.env_id >= 0 else 0.0
         g[31] = eng.env_level / 3.0
 
+        # --- V4 Global 32..47: Own Remaining-Deck Composition Radar (UNORDERED BAG of `p.deck` ONLY — 100% Fair!) ---
+        n_my_deck = len(p.deck)
+        if n_my_deck > 0:
+            inv_d = 1.0 / float(n_my_deck)
+            d_elems = [0] * 10
+            d_sp = d_env = d_bar = d_hi = d_lc = d_mana = 0
+            for cid_d in p.deck:
+                cd = self.db.get(int(cid_d))
+                d_mana += int(cd.mana)
+                if cd.type == "monster":
+                    if 0 <= cd.element < 10:
+                        d_elems[cd.element] += 1
+                    if cd.is_barrier:
+                        d_bar += 1
+                    if cd.tier >= 6:
+                        d_hi += 1
+                elif cd.type == "spell":
+                    d_sp += 1
+                elif cd.type == "environment":
+                    d_env += 1
+                else:
+                    d_lc += 1
+            for ei in range(10):
+                g[32 + ei] = d_elems[ei] * inv_d
+            g[42] = d_sp * inv_d
+            g[43] = d_env * inv_d
+            g[44] = d_bar * inv_d
+            g[45] = d_hi * inv_d
+            g[46] = d_lc * inv_d
+            g[47] = min(1.0, (d_mana * inv_d) / 7.0)
+
+        # --- V4 Global 48..63: Observed Opponent Profile (STRICTLY PUBLIC: opp.board + opp.graveyard ONLY!) ---
+        o_elems = [0] * 10
+        o_sp = o_bar = o_env = o_mana = o_tot = 0
+        for eu in opp.board:
+            if eu is not None and not eu.is_token:
+                o_tot += 1
+                o_mana += int(eu.mana)
+                if 0 <= eu.element < 10:
+                    o_elems[eu.element] += 1
+                if eu.is_barrier:
+                    o_bar += 1
+        for gcid in opp.graveyard:
+            gi = int(gcid)
+            if 0 < gi < 9000:
+                gc = self.db.get(gi)
+                o_tot += 1
+                o_mana += int(gc.mana)
+                if gc.type == "monster":
+                    if 0 <= gc.element < 10:
+                        o_elems[gc.element] += 1
+                    if gc.is_barrier:
+                        o_bar += 1
+                elif gc.type == "spell":
+                    o_sp += 1
+                elif gc.type == "environment":
+                    o_env += 1
+        if o_tot > 0:
+            inv_o = 1.0 / float(o_tot)
+            for ei in range(10):
+                g[48 + ei] = o_elems[ei] * inv_o
+            g[58] = o_sp * inv_o
+            g[59] = o_bar * inv_o
+            g[60] = min(6, o_env) / 6.0
+            g[61] = min(1.0, (o_mana * inv_o) / 7.0)
+            g[62] = min(40, o_tot) / 40.0
+        opp_threats = sum(1 for eu in opp.board if eu is not None and eu.can_ever_attack() and eu.frozen <= 0)
+        g[63] = opp_threats / 6.0
+
+        # --- V4 Global 64..79: Exact Tactical Board & Lethal Summary (100% Public Instant Math!) ---
+        my_taunts = sum(1 for u in p.board if u is not None and u.taunt)
+        opp_taunts = sum(1 for eu in opp.board if eu is not None and eu.taunt)
+        my_open_face = 0
+        my_ready_atk = 0
+        my_def_sum = 0
+        my_env_cnt = 0
+        for sl in range(BOARD_SLOTS):
+            u = p.board[sl]
+            if u is None:
+                continue
+            my_def_sum += max(0, int(u.deff))
+            if eng.env_id >= 0 and eng.env_level > 0 and u.element == eng.env_id:
+                my_env_cnt += 1
+            if u.can_attack and not u.attacked_this_turn and u.frozen <= 0:
+                ea = eng._effective_atk(s, u)
+                if ea > 0:
+                    mult = 2 if (u.double_strike or u.double_strike_temp) else 1
+                    my_ready_atk += ea * mult
+                    if opp_taunts == 0 and opp.board[sl] is None:
+                        my_open_face += ea * mult
+
+        opp_open_face = 0
+        opp_atk_sum = 0
+        opp_def_sum = 0
+        opp_env_cnt = 0
+        for sl in range(BOARD_SLOTS):
+            eu = opp.board[sl]
+            if eu is None:
+                continue
+            opp_def_sum += max(0, int(eu.deff))
+            if eng.env_id >= 0 and eng.env_level > 0 and eu.element == eng.env_id:
+                opp_env_cnt += 1
+            if eu.can_ever_attack() and eu.frozen <= 0:
+                ea = eng._effective_atk(1 - s, eu)
+                if ea > 0:
+                    mult = 2 if (eu.double_strike or eu.double_strike_temp) else 1
+                    opp_atk_sum += ea * mult
+                    if my_taunts == 0 and p.board[sl] is None:
+                        opp_open_face += ea * mult
+
+        playable_costs = [eng._effective_card_cost(s, hc) for hc in p.hand if eng._effective_card_cost(s, hc) <= avail_mana]
+        my_hand_env = sum(
+            1 for hc in p.hand
+            if eng.env_id >= 0 and eng.env_level > 0 and self.db.get(hc.card_id).type == "monster" and self.db.get(hc.card_id).element == eng.env_id
+        )
+
+        g[64] = min(2.0, my_open_face / 100.0)
+        g[65] = 1.0 if (my_open_face >= opp.hp and opp.hp > 0) else 0.0
+        g[66] = min(2.0, my_ready_atk / 120.0)
+        g[67] = min(2.0, opp_atk_sum / 120.0)
+        g[68] = 1.0 if (opp_open_face >= p.hp and p.hp > 0) else 0.0
+        g[69] = my_env_cnt / 6.0
+        g[70] = opp_env_cnt / 6.0
+        g[71] = my_hand_env / 7.0
+        g[72] = min(2.0, my_def_sum / 200.0)
+        g[73] = min(2.0, opp_def_sum / 200.0)
+        g[74] = my_taunts / 6.0
+        g[75] = opp_taunts / 6.0
+        g[76] = len(playable_costs) / 7.0
+        g[77] = (min(playable_costs) / 10.0) if playable_costs else 1.0
+        g[78] = max(0.0, float(40 - eng.turn)) / 40.0
+        g[79] = 1.0 if (eng.turn >= 34 and p.hp <= 120) else 0.0
+
         return {
             "token_card_ids": token_card_ids,
             "token_live_feats": token_live,
@@ -928,6 +1226,123 @@ class StateTokenizerV3:
             "hand_target_side": hand_target_side,
             "skill_target_side": skill_target_side,
         }
+
+    def extract_privileged_feats(self, eng: BattleEngine, side: Optional[int] = None) -> np.ndarray:
+        """
+        TRAINING-ONLY Privileged State Vector (32 floats) for the Asymmetric Privileged Critic!
+        NEVER exposed to the Actor/Policy or exported to Unity!
+          - 0..15  : Opponent's hidden hand (element distribution, spells, envs, barriers, playables, mean mana, stat power)
+          - 16..23 : Opponent's remaining hidden deck + top-3 upcoming draw threat
+          - 24..31 : Player's own top-3 upcoming draw order (eliminates draw-luck variance in GAE!)
+        """
+        s = eng.active if side is None else int(side)
+        p = eng.players[s]
+        opp = eng.players[1 - s]
+        pf = np.zeros(PRIVILEGED_FEAT_DIM_V4, dtype=np.float32)
+
+        # 0..15: Opponent hidden hand
+        nh = len(opp.hand)
+        if nh > 0:
+            opp_next_mana = min(opp.mana_cap(), opp.max_mana + 1)
+            oh_sp = oh_env = oh_bar = oh_play = oh_mana = oh_stat = 0
+            for hc in opp.hand:
+                c = self.db.get(hc.card_id)
+                ec = eng._effective_card_cost(1 - s, hc)
+                oh_mana += ec
+                if ec <= opp_next_mana:
+                    oh_play += 1
+                if c.type == "monster":
+                    if 0 <= c.element < 10:
+                        pf[c.element] += 1.0 / 7.0
+                    if c.is_barrier:
+                        oh_bar += 1
+                    oh_stat += int(c.atk) + int(c.deff)
+                elif c.type == "spell":
+                    oh_sp += 1
+                elif c.type == "environment":
+                    oh_env += 1
+            pf[10] = oh_sp / 7.0
+            pf[11] = oh_env / 7.0
+            pf[12] = oh_bar / 7.0
+            pf[13] = oh_play / 7.0
+            pf[14] = min(1.0, (oh_mana / float(nh)) / 7.0)
+            pf[15] = min(2.0, oh_stat / 250.0)
+
+        # 16..23: Opponent remaining deck + top-3 upcoming draws
+        nod = len(opp.deck)
+        if nod > 0:
+            inv_od = 1.0 / float(nod)
+            od_m = od_sp = od_env = od_bar = od_hi = od_mana = 0
+            for cid in opp.deck:
+                c = self.db.get(int(cid))
+                od_mana += int(c.mana)
+                if c.type == "monster":
+                    od_m += 1
+                    if c.is_barrier:
+                        od_bar += 1
+                    if c.tier >= 6:
+                        od_hi += 1
+                elif c.type == "spell":
+                    od_sp += 1
+                elif c.type == "environment":
+                    od_env += 1
+            pf[16] = od_m * inv_od
+            pf[17] = od_sp * inv_od
+            pf[18] = od_env * inv_od
+            pf[19] = od_bar * inv_od
+            pf[20] = od_hi * inv_od
+            pf[21] = min(1.0, (od_mana * inv_od) / 7.0)
+            top3_o = opp.deck[-3:]
+            pf[22] = min(1.0, sum(self.db.get(int(x)).mana for x in top3_o) / (3.0 * 7.0))
+            pf[23] = sum(1 for x in top3_o if self.db.get(int(x)).tier >= 5) / 3.0
+
+        # 24..31: My own top-3 upcoming draws
+        if p.deck:
+            top3_m = p.deck[-3:]
+            my_next_mana = min(p.mana_cap(), p.max_mana + 1)
+            tm_m = tm_sp = tm_env = tm_hi = tm_play = tm_mana = tm_stat = 0
+            for x in top3_m:
+                c = self.db.get(int(x))
+                tm_mana += int(c.mana)
+                if c.mana <= my_next_mana:
+                    tm_play += 1
+                if c.type == "monster":
+                    tm_m += 1
+                    if c.tier >= 5:
+                        tm_hi += 1
+                    tm_stat += int(c.atk) + int(c.deff)
+                elif c.type == "spell":
+                    tm_sp += 1
+                elif c.type == "environment":
+                    tm_env += 1
+            nt = float(len(top3_m))
+            pf[24] = tm_m / nt
+            pf[25] = tm_sp / nt
+            pf[26] = tm_env / nt
+            pf[27] = tm_hi / nt
+            pf[28] = tm_play / nt
+            pf[29] = min(1.0, (tm_mana / nt) / 7.0)
+            pf[30] = min(2.0, tm_stat / 150.0)
+            pf[31] = 1.0 if (len(p.deck) <= 5) else 0.0
+
+        # 32..35: V4.2 Opponent's SECRET Armed Hidden Dual-Stance choices (TRAINING CRITIC ONLY!)
+        opp_sa = 0
+        opp_sb = 0
+        opp_armed_bar = 0
+        for eu in opp.board:
+            if eu is not None and eu.hidden_stance_mode in (1, 2):
+                if eu.hidden_stance_mode == 1:
+                    opp_sa += 1
+                else:
+                    opp_sb += 1
+                if eu.is_barrier:
+                    opp_armed_bar = 1
+        pf[32] = opp_sa / 6.0
+        pf[33] = opp_sb / 6.0
+        pf[34] = (opp_sa + opp_sb) / 6.0
+        pf[35] = float(opp_armed_bar)
+
+        return pf
 
 
 def build_stratified_holdout_20(

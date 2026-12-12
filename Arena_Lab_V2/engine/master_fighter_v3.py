@@ -45,6 +45,7 @@ from .card_encoder_v3 import (
     NUM_EFFECT_ROLES,
     NUM_ZONES_V3,
     PARAM_DIM_V3,
+    PRIVILEGED_FEAT_DIM_V4,
     TOKEN_ZONE_IDS_V3,
     TOTAL_TOKENS_V3,
     CardCatalogEncoderV3,
@@ -52,7 +53,7 @@ from .card_encoder_v3 import (
 )
 from .card_model import BOARD_SLOTS, MAX_HAND, CardDB, get_card_db
 
-ARCH_VERSION_V3 = "master_fighter_v3.1"
+ARCH_VERSION_V3 = "master_fighter_v4.0"
 
 
 class SimpleSelfAttentionBlock(nn.Module):
@@ -318,9 +319,20 @@ class MasterFighterV3(nn.Module):
             nn.Linear(128, 1),
         )
 
-        # 5. Critic Value Head & Auxiliary Tactical Heads
+        # 5. Public Critic Value Head, Training-Only Asymmetric Privileged Critic & Auxiliary Tactical Heads
         self.value_head = nn.Sequential(
             nn.Linear(d_model, 128),
+            nn.GELU(),
+            nn.Linear(128, 1),
+        )
+        # Asymmetric Privileged Critic (sees FULL public ctx + privileged hidden state ONLY during training!)
+        self.priv_mlp = nn.Sequential(
+            nn.Linear(PRIVILEGED_FEAT_DIM_V4, 64),
+            nn.LayerNorm(64),
+            nn.GELU(),
+        )
+        self.priv_value_head = nn.Sequential(
+            nn.Linear(d_model + 64, 128),
             nn.GELU(),
             nn.Linear(128, 1),
         )
@@ -395,6 +407,7 @@ class MasterFighterV3(nn.Module):
         skill_target_side: torch.Tensor,
         legal_mask: Optional[torch.Tensor] = None,
         use_cache: bool = False,
+        priv_feats: Optional[torch.Tensor] = None,
     ) -> Dict[str, torch.Tensor]:
         """
         Forward pass returning:
@@ -490,6 +503,11 @@ class MasterFighterV3(nn.Module):
 
         # Critic & Auxiliary Heads
         value = self.value_head(ctx).squeeze(-1)  # (B,)
+        if priv_feats is not None:
+            p_emb = self.priv_mlp(priv_feats)
+            priv_value = self.priv_value_head(torch.cat([ctx, p_emb], dim=-1)).squeeze(-1)
+        else:
+            priv_value = value
         ctx_e = ctx.unsqueeze(1).expand(B, BOARD_SLOTS, self.d_model)
         enemy_threat = self.aux_threat_head(torch.cat([ctx_e, h_enemy], dim=-1)).squeeze(-1)  # (B, 6)
         lethal_logit = self.aux_lethal_head(ctx).squeeze(-1)  # (B,)
@@ -498,6 +516,7 @@ class MasterFighterV3(nn.Module):
             "logits": logits,
             "raw_logits": raw_logits,
             "value": value,
+            "priv_value": priv_value,
             "enemy_threat": enemy_threat,
             "lethal_logit": lethal_logit,
         }
@@ -509,13 +528,15 @@ class MasterFighterV3(nn.Module):
         legal_mask: np.ndarray,
         deterministic: bool = True,
         device: Optional[torch.device] = None,
+        priv_feats: Optional[np.ndarray] = None,
     ) -> Tuple[int, float, float]:
-        """Single-state inference returning (action_idx, log_prob, value)."""
+        """Single-state inference returning (action_idx, log_prob, value). Actor NEVER sees `priv_feats`!"""
         if device is None:
             device = self.cls_token.device
         if not self._cache_valid:
             self.refresh_card_cache()
 
+        pf_t = torch.from_numpy(priv_feats).unsqueeze(0).to(device) if priv_feats is not None else None
         out = self.forward(
             token_card_ids=torch.from_numpy(obs["token_card_ids"]).unsqueeze(0).to(device),
             token_live_feats=torch.from_numpy(obs["token_live_feats"]).unsqueeze(0).to(device),
@@ -525,9 +546,10 @@ class MasterFighterV3(nn.Module):
             skill_target_side=torch.from_numpy(obs["skill_target_side"]).unsqueeze(0).to(device),
             legal_mask=torch.from_numpy(legal_mask.astype(np.bool_)).unsqueeze(0).to(device),
             use_cache=True,
+            priv_feats=pf_t,
         )
         logits = out["logits"][0]
-        val = float(out["value"][0].item())
+        val = float(out["priv_value"][0].item()) if pf_t is not None else float(out["value"][0].item())
         log_probs = F.log_softmax(logits, dim=-1)
         if deterministic:
             act = int(torch.argmax(logits).item())

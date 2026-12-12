@@ -17,7 +17,7 @@ from collections import Counter, defaultdict
 from tkinter import font, messagebox, ttk
 from typing import Any, Dict, List, Optional, Tuple
 
-from engine.card_model import CardDB, CardDef, ELEMENTS, ROLES, TRIBES
+from engine.card_model import CardDB, CardDef, DECK_SIZE, ELEMENTS, ROLES, TRIBES, extract_settled_deck_ids
 from engine.roster_40 import ROSTER_40, ROSTER_MAP
 
 BG_DARK = "#0F131A"
@@ -632,6 +632,37 @@ PASSIVE_AR: Dict[str, Tuple[str, str]] = {
     "temp_mana_summon": ("مانا مؤقتة عند النزول", "يمنحك نقاط مانا إضافية مؤقتة تستخدمها في نفس الدور."),
     "turn_heal_aura": ("هالة الشفاء الدورية", "يعالج الحلفاء أو القائد تلقائياً في بداية كل دور لك."),
     "undying_1def": ("صمود أخير (1 دفاع)", "مرة واحدة بالمباراة: إذا تلقى ضربة قاتلة ينجو منها بـ 1 دفاع."),
+    # V2.6 New Passives (18 kinds)
+    "ability_immune": ("مناعة ضد الأبيلتيز (Ability Ward)", "لا يمكن استهدافه بأي أبيلتي من وحوش الخصم."),
+    "spell_intercept": ("صد السحر (Spell Intercept)", "مرة كل دور: يصد أول تعويذة هجومية/معطلة للخصم بتلقي ضرر ثابت على دفاعه وتعطيل تأثيرها بالكامل."),
+    "burn_enemy_aether_face": ("حرق إيثر الخصم", "كلما ألحق ضرراً قتالياً مباشراً بقائد الخصم يحرق منه 1 إيثر دائم دون أن يكسب صاحبه إيثر."),
+    "lb_dmg_opp": ("النفس الأخير: انفجار بالمقابل", "عند موته ينفجر بضرر مركّز في الوحش المعادي المقابل له."),
+    "lb_dmg_all_enemies": ("النفس الأخير: انفجار شامل", "عند موته ينفجر بضرر جماعي يصيب جميع وحوش الخصم."),
+    "lb_dmg_both_leaders": ("النفس الأخير: انفجار القائدين", "عند موته يلحق ضرراً مباشراً بقائدك وقائد الخصم معاً (استدعاء أرخص)."),
+    "strike_lane_and_commander": ("ضربة مزدوجة للمقابل والقائد", "هجومه العادي يضرب الوحش المقابل وقائد الخصم معاً (هجوم منخفض ومقفول)."),
+    "all_board_and_commander": ("مسح الساحة والقائد", "هجومه العادي يضرب كل وحوش ساحة الخصم وقائده معاً (هجوم منخفض ومقفول)."),
+    "on_summon_ping_leader": ("شرارة الاستدعاء للقائد", "كلما استدعيت أي وحش حليف يُلحق ضرراً مباشراً بقائد الخصم."),
+    "on_elem_summon_ping_leader": ("تآزر استدعاء العنصر (القائد)", "كلما استدعيت وحشاً من نفس العنصر يُلحق ضرراً مباشراً بقائد الخصم."),
+    "on_tribe_summon_ping_leader": ("تآزر استدعاء العشيرة (القائد)", "كلما استدعيت وحشاً من نفس العشيرة يُلحق ضرراً مباشراً بقائد الخصم."),
+    "on_elem_summon_ping_opp": ("تآزر استدعاء العنصر (المقابل)", "كلما استدعيت وحشاً من نفس العنصر يُلحق ضرراً بالوحش المقابل."),
+    "on_tribe_summon_ping_opp": ("تآزر استدعاء العشيرة (المقابل)", "كلما استدعيت وحشاً من نفس العشيرة يُلحق ضرراً بالوحش المقابل."),
+    "on_elem_ability_ping_leader": ("تآزر أبيلتي العنصر", "كلما فعّل حليف من نفس العنصر أبيلتي يُلحق ضرراً مباشراً بقائد الخصم."),
+    "on_tribe_ability_ping_leader": ("تآزر أبيلتي العشيرة", "كلما فعّل حليف من نفس العشيرة أبيلتي يُلحق ضرراً مباشراً بقائد الخصم."),
+    "aura_tribe_atk_pct": ("هالة هجوم العشيرة (%)", "يزيد هجوم جميع وحوشك من نفس العشيرة بنسبة مئوية باستمرار."),
+    "aura_elem_atk_pct": ("هالة هجوم العنصر (%)", "يزيد هجوم جميع وحوشك من نفس العنصر بنسبة مئوية باستمرار."),
+    "aura_adj_atk": ("هالة هجوم المجاورين", "يزيد هجوم الوحشين الحليفين المجاورين له يميناً ويساراً باستمرار."),
+    "env_summon": ("مُبشّر البيئة (Domain Herald)", "عند النزول يفعّل أو يرقّي ساحة عنصره +1 مستوى أو يخفض ساحة الخصم -1 مستوى."),
+    # V4.2 10 Mythic Evolution Passives
+    "corrode_max_def": ("تآكل الحد الأقصى للدفاع", "كل ضربة تُنقص الحد الأقصى لدفاع الهدف نهائياً مع إصابته بالسم/الحرق/النزيف."),
+    "damage_cap_armor": ("درع سقف الضرر الأسطوري", "لا يمكن لأي ضربة واحدة أن تتجاوز سقف ضرر ثابت على هذا الوحش!"),
+    "overheal_to_shield": ("تحويل الشفاء لدرع وشرارة", "كلما عولج قائدك يمنح أضعف حليف درع دفاع دائم ويضرب عدواً."),
+    "savior_sacrifice": ("فداء المُنقِذ الأسطوري", "مرة بالمباراة: إذا كاد قائدك يموت يُضحّي هذا الوحش بنفسه لينقذ قائدك بدم إضافي!"),
+    "unspent_mana_forge": ("مِطْرقة المانا الفائضة", "نهاية دورك يكتسب هجوماً ودفاعاً دائمين عن كل نقطة مانا غير مستهلكة!"),
+    "burn_escalate_aura": ("تصعيد نيران الجحيم", "نهاية دورك تتصاعد تراكمات الحرق على كل وحوش الخصم المحترقة تلقائياً."),
+    "kill_chain_explode": ("انفجار سلسلة القتل", "كلما قتل وحشاً ينفجر ضرر ناري/جليدي فوري في جميع وحوش الخصم."),
+    "full_def_double": ("هيمنة الدفاع الكامل", "طالما دفاعه عند الحد الأقصى يكتسب هجوماً إضافياً وضربة مزدوجة."),
+    "low_hand_frenzy": ("سعار اليد الفارغة", "عندما يكون بيدك ورقتان أو أقل يدخل حالة هيجان بهجوم إضافي وضربة مزدوجة."),
+    "copy_discount_aura": ("تألق النسخ والسرقة", "أول بطاقة تكتسبها بالنسخ أو التوليد كل دور تمنح حليفاً تعزيزاً فورياً."),
 }
 
 ACTIVE_AR: Dict[str, Tuple[str, str]] = {
@@ -673,6 +704,50 @@ ACTIVE_AR: Dict[str, Tuple[str, str]] = {
     "shifting_curse": ("اللعنة المتنقلة", "يلقي لعنة ضرر مستمر تقفز لوحش آخر كلما مات حاملها!"),
     "spawn_token": ("توليد توكنز قتالية", "يستدعي وحوشاً تابعة (توكنز) لملء الخانات الفارغة."),
     "warrior_call": ("نداء المحارب من الديك", "يسحب أقوى وحش متاح من ديكك مباشرة إلى يدك أو الملعب."),
+    # V2.6 New Active Abilities (30 kinds)
+    "elem_surge_buff": ("شحنة العنصر", "يمنح كل وحوشك من نفس العنصر زيادة هجوم ودفاع."),
+    "tribe_rally_buff": ("صيحة العشيرة", "يمنح كل وحوشك من نفس العشيرة زيادة هجوم ودفاع وتطهير."),
+    "swap_ally_lanes": ("تبديل مواقع الحلفاء", "يبدّل مكانه مع حليف آخر ويمنح كليهما دفاعاً إضافياً."),
+    "push_swap_enemies": ("بعثرة صفوف الخصم", "يبدّل مكان وحشين للخصم ويُضعف هجومهما."),
+    "execute_wounded": ("إعدام المصاب", "يقضي فوراً على وحش معادٍ مصاب ذي دفاع منخفض أو يضربه بضرر مضاعف."),
+    "def_crush_strike": ("سحق بالدفاع", "يضرب عدواً بضرر يساوي نسبة مئوية من دفاع هذا الوحش."),
+    "siphon_stat_strike": ("نهب القوة", "يسرق هجوماً ودفاعاً من وحش معادٍ ويضيفهما لنفسه دائماً."),
+    "pierce_column_shot": ("طلقة الاختراق", "يضرب وحشاً معادياً وينفذ نصف الضرر مباشرة لقائد الخصم."),
+    "strip_passives_1t": ("تجريد كامل", "يسكت وحشاً معادياً لدورين ويزيل عنه الاستفزاز والتعزيزات."),
+    "tax_enemy_hand": ("إرهاق يد الخصم", "يزيد تكلفة بطاقات بيد الخصم +1 مانا ويضرب قائده."),
+    "curse_vulnerable": ("وسم الهشاشة", "يجعل وحشاً معادياً يتلقى +50% ضرراً إضافياً هذا الدور."),
+    "steal_buffs_enemy": ("سلب التعزيزات", "يسرق كل زيادات الهجوم والدفاع عن وحش معادٍ وينقلها لنفسه."),
+    "grant_ability_ward": ("درع ضد الأبيلتيز", "يمنح حليفاً مناعة ضد أبيلتيز الخصم لدورين ويشفيه."),
+    "trigger_ally_lb": ("تفعيل النفس الأخير", "يشغّل قدرة النفس الأخير لحليف بالملعب دون قتله."),
+    "corpse_explosion": ("تفجير المقبرة", "يستهلك بطاقتين من مقبرتك لإلحاق ضرر جماعي بالخصم."),
+    "heal_to_damage": ("تحويل الشفاء لضرر", "يشفي حليفاً ويعكس نفس المقدار كضرر للوحش المقابل."),
+    "split_damage_enemies": ("وابل القذائف العشوائية", "يطلق عدة قذائف تصيب وحوش الخصم عشوائياً."),
+    "swap_atk_with_enemy": ("تبادل الهجوم مع العدو", "يبدّل هجومه الدائم مع هجوم وحش معادٍ."),
+    "guard_link_ally": ("رابط الحماية", "يحمي حليفاً لدور كامل ويتحمّل عنه كل الضربات مع زيادة دفاعه."),
+    "blood_pact_strike": ("صفقة الدم", "يضحّي بجزء من دم قائدك مقابل هجوم إضافي وضربة قوية."),
+    "poison_spread": ("عدوى الوباء", "يطبق ضرراً مستمراً وينشر كل الحالات المستمرة للوحشين المجاورين."),
+    "freeze_lane_lock": ("تجميد وقفل الخانة", "يجمّد عدواً ولو مات تُغلق خانته عن الاستدعاء لدور واحد."),
+    "recycle_hand_draw": ("تدوير وتجديد اليد", "يعيد بطاقة من يدك للديك ويسحب بطاقتين جديدتين."),
+    "echo_spell_ready": ("صدى التعويذة", "يجعل أول بطاقة سحر تلقيها هذا الدور تُفعَّل مرتين."),
+    "fortress_heal_self": ("ترميم وتضخيم ذاتي", "يشفي 50% من دفاعه المفقود ويزيد حده الأقصى للدفاع."),
+    "swarm_bite_strike": ("لدغة السرب", "يضرب عدواً بضرر يتضاعف بعدد وحوشك الحليفة بالملعب."),
+    "grave_empower_self": ("طاقة المقبرة", "يزيد هجومه ودفاعه لهذا الدور حسب عدد بطاقات مقبرتك."),
+    "silence_all_enemies_1t": ("الصمت الشامل", "يسكت جميع وحوش الخصم لدور واحد ويُلحق بهم ضرراً."),
+    "mirror_aether_strike": ("عقاب الإيثر", "يضرب عدواً بضرر يساوي عدد نقاط الإيثر لدى الخصم."),
+    "polymorph_weak_1t": ("المسخ والتقليص", "يقلّص وحشاً معادياً إلى 3/3 ويسكته."),
+    "copy_ally_to_hand": ("نسخ بطاقة حليفة لليد", "ينسخ بطاقة وحش حليف من أرض المعركة إلى يدك."),
+    "copy_enemy_to_hand": ("نسخ بطاقة عدو لليد", "ينسخ بطاقة وحش معادٍ من أرض المعركة إلى يدك."),
+    # V4.2 Hidden Dual-Stance & 8 Mythic Evolution Actives
+    "arm_stance_a": ("تسليح الوضعية الخفية (A)", "يُسلّح الوضعية الخفية A سراً (الخصم يرى علامة ❓ سر فقط) وتتفعّل تلقائياً فور تحقيق شرطها بدور الخصم!"),
+    "arm_stance_b": ("تسليح الوضعية الخفية (B)", "يُسلّح الوضعية الخفية B سراً (الخصم يرى علامة ❓ سر فقط) وتتفعّل تلقائياً فور تحقيق شرطها بدور الخصم!"),
+    "molt_venom_strike": ("لدغة انسلاخ السم", "يضرب عدواً بسمّ قاتل ويتضاعف الضرر ضد الأعداء المصابين بحالات مستمرة."),
+    "mana_burst_freeze": ("انفجار الصقيع والمانا", "يجمّد أقوى عدو ويلحق ضرراً يتضاعف بمانا الخصم أو إيثره."),
+    "wounded_hunter_leap": ("وثبة صيّاد الجرحى", "يهاجم أضعف أو أكثر عدو مصاب بضرر مضاعف ويختتم بضربة خاطفة للقائد."),
+    "solar_arena_burst": ("انفجار الساحة الشمسية", "يفجّر ضرراً شاملاً بوحوش الخصم يتضاعف بمستوى ساحة البيئة الحالية."),
+    "steal_atk_to_def": ("امتصاص الهجوم لدفاع", "يسلب نقاط هجوم من وحش معادٍ ويحولها لدفاع دائم واستفزاز لنفسه."),
+    "phantom_boss_clone": ("نسخ شبح الزعيم", "يستنسخ شبحاً سريعاً يحمل إحصائيات وقدرات أقوى وحش معادٍ بالملعب."),
+    "suicide_phoenix_revive": ("بعث العنقاء الفدائي", "يضحي بنفسه أو بحليف ليُحيي أقوى وحش في مقبرتك مباشرة بزيادة ضخمة!"),
+    "mana_spent_lance": ("رمح المانا المصروفة", "يضرب عدواً أو قائد الخصم بضرر يتضاعف بعدد نقاط المانا المصروفة هذا الدور."),
 }
 
 SPELL_AR: Dict[str, Tuple[str, str]] = {
@@ -837,6 +912,21 @@ LEADER_KEY_AR: Dict[str, str] = {
     "aura_weaken_opp": "بركة سلف مستمرة: إضعاف هجوم وحوش الخصم (بوجود حليف من العشيرة)",
     "aura_survive_atk": "بركة سلف مستمرة: زيادة هجوم دائمة لوحش العشيرة كلما نجا من ضربة",
     "aura_kill_heal": "بركة سلف مستمرة: شفاء دفاع وحش العشيرة كلما قتل عدواً",
+    # V4.2 Leader Immediate On-Play Effects
+    "on_play_draw": "تأثير فوري عند اللعب: سحب بطاقة من الديك",
+    "on_play_heal_hp": "تأثير فوري عند اللعب: شفاء فوري لدم القائد",
+    "on_play_dmg_face": "تأثير فوري عند اللعب: ضرر مباشر لقائد الخصم",
+    "on_play_dmg_enemy": "تأثير فوري عند اللعب: ضربة لأقوى وحش للخصم",
+    "on_play_dot_k": "تأثير فوري عند اللعب: نوع الحالة المستمرة (1=حرق، 2=سم، 3=نزيف)",
+    "on_play_dot_v": "تأثير فوري عند اللعب: قيمة الحرق/السم/النزيف الفوري لعدو",
+    "on_play_buff_atk": "تأثير فوري عند اللعب: تعزيز هجوم وحوش العشيرة بالملعب",
+    "on_play_buff_def": "تأثير فوري عند اللعب: تحصين دفاع وحوش العشيرة بالملعب",
+    "on_play_spawn_atk": "تأثير فوري عند اللعب: هجوم التابع المستدعى فور التفعيل",
+    "on_play_spawn_def": "تأثير فوري عند اللعب: دفاع التابع المستدعى فور التفعيل",
+    "on_play_mana_lock": "تأثير فوري عند اللعب: قفل مانا للخصم في دوره القادم",
+    "on_play_temp_mana": "تأثير فوري عند اللعب: مانا مؤقتة فورية هذا الدور",
+    "on_play_cleanse": "تأثير فوري عند اللعب: تطهير جميع الحلفاء من الحالات السلبية",
+    "on_play_disc_spells": "تأثير فوري عند اللعب: تخفيض تكلفة بطاقات السحر بيدك -1 مانا",
 }
 
 
@@ -908,7 +998,7 @@ def open_arabic_skills_guide(parent: tk.Tk, db: CardDB, store: Any) -> None:
     hdr.pack(fill="x", padx=10, pady=(10, 4))
     tk.Label(
         hdr,
-        text=rtl("الدليل العربي الشامل لكل القدرات السلبية (71) والمهارات الفعّالة (38) والتعاويذ (46) والـ 1,470 بطاقة"),
+        text=rtl(f"الدليل العربي الشامل لكل القدرات السلبية ({len(PASSIVE_AR)}) والمهارات الفعّالة ({len(ACTIVE_AR)}) والتعاويذ ({len(SPELL_AR)}) والـ {db.num_cards:,} بطاقة"),
         bg=BG_PANEL, fg=FG_TEXT, font=(FONT_UI, 11, "bold"), anchor="e",
     ).pack(side="right")
     tk.Label(
@@ -947,9 +1037,9 @@ def open_arabic_skills_guide(parent: tk.Tk, db: CardDB, store: Any) -> None:
             tree.insert("", "end", values=(rtl(desc), f"{cnts.get(k, 0)} بطاقة", k, rtl(nm), idx))
         enable_treeview_sorting(tree)
 
-    _build_dict_tab("القدرات السلبية (71 Passive)", PASSIVE_AR, p_cnts)
-    _build_dict_tab("المهارات الفعّالة (38 Active)", ACTIVE_AR, a_cnts)
-    _build_dict_tab("تأثيرات السحر (46 Spell)", SPELL_AR, s_cnts)
+    _build_dict_tab(f"القدرات السلبية ({len(PASSIVE_AR)} Passive)", PASSIVE_AR, p_cnts)
+    _build_dict_tab(f"المهارات الفعّالة ({len(ACTIVE_AR)} Active)", ACTIVE_AR, a_cnts)
+    _build_dict_tab(f"تأثيرات السحر ({len(SPELL_AR)} Spell)", SPELL_AR, s_cnts)
 
     # Tab 4: Covenants, Leaders & Environments Reference
     fr_sp = tk.Frame(nb, bg=BG_DARK)
@@ -972,9 +1062,9 @@ def open_arabic_skills_guide(parent: tk.Tk, db: CardDB, store: Any) -> None:
         t_sp.insert("", "end", values=(rtl(desc), rtl("تميمة قائد"), k, rn)); rn += 1
     enable_treeview_sorting(t_sp)
 
-    # Tab 5: Live Searchable 1,470-Card Arabic Explainer
+    # Tab 5: Live Searchable Card Arabic Explainer
     fr_c = tk.Frame(nb, bg=BG_DARK)
-    nb.add(fr_c, text=rtl("باحث البطاقات الـ 1,470 (شرح عربي)"))
+    nb.add(fr_c, text=rtl(f"باحث البطاقات الـ {db.num_cards:,} (شرح عربي)"))
 
     sbar = tk.Frame(fr_c, bg=BG_PANEL, padx=10, pady=6)
     sbar.pack(fill="x", padx=4, pady=(4, 2))
@@ -1175,7 +1265,7 @@ def export_full_analytics_report(app: Any, out_dir: str) -> Tuple[str, str, str,
     tot_singles = 0
     tot_pairs = 0
 
-    saved_dir = getattr(app.store, "saved_models_dir", os.path.join(os.path.dirname(__file__), "saved_models"))
+    saved_dir = getattr(app.store, "saved_models_dir", os.path.join(os.path.dirname(__file__), "saved_models_v3_decks"))
     for spec in ROSTER_40:
         p_sd = os.path.join(saved_dir, spec.model_id, "settled_deck.json")
         if not os.path.isfile(p_sd):
@@ -1183,7 +1273,9 @@ def export_full_analytics_report(app: Any, out_dir: str) -> Tuple[str, str, str,
         try:
             with open(p_sd, "r", encoding="utf-8") as sfp:
                 sdata = json.load(sfp)
-            s_deck = sdata.get("deck_40_ids") or sdata.get("deck_ids") or sdata.get("deck_50_ids") or []
+            s_deck = extract_settled_deck_ids(sdata, expected_len=DECK_SIZE)
+            if not s_deck:
+                continue
             s_cnts = Counter(s_deck)
             s_singles = sum(1 for v in s_cnts.values() if v == 1)
             s_pairs = sum(1 for v in s_cnts.values() if v == 2)
@@ -1262,15 +1354,17 @@ def export_full_analytics_report(app: Any, out_dir: str) -> Tuple[str, str, str,
         md_lines.append("| قناة الحسم | عدد الانتصارات | النسبة المئوية % | التقييم |")
         md_lines.append("|---|---:|:---:|:---:|")
         vc_names = {
-            "decisive_hp": "ضربة قاضية للقائد (0 HP)",
-            "sudden_death": "الموت المفاجئ (40+ جولة)",
-            "deckout": "نفاد أوراق السحب",
-            "covenant_limit": "انتهاء مهلة العهد",
+            "decisive_matches": "مباريات حاسمة (فائز صريح)",
+            "aggro_wins": "حسم سريع (1–12 جولة)",
+            "midrange_wins": "حسم متوسط (13–22 جولة)",
+            "control_wins": "حسم طويل (23–39 جولة)",
+            "sudden_death_wins": "الموت المفاجئ (40+ جولة)",
+            "covenant_limit_wins": "انتهاء مهلة العهد",
         }
         for vk, v_title in vc_names.items():
             cnt_v = int(vc_dict.get(vk, 0))
             p_v = round(100.0 * cnt_v / h_tot, 2) if h_tot > 0 else 0.0
-            md_lines.append(f"| {v_title} | {cnt_v:,} | **{p_v:.2f}%** | {'🟢 حسم ممتاز' if 'hp' in vk else '🟡 مسار بديل'} |")
+            md_lines.append(f"| {v_title} | {cnt_v:,} | **{p_v:.2f}%** | {'🟢 حسم ممتاز' if vk in ('decisive_matches', 'midrange_wins') else '🟡 مسار إضافي'} |")
 
     # Section 6: Head-to-Head Top Matchups (Tab #16)
     h2h_data = getattr(app.store, "head_to_head", {}) or {}
@@ -1335,49 +1429,137 @@ def export_full_analytics_report(app: Any, out_dir: str) -> Tuple[str, str, str,
 
     # Section 10: Active Skill Mana-Cost Pricing Recommendations from Tab #17
     skill_pricing_export_rows = []
+    cost_curve_export_rows = []
+    if hasattr(app, "skill_pricing_tab"):
+        tiers_cc = getattr(app.skill_pricing_tab, "_cost_curve_stats", None) or []
+        if tiers_cc:
+            md_lines.append("\n## 10.0 أداء البطاقات حسب تكلفة المانا (1 ← 7 مانا)")
+            md_lines.append("| التكلفة | مرات اللعب | الحصة % | نسبة الفوز % | متوسط رفع الديك ΔWR |")
+            md_lines.append("|:---:|---:|:---:|:---:|:---:|")
+            for tc_r in tiers_cc:
+                cost_curve_export_rows.append(dict(tc_r))
+                wr_cs = f"{tc_r['wr']:.1f}%" if tc_r.get("wr") is not None else "--"
+                lv_cs = f"{tc_r['avg_lift']:+.1f}%" if tc_r.get("avg_lift") is not None else "--"
+                md_lines.append(f"| {tc_r['cost']} مانا | {tc_r['played']:,} | {tc_r['share']:.1f}% | **{wr_cs}** | {lv_cs} |")
     if hasattr(app, "skill_pricing_tab") and hasattr(app.skill_pricing_tab, "sp_tree"):
         md_lines.append("\n## 10. توصيات تسعير تكلفة المانا للمهارات الفعّالة (Tab #17 Skill Pricing)")
         md_lines.append("| # | المهارة | البطاقات | الحالي | المقترح | تفعيل/مباراة | الفوز % | متوسط الأثر | القيمة/1مانا | قرار التسعير | السبب والتوصية |")
         md_lines.append("|---:|---|---:|:---:|:---:|:---:|:---:|---|:---:|:---:|---|")
         for iid in app.skill_pricing_tab.sp_tree.get_children(""):
             sv = [_clean_cell_text(v) for v in app.skill_pricing_tab.sp_tree.item(iid, "values")]
-            if len(sv) >= 11:
+            if len(sv) >= 12:
                 rec_s = {
-                    "num": sv[10], "skill": sv[9], "cards": sv[8], "cur_cost": sv[7],
-                    "sug_cost": sv[6], "upm": sv[5], "wr": sv[4], "impact": sv[3],
-                    "vpm": sv[2], "verdict": sv[1], "reason": sv[0],
+                    "num": sv[11], "skill": sv[10], "cards": sv[9], "cur_cost": sv[8],
+                    "sug_cost": sv[7], "upm": sv[6], "wr": sv[5], "impact": sv[4],
+                    "vpm": sv[3], "target": sv[2], "verdict": sv[1], "reason": sv[0],
                 }
                 skill_pricing_export_rows.append(rec_s)
                 md_lines.append(
                     f"| {rec_s['num']} | {rec_s['skill']} | {rec_s['cards']} | {rec_s['cur_cost']} | **{rec_s['sug_cost']}** | {rec_s['upm']} | {rec_s['wr']} | {rec_s['impact']} | {rec_s['vpm']} | {rec_s['verdict']} | {rec_s['reason']} |"
                 )
 
-    # Section 11: 1,470 Card Surgical Pricing Diagnoses from Tab #17
+    # Section 11: Full Catalog Surgical Pricing Diagnoses from Tab #17 (with Deck-Adjusted Lift!)
     card_pricing_export_rows = []
     if hasattr(app, "skill_pricing_tab"):
         try:
-            from skill_pricing_tab import recommend_card_surgical_pricing
-            tot_m = int(app.store.overall_stats.get("matches", 0))
-            sp_map = getattr(app.skill_pricing_tab, "_skill_card_map", {})
-            md_lines.append("\n## 11. التشخيص الجراحي لتسعير البطاقات (Tab #17 Card Surgical Pricing)")
-            md_lines.append("| ID | البطاقة | النوع | التكلفة | المقترح | التقييم والقرار | العنصر المستهدف | السبب والتحليل الجراحي |")
-            md_lines.append("|---:|---|:---:|:---:|:---:|---|---|---|")
+            from skill_pricing_tab import build_balance_context, recommend_card_surgical_pricing
+            tot_m = int(ex.get("total_matches", 0)) or (sum(int(r.get("matches", 0)) for r in app.store.roster.values()) // 2)
+            sp_map = ex.get("skill_pricing") or {}
+            lifts_map = app.store.compute_card_deck_adjusted_lifts() if hasattr(app.store, "compute_card_deck_adjusted_lifts") else {}
+            bal_ctx = build_balance_context(app.db, app.store.card_stats, sp_map)
+            md_lines.append(f"\n## 11. التشخيص الجراحي لتسعير البطاقات الـ {app.db.num_cards:,} (Tab #17 Card Surgical Pricing)")
+            md_lines.append("| ID | البطاقة | النوع | التكلفة | المقترح | مرات اللعب | رفع الديك (ΔWR) | التقييم والقرار | العنصر المستهدف | السبب والتحليل الجراحي |")
+            md_lines.append("|---:|---|:---:|:---:|:---:|---:|:---:|---|---|---|")
             for cid_int in sorted(app.db.cards.keys()):
                 c_def = app.db.cards[cid_int]
                 c_st = app.store.card_stats.get(str(cid_int), {})
                 pl_cnt = int(c_st.get("played", 0))
-                if pl_cnt >= 50:
-                    badge, tag, target_elem, sug_cost, why = recommend_card_surgical_pricing(c_def, c_st, tot_m, sp_map)
+                if pl_cnt >= 25:
+                    lift_info = lifts_map.get(cid_int)
+                    lift_val = lift_info[0] if lift_info else None
+                    badge, tag, target_elem, sug_cost, why = recommend_card_surgical_pricing(
+                        c_def, c_st, tot_m, sp_map, deck_lift=lift_val, balance_ctx=bal_ctx
+                    )
                     if tag != "nodata":
+                        lift_s = f"{lift_val:+.1f}%" if lift_val is not None else "--"
                         rec_cp = {
                             "id": cid_int, "name": c_def.name, "type": c_def.type,
                             "mana": c_def.mana, "sug_cost": sug_cost, "badge": badge,
-                            "target": target_elem, "why": why, "played": pl_cnt
+                            "target": target_elem, "why": why, "played": pl_cnt, "deck_lift": lift_val,
                         }
                         card_pricing_export_rows.append(rec_cp)
-                        md_lines.append(f"| {cid_int} | {c_def.name} | {c_def.type} | {c_def.mana} | **{sug_cost}** | {badge} | {target_elem} | {why} |")
+                        md_lines.append(f"| {cid_int} | {c_def.name} | {c_def.type} | {c_def.mana} | **{sug_cost}** | {pl_cnt:,} | {lift_s} | {badge} | {target_elem} | {why} |")
         except Exception:
             pass
+
+    # Section 12: 42-Deck Convergence Status from Tab #19
+    convergence_export_rows: List[Dict[str, Any]] = []
+    if hasattr(app, "deck_convergence_tab") and getattr(app.deck_convergence_tab, "_rows_cache", None):
+        md_lines.append("\n## 12. حالة استقرار الديكات الـ 42 (Tab #19 Deck Convergence)")
+        md_lines.append("| النموذج | الفئة | الحالة | الثبات | الجيل | نسبة الفوز | أسوأ مواجهة | جودة الأسلوب | آخر تبديل |")
+        md_lines.append("|---|---|---|:---:|:---:|:---:|:---:|:---:|---|")
+        for r in app.deck_convergence_tab._rows_cache:
+            convergence_export_rows.append(dict(r))
+            md_lines.append(
+                f"| {r['model_ar']} | {r['cat_ar']} | {r['status']} | {r['streak']} | G{r['gen']} | **{r['wr']:.1f}%** | {r['worst']:.1f}% | {r['style']:.0f}% | {r['swap']} |"
+            )
+
+    # Section 13: Dedicated Evolving 30 Monsters (#1471-#1500) Balance & Evolution Telemetry
+    evo_export_rows: List[Dict[str, Any]] = []
+    evo_cards = [c for c in sorted(app.db.cards.values(), key=lambda x: x.id) if getattr(c, "is_evolving", False) or c.id >= 1471]
+    if evo_cards:
+        lifts_evo = app.store.compute_card_deck_adjusted_lifts() if hasattr(app.store, "compute_card_deck_adjusted_lifts") else {}
+        md_lines.append(f"\n## 13. تقرير الوحوش المتطورة الـ {len(evo_cards)} (#1471–#1500) وتتبّع التطور (Stage 2 / Stage 3)")
+        md_lines.append("| ID | الوحش | الدور | المانا | S1→S2→S3 | بالديكات | مرات اللعب | الفوز % | رفع الديك ΔWR | وصول S2 | وصول S3 |")
+        md_lines.append("|---:|---|---|:---:|---|---:|---:|:---:|:---:|:---:|:---:|")
+        for ec in evo_cards:
+            est = app.store.card_stats.get(str(ec.id), {})
+            pl = int(est.get("played", 0))
+            pw = int(est.get("played_wins", 0))
+            pd = int(est.get("played_draws", 0))
+            wr = round(100.0 * (pw + 0.5 * pd) / pl, 1) if pl > 0 else 0.0
+            s2 = int(est.get("evo_s2", 0))
+            s3 = int(est.get("evo_s3", 0))
+            s2_pct = round(100.0 * s2 / pl, 1) if pl > 0 else 0.0
+            s3_pct = round(100.0 * s3 / pl, 1) if pl > 0 else 0.0
+            dc_e = card_single_counts.get(ec.id, 0) + card_pair_counts.get(ec.id, 0)
+            li_e = lifts_evo.get(ec.id)
+            lift_e = f"{li_e[0]:+.1f}%" if li_e else "--"
+            stages = getattr(ec, "evo_stages", None) or []
+            s2_st = f"{stages[0]['atk']}/{stages[0]['def']}" if len(stages) >= 1 else "-"
+            s3_st = f"{stages[1]['atk']}/{stages[1]['def']}" if len(stages) >= 2 else "-"
+            curve_s = f"{ec.atk}/{ec.deff} → {s2_st} → {s3_st}"
+            evo_export_rows.append({
+                "id": ec.id, "name": ec.name, "role": ec.role_name, "mana": ec.mana,
+                "stat_curve": curve_s, "decks": dc_e, "played": pl, "wr": wr,
+                "deck_lift": li_e[0] if li_e else None, "s2_count": s2, "s2_pct": s2_pct, "s3_count": s3, "s3_pct": s3_pct,
+            })
+            md_lines.append(
+                f"| {ec.id} | {ec.name} | {ec.role_name} | {ec.mana} | {curve_s} | {dc_e} | {pl:,} | {wr:.1f}% | {lift_e} | {s2} ({s2_pct:.0f}%) | {s3} ({s3_pct:.0f}%) |"
+            )
+
+    # Section 14: Live Competitive Benchmark vs Big-4 CCGs (Tab #20)
+    bench_export_dict: Dict[str, Any] = {}
+    try:
+        from benchmark_tab import compute_live_benchmark
+        bench_export_dict = compute_live_benchmark(app.db, app.store)
+        bt = bench_export_dict.get("totals", {})
+        md_lines.append("")
+        md_lines.append(
+            f"## 14. المقارنة التنافسية الحية أمام العمالقة الأربعة (الدرجة: `{bt.get('ours', 0):.2f} / 10` — الترتيب `#{bench_export_dict.get('our_rank', '-')}` من 5)"
+        )
+        md_lines.append("")
+        md_lines.append("| # | المحور | الوزن | لعبتنا (حي) | Hearthstone | MTG | Yu-Gi-Oh! | LoR | الترتيب | الأرقام الحية |")
+        md_lines.append("|---:|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|")
+        for a in bench_export_dict.get("axes", []):
+            md_lines.append(
+                f"| {a['num']} | {a['title']} | {a['weight']}% | **{a['our']:.2f}** | {a['hs']:.1f} | {a['mtg']:.1f} | {a['ygo']:.1f} | {a['lor']:.1f} | #{a['rank']} | {a['evidence']} |"
+            )
+        md_lines.append(
+            f"| ★ | **المتوسط الموزون النهائي** | **100%** | **{bt.get('ours', 0):.2f}** | **{bt.get('hs', 0):.2f}** | **{bt.get('mtg', 0):.2f}** | **{bt.get('ygo', 0):.2f}** | **{bt.get('lor', 0):.2f}** | **#{bench_export_dict.get('our_rank', '-')}** | السقف المتاح: `{bt.get('potential', 0):.2f} / 10` |"
+        )
+    except Exception:
+        bench_export_dict = {}
 
     md_text = "\n".join(md_lines)
     with open(md_path, "w", encoding="utf-8") as f:
@@ -1409,7 +1591,15 @@ def export_full_analytics_report(app: Any, out_dir: str) -> Tuple[str, str, str,
         "head_to_head": h2h_export_rows,
         "environments_10": env_export_rows,
         "skill_pricing_recommendations": skill_pricing_export_rows,
+        "mana_cost_curve_1_7": cost_curve_export_rows,
         "card_surgical_pricing": card_pricing_export_rows,
+        "deck_convergence_42": convergence_export_rows,
+        "evolving_30_monsters": evo_export_rows,
+        "competitive_benchmark_big4": {
+            "totals": bench_export_dict.get("totals", {}),
+            "our_rank": bench_export_dict.get("our_rank"),
+            "axes": bench_export_dict.get("axes", []),
+        },
         "roster_42": roster_rows,
         "top_15_cards": [{"id": cid, "name": nm, "wr": round(wr, 2), "played": pl, "arabic_desc": exp} for wr, pl, cid, nm, exp in card_rows[:15]],
         "bottom_15_cards": [{"id": cid, "name": nm, "wr": round(wr, 2), "played": pl, "arabic_desc": exp} for wr, pl, cid, nm, exp in list(reversed(card_rows[-15:]))],

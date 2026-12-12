@@ -74,7 +74,7 @@ if ($yRemoteHost -and (-not $allLocal.Contains($yRemoteHost)) -and (Test-Path "Y
 }
 
 # Clear broken or self-looping Y: mapping before finding PC #2
-if (Test-Path "Y:\logs" -or $yRemoteHost) {
+if ((Test-Path "Y:\logs") -or $yRemoteHost) {
     & net.exe use Y: /delete /y | Out-Null
 }
 

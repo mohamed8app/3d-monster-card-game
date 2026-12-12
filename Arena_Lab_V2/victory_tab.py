@@ -96,7 +96,6 @@ class VictoryConditionsTab:
         self._inner_win = self.scroll_canvas.create_window((0, 0), window=self.inner, anchor="nw")
         self.inner.bind("<Configure>", lambda _e: self.scroll_canvas.configure(scrollregion=self.scroll_canvas.bbox("all")))
         self.scroll_canvas.bind("<Configure>", lambda e: self.scroll_canvas.itemconfigure(self._inner_win, width=max(400, e.width)))
-        self.scroll_canvas.bind_all("<MouseWheel>", self._on_mousewheel)
 
         # Hero Score Banner
         hero = tk.Frame(self.inner, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1, padx=14, pady=10)
@@ -556,24 +555,19 @@ class VictoryConditionsTab:
 
     def _run_probe_worker(self) -> None:
         try:
-            from engine.ai_brain import ModelBrain
             from engine.battle_engine import BattleEngine
+            from engine.v3_probe_runner import load_v3_probe_decks, load_v3_probe_pilot, run_v3_probe_match
 
             candidates = [f"free_{i:02d}" for i in range(1, 11)] + ["style_alpha", "style_bastion", "style_pyro", "style_arcane"]
-            agents, decks = {}, {}
-            saved_dir = os.path.abspath(os.path.join(self.store.logs_dir, "..", "saved_models"))
-            for mid in candidates:
-                dp = os.path.join(saved_dir, mid, "settled_deck.json")
-                if os.path.isfile(dp):
-                    with open(dp, "r", encoding="utf-8") as f:
-                        sd_raw = json.load(f)
-                        cids = sd_raw.get("deck_40_ids") or sd_raw.get("deck_ids") or sd_raw.get("deck_50_ids") or []
-                    if len(cids) == 40:
-                        decks[mid] = [int(x) for x in cids]
-                        agents[mid] = ModelBrain.load_or_create(mid, self.db, use_warm_start=False)
+            decks = load_v3_probe_decks(self.store, candidates)
+            if len(decks) < 2:
+                decks = load_v3_probe_decks(self.store)
+            mids = list(decks.keys())
+            if len(mids) < 2:
+                raise RuntimeError("تحتاج نموذجين مدرّبين على الأقل.")
 
-            mids = list(agents.keys())
             fresh_db = CardDB()
+            pilot, _ = load_v3_probe_pilot(fresh_db, self.store, deterministic=False)
             eng = BattleEngine(fresh_db)
             rng = random.Random(int(time.time()) & 0xFFFF)
 
@@ -581,15 +575,8 @@ class VictoryConditionsTab:
             n_matches = 80
             for i in range(n_matches):
                 m0, m1 = rng.sample(mids, 2)
-                eng.reset(decks[m0], decks[m1], seed=rng.randrange(1, 10_000_000))
-                pair = [agents[m0], agents[m1]]
-                steps = 0
-                while not eng.done and steps < 800:
-                    s = eng.active
-                    act, _, _ = pair[s].select_action(eng.get_obs(s), eng.get_legal_mask(s), deterministic=False)
-                    eng.step(act)
-                    steps += 1
-                GamePaceTab.accumulate_probe_result(ex, eng.get_result())
+                res = run_v3_probe_match(eng, decks[m0], decks[m1], pilot, pilot, rng.randrange(1, 10_000_000))
+                GamePaceTab.accumulate_probe_result(ex, res)
                 if (i + 1) % 20 == 0:
                     self.parent.after(0, lambda k=i + 1: self.probe_status_var.set(rtl(f"الفحص المباشر: {k}/{n_matches} مباراة...")))
 

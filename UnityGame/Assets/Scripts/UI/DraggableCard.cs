@@ -248,9 +248,12 @@ namespace MonsterCardGame.UI
                 rootCanvas = GetComponentInParent<Canvas>();
             }
 
-            if (rootCanvas != null)
+            Transform dragParent = BattleUIManager.Instance != null
+                ? BattleUIManager.Instance.GetBattleTransientLayer()
+                : (rootCanvas != null ? rootCanvas.transform : null);
+            if (dragParent != null)
             {
-                transform.SetParent(rootCanvas.transform, true);
+                transform.SetParent(dragParent, true);
                 transform.SetAsLastSibling();
             }
 

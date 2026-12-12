@@ -118,7 +118,11 @@ def _ordered_export_tensors(model: MasterFighterV3) -> List[Tuple[str, np.ndarra
 
 
 def write_v3_binary_brain(model: MasterFighterV3, out_path: str, fp16: bool = False) -> Dict[str, Any]:
-    """Writes `MasterFighterV3` into compact little-endian `V3B1` binary format (FP32 or FP16)."""
+    """Writes `MasterFighterV3` into compact little-endian `V4B1` (or `V3B1`) binary format (FP32 or FP16).
+    Training-only Asymmetric Privileged Critic (`priv_mlp`, `priv_value_head`) is NEVER exported!
+    """
+    from engine.card_encoder_v3 import GLOBAL_FEAT_DIM_V3, LIVE_FEAT_DIM_V3
+
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     tensors = _ordered_export_tensors(model)
     num_cards = int(model.cached_card_embs.shape[0])
@@ -126,13 +130,20 @@ def write_v3_binary_brain(model: MasterFighterV3, out_path: str, fp16: bool = Fa
     n_heads = int(model.n_heads)
     n_layers = int(model.n_layers)
     d_ff = int(model.blocks[0].ffn[0].out_features)
+    live_dim = int(model.live_mlp[0].in_features)
+    glob_dim = int(model.global_mlp[0].in_features)
     flags = 1 if fp16 else 0
 
     tmp = f"{out_path}.{os.getpid()}.tmp"
     with open(tmp, "wb") as f:
-        # 32-byte fixed header: magic(4) + 7 int32
-        f.write(b"V3B1")
-        f.write(struct.pack("<7i", flags, num_cards, d_model, n_heads, n_layers, d_ff, ACTION_DIM_V3))
+        if live_dim == 36 and glob_dim == 32:
+            # Legacy V3B1 header: magic(4) + 7 int32
+            f.write(b"V3B1")
+            f.write(struct.pack("<7i", flags, num_cards, d_model, n_heads, n_layers, d_ff, ACTION_DIM_V3))
+        else:
+            # V4B1 header: magic(4) + 9 int32 (explicit live_dim & global_dim!)
+            f.write(b"V4B1")
+            f.write(struct.pack("<9i", flags, num_cards, d_model, n_heads, n_layers, d_ff, ACTION_DIM_V3, live_dim, glob_dim))
         for _, arr in tensors:
             flat = arr.reshape(-1)
             if fp16:
@@ -146,6 +157,8 @@ def write_v3_binary_brain(model: MasterFighterV3, out_path: str, fp16: bool = Fa
         "fp16": fp16,
         "bytes": sz,
         "kb": round(sz / 1024.0, 2),
+        "live_dim": live_dim,
+        "global_dim": glob_dim,
         "sha256": compute_file_sha256(out_path),
     }
 
@@ -217,9 +230,11 @@ def generate_stratified_golden_parity_600(
         lm = e.get_legal_mask_v3(side)
         captured.append((o, lm))
 
-    # 1. Explicit coverage of ALL 38 active skill kinds (38 targeted states)
+    # 1. Explicit coverage of ALL active skill kinds present in the catalog
     for ak_idx, ak in enumerate(sorted(ACTIVE_TARGET_SIDE.keys())):
-        cid = next(c for c in db.monsters if any(a.get("kind") == ak for a in db.get(c).actives))
+        cid = next((c for c in db.monsters if any(a.get("kind") == ak for a in db.get(c).actives)), None)
+        if cid is None:
+            continue
         eng.reset(decks[ak_idx % len(decks)], decks[(ak_idx + 1) % len(decks)], seed=10000 + ak_idx)
         eng.active = 0
         eng.players[0].mana = 10

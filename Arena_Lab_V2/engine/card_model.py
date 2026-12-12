@@ -28,6 +28,42 @@ TRIBES = ("Celestials", "Demons", "Ghosts", "Mages", "Warriors", "Dwarves", "Gia
 PLAYSTYLES = ("Alpha", "Sparta", "Pyro", "Viper", "Bastion", "Mirage", "Hive", "Reaper", "Tactician", "Arcane")
 ROLES = ("Attacker", "Assassin", "Defender", "Barrier", "Support", "Disruptor")
 
+# Canonical 30 Evolution Condition Keys (index 0 = none, 1..30 = #1471..#1500)
+EVO_COND_ENUM = (
+    "",
+    "ally_summons",          # 1471
+    "self_attacks_survive",  # 1472
+    "opp_lane_end_turn",     # 1473
+    "ally_deaths",           # 1474
+    "aether_well_actions",   # 1475
+    "unspent_mana_eot",      # 1476
+    "attack_wounded_enemy",  # 1477
+    "turns_survived",        # 1478
+    "self_kills",            # 1479
+    "any_spells_cast",       # 1480
+    "lower_hp_eot",          # 1481
+    "self_buff_skill_used",  # 1482
+    "self_dmg_taken",        # 1483
+    "self_sac_ally_used",    # 1484
+    "self_heal_skill_used",  # 1485
+    "self_mana_lock_used",   # 1486
+    "copy_effects_used",     # 1487
+    "enemy_deaths",          # 1488
+    "self_hits_commander",   # 1489
+    "opp_spells_cast",       # 1490
+    "wide_board_4_eot",      # 1491
+    "full_def_eot",          # 1492
+    "self_relocate_used",    # 1493
+    "opp_abilities_used",    # 1494
+    "ally_abilities_used",   # 1495
+    "self_burn_skill_used",  # 1496
+    "self_corpse_skill_used",# 1497
+    "turn_summon_burst",     # 1498
+    "low_hand_3_eot",        # 1499
+    "spend_10_mana_turn",    # 1500
+)
+EVO_COND_TO_ID: Dict[str, int] = {k: i for i, k in enumerate(EVO_COND_ENUM)}
+
 DEFAULT_CARDS_JSON = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "data", "cards_v2_2270.json")
 )
@@ -44,10 +80,16 @@ def pct_of(base: int, pct: int) -> int:
 
 
 def extract_settled_deck_ids(data: Any, expected_len: int = DECK_SIZE) -> List[int]:
-    """Extracts settled deck card IDs from a settled_deck.json payload (supporting 40-card & legacy keys)."""
+    """Extracts settled deck card IDs from a settled_deck.json payload (supporting V3 'cards' & legacy keys)."""
     if not isinstance(data, dict):
         return []
-    raw = data.get("deck_40_ids") or data.get("deck_ids") or data.get("deck_50_ids") or []
+    raw = (
+        data.get("cards")
+        or data.get("deck_40_ids")
+        or data.get("deck_ids")
+        or data.get("deck_50_ids")
+        or []
+    )
     if not isinstance(raw, list):
         return []
     if expected_len > 0 and len(raw) != expected_len:
@@ -61,6 +103,7 @@ class CardDef:
         "playstyle", "playstyle_name", "role", "role_name", "tier", "mana",
         "atk", "deff", "is_barrier", "is_all_attack", "p_cnt", "a_cnt",
         "env_id", "leader_ops", "covenant_ops", "spell_ops", "passives", "actives",
+        "is_evolving", "evo_cond", "evo_targets", "evo_desc", "evo_stages",
     )
 
     def __init__(self, raw: Dict[str, Any]) -> None:
@@ -82,18 +125,32 @@ class CardDef:
         self.atk: int = 0 if self.is_barrier else int(raw["atk"])
         self.deff: int = int(raw["def"])
         self.p_cnt: int = int(raw.get("p_cnt", 0))
-        self.a_cnt: int = 0 if self.is_barrier else int(raw.get("a_cnt", 0))
+        raw_actives = raw.get("actives", [])
+        if self.is_barrier:
+            # Barriers cannot have standard attack/target actives, EXCEPT V4.2 Hidden Dual-Stance triggers (`arm_stance_a`/`arm_stance_b`)
+            self.actives: List[Dict[str, Any]] = [
+                a for a in raw_actives if str(a.get("kind", "")) in ("arm_stance_a", "arm_stance_b")
+            ]
+            self.a_cnt: int = len(self.actives)
+        else:
+            self.actives = raw_actives
+            self.a_cnt = int(raw.get("a_cnt", len(raw_actives)))
         self.env_id: int = int(raw.get("env_id", -1))
         self.leader_ops: Optional[Dict[str, Any]] = raw.get("leader_ops")
         self.covenant_ops: Optional[Dict[str, Any]] = raw.get("covenant_ops")
         self.spell_ops: Optional[Dict[str, Any]] = raw.get("spell_ops")
         self.passives: List[Dict[str, Any]] = raw.get("passives", [])
-        self.actives: List[Dict[str, Any]] = [] if self.is_barrier else raw.get("actives", [])
         self.is_all_attack: bool = any(p.get("kind") == "all_attack" for p in self.passives)
+        self.is_evolving: bool = bool(raw.get("is_evolving", False))
+        self.evo_cond: str = str(raw.get("evo_cond", "") or "")
+        raw_t = raw.get("evo_targets")
+        self.evo_targets: Tuple[int, int] = (int(raw_t[0]), int(raw_t[1])) if (isinstance(raw_t, (list, tuple)) and len(raw_t) >= 2) else (0, 0)
+        self.evo_desc: str = str(raw.get("evo_desc", "") or "")
+        self.evo_stages: List[Dict[str, Any]] = list(raw.get("evo_stages", [])) if self.is_evolving else []
 
 
 class CardDB:
-    """Fast in-memory database of all 1,470 compiled cards (IDs 1..1470)."""
+    """Fast in-memory database of all 1,500 compiled cards (IDs 1..1500)."""
 
     def __init__(self, json_path: str = DEFAULT_CARDS_JSON) -> None:
         with open(json_path, "r", encoding="utf-8") as f:
@@ -108,6 +165,7 @@ class CardDB:
         self.monsters: List[int] = []
         self.barriers: List[int] = []
         self.combat_monsters: List[int] = []
+        self.evolving_monsters: List[int] = []
         self.by_element: Dict[int, List[int]] = {i: [] for i in range(10)}
         self.by_tribe: Dict[int, List[int]] = {i: [] for i in range(10)}
         self.by_style: Dict[int, List[int]] = {i: [] for i in range(10)}
@@ -133,6 +191,8 @@ class CardDB:
                     self.barriers.append(c.id)
                 else:
                     self.combat_monsters.append(c.id)
+                if c.is_evolving:
+                    self.evolving_monsters.append(c.id)
                 if 0 <= c.element < 10:
                     self.by_element[c.element].append(c.id)
                 if 0 <= c.tribe < 10:
@@ -142,7 +202,7 @@ class CardDB:
 
         self.all_ids.sort()
         self.num_cards: int = len(self.all_ids)
-        assert self.num_cards == 1470, f"Expected 1470 cards, found {self.num_cards}"
+        assert self.num_cards == 1500, f"Expected 1500 cards, found {self.num_cards}"
 
     def get(self, card_id: int) -> CardDef:
         return self.cards[card_id]
@@ -172,7 +232,7 @@ class MonsterUnit:
         "card_id", "name", "owner", "slot", "element", "tribe", "playstyle", "role",
         "tier", "mana", "base_atk", "base_def", "atk", "deff", "max_def",
         "perm_atk_buff", "perm_def_buff", "temp_atk_buff", "temp_def_buff",
-        "is_barrier", "atk_locked", "is_all_attack", "is_spy", "spy_dmg", "spy_poison",
+        "is_barrier", "atk_locked", "is_all_attack", "is_spy", "spy_dmg", "spy_poison", "spy_fx",
         "is_token", "is_clone", "is_resurrected", "summoned_turn",
         "can_attack", "attacked_this_turn", "skills_used_this_turn", "skill_uses_this_turn",
         "double_skill_1t", "double_strike_temp",
@@ -194,7 +254,28 @@ class MonsterUnit:
         "on_hit_burn", "on_hit_poison", "on_hit_bleed", "strip_buffs_bonus",
         "turn_heal_def", "turn_heal_hp", "cleanse_aura_def", "dmg_reduce_flat",
         "spell_ping_dmg", "leader_def_applied", "steal_aether_face",
-        "cov_def_applied", "cov_taunt_applied",
+        "cov_def_applied", "cov_taunt_applied", "env_def_applied",
+        # V2.6 new passive & active mechanics state
+        "ability_immune", "ability_immune_turns",
+        "spell_intercept_dmg", "spell_intercept_turn",
+        "burn_enemy_aether_face",
+        "strike_lane_and_commander", "all_board_and_commander",
+        "on_summon_ping_leader", "on_elem_summon_ping_leader", "on_tribe_summon_ping_leader",
+        "on_elem_summon_ping_opp", "on_tribe_summon_ping_opp",
+        "on_elem_ability_ping_leader", "on_tribe_ability_ping_leader",
+        "aura_tribe_atk_pct", "aura_elem_atk_pct", "aura_adj_atk",
+        "vulnerable_turns", "guard_link_slot", "freeze_lock_slot",
+        # V2.8 Evolving Trait state (Stage 1 -> Stage 2 -> Stage 3 cap)
+        "is_evolving", "evo_cond", "evo_targets", "evo_stages",
+        "evo_stage", "evo_progress", "evo_evolved_this_turn", "evo_mana10_done_turn",
+        # V4.2 Hidden Dual-Stance (A/B) & Mythic Evolution Passive state
+        "has_hidden_stance", "hidden_stance_mode", "hidden_stance_id",
+        "hidden_stance_v1", "hidden_stance_v2", "hidden_stance_armed_once",
+        "hidden_stance_last_mode",
+        "corrode_max_def", "damage_cap_armor", "overheal_shield_v1", "overheal_ping_v2",
+        "savior_sacrifice_hp", "unspent_mana_atk", "unspent_mana_def",
+        "burn_escalate_v", "kill_chain_dmg", "full_def_double_atk",
+        "low_hand_frenzy_atk", "low_hand_double", "copy_disc_atk", "copy_disc_def",
     )
 
     def __init__(
@@ -238,6 +319,7 @@ class MonsterUnit:
         self.is_spy: bool = bool(is_spy)
         self.spy_dmg: int = 0
         self.spy_poison: bool = False
+        self.spy_fx: str = "none"
         self.is_token: bool = bool(is_token)
         self.is_clone: bool = bool(is_clone)
         self.is_resurrected: bool = bool(is_resurrected)
@@ -258,6 +340,7 @@ class MonsterUnit:
         self.leader_def_applied: int = 0
         self.cov_def_applied: int = 0
         self.cov_taunt_applied: bool = False
+        self.env_def_applied: int = 0
 
         self.summoned_turn: int = int(summoned_turn)
         self.own_turns_survived: int = 0
@@ -313,7 +396,12 @@ class MonsterUnit:
         self.temp_mc_orig_owner: int = -1
 
         self.passives: List[Dict[str, Any]] = list(passives) if passives else []
-        self.actives: List[Dict[str, Any]] = [] if (self.is_barrier or self.is_spy) else (list(actives) if actives else [])
+        if self.is_spy:
+            self.actives: List[Dict[str, Any]] = []
+        elif self.is_barrier:
+            self.actives = [a for a in (actives or []) if str(a.get("kind", "")) in ("arm_stance_a", "arm_stance_b")]
+        else:
+            self.actives = list(actives) if actives else []
 
         self.chameleon: bool = False
         self.lone_wolf_atk: int = 0
@@ -347,6 +435,63 @@ class MonsterUnit:
         self.dmg_reduce_flat: int = 0
         self.spell_ping_dmg: int = 0
         self.steal_aether_face: bool = False
+        # V2.6 new passive & active state
+        self.ability_immune: bool = False
+        self.ability_immune_turns: int = 0
+        self.spell_intercept_dmg: int = 0
+        self.spell_intercept_turn: int = -1
+        self.burn_enemy_aether_face: bool = False
+        self.strike_lane_and_commander: bool = False
+        self.all_board_and_commander: bool = False
+        self.on_summon_ping_leader: int = 0
+        self.on_elem_summon_ping_leader: int = 0
+        self.on_tribe_summon_ping_leader: int = 0
+        self.on_elem_summon_ping_opp: int = 0
+        self.on_tribe_summon_ping_opp: int = 0
+        self.on_elem_ability_ping_leader: int = 0
+        self.on_tribe_ability_ping_leader: int = 0
+        self.aura_tribe_atk_pct: int = 0
+        self.aura_elem_atk_pct: int = 0
+        self.aura_adj_atk: int = 0
+        self.vulnerable_turns: int = 0
+        self.guard_link_slot: int = -1
+        self.freeze_lock_slot: bool = False
+        # V2.8 Evolving Trait state
+        self.is_evolving: bool = False
+        self.evo_cond: str = ""
+        self.evo_targets: Tuple[int, int] = (0, 0)
+        self.evo_stages: List[Dict[str, Any]] = []
+        self.evo_stage: int = 1
+        self.evo_progress: int = 0
+        self.evo_evolved_this_turn: bool = False
+        self.evo_mana10_done_turn: int = -1
+        # V4.2 Hidden Dual-Stance & Mythic Evolution Passive state
+        self.has_hidden_stance: bool = any(
+            str(a.get("kind", "")) in ("arm_stance_a", "arm_stance_b") for a in self.actives
+        )
+        self.hidden_stance_mode: int = 0  # 0=unarmed, 1=Stance A armed, 2=Stance B armed
+        self.hidden_stance_id: int = int(self.actives[0].get("stance_id", 0)) if self.has_hidden_stance else 0
+        self.hidden_stance_v1: int = int(self.actives[0].get("v1", 0)) if self.has_hidden_stance else 0
+        self.hidden_stance_v2: int = int(self.actives[0].get("v2", 0)) if self.has_hidden_stance else 0
+        self.hidden_stance_armed_once: bool = False
+        self.hidden_stance_last_mode: int = 0
+        self.corrode_max_def: int = 0
+        self.damage_cap_armor: int = 0
+        self.overheal_shield_v1: int = 0
+        self.overheal_ping_v2: int = 0
+        self.savior_sacrifice_hp: int = 0
+        self.unspent_mana_atk: int = 0
+        self.unspent_mana_def: int = 0
+        self.burn_escalate_v: int = 0
+        self.kill_chain_dmg: int = 0
+        self.full_def_double_atk: int = 0
+        self.low_hand_frenzy_atk: int = 0
+        self.low_hand_double: bool = False
+        self.copy_disc_atk: int = 0
+        self.copy_disc_def: int = 0
+
+    def is_ability_immune(self) -> bool:
+        return (self.ability_immune and self.silenced <= 0) or self.ability_immune_turns > 0
 
     def apply_perm_buff(self, d_atk: int = 0, d_def: int = 0) -> Tuple[int, int]:
         """Applies permanent buff respecting Constitution caps (+10 ATK / +15 DEF) & Barrier/All-Attack ATK Lock."""
@@ -406,7 +551,7 @@ class MonsterUnit:
         return self.silenced > 0
 
     def can_ever_attack(self) -> bool:
-        return (not self.is_barrier) and (not self.is_spy)
+        return not self.is_barrier
 
 
 class MatchTelemetry:
@@ -415,7 +560,9 @@ class MatchTelemetry:
         "reflect_dmg_dealt", "monsters_killed", "spells_cast", "actives_used",
         "tokens_spawned", "clones_made", "revives_done", "grave_returns",
         "disruptions_applied", "evasions_triggered", "cards_drawn", "cards_burned_hand7",
-        "max_board_units", "cards_played_ids", "cards_drawn_ids", "cards_opp_wasted", "final_hp", "max_hp_end",
+        "max_board_units", "cards_played_ids", "cards_drawn_ids", "cards_opp_wasted",
+        "cards_sac_context", "cards_unplayed_context",
+        "final_hp", "max_hp_end",
         "turns_with_full_board", "direct_face_spells", "sacrifices_made",
         "max_turn_dmg", "peak_turn_num", "max_unit_atk", "max_unit_def",
         "multi_kill_turns", "highlight_triggers", "comeback_deficit",
@@ -472,6 +619,15 @@ class MatchTelemetry:
         "mf_env_flips", "mf_env_played_mask", "mf_env_active_turns",
         "mf_peak_aether", "mf_new15_uses",
         "skill_telemetry",
+        "evo_s2_cids", "evo_s3_cids", "evo_s2_turns", "evo_s3_turns",
+        # V4.5 Deep Mechanics Telemetry (5 Pillars)
+        "hs_card_stats",
+        "cov_card_stats",
+        "opening_hand_ids",
+        "card_play_state",
+        "dm_turn_mana_avail", "dm_turn_mana_spent", "dm_turn_aether_sum",
+        "dm_turn_hand_sum", "dm_turn_cnt",
+        "same_turn_pairs",
     )
 
     def __init__(self) -> None:
@@ -496,6 +652,11 @@ class MatchTelemetry:
         self.cards_played_ids: List[int] = []
         self.cards_drawn_ids: List[int] = []
         self.cards_opp_wasted: Dict[int, int] = {}
+        # Contextual decision telemetry:
+        #   cards_sac_context[cid] = [total, sac_while_playable, sac_mana_locked, sac_early_t1_t4, sac_with_alt_opts]
+        #   cards_unplayed_context[cid] = [playable_skipped, mana_locked, blocked_or_no_target]
+        self.cards_sac_context: Dict[int, List[int]] = {}
+        self.cards_unplayed_context: Dict[int, List[int]] = {}
         self.final_hp: int = LEADER_HP
         self.max_hp_end: int = LEADER_HP
         self.turns_with_full_board: int = 0
@@ -673,6 +834,27 @@ class MatchTelemetry:
         self.mf_new15_uses: int = 0
         # Pillar #17: Per-Active-Skill Mana Pricing & Impact Telemetry ("kind|base_cost" -> [uses, mana, dmg_mon, dmg_face, heal_buff, kills, disrupt, util])
         self.skill_telemetry: Dict[str, List[int]] = {}
+        # V2.8 Evolving Monsters (#1471-#1500) Stage 2 / Stage 3 reach & turn telemetry
+        self.evo_s2_cids: List[int] = []
+        self.evo_s3_cids: List[int] = []
+        self.evo_s2_turns: Dict[int, int] = {}
+        self.evo_s3_turns: Dict[int, int] = {}
+        # V4.5 Deep Mechanics Telemetry (5 Pillars)
+        # 1. Hidden Stance A/B per monster cid: [arm_a, arm_b, trig_a, trig_b, switches]
+        self.hs_card_stats: Dict[int, List[int]] = {}
+        # 2. Covenant reward vs penalty per covenant cid: [active_turns, reward_triggers, penalty_triggers, blocked_plays, tax_paid]
+        self.cov_card_stats: Dict[int, List[int]] = {}
+        # 3. Opening hand & play HP-state per cid: [ahead_plays, even_plays, behind_plays, hp_diff_sum]
+        self.opening_hand_ids: List[int] = []
+        self.card_play_state: Dict[int, List[int]] = {}
+        # 4. Per-turn T1..T20 Mana & Aether curve
+        self.dm_turn_mana_avail: List[int] = [0] * 20
+        self.dm_turn_mana_spent: List[int] = [0] * 20
+        self.dm_turn_aether_sum: List[int] = [0] * 20
+        self.dm_turn_hand_sum: List[int] = [0] * 20
+        self.dm_turn_cnt: List[int] = [0] * 20
+        # 5. Unique sorted (cid_a, cid_b) pairs co-played in the same turn
+        self.same_turn_pairs: List[Tuple[int, int]] = []
 
 
 class PlayerState:
@@ -683,7 +865,9 @@ class PlayerState:
         "leader_ops", "covenant_card_id", "covenant_active", "covenant_muted_turns", "covenant_destroyed",
         "covenant_ops", "echo_next_spell", "spell_power_temp", "next_spell_power_bonus", "skill_bonus_temp",
         "skill_discount_temp", "no_draw_turns", "deck_out_lost", "cards_played_turn",
-        "summons_turn", "telemetry", "cov_perm_hp_lost",
+        "summons_turn", "mana_spent_this_turn", "telemetry", "cov_perm_hp_lost", "lane_locked_turns",
+        "savior_used_match", "hs_ally_died_opp_turn", "hs_special_played_turn", "hs_face_dmg_taken_turn",
+        "copy_disc_used_turn",
     )
 
     def __init__(self, side: int, deck_ids: List[int]) -> None:
@@ -724,7 +908,14 @@ class PlayerState:
         self.deck_out_lost: bool = False
         self.cards_played_turn: int = 0
         self.summons_turn: int = 0
+        self.mana_spent_this_turn: int = 0
         self.cov_perm_hp_lost: int = 0
+        self.lane_locked_turns: List[int] = [0] * BOARD_SLOTS
+        self.savior_used_match: bool = False
+        self.hs_ally_died_opp_turn: bool = False
+        self.hs_special_played_turn: bool = False
+        self.hs_face_dmg_taken_turn: int = 0
+        self.copy_disc_used_turn: bool = False
         self.telemetry: MatchTelemetry = MatchTelemetry()
 
     def active_covenant_ops(self) -> Optional[Dict[str, Any]]:
@@ -772,7 +963,7 @@ class PlayerState:
         return sum(1 for u in self.board if u is not None)
 
     def empty_slots(self) -> List[int]:
-        return [i for i in range(BOARD_SLOTS) if self.board[i] is None]
+        return [i for i in range(BOARD_SLOTS) if self.board[i] is None and self.lane_locked_turns[i] <= 0]
 
     def heal_hp(self, amount: int) -> int:
         cov = self.active_covenant_ops()

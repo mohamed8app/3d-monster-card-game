@@ -87,6 +87,7 @@ namespace MonsterCardGame.Core
     {
         public string model_id;
         public int matches_trained;
+        public int[] cards;
         public int[] deck_40_ids;
         public int[] deck_50_ids;
     }
@@ -125,10 +126,11 @@ namespace MonsterCardGame.Core
             CustomJson
         }
 
-        [Header("Arena_Lab_V2 42-Model Neural AI & Live Sync")]
-        public string selectedOpponentModelId = "free_01";
+        [Header("Arena Lab V3 42-Model Neural AI & Live Sync")]
+        public string selectedOpponentModelId = "style_pyro";
         public string selectedPlayerModelDeckId = "free_02";
         public PlayerDeckSelection selectedPlayerDeck = PlayerDeckSelection.ModelRoster41;
+        public bool aiUseRandomDeck = false;
         public string liveArenaSyncStatus = "Loading Arena_Lab_V2...";
         public int matchCounter = 0;
         public readonly Dictionary<int, CardData> masterCardIndex = new Dictionary<int, CardData>();
@@ -144,6 +146,7 @@ namespace MonsterCardGame.Core
         [Header("State")]
         [NonSerialized] public bool isMatchStarted = false;
         [NonSerialized] public bool isSimulatorMode = false;
+        [NonSerialized] public bool isCoachReplayMode = false;
         [NonSerialized] public bool simulatorEnemyAttacks = false;
         public int currentTurn = 1;
         public bool isPlayerTurn = true;
@@ -192,13 +195,21 @@ namespace MonsterCardGame.Core
             SaveCardPityStats();
         }
 
+        [NonSerialized] public bool deferAutoInit = false;
+
         private void Start()
+        {
+            if (deferAutoInit) return;
+            InitializeDatabaseAndCatalog();
+            LoadV2Roster41(forceReload: true);
+            // Match does NOT start automatically on launch; waits for player to click START BATTLE on the Main Menu.
+        }
+
+        public void InitializeDatabaseAndCatalog()
         {
             LoadMonsterDatabase();
             BuildCatalogIdIndex();
             LoadCardPityStats();
-            LoadV2Roster41(forceReload: true);
-            // Match does NOT start automatically on launch; waits for player to click START BATTLE on the Main Menu.
         }
 
         private void LoadMonsterDatabase()
@@ -241,6 +252,12 @@ namespace MonsterCardGame.Core
                                 def = c.def,
                                 is_barrier = c.is_barrier,
                                 is_all_attack = c.is_all_attack,
+                                is_evolving = c.is_evolving,
+                                evo_cond = c.evo_cond,
+                                evo_target_s2 = c.evo_target_s2,
+                                evo_target_s3 = c.evo_target_s3,
+                                evo_desc = c.evo_desc,
+                                evo_stages_json = c.evo_stages_json,
                                 v2_ops_json = c.v2_ops_json,
                                 passives_text = c.passives_text,
                                 active_skill = c.active_skill,
@@ -608,7 +625,13 @@ namespace MonsterCardGame.Core
         public V2Roster41Wrapper LoadV2Roster41(bool forceReload = false)
         {
             string liveDir = V2NeuralBrain.FindLiveArenaLabV2Directory();
-            string statsFile = !string.IsNullOrEmpty(liveDir) ? System.IO.Path.Combine(liveDir, "logs", "roster_stats.json") : null;
+            string statsFile = null;
+            if (!string.IsNullOrEmpty(liveDir))
+            {
+                string v3Stats = System.IO.Path.Combine(liveDir, "logs_v3", "roster_stats.json");
+                string v2Stats = System.IO.Path.Combine(liveDir, "logs", "roster_stats.json");
+                statsFile = System.IO.File.Exists(v3Stats) ? v3Stats : v2Stats;
+            }
             long statsTicks = (!string.IsNullOrEmpty(statsFile) && System.IO.File.Exists(statsFile))
                 ? System.IO.File.GetLastWriteTimeUtc(statsFile).Ticks
                 : 0L;
@@ -658,7 +681,10 @@ namespace MonsterCardGame.Core
             {
                 if (!string.IsNullOrEmpty(liveDir))
                 {
-                    string savedDir = System.IO.Path.Combine(liveDir, "saved_models");
+                    string v3SavedDir = System.IO.Path.Combine(liveDir, "saved_models_v3_decks");
+                    string savedDir = System.IO.Directory.Exists(v3SavedDir)
+                        ? v3SavedDir
+                        : System.IO.Path.Combine(liveDir, "saved_models");
                     string blitzDeckFile = System.IO.Path.Combine(savedDir, "blitz_42", "settled_deck.json");
                     bool hasBlitzEntry = false;
                     for (int i = 0; i < cachedRoster41.models.Length; i++)
@@ -703,9 +729,11 @@ namespace MonsterCardGame.Core
                             {
                                 string dtxt = System.IO.File.ReadAllText(deckFile, System.Text.Encoding.UTF8);
                                 var parsedDeck = JsonUtility.FromJson<V2SettledDeckFile>(dtxt);
-                                int[] liveIds = (parsedDeck != null && parsedDeck.deck_40_ids != null && parsedDeck.deck_40_ids.Length == defaultDeckSize)
-                                    ? parsedDeck.deck_40_ids
-                                    : (parsedDeck != null && parsedDeck.deck_50_ids != null && parsedDeck.deck_50_ids.Length == defaultDeckSize ? parsedDeck.deck_50_ids : null);
+                                int[] liveIds = (parsedDeck != null && parsedDeck.cards != null && parsedDeck.cards.Length == defaultDeckSize)
+                                    ? parsedDeck.cards
+                                    : (parsedDeck != null && parsedDeck.deck_40_ids != null && parsedDeck.deck_40_ids.Length == defaultDeckSize
+                                        ? parsedDeck.deck_40_ids
+                                        : (parsedDeck != null && parsedDeck.deck_50_ids != null && parsedDeck.deck_50_ids.Length == defaultDeckSize ? parsedDeck.deck_50_ids : null));
                                 if (liveIds != null)
                                 {
                                     entry.card_ids = liveIds;
@@ -759,7 +787,20 @@ namespace MonsterCardGame.Core
         {
             if (string.IsNullOrEmpty(modelId)) return;
             selectedOpponentModelId = modelId;
+            aiUseRandomDeck = false;
             Debug.Log($"🧠 AI Opponent set to V2 Neural Model: {modelId}");
+        }
+
+        public void ConfigureRandomDeckDuel()
+        {
+            selectedPlayerDeck = PlayerDeckSelection.BalancedDraft;
+            aiUseRandomDeck = true;
+            if (aiOpponent != null)
+            {
+                aiOpponent.useV3MasterBrain = true;
+                aiOpponent.v3TierKey = "master_fighter_v3";
+            }
+            Debug.Log("🎲 Random Deck Duel configured: Player Random 40-Card Deck vs Master Fighter V4 Random 40-Card Deck");
         }
 
         public void CycleOpponentModel41(int delta)
@@ -790,6 +831,8 @@ namespace MonsterCardGame.Core
 
         public string GetOpponentDisplayName()
         {
+            if (aiUseRandomDeck)
+                return "Master Fighter V4 (Random Deck)";
             var entry = GetModelEntryById(selectedOpponentModelId);
             if (entry != null) return entry.display_name;
             return "[Free] Free_01 (Vanguard)";
@@ -826,6 +869,10 @@ namespace MonsterCardGame.Core
 
         public List<CardData> BuildAIOpponentDeck()
         {
+            if (aiUseRandomDeck)
+            {
+                return GenerateDeck(defaultDeckSize);
+            }
             var oppEntry = GetModelEntryById(selectedOpponentModelId);
             if (oppEntry != null && oppEntry.card_ids != null && oppEntry.card_ids.Length > 0)
             {
@@ -876,6 +923,7 @@ namespace MonsterCardGame.Core
         public void StartGame()
         {
             isSimulatorMode = false;
+            isCoachReplayMode = false;
             isMatchStarted = true;
             matchCounter++;
 
@@ -893,11 +941,17 @@ namespace MonsterCardGame.Core
                 aiOpponent.useV3MasterBrain = true;
                 aiOpponent.useNeuralBrain = true;
                 aiOpponent.combatStyle = AICombatStyle.Neural41;
+                if (aiUseRandomDeck)
+                {
+                    aiOpponent.v3TierKey = "master_fighter_v3";
+                }
                 aiOpponent.SetNeuralModel(oppId, oppName);
             }
-            aiPlayer.playerName = (aiOpponent != null && aiOpponent.IsV3MasterActive)
-                ? $"{oppName} [V3 Grandmaster]"
-                : $"{oppName} [Neural AI]";
+            aiPlayer.playerName = aiUseRandomDeck
+                ? "Master Fighter V4 [Random Deck]"
+                : ((aiOpponent != null && aiOpponent.IsV3MasterActive)
+                    ? $"{oppName} [V4 Master Fighter]"
+                    : $"{oppName} [Neural AI]");
 
             humanPlayer.InitializeDeck(deckA);
             aiPlayer.InitializeDeck(deckB);
@@ -931,6 +985,8 @@ namespace MonsterCardGame.Core
             {
                 aiPlayer.DrawCard();
             }
+            humanPlayer.handDrawnTurn.Clear();
+            aiPlayer.handDrawnTurn.Clear();
 
             isPlayerTurn = true;
             currentTurn = 1;
@@ -1240,6 +1296,12 @@ namespace MonsterCardGame.Core
                 def = src.def,
                 is_barrier = src.is_barrier,
                 is_all_attack = src.is_all_attack,
+                is_evolving = src.is_evolving,
+                evo_cond = src.evo_cond,
+                evo_target_s2 = src.evo_target_s2,
+                evo_target_s3 = src.evo_target_s3,
+                evo_desc = src.evo_desc,
+                evo_stages_json = src.evo_stages_json,
                 v2_ops_json = src.v2_ops_json,
                 passives_text = src.passives_text,
                 active_skill = src.active_skill,
@@ -1500,7 +1562,17 @@ namespace MonsterCardGame.Core
                 BattleUIManager.Instance.UpdateUI();
             }
 
-            if (isPlayerTurn)
+            if (isCoachReplayMode)
+            {
+                if (BattleUIManager.Instance != null)
+                {
+                    string sideLabel = isPlayerTurn ? $"BOTTOM: {humanPlayer.playerName}" : $"TOP: {aiPlayer.playerName}";
+                    Color banColor = isPlayerTurn ? new Color(0.28f, 0.88f, 0.65f) : new Color(0.98f, 0.56f, 0.30f);
+                    BattleUIManager.Instance.ShowBanner($"🎬 COACH REPLAY • Turn {currentTurn} • {sideLabel} (Mana: {activePlayer.currentMana} | Aether: {activePlayer.power})", banColor);
+                }
+                AICoachReplayManager.Instance?.OnTurnReady(currentTurn, isPlayerTurn);
+            }
+            else if (isPlayerTurn)
             {
                 if (currentTurn > 1)
                 {
@@ -1544,7 +1616,8 @@ namespace MonsterCardGame.Core
             if (opponent == null || opponent.slots == null) return list;
             foreach (var s in opponent.slots)
             {
-                if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive && !s.currentMonster.IsStealthed)
+                if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive &&
+                    !s.currentMonster.IsStealthed && !V2CardMechanicsEngine.UnitHasPassiveKind(s.currentMonster, "spell_immune"))
                 {
                     list.Add(s);
                 }
@@ -1749,7 +1822,7 @@ namespace MonsterCardGame.Core
                 {
                     bool hasFlippable = false;
                     foreach (var a in allies)
-                        if (a.currentMonster != null && !a.currentMonster.IsBarrier && !a.currentMonster.IsAllAttack) { hasFlippable = true; break; }
+                        if (a.currentMonster != null && !a.currentMonster.IsBarrier && !a.currentMonster.IsAtkLocked) { hasFlippable = true; break; }
                     if (!hasFlippable)
                     {
                         reason = $"[{spellCard.name}] requires a non-Barrier allied monster on the battlefield.";
@@ -1796,10 +1869,21 @@ namespace MonsterCardGame.Core
                 }
                 return false;
             }
+            if (primaryTargetSlot >= 0 && !V2CardMechanicsEngine.IsExplicitSpellTargetValid(caster, target, spellCard, primaryTargetSlot, out string tgtReason))
+            {
+                MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                if (!string.IsNullOrEmpty(tgtReason))
+                {
+                    Debug.LogWarning($"⚠️ [CastSpell] Rejected explicit target slot {primaryTargetSlot} for [{spellCard.name}]: {tgtReason}");
+                    BattleUIManager.Instance?.LogCombatMessage($"❌ {tgtReason}");
+                }
+                return false;
+            }
 
             bool simKeepHand = isSimulatorMode && caster == humanPlayer;
             int effSpellCost = caster.GetEffectiveCardCost(spellCard);
             caster.currentMana -= effSpellCost;
+            caster.RecordManaSpent(effSpellCost);
             caster.ConsumeCardDiscount(spellCard);
             if (!simKeepHand)
                 caster.hand.Remove(spellCard);
@@ -1816,10 +1900,6 @@ namespace MonsterCardGame.Core
                 }
             }
             CardData resolvedSpell = simKeepHand ? (CloneCardById(spellCard.id) ?? spellCard) : spellCard;
-            if (resolvedSpell.id < 9000)
-            {
-                caster.graveyard.Add(resolvedSpell);
-            }
 
             if (caster == humanPlayer)
             {
@@ -1839,8 +1919,20 @@ namespace MonsterCardGame.Core
 
             if (!string.IsNullOrEmpty(spellCard.v2_ops_json))
             {
-                int v2Repeats = 1;
                 var v2Op = V2CardMechanicsEngine.GetSpellOps(spellCard);
+                // V4.2 Hidden Stance Interception on Enemy Spell Cast (HS-02A Cancel, HS-03A Blast, HS-07B Deflect, HS-11A Copy, HS-16B Steal Buff)
+                MonsterInstance spTgtUnit = (!primaryTargetIsAlly && primaryTargetSlot >= 0 && target != null && target.slots != null &&
+                    primaryTargetSlot < target.slots.Length && target.slots[primaryTargetSlot] != null && target.slots[primaryTargetSlot].IsOccupied)
+                    ? target.slots[primaryTargetSlot].currentMonster : null;
+                if (V2CardMechanicsEngine.TryTriggerHiddenStances(target, caster, "spell_cast", targetUnit: spTgtUnit, spellCard: resolvedSpell, spellKind: v2Op != null ? (v2Op.kind ?? "") : ""))
+                {
+                    if (resolvedSpell.id < 9000) caster.graveyard.Add(resolvedSpell);
+                    CheckGameOver();
+                    BattleUIManager.Instance?.UpdateUI();
+                    EvaluateAutoEndTurn();
+                    return true;
+                }
+                int v2Repeats = 1;
                 bool isEchoSetup = v2Op != null && v2Op.kind == "echo_next_spell";
                 if (!isEchoSetup && caster.nextSpellRepeats > 0)
                 {
@@ -1848,14 +1940,22 @@ namespace MonsterCardGame.Core
                     caster.nextSpellRepeats = 0;
                 }
                 bool anyV2Executed = false;
+                bool strictTarget = primaryTargetSlot >= 0;
                 for (int r = 0; r < v2Repeats; r++)
                 {
-                    if (V2CardMechanicsEngine.TryExecuteV2Spell(caster, target, spellCard, primaryTargetSlot))
+                    if (V2CardMechanicsEngine.TryExecuteV2Spell(caster, target, spellCard, primaryTargetSlot, strictTarget))
                         anyV2Executed = true;
                 }
                 if (!isEchoSetup) caster.nextSpellBonusPower = 0;
                 if (anyV2Executed)
                 {
+                    if (resolvedSpell.id < 9000)
+                    {
+                        caster.graveyard.Add(resolvedSpell);
+                    }
+                    V2CardMechanicsEngine.AdvanceBoardEvolution(caster, target, "any_spells_cast", 1);
+                    V2CardMechanicsEngine.AdvanceBoardEvolution(target, caster, "any_spells_cast", 1);
+                    V2CardMechanicsEngine.AdvanceBoardEvolution(target, caster, "opp_spells_cast", 1);
                     CheckGameOver();
                     if (BattleUIManager.Instance != null)
                     {
@@ -1865,6 +1965,10 @@ namespace MonsterCardGame.Core
                     return true;
                 }
             }
+            if (resolvedSpell.id < 9000)
+            {
+                caster.graveyard.Add(resolvedSpell);
+            }
 
             int valBonus = 0;
             if (V2CardMechanicsEngine.IsCovenantActiveForPlayer(caster))
@@ -1872,21 +1976,7 @@ namespace MonsterCardGame.Core
                 var covSp = V2CardMechanicsEngine.GetCovenantOps(caster.activeCovenant);
                 if (covSp != null && covSp.rew_spell_power > 0) valBonus += covSp.rew_spell_power;
             }
-            if (activeEnvironment != null && EnvironmentCardData.AreSameElement(activeEnvironment.buffedElement, "Arcane"))
-            {
-                int lvlI = Mathf.Clamp(activeEnvironment.level - 1, 0, 2);
-                valBonus += (lvlI == 0 ? 5 : (lvlI == 1 ? 8 : 13));
-                int arcAtk = (lvlI == 0 ? 3 : (lvlI == 1 ? 4 : 6));
-                foreach (var s in caster.slots)
-                {
-                    if (s != null && s.IsOccupied && s.currentMonster != null &&
-                        s.currentMonster.data != null &&
-                        EnvironmentCardData.AreSameElement(s.currentMonster.data.element, "Arcane"))
-                    {
-                        s.currentMonster.bonusAtk += arcAtk;
-                    }
-                }
-            }
+            // Pure-Positive Environment Rule: Environments have ZERO effect on Spells!
 
             int repeats = 1;
             if (caster.nextSpellRepeats > 0)
@@ -2281,7 +2371,7 @@ namespace MonsterCardGame.Core
             if (p == null || p.slots == null) return -1;
             for (int i = 0; i < 6; i++)
             {
-                if (p.slots[i] != null && !p.slots[i].IsOccupied) return i;
+                if (p.slots[i] != null && !p.slots[i].IsOccupied && !p.IsSlotLocked(i)) return i;
             }
             return -1;
         }
@@ -2292,7 +2382,7 @@ namespace MonsterCardGame.Core
             int[] attackSlots = new[] { 0, 1, 4, 5 };
             foreach (int i in attackSlots)
             {
-                if (caster.slots[i] != null && !caster.slots[i].IsOccupied &&
+                if (caster.slots[i] != null && !caster.slots[i].IsOccupied && !caster.IsSlotLocked(i) &&
                     (opp == null || opp.slots == null || opp.slots[i] == null || !opp.slots[i].IsOccupied))
                 {
                     return i;
@@ -2905,6 +2995,7 @@ namespace MonsterCardGame.Core
                 {
                     int spent = Mathf.Clamp(caster.currentMana, 1, 6);
                     caster.currentMana -= spent;
+                    caster.RecordManaSpent(spent);
                     var t = ResolveTargetEnemySlot(caster, target, 288, valBonus, explicitSlot);
                     DealSpellToMonster(t, spent * 6 + valBonus, target, caster, false, true);
                     break;
@@ -5026,6 +5117,94 @@ namespace MonsterCardGame.Core
             }
         }
 
+        /// <summary>
+        /// Unified Shared Arena State Transition (used by both 1-Mana Environment cards
+        /// and the 20 Domain Herald Tier 6-7 Monster `env_summon` passives):
+        ///   - Neutral -> Activate new Shared Environment at Level 1 (Permanent)
+        ///   - Same Element -> Escalate Level (1 -> 2 -> 3)
+        ///   - Different Element -> Downgrade Level (3 -> 2 -> 1 -> Neutral)
+        /// Pure-Positive Monster-Only Rules: ZERO On-Play Surges, ZERO Spell/Commander effects, ZERO Foreign penalties!
+        /// </summary>
+        public bool ApplySharedEnvironmentChange(PlayerState caster, string elemName, string sourceName, CardData logCard = null)
+        {
+            string normElem = EnvironmentCardData.NormalizeElement(elemName);
+            if (string.IsNullOrEmpty(normElem)) return false;
+            string actorName = caster != null ? caster.playerName : "Arena";
+            string srcLabel = string.IsNullOrEmpty(sourceName) ? $"{normElem} Environment" : sourceName;
+
+            if (activeEnvironment == null)
+            {
+                activeEnvironment = new EnvironmentCardData(normElem, 1);
+                activeEnvironmentCard = activeEnvironment;
+                activeEnvironmentOwner = "Shared Arena";
+                if (BattleUIManager.Instance != null)
+                {
+                    BattleUIManager.Instance.ShowEnvironmentBanner(activeEnvironment, actorName, "activated");
+                    BattleUIManager.Instance.LogCombatMessage($"🌍 [{actorName}] activated shared [{activeEnvironment.name}] via [{srcLabel}] (Level 1 • Permanent)! {activeEnvironment.GetPerkSummary()}", logCard ?? activeEnvironment);
+                }
+            }
+            else if (EnvironmentCardData.AreSameElement(activeEnvironment.buffedElement, normElem) ||
+                     EnvironmentCardData.AreSameElement(activeEnvironment.element, normElem))
+            {
+                int prevLvl = activeEnvironment.level;
+                activeEnvironment.UpgradeLevel();
+                activeEnvironmentCard = activeEnvironment;
+                activeEnvironmentOwner = "Shared Arena";
+                if (BattleUIManager.Instance != null)
+                {
+                    string actionVerb = prevLvl >= 3 ? "reinforced" : "escalated";
+                    BattleUIManager.Instance.ShowEnvironmentBanner(activeEnvironment, actorName, actionVerb);
+                    string msg = prevLvl >= 3
+                        ? $"⚡ [{actorName}] reinforced shared [{activeEnvironment.name}] via [{srcLabel}] at Level 3 (Permanent)!"
+                        : $"⚡ [{actorName}] escalated shared [{activeEnvironment.name}] via [{srcLabel}] from Level {prevLvl} to Level {activeEnvironment.level} (Permanent)!";
+                    BattleUIManager.Instance.LogCombatMessage(msg, logCard ?? activeEnvironment);
+                }
+            }
+            else
+            {
+                int prevLvl = activeEnvironment.level;
+                string oldEnvName = activeEnvironment.name;
+                bool clearedToNeutral = activeEnvironment.DowngradeLevel();
+                if (!clearedToNeutral)
+                {
+                    activeEnvironmentCard = activeEnvironment;
+                    activeEnvironmentOwner = "Shared Arena";
+                    if (BattleUIManager.Instance != null)
+                    {
+                        BattleUIManager.Instance.ShowEnvironmentBanner(activeEnvironment, actorName, "weakened");
+                        BattleUIManager.Instance.LogCombatMessage($"🛡️ [{actorName}] countered shared [{activeEnvironment.name}] with [{srcLabel}]! Dropped from Level {prevLvl} to Level {activeEnvironment.level} (Permanent).", logCard ?? activeEnvironment);
+                    }
+                }
+                else
+                {
+                    activeEnvironment = null;
+                    activeEnvironmentCard = null;
+                    activeEnvironmentOwner = "";
+                    if (BattleUIManager.Instance != null)
+                    {
+                        BattleUIManager.Instance.ShowBanner("☀️ WEATHER NEUTRALIZED (NO ENVIRONMENT)", new Color(0.75f, 0.88f, 1f));
+                        BattleUIManager.Instance.LogCombatMessage($"☀️ [{actorName}] countered with [{srcLabel}] and neutralized [{oldEnvName}] (Level 1 -> No Active Environment)!", logCard);
+                    }
+                }
+            }
+
+            // Sync Light/Desert continuous DEF aura cleanly across both boards (reverts automatically on counter/neutralize)
+            V2CardMechanicsEngine.SyncEnvironmentDefAura();
+
+            if (activeEnvironment != null)
+            {
+                MonsterCardGame.Audio.SoundManager.Instance?.PlayEnvironmentActivate(activeEnvironment);
+            }
+
+            if (BattleUIManager.Instance != null)
+            {
+                BattleUIManager.Instance.UpdateEnvironmentVisuals();
+                BattleUIManager.Instance.UpdateUI();
+            }
+
+            return true;
+        }
+
         public bool PlayEnvironmentCard(PlayerState player, CardData envCard)
         {
             if (envCard == null || envCard.cardType != CardType.Environment) return false;
@@ -5050,6 +5229,7 @@ namespace MonsterCardGame.Core
 
             bool simKeepHand = isSimulatorMode && player == humanPlayer;
             player.currentMana -= effCost;
+            player.RecordManaSpent(effCost);
             player.ConsumeCardDiscount(envCard);
             if (!simKeepHand)
                 player.hand.Remove(envCard);
@@ -5057,129 +5237,18 @@ namespace MonsterCardGame.Core
                 player.currentMana = Mathf.Max(20, player.currentMana);
             if (envCard.id < 9000) player.graveyard.Add(simKeepHand ? (CloneCardById(envCard.id) ?? envCard) : envCard);
 
-            if (activeEnvironment == null)
+            // Pure-Positive Environment Transition (ZERO On-Play Surges, ZERO Spell/Commander effects)
+            player.hsSpecialPlayedTurn = true;
+            var envOpp = (player == humanPlayer) ? aiPlayer : humanPlayer;
+            if (!V2CardMechanicsEngine.TryTriggerHiddenStances(envOpp, player, "special_card", specialType: "environment"))
             {
-                // Neutral Arena -> Activate new Shared Environment at Level 1 (Permanent until countered)
-                activeEnvironment = new EnvironmentCardData(envCard.element, 1);
-                activeEnvironmentCard = activeEnvironment;
-                activeEnvironmentOwner = "Shared Arena";
-                if (BattleUIManager.Instance != null)
-                {
-                    BattleUIManager.Instance.ShowEnvironmentBanner(activeEnvironment, player.playerName, "activated");
-                    BattleUIManager.Instance.LogCombatMessage($"🌍 [{player.playerName}] activated shared [{activeEnvironment.name}] (Level 1 • Permanent until countered)! {activeEnvironment.GetPerkSummary()}", activeEnvironment);
-                }
-            }
-            else if (EnvironmentCardData.AreSameElement(activeEnvironment.buffedElement, envCard.element) ||
-                     EnvironmentCardData.AreSameElement(activeEnvironment.element, envCard.element))
-            {
-                // Same Element from EITHER player -> Raise Level in shared slot by +1 (Level 1 -> 2 -> 3 Permanent)
-                int prevLvl = activeEnvironment.level;
-                activeEnvironment.UpgradeLevel();
-                activeEnvironmentCard = activeEnvironment;
-                activeEnvironmentOwner = "Shared Arena";
-                if (BattleUIManager.Instance != null)
-                {
-                    string actionVerb = prevLvl >= 3 ? "reinforced" : "escalated";
-                    BattleUIManager.Instance.ShowEnvironmentBanner(activeEnvironment, player.playerName, actionVerb);
-                    string msg = prevLvl >= 3
-                        ? $"⚡ [{player.playerName}] reinforced shared [{activeEnvironment.name}] at Level 3 (Permanent until countered)!"
-                        : $"⚡ [{player.playerName}] escalated shared [{activeEnvironment.name}] from Level {prevLvl} to Level {activeEnvironment.level} (Permanent until countered)!";
-                    BattleUIManager.Instance.LogCombatMessage(msg, activeEnvironment);
-                }
-            }
-            else
-            {
-                // Different Element played by EITHER player against active Environment -> Downgrade active Environment by 1 level (3 -> 2 -> 1 -> Neutral)
-                int prevLvl = activeEnvironment.level;
-                string oldEnvName = activeEnvironment.name;
-                bool clearedToNeutral = activeEnvironment.DowngradeLevel();
-                if (!clearedToNeutral)
-                {
-                    activeEnvironmentCard = activeEnvironment;
-                    activeEnvironmentOwner = "Shared Arena";
-                    if (BattleUIManager.Instance != null)
-                    {
-                        BattleUIManager.Instance.ShowEnvironmentBanner(activeEnvironment, player.playerName, "weakened");
-                        BattleUIManager.Instance.LogCombatMessage($"🛡️ [{player.playerName}] countered shared [{activeEnvironment.name}] with [{envCard.name}]! Dropped from Level {prevLvl} to Level {activeEnvironment.level} (Permanent until countered).", activeEnvironment);
-                    }
-                }
-                else
-                {
-                    activeEnvironment = null;
-                    activeEnvironmentCard = null;
-                    activeEnvironmentOwner = "";
-                    if (BattleUIManager.Instance != null)
-                    {
-                        BattleUIManager.Instance.ShowBanner("☀️ WEATHER NEUTRALIZED (NO ENVIRONMENT)", new Color(0.75f, 0.88f, 1f));
-                        BattleUIManager.Instance.LogCombatMessage($"☀️ [{player.playerName}] countered with [{envCard.name}] and neutralized [{oldEnvName}] (Level 1 -> No Active Environment)!", envCard);
-                    }
-                }
-            }
-
-            // Asymmetric On-Play Environment Perks (matches Python battle_simulator_gui.py)
-            var opponent = (player == humanPlayer) ? aiPlayer : humanPlayer;
-            if (activeEnvironment != null && EnvironmentCardData.AreSameElement(activeEnvironment.buffedElement, envCard.element))
-            {
-                string ae = activeEnvironment.buffedElement;
-                if (EnvironmentCardData.AreSameElement(ae, "Ice"))
-                {
-                    var iceTargets = new List<BoardSlot>();
-                    if (opponent != null && opponent.slots != null)
-                    {
-                        foreach (var es in opponent.slots)
-                        {
-                            if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.HasPassiveSubstr("Immunity to Ice") == null)
-                                iceTargets.Add(es);
-                        }
-                    }
-                    if (iceTargets.Count > 0)
-                    {
-                        var ft = iceTargets[UnityEngine.Random.Range(0, iceTargets.Count)];
-                        ft.currentMonster.frozenTurns = Mathf.Max(ft.currentMonster.frozenTurns, 1);
-                        ft.currentMonster.canAttack = false;
-                        CombatSystem.Instance?.DealSpellOrSkillDamage(ft.slotIndex, ft.currentMonster, 6, null, opponent, player, false, true, true, false);
-                    }
-                }
-                else if (EnvironmentCardData.AreSameElement(ae, "Water"))
-                {
-                    player.HealLeader(10, opponent);
-                    if (player.slots != null)
-                    {
-                        foreach (var al in player.slots)
-                        {
-                            if (al != null && al.IsOccupied && al.currentMonster != null &&
-                                al.currentMonster.data != null && EnvironmentCardData.AreSameElement(al.currentMonster.data.element, "Water"))
-                            {
-                                al.currentMonster.burnDmg = 0;
-                                al.currentMonster.weakenedTurns = 0;
-                            }
-                        }
-                    }
-                }
-                else if (EnvironmentCardData.AreSameElement(ae, "Earth") || EnvironmentCardData.AreSameElement(ae, "Light"))
-                {
-                    player.shield += 12;
-                }
-                else if (EnvironmentCardData.AreSameElement(ae, "Nature"))
-                {
-                    player.HealLeader(8, opponent);
-                }
+                ApplySharedEnvironmentChange(player, envCard.element, envCard.name, envCard);
             }
 
             // V2 Constitution Rule #36: Shared 1-Mana Environment cards do NOT grant bonus card draw on play
             player.cardsPlayedThisTurn++;
-            if (activeEnvironment != null)
-            {
-                MonsterCardGame.Audio.SoundManager.Instance?.PlayEnvironmentActivate(activeEnvironment);
-            }
 
             CheckGameOver();
-            if (BattleUIManager.Instance != null)
-            {
-                BattleUIManager.Instance.UpdateEnvironmentVisuals();
-                BattleUIManager.Instance.UpdateUI();
-            }
-
             EvaluateAutoEndTurn();
             return true;
         }
@@ -5190,7 +5259,11 @@ namespace MonsterCardGame.Core
             bool ok = V2CardMechanicsEngine.PlayCovenantCard(player, covCard);
             if (ok)
             {
-                BattleUIManager.Instance?.PlayCovenantVfxOverlay(covCard);
+                player.hsSpecialPlayedTurn = true;
+                var covOpp = (player == humanPlayer) ? aiPlayer : humanPlayer;
+                V2CardMechanicsEngine.TryTriggerHiddenStances(covOpp, player, "special_card", specialType: "covenant");
+                bool isHumanCov = (player == humanPlayer);
+                BattleUIManager.Instance?.PlayCovenantVfxOverlay(covCard, isHumanCov);
                 CheckGameOver();
                 EvaluateAutoEndTurn();
             }
@@ -5226,6 +5299,7 @@ namespace MonsterCardGame.Core
 
             bool simKeepHand = isSimulatorMode && player == humanPlayer;
             player.currentMana -= effCost;
+            player.RecordManaSpent(effCost);
             player.ConsumeCardDiscount(leaderCard);
             if (!simKeepHand)
                 player.hand.Remove(leaderCard);
@@ -5256,6 +5330,8 @@ namespace MonsterCardGame.Core
             }
 
             var opponent = (player == humanPlayer) ? aiPlayer : humanPlayer;
+            player.hsSpecialPlayedTurn = true;
+            V2CardMechanicsEngine.TryTriggerHiddenStances(opponent, player, "special_card", specialType: "leader");
             V2CardMechanicsEngine.ApplyV2LeaderOnSummon(player, opponent, deployedLeader);
             CommanderSpiritEffects.ApplyOnSummoned(player, opponent, deployedLeader);
             CheckGameOver();
@@ -5392,7 +5468,7 @@ namespace MonsterCardGame.Core
         public void EvaluateAutoEndTurn(float delay = 0.65f)
         {
             CancelAutoEndTurn();
-            if (isSimulatorMode) return;
+            if (isSimulatorMode || isCoachReplayMode) return;
             if (!isPlayerTurn || currentPhase != GamePhase.ActionPhase) return;
             if (!HasAnyRemainingPlayerAction())
             {
@@ -5537,6 +5613,22 @@ namespace MonsterCardGame.Core
                 return;
             }
 
+            if (isCoachReplayMode)
+            {
+                if (!aiPlayer.IsAlive || !humanPlayer.IsAlive)
+                {
+                    currentPhase = GamePhase.GameOver;
+                    bool bottomWon = (!aiPlayer.IsAlive && !humanPlayer.IsAlive)
+                        ? (humanPlayer.currentHp >= aiPlayer.currentHp)
+                        : !aiPlayer.IsAlive;
+                    string winnerName = bottomWon ? humanPlayer.playerName : aiPlayer.playerName;
+                    BattleUIManager.Instance?.LogCombatMessage(
+                        $"🏁 [AI COACH REPLAY] MATCH COMPLETE on Turn {currentTurn}! Winner: {winnerName} (Bottom {humanPlayer.currentHp} HP vs Top {aiPlayer.currentHp} HP).");
+                    AICoachReplayManager.Instance?.OnMatchEnded(bottomWon, winnerName, currentTurn, humanPlayer.currentHp, aiPlayer.currentHp);
+                }
+                return;
+            }
+
             if (!aiPlayer.IsAlive && !humanPlayer.IsAlive)
             {
                 // V2 Constitution Rule #8: On simultaneous double KO (e.g. Round 41+ Sudden Death), higher HP wins
@@ -5625,6 +5717,7 @@ namespace MonsterCardGame.Core
             CancelAutoEndTurn();
             StopAllCoroutines();
             isSimulatorMode = true;
+            isCoachReplayMode = false;
             isMatchStarted = true;
             matchCounter++;
 
@@ -5719,6 +5812,156 @@ namespace MonsterCardGame.Core
             CancelAutoEndTurn();
             StopAllCoroutines();
             isSimulatorMode = false;
+            isMatchStarted = false;
+        }
+
+        // =========================================================================
+        // AI COACH REPLAY MODE (Step-by-Step AI vs AI with Both Hands Open Face-Up)
+        // =========================================================================
+        public void StartCoachReplayMode(
+            List<int> deckIdsP1,
+            List<int> deckIdsP2,
+            string nameP1,
+            string nameP2,
+            int deterministicSeed)
+        {
+            CancelAutoEndTurn();
+            StopAllCoroutines();
+            if (aiOpponent != null) aiOpponent.StopAllCoroutines();
+            if (CombatSystem.Instance != null) CombatSystem.Instance.StopAllCoroutines();
+
+            isSimulatorMode = false;
+            isCoachReplayMode = true;
+            isMatchStarted = true;
+            matchCounter++;
+            playerSpellsCastCount = 0;
+
+            if (masterCardIndex.Count == 0)
+            {
+                LoadMonsterDatabase();
+            }
+            LoadV2Roster41(forceReload: false);
+
+            // Deterministic seed ensures "Restart Same Deal" reproduces the exact opening hands & RNG!
+            UnityEngine.Random.InitState(deterministicSeed);
+
+            for (int i = 0; i < humanPlayer.slots.Length; i++)
+            {
+                if (humanPlayer.slots[i] != null) humanPlayer.slots[i].ClearSlot();
+                if (aiPlayer.slots[i] != null) aiPlayer.slots[i].ClearSlot();
+            }
+
+            var deckA = (deckIdsP1 != null && deckIdsP1.Count > 0) ? BuildDeckFromIds(deckIdsP1) : BuildPlayerSelectedDeck();
+            var deckB = (deckIdsP2 != null && deckIdsP2.Count > 0) ? BuildDeckFromIds(deckIdsP2) : BuildAIOpponentDeck();
+
+            humanPlayer.playerName = string.IsNullOrEmpty(nameP1) ? "Bottom AI [Master V3]" : nameP1;
+            aiPlayer.playerName = string.IsNullOrEmpty(nameP2) ? "Top AI [Master V3]" : nameP2;
+
+            ResetPlayerForCoachReplay(humanPlayer);
+            ResetPlayerForCoachReplay(aiPlayer);
+
+            humanPlayer.InitializeDeck(deckA);
+            aiPlayer.InitializeDeck(deckB);
+            humanPlayer.hand.Clear();
+            aiPlayer.hand.Clear();
+            humanPlayer.graveyard.Clear();
+            aiPlayer.graveyard.Clear();
+
+            humanPlayer.onDeckExhaustedRefill = RefillPlayerDeck;
+            humanPlayer.getCardDrawWeightMultiplier = null;
+            humanPlayer.onCardDrawnCallback = null;
+            humanPlayer.onCardDrawnToHand = null;
+            humanPlayer.onOldestCardBurned = null;
+
+            aiPlayer.onDeckExhaustedRefill = RefillPlayerDeck;
+            aiPlayer.getCardDrawWeightMultiplier = null;
+            aiPlayer.onCardDrawnCallback = null;
+            aiPlayer.onCardDrawnToHand = null;
+            aiPlayer.onOldestCardBurned = null;
+
+            activeEnvironment = null;
+            activeEnvironmentCard = null;
+            activeEnvironmentOwner = "";
+
+            int p1Draws = Mathf.Max(0, firstPlayerOpeningHand);
+            int p2Draws = Mathf.Max(0, secondPlayerOpeningHand);
+            for (int i = 0; i < p1Draws; i++) humanPlayer.DrawCard();
+            for (int i = 0; i < p2Draws; i++) aiPlayer.DrawCard();
+            humanPlayer.handDrawnTurn.Clear();
+            aiPlayer.handDrawnTurn.Clear();
+
+            isPlayerTurn = true;
+            currentTurn = 1;
+
+            if (BattleUIManager.Instance != null)
+            {
+                BattleUIManager.Instance.ClearCombatLog();
+                BattleUIManager.Instance.ClearFlightAnimations();
+                if (BattleUIManager.Instance.gameOverPanel != null)
+                {
+                    BattleUIManager.Instance.gameOverPanel.SetActive(false);
+                }
+                BattleUIManager.Instance.DeselectHandCards();
+                BattleUIManager.Instance.ClearBoardSelection();
+                BattleUIManager.Instance.LogCombatMessage(
+                    $"🎬 [AI COACH REPLAY] {humanPlayer.playerName} vs {aiPlayer.playerName} (Seed #{deterministicSeed}) • Both hands open face-up! Press NEXT STEP or [Space] to step action-by-action.");
+            }
+
+            StartTurn();
+
+            if (BattleUIManager.Instance != null && humanPlayer.hand != null && humanPlayer.hand.Count > 0)
+            {
+                BattleUIManager.Instance.ShowCardDetails(humanPlayer.hand[0]);
+            }
+        }
+
+        private static void ResetPlayerForCoachReplay(PlayerState p)
+        {
+            if (p == null) return;
+            p.maxHp = 500;
+            p.currentHp = 500;
+            p.shield = 0;
+            p.power = 0;
+            p.currentMana = 0;
+            p.lockedManaNext = 0;
+            p.hasSacrificedThisTurn = false;
+            p.hasAetherDrawnThisTurn = false;
+            p.fatigueCount = 0;
+            p.monstersSummonedTotal = 0;
+            p.denyDrawSacTurns = 0;
+            p.teamImmuneTurns = 0;
+            p.freeSkillBonus = 0;
+            p.freeSkillManaZero = false;
+            p.turnSkillCostDiscount = 0;
+            p.tempSpellPowerBonus = 0;
+            p.nextSpellRepeats = 0;
+            p.nextSpellBonusPower = 0;
+            p.usedSkillThisTurn = false;
+            p.discountedCardIds.Clear();
+            p.exactCardManaDiscounts.Clear();
+            p.exactCardManaCap1.Clear();
+            p.handDrawnTurn.Clear();
+            p.maxHandSize = PlayerState.DefaultMaxHandSize;
+            p.activeLeader = null;
+            p.activeCovenant = null;
+            p.leaderExorcised = false;
+            p.leaderBetrayedTurns = 0;
+            p.leaderMutedTurns = 0;
+            p.covenantDestroyed = false;
+            p.covenantMutedTurns = 0;
+            p.covPermHpLost = 0;
+            p.lastCovEnemyManaLockTurn = -1;
+            p.cardsPlayedThisTurn = 0;
+            p.monstersSummonedThisTurn = 0;
+        }
+
+        public void ExitCoachReplayMode()
+        {
+            CancelAutoEndTurn();
+            StopAllCoroutines();
+            if (aiOpponent != null) aiOpponent.StopAllCoroutines();
+            if (CombatSystem.Instance != null) CombatSystem.Instance.StopAllCoroutines();
+            isCoachReplayMode = false;
             isMatchStarted = false;
         }
 
@@ -5949,7 +6192,9 @@ namespace MonsterCardGame.Core
                 activeEnvironment = null;
                 activeEnvironmentCard = null;
                 activeEnvironmentOwner = "";
+                V2CardMechanicsEngine.SyncEnvironmentDefAura();
                 BattleUIManager.Instance?.LogCombatMessage("🧪 [SIM] Cleared Shared Arena Environment (Neutral).");
+                BattleUIManager.Instance?.UpdateEnvironmentVisuals();
                 BattleUIManager.Instance?.UpdateUI();
                 return;
             }
@@ -5958,8 +6203,10 @@ namespace MonsterCardGame.Core
             activeEnvironment = new EnvironmentCardData(envProto.element, clampedLevel);
             activeEnvironmentCard = activeEnvironment;
             activeEnvironmentOwner = "Shared Arena";
+            V2CardMechanicsEngine.SyncEnvironmentDefAura();
             BattleUIManager.Instance?.ShowEnvironmentBanner(activeEnvironment, "Simulator", $"set to Lv {clampedLevel}");
             BattleUIManager.Instance?.LogCombatMessage($"🧪 [SIM] Set Shared Arena Environment to [{activeEnvironment.name}] (Level {clampedLevel}). {activeEnvironment.GetPerkSummary()}", activeEnvironment);
+            BattleUIManager.Instance?.UpdateEnvironmentVisuals();
             BattleUIManager.Instance?.UpdateUI();
         }
 

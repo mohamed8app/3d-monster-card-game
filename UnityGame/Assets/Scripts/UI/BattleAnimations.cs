@@ -13,13 +13,29 @@ namespace MonsterCardGame.UI
     public static class BattleAnimations
     {
         /// <summary>
+        /// Resolves the isolated in-battle transient VFX layer inside ScreenRootContainer so banners,
+        /// floating text, and shockwaves NEVER spawn directly on MainCanvas or leak onto Main Menu.
+        /// </summary>
+        private static Transform ResolveBattleOverlayParent(Transform fallback)
+        {
+            var ui = BattleUIManager.Instance;
+            if (ui != null)
+            {
+                var layer = ui.GetBattleTransientLayer();
+                if (layer != null) return layer;
+            }
+            return fallback;
+        }
+
+        /// <summary>
         /// Turn Transition Banner Animation
         /// </summary>
         public static IEnumerator AnimateTurnBanner(Canvas canvas, string text, Color color, float duration = 1.1f)
         {
             if (canvas == null) yield break;
 
-            var bannerObj = GameBootstrapper.CreatePanel(canvas.transform, "TurnBanner",
+            var host = ResolveBattleOverlayParent(canvas.transform);
+            var bannerObj = GameBootstrapper.CreatePanel(host, "TurnBanner",
                 new Color(0.08f, 0.1f, 0.16f, 0.95f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 0), new Vector2(750, 90));
 
@@ -41,6 +57,7 @@ namespace MonsterCardGame.UI
             float inDuration = 0.25f;
             while (t < inDuration)
             {
+                if (bannerObj == null) yield break;
                 t += Time.deltaTime;
                 float progress = t / inDuration;
                 float s = EaseOutBack(progress);
@@ -48,10 +65,12 @@ namespace MonsterCardGame.UI
                 group.alpha = Mathf.Lerp(0f, 1f, progress);
                 yield return null;
             }
+            if (bannerObj == null) yield break;
             rect.localScale = Vector3.one;
             group.alpha = 1f;
 
             yield return new WaitForSeconds(duration - 0.45f);
+            if (bannerObj == null) yield break;
 
             // Fade out + Slide up
             t = 0;
@@ -59,6 +78,7 @@ namespace MonsterCardGame.UI
             Vector2 startPos = rect.anchoredPosition;
             while (t < outDuration)
             {
+                if (bannerObj == null) yield break;
                 t += Time.deltaTime;
                 float progress = t / outDuration;
                 rect.anchoredPosition = startPos + new Vector2(0, progress * 40f);
@@ -422,8 +442,9 @@ namespace MonsterCardGame.UI
             Color textColor = isLeaderHit ? new Color(1f, 0.2f, 0.35f) : new Color(1f, 0.5f, 0.2f);
             int fontSize = isLeaderHit ? 30 : 22;
 
+            var host = ResolveBattleOverlayParent(canvasTransform);
             var obj = new GameObject("FloatingDamage");
-            obj.transform.SetParent(canvasTransform, false);
+            obj.transform.SetParent(host, false);
             obj.transform.position = worldPos + new Vector3(0, 20f, 0);
 
             var rect = obj.AddComponent<RectTransform>();
@@ -449,6 +470,7 @@ namespace MonsterCardGame.UI
 
             while (t < duration)
             {
+                if (obj == null) yield break;
                 t += Time.deltaTime;
                 float p = t / duration;
                 obj.transform.position = Vector3.Lerp(startP, targetP, EaseOutQuad(p));
@@ -456,7 +478,7 @@ namespace MonsterCardGame.UI
                 yield return null;
             }
 
-            GameObject.Destroy(obj);
+            if (obj != null) GameObject.Destroy(obj);
         }
 
         /// <summary>
@@ -491,7 +513,8 @@ namespace MonsterCardGame.UI
             Color elemColor = MonsterArtLoader.GetElementColor(spellCard.element);
             string spellIcon = MonsterArtLoader.GetSpellIcon(spellCard.spellType);
 
-            var bannerObj = GameBootstrapper.CreatePanel(canvas.transform, "SpellCastBanner",
+            var host = ResolveBattleOverlayParent(canvas.transform);
+            var bannerObj = GameBootstrapper.CreatePanel(host, "SpellCastBanner",
                 new Color(0.06f, 0.05f, 0.12f, 0.96f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(620, 85));
 
@@ -517,22 +540,26 @@ namespace MonsterCardGame.UI
             float inDur = 0.22f;
             while (t < inDur)
             {
+                if (bannerObj == null) yield break;
                 t += Time.deltaTime;
                 float p = t / inDur;
                 rect.localScale = Vector3.one * Mathf.Lerp(0.4f, 1.08f, EaseOutBack(p));
                 group.alpha = Mathf.Lerp(0f, 1f, p);
                 yield return null;
             }
+            if (bannerObj == null) yield break;
             rect.localScale = Vector3.one;
             group.alpha = 1f;
 
             yield return new WaitForSeconds(0.9f);
+            if (bannerObj == null) yield break;
 
             t = 0;
             float outDur = 0.2f;
             Vector2 startPos = rect.anchoredPosition;
             while (t < outDur)
             {
+                if (bannerObj == null) yield break;
                 t += Time.deltaTime;
                 float p = t / outDur;
                 rect.anchoredPosition = startPos + new Vector2(0, p * 35f);
@@ -540,7 +567,7 @@ namespace MonsterCardGame.UI
                 yield return null;
             }
 
-            GameObject.Destroy(bannerObj);
+            if (bannerObj != null) GameObject.Destroy(bannerObj);
         }
 
         /// <summary>
@@ -553,7 +580,8 @@ namespace MonsterCardGame.UI
             Color elemColor = MonsterArtLoader.GetElementColor(envData.element);
             string envEmoji = MonsterArtLoader.GetEnvironmentEmoji(envData.element);
 
-            var bannerObj = GameBootstrapper.CreatePanel(canvas.transform, "EnvShiftBanner",
+            var host = ResolveBattleOverlayParent(canvas.transform);
+            var bannerObj = GameBootstrapper.CreatePanel(host, "EnvShiftBanner",
                 new Color(0.08f, 0.06f, 0.12f, 0.96f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(720, 95));
 
@@ -588,7 +616,8 @@ namespace MonsterCardGame.UI
             Color elemColor = MonsterArtLoader.GetElementColor(monsterData.element);
             string elemEmoji = MonsterArtLoader.GetElementEmoji(monsterData.element);
 
-            var bannerObj = GameBootstrapper.CreatePanel(canvas.transform, "AbilityCastBanner",
+            var host = ResolveBattleOverlayParent(canvas.transform);
+            var bannerObj = GameBootstrapper.CreatePanel(host, "AbilityCastBanner",
                 new Color(0.05f, 0.07f, 0.14f, 0.96f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 48), new Vector2(660, 88));
 
@@ -622,21 +651,25 @@ namespace MonsterCardGame.UI
             float t = 0f;
             while (t < inDur)
             {
+                if (bannerObj == null) yield break;
                 t += Time.deltaTime;
                 float p = t / inDur;
                 rect.localScale = Vector3.one * Mathf.Lerp(0.4f, 1.05f, EaseOutBack(p));
                 group.alpha = Mathf.Lerp(0f, 1f, p);
                 yield return null;
             }
+            if (bannerObj == null) yield break;
             rect.localScale = Vector3.one;
             group.alpha = 1f;
 
             yield return new WaitForSeconds(holdDuration);
+            if (bannerObj == null) yield break;
 
             t = 0f;
             Vector2 startPos = rect.anchoredPosition;
             while (t < outDur)
             {
+                if (bannerObj == null) yield break;
                 t += Time.deltaTime;
                 float p = t / outDur;
                 rect.anchoredPosition = startPos + new Vector2(0, p * slideY);
@@ -644,7 +677,7 @@ namespace MonsterCardGame.UI
                 yield return null;
             }
 
-            GameObject.Destroy(bannerObj);
+            if (bannerObj != null) GameObject.Destroy(bannerObj);
         }
 
         /// <summary>
@@ -654,8 +687,9 @@ namespace MonsterCardGame.UI
         {
             if (canvasTransform == null || string.IsNullOrEmpty(label)) yield break;
 
+            var host = ResolveBattleOverlayParent(canvasTransform);
             var obj = new GameObject("FloatingStatus");
-            obj.transform.SetParent(canvasTransform, false);
+            obj.transform.SetParent(host, false);
             obj.transform.position = worldPos + new Vector3(0, 28f, 0);
 
             var rect = obj.AddComponent<RectTransform>();
@@ -682,6 +716,7 @@ namespace MonsterCardGame.UI
 
             while (t < duration)
             {
+                if (obj == null) yield break;
                 t += Time.deltaTime;
                 float p = t / duration;
                 obj.transform.position = Vector3.Lerp(startP, targetP, EaseOutQuad(p));
@@ -689,15 +724,16 @@ namespace MonsterCardGame.UI
                 yield return null;
             }
 
-            GameObject.Destroy(obj);
+            if (obj != null) GameObject.Destroy(obj);
         }
 
         public static IEnumerator AnimateFloatingHeal(Transform canvasTransform, Vector3 worldPos, int healAmount)
         {
             if (canvasTransform == null) yield break;
 
+            var host = ResolveBattleOverlayParent(canvasTransform);
             var obj = new GameObject("FloatingHealText");
-            obj.transform.SetParent(canvasTransform, false);
+            obj.transform.SetParent(host, false);
             obj.transform.position = worldPos + new Vector3(0, 30f, 0);
 
             var rect = obj.AddComponent<RectTransform>();
@@ -723,6 +759,7 @@ namespace MonsterCardGame.UI
 
             while (t < duration)
             {
+                if (obj == null) yield break;
                 t += Time.deltaTime;
                 float p = t / duration;
                 obj.transform.position = Vector3.Lerp(startP, targetP, EaseOutQuad(p));
@@ -730,7 +767,7 @@ namespace MonsterCardGame.UI
                 yield return null;
             }
 
-            GameObject.Destroy(obj);
+            if (obj != null) GameObject.Destroy(obj);
         }
 
         /// <summary>
@@ -741,9 +778,10 @@ namespace MonsterCardGame.UI
             if (canvasTransform == null || slotTransform == null) yield break;
 
             Vector3 originPos = slotTransform.position;
+            var host = ResolveBattleOverlayParent(canvasTransform);
 
             var ringObj = new GameObject("AbilityShockwaveRing");
-            ringObj.transform.SetParent(canvasTransform, false);
+            ringObj.transform.SetParent(host, false);
             ringObj.transform.position = originPos;
             var ringRect = ringObj.AddComponent<RectTransform>();
             ringRect.sizeDelta = new Vector2(180f, 180f);
@@ -753,7 +791,7 @@ namespace MonsterCardGame.UI
             ringImg.raycastTarget = false;
 
             var flashObj = new GameObject("AbilityBurstFlash");
-            flashObj.transform.SetParent(canvasTransform, false);
+            flashObj.transform.SetParent(host, false);
             flashObj.transform.position = originPos;
             var flashRect = flashObj.AddComponent<RectTransform>();
             flashRect.sizeDelta = new Vector2(160f, 160f);
@@ -767,6 +805,7 @@ namespace MonsterCardGame.UI
 
             while (t < duration)
             {
+                if (ringObj == null || flashObj == null) yield break;
                 t += Time.deltaTime;
                 float p = Mathf.Clamp01(t / duration);
                 float ease = EaseOutQuad(p);
@@ -1215,12 +1254,21 @@ namespace MonsterCardGame.UI
         public static IEnumerator AnimateScreenShake(Transform target, float intensity = 8f, float duration = 0.22f)
         {
             if (target == null) yield break;
+            if (target.GetComponent<Canvas>() != null && BattleUIManager.Instance != null && BattleUIManager.Instance.battleScreenRoot != null)
+            {
+                target = BattleUIManager.Instance.battleScreenRoot.transform;
+            }
 
             Vector3 origin = target.localPosition;
             float t = 0;
 
             while (t < duration)
             {
+                if (target == null || !target.gameObject.activeInHierarchy)
+                {
+                    if (target != null) target.localPosition = origin;
+                    yield break;
+                }
                 t += Time.deltaTime;
                 float p = 1f - (t / duration);
                 float x = (UnityEngine.Random.value * 2f - 1f) * intensity * p;
@@ -1229,7 +1277,7 @@ namespace MonsterCardGame.UI
                 yield return null;
             }
 
-            target.localPosition = origin;
+            if (target != null) target.localPosition = origin;
         }
 
         // Easing Functions

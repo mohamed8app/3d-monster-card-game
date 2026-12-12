@@ -51,6 +51,7 @@ namespace MonsterCardGame.UI
         private Image sigilSwordsImage;
         private Image sigilPipBgImage;
         private Text sigilText;
+        [NonSerialized] private Text sigilStanceLetterText;
         [NonSerialized] private GameObject abilitySigil2Obj;
         [NonSerialized] private Button abilitySigil2Button;
         [NonSerialized] private Image sigil2RingImage;
@@ -58,6 +59,9 @@ namespace MonsterCardGame.UI
         [NonSerialized] private Image sigil2SwordsImage;
         [NonSerialized] private Image sigil2PipBgImage;
         [NonSerialized] private Text sigil2Text;
+        [NonSerialized] private Text sigil2StanceLetterText;
+        public static readonly Color StanceAVioletColor = new Color(0.68f, 0.42f, 1.0f, 1f);
+        public static readonly Color StanceBAmberColor = new Color(1.0f, 0.72f, 0.18f, 1f);
         [NonSerialized] private bool isAbility2Ready = false;
         [NonSerialized] private bool isSigil2Hovered = false;
         [NonSerialized] private GameObject targetReticleBadge;
@@ -84,6 +88,12 @@ namespace MonsterCardGame.UI
         private bool isFlightHidden = false;
         private CanvasGroup tokenCanvasGroup;
         private Coroutine hitFlashCoroutine;
+        [NonSerialized] private MonsterInstance lastMorphInstance;
+        [NonSerialized] private int lastMorphStage = 0;
+        [NonSerialized] private bool isMorphAnimating = false;
+        [NonSerialized] private Sprite morphPendingTargetSprite;
+        [NonSerialized] private Coroutine evoMorphCoroutine;
+        [NonSerialized] private Image evoFlashOverlay;
         private float circleRotation = 0f;
         private float auraRotation = 0f;
 
@@ -124,6 +134,154 @@ namespace MonsterCardGame.UI
         [NonSerialized] private GameObject traitBadgesRoot;
         [NonSerialized] private readonly TraitBadgeSlot[] traitBadgePool = new TraitBadgeSlot[6];
 
+        // V4.2 Hidden Dual-Stance Top Crest Badge & Frozen-Locked Empty Lane Overlay
+        [NonSerialized] private GameObject hiddenStanceCrestObj;
+        [NonSerialized] private Image hiddenStanceCrestBg;
+        [NonSerialized] private Outline hiddenStanceCrestOutline;
+        [NonSerialized] private Text hiddenStanceCrestText;
+        [NonSerialized] private GameObject laneLockedOverlayObj;
+        [NonSerialized] private Text laneLockedOverlayText;
+        [NonSerialized] private GameObject spyCrestObj;
+        [NonSerialized] private Image spyCrestBg;
+        [NonSerialized] private Text spyCrestText;
+        private static readonly System.Collections.Generic.Dictionary<string, Sprite> spyTokenSpriteCache = new System.Collections.Generic.Dictionary<string, Sprite>();
+
+        private static Sprite LoadSpyTokenSprite(string resourcePath)
+        {
+            if (string.IsNullOrEmpty(resourcePath)) return null;
+            if (spyTokenSpriteCache.TryGetValue(resourcePath, out Sprite cached) && cached != null)
+                return cached;
+            var tex = Resources.Load<Texture2D>(resourcePath);
+            if (tex == null) return null;
+            var sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+            spyTokenSpriteCache[resourcePath] = sp;
+            return sp;
+        }
+
+        private void UpdateSpyCrestBadge(MonsterInstance instance)
+        {
+            bool show = instance != null && instance.IsAlive && instance.IsSpy;
+            if (!show)
+            {
+                if (spyCrestObj != null) spyCrestObj.SetActive(false);
+                return;
+            }
+            if (spyCrestObj == null)
+            {
+                spyCrestObj = GameBootstrapper.CreatePanel(transform, "SpyInfiltratorCrest",
+                    new Color(0.36f, 0.08f, 0.42f, 0.96f),
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 94f), new Vector2(118f, 22f));
+                spyCrestBg = spyCrestObj.GetComponent<Image>();
+                spyCrestBg.raycastTarget = false;
+                var ol = spyCrestObj.AddComponent<Outline>();
+                ol.effectColor = new Color(0.95f, 0.42f, 0.85f, 1f);
+                ol.effectDistance = new Vector2(1.4f, 1.4f);
+                spyCrestText = GameBootstrapper.CreateText(spyCrestObj.transform, "SpyCrestText",
+                    "SPY", 10, Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(114f, 20f));
+                spyCrestText.fontStyle = FontStyle.Bold;
+                spyCrestText.raycastTarget = false;
+                GameBootstrapper.AddTextShadow(spyCrestText);
+            }
+            spyCrestObj.SetActive(true);
+            spyCrestObj.transform.SetAsLastSibling();
+            string fx = string.IsNullOrEmpty(instance.spyParasiteEffect) ? "none" : instance.spyParasiteEffect.ToLowerInvariant();
+            string fxTag = fx switch
+            {
+                "poison" => "SPY • POISON",
+                "freeze" => "SPY • FREEZE",
+                "burn" => "SPY • BURN",
+                "bleed" => "SPY • BLEED",
+                "weaken" => "SPY • WEAKEN",
+                _ => "SPY • DMG"
+            };
+            if (spyCrestText != null) spyCrestText.text = fxTag;
+            if (spyCrestBg != null)
+            {
+                spyCrestBg.color = fx switch
+                {
+                    "poison" => new Color(0.14f, 0.38f, 0.16f, 0.96f),
+                    "freeze" => new Color(0.10f, 0.34f, 0.54f, 0.96f),
+                    "burn" => new Color(0.56f, 0.16f, 0.08f, 0.96f),
+                    "bleed" => new Color(0.52f, 0.08f, 0.16f, 0.96f),
+                    _ => new Color(0.36f, 0.08f, 0.42f, 0.96f)
+                };
+            }
+        }
+
+        public void UpdateHiddenStanceCrest(MonsterInstance instance)
+        {
+            bool show = instance != null && instance.IsAlive && !isFlightHidden &&
+                        instance.hasHiddenStance && (instance.hiddenStanceMode == 1 || instance.hiddenStanceMode == 2);
+            if (!show)
+            {
+                if (hiddenStanceCrestObj != null) hiddenStanceCrestObj.SetActive(false);
+                if (spyCrestObj != null) spyCrestObj.SetActive(false);
+                return;
+            }
+            if (hiddenStanceCrestObj == null)
+            {
+                hiddenStanceCrestObj = GameBootstrapper.CreatePanel(transform, "HiddenStanceCrest",
+                    new Color(0.28f, 0.10f, 0.46f, 0.96f),
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 94f), new Vector2(118f, 22f));
+                hiddenStanceCrestBg = hiddenStanceCrestObj.GetComponent<Image>();
+                hiddenStanceCrestBg.raycastTarget = false;
+                hiddenStanceCrestOutline = hiddenStanceCrestObj.AddComponent<Outline>();
+                hiddenStanceCrestOutline.effectColor = new Color(0.98f, 0.78f, 0.28f, 1f);
+                hiddenStanceCrestOutline.effectDistance = new Vector2(1.4f, 1.4f);
+                hiddenStanceCrestText = GameBootstrapper.CreateText(hiddenStanceCrestObj.transform, "HiddenStanceCrestText",
+                    "❓ SECRET", 10, Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(114f, 20f));
+                hiddenStanceCrestText.fontStyle = FontStyle.Bold;
+                hiddenStanceCrestText.raycastTarget = false;
+                GameBootstrapper.AddTextShadow(hiddenStanceCrestText);
+            }
+            hiddenStanceCrestObj.SetActive(true);
+            hiddenStanceCrestObj.transform.SetAsLastSibling();
+            if (hiddenStanceCrestText != null)
+                hiddenStanceCrestText.text = instance.GetHiddenStanceBadgeText(isPlayerSide);
+            if (hiddenStanceCrestBg != null)
+            {
+                hiddenStanceCrestBg.color = isPlayerSide
+                    ? (instance.hiddenStanceMode == 1 ? new Color(0.06f, 0.30f, 0.62f, 0.96f) : new Color(0.62f, 0.12f, 0.22f, 0.96f))
+                    : new Color(0.32f, 0.10f, 0.48f, 0.96f);
+            }
+            if (hiddenStanceCrestOutline != null)
+            {
+                hiddenStanceCrestOutline.effectColor = isPlayerSide
+                    ? (instance.hiddenStanceMode == 1 ? new Color(0.42f, 0.90f, 1.0f, 1f) : new Color(1.0f, 0.48f, 0.54f, 1f))
+                    : new Color(1.0f, 0.80f, 0.28f, 1f);
+            }
+        }
+
+        public void UpdateLaneLockVisual(int lockedTurns)
+        {
+            bool show = lockedTurns > 0 && currentCardData == null;
+            if (!show)
+            {
+                if (laneLockedOverlayObj != null) laneLockedOverlayObj.SetActive(false);
+                return;
+            }
+            if (laneLockedOverlayObj == null)
+            {
+                laneLockedOverlayObj = GameBootstrapper.CreatePanel(transform, "LaneLockedOverlay",
+                    new Color(0.06f, 0.22f, 0.38f, 0.92f),
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(130f, 36f));
+                var img = laneLockedOverlayObj.GetComponent<Image>();
+                img.raycastTarget = false;
+                var outline = laneLockedOverlayObj.AddComponent<Outline>();
+                outline.effectColor = new Color(0.48f, 0.90f, 1.0f, 0.98f);
+                outline.effectDistance = new Vector2(1.5f, 1.5f);
+                laneLockedOverlayText = GameBootstrapper.CreateText(laneLockedOverlayObj.transform, "LaneLockedText",
+                    "❄️ LOCKED (1T)", 11, new Color(0.90f, 0.98f, 1.0f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(124f, 30f));
+                laneLockedOverlayText.fontStyle = FontStyle.Bold;
+                laneLockedOverlayText.raycastTarget = false;
+                GameBootstrapper.AddTextShadow(laneLockedOverlayText);
+            }
+            laneLockedOverlayObj.SetActive(true);
+            laneLockedOverlayObj.transform.SetAsLastSibling();
+            if (laneLockedOverlayText != null)
+                laneLockedOverlayText.text = $"❄️ LOCKED ({lockedTurns}T)";
+        }
+
         public void SetSummonHighlight(bool active)
         {
             isHighlightedForSummon = active && (currentCardData == null) && isPlayerSide;
@@ -149,9 +307,12 @@ namespace MonsterCardGame.UI
                 if (statusOrbsRoot != null) statusOrbsRoot.SetActive(false);
                 if (marchingStepsObj != null) marchingStepsObj.SetActive(false);
                 if (traitBadgesRoot != null) traitBadgesRoot.SetActive(false);
+                if (hiddenStanceCrestObj != null) hiddenStanceCrestObj.SetActive(false);
+                if (spyCrestObj != null) spyCrestObj.SetActive(false);
                 if (abilitySigilObj != null) abilitySigilObj.SetActive(false);
                 if (abilitySigil2Obj != null) abilitySigil2Obj.SetActive(false);
                 if (skillCastBadgeObj != null) skillCastBadgeObj.SetActive(false);
+            if (hiddenStanceCrestObj != null) hiddenStanceCrestObj.SetActive(false);
                 if (summoningCircleImage != null) summoningCircleImage.gameObject.SetActive(true);
                 if (innerRuneRingImage != null) innerRuneRingImage.gameObject.SetActive(true);
                 if (slotAuraFlare != null) slotAuraFlare.gameObject.SetActive(true);
@@ -172,6 +333,7 @@ namespace MonsterCardGame.UI
                     UpdateAbilityAuraAndSigil(currentMonsterInstance, MonsterArtLoader.GetElementColor(currentCardData.element));
                     UpdateStatusOrbs(currentMonsterInstance);
                     UpdateTraitBadges(currentMonsterInstance);
+                    UpdateHiddenStanceCrest(currentMonsterInstance);
                 }
             }
         }
@@ -285,6 +447,9 @@ namespace MonsterCardGame.UI
         {
             if (!gameObject.activeInHierarchy || currentMonsterInstance == null || !currentMonsterInstance.IsAlive)
                 return;
+            // V4.2 Anti-Leakage: Never reveal whether enemy armed Stance A (Blue) vs Stance B (Red)!
+            if (!isPlayerSide && currentMonsterInstance.hasHiddenStance)
+                return;
 
             EnsureSkillCastBadgeCreated();
             if (skillCastHighlightCoroutine != null)
@@ -364,6 +529,7 @@ namespace MonsterCardGame.UI
                 !currentMonsterInstance.hasUsedActiveThisTurn || !currentMonsterInstance.HasActiveSkill)
             {
                 if (skillCastBadgeObj != null) skillCastBadgeObj.SetActive(false);
+            if (hiddenStanceCrestObj != null) hiddenStanceCrestObj.SetActive(false);
                 return;
             }
 
@@ -373,6 +539,12 @@ namespace MonsterCardGame.UI
             var gm = GameManager.Instance;
             var ownerPlayer = gm != null ? (isPlayerSide ? gm.humanPlayer : gm.aiPlayer) : null;
             bool used0 = currentMonsterInstance.HasActiveSkillAt(0) && currentMonsterInstance.IsActiveSkillUsed(0, ownerPlayer);
+            if (currentMonsterInstance.hasHiddenStance)
+            {
+                // Hidden-Stance cards use the dedicated top Crest (STANCE A / STANCE B / SECRET) instead of generic Skill 1/2 badge
+                skillCastBadgeObj.SetActive(false);
+                return;
+            }
             bool used1 = currentMonsterInstance.HasActiveSkillAt(1) && currentMonsterInstance.IsActiveSkillUsed(1, ownerPlayer);
             if (!used0 && !used1)
             {
@@ -753,15 +925,47 @@ namespace MonsterCardGame.UI
 
             fieldCardToken.SetActive(true);
 
-            // 1. Load custom monster art by ID if available, otherwise display clean element backdrop
-            Sprite customArt = MonsterArtLoader.GetCardSprite(data);
+            // 1. Load custom monster art by ID (or dedicated Spy Token art if spell-planted Spy!)
+            Sprite customArt = (instance.IsSpy && !string.IsNullOrEmpty(instance.spyArtResource))
+                ? LoadSpyTokenSprite(instance.spyArtResource)
+                : MonsterArtLoader.GetMonsterStageSprite(instance);
+            if (customArt == null && instance.IsSpy)
+                customArt = MonsterArtLoader.GetMonsterStageSprite(instance);
+
+            if (lastMorphInstance != instance)
+            {
+                if (evoMorphCoroutine != null)
+                {
+                    StopCoroutine(evoMorphCoroutine);
+                    evoMorphCoroutine = null;
+                }
+                isMorphAnimating = false;
+                morphPendingTargetSprite = null;
+                if (evoFlashOverlay != null) evoFlashOverlay.gameObject.SetActive(false);
+                lastMorphInstance = instance;
+                lastMorphStage = instance.evoStage;
+            }
+            else if (instance.evoStage > lastMorphStage && lastMorphStage >= 1)
+            {
+                Sprite prevArt = tokenArtImage != null ? tokenArtImage.sprite : null;
+                lastMorphStage = instance.evoStage;
+                StartEvolutionMorph(prevArt, customArt, elemColor, instance.evoStage);
+            }
+            else
+            {
+                lastMorphStage = instance.evoStage;
+            }
 
             if (tokenArtImage != null)
             {
-                if (customArt != null)
+                if (isMorphAnimating)
+                {
+                    morphPendingTargetSprite = customArt;
+                }
+                else if (customArt != null)
                 {
                     tokenArtImage.sprite = customArt;
-                    tokenArtImage.color = Color.white;
+                    tokenArtImage.color = instance.IsSpy ? new Color(0.76f, 0.66f, 0.88f, 1f) : Color.white;
                     tokenArtImage.preserveAspect = false;
                     if (standbyAnimator == null)
                     {
@@ -779,6 +983,8 @@ namespace MonsterCardGame.UI
                 }
             }
 
+            UpdateSpyCrestBadge(instance);
+
             // 1.5. Dynamic Elemental Frame Overlay
             if (tokenFrameImage != null && data != null)
             {
@@ -793,12 +999,23 @@ namespace MonsterCardGame.UI
                 tokenClanEmblemImage.gameObject.SetActive(clanSprite != null);
             }
 
-            // 2. Central Monster ID label (only shown when custom art is not present)
+            // 2. Central Monster ID label (shows Stage badge for Evolving units even when art is present!)
             if (tokenNameText != null)
             {
-                tokenNameText.gameObject.SetActive(customArt == null);
-                tokenNameText.text = data.name;
-                tokenNameText.color = elemColor;
+                if (instance.isEvolving)
+                {
+                    tokenNameText.gameObject.SetActive(true);
+                    tokenNameText.text = customArt == null
+                        ? $"{instance.DisplayName}\n{instance.GetEvoBadgeText()}"
+                        : instance.GetEvoBadgeText();
+                    tokenNameText.color = instance.evoStage >= 3 ? new Color(1f, 0.86f, 0.25f) : new Color(0.55f, 0.95f, 1f);
+                }
+                else
+                {
+                    tokenNameText.gameObject.SetActive(customArt == null);
+                    tokenNameText.text = instance.DisplayName;
+                    tokenNameText.color = elemColor;
+                }
             }
 
             // 3. Top-Right Summon Cost Circle
@@ -853,7 +1070,7 @@ namespace MonsterCardGame.UI
             {
                 pulseEffect.SetPulsing(false, elemColor);
             }
-            if (fieldCardToken != null)
+            if (fieldCardToken != null && !isMorphAnimating)
             {
                 fieldCardToken.transform.localScale = Vector3.one;
             }
@@ -867,6 +1084,9 @@ namespace MonsterCardGame.UI
 
             // 8. Animated Marching Footsteps & English Trait Keywords below Card
             UpdateTraitBadges(instance);
+
+            // 9. V4.2 Hidden Dual-Stance Armed Crest (Owner sees STANCE A / B; Enemy sees SECRET only!)
+            UpdateHiddenStanceCrest(instance);
 
             if (isFlightHidden)
             {
@@ -1243,6 +1463,17 @@ namespace MonsterCardGame.UI
 
             // 2. Collect clear English Keyword Badges for the bottom strip under the card
             var traits = new System.Collections.Generic.List<(string label, Color bg, Color border, Color fg)>(8);
+            if (instance.hasHiddenStance && (instance.hiddenStanceMode == 1 || instance.hiddenStanceMode == 2))
+            {
+                string hsLabel = instance.GetHiddenStanceBadgeText(isPlayerSide);
+                Color hsBg = isPlayerSide
+                    ? (instance.hiddenStanceMode == 1 ? new Color(0.08f, 0.28f, 0.56f, 0.96f) : new Color(0.56f, 0.12f, 0.22f, 0.96f))
+                    : new Color(0.32f, 0.12f, 0.48f, 0.96f);
+                Color hsBorder = isPlayerSide
+                    ? (instance.hiddenStanceMode == 1 ? new Color(0.40f, 0.88f, 1.0f, 1f) : new Color(1.0f, 0.50f, 0.52f, 1f))
+                    : new Color(0.96f, 0.76f, 0.26f, 1f);
+                traits.Add((hsLabel, hsBg, hsBorder, Color.white));
+            }
             if (isMarching)
                 traits.Add(("MARCHING", new Color(0.08f, 0.22f, 0.36f, 0.96f), new Color(0.45f, 0.86f, 1f, 1f), new Color(0.90f, 0.97f, 1f)));
 
@@ -1450,6 +1681,13 @@ namespace MonsterCardGame.UI
                 sigilSwordsImage.sprite = GameBootstrapper.GetCrossedSwordsSprite();
                 sigilSwordsImage.raycastTarget = false;
 
+                sigilStanceLetterText = GameBootstrapper.CreateText(abilitySigilObj.transform, "SigilStanceLetterA", "A", 18,
+                    Color.white, TextAnchor.MiddleCenter, new Vector2(-1f, 1f), new Vector2(30f, 30f));
+                sigilStanceLetterText.fontStyle = FontStyle.Bold;
+                sigilStanceLetterText.raycastTarget = false;
+                GameBootstrapper.AddTextShadow(sigilStanceLetterText);
+                sigilStanceLetterText.gameObject.SetActive(false);
+
                 var pipObj = GameBootstrapper.CreateCirclePanel(abilitySigilObj.transform, "SigilCostPip",
                     new Color(0.06f, 0.34f, 0.68f, 0.98f),
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
@@ -1536,6 +1774,13 @@ namespace MonsterCardGame.UI
                 sigil2SwordsImage.sprite = GameBootstrapper.GetCrossedSwordsSprite();
                 sigil2SwordsImage.raycastTarget = false;
 
+                sigil2StanceLetterText = GameBootstrapper.CreateText(abilitySigil2Obj.transform, "SigilStanceLetterB", "B", 18,
+                    Color.white, TextAnchor.MiddleCenter, new Vector2(-1f, 1f), new Vector2(30f, 30f));
+                sigil2StanceLetterText.fontStyle = FontStyle.Bold;
+                sigil2StanceLetterText.raycastTarget = false;
+                GameBootstrapper.AddTextShadow(sigil2StanceLetterText);
+                sigil2StanceLetterText.gameObject.SetActive(false);
+
                 var pip2Obj = GameBootstrapper.CreateCirclePanel(abilitySigil2Obj.transform, "Sigil2CostPip",
                     new Color(0.68f, 0.10f, 0.18f, 0.98f),
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
@@ -1621,21 +1866,53 @@ namespace MonsterCardGame.UI
             var ownerPlayer = isPlayerSide ? gm.humanPlayer : gm.aiPlayer;
             var opponentPlayer = isPlayerSide ? gm.aiPlayer : gm.humanPlayer;
 
-            // Update Skill 1 Sigil (🔵 BLUE)
+            // Update Skill 1 / Stance A Sigil
+            bool isHiddenStance = instance.hasHiddenStance;
+            Color sig1Accent = isHiddenStance ? StanceAVioletColor : Skill1BlueColor;
+            Color sig1Pip = isHiddenStance ? new Color(0.42f, 0.16f, 0.72f, 0.98f) : new Color(0.06f, 0.34f, 0.68f, 0.98f);
+            Color sig2Accent = isHiddenStance ? StanceBAmberColor : Skill2RedColor;
+            Color sig2Pip = isHiddenStance ? new Color(0.72f, 0.44f, 0.06f, 0.98f) : new Color(0.68f, 0.10f, 0.18f, 0.98f);
+
+            if (sigilSwordsImage != null) sigilSwordsImage.enabled = !isHiddenStance;
+            if (sigilStanceLetterText != null)
+            {
+                sigilStanceLetterText.gameObject.SetActive(isHiddenStance);
+                sigilStanceLetterText.text = "A";
+            }
+            if (sigil2SwordsImage != null) sigil2SwordsImage.enabled = !isHiddenStance;
+            if (sigil2StanceLetterText != null)
+            {
+                sigil2StanceLetterText.gameObject.SetActive(isHiddenStance && hasTwoSkills);
+                sigil2StanceLetterText.text = "B";
+            }
+
             var state1 = CombatSystem.Instance.GetAbilityState(ownerPlayer, opponentPlayer, slotIndex, 0, out int cost1, out string _);
-            isAbilityReady = (state1 == CombatSystem.AbilityReadyState.Ready);
+            bool hideEnemyStanceChoice = !isPlayerSide && isHiddenStance;
+            if (hideEnemyStanceChoice && state1 == CombatSystem.AbilityReadyState.AlreadyUsed)
+                state1 = CombatSystem.AbilityReadyState.NotYourTurn;
+            isAbilityReady = !hideEnemyStanceChoice && (state1 == CombatSystem.AbilityReadyState.Ready);
             ApplySingleSigilVisualState(
                 abilitySigilObj, sigilRingImage, sigilFlashImage, sigilSwordsImage, sigilPipBgImage, sigilText,
-                state1, cost1, Skill1BlueColor, new Color(0.06f, 0.34f, 0.68f, 0.98f));
+                state1, cost1, sig1Accent, sig1Pip);
+            if (isHiddenStance && sigilStanceLetterText != null)
+                sigilStanceLetterText.color = (!hideEnemyStanceChoice && instance.hiddenStanceMode == 1)
+                    ? new Color(0.55f, 1.0f, 0.72f, 1f)
+                    : Color.white;
 
-            // Update Skill 2 Sigil (🔴 RED) if monster has 2 active skills
+            // Update Skill 2 / Stance B Sigil if monster has 2 active skills
             if (hasTwoSkills)
             {
                 var state2 = CombatSystem.Instance.GetAbilityState(ownerPlayer, opponentPlayer, slotIndex, 1, out int cost2, out string _);
-                isAbility2Ready = (state2 == CombatSystem.AbilityReadyState.Ready);
+                if (hideEnemyStanceChoice && state2 == CombatSystem.AbilityReadyState.AlreadyUsed)
+                    state2 = CombatSystem.AbilityReadyState.NotYourTurn;
+                isAbility2Ready = !hideEnemyStanceChoice && (state2 == CombatSystem.AbilityReadyState.Ready);
                 ApplySingleSigilVisualState(
                     abilitySigil2Obj, sigil2RingImage, sigil2FlashImage, sigil2SwordsImage, sigil2PipBgImage, sigil2Text,
-                    state2, cost2, Skill2RedColor, new Color(0.68f, 0.10f, 0.18f, 0.98f));
+                    state2, cost2, sig2Accent, sig2Pip);
+                if (isHiddenStance && sigil2StanceLetterText != null)
+                    sigil2StanceLetterText.color = (!hideEnemyStanceChoice && instance.hiddenStanceMode == 2)
+                        ? new Color(0.55f, 1.0f, 0.72f, 1f)
+                        : Color.white;
             }
             else
             {
@@ -1647,7 +1924,14 @@ namespace MonsterCardGame.UI
                 auraRoot.SetActive(isAbilityReady || isAbility2Ready);
             }
 
-            UpdatePersistentSkillCastBadge();
+            if (!hideEnemyStanceChoice)
+            {
+                UpdatePersistentSkillCastBadge();
+            }
+            else if (skillCastBadgeObj != null)
+            {
+                skillCastBadgeObj.SetActive(false);
+            }
         }
 
         private void ApplySingleSigilVisualState(
@@ -1919,12 +2203,183 @@ namespace MonsterCardGame.UI
             }
         }
 
+        private void EnsureEvoFlashOverlay()
+        {
+            if (evoFlashOverlay != null || fieldCardToken == null) return;
+            Transform parent = tokenArtImage != null ? tokenArtImage.transform.parent : fieldCardToken.transform;
+            var go = new GameObject("EvoFlashOverlay", typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            if (tokenArtImage != null)
+            {
+                var artRt = tokenArtImage.rectTransform;
+                rt.anchorMin = artRt.anchorMin;
+                rt.anchorMax = artRt.anchorMax;
+                rt.anchoredPosition = artRt.anchoredPosition;
+                rt.sizeDelta = artRt.sizeDelta;
+                rt.SetSiblingIndex(tokenArtImage.transform.GetSiblingIndex() + 1);
+            }
+            else
+            {
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+            }
+
+            evoFlashOverlay = go.GetComponent<Image>();
+            evoFlashOverlay.raycastTarget = false;
+            evoFlashOverlay.color = new Color(1f, 0.94f, 0.72f, 0f);
+            go.SetActive(false);
+        }
+
+        private void StartEvolutionMorph(Sprite prevSprite, Sprite targetSprite, Color elemColor, int newStage)
+        {
+            if (!gameObject.activeInHierarchy || fieldCardToken == null || !fieldCardToken.activeSelf)
+            {
+                return;
+            }
+
+            if (evoMorphCoroutine != null)
+            {
+                StopCoroutine(evoMorphCoroutine);
+                evoMorphCoroutine = null;
+            }
+
+            morphPendingTargetSprite = targetSprite;
+            isMorphAnimating = true;
+
+            // Fire additive battlefield shockwave & vortex synchronized to t=0.28s swap apex
+            SpellVFXSystem.EnsureOnBattleCanvas()?.PlayEvolution(transform as RectTransform, elemColor, newStage);
+
+            evoMorphCoroutine = StartCoroutine(EvolutionMorphRoutine(prevSprite, elemColor, newStage));
+        }
+
+        private System.Collections.IEnumerator EvolutionMorphRoutine(Sprite prevSprite, Color elemColor, int newStage)
+        {
+            EnsureEvoFlashOverlay();
+            bool isApex = newStage >= 3;
+            Color flashCol = isApex
+                ? new Color(1.0f, 0.92f, 0.58f, 1f)
+                : Color.Lerp(Color.white, elemColor, 0.25f);
+
+            if (tokenArtImage != null && prevSprite != null)
+            {
+                tokenArtImage.sprite = prevSprite;
+                tokenArtImage.color = Color.white;
+            }
+
+            if (evoFlashOverlay != null)
+            {
+                evoFlashOverlay.gameObject.SetActive(true);
+                evoFlashOverlay.color = new Color(flashCol.r, flashCol.g, flashCol.b, 0f);
+            }
+
+            // Phase 1 (0.00-0.28s): Compress card inward with rapid trembling & rising blinding flash
+            const float chargeDur = 0.28f;
+            float t = 0f;
+            while (t < chargeDur && fieldCardToken != null && fieldCardToken.activeSelf && currentMonsterInstance != null)
+            {
+                t += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                float p = Mathf.Clamp01(t / chargeDur);
+                float easeIn = p * p;
+
+                float scale = Mathf.Lerp(1.0f, isApex ? 0.78f : 0.84f, easeIn);
+                fieldCardToken.transform.localScale = new Vector3(scale, scale, 1f);
+
+                float vibAmp = easeIn * (isApex ? 5.5f : 3.5f);
+                fieldCardToken.transform.localPosition = new Vector3(
+                    Mathf.Sin(t * 78f) * vibAmp,
+                    Mathf.Cos(t * 64f) * vibAmp * 0.6f,
+                    0f);
+
+                if (evoFlashOverlay != null)
+                {
+                    evoFlashOverlay.color = new Color(flashCol.r, flashCol.g, flashCol.b, Mathf.Pow(p, 1.4f) * 0.96f);
+                }
+
+                yield return null;
+            }
+
+            // Swap to Stage 2 / Stage 3 evolved artwork right at flash apex!
+            if (tokenArtImage != null && morphPendingTargetSprite != null)
+            {
+                tokenArtImage.sprite = morphPendingTargetSprite;
+                tokenArtImage.color = Color.white;
+                tokenArtImage.preserveAspect = false;
+                if (currentCardData != null)
+                {
+                    if (standbyAnimator == null)
+                    {
+                        standbyAnimator = tokenArtImage.gameObject.GetComponent<MonsterStandbyAnimator>();
+                        if (standbyAnimator == null)
+                            standbyAnimator = tokenArtImage.gameObject.AddComponent<MonsterStandbyAnimator>();
+                    }
+                    standbyAnimator.Configure(currentCardData, false);
+                }
+            }
+
+            // Phase 2 (0.28-0.90s): Elastic overshoot pop + flash reveal fade
+            float burstDur = isApex ? 0.65f : 0.52f;
+            t = 0f;
+            float peakScale = isApex ? 1.34f : 1.24f;
+            while (t < burstDur && fieldCardToken != null && fieldCardToken.activeSelf && currentMonsterInstance != null)
+            {
+                t += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                float p = Mathf.Clamp01(t / burstDur);
+
+                // Smooth damped elastic curve from peakScale down to 1.0
+                float decay = Mathf.Exp(-5.2f * p);
+                float scale = 1.0f + (peakScale - 1.0f) * decay * Mathf.Cos(p * Mathf.PI * 1.4f);
+                fieldCardToken.transform.localScale = new Vector3(scale, scale, 1f);
+                fieldCardToken.transform.localPosition = Vector3.zero;
+
+                if (evoFlashOverlay != null)
+                {
+                    float flashAlpha = Mathf.Clamp01(1f - (p / 0.62f));
+                    evoFlashOverlay.color = new Color(flashCol.r, flashCol.g, flashCol.b, flashAlpha * 0.98f);
+                }
+
+                yield return null;
+            }
+
+            if (fieldCardToken != null)
+            {
+                fieldCardToken.transform.localScale = Vector3.one;
+                fieldCardToken.transform.localPosition = Vector3.zero;
+            }
+            if (evoFlashOverlay != null)
+            {
+                evoFlashOverlay.gameObject.SetActive(false);
+            }
+            isMorphAnimating = false;
+            morphPendingTargetSprite = null;
+            evoMorphCoroutine = null;
+        }
+
         public void ClearDisplay()
         {
             if (hitFlashCoroutine != null)
             {
                 StopCoroutine(hitFlashCoroutine);
                 hitFlashCoroutine = null;
+            }
+            if (evoMorphCoroutine != null)
+            {
+                StopCoroutine(evoMorphCoroutine);
+                evoMorphCoroutine = null;
+            }
+            isMorphAnimating = false;
+            morphPendingTargetSprite = null;
+            lastMorphInstance = null;
+            lastMorphStage = 0;
+            if (evoFlashOverlay != null)
+            {
+                evoFlashOverlay.gameObject.SetActive(false);
+            }
+            if (fieldCardToken != null)
+            {
+                fieldCardToken.transform.localScale = Vector3.one;
             }
             if (skillCastHighlightCoroutine != null)
             {
