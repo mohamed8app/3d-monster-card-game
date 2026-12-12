@@ -26,9 +26,10 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 from typing import Any, Dict, List, Optional
 
-ROOT_DIR = os.path.abspath(os.path.dirname(__file__))
-if ROOT_DIR not in sys.path:
-    sys.path.insert(0, ROOT_DIR)
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+for _p in (ROOT_DIR, os.path.join(ROOT_DIR, "app"), os.path.join(ROOT_DIR, "tabs")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 # === Dark Theme Palette (Matches Arena_Trainer.py) ===
 BG_DARK = "#12151C"
@@ -548,8 +549,9 @@ class OpenMeta20TrainerApp:
                 pass
 
     def _on_open_analytics(self) -> None:
-        py_exe = _resolve_python_exe()
-        script = os.path.join(ROOT_DIR, "Arena_Analytics.py")
+        py_w = os.path.join(ROOT_DIR, "venv", "Scripts", "pythonw.exe")
+        py_exe = py_w if os.path.isfile(py_w) else _resolve_python_exe()
+        script = os.path.join(ROOT_DIR, "app", "Arena_Analytics.py")
         if os.path.isfile(script):
             subprocess.Popen([py_exe, script], cwd=ROOT_DIR)
 

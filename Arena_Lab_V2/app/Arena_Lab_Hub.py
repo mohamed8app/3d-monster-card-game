@@ -17,9 +17,10 @@ import threading
 import tkinter as tk
 from tkinter import messagebox
 
-ROOT_DIR = os.path.abspath(os.path.dirname(__file__))
-if ROOT_DIR not in sys.path:
-    sys.path.insert(0, ROOT_DIR)
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+for _p in (ROOT_DIR, os.path.join(ROOT_DIR, "app"), os.path.join(ROOT_DIR, "tabs")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from engine.venv_bootstrap import ensure_venv, find_venv_python
 
@@ -133,18 +134,18 @@ class ArenaLabHubApp:
         ).pack(side="right")
 
     def _python_exe(self) -> str:
-        return find_venv_python(ROOT_DIR, prefer_windowless=False) or sys.executable
+        return find_venv_python(ROOT_DIR, prefer_windowless=True) or sys.executable
 
     def _launch_trainer(self) -> None:
-        subprocess.Popen([self._python_exe(), os.path.join(ROOT_DIR, "Arena_Trainer.py")])
-        self.sync_var.set("Launched Arena_Trainer.py (Arena Lab V3)")
+        subprocess.Popen([self._python_exe(), os.path.join(ROOT_DIR, "app", "Arena_Trainer.py")], cwd=ROOT_DIR)
+        self.sync_var.set("Launched Arena_Trainer (Arena Lab)")
 
     def _launch_analytics(self) -> None:
-        args = [self._python_exe(), os.path.join(ROOT_DIR, "Arena_Analytics.py")]
+        args = [self._python_exe(), os.path.join(ROOT_DIR, "app", "Arena_Analytics.py")]
         if os.path.isdir(r"Y:\logs") or os.path.isdir(r"Y:\benchmarks"):
             args.extend(["--remote", r"Y:\\", "--auto-refresh"])
-        subprocess.Popen(args)
-        self.sync_var.set("Launched Arena_Analytics.py (Arena Lab V3)")
+        subprocess.Popen(args, cwd=ROOT_DIR)
+        self.sync_var.set("Launched Arena_Analytics (Arena Lab)")
 
     def _refresh_status(self) -> None:
         pc2_ok = os.path.isdir(r"Y:\benchmarks") or os.path.isdir(r"Y:\logs")

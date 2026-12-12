@@ -24,9 +24,10 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 from typing import Any, Dict, Optional
 
-ROOT_DIR = os.path.abspath(os.path.dirname(__file__))
-if ROOT_DIR not in sys.path:
-    sys.path.insert(0, ROOT_DIR)
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+for _p in (ROOT_DIR, os.path.join(ROOT_DIR, "app"), os.path.join(ROOT_DIR, "tabs")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from engine.venv_bootstrap import ensure_venv
 

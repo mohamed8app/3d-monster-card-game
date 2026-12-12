@@ -1,31 +1,41 @@
-# Arena Lab V2 — Portable 40-Model Pure-Python CPU RL Simulator
+# Arena Lab — Clean Directory & Results Map
 
-Standalone, self-contained Pure-Python RL simulator & training suite for all **2,270 cards** (`IDs 1..2270`), **37 Constitution Rules** (`50-card` deck, **Max 2 Copies** per card, Infinite Shuffle-Bag, Turn 40+ `-100 HP` Sudden Death, strict integer rounding), **25 Locked Effects**, and **40 Independent AI Models**.
+## 1. Direct Apps (Double-Click — ZERO DOS Console Window)
+Only 4 windowless `.pyw` apps live in the root folder:
+- `Arena_Analytics.pyw` — Full Analytics Dashboard (switches between 42-Model League, Development Warehouse & Open Meta 20 League)
+- `Arena_Trainer.pyw` — Master Fighter V3 + 42-Model League Control Center
+- `Open_Meta_20_Trainer.pyw` — Isolated 20-Model Open Meta Free League + Top-20 Ablation Control Center
+- `Arena_Lab_Hub.pyw` — Unified Quick-Launch Hub
 
-## Folder Structure
-- `data/cards_v2_2270.json` — Pre-compiled numeric database of all 2,270 cards (strict integers, zero Excel/Unity dependency at runtime).
-- `engine/` — `card_model.py`, `battle_engine.py`, `roster_40.py`, `ai_brain.py`, `venv_bootstrap.py`, `export_from_excel.py`.
-- `trainer/` — `stats_store.py`, `session_runner.py` (CPU Safety controller, background PPO updates, Perpetual Auto-League, Smart Matchup Advisor).
-- `Arena_Lab_Hub.py` — Unified direct-Python Tkinter Control Hub (launch Trainer, Analytics, or LAN Sync without `.bat` files).
-- `Arena_Trainer.py` — Lightweight Tkinter Training Launcher (Single Pair, Multi-Matchup Queue Playlist, and Perpetual Auto-League up to `1,000,000+` matches).
-- `Arena_Analytics.py` — Standalone Offline Analytics Viewer (40-Model Leaderboard with combat stats, Settled 50-Card Decks, Free-10 Disjoint Check, OP/Weak Cards, CSV export).
-- `saved_models/` — Independent checkpoints for each of the 40 models + `warm_start_base/fighter_base.pt`.
-- `logs/` — Atomic JSON/JSONL stats, ELO, Free-10 deck locks, and per-card win rates (auto-rotated for 1M+ runs).
+---
 
-## Quick Setup on a Dedicated CPU-Only Windows PC
-1. Copy the entire `Arena_Lab_V2` folder to the training PC.
-2. Double-click **`Setup_Dedicated_PC.bat`** once (creates `venv` with lightweight CPU-only PyTorch + NumPy + OpenPyXL).
-3. Double-click **`Start_Trainer.bat`** to train, or **`Start_Analytics.bat`** to inspect results anytime.
+## 2. Clean Code Organization
+- `app/` — Core Tkinter desktop apps (`Arena_Analytics.py`, `Arena_Trainer.py`, `Open_Meta_20_Trainer.py`, `Arena_Lab_Hub.py`, `pc2_headless_worker.py`)
+- `tabs/` — All 24 Analytics tab modules + `arabic_glossary.py`
+- `engine/` — Battle simulator, card database model, `MasterFighterV3`, `DeckBuilderV3`, `DeckSynergyNet`
+- `trainer/` — Training pipelines (`master_trainer_v3.py`, `deck_league_v3.py`, `open_meta_league.py`, `stats_store.py`)
+- `scripts/` — Utility, benchmark, export & migration scripts (`scripts/batch/` holds legacy `.bat` launchers)
+- `data/` — Live card database (`cards_v2_2270.json`)
+- `tests/` — Automated unit & parity test suites
+- `docs/` — Internal guides & notes
 
-## Recommended Warm-Start Workflow (Save Hours of Training!)
-1. Open **`Start_Trainer.bat`**.
-2. Select **`[Free] Free_01 (Vanguard)`** as Model A and **`[Free] Free_02 (Apex)`** as Model B.
-3. Set **Number of Matches = `500`**, choose **`Balanced (55% CPU)`** (or `Quiet (35% CPU)`), and click **`START TRAINING`**.
-4. When finished, select the stronger winner as **Model A** and click **`Set Model A as Warm-Start Base`**.
-5. Keep **"Use Warm-Start Base for Untrained Models"** checked — all remaining 38 models will now start already knowing combat rules while learning their own unique 50-card decks!
+---
 
-## Re-compiling from Updated Excel (Optional)
-If you ever edit `التصنيف الشامل.xlsx` later, simply run:
-```bat
-python engine\export_from_excel.py "C:\path\to\التصنيف الشامل.xlsx"
-```
+## 3. Where Models & Training Results Live (Local-Only 🔒)
+
+### A. Trained AI Models (Neural Weights & Settled Decks)
+- `benchmarks/master_fighter_v3_frozen/` — Official Graduated **Frozen MasterFighterV3** (`master_fighter_v3_frozen.pt` + SHA-256 manifest)
+- `benchmarks/difficulty_ladder/` — 5-Tier Single-Player Difficulty Ladder checkpoints
+- `saved_models_v3_decks/` — **42-Model League** settled 40-card decks (`42 folders`)
+- `saved_models_open_meta/` — **Open Meta 20 League** settled 40-card decks (`open_01..open_20`)
+
+### B. 42-Model League Training Results
+- `logs_v3/` — Final Competitive Analytics (`roster_stats.json`, `card_stats.json`, `head_to_head.json`, `deep_mechanics_stats.json`)
+- `logs_v3_dev/` — Full Development Match Warehouse (all internal candidate matches)
+- `logs_v3_candidates/` — Per-candidate mutation logs
+- `logs/v3_deck_league/` — `synergy_net_v4.pt`, `experience_store_v4.json.gz`, generation balance reports
+- `benchmarks/Gen20_Benchmark/` — Immutable frozen Gen 20 official benchmark snapshot
+
+### C. Open Meta 20-Model Free League Results (100% Isolated)
+- `logs_open_meta/` — Open Meta 20 match & card statistics (read by `Arena_Analytics.pyw` -> `Open Meta 20`)
+- `logs_open_meta_league/` — `synergy_net_open_meta.pt`, `exp_store_open_meta.json.gz`, `balance_report_open_meta.json`, and **`ablation_top20_report.json`**
