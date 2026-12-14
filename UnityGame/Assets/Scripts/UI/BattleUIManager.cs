@@ -3120,13 +3120,13 @@ namespace MonsterCardGame.UI
                     fcRt.anchoredPosition = Vector2.zero;
                     fcRt.sizeDelta = new Vector2(124f, 185f);
 
-                    // 1. Circular Mask matched to card_frame_commander_spirit.png hollow window
-                    //    Measured hole: X=[0.0822..0.9170], Y=[0.2098..0.7782]; +1.8% bleed tucks amulet seamlessly under the rim
+                    // 1. Exact flush Circular Mask matched to card_frame_commander_spirit.png hollow window
+                    //    Measured hole: X=[0.0822..0.9170], Y=[0.2098..0.7782]; minimal 0.2% touch keeps Leader's own fine circular rim 100% visible!
                     var circleMaskObj = new GameObject("SpiritCircleMask");
                     circleMaskObj.transform.SetParent(frameContainer.transform, false);
                     var cmRt = circleMaskObj.AddComponent<RectTransform>();
-                    cmRt.anchorMin = new Vector2(0.064f, 0.194f);
-                    cmRt.anchorMax = new Vector2(0.936f, 0.794f);
+                    cmRt.anchorMin = new Vector2(0.080f, 0.208f);
+                    cmRt.anchorMax = new Vector2(0.920f, 0.780f);
                     cmRt.offsetMin = Vector2.zero;
                     cmRt.offsetMax = Vector2.zero;
                     var cmImg = circleMaskObj.AddComponent<Image>();

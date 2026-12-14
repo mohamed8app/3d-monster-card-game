@@ -54,6 +54,7 @@ DEFAULT_DOCS_DIR = r"d:\deck game"
 DEFAULT_MASTER_EXCEL = r"d:\deck game\All_Missing_Card_Prompts.xlsx"
 DEFAULT_EVOLVING_EXCEL = r"d:\deck game\Evolving_Monster_Prompts.xlsx"
 DEFAULT_SPELL_REDESIGN_EXCEL = r"d:\deck game\Spell_Redesign_300_Prompts.xlsx"
+DEFAULT_LEADER_REDESIGN_EXCEL = r"d:\deck game\Leader_Redesign_60_Prompts.xlsx"
 DEFAULT_SPELL_MISMATCHED_EXCEL = r"d:\deck game\Spell_Mismatched_Redesign_Prompts.xlsx"
 DEFAULT_SPELL_129_UPDATED_EXCEL = r"d:\deck game\Spell_129_Updated_Prompts.xlsx"
 DEFAULT_UNITY_CARDS_ART = r"d:\deck game\UnityGame\Assets\StreamingAssets\CardsArt"
@@ -138,11 +139,12 @@ def infer_card_type(card_id: int, raw_type: str, cards_meta: dict[int, dict]) ->
 
 def find_default_excel() -> str:
     for p in (
+        DEFAULT_SPELL_REDESIGN_EXCEL,
+        DEFAULT_LEADER_REDESIGN_EXCEL,
         DEFAULT_SPELL_129_UPDATED_EXCEL,
         DEFAULT_MASTER_EXCEL,
         r"d:\deck game\docs\All_Missing_Card_Prompts.xlsx",
         DEFAULT_SPELL_MISMATCHED_EXCEL,
-        DEFAULT_SPELL_REDESIGN_EXCEL,
     ):
         if os.path.isfile(p):
             return p
@@ -296,16 +298,26 @@ def load_excel_prompts(xlsx_path: str, cards_meta: dict[int, dict]) -> list[Card
 _SPELL_ATTACK_KINDS = {
     "dmg_single", "aoe_enemy", "dmg_leader", "cleave_enemy", "execute_enemy",
     "def_slam", "detonate_dots", "random_bolts", "solar_sacrifice", "swarm_bite",
+    "barrier_breaker", "board_wipe", "forced_duel", "giant_slayer", "grave_detonate",
+    "hero_sacrifice", "mercy_execute", "self_oblivion", "shared_pain",
 }
 _SPELL_CURSE_KINDS = {
     "recall_spell", "mind_control", "melt_enemy_def", "pull_hook_spell", "drain_enemy_mana",
     "reduce_enemy_max_mana", "deck_burn_spell", "shifting_curse", "spy_plant_spell", "polymorph",
     "hand_discard_spell", "counter_betrayal", "counter_stand_alone", "counter_oblivion",
     "counter_exorcism", "swap_atk_enemy",
+    "body_swap", "cursed_mirror", "death_prophecy", "delayed_vengeance", "disarm_enemy",
+    "double_dot", "double_punish", "fate_link", "forbidden_slot", "gravity_shift",
+    "halve_enemy_atk", "hand_tax_dmg", "mana_burn", "memory_lock", "plague_spread",
+    "puppet_rebel", "purge_enemy_buffs", "reset_stats", "skill_tax", "slot_trap",
+    "vengeful_curse",
 }
 _SPELL_BUFF_KINDS = {
     "buff_ally", "aoe_ally", "heal_leader", "double_skill_1t",
     "grant_double_strike", "boost_skills", "stat_flip", "time_rewind",
+    "battle_legacy", "double_atk_1t", "elixir_immortality", "equalize_def",
+    "glass_or_iron", "justice_mirror", "martyr_shield", "shadow_split",
+    "spawn_tokens", "temp_evolve_hand",
 }
 SPELL_SCROLL_PAPER_RGB = {
     "attack": (231.0, 202.0, 151.0),
@@ -327,7 +339,7 @@ def get_spell_scroll_category(card_id: int) -> str:
                 kind = json.loads(meta.get("v2_ops_json") or "{}").get("kind", "")
             except Exception:
                 kind = ""
-            if kind in _SPELL_ATTACK_KINDS:
+            if not kind or kind in _SPELL_ATTACK_KINDS:
                 _CACHED_SPELL_CATS[cid] = "attack"
             elif kind in _SPELL_CURSE_KINDS:
                 _CACHED_SPELL_CATS[cid] = "curse"
@@ -712,6 +724,17 @@ class CardArtAssistantApp:
         ).pack(side=tk.RIGHT, padx=(0, 8))
         tk.Button(
             top_bar,
+            text="Load 60 Leaders Redesign",
+            command=lambda: self._switch_preset_excel(DEFAULT_LEADER_REDESIGN_EXCEL, force_overwrite=False),
+            bg="#0284C7",
+            fg="white",
+            font=("Segoe UI", 9, "bold"),
+            relief=tk.FLAT,
+            padx=11,
+            pady=6,
+        ).pack(side=tk.RIGHT, padx=(0, 8))
+        tk.Button(
+            top_bar,
             text="Load 300 Spells Redesign",
             command=lambda: self._switch_preset_excel(DEFAULT_SPELL_REDESIGN_EXCEL),
             bg="#B45309",
@@ -940,6 +963,9 @@ class CardArtAssistantApp:
         if force_overwrite:
             self.skip_existing_var.set(False)
             self.category_var.set("All")
+        else:
+            self.skip_existing_var.set(True)
+            self.category_var.set("All")
         self.session_saved_keys.clear()
         self._load_queue(silent=False, copy_first=self.auto_copy_next_var.get())
 
@@ -952,8 +978,11 @@ class CardArtAssistantApp:
             self.xlsx_var.set(path)
             self.start_id_var.set("")
             self.end_id_var.set("")
-            if any(k in os.path.basename(path).lower() for k in ("mismatched", "redesign")):
+            if "mismatched" in os.path.basename(path).lower():
                 self.skip_existing_var.set(False)
+                self.category_var.set("All")
+            else:
+                self.skip_existing_var.set(True)
                 self.category_var.set("All")
             self.session_saved_keys.clear()
             self._load_queue(silent=False, copy_first=self.auto_copy_next_var.get())
@@ -1035,7 +1064,7 @@ class CardArtAssistantApp:
         self.current_idx = 0
         self._rebuild_listbox()
         self._refresh_active_card(copy_clip=bool(copy_first and filtered))
-        counts = ", ".join(f"{k.capitalize()}={sum(1 for x in filtered if x.card_type == k)}" for k in ("monster", "covenant", "spell"))
+        counts = ", ".join(f"{k.capitalize()}={sum(1 for x in filtered if x.card_type == k)}" for k in ("monster", "covenant", "spell", "leader"))
         mode_lbl = "skip-existing ON" if self.skip_existing_var.get() else "OVERWRITE ALL"
         self._log(f"Scanned Unity ({mode_lbl}) -> {len(filtered)} queued ({counts}).")
 
@@ -1216,7 +1245,7 @@ class CardArtAssistantApp:
             md_lines.append(f"## {order_i}. `{t.filename}` — {t.card_name} (#{t.card_id})")
             md_lines.append(t.prompt)
             md_lines.append("")
-            prompt_blocks.append(f"### {order_i}. {t.filename} ({t.card_name})\n{t.prompt}")
+            prompt_blocks.append(f"### {order_i}. {t.filename}\n{t.prompt}")
 
         md_text = "\n".join(md_lines)
         try:
@@ -1229,11 +1258,16 @@ class CardArtAssistantApp:
         self.batch_export_time = time.time()
         self.batch_expected_ids = [t.stem for t in batch]
 
+        aspect_rule = (
+            "1:1 Square aspect ratio"
+            if all(t.card_type == "leader" for t in batch)
+            else "Vertical 3:4 Portrait aspect ratio"
+        )
         gemini_prompt = (
             f"Design and generate {len(batch)} separate images in order (1 to {len(batch)}) for the cards below.\n"
             "Strict rules:\n"
             "1. Treat each item (1 to " + str(len(batch)) + ") as a 100% isolated, independent image generation request — DO NOT carry over colors, poses, or backgrounds from previous images.\n"
-            "2. Follow each prompt verbatim in Vertical 3:4 Portrait aspect ratio.\n"
+            f"2. Follow each prompt verbatim in {aspect_rule}.\n"
             "3. Before generating each image, print ONLY its exact Filename (e.g., " + batch[0].filename + ") so I can verify the exact order.\n\n"
             + "\n\n".join(prompt_blocks)
         )

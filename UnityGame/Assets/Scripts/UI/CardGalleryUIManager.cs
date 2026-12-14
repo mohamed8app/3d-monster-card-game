@@ -614,24 +614,45 @@ namespace MonsterCardGame.UI
             }
             if (marbleCrestTex != null)
             {
-                var titleGo = new GameObject("MainMenuTitleText", typeof(RectTransform), typeof(Text));
-                titleGo.transform.SetParent(mainMenuOverlay.transform, false);
-                var trt = titleGo.GetComponent<RectTransform>();
-                trt.anchorMin = new Vector2(0.5f, 0.5f);
-                trt.anchorMax = new Vector2(0.5f, 0.5f);
-                trt.pivot = new Vector2(0.5f, 0.5f);
-                trt.sizeDelta = new Vector2(1080f, 76f);
-                trt.anchoredPosition = new Vector2(0f, 224f);
-                var tTxt = titleGo.GetComponent<Text>();
-                tTxt.font = activeMenuFont;
-                tTxt.text = "D E C K   O F   V E I L S";
-                tTxt.fontSize = 54;
-                tTxt.color = new Color(0.95f, 0.90f, 0.74f);
-                tTxt.alignment = TextAnchor.MiddleCenter;
-                tTxt.raycastTarget = false;
-                var sh = titleGo.AddComponent<Shadow>();
-                sh.effectColor = new Color(0f, 0f, 0f, 0.92f);
-                sh.effectDistance = new Vector2(2.5f, -3f);
+                var wordmarkTex = Resources.Load<Texture2D>("UI/deck_of_veils_wordmark");
+                if (wordmarkTex != null)
+                {
+                    var titleGo = new GameObject("MainMenuTitleWordmark", typeof(RectTransform), typeof(RawImage));
+                    titleGo.transform.SetParent(mainMenuOverlay.transform, false);
+                    var trt = titleGo.GetComponent<RectTransform>();
+                    trt.anchorMin = new Vector2(0.5f, 0.5f);
+                    trt.anchorMax = new Vector2(0.5f, 0.5f);
+                    trt.pivot = new Vector2(0.5f, 0.5f);
+                    float wmH = 104f;
+                    float wmW = wmH * ((float)wordmarkTex.width / Mathf.Max(1, wordmarkTex.height));
+                    trt.sizeDelta = new Vector2(wmW, wmH);
+                    trt.anchoredPosition = new Vector2(0f, 212f);
+                    var wraw = titleGo.GetComponent<RawImage>();
+                    wraw.texture = wordmarkTex;
+                    wraw.color = Color.white;
+                    wraw.raycastTarget = false;
+                }
+                else
+                {
+                    var titleGo = new GameObject("MainMenuTitleText", typeof(RectTransform), typeof(Text));
+                    titleGo.transform.SetParent(mainMenuOverlay.transform, false);
+                    var trt = titleGo.GetComponent<RectTransform>();
+                    trt.anchorMin = new Vector2(0.5f, 0.5f);
+                    trt.anchorMax = new Vector2(0.5f, 0.5f);
+                    trt.pivot = new Vector2(0.5f, 0.5f);
+                    trt.sizeDelta = new Vector2(1080f, 76f);
+                    trt.anchoredPosition = new Vector2(0f, 224f);
+                    var tTxt = titleGo.GetComponent<Text>();
+                    tTxt.font = activeMenuFont;
+                    tTxt.text = "D E C K   O F   V E I L S";
+                    tTxt.fontSize = 54;
+                    tTxt.color = new Color(0.95f, 0.90f, 0.74f);
+                    tTxt.alignment = TextAnchor.MiddleCenter;
+                    tTxt.raycastTarget = false;
+                    var sh = titleGo.AddComponent<Shadow>();
+                    sh.effectColor = new Color(0f, 0f, 0f, 0.92f);
+                    sh.effectDistance = new Vector2(2.5f, -3f);
+                }
             }
 
             // =========================================================================

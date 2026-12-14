@@ -669,14 +669,35 @@ namespace MonsterCardGame.UI
                 }
                 if (marbleCrestTex != null || crestTex == null)
                 {
-                    var titleText = CreateText(bgObj.transform, "Title",
-                        "D E C K   O F   V E I L S", 54,
-                        new Color(0.95f, 0.90f, 0.74f), TextAnchor.MiddleCenter,
-                        new Vector2(0f, marbleCrestTex != null ? 24f : 120f), new Vector2(1060f, 76f));
-                    if (fantasyFont != null) titleText.font = fantasyFont;
-                    titleText.fontStyle = FontStyle.Normal;
-                    titleText.raycastTarget = false;
-                    AddTextShadow(titleText);
+                    var wordmarkTex = Resources.Load<Texture2D>("UI/deck_of_veils_wordmark");
+                    if (wordmarkTex != null)
+                    {
+                        var wmObj = new GameObject("LoadingTitleWordmark", typeof(RectTransform), typeof(RawImage));
+                        wmObj.transform.SetParent(bgObj.transform, false);
+                        var wrt = wmObj.GetComponent<RectTransform>();
+                        wrt.anchorMin = new Vector2(0.5f, 0.5f);
+                        wrt.anchorMax = new Vector2(0.5f, 0.5f);
+                        wrt.pivot = new Vector2(0.5f, 0.5f);
+                        float wmH = 112f;
+                        float wmW = wmH * ((float)wordmarkTex.width / Mathf.Max(1, wordmarkTex.height));
+                        wrt.sizeDelta = new Vector2(wmW, wmH);
+                        wrt.anchoredPosition = new Vector2(0f, marbleCrestTex != null ? 16f : 120f);
+                        var wraw = wmObj.GetComponent<RawImage>();
+                        wraw.texture = wordmarkTex;
+                        wraw.color = Color.white;
+                        wraw.raycastTarget = false;
+                    }
+                    else
+                    {
+                        var titleText = CreateText(bgObj.transform, "Title",
+                            "D E C K   O F   V E I L S", 54,
+                            new Color(0.95f, 0.90f, 0.74f), TextAnchor.MiddleCenter,
+                            new Vector2(0f, marbleCrestTex != null ? 24f : 120f), new Vector2(1060f, 76f));
+                        if (fantasyFont != null) titleText.font = fantasyFont;
+                        titleText.fontStyle = FontStyle.Normal;
+                        titleText.raycastTarget = false;
+                        AddTextShadow(titleText);
+                    }
                 }
 
                 // Percentage label cleanly above the ornate loading bar
@@ -1831,9 +1852,10 @@ namespace MonsterCardGame.UI
             Transform artParent = cardObj.transform;
             if (useMarble)
             {
-                // Exact circular mask matching the 74.3% hollow opening + 2% bleed under the silver inner rim (100% flush weld!)
+                // Exact flush circular mask matching the 74.23% hollow opening [0.1291..0.8714]
+                // with minimal 0.2% anti-alias touch so the Leader's own fine decorative rim stays 100% visible!
                 var artMaskObj = CreateAnchoredBox(cardObj.transform, "LeaderArtCircleMask", Color.white,
-                    new Vector2(0.105f, 0.105f), new Vector2(0.895f, 0.895f), false);
+                    new Vector2(0.127f, 0.127f), new Vector2(0.873f, 0.873f), false);
                 artMaskObj.GetComponent<Image>().sprite = GetCircleSprite();
                 var maskComp = artMaskObj.AddComponent<Mask>();
                 maskComp.showMaskGraphic = false;

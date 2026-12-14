@@ -21,7 +21,7 @@ from openpyxl.styles import Font, PatternFill, Alignment
 
 ROOT = r"d:\deck game"
 SRC_JSON = os.path.join(ROOT, "UnityGame", "Assets", "Resources", "cards_10000.json")
-OUT_XLSX = os.path.join(ROOT, "Leader_Redesign_80_Prompts.xlsx")
+OUT_XLSX = os.path.join(ROOT, "Leader_Redesign_60_Prompts.xlsx")
 
 # Subtle tribe-harmonized thin circular rims (all locked to exact same 3-4% thin clean silhouette)
 TRIBE_RIM = {
@@ -211,44 +211,44 @@ LEADERS_60 = {
 
     # ---------------- DWARVES (41-46) ----------------
     41: (
-        "Forgeking Thorin — a mighty stocky Dwarven king with a thick forked russet-and-silver beard braided with heavy gold rune-rings, "
+        "a mighty stocky bearded mountain-king with a thick forked russet-and-silver beard braided with heavy gold rune-rings, "
         "a forged iron-and-gold mountain crown resting on a broad brow, fierce amber eyes, and massive hammered bronze-and-steel royal plate",
-        "regal low-angle three-quarter portrait, glowing subterranean dwarven forge-pillars behind",
+        "regal low-angle three-quarter portrait, glowing subterranean mountain forge-pillars behind",
     ),
     42: (
-        "Magma Bombardier Brunar — a rugged stocky Dwarven pyromancer-artificer with a singed dark-brown braided beard, heavy forged "
+        "a rugged stocky bearded mountain pyromancer-smith with a singed dark-brown braided beard, heavy forged "
         "iron open-faced helm with bronze brow-guard, fierce grinning eyes lit by molten slag, and thick soot-stained basalt-and-bronze armor",
         "dynamic angled three-quarter portrait, glowing magma-lit mountain foundry behind",
     ),
     43: (
-        "Runesmith Brunda — a proud mature adult female Dwarven master-runesmith with thick copper-red braided hair woven with gold "
+        "a proud mature adult female stout mountain master-runesmith with thick copper-red braided hair woven with gold "
         "rune-beads, strong noble features, heavy bronze-and-steel artisan pauldrons etched with glowing amber runes, and a fur-lined forge mantle",
         "confident three-quarter portrait, warm glowing rune-anvil hall behind",
     ),
     44: (
-        "Mountain Bastion Durin — an immovable veteran Dwarven shield-lord wearing a horned-crest bronze-and-steel mountain helm "
+        "an immovable veteran stocky mountain shield-lord wearing a horned-crest bronze-and-steel mountain helm "
         "framing a massive snow-white braided beard, stern granite-hard gaze, and towering layered interlocking stone-and-iron pauldrons",
         "solid front-three-quarter portrait, colossal carved mountain-gate pillars behind",
     ),
     45: (
-        "Grand Artificer Kazad — a wise elder Dwarven rune-master with a long intricately knotted silver beard, ornate gilded-bronze "
+        "a wise elder stocky mountain rune-master with a long intricately knotted silver beard, ornate gilded-bronze "
         "rune-circlet (NO goggles or steampunk tech), keen glowing amber eyes, and masterwork rune-inscribed copper-and-steel robes and pauldrons",
         "thoughtful three-quarter portrait, warm lantern-lit subterranean rune-vault behind",
     ),
     46: (
-        "Siege-Tactician Borin — a grizzled stocky Dwarven battle-captain with an iron-braided black beard, scarred cheek, heavy "
+        "a grizzled stocky bearded mountain battle-captain with an iron-braided black beard, scarred cheek, heavy "
         "riveted steel-and-bronze dome helm, thick mountain-ram fur cloak, and a carved stone war-horn strapped across his armored chest",
-        "commanding three-quarter portrait, torchlit dwarven fortress bridge behind",
+        "commanding three-quarter portrait, torchlit mountain fortress bridge behind",
     ),
 
     # ---------------- GIANTS (47-52) ----------------
     47: (
-        "Volcanic Titan Surtr — a colossal primordial Fire-Giant with craggy blackened-basalt stone flesh split by glowing molten-magma "
+        "a colossal primordial volcanic stone colossus with craggy blackened-basalt rocky flesh split by glowing molten-magma "
         "veins, a jagged crown of volcanic rock ridges, blazing furnace-orange eyes, and massive lava-crusted shoulders radiating heat",
         "monumental low-angle portrait, ash-filled volcanic caldera glow behind",
     ),
     48: (
-        "Meteor Hurler Goliath — an ancient Star-Stone Giant with pitted dark meteorite-iron skin, glowing amber-bronze mineral "
+        "an ancient star-stone colossus with pitted dark meteorite-iron skin, glowing amber-bronze mineral "
         "fissures across a massive square-jawed stone face, fiery orange-gold eyes, and rough boulder-like armored shoulders",
         "imposing angled three-quarter portrait, dramatic meteor-streaked mountain sky behind",
     ),
@@ -312,9 +312,10 @@ LEADERS_60 = {
         "ferocious snarling three-quarter portrait, misty twilight primal jungle behind",
     ),
     60: (
-        "Sacred Stag Cernus — a majestic fantasy-transformed Primal Stag-Lord with towering branching obsidian-and-gold antlers "
-        "glowing softly with warm ember-light, noble lupine-cervid dark-fantasy visage, blazing golden eyes, and thick moss-and-fur mane",
-        "regal slightly-low three-quarter portrait, golden-lit ancient sacred forest behind",
+        "a majestic fantasy-transformed Ancient Fire-Dragon sovereign with thick armored "
+        "charred-obsidian and burnished-crimson scales, sweeping curved volcanic horns glowing subtly with molten ember veins, "
+        "fierce blazing golden-amber reptilian eyes, jagged ivory fangs, and smoky ash-and-ember wisps curling around its massive plated neck",
+        "regal low-angle three-quarter portrait, glowing volcanic mountain-sanctum twilight behind",
     ),
     61: (
         "Ashmane Fenrir — a terrifying fantasy-transformed Dire-Wolf alpha with ash-grey and charred-black bristling fur, glowing "
@@ -454,8 +455,8 @@ def build_prompt(tribe: str, subject_desc: str, pose_bg: str) -> str:
         f"or wings extending outside the circle). Everything outside the thin circular rim is 100% solid pure white (#FFFFFF) clean background "
         f"for seamless dual mounting on both the Commander Spirit card and the circular battlefield medallion slot.\n"
         f"Pose & Atmosphere: {pose_bg}, head-and-shoulders heroic portrait filling 80% of the inner circle with vivid focal clarity.\n"
-        f"Rendering: Classic late-90s dark-fantasy masterwork oil painting (Astral Masters, Heroes of Might and Magic III, classic 1999 MTG art), "
-        f"rich tactile brushstrokes, dramatic chiaroscuro lighting, 100% authentic {tribe} tribe anatomy.\n"
+        f"Rendering: Classic late-1990s dark-fantasy masterwork oil painting on canvas, "
+        f"rich tactile brushstrokes, dramatic chiaroscuro lighting, 100% authentic original fantasy character design.\n"
         f"Exclusions: NO thick chunky frames, NO jagged spikes or ornaments outside the circle, NO children or young teens (strictly mature adult), "
         f"NO cartoon, NO anime, NO glossy 3D plastic CGI, NO modernity or steampunk/industrial tech (NO goggles/gears), "
         f"NO Pharaonic/Egyptian or real-world symbols, NO text, letters, numbers, or watermarks."
@@ -491,28 +492,12 @@ def main():
             "prompt": prompt,
         })
 
-    # 2) 20 Named Commander Avatar Portraits
-    for av_id, fname, tribe, role_name, subj, pose_bg in LEADERS_20_NAMED:
-        prompt = build_prompt(tribe, subj, pose_bg)
-        tribe_counts[tribe] = tribe_counts.get(tribe, 0) + 1
-        rows.append({
-            "id": av_id,
-            "filename": fname,
-            "group": "Commander Avatar Portrait (Named)",
-            "tribe": tribe,
-            "playstyle": "Tribe Avatar",
-            "name": role_name,
-            "blessing": f"Battlefield & Deck Commander Portrait ({tribe})",
-            "subject": subj,
-            "prompt": prompt,
-        })
-
-    # Strict audit
-    assert len(rows) == 80, f"Expected 80 leaders, got {len(rows)}"
-    assert len({r["filename"] for r in rows}) == 80, "Duplicate filenames!"
-    assert len({r["subject"] for r in rows}) == 80, "Duplicate subject descriptions!"
-    assert len({r["prompt"] for r in rows}) == 80, "Duplicate full prompts!"
-    assert all(cnt == 8 for cnt in tribe_counts.values()) and len(tribe_counts) == 10, f"Expected 8 per 10 tribes, got {tribe_counts}"
+    # Strict audit (60 real Commander Spirit Cards, 6 per tribe x 10 tribes)
+    assert len(rows) == 60, f"Expected 60 leaders, got {len(rows)}"
+    assert len({r["filename"] for r in rows}) == 60, "Duplicate filenames!"
+    assert len({r["subject"] for r in rows}) == 60, "Duplicate subject descriptions!"
+    assert len({r["prompt"] for r in rows}) == 60, "Duplicate full prompts!"
+    assert all(cnt == 6 for cnt in tribe_counts.values()) and len(tribe_counts) == 10, f"Expected 6 per 10 tribes, got {tribe_counts}"
 
     # Verify 2 Black-skinned Warrior leaders exist
     black_warriors = [r["id"] for r in rows if r["tribe"] == "Warriors" and "black-skinned" in r["subject"].lower()]
@@ -520,7 +505,7 @@ def main():
 
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.title = "80 Unified Leader Medallions"
+    ws.title = "60 Unified Leader Medallions"
     headers = [
         "ID", "Filename", "Type", "Category", "Tribe", "Playstyle",
         "Leader Name", "Blessing / Role", "Final Art Prompt",
@@ -575,7 +560,7 @@ def main():
 
     ws.freeze_panes = "A2"
     wb.save(OUT_XLSX)
-    print(f"SUCCESS: Generated 80 100%-UNIQUE Unified Leader prompts -> {OUT_XLSX}")
+    print(f"SUCCESS: Generated 60 100%-UNIQUE Unified Leader prompts -> {OUT_XLSX}")
     print("Tribe distribution:", tribe_counts)
     print("Black-skinned Warrior leaders:", black_warriors)
 
