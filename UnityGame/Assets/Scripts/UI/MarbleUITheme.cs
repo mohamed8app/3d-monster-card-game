@@ -17,8 +17,11 @@ namespace MonsterCardGame.UI
         private static readonly Dictionary<string, Texture2D> _texCache = new Dictionary<string, Texture2D>();
 
         // Core Shared Battle Relics
-        public const string CommanderFrame      = "ui_commander_octagon_frame";
-        public const string SpiritAmuletSocket  = "ui_spirit_amulet_socket";
+        public const string CommanderFrame          = "ui_commander_octagon_frame";
+        public const string SpiritAmuletSocket      = "ui_spirit_amulet_socket";
+        public const string SpiritSocketDormantSeal = "ui_spirit_socket_dormant_seal";
+        public const string SpiritActiveHalo        = "vfx_spirit_active_halo";
+        public const string CommanderSpiritCardFrame = "card_frame_commander_spirit";
         public const string HpBarFrame          = "ui_hp_bar_frame";
         public const string HpFillPlayer        = "ui_hp_fill_player";
         public const string HpFillEnemy         = "ui_hp_fill_enemy";

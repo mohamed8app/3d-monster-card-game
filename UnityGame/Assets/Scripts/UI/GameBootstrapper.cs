@@ -1814,6 +1814,20 @@ namespace MonsterCardGame.UI
             var cardBtn = cardObj.AddComponent<Button>();
             cardBtn.targetGraphic = cardImg;
 
+            Image dormantRuneImg = null;
+            Image activeHaloOuterImg = null;
+
+            // Single unified multi-color circular light-beam halo behind the marble socket (awakens on Commander Spirit summon)
+            if (useMarble)
+            {
+                var haloOuterObj = CreateAnchoredBox(cardObj.transform, "SpiritActiveHaloOuter", new Color(1f, 1f, 1f, 0f),
+                    new Vector2(-0.27f, -0.27f), new Vector2(1.27f, 1.27f), false);
+                activeHaloOuterImg = haloOuterObj.GetComponent<Image>();
+                MarbleUITheme.ApplySprite(activeHaloOuterImg, MarbleUITheme.SpiritActiveHalo, true);
+                activeHaloOuterImg.color = new Color(1f, 1f, 1f, 0f);
+                activeHaloOuterImg.enabled = false;
+            }
+
             Transform artParent = cardObj.transform;
             if (useMarble)
             {
@@ -1824,6 +1838,13 @@ namespace MonsterCardGame.UI
                 var maskComp = artMaskObj.AddComponent<Mask>();
                 maskComp.showMaskGraphic = false;
                 artParent = artMaskObj.transform;
+
+                // Dormant carved black-marble arcane rune seal filling the empty socket cleanly
+                var dormantObj = CreateAnchoredBox(artParent, "SpiritDormantRuneSeal", Color.white,
+                    Vector2.zero, Vector2.one, false);
+                dormantRuneImg = dormantObj.GetComponent<Image>();
+                MarbleUITheme.ApplySprite(dormantRuneImg, MarbleUITheme.SpiritSocketDormantSeal, true);
+                dormantRuneImg.color = new Color(0.92f, 0.94f, 0.98f, 1f);
             }
 
             var artObj = new GameObject("LeaderCardArt");
@@ -1850,6 +1871,9 @@ namespace MonsterCardGame.UI
             spiritCtrl.isPlayerSide = isPlayerSide;
             spiritCtrl.slotButton = cardBtn;
             spiritCtrl.circleRoot = circleAnchorRt;
+            spiritCtrl.dormantRuneSeal = dormantRuneImg;
+            spiritCtrl.activeHaloOuter = activeHaloOuterImg;
+            spiritCtrl.activeHaloInner = null;
             spiritCtrl.flameCoronaGlow = null;
             spiritCtrl.flamePlumePrimary = null;
             spiritCtrl.flamePlumeSecondary = null;
@@ -2671,11 +2695,23 @@ namespace MonsterCardGame.UI
                 gcRt.anchoredPosition = Vector2.zero;
                 ui.playerGraveyardAnchor = graveDock.GetComponent<RectTransform>();
 
+                // Living volcanic fire & rising embers inside the recessed red pit of the Sacrifice Altar
+                var altarFireObj = new GameObject("SacrificeAltarFireVFX");
+                altarFireObj.transform.SetParent(graveDock.transform, false);
+                var afRt = altarFireObj.AddComponent<RectTransform>();
+                afRt.anchorMin = new Vector2(0.5f, 0.5f);
+                afRt.anchorMax = new Vector2(0.5f, 0.5f);
+                afRt.pivot = new Vector2(0.5f, 0.5f);
+                afRt.sizeDelta = new Vector2(80f, 80f);
+                afRt.anchoredPosition = new Vector2(0f, 1f);
+                var altarFireVfx = altarFireObj.AddComponent<MonsterCardGame.UI.VFX.CardStatusParticleVFX>();
+                altarFireVfx.Configure(MonsterCardGame.UI.VFX.CardStatusParticleVFX.EffectKind.AltarFire);
+
                 var sacLblObj = new GameObject("SacrificeStatusLabel");
                 sacLblObj.transform.SetParent(graveDock.transform, false);
                 var slRt = sacLblObj.AddComponent<RectTransform>();
-                slRt.anchorMin = new Vector2(0.03f, 0.10f);
-                slRt.anchorMax = new Vector2(0.97f, 0.26f);
+                slRt.anchorMin = new Vector2(0.03f, 0.04f);
+                slRt.anchorMax = new Vector2(0.97f, 0.20f);
                 slRt.offsetMin = Vector2.zero;
                 slRt.offsetMax = Vector2.zero;
                 var slTxt = sacLblObj.AddComponent<Text>();
@@ -2691,26 +2727,6 @@ namespace MonsterCardGame.UI
                 slTxt.raycastTarget = false;
                 AddTextShadow(slTxt);
                 ui.sacrificeStatusText = slTxt;
-
-                var subLblObj = new GameObject("SacrificeSubLabel");
-                subLblObj.transform.SetParent(graveDock.transform, false);
-                var subRt = subLblObj.AddComponent<RectTransform>();
-                subRt.anchorMin = new Vector2(0.03f, 0.01f);
-                subRt.anchorMax = new Vector2(0.97f, 0.13f);
-                subRt.offsetMin = Vector2.zero;
-                subRt.offsetMax = Vector2.zero;
-                var subTxt = subLblObj.AddComponent<Text>();
-                subTxt.font = GetFont();
-                subTxt.fontStyle = FontStyle.Bold;
-                subTxt.text = "+1 Aether";
-                subTxt.fontSize = 9;
-                subTxt.color = new Color(0.86f, 0.78f, 0.64f, 0.90f);
-                subTxt.alignment = TextAnchor.MiddleCenter;
-                subTxt.resizeTextForBestFit = true;
-                subTxt.resizeTextMinSize = 7;
-                subTxt.resizeTextMaxSize = 10;
-                subTxt.raycastTarget = false;
-                AddTextShadow(subTxt);
             }
             else
             {

@@ -34,3 +34,17 @@
 
 ## 5. Prompt Reference
 * Battle Screen Prompts (`01` → `16`): [MARBLE_SILVER_UI_PROMPTS.md](./MARBLE_SILVER_UI_PROMPTS.md)
+* Main Menu, Modals & Victory/Defeat Prompts (`18` → `31`): [MARBLE_SILVER_MENUS_PROMPTS.md](./MARBLE_SILVER_MENUS_PROMPTS.md)
+
+---
+
+## 7. Anti-Aliasing & Texture Filtering Standard (ZERO Shimmer / ZERO "نقرشة" — MANDATORY)
+* **Technical Name of the Bug:** **Texture Aliasing / Downscaling Shimmer** (caused by rendering 1K–4K high-resolution UI or card sprites at small screen sizes with `mipmapEnabled = false` and `FilterMode.Bilinear`).
+* **Permanent Import Rule (Unity `.meta` / `AssetPostprocessor`):** Every high-res UI sprite, card frame, emblem, badge, or icon (`>= 256px`) MUST be imported with:
+  * `importer.mipmapEnabled = true;`
+  * `importer.mipmapFilter = TextureImporterMipFilter.KaiserFilter;`
+  * `importer.mipMapBias = -0.45f;`
+  * `importer.filterMode = FilterMode.Trilinear;`
+  * `importer.anisoLevel = 16;`
+  * `importer.textureCompression = TextureImporterCompression.Uncompressed;` (never compress or mutate source files on disk).
+* **Permanent Runtime Rule (`new Texture2D`):** Whenever loading high-res PNG/JPG textures from `StreamingAssets` at runtime (`MonsterArtLoader.cs`), ALWAYS create with `mipChain: true` and set `FilterMode.Trilinear`, `anisoLevel = 16`, and `mipMapBias = -0.45f` (NEVER override back to `FilterMode.Bilinear`).

@@ -24,7 +24,8 @@ namespace MonsterCardGame.UI.VFX
             Freeze = 4,
             Stealth = 5,
             Leech = 6,
-            Evasion = 7
+            Evasion = 7,
+            AltarFire = 8
         }
 
         private struct Particle
@@ -225,6 +226,13 @@ namespace MonsterCardGame.UI.VFX
                     secondaryEmitAccum = 0f;
                     while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnEvasionWhiteWind(); }
                     break;
+
+                case EffectKind.AltarFire:
+                    primaryEmitAccum += dt * 40f;   // Churning volcanic flame tongues inside the Sacrifice Altar pit
+                    secondaryEmitAccum += dt * 13f; // Rising glowing embers drifting from the pit
+                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnAltarFlame(); }
+                    while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnAltarEmber(); }
+                    break;
             }
 
             // Integrate physics per particle
@@ -387,6 +395,30 @@ namespace MonsterCardGame.UI.VFX
                             // Pure white wind streaks gliding horizontally back-and-forth across top, mid & bottom of card
                             p.x += p.vx * dt;
                             p.y += Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp * dt;
+                        }
+                        break;
+
+                    case EffectKind.AltarFire:
+                        if (p.subKind == 0)
+                        {
+                            // Living volcanic pit fire: subtle vortex swirl + upward flame lick + inward taper
+                            p.vy += 28f * dt;
+                            float swirlX = -p.y * 1.15f;
+                            float swirlY = p.x * 0.45f;
+                            float inwardPull = -p.x * (1.8f + tNorm * 1.9f);
+                            float curl = Mathf.Sin(simTime * p.curlFreq + p.seed + p.y * 0.12f) * p.curlAmp;
+                            p.x += (p.vx + swirlX + inwardPull + curl) * dt;
+                            p.y += (p.vy + swirlY) * dt;
+                            p.angle += p.angularVel * dt;
+                            p.vx *= (1f - 1.8f * dt);
+                        }
+                        else
+                        {
+                            float flutter = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
+                            p.x += (p.vx + flutter) * dt;
+                            p.y += p.vy * dt;
+                            p.vy *= (1f - 0.35f * dt);
+                            p.angle = Mathf.Atan2(p.vy, p.vx + flutter) - Mathf.PI * 0.5f;
                         }
                         break;
                 }
@@ -822,6 +854,63 @@ namespace MonsterCardGame.UI.VFX
             };
         }
 
+        // --- 9. SACRIFICE ALTAR FIRE (Living Volcanic Flame Pit + Rising Embers) ---
+        private void SpawnAltarFlame()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            float a = RandRange(0f, Mathf.PI * 2f);
+            float r = Mathf.Sqrt(Rand01()) * 19.5f;
+            int tile = (int)(Rand01() * 3f) % 3;
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 0,
+                age = 0f,
+                lifetime = RandRange(0.42f, 0.74f),
+                x = Mathf.Cos(a) * r,
+                y = Mathf.Sin(a) * r * 0.85f - 6f,
+                vx = RandRange(-8f, 8f),
+                vy = RandRange(16f, 34f),
+                startSize = RandRange(16f, 25f),
+                endSize = RandRange(7f, 13f),
+                angle = RandRange(-0.45f, 0.45f),
+                angularVel = RandRange(-1.8f, 1.8f),
+                curlFreq = RandRange(6f, 11f),
+                curlAmp = RandRange(9f, 18f),
+                seed = RandRange(0f, 100f),
+                tileIndex = tile
+            };
+        }
+
+        private void SpawnAltarEmber()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            float a = RandRange(0f, Mathf.PI * 2f);
+            float r = RandRange(3f, 20f);
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 1,
+                age = 0f,
+                lifetime = RandRange(0.65f, 1.18f),
+                x = Mathf.Cos(a) * r,
+                y = Mathf.Sin(a) * r * 0.75f - 2f,
+                vx = RandRange(-12f, 12f),
+                vy = RandRange(30f, 62f),
+                startSize = RandRange(3.2f, 5.4f),
+                endSize = 1.1f,
+                curlFreq = RandRange(7f, 13f),
+                curlAmp = RandRange(12f, 22f),
+                seed = RandRange(0f, 100f),
+                tileIndex = 3
+            };
+        }
+
         private Color EvaluateColor(float t, byte subKind)
         {
             switch (effectKind)
@@ -933,6 +1022,29 @@ namespace MonsterCardGame.UI.VFX
                     return c;
                 }
 
+                case EffectKind.AltarFire:
+                {
+                    if (subKind == 1)
+                    {
+                        float a = t < 0.14f ? (t / 0.14f) : (1f - Mathf.Clamp01((t - 0.52f) / 0.48f));
+                        Color c = Color.Lerp(new Color(1.00f, 0.94f, 0.56f, 1f), new Color(1.00f, 0.24f, 0.03f, 1f), t);
+                        c.a = a * 0.94f;
+                        return c;
+                    }
+                    Color col;
+                    if (t < 0.20f)
+                        col = Color.Lerp(new Color(1.00f, 0.86f, 0.42f, 1f), new Color(1.00f, 0.44f, 0.06f, 1f), t / 0.20f);
+                    else if (t < 0.62f)
+                        col = Color.Lerp(new Color(1.00f, 0.44f, 0.06f, 1f), new Color(0.92f, 0.10f, 0.02f, 1f), (t - 0.20f) / 0.42f);
+                    else
+                        col = Color.Lerp(new Color(0.92f, 0.10f, 0.02f, 1f), new Color(0.45f, 0.02f, 0.00f, 1f), (t - 0.62f) / 0.38f);
+
+                    float fadeIn = Mathf.Clamp01(t / 0.14f);
+                    float fadeOut = 1f - Mathf.Clamp01((t - 0.44f) / 0.56f);
+                    col.a = fadeIn * fadeOut * 0.68f;
+                    return col;
+                }
+
                 default: // Evasion (pure crisp white airy wind streaks)
                 {
                     float a = Mathf.Sin(t * Mathf.PI) * 0.68f;
@@ -954,6 +1066,13 @@ namespace MonsterCardGame.UI.VFX
                 AddQuad(vh, ref vertBase, 0f, 2f, 7.5f * pulse, 7.5f * pulse, simTime * 0.6f, 6,
                     new Color(0.72f, 0.92f, 0.16f, 0.75f));
             }
+            else if (effectKind == EffectKind.AltarFire)
+            {
+                // Breathing molten ember heat glow pulsing across the recessed volcanic pit
+                float flicker = 0.88f + 0.12f * Mathf.Sin(simTime * 7.2f) * Mathf.Cos(simTime * 4.3f);
+                AddQuad(vh, ref vertBase, 0f, 0f, 27f * flicker, 27f * flicker, -simTime * 0.85f, 0,
+                    new Color(1.00f, 0.26f, 0.04f, 0.34f * flicker));
+            }
 
             for (int i = 0; i < MaxParticles; i++)
             {
@@ -964,17 +1083,17 @@ namespace MonsterCardGame.UI.VFX
                 float size = Mathf.Lerp(p.startSize, p.endSize, t);
                 float stretchY = 1.0f;
 
-                if (effectKind == EffectKind.Burn)
+                if (effectKind == EffectKind.Burn || effectKind == EffectKind.AltarFire)
                 {
                     if (p.subKind == 0)
                     {
                         float swell = t < 0.20f ? Mathf.Lerp(0.7f, 1.12f, t / 0.20f) : Mathf.Lerp(1.12f, 0.42f, (t - 0.20f) / 0.80f);
                         size *= swell;
-                        stretchY = Mathf.Lerp(1.1f, 1.48f, t);
+                        stretchY = Mathf.Lerp(1.08f, 1.44f, t);
                     }
                     else
                     {
-                        stretchY = 1.65f;
+                        stretchY = 1.60f;
                     }
                 }
                 else if (effectKind == EffectKind.Bleed && p.subKind == 1)

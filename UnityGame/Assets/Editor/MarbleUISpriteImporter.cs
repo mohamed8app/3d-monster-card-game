@@ -12,9 +12,18 @@ namespace MonsterCardGame.Editor
     {
         private const string MarbleRoot = "Assets/Resources/UI/Marble/";
 
+        private static bool IsManagedHighResUiSprite(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            if (path.StartsWith(MarbleRoot)) return true;
+            if (path.StartsWith("Assets/Resources/UI/deck_of_veils_")) return true;
+            if (path == "Assets/Resources/summoning_circle.png") return true;
+            return false;
+        }
+
         private void OnPreprocessTexture()
         {
-            if (string.IsNullOrEmpty(assetPath) || !assetPath.StartsWith(MarbleRoot))
+            if (!IsManagedHighResUiSprite(assetPath))
                 return;
 
             var importer = assetImporter as TextureImporter;
@@ -26,10 +35,15 @@ namespace MonsterCardGame.Editor
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.spritePixelsPerUnit = 100f;
-            importer.mipmapEnabled = false;
+            // Enable Kaiser-filtered mipmaps + Trilinear filtering so 2K/4K UI sprites downscale
+            // cleanly to small cards/buttons/badges with ZERO aliasing/shimmering ("نقرشه")!
+            importer.mipmapEnabled = true;
+            importer.mipmapFilter = TextureImporterMipFilter.KaiserFilter;
+            importer.mipMapBias = -0.45f;
+            importer.borderMipmap = false;
             importer.npotScale = TextureImporterNPOTScale.None;
-            importer.filterMode = FilterMode.Bilinear;
-            importer.anisoLevel = 1;
+            importer.filterMode = FilterMode.Trilinear;
+            importer.anisoLevel = 16;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.alphaIsTransparency = !isWideBg;
             importer.sRGBTexture = true;
@@ -82,17 +96,21 @@ namespace MonsterCardGame.Editor
         [MenuItem("Monster Game/💎 Reimport Marble & Silver UI (4K Uncompressed + 9-Slice)")]
         public static void ReimportAllMarbleUI()
         {
-            string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Resources/UI/Marble" });
+            string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Resources/UI/Marble", "Assets/Resources/UI" });
             AssetDatabase.StartAssetEditing();
             try
             {
                 foreach (string guid in guids)
                 {
                     string path = AssetDatabase.GUIDToAssetPath(guid);
-                    if (!string.IsNullOrEmpty(path))
+                    if (IsManagedHighResUiSprite(path))
                     {
                         AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
                     }
+                }
+                if (System.IO.File.Exists("Assets/Resources/summoning_circle.png"))
+                {
+                    AssetDatabase.ImportAsset("Assets/Resources/summoning_circle.png", ImportAssetOptions.ForceUpdate);
                 }
             }
             finally
@@ -100,7 +118,7 @@ namespace MonsterCardGame.Editor
                 AssetDatabase.StopAssetEditing();
                 AssetDatabase.Refresh();
             }
-            Debug.Log($"💎 Reimported {guids.Length} Marble & Moon-Silver UI sprites (4K Uncompressed + 9-Slice).");
+            Debug.Log($"💎 Reimported Marble & Moon-Silver UI + Branding sprites (Kaiser Mipmaps + Trilinear + Aniso 16 + 9-Slice).");
         }
     }
 }

@@ -1658,6 +1658,78 @@ namespace MonsterCardGame.UI
             }
         }
 
+        private static readonly Dictionary<Sprite, Sprite> s_tightLeaderSpriteCache = new Dictionary<Sprite, Sprite>();
+
+        /// <summary>
+        /// Tight-crops transparent padding around a circular Leader/Spirit medallion PNG at runtime
+        /// (without modifying the source file) so every amulet welds 100% flush inside circular sockets and card frames.
+        /// </summary>
+        private static Sprite GetTightCroppedLeaderSprite(Sprite src)
+        {
+            if (src == null || src.texture == null) return src;
+            if (s_tightLeaderSpriteCache.TryGetValue(src, out var cached) && cached != null)
+                return cached;
+
+            try
+            {
+                Texture2D tex = src.texture;
+                if (!tex.isReadable)
+                {
+                    s_tightLeaderSpriteCache[src] = src;
+                    return src;
+                }
+
+                Rect r = src.rect;
+                int rx = Mathf.Clamp(Mathf.RoundToInt(r.x), 0, tex.width - 1);
+                int ry = Mathf.Clamp(Mathf.RoundToInt(r.y), 0, tex.height - 1);
+                int rw = Mathf.Clamp(Mathf.RoundToInt(r.width), 1, tex.width - rx);
+                int rh = Mathf.Clamp(Mathf.RoundToInt(r.height), 1, tex.height - ry);
+
+                Color32[] pixels = tex.GetPixels32();
+                int texW = tex.width;
+                int minX = rw, maxX = -1, minY = rh, maxY = -1;
+
+                for (int y = 0; y < rh; y++)
+                {
+                    int rowOffset = (ry + y) * texW + rx;
+                    for (int x = 0; x < rw; x++)
+                    {
+                        if (pixels[rowOffset + x].a > 24)
+                        {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+
+                if (maxX <= minX || maxY <= minY)
+                {
+                    s_tightLeaderSpriteCache[src] = src;
+                    return src;
+                }
+
+                int w = maxX - minX + 1;
+                int h = maxY - minY + 1;
+                int side = Mathf.Max(w, h);
+                float cx = rx + minX + w * 0.5f;
+                float cy = ry + minY + h * 0.5f;
+                float cropX = Mathf.Clamp(cx - side * 0.5f, 0f, tex.width - side);
+                float cropY = Mathf.Clamp(cy - side * 0.5f, 0f, tex.height - side);
+                float cropSide = Mathf.Min(side, Mathf.Min(tex.width - cropX, tex.height - cropY));
+
+                Sprite tight = Sprite.Create(tex, new Rect(cropX, cropY, cropSide, cropSide), new Vector2(0.5f, 0.5f), src.pixelsPerUnit);
+                s_tightLeaderSpriteCache[src] = tight;
+                return tight;
+            }
+            catch
+            {
+                s_tightLeaderSpriteCache[src] = src;
+                return src;
+            }
+        }
+
         private void UpdateSingleLeaderSlot(
             CardData leader,
             CardData covenant,
@@ -1683,7 +1755,7 @@ namespace MonsterCardGame.UI
                 if (artImg != null)
                 {
                     artImg.gameObject.SetActive(true);
-                    Sprite sp = MonsterArtLoader.GetCardSprite(leader);
+                    Sprite sp = GetTightCroppedLeaderSprite(MonsterArtLoader.GetCardSprite(leader));
                     if (sp != null)
                     {
                         artImg.sprite = sp;
@@ -3034,110 +3106,144 @@ namespace MonsterCardGame.UI
             else if (card.cardType == CardType.Leader)
             {
                 Color spiritCatCol = MonsterArtLoader.GetSpiritCategoryColor(card, true);
+                Sprite spiritCardFrame = MarbleUITheme.GetSprite(MarbleUITheme.CommanderSpiritCardFrame);
 
-                // Medallion Halo for hover / selection highlight
-                var haloObj = GameBootstrapper.CreateCirclePanel(cardObj.transform, "LeaderMedallionHalo", Color.clear,
-                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 16f), new Vector2(134f, 134f));
-                haloObj.GetComponent<Image>().raycastTarget = false;
-                var haloOutline = haloObj.AddComponent<Outline>();
-                haloOutline.effectColor = Color.Lerp(spiritCatCol, Color.white, 0.55f);
-                haloOutline.effectDistance = new Vector2(2f, 2f);
-                haloOutline.enabled = false;
-
-                // Circular Medallion Root - displays the user's full unhindered circular frame and art with 100% transparent background
-                var discObj = new GameObject("LeaderMedallionDisc");
-                discObj.transform.SetParent(cardObj.transform, false);
-                var discRt = discObj.AddComponent<RectTransform>();
-                discRt.anchorMin = new Vector2(0.5f, 0.5f);
-                discRt.anchorMax = new Vector2(0.5f, 0.5f);
-                discRt.anchoredPosition = new Vector2(0f, 16f);
-                discRt.sizeDelta = new Vector2(134f, 134f);
-
-                if (customArt != null)
+                if (spiritCardFrame != null)
                 {
-                    var artObj = new GameObject("CardArt");
-                    artObj.transform.SetParent(discObj.transform, false);
-                    var rectArt = artObj.AddComponent<RectTransform>();
-                    rectArt.anchorMin = Vector2.zero;
-                    rectArt.anchorMax = Vector2.one;
-                    rectArt.sizeDelta = Vector2.zero; // Full edge-to-edge fit showing the full circular frame!
-                    rectArt.anchoredPosition = Vector2.zero;
-                    var artImg = artObj.AddComponent<Image>();
-                    artImg.sprite = customArt;
-                    artImg.preserveAspect = true;
-                    artImg.color = Color.white;
-                    artImg.raycastTarget = false;
+                    // Distinctive Commander Spirit Relic Card Frame (exact 0.670 aspect ratio -> 124x185)
+                    // Keeps the central circular medallion hole & top-left sapphire Mana diamond 100% unstretched!
+                    var frameContainer = new GameObject("SpiritCardContainer");
+                    frameContainer.transform.SetParent(cardObj.transform, false);
+                    var fcRt = frameContainer.AddComponent<RectTransform>();
+                    fcRt.anchorMin = new Vector2(0.5f, 0.5f);
+                    fcRt.anchorMax = new Vector2(0.5f, 0.5f);
+                    fcRt.anchoredPosition = Vector2.zero;
+                    fcRt.sizeDelta = new Vector2(124f, 185f);
+
+                    // 1. Circular Mask matched to card_frame_commander_spirit.png hollow window
+                    //    Measured hole: X=[0.0822..0.9170], Y=[0.2098..0.7782]; +1.8% bleed tucks amulet seamlessly under the rim
+                    var circleMaskObj = new GameObject("SpiritCircleMask");
+                    circleMaskObj.transform.SetParent(frameContainer.transform, false);
+                    var cmRt = circleMaskObj.AddComponent<RectTransform>();
+                    cmRt.anchorMin = new Vector2(0.064f, 0.194f);
+                    cmRt.anchorMax = new Vector2(0.936f, 0.794f);
+                    cmRt.offsetMin = Vector2.zero;
+                    cmRt.offsetMax = Vector2.zero;
+                    var cmImg = circleMaskObj.AddComponent<Image>();
+                    cmImg.sprite = GameBootstrapper.GetCircleSprite();
+                    cmImg.color = Color.white;
+                    cmImg.raycastTarget = false;
+                    var cmMask = circleMaskObj.AddComponent<Mask>();
+                    cmMask.showMaskGraphic = false;
+
+                    // Dark void backing inside the circular socket so transparent art edges never look empty
+                    var holeBg = GameBootstrapper.CreatePanel(circleMaskObj.transform, "HoleBacking",
+                        new Color(0.05f, 0.06f, 0.10f, 0.96f),
+                        Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                    holeBg.GetComponent<Image>().raycastTarget = false;
+
+                    Sprite tightSpiritArt = GetTightCroppedLeaderSprite(customArt);
+                    if (tightSpiritArt != null)
+                    {
+                        var artObj = new GameObject("CardArt");
+                        artObj.transform.SetParent(circleMaskObj.transform, false);
+                        var rectArt = artObj.AddComponent<RectTransform>();
+                        rectArt.anchorMin = Vector2.zero;
+                        rectArt.anchorMax = Vector2.one;
+                        rectArt.offsetMin = Vector2.zero;
+                        rectArt.offsetMax = Vector2.zero;
+                        var artImg = artObj.AddComponent<Image>();
+                        artImg.sprite = tightSpiritArt;
+                        artImg.preserveAspect = true;
+                        artImg.color = Color.white;
+                        artImg.raycastTarget = false;
+                    }
+                    else
+                    {
+                        var crestArt = new GameObject("CrestSymbol");
+                        crestArt.transform.SetParent(circleMaskObj.transform, false);
+                        var crestArtRt = crestArt.AddComponent<RectTransform>();
+                        crestArtRt.anchorMin = new Vector2(0.14f, 0.14f);
+                        crestArtRt.anchorMax = new Vector2(0.86f, 0.86f);
+                        crestArtRt.offsetMin = Vector2.zero;
+                        crestArtRt.offsetMax = Vector2.zero;
+                        var crestArtImg = crestArt.AddComponent<Image>();
+                        crestArtImg.sprite = GameBootstrapper.GetSpiritCrestSprite();
+                        crestArtImg.color = Color.Lerp(spiritCatCol, Color.white, 0.25f);
+                        crestArtImg.preserveAspect = true;
+                        crestArtImg.raycastTarget = false;
+                    }
+
+                    // 2. Commander Spirit Relic Card Frame Overlay ON TOP of the circular amulet
+                    var frameObj = new GameObject("FrameOverlay");
+                    frameObj.transform.SetParent(frameContainer.transform, false);
+                    var rectFrame = frameObj.AddComponent<RectTransform>();
+                    rectFrame.anchorMin = Vector2.zero;
+                    rectFrame.anchorMax = Vector2.one;
+                    rectFrame.offsetMin = Vector2.zero;
+                    rectFrame.offsetMax = Vector2.zero;
+                    var frameImg = frameObj.AddComponent<Image>();
+                    frameImg.sprite = spiritCardFrame;
+                    frameImg.color = Color.white;
+                    frameImg.preserveAspect = false;
+                    frameImg.raycastTarget = false;
+
+                    // 3. Mana Cost inscribed dead-center inside the built-in top-left sapphire diamond (cx=0.152, cy=0.855)
+                    var gmHand = GameManager.Instance;
+                    int effHandCost = (gmHand != null && gmHand.humanPlayer != null) ? gmHand.humanPlayer.GetEffectiveCardCost(card) : card.cost;
+                    Color costNumCol = effHandCost < card.cost ? new Color(0.45f, 1f, 0.55f) : new Color(0.96f, 0.98f, 1f);
+                    var txtCost = GameBootstrapper.CreateText(frameContainer.transform, "CostText", effHandCost.ToString(), 15,
+                        costNumCol, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(28f, 28f));
+                    txtCost.rectTransform.anchorMin = new Vector2(0.152f, 0.855f);
+                    txtCost.rectTransform.anchorMax = new Vector2(0.152f, 0.855f);
+                    txtCost.rectTransform.anchoredPosition = Vector2.zero;
+                    txtCost.fontStyle = FontStyle.Bold;
+                    txtCost.raycastTarget = false;
+                    GameBootstrapper.AddTextShadow(txtCost);
                 }
                 else
                 {
-                    var crestObj = GameBootstrapper.CreateCirclePanel(discObj.transform, "SpiritCardCrest",
-                        Color.Lerp(new Color(0.08f, 0.12f, 0.20f, 0.95f), spiritCatCol, 0.35f),
-                        new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(126f, 126f));
-                    crestObj.GetComponent<Image>().raycastTarget = false;
-                    var crestArt = new GameObject("CrestSymbol");
-                    crestArt.transform.SetParent(crestObj.transform, false);
-                    var crestArtRt = crestArt.AddComponent<RectTransform>();
-                    crestArtRt.anchorMin = new Vector2(0.5f, 0.5f);
-                    crestArtRt.anchorMax = new Vector2(0.5f, 0.5f);
-                    crestArtRt.sizeDelta = new Vector2(88f, 88f);
-                    crestArtRt.anchoredPosition = Vector2.zero;
-                    var crestArtImg = crestArt.AddComponent<Image>();
-                    crestArtImg.sprite = GameBootstrapper.GetSpiritCrestSprite();
-                    crestArtImg.color = Color.Lerp(spiritCatCol, Color.white, 0.25f);
-                    crestArtImg.raycastTarget = false;
+                    // Legacy fallback if card_frame_commander_spirit.png is missing
+                    var haloObj = GameBootstrapper.CreateCirclePanel(cardObj.transform, "LeaderMedallionHalo", Color.clear,
+                        new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 16f), new Vector2(134f, 134f));
+                    haloObj.GetComponent<Image>().raycastTarget = false;
+                    var haloOutline = haloObj.AddComponent<Outline>();
+                    haloOutline.effectColor = Color.Lerp(spiritCatCol, Color.white, 0.55f);
+                    haloOutline.effectDistance = new Vector2(2f, 2f);
+                    haloOutline.enabled = false;
 
-                    var rimObj = GameBootstrapper.CreatePanel(discObj.transform, "CircularTalismanRim",
-                        Color.Lerp(spiritCatCol, Color.white, 0.35f),
-                        new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(130f, 130f));
-                    var rimImg = rimObj.GetComponent<Image>();
-                    rimImg.sprite = GameBootstrapper.GetCircularSpiritRimSprite();
-                    rimImg.raycastTarget = false;
+                    var discObj = new GameObject("LeaderMedallionDisc");
+                    discObj.transform.SetParent(cardObj.transform, false);
+                    var discRt = discObj.AddComponent<RectTransform>();
+                    discRt.anchorMin = new Vector2(0.5f, 0.5f);
+                    discRt.anchorMax = new Vector2(0.5f, 0.5f);
+                    discRt.anchoredPosition = new Vector2(0f, 16f);
+                    discRt.sizeDelta = new Vector2(134f, 134f);
+
+                    if (customArt != null)
+                    {
+                        var artObj = new GameObject("CardArt");
+                        artObj.transform.SetParent(discObj.transform, false);
+                        var rectArt = artObj.AddComponent<RectTransform>();
+                        rectArt.anchorMin = Vector2.zero;
+                        rectArt.anchorMax = Vector2.one;
+                        rectArt.sizeDelta = Vector2.zero;
+                        rectArt.anchoredPosition = Vector2.zero;
+                        var artImg = artObj.AddComponent<Image>();
+                        artImg.sprite = GetTightCroppedLeaderSprite(customArt);
+                        artImg.preserveAspect = true;
+                        artImg.color = Color.white;
+                        artImg.raycastTarget = false;
+                    }
+
+                    var costCircle = GameBootstrapper.CreateCirclePanel(cardObj.transform, "CostCircle", new Color(0.12f, 0.28f, 0.58f, 0.96f),
+                        new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-12f, -12f), new Vector2(28f, 28f));
+                    costCircle.GetComponent<Image>().raycastTarget = false;
+                    var txtCost = GameBootstrapper.CreateText(costCircle.transform, "CostText", card.cost.ToString(), 14,
+                        new Color(0.92f, 0.96f, 1f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(28f, 28f));
+                    txtCost.fontStyle = FontStyle.Bold;
+                    txtCost.raycastTarget = false;
                 }
-
-                var tagBadge = GameBootstrapper.CreatePanel(cardObj.transform, "LeaderBadge", Color.Lerp(new Color(0.08f, 0.12f, 0.20f), spiritCatCol, 0.35f),
-                    new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(30f, -12f), new Vector2(56f, 16f));
-                tagBadge.GetComponent<Image>().raycastTarget = false;
-                var txtTag = GameBootstrapper.CreateText(tagBadge.transform, "TagText", "SPIRIT", 8,
-                    Color.Lerp(spiritCatCol, Color.white, 0.55f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(54f, 14f));
-                txtTag.fontStyle = FontStyle.Bold;
-                txtTag.raycastTarget = false;
-
-                var costCircle = GameBootstrapper.CreateCirclePanel(cardObj.transform, "CostCircle", new Color(0.12f, 0.28f, 0.58f, 0.96f),
-                    new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-12f, -12f), new Vector2(28f, 28f));
-                costCircle.GetComponent<Image>().raycastTarget = false;
-                var costOutline = costCircle.AddComponent<Outline>();
-                costOutline.effectColor = Color.Lerp(spiritCatCol, Color.white, 0.35f);
-                costOutline.effectDistance = new Vector2(1.5f, 1.5f);
-                var txtCost = GameBootstrapper.CreateText(costCircle.transform, "CostText", card.cost.ToString(), 14,
-                    new Color(0.92f, 0.96f, 1f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(28f, 28f));
-                txtCost.fontStyle = FontStyle.Bold;
-                txtCost.raycastTarget = false;
-
-                var namePanel = GameBootstrapper.CreatePanel(cardObj.transform, "NamePlate", new Color(0.06f, 0.08f, 0.14f, 0.95f),
-                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -54f), new Vector2(134f, 22f));
-                namePanel.GetComponent<Image>().raycastTarget = false;
-                var nameOutline = namePanel.AddComponent<Outline>();
-                nameOutline.effectColor = Color.Lerp(spiritCatCol, Color.black, 0.30f);
-                nameOutline.effectDistance = new Vector2(1f, 1f);
-                var txtName = GameBootstrapper.CreateText(namePanel.transform, "NameText", MonsterArtLoader.FormatSpiritTitle(card), 10,
-                    Color.Lerp(spiritCatCol, Color.white, 0.5f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(128f, 20f));
-                txtName.fontStyle = FontStyle.Bold;
-                txtName.resizeTextForBestFit = true;
-                txtName.resizeTextMinSize = 7;
-                txtName.resizeTextMaxSize = 10;
-                txtName.raycastTarget = false;
-
-                string tribeDisplay = MonsterArtLoader.GetTribeDisplayName(card.tribe);
-                string tribeText = string.IsNullOrEmpty(card.tribe)
-                    ? "Commander Spirit"
-                    : $"{MonsterArtLoader.GetTribeEmoji(card.tribe)} {tribeDisplay} Clan";
-                var actionBadge = GameBootstrapper.CreatePanel(cardObj.transform, "ActionBadge", Color.Lerp(new Color(0.08f, 0.12f, 0.20f), spiritCatCol, 0.32f),
-                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -77f), new Vector2(128f, 20f));
-                actionBadge.GetComponent<Image>().raycastTarget = false;
-                var txtAction = GameBootstrapper.CreateText(actionBadge.transform, "ActionText", tribeText, 10,
-                    new Color(0.92f, 0.97f, 1f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(124f, 18f));
-                txtAction.fontStyle = FontStyle.Bold;
-                txtAction.raycastTarget = false;
             }
             else if (card.cardType == CardType.Covenant)
             {

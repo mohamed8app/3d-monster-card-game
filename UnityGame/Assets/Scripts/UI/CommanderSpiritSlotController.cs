@@ -27,13 +27,18 @@ namespace MonsterCardGame.UI
         public Text categoryPillText;
         public Image altarBorderGlow;
         public Image panelTintOverlay;
+        public Image dormantRuneSeal;
+        public Image activeHaloOuter;
+        public Image activeHaloInner;
 
         private Color primaryColor = new Color(0.24f, 0.72f, 1.0f);
         private Color secondaryColor = new Color(0.45f, 0.48f, 1.0f);
         private bool hasActiveSpirit = false;
         private bool isHovered = false;
         private float summonBurstTimer = 0f;
-        private float runeAngle = 0f;
+        private float activeBlend = 0f;
+        private float outerHaloAngle = 0f;
+        private float innerHaloAngle = 0f;
 
         private float[] sparkPhase;
         private float[] sparkSpeed;
@@ -67,7 +72,12 @@ namespace MonsterCardGame.UI
 
         public void SetCategoryTheme(CardData spirit)
         {
+            bool wasActive = hasActiveSpirit;
             hasActiveSpirit = (spirit != null);
+            if (!wasActive && hasActiveSpirit)
+            {
+                TriggerSummonFlare();
+            }
             primaryColor = MonsterArtLoader.GetSpiritCategoryColor(spirit, isPlayerSide);
             secondaryColor = MonsterArtLoader.GetSpiritCategorySecondaryColor(spirit, isPlayerSide);
 
@@ -149,6 +159,55 @@ namespace MonsterCardGame.UI
             float baseIntensity = hasActiveSpirit ? 1.0f : 0.42f;
             if (isHovered) baseIntensity += 0.28f;
             baseIntensity += burst;
+
+            // Smooth Enter / Exit transition between Dormant Rune Seal and Awakened Prismatic Halo
+            float targetBlend = hasActiveSpirit ? 1f : 0f;
+            activeBlend = Mathf.MoveTowards(activeBlend, targetBlend, dt * (hasActiveSpirit ? 2.8f : 3.2f));
+
+            // 1. Dormant carved obsidian-marble rune seal (visible when empty, fades away cleanly when Spirit is slotted)
+            if (dormantRuneSeal != null)
+            {
+                float dormantAlpha = 1f - activeBlend;
+                bool showDormant = dormantAlpha > 0.01f;
+                if (dormantRuneSeal.enabled != showDormant) dormantRuneSeal.enabled = showDormant;
+                if (showDormant)
+                {
+                    float hoverLift = isHovered ? 1.00f : 0.90f;
+                    dormantRuneSeal.color = new Color(hoverLift * 0.96f, hoverLift * 0.97f, hoverLift, dormantAlpha);
+                }
+            }
+
+            // 2. Single unified multi-color circular light-beam halo with radiant shimmer pulse
+            if (activeHaloOuter != null)
+            {
+                bool showHalo = activeBlend > 0.005f;
+                if (activeHaloOuter.enabled != showHalo) activeHaloOuter.enabled = showHalo;
+                if (showHalo)
+                {
+                    outerHaloAngle = (outerHaloAngle - dt * (11f + burst * 36f)) % 360f;
+
+                    // Keep the rich multi-color cyan/violet/gold rays crisp with subtle clan harmony
+                    Color rayTint = Color.Lerp(Color.white, Color.Lerp(primaryColor, Color.white, 0.58f), 0.18f);
+
+                    // Silky radiant light-beam shimmer wave (calm base + periodic bright gleam)
+                    float phase = t * 2.1f + (isPlayerSide ? 0f : 1.7f);
+                    float softBreath = 0.78f + 0.14f * Mathf.Sin(phase);
+                    float gleamWave = Mathf.Pow(0.5f + 0.5f * Mathf.Sin(t * 3.4f + (isPlayerSide ? 0.4f : 2.3f)), 4f) * 0.24f;
+
+                    float a = Mathf.Clamp01(activeBlend * (softBreath + gleamWave + burst * 0.50f + (isHovered ? 0.12f : 0f)));
+                    rayTint.a = a;
+                    activeHaloOuter.color = rayTint;
+
+                    var rt = activeHaloOuter.rectTransform;
+                    rt.localEulerAngles = new Vector3(0f, 0f, outerHaloAngle);
+                    float sc = 1.00f + 0.020f * Mathf.Sin(t * 1.85f) + gleamWave * 0.05f + burst * 0.10f;
+                    rt.localScale = new Vector3(sc, sc, 1f);
+                }
+            }
+            if (activeHaloInner != null && activeHaloInner.enabled)
+            {
+                activeHaloInner.enabled = false;
+            }
 
             // Gentle circle pulse on hover / burst
             if (circleRoot != null)

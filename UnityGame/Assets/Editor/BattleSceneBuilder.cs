@@ -47,13 +47,17 @@ namespace MonsterCardGame.Editor
             string iconPath = "Assets/Resources/UI/deck_of_veils_icon.png";
             string emblemPath = "Assets/Resources/UI/deck_of_veils_emblem.png";
 
-            // Ensure emblem is imported as Sprite so Unity Splash Screen accepts it
+            // Ensure emblem is imported as Sprite with Kaiser Mipmaps + Trilinear (zero aliasing/shimmer)
             var emblemImporter = AssetImporter.GetAtPath(emblemPath) as TextureImporter;
-            if (emblemImporter != null && emblemImporter.textureType != TextureImporterType.Sprite)
+            if (emblemImporter != null && (emblemImporter.textureType != TextureImporterType.Sprite || !emblemImporter.mipmapEnabled))
             {
                 emblemImporter.textureType = TextureImporterType.Sprite;
                 emblemImporter.alphaIsTransparency = true;
-                emblemImporter.mipmapEnabled = false;
+                emblemImporter.mipmapEnabled = true;
+                emblemImporter.mipmapFilter = TextureImporterMipFilter.KaiserFilter;
+                emblemImporter.mipMapBias = -0.45f;
+                emblemImporter.filterMode = FilterMode.Trilinear;
+                emblemImporter.anisoLevel = 16;
                 emblemImporter.SaveAndReimport();
             }
 

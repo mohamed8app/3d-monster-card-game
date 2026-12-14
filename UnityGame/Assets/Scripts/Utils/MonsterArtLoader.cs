@@ -336,7 +336,9 @@ namespace MonsterCardGame.Utils
 
             if (tex != null)
             {
-                tex.filterMode = FilterMode.Bilinear;
+                tex.filterMode = FilterMode.Trilinear;
+                tex.anisoLevel = 16;
+                tex.mipMapBias = -0.45f;
                 Sprite sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
                 _elementalFrameCache[cleanElem] = sprite;
                 return sprite;
@@ -415,7 +417,9 @@ namespace MonsterCardGame.Utils
 
             if (tex != null)
             {
-                tex.filterMode = FilterMode.Bilinear;
+                tex.filterMode = FilterMode.Trilinear;
+                tex.anisoLevel = 16;
+                tex.mipMapBias = -0.45f;
                 Sprite sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
                 _clanEmblemCache[cleanTribe] = sprite;
                 return sprite;
