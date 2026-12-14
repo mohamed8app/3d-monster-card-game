@@ -194,8 +194,7 @@ namespace MonsterCardGame.UI
                 }
                 else if (isPlayerTurn)
                 {
-                    captionText.text = "⚔ COMBAT";
-                    captionText.color = new Color(0.64f, 0.88f, 1.0f);
+                    captionText.text = string.Empty;
                 }
                 else
                 {

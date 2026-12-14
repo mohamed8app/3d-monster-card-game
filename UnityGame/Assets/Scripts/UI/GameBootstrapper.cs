@@ -1500,61 +1500,65 @@ namespace MonsterCardGame.UI
             scaleRect.offsetMin = Vector2.zero;
             scaleRect.offsetMax = Vector2.zero;
 
-            // Subtle breathing glow halo over painted golden hourglass
-            var haloObj = new GameObject("HourglassAuraHalo");
-            haloObj.transform.SetParent(scalePivotObj.transform, false);
-            var haloRect = haloObj.AddComponent<RectTransform>();
-            haloRect.anchorMin = new Vector2(-0.15f, -0.15f);
-            haloRect.anchorMax = new Vector2(1.15f, 1.15f);
-            haloRect.offsetMin = Vector2.zero;
-            haloRect.offsetMax = Vector2.zero;
-            var haloImg = haloObj.AddComponent<Image>();
-            haloImg.sprite = GetCircularBlueFlareSprite();
-            haloImg.color = new Color(1.0f, 0.82f, 0.30f, 0.28f);
-            haloImg.raycastTarget = false;
+            Image haloImg = null;
+            Image ringImg = null;
+            Text captionTxt = null;
+            Image plaqueImg = null;
 
-            // Spinning subtle astrolabe ring rim around painted hourglass
-            var ringObj = new GameObject("HourglassRuneRing");
-            ringObj.transform.SetParent(scalePivotObj.transform, false);
-            var ringRect = ringObj.AddComponent<RectTransform>();
-            ringRect.anchorMin = new Vector2(-0.04f, -0.04f);
-            ringRect.anchorMax = new Vector2(1.04f, 1.04f);
-            ringRect.offsetMin = Vector2.zero;
-            ringRect.offsetMax = Vector2.zero;
-            var ringImg = ringObj.AddComponent<Image>();
-            ringImg.sprite = GetSummoningCircleSprite();
-            ringImg.color = new Color(1.0f, 0.86f, 0.42f, 0.40f);
-            ringImg.raycastTarget = false;
-
-            // Nameplate centered cleanly inside the marble eclipse dial (zero procedural outer box when Marble UI is active!)
-            var plaque = CreateAnchoredBox(anchor.transform, "HourglassNameplate",
-                useMarble ? Color.clear : new Color(0.05f, 0.06f, 0.10f, 0.90f),
-                useMarble ? new Vector2(0.18f, 0.34f) : new Vector2(-0.08f, -0.25f),
-                useMarble ? new Vector2(0.82f, 0.66f) : new Vector2(1.08f, -0.02f), true);
-            var plaqueImg = plaque.GetComponent<Image>();
+            // Legacy procedural cyan aura, rune ring & text nameplate ONLY when Marble UI is absent.
+            // When Marble UI is active, keep the End Turn Dial 100% pure (zero cyan overlay, zero COMBAT text).
             if (!useMarble)
             {
+                var haloObj = new GameObject("HourglassAuraHalo");
+                haloObj.transform.SetParent(scalePivotObj.transform, false);
+                var haloRect = haloObj.AddComponent<RectTransform>();
+                haloRect.anchorMin = new Vector2(-0.15f, -0.15f);
+                haloRect.anchorMax = new Vector2(1.15f, 1.15f);
+                haloRect.offsetMin = Vector2.zero;
+                haloRect.offsetMax = Vector2.zero;
+                haloImg = haloObj.AddComponent<Image>();
+                haloImg.sprite = GetCircularBlueFlareSprite();
+                haloImg.color = new Color(1.0f, 0.82f, 0.30f, 0.28f);
+                haloImg.raycastTarget = false;
+
+                var ringObj = new GameObject("HourglassRuneRing");
+                ringObj.transform.SetParent(scalePivotObj.transform, false);
+                var ringRect = ringObj.AddComponent<RectTransform>();
+                ringRect.anchorMin = new Vector2(-0.04f, -0.04f);
+                ringRect.anchorMax = new Vector2(1.04f, 1.04f);
+                ringRect.offsetMin = Vector2.zero;
+                ringRect.offsetMax = Vector2.zero;
+                ringImg = ringObj.AddComponent<Image>();
+                ringImg.sprite = GetSummoningCircleSprite();
+                ringImg.color = new Color(1.0f, 0.86f, 0.42f, 0.40f);
+                ringImg.raycastTarget = false;
+
+                var plaque = CreateAnchoredBox(anchor.transform, "HourglassNameplate",
+                    new Color(0.05f, 0.06f, 0.10f, 0.90f),
+                    new Vector2(-0.08f, -0.25f),
+                    new Vector2(1.08f, -0.02f), true);
+                plaqueImg = plaque.GetComponent<Image>();
                 var plaqueOut = plaque.AddComponent<Outline>();
                 plaqueOut.effectColor = new Color(0.86f, 0.68f, 0.28f, 0.92f);
                 plaqueOut.effectDistance = new Vector2(1.2f, 1.2f);
-            }
 
-            var capObj = new GameObject("HourglassCaption");
-            capObj.transform.SetParent(plaque.transform, false);
-            var capRt = capObj.AddComponent<RectTransform>();
-            capRt.anchorMin = Vector2.zero; capRt.anchorMax = Vector2.one; capRt.offsetMin = Vector2.zero; capRt.offsetMax = Vector2.zero;
-            var captionTxt = capObj.AddComponent<Text>();
-            captionTxt.font = GetFont();
-            captionTxt.fontStyle = FontStyle.Bold;
-            captionTxt.text = "⏳ PASS TURN";
-            captionTxt.fontSize = 12;
-            captionTxt.color = new Color(1f, 0.92f, 0.68f);
-            captionTxt.alignment = TextAnchor.MiddleCenter;
-            captionTxt.resizeTextForBestFit = true;
-            captionTxt.resizeTextMinSize = 9;
-            captionTxt.resizeTextMaxSize = 13;
-            captionTxt.raycastTarget = false;
-            AddTextShadow(captionTxt);
+                var capObj = new GameObject("HourglassCaption");
+                capObj.transform.SetParent(plaque.transform, false);
+                var capRt = capObj.AddComponent<RectTransform>();
+                capRt.anchorMin = Vector2.zero; capRt.anchorMax = Vector2.one; capRt.offsetMin = Vector2.zero; capRt.offsetMax = Vector2.zero;
+                captionTxt = capObj.AddComponent<Text>();
+                captionTxt.font = GetFont();
+                captionTxt.fontStyle = FontStyle.Bold;
+                captionTxt.text = "⏳ PASS TURN";
+                captionTxt.fontSize = 12;
+                captionTxt.color = new Color(1f, 0.92f, 0.68f);
+                captionTxt.alignment = TextAnchor.MiddleCenter;
+                captionTxt.resizeTextForBestFit = true;
+                captionTxt.resizeTextMinSize = 9;
+                captionTxt.resizeTextMaxSize = 13;
+                captionTxt.raycastTarget = false;
+                AddTextShadow(captionTxt);
+            }
 
             var btn = anchor.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;
@@ -1563,9 +1567,9 @@ namespace MonsterCardGame.UI
 
             var ctrl = anchor.AddComponent<AstralHourglassControl>();
             ctrl.hourglassButton = btn;
-            ctrl.scalePivot = scaleRect;
+            ctrl.scalePivot = useMarble ? anchorRect : scaleRect;
             ctrl.flipPivot = null;
-            ctrl.medallionImage = null;
+            ctrl.medallionImage = useMarble ? hitImg : null;
             ctrl.outerRuneRing = ringImg;
             ctrl.glowHalo = haloImg;
             ctrl.flareCore = null;
@@ -1592,34 +1596,35 @@ namespace MonsterCardGame.UI
             btn.navigation = new Navigation { mode = Navigation.Mode.None };
             btn.onClick.AddListener(() => { GameManager.Instance?.OnPlayerAetherDrawClicked(); });
 
-            // Label positioned cleanly inside the right marble dark chamber beside the sapphire card-spark sigil
-            var pill = CreateAnchoredBox(btnObj.transform, "AetherDrawLabelPill",
-                useMarble ? Color.clear : new Color(0.05f, 0.10f, 0.16f, 0.90f),
-                useMarble ? new Vector2(0.28f, 0.16f) : new Vector2(-0.08f, -0.25f),
-                useMarble ? new Vector2(0.94f, 0.84f) : new Vector2(1.08f, -0.02f), false);
+            Text txt = null;
+            // Keep Marble Draw Card Button 100% pure (zero "DRAW" text overlay)
             if (!useMarble)
             {
+                var pill = CreateAnchoredBox(btnObj.transform, "AetherDrawLabelPill",
+                    new Color(0.05f, 0.10f, 0.16f, 0.90f),
+                    new Vector2(-0.08f, -0.25f),
+                    new Vector2(1.08f, -0.02f), false);
                 var outline = pill.AddComponent<Outline>();
                 outline.effectColor = new Color(0.32f, 0.84f, 1.0f, 0.92f);
                 outline.effectDistance = new Vector2(1.2f, 1.2f);
-            }
 
-            var txtObj = new GameObject("AetherDrawText");
-            txtObj.transform.SetParent(pill.transform, false);
-            var txtRt = txtObj.AddComponent<RectTransform>();
-            txtRt.anchorMin = Vector2.zero; txtRt.anchorMax = Vector2.one; txtRt.offsetMin = Vector2.zero; txtRt.offsetMax = Vector2.zero;
-            var txt = txtObj.AddComponent<Text>();
-            txt.font = GetFont();
-            txt.fontStyle = FontStyle.Bold;
-            txt.text = "✨ DRAW (2💧)";
-            txt.fontSize = 12;
-            txt.color = new Color(0.84f, 0.98f, 1.0f);
-            txt.alignment = TextAnchor.MiddleCenter;
-            txt.resizeTextForBestFit = true;
-            txt.resizeTextMinSize = 9;
-            txt.resizeTextMaxSize = 13;
-            txt.raycastTarget = false;
-            AddTextShadow(txt);
+                var txtObj = new GameObject("AetherDrawText");
+                txtObj.transform.SetParent(pill.transform, false);
+                var txtRt = txtObj.AddComponent<RectTransform>();
+                txtRt.anchorMin = Vector2.zero; txtRt.anchorMax = Vector2.one; txtRt.offsetMin = Vector2.zero; txtRt.offsetMax = Vector2.zero;
+                txt = txtObj.AddComponent<Text>();
+                txt.font = GetFont();
+                txt.fontStyle = FontStyle.Bold;
+                txt.text = "✨ DRAW (2💧)";
+                txt.fontSize = 12;
+                txt.color = new Color(0.84f, 0.98f, 1.0f);
+                txt.alignment = TextAnchor.MiddleCenter;
+                txt.resizeTextForBestFit = true;
+                txt.resizeTextMinSize = 9;
+                txt.resizeTextMaxSize = 13;
+                txt.raycastTarget = false;
+                AddTextShadow(txt);
+            }
 
             ui.aetherDrawButton = btn;
             ui.aetherDrawButtonText = txt;
@@ -2729,26 +2734,8 @@ namespace MonsterCardGame.UI
                 var altarFireVfx = altarFireObj.AddComponent<MonsterCardGame.UI.VFX.CardStatusParticleVFX>();
                 altarFireVfx.Configure(MonsterCardGame.UI.VFX.CardStatusParticleVFX.EffectKind.AltarFire);
 
-                var sacLblObj = new GameObject("SacrificeStatusLabel");
-                sacLblObj.transform.SetParent(graveDock.transform, false);
-                var slRt = sacLblObj.AddComponent<RectTransform>();
-                slRt.anchorMin = new Vector2(0.03f, 0.04f);
-                slRt.anchorMax = new Vector2(0.97f, 0.20f);
-                slRt.offsetMin = Vector2.zero;
-                slRt.offsetMax = Vector2.zero;
-                var slTxt = sacLblObj.AddComponent<Text>();
-                slTxt.font = GetFont();
-                slTxt.fontStyle = FontStyle.Bold;
-                slTxt.text = "SACRIFICE";
-                slTxt.fontSize = 11;
-                slTxt.color = new Color(0.98f, 0.76f, 0.44f);
-                slTxt.alignment = TextAnchor.MiddleCenter;
-                slTxt.resizeTextForBestFit = true;
-                slTxt.resizeTextMinSize = 8;
-                slTxt.resizeTextMaxSize = 11;
-                slTxt.raycastTarget = false;
-                AddTextShadow(slTxt);
-                ui.sacrificeStatusText = slTxt;
+                // Sacrifice Burn Altar stays 100% pure without "SACRIFICE" text overlay
+                ui.sacrificeStatusText = null;
             }
             else
             {

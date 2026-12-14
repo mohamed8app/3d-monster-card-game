@@ -248,9 +248,10 @@ LEADERS_60 = {
         "monumental low-angle portrait, ash-filled volcanic caldera glow behind",
     ),
     48: (
-        "an ancient star-stone colossus with pitted dark meteorite-iron skin, glowing amber-bronze mineral "
-        "fissures across a massive square-jawed stone face, fiery orange-gold eyes, and rough boulder-like armored shoulders",
-        "imposing angled three-quarter portrait, dramatic meteor-streaked mountain sky behind",
+        "a colossal ancient weathered sandstone-and-ironstone mountain giant with rough stratified rocky skin, "
+        "a broad stern stone visage crowned by a simple hammered antique-bronze brow-band, glowing golden-amber eyes, "
+        "craggy shoulders dusted with glowing falling starlight embers, and ancient monolithic stone runes along its collarbone",
+        "imposing three-quarter portrait, dramatic twilight mountain ridge under a star-streaked night sky behind",
     ),
     49: (
         "Basalt Matriarch Skaya — an ancient monumental female Stone-Giant matriarch sculpted from dark hexagonal basalt and veined "
