@@ -751,7 +751,7 @@ namespace MonsterCardGame.Core
                 if (jumpPool.Count > 0)
                 {
                     var nextHost = jumpPool[UnityEngine.Random.Range(0, jumpPool.Count)];
-                    int nextCost = Mathf.Max(1, nextHost.data != null ? nextHost.data.manaCost : curseDmg);
+                    int nextCost = Mathf.Max(1, nextHost.data != null ? nextHost.data.cost : curseDmg);
                     nextHost.shiftingCurseDmg = nextCost;
                     nextHost.shiftingCurseEnemyOnly = enemyOnly;
                     BattleUIManager.Instance?.LogCombatMessage($"☠️ Shifting Curse ({nextCost} DMG) jumped to [{nextHost.data?.name ?? "Monster"}]!");
@@ -1338,30 +1338,6 @@ namespace MonsterCardGame.Core
                 case "steal_atk_to_def":
                 case "contagion_shot":
                 case "vuln_shot":
-                case "contagion_shot":
-                {
-                    var tgt = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
-                    if (tgt != null && tgt.currentMonster != null && tgt.currentMonster.IsAlive && !tgt.currentMonster.IsBarrier)
-                        ApplyV2SkillStatusFx(tgt.currentMonster, "contagion", 2, 4, oppIsHuman, tgt.slotIndex, showVfx, player);
-                    return true;
-                }
-
-                case "vuln_shot":
-                {
-                    var tgt = GetEnemyTarget(slot, enemies, opponent, false, explicitTargetSlot);
-                    if (tgt != null && tgt.currentMonster != null && tgt.currentMonster.IsAlive)
-                    {
-                        int vd = Mathf.Max(0, v1 + bonus);
-                        if (vd > 0) DealSpellOrSkillDamage(tgt.slotIndex, tgt.currentMonster, vd, m, opponent, player, true, showVfx);
-                        if (tgt.currentMonster.IsAlive && !tgt.currentMonster.statusImmune)
-                        {
-                            tgt.currentMonster.vulnerableTurns = Mathf.Max(tgt.currentMonster.vulnerableTurns, op.dur > 0 ? op.dur : 2);
-                            if (showVfx) SpawnSlotStatusVfx(oppIsHuman, tgt.slotIndex, "💥 +50% VULN", new Color(1f, 0.55f, 0.25f));
-                        }
-                    }
-                    return true;
-                }
-
                 case "mana_spent_lance":
                     return AbilityTargetMode.SingleEnemy;
                 default:
@@ -6345,9 +6321,6 @@ namespace MonsterCardGame.Core
                 if (hadBubbleBeforeTake && !cyclonePierce)
                 {
                     enemyMonster.TakeDamage(atkPower);
-                bool combatIsSingleTarget = !attackerMonster.IsAllAttack && !attackerMonster.IsAllBoardAndCommander;
-                if (combatIsSingleTarget && dealtM > 0 && enemyMonster.IsAlive)
-                    TriggerSharedPainSingleTarget(defender, attacker, enemyMonster, dealtM, attackerMonster);
                     return;
                 }
                 enemyMonster.TakeDamage(atkPower);

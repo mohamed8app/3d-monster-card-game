@@ -96,6 +96,27 @@ namespace MonsterCardGame.Editor
             AssetDatabase.SaveAssets();
         }
 
+        [MenuItem("Monster Game/🖥️ UI Preview: Auto (Platform Default)")]
+        public static void PreviewUIAuto()
+        {
+            MonsterCardGame.UI.UILayoutProfile.Mode = MonsterCardGame.UI.UILayoutMode.Auto;
+            Debug.Log("🖥️ UI Preview Mode set to: Auto");
+        }
+
+        [MenuItem("Monster Game/🖥️ UI Preview: Force Desktop (PC)")]
+        public static void PreviewUIDesktop()
+        {
+            MonsterCardGame.UI.UILayoutProfile.Mode = MonsterCardGame.UI.UILayoutMode.ForceDesktop;
+            Debug.Log("🖥️ UI Preview Mode set to: ForceDesktop (PC)");
+        }
+
+        [MenuItem("Monster Game/📱 UI Preview: Force Mobile (Android-iOS)")]
+        public static void PreviewUIMobile()
+        {
+            MonsterCardGame.UI.UILayoutProfile.Mode = MonsterCardGame.UI.UILayoutMode.ForceMobile;
+            Debug.Log("📱 UI Preview Mode set to: ForceMobile (Runic Covenant Stone + Left Condition Panel + SafeArea)");
+        }
+
         [MenuItem("Monster Game/📦 Build Windows Game .EXE")]
         public static void BuildWindowsExe()
         {

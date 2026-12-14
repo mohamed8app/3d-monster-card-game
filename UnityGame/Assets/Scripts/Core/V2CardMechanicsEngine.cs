@@ -4279,7 +4279,7 @@ namespace MonsterCardGame.Core
                     if (cs != null && cs.IsOccupied && cs.currentMonster != null && cs.currentMonster.IsAlive &&
                         !cs.currentMonster.statusImmune && !IsSelfDotsBanned(caster))
                     {
-                        int manaDmg = Mathf.Max(1, cs.currentMonster.data != null ? cs.currentMonster.data.manaCost : 5);
+                        int manaDmg = Mathf.Max(1, cs.currentMonster.data != null ? cs.currentMonster.data.cost : 5);
                         cs.currentMonster.shiftingCurseDmg = manaDmg;
                         cs.currentMonster.shiftingCurseEnemyOnly = op.enemy_only;
                     }
@@ -6342,8 +6342,10 @@ namespace MonsterCardGame.Core
                                 {
                                     var emp = FindEmptySlotRespectingCap(defender);
                                     if (emp != null)
+                                    {
                                         var ambushTok = SpawnRealCatalogMonster(defender, attacker, 0, false, v1, v1 * 2, "Swarm Ambush", "Insects", true, emp);
-                                if (ambushTok != null) ambushTok.spyArtResource = "Tokens/token_swarm_ambush";
+                                        if (ambushTok != null) ambushTok.spyArtResource = "Tokens/token_swarm_ambush";
+                                    }
                                 }
                                 revealText = $"🐝 AMBUSH: 2 TOKENS!";
                             }

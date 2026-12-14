@@ -90,7 +90,7 @@ namespace MonsterCardGame.UI
 
             if (isSelected)
             {
-                targetVisualY = 16f;
+                targetVisualY = UILayoutProfile.Current.handSelectedLiftY;
                 targetVisualScale = 1.06f;
             }
             else if (isHovered)
@@ -273,7 +273,12 @@ namespace MonsterCardGame.UI
         public void OnDrag(PointerEventData eventData)
         {
             if (!isDragging) return;
-            transform.position = eventData.position;
+            float fingerOffset = UILayoutProfile.Current.dragFingerOffsetY;
+            if (fingerOffset > 0f && rootCanvas != null)
+            {
+                fingerOffset *= rootCanvas.scaleFactor;
+            }
+            transform.position = eventData.position + new Vector2(0f, fingerOffset);
             if (BattleUIManager.Instance != null && BattleUIManager.Instance.playerGraveyardAnchor != null)
             {
                 bool overGraveyard = RectTransformUtility.RectangleContainsScreenPoint(
