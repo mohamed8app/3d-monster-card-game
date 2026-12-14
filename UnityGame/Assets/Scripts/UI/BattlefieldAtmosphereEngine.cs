@@ -514,13 +514,8 @@ namespace MonsterCardGame.UI
             audioSrc.spatialBlend = 0f;
             audioSrc.volume = 0f;
 
-            #if UNITY_ANDROID || UNITY_IOS
-            var rt = new RenderTexture(768, 432, 0, RenderTextureFormat.ARGB32);
-            #else
-            var rt = new RenderTexture(1920, 1080, 0, RenderTextureFormat.ARGB32);
-            #endif
-            rt.Create();
-            ch.rawImage.texture = rt;
+            // Native hardware-decoded video texture (APIOnly) — ZERO intermediate RenderTexture double-scaling or color washout!
+            ch.renderTexture = null;
 
             var player = ch.obj.GetComponent<VideoPlayer>() ?? ch.obj.AddComponent<VideoPlayer>();
             player.enabled = true;
@@ -533,8 +528,8 @@ namespace MonsterCardGame.UI
             player.skipOnDrop = false;
             #endif
             player.sendFrameReadyEvents = false; // Enabled only during initial frame decode, then disabled
-            player.renderMode = VideoRenderMode.RenderTexture;
-            player.targetTexture = rt;
+            player.renderMode = VideoRenderMode.APIOnly;
+            player.targetTexture = null;
             player.audioOutputMode = VideoAudioOutputMode.None;
             player.controlledAudioTrackCount = 0;
 
@@ -542,6 +537,10 @@ namespace MonsterCardGame.UI
             {
                 if (frameIdx >= 0)
                 {
+                    if (vp != null && vp.texture != null && ch.rawImage != null && ch.rawImage.texture != vp.texture)
+                    {
+                        ch.rawImage.texture = vp.texture;
+                    }
                     ch.hasRenderedFrame = true;
                     // Turn off per-frame callbacks immediately to prevent MediaCodec/decoder overhead
                     if (vp != null) vp.sendFrameReadyEvents = false;
@@ -556,6 +555,10 @@ namespace MonsterCardGame.UI
                     vp.isLooping = true;
                     ch.lastObservedFrame = -1;
                     ch.stallElapsed = 0f;
+                    if (vp.texture != null && ch.rawImage != null)
+                    {
+                        ch.rawImage.texture = vp.texture;
+                    }
                     vp.Play();
                 }
             };
@@ -583,7 +586,7 @@ namespace MonsterCardGame.UI
             player.errorReceived += ch.errorHandler;
 
             ch.audio = audioSrc;
-            ch.renderTexture = rt;
+            ch.renderTexture = null;
             ch.player = player;
         }
 
@@ -1343,8 +1346,8 @@ namespace MonsterCardGame.UI
             #else
             ch.player.skipOnDrop = false;
             #endif
-            ch.player.targetTexture = ch.renderTexture;
-            ch.rawImage.texture = ch.renderTexture;
+            ch.player.renderMode = VideoRenderMode.APIOnly;
+            ch.player.targetTexture = null;
 
             if (!gameObject.activeInHierarchy || ch.obj == null || !ch.obj.activeInHierarchy)
             {

@@ -1008,6 +1008,7 @@ namespace MonsterCardGame.Core
 
             Debug.Log($"🎲 Epic Battle Started! Decks: {defaultDeckSize} unique cards each | Opening Hands: P1={p1Draws}, P2={p2Draws} | Aether Economy: +1 Baseline Mana/turn (Aether via Sacrifice) + 2-Mana Draw.");
             MonsterCardGame.Audio.SoundManager.Instance?.PlayMatchStart();
+            MonsterCardGame.Audio.SoundManager.Instance?.StartBattleBgm(1.6f);
 
             StartTurn();
 
@@ -1562,6 +1563,14 @@ namespace MonsterCardGame.Core
             if (BattleUIManager.Instance != null)
             {
                 BattleUIManager.Instance.UpdateUI();
+            }
+
+            if (humanPlayer != null && aiPlayer != null)
+            {
+                MonsterCardGame.Audio.SoundManager.Instance?.UpdateBattleBgmIntensity(
+                    humanPlayer.currentHp, humanPlayer.maxHp,
+                    aiPlayer.currentHp, aiPlayer.maxHp,
+                    currentTurn);
             }
 
             if (isCoachReplayMode)
@@ -5659,6 +5668,14 @@ namespace MonsterCardGame.Core
                 return;
             }
 
+            if (humanPlayer != null && aiPlayer != null)
+            {
+                MonsterCardGame.Audio.SoundManager.Instance?.UpdateBattleBgmIntensity(
+                    humanPlayer.currentHp, humanPlayer.maxHp,
+                    aiPlayer.currentHp, aiPlayer.maxHp,
+                    currentTurn);
+            }
+
             if (isCoachReplayMode)
             {
                 if (!aiPlayer.IsAlive || !humanPlayer.IsAlive)
@@ -5680,6 +5697,7 @@ namespace MonsterCardGame.Core
                 // V2 Constitution Rule #8: On simultaneous double KO (e.g. Round 41+ Sudden Death), higher HP wins
                 bool playerWonTie = humanPlayer.currentHp >= aiPlayer.currentHp;
                 currentPhase = GamePhase.GameOver;
+                MonsterCardGame.Audio.SoundManager.Instance?.StopBattleBgm(0.6f);
                 if (playerWonTie) MonsterCardGame.Audio.SoundManager.Instance?.PlayVictory();
                 else MonsterCardGame.Audio.SoundManager.Instance?.PlayDefeat();
                 string envName = activeEnvironment != null ? activeEnvironment.name : "Stable Weather ☀️";
@@ -5694,6 +5712,7 @@ namespace MonsterCardGame.Core
             if (!aiPlayer.IsAlive)
             {
                 currentPhase = GamePhase.GameOver;
+                MonsterCardGame.Audio.SoundManager.Instance?.StopBattleBgm(0.6f);
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayVictory();
                 string envName = activeEnvironment != null ? activeEnvironment.name : "Stable Weather ☀️";
                 if (BattleUIManager.Instance != null)
@@ -5705,6 +5724,7 @@ namespace MonsterCardGame.Core
             else if (!humanPlayer.IsAlive)
             {
                 currentPhase = GamePhase.GameOver;
+                MonsterCardGame.Audio.SoundManager.Instance?.StopBattleBgm(0.6f);
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayDefeat();
                 string envName = activeEnvironment != null ? activeEnvironment.name : "Stable Weather ☀️";
                 if (BattleUIManager.Instance != null)
@@ -6533,6 +6553,14 @@ namespace MonsterCardGame.Core
                         m.bonusEvasionPct = Mathf.Max(m.bonusEvasionPct, 30);
                         desc = "Evasion (30%)";
                         break;
+                    case "leech":
+                        m.bonusLeechPct = Mathf.Max(m.bonusLeechPct, 100);
+                        desc = "Life Leech (100%)";
+                        break;
+                    case "test_dodge":
+                        m.bonusEvasionPct = Mathf.Max(m.bonusEvasionPct, 30);
+                        desc = "Dodge Vanish VFX Test";
+                        break;
                     case "double_strike":
                         m.doubleStrike = true;
                         desc = "Double Strike";
@@ -6584,6 +6612,7 @@ namespace MonsterCardGame.Core
                         m.bonusReflectFlat = 0;
                         m.spellReflectShield = false;
                         m.bonusEvasionPct = 0;
+                        m.bonusLeechPct = 0;
                         m.doubleStrike = false;
                         m.doubleSkillOneTurn = false;
                         m.cocoonTurns = 0;

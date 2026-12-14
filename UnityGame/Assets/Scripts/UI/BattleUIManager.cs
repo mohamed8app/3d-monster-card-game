@@ -202,7 +202,20 @@ namespace MonsterCardGame.UI
 
             if (sacrificeDropGlow != null)
             {
-                if (isDraggingCard && canSac)
+                if (MarbleUITheme.IsAvailable)
+                {
+                    if (isDraggingCard && canSac)
+                    {
+                        sacrificeDropGlow.color = isPointerOver
+                            ? new Color(1.0f, 0.78f, 0.62f, 1.0f)
+                            : new Color(1.0f, 0.92f, 0.84f, 1.0f);
+                    }
+                    else
+                    {
+                        sacrificeDropGlow.color = Color.white;
+                    }
+                }
+                else if (isDraggingCard && canSac)
                 {
                     sacrificeDropGlow.color = isPointerOver
                         ? new Color(1.0f, 0.44f, 0.12f, 0.36f)
@@ -1603,6 +1616,23 @@ namespace MonsterCardGame.UI
         private void UpdateDedicatedCovenantSlot(CardData covenant, bool isMuted, Image covArtImg)
         {
             if (covArtImg == null) return;
+
+            // Mobile: keep compact octagonal Runic Covenant Stone visible on the board; tapping opens full card + conditions on the left!
+            if (UILayoutProfile.Current.useRunicCovenantStone)
+            {
+                HideCovenantFrameLayers(covArtImg);
+                covArtImg.gameObject.SetActive(false);
+                var parentImg = covArtImg.transform.parent != null ? covArtImg.transform.parent.GetComponent<Image>() : null;
+                if (parentImg != null)
+                {
+                    if (covenant != null)
+                        parentImg.color = isMuted ? new Color(0.65f, 0.55f, 0.85f, 0.92f) : Color.white;
+                    else
+                        parentImg.color = new Color(0.60f, 0.62f, 0.68f, 0.45f);
+                }
+                return;
+            }
+
             if (covenant != null)
             {
                 covArtImg.gameObject.SetActive(true);
@@ -6104,6 +6134,7 @@ namespace MonsterCardGame.UI
             }
 
             covenantSpotlightDimmer.color = new Color(0.01f, 0.01f, 0.02f, 0.22f);
+            MonsterCardGame.Audio.SoundManager.Instance?.DuckBgm(2.55f, 0.24f);
             covenantVfxPlayer.Play();
 
             float maxDuration = 2.50f;

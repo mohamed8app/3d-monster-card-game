@@ -30,6 +30,7 @@ namespace MonsterCardGame.Audio
         private AudioSource sfxSource;
         private AudioSource signatureSfxSource;
         private AudioSource bgmSource;
+        private AudioSource bgmCrossfadeSource;
 
         [Header("Audio Settings")]
         [Range(0f, 1f)] public float sfxVolume = 0.88f;
@@ -59,6 +60,24 @@ namespace MonsterCardGame.Audio
         private Coroutine bgmFadeCoroutine;
         private string activeBgmKey = "";
         private bool bgmStopping = false;
+        private bool bgmTransitioning = false;
+
+        // Adaptive Battle BGM state & mixing
+        private const float BattleBgmVolumeScale = 0.68f;
+        private const float BattleClimaxHpThreshold = 0.35f;
+        private const int BattleClimaxTurnThreshold = 12;
+        private bool isBattleBgmActive = false;
+        private bool isBattleClimaxActive = false;
+        public bool IsBattleClimaxActive => isBattleClimaxActive;
+
+        // Smooth Auto-Ducking state (for Covenant Cut-Ins, Leader Skills, etc.)
+        private float bgmBaseMix = 0f;
+        private float bgmCrossfadeMix = 0f;
+        private float bgmDuckMultiplier = 1f;
+        private float bgmDuckTarget = 1f;
+        private float bgmDuckHoldUntil = 0f;
+        private float bgmDuckAttackSpeed = 8f;
+        private float bgmDuckReleaseSpeed = 2.5f;
 
         private void Awake()
         {
@@ -112,27 +131,62 @@ namespace MonsterCardGame.Audio
             signatureSfxSource.spatialBlend = 0f;
             signatureSfxSource.pitch = 1f;
 
-            // Dedicated smooth-looping BGM channel (Main Menu / Deck Builder / Future Battle BGM)
-            bgmSource = gameObject.AddComponent<AudioSource>();
-            bgmSource.playOnAwake = false;
-            bgmSource.loop = true;
-            bgmSource.spatialBlend = 0f;
-            bgmSource.pitch = 1f;
-            bgmSource.priority = 0;
-            bgmSource.ignoreListenerPause = true;
-            bgmSource.bypassEffects = true;
-            bgmSource.volume = 0f;
+            // Dedicated smooth-looping dual BGM channels (Main Menu / Deck Builder / Adaptive Battle BGM Crossfade)
+            bgmSource = CreateBgmAudioSource();
+            bgmCrossfadeSource = CreateBgmAudioSource();
+        }
+
+        private AudioSource CreateBgmAudioSource()
+        {
+            AudioSource src = gameObject.AddComponent<AudioSource>();
+            src.playOnAwake = false;
+            src.loop = true;
+            src.spatialBlend = 0f;
+            src.pitch = 1f;
+            src.priority = 0;
+            src.ignoreListenerPause = true;
+            src.bypassEffects = true;
+            src.volume = 0f;
+            return src;
+        }
+
+        private float GetActiveBgmScale()
+        {
+            return isBattleBgmActive ? BattleBgmVolumeScale : 1.0f;
+        }
+
+        private void ApplyBgmChannelVolumes()
+        {
+            float master = IsBgmMuted ? 0f : (bgmVolume * GetActiveBgmScale() * bgmDuckMultiplier);
+            if (bgmSource != null)
+            {
+                bgmSource.volume = Mathf.Clamp01(bgmBaseMix * master);
+            }
+            if (bgmCrossfadeSource != null)
+            {
+                bgmCrossfadeSource.volume = Mathf.Clamp01(bgmCrossfadeMix * master);
+            }
         }
 
         private void Update()
         {
-            if (!bgmStopping && !string.IsNullOrEmpty(activeBgmKey) && bgmSource != null && bgmSource.clip != null)
+            if (!bgmStopping && !bgmTransitioning && !string.IsNullOrEmpty(activeBgmKey) && bgmSource != null && bgmSource.clip != null)
             {
                 if (!bgmSource.isPlaying && bgmSource.clip.loadState == AudioDataLoadState.Loaded)
                 {
                     bgmSource.loop = true;
                     bgmSource.Play();
                 }
+            }
+
+            // Smooth Auto-Ducking envelope
+            float now = Time.unscaledTime;
+            float desiredDuck = (now < bgmDuckHoldUntil) ? bgmDuckTarget : 1f;
+            if (!Mathf.Approximately(bgmDuckMultiplier, desiredDuck))
+            {
+                float speed = (desiredDuck < bgmDuckMultiplier) ? bgmDuckAttackSpeed : bgmDuckReleaseSpeed;
+                bgmDuckMultiplier = Mathf.MoveTowards(bgmDuckMultiplier, desiredDuck, Time.unscaledDeltaTime * speed);
+                ApplyBgmChannelVolumes();
             }
         }
 
@@ -464,29 +518,102 @@ namespace MonsterCardGame.Audio
             if (clip != null)
             {
                 PlayClip(clip, signatureSfxSource, signatureSfxVolume, 0f, 0.12f, key);
+                if (isBattleBgmActive)
+                {
+                    DuckBgm(Mathf.Clamp(clip.length, 1.2f, 2.8f), 0.28f);
+                }
             }
         }
 
-        public void PlayMainMenuBgm(float fadeInDuration = 1.6f) => PlayBGM("bgm_main_menu", fadeInDuration);
+        public void PlayMainMenuBgm(float fadeInDuration = 1.6f)
+        {
+            isBattleBgmActive = false;
+            isBattleClimaxActive = false;
+            PlayBGM("bgm_main_menu", fadeInDuration);
+        }
+
+        public void StartBattleBgm(float fadeInDuration = 1.6f)
+        {
+            isBattleBgmActive = true;
+            isBattleClimaxActive = false;
+            PlayBGM("bgm_battle_main", fadeInDuration);
+        }
+
+        public void UpdateBattleBgmIntensity(int humanHp, int humanMaxHp, int aiHp, int aiMaxHp, int currentTurn)
+        {
+            if (!isBattleBgmActive || isBattleClimaxActive) return;
+
+            float humanRatio = (humanMaxHp > 0) ? ((float)humanHp / humanMaxHp) : 1f;
+            float aiRatio = (aiMaxHp > 0) ? ((float)aiHp / aiMaxHp) : 1f;
+
+            if (humanRatio <= BattleClimaxHpThreshold || aiRatio <= BattleClimaxHpThreshold || currentTurn >= BattleClimaxTurnThreshold)
+            {
+                isBattleClimaxActive = true;
+                Debug.Log($"🔥 [SoundManager] Battle Climax triggered! (You: {humanHp}/{humanMaxHp}, Enemy: {aiHp}/{aiMaxHp}, Turn: {currentTurn})");
+                TransitionToBGM("bgm_battle_climax", fadeOutDuration: 1.6f, fadeInDuration: 1.8f, breathPause: 0.15f);
+            }
+        }
+
+        public void StopBattleBgm(float fadeOutDuration = 0.6f)
+        {
+            isBattleBgmActive = false;
+            isBattleClimaxActive = false;
+            StopBGM(fadeOutDuration);
+        }
+
+        public void DuckBgm(float durationSeconds, float duckFactor = 0.25f, float attackTime = 0.14f, float releaseTime = 0.45f)
+        {
+            if (durationSeconds <= 0f) return;
+            float target = Mathf.Clamp(duckFactor, 0.08f, 1f);
+            float holdUntil = Time.unscaledTime + durationSeconds;
+            if (holdUntil > bgmDuckHoldUntil)
+            {
+                bgmDuckHoldUntil = holdUntil;
+            }
+            bgmDuckTarget = Mathf.Min(bgmDuckTarget, target);
+            if (Time.unscaledTime >= bgmDuckHoldUntil - durationSeconds + 0.01f)
+            {
+                bgmDuckTarget = target;
+            }
+            bgmDuckAttackSpeed = 1f / Mathf.Max(0.05f, attackTime);
+            bgmDuckReleaseSpeed = 1f / Mathf.Max(0.1f, releaseTime);
+        }
+
+        private AudioClip ResolveBgmClip(string clipName, out string normalizedKey)
+        {
+            normalizedKey = string.IsNullOrEmpty(clipName) ? "" : clipName.Trim().ToLowerInvariant();
+            if (string.IsNullOrEmpty(normalizedKey)) return null;
+
+            if (!bgmClips.TryGetValue(normalizedKey, out AudioClip clip) || clip == null)
+            {
+                clip = Resources.Load<AudioClip>($"Audio/BGM/{clipName}");
+                if (clip != null) bgmClips[normalizedKey] = clip;
+            }
+            return clip;
+        }
 
         public void PlayBGM(string clipName, float fadeInDuration = 1.5f)
         {
             if (string.IsNullOrEmpty(clipName) || bgmSource == null) return;
-            string key = clipName.Trim().ToLowerInvariant();
-
-            if (!bgmClips.TryGetValue(key, out AudioClip clip) || clip == null)
-            {
-                clip = Resources.Load<AudioClip>($"Audio/BGM/{clipName}");
-                if (clip != null) bgmClips[key] = clip;
-            }
+            AudioClip clip = ResolveBgmClip(clipName, out string key);
             if (clip == null) return;
 
             if (activeBgmKey == key && bgmSource.isPlaying && !bgmStopping)
             {
-                if (!IsBgmMuted && bgmSource.volume < bgmVolume * 0.95f)
+                if (bgmBaseMix < 0.98f)
                 {
-                    StartBgmFade(bgmVolume, Mathf.Max(0.25f, fadeInDuration * 0.5f), stopOnZero: false);
+                    StartBgmFade(1f, Mathf.Max(0.25f, fadeInDuration * 0.5f), stopOnZero: false);
                 }
+                else
+                {
+                    ApplyBgmChannelVolumes();
+                }
+                return;
+            }
+
+            if (bgmSource.isPlaying && bgmSource.clip != null && !bgmStopping && bgmBaseMix > 0.05f)
+            {
+                TransitionToBGM(clipName, fadeOutDuration: Mathf.Clamp(fadeInDuration * 0.85f, 0.8f, 1.8f), fadeInDuration: fadeInDuration, breathPause: 0.12f);
                 return;
             }
 
@@ -495,28 +622,182 @@ namespace MonsterCardGame.Audio
                 clip.LoadAudioData();
             }
 
+            if (bgmCrossfadeSource != null && bgmCrossfadeSource.isPlaying)
+            {
+                bgmCrossfadeSource.Stop();
+            }
+            bgmCrossfadeMix = 0f;
+
             bgmStopping = false;
+            bgmTransitioning = false;
             activeBgmKey = key;
             bgmSource.clip = clip;
             bgmSource.loop = true;
-            bgmSource.volume = 0f;
+            bgmBaseMix = 0f;
+            ApplyBgmChannelVolumes();
             bgmSource.Play();
 
-            float targetVol = IsBgmMuted ? 0f : bgmVolume;
-            StartBgmFade(targetVol, fadeInDuration, stopOnZero: false);
-            Debug.Log($"🎵 [SoundManager] Playing BGM '{key}' ({clip.length:F1}s, loop=true, targetVol={targetVol:F2})");
+            StartBgmFade(1f, fadeInDuration, stopOnZero: false);
+            Debug.Log($"🎵 [SoundManager] Playing BGM '{key}' ({clip.length:F1}s, loop=true, scale={GetActiveBgmScale():F2})");
+        }
+
+        /// <summary>
+        /// Smooth sequential BGM transition: gradually fades the current track down to silence,
+        /// pauses for a subtle musical breath, then gradually fades the new track in from 0.
+        /// Prevents two different orchestral melodies from clashing on top of each other.
+        /// </summary>
+        public void TransitionToBGM(string clipName, float fadeOutDuration = 1.6f, float fadeInDuration = 1.8f, float breathPause = 0.15f)
+        {
+            if (string.IsNullOrEmpty(clipName) || bgmSource == null) return;
+            AudioClip nextClip = ResolveBgmClip(clipName, out string key);
+            if (nextClip == null) return;
+
+            if (activeBgmKey == key && bgmSource.isPlaying && !bgmStopping)
+            {
+                ApplyBgmChannelVolumes();
+                return;
+            }
+
+            if (nextClip.loadState != AudioDataLoadState.Loaded)
+            {
+                nextClip.LoadAudioData();
+            }
+
+            bgmStopping = false;
+            bgmTransitioning = false;
+            activeBgmKey = key;
+
+            if (bgmFadeCoroutine != null) StopCoroutine(bgmFadeCoroutine);
+            bgmFadeCoroutine = StartCoroutine(SequentialTransitionBgmRoutine(
+                nextClip,
+                key,
+                Mathf.Max(0.2f, fadeOutDuration),
+                Mathf.Max(0.2f, fadeInDuration),
+                Mathf.Max(0f, breathPause)));
+            Debug.Log($"🎵 [SoundManager] Sequential BGM Transition -> '{key}' (fadeOut={fadeOutDuration:F1}s, pause={breathPause:F2}s, fadeIn={fadeInDuration:F1}s)");
+        }
+
+        private IEnumerator SequentialTransitionBgmRoutine(AudioClip nextClip, string nextKey, float fadeOutDuration, float fadeInDuration, float breathPause)
+        {
+            bgmTransitioning = true;
+
+            // 1. Smoothly fade out any currently playing BGM track(s) to silence
+            float startBase = bgmBaseMix;
+            float startCross = bgmCrossfadeMix;
+            bool hadAudio = (bgmSource != null && bgmSource.isPlaying && startBase > 0.005f) ||
+                            (bgmCrossfadeSource != null && bgmCrossfadeSource.isPlaying && startCross > 0.005f);
+
+            if (hadAudio)
+            {
+                float elapsed = 0f;
+                while (elapsed < fadeOutDuration)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    float t = Mathf.Clamp01(elapsed / fadeOutDuration);
+                    float smoothOut = Mathf.Cos(t * Mathf.PI * 0.5f);
+                    bgmBaseMix = startBase * smoothOut;
+                    bgmCrossfadeMix = startCross * smoothOut;
+                    ApplyBgmChannelVolumes();
+                    yield return null;
+                }
+            }
+
+            bgmBaseMix = 0f;
+            bgmCrossfadeMix = 0f;
+            ApplyBgmChannelVolumes();
+            if (bgmSource != null && bgmSource.isPlaying) bgmSource.Stop();
+            if (bgmCrossfadeSource != null && bgmCrossfadeSource.isPlaying) bgmCrossfadeSource.Stop();
+
+            // 2. Subtle musical breath before starting the next theme
+            if (hadAudio && breathPause > 0.01f)
+            {
+                float pauseElapsed = 0f;
+                while (pauseElapsed < breathPause)
+                {
+                    pauseElapsed += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+            }
+
+            // 3. Start next track from 0 and fade in smoothly
+            activeBgmKey = nextKey;
+            bgmSource.clip = nextClip;
+            bgmSource.loop = true;
+            bgmSource.time = 0f;
+            bgmBaseMix = 0f;
+            ApplyBgmChannelVolumes();
+            bgmSource.Play();
+
+            float inElapsed = 0f;
+            while (inElapsed < fadeInDuration)
+            {
+                inElapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(inElapsed / fadeInDuration);
+                bgmBaseMix = Mathf.Sin(t * Mathf.PI * 0.5f);
+                ApplyBgmChannelVolumes();
+                yield return null;
+            }
+
+            bgmBaseMix = 1f;
+            ApplyBgmChannelVolumes();
+            bgmTransitioning = false;
+            bgmFadeCoroutine = null;
+        }
+
+        public void CrossfadeToBGM(string clipName, float crossfadeDuration = 2.0f)
+        {
+            if (string.IsNullOrEmpty(clipName) || bgmSource == null || bgmCrossfadeSource == null) return;
+            AudioClip nextClip = ResolveBgmClip(clipName, out string key);
+            if (nextClip == null) return;
+
+            if (activeBgmKey == key && bgmSource.isPlaying && !bgmStopping)
+            {
+                ApplyBgmChannelVolumes();
+                return;
+            }
+
+            if (nextClip.loadState != AudioDataLoadState.Loaded)
+            {
+                nextClip.LoadAudioData();
+            }
+
+            // Swap: current bgmSource becomes the fading-out secondary deck; bgmCrossfadeSource becomes the new primary deck
+            AudioSource oldPrimary = bgmSource;
+            bgmSource = bgmCrossfadeSource;
+            bgmCrossfadeSource = oldPrimary;
+
+            bgmCrossfadeMix = bgmBaseMix;
+            bgmBaseMix = 0f;
+            bgmStopping = false;
+            bgmTransitioning = false;
+            activeBgmKey = key;
+
+            bgmSource.clip = nextClip;
+            bgmSource.loop = true;
+            bgmSource.time = 0f;
+            ApplyBgmChannelVolumes();
+            bgmSource.Play();
+
+            if (bgmFadeCoroutine != null) StopCoroutine(bgmFadeCoroutine);
+            bgmFadeCoroutine = StartCoroutine(CrossfadeBgmRoutine(Mathf.Max(0.15f, crossfadeDuration)));
+            Debug.Log($"🎵 [SoundManager] Crossfading BGM -> '{key}' ({nextClip.length:F1}s over {crossfadeDuration:F1}s)");
         }
 
         public void StopBGM(float fadeOutDuration = 0.85f)
         {
-            if (bgmSource == null || !bgmSource.isPlaying)
+            bool anyPlaying = (bgmSource != null && bgmSource.isPlaying) || (bgmCrossfadeSource != null && bgmCrossfadeSource.isPlaying);
+            if (!anyPlaying)
             {
                 activeBgmKey = "";
                 bgmStopping = false;
+                bgmBaseMix = 0f;
+                bgmCrossfadeMix = 0f;
+                ApplyBgmChannelVolumes();
                 return;
             }
             activeBgmKey = "";
             bgmStopping = true;
+            bgmTransitioning = false;
             StartBgmFade(0f, fadeOutDuration, stopOnZero: true);
         }
 
@@ -540,25 +821,14 @@ namespace MonsterCardGame.Audio
         {
             bgmVolume = Mathf.Clamp01(value);
             if (bgmVolume > 0.01f && IsBgmMuted) IsBgmMuted = false;
-            if (bgmSource != null && bgmSource.isPlaying && !bgmStopping)
-            {
-                if (bgmFadeCoroutine != null)
-                {
-                    StopCoroutine(bgmFadeCoroutine);
-                    bgmFadeCoroutine = null;
-                }
-                bgmSource.volume = IsBgmMuted ? 0f : bgmVolume;
-            }
+            ApplyBgmChannelVolumes();
             SaveAudioPreferences();
         }
 
         public bool ToggleBgmMute()
         {
             IsBgmMuted = !IsBgmMuted;
-            if (bgmSource != null && bgmSource.isPlaying)
-            {
-                StartBgmFade(IsBgmMuted ? 0f : bgmVolume, 0.25f, stopOnZero: false);
-            }
+            ApplyBgmChannelVolumes();
             SaveAudioPreferences();
             return IsBgmMuted;
         }
@@ -578,19 +848,22 @@ namespace MonsterCardGame.Audio
             return IsAmbientMuted;
         }
 
-        private void StartBgmFade(float targetVolume, float duration, bool stopOnZero)
+        private void StartBgmFade(float targetMix, float duration, bool stopOnZero)
         {
             if (bgmFadeCoroutine != null) StopCoroutine(bgmFadeCoroutine);
-            bgmFadeCoroutine = StartCoroutine(FadeBgmRoutine(targetVolume, duration, stopOnZero));
+            bgmFadeCoroutine = StartCoroutine(FadeBgmRoutine(targetMix, duration, stopOnZero));
         }
 
-        private IEnumerator FadeBgmRoutine(float targetVolume, float duration, bool stopOnZero)
+        private IEnumerator FadeBgmRoutine(float targetMix, float duration, bool stopOnZero)
         {
             if (bgmSource == null) yield break;
-            float startVol = bgmSource.volume;
+            float startMix = bgmBaseMix;
+            float startCrossMix = bgmCrossfadeMix;
             if (duration <= 0.01f)
             {
-                bgmSource.volume = targetVolume;
+                bgmBaseMix = targetMix;
+                if (stopOnZero) bgmCrossfadeMix = 0f;
+                ApplyBgmChannelVolumes();
             }
             else
             {
@@ -599,15 +872,45 @@ namespace MonsterCardGame.Audio
                 {
                     elapsed += Time.unscaledDeltaTime;
                     float t = Mathf.Clamp01(elapsed / duration);
-                    bgmSource.volume = Mathf.Lerp(startVol, targetVolume, t);
+                    bgmBaseMix = Mathf.Lerp(startMix, targetMix, t);
+                    if (stopOnZero) bgmCrossfadeMix = Mathf.Lerp(startCrossMix, 0f, t);
+                    ApplyBgmChannelVolumes();
                     yield return null;
                 }
-                bgmSource.volume = targetVolume;
+                bgmBaseMix = targetMix;
+                if (stopOnZero) bgmCrossfadeMix = 0f;
+                ApplyBgmChannelVolumes();
             }
 
-            if (stopOnZero && targetVolume <= 0.001f && bgmSource.isPlaying)
+            if (stopOnZero && targetMix <= 0.001f)
             {
-                bgmSource.Stop();
+                if (bgmSource != null && bgmSource.isPlaying) bgmSource.Stop();
+                if (bgmCrossfadeSource != null && bgmCrossfadeSource.isPlaying) bgmCrossfadeSource.Stop();
+            }
+            bgmFadeCoroutine = null;
+        }
+
+        private IEnumerator CrossfadeBgmRoutine(float duration)
+        {
+            float startOut = bgmCrossfadeMix;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                // Equal-power-like smooth curve so perceived loudness stays steady during crossfade
+                bgmBaseMix = Mathf.Sin(t * Mathf.PI * 0.5f);
+                bgmCrossfadeMix = startOut * Mathf.Cos(t * Mathf.PI * 0.5f);
+                ApplyBgmChannelVolumes();
+                yield return null;
+            }
+
+            bgmBaseMix = 1f;
+            bgmCrossfadeMix = 0f;
+            ApplyBgmChannelVolumes();
+            if (bgmCrossfadeSource != null && bgmCrossfadeSource.isPlaying)
+            {
+                bgmCrossfadeSource.Stop();
             }
             bgmFadeCoroutine = null;
         }

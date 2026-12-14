@@ -902,6 +902,14 @@ namespace MonsterCardGame.Core
                 Debug.Log($"🚨 [{playerName}] took {damage} direct Commander damage. Remaining HP: {currentHp}/{maxHp}");
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayHpDamage();
 
+                if (GameManager.Instance != null && currentHp > 0 && GameManager.Instance.humanPlayer != null && GameManager.Instance.aiPlayer != null)
+                {
+                    MonsterCardGame.Audio.SoundManager.Instance?.UpdateBattleBgmIntensity(
+                        GameManager.Instance.humanPlayer.currentHp, GameManager.Instance.humanPlayer.maxHp,
+                        GameManager.Instance.aiPlayer.currentHp, GameManager.Instance.aiPlayer.maxHp,
+                        GameManager.Instance.currentTurn);
+                }
+
                 // V4.2 HS-19A: Track Commander damage taken during opponent's turn
                 if (GameManager.Instance != null && currentHp > 0)
                 {

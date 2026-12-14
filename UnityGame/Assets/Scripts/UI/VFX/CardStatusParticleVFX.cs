@@ -22,7 +22,9 @@ namespace MonsterCardGame.UI.VFX
             Bleed = 2,
             Contagion = 3,
             Freeze = 4,
-            Stealth = 5
+            Stealth = 5,
+            Leech = 6,
+            Evasion = 7
         }
 
         private struct Particle
@@ -57,12 +59,19 @@ namespace MonsterCardGame.UI.VFX
         private uint rngState = 2463534242u;
 
         private static Texture2D s_masterAtlas;
+        private static Texture2D s_evasionWindTex;
         private static Material s_additiveMat;
 
         public override Texture mainTexture
         {
             get
             {
+                if (effectKind == EffectKind.Evasion)
+                {
+                    if (s_evasionWindTex == null)
+                        s_evasionWindTex = Resources.Load<Texture2D>("StatusVFX/vfx_evasion_wind_gust");
+                    if (s_evasionWindTex != null) return s_evasionWindTex;
+                }
                 if (s_masterAtlas == null)
                     s_masterAtlas = Resources.Load<Texture2D>("StatusVFX/vfx_status_particle_atlas");
                 return s_masterAtlas != null ? s_masterAtlas : base.mainTexture;
@@ -203,6 +212,19 @@ namespace MonsterCardGame.UI.VFX
                     while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnStealthFog(); }
                     while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnStealthMote(); }
                     break;
+
+                case EffectKind.Leech:
+                    primaryEmitAccum += dt * 18f;   // Tight crimson-ruby siphon motes orbiting ATK ring
+                    secondaryEmitAccum += dt * 10f; // Tiny crimson life sparks rising from ATK
+                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnLeechOrbiter(); }
+                    while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnLeechRiseSpark(); }
+                    break;
+
+                case EffectKind.Evasion:
+                    primaryEmitAccum += dt * 14f;   // Real painted wind ribbons flowing along a fixed elliptical orbit around the card
+                    secondaryEmitAccum = 0f;
+                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnEvasionWindRibbon(); }
+                    break;
             }
 
             // Integrate physics per particle
@@ -339,6 +361,39 @@ namespace MonsterCardGame.UI.VFX
                             float drift = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
                             p.x += (p.vx + drift) * dt;
                             p.y += p.vy * dt;
+                        }
+                        break;
+
+                    case EffectKind.Leech:
+                        if (p.subKind == 0)
+                        {
+                            // Tight vampiric orbit around the ATK medallion
+                            p.angle += p.angularVel * dt;
+                            p.x = Mathf.Cos(p.angle) * p.orbitRadiusX;
+                            p.y = Mathf.Sin(p.angle) * p.orbitRadiusY;
+                        }
+                        else
+                        {
+                            // Rising crimson life-siphon sparks curling upward from ATK
+                            float swirl = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
+                            p.x += (p.vx + swirl) * dt;
+                            p.y += p.vy * dt;
+                            p.angle = Mathf.Atan2(p.vy, p.vx + swirl) - Mathf.PI * 0.5f;
+                        }
+                        break;
+
+                    case EffectKind.Evasion:
+                        {
+                            // Fixed smooth elliptical orbit hugging the card perimeter (never crosses the center art!)
+                            p.angle += p.angularVel * dt;
+                            float ca = Mathf.Cos(p.angle);
+                            float sa = Mathf.Sin(p.angle);
+                            p.x = ca * p.orbitRadiusX;
+                            p.y = sa * p.orbitRadiusY;
+                            // Tangent vector to ellipse (-sin*rx, +cos*ry) so every painted wind ribbon aligns smoothly along the orbit!
+                            float tx = -sa * p.orbitRadiusX * p.angularVel;
+                            float ty = ca * p.orbitRadiusY * p.angularVel;
+                            p.seed = Mathf.Atan2(ty, tx); // store visual quad orientation in seed
                         }
                         break;
                 }
@@ -685,6 +740,118 @@ namespace MonsterCardGame.UI.VFX
             };
         }
 
+        // --- 7. LEECH (Crimson-Ruby Vampiric Siphon Ring around ATK) ---
+        private void SpawnLeechOrbiter()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            float rad = RandRange(13.5f, 17.5f);
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 0,
+                age = 0f,
+                lifetime = RandRange(0.55f, 0.95f),
+                x = 0f,
+                y = 0f,
+                startSize = RandRange(4.0f, 7.0f),
+                endSize = 1.8f,
+                angle = RandRange(0f, Mathf.PI * 2f),
+                angularVel = RandRange(4.2f, 6.8f),
+                orbitRadiusX = rad,
+                orbitRadiusY = rad,
+                seed = RandRange(0f, 100f),
+                tileIndex = 7
+            };
+        }
+
+        private void SpawnLeechRiseSpark()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            float a = RandRange(0f, Mathf.PI * 2f);
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 1,
+                age = 0f,
+                lifetime = RandRange(0.45f, 0.80f),
+                x = Mathf.Cos(a) * RandRange(11f, 16f),
+                y = Mathf.Sin(a) * RandRange(11f, 16f),
+                vx = RandRange(-8f, 8f),
+                vy = RandRange(24f, 44f),
+                startSize = RandRange(3.2f, 5.2f),
+                endSize = 1.2f,
+                curlFreq = RandRange(7f, 12f),
+                curlAmp = RandRange(8f, 15f),
+                seed = RandRange(0f, 100f),
+                tileIndex = 3
+            };
+        }
+
+        // --- 8. EVASION (Real Painted Wind Ribbons Flowing in a Fixed Elliptical Orbit around the Card) ---
+        private void SpawnEvasionWindRibbon()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            // Fixed sleek perimeter orbit hugging outside the card (rx ~72, ry ~96)
+            float startAng = RandRange(0f, Mathf.PI * 2f);
+            float rx = RandRange(70f, 76f);
+            float ry = RandRange(94f, 100f);
+            float angVel = 2.65f; // Constant smooth counter-clockwise wind current
+            float tx = -Mathf.Sin(startAng) * rx * angVel;
+            float ty = Mathf.Cos(startAng) * ry * angVel;
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 0,
+                age = 0f,
+                lifetime = RandRange(0.95f, 1.45f),
+                x = Mathf.Cos(startAng) * rx,
+                y = Mathf.Sin(startAng) * ry,
+                startSize = RandRange(50f, 66f),
+                endSize = RandRange(54f, 70f),
+                angle = startAng,
+                angularVel = angVel,
+                orbitRadiusX = rx,
+                orbitRadiusY = ry,
+                seed = Mathf.Atan2(ty, tx),
+                tileIndex = -1 // Full-texture real painted vfx_evasion_wind_gust.png
+            };
+        }
+
+        private void SpawnEvasionBreezeSpark()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            bool leftSide = Rand01() < 0.5f;
+            float sx = leftSide ? RandRange(-74f, -46f) : RandRange(46f, 74f);
+            float sy = RandRange(-76f, 45f);
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 1,
+                age = 0f,
+                lifetime = RandRange(0.55f, 0.95f),
+                x = sx,
+                y = sy,
+                vx = RandRange(-10f, 10f),
+                vy = RandRange(55f, 95f),
+                startSize = RandRange(3.5f, 6.2f),
+                endSize = 1.4f,
+                curlFreq = RandRange(7f, 12f),
+                curlAmp = RandRange(16f, 28f),
+                seed = RandRange(0f, 100f),
+                tileIndex = 3
+            };
+        }
+
         private Color EvaluateColor(float t, byte subKind)
         {
             switch (effectKind)
@@ -773,7 +940,7 @@ namespace MonsterCardGame.UI.VFX
                     return ic;
                 }
 
-                default: // Stealth
+                case EffectKind.Stealth:
                 {
                     if (subKind == 0)
                     {
@@ -784,6 +951,22 @@ namespace MonsterCardGame.UI.VFX
                     // Subtle cool moonlit phantom dust glints inside the fog
                     float aM = Mathf.Sin(t * Mathf.PI) * 0.48f;
                     return new Color(0.68f, 0.80f, 1.0f, aM);
+                }
+
+                case EffectKind.Leech:
+                {
+                    float a = Mathf.Sin(t * Mathf.PI);
+                    Color c = subKind == 0
+                        ? Color.Lerp(new Color(1.0f, 0.16f, 0.32f, 1f), new Color(0.75f, 0.04f, 0.18f, 1f), t)
+                        : Color.Lerp(new Color(1.0f, 0.42f, 0.56f, 1f), new Color(0.85f, 0.06f, 0.20f, 1f), t);
+                    c.a = a * (subKind == 0 ? 0.90f : 0.85f);
+                    return c;
+                }
+
+                default: // Evasion (preserve real painted emerald-silver colors of vfx_evasion_wind_gust.png)
+                {
+                    float a = Mathf.Sin(t * Mathf.PI) * 0.82f;
+                    return new Color(1.0f, 1.0f, 1.0f, a);
                 }
             }
         }
@@ -829,8 +1012,14 @@ namespace MonsterCardGame.UI.VFX
                     // Stretch blood teardrop slightly as it accelerates downward
                     stretchY = Mathf.Lerp(1.10f, 1.55f, t);
                 }
+                else if (effectKind == EffectKind.Evasion && p.subKind == 0)
+                {
+                    // Match natural aspect ratio of painted wind-gust ribbon
+                    stretchY = 0.30f;
+                }
 
-                AddQuad(vh, ref vertBase, p.x, p.y, size * 0.5f, size * 0.5f * stretchY, p.angle, p.tileIndex,
+                float renderAngle = (effectKind == EffectKind.Evasion) ? p.seed : p.angle;
+                AddQuad(vh, ref vertBase, p.x, p.y, size * 0.5f, size * 0.5f * stretchY, renderAngle, p.tileIndex,
                     EvaluateColor(t, p.subKind));
             }
         }
@@ -846,14 +1035,23 @@ namespace MonsterCardGame.UI.VFX
             Vector2 c2 = new Vector2(hx * cosA - (hy) * sinA + px, hx * sinA + (hy) * cosA + py);
             Vector2 c3 = new Vector2(hx * cosA - (-hy) * sinA + px, hx * sinA + (-hy) * cosA + py);
 
-            // 4 columns x 3 rows atlas UV lookup (Row 0 = top, Row 1 = mid, Row 2 = bottom)
-            int colIdx = tileIndex & 3;
-            int rowIdx = tileIndex >> 2;
-            float u0 = colIdx * 0.25f + 0.008f;
-            float u1 = (colIdx + 1) * 0.25f - 0.008f;
-            const float rowH = 1f / 3f;
-            float v1 = 1f - rowIdx * rowH - 0.006f;
-            float v0 = 1f - (rowIdx + 1) * rowH + 0.006f;
+            // Full-texture UV when tileIndex < 0 (dedicated painted VFX texture), else 4x3 atlas tile
+            float u0, u1, v0, v1;
+            if (tileIndex < 0)
+            {
+                u0 = 0.005f; u1 = 0.995f;
+                v0 = 0.005f; v1 = 0.995f;
+            }
+            else
+            {
+                int colIdx = tileIndex & 3;
+                int rowIdx = tileIndex >> 2;
+                u0 = colIdx * 0.25f + 0.008f;
+                u1 = (colIdx + 1) * 0.25f - 0.008f;
+                const float rowH = 1f / 3f;
+                v1 = 1f - rowIdx * rowH - 0.006f;
+                v0 = 1f - (rowIdx + 1) * rowH + 0.006f;
+            }
 
             UIVertex v = UIVertex.simpleVert;
             v.color = col;

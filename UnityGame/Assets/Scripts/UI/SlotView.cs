@@ -116,16 +116,21 @@ namespace MonsterCardGame.UI
         private static Sprite s_orbHaloSprite;
         private static Sprite s_orbCoreSprite;
         private static Sprite s_footprintSprite;
+        private static Sprite s_cleanSigilRingSprite;
 
         // Real-Time Living Particle Status VFX (compact emitters side-by-side above the card)
         private struct ParticleStatusVfxSlot
         {
             public GameObject root;
             public RectTransform rect;
+            public RectTransform particleRect;
+            public CanvasGroup canvasGroup;
             public CardStatusParticleVFX particleVfx;
             public Image rimGlowImage;
             public Text labelText;
             public Color rimGlowBaseColor;
+            public bool logicalActive;
+            public Coroutine transitionCo;
         }
         [NonSerialized] private ParticleStatusVfxSlot burnParticleSlot;
         [NonSerialized] private ParticleStatusVfxSlot poisonParticleSlot;
@@ -134,13 +139,58 @@ namespace MonsterCardGame.UI
 
         // Full-Card Status Overlays (Freeze static frosted glass & Stealth living shadow veil)
         [NonSerialized] private GameObject freezeOverlayRoot;
+        [NonSerialized] private RectTransform freezeOverlayRect;
         [NonSerialized] private RawImage freezeIceFrameImage;
         [NonSerialized] private bool isFreezeVisualActive = false;
+        [NonSerialized] private bool isFreezeTransitioning = false;
+        [NonSerialized] private Coroutine freezeTransitionCo;
         private static Texture2D s_freezeIceOverlayTex;
 
         [NonSerialized] private GameObject stealthOverlayRoot;
+        [NonSerialized] private CanvasGroup stealthOverlayCanvasGroup;
         [NonSerialized] private CardStatusParticleVFX stealthParticleVfx;
         [NonSerialized] private bool isStealthVisualActive = false;
+        [NonSerialized] private bool isStealthTransitioning = false;
+        [NonSerialized] private Coroutine stealthTransitionCo;
+
+        // Precision Forged-Iron Thorns Frame for Reflect (#19)
+        [NonSerialized] private GameObject reflectThornsRoot;
+        [NonSerialized] private RectTransform reflectThornsRect;
+        [NonSerialized] private RawImage reflectThornsImage;
+        [NonSerialized] private bool isReflectVisualActive = false;
+        [NonSerialized] private Coroutine reflectTransitionCo;
+        private static Texture2D s_reflectThornsTex;
+
+        // Horizontal Bottom-Edge Gnarled Roots Clamp for Root / Lock (#13)
+        [NonSerialized] private GameObject rootVinesRoot;
+        [NonSerialized] private RectTransform rootVinesRect;
+        [NonSerialized] private RawImage rootVinesImage;
+        [NonSerialized] private bool isRootVisualActive = false;
+        [NonSerialized] private Coroutine rootTransitionCo;
+        private static Texture2D s_rootVinesTex;
+
+        // Life Leech (#22): Real Painted Crimson Blood-Siphon Ring locked around the ATK socket
+        [NonSerialized] private GameObject leechRingRoot;
+        [NonSerialized] private RectTransform leechRingRect;
+        [NonSerialized] private CanvasGroup leechCanvasGroup;
+        [NonSerialized] private RawImage leechRingImage;
+        [NonSerialized] private CardStatusParticleVFX leechParticleVfx;
+        [NonSerialized] private bool isLeechVisualActive = false;
+        [NonSerialized] private Coroutine leechTransitionCo;
+        private static Texture2D s_leechCrimsonRingTex;
+
+        // Evasion (#21): Living Emerald-Silver Wind Currents sweeping around card flanks
+        [NonSerialized] private GameObject evasionWindRoot;
+        [NonSerialized] private CanvasGroup evasionCanvasGroup;
+        [NonSerialized] private CardStatusParticleVFX evasionParticleVfx;
+        [NonSerialized] private bool isEvasionVisualActive = false;
+        [NonSerialized] private Coroutine evasionTransitionCo;
+        [NonSerialized] private Coroutine dodgeVanishCo;
+        [NonSerialized] private bool isDodgeVanishing = false;
+
+        // Tracks which MonsterInstance is currently displayed so transitions fire only on live status changes
+        [NonSerialized] private MonsterInstance lastStatusVfxUnit;
+        [NonSerialized] private MonsterInstance lastTraitVfxUnit;
 
         // Animated Marching Footsteps (replaces Zzz sleeping state on newly summoned monsters)
         [NonSerialized] private GameObject marchingStepsObj;
@@ -726,13 +776,13 @@ namespace MonsterCardGame.UI
                 PulseParticleSlotGlow(ref poisonParticleSlot, 5.4f, 1.3f);
                 PulseParticleSlotGlow(ref bleedParticleSlot, 4.6f, 2.7f);
                 PulseParticleSlotGlow(ref contagionParticleSlot, 3.8f, 4.1f);
-                if (isFreezeVisualActive && freezeIceFrameImage != null)
+                if (isFreezeVisualActive && !isFreezeTransitioning && freezeIceFrameImage != null)
                 {
                     // Very subtle, calm icy glass glint fading gently in and out
                     float iceGlint = Mathf.Lerp(0.84f, 1.00f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 1.45f + slotIndex * 1.1f));
                     freezeIceFrameImage.color = new Color(0.88f, 0.96f, 1.0f, iceGlint);
                 }
-                if (isStealthVisualActive && !isFlightHidden && fieldCardToken != null)
+                if (isStealthVisualActive && !isStealthTransitioning && !isDodgeVanishing && !isFlightHidden && fieldCardToken != null)
                 {
                     if (tokenCanvasGroup == null)
                     {
@@ -741,6 +791,13 @@ namespace MonsterCardGame.UI
                     }
                     float phaseAlpha = Mathf.Lerp(0.40f, 0.78f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.0f + slotIndex * 1.35f));
                     tokenCanvasGroup.alpha = phaseAlpha;
+                }
+                if (isLeechVisualActive && leechRingImage != null && leechRingRoot != null && leechRingRoot.activeSelf)
+                {
+                    float nowL = Time.unscaledTime;
+                    leechRingImage.transform.localRotation = Quaternion.Euler(0f, 0f, -nowL * 36f);
+                    float pulse = Mathf.Lerp(0.84f, 1.0f, 0.5f + 0.5f * Mathf.Sin(nowL * 4.4f + slotIndex * 1.4f));
+                    leechRingImage.color = new Color(1.0f, 1.0f, 1.0f, pulse);
                 }
                 if (statusOrbsRoot != null && statusOrbsRoot.activeSelf && activeStatusOrbCount > 0)
                 {
@@ -1141,6 +1198,41 @@ namespace MonsterCardGame.UI
             }
         }
 
+        private static Sprite GetOrCreateCleanSigilRingSprite()
+        {
+            if (s_cleanSigilRingSprite != null) return s_cleanSigilRingSprite;
+            const int size = 128;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true);
+            tex.filterMode = FilterMode.Trilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            float c = (size - 1) * 0.5f;
+            float maxR = size * 0.48f;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x - c) / maxR;
+                    float ny = (y - c) / maxR;
+                    float r = Mathf.Sqrt(nx * nx + ny * ny);
+                    if (r > 1.05f) { tex.SetPixel(x, y, Color.clear); continue; }
+
+                    float ang = Mathf.Atan2(ny, nx);
+                    float outerRing = Mathf.Exp(-Mathf.Pow((r - 0.86f) / 0.055f, 2f));
+                    float innerRing = Mathf.Exp(-Mathf.Pow((r - 0.68f) / 0.032f, 2f)) * 0.65f;
+                    float tickWave = Mathf.Pow(Mathf.Abs(Mathf.Cos(ang * 4f)), 14f);
+                    float ticks = (r > 0.68f && r < 0.94f) ? tickWave * 0.85f : 0f;
+                    float softHalo = Mathf.Exp(-Mathf.Pow((r - 0.80f) / 0.16f, 2f)) * 0.28f;
+
+                    float a = Mathf.Clamp01(outerRing + innerRing + ticks + softHalo);
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            }
+            tex.Apply(true, false);
+            s_cleanSigilRingSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            return s_cleanSigilRingSprite;
+        }
+
         private static Sprite GetOrCreateOrbHaloSprite()
         {
             if (s_orbHaloSprite != null) return s_orbHaloSprite;
@@ -1282,17 +1374,502 @@ namespace MonsterCardGame.UI
             slot.rimGlowImage.color = c;
         }
 
+        private void StopSlotTransition(ref ParticleStatusVfxSlot slot)
+        {
+            if (slot.transitionCo != null)
+            {
+                StopCoroutine(slot.transitionCo);
+                slot.transitionCo = null;
+            }
+            slot.logicalActive = false;
+            if (slot.root != null) slot.root.SetActive(false);
+        }
+
         private void HideAllGraphicStatusVfx()
         {
-            if (burnParticleSlot.root != null) burnParticleSlot.root.SetActive(false);
-            if (poisonParticleSlot.root != null) poisonParticleSlot.root.SetActive(false);
-            if (bleedParticleSlot.root != null) bleedParticleSlot.root.SetActive(false);
-            if (contagionParticleSlot.root != null) contagionParticleSlot.root.SetActive(false);
+            StopSlotTransition(ref burnParticleSlot);
+            StopSlotTransition(ref poisonParticleSlot);
+            StopSlotTransition(ref bleedParticleSlot);
+            StopSlotTransition(ref contagionParticleSlot);
+
+            if (freezeTransitionCo != null) { StopCoroutine(freezeTransitionCo); freezeTransitionCo = null; }
             isFreezeVisualActive = false;
+            isFreezeTransitioning = false;
             if (freezeOverlayRoot != null) freezeOverlayRoot.SetActive(false);
+
+            if (stealthTransitionCo != null) { StopCoroutine(stealthTransitionCo); stealthTransitionCo = null; }
             isStealthVisualActive = false;
+            isStealthTransitioning = false;
             if (stealthOverlayRoot != null) stealthOverlayRoot.SetActive(false);
+
+            if (reflectTransitionCo != null) { StopCoroutine(reflectTransitionCo); reflectTransitionCo = null; }
+            isReflectVisualActive = false;
+            if (reflectThornsRoot != null) reflectThornsRoot.SetActive(false);
+
+            if (rootTransitionCo != null) { StopCoroutine(rootTransitionCo); rootTransitionCo = null; }
+            isRootVisualActive = false;
+            if (rootVinesRoot != null) rootVinesRoot.SetActive(false);
+
+            if (leechTransitionCo != null) { StopCoroutine(leechTransitionCo); leechTransitionCo = null; }
+            isLeechVisualActive = false;
+            if (leechRingRoot != null) leechRingRoot.SetActive(false);
+
+            if (evasionTransitionCo != null) { StopCoroutine(evasionTransitionCo); evasionTransitionCo = null; }
+            isEvasionVisualActive = false;
+            if (evasionWindRoot != null) evasionWindRoot.SetActive(false);
+
+            lastStatusVfxUnit = null;
+            lastTraitVfxUnit = null;
             if (tokenCanvasGroup != null && !isFlightHidden) tokenCanvasGroup.alpha = 1f;
+        }
+
+        private System.Collections.IEnumerator AnimateParticleSlotTransition(
+            GameObject rootObj, RectTransform pRt, CanvasGroup cg, bool entering)
+        {
+            float dur = 0.22f;
+            float t = 0f;
+            float startA = entering ? 0f : (cg != null ? cg.alpha : 1f);
+            float endA = entering ? 1f : 0f;
+            float startS = entering ? 0.30f : 0.84f;
+            float endS = entering ? 0.84f : 0.42f;
+
+            while (t < dur)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float ease = 1f - (1f - u) * (1f - u);
+                if (cg != null) cg.alpha = Mathf.Lerp(startA, endA, ease);
+                if (pRt != null)
+                {
+                    float s = Mathf.Lerp(startS, endS, ease);
+                    pRt.localScale = new Vector3(s, s, 1f);
+                }
+                yield return null;
+            }
+
+            if (cg != null) cg.alpha = endA;
+            if (pRt != null) pRt.localScale = new Vector3(entering ? 0.84f : 0.84f, entering ? 0.84f : 0.84f, 1f);
+            if (!entering && rootObj != null) rootObj.SetActive(false);
+        }
+
+        private System.Collections.IEnumerator AnimateFreezeTransition(bool entering, bool isSpy)
+        {
+            isFreezeTransitioning = true;
+            float dur = entering ? 0.34f : 0.24f;
+            float t = 0f;
+            Color frozenTint = new Color(0.58f, 0.84f, 1.0f, 1f);
+            Color startArt = tokenArtImage != null ? tokenArtImage.color : Color.white;
+            Color endArt = entering ? frozenTint : Color.white;
+            float startA = entering ? 0f : (freezeIceFrameImage != null ? freezeIceFrameImage.color.a : 0.92f);
+            float endA = entering ? 0.94f : 0f;
+
+            if (entering && freezeOverlayRoot != null)
+            {
+                freezeOverlayRoot.SetActive(true);
+                freezeOverlayRoot.transform.SetAsLastSibling();
+            }
+
+            while (t < dur)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float ease = 1f - (1f - u) * (1f - u);
+
+                if (freezeIceFrameImage != null)
+                {
+                    // Brief frosty crystalline brightness flash on application
+                    float flash = entering ? Mathf.Sin(u * Mathf.PI) * 0.14f : 0f;
+                    freezeIceFrameImage.color = new Color(
+                        Mathf.Clamp01(0.88f + flash),
+                        Mathf.Clamp01(0.96f + flash),
+                        1.0f,
+                        Mathf.Lerp(startA, endA, ease));
+                }
+                if (freezeOverlayRect != null)
+                {
+                    float sc = entering ? Mathf.Lerp(1.045f, 1.0f, ease) : Mathf.Lerp(1.0f, 1.02f, ease);
+                    freezeOverlayRect.localScale = new Vector3(sc, sc, 1f);
+                }
+                if (tokenArtImage != null && !isSpy)
+                {
+                    tokenArtImage.color = Color.Lerp(startArt, endArt, ease);
+                }
+                yield return null;
+            }
+
+            if (freezeOverlayRect != null) freezeOverlayRect.localScale = Vector3.one;
+            if (tokenArtImage != null && !isSpy) tokenArtImage.color = endArt;
+            if (!entering && freezeOverlayRoot != null) freezeOverlayRoot.SetActive(false);
+
+            isFreezeTransitioning = false;
+            freezeTransitionCo = null;
+        }
+
+        private System.Collections.IEnumerator AnimateStealthTransition(bool entering)
+        {
+            isStealthTransitioning = true;
+            if (fieldCardToken != null && tokenCanvasGroup == null)
+            {
+                tokenCanvasGroup = fieldCardToken.GetComponent<CanvasGroup>();
+                if (tokenCanvasGroup == null) tokenCanvasGroup = fieldCardToken.AddComponent<CanvasGroup>();
+            }
+
+            float dur = entering ? 0.38f : 0.25f;
+            float t = 0f;
+            float startCardA = tokenCanvasGroup != null ? tokenCanvasGroup.alpha : 1f;
+            float endCardA = entering ? 0.59f : 1.0f;
+            float startFogA = entering ? 0f : (stealthOverlayCanvasGroup != null ? stealthOverlayCanvasGroup.alpha : 1f);
+            float endFogA = entering ? 1f : 0f;
+
+            if (entering && stealthOverlayRoot != null)
+            {
+                stealthOverlayRoot.SetActive(true);
+                stealthOverlayRoot.transform.SetAsLastSibling();
+            }
+
+            while (t < dur)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float ease = u * u * (3f - 2f * u);
+                if (tokenCanvasGroup != null && !isFlightHidden)
+                    tokenCanvasGroup.alpha = Mathf.Lerp(startCardA, endCardA, ease);
+                if (stealthOverlayCanvasGroup != null)
+                    stealthOverlayCanvasGroup.alpha = Mathf.Lerp(startFogA, endFogA, ease);
+                yield return null;
+            }
+
+            if (tokenCanvasGroup != null && !isFlightHidden) tokenCanvasGroup.alpha = endCardA;
+            if (stealthOverlayCanvasGroup != null) stealthOverlayCanvasGroup.alpha = endFogA;
+            if (!entering && stealthOverlayRoot != null) stealthOverlayRoot.SetActive(false);
+
+            isStealthTransitioning = false;
+            stealthTransitionCo = null;
+        }
+
+        private System.Collections.IEnumerator AnimateReflectTransition(bool entering)
+        {
+            float dur = entering ? 0.30f : 0.22f;
+            float t = 0f;
+            float startS = entering ? 1.15f : 1.00f;
+            float endS = entering ? 1.00f : 1.07f;
+            float startA = entering ? 0f : (reflectThornsImage != null ? reflectThornsImage.color.a : 1f);
+            float endA = entering ? 1f : 0f;
+
+            if (entering && reflectThornsRoot != null)
+            {
+                reflectThornsRoot.SetActive(true);
+                reflectThornsRoot.transform.SetAsLastSibling();
+            }
+
+            while (t < dur)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                // Snappy metallic clamp-lock ease-out
+                float ease = 1f - Mathf.Pow(1f - u, 3f);
+
+                if (reflectThornsRect != null)
+                {
+                    float sc = Mathf.Lerp(startS, endS, ease);
+                    reflectThornsRect.localScale = new Vector3(sc, sc, 1f);
+                }
+                if (reflectThornsImage != null)
+                {
+                    // Quick warm bronze-ember gleam when thorns clamp onto the card
+                    float gleam = entering ? Mathf.Sin(u * Mathf.PI) * 0.28f : 0f;
+                    reflectThornsImage.color = new Color(
+                        Mathf.Clamp01(1.0f + gleam * 0.5f),
+                        Mathf.Clamp01(1.0f - gleam * 0.12f),
+                        Mathf.Clamp01(1.0f - gleam * 0.35f),
+                        Mathf.Lerp(startA, endA, ease));
+                }
+                yield return null;
+            }
+
+            if (reflectThornsRect != null) reflectThornsRect.localScale = Vector3.one;
+            if (reflectThornsImage != null) reflectThornsImage.color = new Color(1f, 1f, 1f, endA);
+            if (!entering && reflectThornsRoot != null) reflectThornsRoot.SetActive(false);
+            reflectTransitionCo = null;
+        }
+
+        private System.Collections.IEnumerator AnimateRootTransition(bool entering)
+        {
+            float dur = entering ? 0.34f : 0.24f;
+            float t = 0f;
+            float startY = entering ? -10f : 3f;
+            float endY = entering ? 3f : -10f;
+            float startSY = entering ? 0.45f : 1.0f;
+            float endSY = entering ? 1.0f : 0.55f;
+            float startA = entering ? 0f : (rootVinesImage != null ? rootVinesImage.color.a : 1f);
+            float endA = entering ? 1f : 0f;
+
+            if (entering && rootVinesRoot != null)
+            {
+                rootVinesRoot.SetActive(true);
+                rootVinesRoot.transform.SetAsLastSibling();
+            }
+
+            while (t < dur)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float ease = 1f - Mathf.Pow(1f - u, 3f);
+
+                if (rootVinesRect != null)
+                {
+                    var pos = rootVinesRect.anchoredPosition;
+                    pos.y = Mathf.Lerp(startY, endY, ease);
+                    rootVinesRect.anchoredPosition = pos;
+                    rootVinesRect.localScale = new Vector3(1f, Mathf.Lerp(startSY, endSY, ease), 1f);
+                }
+                if (rootVinesImage != null)
+                {
+                    float mossGleam = entering ? Mathf.Sin(u * Mathf.PI) * 0.22f : 0f;
+                    rootVinesImage.color = new Color(
+                        Mathf.Clamp01(1f - mossGleam * 0.15f),
+                        Mathf.Clamp01(1f + mossGleam * 0.4f),
+                        Mathf.Clamp01(1f - mossGleam * 0.2f),
+                        Mathf.Lerp(startA, endA, ease));
+                }
+                yield return null;
+            }
+
+            if (rootVinesRect != null)
+            {
+                var pos = rootVinesRect.anchoredPosition;
+                pos.y = endY;
+                rootVinesRect.anchoredPosition = pos;
+                rootVinesRect.localScale = Vector3.one;
+            }
+            if (rootVinesImage != null) rootVinesImage.color = new Color(1f, 1f, 1f, endA);
+            if (!entering && rootVinesRoot != null) rootVinesRoot.SetActive(false);
+            rootTransitionCo = null;
+        }
+
+        private System.Collections.IEnumerator AnimateSimpleCanvasGroupFade(
+            GameObject rootObj, CanvasGroup cg, RectTransform scaleRt, bool entering, float enterDur, float exitDur, System.Action onDone)
+        {
+            float dur = entering ? enterDur : exitDur;
+            float t = 0f;
+            float startA = entering ? 0f : (cg != null ? cg.alpha : 1f);
+            float endA = entering ? 1f : 0f;
+            float startS = entering ? 0.55f : 1.0f;
+            float endS = entering ? 1.0f : 0.72f;
+
+            if (entering && rootObj != null)
+            {
+                rootObj.SetActive(true);
+                rootObj.transform.SetAsLastSibling();
+            }
+
+            while (t < dur)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float ease = 1f - (1f - u) * (1f - u);
+                if (cg != null) cg.alpha = Mathf.Lerp(startA, endA, ease);
+                if (scaleRt != null)
+                {
+                    float sc = Mathf.Lerp(startS, endS, ease);
+                    scaleRt.localScale = new Vector3(sc, sc, 1f);
+                }
+                yield return null;
+            }
+
+            if (cg != null) cg.alpha = endA;
+            if (scaleRt != null) scaleRt.localScale = Vector3.one;
+            if (!entering && rootObj != null) rootObj.SetActive(false);
+            onDone?.Invoke();
+        }
+
+        private void EnsureLeechRingCreated()
+        {
+            if (leechRingRoot != null) return;
+
+            if (s_leechCrimsonRingTex == null)
+                s_leechCrimsonRingTex = Resources.Load<Texture2D>("StatusVFX/vfx_leech_crimson_ring");
+
+            // Lock dead-center onto the Bottom-Left ATK socket (exact match to tokenAtkText at 17.5, 20.5)
+            Transform parentTf = fieldCardToken != null ? fieldCardToken.transform : transform;
+            leechRingRoot = new GameObject("LeechAtkRingVFX");
+            leechRingRoot.transform.SetParent(parentTf, false);
+            leechRingRect = leechRingRoot.AddComponent<RectTransform>();
+            leechRingRect.anchorMin = new Vector2(0f, 0f);
+            leechRingRect.anchorMax = new Vector2(0f, 0f);
+            leechRingRect.anchoredPosition = new Vector2(17.5f, 20.5f);
+            leechRingRect.sizeDelta = new Vector2(44f, 44f);
+            leechCanvasGroup = leechRingRoot.AddComponent<CanvasGroup>();
+            leechCanvasGroup.blocksRaycasts = false;
+            leechCanvasGroup.interactable = false;
+
+            // Real painted fanged crimson blood-siphon ring rotating around ATK
+            var ringObj = new GameObject("CrimsonBloodRing");
+            ringObj.transform.SetParent(leechRingRoot.transform, false);
+            var rRt = ringObj.AddComponent<RectTransform>();
+            rRt.anchorMin = new Vector2(0.5f, 0.5f);
+            rRt.anchorMax = new Vector2(0.5f, 0.5f);
+            rRt.anchoredPosition = Vector2.zero;
+            rRt.sizeDelta = new Vector2(44f, 44f);
+            leechRingImage = ringObj.AddComponent<RawImage>();
+            leechRingImage.texture = s_leechCrimsonRingTex;
+            leechRingImage.color = Color.white;
+            leechRingImage.raycastTarget = false;
+
+            // Living crimson-ruby siphon sparks orbiting & rising around ATK
+            var pObj = new GameObject("LeechParticles");
+            pObj.transform.SetParent(leechRingRoot.transform, false);
+            var pRt = pObj.AddComponent<RectTransform>();
+            pRt.anchorMin = new Vector2(0.5f, 0.5f);
+            pRt.anchorMax = new Vector2(0.5f, 0.5f);
+            pRt.anchoredPosition = Vector2.zero;
+            pRt.sizeDelta = new Vector2(54f, 64f);
+            leechParticleVfx = pObj.AddComponent<CardStatusParticleVFX>();
+            leechParticleVfx.Configure(CardStatusParticleVFX.EffectKind.Leech);
+
+            leechRingRoot.SetActive(false);
+        }
+
+        /// <summary>
+        /// Triggered when Evasion successfully dodges an incoming normal attack (or via Simulator TEST DODGE).
+        /// Rapidly sidesteps & fades the card nearly invisible as the attack whiffs, then snaps back cleanly.
+        /// </summary>
+        public void PlayDodgeVanishFeedback()
+        {
+            if (fieldCardToken == null || !isActiveAndEnabled) return;
+            if (dodgeVanishCo != null) StopCoroutine(dodgeVanishCo);
+            dodgeVanishCo = StartCoroutine(AnimateDodgeVanishRoutine());
+        }
+
+        private System.Collections.IEnumerator AnimateDodgeVanishRoutine()
+        {
+            isDodgeVanishing = true;
+            if (tokenCanvasGroup == null)
+            {
+                tokenCanvasGroup = fieldCardToken.GetComponent<CanvasGroup>();
+                if (tokenCanvasGroup == null) tokenCanvasGroup = fieldCardToken.AddComponent<CanvasGroup>();
+            }
+            var tokRt = fieldCardToken.GetComponent<RectTransform>();
+            Vector2 origPos = tokRt != null ? tokRt.anchoredPosition : Vector2.zero;
+            float sideDir = (slotIndex % 2 == 0) ? 1f : -1f;
+            float shiftX = sideDir * 22f;
+
+            // Phase 1: Rapid sidestep + vanish fade (0.11s)
+            float t = 0f;
+            const float vanishDur = 0.11f;
+            while (t < vanishDur)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / vanishDur);
+                float ease = 1f - (1f - u) * (1f - u);
+                if (tokenCanvasGroup != null) tokenCanvasGroup.alpha = Mathf.Lerp(1f, 0.08f, ease);
+                if (tokRt != null) tokRt.anchoredPosition = origPos + new Vector2(Mathf.Lerp(0f, shiftX, ease), 4f * ease);
+                yield return null;
+            }
+
+            // Phase 2: Hold vanished momentarily as attack whiffs through empty air (0.15s)
+            yield return new WaitForSecondsRealtime(0.15f);
+
+            // Phase 3: Snap smoothly back into place & full visibility (0.16s)
+            t = 0f;
+            const float returnDur = 0.16f;
+            float targetA = isStealthVisualActive ? 0.59f : 1f;
+            while (t < returnDur)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / returnDur);
+                float ease = 1f - (1f - u) * (1f - u);
+                if (tokenCanvasGroup != null) tokenCanvasGroup.alpha = Mathf.Lerp(0.08f, targetA, ease);
+                if (tokRt != null) tokRt.anchoredPosition = origPos + new Vector2(Mathf.Lerp(shiftX, 0f, ease), 4f * (1f - ease));
+                yield return null;
+            }
+
+            if (tokenCanvasGroup != null && !isFlightHidden) tokenCanvasGroup.alpha = targetA;
+            if (tokRt != null) tokRt.anchoredPosition = origPos;
+            isDodgeVanishing = false;
+            dodgeVanishCo = null;
+        }
+
+        private void EnsureEvasionWindCreated()
+        {
+            if (evasionWindRoot != null) return;
+
+            evasionWindRoot = new GameObject("EvasionWindVFX");
+            evasionWindRoot.transform.SetParent(transform, false);
+            var rootRt = evasionWindRoot.AddComponent<RectTransform>();
+            rootRt.anchorMin = new Vector2(0.5f, 0.5f);
+            rootRt.anchorMax = new Vector2(0.5f, 0.5f);
+            rootRt.anchoredPosition = Vector2.zero;
+            rootRt.sizeDelta = new Vector2(172f, 214f);
+            evasionCanvasGroup = evasionWindRoot.AddComponent<CanvasGroup>();
+            evasionCanvasGroup.blocksRaycasts = false;
+            evasionCanvasGroup.interactable = false;
+
+            var pObj = new GameObject("WindParticles");
+            pObj.transform.SetParent(evasionWindRoot.transform, false);
+            var pRt = pObj.AddComponent<RectTransform>();
+            pRt.anchorMin = new Vector2(0.5f, 0.5f);
+            pRt.anchorMax = new Vector2(0.5f, 0.5f);
+            pRt.anchoredPosition = Vector2.zero;
+            pRt.sizeDelta = new Vector2(172f, 214f);
+            evasionParticleVfx = pObj.AddComponent<CardStatusParticleVFX>();
+            evasionParticleVfx.Configure(CardStatusParticleVFX.EffectKind.Evasion);
+
+            evasionWindRoot.SetActive(false);
+        }
+
+        private void EnsureRootVinesCreated()
+        {
+            if (rootVinesRoot != null) return;
+
+            if (s_rootVinesTex == null)
+                s_rootVinesTex = Resources.Load<Texture2D>("StatusVFX/vfx_root_bottom_vines");
+
+            // Anchor cleanly across ONLY the bottom horizontal edge of fieldCardToken (zero clash with Reflect!)
+            Transform parentTf = fieldCardToken != null ? fieldCardToken.transform : transform;
+            rootVinesRoot = new GameObject("RootBottomVinesVFX");
+            rootVinesRoot.transform.SetParent(parentTf, false);
+            rootVinesRect = rootVinesRoot.AddComponent<RectTransform>();
+            rootVinesRect.anchorMin = new Vector2(0f, 0f);
+            rootVinesRect.anchorMax = new Vector2(1f, 0f);
+            rootVinesRect.pivot = new Vector2(0.5f, 0.5f);
+            rootVinesRect.offsetMin = new Vector2(-2f, 0f);
+            rootVinesRect.offsetMax = new Vector2(2f, 0f);
+            rootVinesRect.anchoredPosition = new Vector2(0f, 2f);
+            rootVinesRect.sizeDelta = new Vector2(4f, 28f);
+
+            rootVinesImage = rootVinesRoot.AddComponent<RawImage>();
+            rootVinesImage.texture = s_rootVinesTex;
+            rootVinesImage.color = Color.white;
+            rootVinesImage.raycastTarget = false;
+
+            rootVinesRoot.SetActive(false);
+        }
+
+        private void EnsureReflectThornsCreated()
+        {
+            if (reflectThornsRoot != null) return;
+
+            if (s_reflectThornsTex == null)
+                s_reflectThornsTex = Resources.Load<Texture2D>("StatusVFX/vfx_reflect_thorns_frame");
+
+            // Parent directly inside fieldCardToken with calibrated outward overhang so the vine body locks
+            // onto the exact card border while the razor thorn tips protrude cleanly outside the frame!
+            Transform parentTf = fieldCardToken != null ? fieldCardToken.transform : transform;
+            reflectThornsRoot = new GameObject("ReflectThornsFrameVFX");
+            reflectThornsRoot.transform.SetParent(parentTf, false);
+            reflectThornsRect = reflectThornsRoot.AddComponent<RectTransform>();
+            reflectThornsRect.anchorMin = Vector2.zero;
+            reflectThornsRect.anchorMax = Vector2.one;
+            reflectThornsRect.offsetMin = new Vector2(-9f, -10f);
+            reflectThornsRect.offsetMax = new Vector2(9f, 10f);
+
+            reflectThornsImage = reflectThornsRoot.AddComponent<RawImage>();
+            reflectThornsImage.texture = s_reflectThornsTex;
+            reflectThornsImage.color = Color.white;
+            reflectThornsImage.raycastTarget = false;
+
+            reflectThornsRoot.SetActive(false);
         }
 
         private void EnsureFreezeOverlayCreated()
@@ -1306,13 +1883,13 @@ namespace MonsterCardGame.UI
             Transform parentTf = fieldCardToken != null ? fieldCardToken.transform : transform;
             freezeOverlayRoot = new GameObject("FreezeGlassOverlayVFX");
             freezeOverlayRoot.transform.SetParent(parentTf, false);
-            var rootRt = freezeOverlayRoot.AddComponent<RectTransform>();
-            rootRt.anchorMin = Vector2.zero;
-            rootRt.anchorMax = Vector2.one;
-            rootRt.offsetMin = Vector2.zero;
-            rootRt.offsetMax = Vector2.zero;
+            freezeOverlayRect = freezeOverlayRoot.AddComponent<RectTransform>();
+            freezeOverlayRect.anchorMin = Vector2.zero;
+            freezeOverlayRect.anchorMax = Vector2.one;
+            freezeOverlayRect.offsetMin = Vector2.zero;
+            freezeOverlayRect.offsetMax = Vector2.zero;
 
-            // Static sleek frosted-glass glaze with crisp hairline ice cracks (zero motion, frozen solid)
+            // Static sleek frosted-glass glaze with crisp hairline ice cracks
             freezeIceFrameImage = freezeOverlayRoot.AddComponent<RawImage>();
             freezeIceFrameImage.texture = s_freezeIceOverlayTex;
             freezeIceFrameImage.color = new Color(0.92f, 0.98f, 1.0f, 0.92f);
@@ -1332,6 +1909,9 @@ namespace MonsterCardGame.UI
             rootRt.anchorMax = new Vector2(0.5f, 0.5f);
             rootRt.anchoredPosition = Vector2.zero;
             rootRt.sizeDelta = new Vector2(160f, 206f);
+            stealthOverlayCanvasGroup = stealthOverlayRoot.AddComponent<CanvasGroup>();
+            stealthOverlayCanvasGroup.blocksRaycasts = false;
+            stealthOverlayCanvasGroup.interactable = false;
 
             // Real-time living dark smoky shadow fog ribbons drifting across the phasing card
             var pObj = new GameObject("StealthFogParticles");
@@ -1358,6 +1938,9 @@ namespace MonsterCardGame.UI
             rootRt.anchorMax = new Vector2(0.5f, 0.5f);
             rootRt.anchoredPosition = new Vector2(0f, 104f);
             rootRt.sizeDelta = new Vector2(36f, 42f);
+            var cg = rootObj.AddComponent<CanvasGroup>();
+            cg.blocksRaycasts = false;
+            cg.interactable = false;
 
             var glowObj = new GameObject("RimGlow");
             glowObj.transform.SetParent(rootObj.transform, false);
@@ -1396,11 +1979,57 @@ namespace MonsterCardGame.UI
             {
                 root = rootObj,
                 rect = rootRt,
+                particleRect = pRt,
+                canvasGroup = cg,
                 particleVfx = pvfx,
                 rimGlowImage = glowImg,
                 labelText = txt,
-                rimGlowBaseColor = rimColor
+                rimGlowBaseColor = rimColor,
+                logicalActive = false,
+                transitionCo = null
             };
+        }
+
+        private void SetParticleSlotActive(ref ParticleStatusVfxSlot slot, bool active, string label, bool animate, System.Action ensureFn)
+        {
+            bool wasActive = slot.logicalActive;
+            if (active)
+            {
+                ensureFn();
+                if (slot.labelText != null) slot.labelText.text = label;
+                slot.logicalActive = true;
+                if (!wasActive)
+                {
+                    if (slot.transitionCo != null) StopCoroutine(slot.transitionCo);
+                    slot.root.SetActive(true);
+                    slot.root.transform.SetAsLastSibling();
+                    if (animate && isActiveAndEnabled)
+                    {
+                        slot.transitionCo = StartCoroutine(AnimateParticleSlotTransition(slot.root, slot.particleRect, slot.canvasGroup, true));
+                    }
+                    else
+                    {
+                        if (slot.canvasGroup != null) slot.canvasGroup.alpha = 1f;
+                        if (slot.particleRect != null) slot.particleRect.localScale = new Vector3(0.84f, 0.84f, 1f);
+                    }
+                }
+                else
+                {
+                    slot.root.transform.SetAsLastSibling();
+                }
+            }
+            else if (wasActive)
+            {
+                slot.logicalActive = false;
+                if (slot.transitionCo != null) StopCoroutine(slot.transitionCo);
+                if (slot.root != null)
+                {
+                    if (animate && isActiveAndEnabled && slot.root.activeInHierarchy)
+                        slot.transitionCo = StartCoroutine(AnimateParticleSlotTransition(slot.root, slot.particleRect, slot.canvasGroup, false));
+                    else
+                        slot.root.SetActive(false);
+                }
+            }
         }
 
         private void EnsureBurnParticleSlot()
@@ -1459,10 +2088,9 @@ namespace MonsterCardGame.UI
             bool hasBleed = instance.bleedDmg > 0;
             bool hasContagion = instance.contagionTurns > 0;
             bool hasFreeze = instance.frozenTurns > 0;
+            bool hasRoot = instance.rootedTurns > 0 || instance.IsLocked;
             if (instance.silencedTurns > 0)
                 specs.Add((new Color(0.56f, 0.19f, 0.80f, 1f), new Color(0.80f, 0.45f, 1.0f, 0.92f), $"{instance.silencedTurns}T"));
-            if (instance.rootedTurns > 0 || instance.IsLocked)
-                specs.Add((new Color(0.38f, 0.62f, 0.19f, 1f), new Color(0.63f, 0.91f, 0.34f, 0.90f), instance.rootedTurns > 0 ? $"{instance.rootedTurns}T" : "LK"));
             if (instance.weakenedTurns > 0 || instance.weakenedAtkFlat > 0)
                 specs.Add((new Color(0.73f, 0.23f, 0.46f, 1f), new Color(1.0f, 0.45f, 0.68f, 0.90f), instance.weakenedTurns > 0 ? $"{instance.weakenedTurns}T" : $"-{instance.weakenedAtkFlat}"));
             if (instance.vulnerableTurns > 0)
@@ -1480,87 +2108,91 @@ namespace MonsterCardGame.UI
             if (instance.fateLinkSlot >= 0)
                 specs.Add((new Color(0.28f, 0.14f, 0.32f, 1f), new Color(0.95f, 0.52f, 0.88f, 0.92f), "LINK"));
 
-            // Full-Card Frozen Ice Encasement + Living Frost Mist & Sparkles (replaces old blue orb)
+            bool animateChanges = (lastStatusVfxUnit == instance) && isActiveAndEnabled;
+            lastStatusVfxUnit = instance;
+
+            // Full-Card Frozen Glass Overlay with smooth Crystallize / Thaw transition
+            bool prevFreeze = isFreezeVisualActive;
             isFreezeVisualActive = hasFreeze;
-            if (hasFreeze)
+            if (hasFreeze != prevFreeze)
             {
-                EnsureFreezeOverlayCreated();
-                if (!freezeOverlayRoot.activeSelf)
-                    freezeOverlayRoot.SetActive(true);
+                if (hasFreeze) EnsureFreezeOverlayCreated();
+                if (freezeTransitionCo != null) StopCoroutine(freezeTransitionCo);
+                if (animateChanges)
+                {
+                    freezeTransitionCo = StartCoroutine(AnimateFreezeTransition(hasFreeze, instance.IsSpy));
+                }
+                else
+                {
+                    isFreezeTransitioning = false;
+                    if (freezeOverlayRoot != null)
+                    {
+                        freezeOverlayRoot.SetActive(hasFreeze);
+                        if (hasFreeze) freezeOverlayRoot.transform.SetAsLastSibling();
+                    }
+                    if (freezeIceFrameImage != null && hasFreeze)
+                        freezeIceFrameImage.color = new Color(0.88f, 0.96f, 1.0f, 0.94f);
+                    if (tokenArtImage != null && !instance.IsSpy)
+                        tokenArtImage.color = hasFreeze ? new Color(0.58f, 0.84f, 1.0f, 1f) : Color.white;
+                }
+            }
+            else if (hasFreeze && freezeOverlayRoot != null)
+            {
+                if (!freezeOverlayRoot.activeSelf) freezeOverlayRoot.SetActive(true);
                 freezeOverlayRoot.transform.SetAsLastSibling();
+                if (!isFreezeTransitioning && tokenArtImage != null && !instance.IsSpy)
+                    tokenArtImage.color = new Color(0.58f, 0.84f, 1.0f, 1f);
             }
-            else if (freezeOverlayRoot != null)
+            else if (!hasFreeze && !isFreezeTransitioning && tokenArtImage != null && !instance.IsSpy)
             {
-                freezeOverlayRoot.SetActive(false);
-            }
-            if (tokenArtImage != null && !instance.IsSpy)
-            {
-                Color baseArtCol = hasFreeze ? new Color(0.58f, 0.84f, 1.0f, 1f) : Color.white;
-                tokenArtImage.color = baseArtCol;
+                tokenArtImage.color = Color.white;
             }
 
-            // Render all 4 real-time living particle status emitters cleanly side-by-side above the card
+            // Bottom-Edge Horizontal Gnarled Roots Clamp for Root / Lock (#13)
+            bool prevRoot = isRootVisualActive;
+            isRootVisualActive = hasRoot;
+            if (hasRoot != prevRoot)
+            {
+                if (hasRoot) EnsureRootVinesCreated();
+                if (rootTransitionCo != null) StopCoroutine(rootTransitionCo);
+                if (animateChanges)
+                {
+                    rootTransitionCo = StartCoroutine(AnimateRootTransition(hasRoot));
+                }
+                else
+                {
+                    if (rootVinesRoot != null)
+                    {
+                        rootVinesRoot.SetActive(hasRoot);
+                        if (hasRoot) rootVinesRoot.transform.SetAsLastSibling();
+                    }
+                    if (rootVinesRect != null)
+                    {
+                        var pos = rootVinesRect.anchoredPosition;
+                        pos.y = 3f;
+                        rootVinesRect.anchoredPosition = pos;
+                        rootVinesRect.localScale = Vector3.one;
+                    }
+                    if (rootVinesImage != null) rootVinesImage.color = Color.white;
+                }
+            }
+            else if (hasRoot && rootVinesRoot != null)
+            {
+                if (!rootVinesRoot.activeSelf) rootVinesRoot.SetActive(true);
+                rootVinesRoot.transform.SetAsLastSibling();
+            }
+
+            // Render all 4 real-time living particle status emitters with smooth Enter/Exit fades
+            SetParticleSlotActive(ref burnParticleSlot, hasBurn, $"-{instance.burnDmg}", animateChanges, EnsureBurnParticleSlot);
+            SetParticleSlotActive(ref poisonParticleSlot, hasPoison, $"-{instance.poisonDmg}", animateChanges, EnsurePoisonParticleSlot);
+            SetParticleSlotActive(ref bleedParticleSlot, hasBleed, $"-{instance.bleedDmg}", animateChanges, EnsureBleedParticleSlot);
+            SetParticleSlotActive(ref contagionParticleSlot, hasContagion, $"C:{instance.contagionTurns}T", animateChanges, EnsureContagionParticleSlot);
+
             var activeGraphicRects = new System.Collections.Generic.List<RectTransform>(4);
-
-            if (hasBurn)
-            {
-                EnsureBurnParticleSlot();
-                if (burnParticleSlot.labelText != null)
-                    burnParticleSlot.labelText.text = $"-{instance.burnDmg}";
-                if (!burnParticleSlot.root.activeSelf)
-                    burnParticleSlot.root.SetActive(true);
-                burnParticleSlot.root.transform.SetAsLastSibling();
-                activeGraphicRects.Add(burnParticleSlot.rect);
-            }
-            else if (burnParticleSlot.root != null)
-            {
-                burnParticleSlot.root.SetActive(false);
-            }
-
-            if (hasPoison)
-            {
-                EnsurePoisonParticleSlot();
-                if (poisonParticleSlot.labelText != null)
-                    poisonParticleSlot.labelText.text = $"-{instance.poisonDmg}";
-                if (!poisonParticleSlot.root.activeSelf)
-                    poisonParticleSlot.root.SetActive(true);
-                poisonParticleSlot.root.transform.SetAsLastSibling();
-                activeGraphicRects.Add(poisonParticleSlot.rect);
-            }
-            else if (poisonParticleSlot.root != null)
-            {
-                poisonParticleSlot.root.SetActive(false);
-            }
-
-            if (hasBleed)
-            {
-                EnsureBleedParticleSlot();
-                if (bleedParticleSlot.labelText != null)
-                    bleedParticleSlot.labelText.text = $"-{instance.bleedDmg}";
-                if (!bleedParticleSlot.root.activeSelf)
-                    bleedParticleSlot.root.SetActive(true);
-                bleedParticleSlot.root.transform.SetAsLastSibling();
-                activeGraphicRects.Add(bleedParticleSlot.rect);
-            }
-            else if (bleedParticleSlot.root != null)
-            {
-                bleedParticleSlot.root.SetActive(false);
-            }
-
-            if (hasContagion)
-            {
-                EnsureContagionParticleSlot();
-                if (contagionParticleSlot.labelText != null)
-                    contagionParticleSlot.labelText.text = $"C:{instance.contagionTurns}T";
-                if (!contagionParticleSlot.root.activeSelf)
-                    contagionParticleSlot.root.SetActive(true);
-                contagionParticleSlot.root.transform.SetAsLastSibling();
-                activeGraphicRects.Add(contagionParticleSlot.rect);
-            }
-            else if (contagionParticleSlot.root != null)
-            {
-                contagionParticleSlot.root.SetActive(false);
-            }
+            if (burnParticleSlot.logicalActive && burnParticleSlot.rect != null) activeGraphicRects.Add(burnParticleSlot.rect);
+            if (poisonParticleSlot.logicalActive && poisonParticleSlot.rect != null) activeGraphicRects.Add(poisonParticleSlot.rect);
+            if (bleedParticleSlot.logicalActive && bleedParticleSlot.rect != null) activeGraphicRects.Add(bleedParticleSlot.rect);
+            if (contagionParticleSlot.logicalActive && contagionParticleSlot.rect != null) activeGraphicRects.Add(contagionParticleSlot.rect);
 
             int gCount = activeGraphicRects.Count;
             if (gCount > 0)
@@ -1809,19 +2441,35 @@ namespace MonsterCardGame.UI
             if (isTaunt)
                 traits.Add(("TAUNTED", new Color(0.42f, 0.28f, 0.06f, 0.96f), new Color(0.98f, 0.80f, 0.28f, 1f), new Color(1f, 0.96f, 0.80f)));
 
+            bool animateTraitChanges = (lastTraitVfxUnit == instance) && isActiveAndEnabled;
+            lastTraitVfxUnit = instance;
             bool isStealthed = notSilenced && (instance.stealthGranted || instance.HasPassiveSubstr("Night Stealth") != null || V2CardMechanicsEngine.UnitHasPassiveKind(instance, "stealth"));
+            bool prevStealth = isStealthVisualActive;
             isStealthVisualActive = isStealthed;
-            if (isStealthed)
+            if (isStealthed != prevStealth)
             {
-                EnsureStealthOverlayCreated();
-                if (!stealthOverlayRoot.activeSelf)
-                    stealthOverlayRoot.SetActive(true);
-                stealthOverlayRoot.transform.SetAsLastSibling();
+                if (isStealthed) EnsureStealthOverlayCreated();
+                if (stealthTransitionCo != null) StopCoroutine(stealthTransitionCo);
+                if (animateTraitChanges)
+                {
+                    stealthTransitionCo = StartCoroutine(AnimateStealthTransition(isStealthed));
+                }
+                else
+                {
+                    isStealthTransitioning = false;
+                    if (stealthOverlayRoot != null)
+                    {
+                        stealthOverlayRoot.SetActive(isStealthed);
+                        if (isStealthed) stealthOverlayRoot.transform.SetAsLastSibling();
+                    }
+                    if (stealthOverlayCanvasGroup != null) stealthOverlayCanvasGroup.alpha = isStealthed ? 1f : 0f;
+                    if (!isStealthed && tokenCanvasGroup != null && !isFlightHidden) tokenCanvasGroup.alpha = 1f;
+                }
             }
-            else
+            else if (isStealthed && stealthOverlayRoot != null)
             {
-                if (stealthOverlayRoot != null) stealthOverlayRoot.SetActive(false);
-                if (tokenCanvasGroup != null && !isFlightHidden) tokenCanvasGroup.alpha = 1f;
+                if (!stealthOverlayRoot.activeSelf) stealthOverlayRoot.SetActive(true);
+                stealthOverlayRoot.transform.SetAsLastSibling();
             }
 
             if (instance.doubleStrike)
@@ -1842,11 +2490,68 @@ namespace MonsterCardGame.UI
             if (instance.bubbleShield || (notSilenced && ((!instance.salvationUsed && instance.HasPassiveSubstr("Shield of Salvation") != null) || V2CardMechanicsEngine.UnitHasPassiveKind(instance, "undying_1def"))))
                 traits.Add(("WARD", new Color(0.14f, 0.28f, 0.34f, 0.96f), new Color(0.68f, 0.95f, 1f, 1f), new Color(0.92f, 0.99f, 1f)));
 
-            if (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "reflect") || V2CardMechanicsEngine.UnitHasPassiveKind(instance, "taunt_reflect_pct") || instance.HasPassiveSubstr("Reflect") != null || instance.HasPassiveSubstr("Thorns") != null))
-                traits.Add(("REFLECT", new Color(0.36f, 0.20f, 0.08f, 0.96f), new Color(1f, 0.72f, 0.38f, 1f), new Color(1f, 0.94f, 0.84f)));
+            bool isReflect = instance.bonusReflectFlat > 0 || instance.bonusReflectPct > 0 ||
+                (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "reflect") ||
+                 V2CardMechanicsEngine.UnitHasPassiveKind(instance, "taunt_reflect_pct") ||
+                 instance.HasPassiveSubstr("Reflect") != null ||
+                 instance.HasPassiveSubstr("Thorns") != null));
+            bool prevReflect = isReflectVisualActive;
+            isReflectVisualActive = isReflect;
+            if (isReflect != prevReflect)
+            {
+                if (isReflect) EnsureReflectThornsCreated();
+                if (reflectTransitionCo != null) StopCoroutine(reflectTransitionCo);
+                if (animateTraitChanges)
+                {
+                    reflectTransitionCo = StartCoroutine(AnimateReflectTransition(isReflect));
+                }
+                else
+                {
+                    if (reflectThornsRoot != null)
+                    {
+                        reflectThornsRoot.SetActive(isReflect);
+                        if (isReflect) reflectThornsRoot.transform.SetAsLastSibling();
+                    }
+                    if (reflectThornsRect != null) reflectThornsRect.localScale = Vector3.one;
+                    if (reflectThornsImage != null) reflectThornsImage.color = Color.white;
+                }
+            }
+            else if (isReflect && reflectThornsRoot != null)
+            {
+                if (!reflectThornsRoot.activeSelf) reflectThornsRoot.SetActive(true);
+                reflectThornsRoot.transform.SetAsLastSibling();
+            }
 
-            if (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "evasion") || V2CardMechanicsEngine.UnitHasPassiveKind(instance, "taunt_evasion") || instance.HasPassiveSubstr("Evasion") != null))
-                traits.Add(("EVADE", new Color(0.10f, 0.30f, 0.22f, 0.96f), new Color(0.55f, 1f, 0.78f, 1f), new Color(0.90f, 1f, 0.94f)));
+            bool isEvasion = instance.bonusEvasionPct > 0 ||
+                (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "evasion") ||
+                 V2CardMechanicsEngine.UnitHasPassiveKind(instance, "taunt_evasion") ||
+                 instance.HasPassiveSubstr("Evasion") != null));
+            bool prevEvasion = isEvasionVisualActive;
+            isEvasionVisualActive = isEvasion;
+            if (isEvasion != prevEvasion)
+            {
+                if (isEvasion) EnsureEvasionWindCreated();
+                if (evasionTransitionCo != null) StopCoroutine(evasionTransitionCo);
+                if (animateTraitChanges)
+                {
+                    evasionTransitionCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
+                        evasionWindRoot, evasionCanvasGroup, null, isEvasion, 0.30f, 0.22f, () => evasionTransitionCo = null));
+                }
+                else
+                {
+                    if (evasionWindRoot != null)
+                    {
+                        evasionWindRoot.SetActive(isEvasion);
+                        if (isEvasion) evasionWindRoot.transform.SetAsLastSibling();
+                    }
+                    if (evasionCanvasGroup != null) evasionCanvasGroup.alpha = isEvasion ? 1f : 0f;
+                }
+            }
+            else if (isEvasion && evasionWindRoot != null)
+            {
+                if (!evasionWindRoot.activeSelf) evasionWindRoot.SetActive(true);
+                evasionWindRoot.transform.SetAsLastSibling();
+            }
 
             if (instance.cocoonTurns > 0)
                 traits.Add(("COCOON", new Color(0.24f, 0.36f, 0.28f, 0.96f), new Color(0.65f, 0.95f, 0.78f, 1f), new Color(0.92f, 1f, 0.95f)));
@@ -1860,8 +2565,36 @@ namespace MonsterCardGame.UI
             if (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "cleave") || instance.HasPassiveSubstr("Cleave") != null))
                 traits.Add(("CLEAVE", new Color(0.42f, 0.20f, 0.08f, 0.96f), new Color(1f, 0.65f, 0.30f, 1f), new Color(1f, 0.94f, 0.86f)));
 
-            if (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "life_leech") || instance.HasPassiveSubstr("Leech") != null))
-                traits.Add(("LEECH", new Color(0.42f, 0.10f, 0.20f, 0.96f), new Color(1f, 0.40f, 0.56f, 1f), new Color(1f, 0.90f, 0.94f)));
+            bool isLeech = instance.bonusLeechPct > 0 ||
+                (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "life_leech") ||
+                 instance.HasPassiveSubstr("Leech") != null));
+            bool prevLeech = isLeechVisualActive;
+            isLeechVisualActive = isLeech;
+            if (isLeech != prevLeech)
+            {
+                if (isLeech) EnsureLeechRingCreated();
+                if (leechTransitionCo != null) StopCoroutine(leechTransitionCo);
+                if (animateTraitChanges)
+                {
+                    leechTransitionCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
+                        leechRingRoot, leechCanvasGroup, leechRingRect, isLeech, 0.28f, 0.22f, () => leechTransitionCo = null));
+                }
+                else
+                {
+                    if (leechRingRoot != null)
+                    {
+                        leechRingRoot.SetActive(isLeech);
+                        if (isLeech) leechRingRoot.transform.SetAsLastSibling();
+                    }
+                    if (leechCanvasGroup != null) leechCanvasGroup.alpha = isLeech ? 1f : 0f;
+                    if (leechRingRect != null) leechRingRect.localScale = Vector3.one;
+                }
+            }
+            else if (isLeech && leechRingRoot != null)
+            {
+                if (!leechRingRoot.activeSelf) leechRingRoot.SetActive(true);
+                leechRingRoot.transform.SetAsLastSibling();
+            }
 
             if (notSilenced && UnitHasAnyLastBreath(instance))
                 traits.Add(("DEATH FX", new Color(0.24f, 0.14f, 0.30f, 0.96f), new Color(0.76f, 0.58f, 0.95f, 1f), new Color(0.95f, 0.90f, 1f)));
@@ -1997,7 +2730,7 @@ namespace MonsterCardGame.UI
                 rRect.anchorMax = new Vector2(0.5f, 0.5f);
                 rRect.sizeDelta = new Vector2(54f, 54f);
                 sigilRingImage = ringObj.AddComponent<Image>();
-                sigilRingImage.sprite = GameBootstrapper.GetSummoningCircleSprite();
+                sigilRingImage.sprite = GetOrCreateCleanSigilRingSprite();
                 sigilRingImage.raycastTarget = false;
 
                 var flashObj = new GameObject("SigilFlashCore");
@@ -2090,7 +2823,7 @@ namespace MonsterCardGame.UI
                 r2Rect.anchorMax = new Vector2(0.5f, 0.5f);
                 r2Rect.sizeDelta = new Vector2(54f, 54f);
                 sigil2RingImage = ring2Obj.AddComponent<Image>();
-                sigil2RingImage.sprite = GameBootstrapper.GetSummoningCircleSprite();
+                sigil2RingImage.sprite = GetOrCreateCleanSigilRingSprite();
                 sigil2RingImage.raycastTarget = false;
 
                 var flash2Obj = new GameObject("Sigil2FlashCore");

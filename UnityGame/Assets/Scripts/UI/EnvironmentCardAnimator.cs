@@ -64,9 +64,11 @@ namespace MonsterCardGame.UI
                     try
                     {
                         byte[] bytes = File.ReadAllBytes(file);
-                        Texture2D tex = new Texture2D(640, 360, TextureFormat.RGB24, false);
+                        Texture2D tex = new Texture2D(640, 360, TextureFormat.RGB24, true);
                         if (tex.LoadImage(bytes))
                         {
+                            tex.filterMode = FilterMode.Trilinear;
+                            tex.anisoLevel = 8;
                             Sprite sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
                             desertFrames.Add(sp);
                         }

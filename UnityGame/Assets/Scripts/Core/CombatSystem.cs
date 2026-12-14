@@ -2784,6 +2784,12 @@ namespace MonsterCardGame.Core
             if (BattleUIManager.Instance == null) return;
             var sv = BattleUIManager.Instance.GetSlotView(slotIdx, targetIsHuman);
             if (sv == null) return;
+            if (!string.IsNullOrEmpty(label) &&
+                (label.IndexOf("EVAD", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 label.IndexOf("DODGE", System.StringComparison.OrdinalIgnoreCase) >= 0))
+            {
+                sv.PlayDodgeVanishFeedback();
+            }
             var canvas = BattleUIManager.Instance.GetComponentInParent<Canvas>();
             if (canvas != null)
             {

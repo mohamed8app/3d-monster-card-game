@@ -1,0 +1,36 @@
+# Deck of Veils — Official UI Style Guide (`Polished Black Marble & Matte Moon-Silver`)
+
+> **LOCKED UI VISUAL IDENTITY (PC 16:9 + Mobile 20:9 + All Menus & Modals)**
+> Any new UI asset, button, bar, icon, panel, modal, or screen added in the future MUST strictly follow this specification so the entire game remains 100% visually cohesive.
+
+---
+
+## 1. Core Material & Geometry DNA (STRICTLY NOT HEARTHSTONE)
+* **Primary Surface:** Sleek **Polished Black Marble** (`#0F1217` – `#181C24`) with subtle, delicate **silver-grey mineral veins** (`#5A6370` at low contrast).
+* **Metal Trim:** **Matte Moon-Silver** (`#9EA6B2` – `#C6CDD8`) flat-chamfered borders with crisp **45-degree chamfered geometric corners** (`Clean Chamfered Edges`).
+* **Subtle Accent Metal:** Whisper-minimal **Pale Moonlit-Gold** (`#D8C28A`) reserved ONLY for tiny cardinal star pips, eclipse accents, End-Turn glow, and Aether crystals — NEVER chunky cartoon gold.
+* **Silhouettes (ZERO Cutout Artifacts Rule):**
+  * **ONLY smooth, closed geometric silhouettes** (octagons, chamfered rectangles, diamonds, clean pills).
+  * **STRICTLY FORBIDDEN:** thin protruding spikes, dangling chains, intricate hollow filigree loops, chunky cartoon stone, Blizzard/Hearthstone thick round shields, sci-fi neon plastic, Pharaonic motifs, or any baked text/letters/numbers.
+
+## 2. Semantic Glow Color Palette
+* **Player Vitality (HP) & DEF:** Luminous **Emerald-Jade** (`#22D17A` / `#148A52`).
+* **Enemy Vitality (HP), ATK & Sacrifice/Burn Altar:** Luminous **Crimson-Ruby / Molten Ember** (`#E03344` / `#9E1B28`).
+* **Mana & Draw Card Sigil:** Luminous **Sapphire-Blue** (`#3B9EFF` / `#1D5FCC`).
+* **Aether, End-Turn Eclipse & Active Covenant Rune:** Luminous **Pale Moonlit-Gold** (`#F0D384` / `#C49B42`).
+* **Status Effects:** Burn (Ember-Orange), Freeze (Ice-Cyan), Poison (Toxic-Emerald), Shield (Moon-Silver), Stun/Bind (Violet-Silver), Buff (Pale-Gold).
+
+## 3. Generation & Cutout Standard (ZERO White Halos / ZERO Procedural Shapes)
+* **0% Procedural UI Shapes:** Every HUD widget, button, bar, icon, and panel MUST be a dedicated AI-generated artwork (NEVER code-drawn flat boxes).
+* **Mandatory Background for ALL Isolated UI Pieces:** **PURE SOLID FLAT BLACK (`#000000`)** with generous black margin — **NEVER `#FFFFFF` white background** (black-matte extraction produces natural soft dark drop-shadows over the 30 dark-fantasy environments with zero white fringes).
+* **Camera Angle:** Pure orthographic front-facing flat 2D (`ZERO 3D tilt`, `ZERO perspective`, `100% symmetrical`).
+* **Matched-Set Rule:** Elements that must match pixel-for-pixel in width, thickness, and bevel (e.g., HP Frame + Green Fill + Red Fill; 4 Stat Badges; 4 Utility Seals; 6 Status Icons; Deck + Environment Sockets) MUST be generated **together in one single sheet** with wide `#000000` spacing.
+* **Image Protection (AGENTS.md Rule 7):** All UI PNGs are imported as **Uncompressed 4K Sprites (`maxTextureSize = 4096`, `MipMaps = OFF`, `NPOTScale = None`, `Android Override = OFF`)** — NEVER compressed or downscaled in place.
+
+## 4. Open-Arena Cross-Play Layout (PC 16:9 vs Mobile 20:9)
+* **Shared Core:** `90%+ Open-Arena` directly over the 30 live environment videos (NO bulky full-screen board frame blocking the environment), driven by `UILayoutProfile.cs` + `SafeAreaFitter.cs`.
+* **PC (`16:9`):** Tall left Card Inspector tablet (`3:4`) + Active Covenant full card frame (`3:4`) + Wide Commander HUD backing plate (`16:9`) + Hover preview.
+* **Mobile (`20:9`):** Active Covenant shown as a compact octagonal **Runic Covenant Stone (`1:1`)** on the battlefield; tapping it slides open the wider **Left Condition Panel (`3:4`)** on the left edge; larger touch targets, `SafeArea` notch protection, and `+95px` finger drag offset.
+
+## 5. Prompt Reference
+* Battle Screen Prompts (`01` → `16`): [MARBLE_SILVER_UI_PROMPTS.md](./MARBLE_SILVER_UI_PROMPTS.md)

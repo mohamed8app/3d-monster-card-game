@@ -1040,15 +1040,17 @@ namespace MonsterCardGame.UI
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             mainBg.transform.SetAsFirstSibling();
 
-            Sprite masterFrameSprite = LoadResourceSprite("ui_master_board_frame");
+            bool useMarbleUI = MarbleUITheme.IsAvailable;
+            Sprite masterFrameSprite = useMarbleUI ? null : LoadResourceSprite("ui_master_board_frame");
             Sprite arenaGroundSprite = LoadResourceSprite("arena_ground");
 
             // =========================================================================
-            // ZONE 1: Center Battlefield Arena Window (sits BEHIND the 2K ultra-slim brass frame!)
-            // Widened +32px each side @ 2K: X = 0.2273..0.7723, Unity Y = 0.1826..0.8174 (with 0.002 bleed under frame)
+            // ZONE 1: Open-Arena Battlefield Window (Full-Screen 100% live environment when Marble UI is active!)
             // =========================================================================
+            Vector2 boardMin = useMarbleUI ? Vector2.zero : new Vector2(0.2253f, 0.1806f);
+            Vector2 boardMax = useMarbleUI ? Vector2.one : new Vector2(0.7747f, 0.8194f);
             var centerBoard = CreateAnchoredBox(screenRoot.transform, "CenterBattleBoard", new Color(0.04f, 0.05f, 0.08f, 1f),
-                new Vector2(0.2253f, 0.1806f), new Vector2(0.7747f, 0.8194f), false);
+                boardMin, boardMax, false);
             centerBoard.AddComponent<RectMask2D>();
             ui.centerBoardRect = centerBoard.GetComponent<RectTransform>();
 
@@ -1104,46 +1106,54 @@ namespace MonsterCardGame.UI
             }
 
             // =========================================================================
-            // ZONE 1.8: 12 Tactical Battlefield Slots ABOVE frame overlay (orbs & pills never clip!)
+            // ZONE 1.8: 12 Tactical Battlefield Slots ABOVE frame overlay (expanded for Open-Arena!)
             // =========================================================================
             var slotsOverlay = new GameObject("BattleSlotsOverlay");
             slotsOverlay.transform.SetParent(screenRoot.transform, false);
             var slotsRt = slotsOverlay.AddComponent<RectTransform>();
-            slotsRt.anchorMin = new Vector2(0.2289f, 0.1850f);
-            slotsRt.anchorMax = new Vector2(0.7711f, 0.8150f);
+            slotsRt.anchorMin = useMarbleUI ? new Vector2(0.236f, 0.190f) : new Vector2(0.2289f, 0.1850f);
+            slotsRt.anchorMax = useMarbleUI ? new Vector2(0.764f, 0.835f) : new Vector2(0.7711f, 0.8150f);
             slotsRt.offsetMin = Vector2.zero;
             slotsRt.offsetMax = Vector2.zero;
             BuildSlotsRow(slotsOverlay.transform, ui, ai, false);
             BuildSlotsRow(slotsOverlay.transform, ui, human, true);
 
             // =========================================================================
-            // ZONE 2 & 3: Top Enemy Hand & Bottom Player Hand over Painted Walnut Trays
-            // =========================================================================
-            BuildHandDock(screenRoot.transform, ui, false, null);
-            BuildHandDock(screenRoot.transform, ui, true, null);
+            // Dedicated SafeArea HUD layer (full-bleed on PC 16:9, automatically avoids camera notch & gesture bar on Mobile 20:9!)
+            Transform hudRoot = useMarbleUI ? SafeAreaFitter.CreateContainer(screenRoot.transform, "BattleSafeAreaHUD") : screenRoot.transform;
 
             // =========================================================================
-            // ZONE 4: LEFT WING SOCKETS (Anchored cleanly onto 2K painted sockets)
+            // ZONE 2 & 3: Top Enemy Hand & Bottom Player Hand
             // =========================================================================
-            BuildCommanderCitadel(screenRoot.transform, ui, false, null);
-            BuildCommanderCitadel(screenRoot.transform, ui, true, null);
+            BuildHandDock(hudRoot, ui, false, null);
+            BuildHandDock(hudRoot, ui, true, null);
 
-            // 4.1 Painted Scroll Icon Button -> Toggles Battle Chronicle Drawer
-            var chronicleBtnObj = CreateAnchoredBox(screenRoot.transform, "LeftChronicleIconBtn", new Color(1f, 1f, 1f, 0f),
-                new Vector2(0.0155f, 0.7236f), new Vector2(0.1058f, 0.7667f), true);
+            // =========================================================================
+            // ZONE 4: LEFT WING (Commander Citadels, Utility Seals & Card Inspector)
+            // =========================================================================
+            BuildCommanderCitadel(hudRoot, ui, false, null);
+            BuildCommanderCitadel(hudRoot, ui, true, null);
+
+            // 4.1 Chronicle Log Octagonal Marble Seal (larger & bold!)
+            var chronicleBtnObj = CreateAnchoredBox(hudRoot, "LeftChronicleIconBtn", new Color(1f, 1f, 1f, 0f),
+                useMarbleUI ? new Vector2(0.010f, 0.726f) : new Vector2(0.0155f, 0.7236f),
+                useMarbleUI ? new Vector2(0.068f, 0.788f) : new Vector2(0.1058f, 0.7667f), true);
+            if (useMarbleUI) MarbleUITheme.ApplySprite(chronicleBtnObj.GetComponent<Image>(), MarbleUITheme.SealChronicle, true);
             var chronicleBtn = chronicleBtnObj.AddComponent<Button>();
             chronicleBtn.targetGraphic = chronicleBtnObj.GetComponent<Image>();
             chronicleBtn.onClick.AddListener(() => { ui.ToggleCombatLogDrawer(); });
 
-            // 4.2 Painted Gear Icon Button -> Opens In-Battle Quick Settings Modal
-            var gearBtnObj = CreateAnchoredBox(screenRoot.transform, "LeftMenuGearIconBtn", new Color(1f, 0.88f, 0.52f, 0.004f),
-                new Vector2(0.1162f, 0.7236f), new Vector2(0.2064f, 0.7667f), true);
+            // 4.2 Settings Octagonal Marble Seal (larger & bold!)
+            var gearBtnObj = CreateAnchoredBox(hudRoot, "LeftMenuGearIconBtn", new Color(1f, 0.88f, 0.52f, 0.004f),
+                useMarbleUI ? new Vector2(0.074f, 0.726f) : new Vector2(0.1162f, 0.7236f),
+                useMarbleUI ? new Vector2(0.132f, 0.788f) : new Vector2(0.2064f, 0.7667f), true);
+            if (useMarbleUI) MarbleUITheme.ApplySprite(gearBtnObj.GetComponent<Image>(), MarbleUITheme.SealSettings, true);
             var gearBtn = gearBtnObj.AddComponent<Button>();
             gearBtn.targetGraphic = gearBtnObj.GetComponent<Image>();
             var gearColors = gearBtn.colors;
-            gearColors.normalColor = new Color(1f, 1f, 1f, 0.004f);
-            gearColors.highlightedColor = new Color(1f, 0.86f, 0.46f, 0.22f);
-            gearColors.pressedColor = new Color(0.95f, 0.72f, 0.30f, 0.36f);
+            gearColors.normalColor = useMarbleUI ? Color.white : new Color(1f, 1f, 1f, 0.004f);
+            gearColors.highlightedColor = useMarbleUI ? new Color(1f, 0.96f, 0.86f, 1f) : new Color(1f, 0.86f, 0.46f, 0.22f);
+            gearColors.pressedColor = useMarbleUI ? new Color(0.82f, 0.84f, 0.90f, 1f) : new Color(0.95f, 0.72f, 0.30f, 0.36f);
             gearColors.selectedColor = gearColors.normalColor;
             gearBtn.colors = gearColors;
             AttachUiHoverSfx(gearBtnObj);
@@ -1153,14 +1163,23 @@ namespace MonsterCardGame.UI
                 ui.ToggleBattleSettingsModal();
             });
 
-            // 4.3 MASSIVE Central Card Inspector Chamber (scaled 2K brass recess X:0.0114..0.2107, Y:0.2375..0.6958)
-            var detailsPanel = CreateAnchoredBox(screenRoot.transform, "CardDetailsInspectorPanel", new Color(0f, 0f, 0f, 0f),
-                new Vector2(0.0114f, 0.2375f), new Vector2(0.2107f, 0.6958f), false);
+            // 4.3 Left Card & Covenant Inspector (fills gap cleanly between Player & Enemy HUDs!)
+            bool isMobInsp = UILayoutProfile.Current.covenantInspectorOnLeft;
+            Vector2 inspMin = isMobInsp ? new Vector2(0.010f, 0.175f) : new Vector2(0.008f, 0.214f);
+            Vector2 inspMax = isMobInsp ? new Vector2(0.250f, 0.765f) : new Vector2(0.232f, 0.720f);
+            var detailsPanel = CreateAnchoredBox(hudRoot, "CardDetailsInspectorPanel", new Color(0f, 0f, 0f, 0f),
+                inspMin, inspMax, false);
+            if (useMarbleUI)
+            {
+                MarbleUITheme.ApplySprite(detailsPanel.GetComponent<Image>(),
+                    isMobInsp ? MarbleUITheme.MobLeftCondPanel : MarbleUITheme.PcInspectorPanel, false);
+            }
             ui.cardDetailsPanel = detailsPanel;
 
-            // Header bar (Top 14%: Card Name + Sapphire Cost Circle)
-            var detailHeaderBar = CreateAnchoredBox(detailsPanel.transform, "DetailHeaderBar", new Color(0.07f, 0.09f, 0.13f, 0.72f),
-                new Vector2(0.02f, 0.85f), new Vector2(0.98f, 0.98f), false);
+            // Header bar (Transparent over Marble slab — zero procedural box!)
+            var detailHeaderBar = CreateAnchoredBox(detailsPanel.transform, "DetailHeaderBar",
+                useMarbleUI ? Color.clear : new Color(0.07f, 0.09f, 0.13f, 0.72f),
+                new Vector2(0.06f, 0.83f), new Vector2(0.94f, 0.95f), false);
 
             var nameObj = new GameObject("DetailName");
             nameObj.transform.SetParent(detailHeaderBar.transform, false);
@@ -1182,8 +1201,11 @@ namespace MonsterCardGame.UI
             AddTextShadow(ui.detailNameText);
 
             var costHolder = CreateAnchoredBox(detailHeaderBar.transform, "FullCostCircle", new Color(0.14f, 0.36f, 0.68f, 1f),
-                new Vector2(0.84f, 0.10f), new Vector2(0.97f, 0.90f), false);
-            costHolder.GetComponent<Image>().sprite = GetCircleSprite();
+                new Vector2(0.82f, 0.05f), new Vector2(0.98f, 0.95f), false);
+            if (!MarbleUITheme.ApplySprite(costHolder.GetComponent<Image>(), MarbleUITheme.BadgeMana, true))
+            {
+                costHolder.GetComponent<Image>().sprite = GetCircleSprite();
+            }
             var costTxtObj = new GameObject("MedallionText");
             costTxtObj.transform.SetParent(costHolder.transform, false);
             var costTxtRt = costTxtObj.AddComponent<RectTransform>();
@@ -1203,8 +1225,9 @@ namespace MonsterCardGame.UI
             // Art window removed per clean text-first inspector layout (full width for stats, cost & skills!)
             ui.detailCardArt = null;
 
-            var metaBar = CreateAnchoredBox(detailsPanel.transform, "MetaBar", new Color(0.08f, 0.10f, 0.15f, 0.84f),
-                new Vector2(0.02f, 0.75f), new Vector2(0.98f, 0.83f), false);
+            var metaBar = CreateAnchoredBox(detailsPanel.transform, "MetaBar",
+                useMarbleUI ? Color.clear : new Color(0.08f, 0.10f, 0.15f, 0.84f),
+                new Vector2(0.06f, 0.74f), new Vector2(0.94f, 0.82f), false);
             var metaTxtObj = new GameObject("DetailMeta");
             metaTxtObj.transform.SetParent(metaBar.transform, false);
             var metaRt = metaTxtObj.AddComponent<RectTransform>();
@@ -1225,7 +1248,8 @@ namespace MonsterCardGame.UI
             AddTextShadow(ui.detailMetaText);
 
             var atkBadge = CreateAnchoredBox(detailsPanel.transform, "FullAtkBadge", new Color(0.40f, 0.12f, 0.14f, 0.94f),
-                new Vector2(0.02f, 0.63f), new Vector2(0.49f, 0.73f), false);
+                new Vector2(0.08f, 0.61f), new Vector2(0.48f, 0.73f), false);
+            if (useMarbleUI) MarbleUITheme.ApplySprite(atkBadge.GetComponent<Image>(), MarbleUITheme.BadgeAtk, true);
             var atkTxtObj = new GameObject("AtkText");
             atkTxtObj.transform.SetParent(atkBadge.transform, false);
             var atkRt = atkTxtObj.AddComponent<RectTransform>();
@@ -1237,7 +1261,8 @@ namespace MonsterCardGame.UI
             AddTextShadow(ui.detailAtkText);
 
             var defBadge = CreateAnchoredBox(detailsPanel.transform, "FullDefBadge", new Color(0.12f, 0.34f, 0.19f, 0.94f),
-                new Vector2(0.51f, 0.63f), new Vector2(0.98f, 0.73f), false);
+                new Vector2(0.52f, 0.61f), new Vector2(0.92f, 0.73f), false);
+            if (useMarbleUI) MarbleUITheme.ApplySprite(defBadge.GetComponent<Image>(), MarbleUITheme.BadgeDef, true);
             var defTxtObj = new GameObject("DefText");
             defTxtObj.transform.SetParent(defBadge.transform, false);
             var defRt = defTxtObj.AddComponent<RectTransform>();
@@ -1248,8 +1273,9 @@ namespace MonsterCardGame.UI
             ui.detailDefText.resizeTextForBestFit = true; ui.detailDefText.resizeTextMinSize = 12; ui.detailDefText.resizeTextMaxSize = 18;
             AddTextShadow(ui.detailDefText);
 
-            var statusBadge = CreateAnchoredBox(detailsPanel.transform, "DetailStatusBadge", new Color(0.07f, 0.10f, 0.14f, 0.90f),
-                new Vector2(0.02f, 0.53f), new Vector2(0.98f, 0.61f), false);
+            var statusBadge = CreateAnchoredBox(detailsPanel.transform, "DetailStatusBadge",
+                useMarbleUI ? Color.clear : new Color(0.07f, 0.10f, 0.14f, 0.90f),
+                new Vector2(0.06f, 0.52f), new Vector2(0.94f, 0.60f), false);
             var stTxtObj = new GameObject("DetailStatus");
             stTxtObj.transform.SetParent(statusBadge.transform, false);
             var stRt = stTxtObj.AddComponent<RectTransform>();
@@ -1261,9 +1287,10 @@ namespace MonsterCardGame.UI
             ui.detailStatusText.resizeTextForBestFit = true; ui.detailStatusText.resizeTextMinSize = 10; ui.detailStatusText.resizeTextMaxSize = 14;
             ui.detailStatsText = ui.detailStatusText;
 
-            // Lower Half (Y: 0.02..0.51): Spacious full-width Card Skills & Effects Box
-            var descBox = CreateAnchoredBox(detailsPanel.transform, "DescBox", new Color(0.03f, 0.04f, 0.06f, 0.65f),
-                new Vector2(0.02f, 0.02f), new Vector2(0.98f, 0.51f), false);
+            // Lower Half (Y: 0.05..0.50): Clean dark marble skills chamber (no boxy overlay!)
+            var descBox = CreateAnchoredBox(detailsPanel.transform, "DescBox",
+                useMarbleUI ? Color.clear : new Color(0.03f, 0.04f, 0.06f, 0.65f),
+                new Vector2(0.06f, 0.05f), new Vector2(0.94f, 0.50f), false);
             var descObj = new GameObject("DetailDesc");
             descObj.transform.SetParent(descBox.transform, false);
             var descRt = descObj.AddComponent<RectTransform>();
@@ -1285,15 +1312,15 @@ namespace MonsterCardGame.UI
             ui.detailDescText.lineSpacing = 1.15f;
             AddTextShadow(ui.detailDescText);
 
-            // 4.4 Hidden-by-default Battle Chronicle Popup Drawer (opened via Scroll Icon Button)
-            BuildScrollableCombatLog(screenRoot.transform, ui, 0f, 440f);
+            // 4.4 Hidden-by-default Battle Chronicle Popup Drawer
+            BuildScrollableCombatLog(hudRoot, ui, 0f, 440f);
 
             // =========================================================================
-            // ZONE 5: RIGHT WING SOCKETS (Exact 2K layout coordinates)
+            // ZONE 5: RIGHT WING (Marble Banners, Spirits, Covenants, Environment, End Turn & Draw)
             // =========================================================================
-            // Top-Right Crimson Ribbon -> Symmetrical "ENEMY SPIRIT & COVENANT" title (replaces legacy top nav buttons)
-            var turnBadgePanel = CreateAnchoredBox(screenRoot.transform, "TopTurnBar", Color.clear,
-                new Vector2(0.7862f, 0.9625f), new Vector2(0.9919f, 0.9875f), false);
+            var turnBadgePanel = CreateAnchoredBox(hudRoot, "TopTurnBar", Color.clear,
+                new Vector2(0.772f, 0.950f), new Vector2(0.992f, 0.990f), false);
+            if (useMarbleUI) MarbleUITheme.ApplySprite(turnBadgePanel.GetComponent<Image>(), MarbleUITheme.RoundBanner, false);
             var erRibTxtObj = new GameObject("EnemyRightRibbonText");
             erRibTxtObj.transform.SetParent(turnBadgePanel.transform, false);
             var erRibRt = erRibTxtObj.AddComponent<RectTransform>();
@@ -1314,8 +1341,9 @@ namespace MonsterCardGame.UI
             ui.turnInfoText.gameObject.SetActive(false);
 
             // Lower-Right Steel-Blue Ribbon Title ("PLAYER SPIRIT & COVENANT")
-            var playerRightRibbon = CreateAnchoredBox(screenRoot.transform, "PlayerRightSpiritRibbon", Color.clear,
-                new Vector2(0.7862f, 0.4194f), new Vector2(0.9919f, 0.4444f), false);
+            var playerRightRibbon = CreateAnchoredBox(hudRoot, "PlayerRightSpiritRibbon", Color.clear,
+                new Vector2(0.772f, 0.408f), new Vector2(0.992f, 0.448f), false);
+            if (useMarbleUI) MarbleUITheme.ApplySprite(playerRightRibbon.GetComponent<Image>(), MarbleUITheme.RoundBanner, false);
             var prRibTxtObj = new GameObject("PlayerRightRibbonText");
             prRibTxtObj.transform.SetParent(playerRightRibbon.transform, false);
             var prRibRt = prRibTxtObj.AddComponent<RectTransform>();
@@ -1334,20 +1362,20 @@ namespace MonsterCardGame.UI
             ui.endTurnButton = null;
             ui.quitButton = null;
 
-            // Row 1: Enemy Spirit Circle (left) + Enemy Dedicated Covenant Slot (right)
-            BuildSideLeaderSlot(screenRoot.transform, ui, false, 0f, 0f, 0f);
-            BuildSideCovenantSlot(screenRoot.transform, ui, false);
+            // Row 1: Enemy Spirit Circle + Enemy Covenant
+            BuildSideLeaderSlot(hudRoot, ui, false, 0f, 0f, 0f);
+            BuildSideCovenantSlot(hudRoot, ui, false);
 
-            // Row 2: Shared Environment Card Slot (centered inside painted brass diamond frame)
-            BuildSharedEnvironmentSlot(screenRoot.transform, ui, 0f, 0f, 0f, 0f);
+            // Row 2: Shared Environment Card Socket
+            BuildSharedEnvironmentSlot(hudRoot, ui, 0f, 0f, 0f, 0f);
 
-            // Row 3: Player Spirit Circle (left) + Player Dedicated Covenant Slot (right)
-            BuildSideLeaderSlot(screenRoot.transform, ui, true, 0f, 0f, 0f);
-            BuildSideCovenantSlot(screenRoot.transform, ui, true);
+            // Row 3: Player Spirit Circle + Player Covenant
+            BuildSideLeaderSlot(hudRoot, ui, true, 0f, 0f, 0f);
+            BuildSideCovenantSlot(hudRoot, ui, true);
 
-            // Row 4: Golden Hourglass End Turn (left) + Cyan Crystal Aether Draw (right)
-            BuildAstralHourglassMedallion(screenRoot.transform, ui);
-            BuildAetherDrawButton(screenRoot.transform, ui);
+            // Row 4: End Turn Marble Eclipse Dial + Sapphire Draw Card Pill Button
+            BuildAstralHourglassMedallion(hudRoot, ui);
+            BuildAetherDrawButton(hudRoot, ui);
 
             // 10.5 Top-Level Overlay for Card Flight Animations
             var flightLayerObj = new GameObject("CardFlightLayer");
@@ -1389,18 +1417,35 @@ namespace MonsterCardGame.UI
 
         private static void BuildAstralHourglassMedallion(Transform screenRoot, BattleUIManager ui)
         {
-            // Anchored directly over the 2K Golden Hourglass medallion (Right Wing Row 4 Left)
+            bool useMarble = MarbleUITheme.IsAvailable;
+            bool isMobile = UILayoutProfile.Current.isMobileLayout;
             var anchor = new GameObject("AstralHourglassMedallion");
             anchor.transform.SetParent(screenRoot, false);
             var anchorRect = anchor.AddComponent<RectTransform>();
-            anchorRect.anchorMin = new Vector2(0.8010f, 0.0389f);
-            anchorRect.anchorMax = new Vector2(0.8706f, 0.1694f);
+            if (useMarble && isMobile)
+            {
+                anchorRect.anchorMin = new Vector2(0.776f, 0.016f);
+                anchorRect.anchorMax = new Vector2(0.884f, 0.200f);
+            }
+            else if (useMarble)
+            {
+                anchorRect.anchorMin = new Vector2(0.774f, 0.012f);
+                anchorRect.anchorMax = new Vector2(0.882f, 0.198f);
+            }
+            else
+            {
+                anchorRect.anchorMin = new Vector2(0.8010f, 0.0389f);
+                anchorRect.anchorMax = new Vector2(0.8706f, 0.1694f);
+            }
             anchorRect.offsetMin = Vector2.zero;
             anchorRect.offsetMax = Vector2.zero;
 
             var hitImg = anchor.AddComponent<Image>();
-            hitImg.sprite = GetCircleSprite();
-            hitImg.color = new Color(1f, 1f, 1f, 0.004f); // Transparent so hand-painted golden hourglass shines!
+            if (!MarbleUITheme.ApplySprite(hitImg, MarbleUITheme.EndTurnDial, true))
+            {
+                hitImg.sprite = GetCircleSprite();
+                hitImg.color = new Color(1f, 1f, 1f, 0.004f);
+            }
             hitImg.raycastTarget = true;
 
             var scalePivotObj = new GameObject("MedallionScalePivot");
@@ -1437,13 +1482,18 @@ namespace MonsterCardGame.UI
             ringImg.color = new Color(1.0f, 0.86f, 0.42f, 0.40f);
             ringImg.raycastTarget = false;
 
-            // Crisp nameplate pill tucked cleanly underneath the 2K golden hourglass medallion
-            var plaque = CreateAnchoredBox(anchor.transform, "HourglassNameplate", new Color(0.05f, 0.06f, 0.10f, 0.90f),
-                new Vector2(-0.08f, -0.25f), new Vector2(1.08f, -0.02f), true);
+            // Nameplate centered cleanly inside the marble eclipse dial (zero procedural outer box when Marble UI is active!)
+            var plaque = CreateAnchoredBox(anchor.transform, "HourglassNameplate",
+                useMarble ? Color.clear : new Color(0.05f, 0.06f, 0.10f, 0.90f),
+                useMarble ? new Vector2(0.18f, 0.34f) : new Vector2(-0.08f, -0.25f),
+                useMarble ? new Vector2(0.82f, 0.66f) : new Vector2(1.08f, -0.02f), true);
             var plaqueImg = plaque.GetComponent<Image>();
-            var plaqueOut = plaque.AddComponent<Outline>();
-            plaqueOut.effectColor = new Color(0.86f, 0.68f, 0.28f, 0.92f);
-            plaqueOut.effectDistance = new Vector2(1.2f, 1.2f);
+            if (!useMarble)
+            {
+                var plaqueOut = plaque.AddComponent<Outline>();
+                plaqueOut.effectColor = new Color(0.86f, 0.68f, 0.28f, 0.92f);
+                plaqueOut.effectDistance = new Vector2(1.2f, 1.2f);
+            }
 
             var capObj = new GameObject("HourglassCaption");
             capObj.transform.SetParent(plaque.transform, false);
@@ -1484,22 +1534,31 @@ namespace MonsterCardGame.UI
 
         private static void BuildAetherDrawButton(Transform screenRoot, BattleUIManager ui)
         {
-            // Anchored directly over the 2K Glowing Cyan Crystal medallion (Right Wing Row 4 Right)
+            bool useMarble = MarbleUITheme.IsAvailable;
             var btnObj = CreateAnchoredBox(screenRoot, "AetherDrawButton", new Color(1f, 1f, 1f, 0.004f),
-                new Vector2(0.9075f, 0.0389f), new Vector2(0.9771f, 0.1694f), true);
-            btnObj.GetComponent<Image>().sprite = GetCircleSprite();
+                useMarble ? new Vector2(0.884f, 0.045f) : new Vector2(0.9075f, 0.0389f),
+                useMarble ? new Vector2(0.994f, 0.168f) : new Vector2(0.9771f, 0.1694f), true);
+            if (!MarbleUITheme.ApplySprite(btnObj.GetComponent<Image>(), MarbleUITheme.DrawCardButton, true))
+            {
+                btnObj.GetComponent<Image>().sprite = GetCircleSprite();
+            }
 
             var btn = btnObj.AddComponent<Button>();
             btn.targetGraphic = btnObj.GetComponent<Image>();
             btn.navigation = new Navigation { mode = Navigation.Mode.None };
             btn.onClick.AddListener(() => { GameManager.Instance?.OnPlayerAetherDrawClicked(); });
 
-            // Crisp pill label tucked cleanly underneath the glowing cyan crystal
-            var pill = CreateAnchoredBox(btnObj.transform, "AetherDrawLabelPill", new Color(0.05f, 0.10f, 0.16f, 0.90f),
-                new Vector2(-0.08f, -0.25f), new Vector2(1.08f, -0.02f), false);
-            var outline = pill.AddComponent<Outline>();
-            outline.effectColor = new Color(0.32f, 0.84f, 1.0f, 0.92f);
-            outline.effectDistance = new Vector2(1.2f, 1.2f);
+            // Label positioned cleanly inside the right marble dark chamber beside the sapphire card-spark sigil
+            var pill = CreateAnchoredBox(btnObj.transform, "AetherDrawLabelPill",
+                useMarble ? Color.clear : new Color(0.05f, 0.10f, 0.16f, 0.90f),
+                useMarble ? new Vector2(0.28f, 0.16f) : new Vector2(-0.08f, -0.25f),
+                useMarble ? new Vector2(0.94f, 0.84f) : new Vector2(1.08f, -0.02f), false);
+            if (!useMarble)
+            {
+                var outline = pill.AddComponent<Outline>();
+                outline.effectColor = new Color(0.32f, 0.84f, 1.0f, 0.92f);
+                outline.effectDistance = new Vector2(1.2f, 1.2f);
+            }
 
             var txtObj = new GameObject("AetherDrawText");
             txtObj.transform.SetParent(pill.transform, false);
@@ -1553,31 +1612,39 @@ namespace MonsterCardGame.UI
 
         private static void BuildScrollableCombatLog(Transform parent, BattleUIManager ui, float centerY, float height)
         {
-            // Popup Battle Chronicle Drawer triggered by the Left Scroll Icon button (exact 2K inspector bounds)
+            bool useMarble = MarbleUITheme.IsAvailable;
             var logPanel = CreateAnchoredBox(parent, "CombatLogPanel", new Color(0.05f, 0.06f, 0.09f, 0.96f),
-                new Vector2(0.0097f, 0.2347f), new Vector2(0.2123f, 0.6986f), true);
-            var logOut = logPanel.AddComponent<Outline>();
-            logOut.effectColor = new Color(0.72f, 0.56f, 0.28f, 0.92f);
-            logOut.effectDistance = new Vector2(1.8f, 1.8f);
+                new Vector2(0.0097f, 0.2347f), new Vector2(0.2123f, 0.7080f), true);
+            if (!MarbleUITheme.ApplySprite(logPanel.GetComponent<Image>(), MarbleUITheme.PcInspectorPanel, false))
+            {
+                var logOut = logPanel.AddComponent<Outline>();
+                logOut.effectColor = new Color(0.72f, 0.56f, 0.28f, 0.92f);
+                logOut.effectDistance = new Vector2(1.8f, 1.8f);
+            }
 
-            var logHeaderBar = CreateAnchoredBox(logPanel.transform, "LogHeaderBar", new Color(0.10f, 0.12f, 0.17f, 0.96f),
-                new Vector2(0.02f, 0.91f), new Vector2(0.98f, 0.985f), false);
+            var logHeaderBar = CreateAnchoredBox(logPanel.transform, "LogHeaderBar",
+                useMarble ? Color.clear : new Color(0.10f, 0.12f, 0.17f, 0.96f),
+                new Vector2(0.06f, 0.89f), new Vector2(0.94f, 0.965f), false);
             var lhTxtObj = new GameObject("LogHeader");
             lhTxtObj.transform.SetParent(logHeaderBar.transform, false);
             var lhRt = lhTxtObj.AddComponent<RectTransform>();
             lhRt.anchorMin = new Vector2(0.04f, 0f); lhRt.anchorMax = new Vector2(0.78f, 1f); lhRt.offsetMin = Vector2.zero; lhRt.offsetMax = Vector2.zero;
             var lhTxt = lhTxtObj.AddComponent<Text>();
-            lhTxt.font = GetFont(); lhTxt.fontStyle = FontStyle.Bold; lhTxt.text = "📜 BATTLE CHRONICLE";
-            lhTxt.fontSize = 13; lhTxt.color = new Color(0.92f, 0.88f, 0.72f); lhTxt.alignment = TextAnchor.MiddleLeft;
+            lhTxt.font = GetFont(); lhTxt.fontStyle = FontStyle.Bold; lhTxt.text = "CHRONICLE";
+            lhTxt.fontSize = 13; lhTxt.color = new Color(0.92f, 0.94f, 0.98f); lhTxt.alignment = TextAnchor.MiddleLeft;
             AddTextShadow(lhTxt);
 
             var closeBtnObj = CreateAnchoredBox(logHeaderBar.transform, "CloseLogBtn", new Color(0.45f, 0.14f, 0.16f, 0.95f),
-                new Vector2(0.82f, 0.12f), new Vector2(0.97f, 0.88f), true);
+                new Vector2(0.80f, 0.06f), new Vector2(0.98f, 0.94f), true);
+            bool hasCloseSeal = MarbleUITheme.ApplySprite(closeBtnObj.GetComponent<Image>(), MarbleUITheme.SealClose, true);
             var closeBtn = closeBtnObj.AddComponent<Button>();
             closeBtn.targetGraphic = closeBtnObj.GetComponent<Image>();
             closeBtn.onClick.AddListener(() => { ui.ToggleCombatLogDrawer(); });
-            var cTxt = CreateText(closeBtnObj.transform, "CloseTxt", "✕", 12, Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(28, 22));
-            cTxt.fontStyle = FontStyle.Bold;
+            if (!hasCloseSeal)
+            {
+                var cTxt = CreateText(closeBtnObj.transform, "CloseTxt", "✕", 12, Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(28, 22));
+                cTxt.fontStyle = FontStyle.Bold;
+            }
 
             // ScrollRect container spanning interior underneath header bar
             var scrollObj = new GameObject("LogScrollView");
@@ -1679,9 +1746,14 @@ namespace MonsterCardGame.UI
             string panelName = isPlayerSide ? "PlayerLeaderSlotPanel" : "EnemyLeaderSlotPanel";
             string cardBtnName = isPlayerSide ? "PlayerLeaderCardSlot" : "EnemyLeaderCardSlot";
 
-            // Exact 2K 1:1 circular Spirit Amulet socket coordinates from master_board_layout_2k.json
-            Vector2 aMin = isPlayerSide ? new Vector2(0.7910f, 0.2215f) : new Vector2(0.7910f, 0.7646f);
-            Vector2 aMax = isPlayerSide ? new Vector2(0.8805f, 0.3896f) : new Vector2(0.8805f, 0.9326f);
+            // Larger Spirit Amulet socket in Right Wing (fills empty gaps cleanly!)
+            bool useMarble = MarbleUITheme.IsAvailable;
+            Vector2 aMin = useMarble
+                ? (isPlayerSide ? new Vector2(0.774f, 0.206f) : new Vector2(0.774f, 0.742f))
+                : (isPlayerSide ? new Vector2(0.7910f, 0.2215f) : new Vector2(0.7910f, 0.7646f));
+            Vector2 aMax = useMarble
+                ? (isPlayerSide ? new Vector2(0.882f, 0.402f) : new Vector2(0.882f, 0.942f))
+                : (isPlayerSide ? new Vector2(0.8805f, 0.3896f) : new Vector2(0.8805f, 0.9326f));
 
             var panel = new GameObject(panelName);
             panel.transform.SetParent(parent, false);
@@ -1767,13 +1839,24 @@ namespace MonsterCardGame.UI
         private static void BuildSideCovenantSlot(Transform parent, BattleUIManager ui, bool isPlayerSide)
         {
             string panelName = isPlayerSide ? "PlayerCovenantSlotPanel" : "EnemyCovenantSlotPanel";
-            // Exact 2K 3:4 portrait Covenant/Binding card sockets (100% symmetrical Enemy & Player!)
-            Vector2 aMin = isPlayerSide ? new Vector2(0.9075f, 0.2097f) : new Vector2(0.9075f, 0.7528f);
-            Vector2 aMax = isPlayerSide ? new Vector2(0.9837f, 0.4014f) : new Vector2(0.9837f, 0.9444f);
+            bool useRunicStone = UILayoutProfile.Current.useRunicCovenantStone;
+
+            // PC: larger pc_active_covenant_frame (3:4) | Mobile: mob_covenant_runic_stone (1:1 compact octagon)
+            Vector2 aMin = useRunicStone
+                ? (isPlayerSide ? new Vector2(0.896f, 0.230f) : new Vector2(0.896f, 0.765f))
+                : (isPlayerSide ? new Vector2(0.886f, 0.202f) : new Vector2(0.886f, 0.738f));
+            Vector2 aMax = useRunicStone
+                ? (isPlayerSide ? new Vector2(0.990f, 0.385f) : new Vector2(0.990f, 0.920f))
+                : (isPlayerSide ? new Vector2(0.992f, 0.404f) : new Vector2(0.992f, 0.944f));
 
             var slotObj = CreateAnchoredBox(parent, panelName, new Color(1f, 1f, 1f, 0.004f), aMin, aMax, true);
+            var slotImg = slotObj.GetComponent<Image>();
+            if (useRunicStone)
+                MarbleUITheme.ApplySprite(slotImg, MarbleUITheme.MobCovenantStone, true);
+            else
+                MarbleUITheme.ApplySprite(slotImg, MarbleUITheme.PcCovenantFrame, false);
             var btn = slotObj.AddComponent<Button>();
-            btn.targetGraphic = slotObj.GetComponent<Image>();
+            btn.targetGraphic = slotImg;
 
             var artObj = new GameObject("CovenantCardArt");
             artObj.transform.SetParent(slotObj.transform, false);
@@ -1801,12 +1884,13 @@ namespace MonsterCardGame.UI
 
         private static void BuildSharedEnvironmentSlot(Transform parent, BattleUIManager ui, float centerX, float centerY, float width, float height)
         {
-            // Exact 2K centered 3:4 Shared Environment Card socket (Right Wing Row 2)
+            // Larger Shared Environment Card socket (Right Wing Center — fills gap cleanly!)
             var envAltar = new GameObject("SharedEnvSlotPanel");
             envAltar.transform.SetParent(parent, false);
             var envAltarRt = envAltar.AddComponent<RectTransform>();
-            envAltarRt.anchorMin = new Vector2(0.8442f, 0.4806f);
-            envAltarRt.anchorMax = new Vector2(0.9338f, 0.7056f);
+            bool useMarbleEnv = MarbleUITheme.IsAvailable;
+            envAltarRt.anchorMin = useMarbleEnv ? new Vector2(0.818f, 0.456f) : new Vector2(0.8442f, 0.4806f);
+            envAltarRt.anchorMax = useMarbleEnv ? new Vector2(0.948f, 0.728f) : new Vector2(0.9338f, 0.7056f);
             envAltarRt.offsetMin = Vector2.zero;
             envAltarRt.offsetMax = Vector2.zero;
             ui.envAltarPanel = envAltar;
@@ -1816,6 +1900,7 @@ namespace MonsterCardGame.UI
 
             var envCardObj = CreateAnchoredBox(envAltar.transform, "SharedEnvCardSlot", new Color(1f, 1f, 1f, 0.004f),
                 Vector2.zero, Vector2.one, true);
+            MarbleUITheme.ApplySprite(envCardObj.GetComponent<Image>(), MarbleUITheme.EnvCardSocket, false);
             var envSlotBtn = envCardObj.AddComponent<Button>();
             envSlotBtn.targetGraphic = envCardObj.GetComponent<Image>();
             ui.envSlotButton = envSlotBtn;
@@ -2208,11 +2293,24 @@ namespace MonsterCardGame.UI
         private static void BuildCommanderCitadel(Transform screenRoot, BattleUIManager ui, bool isPlayerSide, Sprite dockArtSprite)
         {
             string prefix = isPlayerSide ? "Player" : "Enemy";
+            bool useMarble = MarbleUITheme.IsAvailable;
+            bool isMobile = UILayoutProfile.Current.isMobileLayout;
 
-            // 1. Title Ribbon (Enemy: top crimson strip; Player: lower steel-blue strip — exact 2K bounds)
-            Vector2 titleMin = isPlayerSide ? new Vector2(0.0081f, 0.1861f) : new Vector2(0.0081f, 0.9625f);
-            Vector2 titleMax = isPlayerSide ? new Vector2(0.2138f, 0.2111f) : new Vector2(0.2138f, 0.9875f);
+            // 0. Full-Width Marble Commander HUD Backing Plate (NO commander portrait — fills full left corner!)
+            if (useMarble)
+            {
+                Vector2 plateMin = isPlayerSide ? new Vector2(0.008f, 0.010f) : new Vector2(0.008f, 0.794f);
+                Vector2 plateMax = isPlayerSide ? new Vector2(0.232f, 0.172f) : new Vector2(0.232f, 0.950f);
+                var plateObj = CreateAnchoredBox(screenRoot, $"{prefix}CommanderHudPlate", Color.white, plateMin, plateMax, false);
+                MarbleUITheme.ApplySprite(plateObj.GetComponent<Image>(),
+                    isMobile ? MarbleUITheme.MobCommanderHudPlate : MarbleUITheme.PcCommanderHudPlate, false);
+            }
+
+            // 1. Title Ribbon (Marble Round Banner — full left wing width!)
+            Vector2 titleMin = isPlayerSide ? new Vector2(0.008f, 0.174f) : new Vector2(0.008f, 0.952f);
+            Vector2 titleMax = isPlayerSide ? new Vector2(0.232f, 0.210f) : new Vector2(0.232f, 0.990f);
             var titleHolder = CreateAnchoredBox(screenRoot, $"{prefix}TitleRibbon", Color.clear, titleMin, titleMax, false);
+            if (useMarble) MarbleUITheme.ApplySprite(titleHolder.GetComponent<Image>(), MarbleUITheme.RoundBanner, false);
             var titleObj = new GameObject($"{prefix}LeaderTitle");
             titleObj.transform.SetParent(titleHolder.transform, false);
             var titleRt = titleObj.AddComponent<RectTransform>();
@@ -2229,50 +2327,68 @@ namespace MonsterCardGame.UI
             if (isPlayerSide) ui.playerTitleText = titleTxt;
             else ui.enemyTitleText = titleTxt;
 
-            // 2. Circular Masked Commander Portrait directly inside 2K Left Wing 1:1 circle
-            Vector2 portMin = isPlayerSide ? new Vector2(0.0103f, 0.0250f) : new Vector2(0.0103f, 0.8000f);
-            Vector2 portMax = isPlayerSide ? new Vector2(0.0858f, 0.1667f) : new Vector2(0.0858f, 0.9417f);
-            var portraitMaskObj = CreateAnchoredBox(screenRoot, $"{prefix}PortraitMask", Color.white, portMin, portMax, false);
-            var maskImg = portraitMaskObj.GetComponent<Image>();
-            maskImg.sprite = GetCircleSprite();
-            var mask = portraitMaskObj.AddComponent<Mask>();
-            mask.showMaskGraphic = false;
-
-            var avatarObj = new GameObject($"{prefix}AvatarImage");
-            avatarObj.transform.SetParent(portraitMaskObj.transform, false);
-            var rectAv = avatarObj.AddComponent<RectTransform>();
-            rectAv.anchorMin = Vector2.zero; rectAv.anchorMax = Vector2.one; rectAv.offsetMin = Vector2.zero; rectAv.offsetMax = Vector2.zero;
-            var avImg = avatarObj.AddComponent<Image>();
-            avImg.preserveAspect = false;
-            avImg.raycastTarget = false;
-
-            Sprite avSprite = isPlayerSide ? MonsterArtLoader.GetPlayerAvatarSprite() : MonsterArtLoader.GetEnemyAvatarSprite();
-            if (avSprite != null)
+            // 2. Commander Portrait (hidden in Marble PC/Mobile layout per clean no-portrait design!)
+            if (!useMarble)
             {
-                avImg.sprite = avSprite;
-                avImg.color = Color.white;
+                Vector2 portMin = isPlayerSide ? new Vector2(0.0103f, 0.0250f) : new Vector2(0.0103f, 0.8000f);
+                Vector2 portMax = isPlayerSide ? new Vector2(0.0858f, 0.1667f) : new Vector2(0.0858f, 0.9417f);
+                var portraitMaskObj = CreateAnchoredBox(screenRoot, $"{prefix}PortraitMask", Color.white, portMin, portMax, false);
+                var maskImg = portraitMaskObj.GetComponent<Image>();
+                maskImg.sprite = GetCircleSprite();
+                var mask = portraitMaskObj.AddComponent<Mask>();
+                mask.showMaskGraphic = false;
+
+                var avatarObj = new GameObject($"{prefix}AvatarImage");
+                avatarObj.transform.SetParent(portraitMaskObj.transform, false);
+                var rectAv = avatarObj.AddComponent<RectTransform>();
+                rectAv.anchorMin = Vector2.zero; rectAv.anchorMax = Vector2.one; rectAv.offsetMin = Vector2.zero; rectAv.offsetMax = Vector2.zero;
+                var avImg = avatarObj.AddComponent<Image>();
+                avImg.preserveAspect = false;
+                avImg.raycastTarget = false;
+
+                Sprite avSprite = isPlayerSide ? MonsterArtLoader.GetPlayerAvatarSprite() : MonsterArtLoader.GetEnemyAvatarSprite();
+                if (avSprite != null)
+                {
+                    avImg.sprite = avSprite;
+                    avImg.color = Color.white;
+                }
+                else
+                {
+                    avImg.color = isPlayerSide ? new Color(0.18f, 0.36f, 0.62f, 1f) : new Color(0.56f, 0.18f, 0.22f, 1f);
+                }
+                if (isPlayerSide) ui.playerAvatarImage = avImg;
+                else ui.enemyAvatarImage = avImg;
             }
             else
             {
-                avImg.color = isPlayerSide ? new Color(0.18f, 0.36f, 0.62f, 1f) : new Color(0.56f, 0.18f, 0.22f, 1f);
+                if (isPlayerSide) ui.playerAvatarImage = null;
+                else ui.enemyAvatarImage = null;
             }
-            if (isPlayerSide) ui.playerAvatarImage = avImg;
-            else ui.enemyAvatarImage = avImg;
 
-            // 3. Upper Recessed HP Bar Track (exact 2K upper dark recess)
-            Vector2 hpMin = isPlayerSide ? new Vector2(0.0939f, 0.1097f) : new Vector2(0.0939f, 0.8847f);
-            Vector2 hpMax = isPlayerSide ? new Vector2(0.2115f, 0.1583f) : new Vector2(0.2115f, 0.9333f);
+            // 3. Full-Width Marble Vitality HP Bar + Luminous Emerald Green (Player) / Crimson Red (Enemy) Fill
+            Vector2 hpMin = useMarble
+                ? (isPlayerSide ? new Vector2(0.020f, 0.106f) : new Vector2(0.020f, 0.890f))
+                : (isPlayerSide ? new Vector2(0.0939f, 0.1097f) : new Vector2(0.0939f, 0.8847f));
+            Vector2 hpMax = useMarble
+                ? (isPlayerSide ? new Vector2(0.220f, 0.158f) : new Vector2(0.220f, 0.942f))
+                : (isPlayerSide ? new Vector2(0.2150f, 0.1583f) : new Vector2(0.2150f, 0.9333f));
             var hpBarObj = CreateAnchoredBox(screenRoot, $"{prefix}HpBar", new Color(0.04f, 0.05f, 0.07f, 0.72f), hpMin, hpMax, false);
+            if (useMarble) MarbleUITheme.ApplySprite(hpBarObj.GetComponent<Image>(), MarbleUITheme.HpBarFrame, false);
             var fillArea = new GameObject("Fill Area");
             fillArea.transform.SetParent(hpBarObj.transform, false);
             var faRt = fillArea.AddComponent<RectTransform>();
-            faRt.anchorMin = Vector2.zero; faRt.anchorMax = Vector2.one; faRt.offsetMin = new Vector2(2, 2); faRt.offsetMax = new Vector2(-2, -2);
+            faRt.anchorMin = Vector2.zero; faRt.anchorMax = Vector2.one;
+            faRt.offsetMin = useMarble ? new Vector2(6, 4) : new Vector2(2, 2);
+            faRt.offsetMax = useMarble ? new Vector2(-6, -4) : new Vector2(-2, -2);
             var fillObj = new GameObject("Fill");
             fillObj.transform.SetParent(fillArea.transform, false);
             var fRt = fillObj.AddComponent<RectTransform>();
             fRt.anchorMin = Vector2.zero; fRt.anchorMax = Vector2.one; fRt.offsetMin = Vector2.zero; fRt.offsetMax = Vector2.zero;
             var fImg = fillObj.AddComponent<Image>();
-            fImg.color = isPlayerSide ? new Color(0.16f, 0.72f, 0.34f, 0.96f) : new Color(0.82f, 0.18f, 0.24f, 0.96f);
+            if (!MarbleUITheme.ApplyFilledBar(fImg, isPlayerSide ? MarbleUITheme.HpFillPlayer : MarbleUITheme.HpFillEnemy))
+            {
+                fImg.color = isPlayerSide ? new Color(0.16f, 0.72f, 0.34f, 0.96f) : new Color(0.82f, 0.18f, 0.24f, 0.96f);
+            }
             fImg.raycastTarget = false;
             var hpSlider = hpBarObj.AddComponent<Slider>();
             hpSlider.fillRect = fRt;
@@ -2295,14 +2411,34 @@ namespace MonsterCardGame.UI
             if (isPlayerSide) { ui.playerHpSlider = hpSlider; ui.playerHpText = hpTxt; }
             else { ui.enemyHpSlider = hpSlider; ui.enemyHpText = hpTxt; }
 
-            // 4. Lower Split Twin Chambers: Left = Sapphire MANA, Right = Golden AETHER (large clear numbers, zero deck/∞ clutter)
-            Vector2 manaMin = isPlayerSide ? new Vector2(0.0939f, 0.0319f) : new Vector2(0.0939f, 0.8069f);
-            Vector2 manaMax = isPlayerSide ? new Vector2(0.1505f, 0.0931f) : new Vector2(0.1505f, 0.8681f);
+            // 4. Expanded Twin Chambers across full left wing width: Left = Sapphire MANA, Right = Golden AETHER
+            Vector2 manaMin = useMarble
+                ? (isPlayerSide ? new Vector2(0.020f, 0.022f) : new Vector2(0.020f, 0.806f))
+                : (isPlayerSide ? new Vector2(0.0939f, 0.0319f) : new Vector2(0.0939f, 0.8069f));
+            Vector2 manaMax = useMarble
+                ? (isPlayerSide ? new Vector2(0.118f, 0.098f) : new Vector2(0.118f, 0.882f))
+                : (isPlayerSide ? new Vector2(0.1505f, 0.0931f) : new Vector2(0.1505f, 0.8681f));
             var manaBox = CreateAnchoredBox(screenRoot, $"{prefix}ManaChamber", Color.clear, manaMin, manaMax, false);
+            if (useMarble)
+            {
+                var manaGemObj = CreateAnchoredBox(manaBox.transform, $"{prefix}ManaGemIcon", Color.white,
+                    new Vector2(0.02f, 0.04f), new Vector2(0.44f, 0.96f), false);
+                MarbleUITheme.ApplySprite(manaGemObj.GetComponent<Image>(), MarbleUITheme.BadgeMana, true);
+            }
 
-            Vector2 aetherMin = isPlayerSide ? new Vector2(0.1550f, 0.0319f) : new Vector2(0.1550f, 0.8069f);
-            Vector2 aetherMax = isPlayerSide ? new Vector2(0.2115f, 0.0931f) : new Vector2(0.2115f, 0.8681f);
+            Vector2 aetherMin = useMarble
+                ? (isPlayerSide ? new Vector2(0.122f, 0.022f) : new Vector2(0.122f, 0.806f))
+                : (isPlayerSide ? new Vector2(0.1550f, 0.0319f) : new Vector2(0.1550f, 0.8069f));
+            Vector2 aetherMax = useMarble
+                ? (isPlayerSide ? new Vector2(0.220f, 0.098f) : new Vector2(0.220f, 0.882f))
+                : (isPlayerSide ? new Vector2(0.2115f, 0.0931f) : new Vector2(0.2115f, 0.8681f));
             var aetherBox = CreateAnchoredBox(screenRoot, $"{prefix}AetherChamber", Color.clear, aetherMin, aetherMax, false);
+            if (useMarble)
+            {
+                var aetherGemObj = CreateAnchoredBox(aetherBox.transform, $"{prefix}AetherGemIcon", Color.white,
+                    new Vector2(0.02f, 0.05f), new Vector2(0.42f, 0.95f), false);
+                MarbleUITheme.ApplySprite(aetherGemObj.GetComponent<Image>(), MarbleUITheme.BadgeAether, true);
+            }
             var aetherRect = aetherBox.GetComponent<RectTransform>();
 
             // Bottom Left Deck & Right Sacrifice Graveyard will hold the true deck origin & burn altar; keep Left Wing DeckOrigin unused
@@ -2381,9 +2517,10 @@ namespace MonsterCardGame.UI
         {
             if (isPlayerSide)
             {
-                // 1. Slimmer Left Astral Draw Portal Dock (92px @ 2K — cards materialize from here!)
+                // 1. Larger Marble Deck Pedestal Plinth (where cards materialize from!)
                 var deckDock = CreateAnchoredBox(parent, "PlayerDrawDeckDock", new Color(0f, 0f, 0f, 0f),
-                    new Vector2(0.2312f, 0.0174f), new Vector2(0.2672f, 0.1667f), false);
+                    new Vector2(0.236f, 0.010f), new Vector2(0.300f, 0.184f), false);
+                MarbleUITheme.ApplySprite(deckDock.GetComponent<Image>(), MarbleUITheme.DeckPedestal, true);
                 var deckOrigin = new GameObject("PlayerDeckOrigin");
                 deckOrigin.transform.SetParent(deckDock.transform, false);
                 var deckOriginRt = deckOrigin.AddComponent<RectTransform>();
@@ -2414,9 +2551,15 @@ namespace MonsterCardGame.UI
                 AddTextShadow(dlTxt);
                 ui.playerDeckCountText = dlTxt;
 
-                // 2. Wider Center Player Hand Tray (large, crisp readable cards on both Mobile & PC!)
+                // 2. Wider Center Player Hand Tray with Marble Hand Dock Rail along bottom edge
                 var dock = CreateAnchoredBox(parent, "HandPanel", Color.clear,
-                    new Vector2(0.2695f, 0.0146f), new Vector2(0.7305f, 0.1694f), false);
+                    new Vector2(0.302f, 0.008f), new Vector2(0.698f, 0.184f), false);
+                if (MarbleUITheme.IsAvailable)
+                {
+                    var railObj = CreateAnchoredBox(dock.transform, "MarbleHandDockRail", Color.white,
+                        new Vector2(0f, 0f), new Vector2(1f, 0.28f), false);
+                    MarbleUITheme.ApplySprite(railObj.GetComponent<Image>(), MarbleUITheme.HandDockRail, false);
+                }
 
                 var cardsContainer = new GameObject("CardsContainer");
                 cardsContainer.transform.SetParent(dock.transform, false);
@@ -2425,8 +2568,8 @@ namespace MonsterCardGame.UI
                 rectCC.anchorMax = new Vector2(0.5f, 0.5f);
                 rectCC.pivot = new Vector2(0.5f, 0.5f);
                 rectCC.sizeDelta = new Vector2(1060f, 184f);
-                rectCC.anchoredPosition = new Vector2(0f, 3f);
-                rectCC.localScale = Vector3.one * 0.98f;
+                rectCC.anchoredPosition = new Vector2(0f, 6f);
+                rectCC.localScale = Vector3.one * (MarbleUITheme.IsAvailable ? 1.05f : 0.98f);
 
                 var layout = cardsContainer.AddComponent<HorizontalLayoutGroup>();
                 layout.padding = new RectOffset(4, 4, 0, 0);
@@ -2438,10 +2581,11 @@ namespace MonsterCardGame.UI
                 layout.childForceExpandHeight = false;
                 ui.playerHandContainer = cardsContainer.transform;
 
-                // 3. Slimmer Right Sacrifice Graveyard Altar Drop Zone (92px @ 2K — drag card here on Mobile or PC to burn!)
+                // 3. Larger Marble Sacrifice / Card Burn Altar (drag card here on PC or Mobile to burn!)
                 var graveDock = CreateAnchoredBox(parent, "PlayerSacrificeGraveyardDropZone", new Color(1f, 0.44f, 0.12f, 0f),
-                    new Vector2(0.7328f, 0.0174f), new Vector2(0.7687f, 0.1667f), true);
+                    new Vector2(0.700f, 0.010f), new Vector2(0.772f, 0.184f), true);
                 var graveImg = graveDock.GetComponent<Image>();
+                MarbleUITheme.ApplySprite(graveImg, MarbleUITheme.SacrificeBurnAltar, true);
                 var graveOut = graveDock.AddComponent<Outline>();
                 graveOut.effectColor = new Color(0.55f, 0.40f, 0.22f, 0f);
                 graveOut.effectDistance = new Vector2(2f, 2f);
@@ -2915,7 +3059,8 @@ namespace MonsterCardGame.UI
 
         public static Sprite GetSummoningCircleSprite()
         {
-            return LoadStreamingOrResourceSprite(ref _summoningCircleSprite, "summoning_circle.png", "summoning_circle", -0.5f)
+            return MarbleUITheme.GetSprite(MarbleUITheme.SummonFloorRing)
+                   ?? LoadStreamingOrResourceSprite(ref _summoningCircleSprite, "summoning_circle.png", "summoning_circle", -0.5f)
                    ?? GetCircleSprite();
         }
 

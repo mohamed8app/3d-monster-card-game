@@ -1939,140 +1939,169 @@ namespace MonsterCardGame.UI
 
         private void BuildDebuffModal(Transform root)
         {
-            debuffModalRoot = GameBootstrapper.CreatePanel(
-                root, "SimulatorDebuffModalBackdrop",
-                new Color(0f, 0f, 0f, 0.72f),
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            // Sleek Right-Side Docked Vertical Drawer (NO arena-covering backdrop! Stays open while testing)
+            debuffModalRoot = GameBootstrapper.CreateOrnatePanel(
+                root, "SimulatorStatusRightDrawer",
+                new Color(0.05f, 0.07f, 0.12f, 0.94f),
+                new Vector2(1f, 0.02f), new Vector2(1f, 0.84f),
+                new Vector2(-118f, 0f), new Vector2(228f, 0f));
+            var drawerRt = debuffModalRoot.GetComponent<RectTransform>();
+            drawerRt.pivot = new Vector2(0.5f, 0.5f);
+            drawerRt.anchoredPosition = new Vector2(-118f, 0f);
+            drawerRt.sizeDelta = new Vector2(228f, 0f);
+            var outl = debuffModalRoot.AddComponent<Outline>();
+            outl.effectColor = new Color(0.82f, 0.36f, 0.54f, 0.90f);
+            outl.effectDistance = new Vector2(1.5f, 1.5f);
 
-            var card = GameBootstrapper.CreateOrnatePanel(
-                debuffModalRoot.transform, "DebuffModalCard",
-                new Color(0.06f, 0.08f, 0.14f, 0.99f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(820f, 560f));
-            var outl = card.AddComponent<Outline>();
-            outl.effectColor = new Color(0.92f, 0.36f, 0.58f, 0.95f);
-            outl.effectDistance = new Vector2(2f, 2f);
-
+            // Header + Close X
             var hdr = GameBootstrapper.CreateText(
-                card.transform, "DebuffHeader", "STATUS VFX TESTER — APPLY ANY EFFECT TO BOARD CARDS", 15,
-                new Color(0.96f, 0.88f, 0.62f), TextAnchor.MiddleCenter,
-                new Vector2(0f, 248f), new Vector2(780f, 28f));
+                debuffModalRoot.transform, "StatusDrawerHdr", "STATUS VFX", 12,
+                new Color(0.96f, 0.88f, 0.62f), TextAnchor.MiddleLeft,
+                Vector2.zero, Vector2.zero);
             hdr.fontStyle = FontStyle.Bold;
+            var hdrRt = hdr.rectTransform;
+            hdrRt.anchorMin = new Vector2(0.05f, 0.945f);
+            hdrRt.anchorMax = new Vector2(0.75f, 0.992f);
+            hdrRt.offsetMin = Vector2.zero; hdrRt.offsetMax = Vector2.zero;
 
-            // Side Selector (Default: ENEMY CARDS)
+            var closeBtn = GameBootstrapper.CreateBeveledButton(
+                debuffModalRoot.transform, "BtnDebuffClose", "✕",
+                new Color(0.46f, 0.14f, 0.18f, 0.98f), Color.white,
+                Vector2.zero, Vector2.zero, 11,
+                () => debuffModalRoot.SetActive(false));
+            var closeRt = closeBtn.GetComponent<RectTransform>();
+            closeRt.anchorMin = new Vector2(0.78f, 0.948f);
+            closeRt.anchorMax = new Vector2(0.96f, 0.990f);
+            closeRt.offsetMin = Vector2.zero; closeRt.offsetMax = Vector2.zero;
+
+            // Side Selector (ALLY / ENEMY)
             var bAlly = GameBootstrapper.CreateBeveledButton(
-                card.transform, "BtnDebuffSideAlly", "TARGET: MY CARDS (ALLY)",
+                debuffModalRoot.transform, "BtnDebuffSideAlly", "ALLY",
                 new Color(0.14f, 0.20f, 0.28f, 0.95f), Color.white,
-                new Vector2(-160f, 208f), new Vector2(260f, 30f), 11,
+                Vector2.zero, Vector2.zero, 10,
                 () => { debuffTargetPlayerSide = true; RefreshDebuffTargetButtons(); });
+            var bAllyRt = bAlly.GetComponent<RectTransform>();
+            bAllyRt.anchorMin = new Vector2(0.04f, 0.895f);
+            bAllyRt.anchorMax = new Vector2(0.49f, 0.940f);
+            bAllyRt.offsetMin = Vector2.zero; bAllyRt.offsetMax = Vector2.zero;
             debuffSideAllyImg = bAlly.GetComponent<Image>();
 
             var bEnemy = GameBootstrapper.CreateBeveledButton(
-                card.transform, "BtnDebuffSideEnemy", "TARGET: ENEMY CARDS (ALL)",
+                debuffModalRoot.transform, "BtnDebuffSideEnemy", "ENEMY",
                 new Color(0.68f, 0.18f, 0.20f, 1f), Color.white,
-                new Vector2(160f, 208f), new Vector2(260f, 30f), 11,
+                Vector2.zero, Vector2.zero, 10,
                 () => { debuffTargetPlayerSide = false; RefreshDebuffTargetButtons(); });
+            var bEnemyRt = bEnemy.GetComponent<RectTransform>();
+            bEnemyRt.anchorMin = new Vector2(0.51f, 0.895f);
+            bEnemyRt.anchorMax = new Vector2(0.96f, 0.940f);
+            bEnemyRt.offsetMin = Vector2.zero; bEnemyRt.offsetMax = Vector2.zero;
             debuffSideEnemyImg = bEnemy.GetComponent<Image>();
 
-            // Slot Selector (ALL, S1..S6)
-            string[] slotLabels = { "ALL", "S1", "S2", "S3", "S4", "S5", "S6" };
+            // Slot Selector (ALL, S1..S6) in one slim strip
+            string[] slotLabels = { "ALL", "1", "2", "3", "4", "5", "6" };
             for (int i = 0; i < 7; i++)
             {
                 int slotVal = i - 1;
                 var sb = GameBootstrapper.CreateBeveledButton(
-                    card.transform, $"BtnDebuffSlot_{i}", slotLabels[i],
+                    debuffModalRoot.transform, $"BtnDebuffSlot_{i}", slotLabels[i],
                     new Color(0.16f, 0.22f, 0.34f, 0.98f), Color.white,
-                    new Vector2(-216f + i * 72f, 168f), new Vector2(64f, 28f), 11,
+                    Vector2.zero, Vector2.zero, 9,
                     () => { debuffTargetSlot = slotVal; RefreshDebuffTargetButtons(); });
+                var sbRt = sb.GetComponent<RectTransform>();
+                float x0 = 0.04f + i * (0.92f / 7f);
+                float x1 = x0 + (0.92f / 7f) - 0.008f;
+                sbRt.anchorMin = new Vector2(x0, 0.850f);
+                sbRt.anchorMax = new Vector2(x1, 0.888f);
+                sbRt.offsetMin = Vector2.zero; sbRt.offsetMax = Vector2.zero;
                 debuffSlotBtnImages[i] = sb.GetComponent<Image>();
             }
 
-            // Full 24-button Status VFX Grid (4 columns x 6 rows)
+            // Compact 2-column vertical list of all Status VFX buttons (stays open so you see the arena live!)
             var statuses = new (string kind, string label, Color bg)[]
             {
-                ("burn",           "1. BURN (-6)",         new Color(0.76f, 0.24f, 0.08f, 0.98f)),
-                ("poison",         "2. POISON (-3)",       new Color(0.10f, 0.54f, 0.20f, 0.98f)),
-                ("bleed",          "3. BLEED (-5)",        new Color(0.66f, 0.10f, 0.18f, 0.98f)),
-                ("contagion",      "4. CONTAGION",         new Color(0.38f, 0.56f, 0.12f, 0.98f)),
+                ("burn",           "1. BURN",         new Color(0.76f, 0.24f, 0.08f, 0.98f)),
+                ("poison",         "2. POISON",       new Color(0.10f, 0.54f, 0.20f, 0.98f)),
+                ("bleed",          "3. BLEED",        new Color(0.66f, 0.10f, 0.18f, 0.98f)),
+                ("contagion",      "4. CONTAG",       new Color(0.38f, 0.56f, 0.12f, 0.98f)),
 
-                ("shifting_curse", "5. SHIFT CURSE",       new Color(0.42f, 0.14f, 0.38f, 0.98f)),
-                ("death_prophecy", "6. DEATH PROPHECY",    new Color(0.24f, 0.12f, 0.34f, 0.98f)),
-                ("shared_pain",    "7. SHARED PAIN",       new Color(0.58f, 0.16f, 0.20f, 0.98f)),
-                ("fate_link",      "8. FATE LINK",         new Color(0.44f, 0.14f, 0.44f, 0.98f)),
+                ("shifting_curse", "5. CURSE",        new Color(0.42f, 0.14f, 0.38f, 0.98f)),
+                ("death_prophecy", "6. DEATH",        new Color(0.24f, 0.12f, 0.34f, 0.98f)),
+                ("shared_pain",    "7. PAIN",         new Color(0.58f, 0.16f, 0.20f, 0.98f)),
+                ("fate_link",      "8. LINK",         new Color(0.44f, 0.14f, 0.44f, 0.98f)),
 
-                ("freeze",         "9. FREEZE (2T)",       new Color(0.12f, 0.48f, 0.72f, 0.98f)),
-                ("silence",        "10. SILENCE (2T)",     new Color(0.46f, 0.16f, 0.68f, 0.98f)),
-                ("disarm",         "11. DISARM (2T)",      new Color(0.38f, 0.40f, 0.46f, 0.98f)),
-                ("skill_lock",     "12. SKILL LOCK",       new Color(0.32f, 0.20f, 0.52f, 0.98f)),
+                ("freeze",         "9. FREEZE",       new Color(0.12f, 0.48f, 0.72f, 0.98f)),
+                ("silence",        "10. SILENCE",     new Color(0.46f, 0.16f, 0.68f, 0.98f)),
+                ("disarm",         "11. DISARM",      new Color(0.38f, 0.40f, 0.46f, 0.98f)),
+                ("skill_lock",     "12. SKL-LCK",     new Color(0.32f, 0.20f, 0.52f, 0.98f)),
 
-                ("root",           "13. ROOT / LOCK",      new Color(0.30f, 0.48f, 0.16f, 0.98f)),
-                ("weaken",         "14. WEAKEN",           new Color(0.62f, 0.18f, 0.38f, 0.98f)),
-                ("vulnerable",     "15. VULNERABLE",       new Color(0.74f, 0.34f, 0.10f, 0.98f)),
-                ("stealth",        "16. STEALTH",          new Color(0.18f, 0.22f, 0.40f, 0.98f)),
+                ("root",           "13. ROOT",        new Color(0.30f, 0.48f, 0.16f, 0.98f)),
+                ("weaken",         "14. WEAKEN",      new Color(0.62f, 0.18f, 0.38f, 0.98f)),
+                ("vulnerable",     "15. VULN",        new Color(0.74f, 0.34f, 0.10f, 0.98f)),
+                ("stealth",        "16. STEALTH",     new Color(0.18f, 0.22f, 0.40f, 0.98f)),
 
-                ("taunt",          "18. TAUNT",            new Color(0.52f, 0.36f, 0.08f, 0.98f)),
-                ("reflect",        "19. REFLECT",          new Color(0.48f, 0.26f, 0.10f, 0.98f)),
-                ("spell_reflect",  "20. SPELL-REF",        new Color(0.20f, 0.30f, 0.56f, 0.98f)),
-                ("evasion",        "21. EVASION",          new Color(0.12f, 0.44f, 0.32f, 0.98f)),
+                ("taunt",          "18. TAUNT",       new Color(0.52f, 0.36f, 0.08f, 0.98f)),
+                ("reflect",        "19. REFLECT",     new Color(0.48f, 0.26f, 0.10f, 0.98f)),
+                ("spell_reflect",  "20. SPL-REF",     new Color(0.20f, 0.30f, 0.56f, 0.98f)),
+                ("evasion",        "21. EVASION",     new Color(0.12f, 0.44f, 0.32f, 0.98f)),
 
-                ("double_strike",  "24a. DOUBLE ATK",      new Color(0.08f, 0.38f, 0.56f, 0.98f)),
-                ("double_skill",   "24b. 2x SKILL",        new Color(0.38f, 0.18f, 0.54f, 0.98f)),
-                ("cocoon",         "28a. COCOON",          new Color(0.22f, 0.46f, 0.36f, 0.98f)),
-                ("immortal",       "28b. IMMORTAL",        new Color(0.56f, 0.40f, 0.12f, 0.98f)),
+                ("leech",          "22. LEECH",       new Color(0.56f, 0.08f, 0.20f, 0.98f)),
+                ("test_dodge",     "💨 TEST DODGE",   new Color(0.10f, 0.56f, 0.46f, 0.98f)),
+                ("cocoon",         "28a. COCOON",     new Color(0.22f, 0.46f, 0.36f, 0.98f)),
+                ("immortal",       "28b. IMMORT",     new Color(0.56f, 0.40f, 0.12f, 0.98f)),
             };
 
-            const int cols = 4;
-            const float colW = 186f;
-            const float rowH = 44f;
-            const float startX = -282f;
-            const float startY = 114f;
+            const int cols = 2;
+            int rows = (statuses.Length + cols - 1) / cols; // 12 rows
+            float topY = 0.835f;
+            float botY = 0.105f;
+            float rowSpan = (topY - botY) / rows;
 
             for (int idx = 0; idx < statuses.Length; idx++)
             {
                 int r = idx / cols;
                 int c = idx % cols;
                 string k = statuses[idx].kind;
-                Vector2 pos = new Vector2(startX + c * (colW + 2f), startY - r * rowH);
-                GameBootstrapper.CreateBeveledButton(
-                    card.transform, $"BtnApply_{k}", statuses[idx].label,
+                var btn = GameBootstrapper.CreateBeveledButton(
+                    debuffModalRoot.transform, $"BtnApply_{k}", statuses[idx].label,
                     statuses[idx].bg, Color.white,
-                    pos, new Vector2(180f, 36f), 10,
-                    () =>
-                    {
-                        GameManager.Instance?.SimulatorApplyStatusEffect(debuffTargetPlayerSide, debuffTargetSlot, k);
-                        debuffModalRoot.SetActive(false);
-                    });
+                    Vector2.zero, Vector2.zero, 9,
+                    () => GameManager.Instance?.SimulatorApplyStatusEffect(debuffTargetPlayerSide, debuffTargetSlot, k));
+                var bRt = btn.GetComponent<RectTransform>();
+                float x0 = c == 0 ? 0.04f : 0.51f;
+                float x1 = c == 0 ? 0.49f : 0.96f;
+                float y1 = topY - r * rowSpan;
+                float y0 = y1 - rowSpan + 0.008f;
+                bRt.anchorMin = new Vector2(x0, y0);
+                bRt.anchorMax = new Vector2(x1, y1);
+                bRt.offsetMin = Vector2.zero; bRt.offsetMax = Vector2.zero;
             }
 
-            // Bottom Action Row: ALL 4 DoTs combo, CLEANSE ALL, CLOSE
-            GameBootstrapper.CreateBeveledButton(
-                card.transform, "BtnApplyAll4Dots", "ALL 4 DoTs (1-4)",
+            // Bottom Quick Combos: ALL 4 DoTs + CLEAR ALL
+            var btnAll4 = GameBootstrapper.CreateBeveledButton(
+                debuffModalRoot.transform, "BtnApplyAll4Dots", "ALL 4 DoTs",
                 new Color(0.46f, 0.34f, 0.10f, 0.98f), Color.white,
-                new Vector2(-230f, -220f), new Vector2(200f, 36f), 11,
+                Vector2.zero, Vector2.zero, 9,
                 () =>
                 {
                     GameManager.Instance?.SimulatorApplyStatusEffect(debuffTargetPlayerSide, debuffTargetSlot, "burn");
                     GameManager.Instance?.SimulatorApplyStatusEffect(debuffTargetPlayerSide, debuffTargetSlot, "poison");
                     GameManager.Instance?.SimulatorApplyStatusEffect(debuffTargetPlayerSide, debuffTargetSlot, "bleed");
                     GameManager.Instance?.SimulatorApplyStatusEffect(debuffTargetPlayerSide, debuffTargetSlot, "contagion");
-                    debuffModalRoot.SetActive(false);
                 });
+            var a4Rt = btnAll4.GetComponent<RectTransform>();
+            a4Rt.anchorMin = new Vector2(0.04f, 0.052f);
+            a4Rt.anchorMax = new Vector2(0.96f, 0.095f);
+            a4Rt.offsetMin = Vector2.zero; a4Rt.offsetMax = Vector2.zero;
 
-            GameBootstrapper.CreateBeveledButton(
-                card.transform, "BtnCleanseTarget", "CLEAR ALL STATUSES",
-                new Color(0.12f, 0.48f, 0.38f, 0.98f), Color.white,
-                new Vector2(10f, -220f), new Vector2(210f, 36f), 11,
-                () =>
-                {
-                    GameManager.Instance?.SimulatorApplyStatusEffect(debuffTargetPlayerSide, debuffTargetSlot, "cleanse");
-                    debuffModalRoot.SetActive(false);
-                });
-
-            GameBootstrapper.CreateBeveledButton(
-                card.transform, "BtnDebuffClose", "CLOSE",
-                new Color(0.36f, 0.16f, 0.18f, 0.98f), Color.white,
-                new Vector2(240f, -220f), new Vector2(150f, 36f), 11,
-                () => debuffModalRoot.SetActive(false));
+            var btnClear = GameBootstrapper.CreateBeveledButton(
+                debuffModalRoot.transform, "BtnCleanseTarget", "CLEAR ALL",
+                new Color(0.14f, 0.46f, 0.36f, 0.98f), Color.white,
+                Vector2.zero, Vector2.zero, 10,
+                () => GameManager.Instance?.SimulatorApplyStatusEffect(debuffTargetPlayerSide, debuffTargetSlot, "cleanse"));
+            var clRt = btnClear.GetComponent<RectTransform>();
+            clRt.anchorMin = new Vector2(0.04f, 0.008f);
+            clRt.anchorMax = new Vector2(0.96f, 0.048f);
+            clRt.offsetMin = Vector2.zero; clRt.offsetMax = Vector2.zero;
 
             debuffModalRoot.SetActive(false);
         }

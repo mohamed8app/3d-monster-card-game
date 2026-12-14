@@ -7,6 +7,8 @@
 
 ## 1. Core Visual & Technical Standard (NON-NEGOTIABLE)
 
+- **ZERO PROGRAMMATIC SHAPES (100% REAL GRAPHIC ASSETS — NEVER BREAK THIS RULE):** Every status ring, frame, overlay, or particle texture MUST be a **real painted/generated graphic PNG asset** — NEVER draw procedural shapes in C# (`Texture2D.SetPixel` circles/rings) and NEVER recycle an unrelated texture (e.g., fog) for a different effect (e.g., wind).
+- **APPROVAL-GATED TRACKER UPDATES (NEVER BREAK THIS RULE):** NEVER mark any status effect as `✅ Done` in `STATUS_VFX_GUIDE.md` or `التصنيف الشامل.xlsx` until the user has **tested it live in-game and explicitly approved it**.
 - **NO Static / Wobbly GIF-Style Images:** Never warp a single static image with sine waves to fake animation, and never use flat programmatic colored orbs/circles.
 - **Real-Time Living Particle Engine (`CardStatusParticleVFX.cs`):**
   - Every card status effect is rendered by a **zero-GC, single-draw-call `MaskableGraphic`** particle emitter ([CardStatusParticleVFX.cs](../UnityGame/Assets/Scripts/UI/VFX/CardStatusParticleVFX.cs)) running natively inside the Unity UI `Canvas` at 60 FPS (PC & Android).
@@ -48,11 +50,20 @@ To ensure multiple simultaneous statuses on a single card stay clean, readable, 
   - **Tile 11 (Row 2, Col 3):** Wispy horizontal shadow-fog ribbon (Stealth).
 - **Full-Card Overlay Assets:**
   - `vfx_freeze_ice_overlay.png` — Sleek exact-fit static frosted glass glaze with delicate corner rime & hairline ice cracks (zero motion, zero bulky border spikes).
+  - `vfx_reflect_thorns_frame.png` — Precision forged-iron & tarnished bronze thorny vine frame wrapping tightly around `fieldCardToken` (`-9,-10` to `+9,+10` outward overhang so vine body hugs card edge & spikes protrude cleanly).
+  - `vfx_root_bottom_vines.png` — Horizontal gnarled ancient tree roots & glowing moss band gripping ONLY the bottom horizontal edge of `fieldCardToken` (zero clash with Reflect, smooth surge-up Enter / retract-down Exit).
 - **Expanding the Atlas:** When upcoming statuses (e.g., Freeze ice shards, Silence chains/seal, Root thorns, Curse runes, Lightning arcs) need new particle shapes, expand the atlas cleanly to `4 × 3` or `4 × 4` (keeping existing tiles `0–7` at the exact same indices so existing effects never break!).
 
 ### Blending Rule by Material Type
 - **Luminous / Energy / Fire / Poison / Spores:** Uses shared `UI/SpellAdditive` (`Shaders/SpellAdditiveUI.shader`) so overlapping particles bloom naturally.
 - **Dark Liquid / Solid Physical Particles (e.g. Blood, Thorns, Chains):** Uses standard UI alpha-blend (`material = null`) so deep arterial crimson or dark iron stays rich and solid instead of washing out to pastel/white.
+
+### Mandatory Enter & Exit Transitions (Application / Removal Juice)
+- **Rule:** NEVER snap/pop a status effect ON or OFF in 1 frame when applied or removed mid-match (spells, skills, expiry, cleanse, silence). Freshly summoned monsters with innate passives initialize cleanly without re-triggering spell transitions.
+- **Reflect (`#19`):** Enter = `0.30s` metallic clamp-lock (`scale 1.15 → 1.00`, `alpha 0 → 1`, subtle bronze gleam); Exit = `0.22s` unclamp fade-out (`scale 1.00 → 1.07`, `alpha 1 → 0`).
+- **Freeze (`#9`):** Enter = `0.34s` crystallize fade-in (`alpha 0 → 0.94`, `scale 1.045 → 1.00`, smooth `tokenArtImage` color lerp to icy blue); Exit = `0.24s` thaw fade-out back to normal color.
+- **Stealth (`#16`):** Enter = `0.38s` shadow vanish (`tokenCanvasGroup.alpha 1 → 0.59`, shadow fog `0 → 1`, then seamless phantom breathing); Exit = `0.25s` reveal back to `1.0` + fog fade-out.
+- **Top Living Particle Statuses (`Burn`, `Poison`, `Bleed`, `Contagion`, etc.):** Enter = `0.22s` smooth pop-in (`alpha 0 → 1`, `scale 0.30 → 0.84`); Exit = `0.22s` smooth fade-out (`alpha 1 → 0`, `scale 0.84 → 0.42`).
 
 ---
 
@@ -82,16 +93,16 @@ To ensure multiple simultaneous statuses on a single card stay clean, readable, 
 | 10 | **الإسكات (Silence)** | Violet arcane suppression seal + downward-dampening mute ripples | ⏳ Pending |
 | 11 | **نزع السلاح (Disarm)** | Shattering metallic blade sparks / dull steel lock pulse | ⏳ Pending |
 | 12 | **قفل المهارات (Skill Lock)** | Dark indigo runic padlock pulse + blocked arcane sparks | ⏳ Pending |
-| 13 | **التجذير والقفل (Root / Lock)** | Thorny living green vines / root tendrils gripping tightly | ⏳ Pending |
+| 13 | **التجذير والقفل (Root / Lock)** | Horizontal gnarled dark-wood roots & emerald moss (`vfx_root_bottom_vines.png`) gripping ONLY the bottom horizontal edge of `fieldCardToken` with surge-up Enter & retract-down Exit transitions (no top orb) | ✅ **Done** |
 | 14 | **الإضعاف (Weaken)** | Downward-draining rose-magenta fatigue streaks | ⏳ Pending |
 | 15 | **الهشاشة (Vulnerable)** | Fracturing amber-red armor crack shards pulsing outward | ⏳ Pending |
 | 16 | **التخفّي (Stealth)** | Smooth phantom opacity breathing (`0.40 ↔ 0.78`) + living dark obsidian-indigo shadow fog ribbons & subtle moonlit phantom motes drifting across the card (no text pill) | ✅ **Done** |
 | 17 | **مناعة السحر (Spell Immune)** | Golden-ivory ward dome shimmer + deflecting sparkles | ⏳ Pending |
 | 18 | **الاستدراج (Taunt)** | Heavy golden guardian shield crest pulse + warm aura | ⏳ Pending |
-| 19 | **عكس الضرر (Reflect)** | Sharp orbiting orange-amber thorn spikes | ⏳ Pending |
+| 19 | **عكس الضرر (Reflect)** | Precision forged-iron & bronze thorny vine card frame (`vfx_reflect_thorns_frame.png`) locked tightly to `fieldCardToken` border with outward-pointing spikes (no `REFLECT` text pill) | ✅ **Done** |
 | 20 | **درع انعكاس السحر (Spell Reflect)** | Sapphire-cyan crystalline mirror prism glint | ⏳ Pending |
-| 21 | **التفادي (Evasion)** | Swirl of emerald wind gusts / breezy afterimage streaks | ⏳ Pending |
-| 22 | **السرقة (Leech)** | Crimson-ruby siphoning life-orb trails | ⏳ Pending |
+| 21 | **التفادي (Evasion)** | Real painted emerald-silver wind-gust ribbons (`vfx_evasion_wind_gust.png`) sweeping along card flanks (smooth Enter/Exit fades, no `EVADE` pill) | ⏳ Pending |
+| 22 | **السرقة (Leech)** | Real painted glowing crimson blood-siphon ring (`vfx_leech_crimson_ring.png`) rotating around the `ATK` socket + crimson siphon sparks (smooth Enter/Exit fades, no `LEECH` pill) | ✅ **Done** |
 | 23 | **الضربة الكاسحة (Cleave)** | Sweeping amber-gold crescent slash arc shimmer | ⏳ Pending |
 | 24 | **الضربة / المهارة المزدوجة (Double / 2x Skill)** | Twin orbiting cyan (Double) / violet (2x Skill) sparks | ⏳ Pending |
 | 25 | **الهجوم الشامل (All-Attack)** | Radiating crimson-orange shockwave pulse | ⏳ Pending |
