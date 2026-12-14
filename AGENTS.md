@@ -31,5 +31,10 @@
 ## 6. Production Release Roadmap (Deferred Until Pre-Launch)
 * **Binary & Asset Encryption (MANDATORY BEFORE PUBLIC RELEASE):** Before shipping production builds, switch scripting backend to **`IL2CPP`** and enable build-time encryption for all game images and environment videos (`.pak`/encrypted `AssetBundle` or in-memory stream — never leave raw `.jpg`/`.png`/`.mp4` exposed in final release builds). See [PRODUCTION_RELEASE_NOTES.md](./Docs/PRODUCTION_RELEASE_NOTES.md) for the exact implementation checklist.
 
+## 7. ZERO IN-PLACE IMAGE COMPRESSION OR MODIFICATION (ABSOLUTE NON-NEGOTIABLE RULE)
+* **STRICTLY FORBIDDEN UNDER ALL CIRCUMSTANCES:** NEVER compress, downscale, resize, re-encode, convert, overwrite, or apply lossy/low-resolution platform overrides (such as Android `maxTextureSize: 512/1024`, `ASTC_8x8`, or `compressionQuality: 35`) to ANY original image or its `.meta` file inside the project (`UnityGame/Assets/StreamingAssets/**`, `UnityGame/Assets/Resources/**`, or anywhere in the workspace root).
+* **Mobile / Android Builds Must Be 100% Non-Destructive:** If a mobile/Android build ever requires compressed textures or smaller media, it MUST copy them into an isolated temporary staging folder (deleted after the build) and operate ONLY on those temporary copies — NEVER modify, overwrite, or mutate the master source images or their `.meta` files in place.
+* **GitHub Repository Policy:** Follow [IMAGE_PROTECTION_AND_GIT_POLICY.md](./Docs/IMAGE_PROTECTION_AND_GIT_POLICY.md) for what is tracked on GitHub vs kept local-only in `.gitignore`.
+
 
 

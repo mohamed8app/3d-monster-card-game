@@ -220,8 +220,9 @@ namespace MonsterCardGame.Editor
 
                 AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
 
-                // 5. Apply aggressive Android-only Texture & Audio compression overrides (PC defaults stay untouched)
-                ApplyAndroidTextureOverrides("Assets/Resources");
+                // 5. Apply Android-only Texture compression ONLY to temporary staged copies (NEVER touch permanent source images or .meta files in Assets/Resources or Assets/StreamingAssets!)
+                if (Directory.Exists(tempResEnv)) ApplyAndroidTextureOverrides("Assets/Resources/Environments");
+                if (Directory.Exists(tempResCardsArt)) ApplyAndroidTextureOverrides("Assets/Resources/CardsArt");
                 ApplyAndroidAudioOverrides("Assets/Resources");
 
                 // 6. Switch target & configure max compression PlayerSettings
