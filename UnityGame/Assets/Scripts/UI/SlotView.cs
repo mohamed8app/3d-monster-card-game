@@ -192,11 +192,14 @@ namespace MonsterCardGame.UI
         [NonSerialized] private MonsterInstance lastStatusVfxUnit;
         [NonSerialized] private MonsterInstance lastTraitVfxUnit;
 
-        // Animated Marching Footsteps (replaces Zzz sleeping state on newly summoned monsters)
+        // Real Painted Translucent Marching Footsteps (top-right corner, smooth Fade)
         [NonSerialized] private GameObject marchingStepsObj;
-        [NonSerialized] private Image marchingLeftFootImg;
-        [NonSerialized] private Image marchingRightFootImg;
+        [NonSerialized] private CanvasGroup marchingCanvasGroup;
+        [NonSerialized] private RawImage marchingLeftFootImg;
+        [NonSerialized] private RawImage marchingRightFootImg;
         [NonSerialized] private bool isMarchingActive = false;
+        [NonSerialized] private Coroutine marchingTransitionCo;
+        private static Texture2D s_marchingFootstepTex;
 
         // English Trait / Keyword Pills directly below the Monster Card (e.g. TAUNTED, STEALTH, DOUBLE, MARCHING)
         private struct TraitBadgeSlot
@@ -763,13 +766,14 @@ namespace MonsterCardGame.UI
 
                 if (isMarchingActive && marchingStepsObj != null && marchingStepsObj.activeSelf)
                 {
-                    float stepPhase = Time.unscaledTime * 3.4f + slotIndex * 0.7f;
-                    float leftAlpha = Mathf.Lerp(0.32f, 1.0f, 0.5f + 0.5f * Mathf.Sin(stepPhase));
-                    float rightAlpha = Mathf.Lerp(0.32f, 1.0f, 0.5f - 0.5f * Mathf.Sin(stepPhase));
+                    float stepPhase = Time.unscaledTime * 3.0f + slotIndex * 0.7f;
+                    // Smooth translucent alternating ghostly footsteps (never opaque!)
+                    float leftAlpha = Mathf.Lerp(0.16f, 0.78f, 0.5f + 0.5f * Mathf.Sin(stepPhase));
+                    float rightAlpha = Mathf.Lerp(0.16f, 0.78f, 0.5f - 0.5f * Mathf.Sin(stepPhase));
                     if (marchingLeftFootImg != null)
-                        marchingLeftFootImg.color = new Color(0.55f, 0.90f, 1f, leftAlpha);
+                        marchingLeftFootImg.color = new Color(0.88f, 0.97f, 1f, leftAlpha);
                     if (marchingRightFootImg != null)
-                        marchingRightFootImg.color = new Color(1.0f, 0.86f, 0.45f, rightAlpha);
+                        marchingRightFootImg.color = new Color(0.88f, 0.97f, 1f, rightAlpha);
                 }
 
                 PulseParticleSlotGlow(ref burnParticleSlot, 9.2f, 0.0f);
@@ -1417,6 +1421,10 @@ namespace MonsterCardGame.UI
             if (evasionTransitionCo != null) { StopCoroutine(evasionTransitionCo); evasionTransitionCo = null; }
             isEvasionVisualActive = false;
             if (evasionWindRoot != null) evasionWindRoot.SetActive(false);
+
+            if (marchingTransitionCo != null) { StopCoroutine(marchingTransitionCo); marchingTransitionCo = null; }
+            isMarchingActive = false;
+            if (marchingStepsObj != null) marchingStepsObj.SetActive(false);
 
             lastStatusVfxUnit = null;
             lastTraitVfxUnit = null;
@@ -2284,43 +2292,47 @@ namespace MonsterCardGame.UI
         {
             if (marchingStepsObj != null) return;
 
-            marchingStepsObj = new GameObject("MarchingFootstepsBadge");
-            marchingStepsObj.transform.SetParent(transform, false);
+            if (s_marchingFootstepTex == null)
+                s_marchingFootstepTex = Resources.Load<Texture2D>("StatusVFX/vfx_marching_footstep");
+
+            // Anchor cleanly in the TOP-RIGHT corner of fieldCardToken — zero background box, pure translucent painted footsteps!
+            Transform parentTf = fieldCardToken != null ? fieldCardToken.transform : transform;
+            marchingStepsObj = new GameObject("MarchingFootstepsVFX");
+            marchingStepsObj.transform.SetParent(parentTf, false);
             var rt = marchingStepsObj.AddComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.5f, 0.5f);
-            rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(-53f, 44f); // Upper-left inside rim below Clan Emblem
-            rt.sizeDelta = new Vector2(30f, 24f);
-
-            var bgImg = marchingStepsObj.AddComponent<Image>();
-            bgImg.color = new Color(0.06f, 0.12f, 0.22f, 0.88f);
-            bgImg.raycastTarget = false;
-            var outl = marchingStepsObj.AddComponent<Outline>();
-            outl.effectColor = new Color(0.45f, 0.82f, 1f, 0.90f);
-            outl.effectDistance = new Vector2(1f, 1f);
-
-            Sprite fp = GetOrCreateFootprintSprite();
+            rt.anchorMin = new Vector2(1f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.anchoredPosition = new Vector2(-21f, -24f);
+            rt.sizeDelta = new Vector2(30f, 30f);
+            marchingCanvasGroup = marchingStepsObj.AddComponent<CanvasGroup>();
+            marchingCanvasGroup.blocksRaycasts = false;
+            marchingCanvasGroup.interactable = false;
 
             var lObj = new GameObject("LeftFoot");
             lObj.transform.SetParent(marchingStepsObj.transform, false);
             var lrt = lObj.AddComponent<RectTransform>();
-            lrt.anchoredPosition = new Vector2(-6f, -2f);
-            lrt.sizeDelta = new Vector2(12f, 14f);
-            lrt.localRotation = Quaternion.Euler(0f, 0f, 10f);
-            marchingLeftFootImg = lObj.AddComponent<Image>();
-            marchingLeftFootImg.sprite = fp;
-            marchingLeftFootImg.color = new Color(0.55f, 0.90f, 1f, 1f);
+            lrt.anchorMin = new Vector2(0.5f, 0.5f);
+            lrt.anchorMax = new Vector2(0.5f, 0.5f);
+            lrt.anchoredPosition = new Vector2(-6.5f, -3f);
+            lrt.sizeDelta = new Vector2(13f, 20f);
+            lrt.localRotation = Quaternion.Euler(0f, 0f, 8f);
+            marchingLeftFootImg = lObj.AddComponent<RawImage>();
+            marchingLeftFootImg.texture = s_marchingFootstepTex;
+            marchingLeftFootImg.color = new Color(0.88f, 0.97f, 1f, 0.72f);
             marchingLeftFootImg.raycastTarget = false;
 
             var rObj = new GameObject("RightFoot");
             rObj.transform.SetParent(marchingStepsObj.transform, false);
             var rrt = rObj.AddComponent<RectTransform>();
-            rrt.anchoredPosition = new Vector2(6f, 3f);
-            rrt.sizeDelta = new Vector2(12f, 14f);
-            rrt.localRotation = Quaternion.Euler(0f, 0f, -10f);
-            marchingRightFootImg = rObj.AddComponent<Image>();
-            marchingRightFootImg.sprite = fp;
-            marchingRightFootImg.color = new Color(1.0f, 0.86f, 0.45f, 1f);
+            rrt.anchorMin = new Vector2(0.5f, 0.5f);
+            rrt.anchorMax = new Vector2(0.5f, 0.5f);
+            rrt.anchoredPosition = new Vector2(6.5f, 3f);
+            rrt.sizeDelta = new Vector2(13f, 20f);
+            rrt.localScale = new Vector3(-1f, 1f, 1f); // Mirrored right boot
+            rrt.localRotation = Quaternion.Euler(0f, 0f, -8f);
+            marchingRightFootImg = rObj.AddComponent<RawImage>();
+            marchingRightFootImg.texture = s_marchingFootstepTex;
+            marchingRightFootImg.color = new Color(0.88f, 0.97f, 1f, 0.30f);
             marchingRightFootImg.raycastTarget = false;
 
             marchingStepsObj.SetActive(false);
@@ -2408,19 +2420,29 @@ namespace MonsterCardGame.UI
             // 1. Animated Footsteps when monster was just summoned this turn and hasn't joined combat yet
             bool isMarching = !instance.canAttack && gm != null && instance.summonedTurn == gm.currentTurn &&
                               !instance.IsBarrier && instance.frozenTurns <= 0;
+            bool prevMarching = isMarchingActive;
             isMarchingActive = isMarching;
-            if (isMarching)
+            bool animateMarchingChange = (lastTraitVfxUnit == instance) && isActiveAndEnabled;
+            if (isMarching != prevMarching)
             {
-                EnsureMarchingStepsCreated();
-                if (marchingStepsObj != null)
+                if (isMarching) EnsureMarchingStepsCreated();
+                if (marchingTransitionCo != null) StopCoroutine(marchingTransitionCo);
+                if (animateMarchingChange && marchingStepsObj != null)
                 {
-                    marchingStepsObj.SetActive(true);
-                    marchingStepsObj.transform.SetAsLastSibling();
+                    marchingTransitionCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
+                        marchingStepsObj, marchingCanvasGroup, null, isMarching, 0.26f, 0.24f, () => marchingTransitionCo = null));
+                }
+                else if (marchingStepsObj != null)
+                {
+                    marchingStepsObj.SetActive(isMarching);
+                    if (isMarching) marchingStepsObj.transform.SetAsLastSibling();
+                    if (marchingCanvasGroup != null) marchingCanvasGroup.alpha = isMarching ? 1f : 0f;
                 }
             }
-            else if (marchingStepsObj != null)
+            else if (isMarching && marchingStepsObj != null)
             {
-                marchingStepsObj.SetActive(false);
+                if (!marchingStepsObj.activeSelf) marchingStepsObj.SetActive(true);
+                marchingStepsObj.transform.SetAsLastSibling();
             }
 
             // 2. Collect clear English Keyword Badges for the bottom strip under the card
@@ -2436,8 +2458,6 @@ namespace MonsterCardGame.UI
                     : new Color(0.96f, 0.76f, 0.26f, 1f);
                 traits.Add((hsLabel, hsBg, hsBorder, Color.white));
             }
-            if (isMarching)
-                traits.Add(("MARCHING", new Color(0.08f, 0.22f, 0.36f, 0.96f), new Color(0.45f, 0.86f, 1f, 1f), new Color(0.90f, 0.97f, 1f)));
 
             bool isTaunt = instance.covTauntApplied ||
                 (notSilenced && (instance.HasPassiveSubstr("Taunt") != null ||

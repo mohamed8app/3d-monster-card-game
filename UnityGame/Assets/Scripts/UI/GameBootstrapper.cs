@@ -1770,6 +1770,12 @@ namespace MonsterCardGame.UI
             circleAnchorRt.anchorMax = Vector2.one;
             circleAnchorRt.offsetMin = Vector2.zero;
             circleAnchorRt.offsetMax = Vector2.zero;
+            if (useMarble)
+            {
+                var sqFit = circleAnchor.AddComponent<AspectRatioFitter>();
+                sqFit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                sqFit.aspectRatio = 1.0f;
+            }
 
             var cardObj = new GameObject(cardBtnName);
             cardObj.transform.SetParent(circleAnchor.transform, false);
@@ -1785,19 +1791,31 @@ namespace MonsterCardGame.UI
             var cardBtn = cardObj.AddComponent<Button>();
             cardBtn.targetGraphic = cardImg;
 
+            Transform artParent = cardObj.transform;
+            if (useMarble)
+            {
+                // Exact circular mask matching the 74.3% hollow opening + 2% bleed under the silver inner rim (100% flush weld!)
+                var artMaskObj = CreateAnchoredBox(cardObj.transform, "LeaderArtCircleMask", Color.white,
+                    new Vector2(0.105f, 0.105f), new Vector2(0.895f, 0.895f), false);
+                artMaskObj.GetComponent<Image>().sprite = GetCircleSprite();
+                var maskComp = artMaskObj.AddComponent<Mask>();
+                maskComp.showMaskGraphic = false;
+                artParent = artMaskObj.transform;
+            }
+
             var artObj = new GameObject("LeaderCardArt");
-            artObj.transform.SetParent(cardObj.transform, false);
+            artObj.transform.SetParent(artParent, false);
             var artRt = artObj.AddComponent<RectTransform>();
-            artRt.anchorMin = useMarble ? new Vector2(0.14f, 0.14f) : new Vector2(0.01f, 0.01f);
-            artRt.anchorMax = useMarble ? new Vector2(0.86f, 0.86f) : new Vector2(0.99f, 0.99f);
+            artRt.anchorMin = useMarble ? Vector2.zero : new Vector2(0.01f, 0.01f);
+            artRt.anchorMax = useMarble ? Vector2.one : new Vector2(0.99f, 0.99f);
             artRt.offsetMin = Vector2.zero;
             artRt.offsetMax = Vector2.zero;
             var artImg = artObj.AddComponent<Image>();
-            artImg.preserveAspect = true;
+            artImg.preserveAspect = !useMarble;
             artImg.raycastTarget = false;
             artObj.SetActive(false);
 
-            // Polished Black Marble & Moon-Silver Circular Spirit Amulet Socket (frames both Top Enemy & Bottom Player Spirits!)
+            // Polished Black Marble & Moon-Silver Circular Spirit Amulet Socket ON TOP (welds cleanly over both Top & Bottom Spirits!)
             if (useMarble)
             {
                 var socketObj = CreateAnchoredBox(cardObj.transform, "SpiritAmuletSocketFrame", Color.white,
