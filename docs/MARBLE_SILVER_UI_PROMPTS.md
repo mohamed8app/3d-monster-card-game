@@ -1,124 +1,135 @@
-# Deck of Veils — Phase 2: Battle Screen UI Prompt Pack (`Polished Black Marble & Matte Moon-Silver`)
+# Deck of Veils — Battle Screen UI Prompts (Hybrid Matched Numbered `01` → `16`)
 
-> **النظام المعتمد نهائياً:**
-> * **الخامة الموحّدة:** رخام أسود مصقول بعروق فضية-رمادية خفيفة جداً + إطارات فضة قمرية مطفية مشطوفة الزوايا (`Clean 45-Degree Chamfered Edges`) + وهج داخلي ناعم.
-> * **0% برمجة في الأشكال:** كل قطعة في شاشة المعركة لها تصميم AI مخصص (زر سحب الورق، مكان خروج الكروت، مكان حرق الورق، صحة اللاعبين الأخضر والأحمر، القائد، Mana/Aether، إنهاء الدور، العهد، البيئة، الـ Inspector، الشارات، والحالات).
-> * **التوليد على خلفية سوداء صافية `#000000` (ممنوع الأبيض `#FFFFFF` نهائياً!):** عشان القص والدمج يطلعوا بـ **ظل داكن ناعم طبيعي** فوق البيئات الـ 30 بدون أي حواف بيضاء للأبد.
-> * **تفريق حقيقي بين مقاسات الكمبيوتر (`PC 16:9`) والموبايل (`Mobile 20:9`):** القطع اللي مقاسها مختلف ليها برومبتاتها المخصصة في الدفعة 3 عشان مفيش ولا قطعة تتمطّ أو تتضغط.
+> **الستايل المعتمد:** `Polished Black Marble & Matte Moon-Silver` على **خلفية سوداء صافية `#000000`** (حواف مشطوفة `45-degree Chamfered` بدون زوائد أو أشواك، صفر نصوص، **0% برمجة في الأشكال**).
+>
+> **القاعدة الذكية الجديدة:**
+> * **القطع المتناظرة** (التي يجب أن تتطابق 100% في السمك والطول والإضاءة) موضوعة معاً في صورة واحدة برقم واحد.
+> * **القطع الفريدة** كل واحدة في برومبت مستقل برقمها.
+> * **ملاحظة سريعة:** صورة `01.jpeg` اللي ولدتها جاهزة وممتازة، وصورة `05.jpeg` (زر إنهاء الدور) سمّها `03.jpeg` ومش محتاج تعيدها!
 
 ---
 
-## الدفعة 1: القطع الأساسية لشاشة المعركة (`Core Battle Relics & Vitality — 7 Images on #000000`)
-
-انسخ المربع ده بالكامل في Gemini:
-
+## 01 — إطار صورة القائد المثمّن (`1:1` | جاهزة لديك ✅)
 ```markdown
-Generate the following 7 standalone 2D dark-fantasy game UI assets one by one for "Deck of Veils" in our locked "Polished Black Marble & Matte Moon-Silver" style (STRICTLY NOT Hearthstone).
+Standalone 2D dark-fantasy game UI asset for "Deck of Veils" in "Polished Black Marble & Matte Moon-Silver" style (NOT Hearthstone). Pure orthographic front-facing flat 2D, 100% symmetrical, isolated on a PURE SOLID FLAT BLACK BACKGROUND (#000000) with generous black margin. A sleek chamfered octagonal polished black-marble & matte moon-silver Commander portrait frame with a pure solid black (#000000) octagonal hollow cutout in the exact center (70% diameter) for the portrait. Subtle inlaid silver corner line accents and four tiny pale-silver star dots at cardinal points. Smooth closed geometric silhouette, ZERO spikes, ZERO chains, ZERO text, ZERO numbers. Aspect 1:1.
+```
 
-STRICT GLOBAL RULES FOR ALL 7 IMAGES (ZERO CUTOUT ARTIFACTS):
-1. Pure orthographic front-facing flat 2D game UI (ZERO 3D tilt, ZERO perspective, 100% symmetrical).
-2. Isolated on a PURE SOLID FLAT BLACK BACKGROUND (#000000) with generous black margin around every piece.
-3. SMOOTH CLOSED GEOMETRIC SILHOUETTES ONLY: sleek polished black marble slabs with faint silver-grey veins, framed by crisp flat-chamfered matte moon-silver borders (clean 45-degree chamfered corners). STRICTLY NO thin spikes, NO dangling chains, NO intricate hollow filigree loops, NO chunky gold stone, NO text, NO letters, NO numbers.
-4. Before each image, output ONLY its exact filename.
+## 02 — طقم شرائط الصحة الـ 3 متطابقة 100% في السمك والعرض (`16:9` | 3 شرائط فوق بعض)
+```markdown
+Standalone 2D dark-fantasy game UI kit in "Polished Black Marble & Matte Moon-Silver" style (NOT Hearthstone). Pure orthographic front-facing flat 2D, 100% symmetrical, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000).
+Generate THREE horizontal vitality bar pieces stacked vertically with wide pure black (#000000) spacing between them — ALL THREE MUST HAVE THE EXACT SAME HORIZONTAL WIDTH, EXACT SAME THICKNESS, AND EXACT SAME 45-DEGREE CHAMFERED GEOMETRY SO THEY ALIGN PIXEL-PERFECTLY:
+- Top: Empty chamfered polished black-marble & matte moon-silver outer HP bar frame with clean 45-degree angled silver end caps and a recessed dark empty inner channel.
+- Middle: Pure luminous glowing EMERALD-GREEN glass energy fill bar (NO outer metal frame) sized to fit cleanly inside the exact inner channel above (Player HP).
+- Bottom: Pure luminous glowing CRIMSON-RED glass energy fill bar (NO outer metal frame) sized to fit cleanly inside the exact inner channel above (Enemy HP).
+ZERO spikes, ZERO text, ZERO numbers. Aspect 16:9.
+```
 
-1. ui_commander_octagon_frame.png [Aspect 1:1 — Square, Hollow #000000 Center]
-A sleek, clean chamfered octagonal polished black-marble & matte moon-silver Commander portrait frame on pure black (#000000), with a pure solid black (#000000) octagonal cutout in the exact center (70% diameter) for the portrait. Subtle inlaid silver corner line accents and four tiny pale-silver star dots at cardinal points.
+## 03 — زر إنهاء الدور (`1:1` | يمكنك استخدام `05.jpeg` التي ولدتها وتسميتها `03` ✅)
+```markdown
+Standalone 2D dark-fantasy game UI asset in "Polished Black Marble & Matte Moon-Silver" style (NOT Hearthstone). Pure orthographic front-facing flat 2D, 100% symmetrical, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000) with generous black margin. A striking, clean chamfered octagonal polished black-marble & matte moon-silver End-Turn dial button: recessed concentric moon-silver eclipse rings glowing softly with warm moonlit-gold light around a clean dark-marble center ready for text overlay. Smooth closed geometric outer edges, ZERO spikes, ZERO chains, ZERO text, ZERO numbers. Aspect 1:1.
+```
 
-2. ui_hp_vitality_bars_3pack.png [Aspect 16:9 — 3 Stacked Horizontal Bars on #000000]
-Three well-separated sleek horizontal vitality bar pieces stacked vertically on pure black (#000000) with wide black spacing:
-- Top (HP Bar Frame): Clean chamfered horizontal polished black-marble trough framed in matte moon-silver with 45-degree angled metallic end caps and a recessed dark inner channel.
-- Middle (Player Green HP Fill): Luminous glowing emerald-green glass energy fill bar matching the exact inner channel.
-- Bottom (Enemy Red HP Fill): Luminous glowing crimson-red glass energy fill bar matching the exact inner channel.
+## 04 — زر سحب الورق (`16:9`)
+```markdown
+Standalone 2D dark-fantasy game UI asset in "Polished Black Marble & Matte Moon-Silver" style (NOT Hearthstone). Pure orthographic front-facing flat 2D, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000) with generous black margin. A sleek, chamfered horizontal polished black-marble & matte moon-silver Draw Card button, featuring a luminous glowing sapphire-blue arcane card-spark sigil recessed cleanly on the left side and a wide smooth dark-marble center for text. Smooth closed chamfered silhouette, ZERO spikes, ZERO text, ZERO numbers. Aspect 16:9.
+```
 
-3. ui_end_turn_eclipse_dial.png [Aspect 1:1 — Square Signature End-Turn Button]
-A striking, clean chamfered octagonal polished black-marble & matte moon-silver End-Turn button on pure black (#000000): recessed concentric moon-silver eclipse rings glowing softly with warm moonlit-gold light around a clean dark-marble center ready for text overlay. Smooth closed outer silhouette, ZERO spikes, ZERO text.
+## 05 — مكان خروج الكروت (Deck) + إطار بطاقة البيئة متطابقين 100% (`16:9` | قطعتان جنباً إلى جنب)
+```markdown
+Standalone 2D dark-fantasy game UI pair in "Polished Black Marble & Matte Moon-Silver" style (NOT Hearthstone). Pure orthographic front-facing flat 2D, 100% symmetrical, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000).
+Generate TWO vertical 3:4 card-proportioned polished black-marble frames placed side by side with wide pure black (#000000) spacing — BOTH MUST HAVE THE EXACT SAME HEIGHT, WIDTH, AND CHAMFERED SILVER BORDER THICKNESS:
+- Left (Deck Pedestal / Where Cards Draw From): Smooth chamfered black-marble vertical card pedestal with fine inlaid matte moon-silver double hairline borders and a subtle recessed pale-silver crescent emblem in the dark center.
+- Right (Shared Environment Card Socket): Exact matching chamfered black-marble vertical frame with subtle pale-gold inlaid corner accents and a clean dark recessed center for the active Environment card.
+Smooth closed edges, ZERO spikes, ZERO text, ZERO numbers. Aspect 16:9.
+```
 
-4. ui_draw_card_button.png [Aspect 16:9 — Sleek Horizontal Draw Card Pill Button]
-A sleek, chamfered horizontal polished black-marble & matte moon-silver Draw Card button on pure black (#000000), featuring a luminous glowing sapphire-blue arcane card-spark sigil recessed cleanly on the left side and a wide smooth dark-marble center for text. Smooth closed chamfered silhouette, ZERO text.
+## 06 — مكان حرق / تضحية الورق (`1:1`)
+```markdown
+Standalone 2D dark-fantasy game UI asset in "Polished Black Marble & Matte Moon-Silver" style (NOT Hearthstone). Pure orthographic front-facing flat 2D, 100% symmetrical, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000) with generous black margin. A heavy, sleek chamfered octagonal polished black-marble & matte moon-silver Sacrifice / Card Burn Altar plate, featuring a deeply recessed glowing molten crimson-ember flame vortex sigil in the dark center. Smooth closed geometric outer silhouette, ZERO spikes, ZERO chains, ZERO text, ZERO numbers. Aspect 1:1.
+```
 
-5. ui_deck_pedestal_and_env_socket_2pack.png [Aspect 16:9 — 2 Side-by-Side Vertical 3:4 Frames on #000000]
-Two well-separated vertical card-proportioned (3:4) polished black-marble plinths placed side by side on pure black (#000000) with wide black gaps:
-- Left (Deck Pedestal / Where Cards Draw From): Smooth chamfered black-marble vertical card pedestal with fine inlaid matte moon-silver double lines and a subtle recessed crescent emblem in the dark center.
-- Right (Shared Environment Card Socket): Matching chamfered black-marble vertical frame with a subtle pale-gold and moon-silver inlaid inner trim for the active Environment card.
+## 07 — شريط الجولة العلوي + رف بطاقات اليد السفلي متطابقين (`16:9` | قطعتان فوق بعض)
+```markdown
+Standalone 2D dark-fantasy game UI pair in "Polished Black Marble & Matte Moon-Silver" style. Pure orthographic front-facing flat 2D, 100% symmetrical, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000).
+Generate TWO sleek horizontal strips stacked vertically with wide pure black (#000000) spacing, matching the exact same polished black-marble & matte moon-silver material:
+- Top (Round / Turn Banner): Slim chamfered horizontal polished black-marble ribbon framed in matte moon-silver hairline trim with tiny inlaid pale-gold diamond end accents and a clean dark center for text.
+- Bottom (Bottom Hand Dock Rail): Ultra-low-profile slim horizontal chamfered polished black-marble bottom hand-dock bar trimmed with a crisp matte moon-silver top edge line and clean 45-degree beveled ends.
+Smooth closed edges, ZERO spikes, ZERO text, ZERO numbers. Aspect 16:9.
+```
 
-6. ui_sacrifice_burn_altar.png [Aspect 1:1 — Square Card Burn / Sacrifice Altar]
-A heavy, sleek chamfered octagonal polished black-marble & matte moon-silver Sacrifice / Card Burn Altar plate isolated on pure black (#000000), featuring a deeply recessed glowing molten crimson-ember flame vortex sigil in the center. Smooth closed geometric outer edges, ZERO spikes, ZERO text.
+## 08 — شارات الإحصائيات الـ 4 متطابقة 100% (`Mana / Aether / ATK / DEF` | `1:1` شبكة 2×2)
+```markdown
+Standalone 2D dark-fantasy game UI badge sheet in "Polished Black Marble & Matte Moon-Silver" style. Pure orthographic flat 2D, 100% symmetrical, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000).
+Generate FOUR identical-size chamfered diamond/octagonal stat badges arranged in a clean 2x2 grid with wide pure black (#000000) spacing — ALL FOUR MUST HAVE THE EXACT SAME SIZE AND MATTE MOON-SILVER BORDER THICKNESS:
+- Top-Left (Mana): Recessed luminous SAPPHIRE-BLUE faceted crystal center (clean dark-sapphire middle for a big number).
+- Top-Right (Aether): Recessed luminous PALE-GOLD amber crystal center (clean dark-amber middle for a big number).
+- Bottom-Left (ATK): Recessed deep CRIMSON-RUBY glowing center (clean dark-crimson middle for a big number).
+- Bottom-Right (DEF): Recessed deep EMERALD-JADE glowing center (clean dark-emerald middle for a big number).
+Smooth closed edges, ZERO spikes, ZERO text, ZERO numbers. Aspect 1:1.
+```
 
-7. ui_round_banner_and_hand_rail_2pack.png [Aspect 16:9 — 2 Stacked Horizontal Strips on #000000]
-Two well-separated sleek horizontal strips stacked vertically on pure black (#000000) with wide black gaps:
-- Top (Round / Turn Banner): Slim chamfered horizontal polished black-marble ribbon with matte moon-silver hairline border and tiny inlaid pale-gold diamond end accents.
-- Bottom (Bottom Hand Dock Rail): Ultra-low-profile chamfered polished black-marble horizontal bar with a crisp matte moon-silver top edge line.
+## 09 — أختام الأزرار العلوية الـ 4 متطابقة 100% (`Chronicle / Settings / Audio / Close X` | `1:1` شبكة 2×2)
+```markdown
+Standalone 2D dark-fantasy game UI icon button sheet in "Polished Black Marble & Matte Moon-Silver" style. Pure orthographic flat 2D, 100% symmetrical, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000).
+Generate FOUR identical-size chamfered octagonal polished black-marble & matte moon-silver utility buttons arranged in a clean 2x2 grid with wide pure black (#000000) spacing:
+- Top-Left (Chronicle / Battle Log): Minimalist etched luminous moon-silver open grimoire book icon in center.
+- Top-Right (Settings): Minimalist etched luminous moon-silver celestial compass / star-wheel icon in center (NO industrial gear).
+- Bottom-Left (Audio): Minimalist etched luminous moon-silver arcane harp / soundwave crest in center.
+- Bottom-Right (Close / Cancel): Minimalist etched luminous moon-silver "X" cross symbol in center with subtle crimson dot core.
+Smooth closed edges, ZERO spikes, ZERO text. Aspect 1:1.
+```
+
+## 10 — أيقونات الحالات الـ 6 متطابقة 100% (`Burn / Freeze / Poison / Shield / Stun / Buff` | `16:9` شبكة 2×3)
+```markdown
+Standalone 2D dark-fantasy game UI status badge sheet in "Polished Black Marble & Matte Moon-Silver" style. Pure orthographic flat 2D, 100% symmetrical, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000).
+Generate SIX identical-size chamfered diamond polished black-marble & matte moon-silver status badges arranged in a clean 2x3 grid with wide pure black (#000000) spacing:
+- Row 1 Col 1 (Burn): Bold glowing ember-orange arcane flame sigil.
+- Row 1 Col 2 (Freeze): Bold glowing ice-cyan crystalline frost-shard sigil.
+- Row 1 Col 3 (Poison): Bold glowing toxic-emerald venom droplet sigil.
+- Row 2 Col 1 (Shield): Bold glowing moon-silver hexagonal ward-shield sigil.
+- Row 2 Col 2 (Stun / Bind): Bold glowing violet-silver locked binding-seal sigil.
+- Row 2 Col 3 (Buff / Empower): Bold glowing pale-gold ascending chevron-star sigil.
+Smooth closed edges, mobile-readable, ZERO spikes, ZERO text. Aspect 16:9.
+```
+
+## 11 — دائرة الاستدعاء الأرضية (`1:1` | Additive Glow على `#000000`)
+```markdown
+Standalone 2D dark-fantasy magical floor rune circle isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000) for additive blending. Pure orthographic flat 2D, 100% symmetrical: crisp luminous matte moon-silver and faint pale-gold concentric octagonal rings, subtle eclipse crescents, and clean geometric star-chart lines glowing softly over pure black. ZERO text, ZERO letters. Aspect 1:1.
 ```
 
 ---
 
-## الدفعة 2: كل المؤشرات والشارات وأيقونات الحالات (`Indicators, Stat Gems & Status Badges — 4 Images on #000000`)
+### قطع الكمبيوتر (`PC 16:9`)
 
-انسخ المربع ده بالكامل في Gemini:
-
+## 12 — [PC] لوحة الـ Inspector + إطار العهد النشط متطابقين في الخامة والسمك (`16:9` | قطعتان جنباً إلى جنب)
 ```markdown
-Generate the following 4 standalone 2D dark-fantasy game UI indicator sheets one by one for "Deck of Veils" in the EXACT same "Polished Black Marble & Matte Moon-Silver" style.
-STRICT RULES: Pure orthographic flat 2D, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000) with wide black spacing, clean closed chamfered geometric silhouettes, ZERO spikes, ZERO text, ZERO numbers. Before each image, output ONLY its exact filename.
+Standalone 2D dark-fantasy PC desktop game UI pair in "Polished Black Marble & Matte Moon-Silver" style (NOT Hearthstone). Pure orthographic front-facing flat 2D, 100% symmetrical, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000).
+Generate TWO vertical polished black-marble & matte moon-silver panels placed side by side with wide pure black (#000000) spacing, sharing the exact same marble veining and chamfered silver border thickness:
+- Left (PC Card Inspector Tablet — tall vertical): Smooth chamfered polished black-marble slab with matte moon-silver double hairline trim and a clean inlaid silver horizontal divider separating the upper card-art chamber from the lower description chamber.
+- Right (PC Active Covenant Frame — 3:4 card proportion): Matching chamfered polished black-marble vertical card frame with a subtle small pale-gold eclipse crescent inlaid at top-center and a clean dark center.
+Smooth closed edges, ZERO spikes, ZERO text, ZERO numbers. Aspect 16:9.
+```
 
-1. ui_stat_gems_4pack.png [Aspect 1:1 — 2x2 Grid of 4 Chamfered Stat Badges]
-Four crisp, high-contrast chamfered diamond/octagonal stat badges arranged in a 2x2 grid on pure black (#000000) with wide black spacing, each framed in matte moon-silver over polished black marble:
-- Top-Left (Mana): Recessed luminous sapphire-blue faceted crystal center.
-- Top-Right (Aether): Recessed luminous pale-gold amber crystal center.
-- Bottom-Left (ATK): Recessed deep crimson-ruby shield-diamond center.
-- Bottom-Right (DEF): Recessed deep emerald-jade shield-diamond center.
-All four have clean dark-tinted glowing centers for big readable numbers.
-
-2. ui_utility_seals_4pack.png [Aspect 1:1 — 2x2 Grid of 4 Octagonal Utility Buttons]
-Four matching chamfered octagonal polished black-marble & matte moon-silver icon buttons arranged in a 2x2 grid on pure black (#000000) with wide black gaps:
-- Top-Left (Chronicle / Battle Log): Clean minimalist etched moon-silver open book icon in center.
-- Top-Right (Settings): Clean minimalist etched moon-silver celestial compass/star-wheel icon in center (NO industrial gear).
-- Bottom-Left (Audio): Clean minimalist etched moon-silver arcane soundwave/harp icon in center.
-- Bottom-Right (Close / Cancel): Clean minimalist etched moon-silver "X" cross symbol in center.
-
-3. ui_status_icons_6pack.png [Aspect 16:9 — 2x3 Grid of 6 Chamfered Status Badges]
-Six crisp, mobile-readable chamfered diamond black-marble & matte moon-silver status badges arranged in a 2x3 grid on pure black (#000000) with wide black gaps:
-- Row 1 Col 1 (Burn): Glowing ember-orange flame sigil.
-- Row 1 Col 2 (Freeze): Glowing ice-cyan crystal shard sigil.
-- Row 1 Col 3 (Poison): Glowing toxic-emerald droplet/thorn sigil.
-- Row 2 Col 1 (Shield): Glowing moon-silver ward hexagon sigil.
-- Row 2 Col 2 (Stun/Bind): Glowing violet-silver locked diamond sigil.
-- Row 2 Col 3 (Buff/Empower): Glowing pale-gold upward chevron-star sigil.
-
-4. ui_summon_floor_ring.png [Aspect 1:1 — Floor Summoning Rune Ring on #000000]
-A refined, symmetrical geometric summoning circle on pure solid black (#000000) for additive floor blending: crisp luminous matte moon-silver and faint pale-gold concentric octagonal rings, subtle eclipse crescents, and clean geometric star-chart lines. ZERO text.
+## 13 — [PC] لوحة خلفية بيانات القائد العريضة (`16:9`)
+```markdown
+Standalone 2D dark-fantasy PC desktop game UI plate in "Polished Black Marble & Matte Moon-Silver" style. Pure orthographic front-facing flat 2D, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000) with generous black margin. A sleek, low-profile horizontal chamfered polished black-marble & matte moon-silver Commander HUD backing plate designed to sit cleanly beside the octagonal Commander portrait on PC (holding nameplate, HP bar, and Mana/Aether counters in one cohesive dark marble slab). Smooth closed edges, ZERO spikes, ZERO text, ZERO numbers. Aspect 16:9.
 ```
 
 ---
 
-## الدفعة 3: القطع المخصصة لكل منصة بمقاسها الدقيق (`PC-Specific vs Mobile-Specific Panels — 4 Images on #000000`)
+### قطع الموبايل (`Mobile 20:9`)
 
-> **ليه الدفعة دي منفصلة؟** عشان **مقاس لوحات PC (`16:9`) غير مقاس لوحات Mobile (`20:9`)** — فبدل ما نمطّ صورة واحدة، كل منصة ليها قطعها المصممة بنسبتها الحقيقية!
-
-انسخ المربع ده بالكامل في Gemini:
-
+## 14 — [Mobile] الحجر الروني لبطاقة العهد (`1:1`)
 ```markdown
-Generate the following 4 platform-specific 2D dark-fantasy game UI assets one by one for "Deck of Veils" in the EXACT same "Polished Black Marble & Matte Moon-Silver" style.
-STRICT RULES: Pure orthographic flat 2D, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000) with generous black margin, clean 45-degree chamfered closed silhouettes, ZERO spikes, ZERO text, ZERO numbers. Before each image, output ONLY its exact filename.
-
-1. pc_inspector_and_covenant_2pack.png [Aspect 16:9 — PC Desktop Side-by-Side Vertical Panels]
-Two well-separated sleek vertical polished black-marble & matte moon-silver tablets for 16:9 PC desktop placed side by side on pure black (#000000):
-- Left (PC Card Inspector Tablet — tall 2:4 proportion): Smooth chamfered polished black-marble slab with matte moon-silver double hairline border, a clean inlaid silver horizontal divider separating the upper card-art chamber from the lower description chamber.
-- Right (PC Active Covenant Frame — 3:4 card proportion): Matching chamfered polished black-marble vertical card frame with a subtle small pale-gold eclipse crescent inlaid at top-center.
-
-2. pc_commander_hud_plate.png [Aspect 16:9 — PC Wide Commander Backing Plate]
-A sleek, low-profile horizontal chamfered polished black-marble & matte moon-silver Commander HUD backing plate on pure black (#000000), designed to sit cleanly beside the octagonal Commander portrait on PC (holding nameplate, HP bar, and Mana/Aether counters in one cohesive marble slab).
-
-3. mob_covenant_runic_stone.png [Aspect 1:1 — Mobile Battlefield Compact Runic Covenant Stone]
-A bold, tactile chamfered octagonal polished black-marble & matte moon-silver Runic Covenant Stone isolated on pure black (#000000): smooth heavy chamfered obsidian-marble stone with inlaid silver geometric binding grooves and a luminous glowing moon-gold eclipse rune sigil in the center. Engineered for unmistakable 6-inch mobile readability and thumb tapping.
-
-4. mob_left_condition_panel.png [Aspect 3:4 — Mobile Left Slide-Out Covenant & Card Condition Panel]
-A clean, slightly wider vertical 3:4 chamfered polished black-marble & matte moon-silver slide-out panel on pure black (#000000), designed specifically for Mobile left-edge slide-out when tapping a Covenant Runic Stone or Card: upper recessed moon-silver showcase border for the card artwork and a spacious, high-contrast dark matte-marble lower chamber for large readable Arabic/English condition text.
+Standalone 2D dark-fantasy mobile game UI relic in "Polished Black Marble & Matte Moon-Silver" style (NOT Hearthstone). Pure orthographic front-facing flat 2D, 100% symmetrical, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000) with generous black margin. A bold, tactile chamfered octagonal polished black-marble & matte moon-silver Runic Covenant Stone: heavy smooth chamfered dark-marble monolith with inlaid moon-silver geometric binding grooves and a luminous glowing moon-gold eclipse rune sigil in the center. Engineered for crystal-clear 6-inch mobile readability and easy thumb tapping. Smooth closed outer silhouette, ZERO spikes, ZERO dangling chains, ZERO text. Aspect 1:1.
 ```
 
----
+## 15 — [Mobile] لوحة الشروط الجانبية على الشمال (`3:4`)
+```markdown
+Standalone 2D dark-fantasy mobile game UI panel in "Polished Black Marble & Matte Moon-Silver" style. Pure orthographic front-facing flat 2D, 100% symmetrical, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000) with generous black margin. A clean, slightly wider vertical 3:4 chamfered polished black-marble & matte moon-silver slide-out side panel designed specifically for Mobile left-edge slide-out when tapping a Covenant Runic Stone: upper recessed moon-silver showcase border for the card artwork and a spacious high-contrast dark matte-marble lower chamber for large readable condition text, with a subtle pale-gold eclipse lock inlay at top-center. Smooth closed edges, ZERO spikes, ZERO text. Aspect 3:4.
+```
 
-## الخطوة التالية بعد التوليد
-أول ما تولّد الـ **3 دفعات (15 صورة على `#000000`)** وتحطهم في مجلد، ابعتلي مكانه وأنا:
-1. أقصّهم من `#000000` بـ **ظل داكن ناعم طبيعي (`Soft Ambient Shadow`)** وأفحص كل قطعة بنفسي على خلفية الساحة الداكنة.
-2. أركّب **100% من قطع شاشة المعركة** (زر السحب، قاعدة الكروت، مذبح الحرق، HP الأخضر والأحمر، القادة، Mana/Aether، إنهاء الدور، الـ Inspector، العهد PC + الحجر الروني Mobile، الشارات والحالات) بدون أي مربع برمجي واحد.
-3. وبعد ما نعتمد شاشة المعركة باللقطة (Screenshot) من Unity، ننتقل مباشرة **للمرحلة 3 (القائمة الرئيسية + المعرض + الإعدادات + النصر والهزيمة)** بنفس الخامة!
+## 16 — [Mobile] لوحة بيانات القائد المدمجة للموبايل (`16:9`)
+```markdown
+Standalone 2D dark-fantasy mobile game UI plate in "Polished Black Marble & Matte Moon-Silver" style. Pure orthographic front-facing flat 2D, isolated on PURE SOLID FLAT BLACK BACKGROUND (#000000) with generous black margin. A thicker, compact, high-contrast chamfered horizontal polished black-marble & matte moon-silver Commander HUD backing pill engineered for 6-inch mobile screens (clean dark recessed center for Commander HP bar and big Mana/Aether counters). Smooth closed chamfered silhouette, ZERO spikes, ZERO text, ZERO numbers. Aspect 16:9.
+```

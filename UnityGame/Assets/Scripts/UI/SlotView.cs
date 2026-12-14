@@ -132,6 +132,16 @@ namespace MonsterCardGame.UI
         [NonSerialized] private ParticleStatusVfxSlot bleedParticleSlot;
         [NonSerialized] private ParticleStatusVfxSlot contagionParticleSlot;
 
+        // Full-Card Status Overlays (Freeze static frosted glass & Stealth living shadow veil)
+        [NonSerialized] private GameObject freezeOverlayRoot;
+        [NonSerialized] private RawImage freezeIceFrameImage;
+        [NonSerialized] private bool isFreezeVisualActive = false;
+        private static Texture2D s_freezeIceOverlayTex;
+
+        [NonSerialized] private GameObject stealthOverlayRoot;
+        [NonSerialized] private CardStatusParticleVFX stealthParticleVfx;
+        [NonSerialized] private bool isStealthVisualActive = false;
+
         // Animated Marching Footsteps (replaces Zzz sleeping state on newly summoned monsters)
         [NonSerialized] private GameObject marchingStepsObj;
         [NonSerialized] private Image marchingLeftFootImg;
@@ -716,6 +726,22 @@ namespace MonsterCardGame.UI
                 PulseParticleSlotGlow(ref poisonParticleSlot, 5.4f, 1.3f);
                 PulseParticleSlotGlow(ref bleedParticleSlot, 4.6f, 2.7f);
                 PulseParticleSlotGlow(ref contagionParticleSlot, 3.8f, 4.1f);
+                if (isFreezeVisualActive && freezeIceFrameImage != null)
+                {
+                    // Very subtle, calm icy glass glint fading gently in and out
+                    float iceGlint = Mathf.Lerp(0.84f, 1.00f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 1.45f + slotIndex * 1.1f));
+                    freezeIceFrameImage.color = new Color(0.88f, 0.96f, 1.0f, iceGlint);
+                }
+                if (isStealthVisualActive && !isFlightHidden && fieldCardToken != null)
+                {
+                    if (tokenCanvasGroup == null)
+                    {
+                        tokenCanvasGroup = fieldCardToken.GetComponent<CanvasGroup>();
+                        if (tokenCanvasGroup == null) tokenCanvasGroup = fieldCardToken.AddComponent<CanvasGroup>();
+                    }
+                    float phaseAlpha = Mathf.Lerp(0.40f, 0.78f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.0f + slotIndex * 1.35f));
+                    tokenCanvasGroup.alpha = phaseAlpha;
+                }
                 if (statusOrbsRoot != null && statusOrbsRoot.activeSelf && activeStatusOrbCount > 0)
                 {
                     float now = Time.unscaledTime;
@@ -1262,6 +1288,63 @@ namespace MonsterCardGame.UI
             if (poisonParticleSlot.root != null) poisonParticleSlot.root.SetActive(false);
             if (bleedParticleSlot.root != null) bleedParticleSlot.root.SetActive(false);
             if (contagionParticleSlot.root != null) contagionParticleSlot.root.SetActive(false);
+            isFreezeVisualActive = false;
+            if (freezeOverlayRoot != null) freezeOverlayRoot.SetActive(false);
+            isStealthVisualActive = false;
+            if (stealthOverlayRoot != null) stealthOverlayRoot.SetActive(false);
+            if (tokenCanvasGroup != null && !isFlightHidden) tokenCanvasGroup.alpha = 1f;
+        }
+
+        private void EnsureFreezeOverlayCreated()
+        {
+            if (freezeOverlayRoot != null) return;
+
+            if (s_freezeIceOverlayTex == null)
+                s_freezeIceOverlayTex = Resources.Load<Texture2D>("StatusVFX/vfx_freeze_ice_overlay");
+
+            // Parent directly inside fieldCardToken so it fits the exact pixel dimensions of the card with zero overhang!
+            Transform parentTf = fieldCardToken != null ? fieldCardToken.transform : transform;
+            freezeOverlayRoot = new GameObject("FreezeGlassOverlayVFX");
+            freezeOverlayRoot.transform.SetParent(parentTf, false);
+            var rootRt = freezeOverlayRoot.AddComponent<RectTransform>();
+            rootRt.anchorMin = Vector2.zero;
+            rootRt.anchorMax = Vector2.one;
+            rootRt.offsetMin = Vector2.zero;
+            rootRt.offsetMax = Vector2.zero;
+
+            // Static sleek frosted-glass glaze with crisp hairline ice cracks (zero motion, frozen solid)
+            freezeIceFrameImage = freezeOverlayRoot.AddComponent<RawImage>();
+            freezeIceFrameImage.texture = s_freezeIceOverlayTex;
+            freezeIceFrameImage.color = new Color(0.92f, 0.98f, 1.0f, 0.92f);
+            freezeIceFrameImage.raycastTarget = false;
+
+            freezeOverlayRoot.SetActive(false);
+        }
+
+        private void EnsureStealthOverlayCreated()
+        {
+            if (stealthOverlayRoot != null) return;
+
+            stealthOverlayRoot = new GameObject("StealthFogOverlayVFX");
+            stealthOverlayRoot.transform.SetParent(transform, false);
+            var rootRt = stealthOverlayRoot.AddComponent<RectTransform>();
+            rootRt.anchorMin = new Vector2(0.5f, 0.5f);
+            rootRt.anchorMax = new Vector2(0.5f, 0.5f);
+            rootRt.anchoredPosition = Vector2.zero;
+            rootRt.sizeDelta = new Vector2(160f, 206f);
+
+            // Real-time living dark smoky shadow fog ribbons drifting across the phasing card
+            var pObj = new GameObject("StealthFogParticles");
+            pObj.transform.SetParent(stealthOverlayRoot.transform, false);
+            var pRt = pObj.AddComponent<RectTransform>();
+            pRt.anchorMin = new Vector2(0.5f, 0.5f);
+            pRt.anchorMax = new Vector2(0.5f, 0.5f);
+            pRt.anchoredPosition = Vector2.zero;
+            pRt.sizeDelta = new Vector2(160f, 206f);
+            stealthParticleVfx = pObj.AddComponent<CardStatusParticleVFX>();
+            stealthParticleVfx.Configure(CardStatusParticleVFX.EffectKind.Stealth);
+
+            stealthOverlayRoot.SetActive(false);
         }
 
         private ParticleStatusVfxSlot CreateParticleStatusSlot(
@@ -1375,8 +1458,7 @@ namespace MonsterCardGame.UI
             bool hasPoison = instance.poisonDmg > 0;
             bool hasBleed = instance.bleedDmg > 0;
             bool hasContagion = instance.contagionTurns > 0;
-            if (instance.frozenTurns > 0)
-                specs.Add((new Color(0.13f, 0.58f, 0.85f, 1f), new Color(0.45f, 0.89f, 1.0f, 0.92f), $"{instance.frozenTurns}T"));
+            bool hasFreeze = instance.frozenTurns > 0;
             if (instance.silencedTurns > 0)
                 specs.Add((new Color(0.56f, 0.19f, 0.80f, 1f), new Color(0.80f, 0.45f, 1.0f, 0.92f), $"{instance.silencedTurns}T"));
             if (instance.rootedTurns > 0 || instance.IsLocked)
@@ -1397,6 +1479,25 @@ namespace MonsterCardGame.UI
                 specs.Add((new Color(0.55f, 0.18f, 0.18f, 1f), new Color(0.95f, 0.42f, 0.42f, 0.90f), "PAIN"));
             if (instance.fateLinkSlot >= 0)
                 specs.Add((new Color(0.28f, 0.14f, 0.32f, 1f), new Color(0.95f, 0.52f, 0.88f, 0.92f), "LINK"));
+
+            // Full-Card Frozen Ice Encasement + Living Frost Mist & Sparkles (replaces old blue orb)
+            isFreezeVisualActive = hasFreeze;
+            if (hasFreeze)
+            {
+                EnsureFreezeOverlayCreated();
+                if (!freezeOverlayRoot.activeSelf)
+                    freezeOverlayRoot.SetActive(true);
+                freezeOverlayRoot.transform.SetAsLastSibling();
+            }
+            else if (freezeOverlayRoot != null)
+            {
+                freezeOverlayRoot.SetActive(false);
+            }
+            if (tokenArtImage != null && !instance.IsSpy)
+            {
+                Color baseArtCol = hasFreeze ? new Color(0.58f, 0.84f, 1.0f, 1f) : Color.white;
+                tokenArtImage.color = baseArtCol;
+            }
 
             // Render all 4 real-time living particle status emitters cleanly side-by-side above the card
             var activeGraphicRects = new System.Collections.Generic.List<RectTransform>(4);
@@ -1709,14 +1810,19 @@ namespace MonsterCardGame.UI
                 traits.Add(("TAUNTED", new Color(0.42f, 0.28f, 0.06f, 0.96f), new Color(0.98f, 0.80f, 0.28f, 1f), new Color(1f, 0.96f, 0.80f)));
 
             bool isStealthed = notSilenced && (instance.stealthGranted || instance.HasPassiveSubstr("Night Stealth") != null || V2CardMechanicsEngine.UnitHasPassiveKind(instance, "stealth"));
-            if (tokenArtImage != null)
-            {
-                var c = tokenArtImage.color;
-                c.a = isStealthed ? 0.58f : 1f;
-                tokenArtImage.color = c;
-            }
+            isStealthVisualActive = isStealthed;
             if (isStealthed)
-                traits.Add(("STEALTH", new Color(0.14f, 0.17f, 0.32f, 0.96f), new Color(0.58f, 0.68f, 0.95f, 1f), new Color(0.90f, 0.93f, 1f)));
+            {
+                EnsureStealthOverlayCreated();
+                if (!stealthOverlayRoot.activeSelf)
+                    stealthOverlayRoot.SetActive(true);
+                stealthOverlayRoot.transform.SetAsLastSibling();
+            }
+            else
+            {
+                if (stealthOverlayRoot != null) stealthOverlayRoot.SetActive(false);
+                if (tokenCanvasGroup != null && !isFlightHidden) tokenCanvasGroup.alpha = 1f;
+            }
 
             if (instance.doubleStrike)
                 traits.Add(("DOUBLE", new Color(0.06f, 0.30f, 0.46f, 0.96f), new Color(0.32f, 0.88f, 1f, 1f), new Color(0.90f, 0.98f, 1f)));

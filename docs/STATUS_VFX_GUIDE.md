@@ -35,13 +35,19 @@ To ensure multiple simultaneous statuses on a single card stay clean, readable, 
 ## 3. Master Particle Atlas (`vfx_status_particle_atlas.png`)
 
 - **Path:** `UnityGame/Assets/Resources/StatusVFX/vfx_status_particle_atlas.png`
-- **Current Layout:** `1024 × 512` RGBA PNG (`4 columns × 2 rows = 8 tiles` of `256 × 256` each).
+- **Current Layout:** `1024 × 768` RGBA PNG (`4 columns × 3 rows = 12 tiles` of `256 × 256` each).
   - **Tile 0, 1, 2 (Row 0, Cols 0–2):** Photorealistic organic flame / vapor wisps (white alpha mask tinted by particle color-over-lifetime).
   - **Tile 3 (Row 0, Col 3):** Crisp elongated glowing ember / spark streak.
   - **Tile 4 (Row 1, Col 0):** Glossy hollow liquid bubble (rim + dual specular highlights).
   - **Tile 5 (Row 1, Col 1):** Glossy 3D liquid blood teardrop (pointed top, heavy bottom bulb, specular glint).
   - **Tile 6 (Row 1, Col 2):** Bioluminescent spiky viral spore / fungal cell.
   - **Tile 7 (Row 1, Col 3):** Soft radial core glow.
+  - **Tile 8 (Row 2, Col 0):** Crisp 6-point crystalline ice snowflake / sparkle (Freeze).
+  - **Tile 9 (Row 2, Col 1):** Soft organic billowing mist / fog cloud (Freeze cold vapor & Stealth shadow fog).
+  - **Tile 10 (Row 2, Col 2):** Faceted diamond frost shard (Freeze).
+  - **Tile 11 (Row 2, Col 3):** Wispy horizontal shadow-fog ribbon (Stealth).
+- **Full-Card Overlay Assets:**
+  - `vfx_freeze_ice_overlay.png` — Sleek exact-fit static frosted glass glaze with delicate corner rime & hairline ice cracks (zero motion, zero bulky border spikes).
 - **Expanding the Atlas:** When upcoming statuses (e.g., Freeze ice shards, Silence chains/seal, Root thorns, Curse runes, Lightning arcs) need new particle shapes, expand the atlas cleanly to `4 × 3` or `4 × 4` (keeping existing tiles `0–7` at the exact same indices so existing effects never break!).
 
 ### Blending Rule by Material Type
@@ -72,14 +78,14 @@ To ensure multiple simultaneous statuses on a single card stay clean, readable, 
 | 6 | **نبوءة الموت (Death Prophecy)** | Dark crimson-violet omen seal pulsing with rising ghostly wisps | ⏳ Pending |
 | 7 | **الألم المشترك (Shared Pain)** | Crimson-red jagged pain arcs / pulsing link sparks | ⏳ Pending |
 | 8 | **ربط المصير (Fate Link)** | Twin intertwining magenta-gold destiny rings / threads | ⏳ Pending |
-| 9 | **التجميد (Freeze)** | Crystalline frost shards + drifting icy mist & sparkling snowflakes | ⏳ Pending |
+| 9 | **التجميد (Freeze)** | Static exact-fit frosted-glass sheet with delicate corner rime & hairline cracks (`vfx_freeze_ice_overlay.png`) stretched inside `fieldCardToken` + subtle icy blue tint (zero motion/particles, no top orb) | ✅ **Done** |
 | 10 | **الإسكات (Silence)** | Violet arcane suppression seal + downward-dampening mute ripples | ⏳ Pending |
 | 11 | **نزع السلاح (Disarm)** | Shattering metallic blade sparks / dull steel lock pulse | ⏳ Pending |
 | 12 | **قفل المهارات (Skill Lock)** | Dark indigo runic padlock pulse + blocked arcane sparks | ⏳ Pending |
 | 13 | **التجذير والقفل (Root / Lock)** | Thorny living green vines / root tendrils gripping tightly | ⏳ Pending |
 | 14 | **الإضعاف (Weaken)** | Downward-draining rose-magenta fatigue streaks | ⏳ Pending |
 | 15 | **الهشاشة (Vulnerable)** | Fracturing amber-red armor crack shards pulsing outward | ⏳ Pending |
-| 16 | **التخفّي (Stealth)** | Drifting dark shadow veil wisps + translucent card fade | ⏳ Pending |
+| 16 | **التخفّي (Stealth)** | Smooth phantom opacity breathing (`0.40 ↔ 0.78`) + living dark obsidian-indigo shadow fog ribbons & subtle moonlit phantom motes drifting across the card (no text pill) | ✅ **Done** |
 | 17 | **مناعة السحر (Spell Immune)** | Golden-ivory ward dome shimmer + deflecting sparkles | ⏳ Pending |
 | 18 | **الاستدراج (Taunt)** | Heavy golden guardian shield crest pulse + warm aura | ⏳ Pending |
 | 19 | **عكس الضرر (Reflect)** | Sharp orbiting orange-amber thorn spikes | ⏳ Pending |

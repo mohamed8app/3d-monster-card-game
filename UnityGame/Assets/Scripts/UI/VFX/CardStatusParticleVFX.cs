@@ -20,7 +20,9 @@ namespace MonsterCardGame.UI.VFX
             Burn = 0,
             Poison = 1,
             Bleed = 2,
-            Contagion = 3
+            Contagion = 3,
+            Freeze = 4,
+            Stealth = 5
         }
 
         private struct Particle
@@ -86,9 +88,9 @@ namespace MonsterCardGame.UI.VFX
 
         private void ApplyMaterialForKind()
         {
-            if (effectKind == EffectKind.Bleed)
+            if (effectKind == EffectKind.Bleed || effectKind == EffectKind.Stealth)
             {
-                // Standard UI alpha-blend preserves rich dark glossy arterial crimson (not washed-out additive pink)
+                // Standard UI alpha-blend preserves rich dark glossy crimson (Bleed) and dark smoky shadow veil (Stealth)
                 material = null;
                 return;
             }
@@ -186,6 +188,20 @@ namespace MonsterCardGame.UI.VFX
                     secondaryEmitAccum += dt * 14f; // Outward-shedding infectious spore motes
                     while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnContagionOrbiter(); }
                     while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnContagionShedSpore(); }
+                    break;
+
+                case EffectKind.Freeze:
+                    primaryEmitAccum += dt * 14f;   // Heavy sinking cold frost mist off the frozen card
+                    secondaryEmitAccum += dt * 16f; // Sparkling 6-point ice crystals & frost glints
+                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnFreezeColdMist(); }
+                    while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnFreezeSparkle(); }
+                    break;
+
+                case EffectKind.Stealth:
+                    primaryEmitAccum += dt * 18f;   // Drifting dark shadow fog ribbons across the card
+                    secondaryEmitAccum += dt * 6f;  // Subtle cool moonlit phantom motes in the mist
+                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnStealthFog(); }
+                    while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnStealthMote(); }
                     break;
             }
 
@@ -286,6 +302,43 @@ namespace MonsterCardGame.UI.VFX
                             p.y += (p.vy + Mathf.Cos(simTime * p.curlFreq + p.seed) * p.curlAmp * 0.6f) * dt;
                             p.vx *= (1f - 1.2f * dt);
                             p.vy *= (1f - 1.2f * dt);
+                        }
+                        break;
+
+                    case EffectKind.Freeze:
+                        if (p.subKind == 0)
+                        {
+                            // Cold heavy frost vapor sinks slowly downward and drifts gently
+                            float drift = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
+                            p.x += (p.vx + drift) * dt;
+                            p.y += p.vy * dt;
+                            p.angle += p.angularVel * dt;
+                        }
+                        else
+                        {
+                            // Ice sparkles drift gently down & twinkle/rotate
+                            float sway = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
+                            p.x += (p.vx + sway) * dt;
+                            p.y += p.vy * dt;
+                            p.angle += p.angularVel * dt;
+                        }
+                        break;
+
+                    case EffectKind.Stealth:
+                        if (p.subKind == 0)
+                        {
+                            // Shadow fog ribbons glide lazily across the card face & curl softly
+                            float wave = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
+                            p.x += p.vx * dt;
+                            p.y += (p.vy + wave) * dt;
+                            p.angle += p.angularVel * dt;
+                        }
+                        else
+                        {
+                            // Phantom motes float softly upward through the shadow mist
+                            float drift = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
+                            p.x += (p.vx + drift) * dt;
+                            p.y += p.vy * dt;
                         }
                         break;
                 }
@@ -509,6 +562,129 @@ namespace MonsterCardGame.UI.VFX
             };
         }
 
+        // --- 5. FREEZE (Full-Card Sinking Cold Mist & Ice Crystal Sparkles) ---
+        private void SpawnFreezeColdMist()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            // Spawn along the card perimeter & upper body so mist cascades gently downward
+            float sx = RandRange(-64f, 64f);
+            float sy = RandRange(-50f, 84f);
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 0,
+                age = 0f,
+                lifetime = RandRange(1.05f, 1.75f),
+                x = sx,
+                y = sy,
+                vx = RandRange(-6f, 6f),
+                vy = RandRange(-18f, -8f), // Cold air sinks!
+                startSize = RandRange(24f, 38f),
+                endSize = RandRange(40f, 58f),
+                angle = RandRange(0f, Mathf.PI * 2f),
+                angularVel = RandRange(-0.45f, 0.45f),
+                curlFreq = RandRange(1.6f, 3.0f),
+                curlAmp = RandRange(5f, 10f),
+                seed = RandRange(0f, 100f),
+                tileIndex = 9 // Soft billowing mist cloud
+            };
+        }
+
+        private void SpawnFreezeSparkle()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            // Prefer corners & borders of the frozen card, with occasional gentle snowflakes across the ice
+            float roll = Rand01();
+            float sx, sy;
+            if (roll < 0.65f)
+            {
+                bool horizEdge = Rand01() < 0.5f;
+                sx = horizEdge ? RandRange(-66f, 66f) : (Rand01() < 0.5f ? RandRange(-68f, -50f) : RandRange(50f, 68f));
+                sy = horizEdge ? (Rand01() < 0.5f ? RandRange(-88f, -66f) : RandRange(66f, 88f)) : RandRange(-84f, 84f);
+            }
+            else
+            {
+                sx = RandRange(-58f, 58f);
+                sy = RandRange(-76f, 78f);
+            }
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 1,
+                age = 0f,
+                lifetime = RandRange(0.75f, 1.45f),
+                x = sx,
+                y = sy,
+                vx = RandRange(-5f, 5f),
+                vy = RandRange(-12f, -3f),
+                startSize = RandRange(7f, 14f),
+                endSize = RandRange(4f, 9f),
+                angle = RandRange(0f, Mathf.PI * 2f),
+                angularVel = RandRange(-1.4f, 1.4f),
+                curlFreq = RandRange(3.0f, 6.0f),
+                curlAmp = RandRange(4f, 9f),
+                seed = RandRange(0f, 100f),
+                tileIndex = Rand01() < 0.68f ? 8 : 10 // 6-point snowflake sparkle or diamond frost shard
+            };
+        }
+
+        // --- 6. STEALTH (Full-Card Living Shadow Fog Veil) ---
+        private void SpawnStealthFog()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            float dir = Rand01() < 0.5f ? 1f : -1f;
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 0,
+                age = 0f,
+                lifetime = RandRange(1.45f, 2.35f),
+                x = -dir * RandRange(28f, 62f),
+                y = RandRange(-74f, 68f),
+                vx = dir * RandRange(16f, 30f),
+                vy = RandRange(-4f, 8f),
+                startSize = RandRange(42f, 64f),
+                endSize = RandRange(62f, 88f),
+                angle = RandRange(-0.25f, 0.25f),
+                angularVel = RandRange(-0.18f, 0.18f),
+                curlFreq = RandRange(1.2f, 2.4f),
+                curlAmp = RandRange(5f, 10f),
+                seed = RandRange(0f, 100f),
+                tileIndex = Rand01() < 0.60f ? 11 : 9 // Wispy fog ribbon or soft billowing shadow cloud
+            };
+        }
+
+        private void SpawnStealthMote()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 1,
+                age = 0f,
+                lifetime = RandRange(1.10f, 1.85f),
+                x = RandRange(-56f, 56f),
+                y = RandRange(-76f, 50f),
+                vx = RandRange(-6f, 6f),
+                vy = RandRange(10f, 22f),
+                startSize = RandRange(4.5f, 8.0f),
+                endSize = 2.0f,
+                curlFreq = RandRange(2.5f, 4.5f),
+                curlAmp = RandRange(6f, 12f),
+                seed = RandRange(0f, 100f),
+                tileIndex = 7
+            };
+        }
+
         private Color EvaluateColor(float t, byte subKind)
         {
             switch (effectKind)
@@ -571,7 +747,7 @@ namespace MonsterCardGame.UI.VFX
                     return bCol;
                 }
 
-                default: // Contagion
+                case EffectKind.Contagion:
                 {
                     float cIn = Mathf.Clamp01(t / 0.18f);
                     float cOut = 1f - Mathf.Clamp01((t - 0.65f) / 0.35f);
@@ -580,6 +756,34 @@ namespace MonsterCardGame.UI.VFX
                         : Color.Lerp(new Color(0.92f, 1.0f, 0.42f, 1f), new Color(0.42f, 0.64f, 0.08f, 1f), t);
                     sCol.a = cIn * cOut * (subKind == 0 ? 0.88f : 0.78f);
                     return sCol;
+                }
+
+                case EffectKind.Freeze:
+                {
+                    if (subKind == 0)
+                    {
+                        // Soft icy pale-cyan cold vapor sinking off the card
+                        float a = Mathf.Sin(t * Mathf.PI) * 0.20f;
+                        return Color.Lerp(new Color(0.76f, 0.95f, 1.0f, a), new Color(0.45f, 0.82f, 1.0f, a), t);
+                    }
+                    // Crisp sparkling diamond-white & ice-blue crystals
+                    float twinkle = Mathf.Sin(t * Mathf.PI);
+                    Color ic = Color.Lerp(new Color(0.92f, 0.99f, 1.0f, 1f), new Color(0.50f, 0.88f, 1.0f, 1f), t);
+                    ic.a = twinkle * 0.90f;
+                    return ic;
+                }
+
+                default: // Stealth
+                {
+                    if (subKind == 0)
+                    {
+                        // Rich smoky midnight-indigo shadow mist drifting across the card
+                        float a = Mathf.Sin(t * Mathf.PI) * 0.36f;
+                        return Color.Lerp(new Color(0.06f, 0.09f, 0.18f, a), new Color(0.14f, 0.20f, 0.34f, a), t);
+                    }
+                    // Subtle cool moonlit phantom dust glints inside the fog
+                    float aM = Mathf.Sin(t * Mathf.PI) * 0.48f;
+                    return new Color(0.68f, 0.80f, 1.0f, aM);
                 }
             }
         }
@@ -642,13 +846,14 @@ namespace MonsterCardGame.UI.VFX
             Vector2 c2 = new Vector2(hx * cosA - (hy) * sinA + px, hx * sinA + (hy) * cosA + py);
             Vector2 c3 = new Vector2(hx * cosA - (-hy) * sinA + px, hx * sinA + (-hy) * cosA + py);
 
-            // 4 columns x 2 rows atlas UV lookup
+            // 4 columns x 3 rows atlas UV lookup (Row 0 = top, Row 1 = mid, Row 2 = bottom)
             int colIdx = tileIndex & 3;
-            int rowIdx = tileIndex >> 2; // 0 = top row, 1 = bottom row
+            int rowIdx = tileIndex >> 2;
             float u0 = colIdx * 0.25f + 0.008f;
             float u1 = (colIdx + 1) * 0.25f - 0.008f;
-            float v0 = (rowIdx == 0) ? 0.508f : 0.008f;
-            float v1 = (rowIdx == 0) ? 0.992f : 0.492f;
+            const float rowH = 1f / 3f;
+            float v1 = 1f - rowIdx * rowH - 0.006f;
+            float v0 = 1f - (rowIdx + 1) * rowH + 0.006f;
 
             UIVertex v = UIVertex.simpleVert;
             v.color = col;
