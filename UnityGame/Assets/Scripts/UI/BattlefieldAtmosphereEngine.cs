@@ -93,6 +93,8 @@ namespace MonsterCardGame.UI
         [NonSerialized] public float ambientFadeDuration = 1.5f;
 
         [NonSerialized] private AudioSource ambientAudioSource;
+        [NonSerialized] private AudioSource ambientAudioSourceB;
+        [NonSerialized] private AudioSource activeAmbientChannel;
         [NonSerialized] private Coroutine ambientRoutine;
         [NonSerialized] private string activeAudioKey = "";
         [NonSerialized] private bool hasPendingAudio = false;
@@ -214,6 +216,12 @@ namespace MonsterCardGame.UI
                 ambientAudioSource.Stop();
                 ambientAudioSource.volume = 0f;
             }
+            if (ambientAudioSourceB != null && ambientAudioSourceB.isPlaying)
+            {
+                ambientAudioSourceB.Stop();
+                ambientAudioSourceB.volume = 0f;
+            }
+            activeAmbientChannel = null;
             if (!string.IsNullOrEmpty(activeAudioKey))
             {
                 pendingAudioElem = currentElement ?? "";
@@ -234,6 +242,11 @@ namespace MonsterCardGame.UI
             {
                 ambientAudioSource.Stop();
             }
+            if (ambientAudioSourceB != null && ambientAudioSourceB.isPlaying)
+            {
+                ambientAudioSourceB.Stop();
+            }
+            activeAmbientChannel = null;
             ReleaseChannel(channelA);
             ReleaseChannel(channelB);
             if (Instance == this) Instance = null;
@@ -422,15 +435,23 @@ namespace MonsterCardGame.UI
                     DestroyImmediate(transform.GetChild(i).gameObject);
             }
 
-            // Initialize dedicated ambient audio source with soft natural envelope
+            // Initialize dual ambient audio sources for seamless equal-power crossfade looping (zero abrupt cuts or silence gaps)
             if (ambientAudioSource == null)
             {
                 ambientAudioSource = gameObject.GetComponent<AudioSource>();
                 if (ambientAudioSource == null) ambientAudioSource = gameObject.AddComponent<AudioSource>();
                 ambientAudioSource.playOnAwake = false;
-                ambientAudioSource.loop = false; // Custom 3s silence interval managed by coroutine
+                ambientAudioSource.loop = false;
                 ambientAudioSource.spatialBlend = 0f;
                 ambientAudioSource.volume = 0f;
+            }
+            if (ambientAudioSourceB == null)
+            {
+                ambientAudioSourceB = gameObject.AddComponent<AudioSource>();
+                ambientAudioSourceB.playOnAwake = false;
+                ambientAudioSourceB.loop = false;
+                ambientAudioSourceB.spatialBlend = 0f;
+                ambientAudioSourceB.volume = 0f;
             }
 
             // Apply current environment or default (00.jpg)
@@ -982,20 +1003,26 @@ namespace MonsterCardGame.UI
         {
             if (ambientAudioSource == null) yield break;
 
-            // 1. Smoothly fade out currently playing audio if active
-            if (ambientAudioSource.isPlaying && ambientAudioSource.volume > 0f)
+            // 1. Smoothly fade out any currently playing ambient channel(s)
+            bool anyPlaying = (ambientAudioSource != null && ambientAudioSource.isPlaying && ambientAudioSource.volume > 0f)
+                           || (ambientAudioSourceB != null && ambientAudioSourceB.isPlaying && ambientAudioSourceB.volume > 0f);
+            if (anyPlaying)
             {
-                float fadeOutTime = 0.8f;
-                float startVol = ambientAudioSource.volume;
+                float fadeOutTime = 0.85f;
+                float startVolA = ambientAudioSource != null ? ambientAudioSource.volume : 0f;
+                float startVolB = ambientAudioSourceB != null ? ambientAudioSourceB.volume : 0f;
                 float elapsed = 0f;
                 while (elapsed < fadeOutTime)
                 {
                     elapsed += Time.deltaTime;
-                    ambientAudioSource.volume = Mathf.Lerp(startVol, 0f, elapsed / fadeOutTime);
+                    float k = 1f - Mathf.Clamp01(elapsed / fadeOutTime);
+                    if (ambientAudioSource != null) ambientAudioSource.volume = startVolA * k;
+                    if (ambientAudioSourceB != null) ambientAudioSourceB.volume = startVolB * k;
                     yield return null;
                 }
-                ambientAudioSource.Stop();
-                ambientAudioSource.volume = 0f;
+                if (ambientAudioSource != null) { ambientAudioSource.Stop(); ambientAudioSource.volume = 0f; }
+                if (ambientAudioSourceB != null) { ambientAudioSourceB.Stop(); ambientAudioSourceB.volume = 0f; }
+                activeAmbientChannel = null;
             }
 
             AudioClip clip = null;
@@ -1044,45 +1071,74 @@ namespace MonsterCardGame.UI
 
             if (clip == null) yield break;
 
-            // 4. Play with a 3-second breathing silence between loop cycles
+            // 4. Seamless Dual-Channel Equal-Power Crossfade Loop (zero abrupt stops, zero silence gaps!)
+            if (ambientAudioSourceB == null)
+            {
+                ambientAudioSourceB = gameObject.AddComponent<AudioSource>();
+                ambientAudioSourceB.playOnAwake = false;
+                ambientAudioSourceB.loop = false;
+                ambientAudioSourceB.spatialBlend = 0f;
+                ambientAudioSourceB.volume = 0f;
+            }
+
+            AudioSource cur = ambientAudioSource;
+            AudioSource next = ambientAudioSourceB;
+            float crossfade = Mathf.Clamp(Mathf.Max(1.5f, ambientFadeDuration), 0.6f, Mathf.Max(0.6f, clip.length * 0.35f));
+
+            // Initial gentle fade-in
+            cur.clip = clip;
+            cur.time = 0f;
+            cur.volume = 0f;
+            cur.Play();
+            activeAmbientChannel = cur;
+
+            float introFade = Mathf.Min(1.2f, crossfade);
+            float t = 0f;
+            while (t < introFade && cur.isPlaying)
+            {
+                t += Time.deltaTime;
+                cur.volume = Mathf.Lerp(0f, GetTargetAmbientVolume(), Mathf.Clamp01(t / introFade));
+                yield return null;
+            }
+            cur.volume = GetTargetAmbientVolume();
+
             while (true)
             {
-                ambientAudioSource.clip = clip;
-                ambientAudioSource.volume = 0f;
-                ambientAudioSource.Play();
-
-                // Gentle fade-in
-                float fade = Mathf.Max(0.5f, ambientFadeDuration);
-                float t = 0f;
-                while (t < fade && ambientAudioSource.isPlaying)
+                // Track actual AudioSource playback time so pauses/frame-drops never cause premature/late cuts
+                float triggerTime = Mathf.Max(0.2f, clip.length - crossfade);
+                while (cur.isPlaying && cur.time < triggerTime)
                 {
-                    t += Time.deltaTime;
-                    ambientAudioSource.volume = Mathf.Lerp(0f, GetTargetAmbientVolume(), t / fade);
+                    cur.volume = GetTargetAmbientVolume();
                     yield return null;
                 }
-                ambientAudioSource.volume = GetTargetAmbientVolume();
 
-                // Play clip until near the end
-                float clipDuration = clip.length;
-                float playWait = Mathf.Max(0f, clipDuration - fade);
-                yield return new WaitForSeconds(playWait);
+                // Start next channel from 0s and equal-power crossfade smoothly into it
+                next.clip = clip;
+                next.time = 0f;
+                next.volume = 0f;
+                next.Play();
+                activeAmbientChannel = next;
 
-                // Gentle fade-out
-                t = 0f;
-                while (t < fade && ambientAudioSource.isPlaying)
+                float cf = 0f;
+                while (cf < crossfade)
                 {
-                    t += Time.deltaTime;
-                    ambientAudioSource.volume = Mathf.Lerp(GetTargetAmbientVolume(), 0f, t / fade);
+                    cf += Time.deltaTime;
+                    float p = Mathf.Clamp01(cf / crossfade);
+                    float targetVol = GetTargetAmbientVolume();
+                    // Equal-power sin/cos curve keeps perceived loudness 100% constant across the seam
+                    cur.volume = targetVol * Mathf.Cos(p * Mathf.PI * 0.5f);
+                    next.volume = targetVol * Mathf.Sin(p * Mathf.PI * 0.5f);
                     yield return null;
                 }
-                ambientAudioSource.Stop();
-                ambientAudioSource.volume = 0f;
 
-                // Custom silence gap (e.g. 3 seconds) so loop never collides
-                if (loopSilenceDuration > 0f)
-                {
-                    yield return new WaitForSeconds(loopSilenceDuration);
-                }
+                cur.Stop();
+                cur.volume = 0f;
+                next.volume = GetTargetAmbientVolume();
+
+                // Swap channels for the next seamless cycle
+                var tmp = cur;
+                cur = next;
+                next = tmp;
             }
         }
 
@@ -1094,9 +1150,18 @@ namespace MonsterCardGame.UI
 
         public void ApplyLiveAmbientVolume()
         {
-            if (ambientAudioSource != null && ambientAudioSource.isPlaying)
+            float target = GetTargetAmbientVolume();
+            if (activeAmbientChannel != null && activeAmbientChannel.isPlaying)
             {
-                ambientAudioSource.volume = GetTargetAmbientVolume();
+                activeAmbientChannel.volume = target;
+            }
+            else if (ambientAudioSource != null && ambientAudioSource.isPlaying)
+            {
+                ambientAudioSource.volume = target;
+            }
+            else if (ambientAudioSourceB != null && ambientAudioSourceB.isPlaying)
+            {
+                ambientAudioSourceB.volume = target;
             }
         }
 

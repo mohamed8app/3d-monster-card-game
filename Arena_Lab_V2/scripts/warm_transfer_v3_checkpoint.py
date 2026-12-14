@@ -29,7 +29,7 @@ import sys
 import time
 from typing import Any, Dict, List, Tuple
 
-ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
@@ -39,9 +39,12 @@ ACCEPTED_OLD_HASHES = {
     "8e54488e42df1e98",
     "e8adc8b6d5f90b0d",
     "36b879b6dc07f85c",
+    "1f1a769823c9e63a",  # V4.2 (345 tokens, 95 params, Hidden Dual-Stance + Evolving 30)
+    "9a57c44a2b5b761a",  # V4.3 (Covenants + Leaders overhaul)
 }
 ADDED_TOKENS_V30 = ("passive:env_summon",)
 V41_VOCAB_SNAPSHOT_PATH = os.path.join(ROOT_DIR, "benchmarks", "v41_effect_vocab_snapshot.json")
+V42_VOCAB_SNAPSHOT_PATH = os.path.join(ROOT_DIR, "benchmarks", "v42_effect_vocab_snapshot.json")
 
 STATIC_CATALOG_BUFFERS = {
     "cat_base",
@@ -88,6 +91,18 @@ def _load_v41_vocab_snapshot() -> List[str]:
     return []
 
 
+def _load_v42_vocab_snapshot() -> List[str]:
+    if os.path.isfile(V42_VOCAB_SNAPSHOT_PATH):
+        try:
+            data = json.load(open(V42_VOCAB_SNAPSHOT_PATH, "r", encoding="utf-8"))
+            toks = data.get("effect_vocab")
+            if isinstance(toks, list) and len(toks) >= 340:
+                return [str(t) for t in toks]
+        except Exception:
+            pass
+    return []
+
+
 def _migrate_state_dict(
     old_sd: Dict[str, Any],
     old_vocab_260: List[str],
@@ -106,6 +121,7 @@ def _migrate_state_dict(
 
     old_tok_to_idx = {tok: i for i, tok in enumerate(old_vocab_260)}
     v41_vocab = _load_v41_vocab_snapshot()
+    v42_vocab = _load_v42_vocab_snapshot()
     new_vocab = list(new_catalog.effect_vocab)
 
     for key, fresh_tensor in fresh_sd.items():
@@ -211,7 +227,9 @@ def _migrate_state_dict(
                 "active:tax_enemy_hand", "active:tribe_rally_buff", "active:trigger_ally_lb",
             }
             added_2_evo = {"active:copy_ally_to_hand", "active:copy_enemy_to_hand"}
-            if v41_vocab and old_rows == len(v41_vocab):
+            if v42_vocab and old_rows == len(v42_vocab):
+                src_tok_to_idx = {t: i for i, t in enumerate(v42_vocab)}
+            elif v41_vocab and old_rows == len(v41_vocab):
                 src_tok_to_idx = {t: i for i, t in enumerate(v41_vocab)}
             elif v41_vocab and old_rows == len(v41_vocab) - len(added_2_evo):
                 base_toks = [t for t in v41_vocab if t not in added_2_evo]

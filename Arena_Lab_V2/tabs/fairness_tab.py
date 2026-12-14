@@ -118,8 +118,11 @@ class CompetitiveFairnessTab:
         self.store = store
         self.on_probe_complete = on_probe_complete
         self.probe_path = os.path.join(self.store.logs_dir, "live_probe_snapshot.json")
+        self.mirror_cache_path = os.path.join(self.store.logs_dir, "mirror_audit_cache.json")
         self.probe_data: Optional[Dict[str, Any]] = self._load_probe_snapshot()
+        self.mirror_cache: Optional[Dict[str, Any]] = self._load_mirror_cache()
         self._probe_running = False
+        self._mirror_running = False
 
         has_main = int(self.store.excitement.get("comp_fairness", {}).get("matches", 0)) > 0
         has_probe = bool(self.probe_data and int(self.probe_data.get("comp_fairness", {}).get("matches", 0)) > 0)
@@ -143,6 +146,83 @@ class CompetitiveFairnessTab:
             except Exception:
                 pass
         return None
+
+    def _load_mirror_cache(self) -> Optional[Dict[str, Any]]:
+        for p in (
+            self.mirror_cache_path,
+            os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logs_open_meta", "mirror_audit_cache.json"),
+        ):
+            if os.path.isfile(p):
+                try:
+                    with open(p, "r", encoding="utf-8") as f:
+                        d = json.load(f)
+                    if isinstance(d, dict) and int(d.get("mirror_matches", 0)) > 0:
+                        return d
+                except Exception:
+                    pass
+        return None
+
+    def _start_mirror_audit(self) -> None:
+        if self._mirror_running:
+            return
+        self._mirror_running = True
+        if hasattr(self, "mirror_btn"):
+            self.mirror_btn.config(state="disabled", text=rtl("جاري فحص 40 مباراة متطابقة (Mirror)..."))
+        self.probe_status_var.set(rtl("جاري تشغيل 40 مواجهة متطابقة (نفس الديك ونفس الذكاء) لعزل أفضلية P1 وحظ السحب..."))
+        threading.Thread(target=self._run_mirror_audit_worker, daemon=True).start()
+
+    def _run_mirror_audit_worker(self) -> None:
+        try:
+            from engine.v3_probe_runner import load_v3_probe_decks, load_v3_probe_pilot
+            decks = load_v3_probe_decks(self.store)
+            if len(decks) < 2:
+                base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+                for cand in ("saved_models_open_meta", "saved_models"):
+                    cdir = os.path.join(base_dir, cand)
+                    if os.path.isdir(cdir):
+                        from engine.card_model import extract_settled_deck_ids
+                        for sub in sorted(os.listdir(cdir)):
+                            fp = os.path.join(cdir, sub, "settled_deck.json")
+                            if os.path.isfile(fp):
+                                try:
+                                    with open(fp, "r", encoding="utf-8") as f:
+                                        ids = extract_settled_deck_ids(json.load(f))
+                                    if len(ids) == 40:
+                                        decks[sub] = ids
+                                except Exception:
+                                    pass
+                    if len(decks) >= 2:
+                        break
+            if len(decks) < 1:
+                raise RuntimeError("لم يتم العثور على ديكات صالحة لفحص المواجهات المتطابقة.")
+            pilot, pilot_lbl = load_v3_probe_pilot(self.db, self.store, deterministic=False)
+            agents = {m: pilot for m in decks}
+            res = run_mirror_audit(self.db, agents, decks, seed=20261213, n_matches=40)
+            res["pilot"] = pilot_lbl
+            res["ts"] = time.strftime("%Y-%m-%d %H:%M:%S")
+            self.mirror_cache = res
+            try:
+                with open(self.mirror_cache_path, "w", encoding="utf-8") as f:
+                    json.dump(res, f, indent=2, ensure_ascii=False)
+            except Exception:
+                pass
+
+            def _done_ok() -> None:
+                self._mirror_running = False
+                if hasattr(self, "mirror_btn"):
+                    self.mirror_btn.config(state="normal", text=rtl("⚡ تشغيل فحص المواجهات المتطابقة (40 مباراة Mirror)"))
+                p1w = 100.0 * res["mirror_p1_wins"] / max(1, res["mirror_p1_decisive"])
+                self.probe_status_var.set(rtl(f"اكتمل فحص Mirror ({res['mirror_matches']}م): فوز P1={p1w:.1f}%"))
+                self.refresh()
+
+            self.parent.after(0, _done_ok)
+        except Exception as err:
+            def _done_err(msg: str = str(err)) -> None:
+                self._mirror_running = False
+                if hasattr(self, "mirror_btn"):
+                    self.mirror_btn.config(state="normal", text=rtl("⚡ تشغيل فحص المواجهات المتطابقة (40 مباراة Mirror)"))
+                self.probe_status_var.set(rtl(f"تعذّر فحص Mirror: {msg[:60]}"))
+            self.parent.after(0, _done_err)
 
     def _build_layout(self) -> None:
         outer = tk.Frame(self.parent, bg=BG_DARK)
@@ -173,6 +253,30 @@ class CompetitiveFairnessTab:
             COL_BLUE,
         )
         tbl_panel.pack(fill="x", pady=(0, 8))
+
+        mbar = tk.Frame(tbl_panel, bg=BG_PANEL, padx=8, pady=4)
+        mbar.pack(fill="x")
+        self.mirror_btn = tk.Button(
+            mbar,
+            text=rtl("⚡ تشغيل فحص المواجهات المتطابقة (40 مباراة Mirror)"),
+            command=self._start_mirror_audit,
+            bg=COL_BLUE,
+            fg="#FFFFFF",
+            relief="flat",
+            font=(FONT_UI, 8, "bold"),
+            padx=10,
+            pady=3,
+            cursor="hand2",
+        )
+        self.mirror_btn.pack(side="right", padx=(4, 0))
+        tk.Label(
+            mbar,
+            textvariable=self.probe_status_var,
+            bg=BG_PANEL,
+            fg=COL_CYAN,
+            font=(FONT_UI, 8, "bold"),
+            anchor="e",
+        ).pack(side="right", padx=(10, 4))
 
         headers = [
             ("diag", "ماذا يعني الرقم الآن؟ (تشخيص تلقائي)", 365),
@@ -244,32 +348,42 @@ class CompetitiveFairnessTab:
             return ("🟡 جيد", "good", 72)
         return ("🔴 يحتاج تعديل", "bad", 28)
 
-    def _compute_elo_wr_corr(self) -> float:
+    def _compute_elo_wr_corr(self) -> Tuple[float, int]:
         xs, ys = [], []
-        for spec in ROSTER_40:
-            r = self.store.roster.get(spec.model_id, {})
+        roster = self.store.roster or {}
+        for mid, r in roster.items():
             m = int(r.get("matches", 0))
             if m >= 10:
                 xs.append(float(r.get("elo", 1000.0)))
-                ys.append(100.0 * int(r.get("wins", 0)) / m)
+                ys.append(100.0 * (int(r.get("wins", 0)) + 0.5 * int(r.get("draws", 0))) / m)
         n = len(xs)
         if n < 3:
-            return 0.0
+            return (0.0, n)
         mx, my = sum(xs) / n, sum(ys) / n
         num = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
         dx = math.sqrt(sum((x - mx) ** 2 for x in xs))
         dy = math.sqrt(sum((y - my) ** 2 for y in ys))
-        return (num / (dx * dy)) if (dx > 0 and dy > 0) else 0.0
+        return ((num / (dx * dy)) if (dx > 0 and dy > 0) else 0.0, n)
 
-    def _compute_free10_wrs(self) -> List[Tuple[str, float]]:
+    def _compute_free10_wrs(self) -> Tuple[List[Tuple[str, float]], bool]:
+        has_free10 = any(int((self.store.roster or {}).get(f"free_{i:02d}", {}).get("matches", 0)) > 0 for i in range(1, 11))
         out = []
+        if has_free10:
+            for i in range(1, 11):
+                mid = f"free_{i:02d}"
+                r = self.store.roster.get(mid, {})
+                m = int(r.get("matches", 0))
+                wr = (100.0 * int(r.get("wins", 0)) / m) if m > 0 else 50.0
+                out.append((f"حر {i}", wr))
+            return (out, True)
+        # Open Meta 20 fallback for chart display
         for i in range(1, 11):
-            mid = f"free_{i:02d}"
-            r = self.store.roster.get(mid, {})
+            mid = f"open_{i:02d}"
+            r = (self.store.roster or {}).get(mid, {})
             m = int(r.get("matches", 0))
             wr = (100.0 * int(r.get("wins", 0)) / m) if m > 0 else 50.0
-            out.append((f"حر {i}", wr))
-        return out
+            out.append((f"مفتوح {i}", wr))
+        return (out, False)
 
     def _compute_and_populate(self) -> None:
         self.cf_tree.delete(*self.cf_tree.get_children())
@@ -314,27 +428,30 @@ class CompetitiveFairnessTab:
         mana_gap = float(cf.get("mana_gap_sum", 0.0)) / max(1, int(cf.get("mana_gap_cnt", 0)))
         draw_gap = int(cf.get("draw_gap_sum", 0)) / float(max(1, int(cf.get("draw_gap_cnt", 0))))
 
-        # Mirror Audit values directly from training logs
+        # Mirror Audit values from training logs or cached Mirror Audit
         mir_m = int(cf.get("mirror_matches", 0))
         mir_src = cf
+        if mir_m <= 0 and self.mirror_cache and int(self.mirror_cache.get("mirror_matches", 0)) > 0:
+            mir_src = self.mirror_cache
+            mir_m = int(mir_src.get("mirror_matches", 0))
         mir_dec = max(1, int(mir_src.get("mirror_p1_decisive", 0)))
         mir_p1_wr = (100.0 * int(mir_src.get("mirror_p1_wins", 0)) / mir_dec) if mir_m > 0 else -1.0
         mir_blow = (100.0 * int(mir_src.get("mirror_blowouts", 0)) / mir_dec) if mir_m > 0 else -1.0
         mir_close = (100.0 * int(mir_src.get("mirror_close", 0)) / mir_dec) if mir_m > 0 else 0.0
 
         # Roster-level Free-10 Draft Priority Bias & ELO Correlation
-        f10 = self._compute_free10_wrs()
+        f10, has_free10 = self._compute_free10_wrs()
         early5 = sum(x[1] for x in f10[:5]) / 5.0
         late5 = sum(x[1] for x in f10[5:]) / 5.0
         draft_bias = abs(early5 - late5)
-        elo_corr = self._compute_elo_wr_corr()
+        elo_corr, elo_n = self._compute_elo_wr_corr()
 
         # Composite Esports Fairness Index (0..100%)
         p1_dev = abs(p1_wr - 50.0)
         mir_dev = abs(mir_p1_wr - 50.0) if mir_p1_wr >= 0 else p1_dev
         esports_idx = max(0.0, min(100.0, 100.0 - (p1_dev * 2.5 + mir_dev * 2.0 + max(0.0, brick_pen) * 0.6 + abs(spec_lift) * 0.5)))
 
-        rows: List[Tuple[int, str, str, str, str, str, str, str, int]] = []
+        rows: List[Tuple[int, str, str, str, str, str, str, str, Optional[int]]] = []
 
         # 1. General P1 Win Rate %
         st, tg, pts = self._grade_range(p1_wr, 47.0, 53.0, 44.0, 56.0)
@@ -352,10 +469,9 @@ class CompetitiveFairnessTab:
                 else f"تحيّز قانون الدور الأول في المواجهات المتطابقة! (P1 = {mir_p1_wr:.1f}% بنفس الديك ونفس الذكاء!)."
             )
             act_2 = f"{mir_p1_wr:.1f}% (n={mir_m})"
+            rows.append((2, "عدالة P1 في المواجهات المتطابقة (Pure Mirror)", act_2, "45% – 55%", "40% – 60%", st, diag, tg, pts))
         else:
-            st, tg, pts, act_2 = "🟡 بانتظار تدريب", "good", 72, "بانتظار تدريب"
-            diag = "تُسجّل تلقائياً أثناء مواجهات التدريب المتطابقة."
-        rows.append((2, "عدالة P1 في المواجهات المتطابقة (Pure Mirror)", act_2, "45% – 55%", "40% – 60%", st, diag, tg, pts))
+            rows.append((2, "عدالة P1 في المواجهات المتطابقة (Pure Mirror)", "غير مفحوص", "45% – 55%", "40% – 60%", "⏳ اضغط الفحص", "اضغط زر (تشغيل فحص المواجهات المتطابقة) أعلى الجدول.", "nodata", None))
 
         # 3. Turn-4 Early Tempo Lead (P1 - P2 HP)
         st, tg, pts = self._grade_range(t4_diff, -35.0, 35.0, -65.0, 65.0)
@@ -373,10 +489,10 @@ class CompetitiveFairnessTab:
         )
         rows.append((4, "نسبة تعثر اليد الافتتاحية (0 كروت <=2 مانا)", f"{brick_rate:.1f}%", "12% فأقل", "12% – 22%", st, diag, tg, pts))
 
-        # 5. Brick Opening WR Penalty
-        st, tg, pts = self._grade_range(brick_pen, -5.0, 12.0, -10.0, 20.0)
+        # 5. Brick Opening WR Penalty (only penalize POSITIVE penalty where smooth >> bricked!)
+        st, tg, pts = self._grade_range(brick_pen, -15.0, 12.0, -25.0, 20.0)
         diag = (
-            f"التضحية للمانا تخفف أثر تعثر السحب (فوز البداية السلسة {ok_wr:.0f}% مقابل المتعثرة {br_wr:.0f}% — فرق {brick_pen:+.1f}%)." if tg == "ideal"
+            f"التضحية للمانا تلغي عقوبة تعثر السحب! (فوز السلسة {ok_wr:.0f}% مقابل المتعثرة {br_wr:.0f}% — فرق {brick_pen:+.1f}%)." if tg == "ideal"
             else f"عقوبة قاسية لتعثر البداية! ({ok_wr:.0f}% للسلسة مقابل {br_wr:.0f}% للمتعثرة — فرق {brick_pen:+.1f}%!)."
         )
         rows.append((5, "عقوبة تعثر اليد الافتتاحية على الفوز (WR Gap)", f"{brick_pen:+.1f}% ({ok_wr:.0f}%/{br_wr:.0f}%)", "12% فأقل", "12% – 20%", st, diag, tg, pts))
@@ -394,13 +510,12 @@ class CompetitiveFairnessTab:
             st, tg, pts = self._grade_range(mir_blow, 0.0, 28.0, 0.0, 44.0)
             diag = (
                 f"توازن ممتاز ضد حظ السحب! الهزائم الساحقة في الديكات المتطابقة فقط {mir_blow:.1f}%." if tg == "ideal"
-                else f"تحذير حظ وكرة ثلج! حتى بنفس الديك تماماً، {mir_blow:.1f}% من المباريات تنتهي بفوز ساحق (>=325 HP)!"
+                else f"تحذير حظ وكرة ثلج! حتى بنفس الديك تماماً، {mir_blow:.1f}% من المباريات تنتهي بفوز ساحق (>=65% HP)!"
             )
             act_7 = f"{mir_blow:.1f}%"
+            rows.append((7, "هزائم حظ السحب الصافي في المواجهات المتطابقة (>=65% HP)", act_7, "28% فأقل", "28% – 44%", st, diag, tg, pts))
         else:
-            st, tg, pts, act_7 = "🟡 بانتظار تدريب", "good", 72, "بانتظار تدريب"
-            diag = "تُسجّل تلقائياً عند توفر مواجهات متطابقة بالتدريب."
-        rows.append((7, "هزائم حظ السحب الصافي في المواجهات المتطابقة (>=325 HP)", act_7, "28% فأقل", "28% – 44%", st, diag, tg, pts))
+            rows.append((7, "هزائم حظ السحب الصافي في المواجهات المتطابقة (>=65% HP)", "غير مفحوص", "28% فأقل", "28% – 44%", "⏳ اضغط الفحص", "اضغط زر (تشغيل فحص المواجهات المتطابقة) أعلى الجدول.", "nodata", None))
 
         # 8. Evasion RNG / Match
         st, tg, pts = self._grade_range(ev_pm, 0.0, 2.5, 0.0, 4.5)
@@ -411,18 +526,21 @@ class CompetitiveFairnessTab:
         rows.append((8, "معدل عشوائية التفادي القتالي (Evasion RNG)", f"{ev_pm:.2f} / مباراة", "2.5 فأقل", "2.5 – 4.5", st, diag, tg, pts))
 
         # 9. Free-10 Draft Order Priority Bias (Free 1..5 vs 6..10)
-        st, tg, pts = self._grade_range(draft_bias, 0.0, 5.0, 0.0, 9.0)
-        diag = (
-            f"ممتاز! ترتيب اختيار الميتا الحرة عادل (الأوائل 1–5 = {early5:.1f}% مقابل الأواخر 6–10 = {late5:.1f}%)." if tg == "ideal"
-            else f"انحياز في ترتيب الاختيار! الأوائل (1–5: {early5:.1f}%) مقابل الأواخر (6–10: {late5:.1f}%) — فرق {draft_bias:.1f}%."
-        )
-        rows.append((9, "تأثير ترتيب النماذج الحرة (حر 1–5 ضد حر 6–10)", f"فرق {draft_bias:.1f}% ({early5:.0f}%/{late5:.0f}%)", "5% فأقل", "5% – 9%", st, diag, tg, pts))
+        if has_free10:
+            st, tg, pts = self._grade_range(draft_bias, 0.0, 5.0, 0.0, 9.0)
+            diag = (
+                f"ممتاز! ترتيب اختيار الميتا الحرة عادل (الأوائل 1–5 = {early5:.1f}% مقابل الأواخر 6–10 = {late5:.1f}%)." if tg == "ideal"
+                else f"انحياز في ترتيب الاختيار! الأوائل (1–5: {early5:.1f}%) مقابل الأواخر (6–10: {late5:.1f}%) — فرق {draft_bias:.1f}%."
+            )
+            rows.append((9, "تأثير ترتيب النماذج الحرة (حر 1–5 ضد حر 6–10)", f"فرق {draft_bias:.1f}% ({early5:.0f}%/{late5:.0f}%)", "5% فأقل", "5% – 9%", st, diag, tg, pts))
+        else:
+            rows.append((9, "تأثير ترتيب النماذج الحرة (حر 1–5 ضد حر 6–10)", "دوري 42 فقط", "5% فأقل", "5% – 9%", "ℹ️ دوري 42", "الدوري الحر (20 نموذجاً) يسمح بالتداخل الكامل ولا يوجد به قيد ترتيب اختيار.", "nodata", None))
 
         # 10. ELO <-> Win Rate Predictive Accuracy (Correlation r)
         st, tg, pts = self._grade_range(elo_corr, 0.65, 1.0, 0.40, 1.0)
         diag = (
-            f"نظام تصنيف ELO دقيق وموثوق (ارتباط r = {elo_corr:.2f} مع نسب الفوز الفعلية عبر 42 نموذجاً)." if tg == "ideal"
-            else f"ارتباط ELO بنسب الفوز متوسط (r = {elo_corr:.2f} — لأن بعض النماذج لعبت مباريات أقل أو ضد خصوم مختلفين)."
+            f"نظام تصنيف ELO دقيق وموثوق (ارتباط r = {elo_corr:.2f} مع نسب الفوز الفعلية عبر {elo_n} نموذجاً)." if tg == "ideal"
+            else f"ارتباط ELO بنسب الفوز متوسط (r = {elo_corr:.2f} عبر {elo_n} نموذجاً)."
         )
         rows.append((10, "دقة ومصداقية تصنيف ELO (ارتباط r مع الفوز)", f"r = {elo_corr:.2f}", "0.65 فأعلى", "0.40 – 0.64", st, diag, tg, pts))
 
@@ -458,10 +576,11 @@ class CompetitiveFairnessTab:
         )
         rows.append((14, "مؤشر الجاهزية التنافسية الشامل (Esports Index)", f"{esports_idx:.1f}%", "78% فأعلى", "62% – 77%", st, diag, tg, pts))
 
-        avg_score = int(round(sum(r[8] for r in rows) / len(rows)))
-        ideal_cnt = sum(1 for r in rows if r[7] == "ideal")
-        good_cnt = sum(1 for r in rows if r[7] == "good")
-        bad_cnt = sum(1 for r in rows if r[7] == "bad")
+        scored_rows = [r for r in rows if r[8] is not None]
+        avg_score = int(round(sum(int(r[8]) for r in scored_rows) / max(1, len(scored_rows))))
+        ideal_cnt = sum(1 for r in scored_rows if r[7] == "ideal")
+        good_cnt = sum(1 for r in scored_rows if r[7] == "good")
+        bad_cnt = sum(1 for r in scored_rows if r[7] == "bad")
 
         self._last_metrics = {
             "has_data": True,
@@ -469,6 +588,7 @@ class CompetitiveFairnessTab:
             "ideal_cnt": ideal_cnt,
             "good_cnt": good_cnt,
             "bad_cnt": bad_cnt,
+            "total_scored": len(scored_rows),
             "matches": matches,
             "scale_items": [
                 ("فوز اللاعب الأول (P1 العام)", p1_wr),

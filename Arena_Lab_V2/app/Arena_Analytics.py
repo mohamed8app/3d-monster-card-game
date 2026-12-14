@@ -59,11 +59,11 @@ from abilities_eval_tab import AbilitiesAndSpellsEvalTab
 from master_fun_tab import MasterFunTab
 from skill_pricing_tab import SkillPricingAdvisorTab
 from ai_iq_tab import ModelIntelligenceTab
-from deck_convergence_tab import DeckConvergenceTab
 from benchmark_tab import CompetitiveBenchmarkTab
 from synergy_proof_tab import SynergyIdentityProofTab
 from candidate_analytics_tab import CandidateAnalyticsTab
 from deep_mechanics_tab import DeepMechanicsTab
+from status_effects_tab import StatusEffectsTab
 
 BG_DARK = "#12151C"
 BG_PANEL = "#1B202B"
@@ -568,7 +568,7 @@ class ArenaAnalyticsApp:
         except Exception:
             pass
 
-        self._tab_bar_container = tk.Frame(self.root, bg=BG_DARK, padx=10, pady=(4, 2))
+        self._tab_bar_container = tk.Frame(self.root, bg=BG_DARK, padx=10, pady=3)
         self._tab_bar_container.pack(fill="x")
         self._custom_tab_buttons: list[tk.Button] = []
 
@@ -593,11 +593,11 @@ class ArenaAnalyticsApp:
         self._build_tab_master_fun()
         self._build_tab_skill_pricing()
         self._build_tab_ai_iq()
-        self._build_tab_deck_convergence()
         self._build_tab_benchmark()
         self._build_tab_synergy_proof()
         self._build_tab_candidate_analytics()
         self._build_tab_deep_mechanics()
+        self._build_tab_status_effects()
 
         self._all_tabs = [
             self.pace_tab,
@@ -618,11 +618,11 @@ class ArenaAnalyticsApp:
             self.master_fun_tab,
             self.skill_pricing_tab,
             self.ai_iq_tab,
-            self.deck_convergence_tab,
             self.benchmark_tab,
             self.synergy_proof_tab,
             self.candidate_analytics_tab,
             self.deep_mechanics_tab,
+            self.status_effects_tab,
         ]
         # Build the 2-row stacked tab bar from all registered Notebook tabs
         self._build_two_row_tab_bar()
@@ -1078,7 +1078,7 @@ class ArenaAnalyticsApp:
 
     def _build_tab_decks(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("14. الديكات"))
+        self.nb.add(tab, text=rtl("14. الديكات والاستقرار 🔒"))
         self.decks_tab = FinalDecksTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_abilities_eval(self) -> None:
@@ -1101,30 +1101,30 @@ class ArenaAnalyticsApp:
         self.nb.add(tab, text="18. V3 Master & Ladder")
         self.ai_iq_tab = ModelIntelligenceTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
-    def _build_tab_deck_convergence(self) -> None:
-        tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("19. استقرار الديكات 🔒"))
-        self.deck_convergence_tab = DeckConvergenceTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
-
     def _build_tab_benchmark(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("20. مقارنة المنافسين 🏆"))
+        self.nb.add(tab, text=rtl("19. مقارنة المنافسين 🏆"))
         self.benchmark_tab = CompetitiveBenchmarkTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_synergy_proof(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("21. إثبات التآزر 🔗"))
+        self.nb.add(tab, text=rtl("20. إثبات التآزر 🔗"))
         self.synergy_proof_tab = SynergyIdentityProofTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_candidate_analytics(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("22. تطور المرشحين 🧬"))
+        self.nb.add(tab, text=rtl("21. تطور المرشحين 🧬"))
         self.candidate_analytics_tab = CandidateAnalyticsTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_deep_mechanics(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("23. الميكانيكس العميقة 🔬"))
+        self.nb.add(tab, text=rtl("22. الميكانيكس العميقة 🔬"))
         self.deep_mechanics_tab = DeepMechanicsTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
+
+    def _build_tab_status_effects(self) -> None:
+        tab = tk.Frame(self.nb, bg=BG_DARK)
+        self.nb.add(tab, text=rtl("23. التأثيرات السلبية ⚠️"))
+        self.status_effects_tab = StatusEffectsTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def refresh_all(self, force_all: bool = False) -> None:
         self.store.reload()

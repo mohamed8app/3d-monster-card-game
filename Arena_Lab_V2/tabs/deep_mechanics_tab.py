@@ -533,7 +533,10 @@ class DeepMechanicsTab:
             pair_wr = 100.0 * w / g
             exp_wr = 0.5 * (_solo_wr(ca) + _solo_wr(cb))
             lift = pair_wr - exp_wr
-            if lift >= 12.0:
+            is_reliable = (g >= 15)
+            if not is_reliable:
+                alert = "⏳ عينة صغيرة (<15م)"
+            elif lift >= 12.0:
                 alert = "🚨 كومبو مكسور (+12%)"
                 hot_cnt += 1
             elif lift >= 6.0:
@@ -543,6 +546,7 @@ class DeepMechanicsTab:
             else:
                 alert = "عادي"
             rows.append((
+                1 if is_reliable else 0,
                 lift,
                 g,
                 (
@@ -555,8 +559,8 @@ class DeepMechanicsTab:
                     self._card_label(ca),
                 ),
             ))
-        rows.sort(key=lambda x: (x[0], x[1]), reverse=True)
-        for _, _, vals in rows[:250]:
+        rows.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+        for _, _, _, vals in rows[:250]:
             self.combo_tree.insert("", "end", values=vals)
         auto_expand_treeview_columns(self.combo_tree)
         return hot_cnt

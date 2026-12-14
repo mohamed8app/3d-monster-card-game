@@ -321,13 +321,13 @@ class CombatQualityTab:
         )
         rows.append((9, "نسبة الضرر المسترد بالعلاج (Heal Ratio)", f"{heal_ratio:.1f}%", "12% – 30%", "6% – 42%", st, diag, tg, pts))
 
-        # 10. Mutual Kills (Double-KO %)
-        st, tg, pts = self._grade_range(mutual_pct, 10.0, 24.0, 5.0, 32.0)
+        # 10. Mutual Kills via Reflect/Counter (tailored to Deck of Veils non-reciprocal combat rules!)
+        st, tg, pts = self._grade_range(mutual_pct, 0.4, 8.0, 0.1, 14.0)
         diag = (
-            "قتال متكافئ بروح التحدي — نسبة صحية من الموت المتبادل." if tg == "ideal"
-            else ("نادراً ما يموت الوحشان معاً (لأن المهاجم إما لا يقتل أو لا يتضرر كفاية بالمرتد)." if mutual_pct < 10.0 else "قتال انتحاري مفرط (الوحشان يموتان معاً بكثرة).")
+            f"طبيعي لقواعد لعبتك! الموت المتبادل ({mutual_pct:.1f}%) يحدث عبر الـ Reflect والردّ المضاد دون إجبار ردّ تلقائي." if tg == "ideal"
+            else ("معدل الموت المتبادل بالردّ منخفض جداً." if mutual_pct < 0.4 else "معدل الموت المتبادل بالـ Reflect مرتفع جداً.")
         )
-        rows.append((10, "نسبة القتلات المتبادلة (يموت الوحشان معاً)", f"{mutual_pct:.1f}%", "10% – 24%", "5% – 32%", st, diag, tg, pts))
+        rows.append((10, "نسبة القتلات المتبادلة (عبر Reflect/ردّ)", f"{mutual_pct:.1f}%", "0.4% – 8%", "0.1% – 14%", st, diag, tg, pts))
 
         # 11. Fair Trades %
         st, tg, pts = self._grade_range(fair_pct, 38.0, 65.0, 25.0, 75.0)

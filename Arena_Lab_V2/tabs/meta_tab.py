@@ -66,13 +66,13 @@ class MetaDiscoveryTab:
 
         tk.Label(
             ctrl,
-            text=rtl("مستكشف الميتا والتآزر الاستراتيجي عبر كل الـ 42 ديكاً والـ 1,470 بطاقة:"),
+            text=rtl("مستكشف الميتا والتآزر الاستراتيجي عبر كل الـ 32 ديكاً تخصصياً والـ 1,500 بطاقة:"),
             bg=BG_PANEL, fg=FG_TEXT, font=(FONT_UI, 9, "bold"),
         ).pack(side="right", padx=(4, 0))
 
         tk.Button(
             ctrl,
-            text=rtl("إعادة تحليل ديكات الميتا (42 ديك)"),
+            text=rtl("إعادة تحليل ديكات الميتا (32 ديك)"),
             command=self.refresh,
             bg=COL_PURPLE,
             fg="#FFFFFF",
@@ -211,13 +211,36 @@ class MetaDiscoveryTab:
             return ("🟡 جيد", "good", 72)
         return ("🔴 يحتاج تعديل", "bad", 28)
 
-    def _load_all_settled_decks(self) -> Dict[str, List[int]]:
-        saved_dir = getattr(self.store, "saved_models_dir", os.path.abspath(os.path.join(self.store.logs_dir, "..", "saved_models_v3_decks")))
-        local_saved = os.path.abspath(os.path.join(os.path.dirname(__file__), "saved_models_v3_decks"))
+    def _load_all_settled_decks(self) -> Tuple[Dict[str, List[int]], bool]:
+        roster = self.store.roster or {}
+        has_r40 = any(int(roster.get(s.model_id, {}).get("matches", 0)) > 0 for s in ROSTER_40)
+        is_open = (not has_r40) and any(k.startswith("open_") for k in roster.keys())
+        lab_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
         decks: Dict[str, List[int]] = {}
+        if is_open:
+            saved_dir = os.path.join(lab_root, "saved_models_open_meta")
+            for mid in sorted(roster.keys()):
+                cids: List[int] = []
+                dp = os.path.join(saved_dir, mid, "settled_deck.json")
+                if os.path.isfile(dp):
+                    try:
+                        with open(dp, "r", encoding="utf-8") as f:
+                            cids = extract_settled_deck_ids(json.load(f), expected_len=DECK_SIZE)
+                    except Exception:
+                        cids = []
+                if len(cids) != DECK_SIZE:
+                    rd = roster.get(mid, {}).get("settled_deck") or []
+                    if len(rd) == DECK_SIZE:
+                        cids = [int(x) for x in rd]
+                if len(cids) == DECK_SIZE:
+                    decks[mid] = cids
+            return (decks, True)
+
+        saved_dir = getattr(self.store, "saved_models_dir", os.path.abspath(os.path.join(self.store.logs_dir, "..", "saved_models_v3_decks")))
+        local_saved = os.path.join(lab_root, "saved_models_v3_decks")
         for spec in ROSTER_40:
             mid = spec.model_id
-            cids: List[int] = []
+            cids = []
             dp = os.path.join(saved_dir, mid, "settled_deck.json")
             if not os.path.isfile(dp):
                 local_dp = os.path.join(local_saved, mid, "settled_deck.json")
@@ -230,16 +253,16 @@ class MetaDiscoveryTab:
                 except Exception:
                     cids = []
             if len(cids) != DECK_SIZE:
-                rd = self.store.roster.get(mid, {}).get("settled_deck") or []
+                rd = roster.get(mid, {}).get("settled_deck") or []
                 if len(rd) == DECK_SIZE:
                     cids = [int(x) for x in rd]
             if len(cids) == DECK_SIZE:
                 decks[mid] = cids
-        return decks
+        return (decks, False)
 
     def _compute_and_populate(self) -> None:
         self.meta_tree.delete(*self.meta_tree.get_children())
-        decks = self._load_all_settled_decks()
+        decks, is_open_meta = self._load_all_settled_decks()
         n_decks = len(decks)
 
         if n_decks < 4:
@@ -300,19 +323,21 @@ class MetaDiscoveryTab:
         # 3 & 4. Pairwise Jaccard Similarity across all N*(N-1)/2 pairs
         mids = sorted(decks.keys())
         jac_vals: List[float] = []
-        top_clones: List[Tuple[float, str, str]] = []
+        all_pairs_jac: List[Tuple[float, str, str]] = []
         for i in range(len(mids)):
             si = deck_sets[mids[i]]
+            lbl_i = f"مفتوح {mids[i].split('_', 1)[1]}" if mids[i].startswith("open_") else arabic_model_name(mids[i])
             for j in range(i + 1, len(mids)):
                 sj = deck_sets[mids[j]]
                 inter = len(si & sj)
                 union = max(1, len(si | sj))
                 jac = 100.0 * inter / union
                 jac_vals.append(jac)
-                if jac >= 10.0:
-                    top_clones.append((jac, arabic_model_name(mids[i]), arabic_model_name(mids[j])))
+                lbl_j = f"مفتوح {mids[j].split('_', 1)[1]}" if mids[j].startswith("open_") else arabic_model_name(mids[j])
+                all_pairs_jac.append((jac, lbl_i, lbl_j))
         avg_jaccard = sum(jac_vals) / max(1, len(jac_vals))
-        top_clones.sort(key=lambda x: x[0], reverse=True)
+        all_pairs_jac.sort(key=lambda x: x[0], reverse=True)
+        top_clones = all_pairs_jac[:8]
         max_clone = top_clones[0] if top_clones else (0.0, "--", "--")
 
         # 5 & 6. Auto-Include Staples (>=25% of all decks) & Top Single Staple
@@ -342,14 +367,14 @@ class MetaDiscoveryTab:
                 coh_scores.append(100.0 * max(best_tr, best_el) / mon_n)
         avg_coherence = sum(coh_scores) / max(1, len(coh_scores))
 
-        # Model Win Rates from store.roster
+        # Model Win Rates from store.roster (dynamic: supports 42-model or 20-model Open Meta)
         model_wr: Dict[str, float] = {}
         viable_cnt = 0
-        for spec in ROSTER_40:
-            r = self.store.roster.get(spec.model_id, {})
+        for mid in mids:
+            r = self.store.roster.get(mid, {})
             m = int(r.get("matches", 0))
-            wr = (100.0 * int(r.get("wins", 0)) / m) if m > 0 else 50.0
-            model_wr[spec.model_id] = wr
+            wr = (100.0 * (int(r.get("wins", 0)) + 0.5 * int(r.get("draws", 0))) / m) if m > 0 else 50.0
+            model_wr[mid] = wr
             if m >= 10 and wr >= 50.0:
                 viable_cnt += 1
 
@@ -397,18 +422,20 @@ class MetaDiscoveryTab:
         g_m = int(g_rec.get("matches", 0))
         g_wr = (100.0 * int(g_rec.get("wins", 0)) / g_m) if g_m > 0 else 50.0
 
-        # 12. Severe Exploits in anomalies log
+        # 12. Severe Exploits normalized per 1,000 matches
         anoms = self.store.excitement.get("anomalies", [])
         sev_anoms = [a for a in anoms if a.get("type") in ("Speed Glitch Kill", "Stat Freak Monster", "OTK / Turn Burst")]
         sev_cnt = len(sev_anoms)
+        tot_m_ex = max(1, int(self.store.excitement.get("total_matches", 0)))
+        sev_per_1k = 1000.0 * sev_cnt / float(tot_m_ex)
 
         # 14. Meta Longevity Index (0-100%)
         distinct_sc = max(0.0, min(100.0, 100.0 - avg_jaccard * 3.0))
-        viable_sc = min(100.0, 100.0 * viable_cnt / 22.0)
+        viable_sc = min(100.0, 100.0 * viable_cnt / max(1.0, 0.50 * n_decks))
         gems_sc = min(100.0, 100.0 * min(len(gems_list), 80) / 50.0)
         longevity = 0.35 * meta_entropy + 0.25 * distinct_sc + 0.25 * viable_sc + 0.15 * gems_sc
 
-        rows: List[Tuple[int, str, str, str, str, str, str, str, int]] = []
+        rows: List[Tuple[int, str, str, str, str, str, str, str, Optional[int]]] = []
 
         # 1. Strategic Meta Entropy
         st, tg, pts = self._grade_range(meta_entropy, 82.0, 100.0, 68.0, 100.0)
@@ -418,10 +445,12 @@ class MetaDiscoveryTab:
         )
         rows.append((1, "إنتروبيا التنوع الاستراتيجي (Meta Entropy)", f"{meta_entropy:.1f}%", "82% فأعلى", "68% – 81%", st, diag, tg, pts))
 
-        # 2. Active Meta Pool (Unique cards in latest 42 decks)
-        st, tg, pts = self._grade_range(float(active_unique), 450.0, float(self.db.num_cards), 320.0, float(self.db.num_cards))
+        # 2. Active Meta Pool (Unique cards in latest decks — proportional to deck count)
+        pool_id = 300.0 if is_open_meta else 450.0
+        pool_gd = 200.0 if is_open_meta else 320.0
+        st, tg, pts = self._grade_range(float(active_unique), pool_id, float(self.db.num_cards), pool_gd, float(self.db.num_cards))
         diag = f"{active_unique:,} بطاقة فريدة حيّة داخل أحدث الـ {n_decks} ديكاً ({100*active_unique/self.db.num_cards:.1f}% من الـ {self.db.num_cards:,})."
-        rows.append((2, "حجم حوض البطاقات النشط في الـ 42 ديكاً", f"{active_unique:,} بطاقة", "450+ بطاقة", "320 – 449", st, diag, tg, pts))
+        rows.append((2, f"حجم حوض البطاقات النشط في الـ {n_decks} ديكاً", f"{active_unique:,} بطاقة", f"{int(pool_id)}+ بطاقة", f"{int(pool_gd)} – {int(pool_id)-1}", st, diag, tg, pts))
 
         # 3. Avg Pairwise Deck Similarity (Jaccard %)
         st, tg, pts = self._grade_range(avg_jaccard, 0.0, 8.0, 0.0, 15.0)
@@ -483,29 +512,34 @@ class MetaDiscoveryTab:
         )
         rows.append((10, "عدد البطاقات الفخاخ (شائعة >=4 ديكات وفوز <45%)", f"{len(traps_list)} بطاقة", "0 – 8", "9 – 20", st, diag, tg, pts))
 
-        # 11. Glitch_41 Anomaly Hunter WR %
-        st, tg, pts = self._grade_range(g_wr, 45.0, 58.0, 40.0, 63.0)
-        diag = (
-            f"إبداع متوازن خارج الميتا! صائد الثغرات Glitch_41 يحقق {g_wr:.1f}% فوز ({g_m:,} مباراة) بلا ثغرات مكسورة." if tg == "ideal"
-            else (f"تحذير! Glitch_41 اكتشف استراتيجية خارقة خارج الميتا ({g_wr:.1f}% فوز)!" if g_wr > 58.0 else f"اللعب خارج الميتا ضعيف جداً (Glitch_41 = {g_wr:.1f}%).")
-        )
-        rows.append((11, "أداء صائد الثغرات خارج الميتا (Glitch_41)", f"{g_wr:.1f}% ({g_m:,}م)", "45% – 58%", "40% – 63%", st, diag, tg, pts))
+        # 11. Glitch_41 Off-Meta Anomaly Hunter WR % (42-model league only)
+        if is_open_meta or g_m == 0:
+            rows.append((11, "أداء صائد الثغرات خارج الميتا (Glitch_41)", "دوري 42 فقط", "45% – 58%", "40% – 63%", "ℹ️ دوري 42", "صائد الثغرات Glitch_41 خاص بدوري الـ 42 نموذجاً.", "nodata", None))
+        else:
+            st, tg, pts = self._grade_range(g_wr, 45.0, 58.0, 40.0, 63.0)
+            diag = (
+                f"إبداع متوازن خارج الميتا! صائد الثغرات Glitch_41 يحقق {g_wr:.1f}% فوز ({g_m:,} مباراة) بلا ثغرات مكسورة." if tg == "ideal"
+                else (f"تحذير! Glitch_41 اكتشف استراتيجية خارقة خارج الميتا ({g_wr:.1f}% فوز)!" if g_wr > 58.0 else f"اللعب خارج الميتا ضعيف جداً (Glitch_41 = {g_wr:.1f}%).")
+            )
+            rows.append((11, "أداء صائد الثغرات خارج الميتا (Glitch_41)", f"{g_wr:.1f}% ({g_m:,}م)", "45% – 58%", "40% – 63%", st, diag, tg, pts))
 
-        # 12. Severe Tracked Anomalies / Exploits
-        st, tg, pts = self._grade_range(float(sev_cnt), 0.0, 12.0, 0.0, 35.0)
+        # 12. Severe Tracked Anomalies / Exploits (normalized per 1,000 matches!)
+        st, tg, pts = self._grade_range(sev_per_1k, 0.0, 1.0, 0.0, 3.0)
         diag = (
-            f"ميتا نظيفة من الشذوذات القاتلة ({sev_cnt} حالة مسجلة فقط)." if tg == "ideal"
-            else f"تم رصد {sev_cnt} حالة شذوذ شديدة (OTK / Stat Freak / Speed Glitch) في السجل التاريخي!"
+            f"ميتا نظيفة تماماً! {sev_cnt} حالة فقط من {tot_m_ex:,} مباراة ({sev_per_1k:.2f} لكل 1,000 مباراة)." if tg == "ideal"
+            else f"تم رصد {sev_cnt} حالة شذوذ شديدة ({sev_per_1k:.2f} لكل 1,000 مباراة) في السجل التاريخي!"
         )
-        rows.append((12, "حالات الشذوذ والانفجارات الخطيرة المسجلة", f"{sev_cnt} حالة", "12 فأقل", "13 – 35", st, diag, tg, pts))
+        rows.append((12, "معدل حالات الشذوذ الخطيرة (لكل 1,000 مباراة)", f"{sev_per_1k:.2f}/1k ({sev_cnt})", "1.0 فأقل", "1.0 – 3.0", st, diag, tg, pts))
 
-        # 13. Viable Winning Archetypes (>=50% WR out of 42)
-        st, tg, pts = self._grade_range(float(viable_cnt), 18.0, float(len(ROSTER_40)), 12.0, float(len(ROSTER_40)))
+        # 13. Viable Winning Archetypes (>=50% WR)
+        v_id = max(8.0, round(0.42 * n_decks))
+        v_gd = max(5.0, round(0.28 * n_decks))
+        st, tg, pts = self._grade_range(float(viable_cnt), v_id, float(n_decks), v_gd, float(n_decks))
         diag = (
-            f"ميتا غنية ومفتوحة! {viable_cnt} من أصل 42 نموذجاً مختلفاً تحقق >=50% فوز تنافسي." if tg == "ideal"
-            else f"{viable_cnt} فقط من 42 نموذجاً تتجاوز حاجز 50% فوز."
+            f"ميتا غنية ومفتوحة! {viable_cnt} من أصل {n_decks} نموذجاً مختلفاً تحقق >=50% فوز تنافسي." if tg == "ideal"
+            else f"{viable_cnt} فقط من {n_decks} نموذجاً تتجاوز حاجز 50% فوز."
         )
-        rows.append((13, "عدد الاستراتيجيات التنافسية الرابحة (>=50% WR)", f"{viable_cnt} / 42 نموذج", "18+ نموذجاً", "12 – 17", st, diag, tg, pts))
+        rows.append((13, "عدد الاستراتيجيات التنافسية الرابحة (>=50% WR)", f"{viable_cnt} / {n_decks} نموذج", f"{int(v_id)}+ نموذجاً", f"{int(v_gd)} – {int(v_id)-1}", st, diag, tg, pts))
 
         # 14. Meta Longevity Index (0-100%)
         st, tg, pts = self._grade_range(longevity, 80.0, 100.0, 65.0, 100.0)
@@ -515,10 +549,11 @@ class MetaDiscoveryTab:
         )
         rows.append((14, "مؤشر طول عمر الميتا وقابلية الاستكشاف", f"{longevity:.1f}%", "80% فأعلى", "65% – 79%", st, diag, tg, pts))
 
-        avg_score = int(round(sum(r[8] for r in rows) / len(rows)))
-        ideal_cnt = sum(1 for r in rows if r[7] == "ideal")
-        good_cnt = sum(1 for r in rows if r[7] == "good")
-        bad_cnt = sum(1 for r in rows if r[7] == "bad")
+        scored_rows = [r for r in rows if r[8] is not None]
+        avg_score = int(round(sum(int(r[8]) for r in scored_rows) / max(1, len(scored_rows))))
+        ideal_cnt = sum(1 for r in scored_rows if r[7] == "ideal")
+        good_cnt = sum(1 for r in scored_rows if r[7] == "good")
+        bad_cnt = sum(1 for r in scored_rows if r[7] == "bad")
 
         top8_staples = []
         for cid, cnt in card_deck_cnt.most_common(8):
@@ -593,7 +628,7 @@ class MetaDiscoveryTab:
         cv.create_text(w - 12, 44, text=rtl(badge), anchor="e", fill=col, font=(FONT_UI, 10, "bold"))
         cv.create_text(
             w - 12, 66,
-            text=rtl(f"المعيار: 🟢 >=85% مثالي | 🟡 70–84% جيد | 🔴 <70% خطر  •  (ديكات محللة: {d['n_decks']}/42 • بطاقات فريدة: {d['active_unique']:,}/1,470)"),
+            text=rtl(f"المعيار: 🟢 >=85% مثالي | 🟡 70–84% جيد | 🔴 <70% خطر  •  (ديكات محللة: {d['n_decks']} • بطاقات فريدة: {d['active_unique']:,}/1,500)"),
             anchor="e", fill=FG_MUTED, font=(FONT_UI, 8),
         )
 

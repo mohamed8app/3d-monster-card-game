@@ -11,7 +11,7 @@ import os
 from typing import Any, Dict, List, Optional, Tuple
 
 # === Constitution Constants ===
-LEADER_HP = 500
+LEADER_HP = 400
 DECK_SIZE = 40
 MAX_COPIES = 2
 MAX_HAND = 7
@@ -85,6 +85,7 @@ def extract_settled_deck_ids(data: Any, expected_len: int = DECK_SIZE) -> List[i
         return []
     raw = (
         data.get("cards")
+        or data.get("deck")
         or data.get("deck_40_ids")
         or data.get("deck_ids")
         or data.get("deck_50_ids")
@@ -239,7 +240,7 @@ class MonsterUnit:
         "own_turns_survived", "last_own_turn", "attacks_made",
         "skills_used_total", "dmg_taken_total", "first_impact_turn", "had_impact",
         "dmg_dealt_total", "hits_taken_total",
-        "burn", "poison", "bleed", "frozen", "silenced", "rooted", "weakened",
+        "burn", "burn_turns", "poison", "bleed", "bleed_turns", "contagion_turns", "frozen", "silenced", "rooted", "weakened",
         "stealth", "taunt", "haste", "double_strike", "evasion_pct", "life_leech_pct",
         "reflect_flat", "reflect_pct", "cleave_pct", "bypass_pct",
         "spell_immune", "status_immune", "enrage_atk", "enrage_reflect", "enrage_active",
@@ -251,7 +252,7 @@ class MonsterUnit:
         "spell_power", "cost_discount_mode", "grave_scale_atk", "grave_scale_def",
         "aura_weaken_opp", "on_spell_atk", "on_spell_def", "on_skill_atk", "on_skill_def",
         "on_death_atk", "on_death_def", "on_death_dmg", "on_death_regen_def", "on_death_regen_hp",
-        "on_hit_burn", "on_hit_poison", "on_hit_bleed", "strip_buffs_bonus",
+        "on_hit_burn", "on_hit_poison", "on_hit_bleed", "on_hit_contagion", "strip_buffs_bonus",
         "turn_heal_def", "turn_heal_hp", "cleanse_aura_def", "dmg_reduce_flat",
         "spell_ping_dmg", "leader_def_applied", "steal_aether_face",
         "cov_def_applied", "cov_taunt_applied", "env_def_applied",
@@ -276,6 +277,11 @@ class MonsterUnit:
         "savior_sacrifice_hp", "unspent_mana_atk", "unspent_mana_def",
         "burn_escalate_v", "kill_chain_dmg", "full_def_double_atk",
         "low_hand_frenzy_atk", "low_hand_double", "copy_disc_atk", "copy_disc_def",
+        # V4.3 Single-Effect Spell Mechanics state
+        "elixir_revive", "disarm_turns", "skill_locked_turns", "cocoon_turns",
+        "undying_turns", "death_prophecy_turns", "spell_reflect_shield",
+        "vengeance_turns", "vengeance_stored", "legacy_transfer", "revenge_kill",
+        "fate_link_slot", "shared_pain_turns", "atk_halved_turns", "atk_override_1t",
     )
 
     def __init__(
@@ -361,8 +367,11 @@ class MonsterUnit:
 
         # Status effects (all integers)
         self.burn: int = 0
+        self.burn_turns: int = 0
         self.poison: int = 0
         self.bleed: int = 0
+        self.bleed_turns: int = 0
+        self.contagion_turns: int = 0
         self.frozen: int = 0
         self.silenced: int = 0
         self.rooted: int = 0
@@ -387,6 +396,22 @@ class MonsterUnit:
 
         self.undying_ready: bool = False
         self.undying_used: bool = False
+        # V4.3 Single-Effect Spell state
+        self.elixir_revive: bool = False
+        self.disarm_turns: int = 0
+        self.skill_locked_turns: int = 0
+        self.cocoon_turns: int = 0
+        self.undying_turns: int = 0
+        self.death_prophecy_turns: int = 0
+        self.spell_reflect_shield: bool = False
+        self.vengeance_turns: int = 0
+        self.vengeance_stored: int = 0
+        self.legacy_transfer: bool = False
+        self.revenge_kill: bool = False
+        self.fate_link_slot: int = -1
+        self.shared_pain_turns: int = 0
+        self.atk_halved_turns: int = 0
+        self.atk_override_1t: int = -1
         self.ascend_turns: int = 0
         self.ascend_kills: int = 0
         self.ascended: bool = False
@@ -428,6 +453,7 @@ class MonsterUnit:
         self.on_hit_burn: int = 0
         self.on_hit_poison: int = 0
         self.on_hit_bleed: int = 0
+        self.on_hit_contagion: int = 0
         self.strip_buffs_bonus: int = 0
         self.turn_heal_def: int = 0
         self.turn_heal_hp: int = 0
@@ -535,11 +561,15 @@ class MonsterUnit:
 
     def cleanse(self) -> bool:
         had = (self.burn > 0 or self.poison > 0 or self.bleed > 0
+               or self.contagion_turns > 0
                or self.frozen > 0 or self.silenced > 0 or self.rooted > 0
                or self.weakened > 0 or self.shifting_curse_dmg > 0)
         self.burn = 0
+        self.burn_turns = 0
         self.poison = 0
         self.bleed = 0
+        self.bleed_turns = 0
+        self.contagion_turns = 0
         self.frozen = 0
         self.silenced = 0
         self.rooted = 0
@@ -628,6 +658,7 @@ class MatchTelemetry:
         "dm_turn_mana_avail", "dm_turn_mana_spent", "dm_turn_aether_sum",
         "dm_turn_hand_sum", "dm_turn_cnt",
         "same_turn_pairs",
+        "status_stats",
     )
 
     def __init__(self) -> None:
@@ -855,6 +886,8 @@ class MatchTelemetry:
         self.dm_turn_cnt: List[int] = [0] * 20
         # 5. Unique sorted (cid_a, cid_b) pairs co-played in the same turn
         self.same_turn_pairs: List[Tuple[int, int]] = []
+        # 6. Tab #23: Per-status debuff telemetry (status_key -> [applied_cnt, dmg_dealt, kills])
+        self.status_stats: Dict[str, List[int]] = {}
 
 
 class PlayerState:
@@ -868,6 +901,11 @@ class PlayerState:
         "summons_turn", "mana_spent_this_turn", "telemetry", "cov_perm_hp_lost", "lane_locked_turns",
         "savior_used_match", "hs_ally_died_opp_turn", "hs_special_played_turn", "hs_face_dmg_taken_turn",
         "copy_disc_used_turn",
+        # V4.3 Single-Effect Spell PlayerState & World Covenant / Tribal Leader state
+        "slot_traps", "skill_tax_turns", "skill_tax_amt", "overplay_punish_dmg", "opp_ref",
+        "cov_mana_bank_next", "cov_death_mana_next",
+        "leader_tribe_summons_turn", "leader_spell_disc_used_turn",
+        "leader_kill_trig_turn", "leader_death_draw_turn", "leader_heavy_mana_turn",
     )
 
     def __init__(self, side: int, deck_ids: List[int]) -> None:
@@ -916,6 +954,18 @@ class PlayerState:
         self.hs_special_played_turn: bool = False
         self.hs_face_dmg_taken_turn: int = 0
         self.copy_disc_used_turn: bool = False
+        self.slot_traps: List[int] = [0] * BOARD_SLOTS
+        self.skill_tax_turns: int = 0
+        self.skill_tax_amt: int = 0
+        self.overplay_punish_dmg: int = 0
+        self.opp_ref: Optional["PlayerState"] = None
+        self.cov_mana_bank_next: int = 0
+        self.cov_death_mana_next: int = 0
+        self.leader_tribe_summons_turn: int = 0
+        self.leader_spell_disc_used_turn: bool = False
+        self.leader_kill_trig_turn: int = -1
+        self.leader_death_draw_turn: int = -1
+        self.leader_heavy_mana_turn: bool = False
         self.telemetry: MatchTelemetry = MatchTelemetry()
 
     def active_covenant_ops(self) -> Optional[Dict[str, Any]]:
@@ -967,8 +1017,12 @@ class PlayerState:
 
     def heal_hp(self, amount: int) -> int:
         cov = self.active_covenant_ops()
-        if cov and cov.get("ban_self_heal"):
+        if cov and (cov.get("ban_self_heal") or cov.get("both_no_heal")):
             return 0
+        if self.opp_ref is not None:
+            ocov = self.opp_ref.active_covenant_ops()
+            if ocov and ocov.get("both_no_heal"):
+                return 0
         amt = max(0, int(amount))
         if amt <= 0 or self.hp <= 0:
             return 0

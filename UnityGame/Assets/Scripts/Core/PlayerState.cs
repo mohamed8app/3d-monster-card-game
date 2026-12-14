@@ -9,8 +9,8 @@ namespace MonsterCardGame.Core
     {
         [Header("Leader Stats")]
         public string playerName = "Commander";
-        public int currentHp = 500;
-        public int maxHp = 500;
+        public int currentHp = 400;
+        public int maxHp = 400;
         public int shield = 0;
 
         [Header("Resources (Permanent Aether -> Generates Turn Mana)")]
@@ -40,6 +40,11 @@ namespace MonsterCardGame.Core
         public readonly Dictionary<CardData, int> exactCardManaTaxes = new Dictionary<CardData, int>();
         public readonly HashSet<CardData> exactCardManaCap1 = new HashSet<CardData>();
         public int[] laneLockedTurns = new int[6];
+        // V4.3 Single-Effect Spell PlayerState
+        public int[] slotTraps = new int[6];
+        public int skillTaxTurns = 0;
+        public int skillTaxAmt = 0;
+        public int overplayPunishDmg = 0;
 
         public bool IsSlotLocked(int idx)
             => laneLockedTurns != null && idx >= 0 && idx < laneLockedTurns.Length && laneLockedTurns[idx] > 0;
@@ -68,6 +73,14 @@ namespace MonsterCardGame.Core
         public bool covenantDestroyed = false;
         public int covenantMutedTurns = 0;
         public int covPermHpLost = 0;
+        public int covManaBankNext = 0;
+        public int covDeathManaNext = 0;
+        // V4.3 Reform #7: Per-turn Tribal Leader engine trackers
+        public int leaderTribeSummonsTurn = 0;
+        public bool leaderSpellDiscUsedTurn = false;
+        public int leaderKillTrigTurn = -1;
+        public int leaderDeathDrawTurn = -1;
+        public bool leaderHeavyManaTurn = false;
         public int lastCovEnemyManaLockTurn = -1;
         public int cardsPlayedThisTurn = 0;
         public int monstersSummonedThisTurn = 0;
@@ -199,7 +212,7 @@ namespace MonsterCardGame.Core
             monstersSummonedThisTurn = 0;
             manaSpentThisTurn = 0;
             maxHandSize = DefaultMaxHandSize;
-            maxHp = 500;
+            maxHp = 400;
             currentHp = maxHp;
             shield = 0;
             power = 0;
@@ -330,6 +343,11 @@ namespace MonsterCardGame.Core
             {
                 for (int li = 0; li < laneLockedTurns.Length; li++)
                     if (laneLockedTurns[li] > 0) laneLockedTurns[li]--;
+            }
+            if (skillTaxTurns > 0)
+            {
+                skillTaxTurns--;
+                if (skillTaxTurns <= 0) skillTaxAmt = 0;
             }
 
             // 2. Check Total Eclipse effect (denies draw & sacrifice for 1 turn) or explicit Turn-1 skip
@@ -666,6 +684,12 @@ namespace MonsterCardGame.Core
             {
                 var opponent = (this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer;
                 CommanderSpiritEffects.OnCardSacrificed(this, opponent);
+                int sacHpCost = V2CardMechanicsEngine.GetWorldCovenantSum(c => c.both_sac_hp_cost);
+                if (sacHpCost > 0)
+                {
+                    TakeLeaderDamage(sacHpCost);
+                    MonsterCardGame.UI.BattleUIManager.Instance?.LogCombatMessage($"🩸 Aether Blood Tax Covenant dealt {sacHpCost} Commander damage for sacrificing!");
+                }
                 V2CardMechanicsEngine.AdvanceBoardEvolution(this, opponent, "aether_well_actions", 1);
                 V2CardMechanicsEngine.TryTriggerHiddenStances(opponent, this, "aether_sac");
             }
@@ -773,7 +797,7 @@ namespace MonsterCardGame.Core
                 return false;
             }
 
-            if (!V2CardMechanicsEngine.CanPlayerSummonMonster(this, card, out string covReason))
+            if (!V2CardMechanicsEngine.CanPlayerSummonMonsterInSlot(this, card, targetSlotIndex, out string covReason))
             {
                 lastSummonFailReason = covReason;
                 Debug.LogWarning(covReason);

@@ -2877,9 +2877,13 @@ namespace MonsterCardGame.UI
 
                     var namePanel = GameBootstrapper.CreatePanel(cardObj.transform, "NamePlate", new Color(0.18f, 0.12f, 0.28f, 0.92f),
                         new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(130, 24));
-                    var txtName = GameBootstrapper.CreateText(namePanel.transform, "NameText", $"{card.name} • T{Mathf.Max(1, card.tier_num)}", 10,
+                    string spellNameStr = LocalizationManager.IsArabic
+                        ? LocalizationManager.GetCardName(card)
+                        : $"{card.name} • T{Mathf.Max(1, card.tier_num)}";
+                    var txtName = GameBootstrapper.CreateText(namePanel.transform, "NameText", spellNameStr, 10,
                         new Color(0.88f, 0.92f, 0.98f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(124, 22));
-                    txtName.fontStyle = FontStyle.Bold;
+                    txtName.font = LocalizationManager.GetActiveFont(false);
+                    txtName.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
                     txtName.resizeTextForBestFit = true;
                     txtName.resizeTextMinSize = 7;
                     txtName.resizeTextMaxSize = 10;
@@ -2889,11 +2893,21 @@ namespace MonsterCardGame.UI
 
                     var descPanel = GameBootstrapper.CreatePanel(cardObj.transform, "DescPanel", new Color(0.06f, 0.05f, 0.10f, 0.85f),
                         new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -44), new Vector2(130, 42));
-                    string compactDesc = (!string.IsNullOrEmpty(card.description) && card.description.Length > 72)
-                        ? card.description.Substring(0, 69) + "..."
-                        : card.description;
+                    string compactDesc;
+                    if (LocalizationManager.IsArabic)
+                    {
+                        compactDesc = LocalizationManager.GetCardDescription(card, 22);
+                    }
+                    else
+                    {
+                        compactDesc = (!string.IsNullOrEmpty(card.description) && card.description.Length > 72)
+                            ? card.description.Substring(0, 69) + "..."
+                            : card.description;
+                    }
                     var txtDesc = GameBootstrapper.CreateText(descPanel.transform, "DescText", compactDesc, 9,
                         new Color(0.92f, 0.92f, 0.96f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(124, 38));
+                    txtDesc.font = LocalizationManager.GetActiveFont(false);
+                    txtDesc.fontStyle = FontStyle.Normal;
                     txtDesc.resizeTextForBestFit = true;
                     txtDesc.resizeTextMinSize = 6;
                     txtDesc.resizeTextMaxSize = 9;
@@ -3130,10 +3144,13 @@ namespace MonsterCardGame.UI
                     }
 
                     // 2. Parchment Box directly above the Red Seal (y = -34f to -54f): Card Name & Pact Summary
-                    string covDisplayName = string.IsNullOrEmpty(card.name) ? $"Covenant #{card.id}" : card.name;
+                    string covDisplayName = LocalizationManager.IsArabic
+                        ? LocalizationManager.GetCardName(card)
+                        : (string.IsNullOrEmpty(card.name) ? $"Covenant #{card.id}" : card.name);
                     var txtName = GameBootstrapper.CreateText(cardObj.transform, "NameText", covDisplayName, 9,
                         new Color(0.18f, 0.08f, 0.04f), TextAnchor.MiddleCenter, new Vector2(0f, -35f), new Vector2(78f, 22f));
-                    txtName.fontStyle = FontStyle.Bold;
+                    txtName.font = LocalizationManager.GetActiveFont(false);
+                    txtName.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
                     txtName.resizeTextForBestFit = true;
                     txtName.resizeTextMinSize = 6;
                     txtName.resizeTextMaxSize = 9;
@@ -3141,11 +3158,20 @@ namespace MonsterCardGame.UI
                     txtName.verticalOverflow = VerticalWrapMode.Truncate;
                     txtName.raycastTarget = false;
 
-                    string covDesc = card.description ?? "";
-                    if (covDesc.Length > 52) covDesc = covDesc.Substring(0, 49) + "...";
+                    string covDesc;
+                    if (LocalizationManager.IsArabic)
+                    {
+                        covDesc = LocalizationManager.GetCardDescription(card, 20);
+                    }
+                    else
+                    {
+                        covDesc = card.description ?? "";
+                        if (covDesc.Length > 52) covDesc = covDesc.Substring(0, 49) + "...";
+                    }
                     var txtDesc = GameBootstrapper.CreateText(cardObj.transform, "DescText", covDesc, 7,
                         new Color(0.32f, 0.14f, 0.08f), TextAnchor.MiddleCenter, new Vector2(0f, -53f), new Vector2(76f, 16f));
-                    txtDesc.fontStyle = FontStyle.Bold;
+                    txtDesc.font = LocalizationManager.GetActiveFont(false);
+                    txtDesc.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
                     txtDesc.resizeTextForBestFit = true;
                     txtDesc.resizeTextMinSize = 5;
                     txtDesc.resizeTextMaxSize = 7;
@@ -3435,10 +3461,20 @@ namespace MonsterCardGame.UI
 
             if (detailNameText != null)
             {
-                string sideEmoji = isPlayer ? "👑" : "💀";
-                string displayName = (instance != null && !string.IsNullOrEmpty(instance.DisplayName)) ? instance.DisplayName : data.name;
-                string evoTag = (instance != null && instance.isEvolving && instance.evoStage >= 2) ? $" [Stage {instance.evoStage}]" : "";
-                detailNameText.text = $"{sideEmoji} {displayName}{evoTag}";
+                detailNameText.font = LocalizationManager.GetActiveFont(false);
+                if (LocalizationManager.IsArabic)
+                {
+                    string arName = LocalizationManager.GetCardName(data);
+                    string evoTag = (instance != null && instance.isEvolving && instance.evoStage >= 2) ? $" [S{instance.evoStage}]" : "";
+                    detailNameText.text = $"{arName}{evoTag}";
+                }
+                else
+                {
+                    string sideEmoji = isPlayer ? "👑" : "💀";
+                    string displayName = (instance != null && !string.IsNullOrEmpty(instance.DisplayName)) ? instance.DisplayName : data.name;
+                    string evoTag = (instance != null && instance.isEvolving && instance.evoStage >= 2) ? $" [Stage {instance.evoStage}]" : "";
+                    detailNameText.text = $"{sideEmoji} {displayName}{evoTag}";
+                }
                 detailNameText.color = (instance != null && instance.isEvolving && instance.evoStage >= 3)
                     ? new Color(1f, 0.88f, 0.42f)
                     : (isPlayer ? new Color(0.88f, 0.94f, 1f) : new Color(0.95f, 0.62f, 0.64f));
@@ -3446,10 +3482,22 @@ namespace MonsterCardGame.UI
 
             if (detailMetaText != null)
             {
-                string elemEmoji = MonsterArtLoader.GetElementEmoji(data.element);
-                string tribePart = string.IsNullOrEmpty(data.tribe) ? "" : $" • {MonsterArtLoader.GetTribeEmoji(data.tribe)} {data.tribe}";
-                string sideStr = isPlayer ? "Allied" : "Enemy";
-                detailMetaText.text = $"{elemEmoji} {data.element}{tribePart} • {data.role} ({sideStr}) • Cost: {data.cost} Mana";
+                detailMetaText.font = LocalizationManager.GetActiveFont(false);
+                if (LocalizationManager.IsArabic)
+                {
+                    detailMetaText.fontStyle = FontStyle.Normal;
+                    string elemAr = LocalizationManager.TRaw(data.element, data.element);
+                    string tribeAr = string.IsNullOrEmpty(data.tribe) ? "" : $" • {LocalizationManager.TRaw(data.tribe, data.tribe)}";
+                    string sideAr = isPlayer ? "حليف" : "عدو";
+                    detailMetaText.text = LocalizationManager.FormatText($"{elemAr}{tribeAr} ({sideAr}) • التكلفة: {data.cost} مانا");
+                }
+                else
+                {
+                    string elemEmoji = MonsterArtLoader.GetElementEmoji(data.element);
+                    string tribePart = string.IsNullOrEmpty(data.tribe) ? "" : $" • {MonsterArtLoader.GetTribeEmoji(data.tribe)} {data.tribe}";
+                    string sideStr = isPlayer ? "Allied" : "Enemy";
+                    detailMetaText.text = $"{elemEmoji} {data.element}{tribePart} • {data.role} ({sideStr}) • Cost: {data.cost} Mana";
+                }
                 detailMetaText.color = MonsterArtLoader.GetElementColor(data.element);
             }
 
@@ -3474,8 +3522,17 @@ namespace MonsterCardGame.UI
 
             if (detailDescText != null)
             {
-                detailDescText.supportRichText = true;
-                detailDescText.text = FormatMonsterAbilityRichText(data, instance);
+                if (LocalizationManager.IsArabic)
+                {
+                    LocalizationManager.ApplyAdaptiveCardDescription(detailDescText, data, shortMaxSize: 26, medMaxSize: 22, longMaxSize: 20, minSize: 11);
+                }
+                else
+                {
+                    detailDescText.supportRichText = true;
+                    detailDescText.font = LocalizationManager.GetActiveFont(false);
+                    detailDescText.alignment = TextAnchor.UpperLeft;
+                    detailDescText.text = FormatMonsterAbilityRichText(data, instance);
+                }
             }
 
             if (detailStatusText != null)
@@ -3701,7 +3758,15 @@ namespace MonsterCardGame.UI
 
             if (detailNameText != null)
             {
-                if (data.cardType == CardType.Leader)
+                detailNameText.font = LocalizationManager.GetActiveFont(false);
+                if (LocalizationManager.IsArabic)
+                {
+                    detailNameText.text = LocalizationManager.GetCardName(data);
+                    detailNameText.color = data.cardType == CardType.Covenant
+                        ? new Color(0.98f, 0.80f, 0.34f)
+                        : (data.cardType == CardType.Spell ? new Color(0.86f, 0.72f, 1f) : new Color(0.90f, 0.95f, 1f));
+                }
+                else if (data.cardType == CardType.Leader)
                 {
                     detailNameText.text = MonsterArtLoader.FormatSpiritTitle(data);
                     detailNameText.color = Color.Lerp(MonsterArtLoader.GetSpiritCategoryColor(data, true), Color.white, 0.48f);
@@ -3731,29 +3796,51 @@ namespace MonsterCardGame.UI
 
             if (detailMetaText != null)
             {
-                string costSuffix = effDetailCost != data.cost ? $"{effDetailCost} Mana (Base: {data.cost})" : $"{data.cost} Mana";
-                if (data.cardType == CardType.Leader)
+                detailMetaText.font = LocalizationManager.GetActiveFont(false);
+                if (LocalizationManager.IsArabic)
                 {
-                    string tribePart = string.IsNullOrEmpty(data.tribe) ? "Universal Clan" : $"{MonsterArtLoader.GetTribeEmoji(data.tribe)} {data.tribe} Clan";
-                    detailMetaText.text = $"👑 {tribePart} • Commander Spirit • Cost: {costSuffix}";
-                    detailMetaText.color = MonsterArtLoader.GetSpiritCategoryColor(data, true);
-                }
-                else if (data.cardType == CardType.Spell)
-                {
-                    detailMetaText.text = $"🔮 Magic Spell • {FormatSpellTargetBadge(data)} • Cost: {costSuffix}";
-                    detailMetaText.color = new Color(0.84f, 0.72f, 1f);
-                }
-                else if (data.cardType == CardType.Covenant)
-                {
-                    detailMetaText.text = $"⚖️ Altar Covenant • Passive Pact • Cost: {costSuffix}";
-                    detailMetaText.color = new Color(0.98f, 0.80f, 0.34f);
+                    detailMetaText.fontStyle = FontStyle.Normal;
+                    string elemAr = LocalizationManager.TRaw(data.element, data.element);
+                    string tribeAr = string.IsNullOrEmpty(data.tribe) ? "" : $" • {LocalizationManager.TRaw(data.tribe, data.tribe)}";
+                    string typeAr = data.cardType switch
+                    {
+                        CardType.Spell => "سحر",
+                        CardType.Environment => "بيئة مشتركة دائمة",
+                        CardType.Leader => "روح القائد",
+                        CardType.Covenant => "عهد المذبح",
+                        _ => "وحش"
+                    };
+                    detailMetaText.text = LocalizationManager.FormatText($"{elemAr}{tribeAr} • {typeAr} • التكلفة: {effDetailCost} مانا");
+                    detailMetaText.color = data.cardType == CardType.Spell
+                        ? new Color(0.84f, 0.72f, 1f)
+                        : (data.cardType == CardType.Covenant ? new Color(0.98f, 0.80f, 0.34f) : MonsterArtLoader.GetElementColor(data.element));
                 }
                 else
                 {
-                    string elemEmoji = MonsterArtLoader.GetElementEmoji(data.element);
-                    string tribePart = string.IsNullOrEmpty(data.tribe) ? "" : $" • {MonsterArtLoader.GetTribeEmoji(data.tribe)} {data.tribe}";
-                    detailMetaText.text = $"{elemEmoji} {data.element}{tribePart} • {typeName} • Cost: {costSuffix}";
-                    detailMetaText.color = MonsterArtLoader.GetElementColor(data.element);
+                    string costSuffix = effDetailCost != data.cost ? $"{effDetailCost} Mana (Base: {data.cost})" : $"{data.cost} Mana";
+                    if (data.cardType == CardType.Leader)
+                    {
+                        string tribePart = string.IsNullOrEmpty(data.tribe) ? "Universal Clan" : $"{MonsterArtLoader.GetTribeEmoji(data.tribe)} {data.tribe} Clan";
+                        detailMetaText.text = $"👑 {tribePart} • Commander Spirit • Cost: {costSuffix}";
+                        detailMetaText.color = MonsterArtLoader.GetSpiritCategoryColor(data, true);
+                    }
+                    else if (data.cardType == CardType.Spell)
+                    {
+                        detailMetaText.text = $"🔮 Magic Spell • {FormatSpellTargetBadge(data)} • Cost: {costSuffix}";
+                        detailMetaText.color = new Color(0.84f, 0.72f, 1f);
+                    }
+                    else if (data.cardType == CardType.Covenant)
+                    {
+                        detailMetaText.text = $"⚖️ Altar Covenant • Passive Pact • Cost: {costSuffix}";
+                        detailMetaText.color = new Color(0.98f, 0.80f, 0.34f);
+                    }
+                    else
+                    {
+                        string elemEmoji = MonsterArtLoader.GetElementEmoji(data.element);
+                        string tribePart = string.IsNullOrEmpty(data.tribe) ? "" : $" • {MonsterArtLoader.GetTribeEmoji(data.tribe)} {data.tribe}";
+                        detailMetaText.text = $"{elemEmoji} {data.element}{tribePart} • {typeName} • Cost: {costSuffix}";
+                        detailMetaText.color = MonsterArtLoader.GetElementColor(data.element);
+                    }
                 }
             }
 
@@ -3790,8 +3877,15 @@ namespace MonsterCardGame.UI
 
             if (detailDescText != null)
             {
-                detailDescText.supportRichText = true;
-                if (data.cardType == CardType.Monster)
+                if (LocalizationManager.IsArabic)
+                {
+                    LocalizationManager.ApplyAdaptiveCardDescription(detailDescText, data, shortMaxSize: 26, medMaxSize: 22, longMaxSize: 20, minSize: 11);
+                }
+                else
+                {
+                    detailDescText.supportRichText = true;
+                    detailDescText.font = LocalizationManager.GetActiveFont(false);
+                    if (data.cardType == CardType.Monster)
                 {
                     detailDescText.text = FormatMonsterAbilityRichText(data, null);
                 }
@@ -3842,25 +3936,47 @@ namespace MonsterCardGame.UI
                         : SanitizeAbilityText(data.description);
                     detailDescText.text = $"<color=#E0E8F0><b>📜 EFFECT:</b></color>\n<color=#FFFFFF>{desc}</color>";
                 }
+                }
             }
 
             if (detailStatusText != null)
             {
+                detailStatusText.font = LocalizationManager.GetActiveFont(false);
                 var gm = GameManager.Instance;
                 bool canAfford = (gm != null && gm.humanPlayer.currentMana >= effDetailCost);
                 if (data.cardType == CardType.Spell && gm != null)
                 {
                     bool spellReady = gm.IsSpellPlayable(gm.humanPlayer, gm.aiPlayer, data, out string spellReason);
-                    detailStatusText.text = spellReady
-                        ? "✨ Ready to cast (Auto-targets sole target or select on board)."
-                        : $"⚠️ {spellReason}";
+                    if (LocalizationManager.IsArabic)
+                    {
+                        detailStatusText.fontStyle = FontStyle.Normal;
+                        detailStatusText.text = spellReady
+                            ? LocalizationManager.FormatText("جاهز للإلقاء (يستهدف تلقائياً أو اختر هدفاً في الميدان).")
+                            : LocalizationManager.FormatText("لا يمكن إلقاء السحر حالياً (المانا غير كافية أو لا يوجد هدف).");
+                    }
+                    else
+                    {
+                        detailStatusText.text = spellReady
+                            ? "✨ Ready to cast (Auto-targets sole target or select on board)."
+                            : $"⚠️ {spellReason}";
+                    }
                     detailStatusText.color = spellReady ? new Color(0.2f, 1f, 0.5f) : new Color(1f, 0.45f, 0.45f);
                 }
                 else
                 {
-                    detailStatusText.text = canAfford
-                        ? "✨ Ready to play (Enough Mana available)."
-                        : "⚠️ Insufficient Mana to play this card.";
+                    if (LocalizationManager.IsArabic)
+                    {
+                        detailStatusText.fontStyle = FontStyle.Normal;
+                        detailStatusText.text = canAfford
+                            ? LocalizationManager.FormatText("جاهز للعب (المانا المتاحة كافية).")
+                            : LocalizationManager.FormatText("المانا غير كافية للعب هذه البطاقة.");
+                    }
+                    else
+                    {
+                        detailStatusText.text = canAfford
+                            ? "✨ Ready to play (Enough Mana available)."
+                            : "⚠️ Insufficient Mana to play this card.";
+                    }
                     detailStatusText.color = canAfford ? new Color(0.2f, 1f, 0.5f) : new Color(1f, 0.45f, 0.45f);
                 }
             }
@@ -5696,12 +5812,12 @@ namespace MonsterCardGame.UI
                 }
                 if (gameOverStatValueTexts[1] != null)
                 {
-                    gameOverStatValueTexts[1].text = $"{clampedPlayerHp} / 500";
+                    gameOverStatValueTexts[1].text = $"{clampedPlayerHp} / 400";
                     gameOverStatValueTexts[1].color = clampedPlayerHp > 0 ? new Color(0.58f, 0.94f, 0.72f) : new Color(0.96f, 0.48f, 0.48f);
                 }
                 if (gameOverStatValueTexts[2] != null)
                 {
-                    gameOverStatValueTexts[2].text = $"{clampedEnemyHp} / 500";
+                    gameOverStatValueTexts[2].text = $"{clampedEnemyHp} / 400";
                     gameOverStatValueTexts[2].color = clampedEnemyHp <= 0 ? new Color(0.70f, 0.74f, 0.82f) : new Color(0.98f, 0.58f, 0.54f);
                 }
                 if (gameOverStatValueTexts[3] != null)

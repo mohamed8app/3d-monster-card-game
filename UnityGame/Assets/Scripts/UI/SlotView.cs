@@ -925,11 +925,11 @@ namespace MonsterCardGame.UI
 
             fieldCardToken.SetActive(true);
 
-            // 1. Load custom monster art by ID (or dedicated Spy Token art if spell-planted Spy!)
-            Sprite customArt = (instance.IsSpy && !string.IsNullOrEmpty(instance.spyArtResource))
+            // 1. Load custom token art if assigned (Spies, Polymorph Goat, Stone Wall, Shadow Decoy, Eden/Rebirth/Ambush Tokens), else monster art by ID
+            Sprite customArt = !string.IsNullOrEmpty(instance.spyArtResource)
                 ? LoadSpyTokenSprite(instance.spyArtResource)
                 : MonsterArtLoader.GetMonsterStageSprite(instance);
-            if (customArt == null && instance.IsSpy)
+            if (customArt == null)
                 customArt = MonsterArtLoader.GetMonsterStageSprite(instance);
 
             if (lastMorphInstance != instance)
@@ -1235,13 +1235,15 @@ namespace MonsterCardGame.UI
                 return;
             }
 
-            var specs = new System.Collections.Generic.List<(Color core, Color halo, string text)>(7);
+            var specs = new System.Collections.Generic.List<(Color core, Color halo, string text)>(12);
             if (instance.burnDmg > 0)
-                specs.Add((new Color(0.88f, 0.23f, 0.08f, 1f), new Color(1.0f, 0.50f, 0.14f, 0.90f), $"-{instance.burnDmg}"));
+                specs.Add((new Color(0.88f, 0.23f, 0.08f, 1f), new Color(1.0f, 0.50f, 0.14f, 0.90f), "-6"));
             if (instance.poisonDmg > 0)
-                specs.Add((new Color(0.10f, 0.72f, 0.26f, 1f), new Color(0.30f, 1.0f, 0.45f, 0.90f), $"-{instance.poisonDmg}"));
+                specs.Add((new Color(0.10f, 0.72f, 0.26f, 1f), new Color(0.30f, 1.0f, 0.45f, 0.90f), "-3"));
             if (instance.bleedDmg > 0)
-                specs.Add((new Color(0.78f, 0.10f, 0.19f, 1f), new Color(1.0f, 0.26f, 0.35f, 0.90f), $"-{instance.bleedDmg}"));
+                specs.Add((new Color(0.78f, 0.10f, 0.19f, 1f), new Color(1.0f, 0.26f, 0.35f, 0.90f), "-5"));
+            if (instance.contagionTurns > 0)
+                specs.Add((new Color(0.45f, 0.68f, 0.12f, 1f), new Color(0.72f, 0.95f, 0.25f, 0.90f), $"C:{instance.contagionTurns}T"));
             if (instance.frozenTurns > 0)
                 specs.Add((new Color(0.13f, 0.58f, 0.85f, 1f), new Color(0.45f, 0.89f, 1.0f, 0.92f), $"{instance.frozenTurns}T"));
             if (instance.silencedTurns > 0)
@@ -1250,6 +1252,20 @@ namespace MonsterCardGame.UI
                 specs.Add((new Color(0.38f, 0.62f, 0.19f, 1f), new Color(0.63f, 0.91f, 0.34f, 0.90f), instance.rootedTurns > 0 ? $"{instance.rootedTurns}T" : "LK"));
             if (instance.weakenedTurns > 0 || instance.weakenedAtkFlat > 0)
                 specs.Add((new Color(0.73f, 0.23f, 0.46f, 1f), new Color(1.0f, 0.45f, 0.68f, 0.90f), instance.weakenedTurns > 0 ? $"{instance.weakenedTurns}T" : $"-{instance.weakenedAtkFlat}"));
+            if (instance.vulnerableTurns > 0)
+                specs.Add((new Color(0.86f, 0.42f, 0.12f, 1f), new Color(1.0f, 0.68f, 0.28f, 0.90f), "+50%"));
+            if (instance.disarmTurns > 0)
+                specs.Add((new Color(0.45f, 0.45f, 0.52f, 1f), new Color(0.78f, 0.78f, 0.85f, 0.90f), "DIS"));
+            if (instance.skillLockedTurns > 0)
+                specs.Add((new Color(0.35f, 0.22f, 0.52f, 1f), new Color(0.68f, 0.48f, 0.90f, 0.90f), "SKL"));
+            if (instance.deathProphecyTurns > 0)
+                specs.Add((new Color(0.18f, 0.12f, 0.24f, 1f), new Color(0.88f, 0.30f, 0.95f, 0.95f), $"D:{instance.deathProphecyTurns}T"));
+            if (instance.shiftingCurseDmg > 0)
+                specs.Add((new Color(0.42f, 0.12f, 0.36f, 1f), new Color(0.88f, 0.38f, 0.78f, 0.92f), $"-{instance.shiftingCurseDmg}"));
+            if (instance.sharedPainTurns > 0)
+                specs.Add((new Color(0.55f, 0.18f, 0.18f, 1f), new Color(0.95f, 0.42f, 0.42f, 0.90f), "PAIN"));
+            if (instance.fateLinkSlot >= 0)
+                specs.Add((new Color(0.28f, 0.14f, 0.32f, 1f), new Color(0.95f, 0.52f, 0.88f, 0.92f), "LINK"));
 
             if (specs.Count == 0)
             {
@@ -1485,7 +1501,14 @@ namespace MonsterCardGame.UI
             if (isTaunt)
                 traits.Add(("TAUNTED", new Color(0.42f, 0.28f, 0.06f, 0.96f), new Color(0.98f, 0.80f, 0.28f, 1f), new Color(1f, 0.96f, 0.80f)));
 
-            if (notSilenced && (instance.HasPassiveSubstr("Night Stealth") != null || V2CardMechanicsEngine.UnitHasPassiveKind(instance, "stealth")))
+            bool isStealthed = notSilenced && (instance.stealthGranted || instance.HasPassiveSubstr("Night Stealth") != null || V2CardMechanicsEngine.UnitHasPassiveKind(instance, "stealth"));
+            if (tokenArtImage != null)
+            {
+                var c = tokenArtImage.color;
+                c.a = isStealthed ? 0.58f : 1f;
+                tokenArtImage.color = c;
+            }
+            if (isStealthed)
                 traits.Add(("STEALTH", new Color(0.14f, 0.17f, 0.32f, 0.96f), new Color(0.58f, 0.68f, 0.95f, 1f), new Color(0.90f, 0.93f, 1f)));
 
             if (instance.doubleStrike)
@@ -1512,11 +1535,14 @@ namespace MonsterCardGame.UI
             if (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "evasion") || V2CardMechanicsEngine.UnitHasPassiveKind(instance, "taunt_evasion") || instance.HasPassiveSubstr("Evasion") != null))
                 traits.Add(("EVADE", new Color(0.10f, 0.30f, 0.22f, 0.96f), new Color(0.55f, 1f, 0.78f, 1f), new Color(0.90f, 1f, 0.94f)));
 
-            if (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "enrage") || instance.HasPassiveSubstr("Enrage") != null))
-                traits.Add(("ENRAGE", new Color(0.46f, 0.14f, 0.10f, 0.96f), new Color(1f, 0.45f, 0.30f, 1f), new Color(1f, 0.90f, 0.86f)));
+            if (instance.cocoonTurns > 0)
+                traits.Add(("COCOON", new Color(0.24f, 0.36f, 0.28f, 0.96f), new Color(0.65f, 0.95f, 0.78f, 1f), new Color(0.92f, 1f, 0.95f)));
 
-            if (notSilenced && (V2CardMechanicsEngine.GetUnitPiercePct(instance, slotOwner) > 0 || V2CardMechanicsEngine.UnitHasPassiveKind(instance, "bypass")))
-                traits.Add(("PIERCE", new Color(0.38f, 0.14f, 0.18f, 0.96f), new Color(1f, 0.58f, 0.52f, 1f), new Color(1f, 0.92f, 0.92f)));
+            if (instance.elixirRevive)
+                traits.Add(("IMMORTAL", new Color(0.42f, 0.30f, 0.10f, 0.96f), new Color(1f, 0.85f, 0.38f, 1f), new Color(1f, 0.96f, 0.85f)));
+
+            if (instance.spellReflectShield)
+                traits.Add(("SPELL-REF", new Color(0.20f, 0.26f, 0.44f, 0.96f), new Color(0.58f, 0.82f, 1f, 1f), new Color(0.92f, 0.97f, 1f)));
 
             if (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "cleave") || instance.HasPassiveSubstr("Cleave") != null))
                 traits.Add(("CLEAVE", new Color(0.42f, 0.20f, 0.08f, 0.96f), new Color(1f, 0.65f, 0.30f, 1f), new Color(1f, 0.94f, 0.86f)));

@@ -1,0 +1,27 @@
+{
+  "defaultLanguage": "en",
+  "languages": [
+    {
+      "code": "en",
+      "nameEn": "English",
+      "nativeName": "English",
+      "isRtl": false,
+      "fontResource": "Fonts/Metamorphous-Regular",
+      "bodyFontResource": "",
+      "fontScale": 1.0,
+      "uiFile": "Localization/ui_en",
+      "cardsFile": ""
+    },
+    {
+      "code": "ar",
+      "nameEn": "Arabic",
+      "nativeName": "العربية",
+      "isRtl": true,
+      "fontResource": "Fonts/NotoNaskhArabic-Bold",
+      "bodyFontResource": "Fonts/NotoNaskhArabic-Bold",
+      "fontScale": 1.05,
+      "uiFile": "Localization/ui_ar",
+      "cardsFile": "Data/cards_ar"
+    }
+  ]
+}

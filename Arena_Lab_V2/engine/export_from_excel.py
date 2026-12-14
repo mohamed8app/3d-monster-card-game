@@ -844,7 +844,7 @@ def export_excel_to_json(excel_path: str = DEFAULT_EXCEL_PATH, out_path: str = O
         "version": "2.0",
         "total_cards": len(cards),
         "rules": {
-            "leader_hp": 500,
+            "leader_hp": 400,
             "deck_size": 40,
             "max_copies": 2,
             "max_hand": 7,

@@ -99,16 +99,16 @@ def run_skill_audit(
         if eng.winner == ai_side:
             rand_wins += 1
 
-    # 2. Optimal (deterministic) vs Blunder AI (35% random legal move) + Entropy & Counterfactual Value Regret
+    # 2. Optimal (deterministic) vs Blunder AI (35% random legal move) in MIRROR MATCHES + Entropy & Counterfactual Value Regret
     noisy_wins = 0
     ent_samples: List[float] = []
     regret_samples: List[float] = []
 
     for i in range(n_noisy):
-        m0, m1 = rng.sample(mids, 2)
-        eng.reset(decks[m0], decks[m1], seed=seed + 500 + i)
+        m_mir = rng.choice(mids)
+        eng.reset(decks[m_mir], decks[m_mir], seed=seed + 500 + i)
         opt_side = i % 2
-        pair = [agents[m0], agents[m1]]
+        pair = [agents[m_mir], agents[m_mir]]
         is_v3 = hasattr(pair[0], "select_action_v3")
         cf_done_match = 0
         steps = 0
@@ -119,10 +119,9 @@ def run_skill_audit(
             n_leg = len(legal_ids)
 
             if s == opt_side:
-                if is_v3 and hasattr(pair[s], "model") and n_leg >= 3 and (steps % 4 == 0):
-                    from engine.state_encoder_v3 import encode_state_v3
+                if is_v3 and hasattr(pair[s], "model") and hasattr(pair[s], "tokenizer") and n_leg >= 3 and (steps % 4 == 0):
                     with torch.inference_mode():
-                        obs_v3 = encode_state_v3(eng, s, db)
+                        obs_v3 = pair[s].tokenizer.extract(eng, s)
                         m_obj = pair[s].model
                         dev = m_obj.cls_token.device
                         out = m_obj.forward(
@@ -145,8 +144,8 @@ def run_skill_audit(
                             alt_act = rng.choice(others)
                             e_best = copy.deepcopy(eng); e_best.step_v3(best_act)
                             e_alt = copy.deepcopy(eng); e_alt.step_v3(alt_act)
-                            ob_b = encode_state_v3(e_best, s, db)
-                            ob_a = encode_state_v3(e_alt, s, db)
+                            ob_b = pair[s].tokenizer.extract(e_best, s)
+                            ob_a = pair[s].tokenizer.extract(e_alt, s)
                             _, _, vb = m_obj.select_action_from_obs(ob_b, e_best.get_legal_mask_v3(s), deterministic=True, device=dev)
                             _, _, va = m_obj.select_action_from_obs(ob_a, e_alt.get_legal_mask_v3(s), deterministic=True, device=dev)
                             pb = 50.0 * (math.tanh(float(vb)) + 1.0)
@@ -197,8 +196,11 @@ class StrategicIntelligenceTab:
         self.store = store
         self.on_probe_complete = on_probe_complete
         self.probe_path = os.path.join(self.store.logs_dir, "live_probe_snapshot.json")
+        self.audit_cache_path = os.path.join(self.store.logs_dir, "skill_audit_cache.json")
         self.probe_data: Optional[Dict[str, Any]] = self._load_probe_snapshot()
+        self.audit_cache: Optional[Dict[str, Any]] = self._load_audit_cache()
         self._probe_running = False
+        self._audit_running = False
 
         has_main = int(self.store.excitement.get("strategic_intel", {}).get("turns_total", 0)) > 0
         has_probe = bool(self.probe_data and int(self.probe_data.get("strategic_intel", {}).get("turns_total", 0)) > 0)
@@ -223,6 +225,83 @@ class StrategicIntelligenceTab:
                 pass
         return None
 
+    def _load_audit_cache(self) -> Optional[Dict[str, Any]]:
+        for p in (
+            self.audit_cache_path,
+            os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logs_open_meta", "skill_audit_cache.json"),
+        ):
+            if os.path.isfile(p):
+                try:
+                    with open(p, "r", encoding="utf-8") as f:
+                        d = json.load(f)
+                    if isinstance(d, dict) and float(d.get("ai_vs_random_wr", -1.0)) >= 0:
+                        return d
+                except Exception:
+                    pass
+        return None
+
+    def _start_skill_audit(self) -> None:
+        if self._audit_running:
+            return
+        self._audit_running = True
+        if hasattr(self, "audit_btn"):
+            self.audit_btn.config(state="disabled", text=rtl("جاري فحص سقف المهارة (60 مباراة)..."))
+        self.probe_status_var.set(rtl("جاري اختبار Master Fighter V3 ضد العشوائي وضد المتذبذب (مباريات مرآة)..."))
+        threading.Thread(target=self._run_skill_audit_worker, daemon=True).start()
+
+    def _run_skill_audit_worker(self) -> None:
+        try:
+            from engine.v3_probe_runner import load_v3_probe_decks, load_v3_probe_pilot
+            decks = load_v3_probe_decks(self.store)
+            if len(decks) < 2:
+                # Fallback to local saved_models_open_meta or saved_models
+                base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+                for cand in ("saved_models_open_meta", "saved_models"):
+                    cdir = os.path.join(base_dir, cand)
+                    if os.path.isdir(cdir):
+                        from engine.card_model import extract_settled_deck_ids
+                        for sub in sorted(os.listdir(cdir)):
+                            fp = os.path.join(cdir, sub, "settled_deck.json")
+                            if os.path.isfile(fp):
+                                try:
+                                    with open(fp, "r", encoding="utf-8") as f:
+                                        ids = extract_settled_deck_ids(json.load(f))
+                                    if len(ids) == 40:
+                                        decks[sub] = ids
+                                except Exception:
+                                    pass
+                    if len(decks) >= 2:
+                        break
+            if len(decks) < 2:
+                raise RuntimeError("لم يتم العثور على ديكين صالحين للفحص.")
+            pilot, pilot_lbl = load_v3_probe_pilot(self.db, self.store, deterministic=True)
+            agents = {m: pilot for m in decks}
+            res = run_skill_audit(self.db, agents, decks, seed=20261213, n_rand=30, n_noisy=30)
+            res["pilot"] = pilot_lbl
+            res["ts"] = time.strftime("%Y-%m-%d %H:%M:%S")
+            self.audit_cache = res
+            try:
+                with open(self.audit_cache_path, "w", encoding="utf-8") as f:
+                    json.dump(res, f, indent=2, ensure_ascii=False)
+            except Exception:
+                pass
+
+            def _done_ok() -> None:
+                self._audit_running = False
+                if hasattr(self, "audit_btn"):
+                    self.audit_btn.config(state="normal", text=rtl("⚡ تشغيل فحص سقف المهارة (60 مباراة مرآة)"))
+                self.probe_status_var.set(rtl(f"اكتمل فحص المهارة ({pilot_lbl}): ضد عشوائي {res['ai_vs_random_wr']}% | أمثل ضد متذبذب {res['opt_vs_noisy_wr']}%"))
+                self.refresh()
+
+            self.parent.after(0, _done_ok)
+        except Exception as err:
+            def _done_err(msg: str = str(err)) -> None:
+                self._audit_running = False
+                if hasattr(self, "audit_btn"):
+                    self.audit_btn.config(state="normal", text=rtl("⚡ تشغيل فحص سقف المهارة (60 مباراة مرآة)"))
+                self.probe_status_var.set(rtl(f"تعذّر فحص المهارة: {msg[:60]}"))
+            self.parent.after(0, _done_err)
+
     def _build_layout(self) -> None:
         outer = tk.Frame(self.parent, bg=BG_DARK)
         outer.pack(fill="both", expand=True, padx=8, pady=(2, 6))
@@ -245,13 +324,37 @@ class StrategicIntelligenceTab:
         self.cv_score.pack(fill="x")
         self.cv_score.bind("<Configure>", lambda _e: self._draw_score_banner())
 
-        # Self-Explanatory 14-Indicator Diagnostic Table (Full Width First!)
+        # Self-Explanatory 15-Indicator Diagnostic Table (Full Width First!)
         tbl_panel = self._make_panel(
             self.inner,
-            "بطاقة التقييم التفصيلية لمعيار الذكاء الاستراتيجي وعمق القرار (14 مؤشراً — النتيجة + الجيد + المثالي + التشخيص)",
+            "بطاقة التقييم التفصيلية لمعيار الذكاء الاستراتيجي وعمق القرار (15 مؤشراً — النتيجة + الجيد + المثالي + التشخيص)",
             COL_BLUE,
         )
         tbl_panel.pack(fill="x", pady=(0, 8))
+
+        audit_bar = tk.Frame(tbl_panel, bg=BG_PANEL, padx=8, pady=4)
+        audit_bar.pack(fill="x")
+        self.audit_btn = tk.Button(
+            audit_bar,
+            text=rtl("⚡ تشغيل فحص سقف المهارة (60 مباراة مرآة)"),
+            command=self._start_skill_audit,
+            bg=COL_BLUE,
+            fg="#FFFFFF",
+            relief="flat",
+            font=(FONT_UI, 8, "bold"),
+            padx=10,
+            pady=3,
+            cursor="hand2",
+        )
+        self.audit_btn.pack(side="right", padx=(4, 0))
+        tk.Label(
+            audit_bar,
+            textvariable=self.probe_status_var,
+            bg=BG_PANEL,
+            fg=COL_CYAN,
+            font=(FONT_UI, 8, "bold"),
+            anchor="e",
+        ).pack(side="right", padx=(10, 4))
 
         headers = [
             ("diag", "ماذا يعني الرقم الآن؟ (تشخيص تلقائي)", 365),
@@ -262,7 +365,7 @@ class StrategicIntelligenceTab:
             ("metric", "المؤشر", 220),
             ("num", "#", 34),
         ]
-        self.si_tree = ttk.Treeview(tbl_panel, columns=tuple(c for c, _, _ in headers), show="headings", height=14)
+        self.si_tree = ttk.Treeview(tbl_panel, columns=tuple(c for c, _, _ in headers), show="headings", height=15)
         for c, txt, w in headers:
             self.si_tree.heading(c, text=rtl(txt))
             self.si_tree.column(c, width=w, anchor="e" if c in ("metric", "diag") else "center")
@@ -359,13 +462,26 @@ class StrategicIntelligenceTab:
         restraint_pct = 100.0 * int(si.get("restraint_passes", 0)) / turns
         planned_pct = 100.0 * int(si.get("planned_plays", 0)) / max(1, int(si.get("played_total", 0)))
 
-        # Deep skill audit values directly from training logs
+        # Deep skill audit values from training logs or cached skill audit
+        ac = self.audit_cache or {}
         pol_ent = float(si.get("policy_entropy_pct", -1.0))
+        if pol_ent < 0 and "policy_entropy_pct" in ac:
+            pol_ent = float(ac["policy_entropy_pct"])
         ai_rand_wr = float(si.get("ai_vs_random_wr", -1.0))
+        if ai_rand_wr < 0 and "ai_vs_random_wr" in ac:
+            ai_rand_wr = float(ac["ai_vs_random_wr"])
         opt_noisy_wr = float(si.get("opt_vs_noisy_wr", -1.0))
+        if opt_noisy_wr < 0 and "opt_vs_noisy_wr" in ac:
+            opt_noisy_wr = float(ac["opt_vs_noisy_wr"])
         regret_pct = float(si.get("decision_regret_pct", -1.0))
+        if regret_pct < 0 and "decision_regret_pct" in ac:
+            regret_pct = float(ac["decision_regret_pct"])
 
-        rows: List[Tuple[int, str, str, str, str, str, str, str, int]] = []
+        ch_hist = [int(x) for x in si.get("choice_hist", [0] * 6)]
+        ch_tot = max(1, sum(ch_hist))
+        deep_turns_pct = 100.0 * (ch_hist[4] + ch_hist[5]) / ch_tot if len(ch_hist) >= 6 else 0.0
+
+        rows: List[Tuple[int, str, str, str, str, str, str, str, Optional[int]]] = []
 
         # 1. Avg Legal Actions / Turn
         st, tg, pts = self._grade_range(avg_legal, 6.0, 22.0, 3.5, 30.0)
@@ -391,13 +507,13 @@ class StrategicIntelligenceTab:
         )
         rows.append((3, "نسبة الأدوار الإجبارية (Forced Pass)", f"{forced_pct:.1f}%", "8% فأقل", "8% – 16%", st, diag, tg, pts))
 
-        # 4. Multi-Action Combo Turns %
-        st, tg, pts = self._grade_range(multi_pct, 55.0, 85.0, 38.0, 94.0)
+        # 4. Multi-Action Combo Turns % (aligned with Row #5 avg_chain 2.0-4.5)
+        st, tg, pts = self._grade_range(multi_pct, 60.0, 100.0, 40.0, 100.0)
         diag = (
-            f"سلاسل لعب ممتعة! في {multi_pct:.1f}% من الأدوار ينفّذ اللاعب قرارين متتاليين أو أكثر." if tg == "ideal"
-            else ("أغلب الأدوار قرار واحد فقط (قلة كومبوهات)." if multi_pct < 55.0 else "كثافة سلاسل مرتفعة جداً بكل دور.")
+            f"سلاسل لعب ممتعة ونشطة! في {multi_pct:.1f}% من الأدوار ينفّذ اللاعب قرارين متتاليين أو أكثر." if tg == "ideal"
+            else "أغلب الأدوار قرار واحد فقط (قلة سلاسل تكتيكية)."
         )
-        rows.append((4, "نسبة أدوار السلاسل المتعددة (>=2 قرارات)", f"{multi_pct:.1f}%", "55% – 85%", "38% – 94%", st, diag, tg, pts))
+        rows.append((4, "نسبة أدوار السلاسل المتعددة (>=2 قرارات)", f"{multi_pct:.1f}%", "60% فأعلى", "40% – 59%", st, diag, tg, pts))
 
         # 5. Avg Decision Chain Length / Turn
         st, tg, pts = self._grade_range(avg_chain, 2.0, 4.5, 1.3, 6.0)
@@ -455,10 +571,9 @@ class StrategicIntelligenceTab:
                 else ("السياسة متصلّبة جداً (مسار واحد فقط)." if pol_ent < 20.0 else "تشتت عالٍ في تفضيلات الذكاء (يحتاج مزيداً من التدريب).")
             )
             act_11 = f"{pol_ent:.1f}%"
+            rows.append((11, "إنتروبيا قرارات السياسة (Policy Entropy)", act_11, "20% – 55%", "10% – 72%", st, diag, tg, pts))
         else:
-            st, tg, pts, act_11 = "🟡 بانتظار تدريب", "good", 72, "بانتظار تدريب"
-            diag = "تُسجّل تلقائياً من تقييم الشبكة العصبية أثناء التدريب."
-        rows.append((11, "إنتروبيا قرارات السياسة (Policy Entropy)", act_11, "20% – 55%", "10% – 72%", st, diag, tg, pts))
+            rows.append((11, "إنتروبيا قرارات السياسة (Policy Entropy)", "غير مفحوص", "20% – 55%", "10% – 72%", "⏳ اضغط الفحص", "اضغط زر (تشغيل فحص سقف المهارة) أعلى الجدول لحساب القيمة الحقيقية.", "nodata", None))
 
         # 12. Trained AI vs Random Legal Player WR % (Skill Ceiling!)
         if ai_rand_wr >= 0:
@@ -468,23 +583,21 @@ class StrategicIntelligenceTab:
                 else f"سقف المهارة يحتاج رفعاً (تفوق الذكاء على العشوائي {ai_rand_wr:.1f}% فقط — الحظ يؤثر بنسبة ملحوظة!)."
             )
             act_12 = f"{ai_rand_wr:.1f}%"
+            rows.append((12, "سقف المهارة: الذكاء المدرّب ضد عشوائي (WR%)", act_12, "85% فأعلى", "72% – 84%", st, diag, tg, pts))
         else:
-            st, tg, pts, act_12 = "🟡 بانتظار تدريب", "good", 72, "بانتظار تدريب"
-            diag = "تُحسب تلقائياً أثناء جولات التدريب التقييمية ضد اللاعب العشوائي."
-        rows.append((12, "سقف المهارة: الذكاء المدرّب ضد عشوائي (WR%)", act_12, "85% فأعلى", "72% – 84%", st, diag, tg, pts))
+            rows.append((12, "سقف المهارة: الذكاء المدرّب ضد عشوائي (WR%)", "غير مفحوص", "85% فأعلى", "72% – 84%", "⏳ اضغط الفحص", "اضغط زر (تشغيل فحص سقف المهارة) أعلى الجدول لحساب سقف المهارة.", "nodata", None))
 
-        # 13. Optimal vs 35%-Blunder AI WR % (Mistake Punishment!)
+        # 13. Optimal vs 35%-Blunder AI WR % (Mirror Match Mistake Punishment!)
         if opt_noisy_wr >= 0:
             st, tg, pts = self._grade_range(opt_noisy_wr, 58.0, 92.0, 52.0, 98.0)
             diag = (
-                f"الأخطاء تُعاقَب بوضوح! اللعب الأمثل يهزم اللعب المتذبذب بنسبة {opt_noisy_wr:.1f}%." if tg == "ideal"
-                else f"عقاب الأخطاء ضعيف نسبياً ({opt_noisy_wr:.1f}% فقط فرق بين اللعب الأمثل والمتذبذب)."
+                f"الأخطاء تُعاقَب بوضوح! اللعب الأمثل يهزم المتذبذب بنسبة {opt_noisy_wr:.1f}% (بنفس الديك — مهارة صافية!)." if tg == "ideal"
+                else f"عقاب الأخطاء ضعيف نسبياً ({opt_noisy_wr:.1f}% فقط فرق بين اللعب الأمثل والمتذبذب بنفس الديك)."
             )
             act_13 = f"{opt_noisy_wr:.1f}%"
+            rows.append((13, "عقاب الأخطاء: الأمثل ضد المتذبذب (مرآة WR%)", act_13, "58% – 92%", "52% – 98%", st, diag, tg, pts))
         else:
-            st, tg, pts, act_13 = "🟡 بانتظار تدريب", "good", 72, "بانتظار تدريب"
-            diag = "تُحسب تلقائياً أثناء جولات التقييم بين اللعب الدقيق والمتذبذب."
-        rows.append((13, "عقاب الأخطاء: اللعب الأمثل ضد المتذبذب (WR%)", act_13, "58% – 92%", "52% – 98%", st, diag, tg, pts))
+            rows.append((13, "عقاب الأخطاء: الأمثل ضد المتذبذب (مرآة WR%)", "غير مفحوص", "58% – 92%", "52% – 98%", "⏳ اضغط الفحص", "اضغط زر (تشغيل فحص سقف المهارة) لقياس مهارة اللعب الصافية بنفس الديك.", "nodata", None))
 
         # 14. 1-Step Counterfactual Decision Value Gap / Regret %
         if regret_pct >= 0:
@@ -494,15 +607,23 @@ class StrategicIntelligenceTab:
                 else ("فارق التقييم بين القرار الجيد والسيئ ضئيل جداً." if regret_pct < 8.0 else "قرار واحد خاطئ ينسف المباراة فوراً.")
             )
             act_14 = f"{regret_pct:.1f}%"
+            rows.append((14, "ثقل القرار: ندم الخطأ الواحد (Value Regret)", act_14, "8% – 35%", "4% – 48%", st, diag, tg, pts))
         else:
-            st, tg, pts, act_14 = "🟡 بانتظار تدريب", "good", 72, "بانتظار تدريب"
-            diag = "تُحسب تلقائياً أثناء تقييم ندم القرار التكتيكي بالتدريب."
-        rows.append((14, "ثقل القرار: ندم الخطأ الواحد (Value Regret)", act_14, "8% – 35%", "4% – 48%", st, diag, tg, pts))
+            rows.append((14, "ثقل القرار: ندم الخطأ الواحد (Value Regret)", "غير مفحوص", "8% – 35%", "4% – 48%", "⏳ اضغط الفحص", "اضغط زر (تشغيل فحص سقف المهارة) لقياس ثقل الخطأ الواحد.", "nodata", None))
 
-        avg_score = int(round(sum(r[8] for r in rows) / len(rows)))
-        ideal_cnt = sum(1 for r in rows if r[7] == "ideal")
-        good_cnt = sum(1 for r in rows if r[7] == "good")
-        bad_cnt = sum(1 for r in rows if r[7] == "bad")
+        # 15. Deep Thinking Turns % (>=4 distinct tactical choices)
+        st, tg, pts = self._grade_range(deep_turns_pct, 45.0, 85.0, 30.0, 95.0)
+        diag = (
+            f"عمق تفكير ممتاز! في {deep_turns_pct:.1f}% من الأدوار يوازن اللاعب بين 4 خيارات تكتيكية مختلفة أو أكثر." if tg == "ideal"
+            else ("نسبة الأدوار العميقة منخفضة." if deep_turns_pct < 45.0 else f"تعقيد مرتفع جداً ({deep_turns_pct:.1f}% أدوار بـ 4+ خيارات).")
+        )
+        rows.append((15, "نسبة الأدوار العميقة (>=4 خيارات تكتيكية/دور)", f"{deep_turns_pct:.1f}%", "45% – 85%", "30% – 95%", st, diag, tg, pts))
+
+        scored_rows = [r for r in rows if r[8] is not None]
+        avg_score = int(round(sum(int(r[8]) for r in scored_rows) / len(scored_rows))) if scored_rows else 0
+        ideal_cnt = sum(1 for r in scored_rows if r[7] == "ideal")
+        good_cnt = sum(1 for r in scored_rows if r[7] == "good")
+        bad_cnt = sum(1 for r in scored_rows if r[7] == "bad")
 
         self._last_metrics = {
             "has_data": True,
@@ -510,6 +631,7 @@ class StrategicIntelligenceTab:
             "ideal_cnt": ideal_cnt,
             "good_cnt": good_cnt,
             "bad_cnt": bad_cnt,
+            "total_scored": len(scored_rows),
             "turns": turns,
             "choice_hist": [int(x) for x in si.get("choice_hist", [0] * 6)],
             "slots": slots,
@@ -574,9 +696,10 @@ class StrategicIntelligenceTab:
         cv.create_text(x70, 7, text="70%", fill=COL_GOLD, font=(FONT_UI, 7, "bold"))
         cv.create_text(x85, 7, text="85%", fill=COL_GREEN, font=(FONT_UI, 7, "bold"))
 
+        tot_sc = int(d.get("total_scored", 15))
         cv.create_text(
             (bar_l + bar_r) / 2, 54,
-            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/14   •   🟡 جيد: {d['good_cnt']}/14   •   🔴 تعديل: {d['bad_cnt']}/14"),
+            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/{tot_sc}   •   🟡 جيد: {d['good_cnt']}/{tot_sc}   •   🔴 تعديل: {d['bad_cnt']}/{tot_sc}"),
             fill=FG_TEXT, font=(FONT_UI, 8, "bold"),
         )
 

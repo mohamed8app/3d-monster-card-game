@@ -104,10 +104,10 @@ class VictoryConditionsTab:
         self.cv_score.pack(fill="x")
         self.cv_score.bind("<Configure>", lambda _e: self._draw_score_banner())
 
-        # Self-Explanatory 14-Indicator Diagnostic Table (Full Width First!)
+        # Self-Explanatory 15-Indicator Diagnostic Table (Full Width First!)
         tbl_panel = self._make_panel(
             self.inner,
-            "بطاقة التقييم التفصيلية لمعيار طرق الفوز (14 مؤشراً — النتيجة + الجيد + المثالي + التشخيص التلقائي)",
+            "بطاقة التقييم التفصيلية لمعيار طرق الفوز (15 مؤشراً — النتيجة + الجيد + المثالي + التشخيص التلقائي)",
             COL_BLUE,
         )
         tbl_panel.pack(fill="x", pady=(0, 8))
@@ -121,7 +121,7 @@ class VictoryConditionsTab:
             ("metric", "المؤشر", 220),
             ("num", "#", 34),
         ]
-        self.vc_tree = ttk.Treeview(tbl_panel, columns=tuple(c for c, _, _ in headers), show="headings", height=14)
+        self.vc_tree = ttk.Treeview(tbl_panel, columns=tuple(c for c, _, _ in headers), show="headings", height=15)
         for c, txt, w in headers:
             self.vc_tree.heading(c, text=rtl(txt))
             self.vc_tree.column(c, width=w, anchor="e" if c in ("metric", "diag") else "center")
@@ -135,7 +135,7 @@ class VictoryConditionsTab:
         enable_treeview_sorting(self.vc_tree)
 
         # Visual Charts Stacked Vertically at Full Screen Width
-        p_ch = self._make_panel(self.inner, "مصادر إنزال دم القائد (500 HP) مقابل الضربة القاضية النهائية", COL_GOLD)
+        p_ch = self._make_panel(self.inner, "مصادر إنزال دم القائد (100% HP) مقابل الضربة القاضية النهائية", COL_GOLD)
         p_ch.pack(fill="x", pady=(0, 8))
         self.cv_ch = tk.Canvas(p_ch, bg=BG_PANEL, height=245, highlightthickness=0)
         self.cv_ch.pack(fill="both", expand=True, padx=8, pady=(2, 8))
@@ -319,29 +319,29 @@ class VictoryConditionsTab:
         )
         rows.append((10, "الفوز بسيطرة الملعب (إنهاء بـ >=2 وحوش)", f"{board_dom_pct:.1f}%", "55% – 82%", "42% – 92%", st, diag, tg, pts))
 
-        # 11. Blowout Wins (Winner HP >= 325/500)
+        # 11. Blowout Wins (Winner HP >= 65% of Max HP)
         st, tg, pts = self._grade_range(blowout_pct, 0.0, 18.0, 0.0, 30.0)
         diag = (
-            f"مباريات تنافسية مشدودة! الفوز الساحق (>=325 HP) لا يتجاوز {blowout_pct:.1f}%." if tg == "ideal"
-            else f"كثرة المباريات الساحقة أحادية الطرف ({blowout_pct:.1f}% من الفائزين فوق 325/500 HP!)."
+            f"مباريات تنافسية مشدودة! الفوز الساحق (>=65% من دم القائد) لا يتجاوز {blowout_pct:.1f}%." if tg == "ideal"
+            else f"كثرة المباريات الساحقة أحادية الطرف ({blowout_pct:.1f}% من الفائزين ينهون فوق 65% من دم القائد!)."
         )
-        rows.append((11, "نسبة الفوز الساحق أحادي الطرف (>=325 HP)", f"{blowout_pct:.1f}%", "18% فأقل", "18% – 30%", st, diag, tg, pts))
+        rows.append((11, "نسبة الفوز الساحق أحادي الطرف (>=65% HP)", f"{blowout_pct:.1f}%", "18% فأقل", "18% – 30%", st, diag, tg, pts))
 
-        # 12. Clutch Finishes (Winner HP <= 100/500)
+        # 12. Clutch Finishes (Winner HP <= 20% of Max HP)
         st, tg, pts = self._grade_range(clutch_pct, 18.0, 38.0, 10.0, 50.0)
         diag = (
-            f"نهايات حماسية ومثيرة! {clutch_pct:.1f}% من الانتصارات تُحسم بفارق <=100 HP (وعودات بطولية: {comeback_pct:.0f}%)." if tg == "ideal"
-            else ("النهايات المتقاربة قليلة (الأفضلية المبكرة تحسم بسهولة)." if clutch_pct < 18.0 else "أغلب المباريات متقاربة للغاية حتى النفس الأخير.")
+            f"نهايات حماسية ومثيرة! {clutch_pct:.1f}% من الانتصارات تُحسم ودم الفائز <=20%." if tg == "ideal"
+            else ("النهايات المتقاربة قليلة جداً (من يتقدم أولاً يسيطر على الملعب ويحسم بسهولة)." if clutch_pct < 18.0 else "أغلب المباريات متقاربة للغاية حتى النفس الأخير.")
         )
-        rows.append((12, "نسبة الفوز الدرامي المتقارب (<=100 HP)", f"{clutch_pct:.1f}% (عودة:{comeback_pct:.0f}%)", "18% – 38%", "10% – 50%", st, diag, tg, pts))
+        rows.append((12, "نسبة الفوز الدرامي المتقارب (<=20% HP)", f"{clutch_pct:.1f}%", "18% – 38%", "10% – 50%", st, diag, tg, pts))
 
-        # 13. Final-Turn Face Burst (>=100 Face Dmg)
+        # 13. Final-Turn Face Burst (>=20% Max HP in 1 turn)
         st, tg, pts = self._grade_range(burst_pct, 0.0, 10.0, 0.0, 20.0)
         diag = (
-            f"حماية ممتازة من الموت المفاجئ! انفجارات >=100 ضرر قائد بالدور الأخير فقط {burst_pct:.1f}%." if tg == "ideal"
-            else f"تحذير OTK! {burst_pct:.1f}% من المباريات حُسمت بانفجار >=100 ضرر مباشر في دور واحد!"
+            f"حماية ممتازة من الموت المفاجئ! انفجارات >=20% من دم القائد بدور واحد فقط {burst_pct:.1f}%." if tg == "ideal"
+            else f"تحذير انفجار نهائي! {burst_pct:.1f}% من المباريات حُسمت بانفجار >=20% ضرر قائد في دور واحد!"
         )
-        rows.append((13, "حسم بالانفجار المفاجئ (>=100 ضرر قائد/دور)", f"{burst_pct:.1f}%", "10% فأقل", "10% – 20%", st, diag, tg, pts))
+        rows.append((13, "حسم بالانفجار المفاجئ (>=20% دم قائد/دور)", f"{burst_pct:.1f}%", "10% فأقل", "10% – 20%", st, diag, tg, pts))
 
         # 14. Victory Channel Diversity Entropy (0-100%)
         st, tg, pts = self._grade_range(div_entropy, 75.0, 100.0, 58.0, 100.0)
@@ -350,6 +350,14 @@ class VictoryConditionsTab:
             else f"احتكار واضح لطريقة فوز واحدة (مؤشر التنوع {div_entropy:.0f}% فقط — قنوات أخرى مهملة!)."
         )
         rows.append((14, "مؤشر تنوع طرق الفوز (Diversity Entropy)", f"{div_entropy:.1f}%", "75% فأعلى", "58% – 74%", st, diag, tg, pts))
+
+        # 15. True Comeback Rate (Won after trailing by >=20% HP)
+        st, tg, pts = self._grade_range(comeback_pct, 16.0, 32.0, 10.0, 42.0)
+        diag = (
+            f"معدل ريمونتادا رائع ومشوق! {comeback_pct:.1f}% من المباريات انقلبت بعد تأخر الفائز بـ >=20% HP." if tg == "ideal"
+            else ("الريمونتادا نادرة (التأخر المبكر يصعب تعويضه)." if comeback_pct < 16.0 else f"تقلبات عالية جداً ({comeback_pct:.1f}% عودة من الخلف).")
+        )
+        rows.append((15, "معدل الريمونتادا والعودة من الخلف (Comeback)", f"{comeback_pct:.1f}%", "16% – 32%", "10% – 42%", st, diag, tg, pts))
 
         avg_score = int(round(sum(r[8] for r in rows) / len(rows)))
         ideal_cnt = sum(1 for r in rows if r[7] == "ideal")
@@ -421,7 +429,7 @@ class VictoryConditionsTab:
 
         cv.create_text(
             (bar_l + bar_r) / 2, 54,
-            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/14   •   🟡 جيد: {d['good_cnt']}/14   •   🔴 تعديل: {d['bad_cnt']}/14"),
+            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/15   •   🟡 جيد: {d['good_cnt']}/15   •   🔴 تعديل: {d['bad_cnt']}/15"),
             fill=FG_TEXT, font=(FONT_UI, 8, "bold"),
         )
 

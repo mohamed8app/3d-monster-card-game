@@ -13,7 +13,7 @@ import shutil
 import time
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from engine.card_model import DECK_SIZE, MatchResult, extract_settled_deck_ids
+from engine.card_model import DECK_SIZE, LEADER_HP, MatchResult, extract_settled_deck_ids
 from engine.roster_40 import ROSTER_40, ROSTER_MAP
 
 LOGS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "logs"))
@@ -414,6 +414,8 @@ def _default_deep_mechanics_data() -> Dict[str, Any]:
         },
         # "cidA|cidB" (cidA < cidB) -> [games, wins]
         "coplay_pairs": {},
+        # Tab #23: status_key -> [games_used, wins_used, applied_cnt, dmg_dealt, kills]
+        "status_effects": {},
     }
 
 
@@ -1201,6 +1203,22 @@ class StatsStore:
                     rec_c[5] += int(arr_c[3])
                     rec_c[6] += int(arr_c[4])
 
+                # Tab #23: Per-Status Negative Effects Telemetry
+                se_map = dm.setdefault("status_effects", {})
+                se_tel = getattr(tel, "status_stats", None) or {}
+                for sk_n, arr_s in se_tel.items():
+                    if not isinstance(arr_s, (list, tuple)) or len(arr_s) < 3:
+                        continue
+                    rec_s = se_map.get(sk_n)
+                    if rec_s is None:
+                        rec_s = [0, 0, 0, 0, 0]
+                        se_map[sk_n] = rec_s
+                    rec_s[0] += 1
+                    rec_s[1] += won
+                    rec_s[2] += int(arr_s[0])
+                    rec_s[3] += int(arr_s[1])
+                    rec_s[4] += int(arr_s[2])
+
                 # Pillar 3: Opening Hand WR vs Late Draw + Win-More vs Comeback
                 ctx_map = dm["card_context"]
                 open_set = set(int(x) for x in (getattr(tel, "opening_hand_ids", None) or []) if int(x) > 0)
@@ -1556,7 +1574,7 @@ class StatsStore:
             mp["evasions"] = int(mp.get("evasions", 0)) + int(st_cur.evasions_triggered)
             mp["dot_dmg"] = int(mp.get("dot_dmg", 0)) + int(st_cur.dot_dmg_dealt)
             mp["total_dmg"] = int(mp.get("total_dmg", 0)) + int(st_cur.dmg_to_face) + int(st_cur.dmg_to_monsters)
-            if int(st_cur.sacrifices_made) >= 3:
+            if int(st_cur.sacrifices_made) >= 6:
                 mp["sac_ramp_sides"] = int(mp.get("sac_ramp_sides", 0)) + 1
                 if is_w:
                     mp["sac_ramp_wins"] = int(mp.get("sac_ramp_wins", 0)) + 1
@@ -1594,13 +1612,13 @@ class StatsStore:
             kbc[kc_i] = int(kbc[kc_i]) + 1
             if int(wt_v.vc_end_board_cnt) >= 2:
                 vc["board_dom_wins"] = int(vc.get("board_dom_wins", 0)) + 1
-            if int(wt_v.final_hp) >= 325:
+            if int(wt_v.final_hp) >= int(LEADER_HP * 0.65):
                 vc["blowout_wins"] = int(vc.get("blowout_wins", 0)) + 1
-            if 0 < int(wt_v.final_hp) <= 100:
+            if 0 < int(wt_v.final_hp) <= int(LEADER_HP * 0.20):
                 vc["clutch_100_wins"] = int(vc.get("clutch_100_wins", 0)) + 1
-            if int(wt_v.comeback_deficit) >= 100:
+            if int(wt_v.comeback_deficit) >= int(LEADER_HP * 0.20):
                 vc["comeback_100_wins"] = int(vc.get("comeback_100_wins", 0)) + 1
-            if int(wt_v.vc_final_turn_face_dmg) >= 100:
+            if int(wt_v.vc_final_turn_face_dmg) >= int(LEADER_HP * 0.20):
                 vc["burst_finish_wins"] = int(vc.get("burst_finish_wins", 0)) + 1
 
         # Pillar #9: Strategic Intelligence aggregation
@@ -1658,11 +1676,11 @@ class StatsStore:
         enj["units_died_tot"] = int(enj.get("units_died_tot", 0)) + int(t0.units_died_count) + int(t1.units_died_count)
         if result.winner in (0, 1):
             wt_e = result.telemetry[result.winner]
-            if int(wt_e.comeback_deficit) >= 100:
+            if int(wt_e.comeback_deficit) >= int(LEADER_HP * 0.20):
                 enj["comeback_100"] = int(enj.get("comeback_100", 0)) + 1
             if wt_e.clutch_win:
                 enj["clutch_75"] = int(enj.get("clutch_75", 0)) + 1
-            if int(wt_e.final_hp) >= 325:
+            if int(wt_e.final_hp) >= int(LEADER_HP * 0.65):
                 enj["blowout_325"] = int(enj.get("blowout_325", 0)) + 1
 
         # Pillar #11: Competitive Fairness aggregation

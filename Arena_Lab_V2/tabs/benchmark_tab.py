@@ -159,13 +159,14 @@ def compute_live_benchmark(db: CardDB, store: StatsStore) -> Dict[str, Any]:
 
     # Resolve active lab root to read Frozen Master & Difficulty Ladder checkpoints
     logs_abs = os.path.abspath(store.logs_dir)
-    lab_root = os.path.dirname(logs_abs) if os.path.basename(logs_abs).lower() in ("logs", "logs_v3") else os.path.abspath(os.path.dirname(__file__))
+    local_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    lab_root = os.path.dirname(logs_abs) if os.path.basename(logs_abs).lower().startswith("logs") else local_root
     frozen_meta = _read_json_safe(os.path.join(lab_root, "benchmarks", "master_fighter_v3_frozen", "master_frozen_meta.json"))
     if frozen_meta is None:
-        frozen_meta = _read_json_safe(os.path.join(os.path.dirname(__file__), "benchmarks", "master_fighter_v3_frozen", "master_frozen_meta.json"))
+        frozen_meta = _read_json_safe(os.path.join(local_root, "benchmarks", "master_fighter_v3_frozen", "master_frozen_meta.json"))
     ladder_meta = _read_json_safe(os.path.join(lab_root, "benchmarks", "difficulty_ladder", "ladder_manifest.json"))
     if ladder_meta is None:
-        ladder_meta = _read_json_safe(os.path.join(os.path.dirname(__file__), "benchmarks", "difficulty_ladder", "ladder_manifest.json"))
+        ladder_meta = _read_json_safe(os.path.join(local_root, "benchmarks", "difficulty_ladder", "ladder_manifest.json"))
 
     # ------------------------------------------------------------------
     # Extract shared live metrics safely
@@ -556,7 +557,7 @@ def compute_live_benchmark(db: CardDB, store: StatsStore) -> Dict[str, Any]:
         )
     else:
         sc_meta = 0.0
-        ev_meta = f"ديكات مستقرة: {n_decks}/42 (يلزم 4+)"
+        ev_meta = f"ديكات مستقرة: {n_decks}/{max(1, len(ROSTER_40))} (يلزم 4+)"
         dg_meta = "بانتظار حفظ 4 ديكات على الأقل لحساب الإنتروبيا والتشابه."
     _add_axis(
         7, "meta", "حرية وتنوع بناء الديكات والميتا", 10, "حي 100%", "balance", sc_meta, 9.5, ev_meta, dg_meta,
@@ -615,12 +616,13 @@ def compute_live_benchmark(db: CardDB, store: StatsStore) -> Dict[str, Any]:
     else:
         s_mf = 7.0
     s_lad = _clamp((min(ladder_tiers, 5) / 5.0) * 10.0, 4.0, 10.0) if ladder_tiers > 0 else 7.0
-    s_lg = _clamp((len(trained_models) / 42.0) * 6.0 + (min(total_matches, 1500) / 1500.0) * 4.0, 2.0, 10.0)
+    _exp_m = max(1, len(ROSTER_40))
+    s_lg = _clamp((len(trained_models) / float(_exp_m)) * 6.0 + (min(total_matches, 1500) / 1500.0) * 4.0, 2.0, 10.0)
     sc_ai = 0.45 * s_mf + 0.25 * s_lad + 0.30 * s_lg
     ev_ai = (
-        f"Master: Rand={mf_rand:.1f}% Heur={mf_heur:.1f}% 1-Ply={mf_1ply:.1f}% | سلم={ladder_tiers} مستويات | دوري={len(trained_models)}/42 ({total_matches:,} مباراة)"
+        f"Master: Rand={mf_rand:.1f}% Heur={mf_heur:.1f}% 1-Ply={mf_1ply:.1f}% | سلم={ladder_tiers} مستويات | دوري={len(trained_models)}/{_exp_m} ({total_matches:,} مباراة)"
         if mf_1ply > 0
-        else f"دوري={len(trained_models)}/42 ({total_matches:,} مباراة) | سلم={ladder_tiers} مستويات | 19 تبويب تحليل علمي"
+        else f"دوري={len(trained_models)}/{_exp_m} ({total_matches:,} مباراة) | سلم={ladder_tiers} مستويات | 22 تبويب تحليل علمي"
     )
     dg_ai = "ميزة تنافسية ساحقة لا يملكها أي منافس! ذكاء قتالي حقيقي متدرج + توازن علمي قبل الإطلاق."
     _add_axis(

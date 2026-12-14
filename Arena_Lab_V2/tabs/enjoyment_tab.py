@@ -332,43 +332,43 @@ class GameplayEnjoymentTab:
         else:
             rows.append((5, "نسبة المباريات ذات قلب الطاولة (>=1 تقلّب)", "بانتظار تدريب محدّث", "55% – 92%", "38% – 100%", "🟡 جزئي", "يُحسب تلقائياً عند التدريب على المحاكي المحدّث.", "nodata", 72))
 
-        # 6. Active Tension Time % (turns with |HP0 - HP1| <= 100)
+        # 6. Active Tension Time % (turns with |HP0 - HP1| <= 20% HP)
         if tension_pct >= 0:
             st, tg, pts = self._grade_range(tension_pct, 45.0, 78.0, 32.0, 88.0)
             diag = (
-                f"ندية مستمرة! في {tension_pct:.1f}% من كل أدوار المباراة يبقى الفارق <=100 HP والنتيجة معلّقة." if tg == "ideal"
+                f"ندية مستمرة! في {tension_pct:.1f}% من كل أدوار المباراة يبقى الفارق <=20% HP والنتيجة معلّقة." if tg == "ideal"
                 else f"الفارق يتّسع مبكراً (الندية المستمرة {tension_pct:.1f}% فقط من وقت المباراة)."
             )
-            rows.append((6, "زمن النديّة والتوتر الفعلي (فارق <=100 HP)", f"{tension_pct:.1f}%", "45% – 78%", "32% – 88%", st, diag, tg, pts))
+            rows.append((6, "زمن النديّة والتوتر الفعلي (فارق <=20% HP)", f"{tension_pct:.1f}%", "45% – 78%", "32% – 88%", st, diag, tg, pts))
         else:
-            rows.append((6, "زمن النديّة والتوتر الفعلي (فارق <=100 HP)", "بانتظار تدريب محدّث", "45% – 78%", "32% – 88%", "🟡 جزئي", "يُحسب تلقائياً عند التدريب على المحاكي المحدّث.", "nodata", 72))
+            rows.append((6, "زمن النديّة والتوتر الفعلي (فارق <=20% HP)", "بانتظار تدريب محدّث", "45% – 78%", "32% – 88%", "🟡 جزئي", "يُحسب تلقائياً عند التدريب على المحاكي المحدّث.", "nodata", 72))
 
-        # 7. Comeback Wins (>=100 HP deficit overcome)
+        # 7. Comeback Wins (>=20% HP deficit overcome)
         st, tg, pts = self._grade_range(comeback_pct, 14.0, 36.0, 8.0, 48.0)
         diag = (
-            f"الأمل حيّ دائماً! {comeback_pct:.1f}% من الانتصارات عودات بطولية بعد تأخر >=100 HP." if tg == "ideal"
+            f"الأمل حيّ دائماً! {comeback_pct:.1f}% من الانتصارات عودات بطولية بعد تأخر >=20% HP." if tg == "ideal"
             else (f"العودة من التأخر صعبة ({comeback_pct:.1f}% فقط)." if comeback_pct < 14.0 else "كثرة العودات المبالغ فيها قد تُضعف أهمية البداية.")
         )
-        rows.append((7, "نسبة العودات البطولية (تعويض >=100 HP)", f"{comeback_pct:.1f}%", "14% – 36%", "8% – 48%", st, diag, tg, pts))
+        rows.append((7, "نسبة العودات البطولية (تعويض >=20% HP)", f"{comeback_pct:.1f}%", "14% – 36%", "8% – 48%", st, diag, tg, pts))
 
-        # 8. Clutch Finishes (<=75 HP)
+        # 8. Clutch Finishes (<=15% HP)
         st, tg, pts = self._grade_range(clutch_pct, 12.0, 32.0, 6.0, 44.0)
         diag = (
-            f"نهايات تخطف الأنفاس ({clutch_pct:.1f}% تنتهي والمنتصر عند <=75 HP!)." if tg == "ideal"
-            else f"النهايات المتقاربة جداً (<=75 HP) قليلة ({clutch_pct:.1f}% فقط)."
+            f"نهايات تخطف الأنفاس ({clutch_pct:.1f}% تنتهي والمنتصر عند <=15% HP!)." if tg == "ideal"
+            else f"النهايات المتقاربة جداً (<=15% HP) قليلة ({clutch_pct:.1f}% فقط)."
         )
-        rows.append((8, "نسبة النهايات المشدودة للنفس الأخير (<=75 HP)", f"{clutch_pct:.1f}%", "12% – 32%", "6% – 44%", st, diag, tg, pts))
+        rows.append((8, "نسبة النهايات المشدودة للنفس الأخير (<=15% HP)", f"{clutch_pct:.1f}%", "12% – 32%", "6% – 44%", st, diag, tg, pts))
 
-        # 9. Blowout Crushes (>=325 HP)
+        # 9. Blowout Crushes (>=65% HP)
         if blowout_pct >= 0:
             st, tg, pts = self._grade_range(blowout_pct, 0.0, 18.0, 0.0, 30.0)
             diag = (
-                f"انخفاض المباريات المحبطة أحادية الطرف ({blowout_pct:.1f}% فقط فوق 325 HP)." if tg == "ideal"
-                else f"نصف المباريات تقريباً ({blowout_pct:.1f}%) هزائم ساحقة تحبط الطرف الخاسر!"
+                f"انخفاض المباريات المحبطة أحادية الطرف ({blowout_pct:.1f}% فقط فوق 65% HP)." if tg == "ideal"
+                else f"أغلب المباريات ({blowout_pct:.1f}%) هزائم ساحقة تحبط الطرف الخاسر!"
             )
-            rows.append((9, "نسبة الهزائم الساحقة المحبطة (>=325 HP)", f"{blowout_pct:.1f}%", "18% فأقل", "18% – 30%", st, diag, tg, pts))
+            rows.append((9, "نسبة الهزائم الساحقة المحبطة (>=65% HP)", f"{blowout_pct:.1f}%", "18% فأقل", "18% – 30%", st, diag, tg, pts))
         else:
-            rows.append((9, "نسبة الهزائم الساحقة المحبطة (>=325 HP)", "بانتظار تدريب محدّث", "18% فأقل", "18% – 30%", "🟡 جزئي", "يُحسب تلقائياً عند التدريب على المحاكي المحدّث.", "nodata", 72))
+            rows.append((9, "نسبة الهزائم الساحقة المحبطة (>=65% HP)", "بانتظار تدريب محدّث", "18% فأقل", "18% – 30%", "🟡 جزئي", "يُحسب تلقائياً عند التدريب على المحاكي المحدّث.", "nodata", 72))
 
         # 10. WOW Highlights / Match
         st, tg, pts = self._grade_range(hl_pm, 1.5, 5.5, 0.8, 8.0)
@@ -390,7 +390,7 @@ class GameplayEnjoymentTab:
         st, tg, pts = self._grade_range(crescendo, 10.0, 38.0, 4.0, 50.0)
         diag = (
             f"قوس درامي مثالي! الإثارة تتصاعد من {early_avg:.0f} بالبداية إلى {late_avg:.0f} بالنهاية ({crescendo:+.1f})." if tg == "ideal"
-            else f"تصاعد الإثارة ({crescendo:+.1f}: من {early_avg:.0f} إلى {late_avg:.0f}) يحتاج شحذاً أكبر في النهاية."
+            else (f"تصاعد درامي قوي جداً ({crescendo:+.1f}: من {early_avg:.0f} إلى {late_avg:.0f} — النهاية مشتعلة مقارنة بالبداية!)." if crescendo > 38.0 else f"تصاعد الإثارة ({crescendo:+.1f}: من {early_avg:.0f} إلى {late_avg:.0f}) يحتاج شحذاً أكبر في النهاية.")
         )
         rows.append((12, "تصاعد الحماس الدرامي (النهاية − البداية)", f"{crescendo:+.1f} نقطة", "+10 إلى +38", "+4 إلى +50", st, diag, tg, pts))
 

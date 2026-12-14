@@ -1400,6 +1400,147 @@ class SkillPricingAdvisorTab:
         self._draw_spam_chart()
         self._draw_vpm_chart()
 
+    def _diagnose_ablation_surgical_lever(
+        self,
+        c: CardDef,
+        bal_ctx: Dict[str, Any],
+        dp_ab: float,
+    ) -> Tuple[str, str, int, str]:
+        """
+        Automatic 5-Lever Surgical Blame Advisor for Ablation-confirmed broken cards:
+        Inspects (1) Active Skills, (2) Passives, (3) Body ATK/DEF vs mana/role baseline,
+        and (4) Card Mana Cost, and returns exact (verdict, target_lever, suggested_cost, reason).
+        """
+        cur_cost = int(c.mana)
+        # 1. Evolving monsters
+        if getattr(c, "is_evolving", False) or c.id >= 1471:
+            sug = min(7, cur_cost + 1) if cur_cost <= 4 else cur_cost
+            return (
+                f"🔴 خفّض S2/S3 أو ارفع المانا ({cur_cost}←{sug})" if sug > cur_cost else "🔴 خفّض أرقام المراحل S2-S3",
+                "تطور + باسف/دفاع",
+                sug,
+                f"Ablation ({dp_ab:+.1f}%): متطور بـ {cur_cost} مانا يتصاعد بسرعة؛ خفّض DEF المراحل وقوة الباسف أو ارفع تكلفة مهارة S2.",
+            )
+
+        # 2. Leaders
+        if c.type == "leader":
+            sug = min(3, cur_cost + 1)
+            return (
+                f"🔴 ارفع مانا القائد ({cur_cost}←{sug})",
+                "سعر البطاقة (المانا)",
+                sug,
+                f"Ablation ({dp_ab:+.1f}%): قائد بتكلفة {cur_cost} مانا يقدم قيمة عامة مفرطة؛ ارفع تكلفته أو خفّض الهالة السلبية للخصم.",
+            )
+
+        # 3. Covenants & Spells
+        if c.type in ("covenant", "spell"):
+            sug = min(7 if c.type == "spell" else 3, cur_cost + 1)
+            if sug > cur_cost:
+                return (
+                    f"🔴 ارفع مانا البطاقة ({cur_cost}←{sug})",
+                    "سعر البطاقة (المانا)",
+                    sug,
+                    f"Ablation ({dp_ab:+.1f}%): تأثير أقوى من تكلفته الحالية ({cur_cost} مانا) — ارفع المانا أو خفّض الأثر 20%.",
+                )
+            return (
+                "🔴 خفّض قوة الأثر (-20%)",
+                "قوة الأثر",
+                cur_cost,
+                f"Ablation ({dp_ab:+.1f}%): عند سقف المانا ({cur_cost}) — خفّض أرقام التأثير بـ 20%.",
+            )
+
+        # 4. Monsters: score all 4 levers (Active Skill, Passive, Body Stats, Card Mana)
+        act_notes: List[str] = []
+        act_score = 0.0
+        for a in (c.actives or []):
+            ak = str(a.get("kind", ""))
+            ac = int(a.get("cost", 0))
+            av1 = int(a.get("v1", 0))
+            afx = str(a.get("fx", ""))
+            if ak == "aoe_enemy" and afx in ("freeze", "stun", "paralyze") and ac <= 4:
+                act_score += 5.0
+                act_notes.append(f"مهارة AoE+{afx} بـ {ac}م (ارفعها إلى {min(6, ac+2)}م أو أزل التجميد وخفّض الضرر {av1}←{max(6, int(av1*0.6))})")
+            elif ak in ("grave_to_hand", "double_skill_1t", "suicide_phoenix_revive") and ac <= 2:
+                act_score += 4.5
+                act_notes.append(f"مهارة {ak} بـ {ac}م رخيصة جداً (ارفعها إلى {min(5, ac+2)}م)")
+            elif ak == "aoe_enemy" and av1 >= 12 and ac <= 3:
+                act_score += 3.5
+                act_notes.append(f"مهارة AoE بضرر {av1} وتكلفة {ac}م (ارفعها +1م أو خفّض الضرر)")
+
+        pas_notes: List[str] = []
+        pas_score = 0.0
+        for p in (c.passives or []):
+            pk = str(p.get("kind", ""))
+            pv1 = int(p.get("v1", 0))
+            pv2 = int(p.get("v2", 0))
+            ppct = int(p.get("pct", 0))
+            if pk == "skill_conduit" and pv2 >= 6:
+                pas_score += 4.5
+                pas_notes.append(f"باسف skill_conduit (+{pv2} قوة ← خفّضها إلى +{max(3, pv2//2)})")
+            elif pk == "mana_lock_summon" and pv1 >= 2:
+                pas_score += 3.5
+                pas_notes.append(f"باسف mana_lock_summon ({pv1} ← خفّضها إلى 1)")
+            elif pk == "turn_heal_aura" and pv1 >= 10:
+                pas_score += 3.5
+                pas_notes.append(f"باسف turn_heal_aura (+{pv1}/+{pv2} ← خفّضها بـ 35%)")
+            elif pk in ("lb_grave_return", "lb_clone_hand"):
+                pas_score += 3.0
+                pas_notes.append(f"باسف {pk} يعطي قيمة مستمرة بعد الموت (خفّض البونص أو الجسد)")
+            elif pk == "cleave" and ppct >= 50:
+                pas_score += 2.5
+                pas_notes.append(f"باسف cleave ({ppct}% ← خفّضها إلى 40%)")
+            elif pk == "reflect" and pv1 >= 9:
+                pas_score += 2.5
+                pas_notes.append(f"باسف reflect ({pv1} ← خفّضها إلى {max(5, pv1-4)})")
+
+        # Body comparison vs same (mana, role) catalog baseline
+        r_key = "Barrier" if c.is_barrier else c.role_name
+        rb = (bal_ctx.get("role_baselines") or {}).get((cur_cost, r_key))
+        body_score = 0.0
+        body_note = ""
+        if rb is not None:
+            ma, sa, md, sd = rb
+            z_a = (c.atk - ma) / max(1.5, sa)
+            z_d = (c.deff - md) / max(2.5, sd)
+            if z_a >= 1.0 or z_d >= 1.0:
+                body_score = max(z_a, z_d) * 2.2
+                da = max(0, int(round((c.atk - ma) * 0.6))) if z_a >= 0.8 else 0
+                dd = max(0, int(round((c.deff - md) * 0.6))) if z_d >= 0.8 else 0
+                body_note = f"جسد أعلى من متوسط {cur_cost}م ({c.atk}/{c.deff} مقابل {ma:.0f}/{md:.0f} ← خفّض -{da} هـ / -{dd} د)"
+
+        # Pick the dominant surgical lever automatically!
+        if act_score >= pas_score and act_score >= body_score and act_score >= 3.0:
+            extra = f" + {body_note}" if body_note else (f" + {pas_notes[0]}" if pas_notes else "")
+            return (
+                "🔴 ارفع مانا المهارة / خفّض أثرها",
+                "مانا وأثر المهارة" + (" + الجسد" if body_note else ""),
+                cur_cost,
+                f"Ablation ({dp_ab:+.1f}%): السبب الأول في المهارة — {act_notes[0]}{extra}.",
+            )
+        if pas_score >= body_score and pas_score >= 2.5:
+            extra = f" + {body_note}" if body_note else ""
+            return (
+                "🔴 خفّض قوة الباسف (-35%)",
+                "قوة الباسف" + (" + الجسد" if body_note else ""),
+                cur_cost,
+                f"Ablation ({dp_ab:+.1f}%): السبب الأول في الباسف — {'; '.join(pas_notes[:2])}{extra}.",
+            )
+        if body_score >= 2.0:
+            sug = min(7, cur_cost + 1) if (body_score >= 4.0 and cur_cost < 7) else cur_cost
+            return (
+                f"🔴 خفّض الجسد (ATK/DEF)" if sug == cur_cost else f"🔴 خفّض الجسد أو ارفع المانا ({cur_cost}←{sug})",
+                "جسد البطاقة (ATK/DEF)",
+                sug,
+                f"Ablation ({dp_ab:+.1f}%): السبب الأول ضخامة الجسد — {body_note}.",
+            )
+        sug = min(7, cur_cost + 1)
+        return (
+            f"🔴 ارفع مانا البطاقة ({cur_cost}←{sug})" if sug > cur_cost else "🔴 خفّض الجسد (-2 هـ / -4 د)",
+            "سعر البطاقة (المانا)" if sug > cur_cost else "جسد البطاقة",
+            sug,
+            f"Ablation ({dp_ab:+.1f}%): القيمة الإجمالية أعلى من تكلفة {cur_cost} مانا — ارفع سعر البطاقة +1 مانا.",
+        )
+
     def _compute_rows(self) -> None:
         mode = self._mode_var.get()
         ex = self.store.excitement or {}
@@ -1409,6 +1550,7 @@ class SkillPricingAdvisorTab:
         has_live_sp = any(int(v[0]) > 0 for v in sp_map.values() if isinstance(v, list) and len(v) >= 8)
 
         rows: List[Dict[str, Any]] = []
+        bal_ctx: Dict[str, Any] = build_balance_context(self.db, self.store.card_stats, sp_map)
 
         type_map_ar = {
             "monster": "وحش",
@@ -1421,7 +1563,6 @@ class SkillPricingAdvisorTab:
         # MODES 1..5: Individual Card Evaluation (Surgical Diagnostics with 5-Lever Attribution + Deck-Adjusted Lift!)
         if mode in ("all_cards", "monsters", "evolving", "spells", "covenants"):
             lifts_map = self.store.compute_card_deck_adjusted_lifts() if hasattr(self.store, "compute_card_deck_adjusted_lifts") else {}
-            bal_ctx = build_balance_context(self.db, self.store.card_stats, sp_map)
             target_cards: List[CardDef] = []
             for c in self.db.cards.values():
                 if mode == "all_cards":
@@ -1637,14 +1778,39 @@ class SkillPricingAdvisorTab:
 
         # Annotate every row with Smart Cross-League (Open Meta 20 + Ablation) signal
         om_intel = getattr(self, "_om_intel", None) or {"has_om": False}
+        ab_map = om_intel.get("ablation_map") or {}
         for r in rows:
             sig, flagged = self._compute_cross_league_signal(r, om_intel)
             r["om_signal"] = sig
             r["om_flagged"] = flagged
+            r["om_sort_prio"] = 9
+            r["om_delta"] = 0.0
+            cards_r = r.get("cards") or []
+            if len(cards_r) == 1:
+                ab_info = ab_map.get(int(cards_r[0].id))
+                if ab_info is not None:
+                    v_ab = ab_info.get("verdict", "")
+                    dp_ab = float(ab_info.get("delta_pp", 0.0))
+                    r["om_delta"] = dp_ab
+                    if v_ab == "BROKEN_CARRY":
+                        r["om_sort_prio"] = 0
+                        # Always run the 5-Lever Surgical Blame Advisor when raw WR was masked
+                        # by mirror matches (ideal/nodata) or contradicted Ablation (drop/buff)!
+                        if r["tag"] in ("ideal", "nodata", "drop", "buff"):
+                            s_verd, s_tgt, s_cost, s_why = self._diagnose_ablation_surgical_lever(cards_r[0], bal_ctx, dp_ab)
+                            r["tag"] = "raise2"
+                            r["verdict"] = s_verd
+                            r["target"] = s_tgt
+                            r["sug_cost"] = s_cost
+                            r["reason"] = s_why
+                    elif v_ab == "STRONG_STAPLE":
+                        r["om_sort_prio"] = 1
+                    else:
+                        r["om_sort_prio"] = 2
 
-        # Priority Sort: raise2 -> raise1 -> drop -> buff -> ideal -> nodata, then by WR desc
+        # Priority Sort: Ablation BROKEN_CARRY first (worst delta first), then raise2 -> raise1 -> drop -> buff -> ideal -> nodata
         prio = {"raise2": 0, "raise1": 1, "drop": 2, "buff": 3, "ideal": 4, "nodata": 5}
-        rows.sort(key=lambda r: (prio.get(r["tag"], 9), -(r["wr"] or 0.0), -r["uses"]))
+        rows.sort(key=lambda r: (0 if r["om_sort_prio"] == 0 else 1, r["om_delta"] if r["om_sort_prio"] == 0 else 0.0, prio.get(r["tag"], 9), -(r["wr"] or 0.0), -r["uses"]))
         self._all_rows = rows
 
         c_r2 = sum(1 for r in rows if r["tag"] == "raise2")

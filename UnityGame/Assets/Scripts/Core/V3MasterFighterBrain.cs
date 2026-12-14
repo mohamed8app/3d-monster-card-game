@@ -747,7 +747,7 @@ namespace MonsterCardGame.Core
             if (card == null) return 0;
             var sop = V2CardMechanicsEngine.GetSpellOps(card);
             if (sop == null || string.IsNullOrEmpty(sop.kind)) return 0;
-            if (sop.kind == "spy_plant_spell") return 3;
+            if (sop.kind == "spy_plant_spell" || sop.kind == "forbidden_slot" || sop.kind == "slot_trap") return 3;
             if (sop.kind == "melt_enemy_def") return sop.aoe ? 0 : 2;
             if (sop.kind == "def_slam") return sop.center_aoe ? 0 : 2;
             if (sop.kind == "recall_spell") return sop.enemy ? 2 : 1;
@@ -761,6 +761,17 @@ namespace MonsterCardGame.Core
                 case "mind_control":
                 case "shifting_curse":
                 case "cleave_enemy":
+                case "disarm_enemy":
+                case "mercy_execute":
+                case "barrier_breaker":
+                case "shared_pain":
+                case "death_prophecy":
+                case "plague_spread":
+                case "memory_lock":
+                case "puppet_rebel":
+                case "reset_stats":
+                case "giant_slayer":
+                case "halve_enemy_atk_single":
                     return 2;
                 case "buff_ally":
                 case "stat_flip":
@@ -769,6 +780,24 @@ namespace MonsterCardGame.Core
                 case "trigger_lb":
                 case "swap_lanes":
                 case "swap_atk_enemy":
+                case "elixir_immortality":
+                case "justice_mirror":
+                case "cursed_mirror":
+                case "body_swap":
+                case "delayed_vengeance":
+                case "phase_out":
+                case "forced_duel":
+                case "martyr_shield":
+                case "battle_legacy":
+                case "purge_to_mana":
+                case "vengeful_curse":
+                case "shadow_split":
+                case "temp_evolve_hand":
+                case "fate_link":
+                case "refresh_ally":
+                case "double_atk_1t":
+                case "hero_sacrifice":
+                case "glass_or_iron":
                     return 1;
                 default:
                     return 0;
@@ -1398,7 +1427,8 @@ namespace MonsterCardGame.Core
                     if (!V2CardMechanicsEngine.CanPlayerSummonMonster(p, c, out _)) continue;
                     for (int sl = 0; sl < 6; sl++)
                     {
-                        if (p.slots != null && sl < p.slots.Length && p.slots[sl] != null && !p.slots[sl].IsOccupied && !p.IsSlotLocked(sl))
+                        if (p.slots != null && sl < p.slots.Length && p.slots[sl] != null && !p.slots[sl].IsOccupied && !p.IsSlotLocked(sl) &&
+                            V2CardMechanicsEngine.CanPlayerSummonMonsterInSlot(p, c, sl, out _))
                             mask[baseAct + sl] = true;
                     }
                 }
@@ -1496,7 +1526,8 @@ namespace MonsterCardGame.Core
                 }
                 else if (c.cardType == CardType.Covenant)
                 {
-                    if (!p.covenantDestroyed && (p.activeCovenant == null || p.activeCovenant.id != c.id))
+                    // V4.3 Option A — Sacred Irreversible Oath: Altar locks once active until shattered!
+                    if (!p.covenantDestroyed && p.activeCovenant == null)
                     {
                         var cops = V2CardMechanicsEngine.GetCovenantOps(c);
                         if (cops == null || cops.self_hp_init_loss <= 0 || p.currentHp > cops.self_hp_init_loss)
@@ -1724,6 +1755,7 @@ namespace MonsterCardGame.Core
                 var cov = V2CardMechanicsEngine.GetCovenantOps(ai.activeCovenant);
                 if (cov != null) sp += cov.rew_spell_power;
             }
+            sp += V2CardMechanicsEngine.GetWorldSpellPowerBonus();
             if (ai.slots != null)
             {
                 for (int s = 0; s < ai.slots.Length; s++)

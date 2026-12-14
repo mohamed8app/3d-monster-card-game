@@ -292,12 +292,12 @@ class ResourceEconomyTab:
         rows.append((5, "متوسط تكلفة البطاقة الملعوبة فعلياً", f"{avg_card_cost:.2f} مانا", "2.6 – 4.2 مانا", "2.0 – 5.0 مانا", st, diag, tg, pts))
 
         # 6. 1x/Turn Sacrifice (Unbounded Aether) & 1x/Turn Aether Draw (2 Mana) Rate / Match
-        st, tg, pts = self._grade_range(sac_per_side, 1.5, 6.5, 0.5, 9.5)
+        st, tg, pts = self._grade_range(sac_per_side, 8.0, 15.0, 5.0, 18.0)
         diag = (
-            f"توازن ممتاز! التضحية (1×/دور بلا سقف: {sac_per_side:.1f}/مباراة) + سحب الأثير (1×/دور بـ 2 مانا: {aether_draw_per_side:.1f}/مباراة)." if tg == "ideal"
-            else (f"تضحية قليلة ({sac_per_side:.1f}) • سحب الأثير بـ 2 مانا ({aether_draw_per_side:.1f}/مباراة)." if sac_per_side < 1.5 else f"تضحية مرتفعة ({sac_per_side:.1f}/مباراة) • سحب الأثير ({aether_draw_per_side:.1f}/مباراة).")
+            f"اقتصاد إيثر صحي! التضحية ({sac_per_side:.1f}/مباراة لبناء الإيثر) + سحب الأثير بـ 2 مانا ({aether_draw_per_side:.1f}/مباراة)." if tg == "ideal"
+            else (f"تضحية قليلة ({sac_per_side:.1f}) — بطء في بناء الإيثر." if sac_per_side < 8.0 else f"تضحية مفرطة ({sac_per_side:.1f}/مباراة) تستنزف اليد.")
         )
-        rows.append((6, "التضحية (1×/دور بلا سقف) وسحب الأثير (2 مانا)", f"حرق {sac_per_side:.1f} | سحب {aether_draw_per_side:.1f}", "1.5 – 6.5", "0.5 – 9.5", st, diag, tg, pts))
+        rows.append((6, "التضحية (1×/دور لبناء الإيثر) وسحب الأثير", f"حرق {sac_per_side:.1f} | سحب {aether_draw_per_side:.1f}", "8 – 15/م", "5 – 18/م", st, diag, tg, pts))
 
         # 7. Turn Reaching 10 Aether Milestone (Unbounded Aether!)
         st, tg, pts = self._grade_range(avg_cap_turn, 5.0, 8.5, 4.0, 10.5)
@@ -364,18 +364,46 @@ class ResourceEconomyTab:
         )
         rows.append((14, "كفاءة استغلال المانا المبكرة (أدوار 1–5)", f"{early_eff_pct:.1f}%", "68% – 92%", "55% – 96%", st, diag, tg, pts))
 
+        # 15. Late-Game (T12-T20) Mana Efficiency vs Early-Game (T1-T5)
+        tma = [int(x) for x in re_d.get("turn_mana_avail", [0] * 15)]
+        tms = [int(x) for x in re_d.get("turn_mana_spent", [0] * 15)]
+        tmc = [int(x) for x in re_d.get("turn_mana_cnt", [0] * 15)]
+        dm_tmc = (getattr(self.store, "deep_mechanics", None) or {}).get("turn_mana_curve") or {}
+        dm_av = dm_tmc.get("avail") or []
+        dm_sp = dm_tmc.get("spent") or []
+        if len(dm_av) >= 20 and sum(int(x) for x in dm_av[11:20]) > 0:
+            late_av = sum(int(x) for x in dm_av[11:20])
+            late_sp = sum(int(x) for x in dm_sp[11:20])
+            late_lbl = "T12–T20"
+        else:
+            late_av = sum(tma[11:15]) if len(tma) >= 15 else 0
+            late_sp = sum(tms[11:15]) if len(tms) >= 15 else 0
+            late_lbl = "T12–T15"
+        if late_av > 0:
+            late_eff = 100.0 * late_sp / late_av
+            drop_eff = early_eff_pct - late_eff
+            st, tg, pts = self._grade_range(late_eff, 75.0, 95.0, 62.0, 98.0)
+            diag = (
+                f"كفاءة متأخرة قوية ({late_eff:.1f}% في {late_lbl} مقابل {early_eff_pct:.1f}% في T1–T5 — هبوط {drop_eff:.1f}%)."
+                if tg == "ideal"
+                else f"هبوط في كفاءة المانا المتأخرة ({late_eff:.1f}% في {late_lbl} مقابل {early_eff_pct:.1f}% بالبداية) بسبب فراغ اليد!"
+            )
+            val_late = f"{late_eff:.1f}% ({late_lbl})"
+        else:
+            st, tg, pts = "🟡 جيد", "good", 75
+            diag = "لا توجد بيانات كافية للأدوار المتأخرة."
+            val_late = "--"
+        rows.append((15, "كفاءة المانا المتأخرة (مقابل البداية)", val_late, "75% – 95%", "62% – 98%", st, diag, tg, pts))
+
         avg_score = int(round(sum(r[8] for r in rows) / len(rows)))
         ideal_cnt = sum(1 for r in rows if r[7] == "ideal")
         good_cnt = sum(1 for r in rows if r[7] == "good")
         bad_cnt = sum(1 for r in rows if r[7] == "bad")
 
-        tma = [int(x) for x in re_d.get("turn_mana_avail", [0] * 15)]
-        tms = [int(x) for x in re_d.get("turn_mana_spent", [0] * 15)]
-        tmc = [int(x) for x in re_d.get("turn_mana_cnt", [0] * 15)]
-
         self._last_metrics = {
             "has_data": True,
             "score": avg_score,
+            "total_rows": len(rows),
             "ideal_cnt": ideal_cnt,
             "good_cnt": good_cnt,
             "bad_cnt": bad_cnt,
@@ -440,9 +468,10 @@ class ResourceEconomyTab:
         cv.create_text(x70, 7, text="70%", fill=COL_GOLD, font=(FONT_UI, 7, "bold"))
         cv.create_text(x85, 7, text="85%", fill=COL_GREEN, font=(FONT_UI, 7, "bold"))
 
+        tot_r = int(d.get("total_rows", 15))
         cv.create_text(
             (bar_l + bar_r) / 2, 54,
-            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/14   •   🟡 جيد: {d['good_cnt']}/14   •   🔴 تعديل: {d['bad_cnt']}/14"),
+            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/{tot_r}   •   🟡 جيد: {d['good_cnt']}/{tot_r}   •   🔴 تعديل: {d['bad_cnt']}/{tot_r}"),
             fill=FG_TEXT, font=(FONT_UI, 8, "bold"),
         )
 

@@ -36,7 +36,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from .card_encoder_v3 import CardCatalogEncoderV3
-from .card_model import DECK_SIZE, ELEMENTS, TRIBES, CardDB
+from .card_model import DECK_SIZE, ELEMENTS, PLAYSTYLES, TRIBES, CardDB
 from .master_fighter_v3 import SharedCardEncoderV3, SimpleSelfAttentionBlock
 from .roster_40 import ROSTER_40, ROSTER_MAP
 
@@ -52,8 +52,21 @@ CATEGORY_TO_IDX: Dict[str, int] = {
     "Blitz": 6,
 }
 NUM_CATEGORIES = 8
-SPEC_ID_TO_IDX: Dict[str, int] = {spec.model_id: idx + 1 for idx, spec in enumerate(ROSTER_40)}
-NUM_SPECS = len(ROSTER_40) + 4
+# Preserve stable V4 checkpoint embedding indices even after removing free_01..free_10 (31..40 reserved):
+# style_* = 1..10, env_* = 11..20, tribe_* = 21..30, anomaly_glitch = 41, blitz_42 = 42!
+_STABLE_LEGACY_IDX: Dict[str, int] = {
+    **{f"style_{st.lower()}": i + 1 for i, st in enumerate(PLAYSTYLES)},
+    **{f"env_{el.lower()}": 11 + i for i, el in enumerate(ELEMENTS)},
+    **{f"tribe_{tr.lower()}": 21 + i for i, tr in enumerate(TRIBES)},
+    **{f"free_{i + 1:02d}": 31 + i for i in range(10)},
+    "anomaly_glitch": 41,
+    "blitz_42": 42,
+}
+SPEC_ID_TO_IDX: Dict[str, int] = {
+    spec.model_id: _STABLE_LEGACY_IDX.get(spec.model_id, idx + 1)
+    for idx, spec in enumerate(ROSTER_40)
+}
+NUM_SPECS = 46  # Frozen V4 checkpoint spec embedding table size (zero-drift compatible!)
 
 
 def resolve_model_context_indices(model_id: Optional[str], category: Optional[str] = None) -> Tuple[int, int]:

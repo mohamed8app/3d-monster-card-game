@@ -72,10 +72,11 @@ class FinalDecksTab:
         self.on_probe_complete = on_probe_complete
 
         self.cat_filter_var = tk.StringVar(value="All")
-        self.selected_model_id: str = "free_01"
+        self.selected_model_id: str = "style_alpha"
         self.model_combo_var = tk.StringVar(value="")
         self.hero_title_var = tk.StringVar(value="")
         self.hero_sub_var = tk.StringVar(value="")
+        self.stab_strip_var = tk.StringVar(value=rtl("حالة الاستقرار والتقارب: جاري القراءة..."))
         self.card_detail_var = tk.StringVar(
             value=rtl("اضغط على أي بطاقة في جدول الديك لعرض شرح قدراتها ومهاراتها الكامل بالعربي هنا...")
         )
@@ -83,6 +84,9 @@ class FinalDecksTab:
         self._cat_buttons: Dict[str, tk.Button] = {}
         self._combo_label_to_id: Dict[str, str] = {}
         self._decks_cache: Dict[str, Tuple[List[int], bool]] = {}  # model_id -> (40 card IDs, is_settled_from_training)
+        self._active_models: List[Tuple[str, str]] = []  # (model_id, category)
+        self._is_open_meta: bool = False
+        self._conv_by_model: Dict[str, Dict[str, Any]] = {}
         self._fallback_drafter: Optional[Any] = None
         self._current_deck_stats: Dict[str, Any] = {}
         self._suppress_tree_select = False
@@ -99,7 +103,7 @@ class FinalDecksTab:
         ).pack(side="right", padx=(4, 4))
 
         cats = [
-            ("All", "الكل (42)"),
+            ("All", "الكل (32)"),
             ("Free", "الأحرار (10)"),
             ("Playstyle", "الأساليب (10)"),
             ("Tribe", "العشائر (10)"),
@@ -172,13 +176,17 @@ class FinalDecksTab:
             hero, textvariable=self.hero_sub_var, bg=BG_CARD, fg=COL_CYAN,
             font=(FONT_UI, 9, "bold"), anchor="e", justify="right",
         ).pack(fill="x", pady=(2, 0))
+        tk.Label(
+            hero, textvariable=self.stab_strip_var, bg=BG_CARD, fg=COL_GOLD,
+            font=(FONT_UI, 9, "bold"), anchor="e", justify="right",
+        ).pack(fill="x", pady=(4, 0))
 
         # ==================================================================
-        # Table 1 (Full Width): All 42 Models Table (Click to inspect any model's deck!)
+        # Table 1 (Full Width): All Models + Stability & Convergence Table
         # ==================================================================
         p_models = self._make_panel(
             self.inner,
-            "قائمة النماذج الـ 42 (اضغط على أي نموذج لعرض ديكه النهائي ورسمه البياني بالأسفل)",
+            "قائمة النماذج وحالة استقرار الديكات 🔒 (اضغط على أي نموذج لعرض ديكه النهائي ورسمه البياني بالأسفل)",
             COL_BLUE,
         )
         p_models.pack(fill="x", pady=(0, 8))
@@ -187,12 +195,14 @@ class FinalDecksTab:
         mod_Fr.pack(fill="both", expand=True, padx=8, pady=(2, 8))
 
         mod_cols = [
-            ("state", "حالة الديك", 110),
-            ("mix", "وحش/حاجز/سحر/خاص", 165),
-            ("wr", "الفوز %", 85),
-            ("matches", "المباريات", 90),
-            ("model", "اسم النموذج (عربي)", 320),
-            ("num", "#", 40),
+            ("state", "حالة الاستقرار 🔒", 125),
+            ("streak", "ثبات (Streak)", 95),
+            ("mix", "وحش/حاجز/سحر/خاص", 160),
+            ("elo", "ELO", 65),
+            ("wr", "الفوز %", 80),
+            ("matches", "المباريات", 85),
+            ("model", "اسم النموذج (عربي)", 295),
+            ("num", "#", 38),
         ]
         self.models_tree = ttk.Treeview(mod_Fr, columns=tuple(c for c, _, _ in mod_cols), show="headings", height=10)
         for cid, txt, w in mod_cols:
@@ -306,9 +316,108 @@ class FinalDecksTab:
         return f
 
     # ------------------------------------------------------------------
-    # Data Loading: Settled Deck (or Deterministic Initial Constitution Deck)
+    # Data Loading: Settled Decks + Stability/Convergence (Dev42 & Open20)
     # ------------------------------------------------------------------
+    @staticmethod
+    def _friendly_name(mid: str) -> str:
+        if mid.startswith("open_"):
+            return f"نموذج حر مفتوح {mid.split('_', 1)[1]}"
+        return arabic_model_name(mid)
+
+    def _load_convergence_state(self, is_open_meta: bool) -> None:
+        self._conv_by_model.clear()
+        lab_root = os.path.dirname(os.path.abspath(self.store.logs_dir))
+        local_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+        state_candidates = (
+            [
+                os.path.join(lab_root, "logs_open_meta_league", "open_meta_state.json"),
+                os.path.join(local_root, "logs_open_meta_league", "open_meta_state.json"),
+            ]
+            if is_open_meta
+            else [
+                os.path.join(lab_root, "logs_v3_league", "deck_builder_state.json"),
+                os.path.join(local_root, "logs_v3_league", "deck_builder_state.json"),
+            ]
+        )
+        state_data: Optional[Dict[str, Any]] = None
+        for sp in state_candidates:
+            if os.path.isfile(sp):
+                try:
+                    with open(sp, "r", encoding="utf-8") as f:
+                        d = json.load(f)
+                    if isinstance(d, dict):
+                        state_data = d
+                        break
+                except Exception:
+                    pass
+
+        if not state_data:
+            self.stab_strip_var.set(rtl("حالة الاستقرار: بيانات تقارب الأجيال غير متوفرة حالياً (يُعرض آخر ديك محفوظ لكل نموذج)."))
+            return
+
+        gen = int(state_data.get("generation", state_data.get("gen", 0)))
+        patience = int(state_data.get("patience_target", 4))
+        models_st = state_data.get("models", {}) or state_data.get("model_states", {}) or {}
+        locked_cnt = 0
+        streaks: List[int] = []
+        for mid, ms in models_st.items():
+            if not isinstance(ms, dict):
+                continue
+            st_k = int(ms.get("streak", ms.get("stable_streak", ms.get("no_improve_streak", 0))))
+            is_lk = bool(ms.get("converged", ms.get("locked", st_k >= patience)))
+            if is_lk:
+                locked_cnt += 1
+            streaks.append(st_k)
+            self._conv_by_model[str(mid)] = {"streak": st_k, "locked": is_lk, "patience": patience}
+
+        tot_m = max(len(self._active_models), len(self._conv_by_model), 1)
+        avg_st = (sum(streaks) / len(streaks)) if streaks else 0.0
+        league_lbl = "الدوري الحر المفتوح (20 نموذجاً)" if is_open_meta else "دوري التخصصات الـ 32"
+        self.stab_strip_var.set(
+            rtl(
+                f"ملخص الاستقرار ({league_lbl}): الجيل {gen}  •  "
+                f"ديكات مستقرة 🔒: {locked_cnt}/{tot_m}  •  "
+                f"متوسط الثبات (Streak): {avg_st:.1f}/{patience}"
+            )
+        )
+
     def _load_all_decks(self) -> None:
+        roster = self.store.roster or {}
+        has_r40 = any(int(roster.get(s.model_id, {}).get("matches", 0)) > 0 for s in ROSTER_40)
+        is_open = (not has_r40) and any(k.startswith("open_") for k in roster.keys())
+        self._is_open_meta = is_open
+        lab_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+        self._decks_cache.clear()
+        self._active_models.clear()
+
+        if is_open:
+            open_dir = os.path.join(lab_root, "saved_models_open_meta")
+            open_mids = sorted(k for k in roster.keys() if k.startswith("open_"))
+            if not open_mids and os.path.isdir(open_dir):
+                open_mids = sorted(d for d in os.listdir(open_dir) if d.startswith("open_"))
+            for mid in open_mids:
+                self._active_models.append((mid, "OpenMeta"))
+                cids: List[int] = []
+                is_settled = False
+                dp = os.path.join(open_dir, mid, "settled_deck.json")
+                if os.path.isfile(dp):
+                    try:
+                        with open(dp, "r", encoding="utf-8") as f:
+                            cids = extract_settled_deck_ids(json.load(f), expected_len=DECK_SIZE)
+                        if len(cids) == DECK_SIZE:
+                            is_settled = True
+                    except Exception:
+                        cids = []
+                if len(cids) != DECK_SIZE:
+                    rd = roster.get(mid, {}).get("settled_deck") or []
+                    if len(rd) == DECK_SIZE:
+                        cids = [int(x) for x in rd]
+                        is_settled = int(roster.get(mid, {}).get("matches", 0)) > 0
+                self._decks_cache[mid] = (cids, is_settled)
+            self._load_convergence_state(is_open_meta=True)
+            return
+
         saved_dir = getattr(
             self.store,
             "saved_models_dir",
@@ -320,12 +429,11 @@ class FinalDecksTab:
             except Exception:
                 self._fallback_drafter = None
 
-        self._decks_cache.clear()
         claimed_free: set = set()
-
         for spec in ROSTER_40:
             mid = spec.model_id
-            cids: List[int] = []
+            self._active_models.append((mid, spec.category))
+            cids = []
             is_settled = False
 
             dp = os.path.join(saved_dir, mid, "settled_deck.json")
@@ -405,6 +513,7 @@ class FinalDecksTab:
             if spec.category == "Free":
                 claimed_free.update(cids)
             self._decks_cache[mid] = (cids, is_settled)
+        self._load_convergence_state(is_open_meta=False)
 
     def _summarize_deck_types(self, cids: List[int]) -> Dict[str, Any]:
         counts_by_type = {
@@ -498,7 +607,7 @@ class FinalDecksTab:
         if not sel:
             return
         mid = str(sel[0])
-        if mid in ROSTER_MAP and mid != self.selected_model_id:
+        if mid in self._decks_cache and mid != self.selected_model_id:
             self.selected_model_id = mid
             for lbl, m in self._combo_label_to_id.items():
                 if m == mid:
@@ -526,29 +635,38 @@ class FinalDecksTab:
         combo_vals: List[str] = []
         filtered_ids: List[str] = []
 
-        for idx, spec in enumerate(ROSTER_40, 1):
-            if cat != "All" and spec.category != cat:
+        for idx, (mid, m_cat) in enumerate(self._active_models, 1):
+            if (not self._is_open_meta) and cat != "All" and m_cat != cat:
                 continue
-            mid = spec.model_id
             filtered_ids.append(mid)
-            ar_name = arabic_model_name(mid)
+            ar_name = self._friendly_name(mid)
             rec = self.store.roster.get(mid, {})
             m = int(rec.get("matches", 0))
             w = int(rec.get("wins", 0))
-            wr_s = f"{100.0 * w / m:.1f}%" if m > 0 else "--"
+            d = int(rec.get("draws", 0))
+            elo = float(rec.get("elo", 1000.0))
+            wr_s = f"{100.0 * (w + 0.5 * d) / m:.1f}%" if m > 0 else "--"
+            elo_s = f"{elo:.0f}" if m > 0 else "--"
             cids, is_settled = self._decks_cache.get(mid, ([], False))
             tsum = self._summarize_deck_types(cids)
             cnts = tsum["counts"]
             sp_cnt = cnts["leader"] + cnts["covenant"] + cnts["environment"]
             mix_s = f"{cnts['monster']}و / {cnts['barrier']}ح / {cnts['spell']}س / {sp_cnt}خ"
-            st_lbl = "🟢 نهائي" if is_settled else "🟡 مبدئي"
-            tag = "settled" if is_settled else "initial"
+            cv = self._conv_by_model.get(mid)
+            if cv:
+                streak_s = f"{cv['streak']}/{cv['patience']}"
+                st_lbl = "🔒 مستقر" if cv["locked"] else ("🟢 متقارب" if is_settled else "🟡 يتطور")
+                tag = "settled" if (cv["locked"] or is_settled) else "initial"
+            else:
+                streak_s = "--"
+                st_lbl = "🟢 نهائي" if is_settled else "🟡 مبدئي"
+                tag = "settled" if is_settled else "initial"
 
             self.models_tree.insert(
                 "",
                 "end",
                 iid=mid,
-                values=(rtl(st_lbl), rtl(mix_s), wr_s, f"{m:,}", rtl(ar_name), idx),
+                values=(rtl(st_lbl), streak_s, rtl(mix_s), elo_s, wr_s, f"{m:,}", rtl(ar_name), idx),
                 tags=(tag,),
             )
             c_lbl = rtl(f"{idx:02d}. {ar_name}  ({m:,} مباراة | {wr_s})")
@@ -577,13 +695,14 @@ class FinalDecksTab:
     # ------------------------------------------------------------------
     def _render_selected_model(self) -> None:
         mid = self.selected_model_id
-        spec = ROSTER_MAP.get(mid, ROSTER_40[0])
-        ar_name = arabic_model_name(mid)
-        cat_ar = CATEGORY_AR.get(spec.category, spec.category)
+        spec = ROSTER_MAP.get(mid)
+        ar_name = self._friendly_name(mid)
+        cat_ar = "الدوري الحر المفتوح" if mid.startswith("open_") else CATEGORY_AR.get(spec.category if spec else "Free", "حر")
         rec = self.store.roster.get(mid, {})
         m = int(rec.get("matches", 0))
         w = int(rec.get("wins", 0))
-        wr = (100.0 * w / m) if m > 0 else 0.0
+        d = int(rec.get("draws", 0))
+        wr = (100.0 * (w + 0.5 * d) / m) if m > 0 else 0.0
         elo = float(rec.get("elo", 1000.0))
 
         cids, is_settled = self._decks_cache.get(mid, ([], False))

@@ -117,10 +117,10 @@ class MechanicsPerformanceTab:
         self.cv_score.pack(fill="x")
         self.cv_score.bind("<Configure>", lambda _e: self._draw_score_banner())
 
-        # Self-Explanatory 14-Indicator Diagnostic Table (Full Width First!)
+        # Self-Explanatory 16-Indicator Diagnostic Table (Full Width First!)
         tbl_panel = self._make_panel(
             self.inner,
-            "بطاقة التقييم التفصيلية لمعيار أداء الميكانيكيات (14 مؤشراً — النتيجة + الجيد + المثالي + التشخيص التلقائي)",
+            "بطاقة التقييم التفصيلية لمعيار أداء الميكانيكيات (16 مؤشراً — النتيجة + الجيد + المثالي + التشخيص التلقائي)",
             COL_BLUE,
         )
         tbl_panel.pack(fill="x", pady=(0, 8))
@@ -134,7 +134,7 @@ class MechanicsPerformanceTab:
             ("metric", "المؤشر", 220),
             ("num", "#", 34),
         ]
-        self.mp_tree = ttk.Treeview(tbl_panel, columns=tuple(c for c, _, _ in headers), show="headings", height=14)
+        self.mp_tree = ttk.Treeview(tbl_panel, columns=tuple(c for c, _, _ in headers), show="headings", height=16)
         for c, txt, w in headers:
             self.mp_tree.heading(c, text=rtl(txt))
             self.mp_tree.column(c, width=w, anchor="e" if c in ("metric", "diag") else "center")
@@ -264,7 +264,33 @@ class MechanicsPerformanceTab:
         dead_sys = [SYSTEM_LABELS[i].split(" ")[0] for i in range(9) if pres_pcts[i] < 10.0]
         dead_pct = 100.0 * len(dead_sys) / 9.0
 
-        rows: List[Tuple[int, str, str, str, str, str, str, str, int]] = []
+        # Per-round normalization from game_pace.total_player_turns (2 player-turns = 1 full round)
+        gp = ex.get("game_pace", {}) or {}
+        gp_m = max(1, int(gp.get("matches", matches)))
+        avg_rounds = max(1.0, (int(gp.get("total_player_turns", 0)) / 2.0) / float(gp_m)) if int(gp.get("total_player_turns", 0)) > 0 else 16.0
+        actives_pr = actives_pm / avg_rounds
+        disrupt_pr = disrupt_pm / avg_rounds
+        env_upg_pm = env_upg / float(matches)
+
+        # Row #15: Evolving 30 (S1 -> S2 -> S3) from ex["evo_stats"]
+        evo = ex.get("evo_stats", {}) or {}
+        evo_m = int(evo.get("matches", 0))
+        evo_with = int(evo.get("matches_with_evo", 0))
+        evo_s2 = int(evo.get("s2_total", 0))
+        evo_s3 = int(evo.get("s3_total", 0))
+        evo_sides = int(evo.get("evo_sides", 0))
+        evo_wins = int(evo.get("evo_wins", 0))
+        evo_draws = int(evo.get("evo_draws", 0))
+        evo_pres_pct = (100.0 * evo_with / evo_m) if evo_m > 0 else 0.0
+        evo_s3_rate = (100.0 * evo_s3 / evo_s2) if evo_s2 > 0 else 0.0
+        evo_wr = (100.0 * (evo_wins + 0.5 * evo_draws) / evo_sides) if evo_sides > 0 else 50.0
+
+        # Row #16: Reflect Damage % & Evasions / Match
+        tot_dmg = max(1, int(mp.get("total_dmg", 0)))
+        reflect_pct = 100.0 * int(mp.get("reflect_dmg", 0)) / float(tot_dmg)
+        evasions_pm = int(mp.get("evasions", 0)) / float(matches)
+
+        rows: List[Tuple[int, str, str, str, str, str, str, str, Optional[int]]] = []
 
         # 1. Spells per Match
         st, tg, pts = self._grade_range(spells_pm, 3.0, 7.5, 1.8, 10.0)
@@ -310,21 +336,21 @@ class MechanicsPerformanceTab:
             diag = f"العهود تحتاج مراجعة! (تفعيل {cov_act_pct:.1f}% • فوز {cov_wr:.0f}%، فرق {cov_lift:+.1f}% — إما نادرة أو عقوبتها قاسية!)."
         rows.append((5, "أداء العهود والقيود (مذبح الجناح الأيمن)", f"{cov_act_pct:.1f}% | WR {cov_wr:.0f}%", "25–65% | متوازن", "15–78%", st, diag, tg, pts))
 
-        # 6. Environment Activation % & Upgrades
+        # 6. Environment Activation % & Upgrades (Card plays vs Skill-driven Upgrades)
         st, tg, pts = self._grade_range(env_match_pct, 25.0, 70.0, 12.0, 85.0)
         diag = (
-            f"ساحات البيئة حاضرة ({env_match_pct:.0f}% من المباريات • ترقيات Lv2/3: {env_upg} • فوز {env_wr:.0f}%)." if tg == "ideal"
-            else f"بطاقات البيئة نادرة ({env_match_pct:.0f}% من المباريات فقط • ترقيات: {env_upg}) — معظم الديكات تتجاهلها!"
+            f"بطاقات البيئة حاضرة ({env_match_pct:.1f}% من المباريات • ترقيات مهارات/سحر: {env_upg_pm:.2f}/م • فوز {env_wr:.0f}%)." if tg == "ideal"
+            else f"بطاقات البيئة من اليد نادرة ({env_match_pct:.1f}% فقط)، لكن ترقية البيئة بالمهارات نشطة ({env_upg_pm:.2f}/مباراة = {env_upg:,} ترقية)!"
         )
-        rows.append((6, "حضور ساحات البيئة المشتركة وترقيتها", f"{env_match_pct:.1f}% (ترقية:{env_upg})", "25% – 70%", "12% – 85%", st, diag, tg, pts))
+        rows.append((6, "بطاقات البيئة من اليد مقابل ترقيات المهارات", f"كروت {env_match_pct:.1f}% | ترقية {env_upg_pm:.2f}/م", "25% – 70%", "12% – 85%", st, diag, tg, pts))
 
-        # 7. Active Skills Intensity / Match
+        # 7. Active Skills Intensity / Match (+ per round)
         st, tg, pts = self._grade_range(actives_pm, 6.0, 16.0, 3.0, 22.0)
         diag = (
-            f"كثافة مهارات ممتعة ومتوازنة ({actives_pm:.1f} مهارة/مباراة)." if tg == "ideal"
-            else (f"إفراط في تشغيل المهارات الفعّالة ({actives_pm:.1f}/مباراة — تبتلع المانا وتقتل الوحوش بسرعة!)." if actives_pm > 16.0 else "تفعيل المهارات الفعّالة قليل.")
+            f"كثافة مهارات ممتعة ومتوازنة ({actives_pm:.1f}/مباراة = {actives_pr:.1f}/جولة)." if tg == "ideal"
+            else (f"كثافة عالية للمهارات الفعّالة ({actives_pm:.1f}/مباراة = {actives_pr:.1f}/جولة عبر ~{avg_rounds:.0f} جولة — تبتلع المانا وتسرّع القتل!)." if actives_pm > 16.0 else f"تفعيل المهارات الفعّالة قليل ({actives_pr:.1f}/جولة).")
         )
-        rows.append((7, "كثافة تشغيل المهارات الفعّالة (Actives)", f"{actives_pm:.1f} / مباراة", "6.0 – 16.0", "3.0 – 22.0", st, diag, tg, pts))
+        rows.append((7, "كثافة تشغيل المهارات الفعّالة (بالمباراة / بالجولة)", f"{actives_pm:.1f}/م ({actives_pr:.1f}/ج)", "6.0 – 16.0", "3.0 – 22.0", st, diag, tg, pts))
 
         # 8. DoT Damage Share % (Burn / Poison / Bleed)
         st, tg, pts = self._grade_range(dot_share, 5.0, 18.0, 2.0, 26.0)
@@ -334,13 +360,13 @@ class MechanicsPerformanceTab:
         )
         rows.append((8, "حصة ضرر الحالات المستمرة (حرق/سم/نزيف)", f"{dot_share:.1f}%", "5% – 18%", "2% – 26%", st, diag, tg, pts))
 
-        # 9. Disruptions & Control / Match
+        # 9. Disruptions & Control / Match (+ per round)
         st, tg, pts = self._grade_range(disrupt_pm, 4.0, 14.0, 2.0, 20.0)
         diag = (
-            f"تفاعل تحكم وتعطيل ممتع ({disrupt_pm:.1f} تعطيل/مباراة: تجميد، صمت، جذور، كسر)." if tg == "ideal"
-            else ("أدوات التعطيل قليلة بالمباريات." if disrupt_pm < 4.0 else f"التعطيل مفرط جداً ({disrupt_pm:.1f}/مباراة) وقد يسبب إحباطاً!")
+            f"تفاعل تحكم وتعطيل ممتع ({disrupt_pm:.1f}/مباراة = {disrupt_pr:.1f}/جولة)." if tg == "ideal"
+            else (f"أدوات التعطيل قليلة بالمباريات ({disrupt_pr:.1f}/جولة)." if disrupt_pm < 4.0 else f"التعطيل مرتفع جداً ({disrupt_pm:.1f}/مباراة = {disrupt_pr:.1f}/جولة) وقد يسبب إحباطاً!")
         )
-        rows.append((9, "كثافة التعطيل والتحكم (تجميد/صمت/كسر)", f"{disrupt_pm:.1f} / مباراة", "4.0 – 14.0", "2.0 – 20.0", st, diag, tg, pts))
+        rows.append((9, "كثافة التعطيل والتحكم (بالمباراة / بالجولة)", f"{disrupt_pm:.1f}/م ({disrupt_pr:.1f}/ج)", "4.0 – 14.0", "2.0 – 20.0", st, diag, tg, pts))
 
         # 10. Passive Triggers / Match (Reflect, Evasion, LB, Ascend, Leech, Cleave)
         st, tg, pts = self._grade_range(passive_pm, 5.0, 18.0, 2.5, 26.0)
@@ -358,13 +384,26 @@ class MechanicsPerformanceTab:
         )
         rows.append((11, "ميكانيكيات التوكنز والنسخ والمقبرة", f"{sumgrave_pm:.1f} / مباراة", "2.0 – 8.0", "0.8 – 12.0", st, diag, tg, pts))
 
-        # 12. Sacrifice Ramp WR Lift
-        st, tg, pts = self._grade_range(sac_lift, -4.0, 8.0, -9.0, 14.0)
-        diag = (
-            f"تضحية المانا اختيار تكتيكي عادل! (فوز المضحّي >=3: {sac_wr_hi:.0f}% مقابل <=2: {sac_wr_lo:.0f}% — فرق {sac_lift:+.1f}%)." if tg == "ideal"
-            else f"تضحية المانا منحازة بوضوح ({sac_wr_hi:.0f}% للمضحّي بكثرة مقابل {sac_wr_lo:.0f}% للمحتفظ بالورق — فرق {sac_lift:+.1f}%)."
-        )
-        rows.append((12, "أثر التضحية للمانا (>=3 تضحيات) على الفوز", f"{sac_lift:+.1f}% ({sac_wr_hi:.0f}%/{sac_wr_lo:.0f}%)", "-4% إلى +8%", "-9% إلى +14%", st, diag, tg, pts))
+        # 12. Sacrifice Ramp WR Lift (detect degenerate 100% sample)
+        if sl_s < max(10, int(0.01 * sides)) or sr_s < max(10, int(0.01 * sides)):
+            rows.append((
+                12,
+                "أثر التضحية للمانا (عالي مقابل منخفض)",
+                f"عينة موحّدة (100% >=3)",
+                "-4% إلى +8%",
+                "-9% إلى +14%",
+                "ℹ️ عتبة قديمة",
+                f"كل اللاعبين تقريباً ({sr_s:,} مقابل {sl_s:,}) ضحّوا >=3 مرات — تم رفع العتبة لـ >=6 للتدريبات القادمة.",
+                "nodata",
+                None,
+            ))
+        else:
+            st, tg, pts = self._grade_range(sac_lift, -4.0, 8.0, -9.0, 14.0)
+            diag = (
+                f"تضحية المانا اختيار تكتيكي عادل! (فوز التضحية العالية: {sac_wr_hi:.0f}% مقابل المنخفضة: {sac_wr_lo:.0f}% — فرق {sac_lift:+.1f}%)." if tg == "ideal"
+                else f"تضحية المانا منحازة بوضوح ({sac_wr_hi:.0f}% مقابل {sac_wr_lo:.0f}% — فرق {sac_lift:+.1f}%)."
+            )
+            rows.append((12, "أثر التضحية للمانا (عالي مقابل منخفض)", f"{sac_lift:+.1f}% ({sac_wr_hi:.0f}%/{sac_wr_lo:.0f}%)", "-4% إلى +8%", "-9% إلى +14%", st, diag, tg, pts))
 
         # 13. Avg Active Core Systems / Match (out of 9)
         st, tg, pts = self._grade_range(avg_sys_match, 5.5, 8.2, 4.2, 9.0)
@@ -382,10 +421,34 @@ class MechanicsPerformanceTab:
         )
         rows.append((14, "نسبة الميكانيكيات المهملة/الميتة (<10% ظهور)", f"{dead_pct:.1f}% ({len(dead_sys)}/9)", "0% – 12%", "12% – 25%", st, diag, tg, pts))
 
-        avg_score = int(round(sum(r[8] for r in rows) / len(rows)))
-        ideal_cnt = sum(1 for r in rows if r[7] == "ideal")
-        good_cnt = sum(1 for r in rows if r[7] == "good")
-        bad_cnt = sum(1 for r in rows if r[7] == "bad")
+        # 15. Evolving 30 Cards (S1 -> S2 -> S3) Health & WR Balance
+        if evo_m > 0 and evo_sides > 0:
+            st, tg, pts = self._grade_range(evo_wr, 45.0, 56.0, 42.0, 60.0)
+            diag = (
+                f"البطاقات المتطورة متوازنة ومثيرة! حضور {evo_pres_pct:.0f}%، تحوّل S2→S3={evo_s3_rate:.1f}%، فوز {evo_wr:.1f}%." if tg == "ideal"
+                else f"البطاقات المتطورة قوية وملفتة (حضور {evo_pres_pct:.0f}%، تحوّل S2→S3={evo_s3_rate:.1f}%، فوز {evo_wr:.1f}% — راقب كبح أعلى المتطورة)."
+            )
+            rows.append((15, "أداء البطاقات المتطورة (Evolving S1→S2→S3)", f"WR {evo_wr:.1f}% | S3:{evo_s3_rate:.0f}%", "45% – 56% WR", "42% – 60% WR", st, diag, tg, pts))
+        else:
+            rows.append((15, "أداء البطاقات المتطورة (Evolving S1→S2→S3)", "--", "45% – 56% WR", "42% – 60% WR", "بانتظار بيانات", "لا توجد بيانات تطور مسجلة بعد.", "nodata", None))
+
+        # 16. Reflect Damage % & Evasions / Match
+        if 1.5 <= reflect_pct <= 6.0 and evasions_pm >= 0.8:
+            st, tg, pts = "🟢 مثالي", "ideal", 100
+            diag = f"تفاعل ممتاز لعكس الضرر ({reflect_pct:.2f}% من الضرر) والمراوغة ({evasions_pm:.2f}/مباراة)."
+        elif 0.8 <= reflect_pct <= 9.0 or evasions_pm >= 0.4:
+            st, tg, pts = "🟡 جيد", "good", 72
+            diag = f"عكس الضرر مقبول ({reflect_pct:.2f}% من إجمالي الضرر)، بينما المراوغة منخفضة ({evasions_pm:.2f} مرة/مباراة)."
+        else:
+            st, tg, pts = "🔴 يحتاج تعديل", "bad", 28
+            diag = f"عكس الضرر ({reflect_pct:.2f}%) والمراوغة ({evasions_pm:.2f}/مباراة) ضعيفان جداً!"
+        rows.append((16, "عكس الضرر والمراوغة (Reflect % | Evasions)", f"عكس {reflect_pct:.2f}% | مراوغة {evasions_pm:.2f}/م", "عكس 1.5–6% | >=0.8/م", "عكس 0.8–9%", st, diag, tg, pts))
+
+        scored_rows = [r for r in rows if r[8] is not None]
+        avg_score = int(round(sum(int(r[8]) for r in scored_rows) / len(scored_rows))) if scored_rows else 0
+        ideal_cnt = sum(1 for r in scored_rows if r[7] == "ideal")
+        good_cnt = sum(1 for r in scored_rows if r[7] == "good")
+        bad_cnt = sum(1 for r in scored_rows if r[7] == "bad")
 
         self._last_metrics = {
             "has_data": True,
@@ -393,6 +456,7 @@ class MechanicsPerformanceTab:
             "ideal_cnt": ideal_cnt,
             "good_cnt": good_cnt,
             "bad_cnt": bad_cnt,
+            "total_scored": len(scored_rows),
             "matches": matches,
             "pres_pcts": pres_pcts,
             "wr_vals": wr_vals,
@@ -449,9 +513,10 @@ class MechanicsPerformanceTab:
         cv.create_text(x70, 7, text="70%", fill=COL_GOLD, font=(FONT_UI, 7, "bold"))
         cv.create_text(x85, 7, text="85%", fill=COL_GREEN, font=(FONT_UI, 7, "bold"))
 
+        tot_sc = int(d.get("total_scored", 16))
         cv.create_text(
             (bar_l + bar_r) / 2, 54,
-            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/14   •   🟡 جيد: {d['good_cnt']}/14   •   🔴 تعديل: {d['bad_cnt']}/14"),
+            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/{tot_sc}   •   🟡 جيد: {d['good_cnt']}/{tot_sc}   •   🔴 تعديل: {d['bad_cnt']}/{tot_sc}"),
             fill=FG_TEXT, font=(FONT_UI, 8, "bold"),
         )
 

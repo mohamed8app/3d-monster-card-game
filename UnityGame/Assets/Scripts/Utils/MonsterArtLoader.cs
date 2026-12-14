@@ -758,7 +758,9 @@ namespace MonsterCardGame.Utils
         private static readonly HashSet<string> AttackSpellKinds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "dmg_single", "aoe_enemy", "dmg_leader", "cleave_enemy", "execute_enemy",
-            "def_slam", "detonate_dots", "random_bolts", "solar_sacrifice", "swarm_bite"
+            "def_slam", "detonate_dots", "random_bolts", "solar_sacrifice", "swarm_bite",
+            "barrier_breaker", "board_wipe", "forced_duel", "giant_slayer", "grave_detonate",
+            "hero_sacrifice", "mercy_execute", "self_oblivion", "shared_pain"
         };
 
         private static readonly HashSet<string> CurseSpellKinds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -766,13 +768,21 @@ namespace MonsterCardGame.Utils
             "recall_spell", "mind_control", "melt_enemy_def", "pull_hook_spell", "drain_enemy_mana",
             "reduce_enemy_max_mana", "deck_burn_spell", "shifting_curse", "spy_plant_spell", "polymorph",
             "hand_discard_spell", "counter_betrayal", "counter_stand_alone", "counter_oblivion",
-            "counter_exorcism", "swap_atk_enemy"
+            "counter_exorcism", "swap_atk_enemy",
+            "body_swap", "cursed_mirror", "death_prophecy", "delayed_vengeance", "disarm_enemy",
+            "double_dot", "double_punish", "fate_link", "forbidden_slot", "gravity_shift",
+            "halve_enemy_atk", "hand_tax_dmg", "mana_burn", "memory_lock", "plague_spread",
+            "puppet_rebel", "purge_enemy_buffs", "reset_stats", "skill_tax", "slot_trap",
+            "vengeful_curse"
         };
 
         private static readonly HashSet<string> BuffSpellKinds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "buff_ally", "aoe_ally", "heal_leader", "double_skill_1t",
-            "grant_double_strike", "boost_skills", "stat_flip", "time_rewind"
+            "grant_double_strike", "boost_skills", "stat_flip", "time_rewind",
+            "battle_legacy", "double_atk_1t", "elixir_immortality", "equalize_def",
+            "glass_or_iron", "justice_mirror", "martyr_shield", "shadow_split",
+            "spawn_tokens", "temp_evolve_hand"
         };
 
         public static Sprite GetCardBackSprite()

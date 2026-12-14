@@ -697,11 +697,12 @@ class TrainerConfigV3:
     card_id_l2_coef: float = 1e-3     # Replaces mismatched card_id_dropout so old_logp == new_logp at step 0!
     vf_coef: float = 0.5
     ent_coef: float = 0.015
-    apex_ent_start: float = 0.0060
-    apex_ent_floor: float = 0.0020
-    apex_lr_start: float = 1.2e-4
+    hs_ab_ent_coef: float = 0.060     # V4.3 Hidden Dual-Stance A/B conditional binary entropy bonus (prevents B-only collapse!)
+    apex_ent_start: float = 0.0080
+    apex_ent_floor: float = 0.0025
+    apex_lr_start: float = 1.5e-4
     apex_lr_floor: float = 6.0e-5
-    challenger_patience_cycles: int = 4     # Multi-cycle camp for Challenger while Champion stays strictly protected!
+    challenger_patience_cycles: int = 10    # Multi-cycle camp for Challenger (10 cycles to adapt to V4.3 mechanics!) while Champion stays strictly protected!
     challenger_collapse_wr_pct: float = 42.0  # Immediate rollback safety guard if a camp drifts
     enable_discipline_shaping: bool = True    # Style-neutral board/SD potential + anti-blunder discipline
     aux_threat_coef: float = 0.15
@@ -922,7 +923,10 @@ class MasterFighterTrainerV3:
         try:
             ckpt = torch.load(cp, map_location="cpu", weights_only=False)
             if ckpt.get("schema_hash") != self.champion.schema_hash:
-                from warm_transfer_v3_checkpoint import ACCEPTED_OLD_HASHES, run_warm_transfer
+                try:
+                    from scripts.warm_transfer_v3_checkpoint import ACCEPTED_OLD_HASHES, run_warm_transfer
+                except ImportError:
+                    from warm_transfer_v3_checkpoint import ACCEPTED_OLD_HASHES, run_warm_transfer
 
                 if ckpt.get("schema_hash") in ACCEPTED_OLD_HASHES:
                     print(
@@ -1610,6 +1614,31 @@ class MasterFighterTrainerV3:
                 lm_f = torch.from_numpy(batch["legal_mask"][sl]).float()
                 ent = -(probs_all * log_probs_all * lm_f).sum(dim=-1).mean()
 
+                # V4.3 Hidden Dual-Stance A/B Conditional Binary Entropy Bonus:
+                # Whenever a board slot has BOTH none-target skills legal (k=0 Stance A @ 50+12s, k=1 Stance B @ 56+12s),
+                # encourage healthy exploration of both A & B so PPO breaks stale Skill-1 prior bias and learns contextual choice!
+                hs_ab_ent = torch.tensor(0.0, dtype=ent.dtype, device=ent.device)
+                if self.cfg.hs_ab_ent_coef > 0.0:
+                    sts_b = torch.from_numpy(batch["skill_target_side"][sl])  # (mb, 12)
+                    raw_l = out["raw_logits"]  # (mb, 123)
+                    ent_terms = []
+                    for _s in range(6):
+                        idx_a = 50 + _s * 12
+                        idx_b = idx_a + 6
+                        both_ab = (
+                            (lm_f[:, idx_a] > 0.5)
+                            & (lm_f[:, idx_b] > 0.5)
+                            & (sts_b[:, _s * 2] == 0)
+                            & (sts_b[:, _s * 2 + 1] == 0)
+                        )
+                        if both_ab.any():
+                            pair_logits = torch.stack([raw_l[both_ab, idx_a], raw_l[both_ab, idx_b]], dim=-1)
+                            p_ab = F.softmax(pair_logits, dim=-1)
+                            lp_ab = F.log_softmax(pair_logits, dim=-1)
+                            ent_terms.append(-(p_ab * lp_ab).sum(dim=-1))
+                    if ent_terms:
+                        hs_ab_ent = torch.cat(ent_terms, dim=0).mean()
+
                 # Auxiliary losses: Enemy Threat ranking MSE + Immediate Lethal BCE + Card-ID L2 regularization
                 threat_t = torch.from_numpy(batch["enemy_threat"][sl])
                 enemy_occ = torch.from_numpy(batch["token_mask"][sl][:, 6:12])
@@ -1619,7 +1648,7 @@ class MasterFighterTrainerV3:
                 card_id_l2 = self.cfg.card_id_l2_coef * self.challenger.card_encoder.card_id_emb.weight.pow(2).mean()
                 aux_loss = self.cfg.aux_threat_coef * threat_mse + self.cfg.aux_lethal_coef * lethal_bce + card_id_l2
 
-                loss = policy_loss + self.cfg.vf_coef * value_loss - self.cfg.ent_coef * ent + aux_loss
+                loss = policy_loss + self.cfg.vf_coef * value_loss - self.cfg.ent_coef * ent - self.cfg.hs_ab_ent_coef * hs_ab_ent + aux_loss
                 self.optimizer.zero_grad(set_to_none=True)
                 loss.backward()
                 nn.utils.clip_grad_norm_(self.challenger.parameters(), self.cfg.max_grad_norm)

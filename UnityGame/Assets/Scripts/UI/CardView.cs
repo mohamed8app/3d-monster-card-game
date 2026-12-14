@@ -32,11 +32,19 @@ namespace MonsterCardGame.UI
             monsterData = data;
             monsterInstance = instance;
 
-            if (nameText != null) nameText.text = data.name;
+            if (nameText != null)
+            {
+                nameText.font = LocalizationManager.GetActiveFont(false);
+                nameText.text = LocalizationManager.GetCardName(data);
+            }
             if (costText != null) costText.text = $"{data.cost}";
             if (atkText != null) atkText.text = (data.cardType == CardType.Environment) ? "∞" : $"{data.atk}";
             if (defText != null) defText.text = (data.cardType == CardType.Environment) ? "∞" : $"{data.def}";
-            if (elementText != null) elementText.text = data.element;
+            if (elementText != null)
+            {
+                elementText.font = LocalizationManager.GetActiveFont(false);
+                elementText.text = LocalizationManager.T(data.element, data.element);
+            }
             if (roleText != null) roleText.text = data.role;
 
             if (data.cardType == CardType.Covenant)

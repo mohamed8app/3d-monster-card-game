@@ -362,15 +362,38 @@ class AbilitiesAndSpellsEvalTab:
     # Core Aggregation Engine across 70 Passives / 25 Actives / 45 Spells / 260 Spell Cards
     # ------------------------------------------------------------------
     def _load_settled_deck_card_counts(self) -> Counter:
+        roster = self.store.roster or {}
+        has_r40 = any(int(roster.get(s.model_id, {}).get("matches", 0)) > 0 for s in ROSTER_40)
+        is_open = (not has_r40) and any(k.startswith("open_") for k in roster.keys())
+        lab_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+        deck_card_cnt = Counter()
+        if is_open:
+            open_dir = os.path.join(lab_root, "saved_models_open_meta")
+            for mid in sorted(k for k in roster.keys() if k.startswith("open_")):
+                cids: List[int] = []
+                dp = os.path.join(open_dir, mid, "settled_deck.json")
+                if os.path.isfile(dp):
+                    try:
+                        with open(dp, "r", encoding="utf-8") as f:
+                            cids = extract_settled_deck_ids(json.load(f), expected_len=DECK_SIZE)
+                    except Exception:
+                        cids = []
+                if len(cids) != DECK_SIZE:
+                    rd = roster.get(mid, {}).get("settled_deck") or []
+                    if len(rd) == DECK_SIZE:
+                        cids = [int(x) for x in rd]
+                for cid in cids:
+                    deck_card_cnt[cid] += 1
+            return deck_card_cnt
+
         saved_dir = getattr(
             self.store,
             "saved_models_dir",
             os.path.abspath(os.path.join(self.store.logs_dir, "..", "saved_models_v3_decks")),
         )
-        deck_card_cnt = Counter()
         for spec in ROSTER_40:
             mid = spec.model_id
-            cids: List[int] = []
+            cids = []
             dp = os.path.join(saved_dir, mid, "settled_deck.json")
             if os.path.isfile(dp):
                 try:
@@ -379,7 +402,7 @@ class AbilitiesAndSpellsEvalTab:
                 except Exception:
                     cids = []
             if len(cids) != DECK_SIZE:
-                rd = self.store.roster.get(mid, {}).get("settled_deck") or self.store.free10_decks.get(mid) or []
+                rd = roster.get(mid, {}).get("settled_deck") or self.store.free10_decks.get(mid) or []
                 if len(rd) == DECK_SIZE:
                     cids = [int(x) for x in rd]
             for cid in cids:

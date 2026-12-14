@@ -92,9 +92,9 @@ class ModelIntelligenceTab:
         """Resolves the active Arena_Lab root directory (Local OR PC #2 Y:\\) from `self.store.logs_dir`."""
         logs_abs = os.path.abspath(self.store.logs_dir)
         base = os.path.basename(logs_abs).lower()
-        if base in ("logs", "logs_v3"):
+        if base.startswith("logs"):
             return os.path.dirname(logs_abs)
-        return os.path.abspath(os.path.dirname(__file__))
+        return os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
     def _build_layout(self) -> None:
         root = tk.Frame(self.parent, bg=BG_DARK)

@@ -72,7 +72,7 @@ def _read_json_safe(path: str) -> Dict[str, Any]:
 class ArenaTrainerApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
-        self.root.title("Arena Lab V3 — Master Fighter & 42-Deck League Control Center")
+        self.root.title("Arena Lab V4 — Master Fighter & 32-Deck Specialist League Control Center")
         self.root.geometry("1080x820")
         self.root.minsize(960, 720)
         self.root.configure(bg=BG_DARK)
@@ -103,7 +103,7 @@ class ArenaTrainerApp:
         # Live status variables
         self.pc2_badge_var = tk.StringVar(value="PC #2 Status: Checking...")
         self.p2_banner_var = tk.StringVar(value="P2 Master Fighter: Checking checkpoint...")
-        self.p3_banner_var = tk.StringVar(value="P3 42-Deck League: Checking checkpoint...")
+        self.p3_banner_var = tk.StringVar(value="P3 32-Deck Specialist League: Checking checkpoint...")
         self.prog_title_var = tk.StringVar(value="Idle — Ready to start Phase 2 (Master Fighter / Apex Mode) or Phase 3 (42-Deck League).")
         self.prog_pct_var = tk.StringVar(value="0.0%")
         self.overall_title_var = tk.StringVar(value="Overall Session: Idle (0 / 0)")
@@ -344,7 +344,7 @@ class ArenaTrainerApp:
         self.btn_start_p2.pack(side="left", fill="x", expand=True, padx=(0, 6))
 
         self.btn_start_p3 = tk.Button(
-            act, text="2. START 42-DECK LEAGUE (P3 — FROZEN MASTER)", command=self._start_v3_deck_league,
+            act, text="2. START 32-DECK LEAGUE (P3 — FROZEN MASTER)", command=self._start_v3_deck_league,
             bg=ACCENT_CYAN, fg="#082F49", activebackground="#0891B2", activeforeground="#FFFFFF",
             font=("Segoe UI", 10, "bold"), relief="flat", padx=14, pady=12, cursor="hand2",
         )

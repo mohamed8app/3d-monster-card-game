@@ -15,8 +15,9 @@ UnityGame/.utmp/
 /[Aa]ssets/AssetStoreTools*
 UnityGame/[Aa]ssets/AssetStoreTools*
 
-# Heavy Media Assets (4.6 GB+ Card Art, Videos, Audio — Backup on Drive, NOT GitHub)
+# Heavy Media Assets & Local Art Backups (Backup on Drive / LFS, NOT raw Git)
 UnityGame/Assets/StreamingAssets/
+Art_Backup/
 
 # Standalone Windows & Android Builds / Caches (LOCAL ONLY)
 Builds/
@@ -61,6 +62,7 @@ ENV/
 
 Arena_Lab_V2/saved_models/
 Arena_Lab_V2/saved_models_open_meta/
+Arena_Lab_V2/saved_models_v3_decks/
 Arena_Lab_V2/benchmarks/
 Arena_Lab_V2/logs/
 Arena_Lab_V2/logs_v3/
@@ -68,8 +70,10 @@ Arena_Lab_V2/logs_v3_dev/
 Arena_Lab_V2/logs_v3_candidates/
 Arena_Lab_V2/logs_open_meta/
 Arena_Lab_V2/logs_open_meta_league/
+Arena_Lab_V2/Replays/
 Arena_Lab_V2/_backups/
 Arena_Lab_V2/_old_logs_trash/
+Arena_Lab_V2/data/_backups_v42/
 *.pt
 *.pth
 *.bak

@@ -441,6 +441,45 @@ class MonsterSurvivalTab:
         )
         rows.append((16, "متوسط الانتظار قبل أول تأثير فعلي", f"{avg_wait:.2f} جولة", "0.35 – 0.95 ج", "0.15 – 1.35 ج", st, diag, tg, pts))
 
+        # 17. Kill Causes Breakdown (Attack vs Active Skills vs Counter vs Spells vs DoTs)
+        kc = ex.get("kill_causes") or {}
+        kc_tot = max(1, sum(int(v) for v in kc.values()))
+        k_atk = 100.0 * int(kc.get("attack", 0)) / kc_tot
+        k_act = 100.0 * int(kc.get("active", 0)) / kc_tot
+        k_cnt = 100.0 * int(kc.get("counter", 0)) / kc_tot
+        k_spl = 100.0 * int(kc.get("spell", 0)) / kc_tot
+        k_dot = 100.0 * (int(kc.get("dot", 0)) + int(kc.get("passive", 0))) / kc_tot
+        # Healthy if neither active skills nor spells exceed 40% of all monster kills
+        max_non_atk = max(k_act, k_spl)
+        st, tg, pts = self._grade_range(max_non_atk, 10.0, 34.0, 5.0, 42.0)
+        if k_act > 34.0:
+            diag = f"المهارات النشطة هي القاتل الأول ({k_act:.1f}%) وتتفوق على الهجوم العادي ({k_atk:.1f}%) — هذا يفسر موت الوحوش قبل أول هجمة! (مرتد:{k_cnt:.0f}% | سحر:{k_spl:.0f}%)"
+        else:
+            diag = f"توزيع صحي لأسباب الموت: هجوم {k_atk:.1f}% • مهارات {k_act:.1f}% • مرتد {k_cnt:.1f}% • سحر {k_spl:.1f}% • DoT {k_dot:.1f}%."
+        rows.append((17, "تفكيك سبب موت الوحوش (هجوم/مهارة/سحر)", f"هجوم:{k_atk:.0f}% | مهارة:{k_act:.0f}% | سحر:{k_spl:.0f}%", "مهارة <= 34%", "مهارة <= 42%", st, diag, tg, pts))
+
+        # 18. Evolving Monsters Survival & Progression (S2 -> S3 conversion)
+        evo = ex.get("evo_stats") or {}
+        s2_t = int(evo.get("s2_total", 0))
+        s3_t = int(evo.get("s3_total", 0))
+        evo_m = int(evo.get("matches_with_evo", 0))
+        if s2_t > 0:
+            s3_conv = 100.0 * s3_t / s2_t
+            s2_per_m = s2_t / max(1, evo_m)
+            st, tg, pts = self._grade_range(s3_conv, 28.0, 58.0, 18.0, 70.0)
+            diag = (
+                f"تصاعد ممتاز للمتطورة! {s3_conv:.1f}% من وحوش Stage 2 تصمد وتصل لـ Stage 3 ({s2_per_m:.1f} تطور S2/مباراة)."
+                if tg == "ideal"
+                else (f"وصول سهل لـ Stage 3 ({s3_conv:.1f}% من S2) — المتطورة تصمد بقوة عالية." if s3_conv > 58.0
+                      else f"الوحوش المتطورة تموت قبل Stage 3 (نسبة التحول {s3_conv:.1f}% فقط).")
+            )
+            val_evo = f"S2→S3: {s3_conv:.1f}% ({s2_per_m:.1f}/م)"
+        else:
+            st, tg, pts = "🟡 جيد", "good", 75
+            diag = "لا توجد إحصائيات وحوش متطورة كافية في هذه العينة."
+            val_evo = "--"
+        rows.append((18, "صمود وتصاعد الوحوش المتطورة (S2→S3)", val_evo, "28% – 58%", "18% – 70%", st, diag, tg, pts))
+
         avg_score = int(round(sum(r[8] for r in rows) / len(rows)))
         ideal_cnt = sum(1 for r in rows if r[7] == "ideal")
         good_cnt = sum(1 for r in rows if r[7] == "good")
@@ -449,6 +488,7 @@ class MonsterSurvivalTab:
         self._last_metrics = {
             "has_data": True,
             "score": avg_score,
+            "total_rows": len(rows),
             "ideal_cnt": ideal_cnt,
             "good_cnt": good_cnt,
             "bad_cnt": bad_cnt,
@@ -509,9 +549,10 @@ class MonsterSurvivalTab:
         cv.create_text(x70, 7, text="70%", fill=COL_GOLD, font=(FONT_UI, 7, "bold"))
         cv.create_text(x85, 7, text="85%", fill=COL_GREEN, font=(FONT_UI, 7, "bold"))
 
+        tot_r = int(d.get("total_rows", 18))
         cv.create_text(
             (bar_l + bar_r) / 2, 54,
-            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/16   •   🟡 جيد: {d['good_cnt']}/16   •   🔴 تعديل: {d['bad_cnt']}/16"),
+            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/{tot_r}   •   🟡 جيد: {d['good_cnt']}/{tot_r}   •   🔴 تعديل: {d['bad_cnt']}/{tot_r}"),
             fill=FG_TEXT, font=(FONT_UI, 8, "bold"),
         )
 

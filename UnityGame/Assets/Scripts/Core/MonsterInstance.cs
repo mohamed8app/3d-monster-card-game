@@ -38,8 +38,11 @@ namespace MonsterCardGame.Core
         public int silencedTurns = 0;
         public int rootedTurns = 0;
         public int burnDmg = 0;
+        public int burnTurns = 0;
         public int poisonDmg = 0;
         public int bleedDmg = 0;
+        public int bleedTurns = 0;
+        public int contagionTurns = 0;
         public int weakenedTurns = 0;
         public int weakenedAtkFlat = 0;
         public int ascendTurns = 0;
@@ -55,6 +58,7 @@ namespace MonsterCardGame.Core
 
         // Spell-granted keywords, curses & temporary control state
         public bool statusImmune = false;
+        public bool covStatusImmuneApplied = false;
         public bool stealthGranted = false;
         public bool tauntGranted = false;
         public int bonusReflectFlat = 0;
@@ -116,6 +120,25 @@ namespace MonsterCardGame.Core
         public bool lowHandDouble = false;
         public int copyDiscAtk = 0;
         public int copyDiscDef = 0;
+
+        // V4.3 Single-Effect Spell state
+        public bool elixirRevive = false;
+        public int disarmTurns = 0;
+        public int skillLockedTurns = 0;
+        public int cocoonTurns = 0;
+        public int undyingTurns = 0;
+        public int deathProphecyTurns = 0;
+        public bool spellReflectShield = false;
+        public int vengeanceTurns = 0;
+        public int vengeanceStored = 0;
+        public bool legacyTransfer = false;
+        public bool revengeKill = false;
+        public int fateLinkSlot = -1;
+        public int sharedPainTurns = 0;
+        public int atkHalvedTurns = 0;
+        public int atkOverride1t = -1;
+        public bool spellImmuneGranted = false;
+        public int barrierDmgTakenTotal = 0;
 
         public string GetHiddenStanceBadgeText(bool isOwner)
         {
@@ -363,16 +386,16 @@ namespace MonsterCardGame.Core
                 bool matchesEnvElem = EnvironmentCardData.AreSameElement(activeEnv.element, data.element);
                 if (matchesEnvElem)
                 {
-                    if (EnvironmentCardData.AreSameElement(activeEnv.element, "Fire"))
+                    if (EnvironmentCardData.AreSameElement(activeEnv.element, "Fire") ||
+                        EnvironmentCardData.AreSameElement(activeEnv.element, "Light"))
                     {
-                        // Fire Arena: +3/+6/+10 ATK for Fire monsters ONLY
-                        totalAtk += new[] { 3, 6, 10 }[lvlIdx];
+                        // Fire & Light Arena: +4/+8/+12 ATK for matching monsters ONLY
+                        totalAtk += new[] { 4, 8, 12 }[lvlIdx];
                     }
-                    else if (EnvironmentCardData.AreSameElement(activeEnv.element, "Ice") ||
-                             EnvironmentCardData.AreSameElement(activeEnv.element, "Light"))
+                    else if (EnvironmentCardData.AreSameElement(activeEnv.element, "Ice"))
                     {
-                        // Ice & Light Arena: +2/+4/+6 ATK for matching monsters ONLY
-                        totalAtk += new[] { 2, 4, 6 }[lvlIdx];
+                        // Ice Arena: +3/+6/+10 ATK for Ice monsters ONLY
+                        totalAtk += new[] { 3, 6, 10 }[lvlIdx];
                     }
                 }
             }
@@ -452,6 +475,8 @@ namespace MonsterCardGame.Core
             {
                 totalAtk += V2CardMechanicsEngine.GetUnitAuraAndCovenantAtkDelta(this, owner);
             }
+            if (atkOverride1t >= 0) return Mathf.Max(0, atkOverride1t);
+            if (atkHalvedTurns > 0) totalAtk = Mathf.Max(0, totalAtk / 2);
             return Mathf.Max(0, totalAtk);
         }
 
@@ -464,6 +489,7 @@ namespace MonsterCardGame.Core
         public void TakeDamage(int damage)
         {
             if (damage <= 0) return;
+            if (cocoonTurns > 0) return;
             // V4.2 Mythic Evolution Passive: damage_cap_armor caps maximum single-hit damage!
             if (silencedTurns <= 0 && damageCapArmor > 0 && damage > damageCapArmor)
             {
@@ -471,10 +497,40 @@ namespace MonsterCardGame.Core
             }
             // V2 Constitution Rule #20: Bubble Shield & Digital Armor are eliminated; all protection is explicit +DEF
             bubbleShield = false;
-            currentDef = Mathf.Max(0, currentDef - damage);
+            int preDef = currentDef;
+            if (undyingTurns > 0 && damage >= currentDef)
+            {
+                currentDef = Mathf.Max(1, Mathf.Min(currentDef, 1));
+            }
+            else
+            {
+                currentDef = Mathf.Max(0, currentDef - damage);
+            }
+            int actualDealt = Mathf.Max(0, preDef - currentDef);
+            if (actualDealt > 0 && vengeanceTurns > 0) vengeanceStored += actualDealt;
+            if (actualDealt > 0 && IsBarrier && GameManager.Instance != null &&
+                CommanderSpiritEffects.TryResolveOwner(this, out PlayerState bOwner, out PlayerState bOpp, out _))
+            {
+                V2CardMechanicsEngine.OnBarrierDamaged(bOwner, bOpp, this, actualDealt);
+            }
             Debug.Log($"[{DisplayName}] took {damage} damage. Remaining DEF: {currentDef}");
             if (currentDef > 0)
             {
+                // V4.3 World Covenants: Execution Threshold & Pain to Fury
+                if (damage > 0)
+                {
+                    int exPct = Mathf.Min(50, V2CardMechanicsEngine.GetWorldCovenantSum(c => c.both_execute_below_pct));
+                    if (exPct > 0 && baseDef > 0 && (currentDef * 100) <= (baseDef * exPct))
+                    {
+                        currentDef = 0;
+                        return;
+                    }
+                    int p2aPct = V2CardMechanicsEngine.GetWorldCovenantSum(c => c.both_pain_to_atk_pct);
+                    if (p2aPct > 0 && !IsBarrier && !IsAtkLocked)
+                    {
+                        ApplyPermBuff(Mathf.Max(1, V2CardMechanicsEngine.StrictRoundPct(damage, p2aPct)), 0);
+                    }
+                }
                 if (isEvolving && evoCond == "self_dmg_taken")
                 {
                     V2CardMechanicsEngine.OnUnitSurvivedDamage(this);
@@ -553,11 +609,33 @@ namespace MonsterCardGame.Core
                 guardLinkSlot = -1;
                 if (abilityImmuneTurns > 0) abilityImmuneTurns--;
                 if (vulnerableTurns > 0) vulnerableTurns--;
+                // Protective self-buffs expire at the start of the owner's next turn (after shielding through opp turn).
+                // Enemy debuffs (frozenTurns, silencedTurns, rootedTurns, weakenedTurns, disarmTurns, skillLockedTurns,
+                // sharedPainTurns, atkHalvedTurns, atkOverride1t) tick ONLY at EndTurn (ApplyTurnEndV2Rules)!
+                if (cocoonTurns > 0) cocoonTurns--;
+                if (undyingTurns > 0) undyingTurns--;
+                if (vengeanceTurns > 0)
+                {
+                    vengeanceTurns--;
+                    if (vengeanceStored > 0 && GameManager.Instance != null &&
+                        CommanderSpiritEffects.TryResolveOwner(this, out PlayerState vOwner, out PlayerState vOpp, out _) && vOpp != null)
+                    {
+                        vOpp.TakeLeaderDamage(vengeanceStored);
+                        vengeanceStored = 0;
+                    }
+                }
+                if (deathProphecyTurns > 0)
+                {
+                    deathProphecyTurns--;
+                    if (deathProphecyTurns <= 0)
+                    {
+                        currentDef = 0;
+                    }
+                }
                 doubleStrike = HasPassiveSubstr("Twin Strike") != null || V2CardMechanicsEngine.UnitHasPassiveKind(this, "double_strike");
                 evoEvolvedThisTurn = false;
                 if (isEvolving && evoCond == "turn_summon_burst") evoProgress = 0;
-                if (rootedTurns > 0) rootedTurns--;
-                if (!IsBarrier && currentTurn > summonedTurn && frozenTurns <= 0)
+                if (!IsBarrier && currentTurn > summonedTurn && frozenTurns <= 0 && disarmTurns <= 0 && cocoonTurns <= 0)
                 {
                     canAttack = true;
                 }

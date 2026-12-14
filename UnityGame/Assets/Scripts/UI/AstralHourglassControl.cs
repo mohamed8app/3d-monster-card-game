@@ -96,7 +96,12 @@ namespace MonsterCardGame.UI
             }
 
             // Keyboard Spacebar quick pass when player holds cards intentionally
-            if (playerActionReady && Input.GetKeyDown(KeyCode.Space))
+            // Disabled in Simulator Mode and whenever any UI InputField is focused (prevents Space from advancing turn while typing notes!)
+            bool typingInInput = EventSystem.current != null
+                && EventSystem.current.currentSelectedGameObject != null
+                && EventSystem.current.currentSelectedGameObject.GetComponent<InputField>() != null;
+            bool inSimMode = gm != null && gm.isSimulatorMode;
+            if (playerActionReady && !inSimMode && !typingInInput && Input.GetKeyDown(KeyCode.Space))
             {
                 OnHourglassPressed();
                 return;

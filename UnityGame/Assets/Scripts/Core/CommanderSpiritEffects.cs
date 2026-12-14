@@ -799,19 +799,20 @@ namespace MonsterCardGame.Core
                 int attSid = ResolveSpiritEffectId(attackerOwner.activeLeader);
                 if (attSid == 453 && IsTribe(attackerM, "Demons"))
                 {
-                    defenderM.burnDmg = Mathf.Max(defenderM.burnDmg, 4);
+                    defenderM.burnDmg = 6;
+                    defenderM.burnTurns = Mathf.Max(defenderM.burnTurns, 2);
                 }
                 else if (attSid == 454 && IsTribe(attackerM, "Demons"))
                 {
-                    attackerM.HealDefense(Mathf.Max(2, Mathf.RoundToInt(dmgDealt * 0.35f)));
+                    attackerOwner.HealLeader(dmgDealt, defenderOwner);
                 }
                 else if (attSid == 469 && IsTribe(attackerM, "Insects"))
                 {
-                    defenderM.poisonDmg = Mathf.Max(defenderM.poisonDmg, 4);
+                    defenderM.poisonDmg = 3;
                 }
                 else if (attSid == 470 && IsTribe(attackerM, "Insects"))
                 {
-                    defenderM.poisonDmg += 3;
+                    defenderM.poisonDmg = 3;
                 }
             }
 

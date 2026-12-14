@@ -569,6 +569,7 @@ namespace MonsterCardGame.UI
                 var scaler = canvasObj.AddComponent<CanvasScaler>();
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = new Vector2(1920f, 1080f);
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
                 scaler.matchWidthOrHeight = 0.5f;
 
                 canvasObj.AddComponent<GraphicRaycaster>();
@@ -2285,7 +2286,7 @@ namespace MonsterCardGame.UI
             var hpTxtRt = hpTxtObj.AddComponent<RectTransform>();
             hpTxtRt.anchorMin = Vector2.zero; hpTxtRt.anchorMax = Vector2.one; hpTxtRt.offsetMin = Vector2.zero; hpTxtRt.offsetMax = Vector2.zero;
             var hpTxt = hpTxtObj.AddComponent<Text>();
-            hpTxt.font = GetFont(); hpTxt.fontStyle = FontStyle.Bold; hpTxt.text = "500 / 500 HP";
+            hpTxt.font = GetFont(); hpTxt.fontStyle = FontStyle.Bold; hpTxt.text = "400 / 400 HP";
             hpTxt.fontSize = 14; hpTxt.color = Color.white; hpTxt.alignment = TextAnchor.MiddleCenter;
             hpTxt.resizeTextForBestFit = true; hpTxt.resizeTextMinSize = 11; hpTxt.resizeTextMaxSize = 16;
             hpTxt.raycastTarget = false;

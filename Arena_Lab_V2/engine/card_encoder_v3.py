@@ -97,7 +97,7 @@ GLOBAL_FEAT_DIM_V3 = 80
 PRIVILEGED_FEAT_DIM_V4 = 36  # Training-only Asymmetric Privileged Critic (NEVER seen by Actor or Unity!)
 
 # String enum vocabularies (index 0 = empty/none)
-FX_ENUM: Tuple[str, ...] = ("", "bleed", "burn", "freeze", "poison", "root", "silence", "weaken")
+FX_ENUM: Tuple[str, ...] = ("", "bleed", "burn", "freeze", "poison", "root", "silence", "weaken", "disarm", "none", "spell", "top3_pick2", "top_monster")
 FX_TO_ID: Dict[str, int] = {k: i for i, k in enumerate(FX_ENUM)}
 
 DOT_K_ENUM: Tuple[str, ...] = ("", "burn", "poison")
@@ -226,6 +226,12 @@ PARAM_SPECS: Tuple[Tuple[str, str, float], ...] = (
     ("op_bool_val", "bool", 1.0),
     # V4.2 Hidden Dual-Stance archetype identifier (1..20)
     ("stance_id", "int", 20.0),
+    # V4.3 Single-Effect Spells & 26-Identity Barriers parameter keys (appended at end for zero-drift warm-transfer)
+    ("ignore_imm", "bool", 1.0),
+    ("spawn_tok", "bool", 1.0),
+    ("strongest", "bool", 1.0),
+    ("to_deck", "bool", 1.0),
+    ("weakest", "bool", 1.0),
 )
 
 PARAM_DIM_V3 = len(PARAM_SPECS)

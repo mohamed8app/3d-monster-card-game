@@ -404,6 +404,55 @@ class CardUtilizationTab:
         )
         rows.append((14, "متوسط القيمة المحققة لكل بطاقة ملعوبة", f"{avg_val_card:.1f} نقطة/كارت", "32 – 64 نقطة", "20 – 78 نقطة", st, diag, tg, pts))
 
+        # 15. Evolving Monsters (30) Utilization & Coverage
+        evo_cards = [c for c in self.db.cards.values() if getattr(c, "is_evolving", False) or c.id >= 1471]
+        evo_tot_n = max(1, len(evo_cards))
+        evo_played_cids = 0
+        evo_plays = 0
+        evo_wins = 0
+        for ec in evo_cards:
+            st_e = self.store.card_stats.get(str(ec.id), {})
+            pl_e = int(st_e.get("played", 0))
+            if pl_e > 0:
+                evo_played_cids += 1
+                evo_plays += pl_e
+                evo_wins += int(st_e.get("played_wins", 0))
+        evo_cov_pct = 100.0 * evo_played_cids / evo_tot_n
+        evo_share_pct = (100.0 * evo_plays / max(1, played_tot)) if played_tot > 0 else 0.0
+        evo_wr = (100.0 * evo_wins / evo_plays) if evo_plays > 0 else 0.0
+        st, tg, pts = self._grade_range(evo_cov_pct, 60.0, 100.0, 35.0, 100.0)
+        diag = (
+            f"ممتاز! {evo_played_cids}/{evo_tot_n} وحش متطور قيد الاستخدام الفعلي (حصة {evo_share_pct:.1f}% • فوز {evo_wr:.1f}%)."
+            if tg == "ideal"
+            else f"{evo_played_cids}/{evo_tot_n} فقط من الوحوش المتطورة مستخدمة (حصة {evo_share_pct:.1f}% • فوز {evo_wr:.1f}%)."
+        )
+        rows.append((15, "استخدام وتغطية الوحوش المتطورة (30)", f"{evo_played_cids}/{evo_tot_n} ({evo_share_pct:.1f}%)", "60% فأعلى", "35% – 59%", st, diag, tg, pts))
+
+        # 16. Hidden Stance (A vs B) Usage & Decision Balance
+        dm = getattr(self.store, "deep_mechanics", None) or {}
+        hs_map = dm.get("hidden_stance") or {}
+        hs_a = sum(int(v[0]) for v in hs_map.values() if isinstance(v, (list, tuple)) and len(v) >= 5)
+        hs_b = sum(int(v[1]) for v in hs_map.values() if isinstance(v, (list, tuple)) and len(v) >= 5)
+        hs_sw = sum(int(v[4]) for v in hs_map.values() if isinstance(v, (list, tuple)) and len(v) >= 5)
+        hs_tot = hs_a + hs_b
+        if hs_tot > 0:
+            min_arm_pct = 100.0 * min(hs_a, hs_b) / hs_tot
+            a_pct = 100.0 * hs_a / hs_tot
+            b_pct = 100.0 * hs_b / hs_tot
+            st, tg, pts = self._grade_range(min_arm_pct, 25.0, 50.0, 10.0, 50.0)
+            if min_arm_pct < 10.0:
+                diag = f"إنذار خلل في الخيار السري! A={a_pct:.1f}% مقابل B={b_pct:.1f}% (تبديل: {hs_sw}) — أحد الخيارين ميت تماماً!"
+            elif tg == "ideal":
+                diag = f"حرب نفسية متوازنة! A={a_pct:.1f}% مقابل B={b_pct:.1f}% عبر {len(hs_map)} وحش (تبديل: {hs_sw})."
+            else:
+                diag = f"انحياز متوسط في الخيار السري: A={a_pct:.1f}% مقابل B={b_pct:.1f}% عبر {len(hs_map)} وحش."
+            val_hs = f"A:{a_pct:.0f}% / B:{b_pct:.0f}% ({len(hs_map)} وحش)"
+        else:
+            st, tg, pts = "🟡 جيد", "good", 75
+            diag = "بيانات الخيار السري (A/B) تُسجَّل في الدوريات الجديدة (مثل الدوري الحر الـ 20)."
+            val_hs = "--"
+        rows.append((16, "توازن الخيار السري (Hidden Stance A/B)", val_hs, "أقل خيار >= 25%", "أقل خيار >= 10%", st, diag, tg, pts))
+
         avg_score = int(round(sum(r[8] for r in rows) / len(rows)))
         ideal_cnt = sum(1 for r in rows if r[7] == "ideal")
         good_cnt = sum(1 for r in rows if r[7] == "good")
@@ -412,6 +461,7 @@ class CardUtilizationTab:
         self._last_metrics = {
             "has_data": True,
             "score": avg_score,
+            "total_rows": len(rows),
             "ideal_cnt": ideal_cnt,
             "good_cnt": good_cnt,
             "bad_cnt": bad_cnt,
@@ -476,9 +526,10 @@ class CardUtilizationTab:
         cv.create_text(x70, 7, text="70%", fill=COL_GOLD, font=(FONT_UI, 7, "bold"))
         cv.create_text(x85, 7, text="85%", fill=COL_GREEN, font=(FONT_UI, 7, "bold"))
 
+        tot_r = int(d.get("total_rows", 16))
         cv.create_text(
             (bar_l + bar_r) / 2, 54,
-            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/14   •   🟡 جيد: {d['good_cnt']}/14   •   🔴 تعديل: {d['bad_cnt']}/14"),
+            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/{tot_r}   •   🟡 جيد: {d['good_cnt']}/{tot_r}   •   🔴 تعديل: {d['bad_cnt']}/{tot_r}"),
             fill=FG_TEXT, font=(FONT_UI, 8, "bold"),
         )
 

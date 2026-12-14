@@ -65,9 +65,43 @@ CAT_AR = {
     "Environment": "العناصر",
     "Playstyle": "الأساليب",
     "Free": "الأحرار",
+    "OpenMeta": "الدوري الحر (20)",
     "Anomaly": "صائد الثغرات",
     "Blitz": "الهجوم الخاطف",
 }
+
+TYPE_AR = {
+    "monster": "وحوش",
+    "spell": "سحر",
+    "covenant": "عهود",
+    "environment": "بيئات",
+}
+
+
+def _friendly_model_label(mid: str) -> str:
+    if mid in ROSTER_MAP:
+        return arabic_model_name(mid)
+    if mid.startswith("open_"):
+        suffix = mid.split("_", 1)[1]
+        return f"نموذج حر مفتوح {suffix}"
+    return arabic_model_name(mid)
+
+
+def _resolve_active_specs(roster: Dict[str, Dict[str, Any]]) -> Tuple[List[Tuple[str, str]], bool]:
+    """Returns list of (model_id, category) and is_open_meta flag."""
+    has_r40 = any(
+        int((roster or {}).get(s.model_id, {}).get("matches", 0)) > 0
+        for s in ROSTER_40
+    )
+    if has_r40 or not roster:
+        return ([(s.model_id, s.category) for s in ROSTER_40], False)
+    specs: List[Tuple[str, str]] = []
+    for mid in sorted(roster.keys()):
+        if mid in ROSTER_MAP:
+            specs.append((mid, ROSTER_MAP[mid].category))
+        else:
+            specs.append((mid, "OpenMeta"))
+    return (specs, True)
 
 
 def analyze_global_vs_h2h(
@@ -78,13 +112,16 @@ def analyze_global_vs_h2h(
     """
     Separates Global Win Rate balance (Indicators #5/#6: 45-55% golden vs >60/<40 global outliers)
     from Pairwise Head-to-Head Extremes (Indicator #13: >=65% / >=75% hard counters vs 60/40 fun matchups).
-    Pure data helper used by UI tables/charts and verified by automated unit tests.
+    Supports both the 42-model directed roster (ROSTER_40) and the 20-model Open Meta league (open_01..open_20).
     """
+    active_specs, _is_open = _resolve_active_specs(roster)
+    valid_mids = {mid for mid, _ in active_specs}
+
     pair_list: List[Tuple[str, str, int, int, int, int]] = []
     for rec_h in (head_to_head or {}).values():
         a = str(rec_h.get("a", ""))
         b = str(rec_h.get("b", ""))
-        if not a or not b or a == b or a not in ROSTER_MAP or b not in ROSTER_MAP:
+        if not a or not b or a == b or a not in valid_mids or b not in valid_mids:
             continue
         mh = int(rec_h.get("m", 0))
         if mh <= 0:
@@ -111,8 +148,7 @@ def analyze_global_vs_h2h(
 
     # Precompute global win rate per model
     g_info: Dict[str, Dict[str, Any]] = {}
-    for spec in ROSTER_40:
-        mid = spec.model_id
+    for mid, cat in active_specs:
         r = (roster or {}).get(mid, {})
         m = int(r.get("matches", 0))
         w = int(r.get("wins", 0))
@@ -121,8 +157,8 @@ def analyze_global_vs_h2h(
         wr = (100.0 * (w + 0.5 * d) / m) if m > 0 else 50.0
         g_info[mid] = {
             "model_id": mid,
-            "label": arabic_model_name(mid),
-            "category": spec.category,
+            "label": _friendly_model_label(mid),
+            "category": cat,
             "matches": m,
             "wins": w,
             "wr": wr,
@@ -130,7 +166,7 @@ def analyze_global_vs_h2h(
         }
 
     # Build per-model opponent lists
-    opps_by_model: Dict[str, List[Dict[str, Any]]] = {s.model_id: [] for s in ROSTER_40}
+    opps_by_model: Dict[str, List[Dict[str, Any]]] = {mid: [] for mid, _ in active_specs}
     for a, b, mh, wa, wb, d in valid_pairs:
         wr_a = 100.0 * (wa + 0.5 * d) / mh
         wr_b = 100.0 * (wb + 0.5 * d) / mh
@@ -156,8 +192,7 @@ def analyze_global_vs_h2h(
         })
 
     model_rows: List[Dict[str, Any]] = []
-    for spec in ROSTER_40:
-        mid = spec.model_id
+    for mid, cat in active_specs:
         gi = g_info[mid]
         g_wr = float(gi["wr"])
         m = int(gi["matches"])
@@ -219,8 +254,8 @@ def analyze_global_vs_h2h(
         model_rows.append({
             "model_id": mid,
             "label": gi["label"],
-            "category": spec.category,
-            "cat_ar": CAT_AR.get(spec.category, spec.category),
+            "category": cat,
+            "cat_ar": CAT_AR.get(cat, cat),
             "matches": m,
             "global_wr": g_wr,
             "elo": gi["elo"],
@@ -323,7 +358,7 @@ class ArchetypeBalanceTab:
         self.probe_data: Optional[Dict[str, Any]] = self._load_probe_snapshot()
         self._probe_running = False
 
-        self.source_var = tk.StringVar(value=rtl("سجلات التدريب الكاملة (كل الـ 42 نموذجاً)"))
+        self.source_var = tk.StringVar(value=rtl("سجلات التدريب الكاملة (كل الـ 32 نموذجاً)"))
         self.chart_mode_var = tk.StringVar(value="Tribe")
         self.probe_status_var = tk.StringVar(value="")
         self.h2h_filter_var = tk.StringVar(value="all")
@@ -376,10 +411,10 @@ class ArchetypeBalanceTab:
         self.cv_score.pack(fill="x")
         self.cv_score.bind("<Configure>", lambda _e: self._draw_score_banner())
 
-        # 2. Self-Explanatory 14-Indicator Diagnostic Table
+        # 2. Self-Explanatory 16-Indicator Diagnostic Table
         tbl_panel = self._make_panel(
             self.inner,
-            "بطاقة التقييم التفصيلية لمعيار توازن العشائر والعناصر والنماذج (14 مؤشراً — النتيجة + الجيد + المثالي + التشخيص)",
+            "بطاقة التقييم التفصيلية لمعيار توازن العشائر والعناصر والنماذج (16 مؤشراً — النتيجة + الجيد + المثالي + التشخيص)",
             COL_BLUE,
         )
         tbl_panel.pack(fill="x", pady=(0, 8))
@@ -393,7 +428,7 @@ class ArchetypeBalanceTab:
             ("metric", "المؤشر", 220),
             ("num", "#", 34),
         ]
-        self.bal_tree = ttk.Treeview(tbl_panel, columns=tuple(c for c, _, _ in headers), show="headings", height=14)
+        self.bal_tree = ttk.Treeview(tbl_panel, columns=tuple(c for c, _, _ in headers), show="headings", height=16)
         for c, txt, w in headers:
             self.bal_tree.heading(c, text=rtl(txt))
             self.bal_tree.column(c, width=w, anchor="e" if c in ("metric", "diag") else "center")
@@ -434,7 +469,7 @@ class ArchetypeBalanceTab:
 
         tk.Label(fbar, text=rtl("تصفية الحالة:"), bg=BG_PANEL, fg=FG_TEXT, font=(FONT_UI, 8, "bold")).pack(side="right", padx=(4, 4))
         filter_defs = [
-            ("all", "الكل (42)"),
+            ("all", "الكل (32)"),
             ("deadly_h2h", "تضاد قاتل + متوسط متزن 🟣"),
             ("global_out", "شاذ عالمياً >60/<40 🔴"),
             ("balanced", "متوازن مثالياً 🟢"),
@@ -459,7 +494,7 @@ class ArchetypeBalanceTab:
         self.h2h_cat_cb = ttk.Combobox(
             fbar,
             textvariable=self.h2h_cat_var,
-            values=["All", "Environment", "Tribe", "Playstyle", "Free", "Anomaly", "Blitz"],
+            values=["All", "Environment", "Tribe", "Playstyle", "Free", "OpenMeta", "Anomaly", "Blitz"],
             state="readonly",
             width=13,
             font=(FONT_UI, 8),
@@ -676,7 +711,7 @@ class ArchetypeBalanceTab:
 
     @staticmethod
     def _short_model_label(mid: str) -> str:
-        return arabic_model_name(mid)
+        return _friendly_model_label(mid)
 
     def _active_datasets(self) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, Dict[str, Any]], Dict[str, Dict[str, int]], Dict[str, Any], int]:
         """Reads directly from active training store (local or live remote PC #2)."""
@@ -691,37 +726,40 @@ class ArchetypeBalanceTab:
     def _compute_and_populate(self) -> None:
         self.bal_tree.delete(*self.bal_tree.get_children())
         roster, h2h, cstats, mcs, min_m = self._active_datasets()
+        active_specs, is_open_meta = _resolve_active_specs(roster)
         self._h2h_analysis = analyze_global_vs_h2h(roster, h2h)
         self._model_by_id = {r["model_id"]: r for r in self._h2h_analysis["model_rows"]}
 
         trained: List[Dict[str, Any]] = []
-        by_cat: Dict[str, List[Dict[str, Any]]] = {"Tribe": [], "Environment": [], "Playstyle": [], "Free": [], "Anomaly": [], "Blitz": []}
-        for spec in ROSTER_40:
-            r = roster.get(spec.model_id, {})
+        by_cat: Dict[str, List[Dict[str, Any]]] = {
+            "Tribe": [], "Environment": [], "Playstyle": [], "Free": [], "OpenMeta": [], "Anomaly": [], "Blitz": [],
+        }
+        for mid, cat in active_specs:
+            r = roster.get(mid, {})
             m = int(r.get("matches", 0))
             w = int(r.get("wins", 0))
             d = int(r.get("draws", 0))
             elo = float(r.get("elo", 1000.0))
             if m >= min_m:
                 item = {
-                    "id": spec.model_id,
-                    "label": self._short_model_label(spec.model_id),
-                    "cat": spec.category,
+                    "id": mid,
+                    "label": self._short_model_label(mid),
+                    "cat": cat,
                     "matches": m,
                     "wins": w,
                     "wr": 100.0 * (w + 0.5 * d) / m,
                     "elo": elo,
                 }
                 trained.append(item)
-                by_cat.setdefault(spec.category, []).append(item)
+                by_cat.setdefault(cat, []).append(item)
 
         if len(trained) < 4:
-            self._last_metrics = {"has_data": False, "score": 0, "ideal_cnt": 0, "good_cnt": 0, "bad_cnt": 0}
+            self._last_metrics = {"has_data": False, "score": 0, "ideal_cnt": 0, "good_cnt": 0, "bad_cnt": 0, "total_scored": 16}
             std_balance_indicators = [
                 (1, "فجوة الفوز بين الـ 10 عشائر (أعلى − أدنى)", "12% فأقل", "12% – 20%"),
                 (2, "فجوة الفوز بين الـ 10 عناصر / بيئات", "12% فأقل", "12% – 20%"),
                 (3, "فجوة الفوز بين الـ 10 أساليب لعب", "12% فأقل", "12% – 20%"),
-                (4, "فجوة الفوز بين النماذج الحرة (نموذج حر 1–10)", "12% فأقل", "12% – 18%"),
+                (4, "فجوة الفوز بين النماذج الحرة", "12% فأقل", "12% – 18%"),
                 (5, "نسبة النماذج داخل النطاق الصحي (45%–55%)", "70% فأعلى", "50% – 69%"),
                 (6, "عدد النماذج المتطرفة (>60% خارق أو <40% ميت)", "0 – 2 نموذج", "3 – 6 نماذج"),
                 (7, "الانحراف المعياري لفوز كل النماذج (WR σ)", "5.0% فأقل", "5.0% – 8.0%"),
@@ -732,6 +770,8 @@ class ArchetypeBalanceTab:
                 (12, "توازن الأدوار القتالية الـ 6 (مهاجم/مدافع/حاجز..)", "4.5% فأقل", "4.5% – 8.5%"),
                 (13, "نسبة المواجهات القاتلة أحادية الطرف (>65%)", "15% فأقل", "15% – 30%"),
                 (14, "الاعتماد على بطاقة واحدة خارقة (Carry Lift)", "+7.0% فأقل", "+7% – +12%"),
+                (15, "عدالة دور البداية (اللاعب الأول P1 مقابل الثاني P2)", "48% – 52%", "46% – 54%"),
+                (16, "توازن أنواع البطاقات (وحوش / سحر / عهود / بيئات)", "4.0% فأقل", "4.0% – 8.0%"),
             ]
             for num, m_name, ideal_s, good_s in std_balance_indicators:
                 self.bal_tree.insert(
@@ -759,7 +799,8 @@ class ArchetypeBalanceTab:
         tr_sp, tr_hi, tr_lo, tr_hw, tr_lw = _spread_info(by_cat["Tribe"])
         el_sp, el_hi, el_lo, el_hw, el_lw = _spread_info(by_cat["Environment"])
         ps_sp, ps_hi, ps_lo, ps_hw, ps_lw = _spread_info(by_cat["Playstyle"])
-        fr_sp, fr_hi, fr_lo, fr_hw, fr_lw = _spread_info(by_cat["Free"])
+        free_pool = by_cat["OpenMeta"] if is_open_meta else by_cat["Free"]
+        fr_sp, fr_hi, fr_lo, fr_hw, fr_lw = _spread_info(free_pool)
 
         n_tr = len(trained)
         wrs_all = [x["wr"] for x in trained]
@@ -784,17 +825,24 @@ class ArchetypeBalanceTab:
                 cat_avgs[ck] = sum(x["wr"] for x in arr) / len(arr)
         cat_spread = (max(cat_avgs.values()) - min(cat_avgs.values())) if len(cat_avgs) >= 2 else 0.0
 
-        # Catalog-level Tribe / Element / Role Win-Rate balance from card_stats
+        # Catalog-level Tribe / Element / Role / Card-Type Win-Rate balance from card_stats
         tr_c_p, tr_c_w = [0] * 10, [0.0] * 10
         el_c_p, el_c_w = [0] * 10, [0.0] * 10
         rl_c_p, rl_c_w = [0] * 6, [0.0] * 6
+        tp_c_p: Dict[str, int] = {"monster": 0, "spell": 0, "covenant": 0, "environment": 0}
+        tp_c_w: Dict[str, float] = {"monster": 0.0, "spell": 0.0, "covenant": 0.0, "environment": 0.0}
         for cid_s, st in cstats.items():
             pl = int(st.get("played", 0))
             if pl <= 0:
                 continue
             pw = float(st.get("played_wins", 0)) + 0.5 * float(st.get("played_draws", 0))
             c = self.db.cards.get(int(cid_s))
-            if not c or c.type != "monster":
+            if not c:
+                continue
+            if c.type in tp_c_p:
+                tp_c_p[c.type] += pl
+                tp_c_w[c.type] += pw
+            if c.type != "monster":
                 continue
             if 0 <= c.tribe < 10:
                 tr_c_p[c.tribe] += pl
@@ -806,13 +854,15 @@ class ArchetypeBalanceTab:
                 rl_c_p[c.role] += pl
                 rl_c_w[c.role] += pw
 
-        tr_c_wrs = [(100.0 * tr_c_w[i] / tr_c_p[i], TRIBE_AR.get(TRIBES[i], TRIBES[i])) for i in range(10) if tr_c_p[i] >= 20]
-        el_c_wrs = [(100.0 * el_c_w[i] / el_c_p[i], ELEM_AR.get(ELEMENTS[i], ELEMENTS[i])) for i in range(10) if el_c_p[i] >= 20]
+        tr_c_wrs = [(100.0 * tr_c_w[i] / tr_c_p[i], TRIBE_AR.get(TRIBES[i], TRIBES[i]), tr_c_p[i]) for i in range(10) if tr_c_p[i] >= 20]
+        el_c_wrs = [(100.0 * el_c_w[i] / el_c_p[i], ELEM_AR.get(ELEMENTS[i], ELEMENTS[i]), el_c_p[i]) for i in range(10) if el_c_p[i] >= 20]
         rl_c_wrs = [(100.0 * rl_c_w[i] / rl_c_p[i], ROLE_AR.get(ROLES[i], ROLES[i]), rl_c_p[i]) for i in range(6) if rl_c_p[i] >= 20]
+        tp_c_wrs = [(100.0 * tp_c_w[k] / tp_c_p[k], TYPE_AR.get(k, k), tp_c_p[k]) for k in ("monster", "spell", "covenant", "environment") if tp_c_p[k] >= 20]
 
         cat_tr_sp = (max(x[0] for x in tr_c_wrs) - min(x[0] for x in tr_c_wrs)) if len(tr_c_wrs) >= 2 else 0.0
         cat_el_sp = (max(x[0] for x in el_c_wrs) - min(x[0] for x in el_c_wrs)) if len(el_c_wrs) >= 2 else 0.0
         cat_rl_sp = (max(x[0] for x in rl_c_wrs) - min(x[0] for x in rl_c_wrs)) if len(rl_c_wrs) >= 2 else 0.0
+        cat_tp_sp = (max(x[0] for x in tp_c_wrs) - min(x[0] for x in tp_c_wrs)) if len(tp_c_wrs) >= 2 else 0.0
 
         # Hard-counter matchups (>65% one-sided) using adaptive H2H analysis (prefers >=20 games)
         h2h_valid = int(self._h2h_analysis.get("valid_pairs_count", 0))
@@ -824,16 +874,17 @@ class ArchetypeBalanceTab:
             worst_h2h = f"{top_pr['hi_label']} ضد {top_pr['lo_label']} ({top_pr['hi_wr']:.0f}%)"
         hard_cnt_pct = (100.0 * h2h_hard / h2h_valid) if h2h_valid > 0 else 0.0
 
-        # Single-card carry dependency lift from model_card_stats
+        # Single-card carry dependency lift from model_card_stats (noise-filtered by proportional min plays)
         lifts: List[Tuple[float, str, str]] = []
         for item in trained:
             mc = mcs.get(item["id"], {})
             if not mc:
                 continue
+            min_card_plays = max(30, min(150, int(item["matches"] * 0.03)))
             best_lift = 0.0
             best_cid = 0
             for cid_s, arr in mc.items():
-                if len(arr) >= 4 and int(arr[2]) >= 30:
+                if len(arr) >= 4 and int(arr[2]) >= min_card_plays:
                     c_wr = 100.0 * int(arr[3]) / int(arr[2])
                     lift = c_wr - item["wr"]
                     if lift > best_lift:
@@ -845,27 +896,48 @@ class ArchetypeBalanceTab:
         avg_carry_lift = (sum(x[0] for x in lifts) / len(lifts)) if lifts else 0.0
         top_carry = max(lifts, key=lambda x: x[0]) if lifts else (0.0, "--", "--")
 
-        rows: List[Tuple[int, str, str, str, str, str, str, str, int]] = []
+        # First-Player (P1) vs Second-Player (P2) Fairness from store.excitement
+        ex = getattr(self.store, "excitement", {}) or {}
+        p1_games = int(ex.get("p1_games", 0))
+        p1_wins = int(ex.get("p1_wins", 0))
+        p1_pct = (100.0 * p1_wins / p1_games) if p1_games >= 20 else 50.0
+        p1_dev = abs(p1_pct - 50.0)
+
+        rows: List[Tuple[int, str, str, str, str, str, str, str, Optional[int]]] = []
 
         # 1. Tribes Spread
-        st, tg, pts = self._grade_range(tr_sp, 0.0, 12.0, 0.0, 20.0)
-        diag = f"أقوى عشيرة: {tr_hi} ({tr_hw:.1f}%) | أضعف عشيرة: {tr_lo} ({tr_lw:.1f}%)."
-        rows.append((1, "فجوة الفوز بين الـ 10 عشائر (أعلى − أدنى)", f"{tr_sp:.1f}%", "12% فأقل", "12% – 20%", st, diag, tg, pts))
+        if is_open_meta:
+            rows.append((1, "فجوة الفوز بين الـ 10 عشائر (أعلى − أدنى)", "موجّه 42", "12% فأقل", "12% – 20%", "ℹ️ دوري 42", "خاص بنماذج العشائر الـ 10 في دوري 42 — راجع صف #10 لبطاقات العشائر في الدوري الحر.", "nodata", None))
+        else:
+            st, tg, pts = self._grade_range(tr_sp, 0.0, 12.0, 0.0, 20.0)
+            diag = f"أقوى عشيرة: {tr_hi} ({tr_hw:.1f}%) | أضعف عشيرة: {tr_lo} ({tr_lw:.1f}%)."
+            rows.append((1, "فجوة الفوز بين الـ 10 عشائر (أعلى − أدنى)", f"{tr_sp:.1f}%", "12% فأقل", "12% – 20%", st, diag, tg, pts))
 
         # 2. Elements Spread
-        st, tg, pts = self._grade_range(el_sp, 0.0, 12.0, 0.0, 20.0)
-        diag = f"أقوى عنصر: {el_hi} ({el_hw:.1f}%) | أضعف عنصر: {el_lo} ({el_lw:.1f}%)."
-        rows.append((2, "فجوة الفوز بين الـ 10 عناصر / بيئات", f"{el_sp:.1f}%", "12% فأقل", "12% – 20%", st, diag, tg, pts))
+        if is_open_meta:
+            rows.append((2, "فجوة الفوز بين الـ 10 عناصر / بيئات", "موجّه 42", "12% فأقل", "12% – 20%", "ℹ️ دوري 42", "خاص بنماذج العناصر الـ 10 في دوري 42 — راجع صف #11 لبطاقات العناصر في الدوري الحر.", "nodata", None))
+        else:
+            st, tg, pts = self._grade_range(el_sp, 0.0, 12.0, 0.0, 20.0)
+            diag = f"أقوى عنصر: {el_hi} ({el_hw:.1f}%) | أضعف عنصر: {el_lo} ({el_lw:.1f}%)."
+            rows.append((2, "فجوة الفوز بين الـ 10 عناصر / بيئات", f"{el_sp:.1f}%", "12% فأقل", "12% – 20%", st, diag, tg, pts))
 
         # 3. Playstyles Spread
-        st, tg, pts = self._grade_range(ps_sp, 0.0, 12.0, 0.0, 20.0)
-        diag = f"أقوى أسلوب: {ps_hi} ({ps_hw:.1f}%) | أضعف أسلوب: {ps_lo} ({ps_lw:.1f}%)."
-        rows.append((3, "فجوة الفوز بين الـ 10 أساليب لعب", f"{ps_sp:.1f}%", "12% فأقل", "12% – 20%", st, diag, tg, pts))
+        if is_open_meta:
+            rows.append((3, "فجوة الفوز بين الـ 10 أساليب لعب", "موجّه 42", "12% فأقل", "12% – 20%", "ℹ️ دوري 42", "خاص بنماذج الأساليب الـ 10 في دوري 42 — الدوري الحر يسمح بأي أسلوب.", "nodata", None))
+        else:
+            st, tg, pts = self._grade_range(ps_sp, 0.0, 12.0, 0.0, 20.0)
+            diag = f"أقوى أسلوب: {ps_hi} ({ps_hw:.1f}%) | أضعف أسلوب: {ps_lo} ({ps_lw:.1f}%)."
+            rows.append((3, "فجوة الفوز بين الـ 10 أساليب لعب", f"{ps_sp:.1f}%", "12% فأقل", "12% – 20%", st, diag, tg, pts))
 
-        # 4. Free-10 Meta Spread
+        # 4. Free Meta Spread (Free-10 or Open Meta 20)
         st, tg, pts = self._grade_range(fr_sp, 0.0, 12.0, 0.0, 18.0)
-        diag = f"النماذج الحرة المنفصلة (حر 1–10): أعلى {fr_hi} ({fr_hw:.1f}%) وأدنى {fr_lo} ({fr_lw:.1f}%)."
-        rows.append((4, "فجوة الفوز بين النماذج الحرة (نموذج حر 1–10)", f"{fr_sp:.1f}%", "12% فأقل", "12% – 18%", st, diag, tg, pts))
+        if is_open_meta:
+            diag = f"الدوري الحر المفتوح ({len(free_pool)} نموذجاً): أعلى {fr_hi} ({fr_hw:.1f}%) وأدنى {fr_lo} ({fr_lw:.1f}%)."
+            m4_lbl = f"فجوة الفوز بين النماذج الحرة المفتوحة ({len(free_pool)} نموذجاً)"
+        else:
+            diag = f"النماذج الحرة المنفصلة (حر 1–10): أعلى {fr_hi} ({fr_hw:.1f}%) وأدنى {fr_lo} ({fr_lw:.1f}%)."
+            m4_lbl = "فجوة الفوز بين النماذج الحرة (نموذج حر 1–10)"
+        rows.append((4, m4_lbl, f"{fr_sp:.1f}%", "12% فأقل", "12% – 18%", st, diag, tg, pts))
 
         # 5. Healthy Band (45%-55%) %
         st, tg, pts = self._grade_range(healthy_pct, 70.0, 100.0, 50.0, 100.0)
@@ -897,12 +969,15 @@ class ArchetypeBalanceTab:
         rows.append((8, "مدى الفارق التنافسي في تصنيف ELO", f"{elo_spread:.0f} نقطة", "220 فأقل", "220 – 380", st, diag, tg, pts))
 
         # 9. Macro Category Balance (Tribe vs Element vs Playstyle vs Free)
-        st, tg, pts = self._grade_range(cat_spread, 0.0, 5.0, 0.0, 9.0)
-        c_hi = max(cat_avgs.items(), key=lambda x: x[1]) if cat_avgs else ("--", 50.0)
-        c_lo = min(cat_avgs.items(), key=lambda x: x[1]) if cat_avgs else ("--", 50.0)
-        cat_tr_ar = {"Tribe": "العشائر", "Environment": "العناصر", "Playstyle": "الأساليب", "Free": "الميتا الحرة"}
-        diag = f"متوسط المجموعات: الأعلى {cat_tr_ar.get(c_hi[0], c_hi[0])} ({c_hi[1]:.1f}%) والأدنى {cat_tr_ar.get(c_lo[0], c_lo[0])} ({c_lo[1]:.1f}%)."
-        rows.append((9, "توازن الفئات الأربع (عشائر/عناصر/أساليب/حر)", f"فرق {cat_spread:.1f}%", "5.0% فأقل", "5.0% – 9.0%", st, diag, tg, pts))
+        if is_open_meta:
+            rows.append((9, "توازن الفئات الأربع (عشائر/عناصر/أساليب/حر)", "موجّه 42", "5.0% فأقل", "5.0% – 9.0%", "ℹ️ دوري 42", "خاص بمقارنة الفئات الأربع في دوري 42 نموذجاً.", "nodata", None))
+        else:
+            st, tg, pts = self._grade_range(cat_spread, 0.0, 5.0, 0.0, 9.0)
+            c_hi = max(cat_avgs.items(), key=lambda x: x[1]) if cat_avgs else ("--", 50.0)
+            c_lo = min(cat_avgs.items(), key=lambda x: x[1]) if cat_avgs else ("--", 50.0)
+            cat_tr_ar = {"Tribe": "العشائر", "Environment": "العناصر", "Playstyle": "الأساليب", "Free": "الميتا الحرة"}
+            diag = f"متوسط المجموعات: الأعلى {cat_tr_ar.get(c_hi[0], c_hi[0])} ({c_hi[1]:.1f}%) والأدنى {cat_tr_ar.get(c_lo[0], c_lo[0])} ({c_lo[1]:.1f}%)."
+            rows.append((9, "توازن الفئات الأربع (عشائر/عناصر/أساليب/حر)", f"فرق {cat_spread:.1f}%", "5.0% فأقل", "5.0% – 9.0%", st, diag, tg, pts))
 
         # 10. Catalog Tribe Cards WR Spread
         st, tg, pts = self._grade_range(cat_tr_sp, 0.0, 4.0, 0.0, 7.5)
@@ -950,10 +1025,34 @@ class ArchetypeBalanceTab:
         )
         rows.append((14, "الاعتماد على بطاقة واحدة خارقة (Carry Lift)", f"+{avg_carry_lift:.1f}%", "+7.0% فأقل", "+7% – +12%", st, diag, tg, pts))
 
-        avg_score = int(round(sum(r[8] for r in rows) / len(rows)))
-        ideal_cnt = sum(1 for r in rows if r[7] == "ideal")
-        good_cnt = sum(1 for r in rows if r[7] == "good")
-        bad_cnt = sum(1 for r in rows if r[7] == "bad")
+        # 15. First-Player (P1) vs Second-Player (P2) Fairness
+        if p1_games >= 20:
+            st, tg, pts = self._grade_range(p1_dev, 0.0, 2.0, 0.0, 4.0)
+            p2_pct = 100.0 - p1_pct
+            diag = (
+                f"عدالة ممتازة لدور البداية! اللاعب الأول {p1_pct:.1f}% مقابل الثاني {p2_pct:.1f}%." if tg == "ideal"
+                else f"أفضلية واضحة للّاعب الأول ({p1_pct:.1f}% مقابل {p2_pct:.1f}% للثاني عبر {p1_games:,}م) — راجع تعويض اللاعب الثاني (بطاقة/مانا إضافية)!"
+            )
+            rows.append((15, "عدالة دور البداية (اللاعب الأول P1 مقابل الثاني P2)", f"P1: {p1_pct:.1f}%", "48% – 52%", "46% – 54%", st, diag, tg, pts))
+        else:
+            rows.append((15, "عدالة دور البداية (اللاعب الأول P1 مقابل الثاني P2)", "--", "48% – 52%", "46% – 54%", "بانتظار بيانات", "لا توجد بيانات كافية لقياس أفضلية اللاعب الأول.", "nodata", None))
+
+        # 16. Card-Type Balance (Monster / Spell / Covenant / Environment)
+        if len(tp_c_wrs) >= 2:
+            st, tg, pts = self._grade_range(cat_tp_sp, 0.0, 4.0, 0.0, 8.0)
+            tp_hi = max(tp_c_wrs, key=lambda x: x[0])
+            tp_lo = min(tp_c_wrs, key=lambda x: x[0])
+            tp_summary = " | ".join(f"{lbl}:{wr:.1f}%" for wr, lbl, _ in sorted(tp_c_wrs, key=lambda x: x[0], reverse=True))
+            diag = f"الأنواع الأربعة: الأعلى {tp_hi[1]} ({tp_hi[0]:.1f}%) والأدنى {tp_lo[1]} ({tp_lo[0]:.1f}%) — [{tp_summary}]."
+            rows.append((16, "توازن أنواع البطاقات (وحوش / سحر / عهود / بيئات)", f"فرق {cat_tp_sp:.1f}%", "4.0% فأقل", "4.0% – 8.0%", st, diag, tg, pts))
+        else:
+            rows.append((16, "توازن أنواع البطاقات (وحوش / سحر / عهود / بيئات)", "--", "4.0% فأقل", "4.0% – 8.0%", "بانتظار بيانات", "لا توجد بيانات أنواع بطاقات كافية بعد.", "nodata", None))
+
+        scored_rows = [r for r in rows if r[8] is not None]
+        avg_score = int(round(sum(int(r[8]) for r in scored_rows) / len(scored_rows))) if scored_rows else 0
+        ideal_cnt = sum(1 for r in scored_rows if r[7] == "ideal")
+        good_cnt = sum(1 for r in scored_rows if r[7] == "good")
+        bad_cnt = sum(1 for r in scored_rows if r[7] == "bad")
 
         sorted_all = sorted(trained, key=lambda x: x["wr"], reverse=True)
         role_items = [
@@ -961,15 +1060,36 @@ class ArchetypeBalanceTab:
             for (r_wr, r_lbl, r_cnt) in sorted(rl_c_wrs, key=lambda x: x[0], reverse=True)
         ]
 
+        if is_open_meta:
+            by_cat["Free"] = list(by_cat["OpenMeta"])
+            by_cat["Tribe"] = [
+                {"label": t_lbl, "wr": t_wr, "matches": t_cnt, "elo": 0.0}
+                for (t_wr, t_lbl, t_cnt) in sorted(tr_c_wrs, key=lambda x: x[0], reverse=True)
+            ]
+            by_cat["Environment"] = [
+                {"label": e_lbl, "wr": e_wr, "matches": e_cnt, "elo": 0.0}
+                for (e_wr, e_lbl, e_cnt) in sorted(el_c_wrs, key=lambda x: x[0], reverse=True)
+            ]
+            if tp_c_wrs:
+                cat_avgs = {
+                    "Environment": next((w for w, l, _ in tp_c_wrs if l == "بيئات"), 50.0),
+                    "Tribe": next((w for w, l, _ in tp_c_wrs if l == "وحوش"), 50.0),
+                    "Playstyle": next((w for w, l, _ in tp_c_wrs if l == "سحر"), 50.0),
+                    "Free": next((w for w, l, _ in tp_c_wrs if l == "عهود"), 50.0),
+                }
+
         by_cat["Special"] = sorted(by_cat.get("Anomaly", []) + by_cat.get("Blitz", []), key=lambda x: x["wr"], reverse=True)
 
         self._last_metrics = {
             "has_data": True,
+            "is_open_meta": is_open_meta,
             "score": avg_score,
             "ideal_cnt": ideal_cnt,
             "good_cnt": good_cnt,
             "bad_cnt": bad_cnt,
+            "total_scored": len(scored_rows),
             "n_models": n_tr,
+            "n_roster": len(active_specs),
             "tot_matches": sum(x["matches"] for x in trained) // 2,
             "by_cat": {k: sorted(v, key=lambda x: x["wr"], reverse=True) for k, v in by_cat.items()},
             "roles": role_items,
@@ -1261,9 +1381,11 @@ class ArchetypeBalanceTab:
 
         cv.create_text(w - 12, 18, text=rtl(f"التقييم العام لمعيار توازن العشائر والعناصر والنماذج:  {sc} / 100%"), anchor="e", fill=FG_TEXT, font=(FONT_UI, 14, "bold"))
         cv.create_text(w - 12, 44, text=rtl(badge), anchor="e", fill=col, font=(FONT_UI, 10, "bold"))
+        n_ros = int(d.get("n_roster", 42))
+        tot_sc = int(d.get("total_scored", 16))
         cv.create_text(
             w - 12, 66,
-            text=rtl(f"المعيار: 🟢 >=85% مثالي | 🟡 70–84% جيد | 🔴 <70% خطر  •  (النماذج المقاسة: {d['n_models']} / 42 • إجمالي المباريات: {d['tot_matches']:,})"),
+            text=rtl(f"المعيار: 🟢 >=85% مثالي | 🟡 70–84% جيد | 🔴 <70% خطر  •  (النماذج المقاسة: {d['n_models']} / {n_ros} • إجمالي المباريات: {d['tot_matches']:,})"),
             anchor="e", fill=FG_MUTED, font=(FONT_UI, 8),
         )
 
@@ -1282,7 +1404,7 @@ class ArchetypeBalanceTab:
 
         cv.create_text(
             (bar_l + bar_r) / 2, 54,
-            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/14   •   🟡 جيد: {d['good_cnt']}/14   •   🔴 تعديل: {d['bad_cnt']}/14"),
+            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/{tot_sc}   •   🟡 جيد: {d['good_cnt']}/{tot_sc}   •   🔴 تعديل: {d['bad_cnt']}/{tot_sc}"),
             fill=FG_TEXT, font=(FONT_UI, 8, "bold"),
         )
 
@@ -1376,14 +1498,22 @@ class ArchetypeBalanceTab:
             cv.create_text(8, y, text=f"{wr:.1f}%", anchor="w", fill=col, font=(FONT_UI, 8, "bold"))
 
         cv.create_line(10, 158, w - 10, 158, fill=BG_BORDER)
-        cv.create_text(w - 10, 171, text=rtl("متوسط فوز المجموعات الأربع الكبرى (الهدف 50%):"), anchor="e", fill=FG_TEXT, font=(FONT_UI, 8, "bold"))
-
-        cat_defs = [
-            ("Environment", "العناصر (10)", COL_CYAN),
-            ("Tribe", "العشائر (10)", COL_GOLD),
-            ("Playstyle", "الأساليب (10)", COL_PURPLE),
-            ("Free", "الميتا الحرة (10)", COL_BLUE),
-        ]
+        if d.get("is_open_meta"):
+            cv.create_text(w - 10, 171, text=rtl("متوسط فوز أنواع البطاقات الأربع في الدوري الحر (الهدف 50%):"), anchor="e", fill=FG_TEXT, font=(FONT_UI, 8, "bold"))
+            cat_defs = [
+                ("Tribe", "وحوش", COL_GOLD),
+                ("Playstyle", "سحر", COL_PURPLE),
+                ("Free", "عهود", COL_BLUE),
+                ("Environment", "بيئات", COL_CYAN),
+            ]
+        else:
+            cv.create_text(w - 10, 171, text=rtl("متوسط فوز المجموعات الأربع الكبرى (الهدف 50%):"), anchor="e", fill=FG_TEXT, font=(FONT_UI, 8, "bold"))
+            cat_defs = [
+                ("Environment", "العناصر (10)", COL_CYAN),
+                ("Tribe", "العشائر (10)", COL_GOLD),
+                ("Playstyle", "الأساليب (10)", COL_PURPLE),
+                ("Free", "الميتا الحرة (10)", COL_BLUE),
+            ]
         bar_r = w - 110
         bar_l = 64
         bar_w = max(80, bar_r - bar_l)

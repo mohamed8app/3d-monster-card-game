@@ -1,12 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-Defines the 42 Independent AI Models for Arena_Lab_V2:
-  - 10 Playstyle Models (full 1,470 card pool + behavioral style rewards)
+Defines the 32 Specialist AI Models for Arena_Lab_V2 (10 Free models moved to dedicated Open Meta 20 League):
+  - 10 Playstyle Models (full 1,500 card pool + behavioral style rewards)
   - 10 Environment Models (own Element monsters + own Environment + all Spells/Covenants/Leaders)
   - 10 Tribe Models (own Tribe monsters + all 200 Neutral Barriers + own Tribe Leaders + all Spells/Covenants/Envs)
-  - 10 Free Models (full 1,470 pool minus cards claimed in the latest decks of the other 9 Free models)
-  - #41 Anomaly / Glitch Hunter (open 1,470 pool + exploit-burst & comeback reward)
-  - #42 Blitz (open 1,470 pool + win-only fastest-turn speed reward)
+  - #31 Anomaly / Glitch Hunter (open 1,500 pool + exploit-burst & comeback reward)
+  - #32 Blitz (open 1,500 pool + win-only fastest-turn speed reward)
 """
 
 from __future__ import annotations
@@ -95,19 +94,9 @@ def build_roster_40() -> List[ModelSpec]:
             )
         )
 
-    # 4. 10 Free Models (Mutually Disjoint Latest Decks)
-    for idx, cname in enumerate(FREE_CODENAMES):
-        roster.append(
-            ModelSpec(
-                model_id=f"free_{idx + 1:02d}",
-                display_name=f"[Free] Free_{idx + 1:02d} ({cname})",
-                category="Free",
-                sub_index=idx,
-                short_desc="Open 1,470 pool — strictly banned from picking cards in other 9 Free decks.",
-            )
-        )
+    # 4. (10 Free Models moved to dedicated Open Meta 20 League — removed from Archetype 32 Roster!)
 
-    # 5. Model #41: The Anomaly / Exploit Hunter
+    # 5. Model #31: The Anomaly / Exploit Hunter
     roster.append(
         ModelSpec(
             model_id="anomaly_glitch",
@@ -118,18 +107,18 @@ def build_roster_40() -> List[ModelSpec]:
         )
     )
 
-    # 6. Model #42: Blitz (Hyper-Aggro Speed Win)
+    # 6. Model #32: Blitz (Hyper-Aggro Speed Win)
     roster.append(
         ModelSpec(
             model_id="blitz_42",
             display_name="[Blitz] Blitz_42 (Fastest Turn Win)",
             category="Blitz",
             sub_index=0,
-            short_desc="Hyper-Aggro Speed Runner — Open 1,470 pool; rewarded strictly on WIN by fewest turns taken (<=6 turns = max bonus, 0 on loss).",
+            short_desc="Hyper-Aggro Speed Runner — Open 1,500 pool; rewarded strictly on WIN by fewest turns taken (<=6 turns = max bonus, 0 on loss).",
         )
     )
 
-    assert len(roster) == 42
+    assert len(roster) == 32
     return roster
 
 

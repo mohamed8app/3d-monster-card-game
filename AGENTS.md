@@ -1,9 +1,7 @@
 # Guidelines & Rules for "Deck Game" Project
 
-## 1. Official Language Rule (MANDATORY & ABSOLUTE) ⚠️
-* **Primary Language:** ENGLISH ONLY. All user interfaces (UI), button labels, HUD elements, alerts, error messages, card names, descriptions, stats, modals, and notifications across the entire project (Unity Game, Python Tools, Scripts, and Windows Executable) must be in **English**.
-* **No Arabic in Game UI:** Completely eliminate Arabic text from all game screens, buttons, logs, menus, and game assets. The game is an international AAA card game designed in English.
-* **Deck & Opponent Naming:** Use clear English names (e.g., "Gora (Aggressive Combat AI)", "Navi (Tactical Control AI)", "Gora Core Settled Deck", "Fire Aggro Deck", "Water Control Deck", "Balanced Draft Deck", "Custom Deck").
+## 1. Official Language Rule (MULTI-LANGUAGE: ENGLISH DEFAULT + ARABIC TOGGLE)
+* **Default Language:** **English** is the primary default language of the game across all platforms (`DeckOfVeils.exe` / `DeckOfVeils.apk`), with **full Arabic (`العربية`) localization** selectable from `SETTINGS -> LANGUAGE` via `LocalizationManager` (locked to `NotoNaskhArabic-Bold.ttf` @ `105%` with responsive BestFit + built-in Arabic RTL Shaper + `Resources/Data/cards_ar.json` for all 1,500 cards).
 * **Code & Commits:** All code, logs, comments, and identifiers must be written in English.
 
 ## 2. Architecture & Systems

@@ -398,13 +398,15 @@ class GamePaceTab:
         )
         rows.append((11, "متوسط الأفعال في الدور الواحد", f"{avg_acts:.2f} فعل/دور", "2.5 – 5.2", "1.8 – 6.8", st, diag, tg, pts))
 
-        # 12. Avg Gap Between Impact Events
-        st, tg, pts = self._grade_range(avg_gap, 0.8, 1.5, 0.5, 2.2)
-        diag = (
-            "إيقاع أحداث ناري! كل جولة تقريباً فيها حدث مؤثر (قتل أو ضرر كبير أو تقلب)." if tg == "ideal"
-            else "توجد فجوات هدوء طويلة نسبياً بين الأحداث المؤثرة."
-        )
-        rows.append((12, "متوسط الفجوة بين حدثين مؤثرين", f"{avg_gap:.2f} جولة", "0.8 – 1.5 جولة", "0.5 – 2.2 جولة", st, diag, tg, pts))
+        # 12. Avg Gap Between Impact Events (Lower = faster/more exciting action!)
+        st, tg, pts = self._grade_range(avg_gap, 0.4, 1.5, 0.2, 2.2)
+        if avg_gap < 0.8:
+            diag = f"إيقاع أحداث ناري وممتاز! حدث مؤثر كل {avg_gap:.2f} جولة (أكشن متواصل بلا ملل)."
+        elif tg == "ideal":
+            diag = "إيقاع أحداث ناري! كل جولة تقريباً فيها حدث مؤثر (قتل أو ضرر كبير أو تقلب)."
+        else:
+            diag = "توجد فجوات هدوء طويلة نسبياً بين الأحداث المؤثرة."
+        rows.append((12, "متوسط الفجوة بين حدثين مؤثرين", f"{avg_gap:.2f} جولة", "0.4 – 1.5 جولة", "0.2 – 2.2 جولة", st, diag, tg, pts))
 
         # 13. Reaching Turn 40+ Sudden Death %
         st, tg, pts = self._grade_range(sd40_pct, 0.0, 1.0, 0.0, 3.5)
@@ -424,6 +426,45 @@ class GamePaceTab:
         )
         rows.append((14, "جولة بداية التفوق الحاسم (+60 HP)", f"ج{dec_turn:.1f} ({dec_ratio_pct:.0f}%)", "55% – 82%", "42% – 92%", st, diag, tg, pts))
 
+        # 15. Root Cause of Zero-Card Turns (Empty Hand vs Mana/Target Lock)
+        tc_all = ex.get("turn_curve") or {}
+        tc_turns = sum(int((v or {}).get("turns", 0)) for v in tc_all.values() if isinstance(v, dict))
+        tc_empty = sum(int((v or {}).get("hempty", 0)) for v in tc_all.values() if isinstance(v, dict))
+        empty_pct = (100.0 * tc_empty / tc_turns) if tc_turns > 0 else 0.0
+        mana_lock_pct = max(0.0, zero_card_pct - empty_pct)
+        st, tg, pts = self._grade_range(empty_pct, 0.0, 10.0, 0.0, 18.0)
+        if empty_pct >= mana_lock_pct:
+            diag = f"السبب الرئيسي لعدم لعب كارت هو فراغ اليد ({empty_pct:.1f}%) مقابل نقص مانا/هدف ({mana_lock_pct:.1f}%) — دعم السحر بسحب كروت سيعالجه مباشرةً."
+        else:
+            diag = f"السبب الرئيسي هو نقص المانا/الهدف ({mana_lock_pct:.1f}%) بينما فراغ اليد ({empty_pct:.1f}%) فقط."
+        rows.append((15, "تفكيك تعطّل اليد (فراغ يد vs مانا)", f"يد:{empty_pct:.1f}% | مانا:{mana_lock_pct:.1f}%", "يد <= 10%", "يد <= 18%", st, diag, tg, pts))
+
+        # 16. Archetype Pace Diversity (Fastest Aggro vs Slowest Control models)
+        active_turns = sorted(
+            [
+                (float(rec.get("avg_turns", 0.0)), str(rec.get("display_name") or mid))
+                for mid, rec in (self.store.roster or {}).items()
+                if int(rec.get("matches", 0)) >= 20 and float(rec.get("avg_turns", 0.0)) > 0
+            ]
+        )
+        if len(active_turns) >= 6:
+            fast_avg = sum(x[0] for x in active_turns[:3]) / 3.0
+            slow_avg = sum(x[0] for x in active_turns[-3:]) / 3.0
+            spread = slow_avg - fast_avg
+            st, tg, pts = self._grade_range(spread, 3.0, 10.0, 1.8, 14.0)
+            diag = (
+                f"تنوع إيقاع ممتاز! أسرع 3 ديكات ({fast_avg:.1f}ج) مقابل أبطأ 3 ديكات ({slow_avg:.1f}ج) — فارق {spread:.1f} جولة."
+                if tg == "ideal"
+                else (f"تنوع إيقاع مقبول (فارق {spread:.1f} جولة بين الأسرع {fast_avg:.1f}ج والأبطأ {slow_avg:.1f}ج)." if tg == "good"
+                      else f"كل الديكات تلعب بنفس السرعة تقريباً (فارق {spread:.1f} جولة فقط) — أسلوب الأجرو السريع غير ظاهر!")
+            )
+            val_s = f"{fast_avg:.1f}ج ↔ {slow_avg:.1f}ج (Δ{spread:.1f})"
+        else:
+            st, tg, pts = "🟡 جيد", "good", 75
+            diag = "بانتظار اكتمال 20+ مباراة لكل نموذج لقياس الفارق بين أسرع وأبطأ ديك."
+            val_s = "--"
+        rows.append((16, "تنوع سرعة الديكات (Aggro ↔ Control)", val_s, "فارق 3–10 ج", "فارق 1.8–14 ج", st, diag, tg, pts))
+
         # Compute Overall Pace Score (0 - 100%)
         avg_score = int(round(sum(r[8] for r in rows) / len(rows)))
         ideal_cnt = sum(1 for r in rows if r[7] == "ideal")
@@ -433,6 +474,7 @@ class GamePaceTab:
         self._last_metrics = {
             "has_data": True,
             "score": avg_score,
+            "total_rows": len(rows),
             "ideal_cnt": ideal_cnt,
             "good_cnt": good_cnt,
             "bad_cnt": bad_cnt,
@@ -503,9 +545,10 @@ class GamePaceTab:
         cv.create_text(x70, 7, text="70%", fill=COL_GOLD, font=(FONT_UI, 7, "bold"))
         cv.create_text(x85, 7, text="85%", fill=COL_GREEN, font=(FONT_UI, 7, "bold"))
 
+        tot_r = int(d.get("total_rows", 16))
         cv.create_text(
             (bar_l + bar_r) / 2, 54,
-            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/14   •   🟡 جيد: {d['good_cnt']}/14   •   🔴 تعديل: {d['bad_cnt']}/14"),
+            text=rtl(f"🟢 مثالي: {d['ideal_cnt']}/{tot_r}   •   🟡 جيد: {d['good_cnt']}/{tot_r}   •   🔴 تعديل: {d['bad_cnt']}/{tot_r}"),
             fill=FG_TEXT, font=(FONT_UI, 8, "bold"),
         )
 

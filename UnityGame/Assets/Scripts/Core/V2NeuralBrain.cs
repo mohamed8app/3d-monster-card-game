@@ -780,7 +780,8 @@ namespace MonsterCardGame.Core
                     if (!V2CardMechanicsEngine.CanPlayerSummonMonster(p, c, out _)) continue;
                     for (int sl = 0; sl < 6; sl++)
                     {
-                        if (p.slots != null && sl < p.slots.Length && p.slots[sl] != null && !p.slots[sl].IsOccupied)
+                        if (p.slots != null && sl < p.slots.Length && p.slots[sl] != null && !p.slots[sl].IsOccupied &&
+                            V2CardMechanicsEngine.CanPlayerSummonMonsterInSlot(p, c, sl, out _))
                             mask[baseAct + sl] = true;
                     }
                 }
@@ -839,7 +840,8 @@ namespace MonsterCardGame.Core
                 }
                 else if (c.cardType == CardType.Covenant)
                 {
-                    if (!p.covenantDestroyed && (p.activeCovenant == null || p.activeCovenant.id != c.id))
+                    // V4.3 Option A — Sacred Irreversible Oath: Altar locks once active until shattered!
+                    if (!p.covenantDestroyed && p.activeCovenant == null)
                     {
                         var cops = V2CardMechanicsEngine.GetCovenantOps(c);
                         if (cops == null || cops.self_hp_init_loss <= 0 || p.currentHp > cops.self_hp_init_loss)

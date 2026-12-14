@@ -103,10 +103,18 @@ namespace MonsterCardGame.UI
         private Text issueHeaderText;
         private Text issueDescPreviewText;
         private InputField issueNoteInput;
+        private Text issueArabicPreviewText;
         private CardData issueTargetCard = null;
         private bool issueAutoAdvanceOnSave = true;
         private readonly HashSet<string> selectedIssueTags = new HashSet<string>();
         private readonly Dictionary<string, Image> tagBtnImages = new Dictionary<string, Image>();
+
+        // Full Dual-Side Sandbox Control Modal UI (Ally & Enemy)
+        private GameObject sandboxCtrlModalRoot;
+        private bool sandboxCtrlTargetAlly = false; // Default ENEMY for quick enemy control
+        private Image sandboxSideAllyImg;
+        private Image sandboxSideEnemyImg;
+        private Text sandboxLiveStatsText;
 
         public enum SpawnPickerCategory
         {
@@ -151,12 +159,32 @@ namespace MonsterCardGame.UI
             ResolveAuditPaths();
             try
             {
-                dynamicUiFont = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial", "Tahoma" }, 15);
+                dynamicUiFont = Resources.Load<Font>("Fonts/ArabicFont");
+                if (dynamicUiFont == null)
+                    dynamicUiFont = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial", "Tahoma" }, 15);
             }
             catch
             {
                 dynamicUiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             }
+        }
+
+        private static bool ContainsArabic(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return false;
+            for (int i = 0; i < s.Length; i++)
+            {
+                char ch = s[i];
+                if ((ch >= 0x0600 && ch <= 0x06FF) || (ch >= 0x0750 && ch <= 0x077F) || (ch >= 0xFE70 && ch <= 0xFEFF))
+                    return true;
+            }
+            return false;
+        }
+
+        private static string ShapeIfArabic(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            return ContainsArabic(s) ? LocalizationManager.ShapeArabicMultiline(s) : s;
         }
 
         private void OnDestroy()
@@ -784,6 +812,7 @@ namespace MonsterCardGame.UI
             }
 
             RefreshIssueTagButtonColors();
+            UpdateIssueArabicPreview(issueNoteInput != null ? issueNoteInput.text : "");
             if (issueModalRoot != null)
             {
                 issueModalRoot.SetActive(true);
@@ -792,6 +821,24 @@ namespace MonsterCardGame.UI
             if (issueNoteInput != null)
             {
                 issueNoteInput.ActivateInputField();
+            }
+        }
+
+        private void UpdateIssueArabicPreview(string raw)
+        {
+            if (issueArabicPreviewText == null) return;
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                issueArabicPreviewText.alignment = TextAnchor.MiddleCenter;
+                issueArabicPreviewText.text = LocalizationManager.ShapeArabicMultiline("معاينة الملاحظة العربية المتصلة ستظهر هنا أثناء الكتابة...");
+                issueArabicPreviewText.color = new Color(0.55f, 0.65f, 0.78f, 0.85f);
+            }
+            else
+            {
+                bool ar = ContainsArabic(raw);
+                issueArabicPreviewText.alignment = ar ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
+                issueArabicPreviewText.text = ar ? LocalizationManager.ShapeArabicMultiline(raw) : raw;
+                issueArabicPreviewText.color = new Color(0.95f, 0.98f, 0.78f, 1f);
             }
         }
 
@@ -1138,17 +1185,23 @@ namespace MonsterCardGame.UI
                 new Vector2(186f, 58f), new Vector2(266f, 28f));
             progressText.fontStyle = FontStyle.Bold;
 
-            jumpIdInput = CreateInputField(topBarPanel.transform, "JumpIdInput", "#ID", new Vector2(394f, 58f), new Vector2(72f, 28f), 12, false);
+            jumpIdInput = CreateInputField(topBarPanel.transform, "JumpIdInput", "#ID", new Vector2(368f, 58f), new Vector2(64f, 28f), 12, false);
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnJumpGo", "GO",
                 new Color(0.18f, 0.36f, 0.56f, 0.98f), Color.white,
-                new Vector2(456f, 58f), new Vector2(42f, 28f), 11,
+                new Vector2(422f, 58f), new Vector2(38f, 28f), 11,
                 JumpToCardIdFromInput);
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnSandboxControl", "CONTROL",
+                new Color(0.10f, 0.48f, 0.56f, 0.98f), Color.white,
+                new Vector2(486f, 58f), new Vector2(82f, 28f), 11,
+                OpenSandboxControlModal);
 
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnExitSimulator", "EXIT SIM",
                 new Color(0.46f, 0.14f, 0.18f, 0.98f), Color.white,
-                new Vector2(584f, 58f), new Vector2(104f, 28f), 11,
+                new Vector2(586f, 58f), new Vector2(100f, 28f), 11,
                 () =>
                 {
                     GameManager.Instance?.ExitSimulatorMode();
@@ -1248,26 +1301,7 @@ namespace MonsterCardGame.UI
                 () =>
                 {
                     if (activeFocusCard == null) return;
-                    if (activeFocusCard.cardType == CardType.Monster)
-                    {
-                        GameManager.Instance?.SimulatorSpawnMonster(false, activeFocusCard);
-                    }
-                    else if (activeFocusCard.cardType == CardType.Leader)
-                    {
-                        GameManager.Instance?.SimulatorEquipLeader(false, activeFocusCard);
-                    }
-                    else if (activeFocusCard.cardType == CardType.Covenant)
-                    {
-                        GameManager.Instance?.SimulatorEquipCovenant(false, activeFocusCard);
-                    }
-                    else if (activeFocusCard.cardType == CardType.Environment)
-                    {
-                        GameManager.Instance?.SimulatorSetEnvironment(activeFocusCard, spawnEnvLevel);
-                    }
-                    else
-                    {
-                        BattleUIManager.Instance?.LogCombatMessage("⚠️ [SIM] Current card is a Spell — use SETUP BOARD to equip Enemy units/Env/Leaders.");
-                    }
+                    GameManager.Instance?.SimulatorCastCardAsEnemy(activeFocusCard);
                 });
 
             GameBootstrapper.CreateBeveledButton(
@@ -1295,7 +1329,7 @@ namespace MonsterCardGame.UI
                 () => GameManager.Instance?.SimulatorClearBoard());
 
             var enemyAtkBtn = GameBootstrapper.CreateBeveledButton(
-                topBarPanel.transform, "BtnToggleEnemyAtk", "ENEMY ATK: OFF",
+                topBarPanel.transform, "BtnToggleEnemyAtk", "ENEMY: PASS",
                 new Color(0.22f, 0.26f, 0.34f, 0.98f), Color.white,
                 new Vector2(312f, -54f), new Vector2(122f, 34f), 10,
                 () =>
@@ -1303,7 +1337,8 @@ namespace MonsterCardGame.UI
                     var gm = GameManager.Instance;
                     if (gm != null)
                     {
-                        gm.simulatorEnemyAttacks = !gm.simulatorEnemyAttacks;
+                        gm.simulatorEnemyMode = (gm.simulatorEnemyMode + 1) % 3;
+                        gm.simulatorEnemyAttacks = (gm.simulatorEnemyMode == 1);
                         RefreshTopBarUI();
                     }
                 });
@@ -1324,6 +1359,7 @@ namespace MonsterCardGame.UI
             BuildIssueReportModal(root);
             BuildSpawnPickerModal(root);
             BuildDebuffModal(root);
+            BuildSandboxControlModal(root);
         }
 
         private void BuildIssueReportModal(Transform root)
@@ -1337,7 +1373,7 @@ namespace MonsterCardGame.UI
                 issueModalRoot.transform, "IssueModalCard",
                 new Color(0.06f, 0.08f, 0.14f, 0.99f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(820f, 560f));
+                Vector2.zero, new Vector2(820f, 620f));
             var outl = card.AddComponent<Outline>();
             outl.effectColor = new Color(0.92f, 0.28f, 0.30f, 0.95f);
             outl.effectDistance = new Vector2(2f, 2f);
@@ -1345,25 +1381,25 @@ namespace MonsterCardGame.UI
             issueHeaderText = GameBootstrapper.CreateText(
                 card.transform, "IssueModalHeader", "REPORT CARD ISSUE", 17,
                 new Color(1f, 0.84f, 0.62f), TextAnchor.MiddleCenter,
-                new Vector2(0f, 242f), new Vector2(780f, 36f));
+                new Vector2(0f, 272f), new Vector2(780f, 36f));
             issueHeaderText.fontStyle = FontStyle.Bold;
 
             var descBox = GameBootstrapper.CreatePanel(
                 card.transform, "IssueDescBox",
                 new Color(0.04f, 0.05f, 0.09f, 0.96f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 152f), new Vector2(760f, 118f));
+                new Vector2(0f, 184f), new Vector2(760f, 112f));
             issueDescPreviewText = GameBootstrapper.CreateText(
                 descBox.transform, "IssueDescPreview", "", 13,
                 new Color(0.86f, 0.92f, 0.98f), TextAnchor.UpperLeft,
-                Vector2.zero, new Vector2(736f, 102f));
+                Vector2.zero, new Vector2(736f, 98f));
             issueDescPreviewText.horizontalOverflow = HorizontalWrapMode.Wrap;
             issueDescPreviewText.verticalOverflow = VerticalWrapMode.Truncate;
 
             var tagLbl = GameBootstrapper.CreateText(
                 card.transform, "QuickTagsLabel", "SELECT ISSUE TYPE TAGS (OPTIONAL):", 11,
                 new Color(0.70f, 0.84f, 0.96f), TextAnchor.MiddleLeft,
-                new Vector2(-200f, 72f), new Vector2(360f, 22f));
+                new Vector2(-200f, 108f), new Vector2(360f, 22f));
             tagLbl.fontStyle = FontStyle.Bold;
 
             // 7 Quick-Tag Toggle Buttons across 2 crisp rows
@@ -1373,11 +1409,11 @@ namespace MonsterCardGame.UI
                 int row = i / 4;
                 int col = i % 4;
                 float x = -282f + col * 188f;
-                float y = 38f - row * 38f;
+                float y = 74f - row * 36f;
                 var b = GameBootstrapper.CreateBeveledButton(
                     card.transform, $"TagBtn_{i}", tag,
                     new Color(0.14f, 0.18f, 0.28f, 0.98f), Color.white,
-                    new Vector2(x, y), new Vector2(178f, 30f), 11,
+                    new Vector2(x, y), new Vector2(178f, 28f), 11,
                     () =>
                     {
                         if (selectedIssueTags.Contains(tag)) selectedIssueTags.Remove(tag);
@@ -1388,32 +1424,49 @@ namespace MonsterCardGame.UI
             }
 
             var noteLbl = GameBootstrapper.CreateText(
-                card.transform, "NoteInputLabel", "DESCRIBE THE ISSUE (ENGLISH OR ARABIC — SAVED TO Card_QA_Issues_Report.md):", 11,
+                card.transform, "NoteInputLabel", "DESCRIBE THE ISSUE (ENGLISH OR ARABIC — LIVE CONNECTED ARABIC PREVIEW BELOW):", 11,
                 new Color(0.95f, 0.88f, 0.65f), TextAnchor.MiddleLeft,
-                new Vector2(-30f, -44f), new Vector2(700f, 22f));
+                new Vector2(-20f, -4f), new Vector2(720f, 22f));
             noteLbl.fontStyle = FontStyle.Bold;
 
             issueNoteInput = CreateInputField(
                 card.transform, "IssueNoteInput",
                 "Write what did not match or what failed on the battlefield...",
-                new Vector2(0f, -130f), new Vector2(760f, 136f), 14, true);
+                new Vector2(0f, -66f), new Vector2(760f, 92f), 14, true);
+            issueNoteInput.onValueChanged.AddListener(UpdateIssueArabicPreview);
+
+            // Live Connected Arabic RTL Preview Box (eliminates fragmented Arabic while keeping clean UTF-8 input!)
+            var arPrevBox = GameBootstrapper.CreatePanel(
+                card.transform, "IssueArabicPreviewBox",
+                new Color(0.05f, 0.08f, 0.12f, 0.98f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -166f), new Vector2(760f, 88f));
+            var arPrevOut = arPrevBox.AddComponent<Outline>();
+            arPrevOut.effectColor = new Color(0.28f, 0.66f, 0.52f, 0.85f);
+            issueArabicPreviewText = GameBootstrapper.CreateText(
+                arPrevBox.transform, "IssueArabicPreviewTxt", "", 15,
+                new Color(0.95f, 0.98f, 0.78f), TextAnchor.UpperRight,
+                Vector2.zero, new Vector2(736f, 76f));
+            if (dynamicUiFont != null) issueArabicPreviewText.font = dynamicUiFont;
+            issueArabicPreviewText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            issueArabicPreviewText.verticalOverflow = VerticalWrapMode.Truncate;
 
             GameBootstrapper.CreateBeveledButton(
                 card.transform, "BtnSaveIssueNext", "SAVE ISSUE & NEXT",
                 new Color(0.72f, 0.16f, 0.18f, 0.98f), Color.white,
-                new Vector2(-210f, -234f), new Vector2(230f, 44f), 13,
+                new Vector2(-210f, -264f), new Vector2(230f, 44f), 13,
                 () => CommitIssueReport(advanceAfter: true));
 
             GameBootstrapper.CreateBeveledButton(
                 card.transform, "BtnSaveIssueOnly", "SAVE ONLY",
                 new Color(0.26f, 0.34f, 0.50f, 0.98f), Color.white,
-                new Vector2(20f, -234f), new Vector2(160f, 44f), 13,
+                new Vector2(20f, -264f), new Vector2(160f, 44f), 13,
                 () => CommitIssueReport(advanceAfter: false));
 
             GameBootstrapper.CreateBeveledButton(
                 card.transform, "BtnCancelIssue", "CANCEL",
                 new Color(0.20f, 0.22f, 0.28f, 0.98f), new Color(0.88f, 0.90f, 0.95f),
-                new Vector2(210f, -234f), new Vector2(150f, 44f), 13,
+                new Vector2(210f, -264f), new Vector2(150f, 44f), 13,
                 () =>
                 {
                     issueTargetCard = null;
@@ -1785,7 +1838,10 @@ namespace MonsterCardGame.UI
                         {
                             string brief = string.IsNullOrEmpty(rec.note) ? string.Join(", ", rec.tags) : rec.note;
                             if (brief.Length > 34) brief = brief.Substring(0, 34) + "...";
-                            currentCardStatusText.text = $"STATUS: ISSUE ({brief})";
+                            if (dynamicUiFont != null) currentCardStatusText.font = dynamicUiFont;
+                            currentCardStatusText.text = ContainsArabic(brief)
+                                ? $"ISSUE: {LocalizationManager.ShapeArabicMultiline(brief)}"
+                                : $"STATUS: ISSUE ({brief})";
                             currentCardStatusText.color = new Color(1f, 0.42f, 0.42f);
                         }
                     }
@@ -1804,8 +1860,10 @@ namespace MonsterCardGame.UI
 
             if (enemyAtkToggleText != null && GameManager.Instance != null)
             {
-                enemyAtkToggleText.text = GameManager.Instance.simulatorEnemyAttacks ? "ENEMY ATK: ON" : "ENEMY ATK: OFF";
+                int em = GameManager.Instance.simulatorEnemyMode;
+                enemyAtkToggleText.text = em == 2 ? "ENEMY: FULL AI" : (em == 1 || GameManager.Instance.simulatorEnemyAttacks ? "ENEMY: ATTACK" : "ENEMY: PASS");
             }
+            RefreshSandboxControlStats();
         }
 
         private void UpdateFilterButtonHighlights()
@@ -1971,6 +2029,167 @@ namespace MonsterCardGame.UI
                 () => debuffModalRoot.SetActive(false));
 
             debuffModalRoot.SetActive(false);
+        }
+
+        private void BuildSandboxControlModal(Transform root)
+        {
+            sandboxCtrlModalRoot = GameBootstrapper.CreatePanel(
+                root, "SimulatorSandboxControlBackdrop",
+                new Color(0f, 0f, 0f, 0.72f),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+
+            var card = GameBootstrapper.CreateOrnatePanel(
+                sandboxCtrlModalRoot.transform, "SandboxControlCard",
+                new Color(0.06f, 0.08f, 0.14f, 0.99f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(820f, 520f));
+            var outl = card.AddComponent<Outline>();
+            outl.effectColor = new Color(0.18f, 0.76f, 0.86f, 0.95f);
+            outl.effectDistance = new Vector2(2f, 2f);
+
+            var hdr = GameBootstrapper.CreateText(
+                card.transform, "SandboxHdr", "FULL SANDBOX CONTROL — PLAYER (ALLY) & OPPONENT (ENEMY)", 16,
+                new Color(0.95f, 0.88f, 0.62f), TextAnchor.MiddleCenter,
+                new Vector2(0f, 228f), new Vector2(780f, 30f));
+            hdr.fontStyle = FontStyle.Bold;
+
+            sandboxLiveStatsText = GameBootstrapper.CreateText(
+                card.transform, "SandboxStats", "ALLY: 400 HP | 20 Mana    •    ENEMY: 400 HP | 20 Mana    •    Round 1", 12,
+                new Color(0.75f, 0.92f, 0.98f), TextAnchor.MiddleCenter,
+                new Vector2(0f, 194f), new Vector2(780f, 24f));
+            sandboxLiveStatsText.fontStyle = FontStyle.Bold;
+
+            // Side Selector Row (y = 152)
+            var bAlly = GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnCtrlSideAlly", "TARGET: ALLY (YOU)",
+                new Color(0.14f, 0.56f, 0.30f, 1f), Color.white,
+                new Vector2(-180f, 152f), new Vector2(320f, 36f), 12,
+                () => { sandboxCtrlTargetAlly = true; RefreshSandboxControlStats(); });
+            sandboxSideAllyImg = bAlly.GetComponent<Image>();
+
+            var bEnemy = GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnCtrlSideEnemy", "TARGET: ENEMY (OPPONENT)",
+                new Color(0.68f, 0.18f, 0.20f, 1f), Color.white,
+                new Vector2(180f, 152f), new Vector2(320f, 36f), 12,
+                () => { sandboxCtrlTargetAlly = false; RefreshSandboxControlStats(); });
+            sandboxSideEnemyImg = bEnemy.GetComponent<Image>();
+
+            // Row 1: HP Controls (y = 98)
+            var hpBtns = new (string lbl, int hpDelta, int setHp, Color col, float x)[]
+            {
+                ("-50 HP", -50, -1, new Color(0.56f, 0.16f, 0.18f, 1f), -285f),
+                ("+50 HP", 50, -1, new Color(0.14f, 0.48f, 0.26f, 1f), -95f),
+                ("SET 10 HP (LETHAL TEST)", 0, 10, new Color(0.62f, 0.28f, 0.10f, 1f), 95f),
+                ("FULL 400 HP", 0, 400, new Color(0.12f, 0.44f, 0.44f, 1f), 285f),
+            };
+            foreach (var hb in hpBtns)
+            {
+                var c = hb;
+                GameBootstrapper.CreateBeveledButton(
+                    card.transform, $"BtnHp_{c.lbl}", c.lbl, c.col, Color.white,
+                    new Vector2(c.x, 98f), new Vector2(176f, 36f), 11,
+                    () => { GameManager.Instance?.SimulatorModifyResources(sandboxCtrlTargetAlly, hpDelta: c.hpDelta, setHp: c.setHp); RefreshSandboxControlStats(); });
+            }
+
+            // Row 2: Mana, Aether & Shield Controls (y = 44)
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnManaPlus5", "+5 MANA", new Color(0.16f, 0.34f, 0.62f, 1f), Color.white,
+                new Vector2(-310f, 44f), new Vector2(114f, 36f), 11,
+                () => { GameManager.Instance?.SimulatorModifyResources(sandboxCtrlTargetAlly, manaDelta: 5); RefreshSandboxControlStats(); });
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnManaZero", "0 MANA", new Color(0.34f, 0.20f, 0.26f, 1f), Color.white,
+                new Vector2(-186f, 44f), new Vector2(114f, 36f), 11,
+                () => { GameManager.Instance?.SimulatorModifyResources(sandboxCtrlTargetAlly, setMana: 0); RefreshSandboxControlStats(); });
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnManaFull", "20 MANA", new Color(0.12f, 0.42f, 0.68f, 1f), Color.white,
+                new Vector2(-62f, 44f), new Vector2(114f, 36f), 11,
+                () => { GameManager.Instance?.SimulatorModifyResources(sandboxCtrlTargetAlly, setMana: 20); RefreshSandboxControlStats(); });
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnAetherPlus", "+10 AETHER", new Color(0.42f, 0.22f, 0.60f, 1f), Color.white,
+                new Vector2(62f, 44f), new Vector2(114f, 36f), 11,
+                () => { GameManager.Instance?.SimulatorModifyResources(sandboxCtrlTargetAlly, aetherDelta: 10); RefreshSandboxControlStats(); });
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnShieldPlus", "+30 SHIELD", new Color(0.22f, 0.44f, 0.56f, 1f), Color.white,
+                new Vector2(186f, 44f), new Vector2(114f, 36f), 11,
+                () => { GameManager.Instance?.SimulatorModifyResources(sandboxCtrlTargetAlly, shieldDelta: 30); RefreshSandboxControlStats(); });
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnShieldClr", "0 SHIELD", new Color(0.32f, 0.24f, 0.24f, 1f), Color.white,
+                new Vector2(310f, 44f), new Vector2(114f, 36f), 11,
+                () => { GameManager.Instance?.SimulatorModifyResources(sandboxCtrlTargetAlly, clearShield: true); RefreshSandboxControlStats(); });
+
+            // Row 3: Hand & Card Deployment Controls (y = -18)
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnCurToHand", "CUR -> SIDE HAND", new Color(0.24f, 0.36f, 0.56f, 1f), Color.white,
+                new Vector2(-285f, -18f), new Vector2(176f, 38f), 11,
+                () => { if (activeFocusCard != null) GameManager.Instance?.SimulatorAddCardToHand(sandboxCtrlTargetAlly, activeFocusCard); RefreshSandboxControlStats(); });
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnCastCurEnemy", "CAST CUR AS ENEMY", new Color(0.56f, 0.18f, 0.46f, 1f), Color.white,
+                new Vector2(-95f, -18f), new Vector2(176f, 38f), 11,
+                () => { if (activeFocusCard != null) GameManager.Instance?.SimulatorCastCardAsEnemy(activeFocusCard); RefreshSandboxControlStats(); });
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnDrawSide", "DRAW +1 CARD", new Color(0.16f, 0.44f, 0.36f, 1f), Color.white,
+                new Vector2(95f, -18f), new Vector2(176f, 38f), 11,
+                () => { GameManager.Instance?.SimulatorDrawCard(sandboxCtrlTargetAlly); RefreshSandboxControlStats(); });
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnClearHandSide", "CLEAR SIDE HAND", new Color(0.40f, 0.18f, 0.20f, 1f), Color.white,
+                new Vector2(285f, -18f), new Vector2(176f, 38f), 11,
+                () => { GameManager.Instance?.SimulatorClearHand(sandboxCtrlTargetAlly); RefreshSandboxControlStats(); });
+
+            // Row 4: Board & Live Combat Trigger Controls (y = -82)
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnClearSideBoard", "CLEAR SIDE BOARD", new Color(0.46f, 0.16f, 0.18f, 1f), Color.white,
+                new Vector2(-285f, -82f), new Vector2(176f, 40f), 11,
+                () => { GameManager.Instance?.SimulatorClearSideBoard(sandboxCtrlTargetAlly); RefreshSandboxControlStats(); });
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnRefreshSide", "REFRESH ATK & SKILLS", new Color(0.12f, 0.48f, 0.42f, 1f), Color.white,
+                new Vector2(-95f, -82f), new Vector2(176f, 40f), 11,
+                () => { GameManager.Instance?.SimulatorRefreshSideReadiness(sandboxCtrlTargetAlly); RefreshSandboxControlStats(); });
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnEnemyAtkNow", "ENEMY ATTACK NOW!", new Color(0.76f, 0.20f, 0.14f, 1f), Color.white,
+                new Vector2(95f, -82f), new Vector2(176f, 40f), 11,
+                () => { sandboxCtrlModalRoot.SetActive(false); GameManager.Instance?.SimulatorForceEnemyCombatNow(); });
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnEnemySkillsNow", "ENEMY USE SKILLS", new Color(0.54f, 0.24f, 0.64f, 1f), Color.white,
+                new Vector2(285f, -82f), new Vector2(176f, 40f), 11,
+                () => { GameManager.Instance?.SimulatorTriggerEnemyActives(); RefreshSandboxControlStats(); });
+
+            // Row 5: Turn Reset + Close (y = -172)
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnResetTurn1", "RESET ROUND -> 1", new Color(0.24f, 0.34f, 0.50f, 1f), Color.white,
+                new Vector2(-140f, -172f), new Vector2(210f, 42f), 12,
+                () => { GameManager.Instance?.SimulatorResetTurnCounter(); RefreshSandboxControlStats(); });
+            GameBootstrapper.CreateBeveledButton(
+                card.transform, "BtnSandboxCtrlClose", "CLOSE", new Color(0.36f, 0.16f, 0.18f, 1f), Color.white,
+                new Vector2(140f, -172f), new Vector2(180f, 42f), 12,
+                () => sandboxCtrlModalRoot.SetActive(false));
+
+            sandboxCtrlModalRoot.SetActive(false);
+        }
+
+        private void OpenSandboxControlModal()
+        {
+            if (sandboxCtrlModalRoot == null) return;
+            RefreshSandboxControlStats();
+            sandboxCtrlModalRoot.SetActive(true);
+            sandboxCtrlModalRoot.transform.SetAsLastSibling();
+        }
+
+        private void RefreshSandboxControlStats()
+        {
+            if (sandboxSideAllyImg != null)
+                sandboxSideAllyImg.color = sandboxCtrlTargetAlly ? new Color(0.14f, 0.62f, 0.32f, 1f) : new Color(0.14f, 0.20f, 0.28f, 0.95f);
+            if (sandboxSideEnemyImg != null)
+                sandboxSideEnemyImg.color = !sandboxCtrlTargetAlly ? new Color(0.72f, 0.18f, 0.20f, 1f) : new Color(0.14f, 0.20f, 0.28f, 0.95f);
+
+            var gm = GameManager.Instance;
+            if (sandboxLiveStatsText != null && gm != null && gm.humanPlayer != null && gm.aiPlayer != null)
+            {
+                int rnd = Mathf.Max(1, (gm.currentTurn + 1) / 2);
+                sandboxLiveStatsText.text =
+                    $"ALLY: {gm.humanPlayer.currentHp} HP | {gm.humanPlayer.currentMana}M | {gm.humanPlayer.shield}Sh | Hand:{gm.humanPlayer.hand.Count}" +
+                    $"   •   ENEMY: {gm.aiPlayer.currentHp} HP | {gm.aiPlayer.currentMana}M | {gm.aiPlayer.shield}Sh | Hand:{gm.aiPlayer.hand.Count}" +
+                    $"   •   Round {rnd}";
+            }
         }
 
         private void OpenDebuffModal()

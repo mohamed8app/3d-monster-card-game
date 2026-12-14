@@ -471,12 +471,12 @@ class CandidateAnalyticsTab:
             t_info = gen_tags.get(str(g_num)) if isinstance(gen_tags, dict) else None
             if isinstance(t_info, dict) and t_info.get("label_ar"):
                 st_lbl = str(t_info["label_ar"])
-            elif gr.get("is_partial") or (0 < m_eval < 42):
-                st_lbl = f"⚠️ جزئي ({m_eval}/42)"
-            elif m_eval >= 42 and c_eval < 420:
-                st_lbl = "🧪 اختبار خفيف (42/42)"
+            elif gr.get("is_partial") or (0 < m_eval < 32):
+                st_lbl = f"⚠️ جزئي ({m_eval}/32)"
+            elif m_eval >= 32 and c_eval < 320:
+                st_lbl = f"🧪 اختبار خفيف ({m_eval}/{m_eval})"
             else:
-                st_lbl = "✓ جيل كامل (42/42)"
+                st_lbl = f"✓ جيل كامل ({m_eval}/{m_eval})"
             self.gen_tree.insert(
                 "", "end",
                 values=(

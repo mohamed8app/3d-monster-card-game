@@ -148,6 +148,8 @@ namespace MonsterCardGame.Core
         [NonSerialized] public bool isSimulatorMode = false;
         [NonSerialized] public bool isCoachReplayMode = false;
         [NonSerialized] public bool simulatorEnemyAttacks = false;
+        /// <summary>0 = PASS, 1 = ATTACK ONLY, 2 = FULL AI TURN</summary>
+        [NonSerialized] public int simulatorEnemyMode = 0;
         public int currentTurn = 1;
         public bool isPlayerTurn = true;
         public GamePhase currentPhase = GamePhase.StartingCoinToss;
@@ -1589,13 +1591,25 @@ namespace MonsterCardGame.Core
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayTurnStart(false);
                 if (isSimulatorMode)
                 {
-                    if (BattleUIManager.Instance != null)
+                    if (simulatorEnemyMode == 2 && aiOpponent != null)
                     {
-                        BattleUIManager.Instance.ShowBanner(
-                            simulatorEnemyAttacks ? "🧪 SIMULATOR: ENEMY COMBAT PASS..." : "🧪 SIMULATOR: PASSING ENEMY TURN...",
-                            new Color(0.95f, 0.72f, 0.25f));
+                        if (BattleUIManager.Instance != null)
+                        {
+                            BattleUIManager.Instance.ShowBanner("🧪 SIMULATOR: ENEMY FULL AI TURN...", new Color(1f, 0.42f, 0.32f));
+                        }
+                        aiOpponent.PlayTurn(currentTurn, activeEnvironment, EndTurn);
                     }
-                    StartCoroutine(SimulatorEnemyTurnRoutine());
+                    else
+                    {
+                        bool doAtk = simulatorEnemyMode == 1 || simulatorEnemyAttacks;
+                        if (BattleUIManager.Instance != null)
+                        {
+                            BattleUIManager.Instance.ShowBanner(
+                                doAtk ? "🧪 SIMULATOR: ENEMY COMBAT PASS..." : "🧪 SIMULATOR: PASSING ENEMY TURN...",
+                                new Color(0.95f, 0.72f, 0.25f));
+                        }
+                        StartCoroutine(SimulatorEnemyTurnRoutine());
+                    }
                 }
                 else
                 {
@@ -1890,6 +1904,12 @@ namespace MonsterCardGame.Core
             else
                 caster.currentMana = Mathf.Max(20, caster.currentMana);
             caster.cardsPlayedThisTurn++;
+            if (V2CardMechanicsEngine.IsLeaderActiveForPlayer(caster) && V2CardMechanicsEngine.HasMatchingTribeAlly(caster))
+            {
+                var lopsSp = V2CardMechanicsEngine.GetLeaderOps(caster.activeLeader);
+                if (lopsSp != null && lopsSp.aura_spell_disc > 0)
+                    caster.leaderSpellDiscUsedTurn = true;
+            }
             if (V2CardMechanicsEngine.IsCovenantActiveForPlayer(caster))
             {
                 var cov = V2CardMechanicsEngine.GetCovenantOps(caster.activeCovenant);
@@ -1899,6 +1919,7 @@ namespace MonsterCardGame.Core
                     BattleUIManager.Instance?.LogCombatMessage($"🩸 Covenant [{caster.activeCovenant.name}] drained -{cov.self_hp_extra_spell_dmg} HP for casting [{spellCard.name}]!");
                 }
             }
+            V2CardMechanicsEngine.OnSpellCastWorldCovenant(caster, target);
             CardData resolvedSpell = simKeepHand ? (CloneCardById(spellCard.id) ?? spellCard) : spellCard;
 
             if (caster == humanPlayer)
@@ -1976,6 +1997,7 @@ namespace MonsterCardGame.Core
                 var covSp = V2CardMechanicsEngine.GetCovenantOps(caster.activeCovenant);
                 if (covSp != null && covSp.rew_spell_power > 0) valBonus += covSp.rew_spell_power;
             }
+            valBonus += V2CardMechanicsEngine.GetWorldSpellPowerBonus();
             // Pure-Positive Environment Rule: Environments have ZERO effect on Spells!
 
             int repeats = 1;
@@ -5243,6 +5265,30 @@ namespace MonsterCardGame.Core
             if (!V2CardMechanicsEngine.TryTriggerHiddenStances(envOpp, player, "special_card", specialType: "environment"))
             {
                 ApplySharedEnvironmentChange(player, envCard.element, envCard.name, envCard);
+                // V4.3 Reform #11: Instant Pure Matching-Element Monster Surge on play (ZERO draw, ZERO Leader HP, ZERO enemy touch!)
+                string eEl = envCard.element ?? "";
+                if (EnvironmentCardData.AreSameElement(eEl, "Electric"))
+                {
+                    player.turnSkillCostDiscount += 1;
+                }
+                else if (player.slots != null)
+                {
+                    foreach (var s in player.slots)
+                    {
+                        if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive || s.currentMonster.data == null) continue;
+                        var am = s.currentMonster;
+                        if (!EnvironmentCardData.AreSameElement(am.data.element, eEl)) continue;
+                        if (EnvironmentCardData.AreSameElement(eEl, "Fire") && !am.IsBarrier && !am.IsAtkLocked) am.tempTurnAtk += 4;
+                        else if (EnvironmentCardData.AreSameElement(eEl, "Water")) { am.burnDmg = 0; am.poisonDmg = 0; am.bleedDmg = 0; am.frozenTurns = 0; am.silencedTurns = 0; am.rootedTurns = 0; am.HealDefense(12); }
+                        else if (EnvironmentCardData.AreSameElement(eEl, "Nature")) am.ApplyPermBuff(0, 6);
+                        else if (EnvironmentCardData.AreSameElement(eEl, "Ice")) am.ApplyPermBuff(0, 8);
+                        else if (EnvironmentCardData.AreSameElement(eEl, "Earth")) am.ApplyPermBuff(0, 10);
+                        else if (EnvironmentCardData.AreSameElement(eEl, "Dark")) am.ApplyPermBuff(5, 0);
+                        else if (EnvironmentCardData.AreSameElement(eEl, "Light")) { am.burnDmg = 0; am.poisonDmg = 0; am.bleedDmg = 0; am.frozenTurns = 0; am.silencedTurns = 0; am.rootedTurns = 0; am.ApplyPermBuff(0, 8); }
+                        else if (EnvironmentCardData.AreSameElement(eEl, "Air") && !am.IsBarrier && !am.IsAtkLocked) am.tempTurnAtk += 6;
+                        else if (EnvironmentCardData.AreSameElement(eEl, "Desert")) am.ApplyPermBuff(0, 5);
+                    }
+                }
             }
 
             // V2 Constitution Rule #36: Shared 1-Mana Environment cards do NOT grant bonus card draw on play
@@ -5776,15 +5822,15 @@ namespace MonsterCardGame.Core
             humanPlayer.activeCovenant = null;
             aiPlayer.activeCovenant = null;
 
-            humanPlayer.maxHp = 500;
-            humanPlayer.currentHp = 500;
+            humanPlayer.maxHp = 400;
+            humanPlayer.currentHp = 400;
             humanPlayer.power = 20;
             humanPlayer.currentMana = 20;
             humanPlayer.hasSacrificedThisTurn = false;
             humanPlayer.hasAetherDrawnThisTurn = false;
 
-            aiPlayer.maxHp = 500;
-            aiPlayer.currentHp = 500;
+            aiPlayer.maxHp = 400;
+            aiPlayer.currentHp = 400;
             aiPlayer.power = 20;
             aiPlayer.currentMana = 20;
 
@@ -5918,8 +5964,8 @@ namespace MonsterCardGame.Core
         private static void ResetPlayerForCoachReplay(PlayerState p)
         {
             if (p == null) return;
-            p.maxHp = 500;
-            p.currentHp = 500;
+            p.maxHp = 400;
+            p.currentHp = 400;
             p.shield = 0;
             p.power = 0;
             p.currentMana = 0;
@@ -5971,7 +6017,8 @@ namespace MonsterCardGame.Core
             if (!isSimulatorMode || isPlayerTurn) yield break;
 
             bool hasEnemyAttackers = false;
-            if (simulatorEnemyAttacks && aiPlayer != null && aiPlayer.slots != null)
+            bool doEnemyAtk = (simulatorEnemyMode == 1 || simulatorEnemyAttacks);
+            if (doEnemyAtk && aiPlayer != null && aiPlayer.slots != null)
             {
                 foreach (var s in aiPlayer.slots)
                 {
@@ -6078,8 +6125,8 @@ namespace MonsterCardGame.Core
         {
             if (humanPlayer != null)
             {
-                humanPlayer.maxHp = 500;
-                humanPlayer.currentHp = 500;
+                humanPlayer.maxHp = 400;
+                humanPlayer.currentHp = 400;
                 humanPlayer.power = 20;
                 humanPlayer.currentMana = 20;
                 humanPlayer.hasSacrificedThisTurn = false;
@@ -6096,8 +6143,8 @@ namespace MonsterCardGame.Core
             }
             if (aiPlayer != null)
             {
-                aiPlayer.maxHp = 500;
-                aiPlayer.currentHp = 500;
+                aiPlayer.maxHp = 400;
+                aiPlayer.currentHp = 400;
                 aiPlayer.power = 20;
                 aiPlayer.currentMana = 20;
                 foreach (var s in aiPlayer.slots)
@@ -6109,7 +6156,7 @@ namespace MonsterCardGame.Core
                     }
                 }
             }
-            BattleUIManager.Instance?.LogCombatMessage("🧪 [SIM] Restored 500/500 HP, 20 Mana/Aether, and refreshed all unit attacks & skills.");
+            BattleUIManager.Instance?.LogCombatMessage("🧪 [SIM] Restored 400/400 HP, 20 Mana/Aether, and refreshed all unit attacks & skills.");
             BattleUIManager.Instance?.UpdateUI();
         }
 
@@ -6132,6 +6179,167 @@ namespace MonsterCardGame.Core
             activeEnvironmentOwner = "";
             BattleUIManager.Instance?.ClearBoardSelection();
             BattleUIManager.Instance?.LogCombatMessage("🧪 [SIM] Cleared all 12 board slots, Environments, Leaders, and Covenants.");
+            BattleUIManager.Instance?.UpdateUI();
+        }
+
+        public void SimulatorClearSideBoard(bool playerSide)
+        {
+            var owner = playerSide ? humanPlayer : aiPlayer;
+            if (owner == null || owner.slots == null) return;
+            for (int i = 0; i < owner.slots.Length; i++) owner.slots[i]?.ClearSlot();
+            owner.activeLeader = null;
+            owner.activeCovenant = null;
+            BattleUIManager.Instance?.ClearBoardSelection();
+            BattleUIManager.Instance?.LogCombatMessage($"🧪 [SIM] Cleared {(playerSide ? "ALLY" : "ENEMY")} board, Spirit, and Covenant.");
+            BattleUIManager.Instance?.UpdateUI();
+        }
+
+        public void SimulatorModifyResources(bool playerSide, int hpDelta = 0, int setHp = -1, int manaDelta = 0, int setMana = -1, int aetherDelta = 0, int shieldDelta = 0, bool clearShield = false)
+        {
+            var p = playerSide ? humanPlayer : aiPlayer;
+            if (p == null) return;
+            if (setHp >= 0) p.currentHp = Mathf.Clamp(setHp, 1, p.maxHp);
+            else if (hpDelta != 0) p.currentHp = Mathf.Clamp(p.currentHp + hpDelta, 1, p.maxHp);
+            if (setMana >= 0) p.currentMana = Mathf.Clamp(setMana, 0, 30);
+            else if (manaDelta != 0) p.currentMana = Mathf.Clamp(p.currentMana + manaDelta, 0, 30);
+            if (aetherDelta != 0) p.power = Mathf.Clamp(p.power + aetherDelta, 0, 30);
+            if (clearShield) p.shield = 0;
+            else if (shieldDelta != 0) p.shield = Mathf.Clamp(p.shield + shieldDelta, 0, 500);
+            BattleUIManager.Instance?.LogCombatMessage(
+                $"🧪 [SIM] {(playerSide ? "ALLY" : "ENEMY")} -> HP:{p.currentHp}/{p.maxHp} | Mana:{p.currentMana} | Aether:{p.power} | Shield:{p.shield}");
+            BattleUIManager.Instance?.UpdateUI();
+        }
+
+        public void SimulatorAddCardToHand(bool playerSide, CardData proto)
+        {
+            var p = playerSide ? humanPlayer : aiPlayer;
+            if (p == null || proto == null) return;
+            var clone = CloneCardById(proto.id) ?? proto;
+            p.hand.Add(clone);
+            BattleUIManager.Instance?.LogCombatMessage($"🧪 [SIM] Added [{clone.name}] (#{clone.id}) to {(playerSide ? "ALLY" : "ENEMY")} hand.");
+            BattleUIManager.Instance?.UpdateUI();
+        }
+
+        public void SimulatorDrawCard(bool playerSide)
+        {
+            var p = playerSide ? humanPlayer : aiPlayer;
+            if (p == null) return;
+            p.DrawCard();
+            BattleUIManager.Instance?.LogCombatMessage($"🧪 [SIM] {(playerSide ? "ALLY" : "ENEMY")} drew +1 card (Hand: {p.hand.Count}).");
+            BattleUIManager.Instance?.UpdateUI();
+        }
+
+        public void SimulatorClearHand(bool playerSide)
+        {
+            var p = playerSide ? humanPlayer : aiPlayer;
+            if (p == null) return;
+            p.hand.Clear();
+            BattleUIManager.Instance?.LogCombatMessage($"🧪 [SIM] Cleared {(playerSide ? "ALLY" : "ENEMY")} hand.");
+            BattleUIManager.Instance?.UpdateUI();
+        }
+
+        public void SimulatorRefreshSideReadiness(bool playerSide)
+        {
+            var p = playerSide ? humanPlayer : aiPlayer;
+            if (p == null || p.slots == null) return;
+            p.currentMana = Mathf.Max(20, p.currentMana);
+            p.power = Mathf.Max(20, p.power);
+            p.usedSkillThisTurn = false;
+            p.hasSacrificedThisTurn = false;
+            p.hasAetherDrawnThisTurn = false;
+            for (int i = 0; i < p.slots.Length; i++)
+            {
+                var m = p.slots[i]?.currentMonster;
+                if (m != null && m.IsAlive)
+                {
+                    m.frozenTurns = 0;
+                    m.silencedTurns = 0;
+                    m.ResetTurnReadiness(currentTurn);
+                    if (m.data == null || !m.data.is_barrier) m.canAttack = true;
+                }
+            }
+            BattleUIManager.Instance?.LogCombatMessage($"🧪 [SIM] Refreshed all attacks, skills & mana for {(playerSide ? "ALLY" : "ENEMY")}.");
+            BattleUIManager.Instance?.UpdateUI();
+        }
+
+        public void SimulatorCastCardAsEnemy(CardData proto)
+        {
+            if (proto == null || aiPlayer == null || humanPlayer == null) return;
+            var clone = CloneCardById(proto.id) ?? proto;
+            aiPlayer.currentMana = Mathf.Max(20, aiPlayer.currentMana);
+            aiPlayer.power = Mathf.Max(20, aiPlayer.power);
+            if (clone.cardType == CardType.Spell)
+            {
+                bool ok = CastSpell(aiPlayer, humanPlayer, clone);
+                BattleUIManager.Instance?.LogCombatMessage(
+                    ok ? $"🧪 [SIM] ENEMY cast Spell [{clone.name}] (#{clone.id}) against YOU!"
+                       : $"🧪 [SIM] ENEMY could not cast Spell [{clone.name}] (no valid targets on board).",
+                    clone);
+            }
+            else if (clone.cardType == CardType.Monster)
+            {
+                SimulatorSpawnMonster(false, clone);
+            }
+            else if (clone.cardType == CardType.Leader)
+            {
+                SimulatorEquipLeader(false, clone);
+            }
+            else if (clone.cardType == CardType.Covenant)
+            {
+                SimulatorEquipCovenant(false, clone);
+            }
+            else if (clone.cardType == CardType.Environment)
+            {
+                SimulatorSetEnvironment(clone, 1);
+            }
+            BattleUIManager.Instance?.UpdateUI();
+        }
+
+        public void SimulatorForceEnemyCombatNow()
+        {
+            if (!isSimulatorMode || CombatSystem.Instance == null || aiPlayer == null || humanPlayer == null) return;
+            if (currentPhase == GamePhase.CombatPhase) return;
+            for (int i = 0; i < aiPlayer.slots.Length; i++)
+            {
+                var m = aiPlayer.slots[i]?.currentMonster;
+                if (m != null && m.IsAlive && m.frozenTurns <= 0 && (m.data == null || !m.data.is_barrier))
+                {
+                    m.canAttack = true;
+                }
+            }
+            currentPhase = GamePhase.CombatPhase;
+            BattleUIManager.Instance?.ShowBanner("🧪 SIMULATOR: ENEMY ATTACKING NOW!", new Color(1f, 0.35f, 0.25f));
+            StartCoroutine(CombatSystem.Instance.ExecuteCombatPhaseAnimated(aiPlayer, humanPlayer, activeEnvironment, () =>
+            {
+                currentPhase = GamePhase.ActionPhase;
+                BattleUIManager.Instance?.UpdateUI();
+            }));
+        }
+
+        public void SimulatorTriggerEnemyActives()
+        {
+            if (!isSimulatorMode || CombatSystem.Instance == null || aiPlayer == null || humanPlayer == null) return;
+            aiPlayer.currentMana = Mathf.Max(20, aiPlayer.currentMana);
+            aiPlayer.power = Mathf.Max(20, aiPlayer.power);
+            for (int i = 0; i < aiPlayer.slots.Length; i++)
+            {
+                var m = aiPlayer.slots[i]?.currentMonster;
+                if (m != null && m.IsAlive)
+                {
+                    m.hasUsedActiveThisTurn = false;
+                }
+            }
+            CombatSystem.Instance.ExecuteActiveSkills(aiPlayer, humanPlayer);
+            BattleUIManager.Instance?.LogCombatMessage("🧪 [SIM] Executed ENEMY board active skills.");
+            BattleUIManager.Instance?.UpdateUI();
+        }
+
+        public void SimulatorResetTurnCounter()
+        {
+            currentTurn = 1;
+            isPlayerTurn = true;
+            currentPhase = GamePhase.ActionPhase;
+            BattleUIManager.Instance?.LogCombatMessage("🧪 [SIM] Turn counter reset to Round 1 (Your Turn).");
             BattleUIManager.Instance?.UpdateUI();
         }
 

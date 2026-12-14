@@ -959,7 +959,7 @@ namespace MonsterCardGame.Core
                 foreach (var card in new List<CardData>(aiPlayer.hand))
                 {
                     if (card != null && card.cardType == CardType.Covenant &&
-                        (aiPlayer.activeCovenant == null || aiPlayer.activeCovenant.id != card.id) &&
+                        aiPlayer.activeCovenant == null &&
                         aiPlayer.GetEffectiveCardCost(card) <= aiPlayer.currentMana)
                     {
                         chosenCov = card;

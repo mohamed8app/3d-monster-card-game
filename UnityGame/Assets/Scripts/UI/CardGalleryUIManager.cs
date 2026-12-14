@@ -59,6 +59,36 @@ namespace MonsterCardGame.UI
         private Text opponentStatusText;
         private Text playerDeckStatusText;
 
+        // Multi-language UI registry (English default + full Arabic toggle)
+        private readonly List<(Text txt, string key, bool preferFantasy)> localizedTexts = new List<(Text, string, bool)>();
+        private Action refreshSettingsLocalizationHook;
+
+        private Text RegisterLoc(Text txt, string key, bool preferFantasy = true)
+        {
+            if (txt == null || string.IsNullOrEmpty(key)) return txt;
+            localizedTexts.Add((txt, key, preferFantasy));
+            LocalizationManager.ApplyToText(txt, key, txt.text, preferFantasy);
+            return txt;
+        }
+
+        public void RefreshAllLocalizedUI()
+        {
+            LocalizationManager.EnsureRunner();
+            for (int i = 0; i < localizedTexts.Count; i++)
+            {
+                var item = localizedTexts[i];
+                if (item.txt != null)
+                {
+                    LocalizationManager.ApplyToText(item.txt, item.key, item.txt.text, item.preferFantasy);
+                }
+            }
+            refreshSettingsLocalizationHook?.Invoke();
+            RefreshOpponentAndDeckBadges();
+            if (selectedCard != null) SelectCardForInspector(selectedCard);
+            if (galleryOverlay != null && galleryOverlay.activeInHierarchy) PopulateGridPage();
+            if (deckBuilderOverlay != null && deckBuilderOverlay.activeInHierarchy) PopulateDeckBuilderCatalog();
+        }
+
         // 42-Model Picker Modal state & references
         private enum ModelPickerMode { OpponentBrainAndDeck, PlayerDeckOnly }
         private ModelPickerMode modelPickerMode = ModelPickerMode.OpponentBrainAndDeck;
@@ -701,38 +731,40 @@ namespace MonsterCardGame.UI
                         }
                     }
 
-                    GameBootstrapper.CreateBeveledButton(modal.transform, "BtnClose", "BACK TO MENU",
+                    var closeBtn = GameBootstrapper.CreateBeveledButton(modal.transform, "BtnClose", "BACK TO MENU",
                         new Color(0.36f, 0.14f, 0.16f, 0.96f), Color.white,
                         new Vector2(0f, -172f), new Vector2(200f, 38f), 13,
                         () => { SoundManager.Instance?.PlayUiBack(); modal.SetActive(false); });
+                    RegisterLoc(closeBtn.GetComponentInChildren<Text>(), "BACK_TO_MENU", false);
                     modal.SetActive(false);
                     return modal;
                 };
 
-            // Production Settings Modal (Hidden by Default — Ornate Image Plaques & Gold Sliders)
+            // Production Settings Modal (Hidden by Default — Ornate Image Plaques & Gold Sliders + Language & Support)
             var settingsModal = GameBootstrapper.CreateOrnatePanel(mainMenuOverlay.transform, "SettingsModal",
                 new Color(0.035f, 0.045f, 0.075f, 0.98f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 540f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(650f, 650f));
             var settingsOutline = settingsModal.GetComponent<Outline>() ?? settingsModal.AddComponent<Outline>();
             settingsOutline.effectColor = new Color(0.86f, 0.70f, 0.36f, 0.88f);
             settingsOutline.effectDistance = new Vector2(2.5f, 2.5f);
 
             var settingsTitle = GameBootstrapper.CreateText(settingsModal.transform, "SettingsTitle",
                 "SETTINGS", 28,
-                new Color(0.97f, 0.87f, 0.58f), TextAnchor.MiddleCenter, new Vector2(0f, 224f), new Vector2(520f, 38f));
+                new Color(0.97f, 0.87f, 0.58f), TextAnchor.MiddleCenter, new Vector2(0f, 278f), new Vector2(520f, 38f));
             settingsTitle.font = activeMenuFont;
             settingsTitle.fontStyle = FontStyle.Normal;
             settingsTitle.raycastTarget = false;
             GameBootstrapper.AddTextShadow(settingsTitle);
+            RegisterLoc(settingsTitle, "SETTINGS_TITLE", true);
 
             var setDiv = GameBootstrapper.CreatePanel(settingsModal.transform, "SettingsHeaderDivider",
                 new Color(0.84f, 0.68f, 0.34f, 0.55f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 194f), new Vector2(500f, 2f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 248f), new Vector2(500f, 2f));
             setDiv.GetComponent<Image>().raycastTarget = false;
 
             var setAudioCard = GameBootstrapper.CreatePanel(settingsModal.transform, "MainMenuSettingsAudioCard",
                 new Color(0.020f, 0.028f, 0.052f, 0.96f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 34f), new Vector2(572f, 290f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 88f), new Vector2(580f, 290f));
             var setCardOut = setAudioCard.AddComponent<Outline>();
             setCardOut.effectColor = new Color(0.76f, 0.60f, 0.30f, 0.40f);
             setCardOut.effectDistance = new Vector2(1.5f, 1.5f);
@@ -746,39 +778,59 @@ namespace MonsterCardGame.UI
             Slider setAmbSlider = null;
             Text setAmbPct = null;
             Text setAmbLabel = null;
+            Text setLangLabel = null;
             Text setFsLabel = null;
 
             Action refreshMainMenuSettingsUi = () =>
             {
                 var sm = SoundManager.Instance;
+                Font uiFont = LocalizationManager.GetActiveFont(false);
+                Font fantasyUiFont = LocalizationManager.GetActiveFont(true);
+                string onStr = LocalizationManager.T("ON", "ON");
+                string mutedStr = LocalizationManager.T("MUTED", "MUTED");
                 if (sm != null)
                 {
                     if (setBgmSlider != null) setBgmSlider.SetValueWithoutNotify(sm.bgmVolume);
                     if (setBgmPct != null)
                     {
-                        setBgmPct.text = sm.IsBgmMuted ? "MUTED" : $"{Mathf.RoundToInt(sm.bgmVolume * 100f)}%";
+                        setBgmPct.font = uiFont;
+                        setBgmPct.text = sm.IsBgmMuted ? mutedStr : $"{Mathf.RoundToInt(sm.bgmVolume * 100f)}%";
                         setBgmPct.color = sm.IsBgmMuted ? new Color(0.95f, 0.56f, 0.52f) : new Color(0.99f, 0.89f, 0.60f);
                     }
-                    if (setMusicLabel != null) setMusicLabel.text = sm.IsBgmMuted ? "MUTED" : "ON";
+                    if (setMusicLabel != null) { setMusicLabel.font = uiFont; setMusicLabel.text = sm.IsBgmMuted ? mutedStr : onStr; }
 
                     if (setSfxSlider != null) setSfxSlider.SetValueWithoutNotify(sm.sfxVolume);
                     if (setSfxPct != null)
                     {
-                        setSfxPct.text = sm.IsSfxMuted ? "MUTED" : $"{Mathf.RoundToInt(sm.sfxVolume * 100f)}%";
+                        setSfxPct.font = uiFont;
+                        setSfxPct.text = sm.IsSfxMuted ? mutedStr : $"{Mathf.RoundToInt(sm.sfxVolume * 100f)}%";
                         setSfxPct.color = sm.IsSfxMuted ? new Color(0.95f, 0.56f, 0.52f) : new Color(0.99f, 0.89f, 0.60f);
                     }
-                    if (setSfxLabel != null) setSfxLabel.text = sm.IsSfxMuted ? "MUTED" : "ON";
+                    if (setSfxLabel != null) { setSfxLabel.font = uiFont; setSfxLabel.text = sm.IsSfxMuted ? mutedStr : onStr; }
 
                     if (setAmbSlider != null) setAmbSlider.SetValueWithoutNotify(sm.ambientVolume);
                     if (setAmbPct != null)
                     {
-                        setAmbPct.text = sm.IsAmbientMuted ? "MUTED" : $"{Mathf.RoundToInt(sm.ambientVolume * 100f)}%";
+                        setAmbPct.font = uiFont;
+                        setAmbPct.text = sm.IsAmbientMuted ? mutedStr : $"{Mathf.RoundToInt(sm.ambientVolume * 100f)}%";
                         setAmbPct.color = sm.IsAmbientMuted ? new Color(0.95f, 0.56f, 0.52f) : new Color(0.99f, 0.89f, 0.60f);
                     }
-                    if (setAmbLabel != null) setAmbLabel.text = sm.IsAmbientMuted ? "MUTED" : "ON";
+                    if (setAmbLabel != null) { setAmbLabel.font = uiFont; setAmbLabel.text = sm.IsAmbientMuted ? mutedStr : onStr; }
                 }
-                if (setFsLabel != null) setFsLabel.text = Screen.fullScreen ? "DISPLAY: FULLSCREEN" : "DISPLAY: WINDOWED";
+                if (setLangLabel != null)
+                {
+                    setLangLabel.font = fantasyUiFont;
+                    setLangLabel.text = LocalizationManager.T("LANG_LABEL", "LANGUAGE: ENGLISH");
+                }
+                if (setFsLabel != null)
+                {
+                    setFsLabel.font = fantasyUiFont;
+                    setFsLabel.text = Screen.fullScreen
+                        ? LocalizationManager.T("DISPLAY_FS", "DISPLAY: FULLSCREEN")
+                        : LocalizationManager.T("DISPLAY_WIN", "DISPLAY: WINDOWED");
+                }
             };
+            refreshSettingsLocalizationHook = refreshMainMenuSettingsUi;
 
             var initSm = Application.isPlaying ? SoundManager.Instance : null;
 
@@ -787,6 +839,7 @@ namespace MonsterCardGame.UI
                 new Color(0.92f, 0.85f, 0.68f), TextAnchor.MiddleLeft, new Vector2(-114f, 114f), new Vector2(280f, 24f));
             bgmLbl.font = activeMenuFont; bgmLbl.fontStyle = FontStyle.Normal; bgmLbl.raycastTarget = false;
             GameBootstrapper.AddTextShadow(bgmLbl);
+            RegisterLoc(bgmLbl, "MENU_MUSIC", true);
             setBgmPct = GameBootstrapper.CreateText(setAudioCard.transform, "PctMenuMusic", "72%", 14,
                 new Color(0.99f, 0.89f, 0.60f), TextAnchor.MiddleRight, new Vector2(114f, 114f), new Vector2(140f, 24f));
             setBgmPct.raycastTarget = false; GameBootstrapper.AddTextShadow(setBgmPct);
@@ -803,6 +856,7 @@ namespace MonsterCardGame.UI
                 new Color(0.92f, 0.85f, 0.68f), TextAnchor.MiddleLeft, new Vector2(-114f, 26f), new Vector2(280f, 24f));
             sfxLbl.font = activeMenuFont; sfxLbl.fontStyle = FontStyle.Normal; sfxLbl.raycastTarget = false;
             GameBootstrapper.AddTextShadow(sfxLbl);
+            RegisterLoc(sfxLbl, "SOUND_EFFECTS", true);
             setSfxPct = GameBootstrapper.CreateText(setAudioCard.transform, "PctMenuSfx", "88%", 14,
                 new Color(0.99f, 0.89f, 0.60f), TextAnchor.MiddleRight, new Vector2(114f, 26f), new Vector2(140f, 24f));
             setSfxPct.raycastTarget = false; GameBootstrapper.AddTextShadow(setSfxPct);
@@ -819,6 +873,7 @@ namespace MonsterCardGame.UI
                 new Color(0.92f, 0.85f, 0.68f), TextAnchor.MiddleLeft, new Vector2(-114f, -62f), new Vector2(280f, 24f));
             ambLbl.font = activeMenuFont; ambLbl.fontStyle = FontStyle.Normal; ambLbl.raycastTarget = false;
             GameBootstrapper.AddTextShadow(ambLbl);
+            RegisterLoc(ambLbl, "ARENA_AMBIENCE", true);
             setAmbPct = GameBootstrapper.CreateText(setAudioCard.transform, "PctMenuAmb", "75%", 14,
                 new Color(0.99f, 0.89f, 0.60f), TextAnchor.MiddleRight, new Vector2(114f, -62f), new Vector2(140f, 24f));
             setAmbPct.raycastTarget = false; GameBootstrapper.AddTextShadow(setAmbPct);
@@ -830,10 +885,21 @@ namespace MonsterCardGame.UI
                 () => { SoundManager.Instance?.ToggleAmbientMute(); refreshMainMenuSettingsUi(); });
             setAmbLabel = setAmbBtn.GetComponentInChildren<Text>();
 
+            // Language Switcher (English Default <-> Full Arabic Localization with NotoNaskhArabic-Bold @ 105%)
+            var setLangBtn = GameBootstrapper.CreateMenuPlaqueButton(settingsModal.transform, "BtnSettingsLanguage",
+                LocalizationManager.T("LANG_LABEL", "LANGUAGE: ENGLISH"),
+                new Vector2(0f, -92f), new Vector2(468f, 42f), 16, false,
+                () =>
+                {
+                    LocalizationManager.ToggleLanguage();
+                    RefreshAllLocalizedUI();
+                });
+            setLangLabel = setLangBtn.GetComponentInChildren<Text>();
+
             // Display Mode Toggle (Main Menu Image Plaque)
             var setFsBtn = GameBootstrapper.CreateMenuPlaqueButton(settingsModal.transform, "BtnSettingsFullscreen",
                 Screen.fullScreen ? "DISPLAY: FULLSCREEN" : "DISPLAY: WINDOWED",
-                new Vector2(0f, -148f), new Vector2(440f, 44f), 16, false,
+                new Vector2(0f, -144f), new Vector2(468f, 42f), 16, false,
                 () =>
                 {
                     if (BattleUIManager.Instance != null) BattleUIManager.Instance.ToggleFullScreen();
@@ -842,11 +908,44 @@ namespace MonsterCardGame.UI
                 });
             setFsLabel = setFsBtn.GetComponentInChildren<Text>();
 
+            // Technical Support Modal (Ready for future expansion: Tickets, Bug Reports, FAQ)
+            GameObject supportModal = createFeatureModal("SupportModal", "TECHNICAL SUPPORT",
+                "Need help, found a bug, or have a suggestion?\nDirect In-Game Support Tickets, Bug Reporter & Help Desk\nare coming soon and will be expanded in future updates!",
+                new (string, Action)[]
+                {
+                    ("REPORT A BUG  —  SOON", () => { }),
+                    ("CONTACT SUPPORT TEAM  —  SOON", () => { }),
+                    ("FAQ & TROUBLESHOOTING  —  SOON", () => { }),
+                });
+            if (supportModal != null)
+            {
+                RegisterLoc(supportModal.transform.Find("Title")?.GetComponent<Text>(), "SUPPORT_TITLE", true);
+                RegisterLoc(supportModal.transform.Find("Body")?.GetComponent<Text>(), "SUPPORT_BODY", false);
+                RegisterLoc(supportModal.transform.Find("BtnAct_0")?.GetComponentInChildren<Text>(), "SUPPORT_BUG", false);
+                RegisterLoc(supportModal.transform.Find("BtnAct_1")?.GetComponentInChildren<Text>(), "SUPPORT_TICKET", false);
+                RegisterLoc(supportModal.transform.Find("BtnAct_2")?.GetComponentInChildren<Text>(), "SUPPORT_FAQ", false);
+            }
+
+            // Technical Support Button inside Settings
+            var setSupportBtn = GameBootstrapper.CreateMenuPlaqueButton(settingsModal.transform, "BtnSettingsSupport",
+                "SUPPORT",
+                new Vector2(0f, -196f), new Vector2(468f, 42f), 16, false,
+                () =>
+                {
+                    if (supportModal != null)
+                    {
+                        supportModal.SetActive(true);
+                        supportModal.transform.SetAsLastSibling();
+                    }
+                });
+            RegisterLoc(setSupportBtn.GetComponentInChildren<Text>(), "SUPPORT", true);
+
             // Close Button (Main Menu Image Plaque)
-            GameBootstrapper.CreateMenuPlaqueButton(settingsModal.transform, "BtnSettingsClose",
+            var setCloseBtn = GameBootstrapper.CreateMenuPlaqueButton(settingsModal.transform, "BtnSettingsClose",
                 "CLOSE",
-                new Vector2(0f, -214f), new Vector2(300f, 46f), 18, true,
+                new Vector2(0f, -260f), new Vector2(300f, 44f), 18, true,
                 () => settingsModal.SetActive(false), playBackSfx: true);
+            RegisterLoc(setCloseBtn.GetComponentInChildren<Text>(), "CLOSE", true);
             settingsModal.SetActive(false);
 
             // Feature Modals for Campaign, Online Arena, Tournaments, Shop, Quests, Leaderboards, Codex
@@ -916,65 +1015,125 @@ namespace MonsterCardGame.UI
                 new Vector2(0f, 114f), new Vector2(404f, 56f), 28, true,
                 () => StartOrResumeMatch());
             startBtnLabelText = startBtn.GetComponentInChildren<Text>();
+            RegisterLoc(startBtnLabelText, "PLAY", true);
 
             float y = 56f;
             float step = 40f;
             Vector2 itemSize = new Vector2(364f, 37f);
 
-            createPlaqueBtn("BtnOpenCampaign", "CAMPAIGN", new Vector2(0f, y), itemSize, 18, false,
+            var btnCamp = createPlaqueBtn("BtnOpenCampaign", "CAMPAIGN", new Vector2(0f, y), itemSize, 18, false,
                 () => { campaignModal.SetActive(true); campaignModal.transform.SetAsLastSibling(); });
+            RegisterLoc(btnCamp.GetComponentInChildren<Text>(), "CAMPAIGN", true);
             y -= step;
 
-            createPlaqueBtn("BtnOpenOnlineArena", "MULTIPLAYER", new Vector2(0f, y), itemSize, 18, false,
+            var btnOnline = createPlaqueBtn("BtnOpenOnlineArena", "MULTIPLAYER", new Vector2(0f, y), itemSize, 18, false,
                 () => { onlineModal.SetActive(true); onlineModal.transform.SetAsLastSibling(); });
+            RegisterLoc(btnOnline.GetComponentInChildren<Text>(), "MULTIPLAYER", true);
             y -= step;
 
-            createPlaqueBtn("BtnOpenTournaments", "TOURNAMENTS", new Vector2(0f, y), itemSize, 18, false,
+            var btnTourn = createPlaqueBtn("BtnOpenTournaments", "TOURNAMENTS", new Vector2(0f, y), itemSize, 18, false,
                 () => { tournamentsModal.SetActive(true); tournamentsModal.transform.SetAsLastSibling(); });
+            RegisterLoc(btnTourn.GetComponentInChildren<Text>(), "TOURNAMENTS", true);
             y -= step;
 
-            createPlaqueBtn("BtnOpenDeckBuilder", "DECK BUILDER", new Vector2(0f, y), itemSize, 18, false,
+            var btnDeck = createPlaqueBtn("BtnOpenDeckBuilder", "DECK BUILDER", new Vector2(0f, y), itemSize, 18, false,
                 () => OpenDeckBuilder());
+            RegisterLoc(btnDeck.GetComponentInChildren<Text>(), "DECK_BUILDER", true);
             y -= step;
 
-            createPlaqueBtn("BtnOpenGallery", "COLLECTION", new Vector2(0f, y), itemSize, 18, false,
+            var btnGal = createPlaqueBtn("BtnOpenGallery", "COLLECTION", new Vector2(0f, y), itemSize, 18, false,
                 () => OpenGallery(TypeFilter.All, ArtStatusFilter.All));
+            RegisterLoc(btnGal.GetComponentInChildren<Text>(), "COLLECTION", true);
             y -= step;
 
-            createPlaqueBtn("BtnOpenShop", "SHOP", new Vector2(0f, y), itemSize, 18, false,
+            var btnShop = createPlaqueBtn("BtnOpenShop", "SHOP", new Vector2(0f, y), itemSize, 18, false,
                 () => { shopModal.SetActive(true); shopModal.transform.SetAsLastSibling(); });
+            RegisterLoc(btnShop.GetComponentInChildren<Text>(), "SHOP", true);
             y -= step;
 
-            createPlaqueBtn("BtnOpenReplays", "REPLAYS", new Vector2(0f, y), itemSize, 18, false,
+            var btnRep = createPlaqueBtn("BtnOpenReplays", "REPLAYS", new Vector2(0f, y), itemSize, 18, false,
                 () => OpenAICoachReplay());
+            RegisterLoc(btnRep.GetComponentInChildren<Text>(), "REPLAYS", true);
             y -= step;
 
-            createPlaqueBtn("BtnOpenQuests", "QUESTS", new Vector2(0f, y), itemSize, 18, false,
+            var btnQuest = createPlaqueBtn("BtnOpenQuests", "QUESTS", new Vector2(0f, y), itemSize, 18, false,
                 () => { questsModal.SetActive(true); questsModal.transform.SetAsLastSibling(); });
+            RegisterLoc(btnQuest.GetComponentInChildren<Text>(), "QUESTS", true);
             y -= step;
 
-            createPlaqueBtn("BtnOpenLeaderboards", "LEADERBOARDS", new Vector2(0f, y), itemSize, 18, false,
+            var btnLead = createPlaqueBtn("BtnOpenLeaderboards", "LEADERBOARDS", new Vector2(0f, y), itemSize, 18, false,
                 () => { leaderboardsModal.SetActive(true); leaderboardsModal.transform.SetAsLastSibling(); });
+            RegisterLoc(btnLead.GetComponentInChildren<Text>(), "LEADERBOARDS", true);
             y -= step;
 
-            createPlaqueBtn("BtnOpenCodex", "CODEX", new Vector2(0f, y), itemSize, 18, false,
+            var btnCodex = createPlaqueBtn("BtnOpenCodex", "CODEX", new Vector2(0f, y), itemSize, 18, false,
                 () => { codexModal.SetActive(true); codexModal.transform.SetAsLastSibling(); });
+            RegisterLoc(btnCodex.GetComponentInChildren<Text>(), "CODEX", true);
             y -= (step + 6f);
 
-            // Stacked Bottom Pair: SETTINGS above QUIT (Quit at the very bottom)
-            createPlaqueBtn("BtnOpenSettings", "SETTINGS", new Vector2(0f, y), new Vector2(320f, 36f), 17, false,
+            // Stacked Bottom Pair: SETTINGS above QUIT (Unified size & weight with all Main Menu items)
+            var btnSet = createPlaqueBtn("BtnOpenSettings", "SETTINGS", new Vector2(0f, y), itemSize, 18, false,
                 () =>
                 {
                     refreshMainMenuSettingsUi();
                     settingsModal.SetActive(true);
                     settingsModal.transform.SetAsLastSibling();
                 });
-            y -= 42f;
+            RegisterLoc(btnSet.GetComponentInChildren<Text>(), "SETTINGS", true);
+            y -= step;
 
-            var quitBtn = createPlaqueBtn("BtnQuitApp", "QUIT", new Vector2(0f, y), new Vector2(268f, 36f), 17, false,
+            var quitBtn = createPlaqueBtn("BtnQuitApp", "QUIT", new Vector2(0f, y), itemSize, 18, false,
                 () => Application.Quit());
             var quitTxt = quitBtn.GetComponentInChildren<Text>();
-            if (quitTxt != null) quitTxt.color = new Color(0.96f, 0.72f, 0.68f);
+            if (quitTxt != null)
+            {
+                quitTxt.color = new Color(0.96f, 0.72f, 0.68f);
+                RegisterLoc(quitTxt, "QUIT", true);
+            }
+
+            // Register Feature Modal titles & bodies for live language switching
+            if (campaignModal != null)
+            {
+                RegisterLoc(campaignModal.transform.Find("Title")?.GetComponent<Text>(), "CAMPAIGN_TITLE", true);
+                RegisterLoc(campaignModal.transform.Find("Body")?.GetComponent<Text>(), "CAMPAIGN_BODY", false);
+                RegisterLoc(campaignModal.transform.Find("BtnAct_0")?.GetComponentInChildren<Text>(), "CAMP_CH1", false);
+                RegisterLoc(campaignModal.transform.Find("BtnAct_1")?.GetComponentInChildren<Text>(), "CAMP_CH2", false);
+                RegisterLoc(campaignModal.transform.Find("BtnAct_2")?.GetComponentInChildren<Text>(), "CAMP_CH3", false);
+            }
+            if (onlineModal != null)
+            {
+                RegisterLoc(onlineModal.transform.Find("Title")?.GetComponent<Text>(), "MULTI_TITLE", true);
+                RegisterLoc(onlineModal.transform.Find("Body")?.GetComponent<Text>(), "MULTI_BODY", false);
+                RegisterLoc(onlineModal.transform.Find("BtnAct_0")?.GetComponentInChildren<Text>(), "MULTI_1V1", false);
+                RegisterLoc(onlineModal.transform.Find("BtnAct_1")?.GetComponentInChildren<Text>(), "MULTI_2V2", false);
+                RegisterLoc(onlineModal.transform.Find("BtnAct_2")?.GetComponentInChildren<Text>(), "MULTI_FRIEND", false);
+                RegisterLoc(onlineModal.transform.Find("BtnAct_3")?.GetComponentInChildren<Text>(), "MULTI_AI", false);
+            }
+            if (tournamentsModal != null)
+            {
+                RegisterLoc(tournamentsModal.transform.Find("Title")?.GetComponent<Text>(), "TOURN_TITLE", true);
+                RegisterLoc(tournamentsModal.transform.Find("Body")?.GetComponent<Text>(), "TOURN_BODY", false);
+            }
+            if (shopModal != null)
+            {
+                RegisterLoc(shopModal.transform.Find("Title")?.GetComponent<Text>(), "SHOP_TITLE", true);
+                RegisterLoc(shopModal.transform.Find("Body")?.GetComponent<Text>(), "SHOP_BODY", false);
+            }
+            if (questsModal != null)
+            {
+                RegisterLoc(questsModal.transform.Find("Title")?.GetComponent<Text>(), "QUESTS_TITLE", true);
+                RegisterLoc(questsModal.transform.Find("Body")?.GetComponent<Text>(), "QUESTS_BODY", false);
+            }
+            if (leaderboardsModal != null)
+            {
+                RegisterLoc(leaderboardsModal.transform.Find("Title")?.GetComponent<Text>(), "LEADERS_TITLE", true);
+                RegisterLoc(leaderboardsModal.transform.Find("Body")?.GetComponent<Text>(), "LEADERS_BODY", false);
+            }
+            if (codexModal != null)
+            {
+                RegisterLoc(codexModal.transform.Find("Title")?.GetComponent<Text>(), "CODEX_TITLE", true);
+                RegisterLoc(codexModal.transform.Find("Body")?.GetComponent<Text>(), "CODEX_BODY", false);
+            }
 
             // =========================================================================
             // DEV & AI LAB MODAL (Hidden Behind Discreet Bottom-Right "DEV LAB" Button)
@@ -1256,9 +1415,10 @@ namespace MonsterCardGame.UI
 
             if (startBtnLabelText != null)
             {
-                startBtnLabelText.text = (gm.isMatchStarted && !pendingFreshMatchOnSelectionChange)
-                    ? "RESUME DUEL"
+                string key = (gm.isMatchStarted && !pendingFreshMatchOnSelectionChange)
+                    ? "RESUME_DUEL"
                     : "PLAY";
+                LocalizationManager.ApplyToText(startBtnLabelText, key, key == "RESUME_DUEL" ? "RESUME DUEL" : "PLAY", true);
             }
         }
 
@@ -2552,8 +2712,24 @@ namespace MonsterCardGame.UI
 
             string elemEmoji = MonsterArtLoader.GetElementEmoji(card.element);
             string tribeEmoji = MonsterArtLoader.GetTribeEmoji(card.tribe);
-            if (card.cardType == CardType.Monster)
+            if (LocalizationManager.IsArabic)
             {
+                Font arFont = LocalizationManager.GetActiveFont(false);
+                deckBuilderInspectorTitleText.font = arFont;
+                deckBuilderInspectorTitleText.fontStyle = FontStyle.Normal;
+                deckBuilderInspectorTitleText.alignment = TextAnchor.MiddleRight;
+                string arName = LocalizationManager.GetCardName(card);
+                string statsPart = card.cardType == CardType.Monster
+                    ? $"#{card.id} | {card.cost} | {card.atk}/{card.def}"
+                    : $"#{card.id} | {card.cost}";
+                deckBuilderInspectorTitleText.text = $"{arName}   ({statsPart})";
+                LocalizationManager.ApplyAdaptiveCardDescription(deckBuilderInspectorBodyText, card, shortMaxSize: 17, medMaxSize: 14, longMaxSize: 11, minSize: 9);
+            }
+            else if (card.cardType == CardType.Monster)
+            {
+                Font enFont = LocalizationManager.GetActiveFont(false);
+                deckBuilderInspectorTitleText.font = enFont;
+                deckBuilderInspectorBodyText.font = enFont;
                 string flags = (card.is_barrier ? "  |  🧱 BARRIER" : "") + (card.is_all_attack ? "  |  🌪️ ALL-ATTACK" : "");
                 deckBuilderInspectorTitleText.text =
                     $"#{card.id} {card.name}   •   💎 {card.cost} Mana   ⚔️ {card.atk}   🛡️ {card.def}   |   {elemEmoji} {card.element} • {tribeEmoji} {card.tribe} • {card.role}{flags}";
@@ -2561,21 +2737,33 @@ namespace MonsterCardGame.UI
             }
             else if (card.cardType == CardType.Spell)
             {
+                Font enFont = LocalizationManager.GetActiveFont(false);
+                deckBuilderInspectorTitleText.font = enFont;
+                deckBuilderInspectorBodyText.font = enFont;
                 deckBuilderInspectorTitleText.text = $"#{card.id} {card.name}   •   💎 {card.cost} Mana   |   🔮 {card.playstyle} Spell • {BattleUIManager.FormatSpellTargetBadge(card)}";
                 deckBuilderInspectorBodyText.text = $"<color=#D29BFF><b>🔮 SPELL EFFECT:</b></color> {BattleUIManager.SanitizeAbilityText(card.description)}";
             }
             else if (card.cardType == CardType.Covenant)
             {
+                Font enFont = LocalizationManager.GetActiveFont(false);
+                deckBuilderInspectorTitleText.font = enFont;
+                deckBuilderInspectorBodyText.font = enFont;
                 deckBuilderInspectorTitleText.text = $"#{card.id} {card.name}   •   🩸 {card.cost} Mana   |   ⚖️ {card.playstyle} Covenant";
                 deckBuilderInspectorBodyText.text = BattleUIManager.FormatCovenantRichText(card.description);
             }
             else if (card.cardType == CardType.Leader)
             {
+                Font enFont = LocalizationManager.GetActiveFont(false);
+                deckBuilderInspectorTitleText.font = enFont;
+                deckBuilderInspectorBodyText.font = enFont;
                 deckBuilderInspectorTitleText.text = $"#{card.id} {card.name}   •   💎 {card.cost} Mana   |   👑 {tribeEmoji} {card.tribe} Commander Spirit";
                 deckBuilderInspectorBodyText.text = $"<color=#FFD866><b>👑 COMMANDER AURA:</b></color> {BattleUIManager.SanitizeAbilityText(card.description)}";
             }
             else
             {
+                Font enFont = LocalizationManager.GetActiveFont(false);
+                deckBuilderInspectorTitleText.font = enFont;
+                deckBuilderInspectorBodyText.font = enFont;
                 deckBuilderInspectorTitleText.text = $"{card.name}   •   💎 {card.cost} Mana   |   🌍 Shared Permanent Environment";
                 deckBuilderInspectorBodyText.text = BattleUIManager.SanitizeAbilityText(card.description);
             }
@@ -2608,8 +2796,9 @@ namespace MonsterCardGame.UI
                 Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(38f, 20f));
             manaTxt.fontStyle = FontStyle.Bold;
 
-            var nameTxt = GameBootstrapper.CreateText(hdr.transform, "Name", card.name, 10,
-                new Color(0.95f, 0.96f, 1f), TextAnchor.MiddleLeft, new Vector2(20f, 0f), new Vector2(126f, 20f));
+            var nameTxt = GameBootstrapper.CreateText(hdr.transform, "Name", LocalizationManager.GetCardName(card), 10,
+                new Color(0.95f, 0.96f, 1f), LocalizationManager.IsArabic ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft, new Vector2(20f, 0f), new Vector2(126f, 20f));
+            nameTxt.font = LocalizationManager.GetActiveFont(false);
             nameTxt.fontStyle = FontStyle.Bold;
             nameTxt.resizeTextForBestFit = true;
             nameTxt.resizeTextMinSize = 7;
@@ -3830,7 +4019,16 @@ namespace MonsterCardGame.UI
 
             if (inspectorTitleText != null)
             {
-                inspectorTitleText.text = $"CARD #{card.id} — {card.name} ({card.cardType})";
+                if (LocalizationManager.IsArabic)
+                {
+                    inspectorTitleText.font = LocalizationManager.GetActiveFont(true);
+                    inspectorTitleText.text = $"{LocalizationManager.GetCardName(card)}  #{card.id}";
+                }
+                else
+                {
+                    inspectorTitleText.font = LocalizationManager.GetActiveFont(true);
+                    inspectorTitleText.text = $"CARD #{card.id} — {card.name} ({card.cardType})";
+                }
             }
 
             if (inspectorMetaText != null)
@@ -3894,8 +4092,15 @@ namespace MonsterCardGame.UI
 
             if (inspectorAbilitiesText != null)
             {
-                inspectorAbilitiesText.supportRichText = true;
-                if (card.cardType == CardType.Monster)
+                if (LocalizationManager.IsArabic)
+                {
+                    LocalizationManager.ApplyAdaptiveCardDescription(inspectorAbilitiesText, card, shortMaxSize: 18, medMaxSize: 15, longMaxSize: 12, minSize: 9);
+                }
+                else
+                {
+                    inspectorAbilitiesText.supportRichText = true;
+                    inspectorAbilitiesText.font = LocalizationManager.GetActiveFont(false);
+                    if (card.cardType == CardType.Monster)
                 {
                     string extraTags = "";
                     if (card.is_barrier) extraTags += "\n<color=#93C5FD>🧱 <b>BARRIER UNIT:</b> Defends allies in its lane (Cannot normal attack)</color>";
@@ -3951,6 +4156,7 @@ namespace MonsterCardGame.UI
                     inspectorAbilitiesText.text =
                         $"💎 Cost: {card.cost} Mana   |   Role: {card.role}\n\n" +
                         $"• Effect Description:\n{BattleUIManager.SanitizeAbilityText(card.description)}";
+                }
                 }
             }
         }

@@ -1,0 +1,521 @@
+DECK OF VEILS — SPELL ARTWORK vs NEW MECHANICS AUDIT
+Total Spells: 300 | Unchanged: 134 | Compatible: 37 | MISMATCHED: 129
+
+=== MISMATCHED SPELLS (129) ===
+
+#171 Drop of Light  [HEAL_DEF_BUFF -> ICE_FREEZE]
+  OLD: [Your Commander] Restore +12 Commander HP; cleanse negative ailments on ALL allied monsters.
+  NEW: [Single Enemy] Freeze an enemy monster (cost <= 3 Mana) for 1 full round.
+
+#173 Quicksilver Draw  [DRAW_TUTOR -> SILENCE_DISPEL]
+  OLD: [Your Commander] Restore +10 Commander HP. Draw 1 card(s).
+  NEW: [Single Enemy] Silence target enemy monster for 1 full round.
+
+#174 Minor Siphon  [HEAL_DEF_BUFF -> MANA_LOCK_TAX]
+  OLD: [Single Enemy] Deal 8 magic damage to 1 enemy monster; heal your Commander +8 HP.
+  NEW: [Enemy Leader] Mana Lock: Lock 2 of the opponent's Mana on their next turn.
+
+#177 Siphon Claw  [HEAL_DEF_BUFF -> COMBAT_ATK_CURSE]
+  OLD: [Single Enemy] Deal 14 magic damage to 1 enemy monster; heal your Commander +14 HP.
+  NEW: [Single Ally] Forced Duel: Force target ally and the opposing/strongest enemy monster to immediately strike each other.
+
+#178 Fountain of Life  [HEAL_DEF_BUFF -> CONTROL_POSITION]
+  OLD: [Your Commander] Restore +28 Commander HP; cleanse negative ailments on ALL allied monsters.
+  NEW: [All Enemy Monsters] Gravity Shift: Pull all enemy monsters 1 slot toward the center lane to disrupt positioning.
+
+#182 Chalice of Plenty  [DRAW_TUTOR -> MANA_LOCK_TAX]
+  OLD: [Your Commander] Restore +16 Commander HP. Draw 2 card(s).
+  NEW: [Enemy Leader] Skill Tax: For 1 full round, every enemy active skill costs +2 extra Mana.
+
+#183 Healing Tide  [HEAL_DEF_BUFF -> NECRO_REVIVE]
+  OLD: [Your Commander] Restore +36 Commander HP; cleanse negative ailments on ALL allied monsters.
+  NEW: [Graveyard -> Board] Spectral Echo: Summon a temporary ghostly copy of the strongest monster in your graveyard with Haste.
+
+#184 Recall of Grace  [HEAL_DEF_BUFF -> ECHO_MAGIC]
+  OLD: [Single Ally] Return 1 allied monster(s) to your hand; heal Commander +16 HP.
+  NEW: [Your Leader] Spell Echo: Echo your next spell cast this turn so it triggers twice.
+
+#187 Equilibrium Draw  [DRAW_TUTOR -> OTHER]
+  OLD: [Your Deck -> Hand] Draw 2 card(s); heal Commander +22 HP.
+  NEW: [Single Ally] Vengeful Curse: Mark target ally; any enemy monster that kills it dies immediately too.
+
+#189 Hymn of Hope  [HEAL_DEF_BUFF -> BLOOD_BLEED]
+  OLD: [Your Commander] Restore +55 Commander HP; cleanse negative ailments on ALL allied monsters.
+  NEW: [All Enemy Monsters] Inflict 9 Bleed stacks on all enemy monsters.
+
+#192 Spring of Renewal  [HEAL_DEF_BUFF -> SILENCE_DISPEL]
+  OLD: [All Allied Monsters] Grant ALL allied monsters: Cleanse all negative ailments, Status Immunity. Also heal your Commander +24 HP.
+  NEW: [All Enemy Monsters] Silence all enemy monsters for 2 full rounds.
+
+#194 Life Transfer  [HEAL_DEF_BUFF -> DIRECT_DMG]
+  OLD: [Single Enemy] Deal 28 magic damage to 1 enemy monster; heal your Commander +28 HP.
+  NEW: [Enemy Leader] Deal 58 direct damage to the enemy Leader.
+
+#197 Restoring Meteor  [HEAL_DEF_BUFF -> NECRO_REVIVE]
+  OLD: [All Enemy Monsters] Deal 20 damage to each targeted enemy; heal your Commander +12 HP.
+  NEW: [Graveyard -> Board] Revive the strongest monster from your graveyard to the battlefield.
+
+#199 Miracle of Eden  [HEAL_DEF_BUFF -> SUMMON_CLONE]
+  OLD: [All Allied Monsters] Grant ALL allied monsters: +8 ATK, +10 DEF, Cleanse all negative ailments. Also heal your Commander +120 HP.
+  NEW: [Your Board] Summon two 6 ATK / 8 DEF allied tokens in empty slots.
+
+#200 Eternal Radiance  [HEAL_DEF_BUFF -> DESTROY_KILL]
+  OLD: [All Enemy Monsters] Deal 26 damage to each targeted enemy; heal your Commander for 50% of total damage dealt; heal your Commander +110 HP.
+  NEW: [All Monsters] Harvest Wave: Destroy all monsters on the battlefield with DEF <= 25.
+
+#201 Lane Shackle  [CONTROL_POSITION -> DIRECT_DMG]
+  OLD: [Single Enemy] Deal 8 magic damage to 1 enemy monster; Root it for 2 turn(s).
+  NEW: [Enemy Leader] Deal 15 direct damage to the enemy Leader.
+
+#206 Frost Pin  [ICE_FREEZE -> SILENCE_DISPEL]
+  OLD: [Single Enemy] (Mana Cost <= 2) Freeze it for 1 turn(s).
+  NEW: [Single Enemy] Silence target enemy monster for 2 full rounds.
+
+#208 Earth Chains  [CONTROL_POSITION -> COMBAT_ATK_CURSE]
+  OLD: [Target Enemy + Adjacent (Up to 3 Enemies)] Root them for 2 turn(s); weaken ATK by -5.
+  NEW: [Single Ally] Battle Legacy: Mark an allied monster; when it dies, half its ATK transfers permanently to the nearest ally.
+
+#210 Glacial Lock  [ICE_FREEZE -> HEAL_DEF_BUFF]
+  OLD: [Single Enemy] Deal 10 magic damage to 1 enemy monster; Freeze it for 1 turn(s).
+  NEW: [Single Ally] Purge to Mana: Cleanse all negative statuses from target ally and gain +1 temporary Mana per status removed.
+
+#212 Spartan Hook  [CONTROL_POSITION -> FIRE_BURN]
+  OLD: [Single Enemy Flank] Pull a Flank enemy monster into the opposing Center lane; Root it for 1 turn. Draw 1 card(s).
+  NEW: [All Enemy Monsters] Meteor Storm: Deal 30 magic damage to all enemy monsters.
+
+#214 Mana Siphon  [MANA_LOCK_TAX -> COMBAT_ATK_CURSE]
+  OLD: [Enemy Commander] Lock 2 enemy Mana on their next turn; you gain +2 temporary Mana.
+  NEW: [Single Ally] Fate Link: Bind target ally to an enemy monster; if either dies, the other dies immediately.
+
+#215 Power Siphon Rift  [DIRECT_DMG -> COMBAT_ATK_CURSE]
+  OLD: [Enemy Commander & Board] Permanently reduce the enemy Commander's Max Mana by -1; deal 8 damage to enemy Commander.
+  NEW: [Single Ally] Delayed Vengeance: Record all damage target ally takes this round and deal it back to the enemy Leader.
+
+#217 Tactical Hush  [SILENCE_DISPEL -> DRAW_TUTOR]
+  OLD: [Target Enemy + Adjacent (Up to 3 Enemies)] Silence them for 2 turn(s); Root them for 2 turn(s).
+  NEW: [Single Ally] Temporary Evolution: Transform target ally into a copy of the strongest monster in your hand for 1 turn.
+
+#218 Hubris Backlash  [DIRECT_DMG -> SILENCE_DISPEL]
+  OLD: [Single Enemy] Deal 10 magic damage to 1 enemy monster; inflict 5 Weaken.
+  NEW: [All Enemy Monsters] Mass Dispel: Strip all positive buffs and enhancements from all enemy monsters.
+
+#220 Winter Prison  [ICE_FREEZE -> HEAL_DEF_BUFF]
+  OLD: [Up to 2 Strongest Enemies] Freeze for 2 turn(s); Root for 2 turn(s).
+  NEW: [All Allies] Grant status immunity to all allied monsters.
+
+#221 Chain Flay  [CONTROL_POSITION -> DIRECT_DMG]
+  OLD: [Single Enemy] Deal 14 magic damage to 1 enemy monster; Root it for 2 turn(s).
+  NEW: [Single Enemy] Deal 42 magic damage to 1 enemy monster.
+
+#222 Supply Blockade  [DRAW_TUTOR -> COMBAT_ATK_CURSE]
+  OLD: [Enemy Deck & Board] Discard the top 4 cards from the enemy's deck; weaken ALL enemies by -5 ATK.
+  NEW: [Single Enemy] Puppet Master: Force target enemy monster to attack an adjacent enemy monster in its own row.
+
+#223 Absolute Silence  [SILENCE_DISPEL -> DIRECT_DMG]
+  OLD: [All Enemy Monsters] Deal 10 damage to each targeted enemy; Silence for 2 turn(s).
+  NEW: [Cleave Enemy] Deal 22 magic damage to target enemy monster and adjacent enemies.
+
+#225 Crushing Balance  [HEAL_DEF_BUFF -> DIRECT_DMG]
+  OLD: [All Enemy Monsters] Cut ALL enemies's DEF by 50%; deal 14 damage.
+  NEW: [All Enemy Monsters] Deal 24 magic damage to all enemy monsters.
+
+#226 Mana Wither  [ICE_FREEZE -> DESTROY_KILL]
+  OLD: [Enemy Commander] Lock 3 enemy Mana on their next turn; also Freeze the strongest enemy monster for 1 turn.
+  NEW: [Enemy Board] Destroy the strongest enemy monster, ignoring Spell Immunity.
+
+#228 Absolute Zero  [ICE_FREEZE -> NECRO_REVIVE]
+  OLD: [All Enemy Monsters] Deal 16 damage to each targeted enemy; Freeze for 2 turn(s).
+  NEW: [Graveyard -> Hand] Return 1 monster from your graveyard to your hand.
+
+#230 Spartan Lockdown  [SILENCE_DISPEL -> DRAW_TUTOR]
+  OLD: [Enemy Commander & Board] Permanently reduce the enemy Commander's Max Mana by -2; Silence ALL enemies for 2T; Root ALL enemies for 2T.
+  NEW: [Your Deck -> Hand] Tutor the highest-cost monster from your deck directly into your hand.
+
+#234 Bounty Strike  [DRAW_TUTOR -> NECRO_REVIVE]
+  OLD: [Single Enemy] Deal 12 magic damage to 1 enemy monster; gain +1 Mana if it kills. Draw 1 card(s).
+  NEW: [Single Ally] Elixir of Immortality: Place on an allied non-Barrier monster; when it dies, it immediately revives at half ATK and DEF.
+
+#237 Swift Execution  [DESTROY_KILL -> HEAL_DEF_BUFF]
+  OLD: [Single Enemy] instantly destroy 1 enemy with DEF <= 16 (or deal 15 damage if higher).
+  NEW: [Single Ally] Martyr's Shield: Target ally cannot drop below 1 DEF for 1 round.
+
+#238 Merciless Finisher  [DIRECT_DMG -> CONTROL_POSITION]
+  OLD: [Single Enemy] Deal 13 magic damage to 1 enemy monster; (increases to 28 damage if the enemy is already wounded).
+  NEW: [Ally Board] Lane Swap: Swap the board positions of two allied monsters.
+
+#240 Ember Splash  [FIRE_BURN -> DIRECT_DMG]
+  OLD: [Target Enemy + Adjacent (Up to 3 Enemies)] Deal 10 damage to target enemy and both adjacent enemies; inflict 3 Burn.
+  NEW: [Enemy Leader] Overplay Punish: If the opponent plays more than 2 cards on their next turn, their Leader takes 25 damage.
+
+#242 Fan the Flames  [FIRE_BURN -> HEAL_DEF_BUFF]
+  OLD: [Single Enemy] Deal 8 magic damage to 1 enemy monster; inflict 3 Burn.
+  NEW: [Single Ally] Stasis Cocoon: Grant an allied monster total damage immunity for 1 round (cannot attack during stasis).
+
+#243 Overkill Cannon  [DIRECT_DMG -> SILENCE_DISPEL]
+  OLD: [Single Enemy] Deal 22 magic damage to 1 enemy monster; excess damage hits enemy Commander.
+  NEW: [Single Enemy] Mandragora Reset: Reset target enemy monster to its original base ATK/DEF and strip all buffs.
+
+#246 Infernal Pull  [FIRE_BURN -> DESTROY_KILL]
+  OLD: [Single Enemy Flank] Pull a Flank enemy monster into the opposing Center lane; inflict 5 Burn. Draw 1 card(s).
+  NEW: [Enemy Covenant] Oathbreaker: Shatter the opponent's active Covenant immediately and remove its reward.
+
+#248 Ash Library Burn  [FIRE_BURN -> DRAW_TUTOR]
+  OLD: [Enemy Deck & Board] Discard the top 4 cards from the enemy's deck; inflict 4 Burn on ALL enemies.
+  NEW: [Enemy Hand -> Hand] Thoughtsteal: Copy 1 random card from the opponent's hand into your hand.
+
+#250 Volcanic Eruption  [DESTROY_KILL -> DIRECT_DMG]
+  OLD: [Single Enemy] instantly destroy 1 enemy with DEF <= 32 (or deal 28 damage if higher).
+  NEW: [Enemy Leader] Deal 45 direct damage to the enemy Leader.
+
+#251 Triple Blaze  [FIRE_BURN -> NECRO_REVIVE]
+  OLD: [Target Enemy + Adjacent (Up to 3 Enemies)] Deal 18 damage to target enemy and both adjacent enemies; inflict 4 Burn.
+  NEW: [Enemy Graveyard] Graveyard Detonation: Banish the opponent's graveyard and deal 3 damage to their Leader per monster banished.
+
+#252 Solar Sacrifice  [DESTROY_KILL -> COMBAT_ATK_CURSE]
+  OLD: [Single Ally -> Single Enemy] Destroy your strongest ally to deal 150% of its ATK as damage to the strongest enemy (or enemy Commander).
+  NEW: [Single Ally] Hero's Sacrifice: Sacrifice an allied monster to deal its full ATK as damage to the strongest enemy (or enemy Leader).
+
+#253 Final Doom  [DESTROY_KILL -> FIRE_BURN]
+  OLD: [Single Enemy] instantly destroy 1 enemy with DEF <= 45 (or deal 42 damage if higher).
+  NEW: [All Enemy Monsters] Immediately detonate all Burn/DoT stacks on enemy monsters for 2x damage.
+
+#257 Epicenter Annihilation  [DESTROY_KILL -> DRAW_TUTOR]
+  OLD: [Single Enemy + All Enemies] instantly destroy 1 enemy monster then deal 14 damage to ALL enemy monsters.
+  NEW: [Your Deck -> Hand] Draw 1 card.
+
+#264 Corrosive Thorn  [POISON -> HEAL_DEF_BUFF]
+  OLD: [Single Enemy] Deal 6 magic damage to 1 enemy monster; inflict 2 Poison.
+  NEW: [Single Ally] Reflection Shield: Grant an allied monster 50% damage Reflect.
+
+#266 Bramble Venom  [HEAL_DEF_BUFF -> CONTROL_POSITION]
+  OLD: [Single Ally] Grant 1 allied monster: +4 Damage Reflect.
+  NEW: [Single Enemy] Root target enemy monster for 2 full rounds.
+
+#267 Blighted Fang  [POISON -> DIRECT_DMG]
+  OLD: [Single Enemy] Deal 10 magic damage to 1 enemy monster; inflict 3 Poison.
+  NEW: [Single Enemy] Deal 22 magic damage to 1 enemy monster.
+
+#268 Twin Bleed  [BLOOD_BLEED -> DIRECT_DMG]
+  OLD: [Single Enemy] Deal 8 magic damage to 1 enemy monster; inflict 4 Bleed.
+  NEW: [Single Enemy] Deal 24 magic damage to 1 enemy monster.
+
+#270 Viper Sweep  [POISON -> DIRECT_DMG]
+  OLD: [Target Enemy + Adjacent (Up to 3 Enemies)] Deal 6 damage to target enemy and both adjacent enemies; inflict 3 Poison.
+  NEW: [All Enemy Monsters] Deal 12 magic damage to all enemy monsters.
+
+#271 Parasite Spy  [POISON -> COMBAT_ATK_CURSE]
+  OLD: [Enemy Empty Slot] Plant a Parasite Spy (1 ATK / 14 DEF, deals 3 dmg/turn + Poison to adjacent enemies). If enemy board is full, deal 14 damage to an enemy monster.
+  NEW: [Enemy Monsters] Shared Pain: Link two enemy monsters this turn; 50% of damage dealt to one is also dealt to the other.
+
+#272 Venom Atrophy  [POISON -> TIME_REFRESH]
+  OLD: [Single Enemy] inflict 4 Poison; reduce its ATK by -5.
+  NEW: [Single Ally] Hourglass Refresh: Refresh an allied monster so it can attack or use its active skill again this turn.
+
+#273 Organic Blight  [POISON -> DESTROY_KILL]
+  OLD: [Single Enemy] inflict 8 Poison; reduce its ATK by -4.
+  NEW: [Single Enemy] Giant Slayer: Destroy any enemy monster with ATK >= 30 immediately.
+
+#274 Crimson Downpour  [BLOOD_BLEED -> DIRECT_DMG]
+  OLD: [All Enemy Monsters] Deal 8 damage to each targeted enemy; inflict 3 Bleed.
+  NEW: [Single Enemy] Deal 32 magic damage to 1 enemy monster.
+
+#275 Acid Melt  [POISON -> DIRECT_DMG]
+  OLD: [Single Enemy] Deal 18 magic damage to 1 enemy monster; inflict 4 Poison.
+  NEW: [Enemy Leader] Deal 34 direct damage to the enemy Leader.
+
+#277 Contagion Spread  [DRAW_TUTOR -> HEAL_DEF_BUFF]
+  OLD: [Enemy Hand -> Your Hand] Copy 1 random card(s) from the enemy's hand (costing -1 Mana).
+  NEW: [Your Leader] Restore +65 Leader HP.
+
+#279 Plague Cloud  [POISON -> COMBAT_ATK_CURSE]
+  OLD: [All Enemy Monsters] inflict 5 Poison; weaken ATK by -4.
+  NEW: [Single Ally] Titan Surge: Double an allied monster's ATK for 1 turn only.
+
+#280 Hemorrhage  [BLOOD_BLEED -> DIRECT_DMG]
+  OLD: [Target Enemy + Adjacent (Up to 3 Enemies)] Deal 14 damage to target enemy and both adjacent enemies; inflict 6 Bleed.
+  NEW: [All Enemy Monsters] Deal 18 magic damage to all enemy monsters.
+
+#281 Grand Corrosive  [POISON -> HEAL_DEF_BUFF]
+  OLD: [Single Enemy] Cut 1 target enemy's DEF by 50%; inflict 7 Poison; Silence for 1 turn(s).
+  NEW: [All Monsters] Forced Equalizer: Set the DEF of every monster on the battlefield to 20.
+
+#283 Bloodstorm  [BLOOD_BLEED -> CONTROL_POSITION]
+  OLD: [All Enemy Monsters] Deal 20 damage to each targeted enemy; inflict 6 Bleed.
+  NEW: [Random Enemies] Chain Lightning: Fire 4 random lightning bolts dealing 10 damage each to enemy targets.
+
+#284 Focused Shifting Curse  [DIRECT_DMG -> NECRO_REVIVE]
+  OLD: [Single Enemy -> Jumps on Death] Inflict a 10-damage Curse that jumps to another monster when its host dies.
+  NEW: [Graveyard -> Board] Revive 1 monster from your graveyard to the battlefield.
+
+#286 Plague Drain  [FIRE_BURN -> OTHER]
+  OLD: [All Enemies] Immediately trigger all Burn, Poison & Bleed on all enemies x2; heal your Commander for damage dealt.
+  NEW: [Single Enemy] Mind Control: Take control of an enemy monster for 1 turn so it attacks its own row, then return it.
+
+#287 Black Pestilence  [BLOOD_BLEED -> POISON]
+  OLD: [All Enemy Monsters] inflict 10 Poison; inflict 5 Bleed; Silence for 1 turn(s).
+  NEW: [All Enemy Monsters] Inflict 6 Poison stacks on all enemy monsters.
+
+#288 Venom Nova  [DIRECT_DMG -> DRAW_TUTOR]
+  OLD: [All Enemy Monsters] Deal 20 damage to each targeted enemy; also deal 20 damage directly to the enemy Commander.
+  NEW: [Your Deck -> Hand] Draw 2 cards.
+
+#289 Total Corrosion  [BLOOD_BLEED -> POISON]
+  OLD: [All Enemy Monsters] Cut ALL enemies's DEF by 75%; inflict 10 Poison; inflict 8 Bleed.
+  NEW: [All Enemy Monsters] Double all current Poison stacks on all enemy monsters.
+
+#293 Thorn Coat  [HEAL_DEF_BUFF -> OTHER]
+  OLD: [Single Ally] Grant 1 allied monster: +4 DEF, +6 Damage Reflect.
+  NEW: [Your Covenant] Oblivion: Discard your own active Covenant immediately by paying 30 Leader HP.
+
+#298 Crystal Mirror  [HEAL_DEF_BUFF -> OTHER]
+  OLD: [Single Ally] Grant 1 allied monster: +10 DEF, +35% Damage Reflection.
+  NEW: [Empty Enemy Slot] Forbidden Zone: Seal an empty enemy board slot for 2 rounds (no monsters can be summoned there).
+
+#300 Counter Stance  [HEAL_DEF_BUFF -> OTHER]
+  OLD: [Up to 2 Allies] Grant up to 2 allied monsters: +10 DEF, +8 Damage Reflect.
+  NEW: [Single Enemy] Death Prophecy: Place a 2-round countdown on target enemy monster; it dies automatically when the timer ends.
+
+#301 Spell Ward  [HEAL_DEF_BUFF -> DESTROY_KILL]
+  OLD: [Single Ally] Grant 1 allied monster: +10 DEF, Cleanse negative effects, Status Immunity.
+  NEW: [Single Enemy] Cull the Weak: Destroy any enemy monster with DEF <= 15 immediately.
+
+#303 Phalanx Formation  [HEAL_DEF_BUFF -> COMBAT_ATK_CURSE]
+  OLD: [All Allied Monsters] Grant ALL allied monsters: +8 DEF, +4 Damage Reflect.
+  NEW: [Single Ally] Leader Hunter: Grant an allied monster direct-hit bypass this turn to strike the enemy Leader directly.
+
+#307 Retribution Seal  [HEAL_DEF_BUFF -> OTHER]
+  OLD: [All Allied Monsters] Grant ALL allied monsters: +4 DEF, +12 Damage Reflect.
+  NEW: [Single Ally] Cursed Mirror: Grant an allied monster a mirror ward that reflects the next enemy spell targeting it.
+
+#309 Mountain Mirror  [HEAL_DEF_BUFF -> SUMMON_CLONE]
+  OLD: [All Allied Monsters] Grant ALL allied monsters: +10 DEF, +30% Damage Reflection.
+  NEW: [Single Enemy] Soul Mirror: Summon an exact clone of any enemy monster onto your side of the board.
+
+#312 Fortress Swap  [CONTROL_POSITION -> DESTROY_KILL]
+  OLD: [Single Monster] Swap current ATK and DEF of 1 non-Barrier monster with +12 bonus DEF. Restore +18 Commander HP.
+  NEW: [Enemy Barrier] Barrier Devourer: Immediately destroy target enemy Barrier.
+
+#313 Law of Granite  [HEAL_DEF_BUFF -> DIRECT_DMG]
+  OLD: [All Allied Monsters] Grant ALL allied monsters: +12 DEF, Cleanse all negative ailments, +8 Damage Reflect.
+  NEW: [Random Enemies] Starstorm: Fire 6 random arcane bolts dealing 12 damage each to enemy targets.
+
+#317 Absolute Citadel  [HEAL_DEF_BUFF -> DRAW_TUTOR]
+  OLD: [All Allied Monsters] Grant ALL allied monsters: +15 DEF, full DEF restore, +10 Damage Reflect.
+  NEW: [Single Ally] Justice: Target ally's ATK and DEF become equal to the opposing enemy monster (Barriers copy DEF only).
+
+#318 Grand Mirror  [DIRECT_DMG -> DRAW_TUTOR]
+  OLD: [All Allied Monsters] Grant ALL allied monsters: +65% Damage Reflection.
+  NEW: [Your Deck -> Hand] Draw 3 cards.
+
+#319 Eternal Bastion  [HEAL_DEF_BUFF -> OTHER]
+  OLD: [All Allied Monsters] Grant ALL allied monsters: +10 ATK, +15 DEF, Status Immunity, +12 Damage Reflect. Also heal your Commander +50 HP.
+  NEW: [Single Enemy] Disarm: Prevent target enemy monster from making normal attacks for 2 full rounds.
+
+#321 Pilfer  [DRAW_TUTOR -> CONTROL_POSITION]
+  OLD: [Enemy Hand -> Your Hand] Copy 1 random card(s) from the enemy's hand (costing -1 Mana).
+  NEW: [All Enemy Monsters] Root all enemy monsters for 2 full rounds.
+
+#322 Cloak of Stealth  [COMBAT_ATK_CURSE -> HEAL_DEF_BUFF]
+  OLD: [Single Ally] Grant 1 allied monster: +3 ATK, Stealth.
+  NEW: [Your Leader] Restore +25 Leader HP.
+
+#323 Mirage Mist  [DRAW_TUTOR -> CONTROL_POSITION]
+  OLD: [Single Ally] Grant 1 allied monster: +25% Attack Dodge Evasion. Draw 1 card(s).
+  NEW: [Single Enemy] Pull a flank enemy monster into the center lane.
+
+#324 Stat Glimpse  [DRAW_TUTOR -> OTHER]
+  OLD: [Enemy Hand -> Your Hand] Copy 1 random card(s) from the enemy's hand (costing -1 Mana).
+  NEW: [Single Ally] Grant permanent Taunt to 1 allied monster.
+
+#325 Mirage Swap  [CONTROL_POSITION -> COMBAT_ATK_CURSE]
+  OLD: [Single Ally] Swap an allied monster into the opposite-side lane and grant it +4 ATK.
+  NEW: [Single Ally] Grant +8 permanent ATK to 1 allied monster.
+
+#329 Buff Heist  [DRAW_TUTOR -> OTHER]
+  OLD: [Enemy Hand -> Your Hand] Copy 1 random card(s) from the enemy's hand (costing -1 Mana).
+  NEW: [Your Hand] Arcane Discount: Reduce the Mana cost of all cards in your hand by 1 this turn.
+
+#332 Grave Pilfer  [DRAW_TUTOR -> NECRO_REVIVE]
+  OLD: [Enemy Hand -> Your Hand] Copy 1 random card(s) from the enemy's hand (costing -1 Mana).
+  NEW: [Enemy Graveyard -> Hand] Grave Echo: Add a copy of the last monster that died in the opponent's graveyard to your hand.
+
+#336 Deck Heist  [DRAW_TUTOR -> BLOOD_BLEED]
+  OLD: [Your Deck -> Hand] Draw 1 card(s); reduce the drawn card's Mana cost by 1.
+  NEW: [All Enemy Monsters] Inflict 6 Bleed stacks on all enemy monsters.
+
+#341 Vault of Illusions  [DRAW_TUTOR -> OTHER]
+  OLD: [Enemy Hand -> Your Hand] Copy 2 random card(s) from the enemy's hand (costing -2 Mana).
+  NEW: [Single Ally] Grant Spell Immunity to 1 allied monster.
+
+#342 Aura Theft  [DRAW_TUTOR -> DESTROY_KILL]
+  OLD: [Enemy Hand -> Your Hand] Copy 1 random card(s) from the enemy's hand (costing -1 Mana).
+  NEW: [Single Enemy] Destroy 1 enemy monster completely.
+
+#345 Mirage Army  [SUMMON_CLONE -> COMBAT_ATK_CURSE]
+  OLD: [Single Ally -> Board] Summon 2 clone(s) of a allied monster at 60% stats with Stealth in empty slot(s).
+  NEW: [All Allies] Grant +12 permanent ATK to all allied monsters.
+
+#346 Grand Spell Heist  [DRAW_TUTOR -> OTHER]
+  OLD: [Enemy Hand -> Your Hand] Copy 1 random card(s) from the enemy's hand (costing -1 Mana).
+  NEW: [Enemy Monsters] Return up to 2 enemy monsters to the opponent's hand.
+
+#353 Swift Drone  [SUMMON_CLONE -> HEAL_DEF_BUFF]
+  OLD: [Allied Board] Summon 1x [Earth Insects Assassin #993] (#993, 8 ATK / 12 DEF) with Haste in empty slots.
+  NEW: [Single Ally] Glass Cannon: Grant target ally +18 ATK permanently, but set its DEF to 5.
+
+#356 Recall Swarm  [SUMMON_CLONE -> HEAL_DEF_BUFF]
+  OLD: [Single Ally] Return 1 allied monster (Cost <= 2) to your hand; summon 1x [Desert Insects Attacker #1371] (#1371, 8 ATK / 13 DEF).
+  NEW: [Single Ally] Iron Shell: Grant target ally +25 DEF permanently, but set its ATK to 0 for 1 turn.
+
+#363 Legion Call  [ICE_FREEZE -> CONTROL_POSITION]
+  OLD: [Allied Board] Summon 2x [Ice Warriors Attacker #874] (#874, 8 ATK / 12 DEF) in empty slots; grant all allies +2 ATK this turn.
+  NEW: [Single Ally] Body Swap: Swap ATK and DEF stats between target allied monster and the opposing/strongest enemy.
+
+#369 Hive Invasion  [SUMMON_CLONE -> HEAL_DEF_BUFF]
+  OLD: [Allied Board] Summon 2x [Desert Insects Attacker #1371] (#1371, 8 ATK / 13 DEF) with Haste in empty slots.
+  NEW: [Single Ally] Shadow Split: Split target allied monster into two copies at 50% ATK and 50% DEF.
+
+#373 Endless Brood  [SUMMON_CLONE -> ICE_FREEZE]
+  OLD: [Allied Board] Summon 3x [Fire Insects Assassin #473] (#473, 9 ATK / 10 DEF) with Haste in empty slots; grant all allies +3 ATK this turn.
+  NEW: [All Enemy Monsters] Freeze all enemy monsters for 1 full round.
+
+#377 Locust Overrun  [SUMMON_CLONE -> COMBAT_ATK_CURSE]
+  OLD: [Allied Board] Summon 4x [Earth Insects Assassin #993] (#993, 8 ATK / 12 DEF) with Haste in empty slots; grant all allies +4 ATK this turn.
+  NEW: [Single Ally] Grant +18 temporary ATK to 1 allied monster this turn.
+
+#381 Arcane Salvage  [NECRO_REVIVE -> OTHER]
+  OLD: [Your Graveyard -> Hand] Return 1 card(s) from your Graveyard to hand costing -1 Mana.
+  NEW: [Allies] Grant Taunt to up to 2 allied monsters.
+
+#384 Soul Bargain  [DRAW_TUTOR -> OTHER]
+  OLD: [Your Commander] Gain +2 temporary Mana this turn; costs 30 Commander HP. Draw 2 card(s).
+  NEW: [Your Leader] Gain +2 temporary Mana for this turn only.
+
+#386 Grave Whisper  [HEAL_DEF_BUFF -> DIRECT_DMG]
+  OLD: [Single Ally] Trigger an allied monster's Last Breath ability immediately without destroying it (or deal 8 damage & heal +10 HP).
+  NEW: [Single Enemy] Deal 14 magic damage to 1 enemy monster.
+
+#389 Lost Souls Draw  [DRAW_TUTOR -> OTHER]
+  OLD: [Your Commander] Gain +2 temporary Mana this turn; costs 25 Commander HP. Draw 2 card(s).
+  NEW: [Your Leader] Gain +3 temporary Mana for this turn only.
+
+#393 Reanimate Fighter  [NECRO_REVIVE -> CONTROL_POSITION]
+  OLD: [Graveyard -> Allied Board] Revive 1 fallen monster(s) (Cost <= 4) from your Graveyard directly to your board with +3 ATK.
+  NEW: [All Enemy Monsters] Gravity Bind: Halve the ATK of all enemy monsters for 1 full round.
+
+#394 Grave Hoard  [DRAW_TUTOR -> BLOOD_BLEED]
+  OLD: [Your Commander] Restore +10 Commander HP. Draw 1 card(s).
+  NEW: [All Enemy Monsters] Double all current Bleed stacks on all enemy monsters.
+
+#397 Demonic Pact  [DRAW_TUTOR -> OTHER]
+  OLD: [Your Commander] Gain +1 temporary Mana this turn; costs 35 Commander HP. Draw 2 card(s).
+  NEW: [Your Leader] Permanently increase your max Aether/Mana by +2.
+
+#399 Call of the Fallen  [NECRO_REVIVE -> HEAL_DEF_BUFF]
+  OLD: [Graveyard -> Allied Board] Revive 1 fallen monster(s) (Cost <= 5) from your Graveyard directly to your board with Rush. Restore +15 Commander HP.
+  NEW: [Single Ally] Grant +18 permanent DEF to 1 allied monster.
+
+#409 Battlefield Rebirth  [NECRO_REVIVE -> SUMMON_CLONE]
+  OLD: [Graveyard -> Allied Board] Revive 3 fallen monster(s) from your Graveyard directly to your board with +3 ATK.
+  NEW: [Your Board] Summon three 8 ATK / 8 DEF allied tokens in empty slots.
+
+#410 Lich King's Gate  [NECRO_REVIVE -> HEAL_DEF_BUFF]
+  OLD: [Graveyard -> Allied Board] Revive 2 fallen monster(s) from either player's Graveyard directly to your board with +3 ATK.
+  NEW: [Empty Enemy Slot] Plant a 1 ATK / 12 DEF Parasite Spy in an empty enemy slot.
+
+#411 Skill Spark  [DIRECT_DMG -> DESTROY_KILL]
+  OLD: [All Allied Monsters] Boost ALL your Active Skills this turn by +5 bonus damage/healing; reduce Active Skill Mana cost by -1.
+  NEW: [Single Enemy] Mercy Execution: Destroy target enemy monster immediately; opponent draws 1 card.
+
+#412 Tactical Shift  [CONTROL_POSITION -> COMBAT_ATK_CURSE]
+  OLD: [Single Ally] Swap an allied monster into the opposite-side lane and grant it +5 ATK / +4 DEF.
+  NEW: [Single Ally] Grant +14 permanent ATK to 1 allied monster.
+
+#416 Tactical Recall  [OTHER -> HEAL_DEF_BUFF]
+  OLD: [Single Ally] Return 1 allied monster(s) to your hand; gain +1 Temp Mana.
+  NEW: [Single Ally] Grant status immunity to 1 allied monster.
+
+#417 Arcane Skill Amplifier  [DIRECT_DMG -> DESTROY_KILL]
+  OLD: [All Allied Monsters] Boost ALL your Active Skills this turn by +10 bonus damage/healing; reduce Active Skill Mana cost by -1.
+  NEW: [All Monsters] Cataclysmic Flood: Destroy ALL monsters on the battlefield (both allies and enemies).
+
+#420 Expert Call  [DRAW_TUTOR -> HEAL_DEF_BUFF]
+  OLD: [Your Deck -> Hand] Draw 1 card(s); reduce the drawn card's Mana cost by 1.
+  NEW: [Your Leader] Restore +45 Leader HP.
+
+#421 Rank Synergy  [HEAL_DEF_BUFF -> CONTROL_POSITION]
+  OLD: [All Allied Monsters] Grant ALL allied monsters: +5 ATK, +5 DEF (requires using an Active Skill first this turn).
+  NEW: [Single Ally] Stat Flip: Swap a monster's ATK and DEF values permanently.
+
+#422 Battlefield Sight  [DRAW_TUTOR -> OTHER]
+  OLD: [Your Commander] Gain +1 temporary Mana this turn. Draw 1 card(s).
+  NEW: [Your Leader] Permanently increase your max Aether/Mana by +1.
+
+#425 Twin Stat Flip  [CONTROL_POSITION -> COMBAT_ATK_CURSE]
+  OLD: [Up to 2 Monsters] Swap current ATK and DEF on 2 allied monsters with +4 bonus DEF.
+  NEW: [All Allies] Grant +8 permanent ATK to all allied monsters.
+
+#427 Flank Crush  [CONTROL_POSITION -> ICE_FREEZE]
+  OLD: [Single Ally] Swap an allied monster into the opposite-side lane and grant it +6 ATK.
+  NEW: [Enemy Monsters] Freeze up to 2 enemy monsters for 1 full round.
+
+#431 Tactical Draft  [DRAW_TUTOR -> DESTROY_KILL]
+  OLD: [Your Commander] Gain +1 temporary Mana this turn. Draw 1 card(s).
+  NEW: [Enemy Monsters] Destroy the 2 weakest enemy monsters immediately.
+
+#437 Grand Double Tempo  [OTHER -> POISON]
+  OLD: [All Allied Monsters] Allow ALL allied monsters to use Active Skills twice this turn; gain +3 temporary Mana.
+  NEW: [All Enemy Monsters] Inflict 9 Poison stacks on all enemy monsters.
+
+#439 Apex Maestro  [OTHER -> DRAW_TUTOR]
+  OLD: [Single Ally] Allow 1 allied monster(s) to use Active Skills twice this turn; make Active Skills free (-5 Mana) this turn.
+  NEW: [Your Deck -> Hand] Scry top 3 cards of your deck and add the 2 best to your hand.
+
+#442 Sage Insight  [DRAW_TUTOR -> HEAL_DEF_BUFF]
+  OLD: [Your Commander] Gain +1 temporary Mana this turn. Draw 1 card(s).
+  NEW: [Single Ally] Grant status immunity to 1 allied monster.
+
+#443 Inspiration Gale  [DRAW_TUTOR -> OTHER]
+  OLD: [Your Deck -> Hand] Draw 1 card(s); reduce the drawn card's Mana cost by 1.
+  NEW: [Single Enemy] Return 1 enemy monster to the opponent's hand.
+
+#446 Quick Conversion  [DRAW_TUTOR -> OTHER]
+  OLD: [Your Commander] Gain +1 temporary Mana this turn. Draw 1 card(s).
+  NEW: [Your Leader] Gain +2 temporary Mana for this turn only.
+
+#447 Spellbook Search  [DRAW_TUTOR -> BLOOD_BLEED]
+  OLD: [Your Commander] Restore +8 Commander HP. Draw 1 card(s).
+  NEW: [Single Enemy] Inflict 10 Bleed stacks on 1 enemy monster.
+
+#450 Arcane Bolt  [DIRECT_DMG -> SUMMON_CLONE]
+  OLD: [Single Enemy] Deal 16 magic damage to 1 enemy monster; gain +1 Mana if it kills.
+  NEW: [Your Board] Shadow Decoy: Summon a 0 ATK / 1 DEF decoy with Taunt to absorb the next strike against your row.
+
+#452 Spell Salvage  [NECRO_REVIVE -> ICE_FREEZE]
+  OLD: [Your Graveyard -> Hand] Return 1 card(s) from your Graveyard to hand costing -1 Mana.
+  NEW: [Single Enemy] Freeze target enemy monster for 1 full round.
+
+#453 Deep Insight  [DRAW_TUTOR -> SILENCE_DISPEL]
+  OLD: [Your Commander] Restore +8 Commander HP. Draw 3 card(s).
+  NEW: [All Enemy Monsters] Silence all enemy monsters for 1 full round.
+
+#454 Ancient Mana Flood  [DIRECT_DMG -> OTHER]
+  OLD: [Your Commander] Gain +3 temporary Mana this turn; +3 bonus Spell Damage this turn.
+  NEW: [Your Leader] Permanently increase your max Aether/Mana by +2.
+
+#455 Mind Storm  [DRAW_TUTOR -> DIRECT_DMG]
+  OLD: [Single Enemy] Deal 12 magic damage to 1 enemy monster. Draw 2 card(s).
+  NEW: [Enemy Leader] Greed Tax: Deal direct damage to the enemy Leader equal to 8 x the number of cards in their hand.
+
+#467 Overwhelming Aether  [DRAW_TUTOR -> OTHER]
+  OLD: [Your Commander] Gain +3 temporary Mana this turn; +4 bonus Spell Damage this turn. Draw 2 card(s).
+  NEW: [Your Leader] Permanently increase your max Aether/Mana by +2.
+
+#469 Arcane Apocalypse  [DIRECT_DMG -> HEAL_DEF_BUFF]
+  OLD: [All Enemy Monsters] Deal 36 damage to each targeted enemy; also deal 26 damage directly to the enemy Commander.
+  NEW: [Single Enemy] Cut target enemy monster's DEF in half.
+
+#470 Infinite Starstorm  [DIRECT_DMG -> DRAW_TUTOR]
+  OLD: [Random Enemies / Enemy Commander] Fire 6 random lightning bolts dealing 12 damage each to enemy monsters or enemy Commander. Reduce Mana cost of Spells in your hand to 1.
+  NEW: [Your Deck -> Hand] Tutor a random spell from your deck directly into your hand.
+
