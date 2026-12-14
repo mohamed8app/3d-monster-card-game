@@ -1,6 +1,6 @@
 @echo off
 title Arena Lab V4 - 42-Model Deck League (Clean Gen 0 -> Gen 10 + Final Clean Audit)
-pushd "%~dp0"
+pushd "%~dp0..\.."
 
 set "PY_EXE="
 if exist "C:\Arena_Lab_V2_Venv\Scripts\python.exe" set "PY_EXE=C:\Arena_Lab_V2_Venv\Scripts\python.exe"

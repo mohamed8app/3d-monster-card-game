@@ -59,7 +59,7 @@ namespace MonsterCardGame.UI.VFX
         private uint rngState = 2463534242u;
 
         private static Texture2D s_masterAtlas;
-        private static Texture2D s_evasionWindTex;
+        private static Texture2D s_evasionWhiteWindTex;
         private static Material s_additiveMat;
 
         public override Texture mainTexture
@@ -68,9 +68,9 @@ namespace MonsterCardGame.UI.VFX
             {
                 if (effectKind == EffectKind.Evasion)
                 {
-                    if (s_evasionWindTex == null)
-                        s_evasionWindTex = Resources.Load<Texture2D>("StatusVFX/vfx_evasion_wind_gust");
-                    if (s_evasionWindTex != null) return s_evasionWindTex;
+                    if (s_evasionWhiteWindTex == null)
+                        s_evasionWhiteWindTex = Resources.Load<Texture2D>("StatusVFX/vfx_evasion_white_wind");
+                    if (s_evasionWhiteWindTex != null) return s_evasionWhiteWindTex;
                 }
                 if (s_masterAtlas == null)
                     s_masterAtlas = Resources.Load<Texture2D>("StatusVFX/vfx_status_particle_atlas");
@@ -221,9 +221,9 @@ namespace MonsterCardGame.UI.VFX
                     break;
 
                 case EffectKind.Evasion:
-                    primaryEmitAccum += dt * 14f;   // Real painted wind ribbons flowing along a fixed elliptical orbit around the card
+                    primaryEmitAccum += dt * 4.4f;  // Serene pure white wind streaks gliding gently back-and-forth
                     secondaryEmitAccum = 0f;
-                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnEvasionWindRibbon(); }
+                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnEvasionWhiteWind(); }
                     break;
             }
 
@@ -384,16 +384,9 @@ namespace MonsterCardGame.UI.VFX
 
                     case EffectKind.Evasion:
                         {
-                            // Fixed smooth elliptical orbit hugging the card perimeter (never crosses the center art!)
-                            p.angle += p.angularVel * dt;
-                            float ca = Mathf.Cos(p.angle);
-                            float sa = Mathf.Sin(p.angle);
-                            p.x = ca * p.orbitRadiusX;
-                            p.y = sa * p.orbitRadiusY;
-                            // Tangent vector to ellipse (-sin*rx, +cos*ry) so every painted wind ribbon aligns smoothly along the orbit!
-                            float tx = -sa * p.orbitRadiusX * p.angularVel;
-                            float ty = ca * p.orbitRadiusY * p.angularVel;
-                            p.seed = Mathf.Atan2(ty, tx); // store visual quad orientation in seed
+                            // Pure white wind streaks gliding horizontally back-and-forth across top, mid & bottom of card
+                            p.x += p.vx * dt;
+                            p.y += Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp * dt;
                         }
                         break;
                 }
@@ -791,64 +784,41 @@ namespace MonsterCardGame.UI.VFX
             };
         }
 
-        // --- 8. EVASION (Real Painted Wind Ribbons Flowing in a Fixed Elliptical Orbit around the Card) ---
-        private void SpawnEvasionWindRibbon()
+        // --- 8. EVASION (Pure White Horizontal Wind Streaks Back-and-Forth at Top/Mid/Bottom in Varied Sizes) ---
+        private void SpawnEvasionWhiteWind()
         {
             int idx = FindFreeSlot();
             if (idx < 0) return;
 
-            // Fixed sleek perimeter orbit hugging outside the card (rx ~72, ry ~96)
-            float startAng = RandRange(0f, Mathf.PI * 2f);
-            float rx = RandRange(70f, 76f);
-            float ry = RandRange(94f, 100f);
-            float angVel = 2.65f; // Constant smooth counter-clockwise wind current
-            float tx = -Mathf.Sin(startAng) * rx * angVel;
-            float ty = Mathf.Cos(startAng) * ry * angVel;
+            // 50% Left -> Right, 50% Right -> Left (back-and-forth horizontal wind!)
+            float dir = Rand01() < 0.5f ? 1f : -1f;
+            // Varied heights favoring upper & lower bands as well as mid
+            float bandRoll = Rand01();
+            float sy;
+            if (bandRoll < 0.40f) sy = RandRange(34f, 84f);        // Top band
+            else if (bandRoll < 0.80f) sy = RandRange(-84f, -34f); // Bottom band
+            else sy = RandRange(-28f, 28f);                        // Mid band
+
+            // Varied sizes: small quick wisps (36px) to sweeping gusts (92px)
+            float baseLen = RandRange(36f, 92f);
 
             pool[idx] = new Particle
             {
                 active = true,
                 subKind = 0,
                 age = 0f,
-                lifetime = RandRange(0.95f, 1.45f),
-                x = Mathf.Cos(startAng) * rx,
-                y = Mathf.Sin(startAng) * ry,
-                startSize = RandRange(50f, 66f),
-                endSize = RandRange(54f, 70f),
-                angle = startAng,
-                angularVel = angVel,
-                orbitRadiusX = rx,
-                orbitRadiusY = ry,
-                seed = Mathf.Atan2(ty, tx),
-                tileIndex = -1 // Full-texture real painted vfx_evasion_wind_gust.png
-            };
-        }
-
-        private void SpawnEvasionBreezeSpark()
-        {
-            int idx = FindFreeSlot();
-            if (idx < 0) return;
-
-            bool leftSide = Rand01() < 0.5f;
-            float sx = leftSide ? RandRange(-74f, -46f) : RandRange(46f, 74f);
-            float sy = RandRange(-76f, 45f);
-
-            pool[idx] = new Particle
-            {
-                active = true,
-                subKind = 1,
-                age = 0f,
-                lifetime = RandRange(0.55f, 0.95f),
-                x = sx,
+                lifetime = RandRange(1.55f, 2.45f),
+                x = -dir * RandRange(44f, 70f),
                 y = sy,
-                vx = RandRange(-10f, 10f),
-                vy = RandRange(55f, 95f),
-                startSize = RandRange(3.5f, 6.2f),
-                endSize = 1.4f,
-                curlFreq = RandRange(7f, 12f),
-                curlAmp = RandRange(16f, 28f),
+                vx = dir * RandRange(26f, 46f),
+                vy = 0f,
+                startSize = baseLen,
+                endSize = baseLen * RandRange(1.05f, 1.20f),
+                angle = dir > 0f ? 0f : Mathf.PI, // Flip cleanly horizontally for right->left gusts
+                curlFreq = RandRange(1.2f, 2.2f),
+                curlAmp = RandRange(2.5f, 6f),
                 seed = RandRange(0f, 100f),
-                tileIndex = 3
+                tileIndex = -1 // Full-texture real painted vfx_evasion_white_wind.png
             };
         }
 
@@ -963,9 +933,9 @@ namespace MonsterCardGame.UI.VFX
                     return c;
                 }
 
-                default: // Evasion (preserve real painted emerald-silver colors of vfx_evasion_wind_gust.png)
+                default: // Evasion (pure crisp white airy wind streaks)
                 {
-                    float a = Mathf.Sin(t * Mathf.PI) * 0.82f;
+                    float a = Mathf.Sin(t * Mathf.PI) * 0.68f;
                     return new Color(1.0f, 1.0f, 1.0f, a);
                 }
             }
@@ -1012,14 +982,13 @@ namespace MonsterCardGame.UI.VFX
                     // Stretch blood teardrop slightly as it accelerates downward
                     stretchY = Mathf.Lerp(1.10f, 1.55f, t);
                 }
-                else if (effectKind == EffectKind.Evasion && p.subKind == 0)
+                else if (effectKind == EffectKind.Evasion)
                 {
-                    // Match natural aspect ratio of painted wind-gust ribbon
-                    stretchY = 0.30f;
+                    // Natural sleek aspect ratio of vfx_evasion_white_wind.png
+                    stretchY = 0.28f;
                 }
 
-                float renderAngle = (effectKind == EffectKind.Evasion) ? p.seed : p.angle;
-                AddQuad(vh, ref vertBase, p.x, p.y, size * 0.5f, size * 0.5f * stretchY, renderAngle, p.tileIndex,
+                AddQuad(vh, ref vertBase, p.x, p.y, size * 0.5f, size * 0.5f * stretchY, p.angle, p.tileIndex,
                     EvaluateColor(t, p.subKind));
             }
         }

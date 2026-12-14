@@ -16,6 +16,7 @@ namespace MonsterCardGame.UI
 
         // Core Shared Battle Relics
         public const string CommanderFrame      = "ui_commander_octagon_frame";
+        public const string SpiritAmuletSocket  = "ui_spirit_amulet_socket";
         public const string HpBarFrame          = "ui_hp_bar_frame";
         public const string HpFillPlayer        = "ui_hp_fill_player";
         public const string HpFillEnemy         = "ui_hp_fill_enemy";

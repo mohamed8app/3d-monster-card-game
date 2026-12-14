@@ -1,6 +1,6 @@
 @echo off
 title Arena Lab V3 - Master Fighter (P2) CLI Trainer
-pushd "%~dp0"
+pushd "%~dp0..\.."
 
 set "PY_EXE="
 if exist "C:\Arena_Lab_V2_Venv\Scripts\python.exe" set "PY_EXE=C:\Arena_Lab_V2_Venv\Scripts\python.exe"

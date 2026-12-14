@@ -52,6 +52,8 @@ To ensure multiple simultaneous statuses on a single card stay clean, readable, 
   - `vfx_freeze_ice_overlay.png` — Sleek exact-fit static frosted glass glaze with delicate corner rime & hairline ice cracks (zero motion, zero bulky border spikes).
   - `vfx_reflect_thorns_frame.png` — Precision forged-iron & tarnished bronze thorny vine frame wrapping tightly around `fieldCardToken` (`-9,-10` to `+9,+10` outward overhang so vine body hugs card edge & spikes protrude cleanly).
   - `vfx_root_bottom_vines.png` — Horizontal gnarled ancient tree roots & glowing moss band gripping ONLY the bottom horizontal edge of `fieldCardToken` (zero clash with Reflect, smooth surge-up Enter / retract-down Exit).
+  - `vfx_leech_crimson_ring.png` — Real painted fanged arterial-crimson blood ring rotating around the `ATK` socket (`17.5, 20.5`).
+  - `vfx_evasion_white_wind.png` — Real painted pure white aerodynamic wind-streak sprite flowing calmly back-and-forth horizontally across top/mid/bottom of the card (`26–46 px/s`).
 - **Expanding the Atlas:** When upcoming statuses (e.g., Freeze ice shards, Silence chains/seal, Root thorns, Curse runes, Lightning arcs) need new particle shapes, expand the atlas cleanly to `4 × 3` or `4 × 4` (keeping existing tiles `0–7` at the exact same indices so existing effects never break!).
 
 ### Blending Rule by Material Type
@@ -101,7 +103,7 @@ To ensure multiple simultaneous statuses on a single card stay clean, readable, 
 | 18 | **الاستدراج (Taunt)** | Heavy golden guardian shield crest pulse + warm aura | ⏳ Pending |
 | 19 | **عكس الضرر (Reflect)** | Precision forged-iron & bronze thorny vine card frame (`vfx_reflect_thorns_frame.png`) locked tightly to `fieldCardToken` border with outward-pointing spikes (no `REFLECT` text pill) | ✅ **Done** |
 | 20 | **درع انعكاس السحر (Spell Reflect)** | Sapphire-cyan crystalline mirror prism glint | ⏳ Pending |
-| 21 | **التفادي (Evasion)** | Real painted emerald-silver wind-gust ribbons (`vfx_evasion_wind_gust.png`) sweeping along card flanks (smooth Enter/Exit fades, no `EVADE` pill) | ⏳ Pending |
+| 21 | **التفادي (Evasion)** | Real painted pure white horizontal wind streaks (`vfx_evasion_white_wind.png`) gliding calmly back-and-forth at top/mid/bottom in varied sizes (`26–46 px/s`) + rapid sidestep & vanish feedback (`PlayDodgeVanishFeedback`) on dodge (no `EVADE` pill) | ✅ **Done** |
 | 22 | **السرقة (Leech)** | Real painted glowing crimson blood-siphon ring (`vfx_leech_crimson_ring.png`) rotating around the `ATK` socket + crimson siphon sparks (smooth Enter/Exit fades, no `LEECH` pill) | ✅ **Done** |
 | 23 | **الضربة الكاسحة (Cleave)** | Sweeping amber-gold crescent slash arc shimmer | ⏳ Pending |
 | 24 | **الضربة / المهارة المزدوجة (Double / 2x Skill)** | Twin orbiting cyan (Double) / violet (2x Skill) sparks | ⏳ Pending |
@@ -110,3 +112,8 @@ To ensure multiple simultaneous statuses on a single card stay clean, readable, 
 | 27 | **الوضعية الخفية المزدوجة (Hidden Stance A/B)** | Twin arcane sigil shimmer (`A/B` for owner, `❓` mystery swirl for enemy) | ⏳ Pending |
 | 28 | **إكسير الخلود والشرنقة (Elixir / Cocoon)** | Golden phoenix feathers (Immortal) / luminous jade silk threads (Cocoon) | ⏳ Pending |
 | 29 | **الوصية والنسخة والتوكن والبعث (Last Breath / Clone / Token / Rebirth)** | Spectral violet soul wisps (Last Breath) + distinct Clone/Token frame shimmer | ⏳ Pending |
+
+---
+
+## 6. Future / Backlog Mechanics Ideas (Post-29)
+- **Omnivamp / Unit Drain (سرقة دفاع للوحش نفسه):** Future separate mechanic distinct from Leader `Life Leech (#22)` — converts attack damage into healing the **monster's own DEF** rather than the Leader's HP. To be designed & added after the 29 V4.4 effects are complete.

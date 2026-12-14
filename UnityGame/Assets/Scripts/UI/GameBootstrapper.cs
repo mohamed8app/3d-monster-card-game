@@ -1788,14 +1788,22 @@ namespace MonsterCardGame.UI
             var artObj = new GameObject("LeaderCardArt");
             artObj.transform.SetParent(cardObj.transform, false);
             var artRt = artObj.AddComponent<RectTransform>();
-            artRt.anchorMin = new Vector2(0.01f, 0.01f);
-            artRt.anchorMax = new Vector2(0.99f, 0.99f);
+            artRt.anchorMin = useMarble ? new Vector2(0.14f, 0.14f) : new Vector2(0.01f, 0.01f);
+            artRt.anchorMax = useMarble ? new Vector2(0.86f, 0.86f) : new Vector2(0.99f, 0.99f);
             artRt.offsetMin = Vector2.zero;
             artRt.offsetMax = Vector2.zero;
             var artImg = artObj.AddComponent<Image>();
             artImg.preserveAspect = true;
             artImg.raycastTarget = false;
             artObj.SetActive(false);
+
+            // Polished Black Marble & Moon-Silver Circular Spirit Amulet Socket (frames both Top Enemy & Bottom Player Spirits!)
+            if (useMarble)
+            {
+                var socketObj = CreateAnchoredBox(cardObj.transform, "SpiritAmuletSocketFrame", Color.white,
+                    Vector2.zero, Vector2.one, false);
+                MarbleUITheme.ApplySprite(socketObj.GetComponent<Image>(), MarbleUITheme.SpiritAmuletSocket, true);
+            }
 
             var spiritCtrl = panel.AddComponent<CommanderSpiritSlotController>();
             spiritCtrl.isPlayerSide = isPlayerSide;

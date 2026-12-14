@@ -179,7 +179,7 @@ namespace MonsterCardGame.UI
         [NonSerialized] private Coroutine leechTransitionCo;
         private static Texture2D s_leechCrimsonRingTex;
 
-        // Evasion (#21): Living Emerald-Silver Wind Currents sweeping around card flanks
+        // Evasion (#21): Real Painted Pure White Bidirectional Horizontal Wind Streaks
         [NonSerialized] private GameObject evasionWindRoot;
         [NonSerialized] private CanvasGroup evasionCanvasGroup;
         [NonSerialized] private CardStatusParticleVFX evasionParticleVfx;
@@ -1737,7 +1737,13 @@ namespace MonsterCardGame.UI
         public void PlayDodgeVanishFeedback()
         {
             if (fieldCardToken == null || !isActiveAndEnabled) return;
-            if (dodgeVanishCo != null) StopCoroutine(dodgeVanishCo);
+            var tokRt = fieldCardToken.GetComponent<RectTransform>();
+            if (dodgeVanishCo != null)
+            {
+                StopCoroutine(dodgeVanishCo);
+                // Reset immediately to true resting home position so rapid multi-dodges NEVER drift!
+                if (tokRt != null) tokRt.anchoredPosition = Vector2.zero;
+            }
             dodgeVanishCo = StartCoroutine(AnimateDodgeVanishRoutine());
         }
 
@@ -1750,7 +1756,7 @@ namespace MonsterCardGame.UI
                 if (tokenCanvasGroup == null) tokenCanvasGroup = fieldCardToken.AddComponent<CanvasGroup>();
             }
             var tokRt = fieldCardToken.GetComponent<RectTransform>();
-            Vector2 origPos = tokRt != null ? tokRt.anchoredPosition : Vector2.zero;
+            Vector2 origPos = Vector2.zero; // fieldCardToken home anchor is always (0, 0)
             float sideDir = (slotIndex % 2 == 0) ? 1f : -1f;
             float shiftX = sideDir * 22f;
 
@@ -1794,24 +1800,24 @@ namespace MonsterCardGame.UI
         {
             if (evasionWindRoot != null) return;
 
-            evasionWindRoot = new GameObject("EvasionWindVFX");
+            evasionWindRoot = new GameObject("EvasionWhiteWindVFX");
             evasionWindRoot.transform.SetParent(transform, false);
             var rootRt = evasionWindRoot.AddComponent<RectTransform>();
             rootRt.anchorMin = new Vector2(0.5f, 0.5f);
             rootRt.anchorMax = new Vector2(0.5f, 0.5f);
             rootRt.anchoredPosition = Vector2.zero;
-            rootRt.sizeDelta = new Vector2(172f, 214f);
+            rootRt.sizeDelta = new Vector2(180f, 214f);
             evasionCanvasGroup = evasionWindRoot.AddComponent<CanvasGroup>();
             evasionCanvasGroup.blocksRaycasts = false;
             evasionCanvasGroup.interactable = false;
 
-            var pObj = new GameObject("WindParticles");
+            var pObj = new GameObject("WhiteWindParticles");
             pObj.transform.SetParent(evasionWindRoot.transform, false);
             var pRt = pObj.AddComponent<RectTransform>();
             pRt.anchorMin = new Vector2(0.5f, 0.5f);
             pRt.anchorMax = new Vector2(0.5f, 0.5f);
             pRt.anchoredPosition = Vector2.zero;
-            pRt.sizeDelta = new Vector2(172f, 214f);
+            pRt.sizeDelta = new Vector2(180f, 214f);
             evasionParticleVfx = pObj.AddComponent<CardStatusParticleVFX>();
             evasionParticleVfx.Configure(CardStatusParticleVFX.EffectKind.Evasion);
 
@@ -2535,7 +2541,7 @@ namespace MonsterCardGame.UI
                 if (animateTraitChanges)
                 {
                     evasionTransitionCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
-                        evasionWindRoot, evasionCanvasGroup, null, isEvasion, 0.30f, 0.22f, () => evasionTransitionCo = null));
+                        evasionWindRoot, evasionCanvasGroup, null, isEvasion, 0.28f, 0.22f, () => evasionTransitionCo = null));
                 }
                 else
                 {

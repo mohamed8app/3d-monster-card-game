@@ -6627,6 +6627,27 @@ namespace MonsterCardGame.Core
             string where = slotIndex >= 0 ? $"Slot {slotIndex + 1}" : $"All {targets.Count} Monster(s)";
             BattleUIManager.Instance?.LogCombatMessage($"🧪 [SIM] Applied [{desc}] to {who} {where}.");
             BattleUIManager.Instance?.UpdateUI();
+
+            if (statusKind == "test_dodge" && BattleUIManager.Instance != null)
+            {
+                var canvas = BattleUIManager.Instance.GetComponentInParent<Canvas>();
+                for (int si = 0; si < owner.slots.Length; si++)
+                {
+                    if (slotIndex >= 0 && si != slotIndex) continue;
+                    var sl = owner.slots[si];
+                    if (sl != null && sl.IsOccupied && sl.currentMonster != null && sl.currentMonster.IsAlive)
+                    {
+                        var sv = BattleUIManager.Instance.GetSlotView(si, playerSide);
+                        if (sv != null)
+                        {
+                            sv.PlayDodgeVanishFeedback();
+                            if (canvas != null)
+                                BattleUIManager.Instance.StartCoroutine(BattleAnimations.AnimateFloatingStatus(
+                                    canvas.transform, sv.transform.position, "💨 EVADED!", new Color(0.55f, 1f, 0.82f)));
+                        }
+                    }
+                }
+            }
         }
     }
 }

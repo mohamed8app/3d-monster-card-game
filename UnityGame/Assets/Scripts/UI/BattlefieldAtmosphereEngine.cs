@@ -1481,6 +1481,8 @@ namespace MonsterCardGame.UI
 
                 if (frameDecoded)
                 {
+                    if (inactiveChannel.player.texture != null && inactiveChannel.rawImage != null)
+                        inactiveChannel.rawImage.texture = inactiveChannel.player.texture;
                     inactiveChannel.isPreparing = false;
                     inactiveChannel.targetAlpha = 1f;
                     EnforceChannelSiblingOrder();
@@ -1506,6 +1508,11 @@ namespace MonsterCardGame.UI
                     long curFrame = activeChannel.player.frame;
                     if (activeChannel.player.isPlaying)
                     {
+                        if (activeChannel.player.texture != null && activeChannel.rawImage != null &&
+                            activeChannel.rawImage.texture != activeChannel.player.texture)
+                        {
+                            activeChannel.rawImage.texture = activeChannel.player.texture;
+                        }
                         if (curFrame != activeChannel.lastObservedFrame && curFrame >= 0)
                         {
                             activeChannel.lastObservedFrame = curFrame;
