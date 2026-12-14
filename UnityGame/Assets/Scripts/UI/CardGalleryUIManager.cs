@@ -504,15 +504,23 @@ namespace MonsterCardGame.UI
             // 3-SLIDE SMOOTH CROSSFADE PANORAMA + 2.5D BREATHING + CENTER MIST + FIXED CREST
             // =========================================================================
             var slideTextures = new List<Texture2D>();
-            for (int s = 1; s <= 3; s++)
+            var marbleWideMenuBg = MarbleUITheme.GetTexture(MarbleUITheme.MainMenuBgWide);
+            if (marbleWideMenuBg != null)
             {
-                var t = Resources.Load<Texture2D>($"UI/main_menu_bg_{s}");
-                if (t != null) slideTextures.Add(t);
+                slideTextures.Add(marbleWideMenuBg);
             }
-            if (slideTextures.Count == 0)
+            else
             {
-                var fallbackBg = Resources.Load<Texture2D>("UI/main_menu_bg");
-                if (fallbackBg != null) slideTextures.Add(fallbackBg);
+                for (int s = 1; s <= 3; s++)
+                {
+                    var t = Resources.Load<Texture2D>($"UI/main_menu_bg_{s}");
+                    if (t != null) slideTextures.Add(t);
+                }
+                if (slideTextures.Count == 0)
+                {
+                    var fallbackBg = Resources.Load<Texture2D>("UI/main_menu_bg");
+                    if (fallbackBg != null) slideTextures.Add(fallbackBg);
+                }
             }
 
             if (slideTextures.Count > 0)
@@ -582,8 +590,10 @@ namespace MonsterCardGame.UI
                 mraw.raycastTarget = false;
             }
 
-            // Fixed Standalone DECK OF VEILS Engraved Title & Parted-Veil Card Crest (stays rock-steady across all 3 slides)
-            var crestTex = Resources.Load<Texture2D>("UI/deck_of_veils_title_crest");
+            // Fixed Standalone DECK OF VEILS Marble & Moon-Silver Crest + Crisp Engraved Title
+            var marbleCrestTex = MarbleUITheme.GetTexture(MarbleUITheme.TitleCrest);
+            var crestTex = marbleCrestTex ?? Resources.Load<Texture2D>("UI/deck_of_veils_title_crest");
+            Font activeMenuFont = Resources.Load<Font>("Fonts/Metamorphous-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (crestTex != null)
             {
                 var crestGo = new GameObject("MainMenuTitleCrest", typeof(RectTransform), typeof(RawImage));
@@ -592,32 +602,51 @@ namespace MonsterCardGame.UI
                 crt.anchorMin = new Vector2(0.5f, 0.5f);
                 crt.anchorMax = new Vector2(0.5f, 0.5f);
                 crt.pivot = new Vector2(0.5f, 0.5f);
-                float crestH = 346f;
+                float crestH = marbleCrestTex != null ? 245f : 346f;
                 float crestW = crestH * ((float)crestTex.width / Mathf.Max(1, crestTex.height));
                 crt.sizeDelta = new Vector2(crestW, crestH);
-                crt.anchoredPosition = new Vector2(0f, 336f);
+                crt.anchoredPosition = new Vector2(0f, marbleCrestTex != null ? 378f : 336f);
 
                 var craw = crestGo.GetComponent<RawImage>();
                 craw.texture = crestTex;
                 craw.color = Color.white;
                 craw.raycastTarget = false;
             }
+            if (marbleCrestTex != null)
+            {
+                var titleGo = new GameObject("MainMenuTitleText", typeof(RectTransform), typeof(Text));
+                titleGo.transform.SetParent(mainMenuOverlay.transform, false);
+                var trt = titleGo.GetComponent<RectTransform>();
+                trt.anchorMin = new Vector2(0.5f, 0.5f);
+                trt.anchorMax = new Vector2(0.5f, 0.5f);
+                trt.pivot = new Vector2(0.5f, 0.5f);
+                trt.sizeDelta = new Vector2(1080f, 76f);
+                trt.anchoredPosition = new Vector2(0f, 224f);
+                var tTxt = titleGo.GetComponent<Text>();
+                tTxt.font = activeMenuFont;
+                tTxt.text = "D E C K   O F   V E I L S";
+                tTxt.fontSize = 54;
+                tTxt.color = new Color(0.95f, 0.90f, 0.74f);
+                tTxt.alignment = TextAnchor.MiddleCenter;
+                tTxt.raycastTarget = false;
+                var sh = titleGo.AddComponent<Shadow>();
+                sh.effectColor = new Color(0f, 0f, 0f, 0.92f);
+                sh.effectDistance = new Vector2(2.5f, -3f);
+            }
 
             // =========================================================================
-            // SHIP-READY UNIFIED PRODUCTION MAIN MENU (Floating Ornate Obsidian-Gold Plaques)
-            // Zero heavy dark container box — floats directly over the dark sanctuary mist!
+            // SHIP-READY UNIFIED PRODUCTION MAIN MENU (Floating Ornate Marble & Moon-Silver Plaques)
             // =========================================================================
-            var heroTex = Resources.Load<Texture2D>("UI/menu_btn_hero");
-            var normTex = Resources.Load<Texture2D>("UI/menu_btn_normal");
-            var hoverTex = Resources.Load<Texture2D>("UI/menu_btn_hover");
-            Sprite heroSpr = heroTex != null ? Sprite.Create(heroTex, new Rect(0, 0, heroTex.width, heroTex.height), new Vector2(0.5f, 0.5f)) : null;
-            Sprite normSpr = normTex != null ? Sprite.Create(normTex, new Rect(0, 0, normTex.width, normTex.height), new Vector2(0.5f, 0.5f)) : null;
-            Sprite hoverSpr = hoverTex != null ? Sprite.Create(hoverTex, new Rect(0, 0, hoverTex.width, hoverTex.height), new Vector2(0.5f, 0.5f)) : null;
+            // Pure Polished Black Marble & Matte Moon-Silver buttons (ZERO yellow!)
+            Sprite pureMarbleMenuBtn = MarbleUITheme.GetSprite(MarbleUITheme.MenuBtnNormal);
+            Sprite heroSpr = pureMarbleMenuBtn;
+            Sprite normSpr = pureMarbleMenuBtn;
+            Sprite hoverSpr = pureMarbleMenuBtn;
+            if (heroSpr == null) { var heroTex = Resources.Load<Texture2D>("UI/menu_btn_hero"); if (heroTex != null) heroSpr = Sprite.Create(heroTex, new Rect(0, 0, heroTex.width, heroTex.height), new Vector2(0.5f, 0.5f)); }
+            if (normSpr == null) { var normTex = Resources.Load<Texture2D>("UI/menu_btn_normal"); if (normTex != null) normSpr = Sprite.Create(normTex, new Rect(0, 0, normTex.width, normTex.height), new Vector2(0.5f, 0.5f)); }
+            if (hoverSpr == null) { var hoverTex = Resources.Load<Texture2D>("UI/menu_btn_hover"); if (hoverTex != null) hoverSpr = Sprite.Create(hoverTex, new Rect(0, 0, hoverTex.width, hoverTex.height), new Vector2(0.5f, 0.5f)); }
 
-            // Official Deck of Veils Antique Fantasy Font: Metamorphous (Normal weight — crisp carved stone look)
-            Font activeMenuFont = Resources.Load<Font>("Fonts/Metamorphous-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
-            // Helper to spawn a custom ornate dark-fantasy plaque button (no emojis, hover sprite swap)
+            // Helper to spawn a custom ornate dark-fantasy plaque button with silky-smooth hover fade!
             Func<string, string, Vector2, Vector2, int, bool, Action, Button> createPlaqueBtn =
                 (btnName, label, pos, size, fontSize, isHero, onClick) =>
                 {
@@ -640,13 +669,7 @@ namespace MonsterCardGame.UI
                     btn.targetGraphic = img;
                     if (hoverSpr != null)
                     {
-                        btn.transition = Selectable.Transition.SpriteSwap;
-                        btn.spriteState = new SpriteState
-                        {
-                            highlightedSprite = hoverSpr,
-                            pressedSprite = hoverSpr,
-                            selectedSprite = hoverSpr,
-                        };
+                        MarbleUITheme.AttachSmoothHoverFade(go, hoverSpr, true);
                     }
                     else
                     {
@@ -1883,8 +1906,9 @@ namespace MonsterCardGame.UI
                 new Color(0.025f, 0.02f, 0.035f, 1f),
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
 
-            // Subtle Sanctuary Key Art Backdrop (low alpha for atmospheric continuity with Main Menu)
-            var bgTex = Resources.Load<Texture2D>("UI/main_menu_bg");
+            // Collection Vault 21:9 Black Marble Arcane Observatory Backdrop
+            var bgTex = MarbleUITheme.GetTexture(MarbleUITheme.CollectionBgWide)
+                        ?? Resources.Load<Texture2D>("UI/main_menu_bg");
             if (bgTex != null)
             {
                 var bgGo = new GameObject("GalleryAtmosphereBg", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
@@ -1904,12 +1928,14 @@ namespace MonsterCardGame.UI
             }
 
             // Load custom ornate button plaques for primary gallery controls
-            var heroTex = Resources.Load<Texture2D>("UI/menu_btn_hero");
-            var normTex = Resources.Load<Texture2D>("UI/menu_btn_normal");
-            var hoverTex = Resources.Load<Texture2D>("UI/menu_btn_hover");
-            Sprite heroSpr = heroTex != null ? Sprite.Create(heroTex, new Rect(0, 0, heroTex.width, heroTex.height), new Vector2(0.5f, 0.5f)) : null;
-            Sprite normSpr = normTex != null ? Sprite.Create(normTex, new Rect(0, 0, normTex.width, normTex.height), new Vector2(0.5f, 0.5f)) : null;
-            Sprite hoverSpr = hoverTex != null ? Sprite.Create(hoverTex, new Rect(0, 0, hoverTex.width, hoverTex.height), new Vector2(0.5f, 0.5f)) : null;
+            // Pure Polished Black Marble & Matte Moon-Silver buttons (ZERO yellow!)
+            Sprite pureMarbleMenuBtn = MarbleUITheme.GetSprite(MarbleUITheme.MenuBtnNormal);
+            Sprite heroSpr = pureMarbleMenuBtn;
+            Sprite normSpr = pureMarbleMenuBtn;
+            Sprite hoverSpr = pureMarbleMenuBtn;
+            if (heroSpr == null) { var heroTex = Resources.Load<Texture2D>("UI/menu_btn_hero"); if (heroTex != null) heroSpr = Sprite.Create(heroTex, new Rect(0, 0, heroTex.width, heroTex.height), new Vector2(0.5f, 0.5f)); }
+            if (normSpr == null) { var normTex = Resources.Load<Texture2D>("UI/menu_btn_normal"); if (normTex != null) normSpr = Sprite.Create(normTex, new Rect(0, 0, normTex.width, normTex.height), new Vector2(0.5f, 0.5f)); }
+            if (hoverSpr == null) { var hoverTex = Resources.Load<Texture2D>("UI/menu_btn_hover"); if (hoverTex != null) hoverSpr = Sprite.Create(hoverTex, new Rect(0, 0, hoverTex.width, hoverTex.height), new Vector2(0.5f, 0.5f)); }
 
             Func<Transform, string, string, Vector2, Vector2, int, bool, Action, Button> createGalleryPlaque =
                 (p, n, lbl, pos, sz, fs, isHero, onClick) =>

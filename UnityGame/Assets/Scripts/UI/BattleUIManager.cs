@@ -5773,13 +5773,25 @@ namespace MonsterCardGame.UI
             string nextOppName = (gm != null) ? gm.GetOpponentDisplayName() : "AI Opponent";
             string cleanEnv = StripTrailingWeatherEmoji(envName);
 
-            // Swap bespoke dark-fantasy Victory / Defeat artwork
+            // Swap bespoke 21:9 Black Marble & Moon-Silver Victory / Defeat artwork + heraldic crest!
             if (gameOverHeroArtImage != null)
             {
-                if (cachedVictoryArtTex == null) cachedVictoryArtTex = Resources.Load<Texture2D>("UI/victory_art");
-                if (cachedDefeatArtTex == null) cachedDefeatArtTex = Resources.Load<Texture2D>("UI/defeat_art");
+                if (cachedVictoryArtTex == null) cachedVictoryArtTex = MarbleUITheme.GetTexture(MarbleUITheme.VictoryBgWide) ?? Resources.Load<Texture2D>("UI/victory_art");
+                if (cachedDefeatArtTex == null) cachedDefeatArtTex = MarbleUITheme.GetTexture(MarbleUITheme.DefeatBgWide) ?? Resources.Load<Texture2D>("UI/defeat_art");
                 Texture2D targetArt = isVictory ? cachedVictoryArtTex : cachedDefeatArtTex;
                 if (targetArt != null) gameOverHeroArtImage.texture = targetArt;
+
+                Transform crestTr = gameOverHeroArtImage.transform.parent != null
+                    ? gameOverHeroArtImage.transform.parent.Find("GameOverCrestBadge")
+                    : null;
+                if (crestTr != null)
+                {
+                    var crestImg = crestTr.GetComponent<Image>();
+                    if (crestImg != null)
+                    {
+                        MarbleUITheme.ApplySprite(crestImg, isVictory ? MarbleUITheme.VictoryCrest : MarbleUITheme.DefeatCrest, true);
+                    }
+                }
             }
 
             Color frameAccent = isVictory

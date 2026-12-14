@@ -96,20 +96,34 @@ namespace MonsterCardGame.UI
 
         private static void EnsureMenuPlaqueSprites()
         {
+            // Pure Polished Black Marble & Matte Moon-Silver buttons (ZERO yellow!)
+            var pureMarbleBtn = MarbleUITheme.GetSprite(MarbleUITheme.MenuBtnNormal);
             if (_menuPlaqueHeroSprite == null)
             {
-                var tex = Resources.Load<Texture2D>("UI/menu_btn_hero");
-                if (tex != null) _menuPlaqueHeroSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                _menuPlaqueHeroSprite = pureMarbleBtn;
+                if (_menuPlaqueHeroSprite == null)
+                {
+                    var tex = Resources.Load<Texture2D>("UI/menu_btn_hero");
+                    if (tex != null) _menuPlaqueHeroSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                }
             }
             if (_menuPlaqueNormalSprite == null)
             {
-                var tex = Resources.Load<Texture2D>("UI/menu_btn_normal");
-                if (tex != null) _menuPlaqueNormalSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                _menuPlaqueNormalSprite = pureMarbleBtn;
+                if (_menuPlaqueNormalSprite == null)
+                {
+                    var tex = Resources.Load<Texture2D>("UI/menu_btn_normal");
+                    if (tex != null) _menuPlaqueNormalSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                }
             }
             if (_menuPlaqueHoverSprite == null)
             {
-                var tex = Resources.Load<Texture2D>("UI/menu_btn_hover");
-                if (tex != null) _menuPlaqueHoverSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                _menuPlaqueHoverSprite = pureMarbleBtn;
+                if (_menuPlaqueHoverSprite == null)
+                {
+                    var tex = Resources.Load<Texture2D>("UI/menu_btn_hover");
+                    if (tex != null) _menuPlaqueHoverSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                }
             }
         }
 
@@ -142,13 +156,7 @@ namespace MonsterCardGame.UI
             btn.targetGraphic = img;
             if (_menuPlaqueHoverSprite != null)
             {
-                btn.transition = Selectable.Transition.SpriteSwap;
-                btn.spriteState = new SpriteState
-                {
-                    highlightedSprite = _menuPlaqueHoverSprite,
-                    pressedSprite = _menuPlaqueHoverSprite,
-                    selectedSprite = _menuPlaqueHoverSprite,
-                };
+                MarbleUITheme.AttachSmoothHoverFade(go, _menuPlaqueHoverSprite, true);
             }
             else
             {
@@ -203,13 +211,21 @@ namespace MonsterCardGame.UI
         {
             if (_loadingBarFrameSprite == null)
             {
-                var tex = Resources.Load<Texture2D>("UI/loading_bar_frame");
-                if (tex != null) _loadingBarFrameSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                _loadingBarFrameSprite = MarbleUITheme.GetSprite(MarbleUITheme.SliderTrack);
+                if (_loadingBarFrameSprite == null)
+                {
+                    var tex = Resources.Load<Texture2D>("UI/loading_bar_frame");
+                    if (tex != null) _loadingBarFrameSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                }
             }
             if (_loadingBarFillSprite == null)
             {
-                var tex = Resources.Load<Texture2D>("UI/loading_bar_fill");
-                if (tex != null) _loadingBarFillSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                _loadingBarFillSprite = MarbleUITheme.GetSprite(MarbleUITheme.SliderFill);
+                if (_loadingBarFillSprite == null)
+                {
+                    var tex = Resources.Load<Texture2D>("UI/loading_bar_fill");
+                    if (tex != null) _loadingBarFillSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                }
             }
 
             var sliderObj = new GameObject(name, typeof(RectTransform), typeof(Slider));
@@ -287,8 +303,11 @@ namespace MonsterCardGame.UI
             var handleRt = handleObj.GetComponent<RectTransform>();
             handleRt.sizeDelta = new Vector2(22f, 22f);
             var handleImg = handleObj.GetComponent<Image>();
-            handleImg.sprite = GetCircleSprite();
-            handleImg.color = new Color(0.98f, 0.85f, 0.46f, 1f);
+            if (!MarbleUITheme.ApplySprite(handleImg, MarbleUITheme.SliderKnob, true))
+            {
+                handleImg.sprite = GetCircleSprite();
+                handleImg.color = new Color(0.98f, 0.85f, 0.46f, 1f);
+            }
             var hOutline = handleObj.AddComponent<Outline>();
             hOutline.effectColor = new Color(0.18f, 0.12f, 0.04f, 0.95f);
             hOutline.effectDistance = new Vector2(1.5f, -1.5f);
@@ -587,8 +606,10 @@ namespace MonsterCardGame.UI
                 var bgImg = bgObj.AddComponent<Image>();
                 bgImg.color = new Color(0.018f, 0.016f, 0.028f, 1f);
 
-                // Atmospheric dimmed sanctuary artwork behind loading screen (melts seamlessly into Main Menu)
-                var artTex = Resources.Load<Texture2D>("UI/main_menu_bg_1") ?? Resources.Load<Texture2D>("UI/main_menu_bg");
+                // Atmospheric sanctuary artwork behind loading screen (21:9 covers PC 16:9 & Mobile 20:9!)
+                var artTex = MarbleUITheme.GetTexture(MarbleUITheme.MainMenuBgWide)
+                             ?? Resources.Load<Texture2D>("UI/main_menu_bg_1")
+                             ?? Resources.Load<Texture2D>("UI/main_menu_bg");
                 if (artTex != null)
                 {
                     var artObj = new GameObject("LoadingAtmosphereArt", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
@@ -626,8 +647,9 @@ namespace MonsterCardGame.UI
 
                 var fantasyFont = Resources.Load<Font>("Fonts/Metamorphous-Regular");
 
-                // Hero Centerpiece: Official DECK OF VEILS Engraved Title Crest (no boxy programmer panel!)
-                var crestTex = Resources.Load<Texture2D>("UI/deck_of_veils_title_crest");
+                // Hero Centerpiece: Official DECK OF VEILS Black Marble & Moon-Silver Title Crest + Engraved Title
+                var marbleCrestTex = MarbleUITheme.GetTexture(MarbleUITheme.TitleCrest);
+                var crestTex = marbleCrestTex ?? Resources.Load<Texture2D>("UI/deck_of_veils_title_crest");
                 if (crestTex != null)
                 {
                     var crestObj = new GameObject("LoadingTitleCrest", typeof(RectTransform), typeof(RawImage));
@@ -636,24 +658,25 @@ namespace MonsterCardGame.UI
                     crt.anchorMin = new Vector2(0.5f, 0.5f);
                     crt.anchorMax = new Vector2(0.5f, 0.5f);
                     crt.pivot = new Vector2(0.5f, 0.5f);
-                    float ch = 370f;
+                    float ch = marbleCrestTex != null ? 260f : 370f;
                     float cw = ch * ((float)crestTex.width / Mathf.Max(1, crestTex.height));
                     crt.sizeDelta = new Vector2(cw, ch);
-                    crt.anchoredPosition = new Vector2(0f, 152f);
+                    crt.anchoredPosition = new Vector2(0f, marbleCrestTex != null ? 195f : 152f);
                     var craw = crestObj.GetComponent<RawImage>();
                     craw.texture = crestTex;
                     craw.color = Color.white;
                     craw.raycastTarget = false;
                 }
-                else
+                if (marbleCrestTex != null || crestTex == null)
                 {
-                    var fallbackTitle = CreateText(bgObj.transform, "Title",
-                        "DECK OF VEILS", 48,
-                        new Color(0.98f, 0.88f, 0.56f), TextAnchor.MiddleCenter,
-                        new Vector2(0f, 120f), new Vector2(860f, 64f));
-                    if (fantasyFont != null) fallbackTitle.font = fantasyFont;
-                    fallbackTitle.fontStyle = FontStyle.Normal;
-                    AddTextShadow(fallbackTitle);
+                    var titleText = CreateText(bgObj.transform, "Title",
+                        "D E C K   O F   V E I L S", 54,
+                        new Color(0.95f, 0.90f, 0.74f), TextAnchor.MiddleCenter,
+                        new Vector2(0f, marbleCrestTex != null ? 24f : 120f), new Vector2(1060f, 76f));
+                    if (fantasyFont != null) titleText.font = fantasyFont;
+                    titleText.fontStyle = FontStyle.Normal;
+                    titleText.raycastTarget = false;
+                    AddTextShadow(titleText);
                 }
 
                 // Percentage label cleanly above the ornate loading bar
@@ -665,9 +688,9 @@ namespace MonsterCardGame.UI
                 percentText.fontStyle = FontStyle.Normal;
                 AddTextShadow(percentText);
 
-                // Custom Ornate Gothic Antique-Gold Loading Bar
-                var barFrameTex = Resources.Load<Texture2D>("UI/loading_bar_frame");
-                var barFillTex = Resources.Load<Texture2D>("UI/loading_bar_fill");
+                // Custom Black Marble & Moon-Silver Loading Bar
+                var barFrameTex = MarbleUITheme.GetTexture(MarbleUITheme.LoadingBarFrame) ?? Resources.Load<Texture2D>("UI/loading_bar_frame");
+                var barFillTex = MarbleUITheme.GetTexture(MarbleUITheme.LoadingBarFill) ?? Resources.Load<Texture2D>("UI/loading_bar_fill");
 
                 var trackObj = new GameObject("ProgressTrack", typeof(RectTransform));
                 trackObj.transform.SetParent(bgObj.transform, false);
@@ -1986,18 +2009,22 @@ namespace MonsterCardGame.UI
                 ui.CloseBattleSettingsModal();
             });
 
+            // Responsive PC (4:3) vs Mobile (wider landscape) Marble Settings Modal!
+            bool isMobSettings = UILayoutProfile.Current.isMobileLayout;
+            Vector2 modalSize = isMobSettings ? new Vector2(820f, 620f) : new Vector2(680f, 660f);
             var modalBox = CreateOrnatePanel(overlay.transform, "BattleSettingsModalBox", new Color(0.035f, 0.045f, 0.075f, 0.98f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(660f, 650f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, modalSize);
+            bool hasMarbleModal = MarbleUITheme.ApplySprite(modalBox.GetComponent<Image>(), MarbleUITheme.ModalWindow, false);
             var modalOutline = modalBox.GetComponent<Outline>() ?? modalBox.AddComponent<Outline>();
-            modalOutline.effectColor = new Color(0.86f, 0.70f, 0.36f, 0.88f);
+            modalOutline.effectColor = hasMarbleModal ? Color.clear : new Color(0.86f, 0.70f, 0.36f, 0.88f);
             modalOutline.effectDistance = new Vector2(2.5f, 2.5f);
 
-            // Subtle inner dark frame line
+            // Subtle inner dark frame line (only for legacy fallback)
             var innerBorder = CreatePanel(modalBox.transform, "InnerFrameBorder", new Color(0f, 0f, 0f, 0f),
                 Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-18f, -18f));
             innerBorder.GetComponent<Image>().raycastTarget = false;
             var ibOut = innerBorder.AddComponent<Outline>();
-            ibOut.effectColor = new Color(0.74f, 0.58f, 0.28f, 0.28f);
+            ibOut.effectColor = hasMarbleModal ? Color.clear : new Color(0.74f, 0.58f, 0.28f, 0.28f);
             ibOut.effectDistance = new Vector2(1f, 1f);
 
             // Title Header
@@ -2124,9 +2151,10 @@ namespace MonsterCardGame.UI
 
             var modalBox = CreateOrnatePanel(overlay.transform, "ModalBox", new Color(0.027f, 0.035f, 0.059f, 0.99f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1080f, 840f));
+            bool hasMarbleGoModal = MarbleUITheme.ApplySprite(modalBox.GetComponent<Image>(), MarbleUITheme.ModalWindow, false);
 
             var modalOutline = modalBox.GetComponent<Outline>() ?? modalBox.AddComponent<Outline>();
-            modalOutline.effectColor = new Color(0.88f, 0.72f, 0.38f, 0.95f);
+            modalOutline.effectColor = hasMarbleGoModal ? Color.clear : new Color(0.88f, 0.72f, 0.38f, 0.95f);
             modalOutline.effectDistance = new Vector2(2.5f, 2.5f);
             ui.gameOverModalOutline = modalOutline;
 
@@ -2150,13 +2178,29 @@ namespace MonsterCardGame.UI
             artRt.offsetMax = Vector2.zero;
             var artFitter = artGo.GetComponent<AspectRatioFitter>();
             artFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-            artFitter.aspectRatio = 16f / 9f;
+            artFitter.aspectRatio = 21f / 9f;
             var artRaw = artGo.GetComponent<RawImage>();
             artRaw.color = Color.white;
             artRaw.raycastTarget = false;
-            var defaultVictoryTex = Resources.Load<Texture2D>("UI/victory_art");
+            var defaultVictoryTex = MarbleUITheme.GetTexture(MarbleUITheme.VictoryBgWide) ?? Resources.Load<Texture2D>("UI/victory_art");
             if (defaultVictoryTex != null) artRaw.texture = defaultVictoryTex;
             ui.gameOverHeroArtImage = artRaw;
+
+            // Heraldic Black Marble & Moon-Silver Victory/Defeat Crest centered on the hero showcase
+            var crestBadgeObj = new GameObject("GameOverCrestBadge", typeof(RectTransform), typeof(Image));
+            crestBadgeObj.transform.SetParent(heroContainer.transform, false);
+            var cbrt = crestBadgeObj.GetComponent<RectTransform>();
+            cbrt.anchorMin = new Vector2(0.5f, 0.5f);
+            cbrt.anchorMax = new Vector2(0.5f, 0.5f);
+            cbrt.pivot = new Vector2(0.5f, 0.5f);
+            cbrt.sizeDelta = new Vector2(240f, 240f);
+            cbrt.anchoredPosition = new Vector2(0f, 18f);
+            var cbImg = crestBadgeObj.GetComponent<Image>();
+            cbImg.raycastTarget = false;
+            if (!MarbleUITheme.ApplySprite(cbImg, MarbleUITheme.VictoryCrest, true))
+            {
+                crestBadgeObj.SetActive(false);
+            }
 
             // Subtle top cinematic vignette inside hero art
             var topFadeGo = new GameObject("HeroTopVignette", typeof(RectTransform), typeof(Image));

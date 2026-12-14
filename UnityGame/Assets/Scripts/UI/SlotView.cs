@@ -137,6 +137,25 @@ namespace MonsterCardGame.UI
         [NonSerialized] private ParticleStatusVfxSlot bleedParticleSlot;
         [NonSerialized] private ParticleStatusVfxSlot contagionParticleSlot;
 
+        // Real Painted Top-Row Status Emblems (Shifting Curse #5 & Silence #10)
+        private struct PaintedTopEmblemSlot
+        {
+            public GameObject root;
+            public RectTransform rect;
+            public RectTransform iconRect;
+            public CanvasGroup canvasGroup;
+            public RawImage iconImage;
+            public Image rimGlowImage;
+            public Text labelText;
+            public Color rimGlowBaseColor;
+            public bool logicalActive;
+            public Coroutine transitionCo;
+        }
+        [NonSerialized] private PaintedTopEmblemSlot curseTopSlot;
+        [NonSerialized] private PaintedTopEmblemSlot silenceTopSlot;
+        private static Texture2D s_curseVortexTex;
+        private static Texture2D s_silenceSealTex;
+
         // Full-Card Status Overlays (Freeze static frosted glass & Stealth living shadow veil)
         [NonSerialized] private GameObject freezeOverlayRoot;
         [NonSerialized] private RectTransform freezeOverlayRect;
@@ -767,19 +786,43 @@ namespace MonsterCardGame.UI
                 if (isMarchingActive && marchingStepsObj != null && marchingStepsObj.activeSelf)
                 {
                     float stepPhase = Time.unscaledTime * 3.0f + slotIndex * 0.7f;
-                    // Smooth translucent alternating ghostly footsteps (never opaque!)
-                    float leftAlpha = Mathf.Lerp(0.16f, 0.78f, 0.5f + 0.5f * Mathf.Sin(stepPhase));
-                    float rightAlpha = Mathf.Lerp(0.16f, 0.78f, 0.5f - 0.5f * Mathf.Sin(stepPhase));
+                    // Clear, crisp alternating spectral footsteps (translucent yet clearly visible over any art)
+                    float leftAlpha = Mathf.Lerp(0.34f, 0.98f, 0.5f + 0.5f * Mathf.Sin(stepPhase));
+                    float rightAlpha = Mathf.Lerp(0.34f, 0.98f, 0.5f - 0.5f * Mathf.Sin(stepPhase));
                     if (marchingLeftFootImg != null)
-                        marchingLeftFootImg.color = new Color(0.88f, 0.97f, 1f, leftAlpha);
+                        marchingLeftFootImg.color = new Color(0.92f, 0.98f, 1f, leftAlpha);
                     if (marchingRightFootImg != null)
-                        marchingRightFootImg.color = new Color(0.88f, 0.97f, 1f, rightAlpha);
+                        marchingRightFootImg.color = new Color(0.92f, 0.98f, 1f, rightAlpha);
                 }
 
                 PulseParticleSlotGlow(ref burnParticleSlot, 9.2f, 0.0f);
                 PulseParticleSlotGlow(ref poisonParticleSlot, 5.4f, 1.3f);
                 PulseParticleSlotGlow(ref bleedParticleSlot, 4.6f, 2.7f);
                 PulseParticleSlotGlow(ref contagionParticleSlot, 3.8f, 4.1f);
+                if (curseTopSlot.root != null && curseTopSlot.root.activeSelf)
+                {
+                    float nowC = Time.unscaledTime;
+                    if (curseTopSlot.iconRect != null)
+                        curseTopSlot.iconRect.localRotation = Quaternion.Euler(0f, 0f, -nowC * 58f);
+                    if (curseTopSlot.rimGlowImage != null)
+                    {
+                        Color cc = curseTopSlot.rimGlowBaseColor;
+                        cc.a = Mathf.Lerp(0.24f, 0.54f, 0.5f + 0.5f * Mathf.Sin(nowC * 4.2f + slotIndex * 1.5f));
+                        curseTopSlot.rimGlowImage.color = cc;
+                    }
+                }
+                if (silenceTopSlot.root != null && silenceTopSlot.root.activeSelf)
+                {
+                    float nowS = Time.unscaledTime;
+                    if (silenceTopSlot.iconRect != null)
+                        silenceTopSlot.iconRect.anchoredPosition = new Vector2(0f, 3f + Mathf.Sin(nowS * 3.0f + slotIndex * 1.3f) * 1.4f);
+                    if (silenceTopSlot.rimGlowImage != null)
+                    {
+                        Color sc = silenceTopSlot.rimGlowBaseColor;
+                        sc.a = Mathf.Lerp(0.24f, 0.52f, 0.5f + 0.5f * Mathf.Sin(nowS * 3.6f + slotIndex * 1.9f));
+                        silenceTopSlot.rimGlowImage.color = sc;
+                    }
+                }
                 if (isFreezeVisualActive && !isFreezeTransitioning && freezeIceFrameImage != null)
                 {
                     // Very subtle, calm icy glass glint fading gently in and out
@@ -1389,12 +1432,25 @@ namespace MonsterCardGame.UI
             if (slot.root != null) slot.root.SetActive(false);
         }
 
+        private void StopPaintedTopTransition(ref PaintedTopEmblemSlot slot)
+        {
+            if (slot.transitionCo != null)
+            {
+                StopCoroutine(slot.transitionCo);
+                slot.transitionCo = null;
+            }
+            slot.logicalActive = false;
+            if (slot.root != null) slot.root.SetActive(false);
+        }
+
         private void HideAllGraphicStatusVfx()
         {
             StopSlotTransition(ref burnParticleSlot);
             StopSlotTransition(ref poisonParticleSlot);
             StopSlotTransition(ref bleedParticleSlot);
             StopSlotTransition(ref contagionParticleSlot);
+            StopPaintedTopTransition(ref curseTopSlot);
+            StopPaintedTopTransition(ref silenceTopSlot);
 
             if (freezeTransitionCo != null) { StopCoroutine(freezeTransitionCo); freezeTransitionCo = null; }
             isFreezeVisualActive = false;
@@ -2046,6 +2102,138 @@ namespace MonsterCardGame.UI
             }
         }
 
+        private PaintedTopEmblemSlot CreatePaintedTopEmblemSlot(
+            string goName, Texture2D iconTex, Vector2 iconSize,
+            Color rimColor, Color textColor, Color outlineColor)
+        {
+            var rootObj = new GameObject(goName);
+            rootObj.transform.SetParent(transform, false);
+            var rootRt = rootObj.AddComponent<RectTransform>();
+            rootRt.anchorMin = new Vector2(0.5f, 0.5f);
+            rootRt.anchorMax = new Vector2(0.5f, 0.5f);
+            rootRt.anchoredPosition = new Vector2(0f, 103f);
+            rootRt.sizeDelta = new Vector2(34f, 40f);
+            var cg = rootObj.AddComponent<CanvasGroup>();
+            cg.blocksRaycasts = false;
+            cg.interactable = false;
+
+            var glowObj = new GameObject("RimGlow");
+            glowObj.transform.SetParent(rootObj.transform, false);
+            var glowRt = glowObj.AddComponent<RectTransform>();
+            glowRt.anchorMin = new Vector2(0.5f, 0.5f);
+            glowRt.anchorMax = new Vector2(0.5f, 0.5f);
+            glowRt.anchoredPosition = new Vector2(0f, -10f);
+            glowRt.sizeDelta = new Vector2(26f, 11f);
+            var glowImg = glowObj.AddComponent<Image>();
+            glowImg.sprite = GetOrCreateOrbHaloSprite();
+            glowImg.color = rimColor;
+            glowImg.raycastTarget = false;
+
+            var iconObj = new GameObject("Icon");
+            iconObj.transform.SetParent(rootObj.transform, false);
+            var iconRt = iconObj.AddComponent<RectTransform>();
+            iconRt.anchorMin = new Vector2(0.5f, 0.5f);
+            iconRt.anchorMax = new Vector2(0.5f, 0.5f);
+            iconRt.anchoredPosition = new Vector2(0f, 3f);
+            iconRt.sizeDelta = iconSize;
+            var rawImg = iconObj.AddComponent<RawImage>();
+            rawImg.texture = iconTex;
+            rawImg.color = Color.white;
+            rawImg.raycastTarget = false;
+
+            var txt = GameBootstrapper.CreateText(rootObj.transform, "Value", "", 8,
+                textColor, TextAnchor.MiddleCenter, new Vector2(0f, -11f), new Vector2(32f, 14f));
+            txt.fontStyle = FontStyle.Bold;
+            txt.raycastTarget = false;
+            var outline = txt.gameObject.AddComponent<Outline>();
+            outline.effectColor = outlineColor;
+            outline.effectDistance = new Vector2(1.0f, -1.0f);
+            GameBootstrapper.AddTextShadow(txt);
+
+            rootObj.SetActive(false);
+            return new PaintedTopEmblemSlot
+            {
+                root = rootObj,
+                rect = rootRt,
+                iconRect = iconRt,
+                canvasGroup = cg,
+                iconImage = rawImg,
+                rimGlowImage = glowImg,
+                labelText = txt,
+                rimGlowBaseColor = rimColor,
+                logicalActive = false,
+                transitionCo = null
+            };
+        }
+
+        private void EnsureCurseTopSlot()
+        {
+            if (curseTopSlot.root != null) return;
+            if (s_curseVortexTex == null)
+                s_curseVortexTex = Resources.Load<Texture2D>("StatusVFX/vfx_curse_vortex");
+            curseTopSlot = CreatePaintedTopEmblemSlot(
+                "ShiftingCurseVFX", s_curseVortexTex, new Vector2(28f, 28f),
+                new Color(0.76f, 0.22f, 0.88f, 0.44f),
+                new Color(1.0f, 0.88f, 1.0f, 1f),
+                new Color(0.22f, 0.02f, 0.28f, 0.98f));
+        }
+
+        private void EnsureSilenceTopSlot()
+        {
+            if (silenceTopSlot.root != null) return;
+            if (s_silenceSealTex == null)
+                s_silenceSealTex = Resources.Load<Texture2D>("StatusVFX/vfx_silence_seal");
+            silenceTopSlot = CreatePaintedTopEmblemSlot(
+                "SilenceSealVFX", s_silenceSealTex, new Vector2(28f, 28f),
+                new Color(0.62f, 0.34f, 0.96f, 0.44f),
+                new Color(0.95f, 0.90f, 1.0f, 1f),
+                new Color(0.14f, 0.04f, 0.28f, 0.98f));
+        }
+
+        private void SetPaintedTopSlotActive(ref PaintedTopEmblemSlot slot, bool active, string label, bool animate, System.Action ensureFn)
+        {
+            bool wasActive = slot.logicalActive;
+            if (active)
+            {
+                ensureFn();
+                if (slot.labelText != null) slot.labelText.text = label;
+                slot.logicalActive = true;
+                if (!wasActive)
+                {
+                    if (slot.transitionCo != null) StopCoroutine(slot.transitionCo);
+                    slot.root.SetActive(true);
+                    slot.root.transform.SetAsLastSibling();
+                    if (animate && isActiveAndEnabled)
+                    {
+                        slot.transitionCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
+                            slot.root, slot.canvasGroup, slot.iconRect, true, 0.22f, 0.22f, null));
+                    }
+                    else
+                    {
+                        if (slot.canvasGroup != null) slot.canvasGroup.alpha = 1f;
+                        if (slot.iconRect != null) slot.iconRect.localScale = Vector3.one;
+                    }
+                }
+                else
+                {
+                    slot.root.transform.SetAsLastSibling();
+                }
+            }
+            else if (wasActive)
+            {
+                slot.logicalActive = false;
+                if (slot.transitionCo != null) StopCoroutine(slot.transitionCo);
+                if (slot.root != null)
+                {
+                    if (animate && isActiveAndEnabled && slot.root.activeInHierarchy)
+                        slot.transitionCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
+                            slot.root, slot.canvasGroup, slot.iconRect, false, 0.22f, 0.22f, null));
+                    else
+                        slot.root.SetActive(false);
+                }
+            }
+        }
+
         private void EnsureBurnParticleSlot()
         {
             if (burnParticleSlot.root != null) return;
@@ -2103,8 +2291,8 @@ namespace MonsterCardGame.UI
             bool hasContagion = instance.contagionTurns > 0;
             bool hasFreeze = instance.frozenTurns > 0;
             bool hasRoot = instance.rootedTurns > 0 || instance.IsLocked;
-            if (instance.silencedTurns > 0)
-                specs.Add((new Color(0.56f, 0.19f, 0.80f, 1f), new Color(0.80f, 0.45f, 1.0f, 0.92f), $"{instance.silencedTurns}T"));
+            bool hasSilence = instance.silencedTurns > 0;
+            bool hasShiftingCurse = instance.shiftingCurseDmg > 0;
             if (instance.weakenedTurns > 0 || instance.weakenedAtkFlat > 0)
                 specs.Add((new Color(0.73f, 0.23f, 0.46f, 1f), new Color(1.0f, 0.45f, 0.68f, 0.90f), instance.weakenedTurns > 0 ? $"{instance.weakenedTurns}T" : $"-{instance.weakenedAtkFlat}"));
             if (instance.vulnerableTurns > 0)
@@ -2115,8 +2303,6 @@ namespace MonsterCardGame.UI
                 specs.Add((new Color(0.35f, 0.22f, 0.52f, 1f), new Color(0.68f, 0.48f, 0.90f, 0.90f), "SKL"));
             if (instance.deathProphecyTurns > 0)
                 specs.Add((new Color(0.18f, 0.12f, 0.24f, 1f), new Color(0.88f, 0.30f, 0.95f, 0.95f), $"D:{instance.deathProphecyTurns}T"));
-            if (instance.shiftingCurseDmg > 0)
-                specs.Add((new Color(0.42f, 0.12f, 0.36f, 1f), new Color(0.88f, 0.38f, 0.78f, 0.92f), $"-{instance.shiftingCurseDmg}"));
             if (instance.sharedPainTurns > 0)
                 specs.Add((new Color(0.55f, 0.18f, 0.18f, 1f), new Color(0.95f, 0.42f, 0.42f, 0.90f), "PAIN"));
             if (instance.fateLinkSlot >= 0)
@@ -2196,22 +2382,26 @@ namespace MonsterCardGame.UI
                 rootVinesRoot.transform.SetAsLastSibling();
             }
 
-            // Render all 4 real-time living particle status emitters with smooth Enter/Exit fades
+            // Render all top-row graphic status effects with smooth Enter/Exit fades
             SetParticleSlotActive(ref burnParticleSlot, hasBurn, $"-{instance.burnDmg}", animateChanges, EnsureBurnParticleSlot);
             SetParticleSlotActive(ref poisonParticleSlot, hasPoison, $"-{instance.poisonDmg}", animateChanges, EnsurePoisonParticleSlot);
             SetParticleSlotActive(ref bleedParticleSlot, hasBleed, $"-{instance.bleedDmg}", animateChanges, EnsureBleedParticleSlot);
             SetParticleSlotActive(ref contagionParticleSlot, hasContagion, $"C:{instance.contagionTurns}T", animateChanges, EnsureContagionParticleSlot);
+            SetPaintedTopSlotActive(ref curseTopSlot, hasShiftingCurse, $"-{instance.shiftingCurseDmg}", animateChanges, EnsureCurseTopSlot);
+            SetPaintedTopSlotActive(ref silenceTopSlot, hasSilence, $"{instance.silencedTurns}T", animateChanges, EnsureSilenceTopSlot);
 
-            var activeGraphicRects = new System.Collections.Generic.List<RectTransform>(4);
+            var activeGraphicRects = new System.Collections.Generic.List<RectTransform>(6);
             if (burnParticleSlot.logicalActive && burnParticleSlot.rect != null) activeGraphicRects.Add(burnParticleSlot.rect);
             if (poisonParticleSlot.logicalActive && poisonParticleSlot.rect != null) activeGraphicRects.Add(poisonParticleSlot.rect);
             if (bleedParticleSlot.logicalActive && bleedParticleSlot.rect != null) activeGraphicRects.Add(bleedParticleSlot.rect);
             if (contagionParticleSlot.logicalActive && contagionParticleSlot.rect != null) activeGraphicRects.Add(contagionParticleSlot.rect);
+            if (curseTopSlot.logicalActive && curseTopSlot.rect != null) activeGraphicRects.Add(curseTopSlot.rect);
+            if (silenceTopSlot.logicalActive && silenceTopSlot.rect != null) activeGraphicRects.Add(silenceTopSlot.rect);
 
             int gCount = activeGraphicRects.Count;
             if (gCount > 0)
             {
-                float gSpacing = gCount <= 3 ? 30f : 27f;
+                float gSpacing = gCount <= 3 ? 30f : (gCount == 4 ? 27f : 24f);
                 float gStartX = -((gCount - 1) * gSpacing) * 0.5f;
                 if (specs.Count > 0) gStartX -= 16f;
                 for (int gi = 0; gi < gCount; gi++)
@@ -2313,27 +2503,33 @@ namespace MonsterCardGame.UI
             var lrt = lObj.AddComponent<RectTransform>();
             lrt.anchorMin = new Vector2(0.5f, 0.5f);
             lrt.anchorMax = new Vector2(0.5f, 0.5f);
-            lrt.anchoredPosition = new Vector2(-6.5f, -3f);
-            lrt.sizeDelta = new Vector2(13f, 20f);
+            lrt.anchoredPosition = new Vector2(-7.5f, -3f);
+            lrt.sizeDelta = new Vector2(15f, 23f);
             lrt.localRotation = Quaternion.Euler(0f, 0f, 8f);
             marchingLeftFootImg = lObj.AddComponent<RawImage>();
             marchingLeftFootImg.texture = s_marchingFootstepTex;
-            marchingLeftFootImg.color = new Color(0.88f, 0.97f, 1f, 0.72f);
+            marchingLeftFootImg.color = new Color(0.92f, 0.98f, 1f, 0.92f);
             marchingLeftFootImg.raycastTarget = false;
+            var lSh = lObj.AddComponent<Shadow>();
+            lSh.effectColor = new Color(0f, 0.04f, 0.10f, 0.80f);
+            lSh.effectDistance = new Vector2(1.2f, -1.2f);
 
             var rObj = new GameObject("RightFoot");
             rObj.transform.SetParent(marchingStepsObj.transform, false);
             var rrt = rObj.AddComponent<RectTransform>();
             rrt.anchorMin = new Vector2(0.5f, 0.5f);
             rrt.anchorMax = new Vector2(0.5f, 0.5f);
-            rrt.anchoredPosition = new Vector2(6.5f, 3f);
-            rrt.sizeDelta = new Vector2(13f, 20f);
+            rrt.anchoredPosition = new Vector2(7.5f, 3f);
+            rrt.sizeDelta = new Vector2(15f, 23f);
             rrt.localScale = new Vector3(-1f, 1f, 1f); // Mirrored right boot
             rrt.localRotation = Quaternion.Euler(0f, 0f, -8f);
             marchingRightFootImg = rObj.AddComponent<RawImage>();
             marchingRightFootImg.texture = s_marchingFootstepTex;
-            marchingRightFootImg.color = new Color(0.88f, 0.97f, 1f, 0.30f);
+            marchingRightFootImg.color = new Color(0.92f, 0.98f, 1f, 0.45f);
             marchingRightFootImg.raycastTarget = false;
+            var rSh = rObj.AddComponent<Shadow>();
+            rSh.effectColor = new Color(0f, 0.04f, 0.10f, 0.80f);
+            rSh.effectDistance = new Vector2(1.2f, -1.2f);
 
             marchingStepsObj.SetActive(false);
         }

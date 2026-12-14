@@ -511,7 +511,7 @@ class StatsStore:
         self.deep_mechanics = _default_deep_mechanics_data()
         if isinstance(raw_dm, dict):
             self.deep_mechanics["matches_tracked"] = int(raw_dm.get("matches_tracked", 0))
-            for dk in ("hidden_stance", "covenant_balance", "card_context", "coplay_pairs"):
+            for dk in ("hidden_stance", "covenant_balance", "card_context", "coplay_pairs", "status_effects"):
                 if isinstance(raw_dm.get(dk), dict):
                     self.deep_mechanics[dk] = raw_dm[dk]
             if isinstance(raw_dm.get("turn_mana_curve"), dict):

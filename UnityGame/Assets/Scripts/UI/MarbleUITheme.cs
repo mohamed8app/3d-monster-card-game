@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace MonsterCardGame.UI
 {
@@ -13,6 +14,7 @@ namespace MonsterCardGame.UI
     {
         private const string BasePath = "UI/Marble/";
         private static readonly Dictionary<string, Sprite> _cache = new Dictionary<string, Sprite>();
+        private static readonly Dictionary<string, Texture2D> _texCache = new Dictionary<string, Texture2D>();
 
         // Core Shared Battle Relics
         public const string CommanderFrame      = "ui_commander_octagon_frame";
@@ -57,7 +59,45 @@ namespace MonsterCardGame.UI
         public const string MobLeftCondPanel    = "mob_left_condition_panel";
         public const string MobCommanderHudPlate = "mob_commander_hud_plate";
 
+        // Phase 3 — Main Menu, Audio, Modals, Victory/Defeat & Collection Vault
+        public const string MainMenuBgWide      = "ui_main_menu_bg_wide";
+        public const string TitleCrest          = "ui_title_crest_emblem";
+        public const string MenuBtnHero         = "ui_menu_btn_hero";
+        public const string MenuBtnNormal       = "ui_menu_btn_normal";
+        public const string MenuBtnHover        = "ui_menu_btn_hover";
+        public const string LoadingBarFrame     = "ui_loading_bar_frame";
+        public const string LoadingBarFill      = "ui_loading_bar_fill";
+        public const string SliderTrack         = "ui_slider_track";
+        public const string SliderFill          = "ui_slider_fill";
+        public const string SliderKnob          = "ui_slider_knob";
+        public const string ToggleOn            = "ui_toggle_on";
+        public const string ToggleOff           = "ui_toggle_off";
+        public const string IconAudioMaster     = "ui_icon_audio_master";
+        public const string IconAudioSfx        = "ui_icon_audio_sfx";
+        public const string IconAudioMusic      = "ui_icon_audio_music";
+        public const string IconLanguage        = "ui_icon_language";
+        public const string ModalWindow         = "ui_modal_window";
+        public const string TabActive           = "ui_tab_active";
+        public const string TabInactive         = "ui_tab_inactive";
+        public const string HeaderRibbon        = "ui_header_ribbon";
+        public const string VictoryCrest        = "ui_victory_crest";
+        public const string DefeatCrest         = "ui_defeat_crest";
+        public const string VictoryBgWide       = "ui_victory_bg_wide";
+        public const string DefeatBgWide        = "ui_defeat_bg_wide";
+        public const string DeckSlotRowPlate    = "ui_deck_slot_row_plate";
+        public const string CollectionBgWide    = "ui_collection_vault_bg_wide";
+
         public static bool IsAvailable => GetSprite(EndTurnDial) != null;
+
+        public static Texture2D GetTexture(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            if (_texCache.TryGetValue(key, out var cached) && cached != null)
+                return cached;
+            var tex = Resources.Load<Texture2D>(BasePath + key);
+            if (tex != null) _texCache[key] = tex;
+            return tex;
+        }
 
         public static Sprite GetSprite(string key)
         {
@@ -120,6 +160,77 @@ namespace MonsterCardGame.UI
             img.fillOrigin = (int)Image.OriginHorizontal.Left;
             img.preserveAspect = false;
             return true;
+        }
+
+        private static Sprite _shimmerGradSprite;
+
+        private static Sprite GetHorizontalShimmerSprite()
+        {
+            if (_shimmerGradSprite != null) return _shimmerGradSprite;
+            int w = 64, h = 4;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+            for (int x = 0; x < w; x++)
+            {
+                float t = (float)x / (w - 1);
+                float a = Mathf.Pow(Mathf.Sin(t * Mathf.PI), 1.8f);
+                Color c = new Color(1f, 1f, 1f, a);
+                for (int y = 0; y < h; y++) tex.SetPixel(x, y, c);
+            }
+            tex.Apply();
+            _shimmerGradSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f));
+            return _shimmerGradSprite;
+        }
+
+        /// <summary>
+        /// Attaches a sleek Moon-Silver hover shimmer sweep & subtle silver gleam (ZERO yellow!).
+        /// </summary>
+        public static void AttachSmoothHoverFade(GameObject btnGo, Sprite hoverSprite = null, bool useSliced = true)
+        {
+            if (btnGo == null) return;
+            var btn = btnGo.GetComponent<Button>();
+            if (btn != null) btn.transition = Selectable.Transition.None;
+
+            // Clipped interior container for the sweeping moon-silver shimmer glint
+            var fxClip = new GameObject("SilverShimmerClip", typeof(RectTransform), typeof(RectMask2D));
+            fxClip.transform.SetParent(btnGo.transform, false);
+            fxClip.transform.SetAsFirstSibling();
+            var crt = fxClip.GetComponent<RectTransform>();
+            crt.anchorMin = new Vector2(0.03f, 0.08f);
+            crt.anchorMax = new Vector2(0.97f, 0.92f);
+            crt.offsetMin = Vector2.zero;
+            crt.offsetMax = Vector2.zero;
+
+            var rimGo = new GameObject("SilverGleamOverlay", typeof(RectTransform), typeof(Image));
+            rimGo.transform.SetParent(fxClip.transform, false);
+            var rrt = rimGo.GetComponent<RectTransform>();
+            rrt.anchorMin = Vector2.zero;
+            rrt.anchorMax = Vector2.one;
+            rrt.offsetMin = Vector2.zero;
+            rrt.offsetMax = Vector2.zero;
+            var rimImg = rimGo.GetComponent<Image>();
+            rimImg.sprite = GetHorizontalShimmerSprite();
+            rimImg.color = new Color(0.84f, 0.91f, 1.0f, 0f);
+            rimImg.raycastTarget = false;
+
+            var shimGo = new GameObject("SilverShimmerSweep", typeof(RectTransform), typeof(Image));
+            shimGo.transform.SetParent(fxClip.transform, false);
+            var srt = shimGo.GetComponent<RectTransform>();
+            srt.anchorMin = new Vector2(-0.3f, 0f);
+            srt.anchorMax = new Vector2(-0.1f, 1f);
+            srt.offsetMin = Vector2.zero;
+            srt.offsetMax = Vector2.zero;
+            var shimImg = shimGo.GetComponent<Image>();
+            shimImg.sprite = GetHorizontalShimmerSprite();
+            shimImg.color = new Color(0.90f, 0.95f, 1.0f, 0f);
+            shimImg.raycastTarget = false;
+
+            var fader = btnGo.GetComponent<MenuPlaqueHoverFader>() ?? btnGo.AddComponent<MenuPlaqueHoverFader>();
+            fader.baseButtonImage = btnGo.GetComponent<Image>();
+            fader.rimGlowImage = rimImg;
+            fader.shimmerBar = srt;
+            fader.shimmerImage = shimImg;
         }
     }
 }
