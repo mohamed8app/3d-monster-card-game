@@ -98,18 +98,30 @@ namespace MonsterCardGame.UI
         {
             if (_menuPlaqueHeroSprite == null)
             {
-                var tex = Resources.Load<Texture2D>("UI/menu_btn_hero");
-                if (tex != null) _menuPlaqueHeroSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                _menuPlaqueHeroSprite = AstrolabeUITheme.GetSprite(AstrolabeUITheme.MenuBtnHero);
+                if (_menuPlaqueHeroSprite == null)
+                {
+                    var tex = Resources.Load<Texture2D>("UI/menu_btn_hero");
+                    if (tex != null) _menuPlaqueHeroSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                }
             }
             if (_menuPlaqueNormalSprite == null)
             {
-                var tex = Resources.Load<Texture2D>("UI/menu_btn_normal");
-                if (tex != null) _menuPlaqueNormalSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                _menuPlaqueNormalSprite = AstrolabeUITheme.GetSprite(AstrolabeUITheme.MenuBtnNormal);
+                if (_menuPlaqueNormalSprite == null)
+                {
+                    var tex = Resources.Load<Texture2D>("UI/menu_btn_normal");
+                    if (tex != null) _menuPlaqueNormalSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                }
             }
             if (_menuPlaqueHoverSprite == null)
             {
-                var tex = Resources.Load<Texture2D>("UI/menu_btn_hover");
-                if (tex != null) _menuPlaqueHoverSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                _menuPlaqueHoverSprite = AstrolabeUITheme.GetSprite(AstrolabeUITheme.MenuBtnHover);
+                if (_menuPlaqueHoverSprite == null)
+                {
+                    var tex = Resources.Load<Texture2D>("UI/menu_btn_hover");
+                    if (tex != null) _menuPlaqueHoverSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                }
             }
         }
 
@@ -203,13 +215,21 @@ namespace MonsterCardGame.UI
         {
             if (_loadingBarFrameSprite == null)
             {
-                var tex = Resources.Load<Texture2D>("UI/loading_bar_frame");
-                if (tex != null) _loadingBarFrameSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                _loadingBarFrameSprite = AstrolabeUITheme.GetSprite(AstrolabeUITheme.SliderTrack);
+                if (_loadingBarFrameSprite == null)
+                {
+                    var tex = Resources.Load<Texture2D>("UI/loading_bar_frame");
+                    if (tex != null) _loadingBarFrameSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                }
             }
             if (_loadingBarFillSprite == null)
             {
-                var tex = Resources.Load<Texture2D>("UI/loading_bar_fill");
-                if (tex != null) _loadingBarFillSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                _loadingBarFillSprite = AstrolabeUITheme.GetSprite(AstrolabeUITheme.SliderFill);
+                if (_loadingBarFillSprite == null)
+                {
+                    var tex = Resources.Load<Texture2D>("UI/loading_bar_fill");
+                    if (tex != null) _loadingBarFillSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                }
             }
 
             var sliderObj = new GameObject(name, typeof(RectTransform), typeof(Slider));
@@ -587,8 +607,10 @@ namespace MonsterCardGame.UI
                 var bgImg = bgObj.AddComponent<Image>();
                 bgImg.color = new Color(0.018f, 0.016f, 0.028f, 1f);
 
-                // Atmospheric dimmed sanctuary artwork behind loading screen (melts seamlessly into Main Menu)
-                var artTex = Resources.Load<Texture2D>("UI/main_menu_bg_1") ?? Resources.Load<Texture2D>("UI/main_menu_bg");
+                // Atmospheric dimmed sanctuary artwork behind loading screen (21:9 wide covers PC 16:9 & Mobile 20:9!)
+                var artTex = AstrolabeUITheme.GetTexture(AstrolabeUITheme.MainMenuBgWide)
+                             ?? Resources.Load<Texture2D>("UI/main_menu_bg_1")
+                             ?? Resources.Load<Texture2D>("UI/main_menu_bg");
                 if (artTex != null)
                 {
                     var artObj = new GameObject("LoadingAtmosphereArt", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
@@ -626,8 +648,9 @@ namespace MonsterCardGame.UI
 
                 var fantasyFont = Resources.Load<Font>("Fonts/Metamorphous-Regular");
 
-                // Hero Centerpiece: Official DECK OF VEILS Engraved Title Crest (no boxy programmer panel!)
-                var crestTex = Resources.Load<Texture2D>("UI/deck_of_veils_title_crest");
+                // Hero Centerpiece: Official DECK OF VEILS Astrolabe Title Crest
+                var crestTex = AstrolabeUITheme.GetTexture(AstrolabeUITheme.TitleCrest)
+                               ?? Resources.Load<Texture2D>("UI/deck_of_veils_title_crest");
                 if (crestTex != null)
                 {
                     var crestObj = new GameObject("LoadingTitleCrest", typeof(RectTransform), typeof(RawImage));
@@ -665,9 +688,9 @@ namespace MonsterCardGame.UI
                 percentText.fontStyle = FontStyle.Normal;
                 AddTextShadow(percentText);
 
-                // Custom Ornate Gothic Antique-Gold Loading Bar
-                var barFrameTex = Resources.Load<Texture2D>("UI/loading_bar_frame");
-                var barFillTex = Resources.Load<Texture2D>("UI/loading_bar_fill");
+                // Custom Ornate Astrolabe Loading Bar
+                var barFrameTex = AstrolabeUITheme.GetTexture(AstrolabeUITheme.LoadingBarFrame) ?? Resources.Load<Texture2D>("UI/loading_bar_frame");
+                var barFillTex = AstrolabeUITheme.GetTexture(AstrolabeUITheme.LoadingBarFill) ?? Resources.Load<Texture2D>("UI/loading_bar_fill");
 
                 var trackObj = new GameObject("ProgressTrack", typeof(RectTransform));
                 trackObj.transform.SetParent(bgObj.transform, false);
@@ -1040,15 +1063,18 @@ namespace MonsterCardGame.UI
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             mainBg.transform.SetAsFirstSibling();
 
-            Sprite masterFrameSprite = LoadResourceSprite("ui_master_board_frame");
+            Sprite astrolabeBorderSprite = AstrolabeUITheme.GetSprite(AstrolabeUITheme.ArenaBorder);
+            Sprite masterFrameSprite = astrolabeBorderSprite ?? LoadResourceSprite("ui_master_board_frame");
             Sprite arenaGroundSprite = LoadResourceSprite("arena_ground");
+            bool isOpenArena = (astrolabeBorderSprite != null);
 
             // =========================================================================
-            // ZONE 1: Center Battlefield Arena Window (sits BEHIND the 2K ultra-slim brass frame!)
-            // Widened +32px each side @ 2K: X = 0.2273..0.7723, Unity Y = 0.1826..0.8174 (with 0.002 bleed under frame)
+            // ZONE 1: Open-Arena Battlefield Window (Full-Screen 92% when Astrolabe UI is active!)
             // =========================================================================
+            Vector2 boardMin = isOpenArena ? Vector2.zero : new Vector2(0.2253f, 0.1806f);
+            Vector2 boardMax = isOpenArena ? Vector2.one : new Vector2(0.7747f, 0.8194f);
             var centerBoard = CreateAnchoredBox(screenRoot.transform, "CenterBattleBoard", new Color(0.04f, 0.05f, 0.08f, 1f),
-                new Vector2(0.2253f, 0.1806f), new Vector2(0.7747f, 0.8194f), false);
+                boardMin, boardMax, false);
             centerBoard.AddComponent<RectMask2D>();
             ui.centerBoardRect = centerBoard.GetComponent<RectTransform>();
 
@@ -1092,7 +1118,11 @@ namespace MonsterCardGame.UI
             var masterFrameObj = CreateAnchoredBox(screenRoot.transform, "MasterBoardFrameOverlay", Color.white,
                 Vector2.zero, Vector2.one, false);
             var masterImg = masterFrameObj.GetComponent<Image>();
-            if (masterFrameSprite != null)
+            if (isOpenArena)
+            {
+                AstrolabeUITheme.ApplySprite(masterImg, AstrolabeUITheme.ArenaBorder, false, 1f);
+            }
+            else if (masterFrameSprite != null)
             {
                 masterImg.sprite = masterFrameSprite;
                 masterImg.preserveAspect = false;
@@ -1153,9 +1183,16 @@ namespace MonsterCardGame.UI
                 ui.ToggleBattleSettingsModal();
             });
 
-            // 4.3 MASSIVE Central Card Inspector Chamber (scaled 2K brass recess X:0.0114..0.2107, Y:0.2375..0.6958)
+            // 4.3 Left Card & Covenant Inspector Chamber — PC uses ui_card_inspector_panel; Mobile uses ui_mob_left_condition_panel!
+            bool isMobileInspector = UILayoutProfile.Current.covenantInspectorOnLeft;
+            Vector2 inspMin = isMobileInspector ? new Vector2(0.015f, 0.160f) : new Vector2(0.0114f, 0.2375f);
+            Vector2 inspMax = isMobileInspector ? new Vector2(0.265f, 0.790f) : new Vector2(0.2107f, 0.6958f);
             var detailsPanel = CreateAnchoredBox(screenRoot.transform, "CardDetailsInspectorPanel", new Color(0f, 0f, 0f, 0f),
-                new Vector2(0.0114f, 0.2375f), new Vector2(0.2107f, 0.6958f), false);
+                inspMin, inspMax, false);
+            AstrolabeUITheme.ApplySprite(
+                detailsPanel.GetComponent<Image>(),
+                isMobileInspector ? AstrolabeUITheme.MobLeftCondPanel : AstrolabeUITheme.CardInspectorPanel,
+                false);
             ui.cardDetailsPanel = detailsPanel;
 
             // Header bar (Top 14%: Card Name + Sapphire Cost Circle)
@@ -1183,6 +1220,7 @@ namespace MonsterCardGame.UI
 
             var costHolder = CreateAnchoredBox(detailHeaderBar.transform, "FullCostCircle", new Color(0.14f, 0.36f, 0.68f, 1f),
                 new Vector2(0.84f, 0.10f), new Vector2(0.97f, 0.90f), false);
+            AstrolabeUITheme.ApplySprite(costHolder.GetComponent<Image>(), AstrolabeUITheme.GemManaCost, true);
             costHolder.GetComponent<Image>().sprite = GetCircleSprite();
             var costTxtObj = new GameObject("MedallionText");
             costTxtObj.transform.SetParent(costHolder.transform, false);
@@ -1389,18 +1427,32 @@ namespace MonsterCardGame.UI
 
         private static void BuildAstralHourglassMedallion(Transform screenRoot, BattleUIManager ui)
         {
-            // Anchored directly over the 2K Golden Hourglass medallion (Right Wing Row 4 Left)
+            // PC vs Mobile responsive positioning for the Celestial Astrolabe End-Turn Dial
+            bool isMobile = UILayoutProfile.Current.isMobileLayout;
             var anchor = new GameObject("AstralHourglassMedallion");
             anchor.transform.SetParent(screenRoot, false);
             var anchorRect = anchor.AddComponent<RectTransform>();
-            anchorRect.anchorMin = new Vector2(0.8010f, 0.0389f);
-            anchorRect.anchorMax = new Vector2(0.8706f, 0.1694f);
+            if (isMobile)
+            {
+                // Lower-right comfortable thumb zone on Mobile (larger, crisp 1:1 preserveAspect)
+                anchorRect.anchorMin = new Vector2(0.845f, 0.055f);
+                anchorRect.anchorMax = new Vector2(0.975f, 0.255f);
+            }
+            else
+            {
+                // Right-center signature Celestial Astrolabe End-Turn Dial on PC (matches approved concept!)
+                anchorRect.anchorMin = new Vector2(0.848f, 0.365f);
+                anchorRect.anchorMax = new Vector2(0.978f, 0.595f);
+            }
             anchorRect.offsetMin = Vector2.zero;
             anchorRect.offsetMax = Vector2.zero;
 
             var hitImg = anchor.AddComponent<Image>();
-            hitImg.sprite = GetCircleSprite();
-            hitImg.color = new Color(1f, 1f, 1f, 0.004f); // Transparent so hand-painted golden hourglass shines!
+            if (!AstrolabeUITheme.ApplySprite(hitImg, AstrolabeUITheme.EndTurnDial, true))
+            {
+                hitImg.sprite = GetCircleSprite();
+                hitImg.color = new Color(1f, 1f, 1f, 0.004f);
+            }
             hitImg.raycastTarget = true;
 
             var scalePivotObj = new GameObject("MedallionScalePivot");
@@ -1767,13 +1819,33 @@ namespace MonsterCardGame.UI
         private static void BuildSideCovenantSlot(Transform parent, BattleUIManager ui, bool isPlayerSide)
         {
             string panelName = isPlayerSide ? "PlayerCovenantSlotPanel" : "EnemyCovenantSlotPanel";
-            // Exact 2K 3:4 portrait Covenant/Binding card sockets (100% symmetrical Enemy & Player!)
-            Vector2 aMin = isPlayerSide ? new Vector2(0.9075f, 0.2097f) : new Vector2(0.9075f, 0.7528f);
-            Vector2 aMax = isPlayerSide ? new Vector2(0.9837f, 0.4014f) : new Vector2(0.9837f, 0.9444f);
+            bool useRunicStone = UILayoutProfile.Current.useRunicCovenantStone;
+
+            // PC: sleek vertical Active Covenant frame; Mobile: compact octagonal Runic Covenant Stone (tapping opens Left Condition Panel!)
+            Vector2 aMin, aMax;
+            if (useRunicStone)
+            {
+                aMin = isPlayerSide ? new Vector2(0.905f, 0.285f) : new Vector2(0.905f, 0.720f);
+                aMax = isPlayerSide ? new Vector2(0.980f, 0.415f) : new Vector2(0.980f, 0.850f);
+            }
+            else
+            {
+                aMin = isPlayerSide ? new Vector2(0.9075f, 0.2097f) : new Vector2(0.9075f, 0.7528f);
+                aMax = isPlayerSide ? new Vector2(0.9837f, 0.4014f) : new Vector2(0.9837f, 0.9444f);
+            }
 
             var slotObj = CreateAnchoredBox(parent, panelName, new Color(1f, 1f, 1f, 0.004f), aMin, aMax, true);
+            var slotImg = slotObj.GetComponent<Image>();
+            if (useRunicStone)
+            {
+                AstrolabeUITheme.ApplySprite(slotImg, AstrolabeUITheme.MobCovenantStone, true);
+            }
+            else
+            {
+                AstrolabeUITheme.ApplySprite(slotImg, AstrolabeUITheme.ActiveCovenantFrame, false);
+            }
             var btn = slotObj.AddComponent<Button>();
-            btn.targetGraphic = slotObj.GetComponent<Image>();
+            btn.targetGraphic = slotImg;
 
             var artObj = new GameObject("CovenantCardArt");
             artObj.transform.SetParent(slotObj.transform, false);
@@ -2915,7 +2987,8 @@ namespace MonsterCardGame.UI
 
         public static Sprite GetSummoningCircleSprite()
         {
-            return LoadStreamingOrResourceSprite(ref _summoningCircleSprite, "summoning_circle.png", "summoning_circle", -0.5f)
+            return AstrolabeUITheme.GetSprite(AstrolabeUITheme.SummonCircle)
+                   ?? LoadStreamingOrResourceSprite(ref _summoningCircleSprite, "summoning_circle.png", "summoning_circle", -0.5f)
                    ?? GetCircleSprite();
         }
 

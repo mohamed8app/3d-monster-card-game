@@ -5,6 +5,7 @@ using UnityEngine.EventSystems;
 using MonsterCardGame.Core;
 using MonsterCardGame.Data;
 using MonsterCardGame.Utils;
+using MonsterCardGame.UI.VFX;
 
 namespace MonsterCardGame.UI
 {
@@ -116,16 +117,20 @@ namespace MonsterCardGame.UI
         private static Sprite s_orbCoreSprite;
         private static Sprite s_footprintSprite;
 
-        // Graphic Burn Fire VFX (real animated flame + rising embers via UI/StatusFireVFX shader)
-        [NonSerialized] private GameObject burnFireRoot;
-        [NonSerialized] private RectTransform burnFireRect;
-        [NonSerialized] private RawImage burnFireImage;
-        [NonSerialized] private Image burnRimGlowImage;
-        [NonSerialized] private Text burnDmgText;
-        [NonSerialized] private Material burnFireMaterial;
-        private static Texture2D s_burnFlameTex;
-        private static Texture2D s_burnEmbersTex;
-        private static Shader s_burnFireShader;
+        // Real-Time Living Particle Status VFX (compact emitters side-by-side above the card)
+        private struct ParticleStatusVfxSlot
+        {
+            public GameObject root;
+            public RectTransform rect;
+            public CardStatusParticleVFX particleVfx;
+            public Image rimGlowImage;
+            public Text labelText;
+            public Color rimGlowBaseColor;
+        }
+        [NonSerialized] private ParticleStatusVfxSlot burnParticleSlot;
+        [NonSerialized] private ParticleStatusVfxSlot poisonParticleSlot;
+        [NonSerialized] private ParticleStatusVfxSlot bleedParticleSlot;
+        [NonSerialized] private ParticleStatusVfxSlot contagionParticleSlot;
 
         // Animated Marching Footsteps (replaces Zzz sleeping state on newly summoned monsters)
         [NonSerialized] private GameObject marchingStepsObj;
@@ -316,7 +321,7 @@ namespace MonsterCardGame.UI
                 if (tokenCanvasGroup != null) tokenCanvasGroup.alpha = 0f;
                 if (auraRoot != null) auraRoot.SetActive(false);
                 if (statusOrbsRoot != null) statusOrbsRoot.SetActive(false);
-                if (burnFireRoot != null) burnFireRoot.SetActive(false);
+                HideAllGraphicStatusVfx();
                 if (marchingStepsObj != null) marchingStepsObj.SetActive(false);
                 if (traitBadgesRoot != null) traitBadgesRoot.SetActive(false);
                 if (hiddenStanceCrestObj != null) hiddenStanceCrestObj.SetActive(false);
@@ -707,12 +712,10 @@ namespace MonsterCardGame.UI
                         marchingRightFootImg.color = new Color(1.0f, 0.86f, 0.45f, rightAlpha);
                 }
 
-                if (burnRimGlowImage != null && burnFireRoot != null && burnFireRoot.activeSelf)
-                {
-                    float nowF = Time.unscaledTime;
-                    float glowA = Mathf.Lerp(0.32f, 0.62f, 0.5f + 0.5f * Mathf.Sin(nowF * 8.5f + slotIndex * 1.7f));
-                    burnRimGlowImage.color = new Color(1.0f, 0.42f, 0.08f, glowA);
-                }
+                PulseParticleSlotGlow(ref burnParticleSlot, 9.2f, 0.0f);
+                PulseParticleSlotGlow(ref poisonParticleSlot, 5.4f, 1.3f);
+                PulseParticleSlotGlow(ref bleedParticleSlot, 4.6f, 2.7f);
+                PulseParticleSlotGlow(ref contagionParticleSlot, 3.8f, 4.1f);
                 if (statusOrbsRoot != null && statusOrbsRoot.activeSelf && activeStatusOrbCount > 0)
                 {
                     float now = Time.unscaledTime;
@@ -1244,84 +1247,117 @@ namespace MonsterCardGame.UI
             statusOrbsRoot.SetActive(false);
         }
 
-        private void EnsureBurnFireVfxCreated()
+        private void PulseParticleSlotGlow(ref ParticleStatusVfxSlot slot, float freq, float phase)
         {
-            if (burnFireRoot != null) return;
+            if (slot.root == null || !slot.root.activeSelf || slot.rimGlowImage == null) return;
+            float glowA = Mathf.Lerp(0.22f, 0.50f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * freq + slotIndex * 1.7f + phase));
+            Color c = slot.rimGlowBaseColor;
+            c.a = glowA;
+            slot.rimGlowImage.color = c;
+        }
 
-            if (s_burnFlameTex == null)
-                s_burnFlameTex = Resources.Load<Texture2D>("StatusVFX/vfx_burn_flame_core");
-            if (s_burnEmbersTex == null)
-                s_burnEmbersTex = Resources.Load<Texture2D>("StatusVFX/vfx_burn_embers");
-            if (s_burnFireShader == null)
-                s_burnFireShader = Resources.Load<Shader>("Shaders/StatusFireVFX") ?? Shader.Find("UI/StatusFireVFX");
+        private void HideAllGraphicStatusVfx()
+        {
+            if (burnParticleSlot.root != null) burnParticleSlot.root.SetActive(false);
+            if (poisonParticleSlot.root != null) poisonParticleSlot.root.SetActive(false);
+            if (bleedParticleSlot.root != null) bleedParticleSlot.root.SetActive(false);
+            if (contagionParticleSlot.root != null) contagionParticleSlot.root.SetActive(false);
+        }
 
-            burnFireRoot = new GameObject("BurnFireVFX");
-            burnFireRoot.transform.SetParent(transform, false);
-            burnFireRect = burnFireRoot.AddComponent<RectTransform>();
-            burnFireRect.anchorMin = new Vector2(0.5f, 0.5f);
-            burnFireRect.anchorMax = new Vector2(0.5f, 0.5f);
-            burnFireRect.anchoredPosition = new Vector2(0f, 114f);
-            burnFireRect.sizeDelta = new Vector2(72f, 84f);
+        private ParticleStatusVfxSlot CreateParticleStatusSlot(
+            string goName, CardStatusParticleVFX.EffectKind kind,
+            Color rimColor, Color textColor, Color outlineColor)
+        {
+            var rootObj = new GameObject(goName);
+            rootObj.transform.SetParent(transform, false);
+            var rootRt = rootObj.AddComponent<RectTransform>();
+            rootRt.anchorMin = new Vector2(0.5f, 0.5f);
+            rootRt.anchorMax = new Vector2(0.5f, 0.5f);
+            rootRt.anchoredPosition = new Vector2(0f, 104f);
+            rootRt.sizeDelta = new Vector2(36f, 42f);
 
-            // Soft warm amber light cast onto the top edge of the card
-            var glowObj = new GameObject("BurnRimGlow");
-            glowObj.transform.SetParent(burnFireRoot.transform, false);
+            var glowObj = new GameObject("RimGlow");
+            glowObj.transform.SetParent(rootObj.transform, false);
             var glowRt = glowObj.AddComponent<RectTransform>();
             glowRt.anchorMin = new Vector2(0.5f, 0.5f);
             glowRt.anchorMax = new Vector2(0.5f, 0.5f);
-            glowRt.anchoredPosition = new Vector2(0f, -24f);
-            glowRt.sizeDelta = new Vector2(58f, 24f);
-            burnRimGlowImage = glowObj.AddComponent<Image>();
-            burnRimGlowImage.sprite = GetOrCreateOrbHaloSprite();
-            burnRimGlowImage.color = new Color(1.0f, 0.42f, 0.08f, 0.45f);
-            burnRimGlowImage.raycastTarget = false;
+            glowRt.anchoredPosition = new Vector2(0f, -10f);
+            glowRt.sizeDelta = new Vector2(26f, 11f);
+            var glowImg = glowObj.AddComponent<Image>();
+            glowImg.sprite = GetOrCreateOrbHaloSprite();
+            glowImg.color = rimColor;
+            glowImg.raycastTarget = false;
 
-            // Realistic animated flame + rising embers layer
-            var flameObj = new GameObject("FlameLayer");
-            flameObj.transform.SetParent(burnFireRoot.transform, false);
-            var flameRt = flameObj.AddComponent<RectTransform>();
-            flameRt.anchorMin = Vector2.zero;
-            flameRt.anchorMax = Vector2.one;
-            flameRt.offsetMin = Vector2.zero;
-            flameRt.offsetMax = Vector2.zero;
-            burnFireImage = flameObj.AddComponent<RawImage>();
-            burnFireImage.texture = s_burnFlameTex;
-            burnFireImage.color = Color.white;
-            burnFireImage.raycastTarget = false;
+            var pObj = new GameObject("Particles");
+            pObj.transform.SetParent(rootObj.transform, false);
+            var pRt = pObj.AddComponent<RectTransform>();
+            pRt.anchorMin = new Vector2(0.5f, 0.5f);
+            pRt.anchorMax = new Vector2(0.5f, 0.5f);
+            pRt.anchoredPosition = Vector2.zero;
+            pRt.sizeDelta = new Vector2(44f, 52f);
+            pRt.localScale = new Vector3(0.84f, 0.84f, 1f);
+            var pvfx = pObj.AddComponent<CardStatusParticleVFX>();
+            pvfx.Configure(kind);
 
-            if (s_burnFireShader != null)
+            var txt = GameBootstrapper.CreateText(rootObj.transform, "Value", "", 8,
+                textColor, TextAnchor.MiddleCenter, new Vector2(0f, -11f), new Vector2(32f, 14f));
+            txt.fontStyle = FontStyle.Bold;
+            txt.raycastTarget = false;
+            var outline = txt.gameObject.AddComponent<Outline>();
+            outline.effectColor = outlineColor;
+            outline.effectDistance = new Vector2(1.0f, -1.0f);
+            GameBootstrapper.AddTextShadow(txt);
+
+            rootObj.SetActive(false);
+            return new ParticleStatusVfxSlot
             {
-                burnFireMaterial = new Material(s_burnFireShader);
-                if (s_burnEmbersTex != null)
-                    burnFireMaterial.SetTexture("_EmbersTex", s_burnEmbersTex);
-                burnFireMaterial.SetFloat("_Speed", 1.75f);
-                burnFireMaterial.SetFloat("_Turbulence", 0.045f);
-                burnFireMaterial.SetFloat("_Intensity", 1.38f);
-                burnFireMaterial.SetFloat("_EmberIntensity", 1.25f);
-                burnFireMaterial.SetFloat("_PhaseOffset", (slotIndex + (isPlayerSide ? 0 : 7)) * 1.93f);
-                burnFireImage.material = burnFireMaterial;
-            }
-
-            // Crisp damage numeral nestled at the ember base of the flame
-            burnDmgText = GameBootstrapper.CreateText(burnFireRoot.transform, "BurnDmg", "-6", 11,
-                new Color(1.0f, 0.96f, 0.82f, 1f), TextAnchor.MiddleCenter, new Vector2(0f, -22f), new Vector2(40f, 20f));
-            burnDmgText.fontStyle = FontStyle.Bold;
-            burnDmgText.raycastTarget = false;
-            var outline = burnDmgText.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.22f, 0.03f, 0.0f, 0.95f);
-            outline.effectDistance = new Vector2(1.2f, -1.2f);
-            GameBootstrapper.AddTextShadow(burnDmgText);
-
-            burnFireRoot.SetActive(false);
+                root = rootObj,
+                rect = rootRt,
+                particleVfx = pvfx,
+                rimGlowImage = glowImg,
+                labelText = txt,
+                rimGlowBaseColor = rimColor
+            };
         }
 
-        private void OnDestroy()
+        private void EnsureBurnParticleSlot()
         {
-            if (burnFireMaterial != null)
-            {
-                Destroy(burnFireMaterial);
-                burnFireMaterial = null;
-            }
+            if (burnParticleSlot.root != null) return;
+            burnParticleSlot = CreateParticleStatusSlot(
+                "BurnParticleVFX", CardStatusParticleVFX.EffectKind.Burn,
+                new Color(1.0f, 0.42f, 0.08f, 0.44f),
+                new Color(1.0f, 0.96f, 0.82f, 1f),
+                new Color(0.26f, 0.03f, 0.0f, 0.98f));
+        }
+
+        private void EnsurePoisonParticleSlot()
+        {
+            if (poisonParticleSlot.root != null) return;
+            poisonParticleSlot = CreateParticleStatusSlot(
+                "PoisonParticleVFX", CardStatusParticleVFX.EffectKind.Poison,
+                new Color(0.20f, 0.95f, 0.30f, 0.40f),
+                new Color(0.88f, 1.0f, 0.84f, 1f),
+                new Color(0.02f, 0.22f, 0.05f, 0.98f));
+        }
+
+        private void EnsureBleedParticleSlot()
+        {
+            if (bleedParticleSlot.root != null) return;
+            bleedParticleSlot = CreateParticleStatusSlot(
+                "BleedParticleVFX", CardStatusParticleVFX.EffectKind.Bleed,
+                new Color(0.86f, 0.06f, 0.14f, 0.42f),
+                new Color(1.0f, 0.88f, 0.90f, 1f),
+                new Color(0.26f, 0.01f, 0.04f, 0.98f));
+        }
+
+        private void EnsureContagionParticleSlot()
+        {
+            if (contagionParticleSlot.root != null) return;
+            contagionParticleSlot = CreateParticleStatusSlot(
+                "ContagionParticleVFX", CardStatusParticleVFX.EffectKind.Contagion,
+                new Color(0.68f, 0.88f, 0.14f, 0.40f),
+                new Color(0.96f, 1.0f, 0.78f, 1f),
+                new Color(0.14f, 0.18f, 0.02f, 0.98f));
         }
 
         public void UpdateStatusOrbs(MonsterInstance instance)
@@ -1330,18 +1366,15 @@ namespace MonsterCardGame.UI
             {
                 activeStatusOrbCount = 0;
                 if (statusOrbsRoot != null) statusOrbsRoot.SetActive(false);
-                if (burnFireRoot != null) burnFireRoot.SetActive(false);
+                HideAllGraphicStatusVfx();
                 return;
             }
 
             var specs = new System.Collections.Generic.List<(Color core, Color halo, string text)>(12);
             bool hasBurn = instance.burnDmg > 0;
-            if (instance.poisonDmg > 0)
-                specs.Add((new Color(0.10f, 0.72f, 0.26f, 1f), new Color(0.30f, 1.0f, 0.45f, 0.90f), "-3"));
-            if (instance.bleedDmg > 0)
-                specs.Add((new Color(0.78f, 0.10f, 0.19f, 1f), new Color(1.0f, 0.26f, 0.35f, 0.90f), "-5"));
-            if (instance.contagionTurns > 0)
-                specs.Add((new Color(0.45f, 0.68f, 0.12f, 1f), new Color(0.72f, 0.95f, 0.25f, 0.90f), $"C:{instance.contagionTurns}T"));
+            bool hasPoison = instance.poisonDmg > 0;
+            bool hasBleed = instance.bleedDmg > 0;
+            bool hasContagion = instance.contagionTurns > 0;
             if (instance.frozenTurns > 0)
                 specs.Add((new Color(0.13f, 0.58f, 0.85f, 1f), new Color(0.45f, 0.89f, 1.0f, 0.92f), $"{instance.frozenTurns}T"));
             if (instance.silencedTurns > 0)
@@ -1365,20 +1398,80 @@ namespace MonsterCardGame.UI
             if (instance.fateLinkSlot >= 0)
                 specs.Add((new Color(0.28f, 0.14f, 0.32f, 1f), new Color(0.95f, 0.52f, 0.88f, 0.92f), "LINK"));
 
-            // Render realistic graphic Burn fire above the card (replaces old orange orb)
+            // Render all 4 real-time living particle status emitters cleanly side-by-side above the card
+            var activeGraphicRects = new System.Collections.Generic.List<RectTransform>(4);
+
             if (hasBurn)
             {
-                EnsureBurnFireVfxCreated();
-                if (burnDmgText != null)
-                    burnDmgText.text = $"-{instance.burnDmg}";
-                if (burnFireRect != null)
-                    burnFireRect.anchoredPosition = specs.Count > 0 ? new Vector2(-50f, 110f) : new Vector2(0f, 114f);
-                burnFireRoot.SetActive(true);
-                burnFireRoot.transform.SetAsLastSibling();
+                EnsureBurnParticleSlot();
+                if (burnParticleSlot.labelText != null)
+                    burnParticleSlot.labelText.text = $"-{instance.burnDmg}";
+                if (!burnParticleSlot.root.activeSelf)
+                    burnParticleSlot.root.SetActive(true);
+                burnParticleSlot.root.transform.SetAsLastSibling();
+                activeGraphicRects.Add(burnParticleSlot.rect);
             }
-            else if (burnFireRoot != null)
+            else if (burnParticleSlot.root != null)
             {
-                burnFireRoot.SetActive(false);
+                burnParticleSlot.root.SetActive(false);
+            }
+
+            if (hasPoison)
+            {
+                EnsurePoisonParticleSlot();
+                if (poisonParticleSlot.labelText != null)
+                    poisonParticleSlot.labelText.text = $"-{instance.poisonDmg}";
+                if (!poisonParticleSlot.root.activeSelf)
+                    poisonParticleSlot.root.SetActive(true);
+                poisonParticleSlot.root.transform.SetAsLastSibling();
+                activeGraphicRects.Add(poisonParticleSlot.rect);
+            }
+            else if (poisonParticleSlot.root != null)
+            {
+                poisonParticleSlot.root.SetActive(false);
+            }
+
+            if (hasBleed)
+            {
+                EnsureBleedParticleSlot();
+                if (bleedParticleSlot.labelText != null)
+                    bleedParticleSlot.labelText.text = $"-{instance.bleedDmg}";
+                if (!bleedParticleSlot.root.activeSelf)
+                    bleedParticleSlot.root.SetActive(true);
+                bleedParticleSlot.root.transform.SetAsLastSibling();
+                activeGraphicRects.Add(bleedParticleSlot.rect);
+            }
+            else if (bleedParticleSlot.root != null)
+            {
+                bleedParticleSlot.root.SetActive(false);
+            }
+
+            if (hasContagion)
+            {
+                EnsureContagionParticleSlot();
+                if (contagionParticleSlot.labelText != null)
+                    contagionParticleSlot.labelText.text = $"C:{instance.contagionTurns}T";
+                if (!contagionParticleSlot.root.activeSelf)
+                    contagionParticleSlot.root.SetActive(true);
+                contagionParticleSlot.root.transform.SetAsLastSibling();
+                activeGraphicRects.Add(contagionParticleSlot.rect);
+            }
+            else if (contagionParticleSlot.root != null)
+            {
+                contagionParticleSlot.root.SetActive(false);
+            }
+
+            int gCount = activeGraphicRects.Count;
+            if (gCount > 0)
+            {
+                float gSpacing = gCount <= 3 ? 30f : 27f;
+                float gStartX = -((gCount - 1) * gSpacing) * 0.5f;
+                if (specs.Count > 0) gStartX -= 16f;
+                for (int gi = 0; gi < gCount; gi++)
+                {
+                    if (activeGraphicRects[gi] != null)
+                        activeGraphicRects[gi].anchoredPosition = new Vector2(gStartX + gi * gSpacing, 103f);
+                }
             }
 
             if (specs.Count == 0)
@@ -2550,10 +2643,7 @@ namespace MonsterCardGame.UI
             {
                 statusOrbsRoot.SetActive(false);
             }
-            if (burnFireRoot != null)
-            {
-                burnFireRoot.SetActive(false);
-            }
+            HideAllGraphicStatusVfx();
             isMarchingActive = false;
             if (marchingStepsObj != null)
             {

@@ -6451,16 +6451,38 @@ namespace MonsterCardGame.Core
                 switch (statusKind)
                 {
                     case "burn":
-                        m.burnDmg += 6;
-                        desc = "Burn (+6/turn)";
+                        m.burnDmg = 6;
+                        m.burnTurns = Mathf.Max(m.burnTurns, 2);
+                        desc = "Burn (-6/turn)";
                         break;
                     case "poison":
-                        m.poisonDmg += 5;
-                        desc = "Poison (+5/turn)";
+                        m.poisonDmg = 3;
+                        desc = "Poison (-3/turn)";
                         break;
                     case "bleed":
-                        m.bleedDmg += 4;
-                        desc = "Bleed (+4/turn)";
+                        m.bleedDmg = 5;
+                        m.bleedTurns = Mathf.Max(m.bleedTurns, 2);
+                        desc = "Bleed (-5 on attack)";
+                        break;
+                    case "contagion":
+                        m.contagionTurns = 4;
+                        desc = "Contagion (4T)";
+                        break;
+                    case "shifting_curse":
+                        m.shiftingCurseDmg = Mathf.Max(1, m.data != null ? m.data.cost : 3);
+                        desc = "Shifting Curse";
+                        break;
+                    case "death_prophecy":
+                        m.deathProphecyTurns = 3;
+                        desc = "Death Prophecy (3T)";
+                        break;
+                    case "shared_pain":
+                        m.sharedPainTurns = 2;
+                        desc = "Shared Pain (2T)";
+                        break;
+                    case "fate_link":
+                        m.fateLinkSlot = 0;
+                        desc = "Fate Link";
                         break;
                     case "freeze":
                         m.frozenTurns = Mathf.Max(m.frozenTurns, 2);
@@ -6471,18 +6493,66 @@ namespace MonsterCardGame.Core
                         m.silencedTurns = Mathf.Max(m.silencedTurns, 2);
                         desc = "Silenced (2T)";
                         break;
+                    case "disarm":
+                        m.disarmTurns = Mathf.Max(m.disarmTurns, 2);
+                        desc = "Disarmed (2T)";
+                        break;
+                    case "skill_lock":
+                        m.skillLockedTurns = Mathf.Max(m.skillLockedTurns, 2);
+                        desc = "Skill Locked (2T)";
+                        break;
                     case "root":
                         m.rootedTurns = Mathf.Max(m.rootedTurns, 2);
                         desc = "Rooted (2T)";
                         break;
                     case "weaken":
                         m.weakenedTurns = Mathf.Max(m.weakenedTurns, 2);
-                        desc = "Weakened (-30% ATK, 2T)";
+                        desc = "Weakened (2T)";
+                        break;
+                    case "vulnerable":
+                        m.vulnerableTurns = Mathf.Max(m.vulnerableTurns, 2);
+                        desc = "Vulnerable (+50%)";
+                        break;
+                    case "stealth":
+                        m.stealthGranted = true;
+                        desc = "Stealth";
+                        break;
+                    case "taunt":
+                        m.tauntGranted = true;
+                        desc = "Taunt";
+                        break;
+                    case "reflect":
+                        m.bonusReflectFlat = Mathf.Max(m.bonusReflectFlat, 4);
+                        desc = "Reflect (4)";
+                        break;
+                    case "spell_reflect":
+                        m.spellReflectShield = true;
+                        desc = "Spell Reflect Shield";
+                        break;
+                    case "evasion":
+                        m.bonusEvasionPct = Mathf.Max(m.bonusEvasionPct, 30);
+                        desc = "Evasion (30%)";
+                        break;
+                    case "double_strike":
+                        m.doubleStrike = true;
+                        desc = "Double Strike";
+                        break;
+                    case "double_skill":
+                        m.doubleSkillOneTurn = true;
+                        desc = "2x Skill";
+                        break;
+                    case "cocoon":
+                        m.cocoonTurns = 2;
+                        desc = "Cocoon (2T)";
+                        break;
+                    case "immortal":
+                        m.elixirRevive = true;
+                        desc = "Elixir of Immortality";
                         break;
                     case "all7":
-                        m.burnDmg += 6;
-                        m.poisonDmg += 5;
-                        m.bleedDmg += 4;
+                        m.burnDmg = 6;
+                        m.poisonDmg = 3;
+                        m.bleedDmg = 5;
                         m.frozenTurns = Mathf.Max(m.frozenTurns, 2);
                         m.canAttack = false;
                         m.silencedTurns = Mathf.Max(m.silencedTurns, 2);
@@ -6492,15 +6562,34 @@ namespace MonsterCardGame.Core
                         break;
                     case "cleanse":
                         m.burnDmg = 0;
+                        m.burnTurns = 0;
                         m.poisonDmg = 0;
                         m.bleedDmg = 0;
+                        m.bleedTurns = 0;
+                        m.contagionTurns = 0;
+                        m.shiftingCurseDmg = 0;
+                        m.deathProphecyTurns = 0;
+                        m.sharedPainTurns = 0;
+                        m.fateLinkSlot = -1;
                         m.frozenTurns = 0;
                         m.silencedTurns = 0;
+                        m.disarmTurns = 0;
+                        m.skillLockedTurns = 0;
                         m.rootedTurns = 0;
                         m.weakenedTurns = 0;
                         m.weakenedAtkFlat = 0;
+                        m.vulnerableTurns = 0;
+                        m.stealthGranted = false;
+                        m.tauntGranted = false;
+                        m.bonusReflectFlat = 0;
+                        m.spellReflectShield = false;
+                        m.bonusEvasionPct = 0;
+                        m.doubleStrike = false;
+                        m.doubleSkillOneTurn = false;
+                        m.cocoonTurns = 0;
+                        m.elixirRevive = false;
                         if (!m.IsBarrier && m.summonedTurn < currentTurn) m.canAttack = true;
-                        desc = "Cleansed all negative statuses";
+                        desc = "Cleared all statuses";
                         break;
                 }
             }

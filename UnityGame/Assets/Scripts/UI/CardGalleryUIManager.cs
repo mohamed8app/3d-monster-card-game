@@ -504,15 +504,23 @@ namespace MonsterCardGame.UI
             // 3-SLIDE SMOOTH CROSSFADE PANORAMA + 2.5D BREATHING + CENTER MIST + FIXED CREST
             // =========================================================================
             var slideTextures = new List<Texture2D>();
-            for (int s = 1; s <= 3; s++)
+            var astrolabeWideBg = AstrolabeUITheme.GetTexture(AstrolabeUITheme.MainMenuBgWide);
+            if (astrolabeWideBg != null)
             {
-                var t = Resources.Load<Texture2D>($"UI/main_menu_bg_{s}");
-                if (t != null) slideTextures.Add(t);
+                slideTextures.Add(astrolabeWideBg);
             }
-            if (slideTextures.Count == 0)
+            else
             {
-                var fallbackBg = Resources.Load<Texture2D>("UI/main_menu_bg");
-                if (fallbackBg != null) slideTextures.Add(fallbackBg);
+                for (int s = 1; s <= 3; s++)
+                {
+                    var t = Resources.Load<Texture2D>($"UI/main_menu_bg_{s}");
+                    if (t != null) slideTextures.Add(t);
+                }
+                if (slideTextures.Count == 0)
+                {
+                    var fallbackBg = Resources.Load<Texture2D>("UI/main_menu_bg");
+                    if (fallbackBg != null) slideTextures.Add(fallbackBg);
+                }
             }
 
             if (slideTextures.Count > 0)
@@ -583,7 +591,8 @@ namespace MonsterCardGame.UI
             }
 
             // Fixed Standalone DECK OF VEILS Engraved Title & Parted-Veil Card Crest (stays rock-steady across all 3 slides)
-            var crestTex = Resources.Load<Texture2D>("UI/deck_of_veils_title_crest");
+            var crestTex = AstrolabeUITheme.GetTexture(AstrolabeUITheme.TitleCrest)
+                           ?? Resources.Load<Texture2D>("UI/deck_of_veils_title_crest");
             if (crestTex != null)
             {
                 var crestGo = new GameObject("MainMenuTitleCrest", typeof(RectTransform), typeof(RawImage));
@@ -607,12 +616,12 @@ namespace MonsterCardGame.UI
             // SHIP-READY UNIFIED PRODUCTION MAIN MENU (Floating Ornate Obsidian-Gold Plaques)
             // Zero heavy dark container box — floats directly over the dark sanctuary mist!
             // =========================================================================
-            var heroTex = Resources.Load<Texture2D>("UI/menu_btn_hero");
-            var normTex = Resources.Load<Texture2D>("UI/menu_btn_normal");
-            var hoverTex = Resources.Load<Texture2D>("UI/menu_btn_hover");
-            Sprite heroSpr = heroTex != null ? Sprite.Create(heroTex, new Rect(0, 0, heroTex.width, heroTex.height), new Vector2(0.5f, 0.5f)) : null;
-            Sprite normSpr = normTex != null ? Sprite.Create(normTex, new Rect(0, 0, normTex.width, normTex.height), new Vector2(0.5f, 0.5f)) : null;
-            Sprite hoverSpr = hoverTex != null ? Sprite.Create(hoverTex, new Rect(0, 0, hoverTex.width, hoverTex.height), new Vector2(0.5f, 0.5f)) : null;
+            Sprite heroSpr = AstrolabeUITheme.GetSprite(AstrolabeUITheme.MenuBtnHero);
+            Sprite normSpr = AstrolabeUITheme.GetSprite(AstrolabeUITheme.MenuBtnNormal);
+            Sprite hoverSpr = AstrolabeUITheme.GetSprite(AstrolabeUITheme.MenuBtnHover);
+            if (heroSpr == null) { var heroTex = Resources.Load<Texture2D>("UI/menu_btn_hero"); if (heroTex != null) heroSpr = Sprite.Create(heroTex, new Rect(0, 0, heroTex.width, heroTex.height), new Vector2(0.5f, 0.5f)); }
+            if (normSpr == null) { var normTex = Resources.Load<Texture2D>("UI/menu_btn_normal"); if (normTex != null) normSpr = Sprite.Create(normTex, new Rect(0, 0, normTex.width, normTex.height), new Vector2(0.5f, 0.5f)); }
+            if (hoverSpr == null) { var hoverTex = Resources.Load<Texture2D>("UI/menu_btn_hover"); if (hoverTex != null) hoverSpr = Sprite.Create(hoverTex, new Rect(0, 0, hoverTex.width, hoverTex.height), new Vector2(0.5f, 0.5f)); }
 
             // Official Deck of Veils Antique Fantasy Font: Metamorphous (Normal weight — crisp carved stone look)
             Font activeMenuFont = Resources.Load<Font>("Fonts/Metamorphous-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -1883,8 +1892,9 @@ namespace MonsterCardGame.UI
                 new Color(0.025f, 0.02f, 0.035f, 1f),
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
 
-            // Subtle Sanctuary Key Art Backdrop (low alpha for atmospheric continuity with Main Menu)
-            var bgTex = Resources.Load<Texture2D>("UI/main_menu_bg");
+            // Subtle Sanctuary Key Art Backdrop (21:9 Collection Vault covers PC & Mobile!)
+            var bgTex = AstrolabeUITheme.GetTexture(AstrolabeUITheme.CollectionBgWide)
+                        ?? Resources.Load<Texture2D>("UI/main_menu_bg");
             if (bgTex != null)
             {
                 var bgGo = new GameObject("GalleryAtmosphereBg", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
@@ -1904,12 +1914,12 @@ namespace MonsterCardGame.UI
             }
 
             // Load custom ornate button plaques for primary gallery controls
-            var heroTex = Resources.Load<Texture2D>("UI/menu_btn_hero");
-            var normTex = Resources.Load<Texture2D>("UI/menu_btn_normal");
-            var hoverTex = Resources.Load<Texture2D>("UI/menu_btn_hover");
-            Sprite heroSpr = heroTex != null ? Sprite.Create(heroTex, new Rect(0, 0, heroTex.width, heroTex.height), new Vector2(0.5f, 0.5f)) : null;
-            Sprite normSpr = normTex != null ? Sprite.Create(normTex, new Rect(0, 0, normTex.width, normTex.height), new Vector2(0.5f, 0.5f)) : null;
-            Sprite hoverSpr = hoverTex != null ? Sprite.Create(hoverTex, new Rect(0, 0, hoverTex.width, hoverTex.height), new Vector2(0.5f, 0.5f)) : null;
+            Sprite heroSpr = AstrolabeUITheme.GetSprite(AstrolabeUITheme.MenuBtnHero);
+            Sprite normSpr = AstrolabeUITheme.GetSprite(AstrolabeUITheme.MenuBtnNormal);
+            Sprite hoverSpr = AstrolabeUITheme.GetSprite(AstrolabeUITheme.MenuBtnHover);
+            if (heroSpr == null) { var heroTex = Resources.Load<Texture2D>("UI/menu_btn_hero"); if (heroTex != null) heroSpr = Sprite.Create(heroTex, new Rect(0, 0, heroTex.width, heroTex.height), new Vector2(0.5f, 0.5f)); }
+            if (normSpr == null) { var normTex = Resources.Load<Texture2D>("UI/menu_btn_normal"); if (normTex != null) normSpr = Sprite.Create(normTex, new Rect(0, 0, normTex.width, normTex.height), new Vector2(0.5f, 0.5f)); }
+            if (hoverSpr == null) { var hoverTex = Resources.Load<Texture2D>("UI/menu_btn_hover"); if (hoverTex != null) hoverSpr = Sprite.Create(hoverTex, new Rect(0, 0, hoverTex.width, hoverTex.height), new Vector2(0.5f, 0.5f)); }
 
             Func<Transform, string, string, Vector2, Vector2, int, bool, Action, Button> createGalleryPlaque =
                 (p, n, lbl, pos, sz, fs, isHero, onClick) =>

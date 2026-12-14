@@ -1,0 +1,666 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace MonsterCardGame.UI.VFX
+{
+    /// <summary>
+    /// Real-time, zero-GC, single-draw-call living particle VFX renderer for compact card status effects.
+    /// Supports distinct physics & silhouettes per status:
+    ///   - Burn: Compact roaring torch flame + fluttering rising embers
+    ///   - Poison: Rising glossy hollow acid bubbles + curling emerald toxic vapor
+    ///   - Bleed: Pulsing arterial wound + gravity-accelerating glossy crimson blood teardrops
+    ///   - Contagion: Breathing bio-nucleus + orbiting & shedding bioluminescent fungal spores
+    /// </summary>
+    [RequireComponent(typeof(CanvasRenderer))]
+    public class CardStatusParticleVFX : MaskableGraphic
+    {
+        public enum EffectKind
+        {
+            Burn = 0,
+            Poison = 1,
+            Bleed = 2,
+            Contagion = 3
+        }
+
+        private struct Particle
+        {
+            public bool active;
+            public byte subKind; // 0 = primary, 1 = secondary (spark / bubble / falling drop / shed spore)
+            public float age;
+            public float lifetime;
+            public float x, y;
+            public float vx, vy;
+            public float startSize;
+            public float endSize;
+            public float angle;
+            public float angularVel;
+            public float curlFreq;
+            public float curlAmp;
+            public float orbitRadiusX;
+            public float orbitRadiusY;
+            public float orbitTilt;
+            public float seed;
+            public int tileIndex; // 0..7 in 4x2 atlas
+        }
+
+        private const int MaxParticles = 56;
+        private readonly Particle[] pool = new Particle[MaxParticles];
+
+        [NonSerialized] public EffectKind effectKind = EffectKind.Burn;
+
+        private float primaryEmitAccum = 0f;
+        private float secondaryEmitAccum = 0f;
+        private float simTime = 0f;
+        private uint rngState = 2463534242u;
+
+        private static Texture2D s_masterAtlas;
+        private static Material s_additiveMat;
+
+        public override Texture mainTexture
+        {
+            get
+            {
+                if (s_masterAtlas == null)
+                    s_masterAtlas = Resources.Load<Texture2D>("StatusVFX/vfx_status_particle_atlas");
+                return s_masterAtlas != null ? s_masterAtlas : base.mainTexture;
+            }
+        }
+
+        protected override void Awake()
+        {
+            base.Awake();
+            raycastTarget = false;
+            rngState = (uint)(GetHashCode() * 2654435761 ^ 0x9E3779B9);
+            if (rngState == 0) rngState = 1337u;
+            ApplyMaterialForKind();
+        }
+
+        public void Configure(EffectKind kind)
+        {
+            effectKind = kind;
+            ApplyMaterialForKind();
+            if (isActiveAndEnabled)
+                Prewarm(1.0f);
+        }
+
+        private void ApplyMaterialForKind()
+        {
+            if (effectKind == EffectKind.Bleed)
+            {
+                // Standard UI alpha-blend preserves rich dark glossy arterial crimson (not washed-out additive pink)
+                material = null;
+                return;
+            }
+
+            if (s_additiveMat == null)
+            {
+                Shader sh = Resources.Load<Shader>("Shaders/SpellAdditiveUI") ?? Shader.Find("UI/SpellAdditive");
+                if (sh != null)
+                {
+                    s_additiveMat = new Material(sh);
+                    s_additiveMat.hideFlags = HideFlags.HideAndDontSave;
+                }
+            }
+            if (s_additiveMat != null && material != s_additiveMat)
+                material = s_additiveMat;
+        }
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            ApplyMaterialForKind();
+            Prewarm(1.0f);
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            for (int i = 0; i < MaxParticles; i++)
+                pool[i].active = false;
+        }
+
+        private float Rand01()
+        {
+            uint x = rngState;
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            rngState = x;
+            return (x & 0x00FFFFFFu) / 16777215f;
+        }
+
+        private float RandRange(float min, float max) => min + (max - min) * Rand01();
+
+        public void Prewarm(float seconds)
+        {
+            for (int i = 0; i < MaxParticles; i++)
+                pool[i].active = false;
+            primaryEmitAccum = 0f;
+            secondaryEmitAccum = 0f;
+
+            const float step = 0.04f;
+            int steps = Mathf.CeilToInt(seconds / step);
+            for (int s = 0; s < steps; s++)
+                StepSimulation(step);
+            SetVerticesDirty();
+        }
+
+        private void Update()
+        {
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            if (dt <= 0f) return;
+            StepSimulation(dt);
+            SetVerticesDirty();
+        }
+
+        private void StepSimulation(float dt)
+        {
+            simTime += dt;
+
+            switch (effectKind)
+            {
+                case EffectKind.Burn:
+                    primaryEmitAccum += dt * 44f;   // Living compact flame tongues
+                    secondaryEmitAccum += dt * 13f; // Hot fluttering embers
+                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnBurnFlame(); }
+                    while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnBurnSpark(); }
+                    break;
+
+                case EffectKind.Poison:
+                    primaryEmitAccum += dt * 20f;   // Slow curling toxic emerald fumes
+                    secondaryEmitAccum += dt * 15f; // Glossy hollow acid bubbles
+                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnPoisonVapor(); }
+                    while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnPoisonBubble(); }
+                    break;
+
+                case EffectKind.Bleed:
+                    primaryEmitAccum += dt * 10f;   // Pulsing crimson wound mist/glow
+                    secondaryEmitAccum += dt * 14f; // Gravity-falling glossy blood teardrops
+                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnBleedWoundPulse(); }
+                    while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnBleedDrop(); }
+                    break;
+
+                case EffectKind.Contagion:
+                    primaryEmitAccum += dt * 16f;   // Orbiting bioluminescent fungal spores
+                    secondaryEmitAccum += dt * 14f; // Outward-shedding infectious spore motes
+                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnContagionOrbiter(); }
+                    while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnContagionShedSpore(); }
+                    break;
+            }
+
+            // Integrate physics per particle
+            for (int i = 0; i < MaxParticles; i++)
+            {
+                if (!pool[i].active) continue;
+                ref Particle p = ref pool[i];
+                p.age += dt;
+                if (p.age >= p.lifetime)
+                {
+                    p.active = false;
+                    continue;
+                }
+
+                float tNorm = p.age / p.lifetime;
+
+                switch (effectKind)
+                {
+                    case EffectKind.Burn:
+                        if (p.subKind == 0)
+                        {
+                            // Compact torch flame: pulls gently inward toward center spine as it rises!
+                            p.vy += 26f * dt;
+                            float inwardPull = -p.x * (2.6f + tNorm * 2.2f);
+                            float curl = Mathf.Sin(simTime * p.curlFreq + p.seed + p.y * 0.14f) * p.curlAmp;
+                            p.x += (p.vx + inwardPull + curl) * dt;
+                            p.y += p.vy * dt;
+                            p.angle += p.angularVel * dt;
+                            p.vx *= (1f - 2.0f * dt);
+                        }
+                        else
+                        {
+                            float flutter = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
+                            p.x += (p.vx + flutter) * dt;
+                            p.y += p.vy * dt;
+                            p.vy *= (1f - 0.5f * dt);
+                            p.angle = Mathf.Atan2(p.vy, p.vx + flutter) - Mathf.PI * 0.5f;
+                        }
+                        break;
+
+                    case EffectKind.Poison:
+                        if (p.subKind == 0)
+                        {
+                            // Slow lazy curling toxic fumes
+                            float sway = Mathf.Sin(simTime * p.curlFreq + p.seed + p.y * 0.10f) * p.curlAmp;
+                            p.x += (p.vx + sway) * dt;
+                            p.y += p.vy * dt;
+                            p.angle += p.angularVel * dt;
+                            p.vy *= (1f - 0.45f * dt);
+                        }
+                        else
+                        {
+                            // Hollow bubbles wobble side-to-side as they float upward
+                            float wobble = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
+                            p.x += (p.vx + wobble) * dt;
+                            p.y += p.vy * dt;
+                            p.vy += 8f * dt;
+                        }
+                        break;
+
+                    case EffectKind.Bleed:
+                        if (p.subKind == 0)
+                        {
+                            // Wound core breathes softly in place
+                            p.angle += p.angularVel * dt;
+                        }
+                        else
+                        {
+                            // Blood teardrop hangs briefly at top, then accelerates DOWNWARD under real gravity!
+                            if (tNorm > 0.16f)
+                            {
+                                p.vy -= 115f * dt; // Gravity!
+                            }
+                            p.x += p.vx * dt;
+                            p.y += p.vy * dt;
+                            p.angle = 0f; // Teardrop points straight up, heavy bulb downward
+                        }
+                        break;
+
+                    case EffectKind.Contagion:
+                        if (p.subKind == 0)
+                        {
+                            // Orbiting around bio-nucleus in tilted elliptical 3D-feel ring
+                            p.angle += p.angularVel * dt;
+                            float ox = Mathf.Cos(p.angle) * p.orbitRadiusX;
+                            float oy = Mathf.Sin(p.angle) * p.orbitRadiusY;
+                            float ct = Mathf.Cos(p.orbitTilt);
+                            float st = Mathf.Sin(p.orbitTilt);
+                            p.x = ox * ct - oy * st;
+                            p.y = ox * st + oy * ct + 2f;
+                        }
+                        else
+                        {
+                            // Shed spores drift outward and gently swirl
+                            float swirl = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
+                            p.x += (p.vx + swirl) * dt;
+                            p.y += (p.vy + Mathf.Cos(simTime * p.curlFreq + p.seed) * p.curlAmp * 0.6f) * dt;
+                            p.vx *= (1f - 1.2f * dt);
+                            p.vy *= (1f - 1.2f * dt);
+                        }
+                        break;
+                }
+            }
+        }
+
+        private int FindFreeSlot()
+        {
+            for (int i = 0; i < MaxParticles; i++)
+                if (!pool[i].active) return i;
+            return -1;
+        }
+
+        // --- 1. BURN (Compact Roaring Flame Torch) ---
+        private void SpawnBurnFlame()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            float sx = RandRange(-6.5f, 6.5f);
+            float centerFactor = 1f - Mathf.Abs(sx) / 9f;
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 0,
+                age = 0f,
+                lifetime = RandRange(0.36f, 0.66f) * (0.75f + 0.35f * centerFactor),
+                x = sx,
+                y = RandRange(-10f, -6f),
+                vx = RandRange(-5f, 5f),
+                vy = RandRange(24f, 40f) * (0.8f + 0.3f * centerFactor),
+                startSize = RandRange(11f, 16f),
+                endSize = RandRange(4f, 8f),
+                angle = RandRange(0f, Mathf.PI * 2f),
+                angularVel = RandRange(-3.0f, 3.0f),
+                curlFreq = RandRange(6f, 11f),
+                curlAmp = RandRange(8f, 16f),
+                seed = RandRange(0f, 100f),
+                tileIndex = (int)(Rand01() * 3f) % 3
+            };
+        }
+
+        private void SpawnBurnSpark()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 1,
+                age = 0f,
+                lifetime = RandRange(0.42f, 0.85f),
+                x = RandRange(-6f, 6f),
+                y = RandRange(-8f, 0f),
+                vx = RandRange(-14f, 14f),
+                vy = RandRange(36f, 62f),
+                startSize = RandRange(3.2f, 5.2f),
+                endSize = 1.2f,
+                angle = 0f,
+                angularVel = 0f,
+                curlFreq = RandRange(8f, 14f),
+                curlAmp = RandRange(12f, 22f),
+                seed = RandRange(0f, 100f),
+                tileIndex = 3
+            };
+        }
+
+        // --- 2. POISON (Bubbling Toxic Acid & Emerald Fumes) ---
+        private void SpawnPoisonVapor()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 0,
+                age = 0f,
+                lifetime = RandRange(0.65f, 1.05f),
+                x = RandRange(-8f, 8f),
+                y = RandRange(-10f, -5f),
+                vx = RandRange(-4f, 4f),
+                vy = RandRange(12f, 22f),
+                startSize = RandRange(10f, 15f),
+                endSize = RandRange(16f, 22f),
+                angle = RandRange(0f, Mathf.PI * 2f),
+                angularVel = RandRange(-1.4f, 1.4f),
+                curlFreq = RandRange(3.0f, 5.5f),
+                curlAmp = RandRange(6f, 12f),
+                seed = RandRange(0f, 100f),
+                tileIndex = (int)(Rand01() * 3f) % 3
+            };
+        }
+
+        private void SpawnPoisonBubble()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 1,
+                age = 0f,
+                lifetime = RandRange(0.55f, 0.98f),
+                x = RandRange(-9f, 9f),
+                y = RandRange(-11f, -6f),
+                vx = RandRange(-3f, 3f),
+                vy = RandRange(16f, 28f),
+                startSize = RandRange(3.0f, 4.8f),
+                endSize = RandRange(6.5f, 9.8f), // Grows as it rises, then pops!
+                angle = 0f,
+                angularVel = 0f,
+                curlFreq = RandRange(5f, 9f),
+                curlAmp = RandRange(6f, 11f),
+                seed = RandRange(0f, 100f),
+                tileIndex = 4 // Hollow glossy bubble tile
+            };
+        }
+
+        // --- 3. BLEED (Pulsing Crimson Wound + Gravity Blood Teardrops) ---
+        private void SpawnBleedWoundPulse()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 0,
+                age = 0f,
+                lifetime = RandRange(0.55f, 0.85f),
+                x = RandRange(-4f, 4f),
+                y = RandRange(6f, 11f),
+                vx = 0f,
+                vy = 0f,
+                startSize = RandRange(11f, 15f),
+                endSize = RandRange(15f, 19f),
+                angle = RandRange(-0.5f, 0.5f),
+                angularVel = RandRange(-0.6f, 0.6f),
+                seed = RandRange(0f, 100f),
+                tileIndex = 7 // Soft arterial core glow
+            };
+        }
+
+        private void SpawnBleedDrop()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 1,
+                age = 0f,
+                lifetime = RandRange(0.55f, 0.88f),
+                x = RandRange(-8.5f, 8.5f),
+                y = RandRange(7f, 12f),
+                vx = RandRange(-2.5f, 2.5f),
+                vy = RandRange(-3f, -8f),
+                startSize = RandRange(5.5f, 8.8f),
+                endSize = RandRange(4.0f, 6.2f),
+                angle = 0f,
+                angularVel = 0f,
+                seed = RandRange(0f, 100f),
+                tileIndex = 5 // Glossy 3D blood teardrop tile
+            };
+        }
+
+        // --- 4. CONTAGION (Orbiting Bioluminescent Viral Spores) ---
+        private void SpawnContagionOrbiter()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            float dir = Rand01() < 0.5f ? 1f : -1f;
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 0,
+                age = 0f,
+                lifetime = RandRange(0.95f, 1.45f),
+                x = 0f,
+                y = 2f,
+                startSize = RandRange(5.5f, 8.5f),
+                endSize = RandRange(4.0f, 6.5f),
+                angle = RandRange(0f, Mathf.PI * 2f),
+                angularVel = dir * RandRange(2.8f, 4.8f),
+                orbitRadiusX = RandRange(6.5f, 12.5f),
+                orbitRadiusY = RandRange(4.5f, 10.5f),
+                orbitTilt = RandRange(0f, Mathf.PI),
+                seed = RandRange(0f, 100f),
+                tileIndex = 6 // Bioluminescent viral spore tile
+            };
+        }
+
+        private void SpawnContagionShedSpore()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            float a = RandRange(0f, Mathf.PI * 2f);
+            float spd = RandRange(12f, 24f);
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 1,
+                age = 0f,
+                lifetime = RandRange(0.55f, 0.95f),
+                x = Mathf.Cos(a) * RandRange(2f, 5f),
+                y = Mathf.Sin(a) * RandRange(2f, 5f) + 2f,
+                vx = Mathf.Cos(a) * spd,
+                vy = Mathf.Sin(a) * spd,
+                startSize = RandRange(3.2f, 5.5f),
+                endSize = 1.5f,
+                curlFreq = RandRange(5f, 9f),
+                curlAmp = RandRange(6f, 12f),
+                seed = RandRange(0f, 100f),
+                tileIndex = Rand01() < 0.65f ? 6 : 7
+            };
+        }
+
+        private Color EvaluateColor(float t, byte subKind)
+        {
+            switch (effectKind)
+            {
+                case EffectKind.Burn:
+                {
+                    if (subKind == 1)
+                    {
+                        float a = t < 0.12f ? (t / 0.12f) : (1f - Mathf.Clamp01((t - 0.55f) / 0.45f));
+                        Color c = Color.Lerp(new Color(1.0f, 0.96f, 0.65f, 1f), new Color(1.0f, 0.34f, 0.04f, 1f), t);
+                        c.a = a * 0.95f;
+                        return c;
+                    }
+                    Color col;
+                    if (t < 0.18f)
+                        col = Color.Lerp(new Color(1.0f, 0.97f, 0.74f, 1f), new Color(1.0f, 0.60f, 0.10f, 1f), t / 0.18f);
+                    else if (t < 0.58f)
+                        col = Color.Lerp(new Color(1.0f, 0.60f, 0.10f, 1f), new Color(0.92f, 0.16f, 0.02f, 1f), (t - 0.18f) / 0.40f);
+                    else
+                        col = Color.Lerp(new Color(0.92f, 0.16f, 0.02f, 1f), new Color(0.42f, 0.03f, 0.00f, 1f), (t - 0.58f) / 0.42f);
+
+                    float fadeIn = Mathf.Clamp01(t / 0.12f);
+                    float fadeOut = 1f - Mathf.Clamp01((t - 0.42f) / 0.58f);
+                    col.a = fadeIn * fadeOut * 0.72f;
+                    return col;
+                }
+
+                case EffectKind.Poison:
+                {
+                    if (subKind == 1)
+                    {
+                        // Hollow acid bubble: bright lime-green, sharp pop at end of life!
+                        float fadeIn = Mathf.Clamp01(t / 0.14f);
+                        float popOut = t > 0.88f ? (1f - (t - 0.88f) / 0.12f) : 1f;
+                        Color c = Color.Lerp(new Color(0.55f, 1.0f, 0.35f, 1f), new Color(0.18f, 0.92f, 0.28f, 1f), t);
+                        c.a = fadeIn * popOut * 0.92f;
+                        return c;
+                    }
+                    // Curling dark-emerald toxic vapor
+                    Color vCol = Color.Lerp(new Color(0.32f, 0.98f, 0.22f, 1f), new Color(0.06f, 0.46f, 0.14f, 1f), t);
+                    float vIn = Mathf.Clamp01(t / 0.20f);
+                    float vOut = 1f - Mathf.Clamp01((t - 0.45f) / 0.55f);
+                    vCol.a = vIn * vOut * 0.42f;
+                    return vCol;
+                }
+
+                case EffectKind.Bleed:
+                {
+                    if (subKind == 0)
+                    {
+                        // Deep dark arterial wound glow
+                        float a = Mathf.Sin(t * Mathf.PI) * 0.55f;
+                        return new Color(0.52f, 0.02f, 0.06f, a);
+                    }
+                    // Glossy rich crimson blood teardrop (opaque wet red, fades at bottom)
+                    float dIn = Mathf.Clamp01(t / 0.15f);
+                    float dOut = 1f - Mathf.Clamp01((t - 0.72f) / 0.28f);
+                    Color bCol = Color.Lerp(new Color(0.92f, 0.08f, 0.14f, 1f), new Color(0.62f, 0.02f, 0.06f, 1f), t);
+                    bCol.a = dIn * dOut * 0.98f;
+                    return bCol;
+                }
+
+                default: // Contagion
+                {
+                    float cIn = Mathf.Clamp01(t / 0.18f);
+                    float cOut = 1f - Mathf.Clamp01((t - 0.65f) / 0.35f);
+                    Color sCol = subKind == 0
+                        ? Color.Lerp(new Color(0.84f, 0.98f, 0.24f, 1f), new Color(0.46f, 0.72f, 0.10f, 1f), t)
+                        : Color.Lerp(new Color(0.92f, 1.0f, 0.42f, 1f), new Color(0.42f, 0.64f, 0.08f, 1f), t);
+                    sCol.a = cIn * cOut * (subKind == 0 ? 0.88f : 0.78f);
+                    return sCol;
+                }
+            }
+        }
+
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear();
+
+            int vertBase = 0;
+
+            // For Contagion, draw a subtle breathing bio-nucleus in the center so orbiting spores have a clear focal point
+            if (effectKind == EffectKind.Contagion)
+            {
+                float pulse = 1f + 0.14f * Mathf.Sin(simTime * 4.5f);
+                AddQuad(vh, ref vertBase, 0f, 2f, 7.5f * pulse, 7.5f * pulse, simTime * 0.6f, 6,
+                    new Color(0.72f, 0.92f, 0.16f, 0.75f));
+            }
+
+            for (int i = 0; i < MaxParticles; i++)
+            {
+                if (!pool[i].active) continue;
+                ref readonly Particle p = ref pool[i];
+                float t = Mathf.Clamp01(p.age / p.lifetime);
+
+                float size = Mathf.Lerp(p.startSize, p.endSize, t);
+                float stretchY = 1.0f;
+
+                if (effectKind == EffectKind.Burn)
+                {
+                    if (p.subKind == 0)
+                    {
+                        float swell = t < 0.20f ? Mathf.Lerp(0.7f, 1.12f, t / 0.20f) : Mathf.Lerp(1.12f, 0.42f, (t - 0.20f) / 0.80f);
+                        size *= swell;
+                        stretchY = Mathf.Lerp(1.1f, 1.48f, t);
+                    }
+                    else
+                    {
+                        stretchY = 1.65f;
+                    }
+                }
+                else if (effectKind == EffectKind.Bleed && p.subKind == 1)
+                {
+                    // Stretch blood teardrop slightly as it accelerates downward
+                    stretchY = Mathf.Lerp(1.10f, 1.55f, t);
+                }
+
+                AddQuad(vh, ref vertBase, p.x, p.y, size * 0.5f, size * 0.5f * stretchY, p.angle, p.tileIndex,
+                    EvaluateColor(t, p.subKind));
+            }
+        }
+
+        private static void AddQuad(VertexHelper vh, ref int vertBase,
+            float px, float py, float hx, float hy, float angle, int tileIndex, Color col)
+        {
+            float cosA = Mathf.Cos(angle);
+            float sinA = Mathf.Sin(angle);
+
+            Vector2 c0 = new Vector2(-hx * cosA - (-hy) * sinA + px, -hx * sinA + (-hy) * cosA + py);
+            Vector2 c1 = new Vector2(-hx * cosA - (hy) * sinA + px, -hx * sinA + (hy) * cosA + py);
+            Vector2 c2 = new Vector2(hx * cosA - (hy) * sinA + px, hx * sinA + (hy) * cosA + py);
+            Vector2 c3 = new Vector2(hx * cosA - (-hy) * sinA + px, hx * sinA + (-hy) * cosA + py);
+
+            // 4 columns x 2 rows atlas UV lookup
+            int colIdx = tileIndex & 3;
+            int rowIdx = tileIndex >> 2; // 0 = top row, 1 = bottom row
+            float u0 = colIdx * 0.25f + 0.008f;
+            float u1 = (colIdx + 1) * 0.25f - 0.008f;
+            float v0 = (rowIdx == 0) ? 0.508f : 0.008f;
+            float v1 = (rowIdx == 0) ? 0.992f : 0.492f;
+
+            UIVertex v = UIVertex.simpleVert;
+            v.color = col;
+
+            v.position = c0; v.uv0 = new Vector2(u0, v0); vh.AddVert(v);
+            v.position = c1; v.uv0 = new Vector2(u0, v1); vh.AddVert(v);
+            v.position = c2; v.uv0 = new Vector2(u1, v1); vh.AddVert(v);
+            v.position = c3; v.uv0 = new Vector2(u1, v0); vh.AddVert(v);
+
+            vh.AddTriangle(vertBase, vertBase + 1, vertBase + 2);
+            vh.AddTriangle(vertBase, vertBase + 2, vertBase + 3);
+            vertBase += 4;
+        }
+    }
+}

@@ -1603,6 +1603,23 @@ namespace MonsterCardGame.UI
         private void UpdateDedicatedCovenantSlot(CardData covenant, bool isMuted, Image covArtImg)
         {
             if (covArtImg == null) return;
+
+            // Mobile: keep compact octagonal Runic Covenant Stone visible on the board; tapping opens full card + conditions on the left!
+            if (UILayoutProfile.Current.useRunicCovenantStone)
+            {
+                HideCovenantFrameLayers(covArtImg);
+                covArtImg.gameObject.SetActive(false);
+                var parentImg = covArtImg.transform.parent != null ? covArtImg.transform.parent.GetComponent<Image>() : null;
+                if (parentImg != null)
+                {
+                    if (covenant != null)
+                        parentImg.color = isMuted ? new Color(0.65f, 0.55f, 0.85f, 0.90f) : Color.white;
+                    else
+                        parentImg.color = new Color(0.55f, 0.55f, 0.60f, 0.42f);
+                }
+                return;
+            }
+
             if (covenant != null)
             {
                 covArtImg.gameObject.SetActive(true);
@@ -5746,8 +5763,8 @@ namespace MonsterCardGame.UI
             // Swap bespoke dark-fantasy Victory / Defeat artwork
             if (gameOverHeroArtImage != null)
             {
-                if (cachedVictoryArtTex == null) cachedVictoryArtTex = Resources.Load<Texture2D>("UI/victory_art");
-                if (cachedDefeatArtTex == null) cachedDefeatArtTex = Resources.Load<Texture2D>("UI/defeat_art");
+                if (cachedVictoryArtTex == null) cachedVictoryArtTex = AstrolabeUITheme.GetTexture(AstrolabeUITheme.VictoryCrest) ?? Resources.Load<Texture2D>("UI/victory_art");
+                if (cachedDefeatArtTex == null) cachedDefeatArtTex = AstrolabeUITheme.GetTexture(AstrolabeUITheme.DefeatCrest) ?? Resources.Load<Texture2D>("UI/defeat_art");
                 Texture2D targetArt = isVictory ? cachedVictoryArtTex : cachedDefeatArtTex;
                 if (targetArt != null) gameOverHeroArtImage.texture = targetArt;
             }
