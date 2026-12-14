@@ -9,6 +9,7 @@
 * **AI Training & Simulation Lab:** Python (Arena_Lab / Tools) with PyTorch and Stable-Baselines3 (MaskablePPO).
 * **Champion Models:** Gora (Aggressive) & Navi (Tactical) trained via pure self-play.
 * **Deck Rules:** 40 cards per deck, max 2 copies per card.
+* **LOCKED Monster Tier/Mana Quota Rule (NON-NEGOTIABLE):** Every Element (10) AND every Tribe (10) has the exact locked Regular Monster quota **`T1=13, T2=18, T3=18, T4=13, T5=9, T6=5, T7=4`** (`80` per Element/Tribe, `800` total; plus `20` Barriers per Element `4/4/4/3/3/1/1` and `30` Evolving Monsters `T2/T3/T4`). **STRICTLY FORBIDDEN** to ever raise or lower a Monster/Barrier/Evolving card's **Summon Mana Cost (Tier)** during balance passes or in Analytics (`skill_pricing_tab.py`) — no matter how OP or weak it performs. Always balance Monsters exclusively by tuning **`ATK` / `DEF` / Passives / Active Skill power** (while **Active Skill activation mana cost** remains free to scale up to **8 Mana** for high-impact skills).
 
 ## 3. Art & Visual Identity (Art Style Guide)
 * For any card artwork, monster concept, spell illustration, or image generation prompt, strictly adhere to the clean visual rules in [ART_STYLE_GUIDE.md](./Docs/ART_STYLE_GUIDE.md) (**HOW cards are painted**) and treat [بطاقات اللعبه.xlsx](./بطاقات%20اللعبه.xlsx) as the single source of truth for **visual type quotas, playstyle balances, and distributions** (**WHAT is painted & how many**).

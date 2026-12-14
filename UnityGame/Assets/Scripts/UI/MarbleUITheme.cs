@@ -26,8 +26,10 @@ namespace MonsterCardGame.UI
         public const string HpFillPlayer        = "ui_hp_fill_player";
         public const string HpFillEnemy         = "ui_hp_fill_enemy";
         public const string EndTurnDial         = "ui_end_turn_eclipse_dial";
-        public const string DrawCardButton      = "ui_draw_card_button";
-        public const string DeckPedestal        = "ui_deck_pedestal";
+        public const string DrawCardButton          = "ui_draw_card_button";
+        public const string DeckPedestal            = "ui_deck_pedestal";
+        public const string DeckReadyFrameGlow      = "vfx_deck_ready_frame_glow";
+        public const string DeckSapphireGemFlare    = "vfx_deck_sapphire_gem_flare";
         public const string EnvCardSocket       = "ui_env_card_socket";
         public const string SacrificeBurnAltar  = "ui_sacrifice_burn_altar";
         public const string RoundBanner         = "ui_round_banner";

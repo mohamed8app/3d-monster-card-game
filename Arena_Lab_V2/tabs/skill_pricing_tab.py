@@ -105,8 +105,8 @@ def recommend_mana_pricing(
     card_count: int,
     ar_name: str,
 ) -> Tuple[str, str, int, str]:
-    """Active-skill aggregated pricing recommendation."""
-    max_cap = 7 if is_spell else 6
+    """Active-skill aggregated pricing recommendation (Monster Active Skills allowed up to 8 Mana)."""
+    max_cap = 7 if is_spell else 8
     min_uses = 30 if not is_spell else 25
 
     if tot_matches < 50:
@@ -359,7 +359,16 @@ def recommend_card_surgical_pricing(
     dr = int(st.get("drafted", 0))
     if pl < 25 or wr is None:
         if pl == 0 and dr >= 20:
-            # Genuinely drafted into decks >=20 times yet NEVER played once -> truly overpriced/unplayable!
+            # Genuinely drafted into decks >=20 times yet NEVER played once!
+            # LOCKED CARD MANA RULE: NEVER change Monster/Barrier summon mana (Tier 1-7 quota is fixed)!
+            if card.type == "monster":
+                return (
+                    "🟣 قوّي الجسد/القدرات (مهجورة — مانا ثابتة)",
+                    "buff",
+                    "إحصائيات/قدرات (مانا ثابتة)",
+                    cur_cost,
+                    f"وحش دخل الديكات {dr:,} مرة ولم يُلعب ولا مرة — ممنوع تعديل مانا الاستدعاء ({cur_cost}) حفاظاً على حصص التايرات؛ ارفع ATK/DEF أو قوِّ الباسف/المهارة.",
+                )
             if cur_cost >= 2:
                 return (
                     "🔵 خفّض -1 مانا (مهجورة باليد)",
@@ -438,38 +447,29 @@ def recommend_card_surgical_pricing(
                     cur_cost,
                     f"وحش متطور مسيطر (فوز {wr:.1f}%{lift_txt}{evo_info}) ويتطور بسهولة مفرطة — صعّب شرط تطوره أو قلّص زيادة المرحلة 2/3 مع إبقاء مانا الاستدعاء ({cur_cost}).",
                 )
-            if cur_cost < 7:
-                sug = cur_cost + 1
-                return (
-                    f"🟠 ارفع مانا المتطور ({cur_cost}←{sug})",
-                    "raise2" if wr >= 57.5 else "raise1",
-                    "مانا / سقف التطور",
-                    sug,
-                    f"وحش متطور فائق القوة (فوز {wr:.1f}%{lift_txt}{evo_info}) عبر {pl:,} لعب — ارفع تكلفة استدعائه لـ {sug} مانا أو قلّص إحصائيات S2/S3.",
-                )
+            # LOCKED CARD MANA RULE: NEVER change Evolving Monster summon mana — tune S1/S2/S3 stats or evolution condition!
             return (
-                "🔴 قلّص إحصائيات S2/S3 (سقف 7 مانا)",
+                "🔴 قلّص إحصائيات/تطور المتطور (مانا ثابتة)",
                 "raise2" if wr >= 57.5 else "raise1",
-                "إحصائيات S2/S3",
+                "إحصائيات S1/S2/S3 (مانا ثابتة)",
                 cur_cost,
-                f"وحش متطور عند سقف المانا (7) وفوزه مفرط ({wr:.1f}%{lift_txt}{evo_info}) — لا ترفع المانا فوق 7؛ قلّص هجوم/دفاع المرحلتين 2 و3 بـ 15–20%.",
+                f"وحش متطور فائق القوة (فوز {wr:.1f}%{lift_txt}{evo_info}) عبر {pl:,} لعب — ممنوع تعديل مانا الاستدعاء ({cur_cost})؛ قلّص هجوم/دفاع المراحل 1–3 أو أثر مهاراته بـ 15–20%.",
             )
         elif stat_sig_low:
             if pl >= 30 and s2_pct < 20.0:
                 return (
-                    "🟣 سهّل شرط التطور",
+                    "🟣 سهّل شرط التطور (مانا ثابتة)",
                     "buff",
-                    "شرط التطور",
+                    "شرط التطور (مانا ثابتة)",
                     cur_cost,
-                    f"وحش متطور ضعيف (فوز {wr:.1f}%{lift_txt}{evo_info}) ونادراً ما يصل للمرحلة 2 — سهّل شرط التطور أو زِد دفاع المرحلة 1 (+3) ليصمد حتى يتطور.",
+                    f"وحش متطور ضعيف (فوز {wr:.1f}%{lift_txt}{evo_info}) ونادراً ما يصل للمرحلة 2 — سهّل شرط التطور أو زِد دفاع المرحلة 1 (+3) مع ثبات مانا الاستدعاء ({cur_cost}).",
                 )
-            sug = max(1, cur_cost - 1) if cur_cost >= 2 else cur_cost
             return (
-                f"🔵 خفّض مانا المتطور ({cur_cost}←{sug})" if sug < cur_cost else "🟣 قوّ S1/S2 للمتطور",
-                "drop" if sug < cur_cost else "buff",
-                "مانا / المرحلة 1",
-                sug,
-                f"وحش متطور أضعف من المتوسط (فوز {wr:.1f}%{lift_txt}{evo_info}) — خفّض تكلفته أو ارفع دفاع المرحلة 1 ليكمل مسار تطوره.",
+                "🟣 قوّ S1/S2 للمتطور (مانا ثابتة)",
+                "buff",
+                "إحصائيات/قدرات S1-S2 (مانا ثابتة)",
+                cur_cost,
+                f"وحش متطور أضعف من المتوسط (فوز {wr:.1f}%{lift_txt}{evo_info}) — ممنوع تعديل مانا الاستدعاء ({cur_cost})؛ ارفع دفاع/هجوم المرحلة 1 أو قوِّ قدراته.",
             )
         return (
             "🟢 متطور متوازن",
@@ -555,29 +555,21 @@ def recommend_card_surgical_pricing(
             sev_tag = "raise2" if wr >= 57.5 else "raise1"
             diag_vec = f"[تشريح: هـ{atk_z:+.1f}σ | د{def_z:+.1f}σ | مهارة{act_z_hi:+.1f} | باسف{pas_z_hi:+.1f}]"
 
-            # Lever 1: Raise Summon Mana (+1) ONLY if cur_cost < 7 AND overall package is a full tier above!
-            multi_hi = sum(1 for v in (atk_z, def_z, act_z_hi, pas_z_hi) if v >= 0.75)
-            if cur_cost < 7 and ((atk_z + def_z) >= 1.6 or multi_hi >= 2 or (wr >= 59.0 and atk_z >= 0.35 and def_z >= 0.35)):
-                sug = cur_cost + 1
-                return (
-                    f"🔴 ارفع مانا الوحش ({cur_cost}←{sug})",
-                    sev_tag,
-                    "مانا الوحش",
-                    sug,
-                    f"مجموع حزمة الوحش (جسد {card.atk}/{card.deff} + قدرات) يفوق مستوى {cur_cost} مانا بالكامل (فوز {wr:.1f}%{lift_txt}) {diag_vec} — ارفع تكلفة استدعائه لـ {sug} مانا.",
-                )
+            # LOCKED CARD MANA RULE (NON-NEGOTIABLE):
+            # NEVER raise a Monster/Barrier's Summon Mana (Tier 1-7 quotas per Element/Tribe are permanently locked!).
+            # Balance strictly via: Active Skill Mana (up to 8!) / Active Skill Power / Passive Power / ATK / DEF.
 
-            # Lever 2: Active Skill is the primary driver
+            # Lever 1: Active Skill is the primary driver (Active Skill activation mana is FREE to scale up to 8!)
             if has_active and act_z_hi >= max(0.70, atk_z, def_z, pas_z_hi):
                 _, a_nm, a_cost, a_vpm_r, a_wr = best_act_hi
-                if a_cost <= 3:
+                if a_cost < 8:
                     sug_a = a_cost + 1
                     return (
                         f"🟠 ارفع مانا المهارة ({a_cost}←{sug_a})",
                         sev_tag,
-                        "مانا المهارة",
+                        "مانا المهارة (الوحش ثابت)",
                         sug_a,
-                        f"المهارة [{a_nm}] هي السبب الأول لتفوق الوحش (عائد {a_vpm_r:.1f}× المتوسط، فوز مهارة {a_wr:.0f}% | وحش {wr:.1f}%{lift_txt}) {diag_vec} — ارفع تكلفتها لـ {sug_a} مانا وأبقِ مانا الوحش {cur_cost}.",
+                        f"المهارة [{a_nm}] هي السبب الأول لتفوق الوحش (عائد {a_vpm_r:.1f}× المتوسط، فوز مهارة {a_wr:.0f}% | وحش {wr:.1f}%{lift_txt}) {diag_vec} — ارفع مانا تفعيل المهارة لـ {sug_a} وأبقِ مانا استدعاء الوحش ثابتة ({cur_cost}).",
                     )
                 pct_cut = min(25, max(15, int(round(diff_w * 2.2))))
                 return (
@@ -624,36 +616,24 @@ def recommend_card_surgical_pricing(
                     f"دفاع الوحش ({card.deff}) مرتفع جداً مقارنة بمتوسط دوره عند {cur_cost} مانا ({mu_def:.0f}) (فوز {wr:.1f}%{lift_txt}) {diag_vec} — خفّض الدفاع إلى {new_d} وأبقِ المانا عند {cur_cost}.",
                 )
 
-            # Lever 6: Mana-7 Boss Cap (NEVER suggest 7->7!) OR balanced body trim
-            if cur_cost >= 7:
-                if has_active and best_act_hi[2] <= 3:
-                    sug_a = best_act_hi[2] + 1
-                    return (
-                        f"🟠 ارفع مانا المهارة ({best_act_hi[2]}←{sug_a}) [سقف 7م]",
-                        sev_tag,
-                        "مانا المهارة (سقف 7م)",
-                        sug_a,
-                        f"وصل الوحش لسقف المانا الأقصى (7) وفوزه مرتفع ({wr:.1f}%{lift_txt}) {diag_vec} — لا ترفع المانا فوق 7؛ ارفع تكلفة مهارته [{best_act_hi[1]}] إلى {sug_a} مانا.",
-                    )
-                cut_a = 0 if card.is_barrier else max(2, min(5, int(round(diff_w * 0.35))))
-                cut_d = max(4, min(10, int(round(diff_w * 0.65))))
+            # Lever 6: Joint Stat Trim (Summon Mana is ALWAYS locked — NEVER suggest changing Monster summon cost!)
+            if cur_cost >= 7 and has_active and best_act_hi[2] < 8 and act_z_hi >= 0.45:
+                sug_a = best_act_hi[2] + 1
                 return (
-                    f"🔴 خفّض الجسد (-{cut_a} هـ / -{cut_d} د) [سقف 7م]",
+                    f"🟠 ارفع مانا المهارة ({best_act_hi[2]}←{sug_a}) [مانا الوحش ثابتة]",
                     sev_tag,
-                    "هجوم/دفاع (سقف 7م)",
-                    cur_cost,
-                    f"وحش عند سقف المانا (7) وفوزه مفرط ({wr:.1f}%{lift_txt}) {diag_vec} — لا ترفع المانا فوق 7؛ خفّض إحصائياته إلى {max(0, card.atk - cut_a)}/{max(5, card.deff - cut_d)}.",
+                    "مانا المهارة (الوحش ثابت)",
+                    sug_a,
+                    f"فوز الوحش مرتفع ({wr:.1f}%{lift_txt}) {diag_vec} — مانا الاستدعاء ثابتة ({cur_cost})؛ ارفع تكلفة مهارته [{best_act_hi[1]}] إلى {sug_a} مانا.",
                 )
-
-            # Clean stat trim when cur_cost < 7 and body is balanced
-            cut_a = 0 if card.is_barrier else max(1, min(4, int(round(diff_w * 0.30))))
-            cut_d = max(2, min(8, int(round(diff_w * 0.55))))
+            cut_a = 0 if card.is_barrier else max(2, min(6, int(round(diff_w * 0.35 + max(0.0, atk_z) * 0.6))))
+            cut_d = max(3, min(12, int(round(diff_w * 0.65 + max(0.0, def_z) * 1.2))))
             return (
-                f"🟠 خفّض الجسد (-{cut_a} هـ / -{cut_d} د)",
+                f"🔴 خفّض الجسد (-{cut_a} هـ / -{cut_d} د) [مانا ثابتة]",
                 sev_tag,
-                "هجوم/دفاع الوحش",
+                "هجوم/دفاع (مانا ثابتة)",
                 cur_cost,
-                f"الوحش متفوق قليلاً ككل ({wr:.1f}%{lift_txt}) دون تجاوز مانا كاملة {diag_vec} — خفّضه جراحياً إلى {max(0, card.atk - cut_a)}/{max(3, card.deff - cut_d)} وأبقِه عند {cur_cost} مانا.",
+                f"الوحش متفوق ككل ({wr:.1f}%{lift_txt}) {diag_vec} — ممنوع تعديل مانا الاستدعاء ({cur_cost})؛ خفّض إحصائياته إلى {max(0, card.atk - cut_a)}/{max(3, card.deff - cut_d)} أو قلّص قدراته.",
             )
 
         # Case B: Underperforming Monster (statistically confirmed WR <= 46.0%)
@@ -661,18 +641,11 @@ def recommend_card_surgical_pricing(
             diff_l = max(4.0, 50.0 - wr)
             diag_vec = f"[تشريح: هـ{atk_z:+.1f}σ | د{def_z:+.1f}σ | مهارة{act_z_lo:+.1f} | باسف{pas_z_lo:+.1f}]"
 
-            # Lever 1: Drop Summon Mana (-1) ONLY if cur_cost >= 2 AND overall package belongs one tier lower!
-            if cur_cost >= 2 and ((atk_z + def_z) <= -1.4 or (wr <= 42.0 and atk_z <= -0.30 and def_z <= -0.30)):
-                sug = cur_cost - 1
-                return (
-                    f"🔵 خفّض مانا الوحش ({cur_cost}←{sug})",
-                    "drop",
-                    "مانا الوحش",
-                    sug,
-                    f"إحصائيات الوحش ({card.atk}/{card.deff}) أضعف بكثير من متوسط {cur_cost} مانا ({mu_atk:.0f}/{mu_def:.0f}) (فوز {wr:.1f}%{lift_txt}) {diag_vec} — خفّض تكلفة استدعائه لـ {sug} مانا.",
-                )
+            # LOCKED CARD MANA RULE (NON-NEGOTIABLE):
+            # NEVER drop a Monster/Barrier's Summon Mana (Tier 1-7 quotas per Element/Tribe are permanently locked!).
+            # Balance strictly via: Active Skill Mana / Active Skill Power / Passive Power / ATK / DEF.
 
-            # Lever 2: Active Skill is overpriced or weak
+            # Lever 1: Active Skill is overpriced or weak
             if has_active and (act_z_lo <= min(-0.70, atk_z, def_z, pas_z_lo) or best_act_lo[2] >= max(2, cur_cost)):
                 _, a_nm, a_cost, a_vpm_r, _ = best_act_lo
                 if a_cost >= 2:

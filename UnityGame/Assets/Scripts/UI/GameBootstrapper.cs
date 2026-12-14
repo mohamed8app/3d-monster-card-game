@@ -1417,9 +1417,12 @@ namespace MonsterCardGame.UI
             BuildSideLeaderSlot(hudRoot, ui, true, 0f, 0f, 0f);
             BuildSideCovenantSlot(hudRoot, ui, true);
 
-            // Row 4: End Turn Marble Eclipse Dial + Sapphire Draw Card Pill Button
+            // Row 4: End Turn Marble Eclipse Dial (Draw Card is now unified directly into the clickable Deck Vault!)
             BuildAstralHourglassMedallion(hudRoot, ui);
-            BuildAetherDrawButton(hudRoot, ui);
+            if (!MarbleUITheme.IsAvailable)
+            {
+                BuildAetherDrawButton(hudRoot, ui);
+            }
 
             // 10.5 Top-Level Overlay for Card Flight Animations
             var flightLayerObj = new GameObject("CardFlightLayer");
@@ -1473,8 +1476,8 @@ namespace MonsterCardGame.UI
             }
             else if (useMarble)
             {
-                anchorRect.anchorMin = new Vector2(0.774f, 0.012f);
-                anchorRect.anchorMax = new Vector2(0.882f, 0.198f);
+                anchorRect.anchorMin = new Vector2(0.816f, 0.012f);
+                anchorRect.anchorMax = new Vector2(0.924f, 0.198f);
             }
             else
             {
@@ -2638,43 +2641,87 @@ namespace MonsterCardGame.UI
         {
             if (isPlayerSide)
             {
-                // 1. Larger Marble Deck Pedestal Plinth (where cards materialize from!)
-                var deckDock = CreateAnchoredBox(parent, "PlayerDrawDeckDock", new Color(0f, 0f, 0f, 0f),
-                    new Vector2(0.236f, 0.010f), new Vector2(0.300f, 0.184f), false);
-                MarbleUITheme.ApplySprite(deckDock.GetComponent<Image>(), MarbleUITheme.DeckPedestal, true);
+                // 1. Unified Interactive Marble Deck Vault & Aether Draw Pedestal
+                //    Acts as BOTH the card-draw origin AND the clickable Draw Card button (saving HUD space!)
+                //    First place the luminous sapphire underglow pool BEHIND the Deck Vault so light shines out from underneath!
+                var readyAuraObj = CreateAnchoredBox(parent, "DeckReadyUnderglow", new Color(1f, 1f, 1f, 0f),
+                    new Vector2(0.228f, -0.016f), new Vector2(0.344f, 0.218f), false);
+                var readyAuraImg = readyAuraObj.GetComponent<Image>();
+                MarbleUITheme.ApplySprite(readyAuraImg, MarbleUITheme.DeckReadyFrameGlow, true);
+                readyAuraImg.color = new Color(1f, 1f, 1f, 0f);
+                readyAuraImg.enabled = false;
+
+                var deckDock = CreateAnchoredBox(parent, "PlayerDrawDeckDock", new Color(1f, 1f, 1f, 1f),
+                    new Vector2(0.250f, 0.008f), new Vector2(0.322f, 0.192f), true);
+                var deckImg = deckDock.GetComponent<Image>();
+                MarbleUITheme.ApplySprite(deckImg, MarbleUITheme.DeckPedestal, true);
+                deckImg.type = Image.Type.Simple;
+                deckImg.preserveAspect = true;
+                deckImg.raycastTarget = true;
+
+                var deckBtn = deckDock.AddComponent<Button>();
+                deckBtn.targetGraphic = deckImg;
+                deckBtn.transition = Selectable.Transition.None; // Driven smoothly by DeckVaultVFXController!
+                deckBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+                deckBtn.onClick.AddListener(() =>
+                {
+                    if (ui.deckVaultController != null) ui.deckVaultController.TriggerDrawBurst(true);
+                    GameManager.Instance?.OnPlayerAetherDrawClicked();
+                });
+                ui.aetherDrawButton = deckBtn;
+                ui.aetherDrawButtonText = null;
+
+                // Celestial Sapphire starlight glint over the top Mana Diamond Gem (lights up ONLY when canDraw == true)
+                var gemFlareObj = CreateAnchoredBox(deckDock.transform, "DeckSapphireGemFlare", new Color(1f, 1f, 1f, 0f),
+                    new Vector2(0.18f, 0.68f), new Vector2(0.82f, 1.14f), false);
+                var gemFlareImg = gemFlareObj.GetComponent<Image>();
+                MarbleUITheme.ApplySprite(gemFlareImg, MarbleUITheme.DeckSapphireGemFlare, true);
+                gemFlareImg.color = new Color(1f, 1f, 1f, 0f);
+                gemFlareImg.enabled = false;
+
+                var deckVfxCtrl = deckDock.AddComponent<DeckVaultVFXController>();
+                deckVfxCtrl.vaultRect = deckDock.GetComponent<RectTransform>();
+                deckVfxCtrl.deckBaseImage = deckImg;
+                deckVfxCtrl.readyAuraFrame = readyAuraImg;
+                deckVfxCtrl.gemFlareImage = gemFlareImg;
+                ui.deckVaultController = deckVfxCtrl;
+
                 var deckOrigin = new GameObject("PlayerDeckOrigin");
                 deckOrigin.transform.SetParent(deckDock.transform, false);
                 var deckOriginRt = deckOrigin.AddComponent<RectTransform>();
-                deckOriginRt.anchorMin = new Vector2(0.5f, 0.60f);
-                deckOriginRt.anchorMax = new Vector2(0.5f, 0.60f);
+                deckOriginRt.anchorMin = new Vector2(0.5f, 0.54f);
+                deckOriginRt.anchorMax = new Vector2(0.5f, 0.54f);
                 deckOriginRt.sizeDelta = new Vector2(16f, 16f);
                 deckOriginRt.anchoredPosition = Vector2.zero;
                 ui.playerDeckAnchor = deckOriginRt;
 
-                var deckLblObj = new GameObject("PlayerDeckCountLabel");
-                deckLblObj.transform.SetParent(deckDock.transform, false);
-                var dlRt = deckLblObj.AddComponent<RectTransform>();
-                dlRt.anchorMin = new Vector2(0.03f, 0.02f);
-                dlRt.anchorMax = new Vector2(0.97f, 0.22f);
-                dlRt.offsetMin = Vector2.zero;
-                dlRt.offsetMax = Vector2.zero;
-                var dlTxt = deckLblObj.AddComponent<Text>();
-                dlTxt.font = GetFont();
-                dlTxt.fontStyle = FontStyle.Bold;
-                dlTxt.text = "DECK (40)";
-                dlTxt.fontSize = 10;
-                dlTxt.color = new Color(0.68f, 0.87f, 1.0f);
-                dlTxt.alignment = TextAnchor.MiddleCenter;
-                dlTxt.resizeTextForBestFit = true;
-                dlTxt.resizeTextMinSize = 7;
-                dlTxt.resizeTextMaxSize = 11;
-                dlTxt.raycastTarget = false;
-                AddTextShadow(dlTxt);
-                ui.playerDeckCountText = dlTxt;
+                // Dynamic Aether Draw cost number centered dead-center inside the large top-center Sapphire Diamond Gem
+                // Measured gem bounds: X=[0.4355..0.5638], Y=[0.8404..0.9758] (no deck count — infinite deck!)
+                var drawCostObj = new GameObject("AetherDrawCostLabel");
+                drawCostObj.transform.SetParent(deckDock.transform, false);
+                var dcRt = drawCostObj.AddComponent<RectTransform>();
+                dcRt.anchorMin = new Vector2(0.41f, 0.835f);
+                dcRt.anchorMax = new Vector2(0.59f, 0.980f);
+                dcRt.offsetMin = Vector2.zero;
+                dcRt.offsetMax = Vector2.zero;
+                var dcTxt = drawCostObj.AddComponent<Text>();
+                dcTxt.font = GetFont();
+                dcTxt.fontStyle = FontStyle.Bold;
+                dcTxt.text = PlayerState.AetherDrawCost.ToString();
+                dcTxt.fontSize = 18;
+                dcTxt.color = new Color(0.96f, 0.99f, 1.0f);
+                dcTxt.alignment = TextAnchor.MiddleCenter;
+                dcTxt.resizeTextForBestFit = true;
+                dcTxt.resizeTextMinSize = 10;
+                dcTxt.resizeTextMaxSize = 20;
+                dcTxt.raycastTarget = false;
+                AddTextShadow(dcTxt);
+                ui.aetherDrawButtonText = dcTxt;
+                ui.playerDeckCountText = null;
 
                 // 2. Wider Center Player Hand Tray with Marble Hand Dock Rail along bottom edge
                 var dock = CreateAnchoredBox(parent, "HandPanel", Color.clear,
-                    new Vector2(0.302f, 0.008f), new Vector2(0.698f, 0.184f), false);
+                    new Vector2(0.324f, 0.008f), new Vector2(0.706f, 0.184f), false);
                 if (MarbleUITheme.IsAvailable)
                 {
                     var railObj = CreateAnchoredBox(dock.transform, "MarbleHandDockRail", Color.white,
@@ -2704,7 +2751,7 @@ namespace MonsterCardGame.UI
 
                 // 3. Larger Marble Sacrifice / Card Burn Altar (drag card here on PC or Mobile to burn!)
                 var graveDock = CreateAnchoredBox(parent, "PlayerSacrificeGraveyardDropZone", new Color(1f, 0.44f, 0.12f, 0f),
-                    new Vector2(0.700f, 0.010f), new Vector2(0.772f, 0.184f), true);
+                    new Vector2(0.722f, 0.010f), new Vector2(0.794f, 0.184f), true);
                 var graveImg = graveDock.GetComponent<Image>();
                 MarbleUITheme.ApplySprite(graveImg, MarbleUITheme.SacrificeBurnAltar, true);
                 var graveOut = graveDock.AddComponent<Outline>();

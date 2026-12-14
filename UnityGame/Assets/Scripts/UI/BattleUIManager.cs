@@ -45,6 +45,7 @@ namespace MonsterCardGame.UI
         public Button sacrificeButton;
         public Button aetherDrawButton;
         public Text aetherDrawButtonText;
+        public DeckVaultVFXController deckVaultController;
         public Button playCardButton;
         public Button quitButton;
 
@@ -1115,9 +1116,21 @@ namespace MonsterCardGame.UI
             {
                 bool canDraw = gm.isPlayerTurn && gm.currentPhase == GamePhase.ActionPhase && gm.humanPlayer.CanAetherDraw(out _);
                 aetherDrawButton.interactable = canDraw;
+                deckVaultController?.SetDrawReady(canDraw);
                 if (aetherDrawButtonText != null)
                 {
-                    if (gm.humanPlayer.denyDrawSacTurns > 0)
+                    if (MarbleUITheme.IsAvailable)
+                    {
+                        // Clean single dynamic cost number inside the top Sapphire Gem of the Deck Vault
+                        aetherDrawButtonText.text = PlayerState.AetherDrawCost.ToString();
+                        if (gm.humanPlayer.denyDrawSacTurns > 0)
+                            aetherDrawButtonText.color = new Color(1.0f, 0.42f, 0.42f);
+                        else
+                            aetherDrawButtonText.color = canDraw
+                                ? new Color(0.96f, 0.99f, 1.0f)
+                                : new Color(0.54f, 0.64f, 0.78f);
+                    }
+                    else if (gm.humanPlayer.denyDrawSacTurns > 0)
                     {
                         aetherDrawButtonText.text = $"🚫 LOCKED ({gm.humanPlayer.denyDrawSacTurns}T)";
                         aetherDrawButtonText.color = new Color(1.0f, 0.42f, 0.42f);
@@ -1136,7 +1149,9 @@ namespace MonsterCardGame.UI
 
             if (playerDeckCountText != null && gm.humanPlayer != null)
             {
-                playerDeckCountText.text = $"DECK ({gm.humanPlayer.deck.Count})";
+                playerDeckCountText.text = MarbleUITheme.IsAvailable
+                    ? gm.humanPlayer.deck.Count.ToString()
+                    : $"DECK ({gm.humanPlayer.deck.Count})";
             }
             if (sacrificeStatusText != null && gm.humanPlayer != null)
             {
@@ -2388,15 +2403,16 @@ namespace MonsterCardGame.UI
         {
             var flyingVisual = CreateFlyingCardVisual(card, false, out _);
             Vector3 startPos = GetDeckOriginWorldPos(true);
+            deckVaultController?.TriggerDrawBurst(false);
 
             yield return BattleAnimations.AnimateDrawFlight(
                 flyingVisual,
                 startPos,
                 targetSeat != null ? targetSeat.transform : null,
                 fallbackPos,
-                0.42f,
+                0.48f,
                 delay,
-                -8f,
+                -11f,
                 () =>
                 {
                     inFlightPlayerDrawCards.Remove(card);

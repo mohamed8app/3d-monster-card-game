@@ -87,7 +87,7 @@ namespace MonsterCardGame.Editor
             if (name == "pc_card_inspector_panel" || name == "pc_active_covenant_frame" || name == "mob_left_condition_panel")
                 return new Vector4(Mathf.Round(w * 0.14f), Mathf.Round(h * 0.10f), Mathf.Round(w * 0.14f), Mathf.Round(h * 0.12f));
 
-            if (name == "ui_deck_pedestal" || name == "ui_env_card_socket")
+            if (name == "ui_env_card_socket")
                 return new Vector4(Mathf.Round(w * 0.12f), Mathf.Round(h * 0.10f), Mathf.Round(w * 0.12f), Mathf.Round(h * 0.10f));
 
             return Vector4.zero;

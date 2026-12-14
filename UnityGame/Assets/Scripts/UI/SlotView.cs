@@ -198,6 +198,24 @@ namespace MonsterCardGame.UI
         [NonSerialized] private Coroutine leechTransitionCo;
         private static Texture2D s_leechCrimsonRingTex;
 
+        // Weaken (#14): Real Painted Downward Arcane Arrow gliding above Bottom-Left ATK socket
+        [NonSerialized] private GameObject weakenArrowRoot;
+        [NonSerialized] private RectTransform weakenArrowRect;
+        [NonSerialized] private CanvasGroup weakenCanvasGroup;
+        [NonSerialized] private RawImage weakenArrowImage;
+        [NonSerialized] private bool isWeakenVisualActive = false;
+        [NonSerialized] private Coroutine weakenTransitionCo;
+        private static Texture2D s_weakenDownArrowTex;
+
+        // Vulnerable (#15): Real Painted Cracked Iron Shield trembling above Bottom-Right DEF socket
+        [NonSerialized] private GameObject vulnerableShieldRoot;
+        [NonSerialized] private RectTransform vulnerableShieldRect;
+        [NonSerialized] private CanvasGroup vulnerableCanvasGroup;
+        [NonSerialized] private RawImage vulnerableShieldImage;
+        [NonSerialized] private bool isVulnerableVisualActive = false;
+        [NonSerialized] private Coroutine vulnerableTransitionCo;
+        private static Texture2D s_vulnerableBrokenShieldTex;
+
         // Evasion (#21): Real Painted Pure White Bidirectional Horizontal Wind Streaks
         [NonSerialized] private GameObject evasionWindRoot;
         [NonSerialized] private CanvasGroup evasionCanvasGroup;
@@ -846,6 +864,35 @@ namespace MonsterCardGame.UI
                     float pulse = Mathf.Lerp(0.84f, 1.0f, 0.5f + 0.5f * Mathf.Sin(nowL * 4.4f + slotIndex * 1.4f));
                     leechRingImage.color = new Color(1.0f, 1.0f, 1.0f, pulse);
                 }
+                if (isWeakenVisualActive && weakenArrowImage != null && weakenArrowRoot != null && weakenArrowRoot.activeSelf)
+                {
+                    // Smooth downward draining glide directly above ATK
+                    float cycle = Mathf.Repeat(Time.unscaledTime * 0.88f + slotIndex * 0.31f, 1f);
+                    float yOff = Mathf.Lerp(5.5f, -4.0f, cycle * cycle * (3f - 2f * cycle));
+                    float a = cycle < 0.16f ? Mathf.Lerp(0.38f, 1.0f, cycle / 0.16f)
+                            : (cycle > 0.80f ? Mathf.Lerp(1.0f, 0.38f, (cycle - 0.80f) / 0.20f) : 1.0f);
+                    float stretchY = 1.0f + Mathf.Sin(cycle * Mathf.PI) * 0.10f;
+                    var imgRt = weakenArrowImage.rectTransform;
+                    imgRt.anchoredPosition = new Vector2(0f, yOff);
+                    imgRt.localScale = new Vector3(1f / Mathf.Sqrt(stretchY), stretchY, 1f);
+                    weakenArrowImage.color = new Color(1.0f, 1.0f, 1.0f, a);
+                }
+                if (isVulnerableVisualActive && vulnerableShieldImage != null && vulnerableShieldRoot != null && vulnerableShieldRoot.activeSelf)
+                {
+                    // Brittle fracture tremor burst + molten crack pulse directly above DEF
+                    float nowV = Time.unscaledTime + slotIndex * 0.47f;
+                    float beat = Mathf.Repeat(nowV * 0.74f, 1f);
+                    float tremorEnv = beat < 0.28f ? Mathf.Sin((beat / 0.28f) * Mathf.PI) : 0f;
+                    float rotZ = Mathf.Sin(nowV * 44f) * 6.5f * tremorEnv + Mathf.Sin(nowV * 2.4f) * 2.2f;
+                    float jitterX = Mathf.Cos(nowV * 52f) * 1.15f * tremorEnv;
+                    float pulseSc = 1.00f + 0.055f * Mathf.Sin(nowV * 3.8f) + tremorEnv * 0.06f;
+                    var imgRt = vulnerableShieldImage.rectTransform;
+                    imgRt.anchoredPosition = new Vector2(jitterX, Mathf.Sin(nowV * 2.6f) * 1.4f);
+                    imgRt.localRotation = Quaternion.Euler(0f, 0f, rotZ);
+                    imgRt.localScale = new Vector3(pulseSc, pulseSc, 1f);
+                    float glow = Mathf.Lerp(0.88f, 1.0f, 0.5f + 0.5f * Mathf.Sin(nowV * 4.2f) + tremorEnv * 0.3f);
+                    vulnerableShieldImage.color = new Color(1.0f, glow, glow, 1.0f);
+                }
                 if (statusOrbsRoot != null && statusOrbsRoot.activeSelf && activeStatusOrbCount > 0)
                 {
                     float now = Time.unscaledTime;
@@ -1474,6 +1521,14 @@ namespace MonsterCardGame.UI
             isLeechVisualActive = false;
             if (leechRingRoot != null) leechRingRoot.SetActive(false);
 
+            if (weakenTransitionCo != null) { StopCoroutine(weakenTransitionCo); weakenTransitionCo = null; }
+            isWeakenVisualActive = false;
+            if (weakenArrowRoot != null) weakenArrowRoot.SetActive(false);
+
+            if (vulnerableTransitionCo != null) { StopCoroutine(vulnerableTransitionCo); vulnerableTransitionCo = null; }
+            isVulnerableVisualActive = false;
+            if (vulnerableShieldRoot != null) vulnerableShieldRoot.SetActive(false);
+
             if (evasionTransitionCo != null) { StopCoroutine(evasionTransitionCo); evasionTransitionCo = null; }
             isEvasionVisualActive = false;
             if (evasionWindRoot != null) evasionWindRoot.SetActive(false);
@@ -1792,6 +1847,82 @@ namespace MonsterCardGame.UI
             leechParticleVfx.Configure(CardStatusParticleVFX.EffectKind.Leech);
 
             leechRingRoot.SetActive(false);
+        }
+
+        private void EnsureWeakenArrowCreated()
+        {
+            if (weakenArrowRoot != null) return;
+
+            if (s_weakenDownArrowTex == null)
+                s_weakenDownArrowTex = Resources.Load<Texture2D>("StatusVFX/vfx_weaken_down_arrow");
+
+            // Positioned directly above the Bottom-Left ATK socket (17.5, 20.5)
+            Transform parentTf = fieldCardToken != null ? fieldCardToken.transform : transform;
+            weakenArrowRoot = new GameObject("WeakenAtkArrowVFX");
+            weakenArrowRoot.transform.SetParent(parentTf, false);
+            weakenArrowRect = weakenArrowRoot.AddComponent<RectTransform>();
+            weakenArrowRect.anchorMin = new Vector2(0f, 0f);
+            weakenArrowRect.anchorMax = new Vector2(0f, 0f);
+            weakenArrowRect.anchoredPosition = new Vector2(17.5f, 48f);
+            weakenArrowRect.sizeDelta = new Vector2(32f, 34f);
+            weakenCanvasGroup = weakenArrowRoot.AddComponent<CanvasGroup>();
+            weakenCanvasGroup.blocksRaycasts = false;
+            weakenCanvasGroup.interactable = false;
+
+            var imgObj = new GameObject("ArrowGraphic");
+            imgObj.transform.SetParent(weakenArrowRoot.transform, false);
+            var imgRt = imgObj.AddComponent<RectTransform>();
+            imgRt.anchorMin = new Vector2(0.5f, 0.5f);
+            imgRt.anchorMax = new Vector2(0.5f, 0.5f);
+            imgRt.anchoredPosition = Vector2.zero;
+            imgRt.sizeDelta = new Vector2(30f, 32f);
+            weakenArrowImage = imgObj.AddComponent<RawImage>();
+            weakenArrowImage.texture = s_weakenDownArrowTex;
+            weakenArrowImage.color = Color.white;
+            weakenArrowImage.raycastTarget = false;
+            var sh = imgObj.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, 0.72f);
+            sh.effectDistance = new Vector2(1.2f, -1.5f);
+
+            weakenArrowRoot.SetActive(false);
+        }
+
+        private void EnsureVulnerableShieldCreated()
+        {
+            if (vulnerableShieldRoot != null) return;
+
+            if (s_vulnerableBrokenShieldTex == null)
+                s_vulnerableBrokenShieldTex = Resources.Load<Texture2D>("StatusVFX/vfx_vulnerable_broken_shield");
+
+            // Positioned directly above the Bottom-Right DEF socket (-17.5, 20.5)
+            Transform parentTf = fieldCardToken != null ? fieldCardToken.transform : transform;
+            vulnerableShieldRoot = new GameObject("VulnerableDefShieldVFX");
+            vulnerableShieldRoot.transform.SetParent(parentTf, false);
+            vulnerableShieldRect = vulnerableShieldRoot.AddComponent<RectTransform>();
+            vulnerableShieldRect.anchorMin = new Vector2(1f, 0f);
+            vulnerableShieldRect.anchorMax = new Vector2(1f, 0f);
+            vulnerableShieldRect.anchoredPosition = new Vector2(-17.5f, 48f);
+            vulnerableShieldRect.sizeDelta = new Vector2(32f, 34f);
+            vulnerableCanvasGroup = vulnerableShieldRoot.AddComponent<CanvasGroup>();
+            vulnerableCanvasGroup.blocksRaycasts = false;
+            vulnerableCanvasGroup.interactable = false;
+
+            var imgObj = new GameObject("BrokenShieldGraphic");
+            imgObj.transform.SetParent(vulnerableShieldRoot.transform, false);
+            var imgRt = imgObj.AddComponent<RectTransform>();
+            imgRt.anchorMin = new Vector2(0.5f, 0.5f);
+            imgRt.anchorMax = new Vector2(0.5f, 0.5f);
+            imgRt.anchoredPosition = Vector2.zero;
+            imgRt.sizeDelta = new Vector2(30f, 32f);
+            vulnerableShieldImage = imgObj.AddComponent<RawImage>();
+            vulnerableShieldImage.texture = s_vulnerableBrokenShieldTex;
+            vulnerableShieldImage.color = Color.white;
+            vulnerableShieldImage.raycastTarget = false;
+            var sh = imgObj.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, 0.72f);
+            sh.effectDistance = new Vector2(1.2f, -1.5f);
+
+            vulnerableShieldRoot.SetActive(false);
         }
 
         /// <summary>
@@ -2293,10 +2424,8 @@ namespace MonsterCardGame.UI
             bool hasRoot = instance.rootedTurns > 0 || instance.IsLocked;
             bool hasSilence = instance.silencedTurns > 0;
             bool hasShiftingCurse = instance.shiftingCurseDmg > 0;
-            if (instance.weakenedTurns > 0 || instance.weakenedAtkFlat > 0)
-                specs.Add((new Color(0.73f, 0.23f, 0.46f, 1f), new Color(1.0f, 0.45f, 0.68f, 0.90f), instance.weakenedTurns > 0 ? $"{instance.weakenedTurns}T" : $"-{instance.weakenedAtkFlat}"));
-            if (instance.vulnerableTurns > 0)
-                specs.Add((new Color(0.86f, 0.42f, 0.12f, 1f), new Color(1.0f, 0.68f, 0.28f, 0.90f), "+50%"));
+            bool hasWeaken = instance.weakenedTurns > 0 || instance.weakenedAtkFlat > 0;
+            bool hasVulnerable = instance.vulnerableTurns > 0;
             if (instance.disarmTurns > 0)
                 specs.Add((new Color(0.45f, 0.45f, 0.52f, 1f), new Color(0.78f, 0.78f, 0.85f, 0.90f), "DIS"));
             if (instance.skillLockedTurns > 0)
@@ -2389,6 +2518,64 @@ namespace MonsterCardGame.UI
             SetParticleSlotActive(ref contagionParticleSlot, hasContagion, $"C:{instance.contagionTurns}T", animateChanges, EnsureContagionParticleSlot);
             SetPaintedTopSlotActive(ref curseTopSlot, hasShiftingCurse, $"-{instance.shiftingCurseDmg}", animateChanges, EnsureCurseTopSlot);
             SetPaintedTopSlotActive(ref silenceTopSlot, hasSilence, $"{instance.silencedTurns}T", animateChanges, EnsureSilenceTopSlot);
+
+            // Weaken (#14): Animated Downward Arcane Arrow above Bottom-Left ATK socket
+            bool prevWeaken = isWeakenVisualActive;
+            isWeakenVisualActive = hasWeaken;
+            if (hasWeaken != prevWeaken)
+            {
+                if (hasWeaken) EnsureWeakenArrowCreated();
+                if (weakenTransitionCo != null) StopCoroutine(weakenTransitionCo);
+                if (animateChanges && weakenArrowRoot != null)
+                {
+                    weakenTransitionCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
+                        weakenArrowRoot, weakenCanvasGroup, weakenArrowRect, hasWeaken, 0.25f, 0.20f, () => weakenTransitionCo = null));
+                }
+                else
+                {
+                    if (weakenArrowRoot != null)
+                    {
+                        weakenArrowRoot.SetActive(hasWeaken);
+                        if (hasWeaken) weakenArrowRoot.transform.SetAsLastSibling();
+                    }
+                    if (weakenCanvasGroup != null) weakenCanvasGroup.alpha = hasWeaken ? 1f : 0f;
+                    if (weakenArrowRect != null) weakenArrowRect.localScale = Vector3.one;
+                }
+            }
+            else if (hasWeaken && weakenArrowRoot != null)
+            {
+                if (!weakenArrowRoot.activeSelf) weakenArrowRoot.SetActive(true);
+                weakenArrowRoot.transform.SetAsLastSibling();
+            }
+
+            // Vulnerable (#15): Animated Cracked Iron Shield above Bottom-Right DEF socket
+            bool prevVulnerable = isVulnerableVisualActive;
+            isVulnerableVisualActive = hasVulnerable;
+            if (hasVulnerable != prevVulnerable)
+            {
+                if (hasVulnerable) EnsureVulnerableShieldCreated();
+                if (vulnerableTransitionCo != null) StopCoroutine(vulnerableTransitionCo);
+                if (animateChanges && vulnerableShieldRoot != null)
+                {
+                    vulnerableTransitionCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
+                        vulnerableShieldRoot, vulnerableCanvasGroup, vulnerableShieldRect, hasVulnerable, 0.25f, 0.20f, () => vulnerableTransitionCo = null));
+                }
+                else
+                {
+                    if (vulnerableShieldRoot != null)
+                    {
+                        vulnerableShieldRoot.SetActive(hasVulnerable);
+                        if (hasVulnerable) vulnerableShieldRoot.transform.SetAsLastSibling();
+                    }
+                    if (vulnerableCanvasGroup != null) vulnerableCanvasGroup.alpha = hasVulnerable ? 1f : 0f;
+                    if (vulnerableShieldRect != null) vulnerableShieldRect.localScale = Vector3.one;
+                }
+            }
+            else if (hasVulnerable && vulnerableShieldRoot != null)
+            {
+                if (!vulnerableShieldRoot.activeSelf) vulnerableShieldRoot.SetActive(true);
+                vulnerableShieldRoot.transform.SetAsLastSibling();
+            }
 
             var activeGraphicRects = new System.Collections.Generic.List<RectTransform>(6);
             if (burnParticleSlot.logicalActive && burnParticleSlot.rect != null) activeGraphicRects.Add(burnParticleSlot.rect);

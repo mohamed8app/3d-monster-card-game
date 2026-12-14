@@ -160,27 +160,43 @@ namespace MonsterCardGame.UI
             cg.alpha = 0.2f;
 
             Vector3 lastValidTargetPos = (liveTargetHandSlot != null) ? liveTargetHandSlot.position : fallbackTargetPos;
+            float liftDir = (startTiltDeg < 0f) ? 1f : -1f; // Player lifts upward out of Deck Vault; Enemy pulls downward
+            Vector3 emergePeakPos = startWorldPos + new Vector3(0f, liftDir * 54f, 0f);
             float t = 0f;
 
             while (t < duration && flyingCardVisual != null)
             {
                 t += Mathf.Min(Time.deltaTime, 0.05f);
                 float p = Mathf.Clamp01(t / duration);
-                float ease = EaseOutCubic(p);
 
                 if (liveTargetHandSlot != null)
                 {
                     lastValidTargetPos = liveTargetHandSlot.position;
                 }
 
-                Vector3 basePos = Vector3.Lerp(startWorldPos, lastValidTargetPos, ease);
-                float arc = Mathf.Sin(p * Mathf.PI) * 26f;
-                tr.position = basePos + new Vector3(0f, arc, 0f);
-
-                float scale = Mathf.Lerp(0.56f, 1.0f, ease);
-                tr.localScale = new Vector3(scale, scale, 1f);
-                tr.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(startTiltDeg, 0f, ease));
-                cg.alpha = Mathf.Clamp01(p * 3.5f);
+                // Phase 1 (0..26%): Smooth vertical pull-out from inside the Deck Vault stack
+                // Phase 2 (26..100%): Silky quadratic Bezier arc sweep into the Hand slot
+                const float split = 0.26f;
+                if (p < split)
+                {
+                    float u = EaseOutCubic(p / split);
+                    tr.position = Vector3.Lerp(startWorldPos, emergePeakPos, u);
+                    float scale = Mathf.Lerp(0.54f, 0.86f, u);
+                    tr.localScale = new Vector3(scale, scale, 1f);
+                    tr.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(0f, startTiltDeg, u));
+                    cg.alpha = Mathf.Clamp01(u * 2.2f);
+                }
+                else
+                {
+                    float u = EaseOutCubic((p - split) / (1f - split));
+                    Vector3 midCtrl = Vector3.Lerp(emergePeakPos, lastValidTargetPos, 0.42f) + new Vector3(0f, liftDir * 44f, 0f);
+                    float inv = 1f - u;
+                    tr.position = inv * inv * emergePeakPos + 2f * inv * u * midCtrl + u * u * lastValidTargetPos;
+                    float scale = Mathf.Lerp(0.86f, 1.0f, u);
+                    tr.localScale = new Vector3(scale, scale, 1f);
+                    tr.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(startTiltDeg, 0f, u));
+                    cg.alpha = 1f;
+                }
 
                 yield return null;
             }
