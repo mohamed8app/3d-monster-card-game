@@ -453,7 +453,7 @@ namespace MonsterCardGame.Core
                     break;
                 }
 
-                case 466: // Runesmith Brunda (Abyssals): +14 Shield, 9 dmg to 2 non-Abyssals, Dwarves +8 DEF & cleanse
+                case 466: // Runesmith Brunda (Abyssals): +14 Shield, 9 dmg to 2 non-Abyssals, Abyssals +8 DEF & cleanse
                 {
                     GrantLeaderShield(owner, 14);
                     var rivals = FilterRivalTribeSlots(enemies, "Abyssals");
@@ -649,7 +649,7 @@ namespace MonsterCardGame.Core
                         al.currentMonster.HealDefense(4);
                     }
                     break;
-                case 463: // Sylvandor: strictly allied Elves heal +4 DEF & Leader restores +4 HP
+                case 463: // Sylvandor: strictly allied Hybrids heal +4 DEF & Leader restores +4 HP
                     HealFriendlyLeader(activePlayer, otherPlayer, 4);
                     foreach (var al in FilterTribeSlots(GetOccupiedSlots(activePlayer), "Hybrids"))
                     {

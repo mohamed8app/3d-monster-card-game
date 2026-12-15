@@ -2164,15 +2164,52 @@ namespace MonsterCardGame.UI
             artImg.raycastTarget = false;
             artObj.SetActive(false);
 
+            // Forged-iron Covenant Binding Chain Frame + Padlock & Shatter Burst Overlay (animates on Bind & Break!)
+            var chainLockObj = CreateAnchoredBox(slotObj.transform, "CovenantChainLocked", Color.white,
+                new Vector2(-0.07f, -0.10f), new Vector2(1.07f, 1.07f), false);
+            var chainLockImg = chainLockObj.GetComponent<Image>();
+            MarbleUITheme.ApplySprite(chainLockImg, MarbleUITheme.CovenantChainFrame, false);
+            chainLockImg.type = Image.Type.Filled;
+            chainLockImg.fillMethod = Image.FillMethod.Radial360;
+            chainLockImg.fillOrigin = (int)Image.Origin360.Bottom;
+            chainLockImg.fillClockwise = true;
+            chainLockImg.fillAmount = 0f;
+            chainLockImg.preserveAspect = false;
+            chainLockImg.raycastTarget = false;
+            chainLockObj.SetActive(false);
+
+            var chainShatterObj = CreateAnchoredBox(slotObj.transform, "CovenantChainShatter", Color.white,
+                new Vector2(-0.14f, -0.15f), new Vector2(1.14f, 1.15f), false);
+            var chainShatterImg = chainShatterObj.GetComponent<Image>();
+            MarbleUITheme.ApplySprite(chainShatterImg, MarbleUITheme.CovenantChainShatter, false);
+            chainShatterImg.type = Image.Type.Simple;
+            chainShatterImg.preserveAspect = false;
+            chainShatterImg.raycastTarget = false;
+            chainShatterObj.SetActive(false);
+
+            var lockSparkObj = CreateAnchoredBox(slotObj.transform, "CovenantLockSpark", new Color(1f, 0.88f, 0.52f, 0f),
+                new Vector2(0.18f, -0.22f), new Vector2(0.82f, 0.24f), false);
+            var lockSparkImg = lockSparkObj.GetComponent<Image>();
+            MarbleUITheme.ApplySprite(lockSparkImg, MarbleUITheme.EndTurnSwordSpark, true);
+            lockSparkImg.raycastTarget = false;
+            lockSparkObj.SetActive(false);
+
+            var covVfx = slotObj.AddComponent<CovenantSlotVFXController>();
+            covVfx.chainLockedImage = chainLockImg;
+            covVfx.chainShatterImage = chainShatterImg;
+            covVfx.lockSparkImage = lockSparkImg;
+
             if (isPlayerSide)
             {
                 ui.playerCovenantSlotButton = btn;
                 ui.playerCovenantCardArt = artImg;
+                ui.playerCovenantVfx = covVfx;
             }
             else
             {
                 ui.enemyCovenantSlotButton = btn;
                 ui.enemyCovenantCardArt = artImg;
+                ui.enemyCovenantVfx = covVfx;
             }
         }
 

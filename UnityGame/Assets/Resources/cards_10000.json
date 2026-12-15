@@ -747,7 +747,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Ghosts): Opposing monsters suffer -2 ATK while you control an allied Ghost.",
+      "active_skill": "Ancestral Blessing (Undead): Opposing monsters suffer -2 ATK while you control an allied Undead.",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Undead): Opposing monsters suffer -2 ATK while you control an allied Undead.",
@@ -780,7 +780,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Ghosts): Allied Ghosts take -2 less damage from every hit (min 1).",
+      "active_skill": "Ancestral Blessing (Undead): Allied Undead take -2 less damage from every hit (min 1).",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Undead): Allied Undead take -2 less damage from every hit (min 1).",
@@ -813,7 +813,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Ghosts): Allied Ghosts gain +10% Evasion.",
+      "active_skill": "Ancestral Blessing (Undead): Allied Undead gain +10% Evasion.",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Undead): Allied Undead gain +10% Evasion.",
@@ -846,7 +846,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Ghosts): Allied Ghosts facing an empty lane gain +3 ATK.",
+      "active_skill": "Ancestral Blessing (Undead): Allied Undead facing an empty lane gain +3 ATK.",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Undead): Allied Undead facing an empty lane gain +3 ATK.",
@@ -879,7 +879,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Ghosts): Whenever an allied Ghost dies, deal 6 damage to the enemy Commander.",
+      "active_skill": "Ancestral Blessing (Undead): Whenever an allied Undead dies, deal 6 damage to the enemy Commander.",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Undead): Whenever an allied Undead dies, deal 6 damage to the enemy Commander.",
@@ -912,7 +912,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Ghosts): Allied Ghosts gain +1 ATK per 2 Ghosts in your graveyard (max +4).",
+      "active_skill": "Ancestral Blessing (Undead): Allied Undead gain +1 ATK per 2 Undead in your graveyard (max +4).",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Undead): Allied Undead gain +1 ATK per 2 Undead in your graveyard (max +4).",
@@ -1341,7 +1341,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Dwarves): Allied Dwarves gain +2 ATK.",
+      "active_skill": "Ancestral Blessing (Abyssals): Allied Abyssals gain +2 ATK.",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Abyssals): Allied Abyssals gain +2 ATK.",
@@ -1374,7 +1374,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Dwarves): Allied Dwarves inflict +2 Burn on combat hits.",
+      "active_skill": "Ancestral Blessing (Abyssals): Allied Abyssals inflict +2 Burn on combat hits.",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Abyssals): Allied Abyssals inflict +2 Burn on combat hits.",
@@ -1407,7 +1407,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Dwarves): Allied Dwarves reflect +4 damage back to attackers.",
+      "active_skill": "Ancestral Blessing (Abyssals): Allied Abyssals reflect +4 damage back to attackers.",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Abyssals): Allied Abyssals reflect +4 damage back to attackers.",
@@ -1440,7 +1440,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Dwarves): Allied Dwarves take -2 less damage from every hit (min 1).",
+      "active_skill": "Ancestral Blessing (Abyssals): Allied Abyssals take -2 less damage from every hit (min 1).",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Abyssals): Allied Abyssals take -2 less damage from every hit (min 1).",
@@ -1473,7 +1473,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Dwarves): Allied Dwarves Active Skills cost -1 Mana (min 1).",
+      "active_skill": "Ancestral Blessing (Abyssals): Allied Abyssals Active Skills cost -1 Mana (min 1).",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Abyssals): Allied Abyssals Active Skills cost -1 Mana (min 1).",
@@ -1506,7 +1506,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Dwarves): Allied Dwarves in Center lanes (2-3) gain +3 ATK.",
+      "active_skill": "Ancestral Blessing (Abyssals): Allied Abyssals in Center lanes (2-3) gain +3 ATK.",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Abyssals): Allied Abyssals in Center lanes (2-3) gain +3 ATK.",
@@ -1737,7 +1737,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Elves): At the start of your turn, all allied Elves restore +3 DEF.",
+      "active_skill": "Ancestral Blessing (Hybrids): At the start of your turn, all allied Hybrids restore +3 DEF.",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Hybrids): At the start of your turn, all allied Hybrids restore +3 DEF.",
@@ -1770,7 +1770,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Elves): At the start of your turn, restore +5 Commander HP while you control an allied Elf.",
+      "active_skill": "Ancestral Blessing (Hybrids): At the start of your turn, restore +5 Commander HP while you control an allied Hybrid.",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Hybrids): At the start of your turn, restore +5 Commander HP while you control an allied Hybrid.",
@@ -1803,7 +1803,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Elves): Allied Elves in Flank lanes (0, 1, 4, 5) gain +3 ATK.",
+      "active_skill": "Ancestral Blessing (Hybrids): Allied Hybrids in Flank lanes (0, 1, 4, 5) gain +3 ATK.",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Hybrids): Allied Hybrids in Flank lanes (0, 1, 4, 5) gain +3 ATK.",
@@ -1836,7 +1836,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Elves): If your board is empty at the start of your turn, summon a 4/6 Elf Banner Token.",
+      "active_skill": "Ancestral Blessing (Hybrids): If your board is empty at the start of your turn, summon a 4/6 Hybrid Banner Token.",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Hybrids): If your board is empty at the start of your turn, summon a 4/6 Hybrid Banner Token.",
@@ -1869,7 +1869,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Elves): Allied Elves facing an empty lane gain +3 ATK.",
+      "active_skill": "Ancestral Blessing (Hybrids): Allied Hybrids facing an empty lane gain +3 ATK.",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Hybrids): Allied Hybrids facing an empty lane gain +3 ATK.",
@@ -1902,7 +1902,7 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "None",
-      "active_skill": "Ancestral Blessing (Elves): Casting a Spell deals 5 damage to the enemy Commander while you control an allied Elf.",
+      "active_skill": "Ancestral Blessing (Hybrids): Casting a Spell deals 5 damage to the enemy Commander while you control an allied Hybrid.",
       "passives": [],
       "active_skills": [],
       "description": "Ancestral Blessing (Hybrids): Casting a Spell deals 5 damage to the enemy Commander while you control an allied Hybrid.",
@@ -17146,12 +17146,12 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "Flank Mastery (Self): Gains +5 ATK while placed in any outer Flank lane.",
-      "active_skill": "[2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Fire Dwarves Attacker #490] (#490, 6 ATK / 16 DEF) in empty slots.",
+      "active_skill": "[2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Fire Abyssals Attacker #490] (#490, 6 ATK / 16 DEF) in empty slots.",
       "passives": [
         "Flank Mastery (Self): Gains +5 ATK while placed in any outer Flank lane."
       ],
       "active_skills": [
-        "[2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Fire Dwarves Attacker #490] (#490, 6 ATK / 16 DEF) in empty slots."
+        "[2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Fire Abyssals Attacker #490] (#490, 6 ATK / 16 DEF) in empty slots."
       ],
       "description": "Passives: Flank Mastery (Self): Gains +5 ATK while placed in any outer Flank lane. Actives: [2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Fire Abyssals Attacker #490] (#490, 6 ATK / 16 DEF) in empty slots.",
       "spellType": 0,
@@ -18945,10 +18945,10 @@
       "def": 35,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Pack Call (Allied Board): On summon, summons 1x [Fire Dwarves Attacker #490] (#490, 6 ATK / 16 DEF) in empty allied slots.",
+      "passives_text": "Pack Call (Allied Board): On summon, summons 1x [Fire Abyssals Attacker #490] (#490, 6 ATK / 16 DEF) in empty allied slots.",
       "active_skill": "[2 Mana] Crypt Empowerment (Self): Gain +3 temporary ATK and +3 DEF for every 2 cards in your Graveyard (max +14). | [3 Mana] Tempest Wave (All Enemies): Deal 12 damage to ALL enemy monsters.",
       "passives": [
-        "Pack Call (Allied Board): On summon, summons 1x [Fire Dwarves Attacker #490] (#490, 6 ATK / 16 DEF) in empty allied slots."
+        "Pack Call (Allied Board): On summon, summons 1x [Fire Abyssals Attacker #490] (#490, 6 ATK / 16 DEF) in empty allied slots."
       ],
       "active_skills": [
         "[2 Mana] Crypt Empowerment (Self): Gain +3 temporary ATK and +3 DEF for every 2 cards in your Graveyard (max +14).",
@@ -23139,12 +23139,12 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "On Summon (Adjacent Allies): Grants left and right adjacent allies +2 ATK and +5 DEF.",
-      "active_skill": "[2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Nature Ghosts Attacker #671] (#671, 8 ATK / 12 DEF) in empty slots.",
+      "active_skill": "[2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Nature Undead Attacker #671] (#671, 8 ATK / 12 DEF) in empty slots.",
       "passives": [
         "On Summon (Adjacent Allies): Grants left and right adjacent allies +2 ATK and +5 DEF."
       ],
       "active_skills": [
-        "[2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Nature Ghosts Attacker #671] (#671, 8 ATK / 12 DEF) in empty slots."
+        "[2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Nature Undead Attacker #671] (#671, 8 ATK / 12 DEF) in empty slots."
       ],
       "description": "Passives: On Summon (Adjacent Allies): Grants left and right adjacent allies +2 ATK and +5 DEF. Actives: [2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Nature Undead Attacker #671] (#671, 8 ATK / 12 DEF) in empty slots.",
       "spellType": 0,
@@ -23891,10 +23891,10 @@
       "def": 34,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Last Breath Brood (Allied Board): On death, summons 1x [Nature Ghosts Attacker #671] (#671, 8 ATK / 12 DEF) in empty slots.",
+      "passives_text": "Last Breath Brood (Allied Board): On death, summons 1x [Nature Undead Attacker #671] (#671, 8 ATK / 12 DEF) in empty slots.",
       "active_skill": "[2 Mana] Corpse Detonation (Graveyard -> All Enemies): Consume up to 2 cards from your Graveyard to deal 7 damage to all enemy monsters.",
       "passives": [
-        "Last Breath Brood (Allied Board): On death, summons 1x [Nature Ghosts Attacker #671] (#671, 8 ATK / 12 DEF) in empty slots."
+        "Last Breath Brood (Allied Board): On death, summons 1x [Nature Undead Attacker #671] (#671, 8 ATK / 12 DEF) in empty slots."
       ],
       "active_skills": [
         "[2 Mana] Corpse Detonation (Graveyard -> All Enemies): Consume up to 2 cards from your Graveyard to deal 7 damage to all enemy monsters."
@@ -25825,14 +25825,14 @@
       "def": 35,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Pack Call (Allied Board): On summon, summons 1x [Nature Elves Attacker #687] (#687, 10 ATK / 16 DEF) in empty allied slots.",
-      "active_skill": "[2 Mana] Tribal Rally (All Matching Allies): Cleanse and permanently grant all allied monsters of your Tribe +2 ATK and +3 DEF. | [3 Mana] Summon Reinforcements (Allied Board): Summon 2x [Nature Elves Attacker #687] (#687, 10 ATK / 16 DEF) in empty slots.",
+      "passives_text": "Pack Call (Allied Board): On summon, summons 1x [Nature Hybrids Attacker #687] (#687, 10 ATK / 16 DEF) in empty allied slots.",
+      "active_skill": "[2 Mana] Tribal Rally (All Matching Allies): Cleanse and permanently grant all allied monsters of your Tribe +2 ATK and +3 DEF. | [3 Mana] Summon Reinforcements (Allied Board): Summon 2x [Nature Hybrids Attacker #687] (#687, 10 ATK / 16 DEF) in empty slots.",
       "passives": [
-        "Pack Call (Allied Board): On summon, summons 1x [Nature Elves Attacker #687] (#687, 10 ATK / 16 DEF) in empty allied slots."
+        "Pack Call (Allied Board): On summon, summons 1x [Nature Hybrids Attacker #687] (#687, 10 ATK / 16 DEF) in empty allied slots."
       ],
       "active_skills": [
         "[2 Mana] Tribal Rally (All Matching Allies): Cleanse and permanently grant all allied monsters of your Tribe +2 ATK and +3 DEF.",
-        "[3 Mana] Summon Reinforcements (Allied Board): Summon 2x [Nature Elves Attacker #687] (#687, 10 ATK / 16 DEF) in empty slots."
+        "[3 Mana] Summon Reinforcements (Allied Board): Summon 2x [Nature Hybrids Attacker #687] (#687, 10 ATK / 16 DEF) in empty slots."
       ],
       "description": "Passives: Pack Call (Allied Board): On summon, summons 1x [Nature Hybrids Attacker #687] (#687, 10 ATK / 16 DEF) in empty allied slots. Actives: [2 Mana] Tribal Rally (All Matching Allies): Cleanse and permanently grant all allied monsters of your Tribe +2 ATK and +3 DEF. | [3 Mana] Summon Reinforcements (Allied Board): Summon 2x [Nature Hybrids Attacker #687] (#687, 10 ATK / 16 DEF) in empty slots.",
       "spellType": 0,
@@ -26234,10 +26234,10 @@
       "def": 100,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Last Breath Brood (Allied Board): On death, summons 2x [Nature Dwarves Disruptor #727] (#727, 6 ATK / 17 DEF) in empty slots. | Taunt (Protects Allies): Enemy normal attacks must target this monster first (+15 DEF).",
+      "passives_text": "Last Breath Brood (Allied Board): On death, summons 2x [Nature Abyssals Disruptor #727] (#727, 6 ATK / 17 DEF) in empty slots. | Taunt (Protects Allies): Enemy normal attacks must target this monster first (+15 DEF).",
       "active_skill": "None",
       "passives": [
-        "Last Breath Brood (Allied Board): On death, summons 2x [Nature Dwarves Disruptor #727] (#727, 6 ATK / 17 DEF) in empty slots.",
+        "Last Breath Brood (Allied Board): On death, summons 2x [Nature Abyssals Disruptor #727] (#727, 6 ATK / 17 DEF) in empty slots.",
         "Taunt (Protects Allies): Enemy normal attacks must target this monster first (+15 DEF)."
       ],
       "active_skills": [],
@@ -26559,18 +26559,17 @@
       "def": 20,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] When this unit is attacked -> Reflect 75% dmg & weaken attacker -3 ATK.  ||  [Hidden Stance B] When another ally or Commander is attacked -> Intercept hit at -45% damage.",
-      "passives": [],
-      "active_skills": [
-        "[Hidden Stance A] When this unit is attacked -> Reflect 75% dmg & weaken attacker -3 ATK.",
-        "[Hidden Stance B] When another ally or Commander is attacked -> Intercept hit at -45% damage."
+      "passives_text": "Phantom Step (Self): 25% Evasion chance to dodge enemy attacks.",
+      "active_skill": null,
+      "passives": [
+        "Phantom Step (Self): 25% Evasion chance to dodge enemy attacks."
       ],
-      "description": "[Hidden Stance A] When this unit is attacked -> Reflect 75% dmg & weaken attacker -3 ATK. | [Hidden Stance B] When another ally or Commander is attacked -> Intercept hit at -45% damage.",
+      "active_skills": [],
+      "description": "Passives: Phantom Step (Self): 25% Evasion chance to dodge enemy attacks.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 16,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 12, \"v1\": 75, \"v2\": 3}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 12, \"v1\": 75, \"v2\": 3}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"evasion\", \"v1\": 25}], \"actives\": []}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -34604,11 +34603,11 @@
       "def": 38,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Thorn Carapace (Self -> Attacker): Reflects 9 damage back to any attacker. | Pack Call (Allied Board): On summon, summons 1x [Earth Ghosts Assassin #1017] (#1017, 8 ATK / 11 DEF) in empty allied slots.",
+      "passives_text": "Thorn Carapace (Self -> Attacker): Reflects 9 damage back to any attacker. | Pack Call (Allied Board): On summon, summons 1x [Earth Undead Assassin #1017] (#1017, 8 ATK / 11 DEF) in empty allied slots.",
       "active_skill": "None",
       "passives": [
         "Thorn Carapace (Self -> Attacker): Reflects 9 damage back to any attacker.",
-        "Pack Call (Allied Board): On summon, summons 1x [Earth Ghosts Assassin #1017] (#1017, 8 ATK / 11 DEF) in empty allied slots."
+        "Pack Call (Allied Board): On summon, summons 1x [Earth Undead Assassin #1017] (#1017, 8 ATK / 11 DEF) in empty allied slots."
       ],
       "active_skills": [],
       "description": "Passives: Thorn Carapace (Self -> Attacker): Reflects 9 damage back to any attacker. | Pack Call (Allied Board): On summon, summons 1x [Earth Undead Assassin #1017] (#1017, 8 ATK / 11 DEF) in empty allied slots.",
@@ -34678,10 +34677,10 @@
       "def": 42,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Last Breath Brood (Allied Board): On death, summons 1x [Earth Ghosts Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty slots.",
+      "passives_text": "Last Breath Brood (Allied Board): On death, summons 1x [Earth Undead Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty slots.",
       "active_skill": "None",
       "passives": [
-        "Last Breath Brood (Allied Board): On death, summons 1x [Earth Ghosts Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty slots."
+        "Last Breath Brood (Allied Board): On death, summons 1x [Earth Undead Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty slots."
       ],
       "active_skills": [],
       "description": "Passives: Last Breath Brood (Allied Board): On death, summons 1x [Earth Undead Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty slots.",
@@ -35749,10 +35748,10 @@
       "def": 36,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Pack Call (Allied Board): On summon, summons 1x [Earth Ghosts Assassin #1017] (#1017, 8 ATK / 11 DEF) in empty allied slots.",
+      "passives_text": "Pack Call (Allied Board): On summon, summons 1x [Earth Undead Assassin #1017] (#1017, 8 ATK / 11 DEF) in empty allied slots.",
       "active_skill": "None",
       "passives": [
-        "Pack Call (Allied Board): On summon, summons 1x [Earth Ghosts Assassin #1017] (#1017, 8 ATK / 11 DEF) in empty allied slots."
+        "Pack Call (Allied Board): On summon, summons 1x [Earth Undead Assassin #1017] (#1017, 8 ATK / 11 DEF) in empty allied slots."
       ],
       "active_skills": [],
       "description": "Passives: Pack Call (Allied Board): On summon, summons 1x [Earth Undead Assassin #1017] (#1017, 8 ATK / 11 DEF) in empty allied slots.",
@@ -35784,10 +35783,10 @@
       "def": 22,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Pack Call (Allied Board): On summon, summons 1x [Earth Ghosts Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty allied slots.",
+      "passives_text": "Pack Call (Allied Board): On summon, summons 1x [Earth Undead Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty allied slots.",
       "active_skill": "None",
       "passives": [
-        "Pack Call (Allied Board): On summon, summons 1x [Earth Ghosts Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty allied slots."
+        "Pack Call (Allied Board): On summon, summons 1x [Earth Undead Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty allied slots."
       ],
       "active_skills": [],
       "description": "Passives: Pack Call (Allied Board): On summon, summons 1x [Earth Undead Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty allied slots.",
@@ -36845,10 +36844,10 @@
       "def": 36,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Pack Call (Allied Board): On summon, summons 1x [Earth Ghosts Assassin #1017] (#1017, 8 ATK / 11 DEF) in empty allied slots. | Tribal Resonance: Whenever a same-Tribe ally uses an Active Ability, deals 5 damage to the Enemy Commander.",
+      "passives_text": "Pack Call (Allied Board): On summon, summons 1x [Earth Undead Assassin #1017] (#1017, 8 ATK / 11 DEF) in empty allied slots. | Tribal Resonance: Whenever a same-Tribe ally uses an Active Ability, deals 5 damage to the Enemy Commander.",
       "active_skill": "[1 Mana] Tactical Switch (Single Ally): Swap battlefield lanes with another allied monster and grant both +3 DEF.",
       "passives": [
-        "Pack Call (Allied Board): On summon, summons 1x [Earth Ghosts Assassin #1017] (#1017, 8 ATK / 11 DEF) in empty allied slots.",
+        "Pack Call (Allied Board): On summon, summons 1x [Earth Undead Assassin #1017] (#1017, 8 ATK / 11 DEF) in empty allied slots.",
         "Tribal Resonance: Whenever a same-Tribe ally uses an Active Ability, deals 5 damage to the Enemy Commander."
       ],
       "active_skills": [
@@ -36961,12 +36960,12 @@
       "is_barrier": false,
       "is_all_attack": false,
       "passives_text": "Tribal Volley: Whenever you summon an ally of the same Tribe, deals 7 damage to the opposing enemy monster.",
-      "active_skill": "[2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Earth Ghosts Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty slots. | [1 Mana] Warrior Call (Your Deck): Search 1 monster (Cost <= 5) and summon directly to board with +5/+5.",
+      "active_skill": "[2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Earth Undead Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty slots. | [1 Mana] Warrior Call (Your Deck): Search 1 monster (Cost <= 5) and summon directly to board with +5/+5.",
       "passives": [
         "Tribal Volley: Whenever you summon an ally of the same Tribe, deals 7 damage to the opposing enemy monster."
       ],
       "active_skills": [
-        "[2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Earth Ghosts Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty slots.",
+        "[2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Earth Undead Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty slots.",
         "[1 Mana] Warrior Call (Your Deck): Search 1 monster (Cost <= 5) and summon directly to board with +5/+5."
       ],
       "description": "Passives: Tribal Volley: Whenever you summon an ally of the same Tribe, deals 7 damage to the opposing enemy monster. Actives: [2 Mana] Summon Reinforcements (Allied Board): Summon 1x [Earth Undead Assassin #1018] (#1018, 10 ATK / 16 DEF) in empty slots. | [1 Mana] Warrior Call (Your Deck): Search 1 monster (Cost <= 5) and summon directly to board with +5/+5.",
@@ -42153,17 +42152,18 @@
       "def": 22,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Arcane Amplifier (All Your Spells): Boosts all your Spells by +3 bonus Spell Damage while on board.",
-      "active_skill": "None",
-      "passives": [
-        "Arcane Amplifier (All Your Spells): Boosts all your Spells by +3 bonus Spell Damage while on board."
+      "passives_text": null,
+      "active_skill": "[Hidden Stance A] When this unit is attacked -> Reflect 75% dmg & weaken attacker -3 ATK.  ||  [Hidden Stance B] When another ally or Commander is attacked -> Intercept hit at -45% damage.",
+      "passives": [],
+      "active_skills": [
+        "[Hidden Stance A] When this unit is attacked -> Reflect 75% dmg & weaken attacker -3 ATK.",
+        "[Hidden Stance B] When another ally or Commander is attacked -> Intercept hit at -45% damage."
       ],
-      "active_skills": [],
-      "description": "Passives: Arcane Amplifier (All Your Spells): Boosts all your Spells by +3 bonus Spell Damage while on board.",
+      "description": "[Hidden Stance A] When this unit is attacked -> Reflect 75% dmg & weaken attacker -3 ATK. | [Hidden Stance B] When another ally or Commander is attacked -> Intercept hit at -45% damage.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 16,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"spell_power_aura\", \"v1\": 3}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 12, \"v1\": 75, \"v2\": 3}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 12, \"v1\": 75, \"v2\": 3}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -52787,7 +52787,7 @@
       "evo_target_s2": 1,
       "evo_target_s3": 1,
       "evo_desc": "Evolve (S2: 1 | S3: +1): Spend 10+ Mana in a single turn while alive.",
-      "evo_stages_json": "{\"stages\": [{\"stage\": 2, \"name\": \"Tempest-Spellblade Elf\", \"atk\": 21, \"def\": 23, \"passives\": [{\"kind\": \"spell_ping\", \"v1\": 7}, {\"kind\": \"unspent_mana_forge\", \"v1\": 2, \"v2\": 2}], \"actives\": [{\"cost\": 1, \"kind\": \"mana_spent_lance\", \"v1\": 6}]}, {\"stage\": 3, \"name\": \"Aether-Crown Wind Empress\", \"atk\": 28, \"def\": 32, \"passives\": [{\"kind\": \"stealth\", \"v1\": 0, \"v2\": 0}, {\"kind\": \"spell_ping\", \"v1\": 10}], \"actives\": [{\"cost\": 1, \"kind\": \"mana_spent_lance\", \"v1\": 10}, {\"cost\": 2, \"kind\": \"solar_arena_burst\", \"v1\": 12}]}]}",
+      "evo_stages_json": "{\"stages\": [{\"stage\": 2, \"name\": \"Tempest-Spellblade Hybrid\", \"atk\": 21, \"def\": 23, \"passives\": [{\"kind\": \"spell_ping\", \"v1\": 7}, {\"kind\": \"unspent_mana_forge\", \"v1\": 2, \"v2\": 2}], \"actives\": [{\"cost\": 1, \"kind\": \"mana_spent_lance\", \"v1\": 6}]}, {\"stage\": 3, \"name\": \"Aether-Crown Wind Empress\", \"atk\": 28, \"def\": 32, \"passives\": [{\"kind\": \"stealth\", \"v1\": 0, \"v2\": 0}, {\"kind\": \"spell_ping\", \"v1\": 10}], \"actives\": [{\"cost\": 1, \"kind\": \"mana_spent_lance\", \"v1\": 10}, {\"cost\": 2, \"kind\": \"solar_arena_burst\", \"v1\": 12}]}]}",
       "passives_text": "Spell Resonance (4): Deals 4 damage whenever spells/skills are triggered. | Evasion (28%): Chance to dodge incoming combat strikes.",
       "active_skill": "None",
       "passives": [

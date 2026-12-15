@@ -126,8 +126,10 @@ namespace MonsterCardGame.UI
         [Header("Dedicated Side Covenant Slots")]
         public Button playerCovenantSlotButton;
         public Image playerCovenantCardArt;
+        public CovenantSlotVFXController playerCovenantVfx;
         public Button enemyCovenantSlotButton;
         public Image enemyCovenantCardArt;
+        public CovenantSlotVFXController enemyCovenantVfx;
         public GameObject combatLogPanelObj;
 
         private static readonly string[] AllTestElements = {
@@ -1697,7 +1699,9 @@ namespace MonsterCardGame.UI
                 enemySpiritController);
 
             UpdateDedicatedCovenantSlot(gm.humanPlayer != null ? gm.humanPlayer.activeCovenant : null, gm.humanPlayer != null && gm.humanPlayer.covenantMutedTurns > 0, playerCovenantCardArt);
+            playerCovenantVfx?.SyncCovenant(gm.humanPlayer != null ? gm.humanPlayer.activeCovenant : null, gm.humanPlayer != null && gm.humanPlayer.covenantMutedTurns > 0);
             UpdateDedicatedCovenantSlot(gm.aiPlayer != null ? gm.aiPlayer.activeCovenant : null, gm.aiPlayer != null && gm.aiPlayer.covenantMutedTurns > 0, enemyCovenantCardArt);
+            enemyCovenantVfx?.SyncCovenant(gm.aiPlayer != null ? gm.aiPlayer.activeCovenant : null, gm.aiPlayer != null && gm.aiPlayer.covenantMutedTurns > 0);
         }
 
         public static void ApplyCovenantFrameWithArt(Image hostImg, Sprite artSprite, Color tint, bool preserveAspect = false)
@@ -2908,15 +2912,11 @@ namespace MonsterCardGame.UI
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(138, 182));
             cardObj.GetComponent<Image>().raycastTarget = false;
 
+            // Zero procedural card outlines across ALL card types (Monsters, Spells, Leaders, Covenants, Environments)
             var outline = cardObj.AddComponent<Outline>();
-            outline.effectColor = (card.cardType == CardType.Spell)
-                ? new Color(0.45f, 0.36f, 0.62f, 0.90f)
-                : (card.cardType == CardType.Leader ? new Color(0.48f, 0.62f, 0.78f, 0.92f) : elemColor);
-            outline.effectDistance = new Vector2(2, 2);
-            if (card.cardType == CardType.Monster || card.cardType == CardType.Leader)
-            {
-                outline.enabled = false;
-            }
+            outline.effectColor = Color.clear;
+            outline.effectDistance = Vector2.zero;
+            outline.enabled = false;
 
             Sprite customArt = MonsterArtLoader.GetCardSprite(card);
 

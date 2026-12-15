@@ -25846,25 +25846,15 @@
       "atk": 16,
       "def": 20,
       "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "p_cnt": 1,
+      "a_cnt": 0,
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 12,
-          "v1": 75,
-          "v2": 3
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 12,
-          "v1": 75,
-          "v2": 3
+          "kind": "evasion",
+          "v1": 25
         }
-      ]
+      ],
+      "actives": []
     },
     {
       "id": 778,
@@ -40334,15 +40324,25 @@
       "atk": 16,
       "def": 22,
       "is_barrier": false,
-      "p_cnt": 1,
-      "a_cnt": 0,
-      "passives": [
+      "p_cnt": 0,
+      "a_cnt": 2,
+      "passives": [],
+      "actives": [
         {
-          "kind": "spell_power_aura",
-          "v1": 3
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 12,
+          "v1": 75,
+          "v2": 3
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 12,
+          "v1": 75,
+          "v2": 3
         }
-      ],
-      "actives": []
+      ]
     },
     {
       "id": 1211,

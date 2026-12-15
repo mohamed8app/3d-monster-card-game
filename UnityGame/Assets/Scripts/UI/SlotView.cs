@@ -733,31 +733,8 @@ namespace MonsterCardGame.UI
 
         private void RefreshTokenOutline()
         {
-            if (tokenOutline == null) return;
-            if (isTargetedForAbility)
-            {
-                tokenOutline.enabled = true;
-                tokenOutline.effectColor = isEnemyAbilityTarget
-                    ? new Color(1f, 0.25f, 0.30f, 1f)
-                    : new Color(0.25f, 1f, 0.55f, 1f);
-                tokenOutline.effectDistance = new Vector2(3f, 3f);
-            }
-            else if (isFlashingSkillCast)
-            {
-                tokenOutline.enabled = true;
-                tokenOutline.effectColor = flashingSkillCastColor;
-                tokenOutline.effectDistance = new Vector2(3f, 3f);
-            }
-            else if (isSelectedOnBoard)
-            {
-                tokenOutline.enabled = true;
-                tokenOutline.effectColor = new Color(0.32f, 0.92f, 1f, 0.98f);
-                tokenOutline.effectDistance = new Vector2(2f, 2f);
-            }
-            else
-            {
-                tokenOutline.enabled = false;
-            }
+            // Zero procedural rectangular outlines on battlefield cards
+            if (tokenOutline != null) tokenOutline.enabled = false;
         }
 
         public void OnPointerClick(PointerEventData eventData)
