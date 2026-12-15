@@ -1956,7 +1956,7 @@ namespace MonsterCardGame.Core
                         for (int gi = owner.graveyard.Count - 1; gi >= 0; gi--)
                         {
                             var g = owner.graveyard[gi];
-                            if (g != null && g.cardType == CardType.Monster && (g.tribe == "Ghosts" || g.element == "Dark"))
+                            if (g != null && g.cardType == CardType.Monster && (g.tribe == "Undead" || g.element == "Dark"))
                             {
                                 owner.graveyard.RemoveAt(gi);
                                 var rev = new MonsterInstance(g, GameManager.Instance != null ? GameManager.Instance.currentTurn : 1);
@@ -4029,7 +4029,7 @@ namespace MonsterCardGame.Core
                     if (isDecoy || (spellCard != null && spellCard.id == 450))
                     {
                         tokName = "Shadow Decoy";
-                        tokTribe = "Ghosts";
+                        tokTribe = "Undead";
                         tokArt = "Tokens/token_shadow_decoy";
                     }
                     else if (spellCard != null && spellCard.id == 199)
@@ -6257,7 +6257,7 @@ namespace MonsterCardGame.Core
                                 }
                                 var emp = FindEmptySlotRespectingCap(defender);
                                 if (emp != null)
-                                    SpawnRealCatalogMonster(defender, attacker, 0, false, v1, v1 * 2, "Vengeful Spirit", "Ghosts", true, emp);
+                                    SpawnRealCatalogMonster(defender, attacker, 0, false, v1, v1 * 2, "Vengeful Spirit", "Undead", true, emp);
                                 revealText = $"👻 RETURNED ALLY + SPIRIT!";
                             }
                             else if (mode == 2 && eventKind == "enemy_died")

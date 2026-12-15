@@ -4498,7 +4498,7 @@ namespace MonsterCardGame.Core
                         if (t != null && t.IsOccupied)
                         {
                             string tr = (t.currentMonster.data != null) ? t.currentMonster.data.tribe : "";
-                            bool isEvil = string.Equals(tr, "Demons", StringComparison.OrdinalIgnoreCase) || string.Equals(tr, "Ghosts", StringComparison.OrdinalIgnoreCase);
+                            bool isEvil = string.Equals(tr, "Demons", StringComparison.OrdinalIgnoreCase) || string.Equals(tr, "Undead", StringComparison.OrdinalIgnoreCase);
                             int dmg = (isEvil ? 32 : 18) + valBonus;
                             DealSpellToMonster(t, dmg, target, caster, false, true);
                         }

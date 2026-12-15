@@ -23,14 +23,14 @@ namespace MonsterCardGame.Core
             string tribe = (spirit.tribe ?? "").Trim().ToLowerInvariant();
             return tribe switch
             {
-                "ghosts" => 451,
+                "undead" => 451,
                 "demons" => 453,
                 "celestials" => 455,
                 "mages" => 457,
                 "warriors" => 459,
                 "beasts" => 461,
-                "elves" => 463,
-                "dwarves" => 465,
+                "hybrids" => 463,
+                "abyssals" => 465,
                 "giants" => 467,
                 "insects" => 469,
                 _ => 0
@@ -210,11 +210,11 @@ namespace MonsterCardGame.Core
 
             switch (sid)
             {
-                case 451: // Archlich Valkor (Ghosts): Drain 16 HP & weaken 1 non-Ghost enemy
+                case 451: // Archlich Valkor (Undead): Drain 16 HP & weaken 1 non-Undead enemy
                 {
                     HitEnemyLeader(opponent, 16, "💀 DRAIN", spiritCol);
                     HealFriendlyLeader(owner, opponent, 16);
-                    var rival = FilterRivalTribeSlots(enemies, "Ghosts");
+                    var rival = FilterRivalTribeSlots(enemies, "Undead");
                     ApplyToRandomEnemies(rival, 1, (es) =>
                     {
                         es.currentMonster.weakenedTurns = Mathf.Max(es.currentMonster.weakenedTurns, 2);
@@ -223,11 +223,11 @@ namespace MonsterCardGame.Core
                     break;
                 }
 
-                case 452: // Lady Morghana (Ghosts): Drain 8 HP & weaken up to 2 enemy non-Ghosts
+                case 452: // Lady Morghana (Undead): Drain 8 HP & weaken up to 2 enemy non-Undeads
                 {
                     HitEnemyLeader(opponent, 8, "👻 DRAIN", spiritCol);
                     HealFriendlyLeader(owner, opponent, 8);
-                    var rival = FilterRivalTribeSlots(enemies, "Ghosts");
+                    var rival = FilterRivalTribeSlots(enemies, "Undead");
                     ApplyToRandomEnemies(rival, 2, (es) =>
                     {
                         es.currentMonster.weakenedTurns = Mathf.Max(es.currentMonster.weakenedTurns, 2);
@@ -399,13 +399,13 @@ namespace MonsterCardGame.Core
                     break;
                 }
 
-                case 463: // Rootwarden Sylvandor (Elves): +1 Mana, Draw 1, +8 HP & Elves +7 DEF
+                case 463: // Rootwarden Sylvandor (Hybrids): +1 Mana, Draw 1, +8 HP & Hybrids +7 DEF
                 {
                     owner.currentMana += 1;
                     owner.DrawCard();
                     HealFriendlyLeader(owner, opponent, 8);
                     SpawnLeaderFloating(ownerHuman, "🌿 +1 MANA • +8 HP", spiritCol);
-                    foreach (var al in FilterTribeSlots(allies, "Elves"))
+                    foreach (var al in FilterTribeSlots(allies, "Hybrids"))
                     {
                         al.currentMonster.AddBonusDef(7);
                         SpawnSlotFloating(ownerHuman, al.slotIndex, "🌿 +7 DEF", spiritCol);
@@ -413,16 +413,16 @@ namespace MonsterCardGame.Core
                     break;
                 }
 
-                case 464: // Moonbow Elara (Elves): +12 HP & 12 lunar dmg to 2 enemy non-Elves (8 to Elves), else 10 leader
+                case 464: // Moonbow Elara (Hybrids): +12 HP & 12 lunar dmg to 2 enemy non-Hybrids (8 to Hybrids), else 10 leader
                 {
                     HealFriendlyLeader(owner, opponent, 12);
-                    var targets = FilterRivalTribeSlots(enemies, "Elves");
+                    var targets = FilterRivalTribeSlots(enemies, "Hybrids");
                     if (targets.Count == 0) targets = enemies;
                     if (targets.Count > 0 && CombatSystem.Instance != null)
                     {
                         ApplyToRandomEnemies(targets, 2, (es) =>
                         {
-                            int dmg = IsRivalTribe(es.currentMonster, "Elves") ? 12 : 8;
+                            int dmg = IsRivalTribe(es.currentMonster, "Hybrids") ? 12 : 8;
                             CombatSystem.Instance.DealSpellOrSkillDamage(es.slotIndex, es.currentMonster, dmg, null, opponent, owner, false, true);
                         });
                     }
@@ -433,10 +433,10 @@ namespace MonsterCardGame.Core
                     break;
                 }
 
-                case 465: // Forgeking Thorin (Dwarves): +14 Shield, 12 fire dmg to 2 non-Dwarves & Dwarves +8 DEF
+                case 465: // Forgeking Thorin (Abyssals): +14 Shield, 12 fire dmg to 2 non-Abyssals & Abyssals +8 DEF
                 {
                     GrantLeaderShield(owner, 14);
-                    var rivals = FilterRivalTribeSlots(enemies, "Dwarves");
+                    var rivals = FilterRivalTribeSlots(enemies, "Abyssals");
                     if (rivals.Count == 0) rivals = enemies;
                     if (rivals.Count > 0 && CombatSystem.Instance != null)
                     {
@@ -445,7 +445,7 @@ namespace MonsterCardGame.Core
                             CombatSystem.Instance.DealSpellOrSkillDamage(es.slotIndex, es.currentMonster, 12, null, opponent, owner, false, true);
                         });
                     }
-                    foreach (var al in FilterTribeSlots(allies, "Dwarves"))
+                    foreach (var al in FilterTribeSlots(allies, "Abyssals"))
                     {
                         al.currentMonster.AddBonusDef(8);
                         SpawnSlotFloating(ownerHuman, al.slotIndex, "⚒️ +8 DEF", spiritCol);
@@ -453,10 +453,10 @@ namespace MonsterCardGame.Core
                     break;
                 }
 
-                case 466: // Runesmith Brunda (Dwarves): +14 Shield, 9 dmg to 2 non-Dwarves, Dwarves +8 DEF & cleanse
+                case 466: // Runesmith Brunda (Abyssals): +14 Shield, 9 dmg to 2 non-Abyssals, Dwarves +8 DEF & cleanse
                 {
                     GrantLeaderShield(owner, 14);
-                    var rivals = FilterRivalTribeSlots(enemies, "Dwarves");
+                    var rivals = FilterRivalTribeSlots(enemies, "Abyssals");
                     if (rivals.Count == 0) rivals = enemies;
                     if (rivals.Count > 0 && CombatSystem.Instance != null)
                     {
@@ -465,7 +465,7 @@ namespace MonsterCardGame.Core
                             CombatSystem.Instance.DealSpellOrSkillDamage(es.slotIndex, es.currentMonster, 9, null, opponent, owner, false, true);
                         });
                     }
-                    foreach (var al in FilterTribeSlots(allies, "Dwarves"))
+                    foreach (var al in FilterTribeSlots(allies, "Abyssals"))
                     {
                         var am = al.currentMonster;
                         am.frozenTurns = 0;
@@ -576,7 +576,7 @@ namespace MonsterCardGame.Core
                     }
                     break;
                 case 465: // Thorin: strictly summoning a Dwarf grants +4 Leader Shield
-                    if (IsTribe(m, "Dwarves"))
+                    if (IsTribe(m, "Abyssals"))
                     {
                         GrantLeaderShield(owner, 4);
                     }
@@ -634,7 +634,7 @@ namespace MonsterCardGame.Core
             {
                 case 452: // Morghana: +7 HP each turn & chill 1 rival enemy
                     HealFriendlyLeader(activePlayer, otherPlayer, 7);
-                    ApplyToRandomEnemies(FilterRivalTribeSlots(GetOccupiedSlots(otherPlayer), "Ghosts"), 1, (es) =>
+                    ApplyToRandomEnemies(FilterRivalTribeSlots(GetOccupiedSlots(otherPlayer), "Undead"), 1, (es) =>
                     {
                         es.currentMonster.weakenedTurns = Mathf.Max(es.currentMonster.weakenedTurns, 1);
                         SpawnSlotFloating(!activeHuman, es.slotIndex, "👻 DREAD 1T", spiritCol);
@@ -651,7 +651,7 @@ namespace MonsterCardGame.Core
                     break;
                 case 463: // Sylvandor: strictly allied Elves heal +4 DEF & Leader restores +4 HP
                     HealFriendlyLeader(activePlayer, otherPlayer, 4);
-                    foreach (var al in FilterTribeSlots(GetOccupiedSlots(activePlayer), "Elves"))
+                    foreach (var al in FilterTribeSlots(GetOccupiedSlots(activePlayer), "Hybrids"))
                     {
                         al.currentMonster.HealDefense(4);
                         SpawnSlotFloating(activeHuman, al.slotIndex, "🌿 +4 DEF", spiritCol);
@@ -675,7 +675,7 @@ namespace MonsterCardGame.Core
 
             switch (sid)
             {
-                case 451: return IsTribe(m, "Ghosts") ? 6 : 0;
+                case 451: return IsTribe(m, "Undead") ? 6 : 0;
                 case 453: return IsTribe(m, "Demons") ? 4 : 0;
                 case 454: return IsTribe(m, "Demons") ? 4 : 0;
                 case 455: return IsTribe(m, "Celestials") ? 5 : 0;
@@ -685,10 +685,10 @@ namespace MonsterCardGame.Core
                 case 460: return IsTribe(m, "Warriors") ? 3 : 0;
                 case 461: return IsTribe(m, "Beasts") ? 5 : 0;
                 case 462: return IsTribe(m, "Beasts") ? 3 : 0;
-                case 463: return IsTribe(m, "Elves") ? 2 : 0;
-                case 464: return IsTribe(m, "Elves") ? 5 : 0;
-                case 465: return IsTribe(m, "Dwarves") ? 6 : 0;
-                case 466: return IsTribe(m, "Dwarves") ? 5 : 0;
+                case 463: return IsTribe(m, "Hybrids") ? 2 : 0;
+                case 464: return IsTribe(m, "Hybrids") ? 5 : 0;
+                case 465: return IsTribe(m, "Abyssals") ? 6 : 0;
+                case 466: return IsTribe(m, "Abyssals") ? 5 : 0;
                 case 467: return IsTribe(m, "Giants") ? 6 : 0;
                 case 468: return IsTribe(m, "Giants") ? 4 : 0;
                 case 469: return IsTribe(m, "Insects") ? 4 : 0;
@@ -708,9 +708,9 @@ namespace MonsterCardGame.Core
             int sid = ResolveSpiritEffectId(opponent.activeLeader);
             return sid switch
             {
-                452 => IsRivalTribe(attackerM, "Ghosts") ? 3 : 0,
+                452 => IsRivalTribe(attackerM, "Undead") ? 3 : 0,
                 456 => IsRivalTribe(attackerM, "Celestials") ? 2 : 0,
-                463 => IsRivalTribe(attackerM, "Elves") ? 2 : 0,
+                463 => IsRivalTribe(attackerM, "Hybrids") ? 2 : 0,
                 468 => IsRivalTribe(attackerM, "Giants") ? 2 : 0,
                 _ => 0
             };
@@ -735,9 +735,9 @@ namespace MonsterCardGame.Core
             int sid = ResolveSpiritEffectId(defenderOwner.activeLeader);
             return sid switch
             {
-                452 => IsTribe(defenderM, "Ghosts") ? 0.22f : 0f,
+                452 => IsTribe(defenderM, "Undead") ? 0.22f : 0f,
                 458 => IsTribe(defenderM, "Mages") ? 0.20f : 0f,
-                464 => IsTribe(defenderM, "Elves") ? 0.25f : 0f,
+                464 => IsTribe(defenderM, "Hybrids") ? 0.25f : 0f,
                 _ => 0f
             };
         }
@@ -752,7 +752,7 @@ namespace MonsterCardGame.Core
             {
                 455 => IsTribe(defenderM, "Celestials") ? 4 : 0,
                 460 => IsTribe(defenderM, "Warriors") ? 4 : 0,
-                465 => IsTribe(defenderM, "Dwarves") ? 4 : 0,
+                465 => IsTribe(defenderM, "Abyssals") ? 4 : 0,
                 _ => 0
             };
         }
@@ -772,7 +772,7 @@ namespace MonsterCardGame.Core
             {
                 atkPower = Mathf.RoundToInt(atkPower * 1.50f);
             }
-            else if (sid == 466 && IsTribe(attackerM, "Dwarves") && defenderM != null && defenderM.currentDef < defenderM.baseDef)
+            else if (sid == 466 && IsTribe(attackerM, "Abyssals") && defenderM != null && defenderM.currentDef < defenderM.baseDef)
             {
                 atkPower += 5;
             }
@@ -823,7 +823,7 @@ namespace MonsterCardGame.Core
                 {
                     attackerM.TakeDamage(5);
                 }
-                else if (defSid == 466 && IsTribe(defenderM, "Dwarves"))
+                else if (defSid == 466 && IsTribe(defenderM, "Abyssals"))
                 {
                     attackerM.TakeDamage(7);
                 }
@@ -880,7 +880,7 @@ namespace MonsterCardGame.Core
 
             Color col = MonsterArtLoader.GetSpiritCategoryColor(possessor.activeLeader, IsOwnerHuman(possessor));
             HitEnemyLeader(enemy, 7, "💀 SOUL HARVEST", col);
-            var weakestGhost = FindWeakestAlly(FilterTribeSlots(GetOccupiedSlots(possessor), "Ghosts"));
+            var weakestGhost = FindWeakestAlly(FilterTribeSlots(GetOccupiedSlots(possessor), "Undead"));
             if (weakestGhost != null)
             {
                 weakestGhost.currentMonster.HealDefense(5);

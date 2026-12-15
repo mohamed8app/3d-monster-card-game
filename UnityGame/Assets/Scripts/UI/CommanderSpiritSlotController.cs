@@ -119,7 +119,7 @@ namespace MonsterCardGame.UI
                 {
                     string catIcon = MonsterArtLoader.GetTribeEmoji(spirit.tribe);
                     string tribeDisplay = MonsterArtLoader.GetTribeDisplayName(spirit.tribe);
-                    categoryPillText.text = $"{catIcon} {tribeDisplay.ToUpper()} CLAN".Trim();
+                    categoryPillText.text = $"{catIcon} {tribeDisplay.ToUpper()} FACTION".Trim();
                     categoryPillText.color = Color.Lerp(primaryColor, Color.white, 0.35f);
                 }
                 else

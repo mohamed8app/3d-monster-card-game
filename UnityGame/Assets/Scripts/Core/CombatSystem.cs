@@ -599,7 +599,7 @@ namespace MonsterCardGame.Core
                         {
                             foreach (var s in player.slots)
                             {
-                                if (s != null && s.IsOccupied && s.currentMonster.IsAlive && s.currentMonster.data.tribe == "Dwarves")
+                                if (s != null && s.IsOccupied && s.currentMonster.IsAlive && s.currentMonster.data.tribe == "Abyssals")
                                     s.currentMonster.HealDefense(3);
                             }
                         }
@@ -858,7 +858,7 @@ namespace MonsterCardGame.Core
                         for (int gi = owner.graveyard.Count - 1; gi >= 0; gi--)
                         {
                             var g = owner.graveyard[gi];
-                            if (g != null && g.cardType == CardType.Monster && (g.tribe == "Ghosts" || g.element == "Dark"))
+                            if (g != null && g.cardType == CardType.Monster && (g.tribe == "Undead" || g.element == "Dark"))
                             {
                                 pickIdx = gi;
                                 break;
@@ -1154,7 +1154,7 @@ namespace MonsterCardGame.Core
                     {
                         if (ElemImmunityMap.TryGetValue(srcElem, out string immKey) && targetM.HasPassiveSubstr(immKey) != null)
                             return 0;
-                        if (targetM.HasPassiveSubstr("Sacred Light Ward") != null && (srcM.data.tribe == "Ghosts" || srcElem == "Dark"))
+                        if (targetM.HasPassiveSubstr("Sacred Light Ward") != null && (srcM.data.tribe == "Undead" || srcElem == "Dark"))
                             return 0;
                     }
                     if (ElemResistMap.TryGetValue(srcElem, out string resKey) && targetM.HasPassiveSubstr(resKey) != null)
@@ -4724,7 +4724,7 @@ namespace MonsterCardGame.Core
                         int cloneId = src.data != null ? src.data.id : 0;
                         var cloned = V2CardMechanicsEngine.SpawnRealCatalogMonster(player, opponent, cloneId, haste: true,
                             fallbackAtk: paC, fallbackDef: pdC,
-                            fallbackName: $"Phantom {src.DisplayName}", fallbackTribe: src.data?.tribe ?? "Ghosts",
+                            fallbackName: $"Phantom {src.DisplayName}", fallbackTribe: src.data?.tribe ?? "Undead",
                             overrideStats: true, forcedSlot: emp);
                         if (cloned != null && showVfx)
                             SpawnSlotStatusVfx(playerIsHuman, emp.slotIndex, $"👻 PHANTOM ({paC}/{pdC})!", new Color(0.76f, 0.52f, 1f));
@@ -5649,12 +5649,12 @@ namespace MonsterCardGame.Core
                 m.bubbleShield = true;
                 if (showVfx) SpawnSlotStatusVfx(playerIsHuman, slot, $"⚙️ REBOOT +5/+{18 + bonusEff}", new Color(0.75f, 0.85f, 0.95f));
             }
-            // --- GHOSTS / DARK ---
+            // --- UNDEAD / DARK ---
             else if (act.Contains("Graveyard Summoning"))
             {
-                var ghost = CreateTokenData(9999, "Dark", "Ghosts", "Attacker", 2, 2, 12, 14,
+                var ghost = CreateTokenData(9999, "Dark", "Undead", "Attacker", 2, 2, 12, 14,
                     "Ethereal Body: 35% chance to evade normal monster strikes",
-                    "Summoned Spectral Ghost (12 ATK, 14 DEF, Ethereal Body).");
+                    "Summoned Spectral Undead (12 ATK, 14 DEF, Ethereal Body).");
                 SpawnTokensOnFlanks(player, ghost, true);
             }
             else if (act.Contains("Soul Drain"))
@@ -5847,7 +5847,7 @@ namespace MonsterCardGame.Core
                 if (m.HasPassiveSubstr("Frostbite Claw") != null && (oppM.frozenTurns > 0 || oppM.weakenedTurns > 0)) atk += 3;
                 if (hasGlacialCmd && m.data.element == "Ice" && oppM.frozenTurns > 0) atk += 4;
                 if (m.HasPassiveSubstr("Boulder Bash") != null && (oppM.data.role == "Defender" || oppM.data.role == "Pure Shield")) atk += 3;
-                if (m.HasPassiveSubstr("Sunlit Fang") != null && (oppM.data.element == "Dark" || oppM.data.tribe == "Ghosts")) atk += 3;
+                if (m.HasPassiveSubstr("Sunlit Fang") != null && (oppM.data.element == "Dark" || oppM.data.tribe == "Undead")) atk += 3;
                 if (m.HasPassiveSubstr("Valkyrie Charge") != null && oppM.data.cost > m.data.cost) atk += 3;
             }
 
@@ -6233,7 +6233,7 @@ namespace MonsterCardGame.Core
                     }
                     if (enemyMonster.HasPassiveSubstr("Ethereal Body") != null &&
                         attackerMonster.data.element != "Light" && attackerMonster.data.element != "Arcane" &&
-                        attackerMonster.data.tribe != "Ghosts" && attackerMonster.HasPassiveSubstr("Phase Shift") == null &&
+                        attackerMonster.data.tribe != "Undead" && attackerMonster.HasPassiveSubstr("Phase Shift") == null &&
                         UnityEngine.Random.value < 0.35f)
                     {
                         MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();

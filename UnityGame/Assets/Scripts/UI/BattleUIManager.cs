@@ -137,14 +137,14 @@ namespace MonsterCardGame.UI
         private int currentTestEnvIndex = -1;
 
         private static readonly (string tribe, string auraDesc)[] SpiritTribePresets = {
-            ("Ghosts", "Spectral Veil: Allied Ghosts ONLY gain evasion & non-Ghost enemies suffer dread."),
+            ("Undead", "Spectral Veil: Allied Undead ONLY gain evasion & non-Undead enemies suffer dread."),
             ("Demons", "Abyssal Pact: Allied Demons ONLY surge with blazing fury & life leech."),
             ("Celestials", "Solar Sanctuary: Allied Celestials ONLY gain armor, healing & shield blessing."),
             ("Mages", "Astral Resonance: Allied Mages ONLY amplify attack, evasion & skill cost discount."),
             ("Warriors", "Vanguard Valor: Allied Warriors ONLY gain attack, armor & counter-bash."),
             ("Beasts", "Primal Hunt: Allied Beasts ONLY gain savage crits, ferocity & kill feast."),
-            ("Elves", "Sylvan Wind: Allied Elves ONLY gain agility, healing & root enemy clans."),
-            ("Dwarves", "Runeforge Bastion: Allied Dwarves ONLY fortify armor & molten rune thorns."),
+            ("Hybrids", "Primal Instinct: Allied Hybrids ONLY gain agility, healing & snare enemy factions."),
+            ("Abyssals", "Void Bastion: Allied Abyssals ONLY fortify armor & rift recoil thorns."),
             ("Giants", "Colossus Might: Allied Giants ONLY crush enemies & chill rival clans."),
             ("Insects", "Swarm Chitin: Allied Insects ONLY overwhelm rival clans with deadly poison.")
         };
@@ -1939,7 +1939,7 @@ namespace MonsterCardGame.UI
                 {
                     string catIcon = MonsterArtLoader.GetTribeEmoji(leader.tribe);
                     string tribeDisplay = MonsterArtLoader.GetTribeDisplayName(leader.tribe);
-                    tribeTxt.text = $"{catIcon} {tribeDisplay.ToUpper()} CLAN";
+                    tribeTxt.text = $"{catIcon} {tribeDisplay.ToUpper()} FACTION";
                 }
                 if (descTxt != null)
                 {

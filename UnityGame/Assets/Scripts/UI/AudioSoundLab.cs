@@ -65,12 +65,12 @@ namespace MonsterCardGame.UI
                 new SoundEntry { key = "hidden_stance_trigger", folder = "SFX/", triggerDesc = "Hidden Dual-Stance (A/B) trap revealing on clash" },
                 new SoundEntry { key = "env_activate",          folder = "SFX/", triggerDesc = "Environment card shifting the arena realm" },
             }),
-            ("5. CLAN COMMANDER SPIRITS (10 CLANS)", new SoundEntry[]
+            ("5. FACTION COMMANDER SPIRITS (10 FACTIONS)", new SoundEntry[]
             {
                 new SoundEntry { key = "leader_beasts",     folder = "SFX/Leaders/", triggerDesc = "Deploying a Beasts Clan Commander Spirit" },
-                new SoundEntry { key = "leader_ghosts",     folder = "SFX/Leaders/", triggerDesc = "Deploying a Ghosts Clan Commander Spirit" },
-                new SoundEntry { key = "leader_dwarves",    folder = "SFX/Leaders/", triggerDesc = "Deploying a Dwarves Clan Commander Spirit" },
-                new SoundEntry { key = "leader_elves",      folder = "SFX/Leaders/", triggerDesc = "Deploying an Elves Clan Commander Spirit" },
+                new SoundEntry { key = "leader_undead",     folder = "SFX/Leaders/", triggerDesc = "Deploying an Undead Faction Commander Spirit" },
+                new SoundEntry { key = "leader_abyssals",   folder = "SFX/Leaders/", triggerDesc = "Deploying an Abyssals Faction Commander Spirit" },
+                new SoundEntry { key = "leader_hybrids",    folder = "SFX/Leaders/", triggerDesc = "Deploying a Hybrids Faction Commander Spirit" },
                 new SoundEntry { key = "leader_warriors",   folder = "SFX/Leaders/", triggerDesc = "Deploying a Warriors Clan Commander Spirit" },
                 new SoundEntry { key = "leader_giants",     folder = "SFX/Leaders/", triggerDesc = "Deploying a Giants Clan Commander Spirit" },
                 new SoundEntry { key = "leader_insects",    folder = "SFX/Leaders/", triggerDesc = "Deploying an Insects Clan Commander Spirit" },

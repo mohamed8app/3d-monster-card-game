@@ -1464,7 +1464,7 @@ namespace MonsterCardGame.UI
                 ("Free", "FREE MODELS (10)", new Color(0.18f, 0.42f, 0.34f, 0.96f)),
                 ("Playstyle", "PLAYSTYLE (10)", new Color(0.44f, 0.24f, 0.52f, 0.96f)),
                 ("Environment", "ENVIRONMENT (10)", new Color(0.52f, 0.28f, 0.16f, 0.96f)),
-                ("Tribe", "TRIBE CLANS (10)", new Color(0.20f, 0.36f, 0.48f, 0.96f)),
+                ("Tribe", "FACTIONS (10)", new Color(0.20f, 0.36f, 0.48f, 0.96f)),
                 ("Anomaly", "GLITCH_41 (1)", new Color(0.58f, 0.14f, 0.22f, 0.96f)),
                 ("Blitz", "BLITZ_42 (1)", new Color(0.68f, 0.36f, 0.08f, 0.96f)),
             };
@@ -1837,7 +1837,7 @@ namespace MonsterCardGame.UI
                 if (MonsterArtLoader.GetCardFrameOverlaySprite(el) != null) elemFramesReady++;
             }
 
-            string[] tribes = { "Beasts", "Ghosts", "Dwarves", "Elves", "Warriors", "Giants", "Insects", "Mages", "Demons", "Celestials" };
+            string[] tribes = { "Beasts", "Undead", "Abyssals", "Hybrids", "Warriors", "Giants", "Insects", "Mages", "Demons", "Celestials" };
             int clanEmblemsReady = 0;
             foreach (var tr in tribes)
             {
@@ -2035,9 +2035,9 @@ namespace MonsterCardGame.UI
                 new Color(0.035f, 0.03f, 0.05f, 0.94f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 388f), new Vector2(1896f, 34f));
 
-            string[] tribeKeys = { "All", "Beasts", "Ghosts", "Dwarves", "Elves", "Warriors", "Giants", "Insects", "Mages", "Demons", "Celestials" };
+            string[] tribeKeys = { "All", "Beasts", "Undead", "Abyssals", "Hybrids", "Warriors", "Giants", "Insects", "Mages", "Demons", "Celestials" };
             string[] tribeLabels = {
-                "ALL CLANS", "BEASTS", "GHOSTS", "DWARVES", "ELVES",
+                "ALL FACTIONS", "BEASTS", "UNDEAD", "ABYSSALS", "HYBRIDS",
                 "WARRIORS", "GIANTS", "INSECTS", "MAGES", "DEMONS", "CELESTIALS"
             };
             for (int i = 0; i < tribeKeys.Length; i++)
@@ -2259,8 +2259,8 @@ namespace MonsterCardGame.UI
                 new Color(0.04f, 0.06f, 0.10f, 0.98f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 342f), new Vector2(1240f, 28f));
 
-            string[] tribeKeys = { "All", "Beasts", "Ghosts", "Dwarves", "Elves", "Warriors", "Giants", "Insects", "Mages", "Demons", "Celestials" };
-            string[] tribeLabels = { "ALL CLANS", "🐺 Beasts", "👻 Ghosts", "⛏️ Dwarves", "🏹 Elves", "⚔️ Warriors", "🗿 Giants", "🕷️ Insects", "🧙 Mages", "👹 Demons", "👼 Celestials" };
+            string[] tribeKeys = { "All", "Beasts", "Undead", "Abyssals", "Hybrids", "Warriors", "Giants", "Insects", "Mages", "Demons", "Celestials" };
+            string[] tribeLabels = { "ALL FACTIONS", "🐺 Beasts", "💀 Undead", "👁️ Abyssals", "🦁 Hybrids", "⚔️ Warriors", "🗿 Giants", "🕷️ Insects", "🧙 Mages", "👹 Demons", "👼 Celestials" };
             for (int i = 0; i < tribeKeys.Length; i++)
             {
                 float x = -555f + i * 111f;

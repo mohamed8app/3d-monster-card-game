@@ -215,9 +215,9 @@ namespace MonsterCardGame.Data
             switch (tribe)
             {
                 case "Beasts": return MonsterTribe.Beasts;
-                case "Ghosts": return MonsterTribe.Ghosts;
-                case "Dwarves": return MonsterTribe.Dwarves;
-                case "Elves": return MonsterTribe.Elves;
+                case "Undead": return MonsterTribe.Undead;
+                case "Abyssals": return MonsterTribe.Abyssals;
+                case "Hybrids": return MonsterTribe.Hybrids;
                 case "Warriors": return MonsterTribe.Warriors;
                 case "Giants": return MonsterTribe.Giants;
                 case "Insects": return MonsterTribe.Insects;

@@ -25,9 +25,9 @@ namespace MonsterCardGame.Data
     {
         None,
         Beasts,
-        Ghosts,
-        Dwarves,
-        Elves,
+        Undead,
+        Abyssals,
+        Hybrids,
         Warriors,
         Giants,
         Insects,

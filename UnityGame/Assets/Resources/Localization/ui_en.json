@@ -263,7 +263,7 @@
     },
     {
       "k": "ALL_CLANS",
-      "v": "ALL CLANS"
+      "v": "ALL FACTIONS"
     },
     {
       "k": "ALL_TIERS",
@@ -346,16 +346,16 @@
       "v": "BEASTS"
     },
     {
-      "k": "Ghosts",
-      "v": "GHOSTS"
+      "k": "Undead",
+      "v": "UNDEAD"
     },
     {
-      "k": "Dwarves",
-      "v": "DWARVES"
+      "k": "Abyssals",
+      "v": "ABYSSALS"
     },
     {
-      "k": "Elves",
-      "v": "ELVES"
+      "k": "Hybrids",
+      "v": "HYBRIDS"
     },
     {
       "k": "Warriors",

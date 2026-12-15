@@ -111,7 +111,7 @@ namespace MonsterCardGame.Utils
                 case 18: case 19: return "leader_demons_lord";
                 case 20: case 21: case 22: return "leader_demons_baroness";
 
-                // Ghosts (23..28)
+                // Undead (23..28)
                 case 23: case 25: case 28: return "leader_ghosts_queen";
                 case 24: case 26: case 27: return "leader_ghosts_archlich";
 
@@ -123,7 +123,7 @@ namespace MonsterCardGame.Utils
                 case 35: case 36: case 37: case 39: case 40: return "leader_warriors_marshal";
                 case 38: return "leader_warriors_maiden";
 
-                // Dwarves (41..46)
+                // Abyssals (41..46)
                 case 41: case 42: case 44: case 45: case 46: return "leader_dwarves_forgeking";
                 case 43: return "leader_dwarves_runesmith";
 
@@ -131,7 +131,7 @@ namespace MonsterCardGame.Utils
                 case 47: case 48: case 50: case 51: case 52: return "leader_giants_titan";
                 case 49: return "leader_giants_matriarch";
 
-                // Elves (53..58)
+                // Hybrids (53..58)
                 case 53: case 58: return "leader_elves_elder";
                 case 54: case 55: case 56: case 57: return "leader_elves_archer";
 
@@ -150,12 +150,12 @@ namespace MonsterCardGame.Utils
             {
                 "celestials" or "celestial" => "leader_celestials_seraph",
                 "demons" or "demon" => "leader_demons_lord",
-                "ghosts" or "ghost" => "leader_ghosts_archlich",
+                "undead" => "leader_ghosts_archlich",
                 "mages" or "mage" => "leader_mages_archmagus",
                 "warriors" or "warrior" => "leader_warriors_marshal",
-                "dwarves" or "dwarf" => "leader_dwarves_forgeking",
+                "abyssals" or "abyssal" => "leader_dwarves_forgeking",
                 "giants" or "giant" => "leader_giants_titan",
-                "elves" or "elf" => "leader_elves_archer",
+                "hybrids" or "hybrid" => "leader_elves_archer",
                 "beasts" or "beast" => "leader_beasts_fenrir",
                 "insects" or "insect" => "leader_insects_emperor",
                 _ => null
@@ -954,8 +954,7 @@ namespace MonsterCardGame.Utils
             string tribe = (spirit.tribe ?? "").Trim().ToLowerInvariant();
             switch (tribe)
             {
-                case "ghosts":
-                case "ghost":
+                case "undead":
                     return new Color(0.28f, 0.92f, 1.00f); // Spectral Ectoplasm Cyan
                 case "demons":
                 case "demon":
@@ -972,11 +971,11 @@ namespace MonsterCardGame.Utils
                 case "beasts":
                 case "beast":
                     return new Color(0.96f, 0.64f, 0.18f); // Feral Savage Amber
-                case "elves":
-                case "elf":
+                case "hybrids":
+                case "hybrid":
                     return new Color(0.24f, 0.96f, 0.62f); // Sylvan Emerald Flame
-                case "dwarves":
-                case "dwarf":
+                case "abyssals":
+                case "abyssal":
                     return new Color(0.92f, 0.56f, 0.22f); // Molten Forge Copper
                 case "giants":
                 case "giant":
@@ -1003,14 +1002,14 @@ namespace MonsterCardGame.Utils
             string tribe = (spirit.tribe ?? "").Trim().ToLowerInvariant();
             return tribe switch
             {
-                "ghosts" or "ghost" => new Color(0.56f, 0.36f, 1.00f),
+                "undead" => new Color(0.56f, 0.36f, 1.00f),
                 "demons" or "demon" => new Color(1.00f, 0.52f, 0.12f),
                 "celestials" or "celestial" => new Color(1.00f, 0.68f, 0.22f),
                 "mages" or "mage" => new Color(0.36f, 0.72f, 1.00f),
                 "warriors" or "warrior" => new Color(1.00f, 0.20f, 0.16f),
                 "beasts" or "beast" => new Color(0.42f, 0.88f, 0.28f),
-                "elves" or "elf" => new Color(0.36f, 0.85f, 1.00f),
-                "dwarves" or "dwarf" => new Color(1.00f, 0.36f, 0.14f),
+                "hybrids" or "hybrid" => new Color(0.36f, 0.85f, 1.00f),
+                "abyssals" or "abyssal" => new Color(0.64f, 0.22f, 0.92f),
                 "giants" or "giant" => new Color(0.96f, 0.28f, 0.18f),
                 "insects" or "insect" => new Color(0.20f, 0.86f, 0.68f),
                 _ => Color.Lerp(GetSpiritCategoryColor(spirit, isPlayerFallback), new Color(1f, 0.55f, 0.25f), 0.22f)
@@ -1027,14 +1026,14 @@ namespace MonsterCardGame.Utils
             if (string.IsNullOrWhiteSpace(tribe)) return "Universal";
             return tribe.Trim().ToLowerInvariant() switch
             {
-                "ghosts" or "ghost" => "Ghosts",
+                "undead" => "Undead",
                 "demons" or "demon" => "Demons",
                 "celestials" or "celestial" => "Celestials",
                 "mages" or "mage" => "Mages",
                 "warriors" or "warrior" => "Warriors",
                 "beasts" or "beast" => "Beasts",
-                "elves" or "elf" => "Elves",
-                "dwarves" or "dwarf" => "Dwarves",
+                "hybrids" or "hybrid" => "Hybrids",
+                "abyssals" or "abyssal" => "Abyssals",
                 "giants" or "giant" => "Giants",
                 "insects" or "insect" => "Insects",
                 _ => char.ToUpper(tribe[0]) + tribe.Substring(1).ToLower()
@@ -1181,9 +1180,9 @@ namespace MonsterCardGame.Utils
             return tribe switch
             {
                 "Beasts" => "🐺",
-                "Ghosts" => "👻",
-                "Dwarves" => "⛏️",
-                "Elves" => "🏹",
+                "Undead" => "💀",
+                "Abyssals" => "👁️",
+                "Hybrids" => "🦁",
                 "Warriors" => "⚔️",
                 "Giants" => "🗿",
                 "Insects" => "🕷️",

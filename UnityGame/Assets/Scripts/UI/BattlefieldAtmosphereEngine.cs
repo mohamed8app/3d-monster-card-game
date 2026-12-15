@@ -869,7 +869,7 @@ namespace MonsterCardGame.UI
                 "Light" => "light",
                 "Dark" => "dark",
                 "Mecha" => "mecha",
-                "Ghosts" => "ghost",
+                "Undead" => "ghost",
                 "Desert" => "desert",
                 "Arcane" => "desert",
                 _ => "default"
