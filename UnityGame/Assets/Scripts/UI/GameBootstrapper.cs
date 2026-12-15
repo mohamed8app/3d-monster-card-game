@@ -1232,7 +1232,7 @@ namespace MonsterCardGame.UI
                 var gearCtrl = gearBtnObj.AddComponent<InspectorPocketButtonController>();
                 gearCtrl.litOverlayImage = gearLitImg;
                 gearCtrl.pressTargetRect = gearLitObj.GetComponent<RectTransform>();
-                gearCtrl.isActiveCheck = () => ui.battleSettingsModalObj != null && ui.battleSettingsModalObj.activeSelf;
+                gearCtrl.isActiveCheck = () => ui.battleSettingsPanel != null && ui.battleSettingsPanel.activeSelf;
                 AttachUiHoverSfx(gearBtnObj);
                 gearBtn.onClick.AddListener(() =>
                 {
@@ -1599,9 +1599,9 @@ namespace MonsterCardGame.UI
             }
             else if (useMarble)
             {
-                // Right-Wing Middle Row directly beside the Shared Environment Card (centered at Y=0.593)
-                anchorRect.anchorMin = new Vector2(0.774f, 0.500f);
-                anchorRect.anchorMax = new Vector2(0.882f, 0.686f);
+                // Centered dead-on the exact vertical midline between Enemy (0.6705) & Player (0.3545) monster rows: Y_mid = 0.5125!
+                anchorRect.anchorMin = new Vector2(0.782f, 0.420f);
+                anchorRect.anchorMax = new Vector2(0.890f, 0.605f);
             }
             else
             {
@@ -1978,13 +1978,14 @@ namespace MonsterCardGame.UI
             string panelName = isPlayerSide ? "PlayerLeaderSlotPanel" : "EnemyLeaderSlotPanel";
             string cardBtnName = isPlayerSide ? "PlayerLeaderCardSlot" : "EnemyLeaderCardSlot";
 
-            // Larger Spirit Amulet socket in Right Wing (fills empty gaps cleanly!)
+            // Symmetrical Right-Wing Spirit Amulet sockets mirrored +/-0.215 around exact battlefield midline (Y_mid = 0.5125)
+            // Aligned on exact same X-column (0.782..0.890) as the Crossed-Swords End Turn Medallion!
             bool useMarble = MarbleUITheme.IsAvailable;
             Vector2 aMin = useMarble
-                ? (isPlayerSide ? new Vector2(0.774f, 0.206f) : new Vector2(0.774f, 0.742f))
+                ? (isPlayerSide ? new Vector2(0.782f, 0.200f) : new Vector2(0.782f, 0.630f))
                 : (isPlayerSide ? new Vector2(0.7910f, 0.2215f) : new Vector2(0.7910f, 0.7646f));
             Vector2 aMax = useMarble
-                ? (isPlayerSide ? new Vector2(0.882f, 0.402f) : new Vector2(0.882f, 0.942f))
+                ? (isPlayerSide ? new Vector2(0.890f, 0.395f) : new Vector2(0.890f, 0.825f))
                 : (isPlayerSide ? new Vector2(0.8805f, 0.3896f) : new Vector2(0.8805f, 0.9326f));
 
             var panel = new GameObject(panelName);
@@ -2132,12 +2133,11 @@ namespace MonsterCardGame.UI
                 ? (isPlayerSide ? new Vector2(0.990f, 0.385f) : new Vector2(0.990f, 0.920f))
                 : (isPlayerSide ? new Vector2(0.992f, 0.404f) : new Vector2(0.992f, 0.944f));
 
-            var slotObj = CreateAnchoredBox(parent, panelName, new Color(1f, 1f, 1f, 0.004f), aMin, aMax, true);
+            var slotObj = CreateAnchoredBox(parent, panelName, Color.clear, aMin, aMax, true);
             var slotImg = slotObj.GetComponent<Image>();
-            if (useRunicStone)
-                MarbleUITheme.ApplySprite(slotImg, MarbleUITheme.MobCovenantStone, true);
-            else
-                MarbleUITheme.ApplySprite(slotImg, MarbleUITheme.PcCovenantFrame, false);
+            // Old Covenant placeholder frame cleared cleanly pending new custom Covenant socket design
+            slotImg.sprite = null;
+            slotImg.color = Color.clear;
             var btn = slotObj.AddComponent<Button>();
             btn.targetGraphic = slotImg;
 
@@ -2181,9 +2181,12 @@ namespace MonsterCardGame.UI
             ui.testCycleEnvButton = null;
             ui.testCycleLevelButton = null;
 
-            var envCardObj = CreateAnchoredBox(envAltar.transform, "SharedEnvCardSlot", new Color(1f, 1f, 1f, 0.004f),
+            var envCardObj = CreateAnchoredBox(envAltar.transform, "SharedEnvCardSlot", Color.clear,
                 Vector2.zero, Vector2.one, true);
-            MarbleUITheme.ApplySprite(envCardObj.GetComponent<Image>(), MarbleUITheme.EnvCardSocket, false);
+            // Old Environment placeholder frame cleared cleanly pending new custom Environment socket design
+            var envSlotImg = envCardObj.GetComponent<Image>();
+            envSlotImg.sprite = null;
+            envSlotImg.color = Color.clear;
             var envSlotBtn = envCardObj.AddComponent<Button>();
             envSlotBtn.targetGraphic = envCardObj.GetComponent<Image>();
             ui.envSlotButton = envSlotBtn;
@@ -3171,9 +3174,9 @@ namespace MonsterCardGame.UI
                 layout.childForceExpandHeight = false;
                 ui.playerHandContainer = cardsContainer.transform;
 
-                // 3. Marble Sacrifice / Card Burn Altar shifted cleanly to the bottom-right corner (X=[0.904..0.986])
+                // 3. Marble Sacrifice / Card Burn Altar positioned at the exact blue-circled spot (aligned vertically with Enemy Altar!)
                 var graveDock = CreateAnchoredBox(parent, "PlayerSacrificeGraveyardDropZone", new Color(1f, 0.44f, 0.12f, 0f),
-                    new Vector2(0.904f, 0.010f), new Vector2(0.986f, 0.184f), true);
+                    new Vector2(0.326f, 0.122f), new Vector2(0.386f, 0.230f), true);
                 var graveImg = graveDock.GetComponent<Image>();
                 MarbleUITheme.ApplySprite(graveImg, MarbleUITheme.SacrificeBurnAltar, true);
                 var graveOut = graveDock.AddComponent<Outline>();
@@ -3202,6 +3205,7 @@ namespace MonsterCardGame.UI
                 afRt.anchoredPosition = new Vector2(0f, 1f);
                 var altarFireVfx = altarFireObj.AddComponent<MonsterCardGame.UI.VFX.CardStatusParticleVFX>();
                 altarFireVfx.Configure(MonsterCardGame.UI.VFX.CardStatusParticleVFX.EffectKind.AltarFire);
+                ui.sacrificeAltarFireVfx = altarFireVfx;
 
                 // Sacrifice Burn Altar stays 100% pure without "SACRIFICE" text overlay
                 ui.sacrificeStatusText = null;
@@ -3249,6 +3253,27 @@ namespace MonsterCardGame.UI
                 layout.childForceExpandWidth = false;
                 layout.childForceExpandHeight = false;
                 ui.enemyHandContainer = cardsContainer.transform;
+
+                // Mirrored Enemy Sacrifice Burn Altar on the exact same vertical X-axis (0.326..0.386) as Player's Altar!
+                if (MarbleUITheme.IsAvailable)
+                {
+                    var enemyGraveDock = CreateAnchoredBox(parent, "EnemySacrificeAltar", Color.white,
+                        new Vector2(0.326f, 0.770f), new Vector2(0.386f, 0.878f), false);
+                    var egImg = enemyGraveDock.GetComponent<Image>();
+                    MarbleUITheme.ApplySprite(egImg, MarbleUITheme.SacrificeBurnAltar, true);
+                    egImg.raycastTarget = false;
+
+                    var eFireObj = new GameObject("EnemySacrificeAltarFireVFX");
+                    eFireObj.transform.SetParent(enemyGraveDock.transform, false);
+                    var efRt = eFireObj.AddComponent<RectTransform>();
+                    efRt.anchorMin = new Vector2(0.5f, 0.5f);
+                    efRt.anchorMax = new Vector2(0.5f, 0.5f);
+                    efRt.pivot = new Vector2(0.5f, 0.5f);
+                    efRt.sizeDelta = new Vector2(64f, 64f);
+                    efRt.anchoredPosition = new Vector2(0f, 1f);
+                    var eFireVfx = eFireObj.AddComponent<MonsterCardGame.UI.VFX.CardStatusParticleVFX>();
+                    eFireVfx.Configure(MonsterCardGame.UI.VFX.CardStatusParticleVFX.EffectKind.AltarFire);
+                }
             }
         }
 

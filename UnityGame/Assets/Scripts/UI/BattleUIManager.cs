@@ -48,6 +48,7 @@ namespace MonsterCardGame.UI
         public DeckVaultVFXController deckVaultController;
         public CommanderHUDVFXController playerHudVfx;
         public CommanderHUDVFXController enemyHudVfx;
+        public MonsterCardGame.UI.VFX.CardStatusParticleVFX sacrificeAltarFireVfx;
         public Button playCardButton;
         public Button quitButton;
 
@@ -239,6 +240,7 @@ namespace MonsterCardGame.UI
 
         [Header("In-Battle Quick Settings Modal")]
         public GameObject battleSettingsPanel;
+        public GameObject battleSettingsModalObj => battleSettingsPanel;
         public Transform battleSettingsModalBox;
         public Slider settingsSfxSlider;
         public Text settingsSfxPercentText;
@@ -5368,6 +5370,7 @@ namespace MonsterCardGame.UI
                 MonsterCardGame.Audio.SoundManager.Instance.PlayCardSacrifice();
                 LogCombatMessage($"🔥 Sacrificed [{card.name}]! Gained +1 Aether & +1 Mana (Total Aether: {gm.humanPlayer.power}).", card);
                 LaunchSacrificeFlight(card, startPos);
+                sacrificeAltarFireVfx?.TriggerAltarBurnSurge(2.0f);
                 DeselectHandCards();
                 UpdateUI();
                 gm.EvaluateAutoEndTurn();

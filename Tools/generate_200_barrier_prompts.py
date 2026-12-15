@@ -84,7 +84,7 @@ ELEMENT_PALETTES = {
     "Light": [
         ("Ivory-Marble & Radiant Dawn-Gold", "pristine carved ivory-white marble, burnished sunlit-gold filigree, and radiant dawn-lit alabaster", "glorious golden dawn sunlight pouring through bright warm clouds"),
         ("Rose-Amber Sunrise Alabaster", "translucent warm rose-ivory alabaster panels, hammered rose-gold trims, and sunlit pale limestone", "soft luminous rose-amber sunrise glow illuminating elevated temple stones"),
-        ("Sky-Blue & Burnished Silver-Gold", "gleaming white-silver marble, azure sky-stone inlays, and bright pale-gold sun-crests", "crisp radiant midday sky-blue daylight with dazzling silver-white reflections"),
+        ("Sunlit Limestone & Aged Bronze", "warm carved pale-limestone, weathered antique-bronze relief trims, and bright golden-ivory crystal inlays", "crisp bright midday sunlight with warm bronze and pale-ivory highlights"),
         ("Warm Honey-Sandstone & White-Gold", "warm honey-colored carved temple sandstone, luminous white-gold relief work, and bright quartz panes", "rich warm golden-hour sunlight with serene luminous ivory highlights"),
         ("Pearl-White Quartz & Opaline Light", "faceted pearl-white quartz monoliths, pale platinum filigree, and soft opalescent crystal surfaces", "ethereal bright pearlescent daylight with gentle iridescent pastel-gold sheen"),
     ],
@@ -423,7 +423,7 @@ def main():
                 f"Exclusions: 100% INANIMATE structure ONLY (if a carved statue is specified, it MUST be unmistakably lifeless weathered stone/metal sculpture, "
                 f"STRICTLY ZERO living creatures, soldiers, monsters, animals, or moving golems), NO glowing square sci-fi forcefield grids, "
                 f"NO landscape 16:9 framing, NO children, NO cartoon, NO anime, NO glossy 3D CGI, NO modernity or steampunk tech (NO gears, pipes, rails, chimneys), "
-                f"NO Pharaonic/Egyptian or real-world symbols, NO text, letters, numbers, card frames, or watermarks."
+                f"NO Pharaonic/Egyptian or real-world symbols, NO flags, NO national banners, NO text, letters, numbers, card frames, or watermarks."
             )
 
             rows.append({

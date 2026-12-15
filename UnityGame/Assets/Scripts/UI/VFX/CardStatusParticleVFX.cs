@@ -25,7 +25,8 @@ namespace MonsterCardGame.UI.VFX
             Stealth = 5,
             Leech = 6,
             Evasion = 7,
-            AltarFire = 8
+            AltarFire = 8,
+            CardIncinerate = 9
         }
 
         private struct Particle
@@ -57,7 +58,27 @@ namespace MonsterCardGame.UI.VFX
         private float primaryEmitAccum = 0f;
         private float secondaryEmitAccum = 0f;
         private float simTime = 0f;
+        private float altarSurgeTimer = 0f;
+        private float altarSurgeDuration = 2.0f;
+        [NonSerialized] public float incinerateLineY = -70f;
+        [NonSerialized] public float incinerateEmitScale = 1f;
         private uint rngState = 2463534242u;
+
+        public void TriggerAltarBurnSurge(float duration = 2.0f)
+        {
+            altarSurgeDuration = Mathf.Max(0.4f, duration);
+            altarSurgeTimer = altarSurgeDuration;
+        }
+
+        private float GetAltarSurgeLevel()
+        {
+            if (altarSurgeTimer <= 0f || altarSurgeDuration <= 0.01f) return 0f;
+            float elapsed = altarSurgeDuration - altarSurgeTimer;
+            // Fast 0.18s roar ignition -> steady roaring blaze -> smooth 0.65s settle back down
+            float rampIn = Mathf.Clamp01(elapsed / 0.18f);
+            float rampOut = Mathf.Clamp01(altarSurgeTimer / 0.65f);
+            return rampIn * rampOut;
+        }
 
         private static Texture2D s_masterAtlas;
         private static Texture2D s_evasionWhiteWindTex;
@@ -228,11 +249,25 @@ namespace MonsterCardGame.UI.VFX
                     break;
 
                 case EffectKind.AltarFire:
-                    primaryEmitAccum += dt * 40f;   // Churning volcanic flame tongues inside the Sacrifice Altar pit
-                    secondaryEmitAccum += dt * 13f; // Rising glowing embers drifting from the pit
-                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnAltarFlame(); }
-                    while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnAltarEmber(); }
+                {
+                    if (altarSurgeTimer > 0f) altarSurgeTimer = Mathf.Max(0f, altarSurgeTimer - dt);
+                    float surge = GetAltarSurgeLevel();
+                    primaryEmitAccum += dt * Mathf.Lerp(40f, 76f, surge);   // Roars hotter when burning a card!
+                    secondaryEmitAccum += dt * Mathf.Lerp(13f, 32f, surge); // Shower of rising embers on sacrifice
+                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnAltarFlame(surge); }
+                    while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnAltarEmber(surge); }
                     break;
+                }
+
+                case EffectKind.CardIncinerate:
+                {
+                    float eScale = Mathf.Clamp01(incinerateEmitScale);
+                    primaryEmitAccum += dt * 78f * eScale;   // Wide roaring flames marching along the rising burn front
+                    secondaryEmitAccum += dt * 36f * eScale; // Billowing glowing ash & embers rising from burned card
+                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnCardIncinerateFlame(); }
+                    while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnCardIncinerateEmber(); }
+                    break;
+                }
             }
 
             // Integrate physics per particle
@@ -418,6 +453,26 @@ namespace MonsterCardGame.UI.VFX
                             p.x += (p.vx + flutter) * dt;
                             p.y += p.vy * dt;
                             p.vy *= (1f - 0.35f * dt);
+                            p.angle = Mathf.Atan2(p.vy, p.vx + flutter) - Mathf.PI * 0.5f;
+                        }
+                        break;
+
+                    case EffectKind.CardIncinerate:
+                        if (p.subKind == 0)
+                        {
+                            p.vy += 42f * dt;
+                            float curl = Mathf.Sin(simTime * p.curlFreq + p.seed + p.y * 0.08f) * p.curlAmp;
+                            p.x += (p.vx + curl) * dt;
+                            p.y += p.vy * dt;
+                            p.angle += p.angularVel * dt;
+                            p.vx *= (1f - 1.4f * dt);
+                        }
+                        else
+                        {
+                            float flutter = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
+                            p.x += (p.vx + flutter) * dt;
+                            p.y += p.vy * dt;
+                            p.vy *= (1f - 0.25f * dt);
                             p.angle = Mathf.Atan2(p.vy, p.vx + flutter) - Mathf.PI * 0.5f;
                         }
                         break;
@@ -854,58 +909,113 @@ namespace MonsterCardGame.UI.VFX
             };
         }
 
-        // --- 9. SACRIFICE ALTAR FIRE (Living Volcanic Flame Pit + Rising Embers) ---
-        private void SpawnAltarFlame()
+        // --- 9. SACRIFICE ALTAR FIRE (Living Volcanic Flame Pit + Rising Embers + 2s Burn Surge) ---
+        private void SpawnAltarFlame(float surge = 0f)
         {
             int idx = FindFreeSlot();
             if (idx < 0) return;
 
             float a = RandRange(0f, Mathf.PI * 2f);
-            float r = Mathf.Sqrt(Rand01()) * 19.5f;
+            float r = Mathf.Sqrt(Rand01()) * Mathf.Lerp(19.5f, 26.5f, surge);
             int tile = (int)(Rand01() * 3f) % 3;
+            float sizeBoost = 1f + surge * 0.52f;
+            float velBoost = 1f + surge * 0.48f;
 
             pool[idx] = new Particle
             {
                 active = true,
                 subKind = 0,
                 age = 0f,
-                lifetime = RandRange(0.42f, 0.74f),
+                lifetime = RandRange(0.42f, 0.74f) * (1f + surge * 0.22f),
                 x = Mathf.Cos(a) * r,
                 y = Mathf.Sin(a) * r * 0.85f - 6f,
-                vx = RandRange(-8f, 8f),
-                vy = RandRange(16f, 34f),
-                startSize = RandRange(16f, 25f),
-                endSize = RandRange(7f, 13f),
+                vx = RandRange(-8f, 8f) * velBoost,
+                vy = RandRange(16f, 34f) * velBoost,
+                startSize = RandRange(16f, 25f) * sizeBoost,
+                endSize = RandRange(7f, 13f) * sizeBoost,
                 angle = RandRange(-0.45f, 0.45f),
                 angularVel = RandRange(-1.8f, 1.8f),
                 curlFreq = RandRange(6f, 11f),
-                curlAmp = RandRange(9f, 18f),
+                curlAmp = RandRange(9f, 18f) * (1f + surge * 0.35f),
                 seed = RandRange(0f, 100f),
                 tileIndex = tile
             };
         }
 
-        private void SpawnAltarEmber()
+        private void SpawnAltarEmber(float surge = 0f)
         {
             int idx = FindFreeSlot();
             if (idx < 0) return;
 
             float a = RandRange(0f, Mathf.PI * 2f);
-            float r = RandRange(3f, 20f);
+            float r = RandRange(3f, Mathf.Lerp(20f, 28f, surge));
+            float boost = 1f + surge * 0.50f;
             pool[idx] = new Particle
             {
                 active = true,
                 subKind = 1,
                 age = 0f,
-                lifetime = RandRange(0.65f, 1.18f),
+                lifetime = RandRange(0.65f, 1.18f) * (1f + surge * 0.20f),
                 x = Mathf.Cos(a) * r,
                 y = Mathf.Sin(a) * r * 0.75f - 2f,
-                vx = RandRange(-12f, 12f),
-                vy = RandRange(30f, 62f),
-                startSize = RandRange(3.2f, 5.4f),
+                vx = RandRange(-12f, 12f) * boost,
+                vy = RandRange(30f, 62f) * boost,
+                startSize = RandRange(3.2f, 5.4f) * (1f + surge * 0.35f),
                 endSize = 1.1f,
                 curlFreq = RandRange(7f, 13f),
-                curlAmp = RandRange(12f, 22f),
+                curlAmp = RandRange(12f, 22f) * boost,
+                seed = RandRange(0f, 100f),
+                tileIndex = 3
+            };
+        }
+
+        // --- 10. CARD INCINERATE (Wide Roaring Flames + Rising Ash/Embers marching up the burning card) ---
+        private void SpawnCardIncinerateFlame()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            int tile = (int)(Rand01() * 3f) % 3;
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 0,
+                age = 0f,
+                lifetime = RandRange(0.28f, 0.52f),
+                x = RandRange(-62f, 62f),
+                y = incinerateLineY + RandRange(-10f, 12f),
+                vx = RandRange(-18f, 18f),
+                vy = RandRange(36f, 78f),
+                startSize = RandRange(28f, 46f),
+                endSize = RandRange(12f, 22f),
+                angle = RandRange(-0.45f, 0.45f),
+                angularVel = RandRange(-2.4f, 2.4f),
+                curlFreq = RandRange(7f, 13f),
+                curlAmp = RandRange(14f, 28f),
+                seed = RandRange(0f, 100f),
+                tileIndex = tile
+            };
+        }
+
+        private void SpawnCardIncinerateEmber()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 1,
+                age = 0f,
+                lifetime = RandRange(0.45f, 0.85f),
+                x = RandRange(-66f, 66f),
+                y = incinerateLineY + RandRange(-14f, 18f),
+                vx = RandRange(-28f, 28f),
+                vy = RandRange(65f, 135f),
+                startSize = RandRange(4.5f, 8.5f),
+                endSize = 1.4f,
+                curlFreq = RandRange(7f, 14f),
+                curlAmp = RandRange(18f, 34f),
                 seed = RandRange(0f, 100f),
                 tileIndex = 3
             };
@@ -1023,6 +1133,7 @@ namespace MonsterCardGame.UI.VFX
                 }
 
                 case EffectKind.AltarFire:
+                case EffectKind.CardIncinerate:
                 {
                     if (subKind == 1)
                     {
@@ -1068,10 +1179,13 @@ namespace MonsterCardGame.UI.VFX
             }
             else if (effectKind == EffectKind.AltarFire)
             {
-                // Breathing molten ember heat glow pulsing across the recessed volcanic pit
+                // Breathing molten ember heat glow pulsing across the recessed volcanic pit (flares hot on card burn!)
+                float surge = GetAltarSurgeLevel();
                 float flicker = 0.88f + 0.12f * Mathf.Sin(simTime * 7.2f) * Mathf.Cos(simTime * 4.3f);
-                AddQuad(vh, ref vertBase, 0f, 0f, 27f * flicker, 27f * flicker, -simTime * 0.85f, 0,
-                    new Color(1.00f, 0.26f, 0.04f, 0.34f * flicker));
+                float coreRadius = Mathf.Lerp(27f, 40f, surge) * flicker;
+                Color coreCol = Color.Lerp(new Color(1.00f, 0.26f, 0.04f, 0.34f), new Color(1.00f, 0.62f, 0.14f, 0.68f), surge);
+                coreCol.a *= flicker;
+                AddQuad(vh, ref vertBase, 0f, surge * 5f, coreRadius, coreRadius, -simTime * (0.85f + surge * 1.4f), 0, coreCol);
             }
 
             for (int i = 0; i < MaxParticles; i++)
@@ -1083,7 +1197,7 @@ namespace MonsterCardGame.UI.VFX
                 float size = Mathf.Lerp(p.startSize, p.endSize, t);
                 float stretchY = 1.0f;
 
-                if (effectKind == EffectKind.Burn || effectKind == EffectKind.AltarFire)
+                if (effectKind == EffectKind.Burn || effectKind == EffectKind.AltarFire || effectKind == EffectKind.CardIncinerate)
                 {
                     if (p.subKind == 0)
                     {
