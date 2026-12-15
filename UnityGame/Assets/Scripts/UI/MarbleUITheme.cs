@@ -42,6 +42,7 @@ namespace MonsterCardGame.UI
         public const string RoundBanner         = "ui_round_banner";
         public const string HandDockRail        = "ui_hand_dock_rail";
         public const string HandCompassShelf    = "ui_hand_compass_shelf";
+        public const string HandTrayFrame       = "ui_hand_tray_frame";
         public const string SummonFloorRing     = "ui_summon_floor_ring";
 
         // Stat Gems & Utility Seals

@@ -51,7 +51,7 @@ namespace MonsterCardGame.UI.VFX
             public int tileIndex; // 0..7 in 4x2 atlas
         }
 
-        private const int MaxParticles = 56;
+        private const int MaxParticles = 72;
         private readonly Particle[] pool = new Particle[MaxParticles];
 
         [NonSerialized] public EffectKind effectKind = EffectKind.Burn;

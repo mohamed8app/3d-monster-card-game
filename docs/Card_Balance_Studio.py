@@ -198,7 +198,6 @@ class CardBalanceStudioApp:
         self._build_ui()
         self.load_studio_db()
         self._restore_tab_from_args()
-        self.root.after(900, self._watch_code_changes)
 
     def _setup_styles(self) -> None:
         style = ttk.Style()
@@ -355,24 +354,6 @@ class CardBalanceStudioApp:
             except Exception:
                 pass
 
-    def _watch_code_changes(self) -> None:
-        """Auto-reloads the app seamlessly whenever Card_Balance_Studio.py is edited on disk."""
-        try:
-            if os.path.isfile(self._code_path):
-                cur_mtime = os.path.getmtime(self._code_path)
-                if cur_mtime > self._code_mtime + 0.05:
-                    py_compile.compile(self._code_path, doraise=True)
-                    cur_tab = self.nb.index(self.nb.select())
-                    launcher = os.path.join(DOCS_DIR, "Card_Balance_Studio.pyw")
-                    target = launcher if os.path.isfile(launcher) else self._code_path
-                    subprocess.Popen([sys.executable, target, "--tab", str(cur_tab)])
-                    self.root.destroy()
-                    return
-        except Exception:
-            pass
-        self.root.after(900, self._watch_code_changes)
-
-    # ---------------- LOAD & INSTANT REFRESH ----------------
     def load_studio_db(self) -> None:
         if not os.path.isfile(STUDIO_DB_JSON):
             self.db_data = build_studio_db_from_seed()
@@ -389,6 +370,20 @@ class CardBalanceStudioApp:
         self.db_data = build_studio_db_from_seed()
         with open(STUDIO_DB_JSON, "w", encoding="utf-8") as f:
             json.dump(self.db_data, f, ensure_ascii=False, indent=2)
+
+        # If Python code itself was updated on disk, reload the window cleanly on the same tab
+        try:
+            if os.path.isfile(self._code_path) and os.path.getmtime(self._code_path) > self._code_mtime + 0.05:
+                py_compile.compile(self._code_path, doraise=True)
+                cur_tab = self.nb.index(self.nb.select())
+                launcher = os.path.join(DOCS_DIR, "Card_Balance_Studio.pyw")
+                target = launcher if os.path.isfile(launcher) else self._code_path
+                subprocess.Popen([sys.executable, target, "--tab", str(cur_tab)])
+                self.root.destroy()
+                return
+        except Exception:
+            pass
+
         self.load_studio_db()
         now_s = datetime.datetime.now().strftime("%H:%M:%S")
         self.status_lbl.config(text=f"تم التحديث من اللعبة ({now_s}) — كل المربعات والأحكام محدثة!")
@@ -435,7 +430,7 @@ class CardBalanceStudioApp:
             reg_n = sum(1 for x in el_cards if classify_card(x) == "Regular Monster")
             bar_n = sum(1 for x in el_cards if classify_card(x) == "Barrier")
             evo_n = sum(1 for x in el_cards if classify_card(x) == "Evolving")
-            sub = tk.Label(tile, text=f"وحوش: {reg_n}/80  |  دروع: {bar_n}/20  |  متطور: {evo_n}/3", bg=tile_bg, fg="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="e")
+            sub = tk.Label(tile, text=f"{reg_n}/80 وحوش  |  {bar_n}/20 دروع  |  {evo_n}/3 متطور", bg=tile_bg, fg="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="e")
             sub.pack(fill=tk.X, pady=(4, 0))
 
             for widget in (tile, top, lbl_t, badge, sub):
@@ -518,8 +513,8 @@ class CardBalanceStudioApp:
             tbox = tk.Frame(tr_row, bg=bg_b, highlightbackground=bd_b, highlightthickness=1, padx=6, pady=6)
             tbox.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=3)
             tk.Label(tbox, text=f"تاير {t}", bg=bg_b, fg=GOLD, font=("Segoe UI", 10, "bold")).pack()
-            tk.Label(tbox, text=f"وحوش: {rt[t]}/{LOCKED_MONSTER_QUOTA[t]} {'✅' if m_ok else '❌'}", bg=bg_b, fg=OK_FG if m_ok else FAIL_FG, font=("Segoe UI", 8, "bold")).pack()
-            tk.Label(tbox, text=f"دروع: {bt[t]}/{LOCKED_BARRIER_QUOTA[t]} {'✅' if b_ok else '❌'}", bg=bg_b, fg=OK_FG if b_ok else FAIL_FG, font=("Segoe UI", 8)).pack()
+            tk.Label(tbox, text=f"{rt[t]}/{LOCKED_MONSTER_QUOTA[t]} وحوش {'✅' if m_ok else '❌'}", bg=bg_b, fg=OK_FG if m_ok else FAIL_FG, font=("Segoe UI", 8, "bold")).pack()
+            tk.Label(tbox, text=f"{bt[t]}/{LOCKED_BARRIER_QUOTA[t]} دروع {'✅' if b_ok else '❌'}", bg=bg_b, fg=OK_FG if b_ok else FAIL_FG, font=("Segoe UI", 8)).pack()
 
         bp = Counter(get_pa_label(c) for c in bar)
         for lbl_ar, actual, target in (

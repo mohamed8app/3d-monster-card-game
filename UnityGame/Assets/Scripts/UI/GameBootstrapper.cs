@@ -3174,16 +3174,16 @@ namespace MonsterCardGame.UI
                 ui.aetherDrawButtonText = dcTxt;
                 ui.playerDeckCountText = null;
 
-                // 2. Full 7-Card Center Player Hand Tray with Sculpted Astral Compass Shelf (42)
-                //    Spans X=[0.322..0.892] (~1094px wide on 1920) so all 7 cards rest comfortably between the two silver brackets!
+                // 2. Full-Height Symmetrical 7-Card Black Marble Hand Tray (45) — taller showcase height (~995x220px)
+                //    Spans X=[0.378..0.896], Y=[0.008..0.212] cleanly between Sacrifice Altar & Covenant, holding 7 large cards flush inside!
                 var dock = CreateAnchoredBox(parent, "HandPanel", Color.clear,
-                    new Vector2(0.322f, 0.008f), new Vector2(0.892f, 0.184f), false);
+                    new Vector2(0.378f, 0.008f), new Vector2(0.896f, 0.212f), false);
                 if (MarbleUITheme.IsAvailable)
                 {
                     var railObj = CreateAnchoredBox(dock.transform, "MarbleHandDockRail", Color.white,
-                        new Vector2(-0.015f, -0.04f), new Vector2(1.015f, 0.56f), false);
+                        Vector2.zero, Vector2.one, false);
                     var railImg = railObj.GetComponent<Image>();
-                    if (MarbleUITheme.ApplySprite(railImg, MarbleUITheme.HandCompassShelf, false))
+                    if (MarbleUITheme.ApplySprite(railImg, MarbleUITheme.HandTrayFrame, false))
                     {
                         railImg.type = Image.Type.Simple;
                         railImg.preserveAspect = false;
@@ -3200,13 +3200,13 @@ namespace MonsterCardGame.UI
                 rectCC.anchorMin = new Vector2(0.5f, 0.5f);
                 rectCC.anchorMax = new Vector2(0.5f, 0.5f);
                 rectCC.pivot = new Vector2(0.5f, 0.5f);
-                rectCC.sizeDelta = new Vector2(1060f, 184f);
-                rectCC.anchoredPosition = new Vector2(0f, 18f);
-                rectCC.localScale = Vector3.one * (MarbleUITheme.IsAvailable ? 1.00f : 0.98f);
+                rectCC.sizeDelta = new Vector2(960f, 184f);
+                rectCC.anchoredPosition = Vector2.zero;
+                rectCC.localScale = Vector3.one * 0.98f;
 
                 var layout = cardsContainer.AddComponent<HorizontalLayoutGroup>();
                 layout.padding = new RectOffset(4, 4, 0, 0);
-                layout.spacing = 6f;
+                layout.spacing = 8f;
                 layout.childAlignment = TextAnchor.MiddleCenter;
                 layout.childControlWidth = false;
                 layout.childControlHeight = false;
@@ -3252,21 +3252,20 @@ namespace MonsterCardGame.UI
             }
             else
             {
-                // Enemy Hand Tray with mirrored Top Astral Compass Shelf (42) cradling enemy cards symmetrically!
+                // Identical Full-Height Symmetrical 7-Card Black Marble Hand Tray (45) for Enemy Hand!
+                // Exact same 995x220px dimensions as Player Hand — zero distortion, zero clipping!
                 var dock = CreateAnchoredBox(parent, "TopHeaderZone", Color.clear,
-                    new Vector2(0.2289f, 0.8285f), new Vector2(0.7711f, 0.9875f), false);
+                    new Vector2(0.246f, 0.788f), new Vector2(0.764f, 0.992f), false);
 
                 if (MarbleUITheme.IsAvailable)
                 {
                     var topRailObj = CreateAnchoredBox(dock.transform, "EnemyHandCompassShelf", Color.white,
-                        new Vector2(-0.02f, 0.44f), new Vector2(1.02f, 1.04f), false);
+                        Vector2.zero, Vector2.one, false);
                     var topRailImg = topRailObj.GetComponent<Image>();
-                    if (MarbleUITheme.ApplySprite(topRailImg, MarbleUITheme.HandCompassShelf, false))
+                    if (MarbleUITheme.ApplySprite(topRailImg, MarbleUITheme.HandTrayFrame, false))
                     {
                         topRailImg.type = Image.Type.Simple;
                         topRailImg.preserveAspect = false;
-                        // Mirror vertically so the stepped marble ledge & silver brackets cradle enemy cards from above!
-                        topRailObj.GetComponent<RectTransform>().localScale = new Vector3(1f, -1f, 1f);
                     }
                     else
                     {
@@ -3280,13 +3279,13 @@ namespace MonsterCardGame.UI
                 rectCC.anchorMin = new Vector2(0.5f, 0.5f);
                 rectCC.anchorMax = new Vector2(0.5f, 0.5f);
                 rectCC.pivot = new Vector2(0.5f, 0.5f);
-                rectCC.sizeDelta = new Vector2(1110f, 184f);
+                rectCC.sizeDelta = new Vector2(960f, 184f);
                 rectCC.anchoredPosition = Vector2.zero;
-                rectCC.localScale = Vector3.one * 0.89f;
+                rectCC.localScale = Vector3.one * 0.98f;
 
                 var layout = cardsContainer.AddComponent<HorizontalLayoutGroup>();
-                layout.padding = new RectOffset(8, 8, 0, 0);
-                layout.spacing = 14f;
+                layout.padding = new RectOffset(4, 4, 0, 0);
+                layout.spacing = 8f;
                 layout.childAlignment = TextAnchor.MiddleCenter;
                 layout.childControlWidth = false;
                 layout.childControlHeight = false;
