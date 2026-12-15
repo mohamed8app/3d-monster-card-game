@@ -5852,6 +5852,7 @@ namespace MonsterCardGame.Core
             if (u == null) return;
             u.corrodeMaxDef = 0;
             u.damageCapArmor = 0;
+            u.flatDamageReduction = 0;
             u.overhealShieldV1 = 0;
             u.overhealPingV2 = 0;
             u.saviorSacrificeHp = 0;
@@ -5878,6 +5879,9 @@ namespace MonsterCardGame.Core
                     case "damage_cap_armor":
                         int capV = Mathf.Max(6, p.v1);
                         u.damageCapArmor = u.damageCapArmor > 0 ? Mathf.Min(u.damageCapArmor, capV) : capV;
+                        break;
+                    case "dmg_reduce":
+                        u.flatDamageReduction += Mathf.Max(1, p.v1);
                         break;
                     case "overheal_to_shield":
                         u.overhealShieldV1 += Mathf.Max(2, p.v1);

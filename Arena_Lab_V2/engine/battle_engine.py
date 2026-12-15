@@ -877,7 +877,7 @@ class BattleEngine:
         opp_cov_te = self.players[1 - side].active_covenant_ops()
         if opp_cov_te and opp_cov_te.get("opp_disable_taunt_evasion"):
             return 0
-        ev = 0 if u.is_silenced() else int(u.evasion_pct)
+        ev = 0 if (u.is_silenced() or u.is_barrier) else int(u.evasion_pct)
         if self.env_id >= 0 and self.env_level > 0 and u.element == self.env_id:
             el_idx = min(2, max(0, self.env_level - 1))
             if self.env_id == 8:  # Air Arena: +6/+12/+18% Evasion for Air monsters ONLY
@@ -2571,6 +2571,8 @@ class BattleEngine:
                     u.apply_perm_buff(0, v1)
                 if v2 > 0:
                     u.dmg_reduce_flat += v2
+            elif k == "dmg_reduce":
+                u.dmg_reduce_flat += max(1, v1)
             elif k == "root_lock":
                 t = self._best_enemy_unit(side)
                 if t:
@@ -6738,6 +6740,8 @@ class BattleEngine:
             elif k == "rooted_immune_regen":
                 u.status_immune = True
                 u.dmg_reduce_flat += v2
+            elif k == "dmg_reduce":
+                u.dmg_reduce_flat += max(1, v1)
             elif k == "strip_buffs_hit":
                 u.strip_buffs_bonus += v1
             elif k == "aura_weaken_opp":

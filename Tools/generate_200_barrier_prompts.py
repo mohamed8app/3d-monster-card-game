@@ -29,147 +29,182 @@ CAMERA_ANGLES = [
     "elevated angled tactical overlook capturing the full curved defensive arc across the pass",
 ]
 
-ELEMENT_SPEC = {
-    "Fire": {
-        "materials": "charred black basalt, forged dark-bronze ironwork, and glowing molten magma veins",
-        "lighting": "intense volcanic ember under-lighting and smoky amber-crimson furnace glow (100% dry fiery atmosphere, ZERO water or ice)",
-        "biomes": [
-            "a cracked obsidian lava-field under ash-choked crimson skies",
-            "the rim of a smoldering basalt caldera glowing with magma fissures",
-            "a scorched cinder-rock mountain pass wreathed in dry sulfur haze",
-            "a jagged volcanic ravine spanned by hardened magma ridges",
-            "an ancient blackened-stone forge-gorge lit by deep subterranean lava pools",
-            "a dry wind-blasted ash desert dotted with glowing ember vents",
-            "a towering red-slate volcano flank streaked with cooling lava flows",
-            "a sunless subterranean magma cavern with glowing basalt stalactites",
-        ],
-    },
-    "Water": {
-        "materials": "barnacle-encrusted sea-stone, weathered dark-teal coral, oxidized copper-silver, and surging ocean water",
-        "lighting": "cool moonlit sea-foam illumination and deep abyssal teal-sapphire luminescence (ZERO fire, ZERO lava, ZERO orange flames)",
-        "biomes": [
-            "a stormy nocturnal sea-cliff pounded by towering white-crested waves",
-            "a sunken coastal reef bathed in shimmering bioluminescent turquoise shafts",
-            "a misty tidal gorge where twin ocean currents collide in white spray",
-            "a drowned marble harbor partially submerged beneath swirling dark tides",
-            "a jagged sea-stack archipelago under heavy silver-blue monsoon clouds",
-            "a deep coastal rocky inlet lit by ghostly cyan sea-mist",
-            "a cascading coastal waterfall plunging down dark mossy sea-cliffs",
-            "an ancient flooded sea-cave echoing with surging indigo swells",
-        ],
-    },
-    "Earth": {
-        "materials": "monolithic carved granite, deep mossy limestone, heavy riveted antique-bronze bands, and raw amber-quartz seams",
-        "lighting": "warm golden sunbeams piercing canyon dust with rich earthy ochre and moss-green shadows",
-        "biomes": [
-            "a towering terraced granite canyon bathed in warm late-afternoon light",
-            "an ancient primeval quarry lined with colossal split megaliths",
-            "a rugged boulder-strewn highland pass framed by jagged slate crags",
-            "a deep subterranean crystal-and-granite cavern lit by glowing amber ore",
-            "a weathered sandstone-and-moss plateau overlooking misty valleys",
-            "a colossal natural stone sinkhole ringed by layered tectonic cliffs",
-            "an overgrown ancient mountain road carved into living bedrock",
-            "a windswept alpine granite ridge dusted with lichen and raw iron-ore",
-        ],
-    },
-    "Air": {
-        "materials": "pale storm-carved limestone, brushed moon-silver ironwork, taut braided storm-cables, and swirling silver-grey cloud-mist",
-        "lighting": "crisp high-altitude silver daylight breaking through billowing storm clouds",
-        "biomes": [
-            "a dizzying sky-high alpine peak rising above a sea of sunlit clouds",
-            "a narrow razor-back mountain ridge swept by visible ribbons of gale-force wind",
-            "a steep wind-scoured pale monolith pass high above misty chasms",
-            "a howling high-altitude canyon where clouds funnel through stone spires",
-            "a windswept cliffside plateau under dramatic silver-blue thunderheads",
-            "an ancient mountain watch-ridge ringed by swirling cloud currents",
-            "a steep misty highland precipice overlooking distant cloud-veiled peaks",
-            "a towering wind-carved chalk-and-slate pinnacle battered by mountain gusts",
-        ],
-    },
-    "Electric": {
-        "materials": "storm-forged gunmetal steel, dark magnetic lodestone, faceted raw storm-quartz conductors, and crackling electric-sapphire arcs",
-        "lighting": "high-contrast midnight storm-cloud illumination slashed by vivid electric-cyan and violet-white lightning flashes",
-        "biomes": [
-            "a jagged magnetized iron-peak mountain ridge under roaring thunderclouds",
-            "a blackened basalt storm-plateau bristling with natural lightning-struck spires",
-            "a dark coastal cliffside lashed by dry electrical tempest arcs",
-            "a cavernous crystalline lodestone gorge humming with static blue sparks",
-            "a shattered highland mesa illuminated by branching overhead sheet-lightning",
-            "an ancient storm-swept ridge of metallic slate and glowing blue fulgurites",
-            "a towering crag beneath a swirling dark-indigo thunderhead vortex",
-            "a desolate iron-rock valley crisscrossed by dancing sapphire static arcs",
-        ],
-    },
-    "Ice": {
-        "materials": "sculpted glacial blue-white ice, frost-rimed dark slate, tarnished pale-silver ironwork, and razor-sharp icicle formations",
-        "lighting": "crisp frigid arctic twilight with subtle pale-teal and starlight-blue glacial refraction (ZERO fire or warm orange light)",
-        "biomes": [
-            "a sheer blue-white glacial crevasse beneath pale wintry twilight skies",
-            "a frozen mountain tundra swept by drifting wind-blown snowdrifts",
-            "an immense translucent ice-cavern gleaming with hanging crystal stalactites",
-            "a jagged arctic fjord rimmed with frozen waterfalls and dark frost-stone",
-            "a desolate snow-buried highland pass under a cold silver winter moon",
-            "a towering frozen waterfall cliff locked in solid sapphire-white ice",
-            "a windswept polar ice-shelf fractured into towering crystalline ridges",
-            "a silent frost-choked alpine valley shimmering with pale emerald-blue aurora",
-        ],
-    },
-    "Nature": {
-        "materials": "colossal petrified heartwood, intertwined thorny briar-roots, mossy standing stones, and luminous emerald-gold spore moss",
-        "lighting": "dappled emerald-gold forest sunbeams filtering through dense primeval woodland mist",
-        "biomes": [
-            "a towering primeval redwood grove carpeted in glowing emerald ferns",
-            "a misty ancient swamp-forest crisscrossed by colossal knotted cypress roots",
-            "a sunlit woodland ravine overgrown with giant flowering briars and moss",
-            "a twilight root-bound forest hollow deep beneath the canopy",
-            "an overgrown ruined forest glade reclaimed by towering ironwood trunks",
-            "a terraced jungle cliff cascading with thick hanging vines and emerald mist",
-            "a sacred mossy highland grove ringed by ancient weathered oak roots",
-            "a dense thorny bramble-canyon lit by shafts of golden-green morning light",
-        ],
-    },
-    "Light": {
-        "materials": "carved ivory-white marble, burnished sunlit-gold filigree, translucent alabaster panes, and radiant golden-ivory sunbeams",
-        "lighting": "glorious celestial dawn-light pouring through warm ivory clouds with crisp golden rim highlights",
-        "biomes": [
-            "a sunlit high-marble sanctuary terrace rising above golden dawn clouds",
-            "a gleaming white-stone canyon bathed in dazzling shafts of morning sunlight",
-            "a serene gilded highland plateau overlooking a radiant sunlit valley",
-            "an ancient alabaster temple approach framed by soaring sunlit colonnades",
-            "a radiant cloud-piercing citadel ridge glowing with warm ivory-gold light",
-            "a pristine quartz-and-marble gorge shimmering with refracted golden rays",
-            "a sacred sunlit hilltop overlooking misty golden-hour plains",
-            "a monumental white-limestone pass illuminated by a brilliant halo of dawn light",
-        ],
-    },
-    "Dark": {
-        "materials": "jagged blackened obsidian, tarnished gothic ironwork, weathered pale bone-stone inlays, and eerie shadowed amethyst-teal mist",
-        "lighting": "brooding moonlit chiaroscuro with cold pale-silver mist and ominous deep violet-charcoal shadows",
-        "biomes": [
-            "a dead mist-shrouded obsidian moor under a pale eclipsed silver moon",
-            "a bleak gothic canyon of jagged black slate choked with creeping graveyard fog",
-            "a shadowy subterranean catacomb chasm lit by cold violet-teal soul-mist",
-            "a cursed blackened-stone highland pass beneath bruised nocturnal storm clouds",
-            "an ancient ruined necropolis valley draped in drifting ash-grey cobwebs and mist",
-            "a sheer dark-basalt ravine where cold pale fog pools along the floor",
-            "a desolate moonlit crag overlooking a sea of swirling pitch-black shadow",
-            "a silent sunken crypt-gorge ringed by twisted dead ironwood silhouettes",
-        ],
-    },
-    "Desert": {
-        "materials": "sun-baked golden sandstone, weathered ochre canyon rock, hammered antique-bronze fittings, and wind-carved stone (STRICTLY ZERO Pharaonic or Egyptian motifs)",
-        "lighting": "blazing dry desert sunset gold and burnt-amber light with warm deep sandstone shadows",
-        "biomes": [
-            "a sweeping wind-scoured golden sand-dune pass under a blazing amber sun",
-            "a towering red-ochre desert slot-canyon streaked with blowing sand-ribbons",
-            "a sun-bleached arid rocky mesa overlooking endless shimmering heat-haze dunes",
-            "a dry wind-carved sandstone badlands gorge at dramatic burnt-orange dusk",
-            "an ancient buried desert canyon half-swallowed by cascading golden sand-drifts",
-            "a jagged sun-cracked desert escarpment lit by fierce golden-hour sunlight",
-            "a rocky oasis ravine framed by dry date-palms and weathered ochre cliffs",
-            "a vast windswept desert salt-and-sand plateau beneath a fiery crimson-gold horizon",
-        ],
-    },
+# 5 DISTINCT rich oil-painting Color & Material Palettes per Element (50 palettes total!)
+# Eliminates single-color monotony (e.g. Fire is NOT all red+black!) while keeping 100% Element purity.
+ELEMENT_PALETTES = {
+    "Fire": [
+        ("Sun-Forged Brass & Golden Fire", "burnished golden-brass armor plates, warm sun-baked ochre stone, and bright white-gold solar fire", "radiant golden-amber daylight and intense white-gold flame highlights (100% dry fiery atmosphere, ZERO water or ice)"),
+        ("Antique Copper & Sulfur-Amber", "hammered antique copper, dark bronze ironwork, glowing yellow-amber sulfur crystals, and scorched sandstone", "warm sulfur-yellow and burnt-amber glow under smoky ochre twilight skies (100% dry fiery atmosphere, ZERO water or ice)"),
+        ("Pale Ash-Stone & White-Hot Coal", "sun-bleached pale volcanic pumice, chalk-white ash-stone, and glowing bright-orange coal seams", "high-contrast bright ash-daylight with vivid tangerine-gold ember glow (100% dry fiery atmosphere, ZERO water or ice)"),
+        ("Kiln Terracotta & Hearth-Orange", "warm kiln-baked terracotta brick, russet red-ochre canyon stone, and bright bronze flame-braziers", "rich warm sunset-orange and glowing hearth-amber lighting (100% dry fiery atmosphere, ZERO water or ice)"),
+        ("Obsidian & Deep Crimson Magma", "charred black volcanic basalt, forged blackened-iron bands, and glowing deep-crimson magma veins", "dramatic volcanic crimson under-lighting against smoky dark-amber skies (100% dry fiery atmosphere, ZERO water or ice)"),
+    ],
+    "Water": [
+        ("Sunlit Emerald-Turquoise Reef", "sun-dappled turquoise coral-stone, pale sea-limestone, and sparkling aquamarine surf", "bright sunlit coastal turquoise illumination with crisp white sea-foam (ZERO fire or orange flames)"),
+        ("Pearl-Marble & Pale Aquamarine", "weathered ivory sea-marble, polished pearl inlays, and translucent pale-aqua tidal curtains", "luminous silver-blue morning mist and shimmering aquamarine highlights (ZERO fire or orange flames)"),
+        ("Stormy Slate & Verdigris Copper", "dark wave-battered slate stone, heavily oxidized verdigris-green copper bands, and churning silver spray", "dramatic overcast storm-grey daylight with rich sea-green reflections (ZERO fire or orange flames)"),
+        ("Midnight Indigo & Moonlit Silver", "deep indigo sea-basalt, barnacle-crusted ironwork, and rushing silver-lit nocturnal waves", "cool moonlit silver-blue chiaroscuro and deep abyssal shadows (ZERO fire or orange flames)"),
+        ("Bioluminescent Cyan & Deep Teal", "ancient drowned temple-stone veined with glowing cyan sea-moss and polished dark-teal coral", "ethereal bioluminescent cyan-teal glow rising from dark ocean depths (ZERO fire or orange flames)"),
+    ],
+    "Earth": [
+        ("Sunlit Golden-Ochre Sandstone", "warm carved golden-ochre limestone, honey-colored sandstone blocks, and brushed bronze bands", "bright warm late-afternoon golden sunlight and crisp earthy shadows"),
+        ("Mossy Emerald & Dark Slate", "deep forest-moss draped grey-green slate, ancient root-bound boulders, and weathered iron clamps", "rich dappled woodland-green and cool grey stone illumination"),
+        ("Russet Terracotta & Raw Copper", "layered red-brown claystone, hammered raw copper rivets, and rust-toned iron-ore bedrock", "warm dramatic canyon dusk light with deep terracotta and bronze tones"),
+        ("Subterranean Amber-Quartz & Iron", "dark subterranean granite split by glowing golden amber-quartz crystal seams and heavy dark iron", "dramatic warm amber crystal illumination inside cool stone shadows"),
+        ("Pale Alpine Limestone & Gold Lichen", "bright wind-carved pale-grey alpine limestone flecked with golden-yellow highland lichen and pale granite", "crisp bright highland daylight with clean silver-grey and warm gold highlights"),
+    ],
+    "Air": [
+        ("Dawn-Rose Clouds & Ivory Stone", "pale carved ivory-limestone, brushed silver filigree, and drifting rose-gold dawn cloud-ribbons", "luminous rose-amber sunrise light breaking across high alpine peaks"),
+        ("Cerulean Sky-Blue & Polished Silver", "gleaming pale-blue sky-slate, polished moon-silver wind-braces, and crisp white mountain mist", "bright clear cerulean high-altitude daylight with brilliant silver rim-light"),
+        ("Storm-Slate & Burnished Copper", "weathered dark storm-slate, riveted burnished-copper wind-vanes, and swirling grey gale-clouds", "dramatic silver-grey thunderhead lighting with warm copper glint"),
+        ("Sunlit Chalk-Cliff & Horizon Gold", "tall wind-scoured white chalk-stone, pale sandstone arches, and golden-lit cloud currents", "warm golden-hour alpine sunlight sweeping across misty sky valleys"),
+        ("Misty Alpine Teal & Brushed Pewter", "cool blue-grey highland granite, matte brushed pewter ironwork, and curling pale-teal cloud mist", "crisp atmospheric mountain twilight with soft silver-teal glow"),
+    ],
+    "Electric": [
+        ("Storm-Bronze & Golden-Amber Arcs", "dark hammered storm-bronze, faceted amber-gold conductor crystals, and crackling golden-white static arcs", "dramatic twilight storm skies lit by brilliant golden-white lightning flashes"),
+        ("Pale Quartz-Silver & Electric Sapphire", "gleaming pale-white storm-quartz monoliths, brushed steel bands, and vivid sapphire-blue lightning", "crisp high-contrast silver daylight slashed by bright sapphire electric arcs"),
+        ("Verdigris Copper & Turquoise Bolts", "oxidized green-patina copper plates, dark ironstone pillars, and blazing turquoise-white electric discharges", "moody coastal tempest lighting with vivid turquoise-cyan spark reflections"),
+        ("Dark Lodestone & Violet-Lilac Static", "jagged blackened magnetic lodestone, gunmetal steel bracing, and glowing violet-lilac static webs", "brooding midnight indigo storm-clouds lit by sharp violet-white flashes"),
+        ("Midnight Steel & White-Cyan Tempest", "storm-forged gunmetal steel, dark blue-grey slate, and blinding white-cyan lightning spears", "intense high-contrast nocturnal storm illumination with crisp electric-blue highlights"),
+    ],
+    "Ice": [
+        ("Sunlit Alpine Snow & Sky-Blue Glacier", "bright sun-drenched white snow-stone, crystal-clear sky-blue glacial ice, and pale silver fittings", "crisp bright winter midday sunlight reflecting brilliantly off pure white-and-sky-blue ice (ZERO fire)"),
+        ("Rose-Gold Alpenglow on Frosted Stone", "frosted pale-granite blocks, translucent ice-sheets catching warm pale rose-pink sunset alpenglow, and tarnished silver", "stunning high-mountain winter sunset painting snowfields in pale rose, lavender, and icy blue (ZERO fire)"),
+        ("Pale-Jade Glacier & Frosted Teal", "ancient compressed sea-jade glacier ice, frost-rimmed pale teal crystal, and weathered white-bronze", "luminous translucent pale-jade and frosty turquoise light filtering through solid ice (ZERO fire)"),
+        ("Arctic Sapphire & Moonlit Silver", "deep royal-sapphire glacial blocks, dark frost-bitten slate, and gleaming icicle-draped silver iron", "cold silver full-moon illumination casting crisp indigo and sapphire shadows (ZERO fire)"),
+        ("Midnight Indigo & Aurora Emerald", "sculpted dark frost-basalt, jagged translucent blue-white ice walls, and pale frosted steel", "dramatic polar night lit by shimmering emerald-and-violet aurora ribbons overhead (ZERO fire)"),
+    ],
+    "Nature": [
+        ("Golden Autumn-Oak & Russet Moss", "colossal warm russet-gold autumn ironwood, copper-red fallen foliage, and amber-mossy stone", "rich golden autumn afternoon sunbeams filtering through warm amber woodland mist"),
+        ("Sunlit Lush Emerald & Ivory Blossoms", "vibrant living emerald-green vines, sunlit pale-oak timber, and blooming ivory-white forest briars", "bright cheerful dappled morning sunlight pouring through lush green canopy"),
+        ("Misty Jade-Teal Swamp Cypress", "gnarled pale-grey swamp cypress roots, deep jade-teal river moss, and weathered dark woodland stone", "atmospheric misty teal-green twilight light over ancient quiet forest waters"),
+        ("Pale Silver-Birch & Spring-Green", "intertwined pale white-silver birch trunks, bright lime-green spring moss, and pale mossy limestone", "fresh bright spring-daylight illumination with clean silver-white and vibrant green contrast"),
+        ("Twilight Bioluminescent Teal-Gold", "ancient dark heartwood bark veined with glowing golden-teal forest spores and emerald root-knots", "mysterious twilight forest glow with warm golden-emerald bioluminescence"),
+    ],
+    "Light": [
+        ("Ivory-Marble & Radiant Dawn-Gold", "pristine carved ivory-white marble, burnished sunlit-gold filigree, and radiant dawn-lit alabaster", "glorious golden dawn sunlight pouring through bright warm clouds"),
+        ("Rose-Amber Sunrise Alabaster", "translucent warm rose-ivory alabaster panels, hammered rose-gold trims, and sunlit pale limestone", "soft luminous rose-amber sunrise glow illuminating elevated temple stones"),
+        ("Sky-Blue & Burnished Silver-Gold", "gleaming white-silver marble, azure sky-stone inlays, and bright pale-gold sun-crests", "crisp radiant midday sky-blue daylight with dazzling silver-white reflections"),
+        ("Warm Honey-Sandstone & White-Gold", "warm honey-colored carved temple sandstone, luminous white-gold relief work, and bright quartz panes", "rich warm golden-hour sunlight with serene luminous ivory highlights"),
+        ("Pearl-White Quartz & Opaline Light", "faceted pearl-white quartz monoliths, pale platinum filigree, and soft opalescent crystal surfaces", "ethereal bright pearlescent daylight with gentle iridescent pastel-gold sheen"),
+    ],
+    "Dark": [
+        ("Moonlit Silver-Slate & Pale Bone-Stone", "weathered pale ash-grey slate, carved ivory bone-stone masonry, and tarnished moon-silver ironwork", "crisp cold silver full-moon illumination against deep charcoal-blue night skies"),
+        ("Spectral-Teal Mist & Tarnished Iron", "rusted dark gothic ironwork, mossy blackened-granite blocks, and swirling ghostly teal catacomb mist", "eerie cold spectral-teal under-lighting piercing dark shadowed stone vaults"),
+        ("Ashen Charcoal & Dried-Crimson Rust", "weathered dark charcoal masonry, aged crimson-rust iron plates, and scorched dark-iron chains", "moody overcast twilight with subtle deep-crimson dusk rim-lighting and ash-grey shadows"),
+        ("Antique-Bronze & Shadowed Indigo", "tarnished dark antique-bronze relief plates, deep indigo night-stone, and midnight-blue shadow-mist", "brooding deep indigo twilight illumination with dull weathered bronze highlights"),
+        ("Gothic Obsidian & Amethyst-Violet", "jagged blackened obsidian monoliths, spiked dark-iron filigree, and faint glowing amethyst runes", "dramatic dark chiaroscuro lit by deep violet-amethyst nocturnal mist"),
+    ],
+    "Desert": [
+        ("Sun-Bleached Ivory Limestone & Pale Gold", "bright sun-bleached pale ivory desert limestone, wind-carved chalk-sandstone, and brushed pale gold", "blazing high-noon desert sunlight with crisp bright ivory and pale-gold shadows (ZERO Pharaonic motifs)"),
+        ("Burnt-Terracotta & Red-Ochre Canyon", "rich deep red-ochre canyon rock, carved terracotta sandstone blocks, and dark weathered iron straps", "dramatic burnt-orange desert sunset casting deep crimson-ochre shadows (ZERO Pharaonic motifs)"),
+        ("Hammered Bronze & Warm Amber Dunes", "golden-amber sandstone masonry, heavy hammered antique-bronze plates, and cascading wind-blown sand", "warm golden-hour sunlight illuminating rich amber and bronze textures (ZERO Pharaonic motifs)"),
+        ("Twilight Indigo Sky & Lantern-Gold Stone", "weathered dusk-ochre desert stone lit by warm amber fire-braziers beneath a deep twilight-indigo sky", "stunning high-contrast deep blue desert dusk with warm glowing golden-amber highlights (ZERO Pharaonic motifs)"),
+        ("Salt-Flat Silver-Ochre & Turquoise-Copper", "pale sun-cracked desert salt-stone, weathered ochre rock, and oxidized turquoise-patina oasis bronze", "bright arid morning light combining pale silver-sandstone with rich turquoise-copper accents (ZERO Pharaonic motifs)"),
+    ],
+}
+
+ELEMENT_BIOMES = {
+    "Fire": [
+        "a cracked obsidian lava-field under bright amber-gold skies",
+        "the rim of a sun-baked sulfur caldera with glowing yellow-orange vents",
+        "a scorched cinder-rock mountain pass wreathed in dry golden ash-haze",
+        "a jagged red-sandstone volcanic ravine spanned by hardened magma ridges",
+        "an ancient blackened-stone forge-gorge lit by deep subterranean lava pools",
+        "a dry wind-blasted white-ash plain dotted with glowing ember vents",
+        "a towering terracotta-slate volcano flank streaked with cooling lava flows",
+        "a sunless subterranean magma cavern with glowing basalt stalactites",
+    ],
+    "Water": [
+        "a stormy nocturnal sea-cliff pounded by towering white-crested waves",
+        "a sunlit turquoise coastal reef bathed in shimmering emerald-aqua shafts",
+        "a misty tidal gorge where twin ocean currents collide in white spray",
+        "a drowned ivory-marble harbor partially submerged beneath swirling blue tides",
+        "a jagged sea-stack archipelago under heavy silver-blue monsoon clouds",
+        "a deep coastal rocky inlet lit by ghostly cyan sea-mist",
+        "a cascading coastal waterfall plunging down dark mossy sea-cliffs",
+        "an ancient flooded sea-cave echoing with surging indigo swells",
+    ],
+    "Earth": [
+        "a towering terraced granite canyon bathed in warm late-afternoon light",
+        "an ancient primeval quarry lined with colossal split megaliths",
+        "a rugged boulder-strewn highland pass framed by jagged slate crags",
+        "a deep subterranean crystal-and-granite cavern lit by glowing amber ore",
+        "a weathered sandstone-and-moss plateau overlooking misty valleys",
+        "a colossal natural stone sinkhole ringed by layered tectonic cliffs",
+        "an overgrown ancient mountain road carved into living bedrock",
+        "a windswept alpine granite ridge dusted with golden lichen and raw ore",
+    ],
+    "Air": [
+        "a dizzying sky-high alpine peak rising above a sea of sunlit clouds",
+        "a narrow razor-back mountain ridge swept by visible ribbons of gale-force wind",
+        "a steep wind-scoured pale monolith pass high above misty chasms",
+        "a howling high-altitude canyon where clouds funnel through stone spires",
+        "a windswept cliffside plateau under dramatic rose-gold dawn clouds",
+        "an ancient mountain watch-ridge ringed by swirling cerulean cloud currents",
+        "a steep misty highland precipice overlooking distant cloud-veiled peaks",
+        "a towering wind-carved chalk-and-slate pinnacle battered by mountain gusts",
+    ],
+    "Electric": [
+        "a jagged magnetized iron-peak mountain ridge under roaring thunderclouds",
+        "a blackened basalt storm-plateau bristling with natural lightning-struck spires",
+        "a dark coastal cliffside lashed by dry electrical tempest arcs",
+        "a cavernous crystalline lodestone gorge humming with static blue sparks",
+        "a shattered highland mesa illuminated by branching golden-white lightning",
+        "an ancient storm-swept ridge of metallic slate and glowing blue fulgurites",
+        "a towering crag beneath a swirling dark-indigo thunderhead vortex",
+        "a desolate iron-rock valley crisscrossed by dancing turquoise static arcs",
+    ],
+    "Ice": [
+        "a bright sunlit blue-white glacial crevasse beneath clear arctic skies",
+        "a frozen mountain tundra painted in pale rose-gold winter sunset alpenglow",
+        "an immense translucent pale-jade ice-cavern gleaming with crystal stalactites",
+        "a jagged arctic fjord rimmed with frozen waterfalls and dark frost-stone",
+        "a desolate snow-buried highland pass under a cold silver winter moon",
+        "a towering frozen waterfall cliff locked in solid sapphire-white ice",
+        "a windswept polar ice-shelf fractured into towering crystalline ridges",
+        "a silent frost-choked alpine valley shimmering with pale emerald-violet aurora",
+    ],
+    "Nature": [
+        "a towering golden-autumn redwood grove carpeted in russet ferns",
+        "a misty ancient swamp-forest crisscrossed by colossal knotted cypress roots",
+        "a sunlit woodland ravine overgrown with giant ivory-flowering briars and moss",
+        "a twilight root-bound forest hollow glowing with golden-teal spores",
+        "an overgrown ruined forest glade reclaimed by towering silver-birch trunks",
+        "a terraced jungle cliff cascading with thick hanging vines and emerald mist",
+        "a sacred mossy highland grove ringed by ancient weathered oak roots",
+        "a dense thorny bramble-canyon lit by shafts of golden-green morning light",
+    ],
+    "Light": [
+        "a sunlit high-marble sanctuary terrace rising above golden dawn clouds",
+        "a gleaming white-stone canyon bathed in dazzling shafts of morning sunlight",
+        "a serene gilded highland plateau overlooking a radiant rose-amber valley",
+        "an ancient alabaster temple approach framed by soaring sunlit colonnades",
+        "a radiant cloud-piercing citadel ridge glowing with warm ivory-gold light",
+        "a pristine quartz-and-marble gorge shimmering with refracted golden rays",
+        "a sacred sunlit hilltop overlooking misty golden-hour plains",
+        "a monumental white-limestone pass illuminated by a brilliant halo of dawn light",
+    ],
+    "Dark": [
+        "a dead mist-shrouded obsidian moor under a pale silver full moon",
+        "a bleak gothic canyon of jagged slate choked with creeping graveyard fog",
+        "a shadowy subterranean catacomb chasm lit by cold spectral-teal soul-mist",
+        "a cursed blackened-stone highland pass beneath bruised nocturnal storm clouds",
+        "an ancient ruined necropolis valley draped in drifting ash-grey mist",
+        "a sheer dark-basalt ravine where cold pale fog pools along the floor",
+        "a desolate moonlit crag overlooking a sea of swirling pitch-black shadow",
+        "a silent sunken crypt-gorge ringed by twisted dead ironwood silhouettes",
+    ],
+    "Desert": [
+        "a sweeping sun-bleached ivory sand-dune pass under a blazing noon sun",
+        "a towering red-ochre desert slot-canyon streaked with blowing sand-ribbons",
+        "a sun-bleached arid rocky mesa overlooking endless shimmering heat-haze dunes",
+        "a dry wind-carved sandstone badlands gorge at deep indigo-and-gold dusk",
+        "an ancient buried desert canyon half-swallowed by cascading golden sand-drifts",
+        "a jagged sun-cracked desert escarpment lit by fierce golden-hour sunlight",
+        "a rocky oasis ravine framed by weathered ochre cliffs and pale salt-stone",
+        "a vast windswept desert plateau beneath a fiery amber-and-crimson horizon",
+    ],
 }
 
 # 60 100%-GROUNDED, BELIEVABLE BARRIER ARCHETYPES (12 T1 + 24 T2/T3 + 16 T4/T5 + 8 T6/T7 = 60!)
@@ -361,7 +396,8 @@ def main():
 
     for e_idx, elem in enumerate(elems):
         eb = [b for b in barriers if b["element"] == elem]
-        spec = ELEMENT_SPEC[elem]
+        palettes = ELEMENT_PALETTES[elem]
+        biomes = ELEMENT_BIOMES[elem]
 
         for s_idx, b in enumerate(eb):
             cid = b["id"]
@@ -371,18 +407,19 @@ def main():
             global_usage[akey] += 1
             global_name_usage[aname] += 1
 
+            pal_name, pal_materials, pal_lighting = palettes[s_idx % len(palettes)]
             cam = CAMERA_ANGLES[(e_idx * 3 + s_idx) % len(CAMERA_ANGLES)]
-            biome = spec["biomes"][(s_idx + e_idx) % len(spec["biomes"])]
+            biome = biomes[(s_idx + e_idx) % len(biomes)]
             accent = ability_visual_accent(b)
             tier_desc = TIER_CRAFT[tier]
 
             prompt = (
                 f"A classic late-1990s PC dark-fantasy masterwork oil painting (STRICT Vertical 3:4 portrait, w < h) "
-                f"of {astruct}, crafted from {spec['materials']}, {accent}.\n"
+                f"of {astruct}, crafted from {pal_materials}, {accent}.\n"
                 f"Camera & Composition: {cam}. Single monumental 100%-inanimate architectural/natural defensive structure "
                 f"filling 75-80% of the vertical canvas inside {biome}.\n"
-                f"Scale & Rendering: {tier_desc}. Executed with rich tactile oil-on-canvas brushstrokes, realistic weathered stone/metal relief, "
-                f"and {spec['lighting']}.\n"
+                f"Scale, Palette & Rendering: {tier_desc}. Rich varied oil-painting color palette ({pal_name}), "
+                f"tactile brushwork, realistic weathered relief, and {pal_lighting}.\n"
                 f"Exclusions: 100% INANIMATE structure ONLY (if a carved statue is specified, it MUST be unmistakably lifeless weathered stone/metal sculpture, "
                 f"STRICTLY ZERO living creatures, soldiers, monsters, animals, or moving golems), NO glowing square sci-fi forcefield grids, "
                 f"NO landscape 16:9 framing, NO children, NO cartoon, NO anime, NO glossy 3D CGI, NO modernity or steampunk tech (NO gears, pipes, rails, chimneys), "
@@ -395,6 +432,7 @@ def main():
                 "element": elem,
                 "tier": f"T{tier}",
                 "def": b["def"],
+                "palette": pal_name,
                 "archetype": aname,
                 "ability": b["description"],
                 "prompt": prompt,
@@ -413,7 +451,7 @@ def main():
     ws.title = "200 Grounded Barrier Prompts"
     headers = [
         "ID", "Filename", "Type", "Element", "Tier", "DEF",
-        "Barrier Archetype (60-Pool)", "Card Ability", "Final Art Prompt",
+        "Color Palette (5/Elem)", "Barrier Archetype (60-Pool)", "Card Ability", "Final Art Prompt",
     ]
     ws.append(headers)
 
@@ -446,6 +484,7 @@ def main():
             r["element"],
             r["tier"],
             r["def"],
+            r["palette"],
             r["archetype"],
             r["ability"],
             r["prompt"],
@@ -455,7 +494,7 @@ def main():
         if fill:
             ws.cell(row=row_idx, column=4).fill = fill
 
-    widths = [7, 13, 9, 11, 6, 7, 30, 48, 112]
+    widths = [7, 13, 9, 11, 6, 7, 28, 30, 48, 112]
     for col_idx, w in enumerate(widths, 1):
         ws.column_dimensions[openpyxl.utils.get_column_letter(col_idx)].width = w
     for row in ws.iter_rows(min_row=2, max_row=ws.max_row):

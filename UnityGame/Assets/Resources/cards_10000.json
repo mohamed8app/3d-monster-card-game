@@ -40462,18 +40462,18 @@
       "def": 84,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Lb Dmg All Enemies | Taunt Evasion",
+      "passives_text": "Explosive Ruin (Last Breath): When destroyed, deals 9 damage to all enemy monsters. | Spiked Taunt (Protects Allies): Enemies must attack this Barrier first; reflects 40% of incoming combat damage.",
       "active_skill": "None",
       "passives": [
-        "Lb Dmg All Enemies",
-        "Taunt Evasion"
+        "Explosive Ruin (Last Breath): When destroyed, deals 9 damage to all enemy monsters.",
+        "Spiked Taunt (Protects Allies): Enemies must attack this Barrier first; reflects 40% of incoming combat damage."
       ],
       "active_skills": [],
-      "description": "Passives: Last Breath Nova: On death, deals 9 damage to all enemy monsters. | Phantom Taunt (Protects Allies): Enemies must attack this unit first; 27% chance to dodge incoming attacks.",
+      "description": "Passives:\nExplosive Ruin (Last Breath): When destroyed, deals 9 damage to all enemy monsters.\nSpiked Taunt (Protects Allies): Enemies must attack this Barrier first; reflects 40% of incoming combat damage.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"lb_dmg_all_enemies\", \"v1\": 9}, {\"kind\": \"taunt_evasion\", \"pct\": 35}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"lb_dmg_all_enemies\", \"v1\": 9}, {\"kind\": \"taunt_reflect_pct\", \"pct\": 40, \"v1\": 0}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -41146,17 +41146,17 @@
       "def": 31,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Taunt Evasion",
+      "passives_text": "Radiant Ward Wall (Self): Automatically absorbs 30% of all non-DoT damage aimed at adjacent allied monsters.",
       "active_skill": "None",
       "passives": [
-        "Taunt Evasion"
+        "Radiant Ward Wall (Self): Automatically absorbs 30% of all non-DoT damage aimed at adjacent allied monsters."
       ],
       "active_skills": [],
-      "description": "Passives: Phantom Taunt (Protects Allies): Enemies must attack this unit first; 12% chance to dodge incoming attacks.",
+      "description": "Passives:\nRadiant Ward Wall (Self): Automatically absorbs 30% of all non-DoT damage aimed at adjacent allied monsters.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"taunt_evasion\", \"pct\": 22}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_guard_adj\", \"v1\": 30}], \"actives\": []}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -44913,17 +44913,17 @@
       "def": 32,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Evasion (22%): Chance to dodge incoming combat strikes.",
+      "passives_text": "Wind-Deflect Wall (Self): Reduces every incoming hit against this Barrier by -4 damage.",
       "active_skill": "None",
       "passives": [
-        "Evasion (22%): Chance to dodge incoming combat strikes."
+        "Wind-Deflect Wall (Self): Reduces every incoming hit against this Barrier by -4 damage."
       ],
       "active_skills": [],
-      "description": "Passives: Mirage Evasion (Self): 12% chance to dodge incoming monster attacks completely.",
+      "description": "Passives:\nWind-Deflect Wall (Self): Reduces every incoming hit against this Barrier by -4 damage.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"evasion\", \"pct\": 22, \"v1\": 0}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 4}], \"actives\": []}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -45664,17 +45664,17 @@
       "def": 43,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Evasion (21%): Chance to dodge incoming combat strikes.",
+      "passives_text": "Armored Cap Wall (Self): Any single incoming hit against this Barrier is capped at 10 maximum damage.",
       "active_skill": "None",
       "passives": [
-        "Evasion (21%): Chance to dodge incoming combat strikes."
+        "Armored Cap Wall (Self): Any single incoming hit against this Barrier is capped at 10 maximum damage."
       ],
       "active_skills": [],
-      "description": "Passives: Mirage Evasion (Self): 11% chance to dodge incoming monster attacks completely. + Gains +11% Attack Dodge Evasion",
+      "description": "Passives:\nArmored Cap Wall (Self): Any single incoming hit against this Barrier is capped at 10 maximum damage.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"evasion\", \"pct\": 21, \"v1\": 0, \"rider\": {\"r\": \"evasion\", \"v\": 21}}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"damage_cap_armor\", \"v1\": 10}], \"actives\": []}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -47931,18 +47931,18 @@
       "def": 100,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Taunt Evasion | Reflect (16): Deals 16 retaliatory damage back to combat attackers.",
+      "passives_text": "Colossal Wind Citadel (Self): Reduces every incoming hit against this Barrier by -6 damage. | Reflect (16): Deals 16 retaliatory damage back to combat attackers.",
       "active_skill": "None",
       "passives": [
-        "Taunt Evasion",
+        "Colossal Wind Citadel (Self): Reduces every incoming hit against this Barrier by -6 damage.",
         "Reflect (16): Deals 16 retaliatory damage back to combat attackers."
       ],
       "active_skills": [],
-      "description": "Passives: Phantom Taunt (Protects Allies): Enemies must attack this unit first; 30% chance to dodge incoming attacks. | Thorn Carapace (Self -> Attacker): Reflects 16 damage back to any attacker.",
+      "description": "Passives:\nColossal Wind Citadel (Self): Reduces every incoming hit against this Barrier by -6 damage.\nReflect (16): Deals 16 retaliatory damage back to combat attackers.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"taunt_evasion\", \"pct\": 38}, {\"kind\": \"reflect\", \"v1\": 16, \"dot_k\": \"\", \"dot_v\": 0}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 6}, {\"kind\": \"reflect\", \"v1\": 16, \"dot_k\": \"\", \"dot_v\": 0}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0

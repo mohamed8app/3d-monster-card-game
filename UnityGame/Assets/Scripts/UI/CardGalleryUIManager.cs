@@ -3765,27 +3765,26 @@ namespace MonsterCardGame.UI
                 txtCost.raycastTarget = false;
                 GameBootstrapper.AddTextShadow(txtCost);
 
-                string atkVal = (card.cardType == CardType.Environment) ? "∞" : card.atk.ToString();
-                int atkSize = (card.cardType == CardType.Environment) ? 17 : 15;
-                var txtAtk = GameBootstrapper.CreateText(token.transform, "AtkText", atkVal, atkSize,
-                    Color.white, TextAnchor.MiddleCenter, new Vector2(17.5f, 20.5f), new Vector2(26f, 22f));
-                txtAtk.rectTransform.anchorMin = new Vector2(0f, 0f);
-                txtAtk.rectTransform.anchorMax = new Vector2(0f, 0f);
-                txtAtk.rectTransform.anchoredPosition = new Vector2(17.5f, 20.5f);
-                txtAtk.fontStyle = FontStyle.Bold;
-                txtAtk.raycastTarget = false;
-                GameBootstrapper.AddTextShadow(txtAtk);
+                if (card.cardType != CardType.Environment)
+                {
+                    var txtAtk = GameBootstrapper.CreateText(token.transform, "AtkText", card.atk.ToString(), 15,
+                        Color.white, TextAnchor.MiddleCenter, new Vector2(17.5f, 20.5f), new Vector2(26f, 22f));
+                    txtAtk.rectTransform.anchorMin = new Vector2(0f, 0f);
+                    txtAtk.rectTransform.anchorMax = new Vector2(0f, 0f);
+                    txtAtk.rectTransform.anchoredPosition = new Vector2(17.5f, 20.5f);
+                    txtAtk.fontStyle = FontStyle.Bold;
+                    txtAtk.raycastTarget = false;
+                    GameBootstrapper.AddTextShadow(txtAtk);
 
-                string defVal = (card.cardType == CardType.Environment) ? "∞" : card.def.ToString();
-                int defSize = (card.cardType == CardType.Environment) ? 17 : 15;
-                var txtDef = GameBootstrapper.CreateText(token.transform, "DefText", defVal, defSize,
-                    Color.white, TextAnchor.MiddleCenter, new Vector2(-17.5f, 20.5f), new Vector2(26f, 22f));
-                txtDef.rectTransform.anchorMin = new Vector2(1f, 0f);
-                txtDef.rectTransform.anchorMax = new Vector2(1f, 0f);
-                txtDef.rectTransform.anchoredPosition = new Vector2(-17.5f, 20.5f);
-                txtDef.fontStyle = FontStyle.Bold;
-                txtDef.raycastTarget = false;
-                GameBootstrapper.AddTextShadow(txtDef);
+                    var txtDef = GameBootstrapper.CreateText(token.transform, "DefText", card.def.ToString(), 15,
+                        Color.white, TextAnchor.MiddleCenter, new Vector2(-17.5f, 20.5f), new Vector2(26f, 22f));
+                    txtDef.rectTransform.anchorMin = new Vector2(1f, 0f);
+                    txtDef.rectTransform.anchorMax = new Vector2(1f, 0f);
+                    txtDef.rectTransform.anchoredPosition = new Vector2(-17.5f, 20.5f);
+                    txtDef.fontStyle = FontStyle.Bold;
+                    txtDef.raycastTarget = false;
+                    GameBootstrapper.AddTextShadow(txtDef);
+                }
 
                 // 3. Active Ability Sigils on Battlefield Preview (🔵 Blue for Skill 1, 🔴 Red for Skill 2)
                 List<string> previewActives = new List<string>();
@@ -4121,7 +4120,7 @@ namespace MonsterCardGame.UI
                     if (EnvironmentCardData.TryGetProfile(elemName, out var prof))
                     {
                         inspectorAbilitiesText.text =
-                            $"💎 Cost: {card.cost} Mana   |   ⚔️ ATK: ∞   |   🛡️ DEF: ∞   |   Role: Shared Permanent Environment\n\n" +
+                            $"💎 Cost: {card.cost} Mana   |   🌍 Role: Shared Permanent Environment\n\n" +
                             $"<color=#58E085><b>🌍 [SHARED {elemName.ToUpper()} ARENA — LEVEL {lvl} (PERMANENT)]:</b></color>\n" +
                             $"<color=#FFD866>• Arena Rules:</color> {prof.perkDesc}\n\n" +
                             $"<color=#8B949E><i>Shared Permanent Rule (Both Players): Never expires by turns. Same element upgrades Level (+1, max Lv3); different element lowers Level (-1, or cancels Lv1 back to Neutral).</i></color>";
@@ -4129,7 +4128,7 @@ namespace MonsterCardGame.UI
                     else
                     {
                         inspectorAbilitiesText.text =
-                            $"💎 Cost: {card.cost} Mana   |   ⚔️ ATK: ∞   |   🛡️ DEF: ∞   |   Role: Shared Environment\n\n" +
+                            $"💎 Cost: {card.cost} Mana   |   🌍 Role: Shared Environment\n\n" +
                             $"• Effect Description:\n{card.description}";
                     }
                 }

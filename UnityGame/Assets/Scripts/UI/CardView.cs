@@ -38,8 +38,8 @@ namespace MonsterCardGame.UI
                 nameText.text = LocalizationManager.GetCardName(data);
             }
             if (costText != null) costText.text = $"{data.cost}";
-            if (atkText != null) atkText.text = (data.cardType == CardType.Environment) ? "∞" : $"{data.atk}";
-            if (defText != null) defText.text = (data.cardType == CardType.Environment) ? "∞" : $"{data.def}";
+            if (atkText != null) atkText.text = (data.cardType == CardType.Environment) ? "" : $"{data.atk}";
+            if (defText != null) defText.text = (data.cardType == CardType.Environment) ? "" : $"{data.def}";
             if (elementText != null)
             {
                 elementText.font = LocalizationManager.GetActiveFont(false);

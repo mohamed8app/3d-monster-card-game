@@ -108,6 +108,7 @@ namespace MonsterCardGame.Core
         // V4.2 10 Brand-New Mythic Evolution Passive cached values
         public int corrodeMaxDef = 0;
         public int damageCapArmor = 0;
+        public int flatDamageReduction = 0;
         public int overhealShieldV1 = 0;
         public int overhealPingV2 = 0;
         public int saviorSacrificeHp = 0;
@@ -490,6 +491,12 @@ namespace MonsterCardGame.Core
         {
             if (damage <= 0) return;
             if (cocoonTurns > 0) return;
+            // Flat Damage Reduction passive (dmg_reduce): reduces each incoming hit by flatDamageReduction
+            if (silencedTurns <= 0 && flatDamageReduction > 0)
+            {
+                damage = Mathf.Max(0, damage - flatDamageReduction);
+                if (damage <= 0) return;
+            }
             // V4.2 Mythic Evolution Passive: damage_cap_armor caps maximum single-hit damage!
             if (silencedTurns <= 0 && damageCapArmor > 0 && damage > damageCapArmor)
             {

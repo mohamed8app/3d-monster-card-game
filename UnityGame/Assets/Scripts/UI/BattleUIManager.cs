@@ -3208,27 +3208,7 @@ namespace MonsterCardGame.UI
                 txtCost.raycastTarget = false;
                 GameBootstrapper.AddTextShadow(txtCost);
 
-                // Bottom-Left Socket: Infinity symbol ∞ representing non-combat / boundless atmospheric presence
-                var txtAtk = GameBootstrapper.CreateText(cardObj.transform, "AtkText", "∞", 17,
-                    new Color(0.92f, 0.96f, 1f), TextAnchor.MiddleCenter, new Vector2(17.5f, 20.5f), new Vector2(26, 22));
-                txtAtk.rectTransform.anchorMin = new Vector2(0f, 0f);
-                txtAtk.rectTransform.anchorMax = new Vector2(0f, 0f);
-                txtAtk.rectTransform.anchoredPosition = new Vector2(17.5f, 20.5f);
-                txtAtk.fontStyle = FontStyle.Bold;
-                txtAtk.raycastTarget = false;
-                GameBootstrapper.AddTextShadow(txtAtk);
-
-                // Bottom-Right Socket: Infinity symbol ∞ representing permanent weather duration
-                var txtDef = GameBootstrapper.CreateText(cardObj.transform, "DefText", "∞", 17,
-                    new Color(0.92f, 0.96f, 1f), TextAnchor.MiddleCenter, new Vector2(-17.5f, 20.5f), new Vector2(26, 22));
-                txtDef.rectTransform.anchorMin = new Vector2(1f, 0f);
-                txtDef.rectTransform.anchorMax = new Vector2(1f, 0f);
-                txtDef.rectTransform.anchoredPosition = new Vector2(-17.5f, 20.5f);
-                txtDef.fontStyle = FontStyle.Bold;
-                txtDef.raycastTarget = false;
-                GameBootstrapper.AddTextShadow(txtDef);
-
-                // Center Fallback icon only if artwork is missing (100% clean card when art exists)
+                // Center Fallback icon only if artwork is missing (100% clean pre-framed card with no bottom ∞ badges)
                 if (envArt == null)
                 {
                     string envEmoji = MonsterArtLoader.GetEnvironmentEmoji(card.element);
@@ -3717,6 +3697,24 @@ namespace MonsterCardGame.UI
             }
         }
 
+        private static string FormatCleanInspectorCardName(CardData data, MonsterInstance instance = null)
+        {
+            if (data == null) return string.Empty;
+            string raw = LocalizationManager.IsArabic
+                ? LocalizationManager.GetCardName(data)
+                : ((instance != null && !string.IsNullOrEmpty(instance.DisplayName)) ? instance.DisplayName : data.name);
+
+            if (!string.IsNullOrWhiteSpace(raw))
+            {
+                // Strip any "Card #" prefix and trailing " #1234" ID suffix
+                string cleaned = System.Text.RegularExpressions.Regex.Replace(raw.Trim(), @"^Card\s*#\s*", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\s*#\d+\s*$", "").Trim();
+                if (!string.IsNullOrWhiteSpace(cleaned))
+                    return cleaned;
+            }
+            return data.id > 0 ? data.id.ToString() : string.Empty;
+        }
+
         public void ShowMonsterDetails(CardData data, MonsterInstance instance, bool isPlayer)
         {
             if (data == null) return;
@@ -3734,16 +3732,15 @@ namespace MonsterCardGame.UI
                 detailNameText.font = LocalizationManager.GetActiveFont(false);
                 if (LocalizationManager.IsArabic)
                 {
-                    string arName = LocalizationManager.GetCardName(data);
+                    string arName = FormatCleanInspectorCardName(data, instance);
                     string evoTag = (instance != null && instance.isEvolving && instance.evoStage >= 2) ? $" [S{instance.evoStage}]" : "";
                     detailNameText.text = $"{arName}{evoTag}";
                 }
                 else
                 {
-                    string sideEmoji = isPlayer ? "👑" : "💀";
-                    string displayName = (instance != null && !string.IsNullOrEmpty(instance.DisplayName)) ? instance.DisplayName : data.name;
+                    string displayName = FormatCleanInspectorCardName(data, instance);
                     string evoTag = (instance != null && instance.isEvolving && instance.evoStage >= 2) ? $" [Stage {instance.evoStage}]" : "";
-                    detailNameText.text = $"{sideEmoji} {displayName}{evoTag}";
+                    detailNameText.text = $"{displayName}{evoTag}";
                 }
                 detailNameText.color = (instance != null && instance.isEvolving && instance.evoStage >= 3)
                     ? new Color(1f, 0.88f, 0.42f)
@@ -4029,33 +4026,32 @@ namespace MonsterCardGame.UI
             if (detailNameText != null)
             {
                 detailNameText.font = LocalizationManager.GetActiveFont(false);
+                string cleanCardTitle = FormatCleanInspectorCardName(data);
                 if (LocalizationManager.IsArabic)
                 {
-                    detailNameText.text = LocalizationManager.GetCardName(data);
+                    detailNameText.text = cleanCardTitle;
                     detailNameText.color = data.cardType == CardType.Covenant
                         ? new Color(0.98f, 0.80f, 0.34f)
                         : (data.cardType == CardType.Spell ? new Color(0.86f, 0.72f, 1f) : new Color(0.90f, 0.95f, 1f));
                 }
                 else if (data.cardType == CardType.Leader)
                 {
-                    detailNameText.text = MonsterArtLoader.FormatSpiritTitle(data);
+                    detailNameText.text = cleanCardTitle;
                     detailNameText.color = Color.Lerp(MonsterArtLoader.GetSpiritCategoryColor(data, true), Color.white, 0.48f);
                 }
                 else if (data.cardType == CardType.Spell)
                 {
-                    detailNameText.text = "🔮 MAGIC SPELL EFFECT";
+                    detailNameText.text = cleanCardTitle;
                     detailNameText.color = new Color(0.86f, 0.72f, 1f);
                 }
                 else if (data.cardType == CardType.Covenant)
                 {
-                    detailNameText.text = $"⚖️ {data.name}";
+                    detailNameText.text = cleanCardTitle;
                     detailNameText.color = new Color(0.98f, 0.80f, 0.34f);
                 }
                 else
                 {
-                    detailNameText.text = data.cardType == CardType.Environment
-                        ? data.name
-                        : $"Card #{data.name}";
+                    detailNameText.text = cleanCardTitle;
                     detailNameText.color = new Color(0.90f, 0.95f, 1f);
                 }
             }
@@ -4136,11 +4132,11 @@ namespace MonsterCardGame.UI
                 {
                     if (data is EnvironmentCardData ecd && GameManager.Instance != null && GameManager.Instance.activeEnvironment == ecd)
                     {
-                        detailStatsText.text = $"Active Level {ecd.level} • Permanent Climate (∞) • Level 1-3 Escalation";
+                        detailStatsText.text = $"Active Level {ecd.level} • Permanent Shared Arena • Level 1-3 Escalation";
                     }
                     else
                     {
-                        detailStatsText.text = "Permanent Battlefield Climate (∞) • Boundless Stats (ATK: ∞ / DEF: ∞)";
+                        detailStatsText.text = "Permanent Shared Battlefield Arena • Level 1-3 Escalation";
                     }
                 }
             }
@@ -5797,10 +5793,26 @@ namespace MonsterCardGame.UI
             else OpenBattleSettingsModal();
         }
 
+        private float _settingsSnapSfx = 0.88f;
+        private float _settingsSnapAmb = 0.75f;
+        private bool _settingsSnapSfxMuted = false;
+        private bool _settingsSnapAmbMuted = false;
+        private bool _settingsSnapFullScreen = true;
+
         public void OpenBattleSettingsModal()
         {
             if (battleSettingsPanel == null) return;
             if (gameOverPanel != null && gameOverPanel.activeSelf) return;
+
+            var sm = MonsterCardGame.Audio.SoundManager.Instance;
+            if (sm != null)
+            {
+                _settingsSnapSfx = sm.sfxVolume;
+                _settingsSnapAmb = sm.ambientVolume;
+                _settingsSnapSfxMuted = sm.IsSfxMuted;
+                _settingsSnapAmbMuted = sm.IsAmbientMuted;
+            }
+            _settingsSnapFullScreen = Screen.fullScreen;
 
             RefreshBattleSettingsUI();
             battleSettingsPanel.SetActive(true);
@@ -5812,6 +5824,30 @@ namespace MonsterCardGame.UI
                 if (modalPopInRoutine != null) StopCoroutine(modalPopInRoutine);
                 modalPopInRoutine = StartCoroutine(AnimateModalPopInUnscaled(battleSettingsModalBox));
             }
+        }
+
+        public void SaveAndCloseBattleSettingsModal()
+        {
+            PlayerPrefs.Save();
+            CloseBattleSettingsModal(resumeTime: true);
+        }
+
+        public void CancelAndCloseBattleSettingsModal()
+        {
+            var sm = MonsterCardGame.Audio.SoundManager.Instance;
+            if (sm != null)
+            {
+                sm.SetSfxVolume(_settingsSnapSfx);
+                sm.SetAmbientVolume(_settingsSnapAmb);
+                if (sm.IsSfxMuted != _settingsSnapSfxMuted) sm.ToggleSfxMute();
+                if (sm.IsAmbientMuted != _settingsSnapAmbMuted) sm.ToggleAmbientMute();
+            }
+            if (Screen.fullScreen != _settingsSnapFullScreen)
+            {
+                ToggleFullScreen();
+            }
+            RefreshBattleSettingsUI();
+            CloseBattleSettingsModal(resumeTime: true);
         }
 
         public void CloseBattleSettingsModal(bool resumeTime = true)

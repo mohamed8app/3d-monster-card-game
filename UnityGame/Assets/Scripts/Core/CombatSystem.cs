@@ -6184,8 +6184,8 @@ namespace MonsterCardGame.Core
                     return;
                 }
 
-                // Check Evasion & Air Env Evasion & Ethereal Body (skipped if Covenant disables enemy Taunt & Evasion!)
-                if (attackerMonster.HasPassiveSubstr("Targeting System") == null && !cyclonePierce && !V2CardMechanicsEngine.IsEnemyTauntEvasionDisabled(attacker))
+                // Check Evasion & Air Env Evasion & Ethereal Body (NEVER allowed on Barriers, or if Covenant disables enemy Taunt & Evasion!)
+                if (!enemyMonster.IsBarrier && attackerMonster.HasPassiveSubstr("Targeting System") == null && !cyclonePierce && !V2CardMechanicsEngine.IsEnemyTauntEvasionDisabled(attacker))
                 {
                     if (enemyMonster.HasPassiveSubstr("Mist Veil") != null && UnityEngine.Random.value < 0.15f)
                     {

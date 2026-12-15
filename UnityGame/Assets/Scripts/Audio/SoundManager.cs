@@ -518,10 +518,6 @@ namespace MonsterCardGame.Audio
             if (clip != null)
             {
                 PlayClip(clip, signatureSfxSource, signatureSfxVolume, 0f, 0.12f, key);
-                if (isBattleBgmActive)
-                {
-                    DuckBgm(Mathf.Clamp(clip.length, 1.2f, 2.8f), 0.28f);
-                }
             }
         }
 

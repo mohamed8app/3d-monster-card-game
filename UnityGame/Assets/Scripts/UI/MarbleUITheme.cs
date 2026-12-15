@@ -23,8 +23,9 @@ namespace MonsterCardGame.UI
         public const string SpiritActiveHalo        = "vfx_spirit_active_halo";
         public const string CommanderSpiritCardFrame = "card_frame_commander_spirit";
         public const string HpBarFrame          = "ui_hp_bar_frame";
-        public const string HpFillPlayer        = "ui_hp_fill_player";
-        public const string HpFillEnemy         = "ui_hp_fill_enemy";
+        public const string HpFillPlayer            = "ui_hp_fill_player";
+        public const string HpFillEnemy             = "ui_hp_fill_enemy";
+        public const string HpDamageTrailWhite      = "vfx_hp_damage_trail_white";
         public const string IconHpHeart         = "ui_icon_hp_heart";
         public const string EndTurnDial             = "ui_end_turn_eclipse_dial";
         public const string EndTurnSwordSpark       = "vfx_end_turn_sword_spark";
@@ -37,6 +38,7 @@ namespace MonsterCardGame.UI
         public const string SacrificeBurnAltar  = "ui_sacrifice_burn_altar";
         public const string RoundBanner         = "ui_round_banner";
         public const string HandDockRail        = "ui_hand_dock_rail";
+        public const string HandCompassShelf    = "ui_hand_compass_shelf";
         public const string SummonFloorRing     = "ui_summon_floor_ring";
 
         // Stat Gems & Utility Seals
@@ -44,8 +46,10 @@ namespace MonsterCardGame.UI
         public const string BadgeAether         = "ui_badge_aether";
         public const string BadgeAtk            = "ui_badge_atk";
         public const string BadgeDef            = "ui_badge_def";
-        public const string SealChronicle       = "ui_seal_chronicle";
-        public const string SealSettings        = "ui_seal_settings";
+        public const string SealChronicle           = "ui_seal_chronicle";
+        public const string SealSettings            = "ui_seal_settings";
+        public const string InspectorChronicleLit   = "vfx_inspector_btn_chronicle_lit";
+        public const string InspectorSettingsLit    = "vfx_inspector_btn_settings_lit";
         public const string SealAudio           = "ui_seal_audio";
         public const string SealClose           = "ui_seal_close";
 

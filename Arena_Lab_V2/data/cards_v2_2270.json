@@ -38779,8 +38779,9 @@
           "v1": 9
         },
         {
-          "kind": "taunt_evasion",
-          "pct": 35
+          "kind": "taunt_reflect_pct",
+          "pct": 40,
+          "v1": 0
         }
       ],
       "actives": []
@@ -39424,8 +39425,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "taunt_evasion",
-          "pct": 22
+          "kind": "barrier_guard_adj",
+          "v1": 30
         }
       ],
       "actives": []
@@ -42966,9 +42967,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 22,
-          "v1": 0
+          "kind": "dmg_reduce",
+          "v1": 4
         }
       ],
       "actives": []
@@ -43630,13 +43630,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 21,
-          "v1": 0,
-          "rider": {
-            "r": "evasion",
-            "v": 21
-          }
+          "kind": "damage_cap_armor",
+          "v1": 10
         }
       ],
       "actives": []
@@ -45744,8 +45739,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "taunt_evasion",
-          "pct": 38
+          "kind": "dmg_reduce",
+          "v1": 6
         },
         {
           "kind": "reflect",

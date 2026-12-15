@@ -81,9 +81,6 @@ namespace MonsterCardGame.Editor
             if (name.StartsWith("ui_menu_btn_") || name == "ui_tab_active" || name == "ui_tab_inactive" || name == "ui_deck_slot_row_plate")
                 return new Vector4(Mathf.Round(w * 0.12f), Mathf.Round(h * 0.22f), Mathf.Round(w * 0.12f), Mathf.Round(h * 0.22f));
 
-            if (name == "ui_modal_window")
-                return new Vector4(Mathf.Round(w * 0.10f), Mathf.Round(h * 0.14f), Mathf.Round(w * 0.10f), Mathf.Round(h * 0.18f));
-
             if (name == "pc_active_covenant_frame" || name == "mob_left_condition_panel")
                 return new Vector4(Mathf.Round(w * 0.14f), Mathf.Round(h * 0.10f), Mathf.Round(w * 0.14f), Mathf.Round(h * 0.12f));
 

@@ -176,32 +176,38 @@ namespace MonsterCardGame.UI
                 if (hpDamageTrailImage.enabled != showTrail) hpDamageTrailImage.enabled = showTrail;
                 if (showTrail)
                 {
-                    float flash = hitFlashTimer > 0f ? 1f : 0.78f;
-                    hpDamageTrailImage.color = new Color(1.0f, 0.90f, 0.52f, flash * 0.92f);
+                    // High-contrast blazing white-gold (Player) / ivory-amber (Enemy) clearly distinct from green & crimson!
+                    float flash = hitFlashTimer > 0f ? 1.0f : 0.90f;
+                    hpDamageTrailImage.color = isPlayerSide
+                        ? new Color(1.0f, 0.93f, 0.54f, flash)
+                        : new Color(1.0f, 0.96f, 0.78f, flash);
                 }
             }
 
-            // 2. Liquid Light Sheen sweeping cleanly across the HP Bar + Heal Shimmer
+            // 2. Liquid Light Sheen sweeping strictly across the live HP portion (stops cleanly at current HP!)
             if (hpSheenRect != null && hpSheenImage != null)
             {
                 sheenPhase = (sheenPhase + dt) % 4.0f;
-                bool activeSweep = sheenPhase < 0.85f || healFlashTimer > 0f;
+                bool activeSweep = currentHpNorm > 0.01f && (sheenPhase < 0.85f || healFlashTimer > 0f);
                 if (hpSheenImage.enabled != activeSweep) hpSheenImage.enabled = activeSweep;
                 if (activeSweep)
                 {
                     float u = healFlashTimer > 0f
                         ? (1f - healFlashTimer / 0.55f)
                         : (sheenPhase / 0.85f);
-                    float xNorm = Mathf.Lerp(-0.18f, 1.18f, u);
-                    hpSheenRect.anchorMin = new Vector2(xNorm - 0.14f, 0f);
-                    hpSheenRect.anchorMax = new Vector2(xNorm + 0.14f, 1f);
+                    // Because Fill's RectTransform is now sized to [0..currentHpNorm] with RectMask2D,
+                    // sweeping 0..1 sweeps strictly from 0 up to the exact live HP tip!
+                    float halfW = Mathf.Clamp(0.14f / Mathf.Max(0.20f, currentHpNorm), 0.10f, 0.35f);
+                    float xNorm = Mathf.Lerp(-halfW, 1.0f + halfW, u);
+                    hpSheenRect.anchorMin = new Vector2(xNorm - halfW, 0f);
+                    hpSheenRect.anchorMax = new Vector2(xNorm + halfW, 1f);
                     hpSheenRect.offsetMin = Vector2.zero;
                     hpSheenRect.offsetMax = Vector2.zero;
 
                     float env = Mathf.Sin(Mathf.Clamp01(u) * Mathf.PI);
                     hpSheenImage.color = healFlashTimer > 0f
                         ? new Color(0.55f, 1.0f, 0.72f, env * 0.82f)
-                        : new Color(1.0f, 0.98f, 0.92f, env * 0.34f);
+                        : new Color(1.0f, 0.98f, 0.92f, env * 0.38f);
                 }
             }
 
