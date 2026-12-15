@@ -1599,9 +1599,9 @@ namespace MonsterCardGame.UI
             }
             else if (useMarble)
             {
-                // Centered dead-on the exact vertical midline between Enemy (0.6705) & Player (0.3545) monster rows: Y_mid = 0.5125!
-                anchorRect.anchorMin = new Vector2(0.782f, 0.420f);
-                anchorRect.anchorMax = new Vector2(0.890f, 0.605f);
+                // Centered dead-on the exact battlefield midline (Y_mid = 0.5125), nudged slightly left toward the arena!
+                anchorRect.anchorMin = new Vector2(0.766f, 0.420f);
+                anchorRect.anchorMax = new Vector2(0.874f, 0.605f);
             }
             else
             {
@@ -2126,26 +2126,37 @@ namespace MonsterCardGame.UI
             bool useRunicStone = UILayoutProfile.Current.useRunicCovenantStone;
 
             // PC: larger pc_active_covenant_frame (3:4) | Mobile: mob_covenant_runic_stone (1:1 compact octagon)
+            // Far-Right Covenants pushed to Top-Right (Enemy: 0.755..0.960) & Bottom-Right (Player: 0.065..0.270)
+            // Breaks the rigid 3-row grid and opens generous showcase room for the larger center Environment card!
             Vector2 aMin = useRunicStone
                 ? (isPlayerSide ? new Vector2(0.896f, 0.230f) : new Vector2(0.896f, 0.765f))
-                : (isPlayerSide ? new Vector2(0.886f, 0.202f) : new Vector2(0.886f, 0.738f));
+                : (isPlayerSide ? new Vector2(0.902f, 0.065f) : new Vector2(0.902f, 0.755f));
             Vector2 aMax = useRunicStone
                 ? (isPlayerSide ? new Vector2(0.990f, 0.385f) : new Vector2(0.990f, 0.920f))
-                : (isPlayerSide ? new Vector2(0.992f, 0.404f) : new Vector2(0.992f, 0.944f));
+                : (isPlayerSide ? new Vector2(0.988f, 0.270f) : new Vector2(0.988f, 0.960f));
 
-            var slotObj = CreateAnchoredBox(parent, panelName, Color.clear, aMin, aMax, true);
+            var slotObj = CreateAnchoredBox(parent, panelName, Color.white, aMin, aMax, true);
             var slotImg = slotObj.GetComponent<Image>();
-            // Old Covenant placeholder frame cleared cleanly pending new custom Covenant socket design
-            slotImg.sprite = null;
-            slotImg.color = Color.clear;
+            if (MarbleUITheme.ApplySprite(slotImg, MarbleUITheme.CovenantSocketRunic, false))
+            {
+                slotImg.type = Image.Type.Simple;
+                slotImg.preserveAspect = false;
+            }
+            else
+            {
+                slotImg.sprite = null;
+                slotImg.color = Color.clear;
+            }
             var btn = slotObj.AddComponent<Button>();
             btn.targetGraphic = slotImg;
 
+            // Active Covenant card scaled to compensate for card_frame_covenant.png's 4.6% horizontal transparent padding
+            // so all 8 octagonal edges weld 100% flush right inside the double moon-silver socket rim!
             var artObj = new GameObject("CovenantCardArt");
             artObj.transform.SetParent(slotObj.transform, false);
             var artRt = artObj.AddComponent<RectTransform>();
-            artRt.anchorMin = Vector2.zero;
-            artRt.anchorMax = Vector2.one;
+            artRt.anchorMin = new Vector2(-0.018f, 0.020f);
+            artRt.anchorMax = new Vector2(1.015f, 0.980f);
             artRt.offsetMin = Vector2.zero;
             artRt.offsetMax = Vector2.zero;
             var artImg = artObj.AddComponent<Image>();
@@ -2172,8 +2183,28 @@ namespace MonsterCardGame.UI
             envAltar.transform.SetParent(parent, false);
             var envAltarRt = envAltar.AddComponent<RectTransform>();
             bool useMarbleEnv = MarbleUITheme.IsAvailable;
-            envAltarRt.anchorMin = useMarbleEnv ? new Vector2(0.888f, 0.470f) : new Vector2(0.8442f, 0.4806f);
-            envAltarRt.anchorMax = useMarbleEnv ? new Vector2(0.992f, 0.715f) : new Vector2(0.9338f, 0.7056f);
+            // Shared Environment Socket matched to EXACT 0.741 native aspect ratio (217x293 on 1920x1080 -> ZERO vertical stretching!)
+            Vector2 envMin = useMarbleEnv ? new Vector2(0.881f, 0.377f) : new Vector2(0.8442f, 0.4806f);
+            Vector2 envMax = useMarbleEnv ? new Vector2(0.994f, 0.648f) : new Vector2(0.9338f, 0.7056f);
+
+            envAltarRt.anchorMin = envMin;
+            envAltarRt.anchorMax = envMax;
+
+            // Living compact 4-edge rectangular elemental flames emerging evenly around the Environment card frame!
+            var envFireObj = new GameObject("SharedEnvFrameFireVFX");
+            envFireObj.transform.SetParent(envAltar.transform, false);
+            var envFireRt = envFireObj.AddComponent<RectTransform>();
+            envFireRt.anchorMin = Vector2.zero;
+            envFireRt.anchorMax = Vector2.one;
+            envFireRt.offsetMin = Vector2.zero;
+            envFireRt.offsetMax = Vector2.zero;
+            var envFireVfx = envFireObj.AddComponent<MonsterCardGame.UI.VFX.CardStatusParticleVFX>();
+            envFireVfx.Configure(MonsterCardGame.UI.VFX.CardStatusParticleVFX.EffectKind.EnvFrameFire);
+            envFireObj.SetActive(false);
+
+            var envVfxCtrl = envAltar.AddComponent<EnvironmentSlotVFXController>();
+            envVfxCtrl.frameFireVfx = envFireVfx;
+            ui.envSlotVfxController = envVfxCtrl;
             envAltarRt.offsetMin = Vector2.zero;
             envAltarRt.offsetMax = Vector2.zero;
             ui.envAltarPanel = envAltar;
@@ -2181,21 +2212,29 @@ namespace MonsterCardGame.UI
             ui.testCycleEnvButton = null;
             ui.testCycleLevelButton = null;
 
-            var envCardObj = CreateAnchoredBox(envAltar.transform, "SharedEnvCardSlot", Color.clear,
+            var envCardObj = CreateAnchoredBox(envAltar.transform, "SharedEnvCardSlot", Color.white,
                 Vector2.zero, Vector2.one, true);
-            // Old Environment placeholder frame cleared cleanly pending new custom Environment socket design
             var envSlotImg = envCardObj.GetComponent<Image>();
-            envSlotImg.sprite = null;
-            envSlotImg.color = Color.clear;
+            if (MarbleUITheme.ApplySprite(envSlotImg, MarbleUITheme.EnvSocketRunic, false))
+            {
+                envSlotImg.type = Image.Type.Simple;
+                envSlotImg.preserveAspect = false;
+            }
+            else
+            {
+                envSlotImg.sprite = null;
+                envSlotImg.color = Color.clear;
+            }
             var envSlotBtn = envCardObj.AddComponent<Button>();
-            envSlotBtn.targetGraphic = envCardObj.GetComponent<Image>();
+            envSlotBtn.targetGraphic = envSlotImg;
             ui.envSlotButton = envSlotBtn;
 
+            // Environment card sits cradled INSIDE the dark recessed black-marble inner lip with exact 0.750 native card proportion!
             var artObj = new GameObject("SharedEnvCardArt");
             artObj.transform.SetParent(envCardObj.transform, false);
             var artRt = artObj.AddComponent<RectTransform>();
-            artRt.anchorMin = new Vector2(0.02f, 0.02f);
-            artRt.anchorMax = new Vector2(0.98f, 0.98f);
+            artRt.anchorMin = new Vector2(0.082f, 0.068f);
+            artRt.anchorMax = new Vector2(0.918f, 0.932f);
             artRt.offsetMin = Vector2.zero;
             artRt.offsetMax = Vector2.zero;
             var artImg = artObj.AddComponent<Image>();
@@ -2219,7 +2258,8 @@ namespace MonsterCardGame.UI
             frameImg.preserveAspect = false;
             frameImg.raycastTarget = false;
             frameImg.enabled = false;
-            ui.envCardFrameImage = frameImg;
+            // In Marble UI, Environment cards are frameless inside the sculpted silver bezel (43)!
+            ui.envCardFrameImage = useMarbleEnv ? null : frameImg;
 
             ui.envCardCostText = null;
             ui.envCardTitleText = null;
@@ -3174,9 +3214,9 @@ namespace MonsterCardGame.UI
                 layout.childForceExpandHeight = false;
                 ui.playerHandContainer = cardsContainer.transform;
 
-                // 3. Marble Sacrifice / Card Burn Altar positioned at the exact blue-circled spot (aligned vertically with Enemy Altar!)
+                // 3. Marble Sacrifice / Card Burn Altar nudged slightly left for crisp breathing room
                 var graveDock = CreateAnchoredBox(parent, "PlayerSacrificeGraveyardDropZone", new Color(1f, 0.44f, 0.12f, 0f),
-                    new Vector2(0.326f, 0.122f), new Vector2(0.386f, 0.230f), true);
+                    new Vector2(0.314f, 0.122f), new Vector2(0.374f, 0.230f), true);
                 var graveImg = graveDock.GetComponent<Image>();
                 MarbleUITheme.ApplySprite(graveImg, MarbleUITheme.SacrificeBurnAltar, true);
                 var graveOut = graveDock.AddComponent<Outline>();
@@ -3253,27 +3293,6 @@ namespace MonsterCardGame.UI
                 layout.childForceExpandWidth = false;
                 layout.childForceExpandHeight = false;
                 ui.enemyHandContainer = cardsContainer.transform;
-
-                // Mirrored Enemy Sacrifice Burn Altar on the exact same vertical X-axis (0.326..0.386) as Player's Altar!
-                if (MarbleUITheme.IsAvailable)
-                {
-                    var enemyGraveDock = CreateAnchoredBox(parent, "EnemySacrificeAltar", Color.white,
-                        new Vector2(0.326f, 0.770f), new Vector2(0.386f, 0.878f), false);
-                    var egImg = enemyGraveDock.GetComponent<Image>();
-                    MarbleUITheme.ApplySprite(egImg, MarbleUITheme.SacrificeBurnAltar, true);
-                    egImg.raycastTarget = false;
-
-                    var eFireObj = new GameObject("EnemySacrificeAltarFireVFX");
-                    eFireObj.transform.SetParent(enemyGraveDock.transform, false);
-                    var efRt = eFireObj.AddComponent<RectTransform>();
-                    efRt.anchorMin = new Vector2(0.5f, 0.5f);
-                    efRt.anchorMax = new Vector2(0.5f, 0.5f);
-                    efRt.pivot = new Vector2(0.5f, 0.5f);
-                    efRt.sizeDelta = new Vector2(64f, 64f);
-                    efRt.anchoredPosition = new Vector2(0f, 1f);
-                    var eFireVfx = eFireObj.AddComponent<MonsterCardGame.UI.VFX.CardStatusParticleVFX>();
-                    eFireVfx.Configure(MonsterCardGame.UI.VFX.CardStatusParticleVFX.EffectKind.AltarFire);
-                }
             }
         }
 

@@ -89,6 +89,7 @@ namespace MonsterCardGame.UI
         public Button envSlotButton;
         public Image envCardArtImage;
         public Image envCardFrameImage;
+        public EnvironmentSlotVFXController envSlotVfxController;
         public Text envCardTitleText;
         public Text envCardCostText;
         public Text envIconText;
@@ -1527,6 +1528,7 @@ namespace MonsterCardGame.UI
             if (gm == null) return;
 
             var env = gm.activeEnvironment;
+            envSlotVfxController?.SyncEnvironment(env);
             if (env != null)
             {
                 string envEmoji = MonsterArtLoader.GetEnvironmentEmoji(env.element);
@@ -2026,8 +2028,11 @@ namespace MonsterCardGame.UI
 
             if (selectedCardForAction != null && selectedCardForAction.cardType == CardType.Environment && gm.isPlayerTurn)
             {
-                if (gm.PlayEnvironmentCard(gm.humanPlayer, selectedCardForAction))
+                CardData chosenEnv = selectedCardForAction;
+                Vector3 startPos = (playerHandContainer != null) ? playerHandContainer.position : GetCenterArenaWorldPos();
+                if (gm.PlayEnvironmentCard(gm.humanPlayer, chosenEnv))
                 {
+                    LaunchPlayerUtilityCardFlight(chosenEnv, startPos);
                     DeselectHandCards();
                     UpdateUI();
                 }
@@ -2050,8 +2055,11 @@ namespace MonsterCardGame.UI
             {
                 if (selectedCardForAction.cardType == CardType.Leader || string.Equals(selectedCardForAction.card_type, "leader", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (gm.PlayLeaderCard(gm.humanPlayer, selectedCardForAction))
+                    CardData chosenLeader = selectedCardForAction;
+                    Vector3 startPos = (playerHandContainer != null) ? playerHandContainer.position : GetCenterArenaWorldPos();
+                    if (gm.PlayLeaderCard(gm.humanPlayer, chosenLeader))
                     {
+                        LaunchPlayerUtilityCardFlight(chosenLeader, startPos);
                         playerSpiritController?.TriggerSummonFlare();
                         DeselectHandCards();
                         UpdateUI();
@@ -2060,8 +2068,11 @@ namespace MonsterCardGame.UI
                 }
                 if (selectedCardForAction.cardType == CardType.Covenant || string.Equals(selectedCardForAction.card_type, "covenant", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (gm.PlayCovenantCard(gm.humanPlayer, selectedCardForAction))
+                    CardData chosenCov = selectedCardForAction;
+                    Vector3 startPos = (playerHandContainer != null) ? playerHandContainer.position : GetCenterArenaWorldPos();
+                    if (gm.PlayCovenantCard(gm.humanPlayer, chosenCov))
                     {
+                        LaunchPlayerUtilityCardFlight(chosenCov, startPos);
                         DeselectHandCards();
                         UpdateUI();
                     }
@@ -2098,8 +2109,11 @@ namespace MonsterCardGame.UI
             if (selectedCardForAction != null && gm.isPlayerTurn && gm.currentPhase == GamePhase.ActionPhase &&
                 (selectedCardForAction.cardType == CardType.Covenant || string.Equals(selectedCardForAction.card_type, "covenant", StringComparison.OrdinalIgnoreCase)))
             {
-                if (gm.PlayCovenantCard(gm.humanPlayer, selectedCardForAction))
+                CardData chosenCov = selectedCardForAction;
+                Vector3 startPos = (playerHandContainer != null) ? playerHandContainer.position : GetCenterArenaWorldPos();
+                if (gm.PlayCovenantCard(gm.humanPlayer, chosenCov))
                 {
+                    LaunchPlayerUtilityCardFlight(chosenCov, startPos);
                     DeselectHandCards();
                     UpdateUI();
                 }
@@ -2269,12 +2283,10 @@ namespace MonsterCardGame.UI
 
             if (burnVisual != null)
             {
-                StartCoroutine(BattleAnimations.AnimateMonsterDeath(
+                StartCoroutine(BattleAnimations.AnimateCardIncineration(
                     burnVisual,
                     layer,
                     burnWorldPos,
-                    new Color(1f, 0.42f, 0.12f),
-                    0.78f,
                     () => activeFlightVisuals.Remove(burnVisual)));
             }
 
@@ -2718,8 +2730,10 @@ namespace MonsterCardGame.UI
             }
             activeFlightVisuals.Add(visual);
 
-            yield return BattleAnimations.AnimateBoardCardFlight(
-                visual, startPos, targetPos, 0.38f, 0.94f, 0.45f, -20f, null, 0.12f, null);
+            Vector3 burnSpot = startPos + new Vector3(0f, -38f, 0f);
+            StartCoroutine(BattleAnimations.AnimateCardIncineration(
+                visual, layer, burnSpot, () => activeFlightVisuals.Remove(visual)));
+            yield return new WaitForSeconds(0.62f);
         }
 
         public System.Collections.IEnumerator AnimateEnemyCardPlayRoutine(CardData card, Vector3 targetWorldPos, float duration = 0.50f, float fadeOutAfter = 0.08f, float endScale = 0.98f)
@@ -2750,9 +2764,9 @@ namespace MonsterCardGame.UI
             else if (card.cardType == CardType.Environment)
             {
                 targetPos = GetEnvironmentTargetWorldPos();
-                endScale = 0.85f;
-                fadeAfter = 0.12f;
-                dur = 0.42f;
+                endScale = 0.90f;
+                fadeAfter = 0.10f;
+                dur = 0.44f;
             }
             else if (card.cardType == CardType.Leader)
             {
@@ -2761,14 +2775,31 @@ namespace MonsterCardGame.UI
                 fadeAfter = 0.12f;
                 dur = 0.42f;
             }
+            else if (card.cardType == CardType.Covenant || string.Equals(card.card_type, "covenant", StringComparison.OrdinalIgnoreCase))
+            {
+                targetPos = (playerCovenantSlotButton != null)
+                    ? playerCovenantSlotButton.transform.position
+                    : GetPlayerLeaderTargetWorldPos();
+                endScale = 0.86f;
+                fadeAfter = 0.10f;
+                dur = 0.44f;
+            }
             else
             {
                 return;
             }
 
+            Transform settleTarget = null;
+            if (card.cardType == CardType.Environment && envAltarPanel != null) settleTarget = envAltarPanel.transform;
+            else if (card.cardType == CardType.Covenant && playerCovenantSlotButton != null) settleTarget = playerCovenantSlotButton.transform;
+
             var visual = CreateFlyingCardVisual(card, false, out _);
             StartCoroutine(BattleAnimations.AnimateBoardCardFlight(
-                visual, startWorldPos, targetPos, dur, 1.0f, endScale, 36f, null, fadeAfter, null));
+                visual, startWorldPos, targetPos, dur, 1.0f, endScale, 36f, null, fadeAfter, () =>
+                {
+                    if (settleTarget != null)
+                        StartCoroutine(BattleAnimations.AnimateCardSettle(settleTarget, 0.16f));
+                }));
         }
 
         public void LaunchSacrificeFlight(CardData card, Vector3 startWorldPos)

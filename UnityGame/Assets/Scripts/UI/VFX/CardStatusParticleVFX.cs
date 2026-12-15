@@ -26,7 +26,8 @@ namespace MonsterCardGame.UI.VFX
             Leech = 6,
             Evasion = 7,
             AltarFire = 8,
-            CardIncinerate = 9
+            CardIncinerate = 9,
+            EnvFrameFire = 10
         }
 
         private struct Particle
@@ -62,6 +63,8 @@ namespace MonsterCardGame.UI.VFX
         private float altarSurgeDuration = 2.0f;
         [NonSerialized] public float incinerateLineY = -70f;
         [NonSerialized] public float incinerateEmitScale = 1f;
+        [NonSerialized] public Color envFlameColor = new Color(1.0f, 0.28f, 0.08f, 1f);
+        [NonSerialized] public float envFlameIntensity = 0f;
         private uint rngState = 2463534242u;
 
         public void TriggerAltarBurnSurge(float duration = 2.0f)
@@ -266,6 +269,19 @@ namespace MonsterCardGame.UI.VFX
                     secondaryEmitAccum += dt * 36f * eScale; // Billowing glowing ash & embers rising from burned card
                     while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnCardIncinerateFlame(); }
                     while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnCardIncinerateEmber(); }
+                    break;
+                }
+
+                case EffectKind.EnvFrameFire:
+                {
+                    float intens = Mathf.Clamp01(envFlameIntensity);
+                    if (intens > 0.01f)
+                    {
+                        primaryEmitAccum += dt * 92f * intens;   // Even compact licking flames on all 4 rectangle edges
+                        secondaryEmitAccum += dt * 22f * intens; // Subtle compact elemental sparks hugging the frame
+                        while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnEnvFrameFlame(); }
+                        while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnEnvFrameSpark(); }
+                    }
                     break;
                 }
             }
@@ -476,6 +492,21 @@ namespace MonsterCardGame.UI.VFX
                             p.angle = Mathf.Atan2(p.vy, p.vx + flutter) - Mathf.PI * 0.5f;
                         }
                         break;
+
+                    case EffectKind.EnvFrameFire:
+                    {
+                        // Compact outward licking flame perpendicular to its edge (never spills onto neighboring UI!)
+                        float sway = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
+                        // Perpendicular tangent direction to outward velocity
+                        float spd = Mathf.Sqrt(p.vx * p.vx + p.vy * p.vy) + 0.001f;
+                        float tx = -p.vy / spd;
+                        float ty = p.vx / spd;
+                        p.x += (p.vx + tx * sway) * dt;
+                        p.y += (p.vy + ty * sway) * dt;
+                        p.vx *= (1f - 1.6f * dt);
+                        p.vy *= (1f - 1.6f * dt);
+                        break;
+                    }
                 }
             }
         }
@@ -1021,6 +1052,92 @@ namespace MonsterCardGame.UI.VFX
             };
         }
 
+        // --- 11. ENVIRONMENT FRAME FIRE (Even compact outward flames around all 4 edges of the Environment Card) ---
+        private void PickEnvEdgePoint(out float px, out float py, out float nx, out float ny)
+        {
+            Rect r = rectTransform.rect;
+            float hw = r.width > 20f ? r.width * 0.5f : 106f;
+            float hh = r.height > 20f ? r.height * 0.5f : 144f;
+            // Weight edge probability strictly by edge length so flame density is 100% uniform on all 4 sides!
+            float perim = 2f * (hw + hh);
+            float pick = Rand01() * perim;
+            if (pick < hw) // Top edge
+            {
+                px = RandRange(-hw, hw); py = hh - 1f; nx = 0f; ny = 1f;
+            }
+            else if (pick < 2f * hw) // Bottom edge
+            {
+                px = RandRange(-hw, hw); py = -hh + 1f; nx = 0f; ny = -1f;
+            }
+            else if (pick < 2f * hw + hh) // Left edge
+            {
+                px = -hw + 1f; py = RandRange(-hh, hh); nx = -1f; ny = 0f;
+            }
+            else // Right edge
+            {
+                px = hw - 1f; py = RandRange(-hh, hh); nx = 1f; ny = 0f;
+            }
+        }
+
+        private void SpawnEnvFrameFlame()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            PickEnvEdgePoint(out float px, out float py, out float nx, out float ny);
+            float outSpd = RandRange(24f, 40f); // Compact ~11-15px outward reach (never hits End Turn dial!)
+            float outAngle = Mathf.Atan2(ny, nx) - Mathf.PI * 0.5f;
+            int tile = (int)(Rand01() * 3f) % 3;
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 0,
+                age = 0f,
+                lifetime = RandRange(0.32f, 0.52f),
+                x = px,
+                y = py,
+                vx = nx * outSpd + (-ny) * RandRange(-4f, 4f),
+                vy = ny * outSpd + nx * RandRange(-4f, 4f),
+                startSize = RandRange(17f, 24f),
+                endSize = RandRange(6f, 11f),
+                angle = outAngle + RandRange(-0.18f, 0.18f),
+                curlFreq = RandRange(8f, 14f),
+                curlAmp = RandRange(6f, 13f),
+                seed = RandRange(0f, 100f),
+                tileIndex = tile
+            };
+        }
+
+        private void SpawnEnvFrameSpark()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            PickEnvEdgePoint(out float px, out float py, out float nx, out float ny);
+            float outSpd = RandRange(32f, 52f);
+            float outAngle = Mathf.Atan2(ny, nx) - Mathf.PI * 0.5f;
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 1,
+                age = 0f,
+                lifetime = RandRange(0.30f, 0.50f),
+                x = px + nx * 2f,
+                y = py + ny * 2f,
+                vx = nx * outSpd + (-ny) * RandRange(-8f, 8f),
+                vy = ny * outSpd + nx * RandRange(-8f, 8f),
+                startSize = RandRange(3.2f, 5.2f),
+                endSize = 1.0f,
+                angle = outAngle,
+                curlFreq = RandRange(9f, 15f),
+                curlAmp = RandRange(8f, 15f),
+                seed = RandRange(0f, 100f),
+                tileIndex = 3
+            };
+        }
+
         private Color EvaluateColor(float t, byte subKind)
         {
             switch (effectKind)
@@ -1156,6 +1273,30 @@ namespace MonsterCardGame.UI.VFX
                     return col;
                 }
 
+                case EffectKind.EnvFrameFire:
+                {
+                    float intens = Mathf.Clamp01(envFlameIntensity);
+                    Color baseElem = envFlameColor;
+                    Color hotCore = Color.Lerp(baseElem, Color.white, 0.55f);
+                    Color deepTip = Color.Lerp(baseElem, new Color(baseElem.r * 0.45f, baseElem.g * 0.45f, baseElem.b * 0.45f, 1f), 0.55f);
+
+                    if (subKind == 1)
+                    {
+                        float a = (t < 0.15f ? (t / 0.15f) : (1f - Mathf.Clamp01((t - 0.50f) / 0.50f))) * 0.92f * intens;
+                        Color sc = Color.Lerp(hotCore, baseElem, t);
+                        sc.a = a;
+                        return sc;
+                    }
+
+                    Color col = t < 0.28f
+                        ? Color.Lerp(hotCore, baseElem, t / 0.28f)
+                        : Color.Lerp(baseElem, deepTip, (t - 0.28f) / 0.72f);
+                    float fadeIn = Mathf.Clamp01(t / 0.16f);
+                    float fadeOut = 1f - Mathf.Clamp01((t - 0.42f) / 0.58f);
+                    col.a = fadeIn * fadeOut * 0.68f * intens;
+                    return col;
+                }
+
                 default: // Evasion (pure crisp white airy wind streaks)
                 {
                     float a = Mathf.Sin(t * Mathf.PI) * 0.68f;
@@ -1197,7 +1338,7 @@ namespace MonsterCardGame.UI.VFX
                 float size = Mathf.Lerp(p.startSize, p.endSize, t);
                 float stretchY = 1.0f;
 
-                if (effectKind == EffectKind.Burn || effectKind == EffectKind.AltarFire || effectKind == EffectKind.CardIncinerate)
+                if (effectKind == EffectKind.Burn || effectKind == EffectKind.AltarFire || effectKind == EffectKind.CardIncinerate || effectKind == EffectKind.EnvFrameFire)
                 {
                     if (p.subKind == 0)
                     {

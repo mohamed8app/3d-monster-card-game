@@ -1063,6 +1063,174 @@ namespace MonsterCardGame.UI
             onCleanup?.Invoke();
         }
 
+        private static Texture2D s_cardBurnCharFrameTex;
+
+        /// <summary>
+        /// Cinematic 3-phase graphic Card Incineration animation for Enemy Sacrifice & Overdraw (>7 cards) burns:
+        /// 1) Edge Ignition (0.00-0.20s): Painted charred-ember frame ignites around the card with trembling heat + rising flames.
+        /// 2) Bottom-to-Top Consumption (0.20-0.74s): RectMask2D eats the card upward while roaring painted flames march along the burn line and the card chars dark ember-ash.
+        /// 3) Rising Ash & Embers (0.74-1.08s): Final glowing embers & sparks drift upward cleanly and dissolve.
+        /// </summary>
+        public static IEnumerator AnimateCardIncineration(
+            GameObject burnCardVisual,
+            Transform fxLayer,
+            Vector3 worldPos,
+            Action onComplete = null)
+        {
+            Transform layer = fxLayer != null ? fxLayer : (burnCardVisual != null ? burnCardVisual.transform.parent : null);
+            if (layer == null)
+            {
+                if (burnCardVisual != null) GameObject.Destroy(burnCardVisual);
+                onComplete?.Invoke();
+                yield break;
+            }
+
+            if (s_cardBurnCharFrameTex == null)
+                s_cardBurnCharFrameTex = Resources.Load<Texture2D>("StatusVFX/vfx_card_burn_char_frame");
+
+            var rootObj = new GameObject("CardIncinerationRoot");
+            rootObj.transform.SetParent(layer, false);
+            var rootRt = rootObj.AddComponent<RectTransform>();
+            rootRt.anchorMin = new Vector2(0.5f, 0.5f);
+            rootRt.anchorMax = new Vector2(0.5f, 0.5f);
+            rootRt.pivot = new Vector2(0.5f, 0.5f);
+            Vector2 cardSize = new Vector2(138f, 182f);
+            if (burnCardVisual != null)
+            {
+                var bRt = burnCardVisual.GetComponent<RectTransform>();
+                if (bRt != null && bRt.rect.width > 20f && bRt.rect.height > 20f)
+                    cardSize = new Vector2(bRt.rect.width, bRt.rect.height);
+            }
+            rootRt.sizeDelta = cardSize;
+            rootObj.transform.position = worldPos;
+
+            var clipObj = new GameObject("BurnClipMask");
+            clipObj.transform.SetParent(rootObj.transform, false);
+            var clipRt = clipObj.AddComponent<RectTransform>();
+            clipRt.anchorMin = Vector2.zero;
+            clipRt.anchorMax = Vector2.one;
+            clipRt.offsetMin = Vector2.zero;
+            clipRt.offsetMax = Vector2.zero;
+            clipObj.AddComponent<RectMask2D>();
+
+            var cardHolder = new GameObject("CardHolder");
+            cardHolder.transform.SetParent(clipObj.transform, false);
+            var chRt = cardHolder.AddComponent<RectTransform>();
+            chRt.anchorMin = new Vector2(0.5f, 1.0f);
+            chRt.anchorMax = new Vector2(0.5f, 1.0f);
+            chRt.pivot = new Vector2(0.5f, 1.0f);
+            chRt.anchoredPosition = Vector2.zero;
+            chRt.sizeDelta = cardSize;
+
+            if (burnCardVisual != null)
+            {
+                burnCardVisual.transform.SetParent(cardHolder.transform, false);
+                var bRt = burnCardVisual.GetComponent<RectTransform>();
+                if (bRt != null)
+                {
+                    bRt.anchorMin = new Vector2(0.5f, 0.5f);
+                    bRt.anchorMax = new Vector2(0.5f, 0.5f);
+                    bRt.pivot = new Vector2(0.5f, 0.5f);
+                    bRt.anchoredPosition = Vector2.zero;
+                    bRt.localScale = Vector3.one;
+                    bRt.localRotation = Quaternion.identity;
+                }
+            }
+
+            RawImage charFrameImg = null;
+            if (s_cardBurnCharFrameTex != null)
+            {
+                var charObj = new GameObject("CharredBurnFrame");
+                charObj.transform.SetParent(cardHolder.transform, false);
+                var cfRt = charObj.AddComponent<RectTransform>();
+                cfRt.anchorMin = new Vector2(0.5f, 0.5f);
+                cfRt.anchorMax = new Vector2(0.5f, 0.5f);
+                cfRt.anchoredPosition = Vector2.zero;
+                cfRt.sizeDelta = new Vector2(cardSize.x * 1.24f, cardSize.y * 1.22f);
+                charFrameImg = charObj.AddComponent<RawImage>();
+                charFrameImg.texture = s_cardBurnCharFrameTex;
+                charFrameImg.color = new Color(1f, 1f, 1f, 0f);
+                charFrameImg.raycastTarget = false;
+            }
+
+            var fireObj = new GameObject("CardIncinerateFireVFX");
+            fireObj.transform.SetParent(rootObj.transform, false);
+            var fRt = fireObj.AddComponent<RectTransform>();
+            fRt.anchorMin = new Vector2(0.5f, 0.5f);
+            fRt.anchorMax = new Vector2(0.5f, 0.5f);
+            fRt.anchoredPosition = Vector2.zero;
+            fRt.sizeDelta = new Vector2(cardSize.x * 1.5f, cardSize.y * 1.6f);
+            var fireVfx = fireObj.AddComponent<MonsterCardGame.UI.VFX.CardStatusParticleVFX>();
+            fireVfx.incinerateLineY = -cardSize.y * 0.48f;
+            fireVfx.incinerateEmitScale = 1f;
+            fireVfx.Configure(MonsterCardGame.UI.VFX.CardStatusParticleVFX.EffectKind.CardIncinerate);
+
+            Graphic[] cardGraphics = burnCardVisual != null
+                ? burnCardVisual.GetComponentsInChildren<Graphic>(true)
+                : new Graphic[0];
+            Color[] baseColors = new Color[cardGraphics.Length];
+            for (int i = 0; i < cardGraphics.Length; i++)
+                baseColors[i] = cardGraphics[i] != null ? cardGraphics[i].color : Color.white;
+
+            const float igniteDur = 0.20f;
+            const float consumeEnd = 0.74f;
+            const float totalDur = 1.08f;
+            float tiltTarget = (UnityEngine.Random.value < 0.5f ? -1f : 1f) * UnityEngine.Random.Range(4f, 7f);
+
+            float t = 0f;
+            while (t < totalDur && rootObj != null)
+            {
+                t += Mathf.Min(Time.deltaTime, 0.05f);
+
+                if (t < igniteDur)
+                {
+                    float u = Mathf.Clamp01(t / igniteDur);
+                    float shakeX = Mathf.Sin(t * 74f) * 4.5f * (1f - u * 0.35f);
+                    rootObj.transform.position = worldPos + new Vector3(shakeX, u * 16f, 0f);
+                    float sc = Mathf.Lerp(1.0f, 1.06f, EaseOutQuad(u));
+                    rootRt.localScale = new Vector3(sc, sc, 1f);
+                    if (charFrameImg != null) charFrameImg.color = new Color(1f, 1f, 1f, u);
+                    fireVfx.incinerateLineY = -cardSize.y * 0.46f;
+                    fireVfx.incinerateEmitScale = Mathf.Lerp(0.75f, 1.15f, u);
+
+                    Color heat = Color.Lerp(Color.white, new Color(1.0f, 0.58f, 0.22f, 1f), u * 0.65f);
+                    for (int i = 0; i < cardGraphics.Length; i++)
+                        if (cardGraphics[i] != null) cardGraphics[i].color = baseColors[i] * heat;
+                }
+                else if (t < consumeEnd)
+                {
+                    float u = Mathf.Clamp01((t - igniteDur) / (consumeEnd - igniteDur));
+                    float ease = u * u * (3f - 2f * u);
+                    rootObj.transform.position = worldPos + new Vector3(0f, 16f + ease * 26f, 0f);
+                    rootRt.localRotation = Quaternion.Euler(0f, 0f, tiltTarget * ease);
+                    float sc = Mathf.Lerp(1.06f, 0.92f, ease);
+                    rootRt.localScale = new Vector3(sc, sc, 1f);
+
+                    clipRt.offsetMin = new Vector2(0f, ease * cardSize.y);
+                    fireVfx.incinerateLineY = Mathf.Lerp(-cardSize.y * 0.46f, cardSize.y * 0.52f, ease);
+                    fireVfx.incinerateEmitScale = 1.0f;
+
+                    if (charFrameImg != null)
+                        charFrameImg.color = new Color(1f, Mathf.Lerp(1f, 0.65f, u), Mathf.Lerp(1f, 0.35f, u), 1f);
+
+                    Color charCol = Color.Lerp(new Color(1.0f, 0.58f, 0.22f, 1f), new Color(0.24f, 0.11f, 0.08f, 1f), u);
+                    for (int i = 0; i < cardGraphics.Length; i++)
+                        if (cardGraphics[i] != null) cardGraphics[i].color = baseColors[i] * charCol;
+                }
+                else
+                {
+                    clipRt.offsetMin = new Vector2(0f, cardSize.y + 4f);
+                    if (clipObj.activeSelf) clipObj.SetActive(false);
+                    fireVfx.incinerateEmitScale = 0f;
+                }
+
+                yield return null;
+            }
+
+            if (rootObj != null) GameObject.Destroy(rootObj);
+            onComplete?.Invoke();
+        }
+
         /// <summary>
         /// Magical Battlefield Mirage Effect clipped cleanly inside CenterBattleBoard (1200x688)
         /// when activating a Spell card. Transforms the arena with flowing iridescent caustic ripples,
