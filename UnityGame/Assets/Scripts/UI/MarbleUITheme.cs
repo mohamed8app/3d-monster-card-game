@@ -38,6 +38,10 @@ namespace MonsterCardGame.UI
         public const string EnvElementUnderglow     = "vfx_env_element_underglow";
         public const string CovenantChainFrame      = "vfx_covenant_chain_frame";
         public const string CovenantChainShatter    = "vfx_covenant_chain_shatter";
+        public const string CovenantChainStrand     = "vfx_covenant_chain_strand";
+        public const string CovenantCenterPadlock   = "vfx_covenant_center_padlock";
+        public const string CovenantPadlockLeft     = "vfx_covenant_padlock_left";
+        public const string CovenantPadlockRight    = "vfx_covenant_padlock_right";
         public const string EnvSocketRunic      = "ui_env_socket_runic";
         public const string CovenantSocketRunic = "ui_covenant_socket_runic";
         public const string SacrificeBurnAltar  = "ui_sacrifice_burn_altar";

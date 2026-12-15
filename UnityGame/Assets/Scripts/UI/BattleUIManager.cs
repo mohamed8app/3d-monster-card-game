@@ -3053,6 +3053,11 @@ namespace MonsterCardGame.UI
 
                 if (scrollSprite != null && cardImg != null)
                 {
+                    // Compensate for scroll PNG's ~6.5% vertical transparent margin + narrower parchment body
+                    // so Spell cards visually match the exact 138x182 height & presence of Monster/Env/Covenant cards!
+                    var spellRt = cardObj.GetComponent<RectTransform>();
+                    if (spellRt != null) spellRt.sizeDelta = new Vector2(148f, 194f);
+
                     cardImg.sprite = scrollSprite;
                     cardImg.color = Color.white;
                     cardImg.preserveAspect = false;
@@ -3257,15 +3262,15 @@ namespace MonsterCardGame.UI
 
                 if (spiritCardFrame != null)
                 {
-                    // Distinctive Commander Spirit Relic Card Frame (exact 0.670 aspect ratio -> 124x185)
-                    // Keeps the central circular medallion hole & top-left sapphire Mana diamond 100% unstretched!
+                    // Distinctive Commander Spirit Relic Card Frame (exact 0.670 native aspect ratio -> 131x195)
+                    // Keeps the central circular medallion 100.0% perfectly circular while matching taller hand card presence!
                     var frameContainer = new GameObject("SpiritCardContainer");
                     frameContainer.transform.SetParent(cardObj.transform, false);
                     var fcRt = frameContainer.AddComponent<RectTransform>();
                     fcRt.anchorMin = new Vector2(0.5f, 0.5f);
                     fcRt.anchorMax = new Vector2(0.5f, 0.5f);
                     fcRt.anchoredPosition = Vector2.zero;
-                    fcRt.sizeDelta = new Vector2(124f, 185f);
+                    fcRt.sizeDelta = new Vector2(131f, 195f);
 
                     // 1. Exact flush Circular Mask matched to card_frame_commander_spirit.png hollow window
                     //    Measured hole: X=[0.0822..0.9170], Y=[0.2098..0.7782]; minimal 0.2% touch keeps Leader's own fine circular rim 100% visible!

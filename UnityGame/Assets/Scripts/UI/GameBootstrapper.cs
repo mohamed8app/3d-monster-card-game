@@ -1978,14 +1978,14 @@ namespace MonsterCardGame.UI
             string panelName = isPlayerSide ? "PlayerLeaderSlotPanel" : "EnemyLeaderSlotPanel";
             string cardBtnName = isPlayerSide ? "PlayerLeaderCardSlot" : "EnemyLeaderCardSlot";
 
-            // Symmetrical Right-Wing Spirit Amulet sockets mirrored +/-0.215 around exact battlefield midline (Y_mid = 0.5125)
-            // Aligned on exact same X-column (0.782..0.890) as the Crossed-Swords End Turn Medallion!
+            // Symmetrical Right-Wing Spirit Amulet sockets mirrored +/-0.190 around exact battlefield midline (Y_mid = 0.5125)
+            // Player raised +0.025 (0.225..0.420) cleanly above taller Hand Tray; Enemy lowered -0.025 (0.605..0.800) identically!
             bool useMarble = MarbleUITheme.IsAvailable;
             Vector2 aMin = useMarble
-                ? (isPlayerSide ? new Vector2(0.782f, 0.200f) : new Vector2(0.782f, 0.630f))
+                ? (isPlayerSide ? new Vector2(0.782f, 0.225f) : new Vector2(0.782f, 0.605f))
                 : (isPlayerSide ? new Vector2(0.7910f, 0.2215f) : new Vector2(0.7910f, 0.7646f));
             Vector2 aMax = useMarble
-                ? (isPlayerSide ? new Vector2(0.890f, 0.395f) : new Vector2(0.890f, 0.825f))
+                ? (isPlayerSide ? new Vector2(0.890f, 0.420f) : new Vector2(0.890f, 0.800f))
                 : (isPlayerSide ? new Vector2(0.8805f, 0.3896f) : new Vector2(0.8805f, 0.9326f));
 
             var panel = new GameObject(panelName);
@@ -2164,39 +2164,65 @@ namespace MonsterCardGame.UI
             artImg.raycastTarget = false;
             artObj.SetActive(false);
 
-            // Forged-iron Covenant Binding Chain Frame + Padlock & Shatter Burst Overlay (animates on Bind & Break!)
-            var chainLockObj = CreateAnchoredBox(slotObj.transform, "CovenantChainLocked", Color.white,
-                new Vector2(-0.07f, -0.10f), new Vector2(1.07f, 1.07f), false);
-            var chainLockImg = chainLockObj.GetComponent<Image>();
-            MarbleUITheme.ApplySprite(chainLockImg, MarbleUITheme.CovenantChainFrame, false);
-            chainLockImg.type = Image.Type.Filled;
-            chainLockImg.fillMethod = Image.FillMethod.Radial360;
-            chainLockImg.fillOrigin = (int)Image.Origin360.Bottom;
-            chainLockImg.fillClockwise = true;
-            chainLockImg.fillAmount = 0f;
-            chainLockImg.preserveAspect = false;
-            chainLockImg.raycastTarget = false;
-            chainLockObj.SetActive(false);
+            // Crisscrossing Forged-Iron Chains (+22° & -22°) + Center Padlock & Exact Split Halves for Octagonal Covenant!
+            Image MakeChainImg(string objName, float rotZ, bool isRightOrigin, float fillAmt)
+            {
+                var go = CreateAnchoredBox(slotObj.transform, objName, Color.white,
+                    new Vector2(-0.08f, 0.42f), new Vector2(1.08f, 0.58f), false);
+                var rt = go.GetComponent<RectTransform>();
+                rt.localRotation = Quaternion.Euler(0f, 0f, rotZ);
+                var img = go.GetComponent<Image>();
+                MarbleUITheme.ApplySprite(img, MarbleUITheme.CovenantChainStrand, false);
+                img.type = Image.Type.Filled;
+                img.fillMethod = Image.FillMethod.Horizontal;
+                img.fillOrigin = isRightOrigin ? (int)Image.OriginHorizontal.Right : (int)Image.OriginHorizontal.Left;
+                img.fillAmount = fillAmt;
+                img.preserveAspect = false;
+                img.raycastTarget = false;
+                go.SetActive(false);
+                return img;
+            }
 
-            var chainShatterObj = CreateAnchoredBox(slotObj.transform, "CovenantChainShatter", Color.white,
-                new Vector2(-0.14f, -0.15f), new Vector2(1.14f, 1.15f), false);
-            var chainShatterImg = chainShatterObj.GetComponent<Image>();
-            MarbleUITheme.ApplySprite(chainShatterImg, MarbleUITheme.CovenantChainShatter, false);
-            chainShatterImg.type = Image.Type.Simple;
-            chainShatterImg.preserveAspect = false;
-            chainShatterImg.raycastTarget = false;
-            chainShatterObj.SetActive(false);
+            Image MakePadlockImg(string objName, string spriteKey)
+            {
+                var go = CreateAnchoredBox(slotObj.transform, objName, Color.white,
+                    new Vector2(0.28f, 0.34f), new Vector2(0.72f, 0.66f), false);
+                var img = go.GetComponent<Image>();
+                MarbleUITheme.ApplySprite(img, spriteKey, true);
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+                go.SetActive(false);
+                return img;
+            }
+
+            var c1Full  = MakeChainImg("CovenantChain1Full",   22f, false, 0f);
+            var c2Full  = MakeChainImg("CovenantChain2Full",  -22f, true,  0f);
+            var c1Left  = MakeChainImg("CovenantChain1Left",   22f, false, 0.5f);
+            var c1Right = MakeChainImg("CovenantChain1Right",  22f, true,  0.5f);
+            var c2Left  = MakeChainImg("CovenantChain2Left",  -22f, false, 0.5f);
+            var c2Right = MakeChainImg("CovenantChain2Right", -22f, true,  0.5f);
+
+            var padIntact = MakePadlockImg("CovenantPadlockIntact", MarbleUITheme.CovenantCenterPadlock);
+            var padLeft   = MakePadlockImg("CovenantPadlockLeft",   MarbleUITheme.CovenantPadlockLeft);
+            var padRight  = MakePadlockImg("CovenantPadlockRight",  MarbleUITheme.CovenantPadlockRight);
 
             var lockSparkObj = CreateAnchoredBox(slotObj.transform, "CovenantLockSpark", new Color(1f, 0.88f, 0.52f, 0f),
-                new Vector2(0.18f, -0.22f), new Vector2(0.82f, 0.24f), false);
+                new Vector2(0.14f, 0.24f), new Vector2(0.86f, 0.76f), false);
             var lockSparkImg = lockSparkObj.GetComponent<Image>();
             MarbleUITheme.ApplySprite(lockSparkImg, MarbleUITheme.EndTurnSwordSpark, true);
             lockSparkImg.raycastTarget = false;
             lockSparkObj.SetActive(false);
 
             var covVfx = slotObj.AddComponent<CovenantSlotVFXController>();
-            covVfx.chainLockedImage = chainLockImg;
-            covVfx.chainShatterImage = chainShatterImg;
+            covVfx.chain1Full = c1Full;
+            covVfx.chain2Full = c2Full;
+            covVfx.chain1LeftHalf = c1Left;
+            covVfx.chain1RightHalf = c1Right;
+            covVfx.chain2LeftHalf = c2Left;
+            covVfx.chain2RightHalf = c2Right;
+            covVfx.padlockIntact = padIntact;
+            covVfx.padlockLeftHalf = padLeft;
+            covVfx.padlockRightHalf = padRight;
             covVfx.lockSparkImage = lockSparkImg;
 
             if (isPlayerSide)
@@ -3289,10 +3315,30 @@ namespace MonsterCardGame.UI
             }
             else
             {
-                // Identical Full-Height Symmetrical 7-Card Black Marble Hand Tray (45) for Enemy Hand!
-                // Exact same 995x220px dimensions as Player Hand — zero distortion, zero clipping!
+                // 1. Matching Enemy Draw Deck Vault (34) aligned vertically with PlayerDrawDeckDock (X=[0.250..0.314])
+                //    All enemy drawn cards launch smoothly straight from this deck vault into the Enemy Hand!
+                var enemyDeckDock = CreateAnchoredBox(parent, "EnemyDrawDeckDock", Color.white,
+                    new Vector2(0.250f, 0.808f), new Vector2(0.314f, 0.992f), false);
+                var enemyDeckImg = enemyDeckDock.GetComponent<Image>();
+                if (!MarbleUITheme.ApplySprite(enemyDeckImg, MarbleUITheme.DeckPedestal, true))
+                {
+                    enemyDeckImg.color = new Color(0.12f, 0.14f, 0.22f, 0.92f);
+                }
+                enemyDeckImg.raycastTarget = false;
+
+                var enemyDeckOrigin = new GameObject("EnemyDeckOrigin");
+                enemyDeckOrigin.transform.SetParent(enemyDeckDock.transform, false);
+                var enemyDeckOriginRt = enemyDeckOrigin.AddComponent<RectTransform>();
+                enemyDeckOriginRt.anchorMin = new Vector2(0.5f, 0.54f);
+                enemyDeckOriginRt.anchorMax = new Vector2(0.5f, 0.54f);
+                enemyDeckOriginRt.sizeDelta = new Vector2(16f, 16f);
+                enemyDeckOriginRt.anchoredPosition = Vector2.zero;
+                ui.enemyDeckAnchor = enemyDeckOriginRt;
+
+                // 2. Identical Full-Height Symmetrical 7-Card Black Marble Hand Tray (45) for Enemy Hand!
+                //    Spans X=[0.324..0.842], Y=[0.804..0.992] cleanly right of Enemy Deck Vault & above Enemy Spirit Circle!
                 var dock = CreateAnchoredBox(parent, "TopHeaderZone", Color.clear,
-                    new Vector2(0.246f, 0.788f), new Vector2(0.764f, 0.992f), false);
+                    new Vector2(0.324f, 0.804f), new Vector2(0.842f, 0.992f), false);
 
                 if (MarbleUITheme.IsAvailable)
                 {
@@ -3318,7 +3364,7 @@ namespace MonsterCardGame.UI
                 rectCC.pivot = new Vector2(0.5f, 0.5f);
                 rectCC.sizeDelta = new Vector2(960f, 184f);
                 rectCC.anchoredPosition = Vector2.zero;
-                rectCC.localScale = Vector3.one * 0.98f;
+                rectCC.localScale = Vector3.one * 0.92f;
 
                 var layout = cardsContainer.AddComponent<HorizontalLayoutGroup>();
                 layout.padding = new RectOffset(4, 4, 0, 0);

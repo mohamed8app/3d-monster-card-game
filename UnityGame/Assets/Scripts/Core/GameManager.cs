@@ -6459,6 +6459,30 @@ namespace MonsterCardGame.Core
                 }
             }
 
+            // Covenant Slot VFX test shortcuts (work even with an empty monster board!)
+            if (statusKind == "bind_cov")
+            {
+                CardData covCard = (allCovenants != null && allCovenants.Count > 0) ? allCovenants[0] : null;
+                if (covCard != null)
+                {
+                    owner.activeCovenant = covCard;
+                    owner.covenantMutedTurns = 0;
+                    BattleUIManager.Instance?.LogCombatMessage($"⛓ [SIM] Bound Covenant [{covCard.name}] on {(playerSide ? "ALLY" : "ENEMY")} Covenant Slot.");
+                    BattleUIManager.Instance?.UpdateUI();
+                }
+                return;
+            }
+            if (statusKind == "break_cov")
+            {
+                var covVfx = playerSide ? BattleUIManager.Instance?.playerCovenantVfx : BattleUIManager.Instance?.enemyCovenantVfx;
+                owner.activeCovenant = null;
+                owner.covenantMutedTurns = 0;
+                covVfx?.TriggerBreakShatter();
+                BattleUIManager.Instance?.LogCombatMessage($"💥 [SIM] Shattered & Removed Covenant on {(playerSide ? "ALLY" : "ENEMY")} Covenant Slot.");
+                BattleUIManager.Instance?.UpdateUI();
+                return;
+            }
+
             if (targets.Count == 0)
             {
                 BattleUIManager.Instance?.LogCombatMessage($"⚠️ [SIM] No alive monster on {(playerSide ? "ALLY" : "ENEMY")} {(slotIndex >= 0 ? $"Slot {slotIndex + 1}" : "board")} — summon or add a dummy first.");

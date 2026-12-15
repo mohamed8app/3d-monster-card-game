@@ -1961,8 +1961,27 @@ namespace MonsterCardGame.UI
             hdr.fontStyle = FontStyle.Bold;
             var hdrRt = hdr.rectTransform;
             hdrRt.anchorMin = new Vector2(0.05f, 0.945f);
-            hdrRt.anchorMax = new Vector2(0.75f, 0.992f);
+            hdrRt.anchorMax = new Vector2(0.56f, 0.992f);
             hdrRt.offsetMin = Vector2.zero; hdrRt.offsetMax = Vector2.zero;
+
+            // Shift Left/Right toggle so user can uncover Right-Wing Covenant/Environment/Spirit slots in 1 click!
+            bool drawerShiftedLeft = false;
+            Text shiftBtnTxt = null;
+            var shiftBtn = GameBootstrapper.CreateBeveledButton(
+                debuffModalRoot.transform, "BtnDebuffShiftPos", "◀",
+                new Color(0.16f, 0.30f, 0.48f, 0.98f), Color.white,
+                Vector2.zero, Vector2.zero, 11,
+                () =>
+                {
+                    drawerShiftedLeft = !drawerShiftedLeft;
+                    drawerRt.anchoredPosition = new Vector2(drawerShiftedLeft ? -385f : -118f, 0f);
+                    if (shiftBtnTxt != null) shiftBtnTxt.text = drawerShiftedLeft ? "▶" : "◀";
+                });
+            shiftBtnTxt = shiftBtn.GetComponentInChildren<Text>();
+            var shiftRt = shiftBtn.GetComponent<RectTransform>();
+            shiftRt.anchorMin = new Vector2(0.58f, 0.948f);
+            shiftRt.anchorMax = new Vector2(0.76f, 0.990f);
+            shiftRt.offsetMin = Vector2.zero; shiftRt.offsetMax = Vector2.zero;
 
             var closeBtn = GameBootstrapper.CreateBeveledButton(
                 debuffModalRoot.transform, "BtnDebuffClose", "✕",
