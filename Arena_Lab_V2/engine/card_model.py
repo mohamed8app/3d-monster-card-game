@@ -24,7 +24,8 @@ MAX_MANA_CAP = 999  # Unbounded Aether (unless restricted by an explicit Covenan
 MAX_TURNS = 60
 
 ELEMENTS = ("Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Desert")
-TRIBES = ("Celestials", "Demons", "Ghosts", "Mages", "Warriors", "Dwarves", "Giants", "Elves", "Beasts", "Insects")
+TRIBES = ("Celestials", "Demons", "Undead", "Mages", "Warriors", "Abyssals", "Giants", "Hybrids", "Beasts", "Insects")
+FACTIONS = TRIBES
 PLAYSTYLES = ("Alpha", "Sparta", "Pyro", "Viper", "Bastion", "Mirage", "Hive", "Reaper", "Tactician", "Arcane")
 ROLES = ("Attacker", "Assassin", "Defender", "Barrier", "Support", "Disruptor")
 

@@ -81,19 +81,19 @@ LEADER_UPGRADES_60: Dict[int, Tuple[int, Dict[str, int], str]] = {
     22: (2, {"on_play_draw": 1, "on_play_dmg_face": 10, "on_play_heal_hp": 10, "aura_leech": 30, "aura_death_ping": 6},
          "On Play: Drain 10 HP from enemy Commander & draw 1 card. Continuous Aura (Demons): 30% Life Leech and 6 face ping when a Demon dies."),
 
-    # --- GHOSTS (#23..#28) ---
+    # --- UNDEAD (#23..#28) ---
     23: (1, {"on_play_draw": 1, "on_play_mana_lock": 1, "aura_weaken_opp": 4, "aura_dmg_reduce": 2},
-         "On Play: Lock 1 enemy Mana next turn & draw 1 card. Continuous Aura (Ghosts): Opposing enemies lose -4 ATK and Ghosts take -2 damage."),
+         "On Play: Lock 1 enemy Mana next turn & draw 1 card. Continuous Aura (Undead): Opposing enemies lose -4 ATK and Undead take -2 damage."),
     24: (2, {"on_play_draw": 1, "on_play_dmg_enemy": 10, "aura_leech": 30, "aura_weaken_opp": 3},
-         "On Play: Deal 10 damage to strongest enemy & draw 1 card. Continuous Aura (Ghosts): 30% Life Leech and opposing enemies lose -3 ATK."),
+         "On Play: Deal 10 damage to strongest enemy & draw 1 card. Continuous Aura (Undead): 30% Life Leech and opposing enemies lose -3 ATK."),
     25: (1, {"on_play_draw": 1, "on_play_buff_def": 4, "aura_evasion": 16, "aura_flank_atk": 4},
-         "On Play: Fortify Ghost allies +4 DEF & draw 1 card. Continuous Aura (Ghosts): +16% Evasion and +4 ATK in flank lanes."),
+         "On Play: Fortify Undead allies +4 DEF & draw 1 card. Continuous Aura (Undead): +16% Evasion and +4 ATK in flank lanes."),
     26: (1, {"on_play_draw": 1, "on_play_dmg_face": 8, "aura_open_lane_atk": 6, "aura_evasion": 10},
-         "On Play: Deal 8 face damage & draw 1 card. Continuous Aura (Ghosts): +6 ATK in open lanes and +10% Evasion."),
+         "On Play: Deal 8 face damage & draw 1 card. Continuous Aura (Undead): +6 ATK in open lanes and +10% Evasion."),
     27: (2, {"on_play_draw": 1, "on_play_dmg_face": 10, "aura_death_ping": 10, "aura_grave_atk": 4},
-         "On Play: Deal 10 face damage & draw 1 card. Continuous Aura (Ghosts): +10 enemy face damage on Ghost death and up to +4 Graveyard ATK."),
+         "On Play: Deal 10 face damage & draw 1 card. Continuous Aura (Undead): +10 enemy face damage on Undead death and up to +4 Graveyard ATK."),
     28: (1, {"on_play_draw": 1, "on_play_heal_hp": 10, "aura_grave_atk": 6, "aura_leech": 15},
-         "On Play: Heal Commander +10 HP & draw 1 card. Continuous Aura (Ghosts): Up to +6 ATK from Graveyard size and 15% Life Leech."),
+         "On Play: Heal Commander +10 HP & draw 1 card. Continuous Aura (Undead): Up to +6 ATK from Graveyard size and 15% Life Leech."),
 
     # --- MAGES (#29..#34) ---
     29: (2, {"on_play_draw": 1, "on_play_dmg_enemy": 10, "aura_death_ping": 10, "aura_spell_power": 3},
@@ -123,19 +123,19 @@ LEADER_UPGRADES_60: Dict[int, Tuple[int, Dict[str, int], str]] = {
     40: (1, {"on_play_draw": 1, "on_play_buff_def": 4, "aura_survive_atk": 3, "aura_def": 5},
          "On Play: Fortify Warrior allies +4 DEF & draw 1 card. Continuous Aura (Warriors): +3 permanent ATK each survived turn and +5 max DEF."),
 
-    # --- DWARVES (#41..#46) ---
+    # --- ABYSSALS (#41..#46) ---
     41: (1, {"on_play_draw": 1, "on_play_temp_mana": 1, "aura_skill_power": 5, "aura_def": 4},
-         "On Play: Gain +1 temp Mana & draw 1 card. Continuous Aura (Dwarves): +5 Active Skill Power and +4 max DEF."),
+         "On Play: Gain +1 temp Mana & draw 1 card. Continuous Aura (Abyssals): +5 Active Skill Power and +4 max DEF."),
     42: (1, {"on_play_draw": 1, "on_play_dot_k": 1, "on_play_dot_v": 4, "aura_burn": 4, "aura_reflect": 4},
-         "On Play: Inflict Burn 4 on an enemy & draw 1 card. Continuous Aura (Dwarves): Attacks inflict +4 Burn and Reflect 4 damage."),
+         "On Play: Inflict Burn 4 on an enemy & draw 1 card. Continuous Aura (Abyssals): Attacks inflict +4 Burn and Reflect 4 damage."),
     43: (1, {"on_play_draw": 1, "on_play_mana_lock": 1, "aura_weaken_opp": 4, "aura_anti_barrier": 5},
-         "On Play: Lock 1 enemy Mana next turn & draw 1 card. Continuous Aura (Dwarves): Opposing enemies lose -4 ATK and +5 vs Barriers."),
+         "On Play: Lock 1 enemy Mana next turn & draw 1 card. Continuous Aura (Abyssals): Opposing enemies lose -4 ATK and +5 vs Barriers."),
     44: (1, {"on_play_draw": 1, "on_play_spawn_atk": 0, "on_play_spawn_def": 12, "aura_dmg_reduce": 5, "aura_reflect": 3},
-         "On Play: Summon a 0/12 Stone Barrier & draw 1 card. Continuous Aura (Dwarves): -5 flat damage taken and Reflect 3 damage."),
+         "On Play: Summon a 0/12 Stone Barrier & draw 1 card. Continuous Aura (Abyssals): -5 flat damage taken and Reflect 3 damage."),
     45: (2, {"on_play_draw": 1, "on_play_temp_mana": 1, "aura_skill_disc": 1, "aura_skill_power": 4},
-         "On Play: Gain +1 temp Mana & draw 1 card. Continuous Aura (Dwarves): Dwarf Active Skills cost -1 Mana and gain +4 Power."),
+         "On Play: Gain +1 temp Mana & draw 1 card. Continuous Aura (Abyssals): Abyssal Active Skills cost -1 Mana and gain +4 Power."),
     46: (1, {"on_play_draw": 1, "on_play_buff_def": 5, "aura_center_atk": 5, "aura_dmg_reduce": 3},
-         "On Play: Fortify Dwarf allies +5 DEF & draw 1 card. Continuous Aura (Dwarves): +5 ATK in Center lanes and -3 damage taken."),
+         "On Play: Fortify Abyssal allies +5 DEF & draw 1 card. Continuous Aura (Abyssals): +5 ATK in Center lanes and -3 damage taken."),
 
     # --- GIANTS (#47..#52) ---
     47: (1, {"on_play_draw": 1, "on_play_dmg_enemy": 9, "aura_cleave_pct": 38, "aura_center_atk": 4},
@@ -151,19 +151,19 @@ LEADER_UPGRADES_60: Dict[int, Tuple[int, Dict[str, int], str]] = {
     52: (1, {"on_play_draw": 1, "on_play_cleanse": 1, "aura_dmg_reduce": 5, "aura_heal_def": 4},
          "On Play: Cleanse all allies & draw 1 card. Continuous Aura (Giants): -5 flat damage taken and heal +4 DEF/turn."),
 
-    # --- ELVES (#53..#58) ---
+    # --- HYBRIDS (#53..#58) ---
     53: (1, {"on_play_draw": 1, "on_play_buff_def": 5, "aura_heal_def": 6, "aura_survive_atk": 2},
-         "On Play: Fortify Elf allies +5 DEF & draw 1 card. Continuous Aura (Elves): Heal +6 DEF/turn and +2 ATK each survived turn."),
+         "On Play: Fortify Hybrid allies +5 DEF & draw 1 card. Continuous Aura (Hybrids): Heal +6 DEF/turn and +2 ATK each survived turn."),
     54: (1, {"on_play_draw": 1, "on_play_heal_hp": 18, "on_play_cleanse": 1, "aura_heal_hp": 12, "aura_cleanse_turn": 4},
-         "On Play: Heal Commander +18 HP, cleanse allies & draw 1 card. Continuous Aura (Elves): +12 HP/turn and cleanse+heal an Elf +4 DEF/turn."),
+         "On Play: Heal Commander +18 HP, cleanse allies & draw 1 card. Continuous Aura (Hybrids): +12 HP/turn and cleanse+heal an Hybrid +4 DEF/turn."),
     55: (1, {"on_play_draw": 1, "on_play_buff_atk": 2, "aura_flank_atk": 6, "aura_evasion": 12},
-         "On Play: Grant Elf allies +2 ATK & draw 1 card. Continuous Aura (Elves): +6 ATK in flank lanes and +12% Evasion."),
+         "On Play: Grant Hybrid allies +2 ATK & draw 1 card. Continuous Aura (Hybrids): +6 ATK in flank lanes and +12% Evasion."),
     56: (1, {"on_play_draw": 1, "on_play_heal_hp": 10, "aura_evasion": 13, "aura_flank_atk": 3},
-         "On Play: Heal Commander +10 HP & draw 1 card. Continuous Aura (Elves): +13% Evasion and +3 Flank ATK."),
+         "On Play: Heal Commander +10 HP & draw 1 card. Continuous Aura (Hybrids): +13% Evasion and +3 Flank ATK."),
     57: (1, {"on_play_draw": 1, "on_play_dmg_face": 8, "aura_open_lane_atk": 6, "aura_pierce_pct": 25},
-         "On Play: Deal 8 face damage & draw 1 card. Continuous Aura (Elves): +6 ATK in open lanes and 25% Pierce."),
+         "On Play: Deal 8 face damage & draw 1 card. Continuous Aura (Hybrids): +6 ATK in open lanes and 25% Pierce."),
     58: (2, {"on_play_draw": 1, "on_play_disc_spells": 1, "aura_spell_ping": 8, "aura_spell_power": 3},
-         "On Play: Discount spells in hand -1 & draw 1 card. Continuous Aura (Elves): Every spell pings enemy Commander for 8 & +3 Spell Power."),
+         "On Play: Discount spells in hand -1 & draw 1 card. Continuous Aura (Hybrids): Every spell pings enemy Commander for 8 & +3 Spell Power."),
 
     # --- BEASTS (#59..#64) ---
     59: (2, {"on_play_draw": 1, "on_play_spawn_atk": 6, "on_play_spawn_def": 12, "aura_banner_token": 9, "aura_pack_atk": 3},

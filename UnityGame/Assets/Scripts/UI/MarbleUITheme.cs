@@ -36,6 +36,8 @@ namespace MonsterCardGame.UI
         public const string DeckSapphireGemFlare    = "vfx_deck_sapphire_gem_flare";
         public const string EnvCardSocket           = "ui_env_card_socket";
         public const string EnvElementUnderglow     = "vfx_env_element_underglow";
+        public const string CovenantChainFrame      = "vfx_covenant_chain_frame";
+        public const string CovenantChainShatter    = "vfx_covenant_chain_shatter";
         public const string EnvSocketRunic      = "ui_env_socket_runic";
         public const string CovenantSocketRunic = "ui_covenant_socket_runic";
         public const string SacrificeBurnAltar  = "ui_sacrifice_burn_altar";

@@ -47,9 +47,9 @@ COL_PINK = "#EC4899"
 FONT_UI = "Segoe UI"
 
 TRIBE_AR = {
-    "Celestials": "السماويون", "Demons": "الشياطين", "Ghosts": "الأشباح",
-    "Mages": "السحرة", "Warriors": "المحاربون", "Dwarves": "الأقزام",
-    "Giants": "العمالقة", "Elves": "الجان", "Beasts": "الوحوش", "Insects": "الحشرات",
+    "Celestials": "السماويون", "Demons": "الشياطين", "Undead": "الموتى الأحياء",
+    "Mages": "السحرة", "Warriors": "المحاربون", "Abyssals": "كائنات الهاوية",
+    "Giants": "العمالقة", "Hybrids": "الهجائن", "Beasts": "الوحوش", "Insects": "الحشرات",
 }
 ELEM_AR = {
     "Fire": "النار", "Water": "الماء", "Nature": "الطبيعة", "Electric": "الكهرباء",

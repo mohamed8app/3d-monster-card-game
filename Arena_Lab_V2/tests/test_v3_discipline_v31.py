@@ -45,7 +45,7 @@ def test_1_style_neutral_potential(db) -> None:
     me = eng.players[0]
     me.mana = 5
     me.max_mana = 5
-    me.hand = [HandCard(card_id=1000, drawn_turn=1)]  # Earth Elves Defender #1000 (Cost 2)
+    me.hand = [HandCard(card_id=1000, drawn_turn=1)]  # Earth Hybrids Defender #1000 (Cost 2)
     phi0 = compute_state_potential_v3(eng, 0)
     eng.step_v3(8 + 0 * BOARD_SLOTS + 0)  # Summon hand[0] in slot 0
     phi1 = compute_state_potential_v3(eng, 0)
@@ -75,7 +75,7 @@ def test_1_style_neutral_potential(db) -> None:
     phi_sp1 = compute_state_potential_v3(eng_sp, 0)
     assert phi_sp1 > phi_sp0, f"Casting damage spell must increase Phi ({phi_sp0:.4f} -> {phi_sp1:.4f})"
 
-    # 1c. Activating Water Ghosts Support #669 War Cry immediately boosts Phi!
+    # 1c. Activating Water Undead Support #669 War Cry immediately boosts Phi!
     eng_wc = _fresh_engine(db)
     p0 = eng_wc.players[0]
     p0.mana = 20

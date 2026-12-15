@@ -30,7 +30,7 @@ DESKTOP_XLSX_PATH = r"C:\Users\mohamed\Desktop\الوحوش_المتطورة_30.
 BACKUP_ROOT = os.path.join(ROOT, "Arena_Lab_V2", "_backups")
 
 ELEMENTS = ("Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Desert")
-TRIBES = ("Celestials", "Demons", "Ghosts", "Mages", "Warriors", "Dwarves", "Giants", "Elves", "Beasts", "Insects")
+TRIBES = ("Celestials", "Demons", "Undead", "Mages", "Warriors", "Abyssals", "Giants", "Hybrids", "Beasts", "Insects")
 PLAYSTYLES = ("Alpha", "Sparta", "Pyro", "Viper", "Bastion", "Mirage", "Hive", "Reaper", "Tactician", "Arcane")
 ROLES = ("Attacker", "Assassin", "Defender", "Barrier", "Support", "Disruptor")
 
@@ -41,9 +41,9 @@ ELEM_AR = {
 }
 TRIBE_AR = {
     "Celestials": "السماويين والملائكة (Celestials)", "Demons": "الشياطين (Demons)",
-    "Ghosts": "الأطياف والأرواح (Ghosts)", "Mages": "السحرة والحكماء (Mages)",
-    "Warriors": "المحاربين والفرسان (Warriors)", "Dwarves": "الأقزام (Dwarves)",
-    "Giants": "العمالقة (Giants)", "Elves": "الإلف والنبلاء (Elves)",
+    "Undead": "الموتى الأحياء (Undead)", "Mages": "السحرة والحكماء (Mages)",
+    "Warriors": "المحاربين والفرسان (Warriors)", "Abyssals": "كائنات الهاوية (Abyssals)",
+    "Giants": "العمالقة (Giants)", "Hybrids": "الهجائن (Hybrids)",
     "Beasts": "الوحوش والكواسر (Beasts)", "Insects": "الحشرات والخلايا (Insects)",
 }
 STYLE_AR = {
@@ -64,16 +64,16 @@ TIER_TITLES = {
 }
 
 TRIBE_ART_META = {
-    "Elves": ("إلف وأمراء الغابة والسماء (Elven Nobles & Wardens)", "بشريون نبلاء بأقنعة أو أميرات بالغات", "بشريون رشيقون (إلف، سحرة، نبلاء)"),
+    "Hybrids": ("إلف وأمراء الغابة والسماء (Hybrid Nobles & Wardens)", "بشريون نبلاء بأقنعة أو أميرات بالغات", "بشريون رشيقون (إلف، سحرة، نبلاء)"),
     "Insects": ("حشرات وخلايا قتالية (Armored Insects & Swarms)", "حشرات مدرّعة داكنة الفانتازيا", "متعددو الأرجل ومجنّحات حشرية"),
     "Celestials": ("ملائكة ومجنيات السماء (Winged Celestials & Valkyries)", "ملائكة ومجنيات سماوية (بأجنحة ريشية)", "مجنّحون (ملائكة، شياطين مجنحة، تنانين، دبابير)"),
     "Giants": ("عمالقة وتيتانات بدائية (Ancient Giants & Colossi)", "عمالقة ضخام من الحجر أو الجليد أو الحمم", "عمالقة وجبابرة ثقيلي البنية"),
     "Beasts": ("كواسر ووحوش برية فانتازية (Dark-Fantasy Beasts)", "كواسر متحوّرة بملامح فانتازيا مظلمة", "ذوات الأربع وكواسر مفترسة"),
     "Mages": ("سحرة وحكماء الأركان (Arcane Mages & Sages)", "سحرة بعباءات وأقنعة وعصي سحرية", "بشريون رشيقون (إلف، سحرة، نبلاء)"),
-    "Dwarves": ("أقزام الحصون والحدادة (Runesmith Dwarves)", "أقزام مدرّعون بخوذات ومطارق رونية", "مقاتلون قصار عريضو البنية (أقزام)"),
+    "Abyssals": ("أقزام الحصون والحدادة (Runesmith Abyssals)", "أقزام مدرّعون بخوذات ومطارق رونية", "مقاتلون قصار عريضو البنية (أقزام)"),
     "Warriors": ("محاربون وفرسان مدرّعون (Armored Knights & Warriors)", "فرسان بخوذات مغلقة وأسلحة قتالية", "فرسان ومحاربون مدرّعون"),
     "Demons": ("شياطين وكيانات الهاوية (Abyssal Demons)", "شياطين بقرون وجلد بركاني/ظلامي", "مجنّحون ومسوخ هاوية"),
-    "Ghosts": ("أطياف وأرواح مقبرة (Spectral Wraiths & Phantoms)", "أشباح وأرواح طافية بأردية ممزقة", "كيانات طافية وأطياف بلا أقدام"),
+    "Undead": ("أطياف وأرواح مقبرة (Spectral Wraiths & Phantoms)", "أشباح وأرواح طافية بأردية ممزقة", "كيانات طافية وأطياف بلا أقدام"),
 }
 
 # Canonical 30 Evolution Condition IDs (index 1..30)
@@ -114,7 +114,7 @@ EVO_COND_LIST = [
 EVOLVING_30: List[Dict[str, Any]] = [
     # ==================== 1. EARTH (#1471 - #1473) ====================
     {
-        "id": 1471, "element": "Earth", "tribe": "Elves", "playstyle": "Hive", "role": "Support", "mana": 2,
+        "id": 1471, "element": "Earth", "tribe": "Hybrids", "playstyle": "Hive", "role": "Support", "mana": 2,
         "evo_cond": "ally_summons", "evo_targets": [3, 3],
         "evo_title_ar": "نداء الميدان (Field Summoner)",
         "evo_desc_en": "Evolve (S2: 3 | S3: +3): Summon allied monsters/tokens while alive.",
@@ -135,7 +135,7 @@ EVOLVING_30: List[Dict[str, Any]] = [
             "actives": [],
             "p_txt": [
                 "Pack Aura (Self): Gains +2 ATK and +3 DEF for each other allied monster on board.",
-                "Briar Call (On Evolve/Summon): Summons an Earth Elves Defender (#997) into an empty slot.",
+                "Briar Call (On Evolve/Summon): Summons an Earth Hybrids Defender (#997) into an empty slot.",
             ],
             "a_txt": [],
         },
@@ -148,7 +148,7 @@ EVOLVING_30: List[Dict[str, Any]] = [
             ],
             "p_txt": ["Pack Aura (Self): Gains +3 ATK and +4 DEF for each other allied monster on board."],
             "a_txt": [
-                "[2 Mana] Grove Summon (Board): Summon an Earth Elves Defender (#997).",
+                "[2 Mana] Grove Summon (Board): Summon an Earth Hybrids Defender (#997).",
                 "[2 Mana] Tribal Rally (Matching Tribe Allies): Permanently grant matching Tribe allies +2 ATK / +3 DEF.",
             ],
         },
@@ -490,7 +490,7 @@ EVOLVING_30: List[Dict[str, Any]] = [
         },
     },
     {
-        "id": 1481, "element": "Light", "tribe": "Elves", "playstyle": "Alpha", "role": "Defender", "mana": 3,
+        "id": 1481, "element": "Light", "tribe": "Hybrids", "playstyle": "Alpha", "role": "Defender", "mana": 3,
         "evo_cond": "lower_hp_eot", "evo_targets": [1, 2],
         "evo_title_ar": "فزعة الأميرة (Royal Last Stand)",
         "evo_desc_en": "Evolve (S2: 1 | S3: +2): End your turn while your Commander HP is lower than enemy HP.",
@@ -542,7 +542,7 @@ EVOLVING_30: List[Dict[str, Any]] = [
         },
     },
     {
-        "id": 1482, "element": "Light", "tribe": "Dwarves", "playstyle": "Tactician", "role": "Support", "mana": 4,
+        "id": 1482, "element": "Light", "tribe": "Abyssals", "playstyle": "Tactician", "role": "Support", "mana": 4,
         "evo_cond": "self_buff_skill_used", "evo_targets": [1, 2],
         "evo_title_ar": "حدّاد الرونات (Runesmith Forge)",
         "evo_desc_en": "Evolve (S2: 1 | S3: +2): Activate this unit's Rune Forge buff skill on allies.",
@@ -718,7 +718,7 @@ EVOLVING_30: List[Dict[str, Any]] = [
 
     # ==================== 6. DARK (#1486 - #1488) ====================
     {
-        "id": 1486, "element": "Dark", "tribe": "Dwarves", "playstyle": "Sparta", "role": "Defender", "mana": 2,
+        "id": 1486, "element": "Dark", "tribe": "Abyssals", "playstyle": "Sparta", "role": "Defender", "mana": 2,
         "evo_cond": "self_mana_lock_used", "evo_targets": [1, 2],
         "evo_title_ar": "حارس الخزينة (Vault Lock)",
         "evo_desc_en": "Evolve (S2: 1 | S3: +2): Activate this unit's Mana Lock skill.",
@@ -904,7 +904,7 @@ EVOLVING_30: List[Dict[str, Any]] = [
         },
     },
     {
-        "id": 1490, "element": "Electric", "tribe": "Ghosts", "playstyle": "Sparta", "role": "Disruptor", "mana": 3,
+        "id": 1490, "element": "Electric", "tribe": "Undead", "playstyle": "Sparta", "role": "Disruptor", "mana": 3,
         "evo_cond": "opp_spells_cast", "evo_targets": [2, 2],
         "evo_title_ar": "عقاب التعاويذ (Spell Punisher)",
         "evo_desc_en": "Evolve (S2: 2 | S3: +2): Opponent casts Spells while this unit is alive.",
@@ -1154,7 +1154,7 @@ EVOLVING_30: List[Dict[str, Any]] = [
         },
     },
     {
-        "id": 1496, "element": "Fire", "tribe": "Dwarves", "playstyle": "Pyro", "role": "Disruptor", "mana": 3,
+        "id": 1496, "element": "Fire", "tribe": "Abyssals", "playstyle": "Pyro", "role": "Disruptor", "mana": 3,
         "evo_cond": "self_burn_skill_used", "evo_targets": [1, 2],
         "evo_title_ar": "طرق السندان (Anvil Ignition)",
         "evo_desc_en": "Evolve (S2: 1 | S3: +2): Activate this unit's Anvil Ignition burn skill.",
@@ -1200,7 +1200,7 @@ EVOLVING_30: List[Dict[str, Any]] = [
         },
     },
     {
-        "id": 1497, "element": "Fire", "tribe": "Ghosts", "playstyle": "Reaper", "role": "Assassin", "mana": 4,
+        "id": 1497, "element": "Fire", "tribe": "Undead", "playstyle": "Reaper", "role": "Assassin", "mana": 4,
         "evo_cond": "self_corpse_skill_used", "evo_targets": [1, 2],
         "evo_title_ar": "وقود الرماد (Ash Fuel)",
         "evo_desc_en": "Evolve (S2: 1 | S3: +2): Activate this unit's Ash Fuel graveyard skill.",
@@ -1254,7 +1254,7 @@ EVOLVING_30: List[Dict[str, Any]] = [
 
     # ==================== 10. AIR (#1498 - #1500) ====================
     {
-        "id": 1498, "element": "Air", "tribe": "Ghosts", "playstyle": "Mirage", "role": "Support", "mana": 2,
+        "id": 1498, "element": "Air", "tribe": "Undead", "playstyle": "Mirage", "role": "Support", "mana": 2,
         "evo_cond": "turn_summon_burst", "evo_targets": [2, 3],
         "evo_title_ar": "الإنزال السريع (Rapid Summon)",
         "evo_desc_en": "Evolve (S2: 2 monsters | S3: 3 monsters): Summon monsters in a single turn (monsters only).",
@@ -1346,7 +1346,7 @@ EVOLVING_30: List[Dict[str, Any]] = [
         },
     },
     {
-        "id": 1500, "element": "Air", "tribe": "Elves", "playstyle": "Arcane", "role": "Assassin", "mana": 4,
+        "id": 1500, "element": "Air", "tribe": "Hybrids", "playstyle": "Arcane", "role": "Assassin", "mana": 4,
         "evo_cond": "spend_10_mana_turn", "evo_targets": [1, 1],
         "evo_title_ar": "انفجار المانا (10-Mana Surge)",
         "evo_desc_en": "Evolve (S2: 1 | S3: +1): Spend 10+ Mana in a single turn while alive.",
@@ -1365,7 +1365,7 @@ EVOLVING_30: List[Dict[str, Any]] = [
             "a_txt": [],
         },
         "s2": {
-            "name": "Tempest-Spellblade Elf", "atk": 21, "def": 23,
+            "name": "Tempest-Spellblade Hybrid", "atk": 21, "def": 23,
             "passives": [
                 {"kind": "spell_ping", "v1": 6},
                 {"kind": "evasion", "pct": 25, "v1": 0},

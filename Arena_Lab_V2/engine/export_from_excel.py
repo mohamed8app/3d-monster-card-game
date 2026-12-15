@@ -26,8 +26,8 @@ ELEMENT_MAP = {
     "Earth": 5, "Dark": 6, "Light": 7, "Air": 8, "Desert": 9,
 }
 TRIBE_MAP = {
-    "Celestials": 0, "Demons": 1, "Ghosts": 2, "Mages": 3, "Warriors": 4,
-    "Dwarves": 5, "Giants": 6, "Elves": 7, "Beasts": 8, "Insects": 9,
+    "Celestials": 0, "Demons": 1, "Undead": 2, "Mages": 3, "Warriors": 4,
+    "Abyssals": 5, "Giants": 6, "Hybrids": 7, "Beasts": 8, "Insects": 9,
     "Neutral": -1,
 }
 PLAYSTYLE_MAP = {
