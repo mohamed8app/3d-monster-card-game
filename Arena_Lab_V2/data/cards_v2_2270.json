@@ -17314,9 +17314,17 @@
       "atk": 0,
       "def": 72,
       "is_barrier": true,
-      "p_cnt": 0,
+      "p_cnt": 1,
       "a_cnt": 0,
-      "passives": [],
+      "passives": [
+        {
+          "kind": "barrier_retaliate_dot",
+          "fx": "burn",
+          "v1": 3,
+          "v2": 3,
+          "dur": 2
+        }
+      ],
       "actives": []
     },
     {
@@ -18597,12 +18605,16 @@
       "atk": 0,
       "def": 144,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "dmg_reduce",
           "v1": 5
+        },
+        {
+          "kind": "lb_dmg_all",
+          "v1": 14
         }
       ],
       "actives": []
@@ -18941,20 +18953,18 @@
       "atk": 11,
       "def": 20,
       "is_barrier": false,
-      "p_cnt": 1,
-      "a_cnt": 0,
-      "passives": [
+      "p_cnt": 0,
+      "a_cnt": 1,
+      "passives": [],
+      "actives": [
         {
-          "kind": "temp_mana_summon",
-          "v1": 1,
-          "v2": 3,
-          "rider": {
-            "r": "ping_opp",
-            "v": 4
-          }
+          "cost": 1,
+          "kind": "heal_leader",
+          "v1": 12,
+          "v2": 0,
+          "cleanse": false
         }
-      ],
-      "actives": []
+      ]
     },
     {
       "id": 573,
@@ -19105,20 +19115,17 @@
       "atk": 6,
       "def": 30,
       "is_barrier": false,
-      "p_cnt": 1,
-      "a_cnt": 0,
-      "passives": [
+      "p_cnt": 0,
+      "a_cnt": 1,
+      "passives": [],
+      "actives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 3,
-          "summon": false,
-          "rider": {
-            "r": "cleanse_def",
-            "v": 3
-          }
+          "cost": 1,
+          "kind": "drain_enemy_mana",
+          "v1": 1,
+          "v2": 6
         }
-      ],
-      "actives": []
+      ]
     },
     {
       "id": 578,
@@ -19349,16 +19356,16 @@
       "atk": 12,
       "def": 26,
       "is_barrier": false,
-      "p_cnt": 1,
-      "a_cnt": 0,
-      "passives": [
+      "p_cnt": 0,
+      "a_cnt": 1,
+      "passives": [],
+      "actives": [
         {
-          "kind": "on_skill_grow",
-          "v1": 2,
-          "v2": 2
+          "kind": "freeze_lane_lock",
+          "cost": 2,
+          "v1": 3
         }
-      ],
-      "actives": []
+      ]
     },
     {
       "id": 586,
@@ -19414,21 +19421,32 @@
       "atk": 8,
       "def": 22,
       "is_barrier": false,
-      "p_cnt": 2,
-      "a_cnt": 0,
+      "p_cnt": 1,
+      "a_cnt": 1,
       "passives": [
         {
           "kind": "skill_conduit",
           "v1": 1,
           "v2": 5
-        },
-        {
-          "kind": "on_skill_grow",
-          "v1": 1,
-          "v2": 2
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "cost": 1,
+          "kind": "buff_ally",
+          "atk": 0,
+          "deff": 8,
+          "cleanse": true,
+          "haste": false,
+          "taunt": false,
+          "stealth": false,
+          "imm": false,
+          "reflect": 0,
+          "ev": 0,
+          "leech": 0,
+          "self_dmg": 0
+        }
+      ]
     },
     {
       "id": 588,
@@ -19447,16 +19465,20 @@
       "atk": 14,
       "def": 20,
       "is_barrier": false,
-      "p_cnt": 1,
-      "a_cnt": 0,
-      "passives": [
+      "p_cnt": 0,
+      "a_cnt": 1,
+      "passives": [],
+      "actives": [
         {
-          "kind": "status_immune",
-          "v1": 4,
-          "v2": 7
+          "cost": 2,
+          "kind": "cleave_enemy",
+          "v1": 11,
+          "fx": "",
+          "v2": 6,
+          "heal_hp": 0,
+          "self_def": 0
         }
-      ],
-      "actives": []
+      ]
     },
     {
       "id": 589,
@@ -19510,19 +19532,21 @@
       "atk": 14,
       "def": 16,
       "is_barrier": false,
-      "p_cnt": 2,
-      "a_cnt": 0,
+      "p_cnt": 1,
+      "a_cnt": 1,
       "passives": [
         {
           "kind": "ability_immune"
-        },
-        {
-          "kind": "summon_tax_mana",
-          "v1": 4,
-          "v2": 7
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "cost": 1,
+          "kind": "recall_ally",
+          "v1": 6,
+          "mana": 1
+        }
+      ]
     },
     {
       "id": 591,
@@ -19541,21 +19565,20 @@
       "atk": 8,
       "def": 40,
       "is_barrier": false,
-      "p_cnt": 2,
-      "a_cnt": 0,
-      "passives": [
+      "p_cnt": 0,
+      "a_cnt": 1,
+      "passives": [],
+      "actives": [
         {
-          "kind": "on_skill_grow",
-          "v1": 2,
-          "v2": 3
-        },
-        {
-          "kind": "pack_aura",
-          "v1": 2,
-          "v2": 1
+          "cost": 2,
+          "kind": "cleave_enemy",
+          "v1": 14,
+          "fx": "",
+          "v2": 6,
+          "heal_hp": 0,
+          "self_def": 0
         }
-      ],
-      "actives": []
+      ]
     },
     {
       "id": 592,
@@ -20175,20 +20198,16 @@
       "atk": 16,
       "def": 30,
       "is_barrier": false,
-      "p_cnt": 1,
-      "a_cnt": 0,
-      "passives": [
+      "p_cnt": 0,
+      "a_cnt": 1,
+      "passives": [],
+      "actives": [
         {
-          "kind": "temp_mana_summon",
-          "v1": 2,
-          "v2": 5,
-          "rider": {
-            "r": "cleanse_def",
-            "v": 5
-          }
+          "kind": "def_crush_strike",
+          "cost": 2,
+          "pct": 50
         }
-      ],
-      "actives": []
+      ]
     },
     {
       "id": 611,
@@ -20961,8 +20980,8 @@
       "atk": 16,
       "def": 31,
       "is_barrier": false,
-      "p_cnt": 2,
-      "a_cnt": 0,
+      "p_cnt": 1,
+      "a_cnt": 1,
       "passives": [
         {
           "kind": "lb_clone_hand",
@@ -20972,15 +20991,17 @@
             "r": "def_bonus",
             "v": 6
           }
-        },
-        {
-          "kind": "reflect",
-          "v1": 11,
-          "dot_k": "",
-          "dot_v": 0
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "cost": 2,
+          "kind": "heal_leader",
+          "v1": 18,
+          "v2": 0,
+          "cleanse": false
+        }
+      ]
     },
     {
       "id": 634,
@@ -21102,21 +21123,21 @@
       "atk": 8,
       "def": 40,
       "is_barrier": false,
-      "p_cnt": 2,
-      "a_cnt": 0,
+      "p_cnt": 1,
+      "a_cnt": 1,
       "passives": [
         {
           "kind": "summon_steal_atk",
           "v1": 5
-        },
-        {
-          "kind": "reflect",
-          "v1": 9,
-          "dot_k": "",
-          "dot_v": 0
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "freeze_lane_lock",
+          "cost": 2,
+          "v1": 4
+        }
+      ]
     },
     {
       "id": 638,
@@ -22007,12 +22028,16 @@
       "atk": 0,
       "def": 132,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "dmg_reduce",
           "v1": 3
+        },
+        {
+          "kind": "lb_heal_leader",
+          "v1": 35
         }
       ],
       "actives": []
@@ -22529,19 +22554,11 @@
       "tier": 1,
       "mana": 1,
       "atk": 0,
-      "def": 47,
+      "def": 52,
       "is_barrier": true,
-      "p_cnt": 2,
+      "p_cnt": 0,
       "a_cnt": 0,
-      "passives": [
-        {
-          "kind": "undying"
-        },
-        {
-          "kind": "turn_heal_aura",
-          "v1": 5
-        }
-      ],
+      "passives": [],
       "actives": []
     },
     {
@@ -24608,20 +24625,15 @@
       "tier": 4,
       "mana": 4,
       "atk": 0,
-      "def": 61,
+      "def": 65,
       "is_barrier": true,
-      "p_cnt": 2,
+      "p_cnt": 1,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "lb_poison",
           "v1": 3,
           "v2": 0
-        },
-        {
-          "kind": "spell_immune",
-          "v1": 5,
-          "v2": 5
         }
       ],
       "actives": []
@@ -25358,12 +25370,16 @@
       "atk": 0,
       "def": 135,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "dmg_reduce",
           "v1": 3
+        },
+        {
+          "kind": "turn_heal_aura",
+          "v1": 8
         }
       ],
       "actives": []
@@ -26082,16 +26098,11 @@
       "tier": 1,
       "mana": 1,
       "atk": 0,
-      "def": 48,
+      "def": 53,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 0,
       "a_cnt": 0,
-      "passives": [
-        {
-          "kind": "barrier_guard_adj",
-          "v1": 35
-        }
-      ],
+      "passives": [],
       "actives": []
     },
     {
@@ -27275,9 +27286,16 @@
       "atk": 0,
       "def": 72,
       "is_barrier": true,
-      "p_cnt": 0,
+      "p_cnt": 1,
       "a_cnt": 0,
-      "passives": [],
+      "passives": [
+        {
+          "kind": "barrier_retaliate_cc",
+          "fx": "disarm",
+          "dur": 1,
+          "v1": 4
+        }
+      ],
       "actives": []
     },
     {
@@ -28701,12 +28719,17 @@
       "atk": 0,
       "def": 138,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "dmg_reduce",
           "v1": 4
+        },
+        {
+          "kind": "spell_immune",
+          "v1": 8,
+          "v2": 8
         }
       ],
       "actives": []
@@ -28835,12 +28858,16 @@
       "atk": 0,
       "def": 148,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "dmg_reduce",
           "v1": 3
+        },
+        {
+          "kind": "lb_dmg_all",
+          "v1": 16
         }
       ],
       "actives": []
@@ -29873,9 +29900,14 @@
       "atk": 0,
       "def": 56,
       "is_barrier": true,
-      "p_cnt": 0,
+      "p_cnt": 1,
       "a_cnt": 2,
-      "passives": [],
+      "passives": [
+        {
+          "kind": "damage_cap_armor",
+          "v1": 10
+        }
+      ],
       "actives": [
         {
           "kind": "arm_stance_a",
@@ -31779,19 +31811,15 @@
       "tier": 5,
       "mana": 5,
       "atk": 0,
-      "def": 71,
+      "def": 75,
       "is_barrier": true,
-      "p_cnt": 2,
+      "p_cnt": 1,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "spell_immune",
           "v1": 6,
           "v2": 6
-        },
-        {
-          "kind": "aura_weaken_opp",
-          "v1": 6
         }
       ],
       "actives": []
@@ -32239,12 +32267,16 @@
       "atk": 0,
       "def": 155,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "dmg_reduce",
           "v1": 5
+        },
+        {
+          "kind": "damage_cap_armor",
+          "v1": 10
         }
       ],
       "actives": []
@@ -32587,16 +32619,11 @@
       "tier": 1,
       "mana": 1,
       "atk": 0,
-      "def": 46,
+      "def": 51,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 0,
       "a_cnt": 0,
-      "passives": [
-        {
-          "kind": "aura_adj_atk",
-          "v1": 3
-        }
-      ],
+      "passives": [],
       "actives": [],
       "description": "Barrier (0 ATK). Taunt. Reflect 4 damage to attackers."
     },
@@ -33998,9 +34025,14 @@
       "atk": 0,
       "def": 71,
       "is_barrier": true,
-      "p_cnt": 0,
+      "p_cnt": 1,
       "a_cnt": 0,
-      "passives": [],
+      "passives": [
+        {
+          "kind": "dmg_reduce",
+          "v1": 4
+        }
+      ],
       "actives": []
     },
     {
@@ -35305,12 +35337,16 @@
       "atk": 0,
       "def": 141,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "dmg_reduce",
           "v1": 4
+        },
+        {
+          "kind": "turn_heal_aura",
+          "v1": 8
         }
       ],
       "actives": []
@@ -35561,12 +35597,16 @@
       "atk": 0,
       "def": 150,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "dmg_reduce",
           "v1": 4
+        },
+        {
+          "kind": "damage_cap_armor",
+          "v1": 10
         }
       ],
       "actives": []
@@ -35950,16 +35990,11 @@
       "tier": 1,
       "mana": 1,
       "atk": 0,
-      "def": 46,
+      "def": 51,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 0,
       "a_cnt": 0,
-      "passives": [
-        {
-          "kind": "turn_heal_aura",
-          "v1": 4
-        }
-      ],
+      "passives": [],
       "actives": []
     },
     {
@@ -37449,19 +37484,14 @@
       "tier": 3,
       "mana": 3,
       "atk": 0,
-      "def": 48,
+      "def": 52,
       "is_barrier": true,
-      "p_cnt": 2,
+      "p_cnt": 1,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "rooted_immune_regen",
           "v1": 0,
-          "v2": 4
-        },
-        {
-          "kind": "on_death_regen",
-          "v1": 7,
           "v2": 4
         }
       ],
@@ -38903,12 +38933,16 @@
       "atk": 0,
       "def": 158,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "dmg_reduce",
           "v1": 5
+        },
+        {
+          "kind": "barrier_spell_mirror",
+          "v1": 8
         }
       ],
       "actives": []
@@ -39322,9 +39356,14 @@
       "atk": 0,
       "def": 41,
       "is_barrier": true,
-      "p_cnt": 0,
+      "p_cnt": 1,
       "a_cnt": 2,
-      "passives": [],
+      "passives": [
+        {
+          "kind": "cleanse_heal_aura",
+          "v1": 5
+        }
+      ],
       "actives": [
         {
           "kind": "arm_stance_a",
@@ -39357,17 +39396,11 @@
       "tier": 1,
       "mana": 1,
       "atk": 0,
-      "def": 49,
+      "def": 54,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 0,
       "a_cnt": 0,
-      "passives": [
-        {
-          "kind": "barrier_survive_mana",
-          "v1": 1,
-          "v2": 5
-        }
-      ],
+      "passives": [],
       "actives": []
     },
     {
@@ -41697,9 +41730,14 @@
       "atk": 0,
       "def": 102,
       "is_barrier": true,
-      "p_cnt": 0,
+      "p_cnt": 1,
       "a_cnt": 2,
-      "passives": [],
+      "passives": [
+        {
+          "kind": "lb_heal_leader",
+          "v1": 40
+        }
+      ],
       "actives": [
         {
           "kind": "arm_stance_a",
@@ -42421,12 +42459,16 @@
       "atk": 0,
       "def": 162,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "dmg_reduce",
           "v1": 6
+        },
+        {
+          "kind": "lb_heal_leader",
+          "v1": 40
         }
       ],
       "actives": []
@@ -42896,17 +42938,11 @@
       "tier": 1,
       "mana": 1,
       "atk": 0,
-      "def": 46,
+      "def": 51,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 0,
       "a_cnt": 0,
-      "passives": [
-        {
-          "kind": "barrier_skill_tax_aura",
-          "v1": 1,
-          "v2": 0
-        }
-      ],
+      "passives": [],
       "actives": []
     },
     {
@@ -45737,16 +45773,24 @@
       "atk": 8,
       "def": 17,
       "is_barrier": false,
-      "p_cnt": 1,
-      "a_cnt": 0,
-      "passives": [
+      "p_cnt": 0,
+      "a_cnt": 1,
+      "passives": [],
+      "actives": [
         {
-          "kind": "on_hit_bleed",
-          "v1": 5,
-          "dur": 3
+          "cost": 1,
+          "kind": "dmg_single",
+          "v1": 10,
+          "fx": "burn",
+          "v2": 3,
+          "dur": 2,
+          "exec_below": 0,
+          "leech": 0,
+          "heal_hp": 0,
+          "self_def": 0,
+          "spawn_tok": null
         }
-      ],
-      "actives": []
+      ]
     },
     {
       "id": 1372,
@@ -45833,16 +45877,20 @@
       "atk": 15,
       "def": 19,
       "is_barrier": false,
-      "p_cnt": 1,
-      "a_cnt": 0,
-      "passives": [
+      "p_cnt": 0,
+      "a_cnt": 1,
+      "passives": [],
+      "actives": [
         {
-          "kind": "lb_poison",
-          "v1": 3,
-          "v2": 4
+          "cost": 2,
+          "kind": "cleave_enemy",
+          "v1": 12,
+          "fx": "",
+          "v2": 3,
+          "heal_hp": 0,
+          "self_def": 0
         }
-      ],
-      "actives": []
+      ]
     },
     {
       "id": 1375,
@@ -45930,15 +45978,20 @@
       "atk": 8,
       "def": 36,
       "is_barrier": false,
-      "p_cnt": 1,
-      "a_cnt": 0,
-      "passives": [
+      "p_cnt": 0,
+      "a_cnt": 1,
+      "passives": [],
+      "actives": [
         {
-          "kind": "summon_steal_atk",
-          "v1": 4
+          "cost": 2,
+          "kind": "cleave_enemy",
+          "v1": 15,
+          "fx": "",
+          "v2": 3,
+          "heal_hp": 0,
+          "self_def": 0
         }
-      ],
-      "actives": []
+      ]
     },
     {
       "id": 1378,
@@ -45984,9 +46037,17 @@
       "atk": 0,
       "def": 40,
       "is_barrier": true,
-      "p_cnt": 0,
+      "p_cnt": 1,
       "a_cnt": 2,
-      "passives": [],
+      "passives": [
+        {
+          "kind": "barrier_retaliate_dot",
+          "fx": "burn",
+          "v1": 3,
+          "v2": 3,
+          "dur": 2
+        }
+      ],
       "actives": [
         {
           "kind": "arm_stance_a",
@@ -46019,18 +46080,11 @@
       "tier": 1,
       "mana": 1,
       "atk": 0,
-      "def": 48,
+      "def": 53,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 0,
       "a_cnt": 0,
-      "passives": [
-        {
-          "kind": "barrier_retaliate_cc",
-          "fx": "disarm",
-          "dur": 1,
-          "v1": 2
-        }
-      ],
+      "passives": [],
       "actives": []
     },
     {
@@ -46137,20 +46191,23 @@
       "atk": 7,
       "def": 22,
       "is_barrier": false,
-      "p_cnt": 2,
-      "a_cnt": 0,
+      "p_cnt": 1,
+      "a_cnt": 1,
       "passives": [
         {
           "kind": "on_elem_summon_ping_opp",
           "v1": 4
-        },
-        {
-          "kind": "on_hit_burn",
-          "v1": 6,
-          "dur": 2
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "cost": 1,
+          "kind": "dmg_leader",
+          "v1": 9,
+          "heal": 0,
+          "double_burn": false
+        }
+      ]
     },
     {
       "id": 1385,
@@ -46264,19 +46321,23 @@
       "atk": 6,
       "def": 30,
       "is_barrier": false,
-      "p_cnt": 2,
-      "a_cnt": 0,
+      "p_cnt": 1,
+      "a_cnt": 1,
       "passives": [
         {
           "kind": "hydra_split",
           "pct": 50,
           "spawn_id": 1388
-        },
-        {
-          "kind": "strike_lane_and_commander"
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "cost": 2,
+          "kind": "recall_enemy",
+          "v1": 12,
+          "cap": 3
+        }
+      ]
     },
     {
       "id": 1389,
@@ -46295,16 +46356,16 @@
       "atk": 15,
       "def": 26,
       "is_barrier": false,
-      "p_cnt": 1,
-      "a_cnt": 0,
-      "passives": [
+      "p_cnt": 0,
+      "a_cnt": 1,
+      "passives": [],
+      "actives": [
         {
-          "kind": "on_hit_bleed",
-          "v1": 5,
-          "dur": 3
+          "kind": "polymorph_weak_1t",
+          "cost": 2,
+          "cap": 3
         }
       ],
-      "actives": [],
       "description": "On Hit: Inflict 6 Bleed."
     },
     {
@@ -46324,20 +46385,23 @@
       "atk": 9,
       "def": 20,
       "is_barrier": false,
-      "p_cnt": 2,
-      "a_cnt": 0,
+      "p_cnt": 1,
+      "a_cnt": 1,
       "passives": [
         {
           "kind": "on_hit_contagion",
           "v1": 2,
           "dur": 4
-        },
-        {
-          "kind": "on_tribe_ability_ping_leader",
-          "v1": 4
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "cost": 1,
+          "kind": "recall_enemy",
+          "v1": 8,
+          "cap": 2
+        }
+      ]
     },
     {
       "id": 1391,
@@ -46591,20 +46655,18 @@
       "atk": 7,
       "def": 26,
       "is_barrier": false,
-      "p_cnt": 1,
-      "a_cnt": 0,
-      "passives": [
+      "p_cnt": 0,
+      "a_cnt": 1,
+      "passives": [],
+      "actives": [
         {
-          "kind": "cleave",
-          "pct": 30,
-          "v1": 2,
-          "rider": {
-            "r": "root_opp",
-            "v": 1
-          }
+          "kind": "poison_spread",
+          "cost": 2,
+          "v1": 3,
+          "fx": "poison",
+          "v2": 3
         }
-      ],
-      "actives": []
+      ]
     },
     {
       "id": 1399,
@@ -47366,20 +47428,29 @@
       "atk": 8,
       "def": 27,
       "is_barrier": false,
-      "p_cnt": 2,
-      "a_cnt": 0,
+      "p_cnt": 1,
+      "a_cnt": 1,
       "passives": [
         {
           "kind": "aura_adj_atk",
           "v1": 3
-        },
-        {
-          "kind": "spell_immune",
-          "v1": 7,
-          "v2": 0
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "cost": 2,
+          "kind": "dmg_single",
+          "v1": 14,
+          "fx": "bleed",
+          "v2": 4,
+          "dur": 2,
+          "exec_below": 0,
+          "leech": 0,
+          "heal_hp": 0,
+          "self_def": 0,
+          "spawn_tok": null
+        }
+      ]
     },
     {
       "id": 1423,
@@ -47398,9 +47469,17 @@
       "atk": 0,
       "def": 73,
       "is_barrier": true,
-      "p_cnt": 0,
+      "p_cnt": 1,
       "a_cnt": 0,
-      "passives": [],
+      "passives": [
+        {
+          "kind": "barrier_retaliate_dot",
+          "fx": "burn",
+          "v1": 3,
+          "v2": 3,
+          "dur": 2
+        }
+      ],
       "actives": []
     },
     {
@@ -47474,18 +47553,14 @@
       "tier": 3,
       "mana": 3,
       "atk": 0,
-      "def": 49,
+      "def": 53,
       "is_barrier": true,
-      "p_cnt": 2,
+      "p_cnt": 1,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "lb_mana",
           "v1": 1
-        },
-        {
-          "kind": "taunt_evasion",
-          "pct": 26
         }
       ],
       "actives": []
@@ -47818,22 +47893,24 @@
       "atk": 10,
       "def": 35,
       "is_barrier": false,
-      "p_cnt": 1,
-      "a_cnt": 0,
-      "passives": [
+      "p_cnt": 0,
+      "a_cnt": 1,
+      "passives": [],
+      "actives": [
         {
-          "kind": "all_attack",
-          "v1": 4,
-          "cleanse": false,
-          "spell_imm": false,
-          "rider": {
-            "r": "def_reflect",
-            "v": 4,
-            "v2": 6
-          }
+          "cost": 2,
+          "kind": "dmg_single",
+          "v1": 18,
+          "fx": "burn",
+          "v2": 5,
+          "dur": 2,
+          "exec_below": 0,
+          "leech": 0,
+          "heal_hp": 0,
+          "self_def": 0,
+          "spawn_tok": null
         }
-      ],
-      "actives": []
+      ]
     },
     {
       "id": 1437,
@@ -48081,18 +48158,14 @@
       "tier": 4,
       "mana": 4,
       "atk": 0,
-      "def": 59,
+      "def": 63,
       "is_barrier": true,
-      "p_cnt": 2,
+      "p_cnt": 1,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "taunt",
           "v1": 9
-        },
-        {
-          "kind": "cost_discount",
-          "v1": 1
         }
       ],
       "actives": []
@@ -48477,20 +48550,15 @@
       "tier": 5,
       "mana": 5,
       "atk": 0,
-      "def": 70,
+      "def": 74,
       "is_barrier": true,
-      "p_cnt": 2,
+      "p_cnt": 1,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "spell_immune",
           "v1": 6,
           "v2": 6
-        },
-        {
-          "kind": "lb_grave_return",
-          "v1": 0,
-          "v2": 2
         }
       ],
       "actives": []
@@ -49038,12 +49106,16 @@
       "atk": 0,
       "def": 152,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 0,
       "passives": [
         {
           "kind": "dmg_reduce",
           "v1": 4
+        },
+        {
+          "kind": "barrier_survive_draw",
+          "v1": 12
         }
       ],
       "actives": []

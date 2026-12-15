@@ -1543,7 +1543,6 @@ namespace MonsterCardGame.Core
                 if (bs == null || !bs.IsOccupied || bs.currentMonster == null) continue;
                 var m = bs.currentMonster;
                 if (!m.IsAlive || (m.IsBarrier && !m.hasHiddenStance) || m.frozenTurns > 0 || m.silencedTurns > 0 || !m.HasActiveSkill) continue;
-                if (m.data != null && m.data.powerCost > 0 && p.power < m.data.powerCost) continue;
                 var mops = V2CardMechanicsEngine.GetMonsterOps(m);
                 for (int k = 0; k < Math.Min(2, m.ActiveSkillCount); k++)
                 {

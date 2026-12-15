@@ -25,6 +25,7 @@ namespace MonsterCardGame.UI
         private bool burstIsAether = false;
         private Vector2 baseAnchoredPos;
         private bool basePosCaptured = false;
+        private static Material s_additiveMat;
 
         private void Awake()
         {
@@ -34,7 +35,26 @@ namespace MonsterCardGame.UI
                 baseAnchoredPos = vaultRect.anchoredPosition;
                 basePosCaptured = true;
             }
+            EnsureAdditiveGlowMaterial();
             SetDrawReady(false, true);
+        }
+
+        private void EnsureAdditiveGlowMaterial()
+        {
+            if (s_additiveMat == null)
+            {
+                Shader sh = Resources.Load<Shader>("Shaders/SpellAdditiveUI") ?? Shader.Find("UI/SpellAdditive");
+                if (sh != null)
+                {
+                    s_additiveMat = new Material(sh);
+                    s_additiveMat.hideFlags = HideFlags.HideAndDontSave;
+                }
+            }
+            if (s_additiveMat != null)
+            {
+                if (readyAuraFrame != null) readyAuraFrame.material = s_additiveMat;
+                if (gemFlareImage != null) gemFlareImage.material = s_additiveMat;
+            }
         }
 
         public void SetDrawReady(bool ready, bool instant = false)
@@ -135,22 +155,25 @@ namespace MonsterCardGame.UI
                 }
             }
 
-            // 3. Breathing Sapphire-Cyan Chamfered Aura Frame around the Deck Vault
+            // 3. Bright Sapphire-Gem Underglow radiating from beneath the Deck Vault
             if (readyAuraFrame != null)
             {
-                float auraStrength = Mathf.Clamp01(readyBlend + burst * 0.90f);
+                if (s_additiveMat != null && readyAuraFrame.material != s_additiveMat)
+                    readyAuraFrame.material = s_additiveMat;
+                float auraStrength = Mathf.Clamp01(readyBlend + burst * 0.95f);
                 bool showAura = auraStrength > 0.01f;
                 if (readyAuraFrame.enabled != showAura) readyAuraFrame.enabled = showAura;
                 if (showAura)
                 {
-                    float breath = 0.68f + 0.24f * Mathf.Sin(t * 2.6f);
-                    float hoverBoost = (isDrawReady && isHovered) ? 0.24f : 0f;
+                    float breath = 0.84f + 0.16f * Mathf.Sin(t * 2.6f);
+                    float hoverBoost = (isDrawReady && isHovered) ? 0.22f : 0f;
+                    // Vivid light sapphire-gem color (#5CC2FF) with bright burst highlight
                     Color baseCol = burstIsAether && burst > 0.05f
-                        ? Color.Lerp(new Color(0.72f, 0.92f, 1.0f, 1f), new Color(1.0f, 0.92f, 0.66f, 1f), burst * 0.45f)
-                        : new Color(0.84f, 0.96f, 1.0f, 1f);
-                    baseCol.a = Mathf.Clamp01(readyBlend * (breath + hoverBoost) + burst * 0.85f);
+                        ? Color.Lerp(new Color(0.56f, 0.86f, 1.0f, 1f), new Color(1.0f, 0.96f, 0.78f, 1f), burst * 0.42f)
+                        : new Color(0.56f, 0.86f, 1.0f, 1f);
+                    baseCol.a = Mathf.Clamp01(readyBlend * (breath + hoverBoost) + burst * 0.95f);
                     readyAuraFrame.color = baseCol;
-                    float sc = 1.00f + 0.018f * Mathf.Sin(t * 2.2f) + burst * 0.07f;
+                    float sc = 1.02f + 0.028f * Mathf.Sin(t * 2.2f) + (isHovered ? 0.04f : 0f) + burst * 0.09f;
                     readyAuraFrame.rectTransform.localScale = new Vector3(sc, sc, 1f);
                 }
             }

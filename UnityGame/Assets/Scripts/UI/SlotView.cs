@@ -238,6 +238,27 @@ namespace MonsterCardGame.UI
         [NonSerialized] private Coroutine marchingTransitionCo;
         private static Texture2D s_marchingFootstepTex;
 
+        // Evolution Stage I/II/III (#40): Real Painted Jewel Crown Crest under top-center Mana orb
+        [NonSerialized] private GameObject evoCrestRoot;
+        [NonSerialized] private RectTransform evoCrestRect;
+        [NonSerialized] private CanvasGroup evoCrestCanvasGroup;
+        [NonSerialized] private RawImage evoCrestImage;
+        [NonSerialized] private int displayedEvoStage = 0;
+        [NonSerialized] private Coroutine evoCrestTransitionCo;
+        private static Texture2D s_evoStage1Tex;
+        private static Texture2D s_evoStage2Tex;
+        private static Texture2D s_evoStage3Tex;
+
+        // All-Attack (#25): Real Painted Mirrored Crimson-Gold Side Slash Arcs on Mid-Left & Mid-Right
+        [NonSerialized] private GameObject allAttackArcsRoot;
+        [NonSerialized] private CanvasGroup allAttackCanvasGroup;
+        [NonSerialized] private RawImage allAttackLeftArc;
+        [NonSerialized] private RawImage allAttackRightArc;
+        [NonSerialized] private bool isAllAttackVisualActive = false;
+        [NonSerialized] private Coroutine allAttackTransitionCo;
+        private static Texture2D s_allAttackSideArcTex;
+        private static Material s_slotAdditiveMat;
+
         // English Trait / Keyword Pills directly below the Monster Card (e.g. TAUNTED, STEALTH, DOUBLE, MARCHING)
         private struct TraitBadgeSlot
         {
@@ -893,6 +914,38 @@ namespace MonsterCardGame.UI
                     float glow = Mathf.Lerp(0.88f, 1.0f, 0.5f + 0.5f * Mathf.Sin(nowV * 4.2f) + tremorEnv * 0.3f);
                     vulnerableShieldImage.color = new Color(1.0f, glow, glow, 1.0f);
                 }
+                if (displayedEvoStage > 0 && evoCrestImage != null && evoCrestRoot != null && evoCrestRoot.activeSelf)
+                {
+                    float nowE = Time.unscaledTime + slotIndex * 0.61f;
+                    float amp = displayedEvoStage >= 3 ? 0.06f : 0.035f;
+                    float sc = 1.0f + amp * Mathf.Sin(nowE * (displayedEvoStage >= 3 ? 3.2f : 2.2f));
+                    evoCrestImage.rectTransform.localScale = new Vector3(sc, sc, 1f);
+                    float shimmer = Mathf.Lerp(0.88f, 1.0f, 0.5f + 0.5f * Mathf.Sin(nowE * 3.0f));
+                    evoCrestImage.color = new Color(1f, 1f, 1f, shimmer);
+                }
+                if (isAllAttackVisualActive && allAttackArcsRoot != null && allAttackArcsRoot.activeSelf)
+                {
+                    // Top-Left & Top-Right corner slash arcs with rhythmic diagonal glint flare
+                    float nowA = Time.unscaledTime + slotIndex * 0.53f;
+                    float breath = 0.5f + 0.5f * Mathf.Sin(nowA * 2.8f);
+                    float glint = Mathf.Pow(0.5f + 0.5f * Mathf.Sin(nowA * 4.4f), 4f);
+                    float diagShift = Mathf.Lerp(1.5f, 4.5f, breath) + glint * 2.5f;
+                    float sc = Mathf.Lerp(0.95f, 1.05f, breath) + glint * 0.08f;
+                    float a = Mathf.Clamp01(Mathf.Lerp(0.58f, 0.92f, breath) + glint * 0.35f);
+                    Color c = Color.Lerp(new Color(1.0f, 0.86f, 0.72f, a), new Color(1.0f, 1.0f, 0.94f, a), glint);
+                    if (allAttackLeftArc != null)
+                    {
+                        allAttackLeftArc.rectTransform.anchoredPosition = new Vector2(-diagShift, diagShift);
+                        allAttackLeftArc.rectTransform.localScale = new Vector3(-sc, sc, 1f);
+                        allAttackLeftArc.color = c;
+                    }
+                    if (allAttackRightArc != null)
+                    {
+                        allAttackRightArc.rectTransform.anchoredPosition = new Vector2(diagShift, diagShift);
+                        allAttackRightArc.rectTransform.localScale = new Vector3(sc, sc, 1f);
+                        allAttackRightArc.color = c;
+                    }
+                }
                 if (statusOrbsRoot != null && statusOrbsRoot.activeSelf && activeStatusOrbCount > 0)
                 {
                     float now = Time.unscaledTime;
@@ -1197,24 +1250,16 @@ namespace MonsterCardGame.UI
                 tokenClanEmblemImage.gameObject.SetActive(clanSprite != null);
             }
 
-            // 2. Central Monster ID label (shows Stage badge for Evolving units even when art is present!)
+            // 2. Central Monster ID label (only shown when artwork is missing; Evolving units now use painted Stage I/II/III Crest!)
             if (tokenNameText != null)
             {
-                if (instance.isEvolving)
-                {
-                    tokenNameText.gameObject.SetActive(true);
-                    tokenNameText.text = customArt == null
-                        ? $"{instance.DisplayName}\n{instance.GetEvoBadgeText()}"
-                        : instance.GetEvoBadgeText();
-                    tokenNameText.color = instance.evoStage >= 3 ? new Color(1f, 0.86f, 0.25f) : new Color(0.55f, 0.95f, 1f);
-                }
-                else
-                {
-                    tokenNameText.gameObject.SetActive(customArt == null);
-                    tokenNameText.text = instance.DisplayName;
-                    tokenNameText.color = elemColor;
-                }
+                tokenNameText.gameObject.SetActive(customArt == null);
+                tokenNameText.text = instance.isEvolving && customArt == null
+                    ? $"{instance.DisplayName}\n{instance.GetEvoBadgeText()}"
+                    : instance.DisplayName;
+                tokenNameText.color = elemColor;
             }
+            UpdateEvolutionStageCrest(instance, lastStatusVfxUnit == instance);
 
             // 3. Top-Right Summon Cost Circle
             if (tokenCostText != null)
@@ -1536,6 +1581,14 @@ namespace MonsterCardGame.UI
             if (marchingTransitionCo != null) { StopCoroutine(marchingTransitionCo); marchingTransitionCo = null; }
             isMarchingActive = false;
             if (marchingStepsObj != null) marchingStepsObj.SetActive(false);
+
+            if (evoCrestTransitionCo != null) { StopCoroutine(evoCrestTransitionCo); evoCrestTransitionCo = null; }
+            displayedEvoStage = 0;
+            if (evoCrestRoot != null) evoCrestRoot.SetActive(false);
+
+            if (allAttackTransitionCo != null) { StopCoroutine(allAttackTransitionCo); allAttackTransitionCo = null; }
+            isAllAttackVisualActive = false;
+            if (allAttackArcsRoot != null) allAttackArcsRoot.SetActive(false);
 
             lastStatusVfxUnit = null;
             lastTraitVfxUnit = null;
@@ -1923,6 +1976,170 @@ namespace MonsterCardGame.UI
             sh.effectDistance = new Vector2(1.2f, -1.5f);
 
             vulnerableShieldRoot.SetActive(false);
+        }
+
+        private static Material GetOrCreateSlotAdditiveMat()
+        {
+            if (s_slotAdditiveMat == null)
+            {
+                Shader sh = Resources.Load<Shader>("Shaders/SpellAdditiveUI") ?? Shader.Find("UI/SpellAdditive");
+                if (sh != null)
+                {
+                    s_slotAdditiveMat = new Material(sh);
+                    s_slotAdditiveMat.hideFlags = HideFlags.HideAndDontSave;
+                }
+            }
+            return s_slotAdditiveMat;
+        }
+
+        private void EnsureEvoCrestCreated()
+        {
+            if (evoCrestRoot != null) return;
+
+            if (s_evoStage1Tex == null) s_evoStage1Tex = Resources.Load<Texture2D>("StatusVFX/vfx_evo_stage_1");
+            if (s_evoStage2Tex == null) s_evoStage2Tex = Resources.Load<Texture2D>("StatusVFX/vfx_evo_stage_2");
+            if (s_evoStage3Tex == null) s_evoStage3Tex = Resources.Load<Texture2D>("StatusVFX/vfx_evo_stage_3");
+
+            // Top-center cleanly beneath the Mana Cost orb — zero overlap with art face, top DoTs, or Marching!
+            Transform parentTf = fieldCardToken != null ? fieldCardToken.transform : transform;
+            evoCrestRoot = new GameObject("EvolutionStageCrestVFX");
+            evoCrestRoot.transform.SetParent(parentTf, false);
+            evoCrestRect = evoCrestRoot.AddComponent<RectTransform>();
+            evoCrestRect.anchorMin = new Vector2(0.5f, 1.0f);
+            evoCrestRect.anchorMax = new Vector2(0.5f, 1.0f);
+            evoCrestRect.pivot = new Vector2(0.5f, 0.5f);
+            evoCrestRect.anchoredPosition = new Vector2(0f, -31f);
+            evoCrestRect.sizeDelta = new Vector2(44f, 32f);
+            evoCrestCanvasGroup = evoCrestRoot.AddComponent<CanvasGroup>();
+            evoCrestCanvasGroup.blocksRaycasts = false;
+            evoCrestCanvasGroup.interactable = false;
+
+            var imgObj = new GameObject("CrestGraphic");
+            imgObj.transform.SetParent(evoCrestRoot.transform, false);
+            var imgRt = imgObj.AddComponent<RectTransform>();
+            imgRt.anchorMin = new Vector2(0.5f, 0.5f);
+            imgRt.anchorMax = new Vector2(0.5f, 0.5f);
+            imgRt.anchoredPosition = Vector2.zero;
+            imgRt.sizeDelta = new Vector2(44f, 32f);
+            evoCrestImage = imgObj.AddComponent<RawImage>();
+            evoCrestImage.color = Color.white;
+            evoCrestImage.raycastTarget = false;
+            var sh = imgObj.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, 0.72f);
+            sh.effectDistance = new Vector2(1.0f, -1.5f);
+
+            evoCrestRoot.SetActive(false);
+        }
+
+        private void UpdateEvolutionStageCrest(MonsterInstance instance, bool animateChanges)
+        {
+            int targetStage = (instance != null && instance.IsAlive && instance.isEvolving && !isFlightHidden)
+                ? Mathf.Clamp(instance.evoStage, 1, 3)
+                : 0;
+
+            int prevStage = displayedEvoStage;
+            displayedEvoStage = targetStage;
+
+            if (targetStage > 0)
+            {
+                EnsureEvoCrestCreated();
+                Texture2D tex = targetStage >= 3 ? s_evoStage3Tex : (targetStage == 2 ? s_evoStage2Tex : s_evoStage1Tex);
+                Vector2 sz = targetStage >= 3 ? new Vector2(48f, 38f) : (targetStage == 2 ? new Vector2(46f, 23f) : new Vector2(36f, 25f));
+                if (evoCrestImage != null)
+                {
+                    evoCrestImage.texture = tex;
+                    evoCrestImage.rectTransform.sizeDelta = sz;
+                }
+                if (evoCrestRect != null)
+                {
+                    evoCrestRect.sizeDelta = sz;
+                    evoCrestRect.anchoredPosition = new Vector2(0f, targetStage >= 3 ? -33f : -29f);
+                }
+            }
+
+            if (targetStage != prevStage)
+            {
+                if (evoCrestTransitionCo != null) StopCoroutine(evoCrestTransitionCo);
+                bool entering = targetStage > 0;
+                if (animateChanges && evoCrestRoot != null)
+                {
+                    evoCrestTransitionCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
+                        evoCrestRoot, evoCrestCanvasGroup, evoCrestRect, entering, 0.28f, 0.20f, () => evoCrestTransitionCo = null));
+                }
+                else
+                {
+                    if (evoCrestRoot != null)
+                    {
+                        evoCrestRoot.SetActive(entering);
+                        if (entering) evoCrestRoot.transform.SetAsLastSibling();
+                    }
+                    if (evoCrestCanvasGroup != null) evoCrestCanvasGroup.alpha = entering ? 1f : 0f;
+                    if (evoCrestRect != null) evoCrestRect.localScale = Vector3.one;
+                }
+            }
+            else if (targetStage > 0 && evoCrestRoot != null)
+            {
+                if (!evoCrestRoot.activeSelf) evoCrestRoot.SetActive(true);
+                evoCrestRoot.transform.SetAsLastSibling();
+            }
+        }
+
+        private void EnsureAllAttackArcsCreated()
+        {
+            if (allAttackArcsRoot != null) return;
+
+            if (s_allAttackSideArcTex == null)
+                s_allAttackSideArcTex = Resources.Load<Texture2D>("StatusVFX/vfx_all_attack_side_arc");
+
+            Material addMat = GetOrCreateSlotAdditiveMat();
+
+            // Hugs Top-Left (╭) & Top-Right (╮) upper corners of the card — zero overlap with neighbor cards or top-center DoTs!
+            Transform parentTf = fieldCardToken != null ? fieldCardToken.transform : transform;
+            allAttackArcsRoot = new GameObject("AllAttackSideArcsVFX");
+            allAttackArcsRoot.transform.SetParent(parentTf, false);
+            var rootRt = allAttackArcsRoot.AddComponent<RectTransform>();
+            rootRt.anchorMin = Vector2.zero;
+            rootRt.anchorMax = Vector2.one;
+            rootRt.offsetMin = Vector2.zero;
+            rootRt.offsetMax = Vector2.zero;
+            allAttackCanvasGroup = allAttackArcsRoot.AddComponent<CanvasGroup>();
+            allAttackCanvasGroup.blocksRaycasts = false;
+            allAttackCanvasGroup.interactable = false;
+
+            // Top-Left corner arc (╭): mirrored horizontally + rotated -45 deg to wrap cleanly around Top-Left corner
+            var leftObj = new GameObject("TopLeftSlashArc");
+            leftObj.transform.SetParent(allAttackArcsRoot.transform, false);
+            var lRt = leftObj.AddComponent<RectTransform>();
+            lRt.anchorMin = new Vector2(0f, 1f);
+            lRt.anchorMax = new Vector2(0f, 1f);
+            lRt.pivot = new Vector2(0.5f, 0.5f);
+            lRt.anchoredPosition = new Vector2(-2f, 2f);
+            lRt.sizeDelta = new Vector2(24f, 54f);
+            lRt.localScale = new Vector3(-1f, 1f, 1f);
+            lRt.localRotation = Quaternion.Euler(0f, 0f, -45f);
+            allAttackLeftArc = leftObj.AddComponent<RawImage>();
+            allAttackLeftArc.texture = s_allAttackSideArcTex;
+            allAttackLeftArc.color = Color.white;
+            allAttackLeftArc.raycastTarget = false;
+            if (addMat != null) allAttackLeftArc.material = addMat;
+
+            // Top-Right corner arc (╮): rotated +45 deg to wrap cleanly around Top-Right corner
+            var rightObj = new GameObject("TopRightSlashArc");
+            rightObj.transform.SetParent(allAttackArcsRoot.transform, false);
+            var rRt = rightObj.AddComponent<RectTransform>();
+            rRt.anchorMin = new Vector2(1f, 1f);
+            rRt.anchorMax = new Vector2(1f, 1f);
+            rRt.pivot = new Vector2(0.5f, 0.5f);
+            rRt.anchoredPosition = new Vector2(2f, 2f);
+            rRt.sizeDelta = new Vector2(24f, 54f);
+            rRt.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            allAttackRightArc = rightObj.AddComponent<RawImage>();
+            allAttackRightArc.texture = s_allAttackSideArcTex;
+            allAttackRightArc.color = Color.white;
+            allAttackRightArc.raycastTarget = false;
+            if (addMat != null) allAttackRightArc.material = addMat;
+
+            allAttackArcsRoot.SetActive(false);
         }
 
         /// <summary>
@@ -2890,8 +3107,33 @@ namespace MonsterCardGame.UI
             if (isDblSkill)
                 traits.Add(("2x SKILL", new Color(0.30f, 0.16f, 0.44f, 0.96f), new Color(0.92f, 0.72f, 1f, 1f), new Color(1f, 0.94f, 1f)));
 
-            if (instance.IsAllAttack)
-                traits.Add(("ALL-ATK", new Color(0.42f, 0.16f, 0.14f, 0.96f), new Color(1f, 0.56f, 0.42f, 1f), new Color(1f, 0.92f, 0.88f)));
+            bool isAllAttack = instance.IsAllAttack;
+            bool prevAllAttack = isAllAttackVisualActive;
+            isAllAttackVisualActive = isAllAttack;
+            if (isAllAttack != prevAllAttack)
+            {
+                if (isAllAttack) EnsureAllAttackArcsCreated();
+                if (allAttackTransitionCo != null) StopCoroutine(allAttackTransitionCo);
+                if (animateTraitChanges && allAttackArcsRoot != null)
+                {
+                    allAttackTransitionCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
+                        allAttackArcsRoot, allAttackCanvasGroup, null, isAllAttack, 0.26f, 0.20f, () => allAttackTransitionCo = null));
+                }
+                else
+                {
+                    if (allAttackArcsRoot != null)
+                    {
+                        allAttackArcsRoot.SetActive(isAllAttack);
+                        if (isAllAttack) allAttackArcsRoot.transform.SetAsLastSibling();
+                    }
+                    if (allAttackCanvasGroup != null) allAttackCanvasGroup.alpha = isAllAttack ? 1f : 0f;
+                }
+            }
+            else if (isAllAttack && allAttackArcsRoot != null)
+            {
+                if (!allAttackArcsRoot.activeSelf) allAttackArcsRoot.SetActive(true);
+                allAttackArcsRoot.transform.SetAsLastSibling();
+            }
 
             if (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "spell_immune") || instance.HasPassiveSubstr("Spell Ward") != null))
                 traits.Add(("IMMUNE", new Color(0.34f, 0.30f, 0.12f, 0.96f), new Color(1f, 0.92f, 0.58f, 1f), new Color(1f, 0.98f, 0.88f)));
@@ -3710,6 +3952,14 @@ namespace MonsterCardGame.UI
 
             evoFlashOverlay = go.GetComponent<Image>();
             evoFlashOverlay.raycastTarget = false;
+            var burstSp = Resources.Load<Sprite>("UI/Marble/vfx_end_turn_sword_spark");
+            if (burstSp != null)
+            {
+                evoFlashOverlay.sprite = burstSp;
+                evoFlashOverlay.preserveAspect = true;
+            }
+            Material addMat = GetOrCreateSlotAdditiveMat();
+            if (addMat != null) evoFlashOverlay.material = addMat;
             evoFlashOverlay.color = new Color(1f, 0.94f, 0.72f, 0f);
             go.SetActive(false);
         }

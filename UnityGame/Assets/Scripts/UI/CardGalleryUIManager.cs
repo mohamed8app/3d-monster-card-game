@@ -1253,90 +1253,43 @@ namespace MonsterCardGame.UI
                     StartOrResumeMatch();
                 });
 
-            // Row 2: AI Opponent Selection (42 Brains)
+            // Row 2: Active AI Opponent Status (Master Fighter V4 — Random Deck Mode; 42-Model Decks Removed)
             var oppBox = GameBootstrapper.CreateOrnatePanel(devLabModal.transform, "OpponentSelectionPanel",
                 new Color(0.06f, 0.09f, 0.16f, 0.95f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 182f), new Vector2(1076f, 52f));
             var oppBoxOutline = oppBox.AddComponent<Outline>();
             oppBoxOutline.effectColor = new Color(0.32f, 0.52f, 0.78f, 0.80f);
 
-            GameBootstrapper.CreateBeveledButton(oppBox.transform, "BtnOppPrev",
-                "◀ PREV AI",
-                new Color(0.16f, 0.24f, 0.38f, 0.98f), Color.white,
-                new Vector2(-470f, 0f), new Vector2(110f, 34f), 11,
-                () =>
-                {
-                    if (GameManager.Instance != null)
-                    {
-                        GameManager.Instance.CycleOpponentModel41(-1);
-                        pendingFreshMatchOnSelectionChange = true;
-                    }
-                    RefreshOpponentAndDeckBadges();
-                });
-
-            GameBootstrapper.CreateBeveledButton(oppBox.transform, "BtnPickOpponent41",
-                "🧠 CHOOSE AI OPPONENT (42 BRAINS)",
-                new Color(0.24f, 0.18f, 0.52f, 0.98f), new Color(0.96f, 0.92f, 1f),
-                new Vector2(-268f, 0f), new Vector2(268f, 34f), 11,
-                () => OpenModelPicker(ModelPickerMode.OpponentBrainAndDeck));
-
             opponentStatusText = GameBootstrapper.CreateText(oppBox.transform, "OpponentStatusText",
-                "Active AI Brain & Deck: [Style] Pyro • V3 Apex Mythic", 12,
-                new Color(0.96f, 0.90f, 0.72f), TextAnchor.MiddleCenter, new Vector2(142f, 0f), new Vector2(520f, 36f));
+                "🧠 Active AI: Master Fighter V4 (Cycle 282) • 🎲 Random 40-Card Deck", 13,
+                new Color(0.96f, 0.90f, 0.72f), TextAnchor.MiddleCenter, new Vector2(0f, 0f), new Vector2(1020f, 36f));
             opponentStatusText.fontStyle = FontStyle.Bold;
             GameBootstrapper.AddTextShadow(opponentStatusText);
 
-            GameBootstrapper.CreateBeveledButton(oppBox.transform, "BtnOppNext",
-                "NEXT AI ▶",
-                new Color(0.16f, 0.24f, 0.38f, 0.98f), Color.white,
-                new Vector2(470f, 0f), new Vector2(110f, 34f), 11,
-                () =>
-                {
-                    if (GameManager.Instance != null)
-                    {
-                        GameManager.Instance.CycleOpponentModel41(1);
-                        pendingFreshMatchOnSelectionChange = true;
-                    }
-                    RefreshOpponentAndDeckBadges();
-                });
-
-            // Row 3: Player Deck Selection (42 AI Decks / Mirror / Draft / Custom)
+            // Row 3: Player Deck Selection (Random Draft / Custom Builder — 42-Model Decks Removed)
             var deckBox = GameBootstrapper.CreateOrnatePanel(devLabModal.transform, "PlayerDeckSelectionPanel",
                 new Color(0.05f, 0.07f, 0.12f, 0.95f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 102f), new Vector2(1076f, 78f));
             var deckBoxOutline = deckBox.AddComponent<Outline>();
             deckBoxOutline.effectColor = new Color(0.24f, 0.42f, 0.62f, 0.80f);
 
-            GameBootstrapper.CreateBeveledButton(deckBox.transform, "BtnPickPlayerDeck41",
-                "📚 CHOOSE FROM 42 AI DECKS", new Color(0.16f, 0.36f, 0.58f, 0.98f), Color.white,
-                new Vector2(-385f, 12f), new Vector2(260f, 32f), 11,
-                () => OpenModelPicker(ModelPickerMode.PlayerDeckOnly));
-
-            GameBootstrapper.CreateBeveledButton(deckBox.transform, "BtnMirrorOppDeck",
-                "🪞 MIRROR OPPONENT DECK", new Color(0.36f, 0.22f, 0.50f, 0.98f), new Color(0.95f, 0.92f, 1f),
-                new Vector2(-115f, 12f), new Vector2(246f, 32f), 11,
+            GameBootstrapper.CreateBeveledButton(deckBox.transform, "BtnDeckDraft",
+                "🎲 RANDOM 40-CARD DECK", new Color(0.18f, 0.38f, 0.28f, 0.95f), Color.white,
+                new Vector2(-150f, 12f), new Vector2(270f, 34f), 11,
                 () =>
                 {
                     if (GameManager.Instance != null)
-                    {
-                        GameManager.Instance.SetPlayerDeckModel41(GameManager.Instance.selectedOpponentModelId);
-                        pendingFreshMatchOnSelectionChange = true;
-                    }
-                    RefreshOpponentAndDeckBadges();
+                        GameManager.Instance.ConfigureRandomDeckDuel();
+                    SetPlayerDeckInMenu(GameManager.PlayerDeckSelection.BalancedDraft);
                 });
 
-            GameBootstrapper.CreateBeveledButton(deckBox.transform, "BtnDeckDraft",
-                "🎲 BALANCED DRAFT", new Color(0.18f, 0.38f, 0.28f, 0.95f), Color.white,
-                new Vector2(145f, 12f), new Vector2(236f, 32f), 11,
-                () => SetPlayerDeckInMenu(GameManager.PlayerDeckSelection.BalancedDraft));
-
             GameBootstrapper.CreateBeveledButton(deckBox.transform, "BtnDeckCustom",
-                "🛠️ CUSTOM BUILDER", new Color(0.44f, 0.26f, 0.14f, 0.95f), new Color(1f, 0.95f, 0.85f),
-                new Vector2(398f, 12f), new Vector2(236f, 32f), 11,
+                "🛠️ CUSTOM DECK BUILDER", new Color(0.44f, 0.26f, 0.14f, 0.95f), new Color(1f, 0.95f, 0.85f),
+                new Vector2(150f, 12f), new Vector2(270f, 34f), 11,
                 () => { devLabModal.SetActive(false); OpenDeckBuilder(); });
 
             playerDeckStatusText = GameBootstrapper.CreateText(deckBox.transform, "PlayerDeckStatus",
-                "Selected Deck: [Free] Free_02 (Apex) Settled Deck (40 Cards)", 11,
+                "Selected Deck: 🎲 Random 40-Card Deck vs Master Fighter V4", 11,
                 new Color(0.85f, 1f, 0.90f), TextAnchor.MiddleCenter, new Vector2(0f, -22f), new Vector2(1020f, 20f));
             GameBootstrapper.AddTextShadow(playerDeckStatusText);
 
@@ -1435,7 +1388,7 @@ namespace MonsterCardGame.UI
                 if (gm.aiUseRandomDeck)
                 {
                     opponentStatusText.text =
-                        $"🎲 Master Fighter V4 (Cycle 139)  |  Random 40-Card Deck  |  V4B1 Brain Active";
+                        $"🎲 Master Fighter V4 (Cycle 282)  |  Random 40-Card Deck  |  V4B1 Brain Active";
                 }
                 else
                 {
@@ -3768,18 +3721,21 @@ namespace MonsterCardGame.UI
                     GameBootstrapper.AddTextShadow(idTxt);
                 }
 
-                // Elemental Frame Overlay
-                var frameObj = new GameObject("FrameOverlay");
-                frameObj.transform.SetParent(token.transform, false);
-                var rectFrame = frameObj.AddComponent<RectTransform>();
-                rectFrame.anchorMin = Vector2.zero;
-                rectFrame.anchorMax = Vector2.one;
-                rectFrame.sizeDelta = Vector2.zero;
-                var frameImg = frameObj.AddComponent<Image>();
-                frameImg.sprite = MonsterArtLoader.GetCardFrameOverlaySprite(card.element);
-                frameImg.color = Color.white;
-                frameImg.preserveAspect = false;
-                frameImg.raycastTarget = false;
+                // Elemental Frame Overlay (skipped for pre-framed Environment cards)
+                if (card.cardType != CardType.Environment)
+                {
+                    var frameObj = new GameObject("FrameOverlay");
+                    frameObj.transform.SetParent(token.transform, false);
+                    var rectFrame = frameObj.AddComponent<RectTransform>();
+                    rectFrame.anchorMin = Vector2.zero;
+                    rectFrame.anchorMax = Vector2.one;
+                    rectFrame.sizeDelta = Vector2.zero;
+                    var frameImg = frameObj.AddComponent<Image>();
+                    frameImg.sprite = MonsterArtLoader.GetCardFrameOverlaySprite(card.element);
+                    frameImg.color = Color.white;
+                    frameImg.preserveAspect = false;
+                    frameImg.raycastTarget = false;
+                }
 
                 // Top-Left Clan Emblem Badge (enlarged & inset cleanly away from frame edges)
                 Sprite clanSprite = MonsterArtLoader.GetClanEmblemSprite(card.tribe);

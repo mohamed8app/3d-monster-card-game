@@ -127,10 +127,10 @@ namespace MonsterCardGame.Core
         }
 
         [Header("Arena Lab V3 42-Model Neural AI & Live Sync")]
-        public string selectedOpponentModelId = "style_pyro";
+        public string selectedOpponentModelId = "master_fighter_v3";
         public string selectedPlayerModelDeckId = "free_02";
-        public PlayerDeckSelection selectedPlayerDeck = PlayerDeckSelection.ModelRoster41;
-        public bool aiUseRandomDeck = false;
+        public PlayerDeckSelection selectedPlayerDeck = PlayerDeckSelection.BalancedDraft;
+        public bool aiUseRandomDeck = true;
         public string liveArenaSyncStatus = "Loading Arena_Lab_V2...";
         public int matchCounter = 0;
         public readonly Dictionary<int, CardData> masterCardIndex = new Dictionary<int, CardData>();

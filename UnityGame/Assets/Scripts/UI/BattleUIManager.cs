@@ -46,6 +46,8 @@ namespace MonsterCardGame.UI
         public Button aetherDrawButton;
         public Text aetherDrawButtonText;
         public DeckVaultVFXController deckVaultController;
+        public CommanderHUDVFXController playerHudVfx;
+        public CommanderHUDVFXController enemyHudVfx;
         public Button playCardButton;
         public Button quitButton;
 
@@ -553,6 +555,126 @@ namespace MonsterCardGame.UI
             return sb.ToString().TrimEnd();
         }
 
+        public static string GetEvoConditionLabel(string evoCond, bool arabic)
+        {
+            if (string.IsNullOrEmpty(evoCond))
+                return arabic ? "أكمل شرط التطور أثناء بقائه حياً" : "Fulfill evolution condition while alive";
+
+            switch (evoCond)
+            {
+                case "ally_summons":
+                    return arabic ? "استدعِ وحوشاً حليفة أو وحدات مساعدة طالما حي" : "Summon allied monsters or tokens while alive";
+                case "self_attacks_survive":
+                    return arabic ? "يهاجم هذا الوحش وينجو من القتال" : "This monster attacks and survives combat";
+                case "opp_lane_end_turn":
+                    return arabic ? "أنهِ دورك حياً أمام وحش عدو في نفس المسار" : "End your turn alive facing an enemy in the opposite lane";
+                case "ally_deaths":
+                    return arabic ? "يموت وحوش حلفاء طالما هذا الوحش حي" : "Allied monsters die while this unit is alive";
+                case "aether_well_actions":
+                    return arabic ? "ضحِّ ببطاقة للأثير أو استخدم بئر الأثير" : "Sacrifice a card for Aether or use the Aether Well";
+                case "enemy_deaths":
+                    return arabic ? "تُدمَّر وحوش العدو طالما هذا الوحش حي" : "Enemy monsters die while this unit is alive";
+                case "self_kills":
+                    return arabic ? "يقضي هذا الوحش على وحوش عدوة في القتال" : "This monster destroys enemy monsters in combat";
+                case "self_dmg_taken":
+                    return arabic ? "يتلقى هذا الوحش ضرراً وينجو منه" : "This monster takes damage and survives";
+                case "turns_survived":
+                    return arabic ? "يبقى هذا الوحش حياً عبر الأدوار" : "Survive full turns on the battlefield";
+                case "any_spells_cast":
+                    return arabic ? "تُلقى تعويذات سحرية طالما هذا الوحش حي" : "Spells are cast while this monster is alive";
+                case "opp_spells_cast":
+                    return arabic ? "يُلقي الخصم تعويذات سحرية طالما هذا الوحش حي" : "Opponent casts spells while this monster is alive";
+                case "ally_abilities_used":
+                    return arabic ? "تُفعَّل مهارات نشطة لحلفائك طالما حي" : "Activate allied monster Active Skills while alive";
+                case "opp_abilities_used":
+                    return arabic ? "يُفعّل الخصم مهارات وحوشه طالما حي" : "Opponent activates monster Active Skills while alive";
+                case "attack_wounded_enemy":
+                    return arabic ? "يهاجم وحشاً عدواً جريحاً" : "Attack a wounded enemy monster";
+                case "copy_effects_used":
+                    return arabic ? "استخدم تأثيرات النسخ أو الاستنساخ أو السرقة" : "Trigger copy, clone, or steal effects while alive";
+                case "full_def_eot":
+                    return arabic ? "أنهِ دورك بدفاع كامل دون نقصان" : "End your turn at full maximum DEF";
+                case "low_hand_3_eot":
+                    return arabic ? "أنهِ دورك ومعك 3 بطاقات أو أقل في يدك" : "End your turn with 3 or fewer cards in hand";
+                case "lower_hp_eot":
+                    return arabic ? "أنهِ دورك وحياة قائدك أقل من حياة قائد الخصم" : "End your turn with lower Commander HP than the opponent";
+                case "self_buff_skill_used":
+                    return arabic ? "فعّل مهارة التعزيز الخاصة بهذا الوحش" : "Activate this monster's Buff Active Skill";
+                case "self_burn_skill_used":
+                    return arabic ? "فعّل مهارة الحرق الخاصة بهذا الوحش" : "Activate this monster's Burn Active Skill";
+                case "self_corpse_skill_used":
+                    return arabic ? "فعّل مهارة المقبرة الخاصة بهذا الوحش" : "Activate this monster's Graveyard Active Skill";
+                case "self_heal_skill_used":
+                    return arabic ? "فعّل مهارة الشفاء الخاصة بهذا الوحش" : "Activate this monster's Heal Active Skill";
+                case "self_hits_commander":
+                    return arabic ? "يضرب هذا الوحش قائد الخصم مباشرةً" : "This monster strikes the enemy Commander directly";
+                case "self_mana_lock_used":
+                    return arabic ? "فعّل مهارة تجميد/سحب المانا الخاصة بهذا الوحش" : "Activate this monster's Mana Lock Active Skill";
+                case "self_relocate_used":
+                    return arabic ? "فعّل مهارة تبديل/نقل المسار الخاصة بهذا الوحش" : "Activate this monster's Relocate Active Skill";
+                case "self_sac_ally_used":
+                    return arabic ? "فعّل مهارة التضحية بحليف الخاصة بهذا الوحش" : "Activate this monster's Ally Sacrifice Skill";
+                case "spend_10_mana_turn":
+                    return arabic ? "أنفق 10 مانا أو أكثر في دور واحد" : "Spend 10+ total Mana in a single turn";
+                case "turn_summon_burst":
+                    return arabic ? "استدعِ عدة وحوش في دور واحد" : "Summon multiple monsters in a single turn";
+                case "unspent_mana_eot":
+                    return arabic ? "أنهِ دورك ومعك مانا غير مستخدمة" : "End your turn with unspent Mana remaining";
+                case "wide_board_4_eot":
+                    return arabic ? "أنهِ دورك ومعك 4 وحوش أو أكثر بالملعب" : "End your turn controlling 4+ allied monsters";
+                default:
+                    return arabic ? $"أكمل شرط ({evoCond})" : $"Fulfill condition ({evoCond})";
+            }
+        }
+
+        public static string FormatEvolutionBlockEn(CardData data, MonsterInstance instance = null)
+        {
+            bool isEvo = (instance != null && instance.isEvolving) || (data != null && data.is_evolving);
+            if (!isEvo) return "";
+
+            string condKey = (instance != null && !string.IsNullOrEmpty(instance.evoCond)) ? instance.evoCond : (data != null ? data.evo_cond : "");
+            int s2 = (instance != null && instance.evoTargetS2 > 0) ? instance.evoTargetS2 : (data != null ? data.evo_target_s2 : 0);
+            int s3 = (instance != null && instance.evoTargetS3 > 0) ? instance.evoTargetS3 : (data != null ? data.evo_target_s3 : 0);
+            int stage = (instance != null) ? instance.evoStage : 1;
+            int prog = (instance != null) ? instance.evoProgress : 0;
+            string condDesc = GetEvoConditionLabel(condKey, false);
+
+            if (stage >= 3)
+            {
+                return $"<color=#FDE047><b>★ EVOLUTION: STAGE 3 APEX (MAX EVOLVED)</b></color>\n<color=#CBD5E1>• Condition: {condDesc}</color>";
+            }
+
+            int target = Mathf.Max(1, stage == 1 ? s2 : s3);
+            int shownProg = Mathf.Min(prog, target);
+            string progressLine = instance != null
+                ? $"<color=#4ADE80><b>Progress: {shownProg} / {target}</b></color>"
+                : $"<color=#94A3B8><b>Progress: 0 / {target}</b></color>";
+            return $"<color=#FDE047><b>🌟 EVOLUTION (Stage {stage} → Stage {stage + 1}):</b></color> {progressLine}\n" +
+                   $"<color=#FEF08A>• Condition:</color> <color=#FFFFFF>{condDesc}</color> <color=#94A3B8>(S2: {s2} | S3: +{s3})</color>";
+        }
+
+        public static string FormatEvolutionPrefixAr(CardData data, MonsterInstance instance = null)
+        {
+            bool isEvo = (instance != null && instance.isEvolving) || (data != null && data.is_evolving);
+            if (!isEvo) return "";
+
+            string condKey = (instance != null && !string.IsNullOrEmpty(instance.evoCond)) ? instance.evoCond : (data != null ? data.evo_cond : "");
+            int s2 = (instance != null && instance.evoTargetS2 > 0) ? instance.evoTargetS2 : (data != null ? data.evo_target_s2 : 0);
+            int s3 = (instance != null && instance.evoTargetS3 > 0) ? instance.evoTargetS3 : (data != null ? data.evo_target_s3 : 0);
+            int stage = (instance != null) ? instance.evoStage : 1;
+            int prog = (instance != null) ? instance.evoProgress : 0;
+            string condDesc = GetEvoConditionLabel(condKey, true);
+
+            if (stage >= 3)
+            {
+                return $"التطور: المرحلة 3 (أقصى تطور - مكتمل)\nشرط التطور: {condDesc}";
+            }
+
+            int target = Mathf.Max(1, stage == 1 ? s2 : s3);
+            int shownProg = Mathf.Min(prog, target);
+            return $"التطور (المرحلة {stage} إلى {stage + 1}): التقدّم {shownProg} / {target}\nشرط التطور: {condDesc} (م2: {s2} | م3: +{s3})";
+        }
+
         public static string FormatMonsterAbilityRichText(CardData data, MonsterInstance instance = null)
         {
             if (data == null) return "";
@@ -596,15 +718,22 @@ namespace MonsterCardGame.UI
                 }
             }
 
+            string evoHeader = FormatEvolutionBlockEn(data, instance);
+
             if (passives.Count == 0 && actives.Count == 0)
             {
                 string fallback = string.IsNullOrEmpty(data.description)
                     ? $"Tactical {data.element} monster with high battlefield combat capabilities."
                     : data.description;
-                return $"<color=#E0E8F0>📜 <b>Basic Ability:</b> {SanitizeAbilityText(fallback)}</color>";
+                string basic = $"<color=#E0E8F0>📜 <b>Basic Ability:</b> {SanitizeAbilityText(fallback)}</color>";
+                return string.IsNullOrEmpty(evoHeader) ? basic : evoHeader + "\n\n" + basic;
             }
 
             var sb = new System.Text.StringBuilder();
+            if (!string.IsNullOrEmpty(evoHeader))
+            {
+                sb.Append(evoHeader);
+            }
             for (int i = 0; i < passives.Count; i++)
             {
                 string pText = SanitizeAbilityText(passives[i]);
@@ -1055,11 +1184,17 @@ namespace MonsterCardGame.UI
             if (gm == null) return;
 
             // 1. Update Leader HP & Title Badges
-            if (playerHpText != null) playerHpText.text = $"❤️ {gm.humanPlayer.currentHp} / {gm.humanPlayer.maxHp} HP";
+            if (playerHpText != null) playerHpText.text = MarbleUITheme.IsAvailable
+                ? $"{gm.humanPlayer.currentHp} / {gm.humanPlayer.maxHp}"
+                : $"❤️ {gm.humanPlayer.currentHp} / {gm.humanPlayer.maxHp} HP";
             if (playerHpSlider != null) playerHpSlider.value = (float)gm.humanPlayer.currentHp / gm.humanPlayer.maxHp;
+            playerHudVfx?.SyncStats(gm.humanPlayer.currentHp, gm.humanPlayer.maxHp, gm.humanPlayer.currentMana, gm.humanPlayer.power);
 
-            if (enemyHpText != null) enemyHpText.text = $"❤️ {gm.aiPlayer.currentHp} / {gm.aiPlayer.maxHp} HP";
+            if (enemyHpText != null) enemyHpText.text = MarbleUITheme.IsAvailable
+                ? $"{gm.aiPlayer.currentHp} / {gm.aiPlayer.maxHp}"
+                : $"❤️ {gm.aiPlayer.currentHp} / {gm.aiPlayer.maxHp} HP";
             if (enemyHpSlider != null) enemyHpSlider.value = (float)gm.aiPlayer.currentHp / gm.aiPlayer.maxHp;
+            enemyHudVfx?.SyncStats(gm.aiPlayer.currentHp, gm.aiPlayer.maxHp, gm.aiPlayer.currentMana, gm.aiPlayer.power);
 
             if (enemyTitleText != null && gm.aiPlayer != null) enemyTitleText.text = gm.aiPlayer.playerName;
             if (playerTitleText != null && gm.humanPlayer != null) playerTitleText.text = gm.humanPlayer.playerName;
@@ -1408,10 +1543,9 @@ namespace MonsterCardGame.UI
                 }
                 if (envCardFrameImage != null)
                 {
-                    Sprite frameSp = MonsterArtLoader.GetCardFrameOverlaySprite(env.element);
-                    envCardFrameImage.sprite = frameSp;
-                    envCardFrameImage.color = Color.white;
-                    envCardFrameImage.enabled = (frameSp != null);
+                    // Pre-framed Environment cards carry their own bespoke elemental frame baked into the artwork
+                    envCardFrameImage.sprite = null;
+                    envCardFrameImage.enabled = false;
                 }
                 if (envCardTitleText != null)
                 {
@@ -3059,23 +3193,7 @@ namespace MonsterCardGame.UI
                     artImg.raycastTarget = false;
                 }
 
-                // Classic Hand-Crafted Elemental Frame Overlay for Environment Card in Hand
-                var frameObj = new GameObject("FrameOverlay");
-                frameObj.transform.SetParent(cardObj.transform, false);
-                var rectFrame = frameObj.AddComponent<RectTransform>();
-                rectFrame.anchorMin = Vector2.zero;
-                rectFrame.anchorMax = Vector2.one;
-                rectFrame.sizeDelta = Vector2.zero;
-                rectFrame.anchoredPosition = Vector2.zero;
-                var frameImg = frameObj.AddComponent<Image>();
-                Sprite frameSprite = MonsterArtLoader.GetCardFrameOverlaySprite(card.element);
-                if (frameSprite != null)
-                {
-                    frameImg.sprite = frameSprite;
-                    frameImg.color = Color.white;
-                    frameImg.preserveAspect = false;
-                }
-                frameImg.raycastTarget = false;
+                // Pre-framed Environment cards carry their own bespoke elemental frame baked into the artwork (no external FrameOverlay)
 
                 // Top-Center Summon Cost Number (Inscribed inside top medallion socket; shows discounted cost in green)
                 var gmHand = GameManager.Instance;
@@ -3676,7 +3794,7 @@ namespace MonsterCardGame.UI
             {
                 if (LocalizationManager.IsArabic)
                 {
-                    LocalizationManager.ApplyAdaptiveCardDescription(detailDescText, data, shortMaxSize: 26, medMaxSize: 22, longMaxSize: 20, minSize: 11);
+                    LocalizationManager.ApplyAdaptiveCardDescription(detailDescText, data, shortMaxSize: 26, medMaxSize: 22, longMaxSize: 20, minSize: 11, instance: instance);
                 }
                 else
                 {
@@ -4031,7 +4149,7 @@ namespace MonsterCardGame.UI
             {
                 if (LocalizationManager.IsArabic)
                 {
-                    LocalizationManager.ApplyAdaptiveCardDescription(detailDescText, data, shortMaxSize: 26, medMaxSize: 22, longMaxSize: 20, minSize: 11);
+                    LocalizationManager.ApplyAdaptiveCardDescription(detailDescText, data, shortMaxSize: 26, medMaxSize: 22, longMaxSize: 20, minSize: 11, instance: null);
                 }
                 else
                 {
@@ -5384,9 +5502,10 @@ namespace MonsterCardGame.UI
 
                 Image rowBg = rowObj.GetComponent<Image>();
                 bool isClickable = (relatedCard != null);
+                // Ultra-clean minimalist flat-translucent log row strictly bounded inside the Chronicle Marble Tablet (zero overflowing 9-slice plates!)
                 rowBg.color = isClickable
-                    ? new Color(0.11f, 0.14f, 0.21f, 0.90f)
-                    : new Color(0.08f, 0.10f, 0.15f, 0.62f);
+                    ? new Color(0.12f, 0.15f, 0.22f, 0.58f)
+                    : new Color(0.06f, 0.08f, 0.11f, 0.32f);
 
                 HorizontalLayoutGroup hlg = rowObj.GetComponent<HorizontalLayoutGroup>();
                 hlg.childControlWidth = true;
@@ -5395,7 +5514,7 @@ namespace MonsterCardGame.UI
                 hlg.childForceExpandHeight = false;
                 hlg.childAlignment = TextAnchor.MiddleLeft;
                 hlg.spacing = 6f;
-                hlg.padding = new RectOffset(6, 6, 4, 4);
+                hlg.padding = new RectOffset(8, 8, 6, 6);
 
                 Color accentColor = Color.white;
                 if (relatedCard != null)
@@ -5409,8 +5528,8 @@ namespace MonsterCardGame.UI
                     barObj.transform.SetParent(rowObj.transform, false);
                     barObj.GetComponent<Image>().color = accentColor;
                     LayoutElement barLe = barObj.GetComponent<LayoutElement>();
-                    barLe.minWidth = 4f;
-                    barLe.preferredWidth = 4f;
+                    barLe.minWidth = 3f;
+                    barLe.preferredWidth = 3f;
                     barLe.flexibleWidth = 0f;
                     barLe.minHeight = 14f;
                     barLe.flexibleHeight = 1f;
@@ -5420,15 +5539,15 @@ namespace MonsterCardGame.UI
                 textObj.transform.SetParent(rowObj.transform, false);
                 Text entryText = textObj.GetComponent<Text>();
                 if (rowFont != null) entryText.font = rowFont;
-                entryText.fontSize = 11;
-                entryText.lineSpacing = 1.08f;
+                entryText.fontSize = 13;
+                entryText.lineSpacing = 1.12f;
                 entryText.alignment = TextAnchor.MiddleLeft;
                 entryText.horizontalOverflow = HorizontalWrapMode.Wrap;
                 entryText.verticalOverflow = VerticalWrapMode.Overflow;
                 entryText.supportRichText = true;
                 entryText.color = isClickable
-                    ? new Color(0.92f, 0.95f, 1f, 1f)
-                    : new Color(0.76f, 0.82f, 0.90f, 0.94f);
+                    ? new Color(0.94f, 0.97f, 1f, 1f)
+                    : new Color(0.80f, 0.86f, 0.94f, 0.95f);
                 entryText.text = formattedMsg;
                 entryText.raycastTarget = false;
 
@@ -5438,21 +5557,6 @@ namespace MonsterCardGame.UI
 
                 if (relatedCard != null)
                 {
-                    GameObject iconObj = new GameObject("InspectHint", typeof(RectTransform), typeof(Text), typeof(LayoutElement));
-                    iconObj.transform.SetParent(rowObj.transform, false);
-                    Text hintTxt = iconObj.GetComponent<Text>();
-                    if (rowFont != null) hintTxt.font = rowFont;
-                    hintTxt.fontSize = 11;
-                    hintTxt.alignment = TextAnchor.MiddleCenter;
-                    hintTxt.color = new Color(accentColor.r, accentColor.g, accentColor.b, 0.9f);
-                    hintTxt.text = "🔍";
-                    hintTxt.raycastTarget = false;
-
-                    LayoutElement iconLe = iconObj.GetComponent<LayoutElement>();
-                    iconLe.minWidth = 18f;
-                    iconLe.preferredWidth = 18f;
-                    iconLe.flexibleWidth = 0f;
-
                     Button btn = rowObj.AddComponent<Button>();
                     btn.targetGraphic = rowBg;
                     ColorBlock cb = btn.colors;

@@ -25,7 +25,10 @@ namespace MonsterCardGame.UI
         public const string HpBarFrame          = "ui_hp_bar_frame";
         public const string HpFillPlayer        = "ui_hp_fill_player";
         public const string HpFillEnemy         = "ui_hp_fill_enemy";
-        public const string EndTurnDial         = "ui_end_turn_eclipse_dial";
+        public const string IconHpHeart         = "ui_icon_hp_heart";
+        public const string EndTurnDial             = "ui_end_turn_eclipse_dial";
+        public const string EndTurnSwordSpark       = "vfx_end_turn_sword_spark";
+        public const string EndTurnDialHalo         = "vfx_end_turn_dial_halo";
         public const string DrawCardButton          = "ui_draw_card_button";
         public const string DeckPedestal            = "ui_deck_pedestal";
         public const string DeckReadyFrameGlow      = "vfx_deck_ready_frame_glow";
@@ -56,8 +59,11 @@ namespace MonsterCardGame.UI
 
         // PC-Specific (16:9)
         public const string PcInspectorPanel    = "pc_card_inspector_panel";
+        public const string PcChronicleTablet   = "pc_chronicle_tablet";
         public const string PcCovenantFrame     = "pc_active_covenant_frame";
         public const string PcCommanderHudPlate = "pc_commander_hud_plate";
+        public const string CommanderAvatarPlayer = "commander_avatar_player";
+        public const string CommanderAvatarEnemy  = "commander_avatar_enemy";
 
         // Mobile-Specific (20:9)
         public const string MobCovenantStone    = "mob_covenant_runic_stone";

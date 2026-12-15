@@ -423,7 +423,7 @@ namespace MonsterCardGame.Core
         /// based on actual text length so short spells look big & clear while long evolving monsters
         /// fit cleanly inside the inspector box with zero overflow!
         /// </summary>
-        public static void ApplyAdaptiveCardDescription(Text target, CardData card, int shortMaxSize = 26, int medMaxSize = 22, int longMaxSize = 20, int minSize = 11)
+        public static void ApplyAdaptiveCardDescription(Text target, CardData card, int shortMaxSize = 26, int medMaxSize = 22, int longMaxSize = 20, int minSize = 11, MonsterInstance instance = null)
         {
             if (target == null || card == null) return;
             target.font = GetActiveFont(false);
@@ -447,6 +447,11 @@ namespace MonsterCardGame.Core
             // Collapse unnecessary line breaks after headers so every line uses the full width of the box
             raw = raw.Replace("القدرات الكامنة:\n", "القدرات الكامنة: ")
                      .Replace("المهارات النشطة:\n", "المهارات النشطة: ");
+            string evoPrefix = MonsterCardGame.UI.BattleUIManager.FormatEvolutionPrefixAr(card, instance);
+            if (!string.IsNullOrEmpty(evoPrefix))
+            {
+                raw = evoPrefix + "\n" + raw;
+            }
             int len = raw.Length;
             int wrapChars;
             int maxSize;

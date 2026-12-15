@@ -17429,15 +17429,17 @@
       "def": 72,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "None",
-      "passives": [],
+      "passives_text": "Blazing Rampart (Self): Any enemy monster that attacks this Barrier suffers 3 Burn.",
+      "active_skill": null,
+      "passives": [
+        "Blazing Rampart (Self): Any enemy monster that attacks this Barrier suffers 3 Burn."
+      ],
       "active_skills": [],
-      "description": "Pure Fire Barrier (Pyro Style) with massive reinforced defensive wall.",
+      "description": "Passives: Blazing Rampart (Self): Any enemy monster that attacks this Barrier suffers 3 Burn.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_retaliate_dot\", \"fx\": \"burn\", \"v1\": 3, \"v2\": 3, \"dur\": 2}], \"actives\": []}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -18831,17 +18833,18 @@
       "def": 144,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (144 DEF) that reduces every incoming hit by -5 damage.",
-      "active_skill": "None",
+      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (144 DEF) that reduces every incoming hit by -5 damage. | Explosive Ruin (Last Breath): When destroyed, explodes to deal 14 damage to all enemy monsters.",
+      "active_skill": null,
       "passives": [
-        "Colossal Citadel (Self): Mega-fortress wall (144 DEF) that reduces every incoming hit by -5 damage."
+        "Colossal Citadel (Self): Mega-fortress wall (144 DEF) that reduces every incoming hit by -5 damage.",
+        "Explosive Ruin (Last Breath): When destroyed, explodes to deal 14 damage to all enemy monsters."
       ],
       "active_skills": [],
-      "description": "Passives: Last Breath (Your Commander): On death, restores +20 Commander HP and cleanses ALL allied monsters. | Taunt (Protects Allies): Enemy normal attacks must target this monster first (+13 DEF).",
+      "description": "Passives: Colossal Citadel (Self): Mega-fortress wall (144 DEF) that reduces every incoming hit by -5 damage. | Explosive Ruin (Last Breath): When destroyed, explodes to deal 14 damage to all enemy monsters.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 5}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 5}, {\"kind\": \"lb_dmg_all\", \"v1\": 14}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -19163,17 +19166,17 @@
       "def": 20,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Mana Surge (You): On summon, gain +1 temporary Mana this turn and gains +3 DEF. + On summon, deals 4 damage to strongest enemy",
-      "active_skill": "None",
-      "passives": [
-        "Mana Surge (You): On summon, gain +1 temporary Mana this turn and gains +3 DEF. + On summon, deals 4 damage to strongest enemy"
+      "passives_text": null,
+      "active_skill": "[1 Mana] Tidal Mend (Your Commander): Restore +12 Commander HP.",
+      "passives": [],
+      "active_skills": [
+        "[1 Mana] Tidal Mend (Your Commander): Restore +12 Commander HP."
       ],
-      "active_skills": [],
-      "description": "Passives: Mana Surge (You): On summon, gain +1 temporary Mana this turn and gains +3 DEF. + On summon, deals 4 damage to strongest enemy",
+      "description": "Actives: [1 Mana] Tidal Mend (Your Commander): Restore +12 Commander HP.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 11,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"temp_mana_summon\", \"v1\": 1, \"v2\": 3, \"rider\": {\"r\": \"ping_opp\", \"v\": 4}}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"cost\": 1, \"kind\": \"heal_leader\", \"v1\": 12, \"v2\": 0, \"cleanse\": false}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -19341,17 +19344,17 @@
       "def": 30,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Purifying Halo (All Allies): At the start of your turn, cleanses ailments and heals +3 DEF across ALL allied monsters. + Cleanses self & gains +3 DEF",
-      "active_skill": "None",
-      "passives": [
-        "Purifying Halo (All Allies): At the start of your turn, cleanses ailments and heals +3 DEF across ALL allied monsters. + Cleanses self & gains +3 DEF"
+      "passives_text": null,
+      "active_skill": "[1 Mana] Undertow Siphon (Enemy Commander): Lock 1 enemy Mana next turn and deal 6 damage.",
+      "passives": [],
+      "active_skills": [
+        "[1 Mana] Undertow Siphon (Enemy Commander): Lock 1 enemy Mana next turn and deal 6 damage."
       ],
-      "active_skills": [],
-      "description": "Passives: Purifying Halo (All Allies): At the start of your turn, cleanses ailments and heals +3 DEF across ALL allied monsters. + Cleanses self & gains +3 DEF",
+      "description": "Actives: [1 Mana] Undertow Siphon (Enemy Commander): Lock 1 enemy Mana next turn and deal 6 damage.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 6,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"cleanse_heal_aura\", \"v1\": 3, \"summon\": false, \"rider\": {\"r\": \"cleanse_def\", \"v\": 3}}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"cost\": 1, \"kind\": \"drain_enemy_mana\", \"v1\": 1, \"v2\": 6}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -19624,17 +19627,17 @@
       "def": 26,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Skill Synergy (Self): Permanently gains +2 ATK and +2 DEF whenever any friendly Active Skill is used.",
-      "active_skill": "None",
-      "passives": [
-        "Skill Synergy (Self): Permanently gains +2 ATK and +2 DEF whenever any friendly Active Skill is used."
+      "passives_text": null,
+      "active_skill": "[2 Mana] Cryo-Tide Seal (Single Enemy): Freeze 1 enemy monster for 1 turn.",
+      "passives": [],
+      "active_skills": [
+        "[2 Mana] Cryo-Tide Seal (Single Enemy): Freeze 1 enemy monster for 1 turn."
       ],
-      "active_skills": [],
-      "description": "Passives: Skill Synergy (Self): Permanently gains +2 ATK and +2 DEF whenever any friendly Active Skill is used.",
+      "description": "Actives: [2 Mana] Cryo-Tide Seal (Single Enemy): Freeze 1 enemy monster for 1 turn.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 12,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"on_skill_grow\", \"v1\": 2, \"v2\": 2}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"freeze_lane_lock\", \"cost\": 2, \"v1\": 3}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -19695,18 +19698,19 @@
       "def": 22,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Skill Conduit (All Allies): Boosts all friendly monsters' Active Skills by +5 bonus damage/healing. | Skill Synergy (Self): Permanently gains +1 ATK and +2 DEF whenever any friendly Active Skill is used.",
-      "active_skill": "None",
+      "passives_text": "Skill Conduit (All Allies): Boosts all friendly monsters' Active Skills by +5 bonus damage/healing.",
+      "active_skill": "[1 Mana] Aquatic Ward (Single Ally): Grant 1 allied monster +8 DEF and Cleanse negative effects.",
       "passives": [
-        "Skill Conduit (All Allies): Boosts all friendly monsters' Active Skills by +5 bonus damage/healing.",
-        "Skill Synergy (Self): Permanently gains +1 ATK and +2 DEF whenever any friendly Active Skill is used."
+        "Skill Conduit (All Allies): Boosts all friendly monsters' Active Skills by +5 bonus damage/healing."
       ],
-      "active_skills": [],
-      "description": "Passives: Skill Conduit (All Allies): Boosts all friendly monsters' Active Skills by +5 bonus damage/healing. | Skill Synergy (Self): Permanently gains +1 ATK and +2 DEF whenever any friendly Active Skill is used.",
+      "active_skills": [
+        "[1 Mana] Aquatic Ward (Single Ally): Grant 1 allied monster +8 DEF and Cleanse negative effects."
+      ],
+      "description": "Passives: Skill Conduit (All Allies): Boosts all friendly monsters' Active Skills by +5 bonus damage/healing. | Actives: [1 Mana] Aquatic Ward (Single Ally): Grant 1 allied monster +8 DEF and Cleanse negative effects.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 8,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"skill_conduit\", \"v1\": 1, \"v2\": 5}, {\"kind\": \"on_skill_grow\", \"v1\": 1, \"v2\": 2}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"skill_conduit\", \"v1\": 1, \"v2\": 5}], \"actives\": [{\"cost\": 1, \"kind\": \"buff_ally\", \"atk\": 0, \"deff\": 8, \"cleanse\": true, \"haste\": false, \"taunt\": false, \"stealth\": false, \"imm\": false, \"reflect\": 0, \"ev\": 0, \"leech\": 0, \"self_dmg\": 0}]}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -19731,17 +19735,17 @@
       "def": 20,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Status Immunity (Self): Immune to Freeze, Silence, Root, Burn, Poison & Bleed (+4 DEF).",
-      "active_skill": "None",
-      "passives": [
-        "Status Immunity (Self): Immune to Freeze, Silence, Root, Burn, Poison & Bleed (+4 DEF)."
+      "passives_text": null,
+      "active_skill": "[2 Mana] Crashing Wave (Target Enemy + Adjacent): Deal 11 damage to target enemy and adjacent foes.",
+      "passives": [],
+      "active_skills": [
+        "[2 Mana] Crashing Wave (Target Enemy + Adjacent): Deal 11 damage to target enemy and adjacent foes."
       ],
-      "active_skills": [],
-      "description": "Passives: Status Immunity (Self): Immune to Freeze, Silence, Root, Burn, Poison & Bleed (+4 DEF).",
+      "description": "Actives: [2 Mana] Crashing Wave (Target Enemy + Adjacent): Deal 11 damage to target enemy and adjacent foes.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 14,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"status_immune\", \"v1\": 4, \"v2\": 7}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"cost\": 2, \"kind\": \"cleave_enemy\", \"v1\": 11, \"fx\": \"\", \"v2\": 6, \"heal_hp\": 0, \"self_def\": 0}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -19803,18 +19807,19 @@
       "def": 16,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Ability Immunity: Cannot be targeted by enemy monster Active Abilities. | Mana Drain (Enemy Commander): On summon, locks 1 enemy Mana next turn and deals 7 damage to the enemy Commander.",
-      "active_skill": "None",
+      "passives_text": "Ability Immunity: Cannot be targeted by enemy monster Active Abilities.",
+      "active_skill": "[1 Mana] Ebb-Tide Recall (Single Ally): Return 1 allied monster to your hand and gain +1 Mana.",
       "passives": [
-        "Ability Immunity: Cannot be targeted by enemy monster Active Abilities.",
-        "Mana Drain (Enemy Commander): On summon, locks 1 enemy Mana next turn and deals 7 damage to the enemy Commander."
+        "Ability Immunity: Cannot be targeted by enemy monster Active Abilities."
       ],
-      "active_skills": [],
-      "description": "Passives: Ability Immunity: Cannot be targeted by enemy monster Active Abilities. | Mana Drain (Enemy Commander): On summon, locks 1 enemy Mana next turn and deals 7 damage to the enemy Commander.",
+      "active_skills": [
+        "[1 Mana] Ebb-Tide Recall (Single Ally): Return 1 allied monster to your hand and gain +1 Mana."
+      ],
+      "description": "Passives: Ability Immunity: Cannot be targeted by enemy monster Active Abilities. | Actives: [1 Mana] Ebb-Tide Recall (Single Ally): Return 1 allied monster to your hand and gain +1 Mana.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 14,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"ability_immune\"}, {\"kind\": \"summon_tax_mana\", \"v1\": 4, \"v2\": 7}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"ability_immune\"}], \"actives\": [{\"cost\": 1, \"kind\": \"recall_ally\", \"v1\": 6, \"mana\": 1}]}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -19839,18 +19844,17 @@
       "def": 40,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Skill Synergy (Self): Permanently gains +2 ATK and +3 DEF whenever any friendly Active Skill is used. | Pack Synergy: Gains +2 ATK and +1 DEF for each other allied monster.",
-      "active_skill": "None",
-      "passives": [
-        "Skill Synergy (Self): Permanently gains +2 ATK and +3 DEF whenever any friendly Active Skill is used.",
-        "Pack Synergy: Gains +2 ATK and +1 DEF for each other allied monster."
+      "passives_text": null,
+      "active_skill": "[2 Mana] Tidal Cleave (Target Enemy + Adjacent): Deal 14 damage to target enemy and adjacent foes.",
+      "passives": [],
+      "active_skills": [
+        "[2 Mana] Tidal Cleave (Target Enemy + Adjacent): Deal 14 damage to target enemy and adjacent foes."
       ],
-      "active_skills": [],
-      "description": "Passives: Skill Synergy (Self): Permanently gains +2 ATK and +3 DEF whenever any friendly Active Skill is used. | Pack Synergy: Gains +2 ATK and +1 DEF for each other allied monster.",
+      "description": "Actives: [2 Mana] Tidal Cleave (Target Enemy + Adjacent): Deal 14 damage to target enemy and adjacent foes.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 8,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"on_skill_grow\", \"v1\": 2, \"v2\": 3}, {\"kind\": \"pack_aura\", \"v1\": 2, \"v2\": 1}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"cost\": 2, \"kind\": \"cleave_enemy\", \"v1\": 14, \"fx\": \"\", \"v2\": 6, \"heal_hp\": 0, \"self_def\": 0}]}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -20524,17 +20528,17 @@
       "def": 30,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Mana Surge (You): On summon, gain +2 temporary Mana this turn and gains +5 DEF. + Cleanses self & gains +5 DEF",
-      "active_skill": "None",
-      "passives": [
-        "Mana Surge (You): On summon, gain +2 temporary Mana this turn and gains +5 DEF. + Cleanses self & gains +5 DEF"
+      "passives_text": null,
+      "active_skill": "[2 Mana] Abyssal Surge Slam (Single Enemy): Deal damage equal to 50% of this monster's DEF to 1 enemy.",
+      "passives": [],
+      "active_skills": [
+        "[2 Mana] Abyssal Surge Slam (Single Enemy): Deal damage equal to 50% of this monster's DEF to 1 enemy."
       ],
-      "active_skills": [],
-      "description": "Passives: Mana Surge (You): On summon, gain +2 temporary Mana this turn and gains +5 DEF. + Cleanses self & gains +5 DEF",
+      "description": "Actives: [2 Mana] Abyssal Surge Slam (Single Enemy): Deal damage equal to 50% of this monster's DEF to 1 enemy.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 16,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"temp_mana_summon\", \"v1\": 2, \"v2\": 5, \"rider\": {\"r\": \"cleanse_def\", \"v\": 5}}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"def_crush_strike\", \"cost\": 2, \"pct\": 50}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -21357,18 +21361,19 @@
       "def": 31,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Last Breath (Self -> Hand): On death, returns a copy of this monster to your hand costing -2 Mana (+6 bonus). + Gains +6 DEF | Thorn Carapace (Self -> Attacker): Reflects 11 damage back to any attacker.",
-      "active_skill": "None",
+      "passives_text": "Last Breath (Self -> Hand): On death, returns a copy of this monster to your hand costing -2 Mana (+6 bonus). + Gains +6 DEF",
+      "active_skill": "[2 Mana] Sovereign Deluge (Your Commander): Restore +18 Commander HP.",
       "passives": [
-        "Last Breath (Self -> Hand): On death, returns a copy of this monster to your hand costing -2 Mana (+6 bonus). + Gains +6 DEF",
-        "Thorn Carapace (Self -> Attacker): Reflects 11 damage back to any attacker."
+        "Last Breath (Self -> Hand): On death, returns a copy of this monster to your hand costing -2 Mana (+6 bonus). + Gains +6 DEF"
       ],
-      "active_skills": [],
-      "description": "Passives: Last Breath (Self -> Hand): On death, returns a copy of this monster to your hand costing -2 Mana (+6 bonus). + Gains +6 DEF | Thorn Carapace (Self -> Attacker): Reflects 11 damage back to any attacker.",
+      "active_skills": [
+        "[2 Mana] Sovereign Deluge (Your Commander): Restore +18 Commander HP."
+      ],
+      "description": "Passives: Last Breath (Self -> Hand): On death, returns a copy of this monster to your hand costing -2 Mana (+6 bonus). + Gains +6 DEF | Actives: [2 Mana] Sovereign Deluge (Your Commander): Restore +18 Commander HP.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 16,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"lb_clone_hand\", \"v1\": 2, \"v2\": 6, \"rider\": {\"r\": \"def_bonus\", \"v\": 6}}, {\"kind\": \"reflect\", \"v1\": 11, \"dot_k\": \"\", \"dot_v\": 0}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"lb_clone_hand\", \"v1\": 2, \"v2\": 6, \"rider\": {\"r\": \"def_bonus\", \"v\": 6}}], \"actives\": [{\"cost\": 2, \"kind\": \"heal_leader\", \"v1\": 18, \"v2\": 0, \"cleanse\": false}]}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -21502,18 +21507,19 @@
       "def": 40,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "On Summon (Single Strongest Enemy -> Self): Steals 5 ATK permanently from the strongest enemy. | Thorn Carapace (Self -> Attacker): Reflects 9 damage back to any attacker.",
-      "active_skill": "None",
+      "passives_text": "On Summon (Single Strongest Enemy -> Self): Steals 5 ATK permanently from the strongest enemy.",
+      "active_skill": "[2 Mana] Deep Freeze Seal (Single Enemy): Freeze 1 enemy monster for 1 turn.",
       "passives": [
-        "On Summon (Single Strongest Enemy -> Self): Steals 5 ATK permanently from the strongest enemy.",
-        "Thorn Carapace (Self -> Attacker): Reflects 9 damage back to any attacker."
+        "On Summon (Single Strongest Enemy -> Self): Steals 5 ATK permanently from the strongest enemy."
       ],
-      "active_skills": [],
-      "description": "Passives: On Summon (Single Strongest Enemy -> Self): Steals 5 ATK permanently from the strongest enemy. | Thorn Carapace (Self -> Attacker): Reflects 9 damage back to any attacker.",
+      "active_skills": [
+        "[2 Mana] Deep Freeze Seal (Single Enemy): Freeze 1 enemy monster for 1 turn."
+      ],
+      "description": "Passives: On Summon (Single Strongest Enemy -> Self): Steals 5 ATK permanently from the strongest enemy. | Actives: [2 Mana] Deep Freeze Seal (Single Enemy): Freeze 1 enemy monster for 1 turn.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 8,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"summon_steal_atk\", \"v1\": 5}, {\"kind\": \"reflect\", \"v1\": 9, \"dot_k\": \"\", \"dot_v\": 0}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"summon_steal_atk\", \"v1\": 5}], \"actives\": [{\"kind\": \"freeze_lane_lock\", \"cost\": 2, \"v1\": 4}]}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -22448,17 +22454,18 @@
       "def": 132,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (132 DEF) that reduces every incoming hit by -3 damage.",
-      "active_skill": "None",
+      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (132 DEF) that reduces every incoming hit by -3 damage. | Sanctuary Ruin (Last Breath): When destroyed, restores +35 HP to your Commander.",
+      "active_skill": null,
       "passives": [
-        "Colossal Citadel (Self): Mega-fortress wall (132 DEF) that reduces every incoming hit by -3 damage."
+        "Colossal Citadel (Self): Mega-fortress wall (132 DEF) that reduces every incoming hit by -3 damage.",
+        "Sanctuary Ruin (Last Breath): When destroyed, restores +35 HP to your Commander."
       ],
       "active_skills": [],
-      "description": "Passives: Undying Resolve: Survives the first fatal hit at 1 DEF (+2 DEF). | Purifying Halo (All Allies): At the start of your turn, cleanses ailments and heals +4 DEF across ALL allied monsters.",
+      "description": "Passives: Colossal Citadel (Self): Mega-fortress wall (132 DEF) that reduces every incoming hit by -3 damage. | Sanctuary Ruin (Last Breath): When destroyed, restores +35 HP to your Commander.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 3}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 3}, {\"kind\": \"lb_heal_leader\", \"v1\": 35}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -22990,20 +22997,18 @@
       "cost": 1,
       "powerCost": 0,
       "atk": 0,
-      "def": 47,
+      "def": 52,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Undying Bulwark (Self): Survives its first lethal blow at 1 DEF and regenerates +5 DEF each turn.",
-      "active_skill": "None",
-      "passives": [
-        "Undying Bulwark (Self): Survives its first lethal blow at 1 DEF and regenerates +5 DEF each turn."
-      ],
+      "passives_text": null,
+      "active_skill": null,
+      "passives": [],
       "active_skills": [],
       "description": "Pure Nature Barrier (Alpha Style) with massive reinforced defensive wall.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"undying\"}, {\"kind\": \"turn_heal_aura\", \"v1\": 5}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": []}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -25275,21 +25280,20 @@
       "cost": 4,
       "powerCost": 0,
       "atk": 0,
-      "def": 61,
+      "def": 65,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Lb Poison | Spell Immune",
-      "active_skill": "None",
+      "passives_text": "Lb Poison",
+      "active_skill": null,
       "passives": [
-        "Lb Poison",
-        "Spell Immune"
+        "Lb Poison"
       ],
       "active_skills": [],
-      "description": "Passives: Last Breath (All Enemies): On death, inflicts 4 Poison to ALL enemy monsters. | Spell Ward (Self): Immune to enemy targeted and AoE Spells (+5 DEF).",
+      "description": "Passives: Lb Poison",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"lb_poison\", \"v1\": 3, \"v2\": 0}, {\"kind\": \"spell_immune\", \"v1\": 5, \"v2\": 5}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"lb_poison\", \"v1\": 3, \"v2\": 0}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -26048,17 +26052,18 @@
       "def": 135,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (135 DEF) that reduces every incoming hit by -3 damage.",
-      "active_skill": "None",
+      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (135 DEF) that reduces every incoming hit by -3 damage. | Shielding Bastion (Aura): Start of turn, grants +8 DEF to adjacent allies.",
+      "active_skill": null,
       "passives": [
-        "Colossal Citadel (Self): Mega-fortress wall (135 DEF) that reduces every incoming hit by -3 damage."
+        "Colossal Citadel (Self): Mega-fortress wall (135 DEF) that reduces every incoming hit by -3 damage.",
+        "Shielding Bastion (Aura): Start of turn, grants +8 DEF to adjacent allies."
       ],
       "active_skills": [],
-      "description": "Passives: Last Breath (All Enemies): On death, inflicts 6 Poison to ALL enemy monsters. | Last Breath Surge: On death, gain +2 temporary Mana.",
+      "description": "Passives: Colossal Citadel (Self): Mega-fortress wall (135 DEF) that reduces every incoming hit by -3 damage. | Shielding Bastion (Aura): Start of turn, grants +8 DEF to adjacent allies.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 3}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 3}, {\"kind\": \"turn_heal_aura\", \"v1\": 8}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -26834,20 +26839,18 @@
       "cost": 1,
       "powerCost": 0,
       "atk": 0,
-      "def": 48,
+      "def": 53,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Gravity Ward Tower (Self): Automatically absorbs 35% of all non-DoT damage aimed at adjacent allied monsters.",
-      "active_skill": "None",
-      "passives": [
-        "Gravity Ward Tower (Self): Automatically absorbs 35% of all non-DoT damage aimed at adjacent allied monsters."
-      ],
+      "passives_text": null,
+      "active_skill": null,
+      "passives": [],
       "active_skills": [],
       "description": "Pure Electric Barrier (Sparta Style) with massive reinforced defensive wall.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_guard_adj\", \"v1\": 35}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": []}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -28189,15 +28192,17 @@
       "def": 72,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "None",
-      "passives": [],
+      "passives_text": "Static Rampart (Self): Any enemy monster that attacks this Barrier is Disarmed for 1 turn.",
+      "active_skill": null,
+      "passives": [
+        "Static Rampart (Self): Any enemy monster that attacks this Barrier is Disarmed for 1 turn."
+      ],
       "active_skills": [],
-      "description": "Pure Electric Barrier (Arcane Style) with massive reinforced defensive wall.",
+      "description": "Passives: Static Rampart (Self): Any enemy monster that attacks this Barrier is Disarmed for 1 turn.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_retaliate_cc\", \"fx\": \"disarm\", \"dur\": 1, \"v1\": 4}], \"actives\": []}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -29707,17 +29712,18 @@
       "def": 138,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (138 DEF) that reduces every incoming hit by -4 damage.",
-      "active_skill": "None",
+      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (138 DEF) that reduces every incoming hit by -4 damage. | Spell Ward (Self): Immune to enemy targeted and AoE Spells (+8 DEF).",
+      "active_skill": null,
       "passives": [
-        "Colossal Citadel (Self): Mega-fortress wall (138 DEF) that reduces every incoming hit by -4 damage."
+        "Colossal Citadel (Self): Mega-fortress wall (138 DEF) that reduces every incoming hit by -4 damage.",
+        "Spell Ward (Self): Immune to enemy targeted and AoE Spells (+8 DEF)."
       ],
       "active_skills": [],
-      "description": "Passives: Mana Lock: On summon, locks 2 opponent Mana next turn. | Thorn Carapace (Self -> Attacker): Reflects 13 damage back to any attacker.",
+      "description": "Passives: Colossal Citadel (Self): Mega-fortress wall (138 DEF) that reduces every incoming hit by -4 damage. | Spell Ward (Self): Immune to enemy targeted and AoE Spells (+8 DEF).",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 4}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 4}, {\"kind\": \"spell_immune\", \"v1\": 8, \"v2\": 8}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -29853,17 +29859,18 @@
       "def": 148,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (148 DEF) that reduces every incoming hit by -3 damage.",
-      "active_skill": "None",
+      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (148 DEF) that reduces every incoming hit by -3 damage. | Explosive Ruin (Last Breath): When destroyed, explodes to deal 16 damage to all enemy monsters.",
+      "active_skill": null,
       "passives": [
-        "Colossal Citadel (Self): Mega-fortress wall (148 DEF) that reduces every incoming hit by -3 damage."
+        "Colossal Citadel (Self): Mega-fortress wall (148 DEF) that reduces every incoming hit by -3 damage.",
+        "Explosive Ruin (Last Breath): When destroyed, explodes to deal 16 damage to all enemy monsters."
       ],
       "active_skills": [],
-      "description": "Passives: Unstoppable Bastion (Self): Immune to Freeze, Silence & negative status effects; reduces all incoming damage taken by 8. | Last Breath (All Enemies): On death, deals 24 damage and inflicts 2 Burn to ALL enemy monsters.",
+      "description": "Passives: Colossal Citadel (Self): Mega-fortress wall (148 DEF) that reduces every incoming hit by -3 damage. | Explosive Ruin (Last Breath): When destroyed, explodes to deal 16 damage to all enemy monsters.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 3}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 3}, {\"kind\": \"lb_dmg_all\", \"v1\": 16}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -31021,18 +31028,20 @@
       "def": 56,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "None",
+      "passives_text": "Armored Cap Wall (Self): Any single incoming hit against this Barrier is capped at 10 damage.",
       "active_skill": "[Hidden Stance A] When any ally dies on enemy turn -> Strongest ally gains +3 ATK / +5 DEF.  ||  [Hidden Stance B] If enemy ends turn without killing an ally -> Heal Commander +12 HP.",
-      "passives": [],
+      "passives": [
+        "Armored Cap Wall (Self): Any single incoming hit against this Barrier is capped at 10 damage."
+      ],
       "active_skills": [
         "[Hidden Stance A] When any ally dies on enemy turn -> Strongest ally gains +3 ATK / +5 DEF.",
         "[Hidden Stance B] If enemy ends turn without killing an ally -> Heal Commander +12 HP."
       ],
-      "description": "[Hidden Stance A] When any ally dies on enemy turn -> Strongest ally gains +3 ATK / +5 DEF. | [Hidden Stance B] If enemy ends turn without killing an ally -> Heal Commander +12 HP.",
+      "description": "Passives: Armored Cap Wall (Self): Any single incoming hit against this Barrier is capped at 10 damage. | [Hidden Stance A] When any ally dies on enemy turn -> Strongest ally gains +3 ATK / +5 DEF. | [Hidden Stance B] If enemy ends turn without killing an ally -> Heal Commander +12 HP.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 6, \"v1\": 3, \"v2\": 12}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 6, \"v1\": 3, \"v2\": 12}]}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"damage_cap_armor\", \"v1\": 10}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 6, \"v1\": 3, \"v2\": 12}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 6, \"v1\": 3, \"v2\": 12}]}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -33041,21 +33050,20 @@
       "cost": 5,
       "powerCost": 0,
       "atk": 0,
-      "def": 71,
+      "def": 75,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Spell Ward (Self): Immune to enemy targeted and AoE Spells (+6 DEF). | Intimidating Aura (All Enemies): Reduces enemy ATK by -6 while this monster is on the board.",
-      "active_skill": "None",
+      "passives_text": "Spell Ward (Self): Immune to enemy targeted and AoE Spells (+6 DEF).",
+      "active_skill": null,
       "passives": [
-        "Spell Ward (Self): Immune to enemy targeted and AoE Spells (+6 DEF).",
-        "Intimidating Aura (All Enemies): Reduces enemy ATK by -6 while this monster is on the board."
+        "Spell Ward (Self): Immune to enemy targeted and AoE Spells (+6 DEF)."
       ],
       "active_skills": [],
-      "description": "Passives: Spell Ward (Self): Immune to enemy targeted and AoE Spells (+6 DEF). | Intimidating Aura (All Enemies): Reduces enemy ATK by -6 while this monster is on the board.",
+      "description": "Passives: Spell Ward (Self): Immune to enemy targeted and AoE Spells (+6 DEF).",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"spell_immune\", \"v1\": 6, \"v2\": 6}, {\"kind\": \"aura_weaken_opp\", \"v1\": 6}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"spell_immune\", \"v1\": 6, \"v2\": 6}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -33489,17 +33497,18 @@
       "def": 155,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (155 DEF) that reduces every incoming hit by -5 damage.",
-      "active_skill": "None",
+      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (155 DEF) that reduces every incoming hit by -5 damage. | Armored Cap Wall (Self): Any single incoming hit against this Barrier is capped at 10 damage.",
+      "active_skill": null,
       "passives": [
-        "Colossal Citadel (Self): Mega-fortress wall (155 DEF) that reduces every incoming hit by -5 damage."
+        "Colossal Citadel (Self): Mega-fortress wall (155 DEF) that reduces every incoming hit by -5 damage.",
+        "Armored Cap Wall (Self): Any single incoming hit against this Barrier is capped at 10 damage."
       ],
       "active_skills": [],
-      "description": "Passives: Last Breath Blast: On death, deals 14 damage to the opposing enemy monster (or 7 to Enemy Commander if empty). | Taunt (Protects Allies): Enemy normal attacks must target this monster first (+15 DEF).",
+      "description": "Passives: Colossal Citadel (Self): Mega-fortress wall (155 DEF) that reduces every incoming hit by -5 damage. | Armored Cap Wall (Self): Any single incoming hit against this Barrier is capped at 10 damage.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 5}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 5}, {\"kind\": \"damage_cap_armor\", \"v1\": 10}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -33883,20 +33892,18 @@
       "cost": 1,
       "powerCost": 0,
       "atk": 0,
-      "def": 46,
+      "def": 51,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "War Banner Bastion (Aura): Adjacent allied monsters gain +3 ATK while this Barrier stands.",
-      "active_skill": "None",
-      "passives": [
-        "War Banner Bastion (Aura): Adjacent allied monsters gain +3 ATK while this Barrier stands."
-      ],
+      "passives_text": null,
+      "active_skill": null,
+      "passives": [],
       "active_skills": [],
       "description": "Pure Earth Barrier (Bastion Style) with massive reinforced defensive wall.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"aura_adj_atk\", \"v1\": 3}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": []}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -35453,15 +35460,17 @@
       "def": 71,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "None",
-      "passives": [],
+      "passives_text": "Fortified Bulwark (Self): Reduces every incoming hit by -4 damage.",
+      "active_skill": null,
+      "passives": [
+        "Fortified Bulwark (Self): Reduces every incoming hit by -4 damage."
+      ],
       "active_skills": [],
-      "description": "Pure Earth Barrier (Tactician Style) with massive reinforced defensive wall.",
+      "description": "Passives: Fortified Bulwark (Self): Reduces every incoming hit by -4 damage.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 4}], \"actives\": []}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -36800,17 +36809,18 @@
       "def": 141,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (141 DEF) that reduces every incoming hit by -4 damage.",
-      "active_skill": "None",
+      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (141 DEF) that reduces every incoming hit by -4 damage. | Shielding Bastion (Aura): Start of turn, grants +8 DEF to adjacent allies.",
+      "active_skill": null,
       "passives": [
-        "Colossal Citadel (Self): Mega-fortress wall (141 DEF) that reduces every incoming hit by -4 damage."
+        "Colossal Citadel (Self): Mega-fortress wall (141 DEF) that reduces every incoming hit by -4 damage.",
+        "Shielding Bastion (Aura): Start of turn, grants +8 DEF to adjacent allies."
       ],
       "active_skills": [],
-      "description": "Passives: Status Immunity (Self): Immune to Freeze, Silence, Root, Burn, Poison & Bleed (+13 DEF). | Spell Ward (Self): Immune to enemy targeted and AoE Spells (+7 DEF).",
+      "description": "Passives: Colossal Citadel (Self): Mega-fortress wall (141 DEF) that reduces every incoming hit by -4 damage. | Shielding Bastion (Aura): Start of turn, grants +8 DEF to adjacent allies.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 4}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 4}, {\"kind\": \"turn_heal_aura\", \"v1\": 8}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -37027,17 +37037,18 @@
       "def": 150,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (150 DEF) that reduces every incoming hit by -4 damage.",
-      "active_skill": "None",
+      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (150 DEF) that reduces every incoming hit by -4 damage. | Armored Cap Wall (Self): Any single incoming hit against this Barrier is capped at 10 damage.",
+      "active_skill": null,
       "passives": [
-        "Colossal Citadel (Self): Mega-fortress wall (150 DEF) that reduces every incoming hit by -4 damage."
+        "Colossal Citadel (Self): Mega-fortress wall (150 DEF) that reduces every incoming hit by -4 damage.",
+        "Armored Cap Wall (Self): Any single incoming hit against this Barrier is capped at 10 damage."
       ],
       "active_skills": [],
-      "description": "Passives: Elemental Beacon: Whenever you summon an ally of the same Element, deals 8 damage to the Enemy Commander. | Skill Conduit (All Allies): Boosts all friendly monsters' Active Skills by +8 bonus damage/healing.",
+      "description": "Passives: Colossal Citadel (Self): Mega-fortress wall (150 DEF) that reduces every incoming hit by -4 damage. | Armored Cap Wall (Self): Any single incoming hit against this Barrier is capped at 10 damage.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 4}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 4}, {\"kind\": \"damage_cap_armor\", \"v1\": 10}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -37424,20 +37435,18 @@
       "cost": 1,
       "powerCost": 0,
       "atk": 0,
-      "def": 46,
+      "def": 51,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Shielding Bastion (Aura): Start of turn, grants +4 DEF to adjacent allied monsters.",
-      "active_skill": "None",
-      "passives": [
-        "Shielding Bastion (Aura): Start of turn, grants +4 DEF to adjacent allied monsters."
-      ],
+      "passives_text": null,
+      "active_skill": null,
+      "passives": [],
       "active_skills": [],
       "description": "Pure Dark Barrier (Viper Style) with massive reinforced defensive wall.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"turn_heal_aura\", \"v1\": 4}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": []}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -39104,21 +39113,20 @@
       "cost": 3,
       "powerCost": 0,
       "atk": 0,
-      "def": 48,
+      "def": 52,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Unstoppable Bastion (Self): Immune to Freeze, Silence & negative status effects; reduces all incoming damage taken by 4. | Death Siphon (Self & Commander): Whenever any monster dies, restores +7 DEF to this unit and +4 Commander HP.",
-      "active_skill": "None",
+      "passives_text": "Unstoppable Bastion (Self): Immune to Freeze, Silence & negative status effects; reduces all incoming damage taken by 4.",
+      "active_skill": null,
       "passives": [
-        "Unstoppable Bastion (Self): Immune to Freeze, Silence & negative status effects; reduces all incoming damage taken by 4.",
-        "Death Siphon (Self & Commander): Whenever any monster dies, restores +7 DEF to this unit and +4 Commander HP."
+        "Unstoppable Bastion (Self): Immune to Freeze, Silence & negative status effects; reduces all incoming damage taken by 4."
       ],
       "active_skills": [],
-      "description": "Passives: Unstoppable Bastion (Self): Immune to Freeze, Silence & negative status effects; reduces all incoming damage taken by 4. | Death Siphon (Self & Commander): Whenever any monster dies, restores +7 DEF to this unit and +4 Commander HP.",
+      "description": "Passives: Unstoppable Bastion (Self): Immune to Freeze, Silence & negative status effects; reduces all incoming damage taken by 4.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"rooted_immune_regen\", \"v1\": 0, \"v2\": 4}, {\"kind\": \"on_death_regen\", \"v1\": 7, \"v2\": 4}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"rooted_immune_regen\", \"v1\": 0, \"v2\": 4}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -40634,17 +40642,18 @@
       "def": 158,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (158 DEF) that reduces every incoming hit by -5 damage.",
-      "active_skill": "None",
+      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (158 DEF) that reduces every incoming hit by -5 damage. | Spell Mirror Wall (Self): Once per turn, reflects the first enemy offensive Spell (+8 DEF).",
+      "active_skill": null,
       "passives": [
-        "Colossal Citadel (Self): Mega-fortress wall (158 DEF) that reduces every incoming hit by -5 damage."
+        "Colossal Citadel (Self): Mega-fortress wall (158 DEF) that reduces every incoming hit by -5 damage.",
+        "Spell Mirror Wall (Self): Once per turn, reflects the first enemy offensive Spell (+8 DEF)."
       ],
       "active_skills": [],
-      "description": "Passives: Taunt (Protects Allies): Enemy normal attacks must target this monster first (+15 DEF). | Soul Siphon: Whenever any monster dies, restores +5 DEF.",
+      "description": "Passives: Colossal Citadel (Self): Mega-fortress wall (158 DEF) that reduces every incoming hit by -5 damage. | Spell Mirror Wall (Self): Once per turn, reflects the first enemy offensive Spell (+8 DEF).",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 5}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 5}, {\"kind\": \"barrier_spell_mirror\", \"v1\": 8}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -41066,18 +41075,20 @@
       "def": 41,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "None",
+      "passives_text": "Purifying Shrine (Aura): Start of turn, cleanses negative statuses from adjacent allies (+5 DEF).",
       "active_skill": "[Hidden Stance A] When enemy summons in opposing lane -> Deal 6 dmg & Root 1t.  ||  [Hidden Stance B] When enemy hits your Commander from an open lane -> Summon a 0/10 Emergency Barrier.",
-      "passives": [],
+      "passives": [
+        "Purifying Shrine (Aura): Start of turn, cleanses negative statuses from adjacent allies (+5 DEF)."
+      ],
       "active_skills": [
         "[Hidden Stance A] When enemy summons in opposing lane -> Deal 6 dmg & Root 1t.",
         "[Hidden Stance B] When enemy hits your Commander from an open lane -> Summon a 0/10 Emergency Barrier."
       ],
-      "description": "[Hidden Stance A] When enemy summons in opposing lane -> Deal 6 dmg & Root 1t. | [Hidden Stance B] When enemy hits your Commander from an open lane -> Summon a 0/10 Emergency Barrier.",
+      "description": "Passives: Purifying Shrine (Aura): Start of turn, cleanses negative statuses from adjacent allies (+5 DEF). | [Hidden Stance A] When enemy summons in opposing lane -> Deal 6 dmg & Root 1t. | [Hidden Stance B] When enemy hits your Commander from an open lane -> Summon a 0/10 Emergency Barrier.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 4, \"v1\": 6, \"v2\": 10}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 4, \"v1\": 6, \"v2\": 10}]}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"cleanse_heal_aura\", \"v1\": 5}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 4, \"v1\": 6, \"v2\": 10}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 4, \"v1\": 6, \"v2\": 10}]}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -41099,20 +41110,18 @@
       "cost": 1,
       "powerCost": 0,
       "atk": 0,
-      "def": 49,
+      "def": 54,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Aether Generator Wall (Self): Once per turn when surviving damage, grants +1 temporary Mana and heals your Leader +5 HP.",
-      "active_skill": "None",
-      "passives": [
-        "Aether Generator Wall (Self): Once per turn when surviving damage, grants +1 temporary Mana and heals your Leader +5 HP."
-      ],
+      "passives_text": null,
+      "active_skill": null,
+      "passives": [],
       "active_skills": [],
       "description": "Pure Light Barrier (Arcane Style) with massive reinforced defensive wall.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_survive_mana\", \"v1\": 1, \"v2\": 5}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": []}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -43630,18 +43639,20 @@
       "def": 102,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "None",
+      "passives_text": "Sanctuary Ruin (Last Breath): When destroyed, restores +40 HP to your Commander.",
       "active_skill": "[Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 14 dmg.  ||  [Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 9 AoE dmg to all enemies.",
-      "passives": [],
+      "passives": [
+        "Sanctuary Ruin (Last Breath): When destroyed, restores +40 HP to your Commander."
+      ],
       "active_skills": [
         "[Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 14 dmg.",
         "[Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 9 AoE dmg to all enemies."
       ],
-      "description": "[Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 14 dmg. | [Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 9 AoE dmg to all enemies.",
+      "description": "Passives: Sanctuary Ruin (Last Breath): When destroyed, restores +40 HP to your Commander. | [Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 14 dmg. | [Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 9 AoE dmg to all enemies.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 1, \"stance_id\": 8, \"v1\": 14, \"v2\": 9}, {\"kind\": \"arm_stance_b\", \"cost\": 1, \"stance_id\": 8, \"v1\": 14, \"v2\": 9}]}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"lb_heal_leader\", \"v1\": 40}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 1, \"stance_id\": 8, \"v1\": 14, \"v2\": 9}, {\"kind\": \"arm_stance_b\", \"cost\": 1, \"stance_id\": 8, \"v1\": 14, \"v2\": 9}]}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -44332,17 +44343,18 @@
       "def": 162,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (162 DEF) that reduces every incoming hit by -6 damage.",
-      "active_skill": "None",
+      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (162 DEF) that reduces every incoming hit by -6 damage. | Sanctuary Ruin (Last Breath): When destroyed, restores +40 HP to your Commander.",
+      "active_skill": null,
       "passives": [
-        "Colossal Citadel (Self): Mega-fortress wall (162 DEF) that reduces every incoming hit by -6 damage."
+        "Colossal Citadel (Self): Mega-fortress wall (162 DEF) that reduces every incoming hit by -6 damage.",
+        "Sanctuary Ruin (Last Breath): When destroyed, restores +40 HP to your Commander."
       ],
       "active_skills": [],
-      "description": "Passives: Spiked Taunt (Protects Allies): Enemies must attack this unit first; reflects 50% of incoming combat damage. | Spell Intercept: Once per turn, cancels an opponent's offensive or disruptive Spell by taking 12 DEF damage instead.",
+      "description": "Passives: Colossal Citadel (Self): Mega-fortress wall (162 DEF) that reduces every incoming hit by -6 damage. | Sanctuary Ruin (Last Breath): When destroyed, restores +40 HP to your Commander.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 6}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 6}, {\"kind\": \"lb_heal_leader\", \"v1\": 40}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -44865,20 +44877,18 @@
       "cost": 1,
       "powerCost": 0,
       "atk": 0,
-      "def": 46,
+      "def": 51,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Taxing Citadel (Aura): While standing, enemy active skills cost +1 extra Mana.",
-      "active_skill": "None",
-      "passives": [
-        "Taxing Citadel (Aura): While standing, enemy active skills cost +1 extra Mana."
-      ],
+      "passives_text": null,
+      "active_skill": null,
+      "passives": [],
       "active_skills": [],
       "description": "Pure Air Barrier (Mirage Style) with massive reinforced defensive wall.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_skill_tax_aura\", \"v1\": 1, \"v2\": 0}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": []}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -47957,17 +47967,17 @@
       "def": 17,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Rending Strike (On Attack): Inflict Bleed (5 DMG when attacking for 3 turns).",
-      "active_skill": "None",
-      "passives": [
-        "Rending Strike (On Attack): Inflict Bleed (5 DMG when attacking for 3 turns)."
+      "passives_text": null,
+      "active_skill": "[1 Mana] Sandstorm Scorch (Single Enemy): Deal 10 damage and inflict 3 Burn.",
+      "passives": [],
+      "active_skills": [
+        "[1 Mana] Sandstorm Scorch (Single Enemy): Deal 10 damage and inflict 3 Burn."
       ],
-      "active_skills": [],
-      "description": "Passives: Serrated Strike (Single Target): Combat hits inflict 1 Bleed per turn on the target enemy.",
+      "description": "Actives: [1 Mana] Sandstorm Scorch (Single Enemy): Deal 10 damage and inflict 3 Burn.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 8,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"on_hit_bleed\", \"v1\": 5, \"dur\": 3}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"cost\": 1, \"kind\": \"dmg_single\", \"v1\": 10, \"fx\": \"burn\", \"v2\": 3, \"dur\": 2, \"exec_below\": 0, \"leech\": 0, \"heal_hp\": 0, \"self_def\": 0, \"spawn_tok\": null}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -48065,17 +48075,17 @@
       "def": 19,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Last Breath (All Enemies): On death, inflicts 3 Poison to ALL enemy monsters and deals 4 damage.",
-      "active_skill": "None",
-      "passives": [
-        "Last Breath (All Enemies): On death, inflicts 3 Poison to ALL enemy monsters and deals 4 damage."
+      "passives_text": null,
+      "active_skill": "[2 Mana] Dune Cleave (Target Enemy + Adjacent): Deal 12 damage to target enemy and adjacent foes.",
+      "passives": [],
+      "active_skills": [
+        "[2 Mana] Dune Cleave (Target Enemy + Adjacent): Deal 12 damage to target enemy and adjacent foes."
       ],
-      "active_skills": [],
-      "description": "Passives: Last Breath (All Enemies): On death, inflicts 3 Poison to ALL enemy monsters and deals 4 damage.",
+      "description": "Actives: [2 Mana] Dune Cleave (Target Enemy + Adjacent): Deal 12 damage to target enemy and adjacent foes.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 15,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"lb_poison\", \"v1\": 3, \"v2\": 4}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"cost\": 2, \"kind\": \"cleave_enemy\", \"v1\": 12, \"fx\": \"\", \"v2\": 3, \"heal_hp\": 0, \"self_def\": 0}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -48171,17 +48181,17 @@
       "def": 36,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "On Summon (Single Strongest Enemy -> Self): Steals 4 ATK permanently from the strongest enemy.",
-      "active_skill": "None",
-      "passives": [
-        "On Summon (Single Strongest Enemy -> Self): Steals 4 ATK permanently from the strongest enemy."
+      "passives_text": null,
+      "active_skill": "[2 Mana] Blistering Tempest (Target Enemy + Adjacent): Deal 15 damage to target enemy and adjacent foes.",
+      "passives": [],
+      "active_skills": [
+        "[2 Mana] Blistering Tempest (Target Enemy + Adjacent): Deal 15 damage to target enemy and adjacent foes."
       ],
-      "active_skills": [],
-      "description": "Passives: On Summon (Single Strongest Enemy -> Self): Steals 4 ATK permanently from the strongest enemy.",
+      "description": "Actives: [2 Mana] Blistering Tempest (Target Enemy + Adjacent): Deal 15 damage to target enemy and adjacent foes.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 8,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"summon_steal_atk\", \"v1\": 4}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"cost\": 2, \"kind\": \"cleave_enemy\", \"v1\": 15, \"fx\": \"\", \"v2\": 3, \"heal_hp\": 0, \"self_def\": 0}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -48241,18 +48251,20 @@
       "def": 40,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "None",
+      "passives_text": "Scorching Sandwall (Self): Any enemy monster that attacks this Barrier suffers 3 Burn.",
       "active_skill": "[Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 6 dmg.  ||  [Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 4 AoE dmg to all enemies.",
-      "passives": [],
+      "passives": [
+        "Scorching Sandwall (Self): Any enemy monster that attacks this Barrier suffers 3 Burn."
+      ],
       "active_skills": [
         "[Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 6 dmg.",
         "[Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 4 AoE dmg to all enemies."
       ],
-      "description": "[Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 6 dmg. | [Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 4 AoE dmg to all enemies.",
+      "description": "Passives: Scorching Sandwall (Self): Any enemy monster that attacks this Barrier suffers 3 Burn. | [Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 6 dmg. | [Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 4 AoE dmg to all enemies.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 8, \"v1\": 6, \"v2\": 4}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 8, \"v1\": 6, \"v2\": 4}]}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_retaliate_dot\", \"fx\": \"burn\", \"v1\": 3, \"v2\": 3, \"dur\": 2}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 8, \"v1\": 6, \"v2\": 4}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 8, \"v1\": 6, \"v2\": 4}]}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -48274,20 +48286,18 @@
       "cost": 1,
       "powerCost": 0,
       "atk": 0,
-      "def": 48,
+      "def": 53,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Disarming Rampart (Self): Any enemy monster that attacks this Barrier is Disarmed for 1 round(s) and loses -2 ATK.",
-      "active_skill": "None",
-      "passives": [
-        "Disarming Rampart (Self): Any enemy monster that attacks this Barrier is Disarmed for 1 round(s) and loses -2 ATK."
-      ],
+      "passives_text": null,
+      "active_skill": null,
+      "passives": [],
       "active_skills": [],
       "description": "Pure Desert Barrier (Pyro Style) with massive reinforced defensive wall.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_retaliate_cc\", \"fx\": \"disarm\", \"dur\": 1, \"v1\": 2}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": []}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -48417,18 +48427,19 @@
       "def": 22,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "On Elem Summon Ping Opp | Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns).",
-      "active_skill": "None",
+      "passives_text": "On Elem Summon Ping Opp",
+      "active_skill": "[1 Mana] Sun-Bolt (Enemy Commander): Deal 9 direct damage to the enemy Commander.",
       "passives": [
-        "On Elem Summon Ping Opp",
-        "Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns)."
+        "On Elem Summon Ping Opp"
       ],
-      "active_skills": [],
-      "description": "Passives: Elemental Volley: Whenever you summon an ally of the same Element, deals 4 damage to the opposing enemy monster. | Igniting Strike (Single Target): Combat hits inflict 2 Burn damage per turn on the target enemy.",
+      "active_skills": [
+        "[1 Mana] Sun-Bolt (Enemy Commander): Deal 9 direct damage to the enemy Commander."
+      ],
+      "description": "Passives: On Elem Summon Ping Opp | Actives: [1 Mana] Sun-Bolt (Enemy Commander): Deal 9 direct damage to the enemy Commander.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 7,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"on_elem_summon_ping_opp\", \"v1\": 4}, {\"kind\": \"on_hit_burn\", \"v1\": 6, \"dur\": 2}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"on_elem_summon_ping_opp\", \"v1\": 4}], \"actives\": [{\"cost\": 1, \"kind\": \"dmg_leader\", \"v1\": 9, \"heal\": 0, \"double_burn\": false}]}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -48559,18 +48570,19 @@
       "def": 30,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Hydra Split (Self): Once per turn when surviving damage, summons a 50%-stat copy of [Desert Warriors Attacker #1388] (#1388) in an empty slot. | Dual Assault (ATK Locked): Normal attack strikes both the opposing monster and the Enemy Commander simultaneously.",
-      "active_skill": "None",
+      "passives_text": "Hydra Split (Self): Once per turn when surviving damage, summons a 50%-stat copy of [Desert Warriors Attacker #1388] (#1388) in an empty slot.",
+      "active_skill": "[2 Mana] Dune Banishment (Single Enemy): Deal 12 damage and return 1 enemy monster (cost <= 3) to hand.",
       "passives": [
-        "Hydra Split (Self): Once per turn when surviving damage, summons a 50%-stat copy of [Desert Warriors Attacker #1388] (#1388) in an empty slot.",
-        "Dual Assault (ATK Locked): Normal attack strikes both the opposing monster and the Enemy Commander simultaneously."
+        "Hydra Split (Self): Once per turn when surviving damage, summons a 50%-stat copy of [Desert Warriors Attacker #1388] (#1388) in an empty slot."
       ],
-      "active_skills": [],
-      "description": "Passives: Hydra Split (Self): Once per turn when surviving damage, summons a 50%-stat copy of [Desert Warriors Attacker #1388] (#1388) in an empty slot. | Dual Assault (ATK Locked): Normal attack strikes both the opposing monster and the Enemy Commander simultaneously.",
+      "active_skills": [
+        "[2 Mana] Dune Banishment (Single Enemy): Deal 12 damage and return 1 enemy monster (cost <= 3) to hand."
+      ],
+      "description": "Passives: Hydra Split (Self): Once per turn when surviving damage, summons a 50%-stat copy of [Desert Warriors Attacker #1388] (#1388) in an empty slot. | Actives: [2 Mana] Dune Banishment (Single Enemy): Deal 12 damage and return 1 enemy monster (cost <= 3) to hand.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 10,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"hydra_split\", \"pct\": 50, \"spawn_id\": 1388}, {\"kind\": \"strike_lane_and_commander\"}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"hydra_split\", \"pct\": 50, \"spawn_id\": 1388}], \"actives\": [{\"cost\": 2, \"kind\": \"recall_enemy\", \"v1\": 12, \"cap\": 3}]}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -48595,17 +48607,17 @@
       "def": 26,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Rending Strike (On Attack): Inflict Bleed (5 DMG when attacking for 3 turns).",
-      "active_skill": "None",
-      "passives": [
-        "Rending Strike (On Attack): Inflict Bleed (5 DMG when attacking for 3 turns)."
+      "passives_text": null,
+      "active_skill": "[2 Mana] Desert Hex (Single Enemy): Transform 1 non-Barrier enemy monster (cost <= 3) into a weak 1/1 for 1 turn.",
+      "passives": [],
+      "active_skills": [
+        "[2 Mana] Desert Hex (Single Enemy): Transform 1 non-Barrier enemy monster (cost <= 3) into a weak 1/1 for 1 turn."
       ],
-      "active_skills": [],
-      "description": "Passives: Serrated Strike (Single Target): Combat hits inflict 3 Bleed per turn on the target enemy.",
+      "description": "Actives: [2 Mana] Desert Hex (Single Enemy): Transform 1 non-Barrier enemy monster (cost <= 3) into a weak 1/1 for 1 turn.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 12,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"on_hit_bleed\", \"v1\": 5, \"dur\": 3}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"polymorph_weak_1t\", \"cost\": 2, \"cap\": 3}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -48630,18 +48642,19 @@
       "def": 20,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Contagion Strike (On Attack): Infect attacking enemy with Contagion (2 DMG/turn for 4 turns; spreads to adjacent attackers, max 6). | On Tribe Ability Ping Leader",
-      "active_skill": "None",
+      "passives_text": "Contagion Strike (On Attack): Infect attacking enemy with Contagion (2 DMG/turn for 4 turns; spreads to adjacent attackers, max 6).",
+      "active_skill": "[1 Mana] Mirage Recall (Single Enemy): Deal 8 damage and return 1 enemy monster (cost <= 2) to hand.",
       "passives": [
-        "Contagion Strike (On Attack): Infect attacking enemy with Contagion (2 DMG/turn for 4 turns; spreads to adjacent attackers, max 6).",
-        "On Tribe Ability Ping Leader"
+        "Contagion Strike (On Attack): Infect attacking enemy with Contagion (2 DMG/turn for 4 turns; spreads to adjacent attackers, max 6)."
       ],
-      "active_skills": [],
-      "description": "Passives: Armor Pierce (Single Target -> Enemy Commander): 25% of attack damage also pierces directly to the enemy Commander. | Tribal Resonance: Whenever a same-Tribe ally uses an Active Ability, deals 4 damage to the Enemy Commander.",
+      "active_skills": [
+        "[1 Mana] Mirage Recall (Single Enemy): Deal 8 damage and return 1 enemy monster (cost <= 2) to hand."
+      ],
+      "description": "Passives: Contagion Strike (On Attack): Infect attacking enemy with Contagion (2 DMG/turn for 4 turns; spreads to adjacent attackers, max 6). | Actives: [1 Mana] Mirage Recall (Single Enemy): Deal 8 damage and return 1 enemy monster (cost <= 2) to hand.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 9,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"on_hit_contagion\", \"v1\": 2, \"dur\": 4}, {\"kind\": \"on_tribe_ability_ping_leader\", \"v1\": 4}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"on_hit_contagion\", \"v1\": 2, \"dur\": 4}], \"actives\": [{\"cost\": 1, \"kind\": \"recall_enemy\", \"v1\": 8, \"cap\": 2}]}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -48917,17 +48930,17 @@
       "def": 26,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Sweeping Cleave (Target Enemy + Adjacent): Deals 30% splash damage to enemies beside your target and inflicts 2 On-Hit Burn. + On summon, Roots strongest enemy for 1 turn",
-      "active_skill": "None",
-      "passives": [
-        "Sweeping Cleave (Target Enemy + Adjacent): Deals 30% splash damage to enemies beside your target and inflicts 2 On-Hit Burn. + On summon, Roots strongest enemy for 1 turn"
+      "passives_text": null,
+      "active_skill": "[2 Mana] Scorpion Venom (Single Enemy): Spread 3 Poison stacks to target enemy and adjacent foes.",
+      "passives": [],
+      "active_skills": [
+        "[2 Mana] Scorpion Venom (Single Enemy): Spread 3 Poison stacks to target enemy and adjacent foes."
       ],
-      "active_skills": [],
-      "description": "Passives: Sweeping Cleave (Target Enemy + Adjacent): Deals 30% splash damage to enemies beside your target and inflicts 2 On-Hit Burn. + On summon, Roots strongest enemy for 1 turn",
+      "description": "Actives: [2 Mana] Scorpion Venom (Single Enemy): Spread 3 Poison stacks to target enemy and adjacent foes.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 7,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"cleave\", \"pct\": 30, \"v1\": 2, \"rider\": {\"r\": \"root_opp\", \"v\": 1}}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"poison_spread\", \"cost\": 2, \"v1\": 3, \"fx\": \"poison\", \"v2\": 3}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -49776,18 +49789,19 @@
       "def": 27,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Adjacent Inspiring Aura: Directly adjacent allied monsters gain +3 ATK. | Spell Ward (Self): Immune to enemy targeted and AoE Spells (+7 DEF).",
-      "active_skill": "None",
+      "passives_text": "Adjacent Inspiring Aura: Directly adjacent allied monsters gain +3 ATK.",
+      "active_skill": "[2 Mana] Bleeding Sands (Single Enemy): Deal 14 damage and inflict 4 Bleed.",
       "passives": [
-        "Adjacent Inspiring Aura: Directly adjacent allied monsters gain +3 ATK.",
-        "Spell Ward (Self): Immune to enemy targeted and AoE Spells (+7 DEF)."
+        "Adjacent Inspiring Aura: Directly adjacent allied monsters gain +3 ATK."
       ],
-      "active_skills": [],
-      "description": "Passives: Adjacent Inspiring Aura: Directly adjacent allied monsters gain +3 ATK. | Spell Ward (Self): Immune to enemy targeted and AoE Spells (+7 DEF).",
+      "active_skills": [
+        "[2 Mana] Bleeding Sands (Single Enemy): Deal 14 damage and inflict 4 Bleed."
+      ],
+      "description": "Passives: Adjacent Inspiring Aura: Directly adjacent allied monsters gain +3 ATK. | Actives: [2 Mana] Bleeding Sands (Single Enemy): Deal 14 damage and inflict 4 Bleed.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 8,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"aura_adj_atk\", \"v1\": 3}, {\"kind\": \"spell_immune\", \"v1\": 7, \"v2\": 0}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"aura_adj_atk\", \"v1\": 3}], \"actives\": [{\"cost\": 2, \"kind\": \"dmg_single\", \"v1\": 14, \"fx\": \"bleed\", \"v2\": 4, \"dur\": 2, \"exec_below\": 0, \"leech\": 0, \"heal_hp\": 0, \"self_def\": 0, \"spawn_tok\": null}]}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -49812,15 +49826,17 @@
       "def": 73,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "None",
-      "passives": [],
+      "passives_text": "Scorching Sandwall (Self): Any enemy monster that attacks this Barrier suffers 3 Burn.",
+      "active_skill": null,
+      "passives": [
+        "Scorching Sandwall (Self): Any enemy monster that attacks this Barrier suffers 3 Burn."
+      ],
       "active_skills": [],
-      "description": "Pure Desert Barrier (Viper Style) with massive reinforced defensive wall.",
+      "description": "Passives: Scorching Sandwall (Self): Any enemy monster that attacks this Barrier suffers 3 Burn.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_retaliate_dot\", \"fx\": \"burn\", \"v1\": 3, \"v2\": 3, \"dur\": 2}], \"actives\": []}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -49912,21 +49928,20 @@
       "cost": 3,
       "powerCost": 0,
       "atk": 0,
-      "def": 49,
+      "def": 53,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Lb Mana | Taunt Evasion",
-      "active_skill": "None",
+      "passives_text": "Lb Mana",
+      "active_skill": null,
       "passives": [
-        "Lb Mana",
-        "Taunt Evasion"
+        "Lb Mana"
       ],
       "active_skills": [],
-      "description": "Passives: Last Breath Surge: On death, gain +1 temporary Mana. | Phantom Taunt (Protects Allies): Enemies must attack this unit first; 18% chance to dodge incoming attacks.",
+      "description": "Passives: Lb Mana",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"lb_mana\", \"v1\": 1}, {\"kind\": \"taunt_evasion\", \"pct\": 26}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"lb_mana\", \"v1\": 1}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -50277,17 +50292,17 @@
       "def": 35,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Sweeping Barrage (All Enemies): Attacks hit ALL occupied enemy lanes at once; ATK is permanently locked (+4 DEF). + Gains +4 DEF & +6 Damage Reflect",
-      "active_skill": "None",
-      "passives": [
-        "Sweeping Barrage (All Enemies): Attacks hit ALL occupied enemy lanes at once; ATK is permanently locked (+4 DEF). + Gains +4 DEF & +6 Damage Reflect"
+      "passives_text": null,
+      "active_skill": "[2 Mana] Sunfire Execution (Single Enemy): Deal 18 damage and inflict 5 Burn.",
+      "passives": [],
+      "active_skills": [
+        "[2 Mana] Sunfire Execution (Single Enemy): Deal 18 damage and inflict 5 Burn."
       ],
-      "active_skills": [],
-      "description": "Passives: Sweeping Barrage (All Enemies): Attacks hit ALL occupied enemy lanes at once; ATK is permanently locked (+4 DEF). + Gains +4 DEF & +6 Damage Reflect",
+      "description": "Actives: [2 Mana] Sunfire Execution (Single Enemy): Deal 18 damage and inflict 5 Burn.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 10,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [{\"kind\": \"all_attack\", \"v1\": 4, \"cleanse\": false, \"spell_imm\": false, \"rider\": {\"r\": \"def_reflect\", \"v\": 4, \"v2\": 6}}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"cost\": 2, \"kind\": \"dmg_single\", \"v1\": 18, \"fx\": \"burn\", \"v2\": 5, \"dur\": 2, \"exec_below\": 0, \"leech\": 0, \"heal_hp\": 0, \"self_def\": 0, \"spawn_tok\": null}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -50559,21 +50574,20 @@
       "cost": 4,
       "powerCost": 0,
       "atk": 0,
-      "def": 59,
+      "def": 63,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Taunt (Protects Allies): Enemy normal attacks must target this monster first (+9 DEF). | Mana Conduit: Monsters in your hand cost -1 less Mana.",
-      "active_skill": "None",
+      "passives_text": "Taunt (Protects Allies): Enemy normal attacks must target this monster first (+9 DEF).",
+      "active_skill": null,
       "passives": [
-        "Taunt (Protects Allies): Enemy normal attacks must target this monster first (+9 DEF).",
-        "Mana Conduit: Monsters in your hand cost -1 less Mana."
+        "Taunt (Protects Allies): Enemy normal attacks must target this monster first (+9 DEF)."
       ],
       "active_skills": [],
-      "description": "Passives: Taunt (Protects Allies): Enemy normal attacks must target this monster first (+9 DEF). | Mana Conduit: Monsters in your hand cost -1 less Mana.",
+      "description": "Passives: Taunt (Protects Allies): Enemy normal attacks must target this monster first (+9 DEF).",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"taunt\", \"v1\": 9}, {\"kind\": \"cost_discount\", \"v1\": 1}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"taunt\", \"v1\": 9}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -50993,21 +51007,20 @@
       "cost": 5,
       "powerCost": 0,
       "atk": 0,
-      "def": 70,
+      "def": 74,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Spell Ward (Self): Immune to enemy targeted and AoE Spells (+6 DEF). | Last Breath (Your Graveyard): On death, returns 1 card from Graveyard to hand costing -2 Mana.",
-      "active_skill": "None",
+      "passives_text": "Spell Ward (Self): Immune to enemy targeted and AoE Spells (+6 DEF).",
+      "active_skill": null,
       "passives": [
-        "Spell Ward (Self): Immune to enemy targeted and AoE Spells (+6 DEF).",
-        "Last Breath (Your Graveyard): On death, returns 1 card from Graveyard to hand costing -2 Mana."
+        "Spell Ward (Self): Immune to enemy targeted and AoE Spells (+6 DEF)."
       ],
       "active_skills": [],
-      "description": "Passives: Spell Ward (Self): Immune to enemy targeted and AoE Spells (+6 DEF). | Last Breath (Your Graveyard): On death, returns 1 card from Graveyard to hand costing -2 Mana.",
+      "description": "Passives: Spell Ward (Self): Immune to enemy targeted and AoE Spells (+6 DEF).",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"spell_immune\", \"v1\": 6, \"v2\": 6}, {\"kind\": \"lb_grave_return\", \"v1\": 0, \"v2\": 2}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"spell_immune\", \"v1\": 6, \"v2\": 6}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -51519,17 +51532,18 @@
       "def": 152,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (152 DEF) that reduces every incoming hit by -4 damage.",
-      "active_skill": "None",
+      "passives_text": "Colossal Citadel (Self): Mega-fortress wall (152 DEF) that reduces every incoming hit by -4 damage. | Archive Tower (Self): Whenever this Barrier absorbs 12+ cumulative damage, draw 1 card.",
+      "active_skill": null,
       "passives": [
-        "Colossal Citadel (Self): Mega-fortress wall (152 DEF) that reduces every incoming hit by -4 damage."
+        "Colossal Citadel (Self): Mega-fortress wall (152 DEF) that reduces every incoming hit by -4 damage.",
+        "Archive Tower (Self): Whenever this Barrier absorbs 12+ cumulative damage, draw 1 card."
       ],
       "active_skills": [],
-      "description": "Passives: Summon Echo: Whenever you summon an ally monster, deals 6 damage to the Enemy Commander. | Death Siphon (Self & Commander): Whenever any monster dies, restores +16 DEF to this unit and +8 Commander HP.",
+      "description": "Passives: Colossal Citadel (Self): Mega-fortress wall (152 DEF) that reduces every incoming hit by -4 damage. | Archive Tower (Self): Whenever this Barrier absorbs 12+ cumulative damage, draw 1 card.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 4}], \"actives\": []}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"dmg_reduce\", \"v1\": 4}, {\"kind\": \"barrier_survive_draw\", \"v1\": 12}], \"actives\": []}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0

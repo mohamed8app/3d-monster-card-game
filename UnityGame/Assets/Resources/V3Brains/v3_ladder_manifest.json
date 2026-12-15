@@ -104,5 +104,9 @@
       "fp32_sha256": "27daaa52e58a8f7359d3c94a2a26537e0f2d92bed261f0f9fb9f48af9dd515cc",
       "fp16_sha256": "e96f9d1a7b18533089255615ef677e92c4d0934a19b8cb93fa84e3d1a4a2d1ef"
     }
-  }
+  },
+  "master_cycle": 282,
+  "master_total_games": 36096,
+  "master_ram_sha256": "88a5b29eb35a17f3da26cf69fcd926fe5a79a9a0e019af1ce0b114c9891df372",
+  "schema_hash": "c30e6f69a0e44dc1"
 }

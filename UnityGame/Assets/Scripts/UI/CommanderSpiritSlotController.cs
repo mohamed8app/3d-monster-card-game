@@ -39,6 +39,7 @@ namespace MonsterCardGame.UI
         private float activeBlend = 0f;
         private float outerHaloAngle = 0f;
         private float innerHaloAngle = 0f;
+        private static Material s_additiveMat;
 
         private float[] sparkPhase;
         private float[] sparkSpeed;
@@ -48,7 +49,23 @@ namespace MonsterCardGame.UI
         private void Awake()
         {
             InitSparkData();
+            EnsureAdditiveMat();
             SetCategoryTheme(null);
+        }
+
+        private void EnsureAdditiveMat()
+        {
+            if (s_additiveMat == null)
+            {
+                Shader sh = Resources.Load<Shader>("Shaders/SpellAdditiveUI") ?? Shader.Find("UI/SpellAdditive");
+                if (sh != null)
+                {
+                    s_additiveMat = new Material(sh);
+                    s_additiveMat.hideFlags = HideFlags.HideAndDontSave;
+                }
+            }
+            if (s_additiveMat != null && activeHaloOuter != null)
+                activeHaloOuter.material = s_additiveMat;
         }
 
         private void InitSparkData()
@@ -177,30 +194,32 @@ namespace MonsterCardGame.UI
                 }
             }
 
-            // 2. Single unified multi-color circular light-beam halo with radiant shimmer pulse
+            // 2. Single silky multi-color Additive underglow bloom radiating softly beneath the Commander Spirit socket
             if (activeHaloOuter != null)
             {
                 bool showHalo = activeBlend > 0.005f;
                 if (activeHaloOuter.enabled != showHalo) activeHaloOuter.enabled = showHalo;
                 if (showHalo)
                 {
-                    outerHaloAngle = (outerHaloAngle - dt * (11f + burst * 36f)) % 360f;
+                    if (s_additiveMat == null) EnsureAdditiveMat();
+                    if (s_additiveMat != null && activeHaloOuter.material != s_additiveMat)
+                        activeHaloOuter.material = s_additiveMat;
 
-                    // Keep the rich multi-color cyan/violet/gold rays crisp with subtle clan harmony
-                    Color rayTint = Color.Lerp(Color.white, Color.Lerp(primaryColor, Color.white, 0.58f), 0.18f);
+                    // Very gentle serene shimmer drift (NOT a spinning wheel!)
+                    outerHaloAngle = (outerHaloAngle - dt * (4.5f + burst * 18f)) % 360f;
 
-                    // Silky radiant light-beam shimmer wave (calm base + periodic bright gleam)
-                    float phase = t * 2.1f + (isPlayerSide ? 0f : 1.7f);
-                    float softBreath = 0.78f + 0.14f * Mathf.Sin(phase);
-                    float gleamWave = Mathf.Pow(0.5f + 0.5f * Mathf.Sin(t * 3.4f + (isPlayerSide ? 0.4f : 2.3f)), 4f) * 0.24f;
+                    // Preserve the rich cyan/violet/gold multi-color underglow cleanly
+                    Color underglowCol = Color.white;
 
-                    float a = Mathf.Clamp01(activeBlend * (softBreath + gleamWave + burst * 0.50f + (isHovered ? 0.12f : 0f)));
-                    rayTint.a = a;
-                    activeHaloOuter.color = rayTint;
+                    float phase = t * 2.2f + (isPlayerSide ? 0f : 1.7f);
+                    float softBreath = 0.80f + 0.18f * Mathf.Sin(phase);
+                    float a = Mathf.Clamp01(activeBlend * (softBreath + burst * 0.45f + (isHovered ? 0.16f : 0f)));
+                    underglowCol.a = a;
+                    activeHaloOuter.color = underglowCol;
 
                     var rt = activeHaloOuter.rectTransform;
                     rt.localEulerAngles = new Vector3(0f, 0f, outerHaloAngle);
-                    float sc = 1.00f + 0.020f * Mathf.Sin(t * 1.85f) + gleamWave * 0.05f + burst * 0.10f;
+                    float sc = 1.00f + 0.028f * Mathf.Sin(t * 2.0f) + (isHovered ? 0.04f : 0f) + burst * 0.12f;
                     rt.localScale = new Vector3(sc, sc, 1f);
                 }
             }

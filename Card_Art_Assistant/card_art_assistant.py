@@ -55,6 +55,7 @@ DEFAULT_MASTER_EXCEL = r"d:\deck game\All_Missing_Card_Prompts.xlsx"
 DEFAULT_EVOLVING_EXCEL = r"d:\deck game\Evolving_Monster_Prompts.xlsx"
 DEFAULT_SPELL_REDESIGN_EXCEL = r"d:\deck game\Spell_Redesign_300_Prompts.xlsx"
 DEFAULT_LEADER_REDESIGN_EXCEL = r"d:\deck game\Leader_Redesign_60_Prompts.xlsx"
+DEFAULT_BARRIER_REDESIGN_EXCEL = r"d:\deck game\Barrier_Redesign_200_Prompts.xlsx"
 DEFAULT_SPELL_MISMATCHED_EXCEL = r"d:\deck game\Spell_Mismatched_Redesign_Prompts.xlsx"
 DEFAULT_SPELL_129_UPDATED_EXCEL = r"d:\deck game\Spell_129_Updated_Prompts.xlsx"
 DEFAULT_UNITY_CARDS_ART = r"d:\deck game\UnityGame\Assets\StreamingAssets\CardsArt"
@@ -716,6 +717,17 @@ class CardArtAssistantApp:
             text="Load 25 Fixed Spells",
             command=lambda: self._switch_preset_excel(DEFAULT_SPELL_MISMATCHED_EXCEL, force_overwrite=True),
             bg="#DC2626",
+            fg="white",
+            font=("Segoe UI", 9, "bold"),
+            relief=tk.FLAT,
+            padx=11,
+            pady=6,
+        ).pack(side=tk.RIGHT, padx=(0, 8))
+        tk.Button(
+            top_bar,
+            text="Load 200 Barriers Redesign",
+            command=lambda: self._switch_preset_excel(DEFAULT_BARRIER_REDESIGN_EXCEL, force_overwrite=False),
+            bg="#475569",
             fg="white",
             font=("Segoe UI", 9, "bold"),
             relief=tk.FLAT,

@@ -1578,10 +1578,9 @@ namespace MonsterCardGame.Core
 
         public int GetActiveSkillPowerCost(MonsterInstance m, string act)
         {
-            if (m != null && m.data != null && m.data.powerCost > 0)
-            {
-                return m.data.powerCost;
-            }
+            // Active skills spend Mana (GetActiveSkillCost), NEVER the monster's summon tier (m.data.powerCost,
+            // which equals m.data.cost on all 800 regular monsters in cards_10000.json!).
+            // Only charge permanent Aether/Power if explicitly written in the active skill text (e.g. "[2 Power]").
             return GetParsedPermanentPowerCost(act);
         }
 
