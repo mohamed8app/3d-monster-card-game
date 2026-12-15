@@ -2928,7 +2928,7 @@ namespace MonsterCardGame.UI
             {
                 ui.enemyHudVfx = hudVfx;
                 ui.enemyPowerAnchor = aetherRect;
-                ui.enemyDeckAnchor = deckOriginRect;
+                if (ui.enemyDeckAnchor == null) ui.enemyDeckAnchor = deckOriginRect;
                 ui.enemyPowerText = manaNumTxt;
                 ui.enemyAetherText = aetherNumTxt;
                 ui.enemyHandCountText = null;
@@ -3148,7 +3148,7 @@ namespace MonsterCardGame.UI
             else
             {
                 ui.enemyPowerAnchor = aetherRect;
-                ui.enemyDeckAnchor = deckOriginRect;
+                if (ui.enemyDeckAnchor == null) ui.enemyDeckAnchor = deckOriginRect;
                 ui.enemyPowerText = manaNumTxt;
                 ui.enemyAetherText = aetherNumTxt;
                 ui.enemyHandCountText = null;
@@ -3315,16 +3315,46 @@ namespace MonsterCardGame.UI
             }
             else
             {
-                // 1. Matching Enemy Draw Deck Vault (34) aligned vertically with PlayerDrawDeckDock (X=[0.250..0.314])
-                //    All enemy drawn cards launch smoothly straight from this deck vault into the Enemy Hand!
+                // 1. Identical Enemy Draw Deck Vault (34) with matching Sapphire Underglow, Gem Flare & "2" Cost Label!
+                //    Aligned vertically with PlayerDrawDeckDock (X=[0.250..0.314]); all enemy drawn cards launch straight from here!
+                var enemyReadyAuraObj = CreateAnchoredBox(parent, "EnemyDeckReadyUnderglow", new Color(1f, 1f, 1f, 0f),
+                    new Vector2(0.214f, 0.772f), new Vector2(0.358f, 1.028f), false);
+                var enemyReadyAuraImg = enemyReadyAuraObj.GetComponent<Image>();
+                MarbleUITheme.ApplySprite(enemyReadyAuraImg, MarbleUITheme.DeckReadyFrameGlow, true);
+                enemyReadyAuraImg.type = Image.Type.Simple;
+                enemyReadyAuraImg.preserveAspect = true;
+                enemyReadyAuraImg.color = new Color(1f, 1f, 1f, 0f);
+                enemyReadyAuraImg.enabled = false;
+
                 var enemyDeckDock = CreateAnchoredBox(parent, "EnemyDrawDeckDock", Color.white,
                     new Vector2(0.250f, 0.808f), new Vector2(0.314f, 0.992f), false);
                 var enemyDeckImg = enemyDeckDock.GetComponent<Image>();
-                if (!MarbleUITheme.ApplySprite(enemyDeckImg, MarbleUITheme.DeckPedestal, true))
+                if (MarbleUITheme.ApplySprite(enemyDeckImg, MarbleUITheme.DeckPedestal, true))
+                {
+                    enemyDeckImg.type = Image.Type.Simple;
+                    enemyDeckImg.preserveAspect = true;
+                }
+                else
                 {
                     enemyDeckImg.color = new Color(0.12f, 0.14f, 0.22f, 0.92f);
                 }
                 enemyDeckImg.raycastTarget = false;
+
+                var enemyGemFlareObj = CreateAnchoredBox(enemyDeckDock.transform, "EnemyDeckSapphireGemFlare", new Color(1f, 1f, 1f, 0f),
+                    new Vector2(0.31f, 0.71f), new Vector2(0.69f, 1.04f), false);
+                var enemyGemFlareImg = enemyGemFlareObj.GetComponent<Image>();
+                MarbleUITheme.ApplySprite(enemyGemFlareImg, MarbleUITheme.DeckSapphireGemFlare, true);
+                enemyGemFlareImg.type = Image.Type.Simple;
+                enemyGemFlareImg.preserveAspect = true;
+                enemyGemFlareImg.color = new Color(1f, 1f, 1f, 0f);
+                enemyGemFlareImg.enabled = false;
+
+                var enemyDeckVfxCtrl = enemyDeckDock.AddComponent<DeckVaultVFXController>();
+                enemyDeckVfxCtrl.vaultRect = enemyDeckDock.GetComponent<RectTransform>();
+                enemyDeckVfxCtrl.deckBaseImage = enemyDeckImg;
+                enemyDeckVfxCtrl.readyAuraFrame = enemyReadyAuraImg;
+                enemyDeckVfxCtrl.gemFlareImage = enemyGemFlareImg;
+                ui.enemyDeckVaultController = enemyDeckVfxCtrl;
 
                 var enemyDeckOrigin = new GameObject("EnemyDeckOrigin");
                 enemyDeckOrigin.transform.SetParent(enemyDeckDock.transform, false);
@@ -3334,6 +3364,27 @@ namespace MonsterCardGame.UI
                 enemyDeckOriginRt.sizeDelta = new Vector2(16f, 16f);
                 enemyDeckOriginRt.anchoredPosition = Vector2.zero;
                 ui.enemyDeckAnchor = enemyDeckOriginRt;
+
+                // Matching "2" Aether Draw cost centered inside the top-center Sapphire Diamond Gem
+                var enemyDrawCostObj = new GameObject("EnemyAetherDrawCostLabel");
+                enemyDrawCostObj.transform.SetParent(enemyDeckDock.transform, false);
+                var edcRt = enemyDrawCostObj.AddComponent<RectTransform>();
+                edcRt.anchorMin = new Vector2(0.41f, 0.790f);
+                edcRt.anchorMax = new Vector2(0.59f, 0.930f);
+                edcRt.offsetMin = Vector2.zero;
+                edcRt.offsetMax = Vector2.zero;
+                var edcTxt = enemyDrawCostObj.AddComponent<Text>();
+                edcTxt.font = GetFont();
+                edcTxt.fontStyle = FontStyle.Bold;
+                edcTxt.text = PlayerState.AetherDrawCost.ToString();
+                edcTxt.fontSize = 18;
+                edcTxt.color = new Color(0.96f, 0.99f, 1.0f);
+                edcTxt.alignment = TextAnchor.MiddleCenter;
+                edcTxt.resizeTextForBestFit = true;
+                edcTxt.resizeTextMinSize = 10;
+                edcTxt.resizeTextMaxSize = 20;
+                edcTxt.raycastTarget = false;
+                AddTextShadow(edcTxt);
 
                 // 2. Identical Full-Height Symmetrical 7-Card Black Marble Hand Tray (45) for Enemy Hand!
                 //    Spans X=[0.324..0.842], Y=[0.804..0.992] cleanly right of Enemy Deck Vault & above Enemy Spirit Circle!

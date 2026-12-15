@@ -41,6 +41,7 @@ class CardBalanceStudioApp:
         self._code_path = os.path.abspath(__file__)
         self._code_mtime = os.path.getmtime(self._code_path) if os.path.isfile(self._code_path) else 0.0
         self.elem_boxes: dict[str, dict] = {}
+        self.barrier_boxes: dict[str, dict] = {}
 
         self._setup_styles()
         self._build_ui()
@@ -91,29 +92,28 @@ class CardBalanceStudioApp:
             tab = tk.Frame(self.nb, bg=BG_DARK)
             self.nb.add(tab, text=elem)
 
-            # Single small box per Element: "عدد الوحوش" + OK / FAIL
-            box = tk.Frame(tab, bg=OK_BG, highlightbackground=OK_FG, highlightthickness=2, padx=18, pady=14)
-            box.pack(anchor="ne", padx=20, pady=20)
+            boxes_row = tk.Frame(tab, bg=BG_DARK)
+            boxes_row.pack(anchor="ne", padx=20, pady=20)
 
-            lbl_title = tk.Label(box, text="عدد الوحوش", bg=OK_BG, fg="#E2E8F0", font=("Segoe UI", 11, "bold"))
-            lbl_title.pack(anchor="e")
+            def make_small_box(parent_row, title_txt):
+                box = tk.Frame(parent_row, bg=OK_BG, highlightbackground=OK_FG, highlightthickness=2, padx=18, pady=14)
+                box.pack(side=tk.RIGHT, padx=(12, 0))
 
-            row = tk.Frame(box, bg=OK_BG)
-            row.pack(fill=tk.X, pady=(8, 0))
+                lbl_title = tk.Label(box, text=title_txt, bg=OK_BG, fg="#E2E8F0", font=("Segoe UI", 11, "bold"))
+                lbl_title.pack(anchor="e")
 
-            lbl_badge = tk.Label(row, text="OK", bg=BADGE_OK_BG, fg=OK_FG, font=("Segoe UI", 10, "bold"), padx=10, pady=3)
-            lbl_badge.pack(side=tk.LEFT, padx=(0, 14))
+                row = tk.Frame(box, bg=OK_BG)
+                row.pack(fill=tk.X, pady=(8, 0))
 
-            lbl_count = tk.Label(row, text="80 / 80", bg=OK_BG, fg=OK_FG, font=("Segoe UI", 13, "bold"))
-            lbl_count.pack(side=tk.RIGHT)
+                lbl_badge = tk.Label(row, text="OK", bg=BADGE_OK_BG, fg=OK_FG, font=("Segoe UI", 10, "bold"), padx=10, pady=3)
+                lbl_badge.pack(side=tk.LEFT, padx=(0, 14))
 
-            self.elem_boxes[elem] = {
-                "box": box,
-                "row": row,
-                "title": lbl_title,
-                "badge": lbl_badge,
-                "count": lbl_count,
-            }
+                lbl_count = tk.Label(row, text="0 / 0", bg=OK_BG, fg=OK_FG, font=("Segoe UI", 13, "bold"))
+                lbl_count.pack(side=tk.RIGHT)
+                return {"box": box, "row": row, "title": lbl_title, "badge": lbl_badge, "count": lbl_count}
+
+            self.elem_boxes[elem] = make_small_box(boxes_row, "عدد الوحوش")
+            self.barrier_boxes[elem] = make_small_box(boxes_row, "عدد الحواجز")
 
     def _restore_tab_from_args(self) -> None:
         if "--tab" in sys.argv:
@@ -147,27 +147,39 @@ class CardBalanceStudioApp:
         raw = json.load(open(ENGINE_CARDS_JSON, "r", encoding="utf-8"))
         cards = raw["cards"] if isinstance(raw, dict) and "cards" in raw else raw
 
-        counts = Counter(
+        mon_counts = Counter(
             c.get("element_name", "")
             for c in cards
             if c.get("type") == "monster" and not c.get("is_barrier") and int(c.get("id", 0)) <= 1470
         )
+        bar_counts = Counter(
+            c.get("element_name", "")
+            for c in cards
+            if c.get("type") == "monster" and c.get("is_barrier")
+        )
+        mon_vals = {mon_counts[e] for e in ELEMENTS_ORDER}
+        bar_vals = {bar_counts[e] for e in ELEMENTS_ORDER}
+        all_mons_equal = (len(mon_vals) == 1) and (next(iter(mon_vals)) > 0)
+        all_bars_equal = (len(bar_vals) == 1) and (next(iter(bar_vals)) > 0)
 
-        for idx, elem in enumerate(ELEMENTS_ORDER):
-            n = counts[elem]
-            ok = (n == 80)
+        def apply_box_state(w: dict, ok: bool, val_text: str) -> None:
             bg = OK_BG if ok else FAIL_BG
             fg = OK_FG if ok else FAIL_FG
             bdg_bg = BADGE_OK_BG if ok else BADGE_FAIL_BG
-
-            w = self.elem_boxes[elem]
             w["box"].config(bg=bg, highlightbackground=fg)
             w["row"].config(bg=bg)
             w["title"].config(bg=bg)
-            w["count"].config(bg=bg, fg=fg, text=f"{n} / 80")
+            w["count"].config(bg=bg, fg=fg, text=val_text)
             w["badge"].config(bg=bdg_bg, fg=fg, text="OK" if ok else "FAIL")
 
-            self.nb.tab(idx, text=f"{elem} {'✅' if ok else '❌'}")
+        for idx, elem in enumerate(ELEMENTS_ORDER):
+            mn = mon_counts[elem]
+            bn = bar_counts[elem]
+
+            apply_box_state(self.elem_boxes[elem], all_mons_equal, str(mn))
+            apply_box_state(self.barrier_boxes[elem], all_bars_equal, str(bn))
+
+            self.nb.tab(idx, text=f"{elem} {'✅' if (all_mons_equal and all_bars_equal) else '❌'}")
 
 
 def main() -> None:

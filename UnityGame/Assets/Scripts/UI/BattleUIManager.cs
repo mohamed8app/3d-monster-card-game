@@ -46,6 +46,7 @@ namespace MonsterCardGame.UI
         public Button aetherDrawButton;
         public Text aetherDrawButtonText;
         public DeckVaultVFXController deckVaultController;
+        public DeckVaultVFXController enemyDeckVaultController;
         public CommanderHUDVFXController playerHudVfx;
         public CommanderHUDVFXController enemyHudVfx;
         public MonsterCardGame.UI.VFX.CardStatusParticleVFX sacrificeAltarFireVfx;
@@ -1257,6 +1258,8 @@ namespace MonsterCardGame.UI
                 bool canDraw = gm.isPlayerTurn && gm.currentPhase == GamePhase.ActionPhase && gm.humanPlayer.CanAetherDraw(out _);
                 aetherDrawButton.interactable = canDraw;
                 deckVaultController?.SetDrawReady(canDraw);
+                bool enemyCanDraw = gm.aiPlayer != null && gm.aiPlayer.CanAetherDraw(out _);
+                enemyDeckVaultController?.SetDrawReady(enemyCanDraw);
                 if (aetherDrawButtonText != null)
                 {
                     if (MarbleUITheme.IsAvailable)
@@ -2684,6 +2687,7 @@ namespace MonsterCardGame.UI
             activeFlightVisuals.Add(flyingVisual);
 
             Vector3 startPos = GetDeckOriginWorldPos(false);
+            enemyDeckVaultController?.TriggerDrawBurst(false);
 
             yield return BattleAnimations.AnimateDrawFlight(
                 flyingVisual,
