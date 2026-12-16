@@ -1591,7 +1591,7 @@ namespace MonsterCardGame.Core
                 }
                 if (BattleUIManager.Instance != null)
                 {
-                    BattleUIManager.Instance.ShowBanner($"🟢 YOUR TURN (Round {currentTurn} • Mana: {activePlayer.currentMana} | Aether: {activePlayer.power})", new Color(0.2f, 0.95f, 0.5f));
+                    BattleUIManager.Instance.ShowBanner($"YOUR TURN  •  ROUND {currentTurn}", new Color(0.42f, 0.94f, 0.68f), 1.10f);
                 }
                 EvaluateAutoEndTurn();
             }
@@ -1602,21 +1602,10 @@ namespace MonsterCardGame.Core
                 {
                     if (simulatorEnemyMode == 2 && aiOpponent != null)
                     {
-                        if (BattleUIManager.Instance != null)
-                        {
-                            BattleUIManager.Instance.ShowBanner("🧪 SIMULATOR: ENEMY FULL AI TURN...", new Color(1f, 0.42f, 0.32f));
-                        }
                         aiOpponent.PlayTurn(currentTurn, activeEnvironment, EndTurn);
                     }
                     else
                     {
-                        bool doAtk = simulatorEnemyMode == 1 || simulatorEnemyAttacks;
-                        if (BattleUIManager.Instance != null)
-                        {
-                            BattleUIManager.Instance.ShowBanner(
-                                doAtk ? "🧪 SIMULATOR: ENEMY COMBAT PASS..." : "🧪 SIMULATOR: PASSING ENEMY TURN...",
-                                new Color(0.95f, 0.72f, 0.25f));
-                        }
                         StartCoroutine(SimulatorEnemyTurnRoutine());
                     }
                 }
@@ -1624,7 +1613,7 @@ namespace MonsterCardGame.Core
                 {
                     if (BattleUIManager.Instance != null)
                     {
-                        BattleUIManager.Instance.ShowBanner("🔴 ENEMY TURN (Thinking...)", new Color(1f, 0.35f, 0.35f));
+                        BattleUIManager.Instance.ShowBanner("ENEMY TURN", new Color(0.98f, 0.48f, 0.48f), 1.05f);
                     }
                     aiOpponent.PlayTurn(currentTurn, activeEnvironment, EndTurn);
                 }
@@ -5213,7 +5202,6 @@ namespace MonsterCardGame.Core
                     activeEnvironmentOwner = "";
                     if (BattleUIManager.Instance != null)
                     {
-                        BattleUIManager.Instance.ShowBanner("☀️ WEATHER NEUTRALIZED (NO ENVIRONMENT)", new Color(0.75f, 0.88f, 1f));
                         BattleUIManager.Instance.LogCombatMessage($"☀️ [{actorName}] countered with [{srcLabel}] and neutralized [{oldEnvName}] (Level 1 -> No Active Environment)!", logCard);
                     }
                 }
@@ -5376,7 +5364,6 @@ namespace MonsterCardGame.Core
                 string who = (player == humanPlayer) ? "You" : "Enemy";
                 Color spiritColor = MonsterArtLoader.GetSpiritCategoryColor(leaderCard, player == humanPlayer);
                 BattleUIManager.Instance.LogCombatMessage($"🔥 [{who}] summoned Commander Spirit [{spiritTitle}] to the Spirit Altar!", leaderCard);
-                BattleUIManager.Instance.ShowBanner($"🔥 SPIRIT SUMMONED: {spiritTitle}", spiritColor);
                 BattleUIManager.Instance.UpdateLeaderSlotsUI();
                 if (player == humanPlayer && BattleUIManager.Instance.playerSpiritController != null)
                     BattleUIManager.Instance.playerSpiritController.TriggerSummonFlare();
@@ -5434,11 +5421,6 @@ namespace MonsterCardGame.Core
 
             currentPhase = GamePhase.CombatPhase;
             MonsterCardGame.Audio.SoundManager.Instance?.PlayCombatStart();
-
-            if (BattleUIManager.Instance != null)
-            {
-                BattleUIManager.Instance.ShowBanner("⚔️ COMBAT ASSAULT PHASE!", new Color(1f, 0.85f, 0.2f));
-            }
 
             StartCoroutine(CombatSystem.Instance.ExecuteCombatPhaseAnimated(humanPlayer, aiPlayer, activeEnvironment, () =>
             {
@@ -5596,7 +5578,6 @@ namespace MonsterCardGame.Core
                 if (BattleUIManager.Instance != null)
                 {
                     BattleUIManager.Instance.LogCombatMessage("⚔️ Automatically executing ready monster attacks before ending turn...");
-                    BattleUIManager.Instance.ShowBanner("⚔️ AUTO-COMBAT PHASE!", new Color(1f, 0.85f, 0.2f));
                 }
 
                 currentPhase = GamePhase.CombatPhase;
@@ -6331,7 +6312,6 @@ namespace MonsterCardGame.Core
                 }
             }
             currentPhase = GamePhase.CombatPhase;
-            BattleUIManager.Instance?.ShowBanner("🧪 SIMULATOR: ENEMY ATTACKING NOW!", new Color(1f, 0.35f, 0.25f));
             StartCoroutine(CombatSystem.Instance.ExecuteCombatPhaseAnimated(aiPlayer, humanPlayer, activeEnvironment, () =>
             {
                 currentPhase = GamePhase.ActionPhase;

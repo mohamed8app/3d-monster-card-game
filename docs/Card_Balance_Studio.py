@@ -18,10 +18,15 @@ from collections import Counter
 
 ROOT = r"d:\deck game"
 DOCS_DIR = os.path.join(ROOT, "Docs")
-ENGINE_CARDS_JSON = os.path.join(ROOT, "Arena_Lab_V2", "data", "cards_v2_2270.json")
+UNITY_CARDS_JSON = os.path.join(ROOT, "UnityGame", "Assets", "Resources", "cards_10000.json")
 CLAN_CATALOG_XLSX = os.path.join(DOCS_DIR, "كتالوج_هوية_العشائر.xlsx")
 
 ELEMENTS_ORDER = ["Fire", "Water", "Earth", "Air", "Electric", "Ice", "Nature", "Light", "Dark", "Desert"]
+
+ELEM_AR_MAP = {
+    "Fire": "النار", "Water": "الماء", "Earth": "الأرض", "Air": "الهواء", "Electric": "الكهرباء",
+    "Ice": "الجليد", "Nature": "الطبيعة", "Light": "النور", "Dark": "الظلام", "Desert": "الصحراء",
+}
 
 TRIBES_ORDER = [
     ("Beasts",     "الوحوش"),
@@ -36,9 +41,26 @@ TRIBES_ORDER = [
     ("Celestials", "السماويون"),
 ]
 
+PLAYSTYLES_ORDER = [
+    ("Alpha",     "الشفاء"),
+    ("Sparta",    "حصار الموارد"),
+    ("Pyro",      "الحرق المباشر"),
+    ("Viper",     "السم والنزيف"),
+    ("Bastion",   "الدفاع والحصن"),
+    ("Mirage",    "النسخ والسرقة"),
+    ("Hive",      "القطيع والتكاثر"),
+    ("Reaper",    "المقبرة والبعث"),
+    ("Tactician", "دعم المهارات"),
+    ("Arcane",    "مطر السحر"),
+]
+
 MAIN_TABS = [
-    ("elements", "العناصر"),
-    ("tribes",   "العشائر"),
+    ("elements",     "العناصر"),
+    ("tribes",       "العشائر"),
+    ("spells",       "السحر"),
+    ("covenants",    "العهود"),
+    ("leaders",      "القادة"),
+    ("environments", "البيئات"),
 ]
 
 ROLE_DEFS = [
@@ -73,21 +95,58 @@ FAIL_FG = "#FCA5A5"
 BADGE_FAIL_BG = "#7F1D1D"
 
 
-def load_tribe_subfactions() -> dict[str, list[tuple[str, str]]]:
-    """Loads the 8 visual sub-factions per Tribe directly from cards_v2_2270.json."""
+def load_unity_cards() -> list[dict]:
+    """Reads all 1,500 cards directly from UnityGame/Assets/Resources/cards_10000.json."""
+    with open(UNITY_CARDS_JSON, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+    src_cards = raw["cards"] if isinstance(raw, dict) and "cards" in raw else raw
+    out: list[dict] = []
+    for c in src_cards:
+        ops_raw = c.get("v2_ops_json") or "{}"
+        try:
+            ops = json.loads(ops_raw) if isinstance(ops_raw, str) else (ops_raw or {})
+        except Exception:
+            ops = {}
+        passives = ops.get("passives") if isinstance(ops.get("passives"), list) else []
+        actives = ops.get("actives") if isinstance(ops.get("actives"), list) else []
+        vf_en = str(c.get("visualFamily") or c.get("visual_family") or "").strip()
+        vf_ar = str(c.get("visualFamilyAr") or c.get("visual_family_ar") or vf_en).strip()
+        out.append({
+            "id": int(c.get("id", 0)),
+            "type": str(c.get("card_type") or "").strip().lower(),
+            "element_name": str(c.get("element") or "").strip(),
+            "tribe_name": str(c.get("tribe") or "").strip(),
+            "playstyle_name": str(c.get("playstyle") or "").strip(),
+            "role_name": str(c.get("role") or "").strip(),
+            "tier": int(c.get("tier_num", 0) or 0),
+            "mana": int(c.get("cost", 0) or 0),
+            "is_barrier": bool(c.get("is_barrier", False)),
+            "is_evolving": bool(c.get("is_evolving", False)),
+            "passives": passives,
+            "actives": actives,
+            "p_cnt": len(passives),
+            "a_cnt": len(actives),
+            "visual_family_id": int(c.get("visualFamilyId", 0) or 0),
+            "visual_family": vf_en,
+            "visual_family_ar": vf_ar,
+        })
+    return out
+
+
+def load_tribe_subfactions(cards: list[dict] | None = None) -> dict[str, list[tuple[str, str]]]:
+    """Loads the 8 visual sub-factions per Tribe directly from Unity's cards_10000.json."""
     res: dict[str, list[tuple[str, str]]] = {t[0]: [(f"فصيلة {i}", f"Sub {i}") for i in range(1, 9)] for t in TRIBES_ORDER}
-    if not os.path.isfile(ENGINE_CARDS_JSON):
+    if not os.path.isfile(UNITY_CARDS_JSON):
         return res
     try:
-        with open(ENGINE_CARDS_JSON, "r", encoding="utf-8") as f:
-            raw = json.load(f)
-        cards = raw.get("cards", []) if isinstance(raw, dict) else raw
+        if cards is None:
+            cards = load_unity_cards()
         by_tribe: dict[str, dict[str, tuple[int, str]]] = {t[0]: {} for t in TRIBES_ORDER}
         for c in cards:
             if c.get("type") != "monster" or c.get("is_barrier", False) or c.get("is_evolving", False) or int(c.get("id", 0)) > 1470:
                 continue
             tr = c.get("tribe_name", "")
-            vf_en = str(c.get("visual_family") or c.get("sub_faction") or "").strip()
+            vf_en = str(c.get("visual_family") or "").strip()
             vf_ar = str(c.get("visual_family_ar") or vf_en).strip()
             vf_id = int(c.get("visual_family_id") or 0)
             if tr in by_tribe and vf_en and vf_en not in by_tribe[tr]:
@@ -246,13 +305,13 @@ def _create_balance_canvas(parent: tk.Widget, base_right: int, include_elem_stat
     for t in range(1, 8):
         boxes["ab_tiers"][t] = draw_box(x, y, f"A/B تاير {t}", with_sub=True)
         x -= (w_box + gap)
-    boxes["ab_bar_1p"] = draw_box(x, y, "دروع A/B + 1P", with_sub=True); x -= (w_box + gap)
-    boxes["ab_t456"] = draw_box(x, y, "A/B في 4/5/6", with_sub=True)
+    boxes["ab_bar_1p"] = draw_box(x, y, "\u200f1 باسف + A/B درع", with_sub=True); x -= (w_box + gap)
+    boxes["ab_t456"] = draw_box(x, y, "A/B تاير 4/5/6", with_sub=True)
     y += h_box + 12
 
     # Row 5: Non-A/B Barriers Passive Counts (3 boxes)
     x = right_edge
-    for bp_k, bp_ar in ((0, "دروع 0 باسف"), (1, "دروع 1 باسف"), (2, "دروع 2 باسف")):
+    for bp_k, bp_ar in ((0, "\u200f0 باسف دروع"), (1, "\u200f1 باسف دروع"), (2, "\u200f2 باسف دروع")):
         boxes["bar_passives"][bp_k] = draw_box(x, y, bp_ar)
         x -= (w_box + gap)
 
@@ -319,14 +378,19 @@ class CardBalanceStudioApp:
         self.active_main_tab: str = "elements"
         self.active_elem_idx: int = 0
         self.active_tribe_idx: int = 0
+        self.active_spell_ps_idx: int = 0
         self.main_tab_buttons: dict[str, tk.Button] = {}
         self.main_tab_frames: dict[str, tk.Frame] = {}
         self.tab_buttons: list[tk.Button] = []
         self.tribe_tab_buttons: list[tk.Button] = []
+        self.spell_ps_buttons: list[tk.Button] = []
         self.elem_ok_map: dict[str, bool] = {e: True for e in ELEMENTS_ORDER}
         self.tribe_ok_map: dict[str, bool] = {t[0]: True for t in TRIBES_ORDER}
+        self.spell_ps_ok_map: dict[str, bool] = {p[0]: True for p in PLAYSTYLES_ORDER}
+        self.other_ok_map: dict[str, bool] = {"spells": True, "covenants": True, "leaders": True, "environments": True}
         self.elem_snapshots: dict[str, dict] = {}
         self.tribe_snapshots: dict[str, dict] = {}
+        self.spell_ps_snapshots: dict[str, dict] = {}
         self.subfactions_map: dict[str, list[tuple[str, str]]] = load_tribe_subfactions()
         self._examples_cache: dict[str, dict[str, str]] | None = None
         self._examples_popup: tk.Toplevel | None = None
@@ -339,6 +403,7 @@ class CardBalanceStudioApp:
         self.select_main_tab(self.active_main_tab)
         self.select_elem_tab(self.active_elem_idx)
         self.select_tribe_tab(self.active_tribe_idx)
+        self.select_spell_ps_tab(self.active_spell_ps_idx)
 
     def _build_ui(self) -> None:
         hdr = tk.Frame(self.root, bg=BG_PANEL, height=52, highlightbackground=BORDER_SUBTLE, highlightthickness=1)
@@ -346,7 +411,7 @@ class CardBalanceStudioApp:
         hdr.pack_propagate(False)
 
         tk.Label(
-            hdr, text="فحص محرك اللعبة (cards_v2_2270.json)",
+            hdr, text="فحص محرك Unity (cards_10000.json)",
             bg=BG_PANEL, fg=GOLD, font=("Segoe UI", 11, "bold"),
         ).pack(side=tk.LEFT, padx=14)
 
@@ -465,41 +530,23 @@ class CardBalanceStudioApp:
         tx = self._base_right
         self.tribe_mon_box = draw_t_box(tx, 10, "عدد الوحوش"); tx -= (w_box + gap)
         self.tribe_evo_box = draw_t_box(tx, 10, "الوحوش المتطورة", with_sub=True); tx -= (w_box + gap)
-        self.tribe_ab_box = draw_t_box(tx, 10, "خيار A/B"); tx -= (w_box + gap)
+        self.tribe_ab_box = draw_t_box(tx, 10, "خيار A/B", with_sub=True); tx -= (w_box + gap)
         self.tribe_evo_tier_boxes: dict[int, dict] = {}
         for et in range(1, 6):
-            self.tribe_evo_tier_boxes[et] = draw_t_box(tx, 10, f"متطور T{et}")
+            self.tribe_evo_tier_boxes[et] = draw_t_box(tx, 10, f"متطور تاير {et}")
             tx -= (w_box + gap)
 
-        # Row 2: 8 Visual Sub-Factions of the active Tribe (each showing +1 متطور + clickable 'أمثلة' button)
+        # Row 2: 8 Visual Sub-Factions of the active Tribe (each showing +1 متطور)
         tx = self._base_right
         sub_w = 132
-        sub_y = 10 + h_box + 14
-        btn_y1 = sub_y + 98 + 4
-        btn_y2 = btn_y1 + 24
+        sub_y = 10 + h_box + 12
         self.tribe_sub_boxes: list[dict] = []
         for i in range(8):
-            box_d = draw_t_box(tx, sub_y, f"فصيلة {i + 1}", w=sub_w, h=98, with_sub=True)
-            self.tribe_sub_boxes.append(box_d)
-            x1 = tx - sub_w
-            cx = (x1 + tx) // 2
-            tag = f"ex_btn_{i}"
-            t_cv.create_rectangle(
-                x1 + 8, btn_y1, tx - 8, btn_y2,
-                fill="#1E293B", outline=GOLD, width=1, tags=("box_item", tag),
-            )
-            t_cv.create_text(
-                cx, (btn_y1 + btn_y2) // 2,
-                text="أمثلة الوحوش", fill=GOLD, font=("Segoe UI", 8, "bold"),
-                anchor="center", tags=("box_item", tag),
-            )
-            t_cv.tag_bind(tag, "<Button-1>", lambda _e, idx=i: self._open_subfaction_examples(idx))
-            t_cv.tag_bind(tag, "<Enter>", lambda _e: t_cv.configure(cursor="hand2"))
-            t_cv.tag_bind(tag, "<Leave>", lambda _e: t_cv.configure(cursor=""))
+            self.tribe_sub_boxes.append(draw_t_box(tx, sub_y, f"فصيلة {i + 1}", w=sub_w, h=98, with_sub=True))
             tx -= (sub_w + gap)
 
         # Row 3: 7 Tiers for the active Tribe
-        y_t3 = btn_y2 + 12
+        y_t3 = sub_y + 98 + 12
         tx = self._base_right
         self.tribe_tier_boxes: dict[int, dict] = {}
         for t in range(1, 8):
@@ -536,8 +583,149 @@ class CardBalanceStudioApp:
         t_cv.bind("<Configure>", on_tribe_resize)
         self.main_tab_frames["tribes"] = fr_tribes
 
+        def build_rows_tab(tab_key: str, rows_spec: list[list[tuple[str, str, bool]]]) -> tuple[tk.Canvas, dict[str, dict]]:
+            fr = tk.Frame(self.body_container, bg=BG_DARK)
+            wrap = tk.Frame(fr, bg=BG_DARK)
+            wrap.pack(fill=tk.BOTH, expand=True, padx=12, pady=(6, 10))
+            cv = tk.Canvas(wrap, bg=BG_DARK, highlightthickness=0, bd=0)
+            vsb = tk.Scrollbar(wrap, orient="vertical", command=cv.yview)
+            cv.configure(yscrollcommand=vsb.set)
+            cv.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+            vsb.pack(side=tk.RIGHT, fill=tk.Y)
+
+            st = {"offset_x": 0}
+            wb, hb, gp = 108, 98, 6
+            box_map: dict[str, dict] = {}
+            yy = 10
+            for row_items in rows_spec:
+                xx = self._base_right
+                for b_key, b_title, with_sub in row_items:
+                    x1, y2 = xx - wb, yy + hb
+                    cx = (x1 + xx) // 2
+                    rect = cv.create_rectangle(x1, yy, xx, y2, fill=OK_BG, outline=OK_FG, width=1, tags=("box_item",))
+                    std_id = cv.create_text(x1 + 6, yy + 4, text="0", fill=GOLD, font=("Segoe UI", 8, "bold"), anchor="nw", tags=("box_item",))
+                    title_id = cv.create_text(cx, yy + 23, text=b_title, fill="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
+                    count_id = cv.create_text(cx, yy + (44 if with_sub else 48), text="0", fill=OK_FG, font=("Segoe UI", 12, "bold"), anchor="center", tags=("box_item",))
+                    sub_id = cv.create_text(cx, yy + 63, text="", fill="#CBD5E1", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",)) if with_sub else None
+                    by2 = y2 - 6
+                    by1 = by2 - 16
+                    brect = cv.create_rectangle(cx - 18, by1, cx + 18, by2, fill=BADGE_OK_BG, outline="", tags=("box_item",))
+                    btxt = cv.create_text(cx, (by1 + by2) // 2, text="OK", fill=OK_FG, font=("Segoe UI", 7, "bold"), anchor="center", tags=("box_item",))
+                    box_map[b_key] = {
+                        "rect": rect, "std": std_id, "title": title_id, "count": count_id,
+                        "sub": sub_id, "badge_rect": brect, "badge_txt": btxt,
+                    }
+                    xx -= (wb + gp)
+                yy += hb + 12
+
+            ch = yy + 10
+            cv.configure(scrollregion=(0, 0, self._base_right + 12, ch))
+
+            def on_r(evt, c_ref=cv, s_ref=st, h_ref=ch) -> None:
+                new_off = max(0, evt.width - 10 - self._base_right)
+                dx = new_off - s_ref["offset_x"]
+                if dx:
+                    c_ref.move("box_item", dx, 0)
+                    s_ref["offset_x"] = new_off
+                    c_ref.configure(scrollregion=(0, 0, max(evt.width, self._base_right + 12), h_ref))
+
+            cv.bind("<Configure>", on_r)
+            self.main_tab_frames[tab_key] = fr
+            return cv, box_map
+
+        # 3. Spells Main Tab (10 Playstyle sub-tabs + Per-Playstyle Tiers Row + Global Tiers Row)
+        fr_spells = tk.Frame(self.body_container, bg=BG_DARK)
+        sp_bar = tk.Frame(fr_spells, bg=BG_DARK)
+        sp_bar.pack(fill=tk.X, padx=12, pady=(2, 4))
+        for idx, (_pk, p_ar) in enumerate(PLAYSTYLES_ORDER):
+            btn = tk.Button(
+                sp_bar,
+                text=f"{p_ar} OK",
+                command=lambda i=idx: self.select_spell_ps_tab(i),
+                bg=OK_BG, fg=OK_FG, activebackground=BADGE_OK_BG, activeforeground="#FFFFFF",
+                font=("Segoe UI", 9, "bold"), relief=tk.FLAT, bd=0, padx=6, pady=7, cursor="hand2",
+            )
+            btn.pack(side=tk.RIGHT, fill=tk.X, expand=True, padx=2)
+            self.spell_ps_buttons.append(btn)
+
+        sp_wrap = tk.Frame(fr_spells, bg=BG_DARK)
+        sp_wrap.pack(fill=tk.BOTH, expand=True, padx=12, pady=(6, 10))
+        self.spells_canvas = tk.Canvas(sp_wrap, bg=BG_DARK, highlightthickness=0, bd=0)
+        sp_vsb = tk.Scrollbar(sp_wrap, orient="vertical", command=self.spells_canvas.yview)
+        self.spells_canvas.configure(yscrollcommand=sp_vsb.set)
+        self.spells_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        sp_vsb.pack(side=tk.RIGHT, fill=tk.Y)
+
+        sp_cv = self.spells_canvas
+        sp_st = {"offset_x": 0}
+        self.spells_boxes: dict[str, dict] = {}
+        sp_rows_spec = [
+            [("ps_total", "عدد بطاقات الأسلوب", False)] + [(f"ps_t_{t}", f"تاير {t}", False) for t in range(1, 8)],
+            [(f"g_t_{t}", f"إجمالي تاير {t}", False) for t in range(1, 8)],
+        ]
+        yy = 10
+        for r_items in sp_rows_spec:
+            xx = self._base_right
+            for b_key, b_title, with_sub in r_items:
+                x1, y2 = xx - w_box, yy + h_box
+                cx = (x1 + xx) // 2
+                rect = sp_cv.create_rectangle(x1, yy, xx, y2, fill=OK_BG, outline=OK_FG, width=1, tags=("box_item",))
+                std_id = sp_cv.create_text(x1 + 6, yy + 4, text="0", fill=GOLD, font=("Segoe UI", 8, "bold"), anchor="nw", tags=("box_item",))
+                title_id = sp_cv.create_text(cx, yy + 23, text=b_title, fill="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
+                count_id = sp_cv.create_text(cx, yy + 48, text="0", fill=OK_FG, font=("Segoe UI", 12, "bold"), anchor="center", tags=("box_item",))
+                by2 = y2 - 6
+                by1 = by2 - 16
+                brect = sp_cv.create_rectangle(cx - 18, by1, cx + 18, by2, fill=BADGE_OK_BG, outline="", tags=("box_item",))
+                btxt = sp_cv.create_text(cx, (by1 + by2) // 2, text="OK", fill=OK_FG, font=("Segoe UI", 7, "bold"), anchor="center", tags=("box_item",))
+                self.spells_boxes[b_key] = {
+                    "rect": rect, "std": std_id, "title": title_id, "count": count_id,
+                    "sub": None, "badge_rect": brect, "badge_txt": btxt,
+                }
+                xx -= (w_box + gap)
+            yy += h_box + 14
+
+        sp_ch = yy + 10
+        sp_cv.configure(scrollregion=(0, 0, self._base_right + 12, sp_ch))
+
+        def on_sp_resize(evt) -> None:
+            new_off = max(0, evt.width - 10 - self._base_right)
+            dx = new_off - sp_st["offset_x"]
+            if dx:
+                sp_cv.move("box_item", dx, 0)
+                sp_st["offset_x"] = new_off
+                sp_cv.configure(scrollregion=(0, 0, max(evt.width, self._base_right + 12), sp_ch))
+
+        sp_cv.bind("<Configure>", on_sp_resize)
+        self.main_tab_frames["spells"] = fr_spells
+
+        # 4. Covenants Main Tab (100 cards)
+        self.covenants_canvas, self.covenants_boxes = build_rows_tab("covenants", [
+            [("total", "إجمالي العهود", False)] + [(f"mana_{m}", f"\u200f{m} مانا", False) for m in range(1, 4)],
+            [(f"ps_{pk}", p_ar, False) for pk, p_ar in PLAYSTYLES_ORDER],
+        ])
+
+        # 5. Leaders Main Tab (60 cards)
+        self.leaders_canvas, self.leaders_boxes = build_rows_tab("leaders", [
+            [("total", "إجمالي القادة", False)],
+            [(f"tr_{tk_}", t_ar, False) for tk_, t_ar in TRIBES_ORDER],
+            [(f"ps_{pk}", p_ar, False) for pk, p_ar in PLAYSTYLES_ORDER],
+        ])
+
+        # 6. Environments Main Tab (10 cards)
+        self.envs_canvas, self.envs_boxes = build_rows_tab("environments", [
+            [("total", "إجمالي البيئات", True)],
+            [(f"el_{el}", ELEM_AR_MAP[el], True) for el in ELEMENTS_ORDER],
+        ])
+
         def on_mousewheel(evt) -> None:
-            cv_map = {"elements": self.elem_canvas, "tribes": self.tribe_canvas}
+            cv_map = {
+                "elements": self.elem_canvas,
+                "tribes": self.tribe_canvas,
+                "spells": self.spells_canvas,
+                "covenants": self.covenants_canvas,
+                "leaders": self.leaders_canvas,
+                "environments": self.envs_canvas,
+            }
             active_cv = cv_map.get(self.active_main_tab)
             if active_cv is not None:
                 active_cv.yview_scroll(int(-1 * (evt.delta / 120)), "units")
@@ -556,10 +744,18 @@ class CardBalanceStudioApp:
     def _style_main_tab_buttons(self) -> None:
         all_elem_ok = all(self.elem_ok_map.values())
         all_tribe_ok = all(self.tribe_ok_map.values())
+        ok_lookup = {
+            "elements": all_elem_ok,
+            "tribes": all_tribe_ok,
+            "spells": self.other_ok_map["spells"],
+            "covenants": self.other_ok_map["covenants"],
+            "leaders": self.other_ok_map["leaders"],
+            "environments": self.other_ok_map["environments"],
+        }
         for m_key, m_ar in MAIN_TABS:
             is_sel = (m_key == self.active_main_tab)
             btn = self.main_tab_buttons[m_key]
-            ok_flag = all_tribe_ok if m_key == "tribes" else all_elem_ok
+            ok_flag = ok_lookup.get(m_key, True)
             ok_bg = "#0E4A3D" if is_sel else OK_BG
             ok_fg = "#6EE7B7" if is_sel else OK_FG
             bad_bg = "#611920" if is_sel else FAIL_BG
@@ -656,6 +852,41 @@ class CardBalanceStudioApp:
             bg="#2563EB", fg="white", font=("Segoe UI", 9, "bold"),
             relief=tk.FLAT, padx=20, pady=5, cursor="hand2",
         ).pack(pady=(0, 10))
+
+    def _render_active_spell_ps(self) -> None:
+        pk = PLAYSTYLES_ORDER[self.active_spell_ps_idx][0]
+        snap = self.spell_ps_snapshots.get(pk)
+        if not snap:
+            return
+        _apply_box_state(self.spells_canvas, self.spells_boxes["ps_total"], *snap["total"])
+        for t in range(1, 8):
+            _apply_box_state(self.spells_canvas, self.spells_boxes[f"ps_t_{t}"], *snap["tiers"][t])
+
+    def select_spell_ps_tab(self, idx: int) -> None:
+        if idx < 0 or idx >= len(PLAYSTYLES_ORDER):
+            idx = 0
+        self.active_spell_ps_idx = idx
+        self._render_active_spell_ps()
+        self._style_spell_ps_buttons()
+
+    def _style_spell_ps_buttons(self) -> None:
+        for idx, (pk, p_ar) in enumerate(PLAYSTYLES_ORDER):
+            ok = self.spell_ps_ok_map[pk]
+            is_sel = (idx == self.active_spell_ps_idx)
+            btn = self.spell_ps_buttons[idx]
+            if ok:
+                bg = "#0E4A3D" if is_sel else OK_BG
+                fg = "#6EE7B7" if is_sel else OK_FG
+                lbl = f"{p_ar} OK"
+            else:
+                bg = "#611920" if is_sel else FAIL_BG
+                fg = "#FECACA" if is_sel else FAIL_FG
+                lbl = f"{p_ar} FAIL"
+            btn.config(
+                text=lbl, bg=bg, fg=fg,
+                highlightthickness=2 if is_sel else 1,
+                highlightbackground=GOLD if is_sel else (OK_FG if ok else FAIL_FG),
+            )
 
     def _render_active_tribe(self) -> None:
         t_key = TRIBES_ORDER[self.active_tribe_idx][0]
@@ -783,9 +1014,7 @@ class CardBalanceStudioApp:
         self.root.after(1200, lambda: self.refresh_btn.config(text="🔄 تحديث", bg="#2563EB"))
 
     def refresh_from_engine(self) -> None:
-        with open(ENGINE_CARDS_JSON, "r", encoding="utf-8") as f:
-            raw = json.load(f)
-        cards = raw["cards"] if isinstance(raw, dict) and "cards" in raw else raw
+        cards = load_unity_cards()
 
         mon_counts = Counter()
         bar_counts = Counter()
@@ -808,6 +1037,7 @@ class CardBalanceStudioApp:
         tribe_evo_tiers: dict[str, set[int]] = {t[0]: set() for t in TRIBES_ORDER}
         tribe_evo_tier_counts: dict[str, Counter] = {t[0]: Counter() for t in TRIBES_ORDER}
         tribe_ab_counts = Counter()
+        tribe_ab_clean_counts = Counter()
         tribe_sub_counts: dict[str, Counter] = {t[0]: Counter() for t in TRIBES_ORDER}
         tribe_sub_evo_counts: dict[str, Counter] = {t[0]: Counter() for t in TRIBES_ORDER}
         tribe_tier_counts: dict[str, Counter] = {t[0]: Counter() for t in TRIBES_ORDER}
@@ -864,6 +1094,9 @@ class CardBalanceStudioApp:
                     tribe_tier_counts[tr_name][t_num] += 1
                     if has_ab:
                         tribe_ab_counts[tr_name] += 1
+                        tr_acts = c.get("actives", [])
+                        if len(c.get("passives", [])) == 0 and len(tr_acts) > 0 and all("stance" in str(a.get("kind", "")).lower() for a in tr_acts):
+                            tribe_ab_clean_counts[tr_name] += 1
                     rn_tr = c.get("role_name", "")
                     if rn_tr:
                         tribe_role_counts[tr_name][rn_tr] += 1
@@ -930,7 +1163,7 @@ class CardBalanceStudioApp:
                 t_ok = (m_t == std_tier_m[t]) and (b_t == std_tier_b[t]) and (std_tot > 0)
                 if not t_ok:
                     tiers_ok = False
-                tiers_snap[t] = (t_ok, str(m_t + b_t), str(std_tot), f"منهم {b_t} درع")
+                tiers_snap[t] = (t_ok, str(m_t + b_t), str(std_tot), f"\u200f{b_t} درع منهم")
 
             roles_snap: dict[str, tuple] = {}
             roles_ok = True
@@ -963,7 +1196,7 @@ class CardBalanceStudioApp:
             ab_mon_v = ab_mon_counts[elem]
             ab_dirty = ab_mon_v - ab_only_v
             ab_only_ok = (ab_dirty == 0) and (ab_only_v == std_ab_only) and (ab_mon_v > 0)
-            ab_only_sub = "0 مخالف" if ab_dirty == 0 else f"{ab_dirty} مخالف!"
+            ab_only_sub = "\u200f0 مخالف" if ab_dirty == 0 else f"\u200f{ab_dirty} مخالف!"
 
             ab_tiers_snap: dict[int, tuple] = {}
             ab_tiers_ok = True
@@ -974,17 +1207,17 @@ class CardBalanceStudioApp:
                 at_ok = (am_t == std_ab_tier_m[t]) and (ab_t_b == std_ab_tier_b[t])
                 if not at_ok:
                     ab_tiers_ok = False
-                ab_tiers_snap[t] = (at_ok, str(am_t + ab_t_b), str(std_ab_t), f"منهم {ab_t_b} درع")
+                ab_tiers_snap[t] = (at_ok, str(am_t + ab_t_b), str(std_ab_t), f"\u200f{ab_t_b} درع منهم")
 
             ab_bar_1p_v = ab_bar_1p_counts[elem]
             ab_bar_dirty = ab_b - ab_bar_1p_v
             ab_bar_1p_ok = (ab_bar_dirty == 0) and (ab_bar_1p_v == std_ab_bar) and (std_ab_bar > 0)
-            ab_bar_1p_sub = "0 مخالف" if ab_bar_dirty == 0 else f"{ab_bar_dirty} مخالف!"
+            ab_bar_1p_sub = "\u200f0 مخالف" if ab_bar_dirty == 0 else f"\u200f{ab_bar_dirty} مخالف!"
 
             ab_in_456 = sum(ab_mon_tier_counts[elem][t] + ab_bar_tier_counts[elem][t] for t in (4, 5, 6))
             ab_out_456 = ab_t - ab_in_456
             ab_t456_ok = (ab_out_456 == 0) and (ab_in_456 == ab_t) and (ab_t > 0)
-            ab_t456_sub = "0 مخالف" if ab_out_456 == 0 else f"{ab_out_456} مخالف!"
+            ab_t456_sub = "\u200f0 مخالف" if ab_out_456 == 0 else f"\u200f{ab_out_456} مخالف!"
 
             bar_p_snap: dict[int, tuple] = {}
             bar_p_ok = True
@@ -1001,7 +1234,7 @@ class CardBalanceStudioApp:
                 "bar": (b_ok, str(bn), str(std_bar)),
                 "tiers": tiers_snap,
                 "roles": roles_snap,
-                "ab": (ab_ok, str(ab_t), str(std_ab_tot), f"منهم {ab_b} درع"),
+                "ab": (ab_ok, str(ab_t), str(std_ab_tot), f"\u200f{ab_b} درع منهم"),
                 "evo": (evo_ok, str(ev), str(std_evo), f"تاير {tiers_str}"),
                 "skills": skills_snap,
                 "ab_only": (ab_only_ok, str(ab_only_v), str(ab_mon_v), ab_only_sub),
@@ -1084,7 +1317,7 @@ class CardBalanceStudioApp:
             _render_snapshot(self.elem_canvas, self.elem_boxes, self.elem_snapshots[elem])
 
         # Build Tribe Snapshots (10 Tribes)
-        self.subfactions_map = load_tribe_subfactions()
+        self.subfactions_map = load_tribe_subfactions(cards)
         std_tribe_mon = consensus([tribe_mon_counts[t[0]] for t in TRIBES_ORDER])
         std_tribe_evo = 8  # Expected 1 Evolving Monster per visual sub-faction
         std_tribe_ab = 7   # 70 regular A/B monsters / 10 Tribes = 7 per Tribe
@@ -1112,7 +1345,7 @@ class CardBalanceStudioApp:
                 s_ok = (sv == std_tribe_sub) and (std_tribe_sub > 0) and (ev_sv == 1)
                 if not s_ok:
                     subs_ok = False
-                subs_snap.append((sub_ar, (s_ok, str(sv), str(std_tribe_sub), f"+{ev_sv} متطور")))
+                subs_snap.append((sub_ar, (s_ok, str(sv), str(std_tribe_sub), f"\u200f{ev_sv} متطور")))
 
                 ksf = (t_key, sub_en)
                 t_str = " | ".join(f"T{t}={sub_tier_counts[ksf][t]}" for t in range(1, 8) if sub_tier_counts.get(ksf, {}).get(t, 0) > 0)
@@ -1149,7 +1382,9 @@ class CardBalanceStudioApp:
                 tr_skills_snap[sk_key] = (sk_ok, str(sv), str(s_std))
 
             tr_ab_v = tribe_ab_counts[t_key]
-            tr_ab_ok = (tr_ab_v == std_tribe_ab)
+            tr_ab_dirty = tr_ab_v - tribe_ab_clean_counts[t_key]
+            tr_ab_ok = (tr_ab_v == std_tribe_ab) and (tr_ab_dirty == 0)
+            tr_ab_sub = "\u200f0 مخالف" if tr_ab_dirty == 0 else f"\u200f{tr_ab_dirty} مخالف!"
 
             tr_evo_tiers_snap: dict[int, tuple] = {}
             tr_evo_tiers_ok = True
@@ -1163,8 +1398,8 @@ class CardBalanceStudioApp:
 
             self.tribe_snapshots[t_key] = {
                 "mon": (tm_ok, str(tm), str(std_tribe_mon)),
-                "evo": (tev_ok, str(tev), str(std_tribe_evo), f"ناقص {std_tribe_evo - tev}" if tev < std_tribe_evo else f"تاير {tev_t_str}"),
-                "ab": (tr_ab_ok, str(tr_ab_v), str(std_tribe_ab)),
+                "evo": (tev_ok, str(tev), str(std_tribe_evo), f"\u200f{std_tribe_evo - tev} ناقص" if tev < std_tribe_evo else f"تاير {tev_t_str}"),
+                "ab": (tr_ab_ok, str(tr_ab_v), str(std_tribe_ab), tr_ab_sub),
                 "evo_tiers": tr_evo_tiers_snap,
                 "subs": subs_snap,
                 "sub_stats": sub_stats_map,
@@ -1175,6 +1410,111 @@ class CardBalanceStudioApp:
             self.tribe_ok_map[t_key] = tm_ok and tev_ok and tr_ab_ok and tr_evo_tiers_ok and subs_ok and tr_tiers_ok and tr_roles_ok and tr_skills_ok
 
         self._render_active_tribe()
+
+        # --- Spells (300) ---
+        spells = [c for c in cards if c.get("type") == "spell"]
+        sp_tier = Counter(int(c.get("tier", 0) or 0) for c in spells)
+        sp_ps_tier: dict[str, Counter] = {pk: Counter() for pk, _ in PLAYSTYLES_ORDER}
+        sp_ps_tot = Counter()
+        for sp in spells:
+            pk = sp.get("playstyle_name", "")
+            if pk in sp_ps_tier:
+                sp_ps_tot[pk] += 1
+                sp_ps_tier[pk][int(sp.get("tier", 0) or 0)] += 1
+
+        std_sp_tier_g = {1: 80, 2: 70, 3: 50, 4: 40, 5: 30, 6: 20, 7: 10}
+        std_sp_tier_ps = {1: 8, 2: 7, 3: 5, 4: 4, 5: 3, 6: 2, 7: 1}
+
+        sp_g_ok = (len(spells) == 300)
+        for t in range(1, 8):
+            tv = sp_tier[t]
+            tok = (tv == std_sp_tier_g[t])
+            if not tok:
+                sp_g_ok = False
+            _apply_box_state(self.spells_canvas, self.spells_boxes[f"g_t_{t}"], tok, str(tv), str(std_sp_tier_g[t]))
+
+        self.spell_ps_snapshots.clear()
+        for pk, _ in PLAYSTYLES_ORDER:
+            ptot = sp_ps_tot[pk]
+            ptot_ok = (ptot == 30)
+            t_snap = {}
+            t_all_ok = True
+            for t in range(1, 8):
+                ptv = sp_ps_tier[pk][t]
+                ptok = (ptv == std_sp_tier_ps[t])
+                if not ptok:
+                    t_all_ok = False
+                t_snap[t] = (ptok, str(ptv), str(std_sp_tier_ps[t]))
+            self.spell_ps_snapshots[pk] = {
+                "total": (ptot_ok, str(ptot), "30"),
+                "tiers": t_snap,
+            }
+            self.spell_ps_ok_map[pk] = ptot_ok and t_all_ok
+
+        self._render_active_spell_ps()
+        self._style_spell_ps_buttons()
+        self.other_ok_map["spells"] = sp_g_ok and all(self.spell_ps_ok_map.values())
+
+        # --- Covenants (100) ---
+        covs = [c for c in cards if c.get("type") == "covenant"]
+        cv_mana = Counter(int(c.get("mana", 0) or 0) for c in covs)
+        cv_ps = Counter(c.get("playstyle_name", "") for c in covs)
+        cv_tot_ok = (len(covs) == 100)
+        _apply_box_state(self.covenants_canvas, self.covenants_boxes["total"], cv_tot_ok, str(len(covs)), "100")
+        for m in range(1, 4):
+            mv = cv_mana[m]
+            _apply_box_state(self.covenants_canvas, self.covenants_boxes[f"mana_{m}"], mv > 0, str(mv), str(mv))
+        cv_ps_ok = True
+        std_cv_ps = consensus([cv_ps[pk] for pk, _ in PLAYSTYLES_ORDER])
+        for pk, _ in PLAYSTYLES_ORDER:
+            pv = cv_ps[pk]
+            pok = (pv == std_cv_ps) and (std_cv_ps > 0)
+            if not pok:
+                cv_ps_ok = False
+            _apply_box_state(self.covenants_canvas, self.covenants_boxes[f"ps_{pk}"], pok, str(pv), str(std_cv_ps))
+        self.other_ok_map["covenants"] = cv_tot_ok and cv_ps_ok
+
+        # --- Leaders (60) ---
+        leaders = [c for c in cards if c.get("type") == "leader"]
+        ld_tr = Counter(c.get("tribe_name", "") for c in leaders)
+        ld_ps = Counter(c.get("playstyle_name", "") for c in leaders)
+        ld_tot_ok = (len(leaders) == 60)
+        _apply_box_state(self.leaders_canvas, self.leaders_boxes["total"], ld_tot_ok, str(len(leaders)), "60")
+        ld_tr_ok = True
+        std_ld_tr = consensus([ld_tr[tk_] for tk_, _ in TRIBES_ORDER])
+        for tk_, _ in TRIBES_ORDER:
+            tv = ld_tr[tk_]
+            tok = (tv == std_ld_tr) and (std_ld_tr > 0)
+            if not tok:
+                ld_tr_ok = False
+            _apply_box_state(self.leaders_canvas, self.leaders_boxes[f"tr_{tk_}"], tok, str(tv), str(std_ld_tr))
+        ld_ps_ok = True
+        std_ld_ps = consensus([ld_ps[pk] for pk, _ in PLAYSTYLES_ORDER])
+        for pk, _ in PLAYSTYLES_ORDER:
+            pv = ld_ps[pk]
+            pok = (pv == std_ld_ps) and (std_ld_ps > 0)
+            if not pok:
+                ld_ps_ok = False
+            _apply_box_state(self.leaders_canvas, self.leaders_boxes[f"ps_{pk}"], pok, str(pv), str(std_ld_ps))
+        self.other_ok_map["leaders"] = ld_tot_ok and ld_tr_ok and ld_ps_ok
+
+        # --- Environments (10) ---
+        envs = [c for c in cards if c.get("type") == "environment"]
+        ev_el = Counter(c.get("element_name", "") for c in envs)
+        ev_mana_bad = sum(1 for c in envs if int(c.get("mana", 0) or 0) != 0)
+        ev_tot_ok = (len(envs) == 10) and (ev_mana_bad == 0)
+        _apply_box_state(
+            self.envs_canvas, self.envs_boxes["total"], ev_tot_ok,
+            str(len(envs)), "10", "\u200f0 مخالف" if ev_mana_bad == 0 else f"\u200f{ev_mana_bad} مخالف",
+        )
+        ev_el_ok = True
+        for el in ELEMENTS_ORDER:
+            evv = ev_el[el]
+            eok = (evv == 1)
+            if not eok:
+                ev_el_ok = False
+            _apply_box_state(self.envs_canvas, self.envs_boxes[f"el_{el}"], eok, str(evv), "1", "\u200f0 مانا")
+        self.other_ok_map["environments"] = ev_tot_ok and ev_el_ok
 
         self._style_elem_tab_buttons()
         self._style_tribe_tab_buttons()

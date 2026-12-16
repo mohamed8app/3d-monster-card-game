@@ -6415,6 +6415,7 @@ namespace MonsterCardGame.Core
                         attackerMonster.currentDef = Mathf.Min(maxDefCap, attackerMonster.currentDef + darkHeal);
                     }
                 }
+                int attackerPreReflectDef = attackerMonster.currentDef;
                 // 2. Earth Arena (+3/+6/+10) & Ice Arena (+2/+4/+6): Flat combat Reflect for matching-element defenders ONLY (skipped under both_no_reflect!)
                 if (!V2CardMechanicsEngine.HasWorldCovenantFlag(c => c.both_no_reflect))
                 {
@@ -6473,6 +6474,33 @@ namespace MonsterCardGame.Core
                 // Defensive Counter-Passives & Spell Reflect Buffs (skipped under both_no_reflect / both_no_counter!)
                 if (!attackerMonster.IsSpy && !V2CardMechanicsEngine.HasWorldCovenantFlag(c => c.both_no_reflect) && !V2CardMechanicsEngine.HasWorldCovenantFlag(c => c.both_no_counter))
                 {
+                // V2 Monster Intrinsic Reflect Passives ("reflect" & "taunt_reflect_pct") — works even while Frozen, suppressed only by Silence!
+                if (enemyMonster.silencedTurns <= 0)
+                {
+                    var dOps = V2CardMechanicsEngine.GetMonsterOps(enemyMonster);
+                    if (dOps != null && dOps.passives != null)
+                    {
+                        foreach (var pa in dOps.passives)
+                        {
+                            if (pa == null) continue;
+                            if (pa.kind == "reflect" && pa.v1 > 0)
+                            {
+                                attackerMonster.TakeDamage(pa.v1);
+                                if (attackerMonster.IsAlive && !attackerMonster.statusImmune && !string.IsNullOrEmpty(pa.dot_k))
+                                {
+                                    if (pa.dot_k == "burn") { attackerMonster.burnDmg = 6; attackerMonster.burnTurns = Mathf.Max(attackerMonster.burnTurns, 2); }
+                                    else if (pa.dot_k == "poison" && attackerMonster.HasPassiveSubstr("Immunity to Poison") == null) attackerMonster.poisonDmg = 3;
+                                    else if (pa.dot_k == "bleed" && !attackerMonster.IsBarrier) { attackerMonster.bleedDmg = 5; attackerMonster.bleedTurns = Mathf.Max(attackerMonster.bleedTurns, 3); }
+                                }
+                            }
+                            else if (pa.kind == "taunt_reflect_pct" && atkPower > 0)
+                            {
+                                int pct = pa.pct > 0 ? pa.pct : 20;
+                                attackerMonster.TakeDamage(Mathf.Max(1, V2CardMechanicsEngine.StrictRoundPct(atkPower, pct)));
+                            }
+                        }
+                    }
+                }
                 if (enemyMonster.bonusReflectFlat > 0)
                     attackerMonster.TakeDamage(enemyMonster.bonusReflectFlat);
                 if (enemyMonster.bonusReflectPct > 0 && atkPower > 0)
@@ -6533,6 +6561,19 @@ namespace MonsterCardGame.Core
                 {
                     BattleUIManager.Instance.TriggerHitShake(defenderSlotView.transform, Color.red);
                     BattleUIManager.Instance.SpawnDamageNumber(defenderSlotView.transform.position, atkPower, false);
+                }
+
+                int totalReflectedDmg = attackerPreReflectDef - attackerMonster.currentDef;
+                if (totalReflectedDmg > 0 && BattleUIManager.Instance != null)
+                {
+                    bool attackerIsHuman = GameManager.Instance != null && attacker == GameManager.Instance.humanPlayer;
+                    var attackerSlotView = BattleUIManager.Instance.GetSlotView(slotIdx, attackerIsHuman);
+                    if (attackerSlotView != null)
+                    {
+                        BattleUIManager.Instance.TriggerHitShake(attackerSlotView.transform, new Color(1.0f, 0.56f, 0.16f));
+                        BattleUIManager.Instance.SpawnDamageNumber(attackerSlotView.transform.position, totalReflectedDmg, false);
+                    }
+                    BattleUIManager.Instance.LogCombatMessage($"✴️ [{enemyMonster.DisplayName}] reflected {totalReflectedDmg} damage back to [{attackerMonster.DisplayName}]!");
                 }
 
                 if (!enemyMonster.IsAlive)

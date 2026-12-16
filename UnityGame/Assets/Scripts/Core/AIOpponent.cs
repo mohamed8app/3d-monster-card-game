@@ -341,7 +341,7 @@ namespace MonsterCardGame.Core
                                     }
                                 }
                             }
-                            if (ui != null) yield return ui.AnimateEnemyCardPlayRoutine(card, ui.GetCenterArenaWorldPos(), 0.45f, 0.16f, 1.10f);
+                            if (ui != null) yield return ui.AnimateEnemyCardPlayRoutine(card, ui.GetCenterArenaWorldPos(), 0.45f, 0.80f, 1.12f);
                             if (gm.CastSpell(aiPlayer, humanPlayer, card, priSlot, secSlot, priIsAlly))
                             {
                                 executed = true;
@@ -580,7 +580,7 @@ namespace MonsterCardGame.Core
                             {
                                 PickTargetsForSpell(card, out priSlot, out secSlot, out priIsAlly);
                             }
-                            if (ui != null) yield return ui.AnimateEnemyCardPlayRoutine(card, ui.GetCenterArenaWorldPos(), 0.45f, 0.16f, 1.10f);
+                            if (ui != null) yield return ui.AnimateEnemyCardPlayRoutine(card, ui.GetCenterArenaWorldPos(), 0.45f, 0.80f, 1.12f);
                             if (gm.CastSpell(aiPlayer, humanPlayer, card, priSlot, secSlot, priIsAlly))
                             {
                                 executed = true;
@@ -1232,7 +1232,7 @@ namespace MonsterCardGame.Core
                 var ui = MonsterCardGame.UI.BattleUIManager.Instance;
                 if (ui != null)
                 {
-                    yield return ui.AnimateEnemyCardPlayRoutine(spell, ui.GetCenterArenaWorldPos(), 0.48f, 0.18f, 1.12f);
+                    yield return ui.AnimateEnemyCardPlayRoutine(spell, ui.GetCenterArenaWorldPos(), 0.48f, 0.80f, 1.12f);
                 }
 
                 if (GameManager.Instance.CastSpell(aiPlayer, humanPlayer, spell, priSlot, secSlot, priIsAlly))

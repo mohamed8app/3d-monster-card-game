@@ -102,6 +102,7 @@ namespace MonsterCardGame.UI
         public const string IconAudioMusic      = "ui_icon_audio_music";
         public const string IconLanguage        = "ui_icon_language";
         public const string ModalWindow         = "ui_modal_window";
+        public const string ResultModalFrame    = "ui_result_modal_frame";
         public const string TabActive           = "ui_tab_active";
         public const string TabInactive         = "ui_tab_inactive";
         public const string HeaderRibbon        = "ui_header_ribbon";

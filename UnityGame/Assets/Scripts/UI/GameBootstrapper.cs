@@ -2490,25 +2490,15 @@ namespace MonsterCardGame.UI
             overlayCg.interactable = false;
             overlayCg.blocksRaycasts = false;
 
-            // Clean sculpted Black Marble & Moon-Silver Modal Window (0% procedural outlines, 0% stat boxes!)
-            var modalBox = CreatePanel(overlay.transform, "ModalBox", Color.white,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1020f, 600f));
-            var modalImg = modalBox.GetComponent<Image>();
-            if (MarbleUITheme.ApplySprite(modalImg, MarbleUITheme.ModalWindow, false))
-            {
-                modalImg.type = Image.Type.Simple;
-                modalImg.preserveAspect = false;
-            }
-            else
-            {
-                modalImg.color = new Color(0.03f, 0.04f, 0.06f, 0.98f);
-            }
+            // Dedicated Victory/Defeat Modal Container (exact native 1.4056 aspect of ui_result_modal_frame.png -> 984x700)
+            var modalBox = CreatePanel(overlay.transform, "ModalBox", Color.clear,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(984f, 700f));
+            modalBox.GetComponent<Image>().raycastTarget = false;
 
-            // TOP ZONE: Clean Dark-Fantasy Victory / Defeat Painting + Heraldic Crest
-            // Strictly bounded inside inner marble safe-zone (840x256 at y=+80 -> top=+208) so it NEVER touches
-            // the 45-degree chamfered corners OR the top-center golden crest ornament on both Victory & Defeat!
-            var heroContainer = CreatePanel(modalBox.transform, "HeroArtContainer", Color.clear,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 80f), new Vector2(840f, 256f));
+            // LAYER 1 (BEHIND FRAME): Victory / Defeat Painting tucked slightly behind the hollow chamfered silver window
+            // Hollow window measured: X=[0.0701..0.9293], Y=[0.5004..0.9022] -> tuck ~1.2% behind bevel so all 4 chamfered corners mask 100% flush!
+            var heroContainer = CreateAnchoredBox(modalBox.transform, "HeroArtContainer", Color.clear,
+                new Vector2(0.058f, 0.488f), new Vector2(0.942f, 0.916f), false);
             heroContainer.AddComponent<RectMask2D>();
             heroContainer.GetComponent<Image>().raycastTarget = false;
 
@@ -2529,40 +2519,15 @@ namespace MonsterCardGame.UI
             if (defaultVictoryTex != null) artRaw.texture = defaultVictoryTex;
             ui.gameOverHeroArtImage = artRaw;
 
-            // Soft top & bottom blends so the painting melts cleanly into the black marble tablet
-            var topFadeGo = new GameObject("HeroTopFade", typeof(RectTransform), typeof(Image));
-            topFadeGo.transform.SetParent(heroContainer.transform, false);
-            var topFadeRt = topFadeGo.GetComponent<RectTransform>();
-            topFadeRt.anchorMin = new Vector2(0f, 0.78f);
-            topFadeRt.anchorMax = Vector2.one;
-            topFadeRt.offsetMin = Vector2.zero;
-            topFadeRt.offsetMax = Vector2.zero;
-            var topFadeImg = topFadeGo.GetComponent<Image>();
-            topFadeImg.sprite = GetSoftVerticalGradientSprite(darkAtBottom: false);
-            topFadeImg.color = new Color(0.03f, 0.035f, 0.045f, 0.90f);
-            topFadeImg.raycastTarget = false;
-
-            var botFadeGo = new GameObject("HeroBottomFade", typeof(RectTransform), typeof(Image));
-            botFadeGo.transform.SetParent(heroContainer.transform, false);
-            var botFadeRt = botFadeGo.GetComponent<RectTransform>();
-            botFadeRt.anchorMin = Vector2.zero;
-            botFadeRt.anchorMax = new Vector2(1f, 0.44f);
-            botFadeRt.offsetMin = Vector2.zero;
-            botFadeRt.offsetMax = Vector2.zero;
-            var botFadeImg = botFadeGo.GetComponent<Image>();
-            botFadeImg.sprite = GetSoftVerticalGradientSprite(darkAtBottom: true);
-            botFadeImg.color = new Color(0.03f, 0.035f, 0.045f, 0.98f);
-            botFadeImg.raycastTarget = false;
-
-            // Heraldic Black Marble & Moon-Silver Victory/Defeat Crest centered on the hero showcase
+            // Heraldic Black Marble & Moon-Silver Victory/Defeat Crest centered cleanly inside the hollow picture window
             var crestBadgeObj = new GameObject("GameOverCrestBadge", typeof(RectTransform), typeof(Image));
             crestBadgeObj.transform.SetParent(heroContainer.transform, false);
             var cbrt = crestBadgeObj.GetComponent<RectTransform>();
             cbrt.anchorMin = new Vector2(0.5f, 0.5f);
             cbrt.anchorMax = new Vector2(0.5f, 0.5f);
             cbrt.pivot = new Vector2(0.5f, 0.5f);
-            cbrt.sizeDelta = new Vector2(190f, 190f);
-            cbrt.anchoredPosition = new Vector2(0f, 4f);
+            cbrt.sizeDelta = new Vector2(204f, 204f);
+            cbrt.anchoredPosition = Vector2.zero;
             var cbImg = crestBadgeObj.GetComponent<Image>();
             cbImg.raycastTarget = false;
             if (!MarbleUITheme.ApplySprite(cbImg, MarbleUITheme.VictoryCrest, true))
@@ -2570,9 +2535,29 @@ namespace MonsterCardGame.UI
                 crestBadgeObj.SetActive(false);
             }
 
-            // CENTER TITLE & SUBTITLE (Zero procedural ribbons, zero outlines, zero stat tiles!)
-            ui.gameOverTitleText = CreateText(modalBox.transform, "TitleText", "VICTORY", 48,
-                new Color(0.99f, 0.89f, 0.60f), TextAnchor.MiddleCenter, new Vector2(0f, -94f), new Vector2(760f, 64f));
+            // LAYER 2 (ON TOP OF ART): Standalone Sculpted Hollow-Window Marble Frame (46 — ui_result_modal_frame.png)
+            var frameObj = CreateAnchoredBox(modalBox.transform, "ResultFrameOverlay", Color.white,
+                Vector2.zero, Vector2.one, false);
+            var frameImg = frameObj.GetComponent<Image>();
+            frameImg.raycastTarget = true;
+            if (MarbleUITheme.ApplySprite(frameImg, MarbleUITheme.ResultModalFrame, false))
+            {
+                frameImg.type = Image.Type.Simple;
+                frameImg.preserveAspect = false;
+            }
+            else if (MarbleUITheme.ApplySprite(frameImg, MarbleUITheme.ModalWindow, false))
+            {
+                frameImg.type = Image.Type.Simple;
+                frameImg.preserveAspect = false;
+            }
+            else
+            {
+                frameImg.color = new Color(0.03f, 0.04f, 0.06f, 0.98f);
+            }
+
+            // LAYER 3 (LOWER BLACK-MARBLE CHAMBER): Clean Title, Subtitle & Marble Action Buttons
+            ui.gameOverTitleText = CreateText(modalBox.transform, "TitleText", "VICTORY", 52,
+                new Color(0.99f, 0.89f, 0.60f), TextAnchor.MiddleCenter, new Vector2(0f, -74f), new Vector2(760f, 68f));
             ui.gameOverTitleText.font = GetFantasyFont();
             ui.gameOverTitleText.fontStyle = FontStyle.Normal;
             ui.gameOverTitleText.raycastTarget = false;
@@ -2582,7 +2567,7 @@ namespace MonsterCardGame.UI
 
             ui.gameOverSubtitleText = CreateText(modalBox.transform, "SubtitleText",
                 "You triumphed over the enemy warlord and claimed supreme dominion over the arena.", 17,
-                new Color(0.92f, 0.92f, 0.94f), TextAnchor.MiddleCenter, new Vector2(0f, -142f), new Vector2(840f, 36f));
+                new Color(0.92f, 0.92f, 0.94f), TextAnchor.MiddleCenter, new Vector2(0f, -132f), new Vector2(820f, 36f));
             ui.gameOverSubtitleText.resizeTextForBestFit = true;
             ui.gameOverSubtitleText.resizeTextMinSize = 13;
             ui.gameOverSubtitleText.resizeTextMaxSize = 18;
@@ -2602,11 +2587,11 @@ namespace MonsterCardGame.UI
 
             // BOTTOM ACTION BUTTONS (Pure Marble Plaque Buttons)
             ui.restartGameButton = CreateMenuPlaqueButton(modalBox.transform, "RestartBtn", "PLAY AGAIN",
-                new Vector2(-204f, -206f), new Vector2(360f, 54f), 20, true,
+                new Vector2(-196f, -216f), new Vector2(344f, 54f), 20, true,
                 () => ui.OnRestartClicked());
 
             ui.gameOverQuitButton = CreateMenuPlaqueButton(modalBox.transform, "MainMenuBtn", "MAIN MENU",
-                new Vector2(204f, -206f), new Vector2(340f, 50f), 18, false,
+                new Vector2(196f, -216f), new Vector2(330f, 50f), 18, false,
                 () => ui.OnReturnToMainMenuClicked(), playBackSfx: true);
 
             overlay.SetActive(false);

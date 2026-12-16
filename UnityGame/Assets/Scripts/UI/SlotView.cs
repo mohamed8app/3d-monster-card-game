@@ -423,11 +423,12 @@ namespace MonsterCardGame.UI
                 hiddenStanceCrestBg.sprite = shellSprite;
                 hiddenStanceCrestBg.preserveAspect = true;
                 hiddenStanceCrestBg.raycastTarget = false;
-                if (addMat != null) hiddenStanceCrestBg.material = addMat;
+                // Keep standard opaque alpha-blended material (NOT additive!) so the violet eye is 100% solid & vivid
 
-                // Soft additive outer bloom layer
+                // Soft outer bloom layer behind the solid eye
                 var bloomObj = new GameObject("HiddenStanceVeilEyeBloom");
                 bloomObj.transform.SetParent(hiddenStanceCrestObj.transform, false);
+                bloomObj.transform.SetAsFirstSibling();
                 var bloomRt = bloomObj.AddComponent<RectTransform>();
                 bloomRt.anchorMin = Vector2.zero;
                 bloomRt.anchorMax = Vector2.one;
@@ -437,10 +438,10 @@ namespace MonsterCardGame.UI
                 hiddenStanceEyeBloomImg.sprite = shellSprite;
                 hiddenStanceEyeBloomImg.preserveAspect = true;
                 hiddenStanceEyeBloomImg.raycastTarget = false;
-                hiddenStanceEyeBloomImg.color = new Color(0.74f, 0.22f, 1.0f, 0.78f);
+                hiddenStanceEyeBloomImg.color = new Color(0.72f, 0.20f, 1.0f, 0.55f);
                 if (addMat != null) hiddenStanceEyeBloomImg.material = addMat;
 
-                // Watchful animated pupil (glances left & right smoothly inside the almond eye cavity)
+                // Watchful animated pupil (solid opaque alpha-blended so it glides sharply over the dark-violet cavity)
                 var pupilObj = new GameObject("HiddenStanceEyePupil");
                 pupilObj.transform.SetParent(hiddenStanceCrestObj.transform, false);
                 hiddenStanceEyePupilRect = pupilObj.AddComponent<RectTransform>();
@@ -452,7 +453,6 @@ namespace MonsterCardGame.UI
                 hiddenStanceEyePupilImg.sprite = pupilSprite;
                 hiddenStanceEyePupilImg.preserveAspect = true;
                 hiddenStanceEyePupilImg.raycastTarget = false;
-                if (addMat != null) hiddenStanceEyePupilImg.material = addMat;
             }
             else if (fieldCardToken != null && hiddenStanceCrestObj.transform.parent != fieldCardToken.transform)
             {
@@ -471,12 +471,9 @@ namespace MonsterCardGame.UI
 
             if (hiddenStanceCrestBg != null)
             {
-                Color eyeCol = isPlayerSide
-                    ? (instance.hiddenStanceMode == 1 ? new Color(0.84f, 0.34f, 1.0f, 1.0f) : new Color(1.0f, 0.84f, 0.24f, 1.0f))
-                    : new Color(0.82f, 0.30f, 1.0f, 1.0f);
-                hiddenStanceCrestBg.color = eyeCol;
-                if (hiddenStanceEyeBloomImg != null) hiddenStanceEyeBloomImg.color = new Color(eyeCol.r * 0.92f, eyeCol.g * 0.72f, eyeCol.b, 0.80f);
-                if (hiddenStanceEyePupilImg != null) hiddenStanceEyePupilImg.color = Color.Lerp(eyeCol, Color.white, 0.14f);
+                hiddenStanceCrestBg.color = Color.white;
+                if (hiddenStanceEyeBloomImg != null) hiddenStanceEyeBloomImg.color = new Color(0.72f, 0.22f, 1.0f, 0.52f);
+                if (hiddenStanceEyePupilImg != null) hiddenStanceEyePupilImg.color = Color.white;
             }
 
             if (!displayedHiddenStanceEye)
@@ -1034,6 +1031,9 @@ namespace MonsterCardGame.UI
                     Color hotGlint = Color.Lerp(tierCol, Color.white, 0.65f);
                     Color c = Color.Lerp(tierCol, hotGlint, glint);
                     c.a = a;
+
+                    if (allAttackArcsRoot != null)
+                        allAttackArcsRoot.transform.localScale = new Vector3(1f, isPlayerSide ? 1f : -1f, 1f);
 
                     if (allAttackLeftArc != null)
                     {
@@ -2289,6 +2289,7 @@ namespace MonsterCardGame.UI
             rootRt.anchorMax = Vector2.one;
             rootRt.offsetMin = Vector2.zero;
             rootRt.offsetMax = Vector2.zero;
+            rootRt.localScale = new Vector3(1f, isPlayerSide ? 1f : -1f, 1f);
             allAttackCanvasGroup = allAttackArcsRoot.AddComponent<CanvasGroup>();
             allAttackCanvasGroup.blocksRaycasts = false;
             allAttackCanvasGroup.interactable = false;
@@ -3234,17 +3235,7 @@ namespace MonsterCardGame.UI
 
             // 2. Collect clear English Keyword Badges for the bottom strip under the card
             var traits = new System.Collections.Generic.List<(string label, Color bg, Color border, Color fg)>(8);
-            if (instance.hasHiddenStance && (instance.hiddenStanceMode == 1 || instance.hiddenStanceMode == 2))
-            {
-                string hsLabel = instance.GetHiddenStanceBadgeText(isPlayerSide);
-                Color hsBg = isPlayerSide
-                    ? (instance.hiddenStanceMode == 1 ? new Color(0.08f, 0.28f, 0.56f, 0.96f) : new Color(0.56f, 0.12f, 0.22f, 0.96f))
-                    : new Color(0.32f, 0.12f, 0.48f, 0.96f);
-                Color hsBorder = isPlayerSide
-                    ? (instance.hiddenStanceMode == 1 ? new Color(0.40f, 0.88f, 1.0f, 1f) : new Color(1.0f, 0.50f, 0.52f, 1f))
-                    : new Color(0.96f, 0.76f, 0.26f, 1f);
-                traits.Add((hsLabel, hsBg, hsBorder, Color.white));
-            }
+            // (Hidden Stance A/B is now fully visualized by the 1:1 Amethyst/Amber gems & Enemy Watchful Violet Eye — no text pill!)
 
             bool isTaunt = instance.covTauntApplied ||
                 (notSilenced && (instance.HasPassiveSubstr("Taunt") != null ||
@@ -3763,9 +3754,9 @@ namespace MonsterCardGame.UI
             // - Dual Skills (1 & 2): 40x40 at (-24, -66) & (+24, -66)
             // - Hidden Stance A / B (45-deg diamond crystals): larger 46x46 at (-25, -66) & (+25, -66) for vivid clarity!
             // - When Enemy has locked in a Hidden Stance, hide both A & B gems so the Watchful Violet Eye takes their place cleanly!
-            float dualGemSize = isHiddenStance ? 44f : 40f;
-            float dualGemOffsetX = isHiddenStance ? 20f : 24f;
-            float gemY = isHiddenStance ? -64f : -66f;
+            float dualGemSize = isHiddenStance ? 40f : 40f;
+            float dualGemOffsetX = isHiddenStance ? 22f : 24f;
+            float gemY = isHiddenStance ? -65f : -66f;
 
             if (abilitySigilObj != null)
             {
@@ -3895,7 +3886,7 @@ namespace MonsterCardGame.UI
                     flashImg.enabled = true;
                     flashImg.color = new Color(sigilAccentColor.r, sigilAccentColor.g, sigilAccentColor.b, 0.24f);
                 }
-                if (gemImg != null) gemImg.color = new Color(0.80f, 0.84f, 0.90f, 0.94f);
+                if (gemImg != null) gemImg.color = new Color(0.84f, 0.86f, 0.92f, 1.0f);
                 if (pipBgImg != null) pipBgImg.color = new Color(0.75f, 0.98f, 0.84f, 1.0f);
                 if (costTxt != null)
                 {
@@ -3931,8 +3922,8 @@ namespace MonsterCardGame.UI
                     flashImg.enabled = true;
                     flashImg.color = new Color(sigilAccentColor.r, sigilAccentColor.g, sigilAccentColor.b, 0.26f);
                 }
-                if (gemImg != null) gemImg.color = new Color(0.82f, 0.84f, 0.90f, 0.96f);
-                if (pipBgImg != null) pipBgImg.color = new Color(0.88f, 0.90f, 0.96f, 0.98f);
+                if (gemImg != null) gemImg.color = new Color(0.86f, 0.88f, 0.92f, 1.0f);
+                if (pipBgImg != null) pipBgImg.color = new Color(0.90f, 0.92f, 0.96f, 1.0f);
                 if (costTxt != null)
                 {
                     costTxt.text = glyph;

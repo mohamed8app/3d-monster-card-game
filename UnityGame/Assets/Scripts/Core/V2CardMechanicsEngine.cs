@@ -1767,8 +1767,11 @@ namespace MonsterCardGame.Core
                     if (rv > 0) player.HealLeader(rv, opponent);
                     break;
                 case "def_bonus":
+                    if (rv > 0) instance.ApplyPermBuff(0, rv);
+                    break;
                 case "def_reflect":
                     if (rv > 0) instance.ApplyPermBuff(0, rv);
+                    if (rider.v2 > 0) instance.bonusReflectFlat += rider.v2;
                     break;
                 case "ping_opp":
                     if (rv > 0 && opponent != null)
@@ -2788,7 +2791,7 @@ namespace MonsterCardGame.Core
             BattleUIManager.Instance?.LogCombatMessage($"📜 [{player.playerName}] activated Right-Wing Altar Covenant [{covCard.name}]: {covCard.description}", covCard);
             if (BattleUIManager.Instance != null && !BattleUIManager.HasCovenantVfxVideo(covCard.id))
             {
-                BattleUIManager.Instance.ShowBanner($"📜 ALTAR COVENANT: {covCard.name}", new Color(0.92f, 0.72f, 0.25f));
+                // Logged cleanly in Battle Chronicle without center banner clutter
             }
             BattleUIManager.Instance?.UpdateUI();
             return true;
@@ -6527,7 +6530,6 @@ namespace MonsterCardGame.Core
                         Color crimson = new Color(1.0f, 0.18f, 0.25f);
                         BattleUIManager.Instance?.LogCombatMessage(
                             $"🩸 [SECRET TRIGGERED — {sTag}] [{u.DisplayName}]: {revealText}", u.data);
-                        BattleUIManager.Instance?.ShowBanner($"🩸 {sTag} TRIGGERED: {u.DisplayName} — {revealText}", crimson);
                         MonsterCardGame.Audio.SoundManager.Instance?.PlayHiddenStanceTrigger(u.data);
                         int vfxSlot = u.currentSlot != null ? u.currentSlot.slotIndex : triggerSlotIdx;
                         if (vfxSlot >= 0)

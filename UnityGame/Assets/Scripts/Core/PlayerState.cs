@@ -892,7 +892,6 @@ namespace MonsterCardGame.Core
                             CombatSystem.Instance?.HandleMonsterDeath(this, oppS, si, savior, null);
                             MonsterCardGame.UI.BattleUIManager.Instance?.LogCombatMessage(
                                 $"🛡️✨ [SAVIOR SACRIFICE] [{savior.DisplayName}] sacrificed itself to save [{playerName}] at {currentHp} HP!", savior.data);
-                            MonsterCardGame.UI.BattleUIManager.Instance?.ShowBanner($"🛡️ SAVIOR SACRIFICE! +{saveHp} HP", new Color(1f, 0.88f, 0.32f));
                             return;
                         }
                     }

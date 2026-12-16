@@ -2811,6 +2811,9 @@ namespace MonsterCardGame.UI
         {
             if (card == null) yield break;
 
+            // Auto-display every card the opponent plays in the Left-Wing Card Inspector so the player always sees what hit them!
+            ShowCardDetails(card);
+
             Vector3 startPos = ConsumeTopEnemyHandCardPos();
             var visual = CreateFlyingCardVisual(card, true, out GameObject backCover);
             yield return BattleAnimations.AnimateBoardCardFlight(
@@ -5779,33 +5782,34 @@ namespace MonsterCardGame.UI
             }
         }
 
-        public void ShowBanner(string text, Color color)
+        public void ShowBanner(string text, Color color, float duration = 1.15f)
         {
-            if (!IsBattleScreenVisible) return;
+            if (!IsBattleScreenVisible || string.IsNullOrWhiteSpace(text)) return;
             if (IsCovenantVfxActive)
             {
-                deferredBannersWhileVfx.Enqueue(() => ShowBanner(text, color));
+                deferredBannersWhileVfx.Enqueue(() => ShowBanner(text, color, duration));
                 return;
             }
+
+            // Strip raw emoji prefixes for a crisp Marble & Moon-Silver ribbon; give rejection warnings extra reading time (1.45s)
+            bool isWarning = text.Contains("⚠️") || text.Contains("🚫");
+            string cleanText = text.Replace("⚠️", "").Replace("🚫", "").Replace("🟢", "").Replace("🔴", "").Trim();
+            float finalDur = isWarning ? Mathf.Max(duration, 1.45f) : duration;
+
             var canvas = GetComponentInParent<Canvas>();
             if (canvas != null)
             {
-                StartCoroutine(BattleAnimations.AnimateTurnBanner(canvas, text, color));
+                StartCoroutine(BattleAnimations.AnimateTurnBanner(canvas, cleanText, color, finalDur));
             }
         }
 
         public void ShowSpellBanner(CardData spellCard, string casterName)
         {
             if (!IsBattleScreenVisible) return;
-            if (IsCovenantVfxActive)
+            // Zero popup banner spam — auto-inspect enemy spells in Left-Wing Inspector + play battlefield mirage VFX!
+            if (spellCard != null && !string.Equals(casterName, "You", StringComparison.OrdinalIgnoreCase))
             {
-                deferredBannersWhileVfx.Enqueue(() => ShowSpellBanner(spellCard, casterName));
-                return;
-            }
-            var canvas = GetComponentInParent<Canvas>();
-            if (canvas != null)
-            {
-                StartCoroutine(BattleAnimations.AnimateSpellCast(canvas, spellCard, casterName));
+                ShowCardDetails(spellCard);
             }
             PlayBattlefieldSpellMirage(spellCard);
             if (BattlefieldAtmosphereEngine.Instance != null && spellCard != null)
@@ -5863,16 +5867,7 @@ namespace MonsterCardGame.UI
         public void ShowAbilityBanner(CardData monsterData, string abilityText)
         {
             if (!IsBattleScreenVisible) return;
-            if (IsCovenantVfxActive)
-            {
-                deferredBannersWhileVfx.Enqueue(() => ShowAbilityBanner(monsterData, abilityText));
-                return;
-            }
-            var canvas = GetComponentInParent<Canvas>();
-            if (canvas != null && monsterData != null)
-            {
-                StartCoroutine(BattleAnimations.AnimateAbilityCast(canvas, monsterData, abilityText));
-            }
+            // Zero popup banner spam — battlefield pulse + Chronicle log handle ability feedback cleanly!
             if (BattlefieldAtmosphereEngine.Instance != null && monsterData != null)
             {
                 Color c = MonsterArtLoader.GetElementColor(monsterData.element);
@@ -5883,16 +5878,7 @@ namespace MonsterCardGame.UI
         public void ShowEnvironmentBanner(EnvironmentCardData envData, string activatorName, string actionVerb = "activated")
         {
             if (!IsBattleScreenVisible) return;
-            if (IsCovenantVfxActive)
-            {
-                deferredBannersWhileVfx.Enqueue(() => ShowEnvironmentBanner(envData, activatorName, actionVerb));
-                return;
-            }
-            var canvas = GetComponentInParent<Canvas>();
-            if (canvas != null)
-            {
-                StartCoroutine(BattleAnimations.AnimateEnvironmentShift(canvas, envData, activatorName, actionVerb));
-            }
+            // Zero popup banner spam — live arena atmosphere + right-wing Environment socket handle visual feedback!
             if (BattlefieldAtmosphereEngine.Instance != null && envData != null)
             {
                 Color c = MonsterArtLoader.GetElementColor(envData.element);
@@ -6294,8 +6280,8 @@ namespace MonsterCardGame.UI
             Transform modalTr = gameOverPanel != null ? gameOverPanel.transform.Find("ModalBox") : null;
             if (modalTr != null) modalTr.localScale = Vector3.one * 0.96f;
 
-            // Let the battlefield calm down for 1.85 seconds before gracefully fading in Victory / Defeat
-            yield return new WaitForSecondsRealtime(1.85f);
+            // Let the battlefield calm down for 1.15 seconds before gracefully fading in Victory / Defeat
+            yield return new WaitForSecondsRealtime(1.15f);
 
             const float fadeDur = 0.70f;
             float t = 0f;
