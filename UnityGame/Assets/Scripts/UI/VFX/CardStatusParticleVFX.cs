@@ -27,7 +27,8 @@ namespace MonsterCardGame.UI.VFX
             Evasion = 7,
             AltarFire = 8,
             CardIncinerate = 9,
-            EnvFrameFire = 10
+            EnvFrameFire = 10,
+            DiamondEdgeFlare = 11
         }
 
         private struct Particle
@@ -65,6 +66,9 @@ namespace MonsterCardGame.UI.VFX
         [NonSerialized] public float incinerateEmitScale = 1f;
         [NonSerialized] public Color envFlameColor = new Color(1.0f, 0.28f, 0.08f, 1f);
         [NonSerialized] public float envFlameIntensity = 0f;
+        [NonSerialized] public Color diamondFlareColor = new Color(0.18f, 1.0f, 0.48f, 1f);
+        [NonSerialized] public float diamondFlareIntensity = 0f;
+        private float diamondProgress = 0f;
         private uint rngState = 2463534242u;
 
         public void TriggerAltarBurnSurge(float duration = 2.0f)
@@ -281,6 +285,20 @@ namespace MonsterCardGame.UI.VFX
                         secondaryEmitAccum += dt * 22f * intens; // Subtle compact elemental sparks hugging the frame
                         while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnEnvFrameFlame(); }
                         while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnEnvFrameSpark(); }
+                    }
+                    break;
+                }
+
+                case EffectKind.DiamondEdgeFlare:
+                {
+                    float intens = Mathf.Clamp01(diamondFlareIntensity);
+                    diamondProgress = (diamondProgress + dt * 0.34f) % 1f; // ~2.9s smooth loop around all 4 diamond edges
+                    if (intens > 0.01f)
+                    {
+                        primaryEmitAccum += dt * 78f * intens;   // Silky glowing edge-hugging comet tail
+                        secondaryEmitAccum += dt * 16f * intens; // Very subtle micro-sparks drifting off the flare head
+                        while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnDiamondFlareTrail(); }
+                        while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnDiamondMicroSpark(); }
                     }
                     break;
                 }
@@ -505,6 +523,28 @@ namespace MonsterCardGame.UI.VFX
                         p.y += (p.vy + ty * sway) * dt;
                         p.vx *= (1f - 1.6f * dt);
                         p.vy *= (1f - 1.6f * dt);
+                        break;
+                    }
+
+                    case EffectKind.DiamondEdgeFlare:
+                    {
+                        if (p.subKind == 0)
+                        {
+                            // Comet tail stays locked right along the diamond edge as it softly fades
+                            p.x += p.vx * dt;
+                            p.y += p.vy * dt;
+                            p.vx *= (1f - 3.2f * dt);
+                            p.vy *= (1f - 3.2f * dt);
+                        }
+                        else
+                        {
+                            // Delicate micro-sparks drift gently outward from the flare head
+                            float drift = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
+                            p.x += (p.vx + drift) * dt;
+                            p.y += p.vy * dt;
+                            p.vx *= (1f - 1.5f * dt);
+                            p.vy *= (1f - 1.5f * dt);
+                        }
                         break;
                     }
                 }
@@ -897,6 +937,88 @@ namespace MonsterCardGame.UI.VFX
                 endSize = 1.2f,
                 curlFreq = RandRange(7f, 12f),
                 curlAmp = RandRange(8f, 15f),
+                seed = RandRange(0f, 100f),
+                tileIndex = 3
+            };
+        }
+
+        // --- 12. DIAMOND EDGE FLARE (Glowing Green/Red Flare + Subtle Micro-Sparks tracing the 45° Commander Portrait) ---
+        private void SampleDiamondPerimeter(float u01, out float px, out float py, out float tx, out float ty)
+        {
+            Rect r = rectTransform.rect;
+            float hw = r.width > 16f ? r.width * 0.5f : 66f;
+            float hh = r.height > 16f ? r.height * 0.5f : 66f;
+            float seg = (u01 % 1f) * 4f;
+            int side = (int)seg;
+            float f = seg - side;
+
+            Vector2 a, b;
+            switch (side)
+            {
+                case 0: a = new Vector2(0f, hh);  b = new Vector2(hw, 0f);  break; // Top -> Right
+                case 1: a = new Vector2(hw, 0f);  b = new Vector2(0f, -hh); break; // Right -> Bottom
+                case 2: a = new Vector2(0f, -hh); b = new Vector2(-hw, 0f); break; // Bottom -> Left
+                default: a = new Vector2(-hw, 0f); b = new Vector2(0f, hh); break; // Left -> Top
+            }
+            px = Mathf.Lerp(a.x, b.x, f);
+            py = Mathf.Lerp(a.y, b.y, f);
+            Vector2 dir = (b - a).normalized;
+            tx = dir.x;
+            ty = dir.y;
+        }
+
+        private void SpawnDiamondFlareTrail()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            SampleDiamondPerimeter(diamondProgress, out float px, out float py, out float tx, out float ty);
+            float ang = Mathf.Atan2(ty, tx) - Mathf.PI * 0.5f;
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 0,
+                age = 0f,
+                lifetime = RandRange(0.26f, 0.42f),
+                x = px,
+                y = py,
+                vx = -tx * RandRange(2f, 7f),
+                vy = -ty * RandRange(2f, 7f),
+                startSize = RandRange(11f, 15f),
+                endSize = 2.5f,
+                angle = ang,
+                seed = RandRange(0f, 100f),
+                tileIndex = 3
+            };
+        }
+
+        private void SpawnDiamondMicroSpark()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            SampleDiamondPerimeter(diamondProgress, out float px, out float py, out float tx, out float ty);
+            // Outward normal of clockwise diamond edge
+            float nx = ty;
+            float ny = -tx;
+            float spd = RandRange(12f, 26f);
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 1,
+                age = 0f,
+                lifetime = RandRange(0.28f, 0.48f),
+                x = px + nx * RandRange(-1f, 2f),
+                y = py + ny * RandRange(-1f, 2f),
+                vx = nx * spd - tx * RandRange(6f, 16f),
+                vy = ny * spd - ty * RandRange(6f, 16f),
+                startSize = RandRange(2.4f, 4.0f),
+                endSize = 0.8f,
+                angle = RandRange(0f, Mathf.PI * 2f),
+                curlFreq = RandRange(8f, 14f),
+                curlAmp = RandRange(5f, 11f),
                 seed = RandRange(0f, 100f),
                 tileIndex = 3
             };
@@ -1297,6 +1419,23 @@ namespace MonsterCardGame.UI.VFX
                     return col;
                 }
 
+                case EffectKind.DiamondEdgeFlare:
+                {
+                    float intens = Mathf.Clamp01(diamondFlareIntensity);
+                    Color baseCol = diamondFlareColor;
+                    Color hotCore = Color.Lerp(baseCol, Color.white, 0.65f);
+                    if (subKind == 1)
+                    {
+                        float a = (1f - t) * (1f - t) * 0.90f * intens;
+                        Color sc = Color.Lerp(hotCore, baseCol, t);
+                        sc.a = a;
+                        return sc;
+                    }
+                    Color col = Color.Lerp(hotCore, baseCol, Mathf.Clamp01(t * 1.4f));
+                    col.a = Mathf.Pow(1f - t, 1.35f) * 0.78f * intens;
+                    return col;
+                }
+
                 default: // Evasion (pure crisp white airy wind streaks)
                 {
                     float a = Mathf.Sin(t * Mathf.PI) * 0.68f;
@@ -1327,6 +1466,17 @@ namespace MonsterCardGame.UI.VFX
                 Color coreCol = Color.Lerp(new Color(1.00f, 0.26f, 0.04f, 0.34f), new Color(1.00f, 0.62f, 0.14f, 0.68f), surge);
                 coreCol.a *= flicker;
                 AddQuad(vh, ref vertBase, 0f, surge * 5f, coreRadius, coreRadius, -simTime * (0.85f + surge * 1.4f), 0, coreCol);
+            }
+            else if (effectKind == EffectKind.DiamondEdgeFlare && diamondFlareIntensity > 0.01f)
+            {
+                // Crisp luminous comet head gliding right along the 45-degree diamond bevel!
+                SampleDiamondPerimeter(diamondProgress, out float hx, out float hy, out float htx, out float hty);
+                float hAng = Mathf.Atan2(hty, htx) - Mathf.PI * 0.5f;
+                float intens = Mathf.Clamp01(diamondFlareIntensity);
+                Color outerC = diamondFlareColor; outerC.a = 0.85f * intens;
+                Color coreC = Color.Lerp(diamondFlareColor, Color.white, 0.78f); coreC.a = 0.98f * intens;
+                AddQuad(vh, ref vertBase, hx, hy, 11f, 20f, hAng, 3, outerC);
+                AddQuad(vh, ref vertBase, hx, hy, 5.5f, 11f, hAng, 3, coreC);
             }
 
             for (int i = 0; i < MaxParticles; i++)

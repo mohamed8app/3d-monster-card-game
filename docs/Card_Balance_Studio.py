@@ -11,7 +11,6 @@ import subprocess
 import sys
 import tkinter as tk
 from collections import Counter
-from tkinter import ttk
 
 ROOT = r"d:\deck game"
 DOCS_DIR = os.path.join(ROOT, "Docs")
@@ -35,38 +34,28 @@ class CardBalanceStudioApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.root.title("Deck of Veils — فحص توازن محرك اللعبة")
-        self.root.geometry("920x420")
+        self.root.geometry("1120x340")
         self.root.configure(bg=BG_DARK)
 
         self._code_path = os.path.abspath(__file__)
         self._code_mtime = os.path.getmtime(self._code_path) if os.path.isfile(self._code_path) else 0.0
+
+        self.active_elem_idx: int = 0
+        self.tab_buttons: list[tk.Button] = []
+        self.elem_frames: dict[str, tk.Frame] = {}
+        self.elem_ok_map: dict[str, bool] = {e: True for e in ELEMENTS_ORDER}
         self.elem_boxes: dict[str, dict] = {}
         self.barrier_boxes: dict[str, dict] = {}
+        self.tier_boxes: dict[str, dict[int, dict]] = {}
+        self.role_boxes: dict[str, dict[str, dict]] = {}
 
-        self._setup_styles()
         self._build_ui()
         self.refresh_from_engine()
         self._restore_tab_from_args()
-
-    def _setup_styles(self) -> None:
-        style = ttk.Style()
-        style.theme_use("clam")
-        style.configure("TNotebook", background=BG_DARK, borderwidth=0, tabmargins=[4, 6, 4, 0])
-        style.configure(
-            "TNotebook.Tab",
-            background="#162036",
-            foreground="#94A3B8",
-            padding=(12, 7),
-            font=("Segoe UI", 9, "bold"),
-            borderwidth=0,
-        )
-        style.map(
-            "TNotebook.Tab",
-            background=[("selected", "#2563EB"), ("active", "#1E293B")],
-            foreground=[("selected", "#FFFFFF"), ("active", "#F8FAFC")],
-        )
+        self.select_tab(self.active_elem_idx)
 
     def _build_ui(self) -> None:
+        # Top Header
         hdr = tk.Frame(self.root, bg=BG_PANEL, height=52, highlightbackground=BORDER_SUBTLE, highlightthickness=1)
         hdr.pack(fill=tk.X, padx=10, pady=(10, 6))
         hdr.pack_propagate(False)
@@ -85,42 +74,134 @@ class CardBalanceStudioApp:
         )
         self.refresh_btn.pack(side=tk.RIGHT, padx=12)
 
-        self.nb = ttk.Notebook(self.root)
-        self.nb.pack(fill=tk.BOTH, expand=True, padx=10, pady=(0, 10))
+        # Custom Element Tab Bar (so each tab title turns Green + OK when balanced, Red + FAIL when unbalanced!)
+        tab_bar = tk.Frame(self.root, bg=BG_DARK)
+        tab_bar.pack(fill=tk.X, padx=12, pady=(2, 4))
+
+        for idx, elem in enumerate(ELEMENTS_ORDER):
+            btn = tk.Button(
+                tab_bar,
+                text=f"{elem} OK",
+                command=lambda i=idx: self.select_tab(i),
+                bg=OK_BG,
+                fg=OK_FG,
+                activebackground=BADGE_OK_BG,
+                activeforeground="#FFFFFF",
+                font=("Segoe UI", 9, "bold"),
+                relief=tk.FLAT,
+                bd=0,
+                padx=8,
+                pady=7,
+                cursor="hand2",
+            )
+            btn.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=2)
+            self.tab_buttons.append(btn)
+
+        # Content Container
+        self.content_area = tk.Frame(self.root, bg=BG_DARK)
+        self.content_area.pack(fill=tk.BOTH, expand=True, padx=12, pady=(4, 12))
 
         for elem in ELEMENTS_ORDER:
-            tab = tk.Frame(self.nb, bg=BG_DARK)
-            self.nb.add(tab, text=elem)
+            tab = tk.Frame(self.content_area, bg=BG_DARK)
 
-            boxes_row = tk.Frame(tab, bg=BG_DARK)
-            boxes_row.pack(anchor="ne", padx=20, pady=20)
+            # Row 1: All 9 boxes with unified fixed compact size (108x102), snug to their content
+            row_all = tk.Frame(tab, bg=BG_DARK)
+            row_all.pack(anchor="ne", pady=(8, 8))
 
-            def make_small_box(parent_row, title_txt):
-                box = tk.Frame(parent_row, bg=OK_BG, highlightbackground=OK_FG, highlightthickness=2, padx=18, pady=14)
-                box.pack(side=tk.RIGHT, padx=(12, 0))
+            def make_box(parent_row, title_txt: str, with_sub: bool = False) -> dict:
+                box = tk.Frame(
+                    parent_row,
+                    width=108,
+                    height=102,
+                    bg=OK_BG,
+                    highlightbackground=OK_FG,
+                    highlightthickness=1,
+                    padx=6,
+                    pady=6,
+                )
+                box.pack(side=tk.RIGHT, padx=4)
+                box.pack_propagate(False)
 
-                lbl_title = tk.Label(box, text=title_txt, bg=OK_BG, fg="#E2E8F0", font=("Segoe UI", 11, "bold"))
-                lbl_title.pack(anchor="e")
+                lbl_std = tk.Label(box, text="0", bg=OK_BG, fg=GOLD, font=("Segoe UI", 8, "bold"))
+                lbl_std.place(x=4, y=2)
 
-                row = tk.Frame(box, bg=OK_BG)
-                row.pack(fill=tk.X, pady=(8, 0))
+                lbl_title = tk.Label(box, text=title_txt, bg=OK_BG, fg="#E2E8F0", font=("Segoe UI", 9, "bold"))
+                lbl_title.pack(pady=(1, 2))
 
-                lbl_badge = tk.Label(row, text="OK", bg=BADGE_OK_BG, fg=OK_FG, font=("Segoe UI", 10, "bold"), padx=10, pady=3)
-                lbl_badge.pack(side=tk.LEFT, padx=(0, 14))
+                lbl_count = tk.Label(box, text="0", bg=OK_BG, fg=OK_FG, font=("Segoe UI", 13, "bold"))
+                lbl_count.pack()
 
-                lbl_count = tk.Label(row, text="0 / 0", bg=OK_BG, fg=OK_FG, font=("Segoe UI", 13, "bold"))
-                lbl_count.pack(side=tk.RIGHT)
-                return {"box": box, "row": row, "title": lbl_title, "badge": lbl_badge, "count": lbl_count}
+                lbl_sub = None
+                if with_sub:
+                    lbl_sub = tk.Label(box, text="منهم 0 درع", bg=OK_BG, fg="#CBD5E1", font=("Segoe UI", 8, "bold"))
+                    lbl_sub.pack()
 
-            self.elem_boxes[elem] = make_small_box(boxes_row, "عدد الوحوش")
-            self.barrier_boxes[elem] = make_small_box(boxes_row, "عدد الحواجز")
+                lbl_badge = tk.Label(
+                    box, text="OK", bg=BADGE_OK_BG, fg=OK_FG,
+                    font=("Segoe UI", 7, "bold"), padx=7, pady=1,
+                )
+                lbl_badge.pack(side=tk.BOTTOM, pady=(2, 1))
+                res = {"box": box, "std": lbl_std, "title": lbl_title, "count": lbl_count, "badge": lbl_badge}
+                if lbl_sub is not None:
+                    res["sub"] = lbl_sub
+                return res
+
+            self.elem_boxes[elem] = make_box(row_all, "عدد الوحوش")
+            self.barrier_boxes[elem] = make_box(row_all, "عدد الحواجز")
+            self.tier_boxes[elem] = {t: make_box(row_all, f"تاير {t}", with_sub=True) for t in range(1, 8)}
+
+            # Row 2: 5 Role boxes with the exact same unified size (108x102)
+            row_roles = tk.Frame(tab, bg=BG_DARK)
+            row_roles.pack(anchor="ne", pady=(0, 8))
+
+            role_defs = [
+                ("Attacker", "مهاجم"),
+                ("Defender", "مدافع"),
+                ("Assassin", "مغتال"),
+                ("Support", "دعم"),
+                ("Disruptor", "معطّل"),
+            ]
+            self.role_boxes[elem] = {r_key: make_box(row_roles, r_ar) for r_key, r_ar in role_defs}
+
+            self.elem_frames[elem] = tab
+
+    def select_tab(self, idx: int) -> None:
+        if idx < 0 or idx >= len(ELEMENTS_ORDER):
+            idx = 0
+        self.active_elem_idx = idx
+        for e, fr in self.elem_frames.items():
+            fr.pack_forget()
+        active_elem = ELEMENTS_ORDER[idx]
+        self.elem_frames[active_elem].pack(fill=tk.BOTH, expand=True)
+        self._style_tab_buttons()
+
+    def _style_tab_buttons(self) -> None:
+        for idx, elem in enumerate(ELEMENTS_ORDER):
+            ok = self.elem_ok_map[elem]
+            is_sel = (idx == self.active_elem_idx)
+            btn = self.tab_buttons[idx]
+            if ok:
+                bg = "#0E4A3D" if is_sel else OK_BG
+                fg = "#6EE7B7" if is_sel else OK_FG
+                lbl = f"{elem} OK"
+            else:
+                bg = "#611920" if is_sel else FAIL_BG
+                fg = "#FECACA" if is_sel else FAIL_FG
+                lbl = f"{elem} FAIL"
+            btn.config(
+                text=lbl,
+                bg=bg,
+                fg=fg,
+                highlightthickness=2 if is_sel else 1,
+                highlightbackground=GOLD if is_sel else (OK_FG if ok else FAIL_FG),
+            )
 
     def _restore_tab_from_args(self) -> None:
         if "--tab" in sys.argv:
             try:
                 idx = int(sys.argv[sys.argv.index("--tab") + 1])
-                if 0 <= idx < self.nb.index("end"):
-                    self.nb.select(idx)
+                if 0 <= idx < len(ELEMENTS_ORDER):
+                    self.active_elem_idx = idx
             except Exception:
                 pass
 
@@ -128,10 +209,9 @@ class CardBalanceStudioApp:
         try:
             if os.path.isfile(self._code_path) and os.path.getmtime(self._code_path) > self._code_mtime + 0.05:
                 py_compile.compile(self._code_path, doraise=True)
-                cur_tab = self.nb.index(self.nb.select())
                 launcher = os.path.join(DOCS_DIR, "Card_Balance_Studio.pyw")
                 target = launcher if os.path.isfile(launcher) else self._code_path
-                subprocess.Popen([sys.executable, target, "--tab", str(cur_tab)])
+                subprocess.Popen([sys.executable, target, "--tab", str(self.active_elem_idx)])
                 self.root.destroy()
                 return
         except Exception:
@@ -157,29 +237,76 @@ class CardBalanceStudioApp:
             for c in cards
             if c.get("type") == "monster" and c.get("is_barrier")
         )
-        mon_vals = {mon_counts[e] for e in ELEMENTS_ORDER}
-        bar_vals = {bar_counts[e] for e in ELEMENTS_ORDER}
-        all_mons_equal = (len(mon_vals) == 1) and (next(iter(mon_vals)) > 0)
-        all_bars_equal = (len(bar_vals) == 1) and (next(iter(bar_vals)) > 0)
+        mon_tier_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        bar_tier_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        role_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        for c in cards:
+            if c.get("type") == "monster" and int(c.get("id", 0)) <= 1470:
+                en = c.get("element_name", "")
+                if en in mon_tier_counts:
+                    t_num = int(c.get("tier", 0) or 0)
+                    if c.get("is_barrier"):
+                        bar_tier_counts[en][t_num] += 1
+                    else:
+                        mon_tier_counts[en][t_num] += 1
+                        rn = c.get("role_name", "")
+                        if rn:
+                            role_counts[en][rn] += 1
 
-        def apply_box_state(w: dict, ok: bool, val_text: str) -> None:
+        # Compute standard (consensus/mode) value across the 10 Elements for each metric
+        def consensus(vals: list[int]) -> int:
+            return Counter(vals).most_common(1)[0][0] if vals else 0
+
+        std_mon = consensus([mon_counts[e] for e in ELEMENTS_ORDER])
+        std_bar = consensus([bar_counts[e] for e in ELEMENTS_ORDER])
+        std_tier_m = {t: consensus([mon_tier_counts[e][t] for e in ELEMENTS_ORDER]) for t in range(1, 8)}
+        std_tier_b = {t: consensus([bar_tier_counts[e][t] for e in ELEMENTS_ORDER]) for t in range(1, 8)}
+
+        role_keys = ("Attacker", "Defender", "Assassin", "Support", "Disruptor")
+        std_role = {rk: consensus([role_counts[e][rk] for e in ELEMENTS_ORDER]) for rk in role_keys}
+
+        def apply_box_state(w: dict, ok: bool, val_text: str, std_text: str, sub_text: str | None = None) -> None:
             bg = OK_BG if ok else FAIL_BG
             fg = OK_FG if ok else FAIL_FG
             bdg_bg = BADGE_OK_BG if ok else BADGE_FAIL_BG
             w["box"].config(bg=bg, highlightbackground=fg)
-            w["row"].config(bg=bg)
+            w["std"].config(bg=bg, fg=GOLD if ok else FAIL_FG, text=std_text)
             w["title"].config(bg=bg)
             w["count"].config(bg=bg, fg=fg, text=val_text)
+            if "sub" in w and sub_text is not None:
+                w["sub"].config(bg=bg, text=sub_text)
             w["badge"].config(bg=bdg_bg, fg=fg, text="OK" if ok else "FAIL")
 
-        for idx, elem in enumerate(ELEMENTS_ORDER):
+        for elem in ELEMENTS_ORDER:
             mn = mon_counts[elem]
             bn = bar_counts[elem]
+            m_ok = (mn == std_mon) and (std_mon > 0)
+            b_ok = (bn == std_bar) and (std_bar > 0)
 
-            apply_box_state(self.elem_boxes[elem], all_mons_equal, str(mn))
-            apply_box_state(self.barrier_boxes[elem], all_bars_equal, str(bn))
+            apply_box_state(self.elem_boxes[elem], m_ok, str(mn), str(std_mon))
+            apply_box_state(self.barrier_boxes[elem], b_ok, str(bn), str(std_bar))
 
-            self.nb.tab(idx, text=f"{elem} {'✅' if (all_mons_equal and all_bars_equal) else '❌'}")
+            tiers_ok = True
+            for t in range(1, 8):
+                m_t = mon_tier_counts[elem][t]
+                b_t = bar_tier_counts[elem][t]
+                std_tot = std_tier_m[t] + std_tier_b[t]
+                t_ok = (m_t == std_tier_m[t]) and (b_t == std_tier_b[t]) and (std_tot > 0)
+                if not t_ok:
+                    tiers_ok = False
+                apply_box_state(self.tier_boxes[elem][t], t_ok, str(m_t + b_t), f"{std_tot}", f"منهم {b_t} درع")
+
+            roles_ok = True
+            for rk in role_keys:
+                rv = role_counts[elem][rk]
+                r_ok = (rv == std_role[rk]) and (std_role[rk] > 0)
+                if not r_ok:
+                    roles_ok = False
+                apply_box_state(self.role_boxes[elem][rk], r_ok, str(rv), str(std_role[rk]))
+
+            self.elem_ok_map[elem] = m_ok and b_ok and tiers_ok and roles_ok
+
+        self._style_tab_buttons()
 
 
 def main() -> None:

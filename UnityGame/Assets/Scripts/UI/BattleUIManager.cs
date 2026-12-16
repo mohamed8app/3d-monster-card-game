@@ -50,6 +50,7 @@ namespace MonsterCardGame.UI
         public CommanderHUDVFXController playerHudVfx;
         public CommanderHUDVFXController enemyHudVfx;
         public MonsterCardGame.UI.VFX.CardStatusParticleVFX sacrificeAltarFireVfx;
+        public MonsterCardGame.UI.VFX.CardStatusParticleVFX enemySacrificeAltarFireVfx;
         public Button playCardButton;
         public Button quitButton;
 
@@ -182,6 +183,7 @@ namespace MonsterCardGame.UI
         public RectTransform playerPowerAnchor;
         public RectTransform enemyPowerAnchor;
         public RectTransform playerGraveyardAnchor;
+        public RectTransform enemyGraveyardAnchor;
         public Image sacrificeDropGlow;
         public Outline sacrificeDropOutline;
         public Text sacrificeStatusText;
@@ -2287,6 +2289,8 @@ namespace MonsterCardGame.UI
             }
 
             MonsterCardGame.Audio.SoundManager.Instance?.PlayCardSacrifice();
+            if (isPlayerSide) sacrificeAltarFireVfx?.TriggerAltarBurnSurge(1.5f);
+            else enemySacrificeAltarFireVfx?.TriggerAltarBurnSurge(1.5f);
 
             if (burnVisual != null)
             {
@@ -2444,20 +2448,48 @@ namespace MonsterCardGame.UI
             if (layout != null)
             {
                 bool isPlayer = (handContainer == playerHandContainer);
-                layout.padding = new RectOffset(isPlayer ? 4 : 8, isPlayer ? 4 : 8, 0, 0);
+                int n = Mathf.Max(1, handContainer.childCount);
+                layout.padding = new RectOffset(0, 0, 0, 0);
+
+                var parentRt = handContainer.parent as RectTransform;
+                float outerTrayW = (parentRt != null && parentRt.rect.width > 120f) ? parentRt.rect.width : 995f;
+                // Reserve ~46px total for left & right chamfered moon-silver bevel rims so cards NEVER touch or overhang the frame!
+                float innerTrayW = Mathf.Max(400f, outerTrayW - 46f);
+
                 if (isPlayer)
                 {
-                    int n = Mathf.Max(1, handContainer.childCount);
-                    float scale = Mathf.Max(0.5f, handContainer.localScale.x);
-                    var parentRt = handContainer.parent as RectTransform;
-                    float trayW = (parentRt != null && parentRt.rect.width > 120f) ? parentRt.rect.width : 837f;
-                    float availLocalW = (trayW / scale) - 8f;
-                    float fitSpacing = n > 1 ? (availLocalW - n * 138f) / (n - 1) : 8f;
-                    layout.spacing = Mathf.Clamp(fitSpacing, -24f, 8f);
+                    if (n >= 7)
+                    {
+                        // 7+ cards: 0px spacing + exact auto-fit scale so all 7 cards stay 100% inside the marble tray!
+                        layout.spacing = 0f;
+                        float fitScale = Mathf.Min(0.95f, innerTrayW / (n * 138f));
+                        handContainer.localScale = Vector3.one * fitScale;
+                    }
+                    else
+                    {
+                        handContainer.localScale = Vector3.one * 0.95f;
+                        float availLocalW = innerTrayW / 0.95f;
+                        float fitSpacing = n > 1 ? (availLocalW - n * 138f) / (n - 1) : 8f;
+                        layout.spacing = Mathf.Clamp(fitSpacing, 0f, 8f);
+                    }
+                    var hcRt = handContainer as RectTransform;
+                    if (hcRt != null) hcRt.anchoredPosition = Vector2.zero;
                 }
                 else
                 {
-                    layout.spacing = 14f;
+                    if (n >= 7)
+                    {
+                        layout.spacing = 0f;
+                        float fitScale = Mathf.Min(0.95f, innerTrayW / (n * 138f));
+                        handContainer.localScale = Vector3.one * fitScale;
+                    }
+                    else
+                    {
+                        handContainer.localScale = Vector3.one * 0.95f;
+                        float availLocalW = innerTrayW / 0.95f;
+                        float fitSpacing = n > 1 ? (availLocalW - n * 138f) / (n - 1) : 8f;
+                        layout.spacing = Mathf.Clamp(fitSpacing, 0f, 8f);
+                    }
                 }
                 layout.childAlignment = TextAnchor.MiddleCenter;
                 layout.childControlWidth = false;
@@ -2532,12 +2564,18 @@ namespace MonsterCardGame.UI
 
             if (pendingPlayerDrawnCards.Count > 0)
             {
+                bool isOpeningBatch = pendingPlayerDrawnCards.Count >= 3;
+                float initialDelay = isOpeningBatch ? 0.32f : 0f;
+                float stagger = isOpeningBatch ? 0.24f : 0.14f;
+                float flightDur = isOpeningBatch ? 0.72f : 0.56f;
+
                 var claimedIndices = new HashSet<int>();
                 for (int d = 0; d < pendingPlayerDrawnCards.Count; d++)
                 {
                     var drawnCard = pendingPlayerDrawnCards[d];
                     GameObject targetSeat = null;
-                    for (int k = createdCards.Count - 1; k >= 0; k--)
+                    // Claim seats cleanly left-to-right so opening hands deal in neat visual order!
+                    for (int k = 0; k < createdCards.Count; k++)
                     {
                         if (!claimedIndices.Contains(k) && createdCards[k] == drawnCard)
                         {
@@ -2548,14 +2586,16 @@ namespace MonsterCardGame.UI
                     }
 
                     Vector3 fallbackPos = targetSeat != null ? targetSeat.transform.position : playerHandContainer.position;
-                    StartCoroutine(AnimatePlayerDrawCardRoutine(drawnCard, targetSeat, fallbackPos, d * 0.08f));
+                    StartCoroutine(AnimatePlayerDrawCardRoutine(drawnCard, targetSeat, fallbackPos, initialDelay + d * stagger, flightDur));
                 }
                 pendingPlayerDrawnCards.Clear();
             }
         }
 
-        private System.Collections.IEnumerator AnimatePlayerDrawCardRoutine(CardData card, GameObject targetSeat, Vector3 fallbackPos, float delay)
+        private System.Collections.IEnumerator AnimatePlayerDrawCardRoutine(CardData card, GameObject targetSeat, Vector3 fallbackPos, float delay, float duration = 0.48f)
         {
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+
             var flyingVisual = CreateFlyingCardVisual(card, false, out _);
             Vector3 startPos = GetDeckOriginWorldPos(true);
             deckVaultController?.TriggerDrawBurst(false);
@@ -2565,8 +2605,8 @@ namespace MonsterCardGame.UI
                 startPos,
                 targetSeat != null ? targetSeat.transform : null,
                 fallbackPos,
-                0.48f,
-                delay,
+                duration,
+                0f,
                 -11f,
                 () =>
                 {
@@ -2651,6 +2691,7 @@ namespace MonsterCardGame.UI
                 cg.alpha = 0f;
             }
 
+            ConfigureHandLayout(enemyHandContainer);
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(enemyHandContainer as RectTransform);
 
@@ -2658,18 +2699,25 @@ namespace MonsterCardGame.UI
             {
                 int toAnimate = Mathf.Min(pendingEnemyDrawnCount, handCount);
                 pendingEnemyDrawnCount = 0;
+                bool isOpeningBatch = toAnimate >= 3;
+                float initialDelay = isOpeningBatch ? 0.32f : 0f;
+                float stagger = isOpeningBatch ? 0.24f : 0.14f;
+                float flightDur = isOpeningBatch ? 0.72f : 0.54f;
+
                 int startIdx = handCount - toAnimate;
                 for (int k = 0; k < toAnimate; k++)
                 {
                     var seat = createdBacks[startIdx + k];
                     Vector3 fallbackPos = seat.transform.position;
-                    StartCoroutine(AnimateEnemyDrawCardRoutine(seat, fallbackPos, k * 0.08f));
+                    StartCoroutine(AnimateEnemyDrawCardRoutine(seat, fallbackPos, initialDelay + k * stagger, flightDur));
                 }
             }
         }
 
-        private System.Collections.IEnumerator AnimateEnemyDrawCardRoutine(GameObject targetSeat, Vector3 fallbackPos, float delay)
+        private System.Collections.IEnumerator AnimateEnemyDrawCardRoutine(GameObject targetSeat, Vector3 fallbackPos, float delay, float duration = 0.44f)
         {
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+
             Transform layer = (cardFlightLayer != null) ? cardFlightLayer : transform;
             var flyingVisual = CreateFaceDownCardUI(layer, -1);
             var rect = flyingVisual.GetComponent<RectTransform>();
@@ -2694,8 +2742,8 @@ namespace MonsterCardGame.UI
                 startPos,
                 targetSeat != null ? targetSeat.transform : null,
                 fallbackPos,
-                0.42f,
-                delay,
+                duration,
+                0f,
                 8f,
                 () =>
                 {
@@ -2720,7 +2768,9 @@ namespace MonsterCardGame.UI
         public System.Collections.IEnumerator AnimateEnemyCardSacrificeRoutine()
         {
             Vector3 startPos = ConsumeTopEnemyHandCardPos();
-            Vector3 targetPos = (enemyPowerAnchor != null) ? enemyPowerAnchor.position : GetDeckOriginWorldPos(false);
+            Vector3 targetPos = (enemyGraveyardAnchor != null)
+                ? enemyGraveyardAnchor.position
+                : (enemyPowerAnchor != null ? enemyPowerAnchor.position : GetDeckOriginWorldPos(false));
             Transform layer = (cardFlightLayer != null) ? cardFlightLayer : transform;
 
             var visual = CreateFaceDownCardUI(layer, -1);
@@ -2738,10 +2788,19 @@ namespace MonsterCardGame.UI
             }
             activeFlightVisuals.Add(visual);
 
-            Vector3 burnSpot = startPos + new Vector3(0f, -38f, 0f);
-            StartCoroutine(BattleAnimations.AnimateCardIncineration(
-                visual, layer, burnSpot, () => activeFlightVisuals.Remove(visual)));
-            yield return new WaitForSeconds(0.62f);
+            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardSacrifice();
+            enemySacrificeAltarFireVfx?.TriggerAltarBurnSurge(2.0f);
+
+            StartCoroutine(BattleAnimations.AnimateBoardCardFlight(
+                visual, startPos, targetPos, 0.34f, 0.94f, 0.38f, -20f, null, 0.14f, () => activeFlightVisuals.Remove(visual)));
+
+            StartCoroutine(BattleAnimations.AnimateFloatingStatus(
+                layer,
+                targetPos + new Vector3(0f, -36f, 0f),
+                "+1 Aether  +1 Mana",
+                new Color(1.0f, 0.64f, 0.24f)));
+
+            yield return new WaitForSeconds(0.50f);
         }
 
         public System.Collections.IEnumerator AnimateEnemyCardPlayRoutine(CardData card, Vector3 targetWorldPos, float duration = 0.50f, float fadeOutAfter = 0.08f, float endScale = 0.98f)

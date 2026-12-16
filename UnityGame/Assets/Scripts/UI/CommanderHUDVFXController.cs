@@ -17,6 +17,7 @@ namespace MonsterCardGame.UI
         public RectTransform hudShakeRoot;
         public Image avatarImage;
         public Image portraitTurnGlow;
+        public MonsterCardGame.UI.VFX.CardStatusParticleVFX diamondEdgeFlareVfx;
 
         public RectTransform hpDamageTrailRect;
         public Image hpDamageTrailImage;
@@ -256,30 +257,23 @@ namespace MonsterCardGame.UI
                 heartGlowBlur.rectTransform.localScale = new Vector3(gs, gs, 1f);
             }
 
-            // 4. Portrait Turn Underglow + Hit Shake & Damage Flash
+            // 4. Traveling Green (Player) / Red (Enemy) Diamond Edge Flare + Subtle Micro-Sparks on the 45° Portrait Rim
             turnGlowBlend = Mathf.MoveTowards(turnGlowBlend, isMyTurn ? 1f : 0f, dt * 3.0f);
-            if (portraitTurnGlow != null)
+            if (diamondEdgeFlareVfx != null)
             {
-                float showStrength = Mathf.Clamp01(turnGlowBlend + (isCriticalHp ? 0.55f : 0f) + (hitFlashTimer > 0f ? 0.8f : 0f));
-                bool show = showStrength > 0.01f;
-                if (portraitTurnGlow.enabled != show) portraitTurnGlow.enabled = show;
-                if (show)
-                {
-                    float breath = 0.74f + 0.26f * Mathf.Sin(Time.unscaledTime * (isCriticalHp ? 5.5f : 2.3f));
-                    Color turnCol = isPlayerSide
-                        ? new Color(0.46f, 0.86f, 1.00f, 1f)  // Celestial Cyan-Blue for Player Turn
-                        : new Color(0.96f, 0.24f, 0.28f, 1f); // Warlord Crimson for Enemy Turn
+                Color baseEdgeCol = isPlayerSide
+                    ? new Color(0.18f, 1.00f, 0.46f, 1f)  // Emerald Green for Player
+                    : new Color(1.00f, 0.18f, 0.24f, 1f); // Crimson Red for Enemy
+                if (hitFlashTimer > 0f)
+                    baseEdgeCol = Color.Lerp(baseEdgeCol, new Color(1.0f, 0.16f, 0.16f, 1f), Mathf.Clamp01(hitFlashTimer / 0.34f));
 
-                    if (hitFlashTimer > 0f)
-                        turnCol = Color.Lerp(turnCol, new Color(1.0f, 0.16f, 0.16f, 1f), Mathf.Clamp01(hitFlashTimer / 0.34f));
-                    else if (isCriticalHp)
-                        turnCol = Color.Lerp(turnCol, new Color(1.0f, 0.12f, 0.16f, 1f), 0.72f);
-
-                    turnCol.a = Mathf.Clamp01(turnGlowBlend * breath * 0.72f + (isCriticalHp ? beatVal * 0.55f : 0f) + (hitFlashTimer > 0f ? 0.65f : 0f));
-                    portraitTurnGlow.color = turnCol;
-                    float ps = 1.00f + 0.03f * Mathf.Sin(Time.unscaledTime * 2.0f) + (isCriticalHp ? beatVal * 0.06f : 0f);
-                    portraitTurnGlow.rectTransform.localScale = new Vector3(ps, ps, 1f);
-                }
+                diamondEdgeFlareVfx.diamondFlareColor = baseEdgeCol;
+                // Always smoothly alive along the diamond rim (gentle calm glow off-turn, vivid bright on active turn!)
+                diamondEdgeFlareVfx.diamondFlareIntensity = Mathf.Clamp01(Mathf.Lerp(0.42f, 1.00f, turnGlowBlend) + (hitFlashTimer > 0f ? 0.35f : 0f));
+            }
+            if (portraitTurnGlow != null && portraitTurnGlow.enabled)
+            {
+                portraitTurnGlow.enabled = false;
             }
 
             if (hitShakeTimer > 0f)

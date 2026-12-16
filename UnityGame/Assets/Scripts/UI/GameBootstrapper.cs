@@ -2703,14 +2703,6 @@ namespace MonsterCardGame.UI
             Vector2 rootMax = isPlayerSide ? new Vector2(0.242f, 0.168f) : new Vector2(0.242f, 0.978f);
             var hudRootObj = CreateAnchoredBox(screenRoot, $"{prefix}CommanderHudRoot", Color.clear, rootMin, rootMax, false);
 
-            // 0. Turn-Reactive Additive Portrait Underglow BEHIND the Commander Diamond Portrait
-            var turnGlowObj = CreateAnchoredBox(hudRootObj.transform, $"{prefix}PortraitTurnGlow", new Color(1f, 1f, 1f, 0f),
-                new Vector2(-0.025f, -0.065f), new Vector2(0.395f, 1.065f), false);
-            var turnGlowImg = turnGlowObj.GetComponent<Image>();
-            MarbleUITheme.ApplySprite(turnGlowImg, MarbleUITheme.EndTurnDialHalo, true);
-            turnGlowImg.color = new Color(1f, 1f, 1f, 0f);
-            turnGlowImg.enabled = false;
-
             // 1. 45-Degree Diamond Commander Portrait tucked cleanly BEHIND the beveled silver diamond frame
             //    Measured diamond hole: X=[0.0368..0.3335], Y=[0.1022..0.8999]
             var portraitObj = CreateAnchoredBox(hudRootObj.transform, $"{prefix}AvatarImage", Color.white,
@@ -2737,6 +2729,21 @@ namespace MonsterCardGame.UI
             plateImg.type = Image.Type.Simple;
             plateImg.preserveAspect = false;
             plateImg.raycastTarget = false;
+
+            // 2.5 Traveling Green (Player) / Red (Enemy) Flare + Subtle Micro-Sparks directly along the 45° Diamond Rim!
+            var diamondFlareObj = new GameObject($"{prefix}DiamondEdgeFlareVFX");
+            diamondFlareObj.transform.SetParent(hudRootObj.transform, false);
+            var dfRt = diamondFlareObj.AddComponent<RectTransform>();
+            dfRt.anchorMin = new Vector2(0.036f, 0.100f);
+            dfRt.anchorMax = new Vector2(0.334f, 0.900f);
+            dfRt.offsetMin = Vector2.zero;
+            dfRt.offsetMax = Vector2.zero;
+            var diamondFlareVfx = diamondFlareObj.AddComponent<MonsterCardGame.UI.VFX.CardStatusParticleVFX>();
+            diamondFlareVfx.diamondFlareColor = isPlayerSide
+                ? new Color(0.18f, 1.00f, 0.46f, 1f)  // Radiant Emerald Green for Player
+                : new Color(1.00f, 0.18f, 0.24f, 1f); // Blazing Crimson Red for Enemy
+            diamondFlareVfx.diamondFlareIntensity = 1f;
+            diamondFlareVfx.Configure(MonsterCardGame.UI.VFX.CardStatusParticleVFX.EffectKind.DiamondEdgeFlare);
 
             // 3. Top Recessed Name Strip (X=[0.305..0.955], Y=[0.745..0.875])
             var titleHolder = CreateAnchoredBox(hudRootObj.transform, $"{prefix}TitleRibbon", Color.clear,
@@ -2821,11 +2828,12 @@ namespace MonsterCardGame.UI
             var hpTxtObj = new GameObject($"{prefix}HpText");
             hpTxtObj.transform.SetParent(hpBarObj.transform, false);
             var hpTxtRt = hpTxtObj.AddComponent<RectTransform>();
-            hpTxtRt.anchorMin = new Vector2(0.08f, 0f); hpTxtRt.anchorMax = Vector2.one; hpTxtRt.offsetMin = Vector2.zero; hpTxtRt.offsetMax = Vector2.zero;
+            hpTxtRt.anchorMin = new Vector2(0.08f, -0.22f); hpTxtRt.anchorMax = new Vector2(1f, 1.22f); hpTxtRt.offsetMin = Vector2.zero; hpTxtRt.offsetMax = Vector2.zero;
             var hpTxt = hpTxtObj.AddComponent<Text>();
             hpTxt.font = GetFont(); hpTxt.fontStyle = FontStyle.Bold; hpTxt.text = "400 / 400";
-            hpTxt.fontSize = 13; hpTxt.color = Color.white; hpTxt.alignment = TextAnchor.MiddleCenter;
-            hpTxt.resizeTextForBestFit = true; hpTxt.resizeTextMinSize = 9; hpTxt.resizeTextMaxSize = 14;
+            hpTxt.fontSize = 18; hpTxt.color = Color.white; hpTxt.alignment = TextAnchor.MiddleCenter;
+            hpTxt.resizeTextForBestFit = true; hpTxt.resizeTextMinSize = 13; hpTxt.resizeTextMaxSize = 20;
+            hpTxt.verticalOverflow = VerticalWrapMode.Overflow;
             hpTxt.raycastTarget = false;
             AddTextShadow(hpTxt);
 
@@ -2903,7 +2911,8 @@ namespace MonsterCardGame.UI
             hudVfx.isPlayerSide = isPlayerSide;
             hudVfx.hudShakeRoot = hudRootObj.GetComponent<RectTransform>();
             hudVfx.avatarImage = avImg;
-            hudVfx.portraitTurnGlow = turnGlowImg;
+            hudVfx.portraitTurnGlow = null;
+            hudVfx.diamondEdgeFlareVfx = diamondFlareVfx;
             hudVfx.hpDamageTrailRect = trailRt;
             hudVfx.hpDamageTrailImage = trailImg;
             hudVfx.hpFillImage = fImg;
@@ -3237,10 +3246,10 @@ namespace MonsterCardGame.UI
                 ui.aetherDrawButtonText = dcTxt;
                 ui.playerDeckCountText = null;
 
-                // 2. Full-Height Symmetrical 7-Card Black Marble Hand Tray (45) — taller showcase height (~995x220px)
-                //    Spans X=[0.378..0.896], Y=[0.008..0.212] cleanly between Sacrifice Altar & Covenant, holding 7 large cards flush inside!
+                // 2. Full-Height Symmetrical 7-Card Black Marble Hand Tray (45) — 100% vertically mirrored with Enemy Hand Tray!
+                //    Spans X=[0.324..0.836], Y=[0.008..0.198] (~983x205px) cleanly between Player Deck Vault (0.314) & Sacrifice Altar (0.839)!
                 var dock = CreateAnchoredBox(parent, "HandPanel", Color.clear,
-                    new Vector2(0.378f, 0.008f), new Vector2(0.896f, 0.212f), false);
+                    new Vector2(0.324f, 0.008f), new Vector2(0.836f, 0.198f), false);
                 if (MarbleUITheme.IsAvailable)
                 {
                     var railObj = CreateAnchoredBox(dock.transform, "MarbleHandDockRail", Color.white,
@@ -3265,10 +3274,10 @@ namespace MonsterCardGame.UI
                 rectCC.pivot = new Vector2(0.5f, 0.5f);
                 rectCC.sizeDelta = new Vector2(960f, 184f);
                 rectCC.anchoredPosition = Vector2.zero;
-                rectCC.localScale = Vector3.one * 0.98f;
+                rectCC.localScale = Vector3.one * 0.95f;
 
                 var layout = cardsContainer.AddComponent<HorizontalLayoutGroup>();
-                layout.padding = new RectOffset(4, 4, 0, 0);
+                layout.padding = new RectOffset(0, 0, 0, 0);
                 layout.spacing = 8f;
                 layout.childAlignment = TextAnchor.MiddleCenter;
                 layout.childControlWidth = false;
@@ -3277,9 +3286,10 @@ namespace MonsterCardGame.UI
                 layout.childForceExpandHeight = false;
                 ui.playerHandContainer = cardsContainer.transform;
 
-                // 3. Marble Sacrifice / Card Burn Altar nudged slightly left for crisp breathing room
+                // 3. Marble Sacrifice / Card Burn Altar tucked cleanly between Player Hand Tray (0.836) & Covenant Socket (0.902)
+                //    Top edge (0.176) stays 53px cleanly below Player Spirit Amulet (0.225) — zero overlap anywhere!
                 var graveDock = CreateAnchoredBox(parent, "PlayerSacrificeGraveyardDropZone", new Color(1f, 0.44f, 0.12f, 0f),
-                    new Vector2(0.314f, 0.122f), new Vector2(0.374f, 0.230f), true);
+                    new Vector2(0.839f, 0.068f), new Vector2(0.899f, 0.176f), true);
                 var graveImg = graveDock.GetComponent<Image>();
                 MarbleUITheme.ApplySprite(graveImg, MarbleUITheme.SacrificeBurnAltar, true);
                 var graveOut = graveDock.AddComponent<Outline>();
@@ -3387,9 +3397,9 @@ namespace MonsterCardGame.UI
                 AddTextShadow(edcTxt);
 
                 // 2. Identical Full-Height Symmetrical 7-Card Black Marble Hand Tray (45) for Enemy Hand!
-                //    Spans X=[0.324..0.842], Y=[0.804..0.992] cleanly right of Enemy Deck Vault & above Enemy Spirit Circle!
+                //    100% vertically mirrored with Player Hand Tray: X=[0.324..0.836], Y=[0.802..0.992] (~983x205px)!
                 var dock = CreateAnchoredBox(parent, "TopHeaderZone", Color.clear,
-                    new Vector2(0.324f, 0.804f), new Vector2(0.842f, 0.992f), false);
+                    new Vector2(0.324f, 0.802f), new Vector2(0.836f, 0.992f), false);
 
                 if (MarbleUITheme.IsAvailable)
                 {
@@ -3415,7 +3425,7 @@ namespace MonsterCardGame.UI
                 rectCC.pivot = new Vector2(0.5f, 0.5f);
                 rectCC.sizeDelta = new Vector2(960f, 184f);
                 rectCC.anchoredPosition = Vector2.zero;
-                rectCC.localScale = Vector3.one * 0.92f;
+                rectCC.localScale = Vector3.one * 0.95f;
 
                 var layout = cardsContainer.AddComponent<HorizontalLayoutGroup>();
                 layout.padding = new RectOffset(4, 4, 0, 0);
@@ -3426,6 +3436,27 @@ namespace MonsterCardGame.UI
                 layout.childForceExpandWidth = false;
                 layout.childForceExpandHeight = false;
                 ui.enemyHandContainer = cardsContainer.transform;
+
+                // 3. Matching Mirrored Enemy Marble Sacrifice / Card Burn Altar tucked cleanly between Enemy Hand Tray (0.836) & Enemy Covenant (0.902)
+                //    100% vertically mirrored with Player Sacrifice Altar (Y=[0.824..0.932] vs [0.068..0.176]) — zero overlap with Enemy Spirit (0.800)!
+                var enemyGraveDock = CreateAnchoredBox(parent, "EnemySacrificeGraveyardDropZone", new Color(1f, 0.44f, 0.12f, 0f),
+                    new Vector2(0.839f, 0.824f), new Vector2(0.899f, 0.932f), false);
+                var enemyGraveImg = enemyGraveDock.GetComponent<Image>();
+                MarbleUITheme.ApplySprite(enemyGraveImg, MarbleUITheme.SacrificeBurnAltar, true);
+                enemyGraveImg.raycastTarget = false;
+                ui.enemyGraveyardAnchor = enemyGraveDock.GetComponent<RectTransform>();
+
+                var enemyAltarFireObj = new GameObject("EnemySacrificeAltarFireVFX");
+                enemyAltarFireObj.transform.SetParent(enemyGraveDock.transform, false);
+                var eafRt = enemyAltarFireObj.AddComponent<RectTransform>();
+                eafRt.anchorMin = new Vector2(0.5f, 0.5f);
+                eafRt.anchorMax = new Vector2(0.5f, 0.5f);
+                eafRt.pivot = new Vector2(0.5f, 0.5f);
+                eafRt.sizeDelta = new Vector2(80f, 80f);
+                eafRt.anchoredPosition = new Vector2(0f, 1f);
+                var enemyAltarFireVfx = enemyAltarFireObj.AddComponent<MonsterCardGame.UI.VFX.CardStatusParticleVFX>();
+                enemyAltarFireVfx.Configure(MonsterCardGame.UI.VFX.CardStatusParticleVFX.EffectKind.AltarFire);
+                ui.enemySacrificeAltarFireVfx = enemyAltarFireVfx;
             }
         }
 
