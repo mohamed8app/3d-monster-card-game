@@ -2553,6 +2553,8 @@ class BattleEngine:
                 u.life_leech_pct += pct
                 if v1 > 0:
                     u.apply_perm_buff(v1, 0)
+            elif k == "blood_siphon":
+                u.blood_siphon_pct += max(1, pct if pct > 0 else (v1 if v1 > 0 else 50))
             elif k == "summon_freeze":
                 t = self._best_enemy_unit(side, max_mana=v1)
                 if t:
@@ -3297,6 +3299,7 @@ class BattleEngine:
                 u.double_strike = src.double_strike
                 u.evasion_pct = src.evasion_pct
                 u.life_leech_pct = src.life_leech_pct
+                u.blood_siphon_pct = src.blood_siphon_pct
                 u.reflect_flat = src.reflect_flat
                 u.reflect_pct = src.reflect_pct
                 u.cleave_pct = src.cleave_pct
@@ -5439,6 +5442,10 @@ class BattleEngine:
             if leech_tot > 0:
                 p.heal_hp(dealt)
                 pt.mp_passive_triggers += 1
+            if not attacker.is_silenced() and attacker.blood_siphon_pct > 0 and attacker.deff > 0:
+                siphon_amt = max(1, pct_of(dealt, attacker.blood_siphon_pct))
+                p.telemetry.def_healed += attacker.heal_def(siphon_amt)
+                pt.mp_passive_triggers += 1
             if defender.deff > 0:
                 if not attacker.is_silenced() and attacker.corrode_max_def > 0:
                     defender.max_def = max(1, defender.max_def - attacker.corrode_max_def)
@@ -5539,6 +5546,10 @@ class BattleEngine:
         leech_face = (0 if attacker.is_silenced() else attacker.life_leech_pct) + _l_leech
         if leech_face > 0:
             p.heal_hp(dmg)
+        if dmg > 0 and not attacker.is_silenced() and attacker.blood_siphon_pct > 0 and attacker.deff > 0:
+            siphon_face = max(1, pct_of(dmg, attacker.blood_siphon_pct))
+            p.telemetry.def_healed += attacker.heal_def(siphon_face)
+            p.telemetry.mp_passive_triggers += 1
         if dmg > 0 and not attacker.is_silenced() and attacker.steal_aether_face and opp.max_mana > 0:
             opp.max_mana = max(0, opp.max_mana - 1)
             opp.mana = min(opp.mana, opp.max_mana + 1)
@@ -6624,6 +6635,7 @@ class BattleEngine:
         u.reflect_flat = 0
         u.reflect_pct = 0
         u.life_leech_pct = int(cov.get("rew_leech_pct", 0)) if cov else 0
+        u.blood_siphon_pct = 0
         u.on_hit_burn = int(cov.get("rew_burn", 0)) if cov else 0
         u.on_hit_poison = int(cov.get("rew_poison", 0)) if cov else 0
         u.on_hit_bleed = int(cov.get("rew_bleed", 0)) if cov else 0
@@ -6737,6 +6749,8 @@ class BattleEngine:
                 u.on_hit_contagion += max(1, v1)
             elif k == "life_leech":
                 u.life_leech_pct += pct
+            elif k == "blood_siphon":
+                u.blood_siphon_pct += max(1, pct if pct > 0 else (v1 if v1 > 0 else 50))
             elif k == "rooted_immune_regen":
                 u.status_immune = True
                 u.dmg_reduce_flat += v2

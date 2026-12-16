@@ -6155,6 +6155,7 @@ namespace MonsterCardGame.UI
 
         public void OnReturnToMainMenuClicked()
         {
+            StopGameOverRevealIfRunning();
             var gm = GameManager.Instance;
             if (gm != null && (gm.currentPhase == GamePhase.GameOver ||
                 (gm.humanPlayer != null && !gm.humanPlayer.IsAlive) ||
@@ -6200,20 +6201,18 @@ namespace MonsterCardGame.UI
             return string.IsNullOrEmpty(cleaned) ? "Stable Weather" : cleaned;
         }
 
+        private Coroutine gameOverRevealRoutine;
+
         public void ShowGameOverScreen(bool isVictory, int turns, int playerHp, int enemyHp, int monstersSummoned, int spellsCast, string envName, int finalPower)
         {
             if (gameOverPanel == null) return;
 
             CloseBattleSettingsModal(resumeTime: false);
             Time.timeScale = 1f;
-
-            gameOverPanel.SetActive(true);
-            gameOverPanel.transform.SetAsLastSibling();
+            StopGameOverRevealIfRunning();
 
             var gm = GameManager.Instance;
             string currentOppName = (gm != null && gm.aiPlayer != null) ? gm.aiPlayer.playerName : "Opponent";
-            string nextOppName = (gm != null) ? gm.GetOpponentDisplayName() : "AI Opponent";
-            string cleanEnv = StripTrailingWeatherEmoji(envName);
 
             // Swap bespoke 21:9 Black Marble & Moon-Silver Victory / Defeat artwork + heraldic crest!
             if (gameOverHeroArtImage != null)
@@ -6236,116 +6235,117 @@ namespace MonsterCardGame.UI
                 }
             }
 
-            Color frameAccent = isVictory
-                ? new Color(0.88f, 0.72f, 0.36f, 0.94f)
-                : new Color(0.82f, 0.28f, 0.32f, 0.94f);
-            Color tileAccent = isVictory
-                ? new Color(0.78f, 0.64f, 0.34f, 0.38f)
-                : new Color(0.78f, 0.30f, 0.34f, 0.42f);
-
-            if (isVictory)
+            if (gameOverTitleText != null)
             {
-                if (gameOverTitleText != null)
+                gameOverTitleText.font = LocalizationManager.GetActiveFont(true);
+                gameOverTitleText.fontStyle = FontStyle.Normal;
+                if (LocalizationManager.IsArabic)
                 {
-                    gameOverTitleText.text = "VICTORY";
-                    gameOverTitleText.color = new Color(0.99f, 0.89f, 0.60f);
+                    gameOverTitleText.text = LocalizationManager.FormatText(isVictory ? "انتصار" : "هزيمة");
                 }
-                if (gameOverSubtitleText != null)
+                else
                 {
-                    gameOverSubtitleText.text = $"You triumphed over {currentOppName} and claimed dominion over the arena.";
-                    gameOverSubtitleText.color = new Color(0.94f, 0.92f, 0.84f);
+                    gameOverTitleText.text = isVictory ? "VICTORY" : "DEFEAT";
                 }
-            }
-            else
-            {
-                if (gameOverTitleText != null)
-                {
-                    gameOverTitleText.text = "DEFEAT";
-                    gameOverTitleText.color = new Color(0.97f, 0.48f, 0.48f);
-                }
-                if (gameOverSubtitleText != null)
-                {
-                    gameOverSubtitleText.text = $"{currentOppName} prevailed in battle. Regroup your forces and strike back.";
-                    gameOverSubtitleText.color = new Color(0.96f, 0.84f, 0.84f);
-                }
+                gameOverTitleText.color = isVictory ? new Color(0.99f, 0.89f, 0.60f) : new Color(0.97f, 0.48f, 0.48f);
             }
 
-            if (gameOverModalOutline != null) gameOverModalOutline.effectColor = frameAccent;
-            if (gameOverHeroFrameOutline != null) gameOverHeroFrameOutline.effectColor = new Color(frameAccent.r, frameAccent.g, frameAccent.b, 0.72f);
-            if (gameOverTitleRibbonOutline != null) gameOverTitleRibbonOutline.effectColor = new Color(frameAccent.r, frameAccent.g, frameAccent.b, 0.50f);
-            if (gameOverDividerImage != null) gameOverDividerImage.color = new Color(frameAccent.r, frameAccent.g, frameAccent.b, 0.85f);
-            if (gameOverDividerJewel != null) gameOverDividerJewel.color = isVictory ? new Color(0.99f, 0.88f, 0.56f, 1f) : new Color(0.96f, 0.44f, 0.46f, 1f);
-
-            if (gameOverStatTileOutlines != null)
+            if (gameOverSubtitleText != null)
             {
-                for (int i = 0; i < gameOverStatTileOutlines.Length; i++)
+                gameOverSubtitleText.font = LocalizationManager.GetActiveFont(false);
+                gameOverSubtitleText.fontStyle = FontStyle.Normal;
+                if (LocalizationManager.IsArabic)
                 {
-                    if (gameOverStatTileOutlines[i] != null) gameOverStatTileOutlines[i].effectColor = tileAccent;
+                    gameOverSubtitleText.text = LocalizationManager.FormatText(isVictory
+                        ? "انتصرت في المعركة وفرضت سيطرتك على الساحة."
+                        : "انتهت المعركة لصالح الخصم — أعد تنظيم صفوفك وعُد أقوى.");
                 }
-            }
-
-            // Populate 6 isolated high-contrast stat tiles
-            int clampedPlayerHp = Mathf.Max(0, playerHp);
-            int clampedEnemyHp = Mathf.Max(0, enemyHp);
-            if (gameOverStatValueTexts != null && gameOverStatValueTexts.Length >= 6)
-            {
-                if (gameOverStatValueTexts[0] != null)
+                else
                 {
-                    gameOverStatValueTexts[0].text = turns.ToString();
-                    gameOverStatValueTexts[0].color = new Color(0.96f, 0.94f, 0.88f);
+                    gameOverSubtitleText.text = isVictory
+                        ? $"You triumphed over {currentOppName} and claimed dominion over the arena."
+                        : $"{currentOppName} prevailed in battle. Regroup your forces and strike back.";
                 }
-                if (gameOverStatValueTexts[1] != null)
-                {
-                    gameOverStatValueTexts[1].text = $"{clampedPlayerHp} / 400";
-                    gameOverStatValueTexts[1].color = clampedPlayerHp > 0 ? new Color(0.58f, 0.94f, 0.72f) : new Color(0.96f, 0.48f, 0.48f);
-                }
-                if (gameOverStatValueTexts[2] != null)
-                {
-                    gameOverStatValueTexts[2].text = $"{clampedEnemyHp} / 400";
-                    gameOverStatValueTexts[2].color = clampedEnemyHp <= 0 ? new Color(0.70f, 0.74f, 0.82f) : new Color(0.98f, 0.58f, 0.54f);
-                }
-                if (gameOverStatValueTexts[3] != null)
-                {
-                    gameOverStatValueTexts[3].text = monstersSummoned.ToString();
-                    gameOverStatValueTexts[3].color = new Color(0.96f, 0.94f, 0.88f);
-                }
-                if (gameOverStatValueTexts[4] != null)
-                {
-                    gameOverStatValueTexts[4].text = spellsCast.ToString();
-                    gameOverStatValueTexts[4].color = new Color(0.76f, 0.88f, 1.0f);
-                }
-                if (gameOverStatValueTexts[5] != null)
-                {
-                    gameOverStatValueTexts[5].text = finalPower.ToString();
-                    gameOverStatValueTexts[5].color = new Color(0.99f, 0.86f, 0.52f);
-                }
-            }
-
-            if (gameOverNextInfoText != null)
-            {
-                gameOverNextInfoText.text = $"FINAL ENVIRONMENT: {cleanEnv}   |   NEXT OPPONENT: {nextOppName}";
+                gameOverSubtitleText.color = isVictory ? new Color(0.94f, 0.92f, 0.86f) : new Color(0.95f, 0.86f, 0.86f);
             }
 
             if (restartGameButton != null)
             {
                 var btnTxt = restartGameButton.GetComponentInChildren<Text>();
-                if (btnTxt != null) btnTxt.text = "PLAY AGAIN";
+                if (btnTxt != null)
+                {
+                    LocalizationManager.ApplyToText(btnTxt, "PLAY_AGAIN", "PLAY AGAIN", true);
+                }
             }
 
-            var modalBox = gameOverPanel.transform.Find("ModalBox");
-            if (modalBox != null)
+            // Calm dramatic settle before fading in smoothly so the final blow & battlefield breathe first!
+            gameOverPanel.SetActive(true);
+            gameOverPanel.transform.SetAsLastSibling();
+            var cg = gameOverPanel.GetComponent<CanvasGroup>() ?? gameOverPanel.AddComponent<CanvasGroup>();
+            cg.alpha = 0f;
+            cg.interactable = false;
+            cg.blocksRaycasts = false;
+            gameOverRevealRoutine = StartCoroutine(FadeInGameOverRoutine(cg));
+        }
+
+        private IEnumerator FadeInGameOverRoutine(CanvasGroup cg)
+        {
+            if (cg == null) yield break;
+            Transform modalTr = gameOverPanel != null ? gameOverPanel.transform.Find("ModalBox") : null;
+            if (modalTr != null) modalTr.localScale = Vector3.one * 0.96f;
+
+            // Let the battlefield calm down for 1.85 seconds before gracefully fading in Victory / Defeat
+            yield return new WaitForSecondsRealtime(1.85f);
+
+            const float fadeDur = 0.70f;
+            float t = 0f;
+            while (t < fadeDur)
             {
-                if (modalPopInRoutine != null) StopCoroutine(modalPopInRoutine);
-                modalPopInRoutine = StartCoroutine(AnimateModalPopInUnscaled(modalBox));
+                if (gameOverPanel == null || !gameOverPanel.activeInHierarchy)
+                {
+                    gameOverRevealRoutine = null;
+                    yield break;
+                }
+                t += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                float p = Mathf.Clamp01(t / fadeDur);
+                float smooth = p * p * (3f - 2f * p);
+                cg.alpha = smooth;
+                if (modalTr != null)
+                {
+                    float sc = Mathf.Lerp(0.96f, 1.0f, smooth);
+                    modalTr.localScale = Vector3.one * sc;
+                }
+                if (p >= 0.45f)
+                {
+                    cg.interactable = true;
+                    cg.blocksRaycasts = true;
+                }
+                yield return null;
+            }
+
+            cg.alpha = 1f;
+            cg.interactable = true;
+            cg.blocksRaycasts = true;
+            if (modalTr != null) modalTr.localScale = Vector3.one;
+            gameOverRevealRoutine = null;
+        }
+
+        private void StopGameOverRevealIfRunning()
+        {
+            if (gameOverRevealRoutine != null)
+            {
+                StopCoroutine(gameOverRevealRoutine);
+                gameOverRevealRoutine = null;
             }
         }
 
         public void OnRestartClicked()
         {
+            StopGameOverRevealIfRunning();
             CloseBattleSettingsModal(resumeTime: true);
             if (gameOverPanel != null) gameOverPanel.SetActive(false);
             var gm = GameManager.Instance;
-            if (gm != null)
+            if (gm != null && !gm.isSimulatorMode)
             {
                 gm.RestartGame();
             }
@@ -6387,9 +6387,22 @@ namespace MonsterCardGame.UI
             if (string.IsNullOrEmpty(videoPath)) return;
 
             CleanupActiveCovenantVfx();
-            string covBannerTitle = $"📜 ALTAR COVENANT: {covCard.name}";
-            deferredBannersWhileVfx.Enqueue(() => ShowBanner(covBannerTitle, new Color(0.92f, 0.72f, 0.25f)));
+            ClearTransientBannersForCovenantVfx();
             covenantVfxRoutine = StartCoroutine(PlayCovenantCutInRoutine(covCard, videoPath, isPlayerSide));
+        }
+
+        private void ClearTransientBannersForCovenantVfx()
+        {
+            Transform overlayHost = (centerBoardRect != null && centerBoardRect.parent != null)
+                ? centerBoardRect.parent
+                : (GetComponentInParent<Canvas>()?.transform);
+            if (overlayHost == null) return;
+            string[] bannerNames = { "TurnBanner", "SpellCastBanner", "EnvShiftBanner", "AbilityCastBanner" };
+            foreach (string bn in bannerNames)
+            {
+                Transform t = overlayHost.Find(bn);
+                if (t != null) Destroy(t.gameObject);
+            }
         }
 
         private void CleanupActiveCovenantVfx()

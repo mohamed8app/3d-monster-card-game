@@ -429,6 +429,21 @@ namespace MonsterCardGame.Core
             return false;
         }
 
+        public static int GetUnitPassivePct(MonsterInstance unit, string kind)
+        {
+            if (unit == null || unit.data == null || string.IsNullOrEmpty(kind)) return 0;
+            var mops = GetMonsterOps(unit);
+            if (mops == null || mops.passives == null) return 0;
+            int total = 0;
+            for (int i = 0; i < mops.passives.Count; i++)
+            {
+                var p = mops.passives[i];
+                if (p != null && string.Equals(p.kind, kind, StringComparison.OrdinalIgnoreCase))
+                    total += (p.pct > 0 ? p.pct : (p.v1 > 0 ? p.v1 : 50));
+            }
+            return total;
+        }
+
         public static V2LeaderOps GetLeaderOps(CardData card)
         {
             if (card == null || string.IsNullOrEmpty(card.v2_ops_json)) return null;

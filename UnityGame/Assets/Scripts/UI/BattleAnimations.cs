@@ -30,63 +30,60 @@ namespace MonsterCardGame.UI
         /// <summary>
         /// Turn Transition Banner Animation
         /// </summary>
-        public static IEnumerator AnimateTurnBanner(Canvas canvas, string text, Color color, float duration = 1.1f)
+        /// <summary>
+        /// Helper: Creates a sleek, 0%-procedural Black Marble & Moon-Silver banner ribbon using ui_round_banner.png.
+        /// Automatically clears any existing banner of the same name so banners never stack.
+        /// </summary>
+        private static GameObject CreateMarbleRibbonBanner(Transform host, string bannerName, string titleText, Color textColor, float posY, float width, float height, int fontSize)
         {
-            if (canvas == null) yield break;
+            // Prevent stacking multiple banners of the same type
+            Transform existing = host.Find(bannerName);
+            if (existing != null) GameObject.Destroy(existing.gameObject);
+
+            var bannerObj = GameBootstrapper.CreatePanel(host, bannerName, Color.white,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, posY), new Vector2(width, height));
+            var bgImg = bannerObj.GetComponent<Image>();
+            bgImg.raycastTarget = false;
+            if (MarbleUITheme.ApplySprite(bgImg, MarbleUITheme.RoundBanner, false))
+            {
+                bgImg.type = Image.Type.Simple;
+                bgImg.preserveAspect = false;
+            }
+            else
+            {
+                bgImg.color = new Color(0.05f, 0.06f, 0.09f, 0.90f);
+            }
+
+            // Inner safe text box staying strictly inside the carved black marble channel of ui_round_banner.png
+            var txt = GameBootstrapper.CreateText(bannerObj.transform, "BannerText", titleText, fontSize,
+                textColor, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(width * 0.68f, height * 0.72f));
+            txt.font = MonsterCardGame.Core.LocalizationManager.GetActiveFont(true);
+            txt.fontStyle = MonsterCardGame.Core.LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
+            txt.resizeTextForBestFit = true;
+            txt.resizeTextMinSize = 11;
+            txt.resizeTextMaxSize = fontSize;
+            txt.horizontalOverflow = HorizontalWrapMode.Wrap;
+            txt.verticalOverflow = VerticalWrapMode.Truncate;
+            txt.raycastTarget = false;
+            GameBootstrapper.AddTextShadow(txt);
+
+            return bannerObj;
+        }
+
+        private static bool ShouldSkipBannerForCovenantVfx()
+        {
+            return BattleUIManager.Instance != null && BattleUIManager.Instance.IsCovenantVfxActive;
+        }
+
+        public static IEnumerator AnimateTurnBanner(Canvas canvas, string text, Color color, float duration = 1.0f)
+        {
+            if (canvas == null || ShouldSkipBannerForCovenantVfx()) yield break;
 
             var host = ResolveBattleOverlayParent(canvas.transform);
-            var bannerObj = GameBootstrapper.CreatePanel(host, "TurnBanner",
-                new Color(0.08f, 0.1f, 0.16f, 0.95f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 0), new Vector2(750, 90));
+            Color cleanCol = Color.Lerp(color, Color.white, 0.30f);
+            var bannerObj = CreateMarbleRibbonBanner(host, "TurnBanner", text, cleanCol, 0f, 640f, 68f, 24);
 
-            var outline = bannerObj.AddComponent<Outline>();
-            outline.effectColor = color;
-            outline.effectDistance = new Vector2(3, 3);
-
-            var bannerText = GameBootstrapper.CreateText(bannerObj.transform, "BannerText", text, 28,
-                color, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(730, 80));
-
-            var rect = bannerObj.GetComponent<RectTransform>();
-            var group = bannerObj.AddComponent<CanvasGroup>();
-
-            rect.localScale = Vector3.one * 0.4f;
-            group.alpha = 0f;
-
-            // Zoom in + EaseOutBack
-            float t = 0;
-            float inDuration = 0.25f;
-            while (t < inDuration)
-            {
-                if (bannerObj == null) yield break;
-                t += Time.deltaTime;
-                float progress = t / inDuration;
-                float s = EaseOutBack(progress);
-                rect.localScale = Vector3.one * Mathf.Lerp(0.4f, 1.05f, s);
-                group.alpha = Mathf.Lerp(0f, 1f, progress);
-                yield return null;
-            }
-            if (bannerObj == null) yield break;
-            rect.localScale = Vector3.one;
-            group.alpha = 1f;
-
-            yield return new WaitForSeconds(duration - 0.45f);
-            if (bannerObj == null) yield break;
-
-            // Fade out + Slide up
-            t = 0;
-            float outDuration = 0.2f;
-            Vector2 startPos = rect.anchoredPosition;
-            while (t < outDuration)
-            {
-                if (bannerObj == null) yield break;
-                t += Time.deltaTime;
-                float progress = t / outDuration;
-                rect.anchoredPosition = startPos + new Vector2(0, progress * 40f);
-                group.alpha = 1f - progress;
-                yield return null;
-            }
-
-            GameObject.Destroy(bannerObj);
+            yield return AnimatePopupBanner(bannerObj, Mathf.Max(0.45f, duration - 0.44f), 0.20f, 0.22f, 18f);
         }
 
         /// <summary>
@@ -524,154 +521,73 @@ namespace MonsterCardGame.UI
         /// </summary>
         public static IEnumerator AnimateSpellCast(Canvas canvas, MonsterCardGame.Data.CardData spellCard, string casterName)
         {
-            if (canvas == null || spellCard == null) yield break;
+            if (canvas == null || spellCard == null || ShouldSkipBannerForCovenantVfx()) yield break;
 
-            Color elemColor = MonsterArtLoader.GetElementColor(spellCard.element);
-            string spellIcon = MonsterArtLoader.GetSpellIcon(spellCard.spellType);
-
+            Color elemColor = Color.Lerp(MonsterArtLoader.GetElementColor(spellCard.element), Color.white, 0.40f);
             var host = ResolveBattleOverlayParent(canvas.transform);
-            var bannerObj = GameBootstrapper.CreatePanel(host, "SpellCastBanner",
-                new Color(0.06f, 0.05f, 0.12f, 0.96f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(620, 85));
+            string title = $"{spellCard.name}";
+            // Tucked neatly above the battlefield (y=+248) so it NEVER covers monsters or Covenant cut-in videos!
+            var bannerObj = CreateMarbleRibbonBanner(host, "SpellCastBanner", title, elemColor, 248f, 540f, 54f, 19);
 
-            var outline = bannerObj.AddComponent<Outline>();
-            outline.effectColor = elemColor;
-            outline.effectDistance = new Vector2(3, 3);
-
-            string title = $"{spellIcon} {spellCard.name}";
-            var titleTxt = GameBootstrapper.CreateText(bannerObj.transform, "SpellTitle", title, 24,
-                Color.white, TextAnchor.UpperCenter, new Vector2(0, 16), new Vector2(600, 32));
-
-            string sub = $"{casterName} cast Spell ({spellCard.element}): {spellCard.description}";
-            var subTxt = GameBootstrapper.CreateText(bannerObj.transform, "SpellDesc", sub, 13,
-                elemColor, TextAnchor.LowerCenter, new Vector2(0, -18), new Vector2(600, 26));
-
-            var rect = bannerObj.GetComponent<RectTransform>();
-            var group = bannerObj.AddComponent<CanvasGroup>();
-
-            rect.localScale = Vector3.one * 0.4f;
-            group.alpha = 0f;
-
-            float t = 0;
-            float inDur = 0.22f;
-            while (t < inDur)
-            {
-                if (bannerObj == null) yield break;
-                t += Time.deltaTime;
-                float p = t / inDur;
-                rect.localScale = Vector3.one * Mathf.Lerp(0.4f, 1.08f, EaseOutBack(p));
-                group.alpha = Mathf.Lerp(0f, 1f, p);
-                yield return null;
-            }
-            if (bannerObj == null) yield break;
-            rect.localScale = Vector3.one;
-            group.alpha = 1f;
-
-            yield return new WaitForSeconds(0.9f);
-            if (bannerObj == null) yield break;
-
-            t = 0;
-            float outDur = 0.2f;
-            Vector2 startPos = rect.anchoredPosition;
-            while (t < outDur)
-            {
-                if (bannerObj == null) yield break;
-                t += Time.deltaTime;
-                float p = t / outDur;
-                rect.anchoredPosition = startPos + new Vector2(0, p * 35f);
-                group.alpha = 1f - p;
-                yield return null;
-            }
-
-            if (bannerObj != null) GameObject.Destroy(bannerObj);
+            yield return AnimatePopupBanner(bannerObj, 0.65f, 0.18f, 0.20f, 14f);
         }
 
         /// <summary>
-        /// Environment Shift Banner Animation
+        /// Environment Shift Banner Animation (Upper Marble Ribbon — zero overlap with center battlefield/Covenant VFX)
         /// </summary>
         public static IEnumerator AnimateEnvironmentShift(Canvas canvas, MonsterCardGame.Data.EnvironmentCardData envData, string activatorName, string actionVerb = "activated")
         {
-            if (canvas == null || envData == null) yield break;
+            if (canvas == null || envData == null || ShouldSkipBannerForCovenantVfx()) yield break;
 
-            Color elemColor = MonsterArtLoader.GetElementColor(envData.element);
-            string envEmoji = MonsterArtLoader.GetEnvironmentEmoji(envData.element);
-
+            Color elemColor = Color.Lerp(MonsterArtLoader.GetElementColor(envData.element), Color.white, 0.40f);
             var host = ResolveBattleOverlayParent(canvas.transform);
-            var bannerObj = GameBootstrapper.CreatePanel(host, "EnvShiftBanner",
-                new Color(0.08f, 0.06f, 0.12f, 0.96f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(720, 95));
-
-            var outline = bannerObj.AddComponent<Outline>();
-            outline.effectColor = elemColor;
-            outline.effectDistance = new Vector2(3.5f, 3.5f);
-
-            string stars = new string('★', envData.level);
             string verb = string.IsNullOrEmpty(actionVerb) ? "ACTIVATED" : actionVerb.ToUpperInvariant();
-            string title = $"{envEmoji} {envData.element.ToUpperInvariant()} REALM {verb}";
-            var titleTxt = GameBootstrapper.CreateText(bannerObj.transform, "EnvTitle", title, 24,
-                Color.white, TextAnchor.UpperCenter, new Vector2(0, 18), new Vector2(700, 32));
-            titleTxt.fontStyle = FontStyle.Bold;
-            GameBootstrapper.AddTextShadow(titleTxt);
+            string title = $"{envData.element.ToUpperInvariant()} REALM {verb}  •  LV.{envData.level}";
+            var bannerObj = CreateMarbleRibbonBanner(host, "EnvShiftBanner", title, elemColor, 248f, 580f, 56f, 19);
 
-            string sub = $"{activatorName} • Shared Weather Level {envData.level} {stars} (Permanent until countered)";
-            var subTxt = GameBootstrapper.CreateText(bannerObj.transform, "EnvDesc", sub, 15,
-                elemColor, TextAnchor.LowerCenter, new Vector2(0, -18), new Vector2(700, 26));
-            subTxt.fontStyle = FontStyle.Bold;
-            GameBootstrapper.AddTextShadow(subTxt);
-
-            yield return AnimatePopupBanner(bannerObj, 1.1f, 0.25f, 0.22f, 40f);
+            yield return AnimatePopupBanner(bannerObj, 0.78f, 0.18f, 0.20f, 14f);
         }
 
         /// <summary>
-        /// Monster Active Ability Cast Banner Animation
+        /// Monster Active Ability Cast Banner Animation (Upper Marble Ribbon — zero overlap with center battlefield/Covenant VFX)
         /// </summary>
         public static IEnumerator AnimateAbilityCast(Canvas canvas, MonsterCardGame.Data.CardData monsterData, string abilityText)
         {
-            if (canvas == null || monsterData == null) yield break;
+            if (canvas == null || monsterData == null || ShouldSkipBannerForCovenantVfx()) yield break;
 
-            Color elemColor = MonsterArtLoader.GetElementColor(monsterData.element);
-            string elemEmoji = MonsterArtLoader.GetElementEmoji(monsterData.element);
-
+            Color elemColor = Color.Lerp(MonsterArtLoader.GetElementColor(monsterData.element), Color.white, 0.40f);
             var host = ResolveBattleOverlayParent(canvas.transform);
-            var bannerObj = GameBootstrapper.CreatePanel(host, "AbilityCastBanner",
-                new Color(0.05f, 0.07f, 0.14f, 0.96f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 48), new Vector2(660, 88));
-
-            var outline = bannerObj.AddComponent<Outline>();
-            outline.effectColor = elemColor;
-            outline.effectDistance = new Vector2(3f, 3f);
-
             string shortName = abilityText ?? "Special Ability";
             int colonIdx = shortName.IndexOf(':');
             string abilityTitle = colonIdx > 0 ? shortName.Substring(0, colonIdx).Trim() : shortName;
-            string abilityDesc = colonIdx > 0 ? shortName.Substring(colonIdx + 1).Trim() : shortName;
+            var bannerObj = CreateMarbleRibbonBanner(host, "AbilityCastBanner", abilityTitle, elemColor, 248f, 540f, 54f, 19);
 
-            GameBootstrapper.CreateText(bannerObj.transform, "AbilityTitle",
-                $"⚡ {elemEmoji} Monster #{monsterData.name}: {abilityTitle}", 22,
-                Color.white, TextAnchor.UpperCenter, new Vector2(0, 16), new Vector2(636, 30));
-
-            GameBootstrapper.CreateText(bannerObj.transform, "AbilityDesc", abilityDesc, 13,
-                elemColor, TextAnchor.LowerCenter, new Vector2(0, -18), new Vector2(636, 26));
-
-            yield return AnimatePopupBanner(bannerObj, 0.95f, 0.22f, 0.20f, 35f);
+            yield return AnimatePopupBanner(bannerObj, 0.62f, 0.18f, 0.20f, 14f);
         }
 
         private static IEnumerator AnimatePopupBanner(GameObject bannerObj, float holdDuration, float inDur, float outDur, float slideY)
         {
             var rect = bannerObj.GetComponent<RectTransform>();
             var group = bannerObj.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
 
-            rect.localScale = Vector3.one * 0.4f;
+            rect.localScale = Vector3.one * 0.92f;
             group.alpha = 0f;
 
             float t = 0f;
             while (t < inDur)
             {
-                if (bannerObj == null) yield break;
+                if (bannerObj == null || ShouldSkipBannerForCovenantVfx())
+                {
+                    if (bannerObj != null) GameObject.Destroy(bannerObj);
+                    yield break;
+                }
                 t += Time.deltaTime;
-                float p = t / inDur;
-                rect.localScale = Vector3.one * Mathf.Lerp(0.4f, 1.05f, EaseOutBack(p));
-                group.alpha = Mathf.Lerp(0f, 1f, p);
+                float p = Mathf.Clamp01(t / inDur);
+                float smooth = p * p * (3f - 2f * p);
+                rect.localScale = Vector3.one * Mathf.Lerp(0.92f, 1.0f, smooth);
+                group.alpha = smooth;
                 yield return null;
             }
             if (bannerObj == null) yield break;

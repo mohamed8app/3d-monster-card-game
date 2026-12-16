@@ -1260,14 +1260,34 @@ namespace MonsterCardGame.UI
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnDealFive", "NEXT PENDING",
                 new Color(0.16f, 0.38f, 0.62f, 0.98f), Color.white,
-                new Vector2(402f, 4f), new Vector2(124f, 38f), 11,
+                new Vector2(392f, 4f), new Vector2(110f, 38f), 11,
                 JumpToFirstUnreviewed);
 
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnRedealCopy", "RE-DEAL 1",
                 new Color(0.28f, 0.22f, 0.48f, 0.98f), Color.white,
-                new Vector2(526f, 4f), new Vector2(110f, 38f), 11,
+                new Vector2(494f, 4f), new Vector2(86f, 38f), 11,
                 () => DealSingleCardSequential(activeFocusCard));
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnPreviewVictory", "WIN",
+                new Color(0.58f, 0.44f, 0.08f, 0.98f), Color.white,
+                new Vector2(568f, 4f), new Vector2(54f, 38f), 11,
+                () =>
+                {
+                    MonsterCardGame.Audio.SoundManager.Instance?.PlayVictory();
+                    BattleUIManager.Instance?.ShowGameOverScreen(true, 12, 320, 0, 8, 5, "Stable Weather", 9);
+                });
+
+            GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnPreviewDefeat", "LOSE",
+                new Color(0.56f, 0.12f, 0.16f, 0.98f), Color.white,
+                new Vector2(626f, 4f), new Vector2(54f, 38f), 11,
+                () =>
+                {
+                    MonsterCardGame.Audio.SoundManager.Instance?.PlayDefeat();
+                    BattleUIManager.Instance?.ShowGameOverScreen(false, 12, 0, 260, 6, 4, "Stable Weather", 7);
+                });
 
             // ---------------- ROW 3 (y = -54): Virtual Battlefield Setup Controls ----------------
             GameBootstrapper.CreateBeveledButton(

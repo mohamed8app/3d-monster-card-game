@@ -6369,6 +6369,15 @@ namespace MonsterCardGame.Core
                     (attackerMonster.silencedTurns <= 0 && V2CardMechanicsEngine.UnitHasPassiveKind(attackerMonster, "life_leech"));
                 if (hasAnyLeech && dealtM > 0)
                     attacker.HealLeader(dealtM, defender);
+                if (attackerMonster.silencedTurns <= 0 && dealtM > 0 && attackerMonster.currentDef > 0)
+                {
+                    int siphonPct = V2CardMechanicsEngine.GetUnitPassivePct(attackerMonster, "blood_siphon");
+                    if (siphonPct > 0)
+                    {
+                        int siphonHeal = Mathf.Max(1, Mathf.RoundToInt(dealtM * siphonPct / 100f));
+                        attackerMonster.HealDefense(siphonHeal);
+                    }
+                }
                 if (attackerMonster.HasPassiveSubstr("Bloodscratch") != null && dealtM > 0)
                     attacker.HealLeader(dealtM, defender);
                 bool attackerDotsBanned = V2CardMechanicsEngine.IsSelfDotsBanned(attacker);
@@ -6593,6 +6602,15 @@ namespace MonsterCardGame.Core
                         (attackerMonster.silencedTurns <= 0 && V2CardMechanicsEngine.UnitHasPassiveKind(attackerMonster, "life_leech"));
                     if (hasFaceLeech)
                         attacker.HealLeader(dealtDirect, defender);
+                    if (attackerMonster.silencedTurns <= 0 && dealtDirect > 0 && attackerMonster.currentDef > 0)
+                    {
+                        int siphonFacePct = V2CardMechanicsEngine.GetUnitPassivePct(attackerMonster, "blood_siphon");
+                        if (siphonFacePct > 0)
+                        {
+                            int siphonFaceHeal = Mathf.Max(1, Mathf.RoundToInt(dealtDirect * siphonFacePct / 100f));
+                            attackerMonster.HealDefense(siphonFaceHeal);
+                        }
+                    }
                     V2CardMechanicsEngine.OnLeaderCombatHitDealt(attacker, attackerMonster, defender, null, dealtDirect);
                     V2CardMechanicsEngine.OnCovenantCombatHitDealt(attacker, attackerMonster, defender, null, dealtDirect);
                 }

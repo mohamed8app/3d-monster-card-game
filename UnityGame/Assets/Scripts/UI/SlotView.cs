@@ -273,17 +273,45 @@ namespace MonsterCardGame.UI
         [NonSerialized] private GameObject traitBadgesRoot;
         [NonSerialized] private readonly TraitBadgeSlot[] traitBadgePool = new TraitBadgeSlot[6];
 
-        // V4.2 Hidden Dual-Stance Top Crest Badge & Frozen-Locked Empty Lane Overlay
+        // V4.2 Hidden Dual-Stance Floating Veil Eye Emblem & Frozen-Locked Empty Lane Overlay
         [NonSerialized] private GameObject hiddenStanceCrestObj;
         [NonSerialized] private Image hiddenStanceCrestBg;
-        [NonSerialized] private Outline hiddenStanceCrestOutline;
-        [NonSerialized] private Text hiddenStanceCrestText;
+        [NonSerialized] private Image hiddenStanceEyeBloomImg;
+        [NonSerialized] private Image hiddenStanceEyePupilImg;
+        [NonSerialized] private RectTransform hiddenStanceEyePupilRect;
+        [NonSerialized] private CanvasGroup hiddenStanceCrestCanvasGroup;
+        [NonSerialized] private Coroutine hiddenStanceCrestTransitionCo;
+        [NonSerialized] private bool displayedHiddenStanceEye;
+        [NonSerialized] private Vector2 hiddenStanceEyeBasePos = new Vector2(0f, 60f);
+        [NonSerialized] private bool isSigil1ActiveStance;
+        [NonSerialized] private bool isSigil2ActiveStance;
         [NonSerialized] private GameObject laneLockedOverlayObj;
         [NonSerialized] private Text laneLockedOverlayText;
         [NonSerialized] private GameObject spyCrestObj;
         [NonSerialized] private Image spyCrestBg;
         [NonSerialized] private Text spyCrestText;
         private static readonly System.Collections.Generic.Dictionary<string, Sprite> spyTokenSpriteCache = new System.Collections.Generic.Dictionary<string, Sprite>();
+        private static Sprite s_skill1GemSprite;
+        private static Sprite s_skill2GemSprite;
+        private static Sprite s_stanceAGemSprite;
+        private static Sprite s_stanceBGemSprite;
+        private static Sprite s_skillManaPipSprite;
+        private static Sprite s_hiddenStanceEyeShellSprite;
+        private static Sprite s_hiddenStanceEyePupilSprite;
+
+        private static Sprite LoadStatusVfxSpriteCached(ref Sprite cache, string resPath)
+        {
+            if (cache != null) return cache;
+            var sp = Resources.Load<Sprite>(resPath);
+            if (sp == null)
+            {
+                var tex = Resources.Load<Texture2D>(resPath);
+                if (tex != null)
+                    sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+            }
+            cache = sp;
+            return cache;
+        }
 
         private static Sprite LoadSpyTokenSprite(string resourcePath)
         {
@@ -349,46 +377,129 @@ namespace MonsterCardGame.UI
 
         public void UpdateHiddenStanceCrest(MonsterInstance instance)
         {
-            bool show = instance != null && instance.IsAlive && !isFlightHidden &&
+            // Watchful Violet Eye appears ONLY on the Enemy's card when the enemy locks in a hidden stance
+            bool show = !isPlayerSide && instance != null && instance.IsAlive && !isFlightHidden &&
                         instance.hasHiddenStance && (instance.hiddenStanceMode == 1 || instance.hiddenStanceMode == 2);
             if (!show)
             {
-                if (hiddenStanceCrestObj != null) hiddenStanceCrestObj.SetActive(false);
+                if (displayedHiddenStanceEye && hiddenStanceCrestObj != null && gameObject.activeInHierarchy)
+                {
+                    displayedHiddenStanceEye = false;
+                    if (hiddenStanceCrestTransitionCo != null) StopCoroutine(hiddenStanceCrestTransitionCo);
+                    hiddenStanceCrestTransitionCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
+                        hiddenStanceCrestObj, hiddenStanceCrestCanvasGroup, hiddenStanceCrestObj.GetComponent<RectTransform>(),
+                        false, 0.20f, 0.18f, () => hiddenStanceCrestTransitionCo = null));
+                }
+                else
+                {
+                    displayedHiddenStanceEye = false;
+                    if (hiddenStanceCrestObj != null) hiddenStanceCrestObj.SetActive(false);
+                }
                 if (spyCrestObj != null) spyCrestObj.SetActive(false);
                 return;
             }
             if (hiddenStanceCrestObj == null)
             {
-                hiddenStanceCrestObj = GameBootstrapper.CreatePanel(transform, "HiddenStanceCrest",
-                    new Color(0.28f, 0.10f, 0.46f, 0.96f),
-                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 94f), new Vector2(118f, 22f));
-                hiddenStanceCrestBg = hiddenStanceCrestObj.GetComponent<Image>();
+                EnsureFieldTokenCreated();
+                Transform eyeParent = fieldCardToken != null ? fieldCardToken.transform : transform;
+                hiddenStanceCrestObj = new GameObject("HiddenStanceVeilEye");
+                hiddenStanceCrestObj.transform.SetParent(eyeParent, false);
+                var eyeRt = hiddenStanceCrestObj.AddComponent<RectTransform>();
+                eyeRt.anchorMin = new Vector2(0.5f, 0.5f);
+                eyeRt.anchorMax = new Vector2(0.5f, 0.5f);
+                eyeRt.pivot = new Vector2(0.5f, 0.5f);
+                eyeRt.anchoredPosition = new Vector2(0f, -66f);
+                eyeRt.sizeDelta = new Vector2(48f, 48f);
+
+                hiddenStanceCrestCanvasGroup = hiddenStanceCrestObj.AddComponent<CanvasGroup>();
+                hiddenStanceCrestCanvasGroup.blocksRaycasts = false;
+                hiddenStanceCrestCanvasGroup.interactable = false;
+
+                var shellSprite = LoadStatusVfxSpriteCached(ref s_hiddenStanceEyeShellSprite, "StatusVFX/vfx_hidden_stance_eye_shell");
+                var pupilSprite = LoadStatusVfxSpriteCached(ref s_hiddenStanceEyePupilSprite, "StatusVFX/vfx_hidden_stance_eye_pupil");
+                var addMat = CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+                hiddenStanceCrestBg = hiddenStanceCrestObj.AddComponent<Image>();
+                hiddenStanceCrestBg.sprite = shellSprite;
+                hiddenStanceCrestBg.preserveAspect = true;
                 hiddenStanceCrestBg.raycastTarget = false;
-                hiddenStanceCrestOutline = hiddenStanceCrestObj.AddComponent<Outline>();
-                hiddenStanceCrestOutline.effectColor = new Color(0.98f, 0.78f, 0.28f, 1f);
-                hiddenStanceCrestOutline.effectDistance = new Vector2(1.4f, 1.4f);
-                hiddenStanceCrestText = GameBootstrapper.CreateText(hiddenStanceCrestObj.transform, "HiddenStanceCrestText",
-                    "❓ SECRET", 10, Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(114f, 20f));
-                hiddenStanceCrestText.fontStyle = FontStyle.Bold;
-                hiddenStanceCrestText.raycastTarget = false;
-                GameBootstrapper.AddTextShadow(hiddenStanceCrestText);
+                if (addMat != null) hiddenStanceCrestBg.material = addMat;
+
+                // Soft additive outer bloom layer
+                var bloomObj = new GameObject("HiddenStanceVeilEyeBloom");
+                bloomObj.transform.SetParent(hiddenStanceCrestObj.transform, false);
+                var bloomRt = bloomObj.AddComponent<RectTransform>();
+                bloomRt.anchorMin = Vector2.zero;
+                bloomRt.anchorMax = Vector2.one;
+                bloomRt.offsetMin = new Vector2(-5f, -5f);
+                bloomRt.offsetMax = new Vector2(5f, 5f);
+                hiddenStanceEyeBloomImg = bloomObj.AddComponent<Image>();
+                hiddenStanceEyeBloomImg.sprite = shellSprite;
+                hiddenStanceEyeBloomImg.preserveAspect = true;
+                hiddenStanceEyeBloomImg.raycastTarget = false;
+                hiddenStanceEyeBloomImg.color = new Color(0.74f, 0.22f, 1.0f, 0.78f);
+                if (addMat != null) hiddenStanceEyeBloomImg.material = addMat;
+
+                // Watchful animated pupil (glances left & right smoothly inside the almond eye cavity)
+                var pupilObj = new GameObject("HiddenStanceEyePupil");
+                pupilObj.transform.SetParent(hiddenStanceCrestObj.transform, false);
+                hiddenStanceEyePupilRect = pupilObj.AddComponent<RectTransform>();
+                hiddenStanceEyePupilRect.anchorMin = Vector2.zero;
+                hiddenStanceEyePupilRect.anchorMax = Vector2.one;
+                hiddenStanceEyePupilRect.offsetMin = Vector2.zero;
+                hiddenStanceEyePupilRect.offsetMax = Vector2.zero;
+                hiddenStanceEyePupilImg = pupilObj.AddComponent<Image>();
+                hiddenStanceEyePupilImg.sprite = pupilSprite;
+                hiddenStanceEyePupilImg.preserveAspect = true;
+                hiddenStanceEyePupilImg.raycastTarget = false;
+                if (addMat != null) hiddenStanceEyePupilImg.material = addMat;
             }
-            hiddenStanceCrestObj.SetActive(true);
-            hiddenStanceCrestObj.transform.SetAsLastSibling();
-            if (hiddenStanceCrestText != null)
-                hiddenStanceCrestText.text = instance.GetHiddenStanceBadgeText(isPlayerSide);
+            else if (fieldCardToken != null && hiddenStanceCrestObj.transform.parent != fieldCardToken.transform)
+            {
+                hiddenStanceCrestObj.transform.SetParent(fieldCardToken.transform, false);
+            }
+
+            // On Enemy side: replaces the two hidden A/B gems right at bottom-center (0, -66) at crisp 50x50!
+            // On Player side: floats subtly above at (0, 60) at 42x42 while player's A/B gems stay visible below.
+            var rtEye = hiddenStanceCrestObj.GetComponent<RectTransform>();
+            hiddenStanceEyeBasePos = isPlayerSide ? new Vector2(0f, 60f) : new Vector2(0f, -66f);
+            if (rtEye != null)
+            {
+                rtEye.sizeDelta = isPlayerSide ? new Vector2(42f, 42f) : new Vector2(50f, 50f);
+                rtEye.anchoredPosition = hiddenStanceEyeBasePos;
+            }
+
             if (hiddenStanceCrestBg != null)
             {
-                hiddenStanceCrestBg.color = isPlayerSide
-                    ? (instance.hiddenStanceMode == 1 ? new Color(0.06f, 0.30f, 0.62f, 0.96f) : new Color(0.62f, 0.12f, 0.22f, 0.96f))
-                    : new Color(0.32f, 0.10f, 0.48f, 0.96f);
+                Color eyeCol = isPlayerSide
+                    ? (instance.hiddenStanceMode == 1 ? new Color(0.84f, 0.34f, 1.0f, 1.0f) : new Color(1.0f, 0.84f, 0.24f, 1.0f))
+                    : new Color(0.82f, 0.30f, 1.0f, 1.0f);
+                hiddenStanceCrestBg.color = eyeCol;
+                if (hiddenStanceEyeBloomImg != null) hiddenStanceEyeBloomImg.color = new Color(eyeCol.r * 0.92f, eyeCol.g * 0.72f, eyeCol.b, 0.80f);
+                if (hiddenStanceEyePupilImg != null) hiddenStanceEyePupilImg.color = Color.Lerp(eyeCol, Color.white, 0.14f);
             }
-            if (hiddenStanceCrestOutline != null)
+
+            if (!displayedHiddenStanceEye)
             {
-                hiddenStanceCrestOutline.effectColor = isPlayerSide
-                    ? (instance.hiddenStanceMode == 1 ? new Color(0.42f, 0.90f, 1.0f, 1f) : new Color(1.0f, 0.48f, 0.54f, 1f))
-                    : new Color(1.0f, 0.80f, 0.28f, 1f);
+                displayedHiddenStanceEye = true;
+                if (hiddenStanceCrestTransitionCo != null) StopCoroutine(hiddenStanceCrestTransitionCo);
+                if (gameObject.activeInHierarchy)
+                {
+                    hiddenStanceCrestTransitionCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
+                        hiddenStanceCrestObj, hiddenStanceCrestCanvasGroup, hiddenStanceCrestObj.GetComponent<RectTransform>(),
+                        true, 0.24f, 0.18f, () => hiddenStanceCrestTransitionCo = null));
+                }
+                else
+                {
+                    hiddenStanceCrestObj.SetActive(true);
+                    if (hiddenStanceCrestCanvasGroup != null) hiddenStanceCrestCanvasGroup.alpha = 1f;
+                }
             }
+            else if (!hiddenStanceCrestObj.activeSelf)
+            {
+                hiddenStanceCrestObj.SetActive(true);
+            }
+            hiddenStanceCrestObj.transform.SetAsLastSibling();
         }
 
         public void UpdateLaneLockVisual(int lockedTurns)
@@ -447,12 +558,13 @@ namespace MonsterCardGame.UI
                 HideAllGraphicStatusVfx();
                 if (marchingStepsObj != null) marchingStepsObj.SetActive(false);
                 if (traitBadgesRoot != null) traitBadgesRoot.SetActive(false);
+                if (hiddenStanceCrestTransitionCo != null) { StopCoroutine(hiddenStanceCrestTransitionCo); hiddenStanceCrestTransitionCo = null; }
+                displayedHiddenStanceEye = false;
                 if (hiddenStanceCrestObj != null) hiddenStanceCrestObj.SetActive(false);
                 if (spyCrestObj != null) spyCrestObj.SetActive(false);
                 if (abilitySigilObj != null) abilitySigilObj.SetActive(false);
                 if (abilitySigil2Obj != null) abilitySigil2Obj.SetActive(false);
                 if (skillCastBadgeObj != null) skillCastBadgeObj.SetActive(false);
-            if (hiddenStanceCrestObj != null) hiddenStanceCrestObj.SetActive(false);
                 if (summoningCircleImage != null) summoningCircleImage.gameObject.SetActive(true);
                 if (innerRuneRingImage != null) innerRuneRingImage.gameObject.SetActive(true);
                 if (slotAuraFlare != null) slotAuraFlare.gameObject.SetActive(true);
@@ -669,7 +781,6 @@ namespace MonsterCardGame.UI
                 !currentMonsterInstance.hasUsedActiveThisTurn || !currentMonsterInstance.HasActiveSkill)
             {
                 if (skillCastBadgeObj != null) skillCastBadgeObj.SetActive(false);
-            if (hiddenStanceCrestObj != null) hiddenStanceCrestObj.SetActive(false);
                 return;
             }
 
@@ -981,64 +1092,148 @@ namespace MonsterCardGame.UI
                         }
                     }
 
-                    // Skill 1 Sigil (🔵 BLUE)
-                    if (abilitySigilObj != null && abilitySigilObj.activeSelf && isAbilityReady)
+                    // Skill 1 / Stance A Cut Arcane Gem
+                    if (abilitySigilObj != null && abilitySigilObj.activeSelf)
                     {
-                        abilitySigilObj.transform.localScale = Vector3.one;
+                        bool glow1 = isAbilityReady || isSigil1ActiveStance;
+                        float targetScale1 = isSigilHovered ? 1.14f : (glow1 ? Mathf.Lerp(1.00f, 1.055f, flashPulse) : 1.0f);
+                        abilitySigilObj.transform.localScale = Vector3.Lerp(abilitySigilObj.transform.localScale, Vector3.one * targetScale1, Time.deltaTime * 14f);
 
-                        if (sigilRingImage != null)
-                        {
-                            sigilRingImage.transform.localRotation = Quaternion.Euler(0f, 0f, -auraRotation * 3.0f);
-                            Color src = Color.Lerp(Skill1BlueColor, Color.white, isSigilHovered ? 0.65f : 0.30f);
-                            src.a = isSigilHovered ? 1.0f : Mathf.Lerp(0.78f, 1.0f, flashPulse);
-                            sigilRingImage.color = src;
-                        }
                         if (sigilFlashImage != null)
                         {
-                            Color fc = Color.Lerp(Skill1BlueColor, Color.white, isSigilHovered ? 0.55f : 0.22f);
-                            fc.a = isSigilHovered ? 0.82f : Mathf.Lerp(0.42f, 0.72f, flashPulse);
-                            sigilFlashImage.color = fc;
-                        }
-                        if (sigilSwordsImage != null)
-                        {
-                            Color sc = Color.Lerp(new Color(0.75f, 0.95f, 1f), Color.white, isSigilHovered ? 0.95f : (0.35f + 0.55f * flashPulse));
-                            sc.a = 1.0f;
-                            sigilSwordsImage.color = sc;
+                            Color baseGlow = (currentMonsterInstance != null && currentMonsterInstance.hasHiddenStance)
+                                ? StanceAVioletColor : Skill1BlueColor;
+                            if (glow1)
+                            {
+                                sigilFlashImage.enabled = true;
+                                Color fc = Color.Lerp(baseGlow, Color.white, isSigilHovered ? 0.50f : 0.24f);
+                                fc.a = isSigilHovered ? 1.0f : (isSigil1ActiveStance ? Mathf.Lerp(0.78f, 1.0f, flashPulse) : Mathf.Lerp(0.66f, 0.96f, flashPulse));
+                                sigilFlashImage.color = fc;
+                                float haloSc = isSigilHovered ? 1.44f : Mathf.Lerp(1.30f, 1.40f, flashPulse);
+                                sigilFlashImage.rectTransform.localScale = new Vector3(haloSc, haloSc, 1f);
+                            }
+                            else
+                            {
+                                sigilFlashImage.enabled = true;
+                                sigilFlashImage.color = new Color(baseGlow.r, baseGlow.g, baseGlow.b, 0.26f);
+                                sigilFlashImage.rectTransform.localScale = new Vector3(1.22f, 1.22f, 1f);
+                            }
                         }
                     }
 
-                    // Skill 2 Sigil (🔴 RED)
-                    if (abilitySigil2Obj != null && abilitySigil2Obj.activeSelf && isAbility2Ready)
+                    // Skill 2 / Stance B Cut Arcane Gem
+                    if (abilitySigil2Obj != null && abilitySigil2Obj.activeSelf)
                     {
-                        abilitySigil2Obj.transform.localScale = Vector3.one;
+                        bool glow2 = isAbility2Ready || isSigil2ActiveStance;
+                        float targetScale2 = isSigil2Hovered ? 1.14f : (glow2 ? Mathf.Lerp(1.00f, 1.055f, flashPulse) : 1.0f);
+                        abilitySigil2Obj.transform.localScale = Vector3.Lerp(abilitySigil2Obj.transform.localScale, Vector3.one * targetScale2, Time.deltaTime * 14f);
 
-                        if (sigil2RingImage != null)
-                        {
-                            sigil2RingImage.transform.localRotation = Quaternion.Euler(0f, 0f, auraRotation * 3.0f);
-                            Color src = Color.Lerp(Skill2RedColor, Color.white, isSigil2Hovered ? 0.65f : 0.30f);
-                            src.a = isSigil2Hovered ? 1.0f : Mathf.Lerp(0.78f, 1.0f, flashPulse);
-                            sigil2RingImage.color = src;
-                        }
                         if (sigil2FlashImage != null)
                         {
-                            Color fc = Color.Lerp(Skill2RedColor, Color.white, isSigil2Hovered ? 0.55f : 0.22f);
-                            fc.a = isSigil2Hovered ? 0.82f : Mathf.Lerp(0.42f, 0.72f, flashPulse);
-                            sigil2FlashImage.color = fc;
-                        }
-                        if (sigil2SwordsImage != null)
-                        {
-                            Color sc = Color.Lerp(new Color(1f, 0.80f, 0.82f), Color.white, isSigil2Hovered ? 0.95f : (0.35f + 0.55f * flashPulse));
-                            sc.a = 1.0f;
-                            sigil2SwordsImage.color = sc;
+                            Color baseGlow2 = (currentMonsterInstance != null && currentMonsterInstance.hasHiddenStance)
+                                ? StanceBAmberColor : Skill2RedColor;
+                            if (glow2)
+                            {
+                                sigil2FlashImage.enabled = true;
+                                Color fc = Color.Lerp(baseGlow2, Color.white, isSigil2Hovered ? 0.50f : 0.24f);
+                                fc.a = isSigil2Hovered ? 1.0f : (isSigil2ActiveStance ? Mathf.Lerp(0.78f, 1.0f, flashPulse) : Mathf.Lerp(0.66f, 0.96f, flashPulse));
+                                sigil2FlashImage.color = fc;
+                                float haloSc = isSigil2Hovered ? 1.44f : Mathf.Lerp(1.30f, 1.40f, flashPulse);
+                                sigil2FlashImage.rectTransform.localScale = new Vector3(haloSc, haloSc, 1f);
+                            }
+                            else
+                            {
+                                sigil2FlashImage.enabled = true;
+                                sigil2FlashImage.color = new Color(baseGlow2.r, baseGlow2.g, baseGlow2.b, 0.26f);
+                                sigil2FlashImage.rectTransform.localScale = new Vector3(1.22f, 1.22f, 1f);
+                            }
                         }
                     }
                 }
                 else
                 {
+                    // Even when neither skill is ready, keep hover lift, resting gem glow, & active Stance A/B lock glow alive
+                    float stancePulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 3.2f);
+                    bool isHS = currentMonsterInstance != null && currentMonsterInstance.hasHiddenStance;
                     if (abilitySigilObj != null && abilitySigilObj.activeSelf)
-                        abilitySigilObj.transform.localScale = Vector3.one;
+                    {
+                        float s1 = isSigilHovered ? 1.11f : (isSigil1ActiveStance ? Mathf.Lerp(1.00f, 1.05f, stancePulse) : 1.0f);
+                        abilitySigilObj.transform.localScale = Vector3.Lerp(abilitySigilObj.transform.localScale, Vector3.one * s1, Time.deltaTime * 14f);
+                        if (sigilFlashImage != null)
+                        {
+                            Color baseGlow1 = isHS ? StanceAVioletColor : Skill1BlueColor;
+                            sigilFlashImage.enabled = true;
+                            if (isSigil1ActiveStance)
+                            {
+                                Color fc = Color.Lerp(baseGlow1, Color.white, 0.24f);
+                                fc.a = Mathf.Lerp(0.76f, 1.0f, stancePulse);
+                                sigilFlashImage.color = fc;
+                                float hs = Mathf.Lerp(1.30f, 1.40f, stancePulse);
+                                sigilFlashImage.rectTransform.localScale = new Vector3(hs, hs, 1f);
+                            }
+                            else
+                            {
+                                sigilFlashImage.color = new Color(baseGlow1.r, baseGlow1.g, baseGlow1.b, isSigilHovered ? 0.45f : 0.24f);
+                                sigilFlashImage.rectTransform.localScale = new Vector3(1.22f, 1.22f, 1f);
+                            }
+                        }
+                    }
                     if (abilitySigil2Obj != null && abilitySigil2Obj.activeSelf)
-                        abilitySigil2Obj.transform.localScale = Vector3.one;
+                    {
+                        float s2 = isSigil2Hovered ? 1.11f : (isSigil2ActiveStance ? Mathf.Lerp(1.00f, 1.05f, stancePulse) : 1.0f);
+                        abilitySigil2Obj.transform.localScale = Vector3.Lerp(abilitySigil2Obj.transform.localScale, Vector3.one * s2, Time.deltaTime * 14f);
+                        if (sigil2FlashImage != null)
+                        {
+                            Color baseGlow2 = isHS ? StanceBAmberColor : Skill2RedColor;
+                            sigil2FlashImage.enabled = true;
+                            if (isSigil2ActiveStance)
+                            {
+                                Color fc = Color.Lerp(baseGlow2, Color.white, 0.24f);
+                                fc.a = Mathf.Lerp(0.76f, 1.0f, stancePulse);
+                                sigil2FlashImage.color = fc;
+                                float hs = Mathf.Lerp(1.30f, 1.40f, stancePulse);
+                                sigil2FlashImage.rectTransform.localScale = new Vector3(hs, hs, 1f);
+                            }
+                            else
+                            {
+                                sigil2FlashImage.color = new Color(baseGlow2.r, baseGlow2.g, baseGlow2.b, isSigil2Hovered ? 0.45f : 0.24f);
+                                sigil2FlashImage.rectTransform.localScale = new Vector3(1.22f, 1.22f, 1f);
+                            }
+                        }
+                    }
+                }
+
+                // Watchful ethereal breathing & smooth left-right glancing pupil on the Hidden Stance Veil Eye
+                if (displayedHiddenStanceEye && hiddenStanceCrestObj != null && hiddenStanceCrestObj.activeSelf && hiddenStanceCrestTransitionCo == null)
+                {
+                    float nowEye = Time.time + slotIndex * 0.85f;
+                    float scEye = 1.0f + 0.055f * Mathf.Sin(nowEye * 2.4f);
+                    var ert = hiddenStanceCrestObj.GetComponent<RectTransform>();
+                    if (ert != null)
+                    {
+                        ert.localScale = new Vector3(scEye, scEye, 1f);
+                        ert.anchoredPosition = new Vector2(hiddenStanceEyeBasePos.x, hiddenStanceEyeBasePos.y + Mathf.Sin(nowEye * 2.0f) * 1.6f);
+                    }
+
+                    if (hiddenStanceEyePupilRect != null)
+                    {
+                        // Natural watchful gaze cycle (3.8s): look left -> hold -> glide right -> hold -> glide left
+                        float cycle = (nowEye % 3.8f) / 3.8f;
+                        float gazeNorm; // -1 = left, +1 = right
+                        if (cycle < 0.28f)
+                            gazeNorm = -1f; // hold left
+                        else if (cycle < 0.48f)
+                            gazeNorm = Mathf.Lerp(-1f, 1f, Mathf.SmoothStep(0f, 1f, (cycle - 0.28f) / 0.20f)); // glance right
+                        else if (cycle < 0.78f)
+                            gazeNorm = 1f; // hold right
+                        else
+                            gazeNorm = Mathf.Lerp(1f, -1f, Mathf.SmoothStep(0f, 1f, (cycle - 0.78f) / 0.22f)); // glance left
+
+                        float maxShift = isPlayerSide ? 4.4f : 5.4f;
+                        float px = gazeNorm * maxShift;
+                        float py = -0.55f * (gazeNorm * gazeNorm); // subtle natural almond curve dip at corners
+                        hiddenStanceEyePupilRect.anchoredPosition = new Vector2(px, py);
+                    }
                 }
             }
             // 2. Empty Slot: Clean Summoning Dais with Calm Ambient Drift & Distinct Summoning Rotation
@@ -3334,18 +3529,20 @@ namespace MonsterCardGame.UI
 
             if (abilitySigilObj == null)
             {
+                EnsureFieldTokenCreated();
+                Transform sigilParent = fieldCardToken != null ? fieldCardToken.transform : transform;
                 abilitySigilObj = new GameObject($"AbilitySigilFlash_{slotIndex}");
-                abilitySigilObj.transform.SetParent(transform, false);
+                abilitySigilObj.transform.SetParent(sigilParent, false);
 
                 var sigilRect = abilitySigilObj.AddComponent<RectTransform>();
                 sigilRect.anchorMin = new Vector2(0.5f, 0.5f);
                 sigilRect.anchorMax = new Vector2(0.5f, 0.5f);
                 sigilRect.sizeDelta = new Vector2(44f, 44f);
-                sigilRect.anchoredPosition = new Vector2(0f, -68f);
+                sigilRect.anchoredPosition = new Vector2(0f, -66f);
 
+                // Transparent raycast catcher (zero programmatic circle background!)
                 var hitImg = abilitySigilObj.AddComponent<Image>();
-                hitImg.sprite = GameBootstrapper.GetCircleSprite();
-                hitImg.color = new Color(0.05f, 0.08f, 0.14f, 0.72f);
+                hitImg.color = new Color(0f, 0f, 0f, 0f);
                 hitImg.raycastTarget = true;
 
                 abilitySigilButton = abilitySigilObj.AddComponent<Button>();
@@ -3369,52 +3566,47 @@ namespace MonsterCardGame.UI
                 hoverRelay.ownerSlot = this;
                 hoverRelay.skillIndex = 0;
 
-                var ringObj = new GameObject("SigilSpinRing");
-                ringObj.transform.SetParent(abilitySigilObj.transform, false);
-                var rRect = ringObj.AddComponent<RectTransform>();
-                rRect.anchorMin = new Vector2(0.5f, 0.5f);
-                rRect.anchorMax = new Vector2(0.5f, 0.5f);
-                rRect.sizeDelta = new Vector2(54f, 54f);
-                sigilRingImage = ringObj.AddComponent<Image>();
-                sigilRingImage.sprite = GetOrCreateCleanSigilRingSprite();
-                sigilRingImage.raycastTarget = false;
-
-                var flashObj = new GameObject("SigilFlashCore");
+                // Shape-matched painted additive crystal halo behind the gem
+                var flashObj = new GameObject("SigilGlowHalo");
                 flashObj.transform.SetParent(abilitySigilObj.transform, false);
                 var fRect = flashObj.AddComponent<RectTransform>();
-                fRect.anchorMin = new Vector2(0.5f, 0.5f);
-                fRect.anchorMax = new Vector2(0.5f, 0.5f);
-                fRect.sizeDelta = new Vector2(46f, 46f);
+                fRect.anchorMin = Vector2.zero;
+                fRect.anchorMax = Vector2.one;
+                fRect.offsetMin = Vector2.zero;
+                fRect.offsetMax = Vector2.zero;
                 sigilFlashImage = flashObj.AddComponent<Image>();
-                sigilFlashImage.sprite = GameBootstrapper.GetAbilityFlashCoreSprite();
+                sigilFlashImage.sprite = LoadStatusVfxSpriteCached(ref s_skill1GemSprite, "StatusVFX/vfx_skill1_gem");
+                sigilFlashImage.preserveAspect = true;
                 sigilFlashImage.raycastTarget = false;
+                var addMat1 = CardStatusParticleVFX.GetAdditiveUIMaterial();
+                if (addMat1 != null) sigilFlashImage.material = addMat1;
+                sigilFlashImage.enabled = false;
 
-                var swordsObj = new GameObject("SigilCrossedSwords");
-                swordsObj.transform.SetParent(abilitySigilObj.transform, false);
-                var swRect = swordsObj.AddComponent<RectTransform>();
-                swRect.anchorMin = new Vector2(0.5f, 0.5f);
-                swRect.anchorMax = new Vector2(0.5f, 0.5f);
-                swRect.sizeDelta = new Vector2(30f, 30f);
-                sigilSwordsImage = swordsObj.AddComponent<Image>();
-                sigilSwordsImage.sprite = GameBootstrapper.GetCrossedSwordsSprite();
+                // Main painted cut-crystal gem (Sapphire "1" or Amethyst "A")
+                var gemObj = new GameObject("SigilGemIcon");
+                gemObj.transform.SetParent(abilitySigilObj.transform, false);
+                var swRect = gemObj.AddComponent<RectTransform>();
+                swRect.anchorMin = Vector2.zero;
+                swRect.anchorMax = Vector2.one;
+                swRect.offsetMin = Vector2.zero;
+                swRect.offsetMax = Vector2.zero;
+                sigilSwordsImage = gemObj.AddComponent<Image>();
+                sigilSwordsImage.sprite = LoadStatusVfxSpriteCached(ref s_skill1GemSprite, "StatusVFX/vfx_skill1_gem");
+                sigilSwordsImage.preserveAspect = true;
                 sigilSwordsImage.raycastTarget = false;
 
-                sigilStanceLetterText = GameBootstrapper.CreateText(abilitySigilObj.transform, "SigilStanceLetterA", "A", 18,
-                    Color.white, TextAnchor.MiddleCenter, new Vector2(-1f, 1f), new Vector2(30f, 30f));
-                sigilStanceLetterText.fontStyle = FontStyle.Bold;
-                sigilStanceLetterText.raycastTarget = false;
-                GameBootstrapper.AddTextShadow(sigilStanceLetterText);
-                sigilStanceLetterText.gameObject.SetActive(false);
-
-                var pipObj = GameBootstrapper.CreateCirclePanel(abilitySigilObj.transform, "SigilCostPip",
-                    new Color(0.06f, 0.34f, 0.68f, 0.98f),
-                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(16f, -14f), new Vector2(18f, 18f));
-                sigilPipBgImage = pipObj.GetComponent<Image>();
+                // Painted octagonal dark-crystal Mana Cost Pip (zero programmatic circles!)
+                var pipObj = new GameObject("SigilCostPip");
+                pipObj.transform.SetParent(abilitySigilObj.transform, false);
+                var pipRt = pipObj.AddComponent<RectTransform>();
+                pipRt.anchorMin = new Vector2(0.5f, 0.5f);
+                pipRt.anchorMax = new Vector2(0.5f, 0.5f);
+                pipRt.anchoredPosition = new Vector2(14.5f, -13.5f);
+                pipRt.sizeDelta = new Vector2(18f, 18f);
+                sigilPipBgImage = pipObj.AddComponent<Image>();
+                sigilPipBgImage.sprite = LoadStatusVfxSpriteCached(ref s_skillManaPipSprite, "StatusVFX/vfx_skill_mana_pip");
+                sigilPipBgImage.preserveAspect = true;
                 sigilPipBgImage.raycastTarget = false;
-                var pipOutline = pipObj.AddComponent<Outline>();
-                pipOutline.effectColor = new Color(0.35f, 0.88f, 1f, 0.95f);
-                pipOutline.effectDistance = new Vector2(1f, 1f);
 
                 sigilText = GameBootstrapper.CreateText(pipObj.transform, "SigilCostText", "1", 10,
                     Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(18f, 18f));
@@ -3427,18 +3619,19 @@ namespace MonsterCardGame.UI
 
             if (abilitySigil2Obj == null)
             {
+                EnsureFieldTokenCreated();
+                Transform sigil2Parent = fieldCardToken != null ? fieldCardToken.transform : transform;
                 abilitySigil2Obj = new GameObject($"AbilitySigil2Flash_{slotIndex}");
-                abilitySigil2Obj.transform.SetParent(transform, false);
+                abilitySigil2Obj.transform.SetParent(sigil2Parent, false);
 
                 var sigil2Rect = abilitySigil2Obj.AddComponent<RectTransform>();
                 sigil2Rect.anchorMin = new Vector2(0.5f, 0.5f);
                 sigil2Rect.anchorMax = new Vector2(0.5f, 0.5f);
-                sigil2Rect.sizeDelta = new Vector2(44f, 44f);
-                sigil2Rect.anchoredPosition = new Vector2(22f, -68f);
+                sigil2Rect.sizeDelta = new Vector2(40f, 40f);
+                sigil2Rect.anchoredPosition = new Vector2(24f, -66f);
 
                 var hit2Img = abilitySigil2Obj.AddComponent<Image>();
-                hit2Img.sprite = GameBootstrapper.GetCircleSprite();
-                hit2Img.color = new Color(0.18f, 0.05f, 0.08f, 0.78f);
+                hit2Img.color = new Color(0f, 0f, 0f, 0f);
                 hit2Img.raycastTarget = true;
 
                 abilitySigil2Button = abilitySigil2Obj.AddComponent<Button>();
@@ -3462,52 +3655,47 @@ namespace MonsterCardGame.UI
                 hoverRelay2.ownerSlot = this;
                 hoverRelay2.skillIndex = 1;
 
-                var ring2Obj = new GameObject("Sigil2SpinRing");
-                ring2Obj.transform.SetParent(abilitySigil2Obj.transform, false);
-                var r2Rect = ring2Obj.AddComponent<RectTransform>();
-                r2Rect.anchorMin = new Vector2(0.5f, 0.5f);
-                r2Rect.anchorMax = new Vector2(0.5f, 0.5f);
-                r2Rect.sizeDelta = new Vector2(54f, 54f);
-                sigil2RingImage = ring2Obj.AddComponent<Image>();
-                sigil2RingImage.sprite = GetOrCreateCleanSigilRingSprite();
-                sigil2RingImage.raycastTarget = false;
-
-                var flash2Obj = new GameObject("Sigil2FlashCore");
+                // Shape-matched painted additive crystal halo behind Gem 2
+                var flash2Obj = new GameObject("Sigil2GlowHalo");
                 flash2Obj.transform.SetParent(abilitySigil2Obj.transform, false);
                 var f2Rect = flash2Obj.AddComponent<RectTransform>();
-                f2Rect.anchorMin = new Vector2(0.5f, 0.5f);
-                f2Rect.anchorMax = new Vector2(0.5f, 0.5f);
-                f2Rect.sizeDelta = new Vector2(46f, 46f);
+                f2Rect.anchorMin = Vector2.zero;
+                f2Rect.anchorMax = Vector2.one;
+                f2Rect.offsetMin = Vector2.zero;
+                f2Rect.offsetMax = Vector2.zero;
                 sigil2FlashImage = flash2Obj.AddComponent<Image>();
-                sigil2FlashImage.sprite = GameBootstrapper.GetAbilityFlashCoreSprite();
+                sigil2FlashImage.sprite = LoadStatusVfxSpriteCached(ref s_skill2GemSprite, "StatusVFX/vfx_skill2_gem");
+                sigil2FlashImage.preserveAspect = true;
                 sigil2FlashImage.raycastTarget = false;
+                var addMat2 = CardStatusParticleVFX.GetAdditiveUIMaterial();
+                if (addMat2 != null) sigil2FlashImage.material = addMat2;
+                sigil2FlashImage.enabled = false;
 
-                var swords2Obj = new GameObject("Sigil2CrossedSwords");
-                swords2Obj.transform.SetParent(abilitySigil2Obj.transform, false);
-                var sw2Rect = swords2Obj.AddComponent<RectTransform>();
-                sw2Rect.anchorMin = new Vector2(0.5f, 0.5f);
-                sw2Rect.anchorMax = new Vector2(0.5f, 0.5f);
-                sw2Rect.sizeDelta = new Vector2(30f, 30f);
-                sigil2SwordsImage = swords2Obj.AddComponent<Image>();
-                sigil2SwordsImage.sprite = GameBootstrapper.GetCrossedSwordsSprite();
+                // Main painted cut-crystal gem (Ruby "2" or Amber-Gold "B")
+                var gem2Obj = new GameObject("Sigil2GemIcon");
+                gem2Obj.transform.SetParent(abilitySigil2Obj.transform, false);
+                var sw2Rect = gem2Obj.AddComponent<RectTransform>();
+                sw2Rect.anchorMin = Vector2.zero;
+                sw2Rect.anchorMax = Vector2.one;
+                sw2Rect.offsetMin = Vector2.zero;
+                sw2Rect.offsetMax = Vector2.zero;
+                sigil2SwordsImage = gem2Obj.AddComponent<Image>();
+                sigil2SwordsImage.sprite = LoadStatusVfxSpriteCached(ref s_skill2GemSprite, "StatusVFX/vfx_skill2_gem");
+                sigil2SwordsImage.preserveAspect = true;
                 sigil2SwordsImage.raycastTarget = false;
 
-                sigil2StanceLetterText = GameBootstrapper.CreateText(abilitySigil2Obj.transform, "SigilStanceLetterB", "B", 18,
-                    Color.white, TextAnchor.MiddleCenter, new Vector2(-1f, 1f), new Vector2(30f, 30f));
-                sigil2StanceLetterText.fontStyle = FontStyle.Bold;
-                sigil2StanceLetterText.raycastTarget = false;
-                GameBootstrapper.AddTextShadow(sigil2StanceLetterText);
-                sigil2StanceLetterText.gameObject.SetActive(false);
-
-                var pip2Obj = GameBootstrapper.CreateCirclePanel(abilitySigil2Obj.transform, "Sigil2CostPip",
-                    new Color(0.68f, 0.10f, 0.18f, 0.98f),
-                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(16f, -14f), new Vector2(18f, 18f));
-                sigil2PipBgImage = pip2Obj.GetComponent<Image>();
+                // Painted octagonal dark-crystal Mana Cost Pip
+                var pip2Obj = new GameObject("Sigil2CostPip");
+                pip2Obj.transform.SetParent(abilitySigil2Obj.transform, false);
+                var pip2Rt = pip2Obj.AddComponent<RectTransform>();
+                pip2Rt.anchorMin = new Vector2(0.5f, 0.5f);
+                pip2Rt.anchorMax = new Vector2(0.5f, 0.5f);
+                pip2Rt.anchoredPosition = new Vector2(14.5f, -13.5f);
+                pip2Rt.sizeDelta = new Vector2(18f, 18f);
+                sigil2PipBgImage = pip2Obj.AddComponent<Image>();
+                sigil2PipBgImage.sprite = LoadStatusVfxSpriteCached(ref s_skillManaPipSprite, "StatusVFX/vfx_skill_mana_pip");
+                sigil2PipBgImage.preserveAspect = true;
                 sigil2PipBgImage.raycastTarget = false;
-                var pip2Outline = pip2Obj.AddComponent<Outline>();
-                pip2Outline.effectColor = new Color(1f, 0.45f, 0.50f, 0.95f);
-                pip2Outline.effectDistance = new Vector2(1f, 1f);
 
                 sigil2Text = GameBootstrapper.CreateText(pip2Obj.transform, "Sigil2CostText", "2", 10,
                     Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(18f, 18f));
@@ -3534,11 +3722,18 @@ namespace MonsterCardGame.UI
 
             EnsureAbilityAuraAndSigilCreated();
 
-            // Guarantee correct layering: Aura behind card -> FieldCardToken -> Flash Sigils on front rim
+            // Guarantee correct layering: Aura behind card -> FieldCardToken -> Gem Sigils parented to FieldCardToken so they shake/lunge/move in 100% sync with the card!
             if (auraRoot != null && fieldCardToken != null)
             {
                 auraRoot.transform.SetAsFirstSibling();
                 fieldCardToken.transform.SetSiblingIndex(auraRoot.transform.GetSiblingIndex() + 1);
+            }
+            if (fieldCardToken != null)
+            {
+                if (abilitySigilObj != null && abilitySigilObj.transform.parent != fieldCardToken.transform)
+                    abilitySigilObj.transform.SetParent(fieldCardToken.transform, false);
+                if (abilitySigil2Obj != null && abilitySigil2Obj.transform.parent != fieldCardToken.transform)
+                    abilitySigil2Obj.transform.SetParent(fieldCardToken.transform, false);
             }
             if (abilitySigilObj != null) abilitySigilObj.transform.SetAsLastSibling();
             if (abilitySigil2Obj != null) abilitySigil2Obj.transform.SetAsLastSibling();
@@ -3560,15 +3755,27 @@ namespace MonsterCardGame.UI
 
             bool hasTwoSkills = instance.ActiveSkillCount >= 2;
 
-            // Position Skill 1 Sigil (centered if 1 skill, left if 2 skills)
+            bool isHiddenStance = instance.hasHiddenStance;
+            bool enemyHasLockedHiddenStance = !isPlayerSide && isHiddenStance && (instance.hiddenStanceMode == 1 || instance.hiddenStanceMode == 2);
+
+            // Position Skill 1 / Stance A Gem:
+            // - Single Skill: 44x44 at (0, -66)
+            // - Dual Skills (1 & 2): 40x40 at (-24, -66) & (+24, -66)
+            // - Hidden Stance A / B (45-deg diamond crystals): larger 46x46 at (-25, -66) & (+25, -66) for vivid clarity!
+            // - When Enemy has locked in a Hidden Stance, hide both A & B gems so the Watchful Violet Eye takes their place cleanly!
+            float dualGemSize = isHiddenStance ? 44f : 40f;
+            float dualGemOffsetX = isHiddenStance ? 20f : 24f;
+            float gemY = isHiddenStance ? -64f : -66f;
+
             if (abilitySigilObj != null)
             {
                 var rt1 = abilitySigilObj.GetComponent<RectTransform>();
                 if (rt1 != null)
                 {
-                    rt1.anchoredPosition = hasTwoSkills ? new Vector2(-22f, -68f) : new Vector2(0f, -68f);
+                    rt1.sizeDelta = hasTwoSkills ? new Vector2(dualGemSize, dualGemSize) : new Vector2(44f, 44f);
+                    rt1.anchoredPosition = hasTwoSkills ? new Vector2(-dualGemOffsetX, gemY) : new Vector2(0f, gemY);
                 }
-                abilitySigilObj.SetActive(true);
+                abilitySigilObj.SetActive(!enemyHasLockedHiddenStance);
             }
 
             if (abilitySigil2Obj != null)
@@ -3576,65 +3783,57 @@ namespace MonsterCardGame.UI
                 var rt2 = abilitySigil2Obj.GetComponent<RectTransform>();
                 if (rt2 != null)
                 {
-                    rt2.anchoredPosition = new Vector2(22f, -68f);
+                    rt2.sizeDelta = new Vector2(dualGemSize, dualGemSize);
+                    rt2.anchoredPosition = new Vector2(dualGemOffsetX, gemY);
                 }
-                abilitySigil2Obj.SetActive(hasTwoSkills);
+                abilitySigil2Obj.SetActive(hasTwoSkills && !enemyHasLockedHiddenStance);
             }
 
             var ownerPlayer = isPlayerSide ? gm.humanPlayer : gm.aiPlayer;
             var opponentPlayer = isPlayerSide ? gm.aiPlayer : gm.humanPlayer;
 
-            // Update Skill 1 / Stance A Sigil
-            bool isHiddenStance = instance.hasHiddenStance;
-            Color sig1Accent = isHiddenStance ? StanceAVioletColor : Skill1BlueColor;
-            Color sig1Pip = isHiddenStance ? new Color(0.42f, 0.16f, 0.72f, 0.98f) : new Color(0.06f, 0.34f, 0.68f, 0.98f);
-            Color sig2Accent = isHiddenStance ? StanceBAmberColor : Skill2RedColor;
-            Color sig2Pip = isHiddenStance ? new Color(0.72f, 0.44f, 0.06f, 0.98f) : new Color(0.68f, 0.10f, 0.18f, 0.98f);
+            // Swap painted gem sprites cleanly between Skill 1/2 (Sapphire "1" / Ruby "2") and Hidden Stance A/B (Amethyst "A" / Amber "B")
+            Color sig1Accent = isHiddenStance ? new Color(0.82f, 0.44f, 1.0f, 1f) : Skill1BlueColor;
+            Color sig2Accent = isHiddenStance ? new Color(1.0f, 0.78f, 0.16f, 1f) : Skill2RedColor;
 
-            if (sigilSwordsImage != null) sigilSwordsImage.enabled = !isHiddenStance;
-            if (sigilStanceLetterText != null)
-            {
-                sigilStanceLetterText.gameObject.SetActive(isHiddenStance);
-                sigilStanceLetterText.text = "A";
-            }
-            if (sigil2SwordsImage != null) sigil2SwordsImage.enabled = !isHiddenStance;
-            if (sigil2StanceLetterText != null)
-            {
-                sigil2StanceLetterText.gameObject.SetActive(isHiddenStance && hasTwoSkills);
-                sigil2StanceLetterText.text = "B";
-            }
+            var gem1Sprite = isHiddenStance
+                ? LoadStatusVfxSpriteCached(ref s_stanceAGemSprite, "StatusVFX/vfx_stance_a_gem")
+                : LoadStatusVfxSpriteCached(ref s_skill1GemSprite, "StatusVFX/vfx_skill1_gem");
+            var gem2Sprite = isHiddenStance
+                ? LoadStatusVfxSpriteCached(ref s_stanceBGemSprite, "StatusVFX/vfx_stance_b_gem")
+                : LoadStatusVfxSpriteCached(ref s_skill2GemSprite, "StatusVFX/vfx_skill2_gem");
+
+            if (sigilSwordsImage != null) { sigilSwordsImage.sprite = gem1Sprite; sigilSwordsImage.enabled = true; }
+            if (sigilFlashImage != null) sigilFlashImage.sprite = gem1Sprite;
+            if (sigil2SwordsImage != null) { sigil2SwordsImage.sprite = gem2Sprite; sigil2SwordsImage.enabled = true; }
+            if (sigil2FlashImage != null) sigil2FlashImage.sprite = gem2Sprite;
 
             var state1 = CombatSystem.Instance.GetAbilityState(ownerPlayer, opponentPlayer, slotIndex, 0, out int cost1, out string _);
             bool hideEnemyStanceChoice = !isPlayerSide && isHiddenStance;
             if (hideEnemyStanceChoice && state1 == CombatSystem.AbilityReadyState.AlreadyUsed)
                 state1 = CombatSystem.AbilityReadyState.NotYourTurn;
             isAbilityReady = !hideEnemyStanceChoice && (state1 == CombatSystem.AbilityReadyState.Ready);
+            isSigil1ActiveStance = isHiddenStance && !hideEnemyStanceChoice && instance.hiddenStanceMode == 1;
             ApplySingleSigilVisualState(
-                abilitySigilObj, sigilRingImage, sigilFlashImage, sigilSwordsImage, sigilPipBgImage, sigilText,
-                state1, cost1, sig1Accent, sig1Pip);
-            if (isHiddenStance && sigilStanceLetterText != null)
-                sigilStanceLetterText.color = (!hideEnemyStanceChoice && instance.hiddenStanceMode == 1)
-                    ? new Color(0.55f, 1.0f, 0.72f, 1f)
-                    : Color.white;
+                abilitySigilObj, sigilFlashImage, sigilSwordsImage, sigilPipBgImage, sigilText,
+                state1, cost1, sig1Accent, isSigil1ActiveStance);
 
-            // Update Skill 2 / Stance B Sigil if monster has 2 active skills
+            // Update Skill 2 / Stance B Gem if monster has 2 active skills
             if (hasTwoSkills)
             {
                 var state2 = CombatSystem.Instance.GetAbilityState(ownerPlayer, opponentPlayer, slotIndex, 1, out int cost2, out string _);
                 if (hideEnemyStanceChoice && state2 == CombatSystem.AbilityReadyState.AlreadyUsed)
                     state2 = CombatSystem.AbilityReadyState.NotYourTurn;
                 isAbility2Ready = !hideEnemyStanceChoice && (state2 == CombatSystem.AbilityReadyState.Ready);
+                isSigil2ActiveStance = isHiddenStance && !hideEnemyStanceChoice && instance.hiddenStanceMode == 2;
                 ApplySingleSigilVisualState(
-                    abilitySigil2Obj, sigil2RingImage, sigil2FlashImage, sigil2SwordsImage, sigil2PipBgImage, sigil2Text,
-                    state2, cost2, sig2Accent, sig2Pip);
-                if (isHiddenStance && sigil2StanceLetterText != null)
-                    sigil2StanceLetterText.color = (!hideEnemyStanceChoice && instance.hiddenStanceMode == 2)
-                        ? new Color(0.55f, 1.0f, 0.72f, 1f)
-                        : Color.white;
+                    abilitySigil2Obj, sigil2FlashImage, sigil2SwordsImage, sigil2PipBgImage, sigil2Text,
+                    state2, cost2, sig2Accent, isSigil2ActiveStance);
             }
             else
             {
                 isAbility2Ready = false;
+                isSigil2ActiveStance = false;
             }
 
             if (auraRoot != null)
@@ -3653,8 +3852,8 @@ namespace MonsterCardGame.UI
         }
 
         private void ApplySingleSigilVisualState(
-            GameObject sigilObj, Image ringImg, Image flashImg, Image swordsImg, Image pipBgImg, Text costTxt,
-            CombatSystem.AbilityReadyState state, int cost, Color sigilAccentColor, Color readyPipColor)
+            GameObject sigilObj, Image flashImg, Image gemImg, Image pipBgImg, Text costTxt,
+            CombatSystem.AbilityReadyState state, int cost, Color sigilAccentColor, bool isActiveSelectedStance)
         {
             if (sigilObj == null) return;
 
@@ -3665,30 +3864,39 @@ namespace MonsterCardGame.UI
                     costTxt.text = cost.ToString();
                     costTxt.color = Color.white;
                 }
-                if (pipBgImg != null)
-                {
-                    pipBgImg.color = readyPipColor;
-                }
+                if (pipBgImg != null) pipBgImg.color = Color.white;
+                if (gemImg != null) gemImg.color = Color.white;
                 if (flashImg != null)
                 {
-                    flashImg.color = Color.Lerp(sigilAccentColor, Color.white, 0.25f);
+                    flashImg.enabled = true;
+                    flashImg.color = new Color(sigilAccentColor.r, sigilAccentColor.g, sigilAccentColor.b, 0.55f);
                 }
-                if (swordsImg != null)
+            }
+            else if (isActiveSelectedStance)
+            {
+                // Player's locked-in active Stance A or B stays vividly illuminated with glowing halo
+                if (gemImg != null) gemImg.color = Color.white;
+                if (flashImg != null)
                 {
-                    swordsImg.color = Color.Lerp(sigilAccentColor, Color.white, 0.55f);
+                    flashImg.enabled = true;
+                    flashImg.color = new Color(sigilAccentColor.r, sigilAccentColor.g, sigilAccentColor.b, 0.72f);
                 }
-                if (ringImg != null)
+                if (pipBgImg != null) pipBgImg.color = new Color(0.75f, 1f, 0.85f, 1f);
+                if (costTxt != null)
                 {
-                    ringImg.color = sigilAccentColor;
+                    costTxt.text = "✓";
+                    costTxt.color = new Color(0.55f, 1f, 0.72f, 1f);
                 }
             }
             else if (state == CombatSystem.AbilityReadyState.AlreadyUsed)
             {
-                sigilObj.transform.localScale = Vector3.one;
-                if (flashImg != null) flashImg.color = new Color(sigilAccentColor.r, sigilAccentColor.g, sigilAccentColor.b, 0.38f);
-                if (swordsImg != null) swordsImg.color = new Color(sigilAccentColor.r, sigilAccentColor.g, sigilAccentColor.b, 0.88f);
-                if (ringImg != null) ringImg.color = new Color(sigilAccentColor.r, sigilAccentColor.g, sigilAccentColor.b, 0.78f);
-                if (pipBgImg != null) pipBgImg.color = new Color(0.08f, 0.56f, 0.28f, 0.98f);
+                if (flashImg != null)
+                {
+                    flashImg.enabled = true;
+                    flashImg.color = new Color(sigilAccentColor.r, sigilAccentColor.g, sigilAccentColor.b, 0.24f);
+                }
+                if (gemImg != null) gemImg.color = new Color(0.80f, 0.84f, 0.90f, 0.94f);
+                if (pipBgImg != null) pipBgImg.color = new Color(0.75f, 0.98f, 0.84f, 1.0f);
                 if (costTxt != null)
                 {
                     costTxt.text = "✓";
@@ -3697,9 +3905,7 @@ namespace MonsterCardGame.UI
             }
             else
             {
-                sigilObj.transform.localScale = Vector3.one;
                 string glyph;
-
                 switch (state)
                 {
                     case CombatSystem.AbilityReadyState.NotEnoughMana:
@@ -3713,21 +3919,24 @@ namespace MonsterCardGame.UI
                         glyph = "🔒";
                         break;
                     case CombatSystem.AbilityReadyState.Frozen:
-                        glyph = "❄️";
+                        glyph = "❄";
                         break;
                     default:
                         glyph = cost.ToString();
                         break;
                 }
 
-                if (flashImg != null) flashImg.color = new Color(sigilAccentColor.r, sigilAccentColor.g, sigilAccentColor.b, 0.30f);
-                if (swordsImg != null) swordsImg.color = new Color(sigilAccentColor.r, sigilAccentColor.g, sigilAccentColor.b, 0.76f);
-                if (ringImg != null) ringImg.color = new Color(sigilAccentColor.r, sigilAccentColor.g, sigilAccentColor.b, 0.62f);
-                if (pipBgImg != null) pipBgImg.color = new Color(readyPipColor.r * 0.72f, readyPipColor.g * 0.72f, readyPipColor.b * 0.72f, 0.95f);
+                if (flashImg != null)
+                {
+                    flashImg.enabled = true;
+                    flashImg.color = new Color(sigilAccentColor.r, sigilAccentColor.g, sigilAccentColor.b, 0.26f);
+                }
+                if (gemImg != null) gemImg.color = new Color(0.82f, 0.84f, 0.90f, 0.96f);
+                if (pipBgImg != null) pipBgImg.color = new Color(0.88f, 0.90f, 0.96f, 0.98f);
                 if (costTxt != null)
                 {
                     costTxt.text = glyph;
-                    costTxt.color = new Color(0.95f, 0.96f, 1f, 0.95f);
+                    costTxt.color = Color.white;
                 }
             }
         }

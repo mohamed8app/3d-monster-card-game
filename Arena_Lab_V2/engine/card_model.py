@@ -283,6 +283,7 @@ class MonsterUnit:
         "undying_turns", "death_prophecy_turns", "spell_reflect_shield",
         "vengeance_turns", "vengeance_stored", "legacy_transfer", "revenge_kill",
         "fate_link_slot", "shared_pain_turns", "atk_halved_turns", "atk_override_1t",
+        "blood_siphon_pct",
     )
 
     def __init__(
@@ -385,6 +386,7 @@ class MonsterUnit:
         self.double_strike: bool = False
         self.evasion_pct: int = 0
         self.life_leech_pct: int = 0
+        self.blood_siphon_pct: int = 0
         self.reflect_flat: int = 0
         self.reflect_pct: int = 0
         self.cleave_pct: int = 0

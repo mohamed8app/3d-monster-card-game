@@ -91,6 +91,20 @@ namespace MonsterCardGame.UI.VFX
         private static Texture2D s_evasionWhiteWindTex;
         private static Material s_additiveMat;
 
+        public static Material GetAdditiveUIMaterial()
+        {
+            if (s_additiveMat == null)
+            {
+                Shader sh = Resources.Load<Shader>("Shaders/SpellAdditiveUI") ?? Shader.Find("UI/SpellAdditive");
+                if (sh != null)
+                {
+                    s_additiveMat = new Material(sh);
+                    s_additiveMat.hideFlags = HideFlags.HideAndDontSave;
+                }
+            }
+            return s_additiveMat;
+        }
+
         public override Texture mainTexture
         {
             get

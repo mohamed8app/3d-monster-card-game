@@ -2483,28 +2483,34 @@ namespace MonsterCardGame.UI
 
         private static void BuildGameOverModal(Transform canvas, BattleUIManager ui)
         {
-            var overlay = CreatePanel(canvas, "GameOverModalOverlay", new Color(0.01f, 0.015f, 0.03f, 0.90f),
+            var overlay = CreatePanel(canvas, "GameOverModalOverlay", new Color(0.01f, 0.015f, 0.03f, 0.86f),
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var overlayCg = overlay.AddComponent<CanvasGroup>();
+            overlayCg.alpha = 0f;
+            overlayCg.interactable = false;
+            overlayCg.blocksRaycasts = false;
 
-            var modalBox = CreateOrnatePanel(overlay.transform, "ModalBox", new Color(0.027f, 0.035f, 0.059f, 0.99f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1080f, 840f));
-            bool hasMarbleGoModal = MarbleUITheme.ApplySprite(modalBox.GetComponent<Image>(), MarbleUITheme.ModalWindow, false);
+            // Clean sculpted Black Marble & Moon-Silver Modal Window (0% procedural outlines, 0% stat boxes!)
+            var modalBox = CreatePanel(overlay.transform, "ModalBox", Color.white,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1020f, 600f));
+            var modalImg = modalBox.GetComponent<Image>();
+            if (MarbleUITheme.ApplySprite(modalImg, MarbleUITheme.ModalWindow, false))
+            {
+                modalImg.type = Image.Type.Simple;
+                modalImg.preserveAspect = false;
+            }
+            else
+            {
+                modalImg.color = new Color(0.03f, 0.04f, 0.06f, 0.98f);
+            }
 
-            var modalOutline = modalBox.GetComponent<Outline>() ?? modalBox.AddComponent<Outline>();
-            modalOutline.effectColor = hasMarbleGoModal ? Color.clear : new Color(0.88f, 0.72f, 0.38f, 0.95f);
-            modalOutline.effectDistance = new Vector2(2.5f, 2.5f);
-            ui.gameOverModalOutline = modalOutline;
-
-            // =========================================================================
-            // TOP ZONE: Bespoke Dark-Fantasy Victory / Defeat Oil Painting Showcase
-            // =========================================================================
-            var heroContainer = CreatePanel(modalBox.transform, "HeroArtContainer", new Color(0.02f, 0.025f, 0.04f, 1f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 186f), new Vector2(1044f, 436f));
+            // TOP ZONE: Clean Dark-Fantasy Victory / Defeat Painting + Heraldic Crest
+            // Strictly bounded inside inner marble safe-zone (840x256 at y=+80 -> top=+208) so it NEVER touches
+            // the 45-degree chamfered corners OR the top-center golden crest ornament on both Victory & Defeat!
+            var heroContainer = CreatePanel(modalBox.transform, "HeroArtContainer", Color.clear,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 80f), new Vector2(840f, 256f));
             heroContainer.AddComponent<RectMask2D>();
-            var heroOutline = heroContainer.AddComponent<Outline>();
-            heroOutline.effectColor = new Color(0.86f, 0.70f, 0.36f, 0.72f);
-            heroOutline.effectDistance = new Vector2(1.5f, 1.5f);
-            ui.gameOverHeroFrameOutline = heroOutline;
+            heroContainer.GetComponent<Image>().raycastTarget = false;
 
             var artGo = new GameObject("HeroArtImage", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
             artGo.transform.SetParent(heroContainer.transform, false);
@@ -2523,6 +2529,31 @@ namespace MonsterCardGame.UI
             if (defaultVictoryTex != null) artRaw.texture = defaultVictoryTex;
             ui.gameOverHeroArtImage = artRaw;
 
+            // Soft top & bottom blends so the painting melts cleanly into the black marble tablet
+            var topFadeGo = new GameObject("HeroTopFade", typeof(RectTransform), typeof(Image));
+            topFadeGo.transform.SetParent(heroContainer.transform, false);
+            var topFadeRt = topFadeGo.GetComponent<RectTransform>();
+            topFadeRt.anchorMin = new Vector2(0f, 0.78f);
+            topFadeRt.anchorMax = Vector2.one;
+            topFadeRt.offsetMin = Vector2.zero;
+            topFadeRt.offsetMax = Vector2.zero;
+            var topFadeImg = topFadeGo.GetComponent<Image>();
+            topFadeImg.sprite = GetSoftVerticalGradientSprite(darkAtBottom: false);
+            topFadeImg.color = new Color(0.03f, 0.035f, 0.045f, 0.90f);
+            topFadeImg.raycastTarget = false;
+
+            var botFadeGo = new GameObject("HeroBottomFade", typeof(RectTransform), typeof(Image));
+            botFadeGo.transform.SetParent(heroContainer.transform, false);
+            var botFadeRt = botFadeGo.GetComponent<RectTransform>();
+            botFadeRt.anchorMin = Vector2.zero;
+            botFadeRt.anchorMax = new Vector2(1f, 0.44f);
+            botFadeRt.offsetMin = Vector2.zero;
+            botFadeRt.offsetMax = Vector2.zero;
+            var botFadeImg = botFadeGo.GetComponent<Image>();
+            botFadeImg.sprite = GetSoftVerticalGradientSprite(darkAtBottom: true);
+            botFadeImg.color = new Color(0.03f, 0.035f, 0.045f, 0.98f);
+            botFadeImg.raycastTarget = false;
+
             // Heraldic Black Marble & Moon-Silver Victory/Defeat Crest centered on the hero showcase
             var crestBadgeObj = new GameObject("GameOverCrestBadge", typeof(RectTransform), typeof(Image));
             crestBadgeObj.transform.SetParent(heroContainer.transform, false);
@@ -2530,8 +2561,8 @@ namespace MonsterCardGame.UI
             cbrt.anchorMin = new Vector2(0.5f, 0.5f);
             cbrt.anchorMax = new Vector2(0.5f, 0.5f);
             cbrt.pivot = new Vector2(0.5f, 0.5f);
-            cbrt.sizeDelta = new Vector2(240f, 240f);
-            cbrt.anchoredPosition = new Vector2(0f, 18f);
+            cbrt.sizeDelta = new Vector2(190f, 190f);
+            cbrt.anchoredPosition = new Vector2(0f, 4f);
             var cbImg = crestBadgeObj.GetComponent<Image>();
             cbImg.raycastTarget = false;
             if (!MarbleUITheme.ApplySprite(cbImg, MarbleUITheme.VictoryCrest, true))
@@ -2539,158 +2570,43 @@ namespace MonsterCardGame.UI
                 crestBadgeObj.SetActive(false);
             }
 
-            // Subtle top cinematic vignette inside hero art
-            var topFadeGo = new GameObject("HeroTopVignette", typeof(RectTransform), typeof(Image));
-            topFadeGo.transform.SetParent(heroContainer.transform, false);
-            var topFadeRt = topFadeGo.GetComponent<RectTransform>();
-            topFadeRt.anchorMin = new Vector2(0f, 0.86f);
-            topFadeRt.anchorMax = Vector2.one;
-            topFadeRt.offsetMin = Vector2.zero;
-            topFadeRt.offsetMax = Vector2.zero;
-            var topFadeImg = topFadeGo.GetComponent<Image>();
-            topFadeImg.sprite = GetSoftVerticalGradientSprite(darkAtBottom: false);
-            topFadeImg.color = new Color(0.02f, 0.025f, 0.045f, 0.55f);
-            topFadeImg.raycastTarget = false;
-
-            // Deep smooth bottom obsidian fade so painting merges seamlessly into the isolated text plate
-            var botFadeGo = new GameObject("HeroBottomFade", typeof(RectTransform), typeof(Image));
-            botFadeGo.transform.SetParent(heroContainer.transform, false);
-            var botFadeRt = botFadeGo.GetComponent<RectTransform>();
-            botFadeRt.anchorMin = Vector2.zero;
-            botFadeRt.anchorMax = new Vector2(1f, 0.48f);
-            botFadeRt.offsetMin = Vector2.zero;
-            botFadeRt.offsetMax = Vector2.zero;
-            var botFadeImg = botFadeGo.GetComponent<Image>();
-            botFadeImg.sprite = GetSoftVerticalGradientSprite(darkAtBottom: true);
-            botFadeImg.color = new Color(0.027f, 0.035f, 0.059f, 0.99f);
-            botFadeImg.raycastTarget = false;
-
-            // Dedicated Isolated Title Ribbon seated in the deep bottom shadow of the showcase
-            var titleRibbon = CreatePanel(heroContainer.transform, "TitleIsolationRibbon", new Color(0.02f, 0.028f, 0.05f, 0.78f),
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(760f, 68f));
-            titleRibbon.GetComponent<Image>().raycastTarget = false;
-            var titleRibbonOut = titleRibbon.AddComponent<Outline>();
-            titleRibbonOut.effectColor = new Color(0.86f, 0.70f, 0.36f, 0.45f);
-            titleRibbonOut.effectDistance = new Vector2(1f, 1f);
-            ui.gameOverTitleRibbonOutline = titleRibbonOut;
-
-            ui.gameOverTitleText = CreateText(titleRibbon.transform, "TitleText", "VICTORY", 48,
-                new Color(0.99f, 0.89f, 0.60f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(740f, 64f));
+            // CENTER TITLE & SUBTITLE (Zero procedural ribbons, zero outlines, zero stat tiles!)
+            ui.gameOverTitleText = CreateText(modalBox.transform, "TitleText", "VICTORY", 48,
+                new Color(0.99f, 0.89f, 0.60f), TextAnchor.MiddleCenter, new Vector2(0f, -94f), new Vector2(760f, 64f));
             ui.gameOverTitleText.font = GetFantasyFont();
             ui.gameOverTitleText.fontStyle = FontStyle.Normal;
             ui.gameOverTitleText.raycastTarget = false;
-            var titleOut = ui.gameOverTitleText.gameObject.AddComponent<Outline>();
-            titleOut.effectColor = new Color(0f, 0f, 0f, 0.96f);
-            titleOut.effectDistance = new Vector2(2f, -2f);
             var titleSh = ui.gameOverTitleText.gameObject.AddComponent<Shadow>();
-            titleSh.effectColor = new Color(0f, 0f, 0f, 0.95f);
-            titleSh.effectDistance = new Vector2(0f, -4f);
+            titleSh.effectColor = new Color(0f, 0f, 0f, 0.92f);
+            titleSh.effectDistance = new Vector2(0f, -3f);
 
-            // =========================================================================
-            // CENTER ACCENT DIVIDER (Burnished Gold / Crimson-Bronze with Center Jewel)
-            // =========================================================================
-            var dividerObj = CreatePanel(modalBox.transform, "CenterAccentDivider", new Color(0.88f, 0.72f, 0.36f, 0.85f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -38f), new Vector2(880f, 2f));
-            ui.gameOverDividerImage = dividerObj.GetComponent<Image>();
-            ui.gameOverDividerImage.raycastTarget = false;
-
-            var jewelObj = CreatePanel(dividerObj.transform, "CenterJewel", new Color(0.98f, 0.86f, 0.52f, 1f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(11f, 11f));
-            jewelObj.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-            ui.gameOverDividerJewel = jewelObj.GetComponent<Image>();
-            ui.gameOverDividerJewel.raycastTarget = false;
-
-            // =========================================================================
-            // LOWER ZONE: High-Contrast Isolated Dark Obsidian Text, Stats & Plaque Buttons
-            // =========================================================================
-            var lowerPlate = CreatePanel(modalBox.transform, "LowerContentPlate", new Color(0.025f, 0.033f, 0.055f, 1f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -223f), new Vector2(1044f, 362f));
-            lowerPlate.GetComponent<Image>().raycastTarget = false;
-
-            ui.gameOverSubtitleText = CreateText(lowerPlate.transform, "SubtitleText",
+            ui.gameOverSubtitleText = CreateText(modalBox.transform, "SubtitleText",
                 "You triumphed over the enemy warlord and claimed supreme dominion over the arena.", 17,
-                new Color(0.94f, 0.92f, 0.85f), TextAnchor.MiddleCenter, new Vector2(0f, 146f), new Vector2(960f, 34f));
+                new Color(0.92f, 0.92f, 0.94f), TextAnchor.MiddleCenter, new Vector2(0f, -142f), new Vector2(840f, 36f));
             ui.gameOverSubtitleText.resizeTextForBestFit = true;
             ui.gameOverSubtitleText.resizeTextMinSize = 13;
             ui.gameOverSubtitleText.resizeTextMaxSize = 18;
             ui.gameOverSubtitleText.raycastTarget = false;
             AddTextShadow(ui.gameOverSubtitleText);
 
-            // 6 Isolated Matte-Obsidian Stat Tiles (3 cols x 2 rows)
-            string[] statLabels = new string[]
-            {
-                "TURNS ELAPSED",
-                "YOUR COMMANDER HP",
-                "ENEMY COMMANDER HP",
-                "MONSTERS SUMMONED",
-                "SPELLS CAST",
-                "FINAL AETHER"
-            };
-            ui.gameOverStatValueTexts = new Text[6];
-            ui.gameOverStatTileOutlines = new Outline[6];
+            // Cleanly null out legacy procedural / stat references
+            ui.gameOverModalOutline = null;
+            ui.gameOverHeroFrameOutline = null;
+            ui.gameOverTitleRibbonOutline = null;
+            ui.gameOverDividerImage = null;
+            ui.gameOverDividerJewel = null;
+            ui.gameOverStatValueTexts = null;
+            ui.gameOverStatTileOutlines = null;
+            ui.gameOverNextInfoText = null;
+            ui.gameOverStatsText = null;
 
-            const float tileW = 306f;
-            const float tileH = 66f;
-            const float gapX = 18f;
-            const float gapY = 12f;
-            float[] colX = new float[] { -(tileW + gapX), 0f, (tileW + gapX) };
-            float[] rowY = new float[] { 71f, 71f - tileH - gapY };
-
-            for (int i = 0; i < 6; i++)
-            {
-                int col = i % 3;
-                int row = i / 3;
-                var tile = CreatePanel(lowerPlate.transform, $"StatTile_{i}", new Color(0.050f, 0.066f, 0.105f, 0.98f),
-                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(colX[col], rowY[row]), new Vector2(tileW, tileH));
-                tile.GetComponent<Image>().raycastTarget = false;
-
-                var tOut = tile.AddComponent<Outline>();
-                tOut.effectColor = new Color(0.78f, 0.64f, 0.34f, 0.36f);
-                tOut.effectDistance = new Vector2(1.2f, 1.2f);
-                ui.gameOverStatTileOutlines[i] = tOut;
-
-                var lbl = CreateText(tile.transform, "StatLabel", statLabels[i], 11,
-                    new Color(0.76f, 0.68f, 0.50f), TextAnchor.MiddleCenter, new Vector2(0f, 17f), new Vector2(tileW - 16f, 20f));
-                lbl.font = GetFantasyFont();
-                lbl.fontStyle = FontStyle.Normal;
-                lbl.raycastTarget = false;
-                AddTextShadow(lbl);
-
-                var val = CreateText(tile.transform, "StatValue", "-", 22,
-                    new Color(0.96f, 0.96f, 0.98f), TextAnchor.MiddleCenter, new Vector2(0f, -12f), new Vector2(tileW - 16f, 30f));
-                val.resizeTextForBestFit = true;
-                val.resizeTextMinSize = 14;
-                val.resizeTextMaxSize = 23;
-                val.raycastTarget = false;
-                AddTextShadow(val);
-                ui.gameOverStatValueTexts[i] = val;
-            }
-
-            // Environment & Next Challenger Isolated Strip
-            var footerStrip = CreatePanel(lowerPlate.transform, "NextMatchStrip", new Color(0.042f, 0.055f, 0.088f, 0.96f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -68f), new Vector2(954f, 34f));
-            footerStrip.GetComponent<Image>().raycastTarget = false;
-            var fOut = footerStrip.AddComponent<Outline>();
-            fOut.effectColor = new Color(0.76f, 0.62f, 0.34f, 0.30f);
-            fOut.effectDistance = new Vector2(1f, 1f);
-
-            ui.gameOverNextInfoText = CreateText(footerStrip.transform, "NextInfoText",
-                "FINAL ENVIRONMENT: Stable Weather   |   NEXT OPPONENT: Champion AI", 13,
-                new Color(0.84f, 0.89f, 0.96f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(930f, 28f));
-            ui.gameOverNextInfoText.resizeTextForBestFit = true;
-            ui.gameOverNextInfoText.resizeTextMinSize = 10;
-            ui.gameOverNextInfoText.resizeTextMaxSize = 14;
-            ui.gameOverNextInfoText.raycastTarget = false;
-            AddTextShadow(ui.gameOverNextInfoText);
-            ui.gameOverStatsText = ui.gameOverNextInfoText;
-
-            // Main-Menu Image-Based Plaque Action Buttons (ZERO coded boxes!)
-            ui.restartGameButton = CreateMenuPlaqueButton(lowerPlate.transform, "RestartBtn", "PLAY AGAIN",
-                new Vector2(-212f, -134f), new Vector2(396f, 56f), 20, true,
+            // BOTTOM ACTION BUTTONS (Pure Marble Plaque Buttons)
+            ui.restartGameButton = CreateMenuPlaqueButton(modalBox.transform, "RestartBtn", "PLAY AGAIN",
+                new Vector2(-204f, -206f), new Vector2(360f, 54f), 20, true,
                 () => ui.OnRestartClicked());
 
-            ui.gameOverQuitButton = CreateMenuPlaqueButton(lowerPlate.transform, "MainMenuBtn", "MAIN MENU",
-                new Vector2(212f, -134f), new Vector2(360f, 52f), 18, false,
+            ui.gameOverQuitButton = CreateMenuPlaqueButton(modalBox.transform, "MainMenuBtn", "MAIN MENU",
+                new Vector2(204f, -206f), new Vector2(340f, 50f), 18, false,
                 () => ui.OnReturnToMainMenuClicked(), playBackSfx: true);
 
             overlay.SetActive(false);
