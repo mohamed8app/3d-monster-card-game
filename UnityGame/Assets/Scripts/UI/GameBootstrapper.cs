@@ -1245,8 +1245,8 @@ namespace MonsterCardGame.UI
                 var costTxtObj = new GameObject("MedallionText");
                 costTxtObj.transform.SetParent(detailsPanel.transform, false);
                 var costTxtRt = costTxtObj.AddComponent<RectTransform>();
-                costTxtRt.anchorMin = new Vector2(0.055f, 0.778f);
-                costTxtRt.anchorMax = new Vector2(0.168f, 0.858f);
+                costTxtRt.anchorMin = new Vector2(0.058f, 0.780f);
+                costTxtRt.anchorMax = new Vector2(0.166f, 0.856f);
                 costTxtRt.offsetMin = Vector2.zero;
                 costTxtRt.offsetMax = Vector2.zero;
                 ui.detailCostText = costTxtObj.AddComponent<Text>();
@@ -1257,29 +1257,31 @@ namespace MonsterCardGame.UI
                 ui.detailCostText.color = Color.white;
                 ui.detailCostText.alignment = TextAnchor.MiddleCenter;
                 ui.detailCostText.resizeTextForBestFit = true;
-                ui.detailCostText.resizeTextMinSize = 12;
+                ui.detailCostText.resizeTextMinSize = 13;
                 ui.detailCostText.resizeTextMaxSize = 22;
                 ui.detailCostText.raycastTarget = false;
                 AddTextShadow(ui.detailCostText);
 
-                // Tier 2 Right: Card Name strip cleanly to the right of the blue Mana gem
+                // Tier 2 Right: Card Name strictly centered inside its dedicated chamber right of the blue Mana gem
                 var nameObj = new GameObject("DetailName");
                 nameObj.transform.SetParent(detailsPanel.transform, false);
                 var nameRt = nameObj.AddComponent<RectTransform>();
-                nameRt.anchorMin = new Vector2(0.185f, 0.785f);
-                nameRt.anchorMax = new Vector2(0.925f, 0.850f);
+                nameRt.anchorMin = new Vector2(0.178f, 0.788f);
+                nameRt.anchorMax = new Vector2(0.922f, 0.848f);
                 nameRt.offsetMin = Vector2.zero;
                 nameRt.offsetMax = Vector2.zero;
                 ui.detailNameText = nameObj.AddComponent<Text>();
-                ui.detailNameText.font = GetFont();
-                ui.detailNameText.fontStyle = FontStyle.Bold;
+                ui.detailNameText.font = LocalizationManager.GetActiveFont(true);
+                ui.detailNameText.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
                 ui.detailNameText.text = "Select a Card";
-                ui.detailNameText.fontSize = 17;
-                ui.detailNameText.color = new Color(0.95f, 0.96f, 0.99f);
-                ui.detailNameText.alignment = TextAnchor.MiddleLeft;
+                ui.detailNameText.fontSize = 18;
+                ui.detailNameText.color = new Color(0.96f, 0.97f, 0.99f);
+                ui.detailNameText.alignment = TextAnchor.MiddleCenter;
+                ui.detailNameText.horizontalOverflow = HorizontalWrapMode.Wrap;
+                ui.detailNameText.verticalOverflow = VerticalWrapMode.Truncate;
                 ui.detailNameText.resizeTextForBestFit = true;
-                ui.detailNameText.resizeTextMinSize = 12;
-                ui.detailNameText.resizeTextMaxSize = 19;
+                ui.detailNameText.resizeTextMinSize = 13;
+                ui.detailNameText.resizeTextMaxSize = 21;
                 ui.detailNameText.raycastTarget = false;
                 AddTextShadow(ui.detailNameText);
 
@@ -1288,12 +1290,12 @@ namespace MonsterCardGame.UI
                 ui.detailAtkText = null;
                 ui.detailDefText = null;
 
-                // Tier 3 Top: Clean Card Type / Element / Tribe Meta line
+                // Tier 3 Top: Centered Card Type / Element / Tribe Meta line strictly inside silver safe-zone
                 var metaTxtObj = new GameObject("DetailMeta");
                 metaTxtObj.transform.SetParent(detailsPanel.transform, false);
                 var metaRt = metaTxtObj.AddComponent<RectTransform>();
-                metaRt.anchorMin = new Vector2(0.075f, 0.692f);
-                metaRt.anchorMax = new Vector2(0.925f, 0.738f);
+                metaRt.anchorMin = new Vector2(0.074f, 0.696f);
+                metaRt.anchorMax = new Vector2(0.926f, 0.738f);
                 metaRt.offsetMin = Vector2.zero;
                 metaRt.offsetMax = Vector2.zero;
                 ui.detailMetaText = metaTxtObj.AddComponent<Text>();
@@ -1301,20 +1303,22 @@ namespace MonsterCardGame.UI
                 ui.detailMetaText.fontStyle = FontStyle.Bold;
                 ui.detailMetaText.text = "Tap any card";
                 ui.detailMetaText.fontSize = 14;
-                ui.detailMetaText.color = new Color(0.76f, 0.88f, 0.98f);
-                ui.detailMetaText.alignment = TextAnchor.MiddleLeft;
+                ui.detailMetaText.color = new Color(0.82f, 0.91f, 0.99f);
+                ui.detailMetaText.alignment = TextAnchor.MiddleCenter;
+                ui.detailMetaText.horizontalOverflow = HorizontalWrapMode.Wrap;
+                ui.detailMetaText.verticalOverflow = VerticalWrapMode.Truncate;
                 ui.detailMetaText.resizeTextForBestFit = true;
-                ui.detailMetaText.resizeTextMinSize = 10;
+                ui.detailMetaText.resizeTextMinSize = 11;
                 ui.detailMetaText.resizeTextMaxSize = 15;
                 ui.detailMetaText.raycastTarget = false;
                 AddTextShadow(ui.detailMetaText);
 
-                // Tier 3 Sub-line: Live Status / Active Effects summary
+                // Tier 3 Sub-line: Centered Live Status / Playability summary
                 var stTxtObj = new GameObject("DetailStatus");
                 stTxtObj.transform.SetParent(detailsPanel.transform, false);
                 var stRt = stTxtObj.AddComponent<RectTransform>();
-                stRt.anchorMin = new Vector2(0.075f, 0.644f);
-                stRt.anchorMax = new Vector2(0.925f, 0.690f);
+                stRt.anchorMin = new Vector2(0.074f, 0.650f);
+                stRt.anchorMax = new Vector2(0.926f, 0.692f);
                 stRt.offsetMin = Vector2.zero;
                 stRt.offsetMax = Vector2.zero;
                 ui.detailStatusText = stTxtObj.AddComponent<Text>();
@@ -1322,36 +1326,36 @@ namespace MonsterCardGame.UI
                 ui.detailStatusText.fontStyle = FontStyle.Bold;
                 ui.detailStatusText.text = "Ready";
                 ui.detailStatusText.fontSize = 13;
-                ui.detailStatusText.color = new Color(0.54f, 0.92f, 0.70f);
-                ui.detailStatusText.alignment = TextAnchor.MiddleLeft;
+                ui.detailStatusText.color = new Color(0.36f, 0.91f, 0.60f);
+                ui.detailStatusText.alignment = TextAnchor.MiddleCenter;
                 ui.detailStatusText.horizontalOverflow = HorizontalWrapMode.Wrap;
                 ui.detailStatusText.verticalOverflow = VerticalWrapMode.Truncate;
                 ui.detailStatusText.resizeTextForBestFit = true;
-                ui.detailStatusText.resizeTextMinSize = 10;
-                ui.detailStatusText.resizeTextMaxSize = 14;
+                ui.detailStatusText.resizeTextMinSize = 11;
+                ui.detailStatusText.resizeTextMaxSize = 15;
                 ui.detailStatusText.raycastTarget = false;
                 AddTextShadow(ui.detailStatusText);
                 ui.detailStatsText = ui.detailStatusText;
 
-                // Tier 3 Main Chamber: GIANT uncluttered dark-marble reading space (Y=0.045..0.638!)
+                // Tier 3 Main Chamber: Adaptive dark-marble reading space (Y=0.050..0.640) with Smart Responsive Typography
                 var descObj = new GameObject("DetailDesc");
                 descObj.transform.SetParent(detailsPanel.transform, false);
                 var descRt = descObj.AddComponent<RectTransform>();
-                descRt.anchorMin = new Vector2(0.075f, 0.045f);
-                descRt.anchorMax = new Vector2(0.925f, 0.638f);
+                descRt.anchorMin = new Vector2(0.074f, 0.050f);
+                descRt.anchorMax = new Vector2(0.926f, 0.640f);
                 descRt.offsetMin = Vector2.zero;
                 descRt.offsetMax = Vector2.zero;
                 ui.detailDescText = descObj.AddComponent<Text>();
                 ui.detailDescText.font = GetFont();
                 ui.detailDescText.text = "Tap any Monster, Spell, Covenant, Environment, or Spirit to inspect full abilities and effects.";
-                ui.detailDescText.fontSize = 17;
-                ui.detailDescText.color = new Color(0.94f, 0.96f, 0.99f);
-                ui.detailDescText.alignment = TextAnchor.UpperLeft;
+                ui.detailDescText.fontSize = 18;
+                ui.detailDescText.color = new Color(0.93f, 0.95f, 0.97f);
+                ui.detailDescText.alignment = TextAnchor.MiddleLeft;
                 ui.detailDescText.horizontalOverflow = HorizontalWrapMode.Wrap;
                 ui.detailDescText.verticalOverflow = VerticalWrapMode.Truncate;
                 ui.detailDescText.resizeTextForBestFit = true;
-                ui.detailDescText.resizeTextMinSize = 13;
-                ui.detailDescText.resizeTextMaxSize = 19;
+                ui.detailDescText.resizeTextMinSize = 11;
+                ui.detailDescText.resizeTextMaxSize = 23;
                 ui.detailDescText.lineSpacing = 1.18f;
                 ui.detailDescText.raycastTarget = false;
                 AddTextShadow(ui.detailDescText);

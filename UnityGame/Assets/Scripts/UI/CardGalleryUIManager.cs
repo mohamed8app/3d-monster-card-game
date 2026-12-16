@@ -345,15 +345,14 @@ namespace MonsterCardGame.UI
                     gm.StartGame();
                     justStartedOrRestarted = true;
                 }
-                else if (!gm.isMatchStarted || gm.currentPhase == GamePhase.GameOver ||
-                         gm.humanPlayer == null || gm.aiPlayer == null ||
-                         !gm.humanPlayer.IsAlive || !gm.aiPlayer.IsAlive)
+                else if (gm.humanPlayer == null || gm.aiPlayer == null)
                 {
                     pendingFreshMatchOnSelectionChange = false;
-                    gm.RestartGame();
+                    gm.StartGame();
                     justStartedOrRestarted = true;
                 }
-                else if (pendingFreshMatchOnSelectionChange)
+                else if (!gm.isMatchStarted || gm.currentPhase == GamePhase.GameOver ||
+                         !gm.humanPlayer.IsAlive || !gm.aiPlayer.IsAlive || pendingFreshMatchOnSelectionChange)
                 {
                     pendingFreshMatchOnSelectionChange = false;
                     gm.RestartGame();

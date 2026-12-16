@@ -3827,7 +3827,9 @@ namespace MonsterCardGame.UI
 
             if (detailNameText != null)
             {
-                detailNameText.font = LocalizationManager.GetActiveFont(false);
+                detailNameText.font = LocalizationManager.GetActiveFont(true);
+                detailNameText.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
+                detailNameText.alignment = TextAnchor.MiddleCenter;
                 if (LocalizationManager.IsArabic)
                 {
                     string arName = FormatCleanInspectorCardName(data, instance);
@@ -3848,6 +3850,7 @@ namespace MonsterCardGame.UI
             if (detailMetaText != null)
             {
                 detailMetaText.font = LocalizationManager.GetActiveFont(false);
+                detailMetaText.alignment = TextAnchor.MiddleCenter;
                 if (LocalizationManager.IsArabic)
                 {
                     detailMetaText.fontStyle = FontStyle.Normal;
@@ -3858,12 +3861,12 @@ namespace MonsterCardGame.UI
                 }
                 else
                 {
-                    string elemEmoji = MonsterArtLoader.GetElementEmoji(data.element);
-                    string tribePart = string.IsNullOrEmpty(data.tribe) ? "" : $" • {MonsterArtLoader.GetTribeEmoji(data.tribe)} {data.tribe}";
+                    detailMetaText.fontStyle = FontStyle.Bold;
+                    string tribePart = string.IsNullOrEmpty(data.tribe) ? "" : $" • {data.tribe}";
                     string sideStr = isPlayer ? "Allied" : "Enemy";
-                    detailMetaText.text = $"{elemEmoji} {data.element}{tribePart} • {data.role} ({sideStr}) • Cost: {data.cost} Mana";
+                    detailMetaText.text = $"{data.element}{tribePart} • {data.role} ({sideStr}) • {data.cost} Mana";
                 }
-                detailMetaText.color = MonsterArtLoader.GetElementColor(data.element);
+                detailMetaText.color = LiftForDarkMarble(MonsterArtLoader.GetElementColor(data.element), 0.35f);
             }
 
             var gm = GameManager.Instance;
@@ -3889,20 +3892,19 @@ namespace MonsterCardGame.UI
             {
                 if (LocalizationManager.IsArabic)
                 {
-                    LocalizationManager.ApplyAdaptiveCardDescription(detailDescText, data, shortMaxSize: 26, medMaxSize: 22, longMaxSize: 20, minSize: 11, instance: instance);
+                    LocalizationManager.ApplyAdaptiveCardDescription(detailDescText, data, shortMaxSize: 24, medMaxSize: 19, longMaxSize: 15, minSize: 11, instance: instance);
                 }
                 else
                 {
-                    detailDescText.supportRichText = true;
                     detailDescText.font = LocalizationManager.GetActiveFont(false);
-                    detailDescText.alignment = TextAnchor.UpperLeft;
-                    detailDescText.text = FormatMonsterAbilityRichText(data, instance);
+                    ApplySmartInspectorBodyLayout(detailDescText, FormatMonsterAbilityRichText(data, instance));
                 }
             }
 
             if (detailStatusText != null)
             {
                 detailStatusText.supportRichText = true;
+                detailStatusText.alignment = TextAnchor.MiddleCenter;
                 if (instance != null)
                 {
                     if (isPlayer)
@@ -4123,7 +4125,9 @@ namespace MonsterCardGame.UI
 
             if (detailNameText != null)
             {
-                detailNameText.font = LocalizationManager.GetActiveFont(false);
+                detailNameText.font = LocalizationManager.GetActiveFont(true);
+                detailNameText.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
+                detailNameText.alignment = TextAnchor.MiddleCenter;
                 string cleanCardTitle = FormatCleanInspectorCardName(data);
                 if (LocalizationManager.IsArabic)
                 {
@@ -4150,8 +4154,11 @@ namespace MonsterCardGame.UI
                 else
                 {
                     detailNameText.text = cleanCardTitle;
-                    detailNameText.color = new Color(0.90f, 0.95f, 1f);
+                    detailNameText.color = new Color(0.95f, 0.97f, 0.99f);
                 }
+                detailNameText.font = LocalizationManager.GetActiveFont(true);
+                detailNameText.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
+                detailNameText.alignment = TextAnchor.MiddleCenter;
             }
 
             var gmDetail = GameManager.Instance;
@@ -4161,6 +4168,7 @@ namespace MonsterCardGame.UI
             if (detailMetaText != null)
             {
                 detailMetaText.font = LocalizationManager.GetActiveFont(false);
+                detailMetaText.alignment = TextAnchor.MiddleCenter;
                 if (LocalizationManager.IsArabic)
                 {
                     detailMetaText.fontStyle = FontStyle.Normal;
@@ -4176,34 +4184,34 @@ namespace MonsterCardGame.UI
                     };
                     detailMetaText.text = LocalizationManager.FormatText($"{elemAr}{tribeAr} • {typeAr} • التكلفة: {effDetailCost} مانا");
                     detailMetaText.color = data.cardType == CardType.Spell
-                        ? new Color(0.84f, 0.72f, 1f)
-                        : (data.cardType == CardType.Covenant ? new Color(0.98f, 0.80f, 0.34f) : MonsterArtLoader.GetElementColor(data.element));
+                        ? new Color(0.85f, 0.72f, 1f)
+                        : (data.cardType == CardType.Covenant ? new Color(0.96f, 0.82f, 0.48f) : LiftForDarkMarble(MonsterArtLoader.GetElementColor(data.element), 0.35f));
                 }
                 else
                 {
+                    detailMetaText.fontStyle = FontStyle.Bold;
                     string costSuffix = effDetailCost != data.cost ? $"{effDetailCost} Mana (Base: {data.cost})" : $"{data.cost} Mana";
                     if (data.cardType == CardType.Leader)
                     {
-                        string tribePart = string.IsNullOrEmpty(data.tribe) ? "Universal Clan" : $"{MonsterArtLoader.GetTribeEmoji(data.tribe)} {data.tribe} Clan";
-                        detailMetaText.text = $"👑 {tribePart} • Commander Spirit • Cost: {costSuffix}";
-                        detailMetaText.color = MonsterArtLoader.GetSpiritCategoryColor(data, true);
+                        string tribePart = string.IsNullOrEmpty(data.tribe) ? "Universal Clan" : $"{data.tribe} Clan";
+                        detailMetaText.text = $"{tribePart} • Commander Spirit • {costSuffix}";
+                        detailMetaText.color = LiftForDarkMarble(MonsterArtLoader.GetSpiritCategoryColor(data, true), 0.35f);
                     }
                     else if (data.cardType == CardType.Spell)
                     {
-                        detailMetaText.text = $"🔮 Magic Spell • {FormatSpellTargetBadge(data)} • Cost: {costSuffix}";
-                        detailMetaText.color = new Color(0.84f, 0.72f, 1f);
+                        detailMetaText.text = $"Magic Spell • {FormatSpellTargetBadge(data)} • {costSuffix}";
+                        detailMetaText.color = new Color(0.85f, 0.72f, 1f);
                     }
                     else if (data.cardType == CardType.Covenant)
                     {
-                        detailMetaText.text = $"⚖️ Altar Covenant • Passive Pact • Cost: {costSuffix}";
-                        detailMetaText.color = new Color(0.98f, 0.80f, 0.34f);
+                        detailMetaText.text = $"Altar Covenant • Passive Pact • {costSuffix}";
+                        detailMetaText.color = new Color(0.96f, 0.82f, 0.48f);
                     }
                     else
                     {
-                        string elemEmoji = MonsterArtLoader.GetElementEmoji(data.element);
-                        string tribePart = string.IsNullOrEmpty(data.tribe) ? "" : $" • {MonsterArtLoader.GetTribeEmoji(data.tribe)} {data.tribe}";
-                        detailMetaText.text = $"{elemEmoji} {data.element}{tribePart} • {typeName} • Cost: {costSuffix}";
-                        detailMetaText.color = MonsterArtLoader.GetElementColor(data.element);
+                        string tribePart = string.IsNullOrEmpty(data.tribe) ? "" : $" • {data.tribe}";
+                        detailMetaText.text = $"{data.element}{tribePart} • {typeName} • {costSuffix}";
+                        detailMetaText.color = LiftForDarkMarble(MonsterArtLoader.GetElementColor(data.element), 0.35f);
                     }
                 }
             }
@@ -4243,69 +4251,71 @@ namespace MonsterCardGame.UI
             {
                 if (LocalizationManager.IsArabic)
                 {
-                    LocalizationManager.ApplyAdaptiveCardDescription(detailDescText, data, shortMaxSize: 26, medMaxSize: 22, longMaxSize: 20, minSize: 11, instance: null);
+                    LocalizationManager.ApplyAdaptiveCardDescription(detailDescText, data, shortMaxSize: 24, medMaxSize: 19, longMaxSize: 15, minSize: 11, instance: null);
                 }
                 else
                 {
-                    detailDescText.supportRichText = true;
                     detailDescText.font = LocalizationManager.GetActiveFont(false);
+                    string formattedRich;
                     if (data.cardType == CardType.Monster)
-                {
-                    detailDescText.text = FormatMonsterAbilityRichText(data, null);
-                }
-                else if (data.cardType == CardType.Spell)
-                {
-                    string desc = string.IsNullOrEmpty(data.description)
-                        ? "Immediate tactical spell effect."
-                        : SanitizeAbilityText(data.description);
-                    detailDescText.text = $"<color=#D29BFF><b>🔮 EFFECT:</b></color>\n<color=#FFFFFF>{desc}</color>";
-                }
-                else if (data.cardType == CardType.Covenant)
-                {
-                    detailDescText.text = FormatCovenantRichText(data.description);
-                }
-                else if (data.cardType == CardType.Leader)
-                {
-                    string desc = string.IsNullOrEmpty(data.description)
-                        ? "Empowers allied clan monsters on the battlefield with passive aura bonuses."
-                        : SanitizeAbilityText(data.description);
-                    detailDescText.text = $"<color=#FFD866><b>👑 COMMANDER AURA:</b></color>\n<color=#FFFFFF>{desc}</color>";
-                }
-                else if (data.cardType == CardType.Environment)
-                {
-                    string elemName = EnvironmentCardData.NormalizeElement(data.element);
-                    int lvl = 1;
-                    if (data is EnvironmentCardData ed) lvl = Mathf.Clamp(ed.level, 1, 3);
-                    else if (GameManager.Instance != null && GameManager.Instance.activeEnvironment != null && GameManager.Instance.activeEnvironment.element == data.element)
-                        lvl = GameManager.Instance.activeEnvironment.level;
-
-                    if (EnvironmentCardData.TryGetProfile(elemName, out var prof))
                     {
-                        detailDescText.text = $"<color=#58E085><b>🌍 [SHARED {elemName.ToUpper()} ARENA — LEVEL {lvl} (PERMANENT)]:</b></color>\n" +
-                            $"<color=#FFD866>• Arena Rules:</color> <color=#FFFFFF>{prof.perkDesc}</color>\n" +
-                            $"<color=#8B949E><i>Permanent (Never Expires): Both players share this arena slot. Playing the same element raises it +1 Level (up to Lv3); playing a different element lowers it by 1 Level (or cancels Lv1 to Neutral).</i></color>";
+                        formattedRich = FormatMonsterAbilityRichText(data, null);
+                    }
+                    else if (data.cardType == CardType.Spell)
+                    {
+                        string desc = string.IsNullOrEmpty(data.description)
+                            ? "Immediate tactical spell effect."
+                            : SanitizeAbilityText(data.description);
+                        formattedRich = $"<color=#D8B8FF><b>SPELL EFFECT</b></color>\n<color=#EEF2F7>{desc}</color>";
+                    }
+                    else if (data.cardType == CardType.Covenant)
+                    {
+                        formattedRich = FormatCovenantRichText(data.description);
+                    }
+                    else if (data.cardType == CardType.Leader)
+                    {
+                        string desc = string.IsNullOrEmpty(data.description)
+                            ? "Empowers allied clan monsters on the battlefield with passive aura bonuses."
+                            : SanitizeAbilityText(data.description);
+                        formattedRich = $"<color=#F2CE7E><b>COMMANDER AURA</b></color>\n<color=#EEF2F7>{desc}</color>";
+                    }
+                    else if (data.cardType == CardType.Environment)
+                    {
+                        string elemName = EnvironmentCardData.NormalizeElement(data.element);
+                        int lvl = 1;
+                        if (data is EnvironmentCardData ed) lvl = Mathf.Clamp(ed.level, 1, 3);
+                        else if (GameManager.Instance != null && GameManager.Instance.activeEnvironment != null && GameManager.Instance.activeEnvironment.element == data.element)
+                            lvl = GameManager.Instance.activeEnvironment.level;
+
+                        if (EnvironmentCardData.TryGetProfile(elemName, out var prof))
+                        {
+                            formattedRich = $"<color=#68E89B><b>SHARED {elemName.ToUpper()} ARENA — LEVEL {lvl}</b></color>\n" +
+                                $"<color=#F2CE7E>Arena Rules:</color> <color=#EEF2F7>{prof.perkDesc}</color>\n\n" +
+                                $"<color=#9BA8B8><i>Permanent shared arena: playing the same element escalates +1 Level (up to Lv3); a different element lowers it by 1 Level.</i></color>";
+                        }
+                        else
+                        {
+                            string desc = string.IsNullOrEmpty(data.description)
+                                ? "Alters the battlefield climate, buffing aligned elements."
+                                : SanitizeAbilityText(data.description);
+                            formattedRich = $"<color=#68E89B><b>ENVIRONMENT EFFECT</b></color>\n<color=#EEF2F7>{desc}</color>";
+                        }
                     }
                     else
                     {
                         string desc = string.IsNullOrEmpty(data.description)
-                            ? "Alters the battlefield climate, buffing aligned elements."
+                            ? $"Strategic {typeName} card."
                             : SanitizeAbilityText(data.description);
-                        detailDescText.text = $"<color=#58E085><b>🌍 ENVIRONMENT EFFECT:</b></color>\n<color=#FFFFFF>{desc}</color>";
+                        formattedRich = $"<color=#D8E4F0><b>EFFECT</b></color>\n<color=#EEF2F7>{desc}</color>";
                     }
-                }
-                else
-                {
-                    string desc = string.IsNullOrEmpty(data.description)
-                        ? $"Strategic {typeName} card."
-                        : SanitizeAbilityText(data.description);
-                    detailDescText.text = $"<color=#E0E8F0><b>📜 EFFECT:</b></color>\n<color=#FFFFFF>{desc}</color>";
-                }
+                    ApplySmartInspectorBodyLayout(detailDescText, formattedRich);
                 }
             }
 
             if (detailStatusText != null)
             {
                 detailStatusText.font = LocalizationManager.GetActiveFont(false);
+                detailStatusText.alignment = TextAnchor.MiddleCenter;
                 var gm = GameManager.Instance;
                 bool canAfford = (gm != null && gm.humanPlayer.currentMana >= effDetailCost);
                 if (data.cardType == CardType.Spell && gm != null)
@@ -4315,16 +4325,17 @@ namespace MonsterCardGame.UI
                     {
                         detailStatusText.fontStyle = FontStyle.Normal;
                         detailStatusText.text = spellReady
-                            ? LocalizationManager.FormatText("جاهز للإلقاء (يستهدف تلقائياً أو اختر هدفاً في الميدان).")
+                            ? LocalizationManager.FormatText("جاهز للإلقاء (اختر هدفاً أو ألقِ مباشرة).")
                             : LocalizationManager.FormatText("لا يمكن إلقاء السحر حالياً (المانا غير كافية أو لا يوجد هدف).");
                     }
                     else
                     {
+                        detailStatusText.fontStyle = FontStyle.Bold;
                         detailStatusText.text = spellReady
-                            ? "✨ Ready to cast (Auto-targets sole target or select on board)."
-                            : $"⚠️ {spellReason}";
+                            ? "Ready to cast"
+                            : spellReason;
                     }
-                    detailStatusText.color = spellReady ? new Color(0.2f, 1f, 0.5f) : new Color(1f, 0.45f, 0.45f);
+                    detailStatusText.color = spellReady ? new Color(0.36f, 0.91f, 0.60f) : new Color(1.0f, 0.45f, 0.45f);
                 }
                 else
                 {
@@ -4337,13 +4348,68 @@ namespace MonsterCardGame.UI
                     }
                     else
                     {
+                        detailStatusText.fontStyle = FontStyle.Bold;
                         detailStatusText.text = canAfford
-                            ? "✨ Ready to play (Enough Mana available)."
-                            : "⚠️ Insufficient Mana to play this card.";
+                            ? "Ready to play"
+                            : $"Insufficient Mana (Need {effDetailCost})";
                     }
-                    detailStatusText.color = canAfford ? new Color(0.2f, 1f, 0.5f) : new Color(1f, 0.45f, 0.45f);
+                    detailStatusText.color = canAfford ? new Color(0.36f, 0.91f, 0.60f) : new Color(1.0f, 0.45f, 0.45f);
                 }
             }
+        }
+
+        private static Color LiftForDarkMarble(Color c, float lift = 0.35f)
+        {
+            return new Color(
+                Mathf.Lerp(c.r, 1f, lift),
+                Mathf.Lerp(c.g, 1f, lift),
+                Mathf.Lerp(c.b, 1f, lift),
+                1f);
+        }
+
+        private static void ApplySmartInspectorBodyLayout(Text txt, string richText)
+        {
+            if (txt == null) return;
+            txt.supportRichText = true;
+            txt.horizontalOverflow = HorizontalWrapMode.Wrap;
+            txt.verticalOverflow = VerticalWrapMode.Truncate;
+            txt.resizeTextForBestFit = true;
+
+            string plain = System.Text.RegularExpressions.Regex.Replace(richText ?? "", "<.*?>", "");
+            int len = plain.Length;
+            int lineCount = 1;
+            for (int i = 0; i < plain.Length; i++)
+            {
+                if (plain[i] == '\n') lineCount++;
+            }
+            int effectiveLen = len + (lineCount - 1) * 28;
+
+            bool isAr = LocalizationManager.IsArabic;
+            if (effectiveLen < 125)
+            {
+                txt.resizeTextMinSize = 15;
+                txt.resizeTextMaxSize = 23;
+                txt.fontSize = 21;
+                txt.lineSpacing = 1.26f;
+                txt.alignment = isAr ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
+            }
+            else if (effectiveLen < 280)
+            {
+                txt.resizeTextMinSize = 13;
+                txt.resizeTextMaxSize = 18;
+                txt.fontSize = 17;
+                txt.lineSpacing = 1.18f;
+                txt.alignment = isAr ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
+            }
+            else
+            {
+                txt.resizeTextMinSize = 11;
+                txt.resizeTextMaxSize = 15;
+                txt.fontSize = 14;
+                txt.lineSpacing = 1.10f;
+                txt.alignment = isAr ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
+            }
+            txt.text = richText ?? "";
         }
 
         public void OnCardSelectedInHand(CardData card)

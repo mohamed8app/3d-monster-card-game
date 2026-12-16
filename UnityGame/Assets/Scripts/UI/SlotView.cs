@@ -3084,7 +3084,7 @@ namespace MonsterCardGame.UI
             if (isDblSkill)
                 traits.Add(("2x SKILL", new Color(0.30f, 0.16f, 0.44f, 0.96f), new Color(0.92f, 0.72f, 1f, 1f), new Color(1f, 0.94f, 1f)));
 
-            bool isAllAttack = instance.IsAllAttack;
+            bool isAllAttack = instance.IsAllAttack || instance.IsAllBoardAndCommander;
             bool prevAllAttack = isAllAttackVisualActive;
             isAllAttackVisualActive = isAllAttack;
             if (isAllAttack != prevAllAttack)
