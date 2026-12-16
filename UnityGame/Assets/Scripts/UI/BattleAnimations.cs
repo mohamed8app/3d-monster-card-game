@@ -81,9 +81,10 @@ namespace MonsterCardGame.UI
 
             var host = ResolveBattleOverlayParent(canvas.transform);
             Color cleanCol = Color.Lerp(color, Color.white, 0.30f);
-            var bannerObj = CreateMarbleRibbonBanner(host, "TurnBanner", text, cleanCol, 0f, 640f, 68f, 24);
+            // Uniform refined 20px typography across ALL 3 banner states (YOUR TURN, ENEMY TURN, Insufficient Mana)
+            var bannerObj = CreateMarbleRibbonBanner(host, "TurnBanner", text, cleanCol, 0f, 640f, 68f, 20);
 
-            yield return AnimatePopupBanner(bannerObj, Mathf.Max(0.45f, duration - 0.44f), 0.20f, 0.22f, 18f);
+            yield return AnimatePopupBanner(bannerObj, Mathf.Max(0.45f, duration - 0.48f), 0.24f, 0.24f, 70f);
         }
 
         /// <summary>
@@ -572,9 +573,13 @@ namespace MonsterCardGame.UI
             group.blocksRaycasts = false;
             group.interactable = false;
 
-            rect.localScale = Vector3.one * 0.92f;
+            Vector2 restPos = rect.anchoredPosition;
+            Vector2 topPos = restPos + new Vector2(0f, Mathf.Abs(slideY));
+            rect.anchoredPosition = topPos;
+            rect.localScale = Vector3.one;
             group.alpha = 0f;
 
+            // Smooth slide DOWN from top into resting position
             float t = 0f;
             while (t < inDur)
             {
@@ -585,27 +590,28 @@ namespace MonsterCardGame.UI
                 }
                 t += Time.deltaTime;
                 float p = Mathf.Clamp01(t / inDur);
-                float smooth = p * p * (3f - 2f * p);
-                rect.localScale = Vector3.one * Mathf.Lerp(0.92f, 1.0f, smooth);
-                group.alpha = smooth;
+                float easeOut = 1f - Mathf.Pow(1f - p, 3f);
+                rect.anchoredPosition = Vector2.Lerp(topPos, restPos, easeOut);
+                group.alpha = easeOut;
                 yield return null;
             }
             if (bannerObj == null) yield break;
-            rect.localScale = Vector3.one;
+            rect.anchoredPosition = restPos;
             group.alpha = 1f;
 
             yield return new WaitForSeconds(holdDuration);
             if (bannerObj == null) yield break;
 
+            // Smooth slide BACK UP and fade out
             t = 0f;
-            Vector2 startPos = rect.anchoredPosition;
             while (t < outDur)
             {
                 if (bannerObj == null) yield break;
                 t += Time.deltaTime;
-                float p = t / outDur;
-                rect.anchoredPosition = startPos + new Vector2(0, p * slideY);
-                group.alpha = 1f - p;
+                float p = Mathf.Clamp01(t / outDur);
+                float easeIn = p * p * (3f - 2f * p);
+                rect.anchoredPosition = Vector2.Lerp(restPos, topPos, easeIn);
+                group.alpha = 1f - easeIn;
                 yield return null;
             }
 

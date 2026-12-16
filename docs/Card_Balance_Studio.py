@@ -19,6 +19,8 @@ from collections import Counter
 ROOT = r"d:\deck game"
 DOCS_DIR = os.path.join(ROOT, "Docs")
 UNITY_CARDS_JSON = os.path.join(ROOT, "UnityGame", "Assets", "Resources", "cards_10000.json")
+UNITY_GAME_MANAGER_CS = os.path.join(ROOT, "UnityGame", "Assets", "Scripts", "Core", "GameManager.cs")
+UNITY_PLAYER_STATE_CS = os.path.join(ROOT, "UnityGame", "Assets", "Scripts", "Core", "PlayerState.cs")
 CLAN_CATALOG_XLSX = os.path.join(DOCS_DIR, "كتالوج_هوية_العشائر.xlsx")
 
 ELEMENTS_ORDER = ["Fire", "Water", "Earth", "Air", "Electric", "Ice", "Nature", "Light", "Dark", "Desert"]
@@ -61,6 +63,8 @@ MAIN_TABS = [
     ("covenants",    "العهود"),
     ("leaders",      "القادة"),
     ("environments", "البيئات"),
+    ("rules",        "قوانين اللعبة"),
+    ("duplicates",   "تكرار المهارات والباسف والسحر"),
 ]
 
 ROLE_DEFS = [
@@ -131,6 +135,75 @@ def load_unity_cards() -> list[dict]:
             "visual_family_ar": vf_ar,
         })
     return out
+
+
+def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
+    """Parses live gameplay constants directly from Unity C# (GameManager.cs, PlayerState.cs) & cards_10000.json."""
+    import re
+
+    def grab_int(path: str, pattern: str, default: int) -> int:
+        if not os.path.isfile(path):
+            return default
+        try:
+            txt = open(path, "r", encoding="utf-8", errors="ignore").read()
+            m = re.search(pattern, txt)
+            return int(m.group(1)) if m else default
+        except Exception:
+            return default
+
+    max_hp = grab_int(UNITY_PLAYER_STATE_CS, r"public\s+int\s+maxHp\s*=\s*(\d+)", 400)
+    aether_draw_cost = grab_int(UNITY_PLAYER_STATE_CS, r"AetherDrawCost\s*=\s*(\d+)", 2)
+    max_hand = grab_int(UNITY_PLAYER_STATE_CS, r"DefaultMaxHandSize\s*=\s*(\d+)", 7)
+    max_copies = grab_int(UNITY_PLAYER_STATE_CS, r"MaxCopiesPerCard\s*=\s*(\d+)", 2)
+    board_slots = grab_int(UNITY_PLAYER_STATE_CS, r"laneLockedTurns\s*=\s*new\s+int\[(\d+)\]", 6)
+
+    deck_size = grab_int(UNITY_GAME_MANAGER_CS, r"defaultDeckSize\s*=\s*(\d+)", 40)
+    p1_hand = grab_int(UNITY_GAME_MANAGER_CS, r"firstPlayerOpeningHand\s*=\s*(\d+)", 5)
+    p2_hand = grab_int(UNITY_GAME_MANAGER_CS, r"secondPlayerOpeningHand\s*=\s*(\d+)", 6)
+
+    tot_cards = len(cards)
+    reg_mons = [c for c in cards if c["type"] == "monster" and not c["is_barrier"] and not c["is_evolving"]]
+    bars = [c for c in cards if c["type"] == "monster" and c["is_barrier"]]
+    evos = [c for c in cards if c["type"] == "monster" and c["is_evolving"]]
+    spells = [c for c in cards if c["type"] == "spell"]
+    covs = [c for c in cards if c["type"] == "covenant"]
+    leaders = [c for c in cards if c["type"] == "leader"]
+    envs = [c for c in cards if c["type"] == "environment"]
+
+    ab_mons = [c for c in reg_mons if any("stance" in str(a.get("kind", "")).lower() for a in c.get("actives", []))]
+    ab_bars = [c for c in bars if any("stance" in str(a.get("kind", "")).lower() for a in c.get("actives", []))]
+    siphon_evos = [c for c in evos if any(p.get("kind") == "blood_siphon" for p in c.get("passives", []))]
+
+    sections: list[tuple[str, str]] = [
+        ("1. قوانين المباراة الأساسية (مقروءة مباشرة من PlayerState.cs و GameManager.cs)", "\n".join([
+            f"• نقاط حياة القائد (Leader HP): {max_hp} نقطة.",
+            f"• حجم المجموعة (Deck Size): {deck_size} بطاقة لكل لاعب، بحد أقصى {max_copies} نسخة من نفس البطاقة.",
+            f"• بطاقات البداية (Opening Hand): اللاعب الأول يبدأ بـ {p1_hand} بطاقات، واللاعب الثاني بـ {p2_hand} بطاقات.",
+            f"• الحد الأقصى لليد (Max Hand Size): {max_hand} بطاقات.",
+            f"• خانات ساحة المعركة (Board Slots): {board_slots} خانات لكل لاعب.",
+            f"• اقتصاد الأثير والسحب (Aether Economy): +1 مانا أساسية كل دور + تضحية لبناء الأثير الدائم + سحب بطاقة إضافية بتكلفة {aether_draw_cost} مانا.",
+        ])),
+        ("2. هيكل كتالوج البطاقات الفعلي (مقروء مباشرة من cards_10000.json)", "\n".join([
+            f"• إجمالي بطاقات اللعبة: {tot_cards} بطاقة موزعة على 5 أنواع:",
+            f"   - وحوش عادية: {len(reg_mons)} بطاقة (80 لكل عنصر / 80 لكل عشيرة / 10 لكل فصيلة بصرية من الـ 80).",
+            f"   - حواجز ودروع (Barriers): {len(bars)} بطاقة (15 لكل عنصر — هجوم 0 دائماً وممنوع أي سكيل نشط عادي).",
+            f"   - وحوش متطورة (Evolving): {len(evos)} بطاقة (8 لكل عنصر / 8 لكل عشيرة / 1 لكل فصيلة بصرية — تتطور من مرحلة 1 → 2 → 3).",
+            f"   - بطاقات سحر (Spells): {len(spells)} بطاقة (30 لكل أسلوب من الـ 10 أساليب، بتدرج تنازلي 80 / 70 / 50 / 40 / 30 / 20 / 10).",
+            f"   - عهود (Covenants): {len(covs)} بطاقة (10 لكل أسلوب، تفرض قيداً ذاتياً مقابل ميزة دائمة).",
+            f"   - قادة (Leaders): {len(leaders)} بطاقة (6 لكل عشيرة / 6 لكل أسلوب).",
+            f"   - بيئات (Environments): {len(envs)} بطاقات (1 لكل عنصر بتكلفة 0 مانا).",
+        ])),
+        ("3. قوانين التايرات والقدرات وخيارات A/B", "\n".join([
+            "• قاعدة التاير والمانا للوحوش (ثابتة وغير قابلة للتغيير): T1=13, T2=18, T3=18, T4=13, T5=9, T6=5, T7=4 لكل عنصر وكل عشيرة.",
+            "• توزيع الدروع على التايرات: T1=3, T2=3, T3=3, T4=2, T5=2, T6=1, T7=1 لكل عنصر (12 درع عادي: 10 بـ 1 باسف + 2 بـ 2 باسف، بدون دروع فاضية).",
+            f"• خيارات الموقف المخفي (A/B): إجمالي {len(ab_mons) + len(ab_bars)} بطاقة محصورة حصرياً في تاير 4 / 5 / 6:",
+            f"   - {len(ab_mons)} وحش عادي (7 لكل عنصر / 7 لكل عشيرة) بـ A/B فقط بدون أي باسف أو سكيل إضافي.",
+            f"   - {len(ab_bars)} درع (3 لكل عنصر: تاير 4 / 5 / 6) بـ 1 باسف + A/B فقط.",
+            "• لا توجد وحوش عادية أو دروع بدون قدرات (0 باسف + 0 سكيل = 0).",
+            f"• الوحوش المتطورة دورها مستقل (Evolving) وتتوزع في تاير 1..5 بنسبة (1 / 2 / 2 / 2 / 1) لكل عنصر وعشيرة، ومنها {len(siphon_evos)} وحوش بقدرة امتصاص الدماء (Blood Siphon) التي تعالج دفاع الوحش نفسه.",
+        ])),
+    ]
+    return sections
 
 
 def load_tribe_subfactions(cards: list[dict] | None = None) -> dict[str, list[tuple[str, str]]]:
@@ -437,14 +510,14 @@ class CardBalanceStudioApp:
                 fg="#E2E8F0",
                 activebackground="#1E293B",
                 activeforeground="#FFFFFF",
-                font=("Segoe UI", 11, "bold"),
+                font=("Segoe UI", 10, "bold"),
                 relief=tk.FLAT,
                 bd=0,
-                padx=26,
-                pady=9,
+                padx=12,
+                pady=8,
                 cursor="hand2",
             )
-            btn.pack(side=tk.RIGHT, padx=4)
+            btn.pack(side=tk.RIGHT, padx=3)
             self.main_tab_buttons[m_key] = btn
 
         self.body_container = tk.Frame(self.root, bg=BG_DARK)
@@ -717,6 +790,28 @@ class CardBalanceStudioApp:
             [(f"el_{el}", ELEM_AR_MAP[el], True) for el in ELEMENTS_ORDER],
         ])
 
+        # 7. Game Rules Main Tab (Live readable text parsed from Unity C# & cards_10000.json)
+        fr_rules = tk.Frame(self.body_container, bg=BG_DARK)
+        r_wrap = tk.Frame(fr_rules, bg=BG_DARK)
+        r_wrap.pack(fill=tk.BOTH, expand=True, padx=16, pady=(8, 12))
+        self.rules_text = tk.Text(
+            r_wrap, bg=BG_PANEL, fg="#F1F5F9", font=("Segoe UI", 11),
+            wrap=tk.WORD, relief=tk.FLAT, padx=18, pady=14,
+            highlightbackground=BORDER_SUBTLE, highlightthickness=1,
+            spacing1=4, spacing3=6,
+        )
+        r_vsb = tk.Scrollbar(r_wrap, orient="vertical", command=self.rules_text.yview)
+        self.rules_text.configure(yscrollcommand=r_vsb.set)
+        self.rules_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        r_vsb.pack(side=tk.RIGHT, fill=tk.Y)
+        self.rules_text.tag_configure("hdr", foreground=GOLD, font=("Segoe UI", 12, "bold"), justify="right", spacing1=10, spacing3=4)
+        self.rules_text.tag_configure("body", foreground="#E2E8F0", font=("Segoe UI", 10), justify="right", lmargin1=10, rmargin=10)
+        self.main_tab_frames["rules"] = fr_rules
+
+        # 8. Duplicates Audit Main Tab (Empty placeholder for future work)
+        fr_dups = tk.Frame(self.body_container, bg=BG_DARK)
+        self.main_tab_frames["duplicates"] = fr_dups
+
         def on_mousewheel(evt) -> None:
             cv_map = {
                 "elements": self.elem_canvas,
@@ -755,14 +850,19 @@ class CardBalanceStudioApp:
         for m_key, m_ar in MAIN_TABS:
             is_sel = (m_key == self.active_main_tab)
             btn = self.main_tab_buttons[m_key]
-            ok_flag = ok_lookup.get(m_key, True)
-            ok_bg = "#0E4A3D" if is_sel else OK_BG
-            ok_fg = "#6EE7B7" if is_sel else OK_FG
-            bad_bg = "#611920" if is_sel else FAIL_BG
-            bad_fg = "#FECACA" if is_sel else FAIL_FG
-            bg = ok_bg if ok_flag else bad_bg
-            fg = ok_fg if ok_flag else bad_fg
-            lbl = f"{m_ar} {'OK' if ok_flag else 'FAIL'}"
+            if m_key in ("rules", "duplicates"):
+                bg = "#1E293B" if is_sel else BG_PANEL
+                fg = GOLD if is_sel else "#CBD5E1"
+                lbl = m_ar
+            else:
+                ok_flag = ok_lookup.get(m_key, True)
+                ok_bg = "#0E4A3D" if is_sel else OK_BG
+                ok_fg = "#6EE7B7" if is_sel else OK_FG
+                bad_bg = "#611920" if is_sel else FAIL_BG
+                bad_fg = "#FECACA" if is_sel else FAIL_FG
+                bg = ok_bg if ok_flag else bad_bg
+                fg = ok_fg if ok_flag else bad_fg
+                lbl = f"{m_ar} {'OK' if ok_flag else 'FAIL'}"
             btn.config(
                 text=lbl,
                 bg=bg,
@@ -1515,6 +1615,15 @@ class CardBalanceStudioApp:
                 ev_el_ok = False
             _apply_box_state(self.envs_canvas, self.envs_boxes[f"el_{el}"], eok, str(evv), "1", "\u200f0 مانا")
         self.other_ok_map["environments"] = ev_tot_ok and ev_el_ok
+
+        # --- Game Rules Text (Live from Unity C# & cards_10000.json) ---
+        rules_sections = load_unity_engine_rules_text(cards)
+        self.rules_text.configure(state=tk.NORMAL)
+        self.rules_text.delete("1.0", tk.END)
+        for sec_hdr, sec_body in rules_sections:
+            self.rules_text.insert(tk.END, f"\u200f{sec_hdr}\n", "hdr")
+            self.rules_text.insert(tk.END, f"\u200f{sec_body}\n\n", "body")
+        self.rules_text.configure(state=tk.DISABLED)
 
         self._style_elem_tab_buttons()
         self._style_tribe_tab_buttons()

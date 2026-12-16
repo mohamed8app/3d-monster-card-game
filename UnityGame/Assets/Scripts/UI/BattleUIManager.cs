@@ -5791,9 +5791,14 @@ namespace MonsterCardGame.UI
                 return;
             }
 
-            // Strip raw emoji prefixes for a crisp Marble & Moon-Silver ribbon; give rejection warnings extra reading time (1.45s)
+            // Strip raw emoji prefixes for a crisp Marble & Moon-Silver ribbon; shorten verbose mana warnings to "Insufficient Mana"
             bool isWarning = text.Contains("⚠️") || text.Contains("🚫");
             string cleanText = text.Replace("⚠️", "").Replace("🚫", "").Replace("🟢", "").Replace("🔴", "").Trim();
+            if (cleanText.IndexOf("insufficient mana", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                cleanText.IndexOf("not enough mana", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                cleanText = "Insufficient Mana";
+            }
             float finalDur = isWarning ? Mathf.Max(duration, 1.45f) : duration;
 
             var canvas = GetComponentInParent<Canvas>();

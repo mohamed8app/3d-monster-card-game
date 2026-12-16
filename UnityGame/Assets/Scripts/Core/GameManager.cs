@@ -1591,7 +1591,7 @@ namespace MonsterCardGame.Core
                 }
                 if (BattleUIManager.Instance != null)
                 {
-                    BattleUIManager.Instance.ShowBanner($"YOUR TURN  •  ROUND {currentTurn}", new Color(0.42f, 0.94f, 0.68f), 1.10f);
+                    BattleUIManager.Instance.ShowBanner("YOUR TURN", new Color(0.42f, 0.94f, 0.68f), 1.10f);
                 }
                 EvaluateAutoEndTurn();
             }
