@@ -1541,6 +1541,8 @@ namespace MonsterCardGame.UI
                 string envEmoji = MonsterArtLoader.GetEnvironmentEmoji(env.element);
                 Color elemColor = MonsterArtLoader.GetElementColor(env.element);
 
+                var envBgActive = envSlotButton != null ? envSlotButton.targetGraphic as Image : null;
+                if (envBgActive != null) envBgActive.color = Color.white;
                 if (envCardArtImage != null)
                 {
                     if (!envCardArtImage.gameObject.activeSelf)
@@ -1621,6 +1623,8 @@ namespace MonsterCardGame.UI
             else
             {
                 EnvironmentCardAnimator.Instance?.SetActiveEnvironment(null);
+                var envBgEmpty = envSlotButton != null ? envSlotButton.targetGraphic as Image : null;
+                if (envBgEmpty != null) envBgEmpty.color = new Color(0.76f, 0.78f, 0.84f, 0.62f);
                 if (envCardArtImage != null)
                 {
                     envCardArtImage.sprite = null;
@@ -1795,14 +1799,17 @@ namespace MonsterCardGame.UI
                 return;
             }
 
+            var covSocketImg = covArtImg.transform.parent != null ? covArtImg.transform.parent.GetComponent<Image>() : null;
             if (covenant != null)
             {
+                if (covSocketImg != null) covSocketImg.color = Color.white;
                 covArtImg.gameObject.SetActive(true);
                 Color tint = isMuted ? new Color(0.55f, 0.45f, 0.72f, 0.85f) : Color.white;
                 ApplyCovenantFrameWithArt(covArtImg, MonsterArtLoader.GetCardSprite(covenant), tint, false);
             }
             else
             {
+                if (covSocketImg != null) covSocketImg.color = new Color(0.76f, 0.78f, 0.84f, 0.62f);
                 HideCovenantFrameLayers(covArtImg);
                 covArtImg.sprite = null;
                 covArtImg.gameObject.SetActive(false);

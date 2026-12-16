@@ -145,6 +145,13 @@ namespace MonsterCardGame.UI
                 bc.a = hasActiveSpirit ? 0.92f : 0.72f;
                 altarBorderGlow.color = bc;
             }
+
+            // Subtly calm empty right-wing Spirit marble socket (~62% opacity) and illuminate 100% when active!
+            var socketBgImg = slotButton != null ? slotButton.targetGraphic as Image : null;
+            if (socketBgImg != null)
+            {
+                socketBgImg.color = hasActiveSpirit ? Color.white : new Color(0.76f, 0.78f, 0.84f, 0.62f);
+            }
         }
 
         public void TriggerSummonFlare()
@@ -189,8 +196,9 @@ namespace MonsterCardGame.UI
                 if (dormantRuneSeal.enabled != showDormant) dormantRuneSeal.enabled = showDormant;
                 if (showDormant)
                 {
-                    float hoverLift = isHovered ? 1.00f : 0.90f;
-                    dormantRuneSeal.color = new Color(hoverLift * 0.96f, hoverLift * 0.97f, hoverLift, dormantAlpha);
+                    float hoverLift = isHovered ? 0.92f : 0.78f;
+                    float calmAlpha = dormantAlpha * (isHovered ? 0.82f : 0.62f);
+                    dormantRuneSeal.color = new Color(hoverLift * 0.96f, hoverLift * 0.97f, hoverLift, calmAlpha);
                 }
             }
 

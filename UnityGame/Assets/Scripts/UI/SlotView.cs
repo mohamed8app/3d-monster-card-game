@@ -249,12 +249,14 @@ namespace MonsterCardGame.UI
         private static Texture2D s_evoStage2Tex;
         private static Texture2D s_evoStage3Tex;
 
-        // All-Attack (#25): Real Painted Mirrored Crimson-Gold Side Slash Arcs on Mid-Left & Mid-Right
+        // Multi-Target Attack Arcs (#23 Cleave / Dual Assault / #25 All-Attack / Total Sweep)
+        // Tier 1=Cleave (Cyan), 2=Dual Assault (Gold), 3=All-Attack (Fiery Orange), 4=Total Sweep (Crimson Danger!)
         [NonSerialized] private GameObject allAttackArcsRoot;
         [NonSerialized] private CanvasGroup allAttackCanvasGroup;
         [NonSerialized] private RawImage allAttackLeftArc;
         [NonSerialized] private RawImage allAttackRightArc;
         [NonSerialized] private bool isAllAttackVisualActive = false;
+        [NonSerialized] private int multiAttackDangerTier = 0;
         [NonSerialized] private Coroutine allAttackTransitionCo;
         private static Texture2D s_allAttackSideArcTex;
         private static Material s_slotAdditiveMat;
@@ -902,14 +904,26 @@ namespace MonsterCardGame.UI
                 }
                 if (isAllAttackVisualActive && allAttackArcsRoot != null && allAttackArcsRoot.activeSelf)
                 {
-                    // Top-Left & Top-Right corner slash arcs with rhythmic diagonal glint flare
+                    // Top-Left & Top-Right corner slash arcs color-coded by Danger Tier (1=Cleave, 2=Dual, 3=All-Atk, 4=Total Sweep!)
                     float nowA = Time.unscaledTime + slotIndex * 0.53f;
-                    float breath = 0.5f + 0.5f * Mathf.Sin(nowA * 2.8f);
-                    float glint = Mathf.Pow(0.5f + 0.5f * Mathf.Sin(nowA * 4.4f), 4f);
-                    float diagShift = Mathf.Lerp(1.5f, 4.5f, breath) + glint * 2.5f;
-                    float sc = Mathf.Lerp(0.95f, 1.05f, breath) + glint * 0.08f;
-                    float a = Mathf.Clamp01(Mathf.Lerp(0.58f, 0.92f, breath) + glint * 0.35f);
-                    Color c = Color.Lerp(new Color(1.0f, 0.86f, 0.72f, a), new Color(1.0f, 1.0f, 0.94f, a), glint);
+                    bool isApexDanger = multiAttackDangerTier >= 4;
+                    float breath = 0.5f + 0.5f * Mathf.Sin(nowA * (isApexDanger ? 3.8f : 2.8f));
+                    float glint = Mathf.Pow(0.5f + 0.5f * Mathf.Sin(nowA * (isApexDanger ? 5.6f : 4.4f)), 4f);
+                    float diagShift = Mathf.Lerp(1.5f, isApexDanger ? 5.5f : 4.5f, breath) + glint * (isApexDanger ? 3.2f : 2.5f);
+                    float sc = Mathf.Lerp(0.95f, isApexDanger ? 1.12f : 1.05f, breath) + glint * 0.08f;
+                    float a = Mathf.Clamp01(Mathf.Lerp(0.66f, 0.96f, breath) + glint * 0.35f);
+
+                    Color tierCol = multiAttackDangerTier switch
+                    {
+                        4 => new Color(1.00f, 0.10f, 0.20f, 1f), // Tier 4 (Max Danger): Total Sweep (All Board + Commander) -> Intense Crimson Red
+                        3 => new Color(1.00f, 0.44f, 0.08f, 1f), // Tier 3 (High): All-Attack (All Enemy Board) -> Fiery Orange
+                        2 => new Color(1.00f, 0.84f, 0.20f, 1f), // Tier 2 (Med-High): Dual Assault (Lane + Commander) -> Blazing Solar Gold
+                        _ => new Color(0.24f, 0.86f, 1.00f, 1f), // Tier 1 (Tactical): Cleave (Target + Adjacent 50%) -> Sharp Electric Cyan
+                    };
+                    Color hotGlint = Color.Lerp(tierCol, Color.white, 0.65f);
+                    Color c = Color.Lerp(tierCol, hotGlint, glint);
+                    c.a = a;
+
                     if (allAttackLeftArc != null)
                     {
                         allAttackLeftArc.rectTransform.anchoredPosition = new Vector2(-diagShift, diagShift);
@@ -1565,6 +1579,7 @@ namespace MonsterCardGame.UI
 
             if (allAttackTransitionCo != null) { StopCoroutine(allAttackTransitionCo); allAttackTransitionCo = null; }
             isAllAttackVisualActive = false;
+            multiAttackDangerTier = 0;
             if (allAttackArcsRoot != null) allAttackArcsRoot.SetActive(false);
 
             lastStatusVfxUnit = null;
@@ -3084,7 +3099,13 @@ namespace MonsterCardGame.UI
             if (isDblSkill)
                 traits.Add(("2x SKILL", new Color(0.30f, 0.16f, 0.44f, 0.96f), new Color(0.92f, 0.72f, 1f, 1f), new Color(1f, 0.94f, 1f)));
 
-            bool isAllAttack = instance.IsAllAttack || instance.IsAllBoardAndCommander;
+            bool hasCleave = notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "cleave") || instance.HasPassiveSubstr("Cleave") != null);
+            int targetMultiTier = instance.IsAllBoardAndCommander ? 4
+                                : (instance.IsAllAttack ? 3
+                                : (instance.IsStrikeLaneAndCommander ? 2
+                                : (hasCleave ? 1 : 0)));
+            multiAttackDangerTier = targetMultiTier;
+            bool isAllAttack = targetMultiTier > 0;
             bool prevAllAttack = isAllAttackVisualActive;
             isAllAttackVisualActive = isAllAttack;
             if (isAllAttack != prevAllAttack)
@@ -3189,9 +3210,6 @@ namespace MonsterCardGame.UI
 
             if (instance.spellReflectShield)
                 traits.Add(("SPELL-REF", new Color(0.20f, 0.26f, 0.44f, 0.96f), new Color(0.58f, 0.82f, 1f, 1f), new Color(0.92f, 0.97f, 1f)));
-
-            if (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "cleave") || instance.HasPassiveSubstr("Cleave") != null))
-                traits.Add(("CLEAVE", new Color(0.42f, 0.20f, 0.08f, 0.96f), new Color(1f, 0.65f, 0.30f, 1f), new Color(1f, 0.94f, 0.86f)));
 
             bool isLeech = instance.bonusLeechPct > 0 ||
                 (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "life_leech") ||

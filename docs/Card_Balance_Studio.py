@@ -28,14 +28,14 @@ ROLE_DEFS = [
 
 SKILL_COMBOS_ORDER = [
     ((0, 0), "بدون قدرات"),
-    ((1, 0), "1 باسف"),
-    ((0, 1), "1 سكيل"),
-    ((2, 0), "2 باسف"),
-    ((0, 2), "2 سكيل"),
-    ((1, 1), "1 باسف 1 سكيل"),
-    ((2, 1), "2 باسف 1 سكيل"),
-    ((1, 2), "1 باسف 2 سكيل"),
-    ((2, 2), "2 باسف 2 سكيل"),
+    ((1, 0), "\u200f1 باسف"),
+    ((0, 1), "\u200f1 سكيل"),
+    ((2, 0), "\u200f2 باسف"),
+    ((0, 2), "\u200f2 سكيل"),
+    ((1, 1), "\u200f1 باسف 1 سكيل"),
+    ((2, 1), "\u200f2 باسف 1 سكيل"),
+    ((1, 2), "\u200f1 باسف 2 سكيل"),
+    ((2, 2), "\u200f2 باسف 2 سكيل"),
 ]
 
 BG_DARK = "#0B101B"
@@ -54,7 +54,7 @@ class CardBalanceStudioApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.root.title("Deck of Veils — الطبقة الأولى: توازن اللعب")
-        self.root.geometry("1160x520")
+        self.root.geometry("1160x640")
         self.root.configure(bg=BG_DARK)
 
         self._code_path = os.path.abspath(__file__)
@@ -74,6 +74,7 @@ class CardBalanceStudioApp:
         self.ab_box: dict = {}
         self.evo_box: dict = {}
         self.skill_boxes: dict[tuple[int, int], dict] = {}
+        self.ab_tier_boxes: dict[int, dict] = {}
 
         self._build_ui()
         self.refresh_from_engine()
@@ -206,6 +207,13 @@ class CardBalanceStudioApp:
         for sk_key, sk_ar in SKILL_COMBOS_ORDER:
             self.skill_boxes[sk_key] = draw_box(x, y, sk_ar)
             x -= (w_box + gap)
+        y += h_box + 12
+
+        # Row 4: A/B Breakdown by Tier (7 boxes)
+        x = right_edge
+        for t in range(1, 8):
+            self.ab_tier_boxes[t] = draw_box(x, y, f"A/B تاير {t}", with_sub=True)
+            x -= (w_box + gap)
 
         def on_canvas_resize(evt) -> None:
             new_off = max(0, evt.width - 10 - self._base_right)
@@ -244,6 +252,8 @@ class CardBalanceStudioApp:
         self._apply_box_state(self.evo_box, *snap["evo"])
         for sk, args in snap["skills"].items():
             self._apply_box_state(self.skill_boxes[sk], *args)
+        for t in range(1, 8):
+            self._apply_box_state(self.ab_tier_boxes[t], *snap["ab_tiers"][t])
 
     def select_tab(self, idx: int) -> None:
         if idx < 0 or idx >= len(ELEMENTS_ORDER):
@@ -312,6 +322,8 @@ class CardBalanceStudioApp:
         role_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
         ab_tot_counts = Counter()
         ab_bar_counts = Counter()
+        ab_mon_tier_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        ab_bar_tier_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
         evo_counts = Counter()
         evo_tiers: dict[str, set[int]] = {e: set() for e in ELEMENTS_ORDER}
         skill_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
@@ -333,6 +345,9 @@ class CardBalanceStudioApp:
                 ab_tot_counts[en] += 1
                 if c.get("is_barrier"):
                     ab_bar_counts[en] += 1
+                    ab_bar_tier_counts[en][t_num] += 1
+                else:
+                    ab_mon_tier_counts[en][t_num] += 1
             if c.get("is_barrier"):
                 bar_counts[en] += 1
                 bar_tier_counts[en][t_num] += 1
@@ -358,6 +373,8 @@ class CardBalanceStudioApp:
         std_role = {rk: consensus([role_counts[e][rk] for e in ELEMENTS_ORDER]) for rk in role_keys}
         std_ab_tot = consensus([ab_tot_counts[e] for e in ELEMENTS_ORDER])
         std_ab_bar = consensus([ab_bar_counts[e] for e in ELEMENTS_ORDER])
+        std_ab_tier_m = {t: consensus([ab_mon_tier_counts[e][t] for e in ELEMENTS_ORDER]) for t in range(1, 8)}
+        std_ab_tier_b = {t: consensus([ab_bar_tier_counts[e][t] for e in ELEMENTS_ORDER]) for t in range(1, 8)}
         std_evo = consensus([evo_counts[e] for e in ELEMENTS_ORDER])
         std_skill = {sk_key: consensus([skill_counts[e][sk_key] for e in ELEMENTS_ORDER]) for sk_key, _ in SKILL_COMBOS_ORDER}
 
@@ -402,10 +419,21 @@ class CardBalanceStudioApp:
             for sk_key, _sk_ar in SKILL_COMBOS_ORDER:
                 sv = skill_counts[elem][sk_key]
                 s_std = std_skill[sk_key]
-                sk_ok = (sv == s_std) and (s_std > 0)
+                sk_ok = (sv == s_std) and (s_std > 0 or sk_key == (0, 0))
                 if not sk_ok:
                     skills_ok = False
                 skills_snap[sk_key] = (sk_ok, str(sv), str(s_std))
+
+            ab_tiers_snap: dict[int, tuple] = {}
+            ab_tiers_ok = True
+            for t in range(1, 8):
+                am_t = ab_mon_tier_counts[elem][t]
+                ab_t_b = ab_bar_tier_counts[elem][t]
+                std_ab_t = std_ab_tier_m[t] + std_ab_tier_b[t]
+                at_ok = (am_t == std_ab_tier_m[t]) and (ab_t_b == std_ab_tier_b[t])
+                if not at_ok:
+                    ab_tiers_ok = False
+                ab_tiers_snap[t] = (at_ok, str(am_t + ab_t_b), str(std_ab_t), f"منهم {ab_t_b} درع")
 
             self.elem_snapshots[elem] = {
                 "mon": (m_ok, str(mn), str(std_mon)),
@@ -415,8 +443,9 @@ class CardBalanceStudioApp:
                 "ab": (ab_ok, str(ab_t), str(std_ab_tot), f"منهم {ab_b} درع"),
                 "evo": (evo_ok, str(ev), str(std_evo), f"تاير {tiers_str}"),
                 "skills": skills_snap,
+                "ab_tiers": ab_tiers_snap,
             }
-            self.elem_ok_map[elem] = m_ok and b_ok and tiers_ok and roles_ok and ab_ok and evo_ok and skills_ok
+            self.elem_ok_map[elem] = m_ok and b_ok and tiers_ok and roles_ok and ab_ok and ab_tiers_ok and evo_ok and skills_ok
 
         self._render_active_element()
         self._style_tab_buttons()
