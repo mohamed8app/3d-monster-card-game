@@ -22266,9 +22266,9 @@
           "dur": 2
         },
         {
-          "kind": "on_hit_burn",
-          "v1": 6,
-          "dur": 2
+          "kind": "cleave",
+          "pct": 30,
+          "v1": 0
         }
       ],
       "actives": [],
@@ -34012,10 +34012,8 @@
           "v2": 0
         },
         {
-          "kind": "reflect",
-          "v1": 7,
-          "dot_k": "",
-          "dot_v": 0
+          "kind": "dmg_reduce",
+          "v1": 3
         }
       ],
       "actives": [
@@ -37601,10 +37599,8 @@
           "v2": 0
         },
         {
-          "kind": "reflect",
-          "v1": 2,
-          "dot_k": "",
-          "dot_v": 0
+          "kind": "dmg_reduce",
+          "v1": 3
         }
       ],
       "actives": [],
@@ -41644,10 +41640,9 @@
           "v2": 0
         },
         {
-          "kind": "reflect",
-          "v1": 2,
-          "dot_k": "",
-          "dot_v": 0
+          "kind": "life_leech",
+          "pct": 25,
+          "v1": 0
         }
       ],
       "actives": [],
@@ -46147,9 +46142,9 @@
           "dur": 2
         },
         {
-          "kind": "on_hit_burn",
-          "v1": 6,
-          "dur": 2
+          "kind": "life_leech",
+          "pct": 25,
+          "v1": 0
         }
       ],
       "actives": [],
@@ -56451,9 +56446,9 @@
           "dur": 2
         },
         {
-          "kind": "on_hit_burn",
-          "v1": 6,
-          "dur": 2
+          "kind": "cleave",
+          "pct": 30,
+          "v1": 0
         }
       ],
       "actives": [],
@@ -56888,10 +56883,9 @@
           "v2": 0
         },
         {
-          "kind": "reflect",
-          "v1": 2,
-          "dot_k": "",
-          "dot_v": 0
+          "kind": "cleave",
+          "pct": 25,
+          "v1": 0
         }
       ],
       "actives": [],

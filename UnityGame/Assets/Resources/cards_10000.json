@@ -21310,10 +21310,11 @@
       "def": 63,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Undying Bulwark (Self): Survives its first lethal blow at 1 DEF and regenerates +9 DEF each turn.",
+      "passives_text": "Undying Bulwark (Self): Survives its first lethal blow at 1 DEF. | Regenerating Ward (Aura): Regenerates +9 DEF each turn.",
       "active_skill": "None",
       "passives": [
-        "Undying Bulwark (Self): Survives its first lethal blow at 1 DEF and regenerates +9 DEF each turn."
+        "Undying Bulwark (Self): Survives its first lethal blow at 1 DEF.",
+        "Regenerating Ward (Aura): Regenerates +9 DEF each turn."
       ],
       "active_skills": [],
       "description": "Passives: Taunt (Protects Allies): Enemy normal attacks must target this monster first (+7 DEF). | Unstoppable Bastion (Self): Immune to Freeze, Silence & negative status effects; reduces all incoming damage taken by 4.",
@@ -21994,11 +21995,11 @@
       "def": 28,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns). | Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns).",
+      "passives_text": "Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns). | Sweeping Cleave (Target Enemy + Adjacent): Deals 30% splash damage to enemies beside your target.",
       "active_skill": "None",
       "passives": [
         "Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns).",
-        "Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns)."
+        "Sweeping Cleave (Target Enemy + Adjacent): Deals 30% splash damage to enemies beside your target."
       ],
       "active_skills": [],
       "description": "[Evolving] Evolve (S2: 2 | S3: +2): Kill enemy monsters with attacks or active skills. Passives: Solar Enrage (Self): While below max DEF, gains +4 ATK. | Scorch Staff (On Hit): Inflicts 2 Burn on struck enemies. | Stage 2 (Solar-Flare Battlemage 17/36) -> Stage 3 (Scorching Horizon Archmage 25/52).",
@@ -22497,10 +22498,9 @@
       "def": 120,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Mountain Bastion (Self): Immovable colossal stone wall (120 DEF). | Spell Intercept Wall (Self): Once per turn, intercepts and cancels an enemy offensive spell for -16 DEF.",
+      "passives_text": "Spell Intercept Wall (Self): Once per turn, intercepts and cancels an enemy offensive spell for -16 DEF.",
       "active_skill": "None",
       "passives": [
-        "Mountain Bastion (Self): Immovable colossal stone wall (120 DEF).",
         "Spell Intercept Wall (Self): Once per turn, intercepts and cancels an enemy offensive spell for -16 DEF."
       ],
       "active_skills": [],
@@ -28226,10 +28226,11 @@
       "def": 52,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Undying Bulwark (Self): Survives its first lethal blow at 1 DEF and regenerates +7 DEF each turn.",
+      "passives_text": "Undying Bulwark (Self): Survives its first lethal blow at 1 DEF. | Regenerating Ward (Aura): Regenerates +7 DEF each turn.",
       "active_skill": "None",
       "passives": [
-        "Undying Bulwark (Self): Survives its first lethal blow at 1 DEF and regenerates +7 DEF each turn."
+        "Undying Bulwark (Self): Survives its first lethal blow at 1 DEF.",
+        "Regenerating Ward (Aura): Regenerates +7 DEF each turn."
       ],
       "active_skills": [],
       "description": "Passives: Spell Ward (Self): Immune to enemy targeted and AoE Spells (+3 DEF).",
@@ -30297,10 +30298,9 @@
       "def": 125,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Mountain Bastion (Self): Immovable colossal stone wall (125 DEF). | Archive Tower (Self): Whenever this Barrier absorbs 28+ cumulative damage, draw 1 card.",
+      "passives_text": "Archive Tower (Self): Whenever this Barrier absorbs 28+ cumulative damage, draw 1 card.",
       "active_skill": "None",
       "passives": [
-        "Mountain Bastion (Self): Immovable colossal stone wall (125 DEF).",
         "Archive Tower (Self): Whenever this Barrier absorbs 28+ cumulative damage, draw 1 card."
       ],
       "active_skills": [],
@@ -33249,11 +33249,11 @@
       "def": 20,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Reflect (4): Deals 4 retaliatory damage back to combat attackers. | Reflect (7): Deals 7 retaliatory damage back to combat attackers.",
+      "passives_text": "Reflect (4): Deals 4 retaliatory damage back to combat attackers. | Frost Ward (Self): Reduces every incoming hit by -3 damage.",
       "active_skill": "[1 Mana] Fortress to Blade (Self): Convert 4 max DEF into permanent +ATK on this monster.",
       "passives": [
         "Reflect (4): Deals 4 retaliatory damage back to combat attackers.",
-        "Reflect (7): Deals 7 retaliatory damage back to combat attackers."
+        "Frost Ward (Self): Reduces every incoming hit by -3 damage."
       ],
       "active_skills": [
         "[1 Mana] Fortress to Blade (Self): Convert 4 max DEF into permanent +ATK on this monster."
@@ -33480,10 +33480,11 @@
       "def": 87,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Undying Bulwark (Self): Survives its first lethal blow at 1 DEF and regenerates +14 DEF each turn.",
+      "passives_text": "Undying Bulwark (Self): Survives its first lethal blow at 1 DEF. | Regenerating Ward (Aura): Regenerates +14 DEF each turn.",
       "active_skill": "None",
       "passives": [
-        "Undying Bulwark (Self): Survives its first lethal blow at 1 DEF and regenerates +14 DEF each turn."
+        "Undying Bulwark (Self): Survives its first lethal blow at 1 DEF.",
+        "Regenerating Ward (Aura): Regenerates +14 DEF each turn."
       ],
       "active_skills": [],
       "description": "Passives: Phantom Taunt (Protects Allies): Enemies must attack this unit first; 21% chance to dodge incoming attacks.",
@@ -36652,11 +36653,11 @@
       "def": 24,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Reflect (4): Deals 4 retaliatory damage back to combat attackers. | Reflect (2): Deals 2 retaliatory damage back to combat attackers.",
+      "passives_text": "Reflect (4): Deals 4 retaliatory damage back to combat attackers. | Stone Guard (Self): Reduces every incoming hit by -3 damage.",
       "active_skill": "None",
       "passives": [
         "Reflect (4): Deals 4 retaliatory damage back to combat attackers.",
-        "Reflect (2): Deals 2 retaliatory damage back to combat attackers."
+        "Stone Guard (Self): Reduces every incoming hit by -3 damage."
       ],
       "active_skills": [],
       "description": "[Evolving] Evolve (S2: 2 | S3: +2): Take damage from any source and survive. Passives: Ironbark Enrage (Self): While below max DEF, gains +3 ATK. | Briar Reflect (Self): Reflects 2 damage back to attackers. | Stage 2 (Thorn-Plate Champion 12/23) -> Stage 3 (Heartwood Juggernaut 17/35).",
@@ -40409,11 +40410,11 @@
       "def": 24,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Reflect (4): Deals 4 retaliatory damage back to combat attackers. | Reflect (2): Deals 2 retaliatory damage back to combat attackers.",
+      "passives_text": "Reflect (4): Deals 4 retaliatory damage back to combat attackers. | Life Leech (Self -> Your Commander): Heals your Commander for 25% of combat damage dealt.",
       "active_skill": "None",
       "passives": [
         "Reflect (4): Deals 4 retaliatory damage back to combat attackers.",
-        "Reflect (2): Deals 2 retaliatory damage back to combat attackers."
+        "Life Leech (Self -> Your Commander): Heals your Commander for 25% of combat damage dealt."
       ],
       "active_skills": [],
       "description": "[Evolving] Evolve (S2: 2 | S3: +2): Take damage from any source and survive. Passives: Ironbark Enrage (Self): While below max DEF, gains +3 ATK. | Briar Reflect (Self): Reflects 2 damage back to attackers. | Stage 2 (Thorn-Plate Champion 12/23) -> Stage 3 (Heartwood Juggernaut 17/35).",
@@ -44750,11 +44751,11 @@
       "def": 28,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns). | Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns).",
+      "passives_text": "Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns). | Life Leech (Self -> Your Commander): Heals your Commander for 25% of combat damage dealt.",
       "active_skill": "None",
       "passives": [
         "Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns).",
-        "Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns)."
+        "Life Leech (Self -> Your Commander): Heals your Commander for 25% of combat damage dealt."
       ],
       "active_skills": [],
       "description": "[Evolving] Evolve (S2: 2 | S3: +2): Kill enemy monsters with attacks or active skills. Passives: Solar Enrage (Self): While below max DEF, gains +4 ATK. | Scorch Staff (On Hit): Inflicts 2 Burn on struck enemies. | Stage 2 (Solar-Flare Battlemage 17/36) -> Stage 3 (Scorching Horizon Archmage 25/52).",
@@ -54062,11 +54063,11 @@
       "evo_target_s3": 2,
       "evo_desc": "Evolve (S2: 2 | S3: +2): Kill enemy monsters with attacks or active skills.",
       "evo_stages_json": "{\"stages\": [{\"stage\": 2, \"name\": \"Solar-Flare Battlemage\", \"atk\": 17, \"def\": 36, \"passives\": [{\"kind\": \"kill_chain_explode\", \"v1\": 9}, {\"kind\": \"on_hit_burn\", \"v1\": 6, \"dur\": 2}], \"actives\": [{\"cost\": 2, \"kind\": \"solar_arena_burst\", \"v1\": 9}]}, {\"stage\": 3, \"name\": \"Scorching Horizon Archmage\", \"atk\": 25, \"def\": 52, \"passives\": [{\"kind\": \"all_board_and_commander\"}, {\"kind\": \"burn_escalate_aura\", \"v1\": 6, \"dur\": 2}], \"actives\": [{\"cost\": 2, \"kind\": \"solar_arena_burst\", \"v1\": 13}, {\"cost\": 2, \"kind\": \"cleave_enemy\", \"v1\": 14, \"fx\": \"burn\", \"v2\": 6, \"heal_hp\": 0, \"self_def\": 0, \"dur\": 2}]}]}",
-      "passives_text": "Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns). | Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns).",
+      "passives_text": "Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns). | Sweeping Cleave (Target Enemy + Adjacent): Deals 30% splash damage to enemies beside your target.",
       "active_skill": "None",
       "passives": [
         "Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns).",
-        "Flame Strike (On Attack): Inflict Burn (6 DMG/turn for 2 turns)."
+        "Sweeping Cleave (Target Enemy + Adjacent): Deals 30% splash damage to enemies beside your target."
       ],
       "active_skills": [],
       "description": "[Evolving] Evolve (S2: 2 | S3: +2): Kill enemy monsters with attacks or active skills. Passives: Solar Enrage (Self): While below max DEF, gains +4 ATK. | Scorch Staff (On Hit): Inflicts 2 Burn on struck enemies. | Stage 2 (Solar-Flare Battlemage 17/36) -> Stage 3 (Scorching Horizon Archmage 25/52).",
@@ -54238,11 +54239,11 @@
       "evo_target_s3": 2,
       "evo_desc": "Evolve (S2: 2 | S3: +2): Take damage from any source and survive.",
       "evo_stages_json": "{\"stages\": [{\"stage\": 2, \"name\": \"Thorn-Plate Champion\", \"atk\": 12, \"def\": 23, \"passives\": [{\"kind\": \"reflect\", \"v1\": 4, \"v2\": 0}, {\"kind\": \"damage_cap_armor\", \"v1\": 13}], \"actives\": [{\"cost\": 1, \"kind\": \"steal_atk_to_def\", \"v1\": 4}]}, {\"stage\": 3, \"name\": \"Heartwood Juggernaut\", \"atk\": 17, \"def\": 35, \"passives\": [{\"kind\": \"undying_1def\", \"v1\": 5}, {\"kind\": \"kill_chain_explode\", \"v1\": 10}], \"actives\": [{\"cost\": 2, \"kind\": \"def_crush_strike\", \"pct\": 65}, {\"cost\": 1, \"kind\": \"steal_atk_to_def\", \"v1\": 6}]}]}",
-      "passives_text": "Reflect (4): Deals 4 retaliatory damage back to combat attackers. | Reflect (2): Deals 2 retaliatory damage back to combat attackers.",
+      "passives_text": "Reflect (4): Deals 4 retaliatory damage back to combat attackers. | Sweeping Cleave (Target Enemy + Adjacent): Deals 25% splash damage to enemies beside your target.",
       "active_skill": "None",
       "passives": [
         "Reflect (4): Deals 4 retaliatory damage back to combat attackers.",
-        "Reflect (2): Deals 2 retaliatory damage back to combat attackers."
+        "Sweeping Cleave (Target Enemy + Adjacent): Deals 25% splash damage to enemies beside your target."
       ],
       "active_skills": [],
       "description": "[Evolving] Evolve (S2: 2 | S3: +2): Take damage from any source and survive. Passives: Ironbark Enrage (Self): While below max DEF, gains +3 ATK. | Briar Reflect (Self): Reflects 2 damage back to attackers. | Stage 2 (Thorn-Plate Champion 12/23) -> Stage 3 (Heartwood Juggernaut 17/35).",
