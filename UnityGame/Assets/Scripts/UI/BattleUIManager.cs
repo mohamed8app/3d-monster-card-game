@@ -2289,8 +2289,6 @@ namespace MonsterCardGame.UI
             }
 
             MonsterCardGame.Audio.SoundManager.Instance?.PlayCardSacrifice();
-            if (isPlayerSide) sacrificeAltarFireVfx?.TriggerAltarBurnSurge(1.5f);
-            else enemySacrificeAltarFireVfx?.TriggerAltarBurnSurge(1.5f);
 
             if (burnVisual != null)
             {
@@ -2788,7 +2786,6 @@ namespace MonsterCardGame.UI
             }
             activeFlightVisuals.Add(visual);
 
-            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardSacrifice();
             enemySacrificeAltarFireVfx?.TriggerAltarBurnSurge(2.0f);
 
             StartCoroutine(BattleAnimations.AnimateBoardCardFlight(
