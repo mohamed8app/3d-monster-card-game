@@ -32,6 +32,14 @@ namespace MonsterCardGame.UI
         private float targetVisualY = 0f;
         private float targetVisualScale = 1.0f;
 
+        private struct DimGraphicEntry
+        {
+            public Graphic graphic;
+            public Color baseColor;
+        }
+        private readonly List<DimGraphicEntry> dimGraphics = new List<DimGraphicEntry>();
+        private float currentDimFactor = 1.0f;
+
         public void Setup(CardData data, Canvas canvas)
         {
             cardData = data;
@@ -64,7 +72,53 @@ namespace MonsterCardGame.UI
 
             // Ensure all child graphics inside VisualRoot do not intercept pointer raycasts
             DisableChildRaycasts();
+            CacheDimGraphics();
             UpdateVisualState();
+            UpdateManaDim(true);
+        }
+
+        private void CacheDimGraphics()
+        {
+            dimGraphics.Clear();
+            if (visualRoot == null) return;
+            var allGraphics = visualRoot.GetComponentsInChildren<Graphic>(true);
+            foreach (var g in allGraphics)
+            {
+                if (g == null) continue;
+                if (g.GetComponent<Mask>() != null) continue;
+                if (g.color.a <= 0.02f) continue;
+                dimGraphics.Add(new DimGraphicEntry { graphic = g, baseColor = g.color });
+            }
+        }
+
+        private void UpdateManaDim(bool instant)
+        {
+            if (cardData == null || dimGraphics.Count == 0) return;
+
+            bool unaffordable = false;
+            var gm = GameManager.Instance;
+            if (gm != null && gm.humanPlayer != null && !gm.isSimulatorMode && !gm.isCoachReplayMode)
+            {
+                int effCost = gm.humanPlayer.GetEffectiveCardCost(cardData);
+                unaffordable = effCost > gm.humanPlayer.currentMana;
+            }
+
+            // Keep unaffordable cards consistently dimmed (even when hovered/selected) until Mana is sufficient
+            float targetDim = unaffordable ? 0.64f : 1.0f;
+            float nextDim = instant
+                ? targetDim
+                : Mathf.Lerp(currentDimFactor, targetDim, Time.unscaledDeltaTime * 12f);
+
+            if (!instant && Mathf.Abs(nextDim - currentDimFactor) < 0.002f) return;
+            currentDimFactor = nextDim;
+
+            for (int i = 0; i < dimGraphics.Count; i++)
+            {
+                var entry = dimGraphics[i];
+                if (entry.graphic == null) continue;
+                Color b = entry.baseColor;
+                entry.graphic.color = new Color(b.r * currentDimFactor, b.g * currentDimFactor, b.b * currentDimFactor, b.a);
+            }
         }
 
         private void DisableChildRaycasts()
@@ -86,6 +140,7 @@ namespace MonsterCardGame.UI
 
         private void Update()
         {
+            UpdateManaDim(false);
             if (isDragging || visualRoot == null || visualRoot == rectTransform) return;
 
             if (isSelected)

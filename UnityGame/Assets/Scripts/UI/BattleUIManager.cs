@@ -6082,6 +6082,14 @@ namespace MonsterCardGame.UI
 
         public void OnReturnToMainMenuClicked()
         {
+            var gm = GameManager.Instance;
+            if (gm != null && (gm.currentPhase == GamePhase.GameOver ||
+                (gm.humanPlayer != null && !gm.humanPlayer.IsAlive) ||
+                (gm.aiPlayer != null && !gm.aiPlayer.IsAlive)))
+            {
+                gm.currentPhase = GamePhase.GameOver;
+                gm.isMatchStarted = false;
+            }
             ResetAndIsolateForMenuExit();
 
             if (CardGalleryUIManager.Instance != null)

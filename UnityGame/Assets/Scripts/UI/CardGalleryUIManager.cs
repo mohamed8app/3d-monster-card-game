@@ -345,13 +345,15 @@ namespace MonsterCardGame.UI
                     gm.StartGame();
                     justStartedOrRestarted = true;
                 }
-                else if (!gm.isMatchStarted)
+                else if (!gm.isMatchStarted || gm.currentPhase == GamePhase.GameOver ||
+                         gm.humanPlayer == null || gm.aiPlayer == null ||
+                         !gm.humanPlayer.IsAlive || !gm.aiPlayer.IsAlive)
                 {
                     pendingFreshMatchOnSelectionChange = false;
-                    gm.StartGame();
+                    gm.RestartGame();
                     justStartedOrRestarted = true;
                 }
-                else if (pendingFreshMatchOnSelectionChange || gm.currentPhase == GamePhase.GameOver)
+                else if (pendingFreshMatchOnSelectionChange)
                 {
                     pendingFreshMatchOnSelectionChange = false;
                     gm.RestartGame();
@@ -1412,9 +1414,12 @@ namespace MonsterCardGame.UI
 
             if (startBtnLabelText != null)
             {
-                string key = (gm.isMatchStarted && !pendingFreshMatchOnSelectionChange)
-                    ? "RESUME_DUEL"
-                    : "PLAY";
+                bool canResumeLiveMatch = gm.isMatchStarted
+                    && !pendingFreshMatchOnSelectionChange
+                    && gm.currentPhase != GamePhase.GameOver
+                    && gm.humanPlayer != null && gm.humanPlayer.IsAlive
+                    && gm.aiPlayer != null && gm.aiPlayer.IsAlive;
+                string key = canResumeLiveMatch ? "RESUME_DUEL" : "PLAY";
                 LocalizationManager.ApplyToText(startBtnLabelText, key, key == "RESUME_DUEL" ? "RESUME DUEL" : "PLAY", true);
             }
         }

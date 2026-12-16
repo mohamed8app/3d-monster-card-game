@@ -5697,6 +5697,7 @@ namespace MonsterCardGame.Core
                 // V2 Constitution Rule #8: On simultaneous double KO (e.g. Round 41+ Sudden Death), higher HP wins
                 bool playerWonTie = humanPlayer.currentHp >= aiPlayer.currentHp;
                 currentPhase = GamePhase.GameOver;
+                isMatchStarted = false;
                 MonsterCardGame.Audio.SoundManager.Instance?.StopBattleBgm(0.6f);
                 if (playerWonTie) MonsterCardGame.Audio.SoundManager.Instance?.PlayVictory();
                 else MonsterCardGame.Audio.SoundManager.Instance?.PlayDefeat();
@@ -5712,6 +5713,7 @@ namespace MonsterCardGame.Core
             if (!aiPlayer.IsAlive)
             {
                 currentPhase = GamePhase.GameOver;
+                isMatchStarted = false;
                 MonsterCardGame.Audio.SoundManager.Instance?.StopBattleBgm(0.6f);
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayVictory();
                 string envName = activeEnvironment != null ? activeEnvironment.name : "Stable Weather ☀️";
@@ -5724,6 +5726,7 @@ namespace MonsterCardGame.Core
             else if (!humanPlayer.IsAlive)
             {
                 currentPhase = GamePhase.GameOver;
+                isMatchStarted = false;
                 MonsterCardGame.Audio.SoundManager.Instance?.StopBattleBgm(0.6f);
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayDefeat();
                 string envName = activeEnvironment != null ? activeEnvironment.name : "Stable Weather ☀️";

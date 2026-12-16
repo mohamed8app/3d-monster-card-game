@@ -1040,34 +1040,34 @@ namespace MonsterCardGame.UI
                 if (isTargetedForEmptySlot)
                 {
                     spinSpeed = isHovered ? 170f : 120f;
-                    flareAlpha = isHovered ? 0.30f : 0.22f;
-                    ringAlpha = isHovered ? 0.78f : 0.64f;
-                    activeAuraColor = new Color(0.88f, 0.76f, 0.44f); // Clean antique brass highlight when choosing target
+                    flareAlpha = isHovered ? 0.34f : 0.24f;
+                    ringAlpha = isHovered ? 0.92f : 0.78f;
+                    activeAuraColor = new Color(1.0f, 0.86f, 0.50f); // Crisp antique-gold highlight when choosing target
                 }
                 else if (isHighlightedForSummon)
                 {
-                    // Active Summoning Mode: subtle antique-gold indicator without heavy color wash
+                    // Active Summoning Mode: clear antique-gold runic ring so valid lanes pop immediately
                     spinSpeed = isHovered ? 130f : 85f;
-                    flareAlpha = isHovered ? 0.28f : 0.20f;
-                    ringAlpha = isHovered ? 0.75f : 0.58f;
-                    activeAuraColor = new Color(0.86f, 0.72f, 0.42f);
+                    flareAlpha = isHovered ? 0.32f : 0.24f;
+                    ringAlpha = isHovered ? 0.90f : 0.76f;
+                    activeAuraColor = new Color(0.98f, 0.84f, 0.48f);
                 }
                 else if (isHovered)
                 {
-                    // Direct mouse hover over empty slot: slightly deeper dark ring
+                    // Direct mouse hover over empty slot: crisp illuminated moon-silver ring
                     spinSpeed = 48f;
-                    flareAlpha = 0.22f;
-                    ringAlpha = 0.44f;
-                    activeAuraColor = new Color(0.02f, 0.02f, 0.03f);
+                    flareAlpha = 0.26f;
+                    ringAlpha = 0.72f;
+                    activeAuraColor = new Color(0.95f, 0.97f, 1.0f);
                 }
                 else
                 {
-                    // Idle: Subtle translucent light black circle so arena & environment video colors stay 100% pure
+                    // Idle: Clearly readable sculpted moon-silver runic circle over soft grounding shadow
                     float breatheSine = 0.5f + 0.5f * Mathf.Sin(Time.time * 1.6f + slotIndex * 0.5f);
                     spinSpeed = 14f;
-                    flareAlpha = Mathf.Lerp(0.10f, 0.16f, breatheSine);
-                    ringAlpha = Mathf.Lerp(0.24f, 0.34f, breatheSine);
-                    activeAuraColor = new Color(0.01f, 0.01f, 0.02f);
+                    flareAlpha = Mathf.Lerp(0.20f, 0.28f, breatheSine);
+                    ringAlpha = Mathf.Lerp(0.46f, 0.58f, breatheSine);
+                    activeAuraColor = new Color(0.88f, 0.92f, 0.98f);
                 }
 
                 // Clean Single Runic Ring Rotation
@@ -4151,7 +4151,7 @@ namespace MonsterCardGame.UI
             if (summoningCircleImage != null)
             {
                 summoningCircleImage.gameObject.SetActive(true);
-                summoningCircleImage.color = new Color(0.02f, 0.02f, 0.03f, 0.30f);
+                summoningCircleImage.color = new Color(0.88f, 0.92f, 0.98f, 0.50f);
             }
             if (innerRuneRingImage != null)
             {
