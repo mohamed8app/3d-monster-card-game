@@ -80,6 +80,7 @@ namespace MonsterCardGame.UI
     {
         private const string ModePrefKey = "DeckOfVeils_UILayoutMode";
         private static UILayoutMode _mode = UILayoutMode.Auto;
+        private static bool _sessionForceMobile = false;
         private static bool _initialized = false;
 
         public static event Action<UILayoutSpec> OnProfileChanged;
@@ -107,6 +108,7 @@ namespace MonsterCardGame.UI
             get
             {
                 EnsureInitialized();
+                if (_sessionForceMobile) return true;
                 if (_mode == UILayoutMode.ForceDesktop) return false;
                 if (_mode == UILayoutMode.ForceMobile) return true;
 
@@ -131,6 +133,24 @@ namespace MonsterCardGame.UI
         {
             if (_initialized) return;
             _initialized = true;
+
+            try
+            {
+                string[] args = Environment.GetCommandLineArgs();
+                if (args != null)
+                {
+                    for (int i = 0; i < args.Length; i++)
+                    {
+                        if (string.Equals(args[i], "-mobile-preview", StringComparison.OrdinalIgnoreCase))
+                        {
+                            _sessionForceMobile = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            catch { }
+
             if (PlayerPrefs.HasKey(ModePrefKey))
             {
                 int saved = PlayerPrefs.GetInt(ModePrefKey, 0);

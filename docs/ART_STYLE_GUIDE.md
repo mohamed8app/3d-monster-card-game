@@ -65,20 +65,19 @@
 
 ## 📜 5. قواعد بطاقات السحر والعهود والقادة (Spells, Covenants & Leaders)
 
-### 🟤 أ. بطاقات السحر (`Spells` — `750x1068` Illuminated Grimoire + 4-Scroll System)
-* **المزيج المعتمد (القديم + الجديد):** رسم مخطوطات سحرية كلاسيكي بحبر الريشة والتظليل الدقيق (`dip-pen ink & crosshatched engraving`) غني بـ **الحروف الرونية الغامضة غير المقروءة والرموز السحرية والدوائر الهندسية الفلكية والهوامش الخيميائية** التي تؤطر مشهداً محورياً واضحاً (`65–72%` من الكادر) يعبّر مباشرةً عن اسم ووظيفة التعويذة (بلا تكرار بين البطاقات)، مع تدرج فخامة حسب الـ `Tier (1–7)`، وأطراف خارجية (`10–12%`) صافية تماماً **بلا أي هالة سوداء (`Zero Dark Vignette`)** للاندماج التلقائي داخل اللفافة.
-* **فصل دور اللفافة عن لون التوهج الداخلي (4 لفّافات + توهج يطابق طبيعة السحر):**
-  - **1. لفافة الهجوم والدمار (`Attack` — `card_scroll_spell_attack.png` | ورق بيج دافئ `#E7CA97`):** حبر بني داكن/فحمي + **توهج يتنوّع حسب طبيعة السحر نفسه** (لا يُحصر في الأحمر!):
-    * نار/ذبح/نزيف (`Pyro / Bleed`): قرمزي ناري وبرتقالي جمر.
-    * تجميد/جليد (`Frost / Glacial`): أزرق جليدي وفضي ثلجي *(ممنوع الأحمر)*.
-    * سموم وحمض (`Viper Poison / Acid`): أخضر حمضي سام وزيتوني متوهج *(ممنوع الأحمر)*.
-    * صخور وزلازل (`Bastion / Earth`): برونزي مصهور وكهرماني صخري.
-    * صواعق وأركين (`Arcane / Lightning`): أزرق كهربائي ساطع وفضي نجمي *(ممنوع الأحمر)*.
-    * أرواح المقبرة (`Reaper`): فيروزي شبحي وفضي بارد.
-    * مرايا / سرب / تكتيك: فضي منشوري، كهرماني ذهبي، أو ذهبي مع أزرق فولاذي.
-  - **2. لفافة اللعنات والتحكم (`Curse / Control` — `card_scroll_spell_curse.png` | ورق فحمي داكن `#5C5756`):** خطوط **عاجية وفضية فاتحة بارزة** عالية التباين على الورق الفحمي الداكن + توهج **بنفسجي جمشتي وفضي شبحي** *(ممنوع الحبر الأسود المعتم على الورق الداكن أو النار البرتقالية)*.
-  - **3. لفافة الدعم والشفاء والحماية (`Buff / Heal / Ward` — `card_scroll_spell_buff.png` | ورق عاجي-زمردي فاتح `#E0E3CD`):** حبر برونزي داكن + توهج **ذهبي شمس دافئ وأخضر زمردي نقي** *(ممنوع القرمزي والبنفسجي)*.
-  - **4. لفافة الاستدعاء والمانا والأدوات (`Summon / Utility` — `card_scroll_spell_utility.png` | ورق أزرق سماوي-فضي `#D4DDE4`):** حبر نيلي-فحمي داكن + توهج **أزرق سماوي أثيري وفضي مصقول** *(ممنوع القرمزي والبرتقالي)*.
+### 🟤 أ. بطاقات السحر (`Spells` — `750x1068` Illuminated Grimoire + 10-Playstyle Scroll System)
+* **المزيج المعتمد (القديم + الجديد — ثابت دون تغيير في نسبة الرموز):** رسم مخطوطات سحرية كلاسيكي بحبر الريشة والتظليل الدقيق (`dip-pen ink & crosshatched engraving`) غني بـ **الحروف الرونية الغامضة غير المقروءة والرموز السحرية والدوائر الهندسية الفلكية والهوامش الخيميائية** التي تؤطر مشهداً محورياً واضحاً (`65–72%` من الكادر) يعبّر مباشرةً عن اسم ووظيفة التعويذة (بلا تكرار بين البطاقات)، مع تدرج فخامة حسب الـ `Tier (1–7)`، وأطراف خارجية (`10–12%`) صافية تماماً **بلا أي هالة سوداء (`Zero Dark Vignette`)** للاندماج التلقائي داخل لفافة الأسلوب.
+* **نظام الـ 10 لفّافات حسب الأسلوب (`card_scroll_spell_{playstyle}.png` — كود لون خلفية كل تصميم مطابق 100% للّفافة الفعلية + حبر عالي التباين + لونين توهج لكل أسلوب + تفريغ خلفية الورق لشفافية `alpha=0` للاندماج التام، وممنوع البنفسجي):**
+  - **1. الشفاء (`Alpha` — `card_scroll_spell_alpha.png`):** لون خلفية التصميم `#E7E0C4` (عاجي-زمردي فاتح) | حبر برونزي داكن | توهج **أخضر زمردي + ذهبي دافئ**.
+  - **2. حصار الموارد (`Sparta` — `card_scroll_spell_sparta.png`):** لون خلفية التصميم `#C4C5BB` (رمادي فولاذي فاتح) | حبر نيلي فحمي داكن | توهج **أزرق فولاذي + فضي بارد**.
+  - **3. الحرق المباشر (`Pyro` — `card_scroll_spell_pyro.png`):** لون خلفية التصميم **`#332F28`** (أسود فحمي دافئ) | حبر **عاجي دافئ / نحاسي فاتح بارز** *(ممنوع الحبر الأسود المعتم على الورق الأسود)* | توهج **أحمر قرمزي + أصفر جمر**.
+  - **4. السم والنزيف (`Viper` — `card_scroll_spell_viper.png`):** لون خلفية التصميم **`#676244`** (زيتوني عتيق داكن) | حبر ثنائي التباين (بني-أسود + عاجي فاتح) | توهج **أخضر مستنقعي سام + عنابي دموي** *(ممنوع الوردي والزهور)*.
+  - **5. الدفاع والحصن (`Bastion` — `card_scroll_spell_bastion.png`):** لون خلفية التصميم `#F2EAD5` (عاجي دافئ) | حبر برونزي داكن | توهج **برونزي ذهبي + أزرق ياقوتي**.
+  - **6. النسخ والسرقة (`Mirage` — `card_scroll_spell_mirage.png`):** لون خلفية التصميم `#DDDED8` (فضي-عاجي بارد) | حبر فحمي داكن | توهج **فضي قمري + أبيض لؤلؤي ضبابي** *(ممنوع البنفسجي)*.
+  - **7. القطيع والتكاثر (`Hive` — `card_scroll_spell_hive.png`):** لون خلفية التصميم `#E8CD97` (بردي عسلي دافئ) | حبر بني نحاسي داكن | توهج **كهرماني عسلي + نحاسي دافئ**.
+  - **8. المقبرة والبعث (`Reaper` — `card_scroll_spell_reaper.png`):** لون خلفية التصميم **`#222322`** (أسود أردوازي جنائزي بارد) | حبر **رمادي عظمي / فضي فاتح بارز** *(ممنوع الحبر الأسود المعتم على الورق الأسود)* | توهج **فيروزي شبحي + أبيض عظمي** *(ممنوع البنفسجي)*.
+  - **9. دعم المهارات (`Tactician` — `card_scroll_spell_tactician.png`):** لون خلفية التصميم `#E7D7B6` (عاجي ملكي عتيق) | حبر كحلي-بني داكن | توهج **ذهبي حربي + أزرق كحلي**.
+  - **10. مطر السحر (`Arcane` — `card_scroll_spell_arcane.png`):** لون خلفية التصميم `#CDD7DB` (سماوي-فضي باهت) | حبر نيلي داكن | توهج **أزرق سماوي كهربائي + فضي ثلجي** *(ممنوع البنفسجي)*.
 * **رموز غير مقروءة فقط:** يُمنع تماماً أي حروف إنجليزية/عربية/لاتينية مقروءة أو أرقام أو رموز فرعونية/واقعية، ويُمنع رسم إطار أو لفافة داخل صورة السحر نفسها.
 
 ### ⚖️ ب. بطاقات العهود والقيود (`Covenants` — `3:4 Portrait`)
@@ -111,10 +110,10 @@ Framing: STRICT Vertical 3:4 portrait (w < h, NO 16:9 landscape), single dominan
 Exclusions: NO children, NO kids, NO young teens, NO untransformed plain zoo animals, NO modernity or steampunk/industrial tech (NO rails, chimneys, steam pipes, gears, goggles), NO cartoon, NO anime, NO comic outlines, NO glossy 3D plastic CGI, NO Pharaonic/hieroglyphic or real-world symbols, NO text, numbers, borders, or watermarks.
 ```
 
-### 📜 قالب السحر (Spells — Illuminated Grimoire + 4-Scroll Theme Glow)
+### 📜 قالب السحر (Spells — Illuminated Grimoire + 10-Playstyle Scroll Glow)
 ```text
-An authentic late-90s dark-fantasy illuminated grimoire manuscript illustration (STRICT Vertical 3:4 portrait, w < h) drawn directly onto [Category Paper: warm tan #E7CA97 / dark charcoal-ash #5C5756 / pale ivory-sage #E0E3CD / pale silvered astral-blue #D4DDE4]: [Unique Concrete Visual Scene Directly Expressing the Card's Exact Name & Effect], [Rotating Rich Runic & Geometric Arcane Sigil Frame].
-Scale & Craft: [Tier 1-7 Scale]. Executed in [Category Ink: dark sepia / bright bone-ivory on dark Curse / dark bronze / deep indigo], enhanced with [Theme-Matched Luminous Glow: e.g. glacial ice-blue for Frost, toxic acid-green for Poison, molten bronze-amber for Earth, electric sapphire for Arcane Lightning, spectral teal for Reaper, crimson-ember for Pyro/Bleed, warm gold/emerald for Buff, amethyst/silver for Curse, astral-cyan/silver for Utility].
-Composition & Scroll Blending (MANDATORY): One bold, immediately readable central focal silhouette occupying 65-72% of the frame, richly enriched with abundant crisp ancient runic letters, glowing/inked arcane symbols, concentric geometric sigil rings, and classic grimoire marginalia; keep the outer 10-12% edges clean category paper with ZERO dark outer vignette so it melts invisibly into the scroll frame.
-Exclusions: NO dark outer vignette, NO card scroll/frame/border drawn inside, NO readable English/Arabic/Latin letters or numbers, NO cartoon, NO anime, NO glossy 3D CGI, NO Pharaonic/Egyptian or real-world emblems.
+An authentic late-90s dark-fantasy illuminated grimoire manuscript illustration (STRICT Vertical 3:4 portrait, w < h) drawn directly onto [Playstyle Background Hex matching its scroll: Alpha #E7E0C4 / Sparta #C4C5BB / Pyro #332F28 / Viper #676244 / Bastion #F2EAD5 / Mirage #DDDED8 / Hive #E8CD97 / Reaper #222322 / Tactician #E7D7B6 / Arcane #CDD7DB]: [Unique Concrete Visual Scene Directly Expressing the Card's Exact Name & Effect], [Rotating Rich Runic & Geometric Arcane Sigil Frame].
+Scale & Craft: [Tier 1-7 Scale]. Executed in [Playstyle Ink: dark bronze/sepia/indigo on light scrolls; bright warm ivory/copper on dark Pyro scroll; bright bone-silver on dark Reaper scroll], enhanced with [Exact 2-Color Playstyle Luminous Glow: Alpha emerald+gold / Sparta steel-blue+silver / Pyro crimson+ember-yellow / Viper swamp-green+blood-crimson / Bastion bronze+sapphire / Mirage moon-silver+pearl / Hive honey-amber+copper / Reaper spectral-teal+bone-white / Tactician war-gold+navy / Arcane sky-blue+frost-silver — NO violet/purple].
+Composition & Scroll Blending (MANDATORY): One bold, immediately readable central focal silhouette occupying 65-72% of the frame, richly enriched with abundant crisp ancient runic letters, glowing/inked arcane symbols, concentric geometric sigil rings, and classic grimoire marginalia; keep the outer 10-12% edges clean playstyle paper with ZERO dark outer vignette so it melts invisibly into the scroll frame.
+Exclusions: NO dark outer vignette, NO card scroll/frame/border drawn inside, NO purple/violet, NO readable English/Arabic/Latin letters or numbers, NO cartoon, NO anime, NO glossy 3D CGI, NO Pharaonic/Egyptian or real-world emblems.
 ```

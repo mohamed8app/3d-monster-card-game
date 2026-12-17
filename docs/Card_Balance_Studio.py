@@ -133,6 +133,7 @@ def load_unity_cards() -> list[dict]:
             "visual_family_id": int(c.get("visualFamilyId", 0) or 0),
             "visual_family": vf_en,
             "visual_family_ar": vf_ar,
+            "ops": ops,
         })
     return out
 
@@ -452,18 +453,22 @@ class CardBalanceStudioApp:
         self.active_elem_idx: int = 0
         self.active_tribe_idx: int = 0
         self.active_spell_ps_idx: int = 0
+        self.active_cov_ps_idx: int = 0
         self.main_tab_buttons: dict[str, tk.Button] = {}
         self.main_tab_frames: dict[str, tk.Frame] = {}
         self.tab_buttons: list[tk.Button] = []
         self.tribe_tab_buttons: list[tk.Button] = []
         self.spell_ps_buttons: list[tk.Button] = []
+        self.cov_ps_buttons: list[tk.Button] = []
         self.elem_ok_map: dict[str, bool] = {e: True for e in ELEMENTS_ORDER}
         self.tribe_ok_map: dict[str, bool] = {t[0]: True for t in TRIBES_ORDER}
         self.spell_ps_ok_map: dict[str, bool] = {p[0]: True for p in PLAYSTYLES_ORDER}
+        self.cov_ps_ok_map: dict[str, bool] = {p[0]: True for p in PLAYSTYLES_ORDER}
         self.other_ok_map: dict[str, bool] = {"spells": True, "covenants": True, "leaders": True, "environments": True}
         self.elem_snapshots: dict[str, dict] = {}
         self.tribe_snapshots: dict[str, dict] = {}
         self.spell_ps_snapshots: dict[str, dict] = {}
+        self.cov_ps_snapshots: dict[str, dict] = {}
         self.subfactions_map: dict[str, list[tuple[str, str]]] = load_tribe_subfactions()
         self._examples_cache: dict[str, dict[str, str]] | None = None
         self._examples_popup: tk.Toplevel | None = None
@@ -477,6 +482,7 @@ class CardBalanceStudioApp:
         self.select_elem_tab(self.active_elem_idx)
         self.select_tribe_tab(self.active_tribe_idx)
         self.select_spell_ps_tab(self.active_spell_ps_idx)
+        self.select_cov_ps_tab(self.active_cov_ps_idx)
 
     def _build_ui(self) -> None:
         hdr = tk.Frame(self.root, bg=BG_PANEL, height=52, highlightbackground=BORDER_SUBTLE, highlightthickness=1)
@@ -771,11 +777,72 @@ class CardBalanceStudioApp:
         sp_cv.bind("<Configure>", on_sp_resize)
         self.main_tab_frames["spells"] = fr_spells
 
-        # 4. Covenants Main Tab (100 cards)
-        self.covenants_canvas, self.covenants_boxes = build_rows_tab("covenants", [
-            [("total", "إجمالي العهود", False)] + [(f"mana_{m}", f"\u200f{m} مانا", False) for m in range(1, 4)],
+        # 4. Covenants Main Tab (10 Playstyle sub-tabs + Mana/Tier parity + Forensic Audit)
+        fr_covs = tk.Frame(self.body_container, bg=BG_DARK)
+        cv_bar = tk.Frame(fr_covs, bg=BG_DARK)
+        cv_bar.pack(fill=tk.X, padx=12, pady=(2, 4))
+        for idx, (_pk, p_ar) in enumerate(PLAYSTYLES_ORDER):
+            btn = tk.Button(
+                cv_bar,
+                text=f"{p_ar} OK",
+                command=lambda i=idx: self.select_cov_ps_tab(i),
+                bg=OK_BG, fg=OK_FG, activebackground=BADGE_OK_BG, activeforeground="#FFFFFF",
+                font=("Segoe UI", 9, "bold"), relief=tk.FLAT, bd=0, padx=6, pady=7, cursor="hand2",
+            )
+            btn.pack(side=tk.RIGHT, fill=tk.X, expand=True, padx=2)
+            self.cov_ps_buttons.append(btn)
+
+        cv_wrap = tk.Frame(fr_covs, bg=BG_DARK)
+        cv_wrap.pack(fill=tk.BOTH, expand=True, padx=12, pady=(6, 10))
+        self.covenants_canvas = tk.Canvas(cv_wrap, bg=BG_DARK, highlightthickness=0, bd=0)
+        cv_vsb = tk.Scrollbar(cv_wrap, orient="vertical", command=self.covenants_canvas.yview)
+        self.covenants_canvas.configure(yscrollcommand=cv_vsb.set)
+        self.covenants_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        cv_vsb.pack(side=tk.RIGHT, fill=tk.Y)
+
+        c_cv = self.covenants_canvas
+        c_st = {"offset_x": 0}
+        self.covenants_boxes: dict[str, dict] = {}
+        cov_rows_spec = [
+            [(f"g_t_{t}", f"إجمالي تاير {t}", True) for t in range(1, 8)]
+            + [("g_tm_bad", "إجمالي تاير!=مانا", True)],
             [(f"ps_{pk}", p_ar, False) for pk, p_ar in PLAYSTYLES_ORDER],
-        ])
+        ]
+        yy = 10
+        for r_items in cov_rows_spec:
+            xx = self._base_right
+            for b_key, b_title, with_sub in r_items:
+                x1, y2 = xx - w_box, yy + h_box
+                cx = (x1 + xx) // 2
+                rect = c_cv.create_rectangle(x1, yy, xx, y2, fill=OK_BG, outline=OK_FG, width=1, tags=("box_item",))
+                std_id = c_cv.create_text(x1 + 6, yy + 4, text="0", fill=GOLD, font=("Segoe UI", 8, "bold"), anchor="nw", tags=("box_item",))
+                title_id = c_cv.create_text(cx, yy + 23, text=b_title, fill="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
+                count_id = c_cv.create_text(cx, yy + (44 if with_sub else 48), text="0", fill=OK_FG, font=("Segoe UI", 12, "bold"), anchor="center", tags=("box_item",))
+                sub_id = c_cv.create_text(cx, yy + 63, text="", fill="#CBD5E1", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",)) if with_sub else None
+                by2 = y2 - 6
+                by1 = by2 - 16
+                brect = c_cv.create_rectangle(cx - 18, by1, cx + 18, by2, fill=BADGE_OK_BG, outline="", tags=("box_item",))
+                btxt = c_cv.create_text(cx, (by1 + by2) // 2, text="OK", fill=OK_FG, font=("Segoe UI", 7, "bold"), anchor="center", tags=("box_item",))
+                self.covenants_boxes[b_key] = {
+                    "rect": rect, "std": std_id, "title": title_id, "count": count_id,
+                    "sub": sub_id, "badge_rect": brect, "badge_txt": btxt,
+                }
+                xx -= (w_box + gap)
+            yy += h_box + 14
+
+        cv_ch = yy + 10
+        c_cv.configure(scrollregion=(0, 0, self._base_right + 12, cv_ch))
+
+        def on_cv_resize(evt) -> None:
+            new_off = max(0, evt.width - 10 - self._base_right)
+            dx = new_off - c_st["offset_x"]
+            if dx:
+                c_cv.move("box_item", dx, 0)
+                c_st["offset_x"] = new_off
+                c_cv.configure(scrollregion=(0, 0, max(evt.width, self._base_right + 12), cv_ch))
+
+        c_cv.bind("<Configure>", on_cv_resize)
+        self.main_tab_frames["covenants"] = fr_covs
 
         # 5. Leaders Main Tab (60 cards)
         self.leaders_canvas, self.leaders_boxes = build_rows_tab("leaders", [
@@ -974,6 +1041,41 @@ class CardBalanceStudioApp:
             ok = self.spell_ps_ok_map[pk]
             is_sel = (idx == self.active_spell_ps_idx)
             btn = self.spell_ps_buttons[idx]
+            if ok:
+                bg = "#0E4A3D" if is_sel else OK_BG
+                fg = "#6EE7B7" if is_sel else OK_FG
+                lbl = f"{p_ar} OK"
+            else:
+                bg = "#611920" if is_sel else FAIL_BG
+                fg = "#FECACA" if is_sel else FAIL_FG
+                lbl = f"{p_ar} FAIL"
+            btn.config(
+                text=lbl, bg=bg, fg=fg,
+                highlightthickness=2 if is_sel else 1,
+                highlightbackground=GOLD if is_sel else (OK_FG if ok else FAIL_FG),
+            )
+
+    def _render_active_cov_ps(self) -> None:
+        pk = PLAYSTYLES_ORDER[self.active_cov_ps_idx][0]
+        snap = self.cov_ps_snapshots.get(pk)
+        if not snap:
+            return
+        for b_key, args in snap.items():
+            if b_key in self.covenants_boxes:
+                _apply_box_state(self.covenants_canvas, self.covenants_boxes[b_key], *args)
+
+    def select_cov_ps_tab(self, idx: int) -> None:
+        if idx < 0 or idx >= len(PLAYSTYLES_ORDER):
+            idx = 0
+        self.active_cov_ps_idx = idx
+        self._render_active_cov_ps()
+        self._style_cov_ps_buttons()
+
+    def _style_cov_ps_buttons(self) -> None:
+        for idx, (pk, p_ar) in enumerate(PLAYSTYLES_ORDER):
+            ok = self.cov_ps_ok_map[pk]
+            is_sel = (idx == self.active_cov_ps_idx)
+            btn = self.cov_ps_buttons[idx]
             if ok:
                 bg = "#0E4A3D" if is_sel else OK_BG
                 fg = "#6EE7B7" if is_sel else OK_FG
@@ -1555,24 +1657,65 @@ class CardBalanceStudioApp:
         self._style_spell_ps_buttons()
         self.other_ok_map["spells"] = sp_g_ok and all(self.spell_ps_ok_map.values())
 
-        # --- Covenants (100) ---
+        # --- Covenants (100 — Tiers 1..7 + Percentage + Playstyles + Tier/Mana Check) ---
         covs = [c for c in cards if c.get("type") == "covenant"]
-        cv_mana = Counter(int(c.get("mana", 0) or 0) for c in covs)
-        cv_ps = Counter(c.get("playstyle_name", "") for c in covs)
-        cv_tot_ok = (len(covs) == 100)
-        _apply_box_state(self.covenants_canvas, self.covenants_boxes["total"], cv_tot_ok, str(len(covs)), "100")
-        for m in range(1, 4):
-            mv = cv_mana[m]
-            _apply_box_state(self.covenants_canvas, self.covenants_boxes[f"mana_{m}"], mv > 0, str(mv), str(mv))
-        cv_ps_ok = True
-        std_cv_ps = consensus([cv_ps[pk] for pk, _ in PLAYSTYLES_ORDER])
+        cv_ps_tot = Counter()
+        cv_ps_tier: dict[str, Counter] = {pk: Counter() for pk, _ in PLAYSTYLES_ORDER}
+        cv_ps_tm_bad = Counter()
+
+        for cv in covs:
+            pk = cv.get("playstyle_name", "")
+            m_val = int(cv.get("mana", 0) or 0)
+            t_val = int(cv.get("tier", 0) or 0)
+            if pk in cv_ps_tier:
+                cv_ps_tot[pk] += 1
+                cv_ps_tier[pk][t_val] += 1
+                if t_val != m_val:
+                    cv_ps_tm_bad[pk] += 1
+
+        std_cv_t = {t: consensus([cv_ps_tier[pk][t] for pk, _ in PLAYSTYLES_ORDER]) for t in range(1, 8)}
+
+        self.cov_ps_snapshots.clear()
         for pk, _ in PLAYSTYLES_ORDER:
-            pv = cv_ps[pk]
+            ptot = cv_ps_tot[pk]
+            ptot_ok = (ptot == 10)
+            t_ok_all = True
+            snap_d: dict[str, tuple] = {"ps_total": (ptot_ok, str(ptot), "10")}
+            for t in range(1, 8):
+                tv = cv_ps_tier[pk][t]
+                tok = (tv == std_cv_t[t])
+                if not tok:
+                    t_ok_all = False
+                pct_s = f"{(tv * 100.0 / ptot):.0f}%" if ptot > 0 else "0%"
+                snap_d[f"ps_t_{t}"] = (tok, str(tv), str(std_cv_t[t]), pct_s)
+            tm_b = cv_ps_tm_bad[pk]
+            tm_ok = (tm_b == 0)
+            snap_d["ps_tm_bad"] = (tm_ok, str(tm_b), "0", "\u200f0 مخالف" if tm_b == 0 else f"\u200f{tm_b} مخالف!")
+
+            self.cov_ps_snapshots[pk] = snap_d
+            self.cov_ps_ok_map[pk] = ptot_ok and t_ok_all and tm_ok
+
+        # Global Covenants Tiers 1..7 Row
+        g_cv_t = Counter(int(c.get("tier", 0) or 0) for c in covs)
+        g_tot_c = len(covs)
+        g_tm_bad = sum(cv_ps_tm_bad.values())
+        for t in range(1, 8):
+            gtv = g_cv_t[t]
+            g_ok = all(self.cov_ps_snapshots[pk][f"ps_t_{t}"][0] for pk, _ in PLAYSTYLES_ORDER)
+            gpct_s = f"{(gtv * 100.0 / g_tot_c):.0f}%" if g_tot_c > 0 else "0%"
+            _apply_box_state(self.covenants_canvas, self.covenants_boxes[f"g_t_{t}"], g_ok, str(gtv), str(std_cv_t[t] * 10), gpct_s)
+        _apply_box_state(self.covenants_canvas, self.covenants_boxes["g_tm_bad"], g_tm_bad == 0, str(g_tm_bad), "0", "\u200f0 مخالف" if g_tm_bad == 0 else f"\u200f{g_tm_bad} مخالف!")
+
+        # Row 3: 10 Playstyles count boxes
+        std_cv_ps = consensus([cv_ps_tot[pk] for pk, _ in PLAYSTYLES_ORDER])
+        for pk, _ in PLAYSTYLES_ORDER:
+            pv = cv_ps_tot[pk]
             pok = (pv == std_cv_ps) and (std_cv_ps > 0)
-            if not pok:
-                cv_ps_ok = False
             _apply_box_state(self.covenants_canvas, self.covenants_boxes[f"ps_{pk}"], pok, str(pv), str(std_cv_ps))
-        self.other_ok_map["covenants"] = cv_tot_ok and cv_ps_ok
+
+        self._render_active_cov_ps()
+        self._style_cov_ps_buttons()
+        self.other_ok_map["covenants"] = (len(covs) == 100) and all(self.cov_ps_ok_map.values())
 
         # --- Leaders (60) ---
         leaders = [c for c in cards if c.get("type") == "leader"]

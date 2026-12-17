@@ -3149,13 +3149,13 @@ namespace MonsterCardGame.UI
                         var artObj = new GameObject("CardArt");
                         artObj.transform.SetParent(cardObj.transform, false);
                         var rectArt = artObj.AddComponent<RectTransform>();
-                        rectArt.anchorMin = new Vector2(0.165f, 0.127f);
-                        rectArt.anchorMax = new Vector2(0.835f, 0.838f);
+                        rectArt.anchorMin = new Vector2(0.085f, 0.115f);
+                        rectArt.anchorMax = new Vector2(0.915f, 0.865f);
                         rectArt.offsetMin = Vector2.zero;
                         rectArt.offsetMax = Vector2.zero;
                         var artImg = artObj.AddComponent<Image>();
                         artImg.sprite = customArt;
-                        artImg.preserveAspect = true;
+                        artImg.preserveAspect = false;
                         artImg.color = Color.white;
                         artImg.raycastTarget = false;
                         txtCost.transform.SetAsLastSibling();
@@ -3686,15 +3686,15 @@ namespace MonsterCardGame.UI
                         }
                         if (symRect != null)
                         {
-                            symRect.anchorMin = new Vector2(0.165f, 0.127f);
-                            symRect.anchorMax = new Vector2(0.835f, 0.838f);
+                            symRect.anchorMin = new Vector2(0.085f, 0.115f);
+                            symRect.anchorMax = new Vector2(0.915f, 0.865f);
                             symRect.offsetMin = Vector2.zero;
                             symRect.offsetMax = Vector2.zero;
                         }
                         if (symImg != null)
                         {
                             symImg.sprite = customArt;
-                            symImg.preserveAspect = true;
+                            symImg.preserveAspect = false;
                             symImg.color = Color.white;
                         }
                         if (numTr != null) numTr.gameObject.SetActive(false);

@@ -300,6 +300,28 @@ namespace MonsterCardGame.UI
         private static Sprite s_skillManaPipSprite;
         private static Sprite s_hiddenStanceEyeShellSprite;
         private static Sprite s_hiddenStanceEyePupilSprite;
+        private static Sprite s_skillLockPadlockSprite;
+        private static Texture2D s_disarmBrokenSwordTex;
+
+        // Disarm (#11): Real Painted Broken Sword locked over Bottom-Left ATK socket (hides ATK number while active)
+        [NonSerialized] private GameObject disarmSwordRoot;
+        [NonSerialized] private RectTransform disarmSwordRect;
+        [NonSerialized] private CanvasGroup disarmCanvasGroup;
+        [NonSerialized] private RawImage disarmSwordImage;
+        [NonSerialized] private bool isDisarmVisualActive = false;
+        [NonSerialized] private Coroutine disarmTransitionCo;
+
+        // Skill Lock (#12): Two small painted chained padlocks directly overlaid on Skill 1/2 & Stance A/B gems (and Enemy Eye)
+        [NonSerialized] private GameObject sigil1LockObj;
+        [NonSerialized] private CanvasGroup sigil1LockCg;
+        [NonSerialized] private Coroutine sigil1LockCo;
+        [NonSerialized] private GameObject sigil2LockObj;
+        [NonSerialized] private CanvasGroup sigil2LockCg;
+        [NonSerialized] private Coroutine sigil2LockCo;
+        [NonSerialized] private GameObject hiddenEyeLockObj;
+        [NonSerialized] private CanvasGroup hiddenEyeLockCg;
+        [NonSerialized] private Coroutine hiddenEyeLockCo;
+        [NonSerialized] private bool isSkillLockVisualActive = false;
 
         private static Sprite LoadStatusVfxSpriteCached(ref Sprite cache, string resPath)
         {
@@ -972,18 +994,52 @@ namespace MonsterCardGame.UI
                     float nowL = Time.unscaledTime;
                     if (isBloodSiphonVisualMode)
                     {
-                        // Blood Siphon (#30): Smooth bright rose-ruby swirling vortex rotating counter-clockwise
-                        leechRingImage.transform.localRotation = Quaternion.Euler(0f, 0f, nowL * 46f);
-                        float pulse = Mathf.Lerp(0.88f, 1.0f, 0.5f + 0.5f * Mathf.Sin(nowL * 5.0f + slotIndex * 1.4f));
-                        leechRingImage.color = new Color(1.0f, 0.96f, 0.98f, pulse);
+                        // Blood Siphon (#30): Always vividly glowing at rest (0.88 alpha), with a subtle crisp 2-beat biting clench!
+                        leechRingImage.transform.localRotation = Quaternion.identity;
+                        float cyc = (nowL + slotIndex * 0.43f) % 2.15f;
+                        float beat = 0f;
+                        if (cyc < 0.20f)
+                        {
+                            // Beat 1 (subtle crisp clench)
+                            beat = Mathf.Sin((cyc / 0.20f) * Mathf.PI);
+                        }
+                        else if (cyc >= 0.27f && cyc < 0.47f)
+                        {
+                            // Beat 2 (slightly lighter follow-up clench)
+                            beat = 0.78f * Mathf.Sin(((cyc - 0.27f) / 0.20f) * Mathf.PI);
+                        }
+                        float sc = 1.0f + 0.11f * beat;
+                        leechRingImage.transform.localScale = new Vector3(sc, sc, 1f);
+                        float a = Mathf.Lerp(0.88f, 1.0f, beat);
+                        leechRingImage.color = new Color(1.0f, Mathf.Lerp(0.86f, 1.0f, beat), Mathf.Lerp(0.86f, 1.0f, beat), a);
                     }
                     else
                     {
                         // Leech (#22): Original dark-blood fanged crimson ring rotating clockwise (100% untouched)
                         leechRingImage.transform.localRotation = Quaternion.Euler(0f, 0f, -nowL * 36f);
+                        leechRingImage.transform.localScale = Vector3.one;
                         float pulse = Mathf.Lerp(0.84f, 1.0f, 0.5f + 0.5f * Mathf.Sin(nowL * 4.4f + slotIndex * 1.4f));
                         leechRingImage.color = new Color(1.0f, 1.0f, 1.0f, pulse);
                     }
+                }
+                if (isDisarmVisualActive && disarmSwordImage != null && disarmSwordRoot != null && disarmSwordRoot.activeSelf)
+                {
+                    float nowD = Time.unscaledTime + slotIndex * 0.41f;
+                    float scD = 1.0f + 0.04f * Mathf.Sin(nowD * 3.0f);
+                    disarmSwordImage.rectTransform.localScale = new Vector3(scD, scD, 1f);
+                    float glowD = Mathf.Lerp(0.88f, 1.0f, 0.5f + 0.5f * Mathf.Sin(nowD * 4.2f));
+                    disarmSwordImage.color = new Color(1.0f, glowD, glowD, 1f);
+                }
+                if (isSkillLockVisualActive)
+                {
+                    float nowLk = Time.unscaledTime + slotIndex * 0.57f;
+                    float tilt = Mathf.Sin(nowLk * 2.6f) * 3.2f;
+                    if (sigil1LockObj != null && sigil1LockObj.activeSelf)
+                        sigil1LockObj.transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
+                    if (sigil2LockObj != null && sigil2LockObj.activeSelf)
+                        sigil2LockObj.transform.localRotation = Quaternion.Euler(0f, 0f, -tilt);
+                    if (hiddenEyeLockObj != null && hiddenEyeLockObj.activeSelf)
+                        hiddenEyeLockObj.transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
                 }
                 if (isWeakenVisualActive && weakenArrowImage != null && weakenArrowRoot != null && weakenArrowRoot.activeSelf)
                 {
@@ -1475,6 +1531,7 @@ namespace MonsterCardGame.UI
 
             if (tokenAtkText != null)
             {
+                tokenAtkText.enabled = instance.disarmTurns <= 0;
                 tokenAtkText.text = effectiveAtk.ToString();
                 if (effectiveAtk > instance.data.atk || envMod > 1.01f)
                 {
@@ -1752,6 +1809,19 @@ namespace MonsterCardGame.UI
             isStealthVisualActive = false;
             isStealthTransitioning = false;
             if (stealthOverlayRoot != null) stealthOverlayRoot.SetActive(false);
+
+            if (disarmTransitionCo != null) { StopCoroutine(disarmTransitionCo); disarmTransitionCo = null; }
+            isDisarmVisualActive = false;
+            if (disarmSwordRoot != null) disarmSwordRoot.SetActive(false);
+            if (tokenAtkText != null) tokenAtkText.enabled = true;
+
+            if (sigil1LockCo != null) { StopCoroutine(sigil1LockCo); sigil1LockCo = null; }
+            if (sigil2LockCo != null) { StopCoroutine(sigil2LockCo); sigil2LockCo = null; }
+            if (hiddenEyeLockCo != null) { StopCoroutine(hiddenEyeLockCo); hiddenEyeLockCo = null; }
+            isSkillLockVisualActive = false;
+            if (sigil1LockObj != null) sigil1LockObj.SetActive(false);
+            if (sigil2LockObj != null) sigil2LockObj.SetActive(false);
+            if (hiddenEyeLockObj != null) hiddenEyeLockObj.SetActive(false);
 
             if (reflectTransitionCo != null) { StopCoroutine(reflectTransitionCo); reflectTransitionCo = null; }
             isReflectVisualActive = false;
@@ -2102,6 +2172,73 @@ namespace MonsterCardGame.UI
             leechParticleVfx.Configure(CardStatusParticleVFX.EffectKind.Leech);
 
             leechRingRoot.SetActive(false);
+        }
+
+        private void EnsureDisarmSwordCreated()
+        {
+            if (disarmSwordRoot != null) return;
+
+            if (s_disarmBrokenSwordTex == null)
+                s_disarmBrokenSwordTex = Resources.Load<Texture2D>("StatusVFX/vfx_disarm_broken_sword");
+
+            Transform parentTf = fieldCardToken != null ? fieldCardToken.transform : transform;
+            disarmSwordRoot = new GameObject("DisarmBrokenSwordVFX");
+            disarmSwordRoot.transform.SetParent(parentTf, false);
+            disarmSwordRect = disarmSwordRoot.AddComponent<RectTransform>();
+            disarmSwordRect.anchorMin = new Vector2(0f, 0f);
+            disarmSwordRect.anchorMax = new Vector2(0f, 0f);
+            disarmSwordRect.anchoredPosition = new Vector2(17.5f, 20.5f);
+            disarmSwordRect.sizeDelta = new Vector2(42f, 42f);
+            disarmCanvasGroup = disarmSwordRoot.AddComponent<CanvasGroup>();
+            disarmCanvasGroup.blocksRaycasts = false;
+            disarmCanvasGroup.interactable = false;
+
+            var imgObj = new GameObject("BrokenSwordIcon");
+            imgObj.transform.SetParent(disarmSwordRoot.transform, false);
+            var iRt = imgObj.AddComponent<RectTransform>();
+            iRt.anchorMin = new Vector2(0.5f, 0.5f);
+            iRt.anchorMax = new Vector2(0.5f, 0.5f);
+            iRt.anchoredPosition = Vector2.zero;
+            iRt.sizeDelta = new Vector2(42f, 42f);
+            disarmSwordImage = imgObj.AddComponent<RawImage>();
+            disarmSwordImage.texture = s_disarmBrokenSwordTex;
+            disarmSwordImage.color = Color.white;
+            disarmSwordImage.raycastTarget = false;
+
+            disarmSwordRoot.SetActive(false);
+        }
+
+        private GameObject EnsureMiniSkillLockOverlay(Transform parentGem, ref GameObject lockObj, ref CanvasGroup lockCg, string name, float size)
+        {
+            if (parentGem == null) return null;
+            if (lockObj == null)
+            {
+                lockObj = new GameObject(name);
+                lockObj.transform.SetParent(parentGem, false);
+                var rt = lockObj.AddComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0.5f, 0.5f);
+                rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = Vector2.zero;
+                rt.sizeDelta = new Vector2(size, size);
+
+                lockCg = lockObj.AddComponent<CanvasGroup>();
+                lockCg.blocksRaycasts = false;
+                lockCg.interactable = false;
+
+                var img = lockObj.AddComponent<Image>();
+                img.sprite = LoadStatusVfxSpriteCached(ref s_skillLockPadlockSprite, "StatusVFX/vfx_skill_lock_seal");
+                img.preserveAspect = true;
+                img.color = Color.white;
+                img.raycastTarget = false;
+
+                lockObj.SetActive(false);
+            }
+            else if (lockObj.transform.parent != parentGem)
+            {
+                lockObj.transform.SetParent(parentGem, false);
+            }
+            lockObj.transform.SetAsLastSibling();
+            return lockObj;
         }
 
         private void EnsureWeakenArrowCreated()
@@ -2846,10 +2983,8 @@ namespace MonsterCardGame.UI
             bool hasShiftingCurse = instance.shiftingCurseDmg > 0;
             bool hasWeaken = instance.weakenedTurns > 0 || instance.weakenedAtkFlat > 0;
             bool hasVulnerable = instance.vulnerableTurns > 0;
-            if (instance.disarmTurns > 0)
-                specs.Add((new Color(0.45f, 0.45f, 0.52f, 1f), new Color(0.78f, 0.78f, 0.85f, 0.90f), "DIS"));
-            if (instance.skillLockedTurns > 0)
-                specs.Add((new Color(0.35f, 0.22f, 0.52f, 1f), new Color(0.68f, 0.48f, 0.90f, 0.90f), "SKL"));
+            bool hasDisarm = instance.disarmTurns > 0;
+            bool hasSkillLock = instance.skillLockedTurns > 0;
             if (instance.deathProphecyTurns > 0)
                 specs.Add((new Color(0.18f, 0.12f, 0.24f, 1f), new Color(0.88f, 0.30f, 0.95f, 0.95f), $"D:{instance.deathProphecyTurns}T"));
             if (instance.sharedPainTurns > 0)
@@ -2995,6 +3130,85 @@ namespace MonsterCardGame.UI
             {
                 if (!vulnerableShieldRoot.activeSelf) vulnerableShieldRoot.SetActive(true);
                 vulnerableShieldRoot.transform.SetAsLastSibling();
+            }
+
+            // Disarm (#11): Painted Broken Sword right over Bottom-Left ATK socket (hides ATK number cleanly)
+            if (tokenAtkText != null) tokenAtkText.enabled = !hasDisarm;
+            bool prevDisarm = isDisarmVisualActive;
+            isDisarmVisualActive = hasDisarm;
+            if (hasDisarm != prevDisarm)
+            {
+                if (hasDisarm) EnsureDisarmSwordCreated();
+                if (disarmTransitionCo != null) StopCoroutine(disarmTransitionCo);
+                if (animateChanges && disarmSwordRoot != null)
+                {
+                    disarmTransitionCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
+                        disarmSwordRoot, disarmCanvasGroup, disarmSwordRect, hasDisarm, 0.24f, 0.20f, () => disarmTransitionCo = null));
+                }
+                else
+                {
+                    if (disarmSwordRoot != null)
+                    {
+                        disarmSwordRoot.SetActive(hasDisarm);
+                        if (hasDisarm) disarmSwordRoot.transform.SetAsLastSibling();
+                    }
+                    if (disarmCanvasGroup != null) disarmCanvasGroup.alpha = hasDisarm ? 1f : 0f;
+                    if (disarmSwordRect != null) disarmSwordRect.localScale = Vector3.one;
+                }
+            }
+            else if (hasDisarm && disarmSwordRoot != null)
+            {
+                if (!disarmSwordRoot.activeSelf) disarmSwordRoot.SetActive(true);
+                disarmSwordRoot.transform.SetAsLastSibling();
+            }
+
+            // Skill Lock (#12): Two small chained padlocks directly on top of Skill 1/2 & Stance A/B gems (or Enemy Eye)
+            bool prevSkillLock = isSkillLockVisualActive;
+            isSkillLockVisualActive = hasSkillLock;
+            bool showLock1 = hasSkillLock && abilitySigilObj != null && abilitySigilObj.activeSelf;
+            bool showLock2 = hasSkillLock && abilitySigil2Obj != null && abilitySigil2Obj.activeSelf;
+            bool showLockEye = hasSkillLock && hiddenStanceCrestObj != null && hiddenStanceCrestObj.activeSelf;
+
+            if (showLock1) EnsureMiniSkillLockOverlay(abilitySigilObj.transform, ref sigil1LockObj, ref sigil1LockCg, "Skill1LockPadlock", 30f);
+            if (showLock2) EnsureMiniSkillLockOverlay(abilitySigil2Obj.transform, ref sigil2LockObj, ref sigil2LockCg, "Skill2LockPadlock", 30f);
+            if (showLockEye) EnsureMiniSkillLockOverlay(hiddenStanceCrestObj.transform, ref hiddenEyeLockObj, ref hiddenEyeLockCg, "HiddenEyeLockPadlock", 34f);
+
+            if (hasSkillLock != prevSkillLock)
+            {
+                if (sigil1LockCo != null) StopCoroutine(sigil1LockCo);
+                if (sigil2LockCo != null) StopCoroutine(sigil2LockCo);
+                if (hiddenEyeLockCo != null) StopCoroutine(hiddenEyeLockCo);
+
+                if (animateChanges)
+                {
+                    if (sigil1LockObj != null)
+                        sigil1LockCo = StartCoroutine(AnimateSimpleCanvasGroupFade(sigil1LockObj, sigil1LockCg, sigil1LockObj.GetComponent<RectTransform>(), showLock1, 0.24f, 0.18f, () => sigil1LockCo = null));
+                    if (sigil2LockObj != null)
+                        sigil2LockCo = StartCoroutine(AnimateSimpleCanvasGroupFade(sigil2LockObj, sigil2LockCg, sigil2LockObj.GetComponent<RectTransform>(), showLock2, 0.24f, 0.18f, () => sigil2LockCo = null));
+                    if (hiddenEyeLockObj != null)
+                        hiddenEyeLockCo = StartCoroutine(AnimateSimpleCanvasGroupFade(hiddenEyeLockObj, hiddenEyeLockCg, hiddenEyeLockObj.GetComponent<RectTransform>(), showLockEye, 0.24f, 0.18f, () => hiddenEyeLockCo = null));
+                }
+                else
+                {
+                    if (sigil1LockObj != null) { sigil1LockObj.SetActive(showLock1); if (sigil1LockCg != null) sigil1LockCg.alpha = showLock1 ? 1f : 0f; }
+                    if (sigil2LockObj != null) { sigil2LockObj.SetActive(showLock2); if (sigil2LockCg != null) sigil2LockCg.alpha = showLock2 ? 1f : 0f; }
+                    if (hiddenEyeLockObj != null) { hiddenEyeLockObj.SetActive(showLockEye); if (hiddenEyeLockCg != null) hiddenEyeLockCg.alpha = showLockEye ? 1f : 0f; }
+                }
+            }
+            else if (hasSkillLock)
+            {
+                if (sigil1LockObj != null) { sigil1LockObj.SetActive(showLock1); if (showLock1) sigil1LockObj.transform.SetAsLastSibling(); }
+                if (sigil2LockObj != null) { sigil2LockObj.SetActive(showLock2); if (showLock2) sigil2LockObj.transform.SetAsLastSibling(); }
+                if (hiddenEyeLockObj != null) { hiddenEyeLockObj.SetActive(showLockEye); if (showLockEye) hiddenEyeLockObj.transform.SetAsLastSibling(); }
+            }
+
+            // Gently dim gems under the Skill Lock padlocks so the padlocks read crystal clear on top
+            if (hasSkillLock)
+            {
+                if (sigilSwordsImage != null) sigilSwordsImage.color = new Color(0.55f, 0.55f, 0.62f, 1.0f);
+                if (sigil2SwordsImage != null) sigil2SwordsImage.color = new Color(0.55f, 0.55f, 0.62f, 1.0f);
+                if (sigilFlashImage != null) sigilFlashImage.enabled = false;
+                if (sigil2FlashImage != null) sigil2FlashImage.enabled = false;
             }
 
             var activeGraphicRects = new System.Collections.Generic.List<RectTransform>(6);
@@ -3424,7 +3638,12 @@ namespace MonsterCardGame.UI
                 if (leechRingImage != null)
                 {
                     leechRingImage.texture = isBloodSiphon ? s_bloodSiphonRingTex : s_leechCrimsonRingTex;
-                    leechRingImage.rectTransform.sizeDelta = isBloodSiphon ? new Vector2(48f, 48f) : new Vector2(44f, 44f);
+                    leechRingImage.rectTransform.sizeDelta = isBloodSiphon ? new Vector2(56f, 56f) : new Vector2(44f, 44f);
+                    leechRingImage.material = isBloodSiphon ? GetOrCreateSlotAdditiveMat() : null;
+                }
+                if (leechParticleVfx != null)
+                {
+                    leechParticleVfx.gameObject.SetActive(!isBloodSiphon);
                 }
             }
             if (hasDrainRing != prevLeech)
@@ -3616,17 +3835,20 @@ namespace MonsterCardGame.UI
                 var pipRt = pipObj.AddComponent<RectTransform>();
                 pipRt.anchorMin = new Vector2(0.5f, 0.5f);
                 pipRt.anchorMax = new Vector2(0.5f, 0.5f);
-                pipRt.anchoredPosition = new Vector2(14.5f, -13.5f);
-                pipRt.sizeDelta = new Vector2(18f, 18f);
+                pipRt.anchoredPosition = new Vector2(15.5f, -14.5f);
+                pipRt.sizeDelta = new Vector2(22f, 22f);
                 sigilPipBgImage = pipObj.AddComponent<Image>();
                 sigilPipBgImage.sprite = LoadStatusVfxSpriteCached(ref s_skillManaPipSprite, "StatusVFX/vfx_skill_mana_pip");
                 sigilPipBgImage.preserveAspect = true;
                 sigilPipBgImage.raycastTarget = false;
 
-                sigilText = GameBootstrapper.CreateText(pipObj.transform, "SigilCostText", "1", 10,
-                    Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(18f, 18f));
+                sigilText = GameBootstrapper.CreateText(pipObj.transform, "SigilCostText", "1", 13,
+                    Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(22f, 22f));
                 sigilText.fontStyle = FontStyle.Bold;
                 sigilText.raycastTarget = false;
+                var sigilTxtOut = sigilText.gameObject.AddComponent<Outline>();
+                sigilTxtOut.effectColor = new Color(0f, 0f, 0f, 0.95f);
+                sigilTxtOut.effectDistance = new Vector2(1.1f, -1.1f);
                 GameBootstrapper.AddTextShadow(sigilText);
 
                 abilitySigilObj.SetActive(false);
@@ -3705,17 +3927,20 @@ namespace MonsterCardGame.UI
                 var pip2Rt = pip2Obj.AddComponent<RectTransform>();
                 pip2Rt.anchorMin = new Vector2(0.5f, 0.5f);
                 pip2Rt.anchorMax = new Vector2(0.5f, 0.5f);
-                pip2Rt.anchoredPosition = new Vector2(14.5f, -13.5f);
-                pip2Rt.sizeDelta = new Vector2(18f, 18f);
+                pip2Rt.anchoredPosition = new Vector2(15.5f, -14.5f);
+                pip2Rt.sizeDelta = new Vector2(22f, 22f);
                 sigil2PipBgImage = pip2Obj.AddComponent<Image>();
                 sigil2PipBgImage.sprite = LoadStatusVfxSpriteCached(ref s_skillManaPipSprite, "StatusVFX/vfx_skill_mana_pip");
                 sigil2PipBgImage.preserveAspect = true;
                 sigil2PipBgImage.raycastTarget = false;
 
-                sigil2Text = GameBootstrapper.CreateText(pip2Obj.transform, "Sigil2CostText", "2", 10,
-                    Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(18f, 18f));
+                sigil2Text = GameBootstrapper.CreateText(pip2Obj.transform, "Sigil2CostText", "2", 13,
+                    Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(22f, 22f));
                 sigil2Text.fontStyle = FontStyle.Bold;
                 sigil2Text.raycastTarget = false;
+                var sigil2TxtOut = sigil2Text.gameObject.AddComponent<Outline>();
+                sigil2TxtOut.effectColor = new Color(0f, 0f, 0f, 0.95f);
+                sigil2TxtOut.effectDistance = new Vector2(1.1f, -1.1f);
                 GameBootstrapper.AddTextShadow(sigil2Text);
 
                 abilitySigil2Obj.SetActive(false);
@@ -3900,7 +4125,7 @@ namespace MonsterCardGame.UI
                 if (costTxt != null)
                 {
                     costTxt.text = "✓";
-                    costTxt.color = new Color(0.55f, 1f, 0.72f, 1f);
+                    costTxt.color = new Color(0.28f, 1.0f, 0.52f, 1f);
                 }
             }
             else if (state == CombatSystem.AbilityReadyState.AlreadyUsed)
@@ -3915,7 +4140,7 @@ namespace MonsterCardGame.UI
                 if (costTxt != null)
                 {
                     costTxt.text = "✓";
-                    costTxt.color = new Color(0.55f, 1f, 0.72f, 1f);
+                    costTxt.color = new Color(0.28f, 1.0f, 0.52f, 1f);
                 }
             }
             else

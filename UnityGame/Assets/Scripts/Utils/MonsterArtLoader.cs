@@ -822,8 +822,32 @@ namespace MonsterCardGame.Utils
             return _spellScrollSprite;
         }
 
+        private static readonly HashSet<string> PlaystyleScrollKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "alpha", "sparta", "pyro", "viper", "bastion",
+            "mirage", "hive", "reaper", "tactician", "arcane"
+        };
+
         public static Sprite GetSpellScrollSprite(CardData card)
         {
+            if (card != null && !string.IsNullOrEmpty(card.playstyle))
+            {
+                string psKey = card.playstyle.Trim().ToLowerInvariant();
+                if (PlaystyleScrollKeys.Contains(psKey))
+                {
+                    if (_spellCategoryScrollSprites.TryGetValue(psKey, out var cachedPs) && cachedPs != null)
+                    {
+                        return cachedPs;
+                    }
+                    Sprite loadedPs = LoadSpriteByKey($"card_scroll_spell_{psKey}");
+                    if (loadedPs != null)
+                    {
+                        _spellCategoryScrollSprites[psKey] = loadedPs;
+                        return loadedPs;
+                    }
+                }
+            }
+
             string cat = GetSpellScrollCategory(card);
             if (_spellCategoryScrollSprites.TryGetValue(cat, out var cached) && cached != null)
             {

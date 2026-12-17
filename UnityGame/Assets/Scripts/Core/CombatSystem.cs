@@ -1675,6 +1675,12 @@ namespace MonsterCardGame.Core
                 return AbilityReadyState.Silenced;
             }
 
+            if (m.skillLockedTurns > 0)
+            {
+                reason = $"🔒 [{m.data.name}] Skills are Locked for {m.skillLockedTurns} turn(s)!";
+                return AbilityReadyState.Silenced;
+            }
+
             if (m.frozenTurns > 0)
             {
                 reason = $"❄️ [{m.data.name}] is Frozen for {m.frozenTurns} turn(s)!";
@@ -6070,45 +6076,33 @@ namespace MonsterCardGame.Core
                             ? defenderSlotView.transform.position
                             : (defenderLeaderTransform != null ? defenderLeaderTransform.position : Vector3.zero);
 
+                        System.Action executeStrikeImpact = () =>
+                        {
+                            ApplyDamageImpact(attacker, attackerMonster, atkPower, slotIdx, defender, strikeTargetIdx, defenderSlot, defenderSlotView, defenderLeaderTransform, isDirectToLeader);
+
+                            // V2.6 Dual Assault (strike_lane_and_commander): deal opposing monster + Enemy Commander damage simultaneously in ONE single strike!
+                            if (!isDirectToLeader && attackerMonster.IsStrikeLaneAndCommander && !banFace &&
+                                attacker.IsAlive && defender.IsAlive && attackerMonster.IsAlive)
+                            {
+                                int facePower = ComputeAttackPower(slotIdx, attackerMonster, null, activeEnv, defender, attacker);
+                                if (facePower > 0)
+                                {
+                                    ApplyDamageImpact(attacker, attackerMonster, facePower, slotIdx, defender, slotIdx, null, null, defenderLeaderTransform, true);
+                                }
+                            }
+                        };
+
                         if (attackerSlotView != null)
                         {
                             attackerSlotView.SetStandbyPaused(true);
                             MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack();
-                            yield return BattleAnimations.AnimateCardAttack(attackerSlotView.transform, targetPos, () =>
-                            {
-                                ApplyDamageImpact(attacker, attackerMonster, atkPower, slotIdx, defender, strikeTargetIdx, defenderSlot, defenderSlotView, defenderLeaderTransform, isDirectToLeader);
-                            });
+                            yield return BattleAnimations.AnimateCardAttack(attackerSlotView.transform, targetPos, executeStrikeImpact);
                             attackerSlotView.SetStandbyPaused(false);
                         }
                         else
                         {
                             MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack();
-                            ApplyDamageImpact(attacker, attackerMonster, atkPower, slotIdx, defender, strikeTargetIdx, defenderSlot, defenderSlotView, defenderLeaderTransform, isDirectToLeader);
-                        }
-
-                        // V2.6 Dual Assault (strike_lane_and_commander): after striking opposing monster, ALSO lunge & strike Enemy Commander!
-                        if (!isDirectToLeader && attackerMonster.IsStrikeLaneAndCommander && !banFace &&
-                            attacker.IsAlive && defender.IsAlive && attackerMonster.IsAlive)
-                        {
-                            int facePower = ComputeAttackPower(slotIdx, attackerMonster, null, activeEnv, defender, attacker);
-                            if (facePower > 0)
-                            {
-                                Vector3 facePos = defenderLeaderTransform != null ? defenderLeaderTransform.position : Vector3.zero;
-                                if (attackerSlotView != null)
-                                {
-                                    attackerSlotView.SetStandbyPaused(true);
-                                    MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack();
-                                    yield return BattleAnimations.AnimateCardAttack(attackerSlotView.transform, facePos, () =>
-                                    {
-                                        ApplyDamageImpact(attacker, attackerMonster, facePower, slotIdx, defender, slotIdx, null, null, defenderLeaderTransform, true);
-                                    });
-                                    attackerSlotView.SetStandbyPaused(false);
-                                }
-                                else
-                                {
-                                    ApplyDamageImpact(attacker, attackerMonster, facePower, slotIdx, defender, slotIdx, null, null, defenderLeaderTransform, true);
-                                }
-                            }
+                            executeStrikeImpact();
                         }
                     }
 
