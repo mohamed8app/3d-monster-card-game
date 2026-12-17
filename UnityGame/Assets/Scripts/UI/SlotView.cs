@@ -301,7 +301,18 @@ namespace MonsterCardGame.UI
         private static Sprite s_hiddenStanceEyeShellSprite;
         private static Sprite s_hiddenStanceEyePupilSprite;
         private static Sprite s_skillLockPadlockSprite;
+        private static Sprite s_targetCornerBracketSprite;
         private static Texture2D s_disarmBrokenSwordTex;
+
+        // Graphic 4-Corner Target Lock-On Brackets (PC + Mobile friendly, zero text boxes!)
+        [NonSerialized] private GameObject targetBracketsRoot;
+        [NonSerialized] private CanvasGroup targetBracketsCg;
+        [NonSerialized] private readonly RectTransform[] targetBracketRects = new RectTransform[4];
+        [NonSerialized] private readonly Image[] targetBracketImages = new Image[4];
+        [NonSerialized] private readonly Image[] targetBracketGlows = new Image[4];
+        [NonSerialized] private Color targetBracketColor = new Color(1.0f, 0.16f, 0.24f, 1f);
+        [NonSerialized] private bool isTargetBracketsActive = false;
+        [NonSerialized] private Coroutine targetBracketsFadeCo;
 
         // Disarm (#11): Real Painted Broken Sword locked over Bottom-Left ATK socket (hides ATK number while active)
         [NonSerialized] private GameObject disarmSwordRoot;
@@ -603,6 +614,15 @@ namespace MonsterCardGame.UI
             if (isTargetedForAbility) isTargetedForEmptySlot = false;
             isEnemyAbilityTarget = enemyTarget;
             if (targetReticleBadge != null) targetReticleBadge.SetActive(false);
+
+            bool isSacrifice = !string.IsNullOrEmpty(customLabel) && customLabel.Contains("SACRIFICE");
+            Color col = isSacrifice
+                ? new Color(1.00f, 0.54f, 0.12f, 1f)   // Orange: Sacrifice
+                : (enemyTarget
+                    ? new Color(1.00f, 0.18f, 0.26f, 1f)  // Crimson: Enemy target
+                    : new Color(0.20f, 1.00f, 0.56f, 1f)); // Emerald: Ally target
+            UpdateTargetCornerBrackets(isTargetedForAbility || isTargetedForEmptySlot, col);
+
             UpdatePersistentSkillCastBadge();
             RefreshTokenOutline();
         }
@@ -612,7 +632,121 @@ namespace MonsterCardGame.UI
             isTargetedForEmptySlot = active && (currentCardData == null) && isPlayerSide;
             if (isTargetedForEmptySlot) isTargetedForAbility = false;
             if (targetReticleBadge != null) targetReticleBadge.SetActive(false);
+
+            UpdateTargetCornerBrackets(isTargetedForEmptySlot || isTargetedForAbility, new Color(0.22f, 0.90f, 1.00f, 1f)); // Cyan: Empty Slot
             RefreshTokenOutline();
+        }
+
+        private void EnsureTargetCornerBracketsCreated()
+        {
+            if (targetBracketsRoot != null) return;
+
+            var sp = LoadStatusVfxSpriteCached(ref s_targetCornerBracketSprite, "StatusVFX/vfx_target_corner_bracket");
+            var addMat = CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+            targetBracketsRoot = new GameObject("TargetCornerBracketsVFX");
+            targetBracketsRoot.transform.SetParent(transform, false);
+            var rootRt = targetBracketsRoot.AddComponent<RectTransform>();
+            rootRt.anchorMin = new Vector2(0.5f, 0.5f);
+            rootRt.anchorMax = new Vector2(0.5f, 0.5f);
+            rootRt.sizeDelta = new Vector2(148f, 184f);
+            rootRt.anchoredPosition = Vector2.zero;
+
+            targetBracketsCg = targetBracketsRoot.AddComponent<CanvasGroup>();
+            targetBracketsCg.blocksRaycasts = false;
+            targetBracketsCg.interactable = false;
+
+            // 4 corners: 0=Top-Left, 1=Top-Right, 2=Bottom-Left, 3=Bottom-Right
+            Vector2[] anchors = {
+                new Vector2(0f, 1f),
+                new Vector2(1f, 1f),
+                new Vector2(0f, 0f),
+                new Vector2(1f, 0f)
+            };
+            Vector3[] flips = {
+                new Vector3(1f, 1f, 1f),
+                new Vector3(-1f, 1f, 1f),
+                new Vector3(1f, -1f, 1f),
+                new Vector3(-1f, -1f, 1f)
+            };
+
+            for (int i = 0; i < 4; i++)
+            {
+                var cObj = new GameObject($"TargetCorner_{i}");
+                cObj.transform.SetParent(targetBracketsRoot.transform, false);
+                var cRt = cObj.AddComponent<RectTransform>();
+                cRt.anchorMin = anchors[i];
+                cRt.anchorMax = anchors[i];
+                cRt.pivot = new Vector2(0.18f, 0.82f);
+                cRt.sizeDelta = new Vector2(40f, 40f);
+                cRt.localScale = flips[i];
+
+                // Soft additive outer bloom layer so brackets pop unmistakably on Mobile & PC
+                var glowObj = new GameObject("Glow");
+                glowObj.transform.SetParent(cObj.transform, false);
+                var gRt = glowObj.AddComponent<RectTransform>();
+                gRt.anchorMin = Vector2.zero;
+                gRt.anchorMax = Vector2.one;
+                gRt.offsetMin = new Vector2(-4f, -4f);
+                gRt.offsetMax = new Vector2(4f, 4f);
+                var gImg = glowObj.AddComponent<Image>();
+                gImg.sprite = sp;
+                gImg.preserveAspect = true;
+                gImg.raycastTarget = false;
+                if (addMat != null) gImg.material = addMat;
+
+                // Crisp painted fantasy spearpoint corner bracket
+                var mainObj = new GameObject("Blade");
+                mainObj.transform.SetParent(cObj.transform, false);
+                var mRt = mainObj.AddComponent<RectTransform>();
+                mRt.anchorMin = Vector2.zero;
+                mRt.anchorMax = Vector2.one;
+                mRt.offsetMin = Vector2.zero;
+                mRt.offsetMax = Vector2.zero;
+                var mImg = mainObj.AddComponent<Image>();
+                mImg.sprite = sp;
+                mImg.preserveAspect = true;
+                mImg.raycastTarget = false;
+
+                targetBracketRects[i] = cRt;
+                targetBracketGlows[i] = gImg;
+                targetBracketImages[i] = mImg;
+            }
+
+            targetBracketsRoot.SetActive(false);
+        }
+
+        private void UpdateTargetCornerBrackets(bool show, Color color)
+        {
+            targetBracketColor = color;
+            bool prev = isTargetBracketsActive;
+            isTargetBracketsActive = show;
+
+            if (show)
+            {
+                EnsureTargetCornerBracketsCreated();
+                if (targetBracketsRoot != null) targetBracketsRoot.transform.SetAsLastSibling();
+            }
+
+            if (show != prev)
+            {
+                if (targetBracketsFadeCo != null) StopCoroutine(targetBracketsFadeCo);
+                if (targetBracketsRoot != null && isActiveAndEnabled && gameObject.activeInHierarchy)
+                {
+                    targetBracketsFadeCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
+                        targetBracketsRoot, targetBracketsCg, null, show, 0.16f, 0.14f, () => targetBracketsFadeCo = null));
+                }
+                else if (targetBracketsRoot != null)
+                {
+                    targetBracketsRoot.SetActive(show);
+                    if (targetBracketsCg != null) targetBracketsCg.alpha = show ? 1f : 0f;
+                }
+            }
+            else if (show && targetBracketsRoot != null)
+            {
+                if (!targetBracketsRoot.activeSelf) targetBracketsRoot.SetActive(true);
+                targetBracketsRoot.transform.SetAsLastSibling();
+            }
         }
 
         private void EnsureTargetReticleCreated()
@@ -1281,6 +1415,44 @@ namespace MonsterCardGame.UI
                         ? new Color(0.12f, 0.10f, 0.06f, flareAlpha)
                         : new Color(0f, 0f, 0f, flareAlpha);
                     slotAuraFlare.color = flareTint;
+                }
+            }
+
+            // 3. Graphic 4-Corner Target Lock-On Brackets (works identically on Occupied Cards & Empty Slots, PC & Mobile!)
+            if (isTargetBracketsActive && targetBracketsRoot != null && targetBracketsRoot.activeSelf)
+            {
+                float nowT = Time.unscaledTime;
+                float pulse = 0.5f + 0.5f * Mathf.Sin(nowT * 5.2f + slotIndex * 0.45f);
+                // On Mobile (no hover): bold breathing 3px..9px outward pulse; On PC hover: tight 0.5px Lock-On snap!
+                float padOut = isHovered ? 0.5f : Mathf.Lerp(2.5f, 8.5f, pulse);
+                float scaleMul = isHovered ? 1.08f : Mathf.Lerp(0.98f, 1.04f, pulse);
+                Color bladeCol = Color.Lerp(targetBracketColor, Color.white, isHovered ? 0.45f : (0.12f + 0.20f * pulse));
+                bladeCol.a = isHovered ? 1.0f : Mathf.Lerp(0.86f, 1.0f, pulse);
+                Color glowCol = targetBracketColor;
+                glowCol.a = isHovered ? 0.92f : Mathf.Lerp(0.48f, 0.80f, pulse);
+
+                Vector2[] dirs = {
+                    new Vector2(-1f,  1f), // Top-Left
+                    new Vector2( 1f,  1f), // Top-Right
+                    new Vector2(-1f, -1f), // Bottom-Left
+                    new Vector2( 1f, -1f)  // Bottom-Right
+                };
+                Vector3[] flips = {
+                    new Vector3( 1f,  1f, 1f),
+                    new Vector3(-1f,  1f, 1f),
+                    new Vector3( 1f, -1f, 1f),
+                    new Vector3(-1f, -1f, 1f)
+                };
+
+                for (int i = 0; i < 4; i++)
+                {
+                    if (targetBracketRects[i] != null)
+                    {
+                        targetBracketRects[i].anchoredPosition = dirs[i] * padOut;
+                        targetBracketRects[i].localScale = flips[i] * scaleMul;
+                    }
+                    if (targetBracketImages[i] != null) targetBracketImages[i].color = bladeCol;
+                    if (targetBracketGlows[i] != null) targetBracketGlows[i].color = glowCol;
                 }
             }
         }
