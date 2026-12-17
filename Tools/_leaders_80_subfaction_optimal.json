@@ -1,0 +1,282 @@
+{
+  "Beasts": {
+    "sig": "Hive",
+    "excluded": [
+      "Pyro",
+      "Mirage",
+      "Reaper"
+    ],
+    "assign": {
+      "1": "Hive",
+      "6": "Hive",
+      "4": "Alpha",
+      "7": "Sparta",
+      "2": "Viper",
+      "5": "Bastion",
+      "3": "Tactician",
+      "8": "Arcane"
+    },
+    "scores": {
+      "1": 3,
+      "2": 3,
+      "3": 3,
+      "4": 2,
+      "5": 3,
+      "6": 3,
+      "7": 3,
+      "8": 2
+    }
+  },
+  "Insects": {
+    "sig": "Viper",
+    "excluded": [
+      "Alpha",
+      "Sparta",
+      "Bastion"
+    ],
+    "assign": {
+      "1": "Viper",
+      "4": "Viper",
+      "3": "Pyro",
+      "2": "Mirage",
+      "7": "Hive",
+      "8": "Reaper",
+      "5": "Tactician",
+      "6": "Arcane"
+    },
+    "scores": {
+      "1": 3,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 3,
+      "6": 2,
+      "7": 3,
+      "8": 3
+    }
+  },
+  "Warriors": {
+    "sig": "Sparta",
+    "excluded": [
+      "Viper",
+      "Reaper",
+      "Arcane"
+    ],
+    "assign": {
+      "5": "Sparta",
+      "7": "Sparta",
+      "8": "Alpha",
+      "4": "Pyro",
+      "1": "Bastion",
+      "6": "Mirage",
+      "2": "Hive",
+      "3": "Tactician"
+    },
+    "scores": {
+      "1": 3,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 3,
+      "6": 3,
+      "7": 3,
+      "8": 3
+    }
+  },
+  "Giants": {
+    "sig": "Bastion",
+    "excluded": [
+      "Mirage",
+      "Hive",
+      "Tactician"
+    ],
+    "assign": {
+      "3": "Bastion",
+      "7": "Bastion",
+      "4": "Alpha",
+      "5": "Sparta",
+      "2": "Pyro",
+      "1": "Viper",
+      "6": "Reaper",
+      "8": "Arcane"
+    },
+    "scores": {
+      "1": 2,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 3,
+      "6": 2,
+      "7": 3,
+      "8": 3
+    }
+  },
+  "Mages": {
+    "sig": "Arcane",
+    "excluded": [
+      "Sparta",
+      "Pyro",
+      "Bastion"
+    ],
+    "assign": {
+      "1": "Arcane",
+      "2": "Arcane",
+      "6": "Alpha",
+      "5": "Viper",
+      "7": "Mirage",
+      "3": "Hive",
+      "4": "Reaper",
+      "8": "Tactician"
+    },
+    "scores": {
+      "1": 3,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 3,
+      "6": 3,
+      "7": 3,
+      "8": 3
+    }
+  },
+  "Demons": {
+    "sig": "Pyro",
+    "excluded": [
+      "Alpha",
+      "Tactician",
+      "Arcane"
+    ],
+    "assign": {
+      "5": "Pyro",
+      "8": "Pyro",
+      "3": "Sparta",
+      "4": "Viper",
+      "2": "Bastion",
+      "1": "Mirage",
+      "7": "Hive",
+      "6": "Reaper"
+    },
+    "scores": {
+      "1": 3,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 3,
+      "6": 3,
+      "7": 3,
+      "8": 3
+    }
+  },
+  "Abyssals": {
+    "sig": "Mirage",
+    "excluded": [
+      "Pyro",
+      "Bastion",
+      "Hive"
+    ],
+    "assign": {
+      "4": "Mirage",
+      "8": "Mirage",
+      "5": "Alpha",
+      "2": "Sparta",
+      "7": "Viper",
+      "6": "Reaper",
+      "3": "Tactician",
+      "1": "Arcane"
+    },
+    "scores": {
+      "1": 3,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 2,
+      "6": 3,
+      "7": 3,
+      "8": 3
+    }
+  },
+  "Undead": {
+    "sig": "Reaper",
+    "excluded": [
+      "Sparta",
+      "Viper",
+      "Tactician"
+    ],
+    "assign": {
+      "1": "Reaper",
+      "5": "Reaper",
+      "7": "Alpha",
+      "6": "Pyro",
+      "3": "Bastion",
+      "8": "Mirage",
+      "4": "Hive",
+      "2": "Arcane"
+    },
+    "scores": {
+      "1": 3,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 3,
+      "6": 3,
+      "7": 3,
+      "8": 3
+    }
+  },
+  "Hybrids": {
+    "sig": "Tactician",
+    "excluded": [
+      "Alpha",
+      "Reaper",
+      "Arcane"
+    ],
+    "assign": {
+      "5": "Tactician",
+      "8": "Tactician",
+      "4": "Sparta",
+      "2": "Pyro",
+      "3": "Viper",
+      "6": "Bastion",
+      "7": "Mirage",
+      "1": "Hive"
+    },
+    "scores": {
+      "1": 3,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 3,
+      "6": 3,
+      "7": 3,
+      "8": 3
+    }
+  },
+  "Celestials": {
+    "sig": "Alpha",
+    "excluded": [
+      "Viper",
+      "Mirage",
+      "Hive"
+    ],
+    "assign": {
+      "4": "Alpha",
+      "5": "Alpha",
+      "7": "Sparta",
+      "1": "Pyro",
+      "2": "Bastion",
+      "6": "Reaper",
+      "3": "Tactician",
+      "8": "Arcane"
+    },
+    "scores": {
+      "1": 2,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 3,
+      "6": 3,
+      "7": 3,
+      "8": 3
+    }
+  }
+}

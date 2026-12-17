@@ -94,7 +94,8 @@
 2. **لا للكرتون والأنيمي والكوميكس والـ 3D البلاستيكي:** (`NO Cartoon, NO Disney/Pixar, NO Anime, NO Manga, NO Chibi, NO Comic black outlines, NO Cel-shading, NO glossy 3D CGI plastic render`).
 3. **لا حداثة أو تكنولوجيا صناعية:** ممنوع قضبان القطار، عربات المناجم، المداخن، المصانع، أنابيب/صمامات البخار، التروس الصناعية، النظارات الستيمبانك، أو الملابس العصرية (`ZERO Modernity & ZERO Steampunk/Industrial Tech`).
 4. **لا نصوص أو أرقام أو إطارات مرسومة:** (`NO Text, NO Letters, NO Numbers, NO Stats, NO Watermarks, NO Card Frames/Borders`) لضمان جاهزية الترجمة والتعريب الكامل عبر واجهة Unity.
-5. **لا رموز فرعونية أو حضارات واقعية:** ممنوع تماماً الهيروغليفية، عين حورس، مفتاح الحياة، الأهرامات، أبو الهول، أو أي رموز دينية/وطنية/تاريخية واقعية (حتى عند رسم مومياوات محنّطة، تُرسم كـ **فانتازيا قديمة بلفائف كتان متآكلة وخواتم خيالية بلا أي طابع فرعوني**).
+5. **عالم فانتازيا أصيل 100% — لا شعوب أو حضارات واقعية:** ممنوع تماماً أي طابع ثقافي أو تاريخي مرتبط بدولة أو شعب حقيقي (لا فرعوني/هيروغليفية/أهرامات، لا ياباني/ساموراي/كاتانا/أوني، لا فايكنج/فالكيري/يوتن إسكندنافي، لا هوبليت إغريقي، لا غلادياتور روماني، لا تنانين صينية شرقية، ولا أي رموز دينية أو وطنية واقعية).
+6. **صفر تقليد لألعاب أو أعمال مشهورة (Strict Anti-IP & Originality Rule):** ممنوع تماماً استخدام أي أسماء أو تصاميم/سيلويتات أيقونية مملوكة لألعاب أو سلاسل مشهورة (ممنوع أسماء وتصاميم D&D مثل `Beholder`, `Mind-Flayer`, `Yuan-Ti`, `Drider`, `Aarakocra`, `Kenku`، وممنوع `Balrog` من Tolkien، وممنوع أي تشابه بصري مع شخصيات/وحوش *Yu-Gi-Oh!*, *MTG*, *Hearthstone*, *Warhammer*, *Pokémon*, *Elden Ring*, *League of Legends*). كل وحش في `Deck of Veils` يجب أن يكون بتصميم وهوية أصلية خالصة.
 
 ---
 
@@ -107,7 +108,7 @@ Camera & Pose: [Distinct Camera Angle & Dynamic Lived-in Action Pose matching Ro
 Setting & Action: Actively [Element-pure ability action with negated terms stripped] inside [Distinct Micro-Biome from 8+ element biomes]. [For 0-ATK Barrier: 100% inanimate architectural/natural/magical structure, ZERO creatures or living statues. For ATK > 0: tribe-appropriate weapon/sorcery without repetitive shields; Mages always in robes with staves/orbs].
 Rendering & Color: Late-90s PC dark-fantasy masterwork oil painting (Astral Masters, HoMM III, classic 1999 MTG aesthetic), realistic 3D relief and tactile canvas brushstrokes, rich harmonious non-cliche palette, dramatic lighting.
 Framing: STRICT Vertical 3:4 portrait (w < h, NO 16:9 landscape), single dominant focal subject filling 75-80% of canvas (no crowds; any rare lore secondary detail blurred and <=15%).
-Exclusions: NO children, NO kids, NO young teens, NO untransformed plain zoo animals, NO modernity or steampunk/industrial tech (NO rails, chimneys, steam pipes, gears, goggles), NO cartoon, NO anime, NO comic outlines, NO glossy 3D plastic CGI, NO Pharaonic/hieroglyphic or real-world symbols, NO text, numbers, borders, or watermarks.
+Exclusions: NO children, NO kids, NO young teens, NO untransformed plain zoo animals, NO modernity or steampunk/industrial tech (NO rails, chimneys, steam pipes, gears, goggles), NO cartoon, NO anime, NO comic outlines, NO glossy 3D plastic CGI, NO real-world nations/cultures/historical armor (NO Samurai/Katana, NO Vikings/Hoplites/Gladiators, NO Pharaonic/hieroglyphic or real-world symbols), NO famous-game/franchise IP lookalikes (NO D&D Beholders/Mind-Flayers, NO Balrog, NO Yu-Gi-Oh/MTG/Warhammer/Pokemon copies), NO text, numbers, borders, or watermarks.
 ```
 
 ### 📜 قالب السحر (Spells — Illuminated Grimoire + 10-Playstyle Scroll Glow)
@@ -117,3 +118,25 @@ Scale & Craft: [Tier 1-7 Scale]. Executed in [Playstyle Ink: dark bronze/sepia/i
 Composition & Scroll Blending (MANDATORY): One bold, immediately readable central focal silhouette occupying 65-72% of the frame, richly enriched with abundant crisp ancient runic letters, glowing/inked arcane symbols, concentric geometric sigil rings, and classic grimoire marginalia; keep the outer 10-12% edges clean playstyle paper with ZERO dark outer vignette so it melts invisibly into the scroll frame.
 Exclusions: NO dark outer vignette, NO card scroll/frame/border drawn inside, NO purple/violet, NO readable English/Arabic/Latin letters or numbers, NO cartoon, NO anime, NO glossy 3D CGI, NO Pharaonic/Egyptian or real-world emblems.
 ```
+
+---
+
+## 🎯 8. القواعد البصرية الإلزامية لتقاطعات العناصر الصعبة (Mandatory Non-Recolor Rules — Hard Tribe × Element Intersections)
+
+* **عنصر الرمال (`Sand` — سابقاً `Desert`):** هوية العنصر هي **قوة ومادة الرمال الحية** (التآكل، الدفن، الرمال المتحركة، العواصف الرملية المعمية، الزجاج الصحراوي المصهور، السراب) — مع إبقاء اسم بطاقة البيئة **`Desert Arena` (ساحة الصحراء)**.
+* **القاعدة الصارمة:** عند توليد صور أي من التقاطعات الصعبة أدناه (`~12–14` بطاقة من أصل `800` وحش)، يُمنع منعاً باتاً الاكتفاء بتغيير اللون أو إضافة هالة ملونة، ويجب الالتزام بالتصور البصري التالي للحفاظ على هوية العشيرة والفصيلة والعنصر معاً:
+
+| التقاطع (العشيرة × العنصر) | الفصائل الحساسة | القاعدة البصرية الإلزامية (بديل التلوين الرخيص) |
+|---|---|---|
+| **الموتى الأحياء × النور** (`Undead × Light`) | `#7 مصاصو الدماء` (أصعب بطاقة في اللعبة) | **مصاص دماء منبوذ محترق بشمس بيضاء (`Sun-Seared Ashen Vampire`)**: جلد متفحّم يتقشر رماداً، أنياب ومخالب وأجنحة خفاشية قاتمة تنبعث من شقوقها أشعة بيضاء محرقة وهو يمتص ضوء الأرواح. باقي الفصائل: هياكل مذهّبة من معابد قديمة، دروع مقدسة مفرّغة بلهب روحي أبيض، أكفان بيضاء برونات ضوئية. |
+| **الوحوش / الهجائن × الرمال** (`Beasts #5` & `Hybrids #6 × Sand`) | `وحوش البحار العضوية` و`هجائن البحار` | **قروش وكائنات بحر رملية (`Sand-Swimming Dune-Shark / Sand-Crab`)**: قروش بجلد صخري رملي تسبح وتنغمس داخل أمواج الكثبان الرملية، أو رجال سلطعون/قرش بقشور رملية متماسكة وتآكل رملي (بلا مياه). |
+| **الوحوش / الهجائن × النار** (`Beasts #5` & `Hybrids #6 × Fire`) | `وحوش البحار` و`هجائن البحار` | **وحوش فوهات بركانية بحرية (`Hydrothermal Magma-Shark / Volcanic Crustacean`)**: قشور بازلتية سوداء مشققة بحمم متوهجة وبخار مغلي، لا سمكة ملوّنة بالأحمر. |
+| **الشياطين × الماء** (`Demons × Water`) | `#5 جبابرة الجحيم` و`#7 الكلاب الشيطانية` | **جحيم البخار المغلي والأعماق الغارقة (`Scalding Abyssal Steam & Drowned Chains`)**: أجساد شيطانية محمّرة ومشققة يتصاعد منها بخار مغلي حارق مع سلاسل حديدية صدئة ومياه كبريتية غامقة — يحافظ على القرون والمعدن الجحيمي ويمتنع تماماً عن شكل مجسّات `Abyssals` أو التلوين الأزرق. |
+| **الشياطين × النور** (`Demons × Light`) | `#1 العفاريت` و`#7 الكلاب الشيطانية` | **النور الكاذب والإشعاع الأعمى (`Blinding White Cinder-Cracked Demons`)**: أجساد سوداء متفحمة تتشقق بوميض أبيض ساطع حارق وقرون سوداء محترقة، لا توهج أصفر ملائكي. |
+| **الشياطين × الطبيعة** (`Demons × Nature`) | `#3 فرسان الجحيم` و`#5 جبابرة الجحيم` | **الأشواك الدموية واللحاء المتفحم (`Black Blood-Thorns & Carnivorous Vines`)**: دروع حديدية شيطانية وسلاسل وقرون تخترقها أشواك سوداء دموية ونباتات لاحمة — يُمنع تحويلها لهيئة أشجار خشبية كي لا تتداخل مع `عمالقة الأشجار (Giants #4)`. |
+| **كائنات الهاوية × الطبيعة** (`Abyssals × Nature`) | `#3 العيون الطافية` و`#8 المرايا المكسورة` | **أبواغ كونية وجذور أبعاد شاذة (`Cosmic Parasitic Spores & Impossible Roots`)**: عيون طافية تحيط بها حلقات جذور طفيلية شاذة، ومرايا مكسورة تنمو من شقوقها نباتات بلورية مستحيلة الهندسة. |
+| **كائنات الهاوية × الرمال** (`Abyssals × Sand`) | `#2 الأخطبوطات الكونية` و`#7 الطفيليات` | **كراكن دوامات الرمال (`Sand-Vortex Kraken`)** و**طفيليات جراد الفراغ الجافة**: مجسّات رملية متماسكة تخرج من دوامة كثبان عميقة (بلا رطوبة بحرية)، وهلاميات رمال متحركة حية (`Living Quicksand Ooze`). |
+| **الموتى الأحياء × الطبيعة** (`Undead × Nature`) | `#2 البانشي` و`#7 مصاصو الدماء` | **موتى متحللون تخترقهم الجذور والفطريات (`Overgrown Rot & Thorns`)**: بانشي من أوراق ذابلة وضباب، ومصاصو عصارة/أشواك سوداء. |
+| **السماويون × الظلام** (`Celestials × Dark`) | `#5 ملكات السماء` و`#6 الملائكة الساقطون` | **ملكات وحراس الكسوف والنجوم الميتة (`Eclipse & Dead-Star Celestials`)**: أجنحة رماد وحلقات كسوف أسود بحافة ذهبية شاحبة ونجوم مطفأة. |
+| **الحشرات × الجليد** (`Insects × Ice`) | `#4 الدبابير` و`#7 النمل` | **قشور بلورية صقيعية شفافة (`Cryo-Carapace`)**: كيتين متجمد شفاف كالزجاج الجليدي مع صقيع حاد على المفاصل (لا تلوين أزرق مسطح). |
+| **العمالقة × الهواء** (`Giants × Air`) | `#3 الغولم` و`#4 عمالقة الأشجار` | **عمالقة العواصف وقمم السحاب (`Storm-Giants & Floating Monoliths`)**: غولم من صخور طافية تربطها دوامات ريح مرئية، وأشجار قمم جبال عاصفة مائلة بالرياح. |

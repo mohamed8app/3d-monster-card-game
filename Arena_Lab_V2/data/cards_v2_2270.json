@@ -206,7 +206,7 @@
       "type": "environment",
       "name": "Desert Arena",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "",
       "playstyle": -1,
@@ -230,8 +230,8 @@
       "element_name": "Arcane",
       "tribe": 0,
       "tribe_name": "Celestials",
-      "playstyle": 0,
-      "playstyle_name": "Alpha",
+      "playstyle": 2,
+      "playstyle_name": "Pyro",
       "role": -1,
       "role_name": "None",
       "tier": 0,
@@ -243,10 +243,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 0,
-        "style": 0,
-        "aura_heal_def": 10
+        "style": 2,
+        "aura_cleave_pct": 60,
+        "subfaction_id": 1
       },
-      "desc": "Ancestral Blessing (Celestials): At the start of your turn, all allied Celestials restore +3 DEF."
+      "desc": "Ancestral Blessing (Celestials): At the start of your turn, all allied Celestials restore +3 DEF.",
+      "visual_family_id": 1,
+      "visual_family": "Seraphim & Astral Vanguard",
+      "visual_family_ar": "الملائكة المحاربون وحملة الرماح"
     },
     {
       "id": 12,
@@ -256,38 +260,12 @@
       "element_name": "Arcane",
       "tribe": 0,
       "tribe_name": "Celestials",
-      "playstyle": 0,
-      "playstyle_name": "Alpha",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 0,
-        "style": 0,
-        "aura_heal_hp": 22
-      },
-      "desc": "Ancestral Blessing (Celestials): At the start of your turn, restore +5 Commander HP while you control an allied Celestial."
-    },
-    {
-      "id": 13,
-      "type": "leader",
-      "name": "Archon Seraph Orion",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 0,
-      "tribe_name": "Celestials",
       "playstyle": 4,
       "playstyle_name": "Bastion",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -296,14 +274,18 @@
       "leader_ops": {
         "tribe": 0,
         "style": 4,
-        "aura_dmg_reduce": 6
+        "aura_dmg_reduce": 6,
+        "subfaction_id": 2
       },
-      "desc": "Ancestral Blessing (Celestials): Allied Celestials gain +7 DEF."
+      "desc": "Ancestral Blessing (Celestials): At the start of your turn, restore +5 Commander HP while you control an allied Celestial.",
+      "visual_family_id": 2,
+      "visual_family": "Ophanim & Living Halo-Entities",
+      "visual_family_ar": "كيانات العجلات والهالات الكونية"
     },
     {
-      "id": 14,
+      "id": 13,
       "type": "leader",
-      "name": "Wing-Commander Cassiel",
+      "name": "Archon Seraph Orion",
       "element": -1,
       "element_name": "Arcane",
       "tribe": 0,
@@ -322,9 +304,43 @@
       "leader_ops": {
         "tribe": 0,
         "style": 0,
-        "aura_cleanse_turn": 8
+        "aura_heal_def": 10,
+        "subfaction_id": 4
       },
-      "desc": "Ancestral Blessing (Celestials): At the start of your turn, cleanse 1 allied Celestial and restore +3 DEF."
+      "desc": "Ancestral Blessing (Celestials): Allied Celestials gain +7 DEF.",
+      "visual_family_id": 4,
+      "visual_family": "Astral Dragons & Celestial Steeds",
+      "visual_family_ar": "التنانين النجمية والمخلوقات السماوية"
+    },
+    {
+      "id": 14,
+      "type": "leader",
+      "name": "Wing-Commander Cassiel",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 0,
+      "tribe_name": "Celestials",
+      "playstyle": 8,
+      "playstyle_name": "Tactician",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 0,
+        "style": 8,
+        "aura_skill_power": 9,
+        "subfaction_id": 3
+      },
+      "desc": "Ancestral Blessing (Celestials): At the start of your turn, cleanse 1 allied Celestial and restore +3 DEF.",
+      "visual_family_id": 3,
+      "visual_family": "Constellation Wardens & Star-Forged Avatars",
+      "visual_family_ar": "حراس الأبراج والكواكب النجمية"
     },
     {
       "id": 15,
@@ -334,12 +350,12 @@
       "element_name": "Arcane",
       "tribe": 0,
       "tribe_name": "Celestials",
-      "playstyle": 9,
-      "playstyle_name": "Arcane",
+      "playstyle": 1,
+      "playstyle_name": "Sparta",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -347,10 +363,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 0,
-        "style": 9,
-        "aura_tribe_cost_disc": 1
+        "style": 1,
+        "aura_tribe_summon_mana": 1,
+        "subfaction_id": 7
       },
-      "desc": "Ancestral Blessing (Celestials): Your Spells gain +3 Spell Power while you control an allied Celestial."
+      "desc": "Ancestral Blessing (Celestials): Your Spells gain +3 Spell Power while you control an allied Celestial.",
+      "visual_family_id": 7,
+      "visual_family": "Winged Gate-Guardians",
+      "visual_family_ar": "حراس البوابات السماوية المجنّحون"
     },
     {
       "id": 16,
@@ -365,7 +385,7 @@
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -374,9 +394,13 @@
       "leader_ops": {
         "tribe": 0,
         "style": 9,
-        "aura_tribe_summon_draw": 1
+        "aura_tribe_summon_draw": 1,
+        "subfaction_id": 8
       },
-      "desc": "Ancestral Blessing (Celestials): Allied Celestials gain +3 ATK while your Commander HP is 280 or higher."
+      "desc": "Ancestral Blessing (Celestials): Allied Celestials gain +3 ATK while your Commander HP is 280 or higher.",
+      "visual_family_id": 8,
+      "visual_family": "Astral Archons & Supreme Celestial Lords",
+      "visual_family_ar": "أسياد السماء والعروش العظام"
     },
     {
       "id": 17,
@@ -386,34 +410,8 @@
       "element_name": "Arcane",
       "tribe": 1,
       "tribe_name": "Demons",
-      "playstyle": 2,
-      "playstyle_name": "Pyro",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 1,
-        "style": 2,
-        "aura_cleave_pct": 60
-      },
-      "desc": "Ancestral Blessing (Demons): Opposing monsters suffer -2 ATK while you control an allied Demon."
-    },
-    {
-      "id": 18,
-      "type": "leader",
-      "name": "Emberlord Malakor",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 1,
-      "tribe_name": "Demons",
-      "playstyle": 2,
-      "playstyle_name": "Pyro",
+      "playstyle": 4,
+      "playstyle_name": "Bastion",
       "role": -1,
       "role_name": "None",
       "tier": 0,
@@ -425,10 +423,44 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 1,
-        "style": 2,
-        "aura_burn": 7
+        "style": 4,
+        "aura_dmg_reduce": 6,
+        "subfaction_id": 2
       },
-      "desc": "Ancestral Blessing (Demons): Allied Demons inflict +2 Burn on combat hits."
+      "desc": "Ancestral Blessing (Demons): Opposing monsters suffer -2 ATK while you control an allied Demon.",
+      "visual_family_id": 2,
+      "visual_family": "Demonic Gargoyles & Winged Fiends",
+      "visual_family_ar": "الغارغويل الشيطانية المجنّحة"
+    },
+    {
+      "id": 18,
+      "type": "leader",
+      "name": "Emberlord Malakor",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 1,
+      "tribe_name": "Demons",
+      "playstyle": 1,
+      "playstyle_name": "Sparta",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 1,
+        "style": 1,
+        "aura_tribe_summon_mana": 1,
+        "subfaction_id": 3
+      },
+      "desc": "Ancestral Blessing (Demons): Allied Demons inflict +2 Burn on combat hits.",
+      "visual_family_id": 3,
+      "visual_family": "Hellknights & Chain-Bound Executioners",
+      "visual_family_ar": "فرسان الجحيم وجلّادو السلاسل"
     },
     {
       "id": 19,
@@ -438,12 +470,12 @@
       "element_name": "Arcane",
       "tribe": 1,
       "tribe_name": "Demons",
-      "playstyle": 2,
-      "playstyle_name": "Pyro",
+      "playstyle": 5,
+      "playstyle_name": "Mirage",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -451,10 +483,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 1,
-        "style": 2,
-        "aura_atk": 9
+        "style": 5,
+        "aura_evasion": 10,
+        "subfaction_id": 1
       },
-      "desc": "Ancestral Blessing (Demons): Allied Demons gain +2 ATK."
+      "desc": "Ancestral Blessing (Demons): Allied Demons gain +2 ATK.",
+      "visual_family_id": 1,
+      "visual_family": "Imps, Gremlins & Fiendish Tricksters",
+      "visual_family_ar": "العفاريت الصغار ومخلوقات الفوضى"
     },
     {
       "id": 20,
@@ -469,7 +505,7 @@
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -478,9 +514,13 @@
       "leader_ops": {
         "tribe": 1,
         "style": 3,
-        "aura_tribe_kill_mana": 2
+        "aura_tribe_kill_mana": 2,
+        "subfaction_id": 4
       },
-      "desc": "Ancestral Blessing (Demons): Allied Demons inflict +2 Bleed on combat hits."
+      "desc": "Ancestral Blessing (Demons): Allied Demons inflict +2 Bleed on combat hits.",
+      "visual_family_id": 4,
+      "visual_family": "Nightmare Fiends & Shadow Stalkers",
+      "visual_family_ar": "شياطين الكوابيس والظلال المشوّهة"
     },
     {
       "id": 21,
@@ -490,8 +530,8 @@
       "element_name": "Arcane",
       "tribe": 1,
       "tribe_name": "Demons",
-      "playstyle": 5,
-      "playstyle_name": "Mirage",
+      "playstyle": 7,
+      "playstyle_name": "Reaper",
       "role": -1,
       "role_name": "None",
       "tier": 0,
@@ -503,10 +543,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 1,
-        "style": 5,
-        "aura_evasion": 10
+        "style": 7,
+        "aura_leech": 50,
+        "subfaction_id": 6
       },
-      "desc": "Ancestral Blessing (Demons): Allied Demons gain +10% Evasion."
+      "desc": "Ancestral Blessing (Demons): Allied Demons gain +10% Evasion.",
+      "visual_family_id": 6,
+      "visual_family": "Infernal Warlocks & Adult Demon-Queens",
+      "visual_family_ar": "سحرة الجحيم وملكات اللعنات"
     },
     {
       "id": 22,
@@ -516,12 +560,12 @@
       "element_name": "Arcane",
       "tribe": 1,
       "tribe_name": "Demons",
-      "playstyle": 7,
-      "playstyle_name": "Reaper",
+      "playstyle": 6,
+      "playstyle_name": "Hive",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -529,10 +573,15 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 1,
-        "style": 7,
-        "aura_leech": 50
+        "style": 6,
+        "spawn_id": 794,
+        "aura_banner_token": 11,
+        "subfaction_id": 7
       },
-      "desc": "Ancestral Blessing (Demons): Allied Demons gain +20% Life Leech on combat hits."
+      "desc": "Ancestral Blessing (Demons): Allied Demons gain +20% Life Leech on combat hits.",
+      "visual_family_id": 7,
+      "visual_family": "Hellhounds, Cerberus-Kin & Demonic Steeds",
+      "visual_family_ar": "الكلاب الشيطانية ومطايا الجحيم الممسوخة"
     },
     {
       "id": 23,
@@ -542,87 +591,8 @@
       "element_name": "Arcane",
       "tribe": 2,
       "tribe_name": "Undead",
-      "playstyle": 1,
-      "playstyle_name": "Sparta",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 2,
-        "style": 1,
-        "aura_tribe_summon_mana": 1
-      },
-      "desc": "Ancestral Blessing (Undead): Opposing monsters suffer -2 ATK while you control an allied Undead."
-    },
-    {
-      "id": 24,
-      "type": "leader",
-      "name": "Warden of Silence Malvis",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 2,
-      "tribe_name": "Undead",
       "playstyle": 7,
       "playstyle_name": "Reaper",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 2,
-        "style": 7,
-        "aura_leech": 45
-      },
-      "desc": "Ancestral Blessing (Undead): Allied Undead take -2 less damage from every hit (min 1)."
-    },
-    {
-      "id": 25,
-      "type": "leader",
-      "name": "Mirage Wraith Vesper",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 2,
-      "tribe_name": "Undead",
-      "playstyle": 5,
-      "playstyle_name": "Mirage",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 2,
-        "style": 5,
-        "aura_evasion": 30
-      },
-      "desc": "Ancestral Blessing (Undead): Allied Undead gain +10% Evasion.",
-      "description": "On Play: Draw 1 & Grant +4 DEF. Aura: Allied Undead gain +3 ATK, +25% Evasion, and +4 Flank ATK."
-    },
-    {
-      "id": 26,
-      "type": "leader",
-      "name": "Spectral Mimic Noctis",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 2,
-      "tribe_name": "Undead",
-      "playstyle": 5,
-      "playstyle_name": "Mirage",
       "role": -1,
       "role_name": "None",
       "tier": 0,
@@ -634,10 +604,105 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 2,
-        "style": 5,
-        "aura_open_lane_atk": 12
+        "style": 7,
+        "aura_leech": 50,
+        "subfaction_id": 1
       },
-      "desc": "Ancestral Blessing (Undead): Allied Undead facing an empty lane gain +3 ATK."
+      "desc": "Ancestral Blessing (Undead): Opposing monsters suffer -2 ATK while you control an allied Undead.",
+      "visual_family_id": 1,
+      "visual_family": "Hooded Wraiths & Soul Reapers",
+      "visual_family_ar": "الأطياف والريث المقنّعون"
+    },
+    {
+      "id": 24,
+      "type": "leader",
+      "name": "Warden of Silence Malvis",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 2,
+      "tribe_name": "Undead",
+      "playstyle": 2,
+      "playstyle_name": "Pyro",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 2,
+        "style": 2,
+        "aura_cleave_pct": 60,
+        "subfaction_id": 6
+      },
+      "desc": "Ancestral Blessing (Undead): Allied Undead take -2 less damage from every hit (min 1).",
+      "visual_family_id": 6,
+      "visual_family": "Spectral Beasts & Phantom Steeds",
+      "visual_family_ar": "الأشباح الوحشية وخيول الكوابيس"
+    },
+    {
+      "id": 25,
+      "type": "leader",
+      "name": "Mirage Wraith Vesper",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 2,
+      "tribe_name": "Undead",
+      "playstyle": 7,
+      "playstyle_name": "Reaper",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 2,
+        "style": 7,
+        "aura_leech": 50,
+        "subfaction_id": 5
+      },
+      "desc": "Ancestral Blessing (Undead): Allied Undead gain +10% Evasion.",
+      "description": "On Play: Draw 1 & Grant +4 DEF. Aura: Allied Undead gain +3 ATK, +25% Evasion, and +4 Flank ATK.",
+      "visual_family_id": 5,
+      "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
+      "visual_family_ar": "الرفات المكفّنة والموتى القدامى"
+    },
+    {
+      "id": 26,
+      "type": "leader",
+      "name": "Spectral Mimic Noctis",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 2,
+      "tribe_name": "Undead",
+      "playstyle": 9,
+      "playstyle_name": "Arcane",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 2,
+        "style": 9,
+        "aura_tribe_cost_disc": 1,
+        "subfaction_id": 2
+      },
+      "desc": "Ancestral Blessing (Undead): Allied Undead facing an empty lane gain +3 ATK.",
+      "visual_family_id": 2,
+      "visual_family": "Banshees & Spectral Queens",
+      "visual_family_ar": "البانشي وملكات الأرواح البالغات"
     },
     {
       "id": 27,
@@ -647,12 +712,12 @@
       "element_name": "Arcane",
       "tribe": 2,
       "tribe_name": "Undead",
-      "playstyle": 7,
-      "playstyle_name": "Reaper",
+      "playstyle": 0,
+      "playstyle_name": "Alpha",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -660,10 +725,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 2,
-        "style": 7,
-        "aura_grave_atk": 18
+        "style": 0,
+        "aura_heal_def": 10,
+        "subfaction_id": 7
       },
-      "desc": "Ancestral Blessing (Undead): Whenever an allied Undead dies, deal 6 damage to the enemy Commander."
+      "desc": "Ancestral Blessing (Undead): Whenever an allied Undead dies, deal 6 damage to the enemy Commander.",
+      "visual_family_id": 7,
+      "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
+      "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
     },
     {
       "id": 28,
@@ -673,12 +742,12 @@
       "element_name": "Arcane",
       "tribe": 2,
       "tribe_name": "Undead",
-      "playstyle": 7,
-      "playstyle_name": "Reaper",
+      "playstyle": 4,
+      "playstyle_name": "Bastion",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -686,10 +755,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 2,
-        "style": 7,
-        "aura_tribe_death_draw": 1
+        "style": 4,
+        "aura_dmg_reduce": 6,
+        "subfaction_id": 3
       },
-      "desc": "Ancestral Blessing (Undead): Allied Undead gain +1 ATK per 2 Undead in your graveyard (max +4)."
+      "desc": "Ancestral Blessing (Undead): Allied Undead gain +1 ATK per 2 Undead in your graveyard (max +4).",
+      "visual_family_id": 3,
+      "visual_family": "Haunted Armor & Headless Knights",
+      "visual_family_ar": "الدروع المسكونة والفرسان بلا رؤوس"
     },
     {
       "id": 29,
@@ -704,7 +777,7 @@
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -713,14 +786,109 @@
       "leader_ops": {
         "tribe": 3,
         "style": 7,
-        "aura_spell_disc": 1
+        "aura_spell_disc": 1,
+        "subfaction_id": 4
       },
-      "desc": "Ancestral Blessing (Mages): Allied Mages gain +4 ATK when attacking Barriers or Taunt defenders."
+      "desc": "Ancestral Blessing (Mages): Allied Mages gain +4 ATK when attacking Barriers or Taunt defenders.",
+      "visual_family_id": 4,
+      "visual_family": "Necromancers, Death-Callers & Liches",
+      "visual_family_ar": "النيكرومانسر وسحرة الموت والليتش"
     },
     {
       "id": 30,
       "type": "leader",
       "name": "Illusionist Miragius",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 3,
+      "tribe_name": "Mages",
+      "playstyle": 6,
+      "playstyle_name": "Hive",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 3,
+        "style": 6,
+        "spawn_id": 794,
+        "aura_banner_token": 11,
+        "subfaction_id": 3
+      },
+      "desc": "Ancestral Blessing (Mages): Allied Mages gain +8% Evasion.",
+      "visual_family_id": 3,
+      "visual_family": "Tribal/Orc Shamans & Elven Moon/Nature Druids",
+      "visual_family_ar": "الشامان وسحرة القبائل ودرويد الجان (Elves)"
+    },
+    {
+      "id": 31,
+      "type": "leader",
+      "name": "Astrea the Voidseer",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 3,
+      "tribe_name": "Mages",
+      "playstyle": 9,
+      "playstyle_name": "Arcane",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 3,
+        "style": 9,
+        "aura_tribe_cost_disc": 1,
+        "subfaction_id": 1
+      },
+      "desc": "Ancestral Blessing (Mages): Allied Mages Active Skills cost -1 Mana (min 1).",
+      "visual_family_id": 1,
+      "visual_family": "Arcane & Astral Sorcerers",
+      "visual_family_ar": "سحرة الأبراج والأجرام السماوية"
+    },
+    {
+      "id": 32,
+      "type": "leader",
+      "name": "Chronomancer Chronosel",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 3,
+      "tribe_name": "Mages",
+      "playstyle": 9,
+      "playstyle_name": "Arcane",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 3,
+        "style": 9,
+        "aura_tribe_cost_disc": 1,
+        "subfaction_id": 2
+      },
+      "desc": "Ancestral Blessing (Mages): Allied Mages Active Skills gain +2 Power.",
+      "visual_family_id": 2,
+      "visual_family": "Grimoire & Rune-Scribe Mages",
+      "visual_family_ar": "سحرة الكتب المحرّمة والمخطوطات"
+    },
+    {
+      "id": 33,
+      "type": "leader",
+      "name": "Archmagus Zarathos",
       "element": -1,
       "element_name": "Arcane",
       "tribe": 3,
@@ -739,87 +907,13 @@
       "leader_ops": {
         "tribe": 3,
         "style": 5,
-        "aura_evasion": 26
+        "aura_evasion": 10,
+        "subfaction_id": 7
       },
-      "desc": "Ancestral Blessing (Mages): Allied Mages gain +8% Evasion."
-    },
-    {
-      "id": 31,
-      "type": "leader",
-      "name": "Astrea the Voidseer",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 3,
-      "tribe_name": "Mages",
-      "playstyle": 0,
-      "playstyle_name": "Alpha",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 3,
-        "style": 0,
-        "aura_tribe_summon_draw": 1
-      },
-      "desc": "Ancestral Blessing (Mages): Allied Mages Active Skills cost -1 Mana (min 1)."
-    },
-    {
-      "id": 32,
-      "type": "leader",
-      "name": "Chronomancer Chronosel",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 3,
-      "tribe_name": "Mages",
-      "playstyle": 2,
-      "playstyle_name": "Pyro",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 3,
-        "style": 2,
-        "aura_skill_disc": 1
-      },
-      "desc": "Ancestral Blessing (Mages): Allied Mages Active Skills gain +2 Power."
-    },
-    {
-      "id": 33,
-      "type": "leader",
-      "name": "Archmagus Zarathos",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 3,
-      "tribe_name": "Mages",
-      "playstyle": 9,
-      "playstyle_name": "Arcane",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 3,
-        "style": 9,
-        "aura_tribe_turn_mana": 1
-      },
-      "desc": "Ancestral Blessing (Mages): Your Spells gain +3 Spell Power while you control an allied Mage."
+      "desc": "Ancestral Blessing (Mages): Your Spells gain +3 Spell Power while you control an allied Mage.",
+      "visual_family_id": 7,
+      "visual_family": "Chronomancers & Portal Weavers",
+      "visual_family_ar": "سحرة البوابات والزمن والأوهام"
     },
     {
       "id": 34,
@@ -829,12 +923,12 @@
       "element_name": "Arcane",
       "tribe": 3,
       "tribe_name": "Mages",
-      "playstyle": 9,
-      "playstyle_name": "Arcane",
+      "playstyle": 8,
+      "playstyle_name": "Tactician",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -842,10 +936,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 3,
-        "style": 9,
-        "aura_spell_power": 8
+        "style": 8,
+        "aura_skill_power": 9,
+        "subfaction_id": 8
       },
-      "desc": "Ancestral Blessing (Mages): Casting a Spell deals 5 damage to the enemy Commander while you control an allied Mage."
+      "desc": "Ancestral Blessing (Mages): Casting a Spell deals 5 damage to the enemy Commander while you control an allied Mage.",
+      "visual_family_id": 8,
+      "visual_family": "Archmages & Adult Sorceress Queens",
+      "visual_family_ar": "ملكات السحر وأسياد المحفل الأعظم"
     },
     {
       "id": 35,
@@ -855,8 +953,8 @@
       "element_name": "Arcane",
       "tribe": 4,
       "tribe_name": "Warriors",
-      "playstyle": 1,
-      "playstyle_name": "Sparta",
+      "playstyle": 6,
+      "playstyle_name": "Hive",
       "role": -1,
       "role_name": "None",
       "tier": 0,
@@ -868,10 +966,15 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 4,
-        "style": 1,
-        "aura_anti_barrier": 16
+        "style": 6,
+        "spawn_id": 794,
+        "aura_banner_token": 11,
+        "subfaction_id": 2
       },
-      "desc": "Ancestral Blessing (Warriors): Allied Warriors gain +4 ATK when attacking Barriers or Taunt defenders."
+      "desc": "Ancestral Blessing (Warriors): Allied Warriors gain +4 ATK when attacking Barriers or Taunt defenders.",
+      "visual_family_id": 2,
+      "visual_family": "Orc Warlords & Goblin Raiders",
+      "visual_family_ar": "الأوركس والغوبلن المقاتلون"
     },
     {
       "id": 36,
@@ -881,110 +984,6 @@
       "element_name": "Arcane",
       "tribe": 4,
       "tribe_name": "Warriors",
-      "playstyle": 1,
-      "playstyle_name": "Sparta",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 4,
-        "style": 1,
-        "aura_center_atk": 12
-      },
-      "desc": "Ancestral Blessing (Warriors): Allied Warriors in Center lanes (2-3) gain +3 ATK."
-    },
-    {
-      "id": 37,
-      "type": "leader",
-      "name": "Arena Executioner Vargas",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 4,
-      "tribe_name": "Warriors",
-      "playstyle": 3,
-      "playstyle_name": "Viper",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 4,
-        "style": 3,
-        "aura_tribe_kill_draw": 1
-      },
-      "desc": "Ancestral Blessing (Warriors): Draw 1 card whenever an allied Warrior destroys an enemy."
-    },
-    {
-      "id": 38,
-      "type": "leader",
-      "name": "Valeria the Shieldmaiden",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 4,
-      "tribe_name": "Warriors",
-      "playstyle": 4,
-      "playstyle_name": "Bastion",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 4,
-        "style": 4,
-        "aura_def": 14
-      },
-      "desc": "Ancestral Blessing (Warriors): Allied Warriors gain +7 DEF."
-    },
-    {
-      "id": 39,
-      "type": "leader",
-      "name": "Bannerlord Gareth",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 4,
-      "tribe_name": "Warriors",
-      "playstyle": 8,
-      "playstyle_name": "Tactician",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 4,
-        "style": 8,
-        "aura_skill_power": 9
-      },
-      "desc": "Ancestral Blessing (Warriors): Allied Warriors gain +3 ATK while you control 3 or more allied Warriors."
-    },
-    {
-      "id": 40,
-      "type": "leader",
-      "name": "Iron Marshal Garik",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 4,
-      "tribe_name": "Warriors",
       "playstyle": 8,
       "playstyle_name": "Tactician",
       "role": -1,
@@ -999,44 +998,112 @@
       "leader_ops": {
         "tribe": 4,
         "style": 8,
-        "aura_survive_atk": 6
+        "aura_skill_power": 9,
+        "subfaction_id": 3
       },
-      "desc": "Ancestral Blessing (Warriors): Whenever an allied Warrior survives damage, it gains +2 permanent ATK."
+      "desc": "Ancestral Blessing (Warriors): Allied Warriors in Center lanes (2-3) gain +3 ATK.",
+      "visual_family_id": 3,
+      "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
+      "visual_family_ar": "أسياد النصل والمبارزون المقنّعون"
     },
     {
-      "id": 41,
+      "id": 37,
       "type": "leader",
-      "name": "Forgeking Brokk",
+      "name": "Arena Executioner Vargas",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": 5,
-      "tribe_name": "Abyssals",
-      "playstyle": 8,
-      "playstyle_name": "Tactician",
+      "tribe": 4,
+      "tribe_name": "Warriors",
+      "playstyle": 4,
+      "playstyle_name": "Bastion",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
       "leader_ops": {
-        "tribe": 5,
-        "style": 8,
-        "aura_skill_power": 10
+        "tribe": 4,
+        "style": 4,
+        "aura_dmg_reduce": 6,
+        "subfaction_id": 1
       },
-      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals gain +2 ATK."
+      "desc": "Ancestral Blessing (Warriors): Draw 1 card whenever an allied Warrior destroys an enemy.",
+      "visual_family_id": 1,
+      "visual_family": "Armored Knights & Paladins",
+      "visual_family_ar": "الفرسان المدرّعون والبلادين"
     },
     {
-      "id": 42,
+      "id": 38,
       "type": "leader",
-      "name": "Magma Bombardier Brunar",
+      "name": "Valeria the Shieldmaiden",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": 5,
-      "tribe_name": "Abyssals",
+      "tribe": 4,
+      "tribe_name": "Warriors",
+      "playstyle": 1,
+      "playstyle_name": "Sparta",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 4,
+        "style": 1,
+        "aura_tribe_summon_mana": 1,
+        "subfaction_id": 5
+      },
+      "desc": "Ancestral Blessing (Warriors): Allied Warriors gain +7 DEF.",
+      "visual_family_id": 5,
+      "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
+      "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون"
+    },
+    {
+      "id": 39,
+      "type": "leader",
+      "name": "Bannerlord Gareth",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 4,
+      "tribe_name": "Warriors",
+      "playstyle": 0,
+      "playstyle_name": "Alpha",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 4,
+        "style": 0,
+        "aura_heal_def": 10,
+        "subfaction_id": 8
+      },
+      "desc": "Ancestral Blessing (Warriors): Allied Warriors gain +3 ATK while you control 3 or more allied Warriors.",
+      "visual_family_id": 8,
+      "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
+      "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش"
+    },
+    {
+      "id": 40,
+      "type": "leader",
+      "name": "Iron Marshal Garik",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 4,
+      "tribe_name": "Warriors",
       "playstyle": 2,
       "playstyle_name": "Pyro",
       "role": -1,
@@ -1049,11 +1116,75 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "leader_ops": {
-        "tribe": 5,
+        "tribe": 4,
         "style": 2,
-        "aura_burn": 6
+        "aura_cleave_pct": 60,
+        "subfaction_id": 4
       },
-      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals inflict +2 Burn on combat hits."
+      "desc": "Ancestral Blessing (Warriors): Whenever an allied Warrior survives damage, it gains +2 permanent ATK.",
+      "visual_family_id": 4,
+      "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
+      "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون"
+    },
+    {
+      "id": 41,
+      "type": "leader",
+      "name": "Forgeking Brokk",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 5,
+      "tribe_name": "Abyssals",
+      "playstyle": 9,
+      "playstyle_name": "Arcane",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 5,
+        "style": 9,
+        "aura_tribe_cost_disc": 1,
+        "subfaction_id": 1
+      },
+      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals gain +2 ATK.",
+      "visual_family_id": 1,
+      "visual_family": "Abyssal Dragons & Deep Leviathans",
+      "visual_family_ar": "تنانين الهاوية والليفاياثان السحيق"
+    },
+    {
+      "id": 42,
+      "type": "leader",
+      "name": "Magma Bombardier Brunar",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 5,
+      "tribe_name": "Abyssals",
+      "playstyle": 8,
+      "playstyle_name": "Tactician",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 5,
+        "style": 8,
+        "aura_skill_power": 9,
+        "subfaction_id": 3
+      },
+      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals inflict +2 Burn on combat hits.",
+      "visual_family_id": 3,
+      "visual_family": "Ocular Relics & Astral Gaze-Spheres",
+      "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية"
     },
     {
       "id": 43,
@@ -1063,12 +1194,12 @@
       "element_name": "Arcane",
       "tribe": 5,
       "tribe_name": "Abyssals",
-      "playstyle": 1,
-      "playstyle_name": "Sparta",
+      "playstyle": 5,
+      "playstyle_name": "Mirage",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -1076,10 +1207,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 5,
-        "style": 1,
-        "aura_tribe_aether_ramp": 1
+        "style": 5,
+        "aura_evasion": 10,
+        "subfaction_id": 4
       },
-      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals reflect +4 damage back to attackers."
+      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals reflect +4 damage back to attackers.",
+      "visual_family_id": 4,
+      "visual_family": "Void Whisperers & Psychic Wraiths",
+      "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول"
     },
     {
       "id": 44,
@@ -1089,12 +1224,12 @@
       "element_name": "Arcane",
       "tribe": 5,
       "tribe_name": "Abyssals",
-      "playstyle": 4,
-      "playstyle_name": "Bastion",
+      "playstyle": 1,
+      "playstyle_name": "Sparta",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -1102,10 +1237,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 5,
-        "style": 4,
-        "aura_dmg_reduce": 6
+        "style": 1,
+        "aura_tribe_summon_mana": 1,
+        "subfaction_id": 2
       },
-      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals take -2 less damage from every hit (min 1)."
+      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals take -2 less damage from every hit (min 1).",
+      "visual_family_id": 2,
+      "visual_family": "Tentacled Deep Horrors & Kraken-Kin",
+      "visual_family_ar": "وحوش المجسّات والأخطبوطات الكونية"
     },
     {
       "id": 45,
@@ -1115,12 +1254,12 @@
       "element_name": "Arcane",
       "tribe": 5,
       "tribe_name": "Abyssals",
-      "playstyle": 8,
-      "playstyle_name": "Tactician",
+      "playstyle": 0,
+      "playstyle_name": "Alpha",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -1128,10 +1267,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 5,
-        "style": 8,
-        "aura_skill_disc": 1
+        "style": 0,
+        "aura_heal_def": 10,
+        "subfaction_id": 5
       },
-      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals Active Skills cost -1 Mana (min 1)."
+      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals Active Skills cost -1 Mana (min 1).",
+      "visual_family_id": 5,
+      "visual_family": "Shapeshifters & Predatory Ooze-Beasts",
+      "visual_family_ar": "المتحوّلون والهلاميات المفترسة"
     },
     {
       "id": 46,
@@ -1141,8 +1284,8 @@
       "element_name": "Arcane",
       "tribe": 5,
       "tribe_name": "Abyssals",
-      "playstyle": 8,
-      "playstyle_name": "Tactician",
+      "playstyle": 7,
+      "playstyle_name": "Reaper",
       "role": -1,
       "role_name": "None",
       "tier": 0,
@@ -1154,10 +1297,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 5,
-        "style": 8,
-        "aura_reflect": 11
+        "style": 7,
+        "aura_leech": 50,
+        "subfaction_id": 6
       },
-      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals in Center lanes (2-3) gain +3 ATK."
+      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals in Center lanes (2-3) gain +3 ATK.",
+      "visual_family_id": 6,
+      "visual_family": "Void Stalkers & Rift Walkers",
+      "visual_family_ar": "ممسوخو الصدع وصيادو الفراغ"
     },
     {
       "id": 47,
@@ -1167,12 +1314,12 @@
       "element_name": "Arcane",
       "tribe": 6,
       "tribe_name": "Giants",
-      "playstyle": 8,
-      "playstyle_name": "Tactician",
+      "playstyle": 4,
+      "playstyle_name": "Bastion",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -1180,10 +1327,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 6,
-        "style": 8,
-        "aura_cleave_pct": 65
+        "style": 4,
+        "aura_dmg_reduce": 6,
+        "subfaction_id": 7
       },
-      "desc": "Ancestral Blessing (Giants): Allied Giants attacks splash 25% Cleave damage to adjacent enemies."
+      "desc": "Ancestral Blessing (Giants): Allied Giants attacks splash 25% Cleave damage to adjacent enemies.",
+      "visual_family_id": 7,
+      "visual_family": "Siege Behemoths & Fortress-Bearers",
+      "visual_family_ar": "عمالقة القلاع والحصار"
     },
     {
       "id": 48,
@@ -1193,8 +1344,8 @@
       "element_name": "Arcane",
       "tribe": 6,
       "tribe_name": "Giants",
-      "playstyle": 1,
-      "playstyle_name": "Sparta",
+      "playstyle": 2,
+      "playstyle_name": "Pyro",
       "role": -1,
       "role_name": "None",
       "tier": 0,
@@ -1206,10 +1357,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 6,
-        "style": 1,
-        "aura_atk": 7
+        "style": 2,
+        "aura_cleave_pct": 60,
+        "subfaction_id": 2
       },
-      "desc": "Ancestral Blessing (Giants): Allied Giants gain +7 ATK."
+      "desc": "Ancestral Blessing (Giants): Allied Giants gain +7 ATK.",
+      "visual_family_id": 2,
+      "visual_family": "Cyclops & One-Eyed Colossi",
+      "visual_family_ar": "السايكلوبس ذوو العين الواحدة"
     },
     {
       "id": 49,
@@ -1219,34 +1374,8 @@
       "element_name": "Arcane",
       "tribe": 6,
       "tribe_name": "Giants",
-      "playstyle": 4,
-      "playstyle_name": "Bastion",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 6,
-        "style": 4,
-        "aura_def": 18
-      },
-      "desc": "Ancestral Blessing (Giants): Allied Giants gain +7 DEF."
-    },
-    {
-      "id": 50,
-      "type": "leader",
-      "name": "Pillar of Earth Terron",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 6,
-      "tribe_name": "Giants",
-      "playstyle": 4,
-      "playstyle_name": "Bastion",
+      "playstyle": 0,
+      "playstyle_name": "Alpha",
       "role": -1,
       "role_name": "None",
       "tier": 0,
@@ -1258,15 +1387,19 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 6,
-        "style": 4,
-        "aura_reflect": 12
+        "style": 0,
+        "aura_heal_def": 10,
+        "subfaction_id": 4
       },
-      "desc": "Ancestral Blessing (Giants): Allied Giants reflect +4 damage back to attackers."
+      "desc": "Ancestral Blessing (Giants): Allied Giants gain +7 DEF.",
+      "visual_family_id": 4,
+      "visual_family": "Ancient Treants & Living Monoliths",
+      "visual_family_ar": "عمالقة الأشجار والأعمدة الحية"
     },
     {
-      "id": 51,
+      "id": 50,
       "type": "leader",
-      "name": "Crag Titan Vargos",
+      "name": "Pillar of Earth Terron",
       "element": -1,
       "element_name": "Arcane",
       "tribe": 6,
@@ -1276,7 +1409,7 @@
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -1285,10 +1418,44 @@
       "leader_ops": {
         "tribe": 6,
         "style": 1,
-        "aura_tribe_cost_disc": 1
+        "aura_tribe_summon_mana": 1,
+        "subfaction_id": 5
+      },
+      "desc": "Ancestral Blessing (Giants): Allied Giants reflect +4 damage back to attackers.",
+      "visual_family_id": 5,
+      "visual_family": "Ancient Armored Colossi & Storm-Giants",
+      "visual_family_ar": "جبابرة العواصف والدروع القديمة"
+    },
+    {
+      "id": 51,
+      "type": "leader",
+      "name": "Crag Titan Vargos",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 6,
+      "tribe_name": "Giants",
+      "playstyle": 3,
+      "playstyle_name": "Viper",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 6,
+        "style": 3,
+        "aura_tribe_kill_mana": 2,
+        "subfaction_id": 1
       },
       "desc": "Ancestral Blessing (Giants): Whenever an allied Giant dies, deal 6 damage to the enemy Commander.",
-      "description": "On Play: Draw 1 & Lock 1 enemy Mana. Aura: Allied Giants gain +5 DEF; enemy monsters suffer -2 ATK."
+      "description": "On Play: Draw 1 & Lock 1 enemy Mana. Aura: Allied Giants gain +5 DEF; enemy monsters suffer -2 ATK.",
+      "visual_family_id": 1,
+      "visual_family": "Ogres & Ancient Trolls",
+      "visual_family_ar": "الغيلان الضخمة والترولز القدماء"
     },
     {
       "id": 52,
@@ -1303,7 +1470,7 @@
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -1312,9 +1479,13 @@
       "leader_ops": {
         "tribe": 6,
         "style": 4,
-        "aura_heavy_tribe_mana": 2
+        "aura_dmg_reduce": 6,
+        "subfaction_id": 3
       },
-      "desc": "Ancestral Blessing (Giants): Allied Giants gain +4 ATK while your Commander HP is 220 or lower."
+      "desc": "Ancestral Blessing (Giants): Allied Giants gain +4 ATK while your Commander HP is 220 or lower.",
+      "visual_family_id": 3,
+      "visual_family": "Elemental Golems & Rune-Forged Constructs",
+      "visual_family_ar": "الغولم والكيانات الصخرية والبلورية"
     },
     {
       "id": 53,
@@ -1324,8 +1495,8 @@
       "element_name": "Arcane",
       "tribe": 7,
       "tribe_name": "Hybrids",
-      "playstyle": 0,
-      "playstyle_name": "Alpha",
+      "playstyle": 6,
+      "playstyle_name": "Hive",
       "role": -1,
       "role_name": "None",
       "tier": 0,
@@ -1337,10 +1508,15 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 7,
-        "style": 0,
-        "aura_heal_def": 10
+        "style": 6,
+        "spawn_id": 794,
+        "aura_banner_token": 11,
+        "subfaction_id": 1
       },
-      "desc": "Ancestral Blessing (Hybrids): At the start of your turn, all allied Hybrids restore +3 DEF."
+      "desc": "Ancestral Blessing (Hybrids): At the start of your turn, all allied Hybrids restore +3 DEF.",
+      "visual_family_id": 1,
+      "visual_family": "Werewolves & Beast-Shifters",
+      "visual_family_ar": "المستذئبون وهجائن الضواري (Lycanthropes)"
     },
     {
       "id": 54,
@@ -1350,60 +1526,8 @@
       "element_name": "Arcane",
       "tribe": 7,
       "tribe_name": "Hybrids",
-      "playstyle": 0,
-      "playstyle_name": "Alpha",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 7,
-        "style": 0,
-        "aura_heal_hp": 20
-      },
-      "desc": "Ancestral Blessing (Hybrids): At the start of your turn, restore +5 Commander HP while you control an allied Hybrid."
-    },
-    {
-      "id": 55,
-      "type": "leader",
-      "name": "Mirage Weaver Thalassia",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 7,
-      "tribe_name": "Hybrids",
-      "playstyle": 5,
-      "playstyle_name": "Mirage",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 7,
-        "style": 5,
-        "aura_evasion": 28
-      },
-      "desc": "Ancestral Blessing (Hybrids): Allied Hybrids in Flank lanes (0, 1, 4, 5) gain +3 ATK."
-    },
-    {
-      "id": 56,
-      "type": "leader",
-      "name": "Grove Sovereign Sylvina",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 7,
-      "tribe_name": "Hybrids",
-      "playstyle": 5,
-      "playstyle_name": "Mirage",
+      "playstyle": 2,
+      "playstyle_name": "Pyro",
       "role": -1,
       "role_name": "None",
       "tier": 0,
@@ -1415,10 +1539,74 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 7,
-        "style": 5,
-        "aura_flank_atk": 11
+        "style": 2,
+        "aura_cleave_pct": 60,
+        "subfaction_id": 2
       },
-      "desc": "Ancestral Blessing (Hybrids): If your board is empty at the start of your turn, summon a 4/6 Hybrid Banner Token."
+      "desc": "Ancestral Blessing (Hybrids): At the start of your turn, restore +5 Commander HP while you control an allied Hybrid.",
+      "visual_family_id": 2,
+      "visual_family": "Chimeras, Manticores & Fused Beasts",
+      "visual_family_ar": "الكيميرا والمانتيكور والوحوش المركّبة"
+    },
+    {
+      "id": 55,
+      "type": "leader",
+      "name": "Mirage Weaver Thalassia",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 7,
+      "tribe_name": "Hybrids",
+      "playstyle": 8,
+      "playstyle_name": "Tactician",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 7,
+        "style": 8,
+        "aura_skill_power": 9,
+        "subfaction_id": 5
+      },
+      "desc": "Ancestral Blessing (Hybrids): Allied Hybrids in Flank lanes (0, 1, 4, 5) gain +3 ATK.",
+      "visual_family_id": 5,
+      "visual_family": "Avian Hybrids & Winged Talon-Kin",
+      "visual_family_ar": "هجائن الطيور والكواسر المجنّحة"
+    },
+    {
+      "id": 56,
+      "type": "leader",
+      "name": "Grove Sovereign Sylvina",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 7,
+      "tribe_name": "Hybrids",
+      "playstyle": 4,
+      "playstyle_name": "Bastion",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 7,
+        "style": 4,
+        "aura_dmg_reduce": 6,
+        "subfaction_id": 6
+      },
+      "desc": "Ancestral Blessing (Hybrids): If your board is empty at the start of your turn, summon a 4/6 Hybrid Banner Token.",
+      "visual_family_id": 6,
+      "visual_family": "Shark-Kin, Crustacean & Deep Hybrids",
+      "visual_family_ar": "هجائن البحار والأعماق والبرمائيات"
     },
     {
       "id": 57,
@@ -1428,12 +1616,12 @@
       "element_name": "Arcane",
       "tribe": 7,
       "tribe_name": "Hybrids",
-      "playstyle": 9,
-      "playstyle_name": "Arcane",
+      "playstyle": 3,
+      "playstyle_name": "Viper",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -1441,10 +1629,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 7,
-        "style": 9,
-        "aura_tribe_summon_draw": 1
+        "style": 3,
+        "aura_tribe_kill_mana": 2,
+        "subfaction_id": 3
       },
-      "desc": "Ancestral Blessing (Hybrids): Allied Hybrids facing an empty lane gain +3 ATK."
+      "desc": "Ancestral Blessing (Hybrids): Allied Hybrids facing an empty lane gain +3 ATK.",
+      "visual_family_id": 3,
+      "visual_family": "Naga, Serpent-Kin & Reptilian Hybrids",
+      "visual_family_ar": "الناغا وهجائن الزواحف والأفاعي"
     },
     {
       "id": 58,
@@ -1454,12 +1646,12 @@
       "element_name": "Arcane",
       "tribe": 7,
       "tribe_name": "Hybrids",
-      "playstyle": 9,
-      "playstyle_name": "Arcane",
+      "playstyle": 1,
+      "playstyle_name": "Sparta",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -1467,10 +1659,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 7,
-        "style": 9,
-        "aura_spell_power": 7
+        "style": 1,
+        "aura_tribe_summon_mana": 1,
+        "subfaction_id": 4
       },
-      "desc": "Ancestral Blessing (Hybrids): Casting a Spell deals 5 damage to the enemy Commander while you control an allied Hybrid."
+      "desc": "Ancestral Blessing (Hybrids): Casting a Spell deals 5 damage to the enemy Commander while you control an allied Hybrid.",
+      "visual_family_id": 4,
+      "visual_family": "Minotaurs, Centaurs & Horned Hybrids",
+      "visual_family_ar": "المينوتور والسنتور وهجائن الحوافر"
     },
     {
       "id": 59,
@@ -1485,7 +1681,7 @@
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -1495,9 +1691,13 @@
         "tribe": 8,
         "style": 6,
         "spawn_id": 794,
-        "aura_banner_token": 11
+        "aura_banner_token": 11,
+        "subfaction_id": 6
       },
-      "desc": "Ancestral Blessing (Beasts): Whenever an allied Beast slays an enemy, it restores +5 DEF."
+      "desc": "Ancestral Blessing (Beasts): Whenever an allied Beast slays an enemy, it restores +5 DEF.",
+      "visual_family_id": 6,
+      "visual_family": "Giant Bats, Cave-Stalkers & Nocturnal Beasts",
+      "visual_family_ar": "الخفافيش العملاقة ومفترسات الكهوف الليلية"
     },
     {
       "id": 60,
@@ -1507,6 +1707,187 @@
       "element_name": "Arcane",
       "tribe": 8,
       "tribe_name": "Beasts",
+      "playstyle": 8,
+      "playstyle_name": "Tactician",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 8,
+        "style": 8,
+        "aura_skill_power": 9,
+        "subfaction_id": 3
+      },
+      "desc": "Ancestral Blessing (Beasts): At the start of your turn, cleanse 1 allied Beast and restore +3 DEF.",
+      "visual_family_id": 3,
+      "visual_family": "Raptors & Mythic Avians",
+      "visual_family_ar": "الطيور الجارحة والمخلوقات المجنّحة"
+    },
+    {
+      "id": 61,
+      "type": "leader",
+      "name": "Ashmane Varg",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 8,
+      "tribe_name": "Beasts",
+      "playstyle": 0,
+      "playstyle_name": "Alpha",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 8,
+        "style": 0,
+        "aura_heal_def": 10,
+        "subfaction_id": 4
+      },
+      "desc": "Ancestral Blessing (Beasts): Allied Beasts gain +2 ATK.",
+      "visual_family_id": 4,
+      "visual_family": "Megafauna, Hooved & Armored Brutes",
+      "visual_family_ar": "العمالقة البريّة وذوات الحوافر والقرود الوحشية"
+    },
+    {
+      "id": 62,
+      "type": "leader",
+      "name": "Fang-Lord Veprix",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 8,
+      "tribe_name": "Beasts",
+      "playstyle": 6,
+      "playstyle_name": "Hive",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 8,
+        "style": 6,
+        "spawn_id": 794,
+        "aura_banner_token": 11,
+        "subfaction_id": 1
+      },
+      "desc": "Ancestral Blessing (Beasts): Allied Beasts inflict +2 Bleed on combat hits.",
+      "visual_family_id": 1,
+      "visual_family": "Canines, Felines & Nocturnal Predators",
+      "visual_family_ar": "الضواري والذئاب والسنوريات والخفافيش"
+    },
+    {
+      "id": 63,
+      "type": "leader",
+      "name": "Pack Alpha Ragar",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 8,
+      "tribe_name": "Beasts",
+      "playstyle": 1,
+      "playstyle_name": "Sparta",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 8,
+        "style": 1,
+        "aura_tribe_summon_mana": 1,
+        "subfaction_id": 7
+      },
+      "desc": "Ancestral Blessing (Beasts): Allied Beasts gain +3 ATK while you control 3 or more allied Beasts.",
+      "visual_family_id": 7,
+      "visual_family": "Great Worms, Subterranean Burrowers & Bramble-Beasts",
+      "visual_family_ar": "الديدان العملاقة ومفترسات الأنفاق والأشواك"
+    },
+    {
+      "id": 64,
+      "type": "leader",
+      "name": "Denmother Kira",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 8,
+      "tribe_name": "Beasts",
+      "playstyle": 3,
+      "playstyle_name": "Viper",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 8,
+        "style": 3,
+        "aura_tribe_kill_mana": 2,
+        "subfaction_id": 2
+      },
+      "desc": "Ancestral Blessing (Beasts): Whenever an allied Beast survives damage, it gains +2 permanent ATK.",
+      "visual_family_id": 2,
+      "visual_family": "Reptiles, Serpents & Amphibians",
+      "visual_family_ar": "الزواحف والأفاعي والبرمائيات السامة"
+    },
+    {
+      "id": 65,
+      "type": "leader",
+      "name": "Mantis Queen Zerilla",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 9,
+      "tribe_name": "Insects",
+      "playstyle": 5,
+      "playstyle_name": "Mirage",
+      "role": -1,
+      "role_name": "None",
+      "tier": 0,
+      "mana": 1,
+      "atk": 0,
+      "def": 0,
+      "is_barrier": false,
+      "p_cnt": 0,
+      "a_cnt": 0,
+      "leader_ops": {
+        "tribe": 9,
+        "style": 5,
+        "aura_evasion": 10,
+        "subfaction_id": 2
+      },
+      "desc": "Ancestral Blessing (Insects): Allied Insects inflict +2 Poison on combat hits.",
+      "visual_family_id": 2,
+      "visual_family": "Arachnids, Web-Weavers & Solifugae",
+      "visual_family_ar": "العناكب والنسّاجون وعناكب الجمل"
+    },
+    {
+      "id": 66,
+      "type": "leader",
+      "name": "Venomtail Skorpion",
+      "element": -1,
+      "element_name": "Arcane",
+      "tribe": 9,
+      "tribe_name": "Insects",
       "playstyle": 2,
       "playstyle_name": "Pyro",
       "role": -1,
@@ -1519,167 +1900,15 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "leader_ops": {
-        "tribe": 8,
+        "tribe": 9,
         "style": 2,
-        "aura_atk": 8
+        "aura_cleave_pct": 60,
+        "subfaction_id": 3
       },
-      "desc": "Ancestral Blessing (Beasts): At the start of your turn, cleanse 1 allied Beast and restore +3 DEF."
-    },
-    {
-      "id": 61,
-      "type": "leader",
-      "name": "Ashmane Varg",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 8,
-      "tribe_name": "Beasts",
-      "playstyle": 3,
-      "playstyle_name": "Viper",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 1,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 8,
-        "style": 3,
-        "aura_bleed": 7
-      },
-      "desc": "Ancestral Blessing (Beasts): Allied Beasts gain +2 ATK."
-    },
-    {
-      "id": 62,
-      "type": "leader",
-      "name": "Fang-Lord Veprix",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 8,
-      "tribe_name": "Beasts",
-      "playstyle": 3,
-      "playstyle_name": "Viper",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 1,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 8,
-        "style": 3,
-        "aura_kill_heal": 16
-      },
-      "desc": "Ancestral Blessing (Beasts): Allied Beasts inflict +2 Bleed on combat hits."
-    },
-    {
-      "id": 63,
-      "type": "leader",
-      "name": "Pack Alpha Ragar",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 8,
-      "tribe_name": "Beasts",
-      "playstyle": 6,
-      "playstyle_name": "Hive",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 8,
-        "style": 6,
-        "aura_pack_atk": 4
-      },
-      "desc": "Ancestral Blessing (Beasts): Allied Beasts gain +3 ATK while you control 3 or more allied Beasts."
-    },
-    {
-      "id": 64,
-      "type": "leader",
-      "name": "Denmother Kira",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 8,
-      "tribe_name": "Beasts",
-      "playstyle": 6,
-      "playstyle_name": "Hive",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 2,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 8,
-        "style": 6,
-        "aura_tribe_2nd_draw_mana": 1
-      },
-      "desc": "Ancestral Blessing (Beasts): Whenever an allied Beast survives damage, it gains +2 permanent ATK."
-    },
-    {
-      "id": 65,
-      "type": "leader",
-      "name": "Mantis Queen Zerilla",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 9,
-      "tribe_name": "Insects",
-      "playstyle": 3,
-      "playstyle_name": "Viper",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 1,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 9,
-        "style": 3,
-        "aura_poison": 7
-      },
-      "desc": "Ancestral Blessing (Insects): Allied Insects inflict +2 Poison on combat hits."
-    },
-    {
-      "id": 66,
-      "type": "leader",
-      "name": "Venomtail Skorpion",
-      "element": -1,
-      "element_name": "Arcane",
-      "tribe": 9,
-      "tribe_name": "Insects",
-      "playstyle": 3,
-      "playstyle_name": "Viper",
-      "role": -1,
-      "role_name": "None",
-      "tier": 0,
-      "mana": 1,
-      "atk": 0,
-      "def": 0,
-      "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 0,
-      "leader_ops": {
-        "tribe": 9,
-        "style": 3,
-        "aura_flank_atk": 11
-      },
-      "desc": "Ancestral Blessing (Insects): Allied Insects in Flank lanes (0, 1, 4, 5) gain +3 ATK."
+      "desc": "Ancestral Blessing (Insects): Allied Insects in Flank lanes (0, 1, 4, 5) gain +3 ATK.",
+      "visual_family_id": 3,
+      "visual_family": "Armored Beetles & Prehistoric Trilobites",
+      "visual_family_ar": "الخنافس المدرّعة وثلاثيات الفصوص البدائية"
     },
     {
       "id": 67,
@@ -1689,12 +1918,12 @@
       "element_name": "Arcane",
       "tribe": 9,
       "tribe_name": "Insects",
-      "playstyle": 6,
-      "playstyle_name": "Hive",
+      "playstyle": 8,
+      "playstyle_name": "Tactician",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -1702,10 +1931,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 9,
-        "style": 6,
-        "aura_evasion": 26
+        "style": 8,
+        "aura_skill_power": 9,
+        "subfaction_id": 5
       },
-      "desc": "Ancestral Blessing (Insects): Allied Insects Active Skills gain +2 Power."
+      "desc": "Ancestral Blessing (Insects): Allied Insects Active Skills gain +2 Power.",
+      "visual_family_id": 5,
+      "visual_family": "Mantises, Locusts & Thorn-Bugs",
+      "visual_family_ar": "السرعوف القاتل والجراد وحشرات الأشواك"
     },
     {
       "id": 68,
@@ -1715,12 +1948,12 @@
       "element_name": "Arcane",
       "tribe": 9,
       "tribe_name": "Insects",
-      "playstyle": 6,
-      "playstyle_name": "Hive",
+      "playstyle": 9,
+      "playstyle_name": "Arcane",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -1728,11 +1961,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 9,
-        "style": 6,
-        "spawn_id": 473,
-        "aura_banner_token": 10
+        "style": 9,
+        "aura_tribe_cost_disc": 1,
+        "subfaction_id": 6
       },
-      "desc": "Ancestral Blessing (Insects): If your board is empty at the start of your turn, summon a 4/6 Insect Banner Token."
+      "desc": "Ancestral Blessing (Insects): If your board is empty at the start of your turn, summon a 4/6 Insect Banner Token.",
+      "visual_family_id": 6,
+      "visual_family": "Nightmare Moths & Giant Dragonflies",
+      "visual_family_ar": "العثّات الكابوسية واليعاسيب البدائية"
     },
     {
       "id": 69,
@@ -1742,12 +1978,12 @@
       "element_name": "Arcane",
       "tribe": 9,
       "tribe_name": "Insects",
-      "playstyle": 6,
-      "playstyle_name": "Hive",
+      "playstyle": 3,
+      "playstyle_name": "Viper",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -1755,10 +1991,14 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 9,
-        "style": 6,
-        "aura_tribe_cost_disc": 1
+        "style": 3,
+        "aura_tribe_kill_mana": 2,
+        "subfaction_id": 1
       },
-      "desc": "Ancestral Blessing (Insects): Allied Insects attacks splash 25% Cleave damage to adjacent enemies."
+      "desc": "Ancestral Blessing (Insects): Allied Insects attacks splash 25% Cleave damage to adjacent enemies.",
+      "visual_family_id": 1,
+      "visual_family": "Scorpions & Prehistoric Sea Scorpions",
+      "visual_family_ar": "العقارب والعقارب البحرية البدائية"
     },
     {
       "id": 70,
@@ -1768,12 +2008,12 @@
       "element_name": "Arcane",
       "tribe": 9,
       "tribe_name": "Insects",
-      "playstyle": 7,
-      "playstyle_name": "Reaper",
+      "playstyle": 6,
+      "playstyle_name": "Hive",
       "role": -1,
       "role_name": "None",
       "tier": 0,
-      "mana": 2,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
@@ -1781,10 +2021,15 @@
       "a_cnt": 0,
       "leader_ops": {
         "tribe": 9,
-        "style": 7,
-        "aura_tribe_death_draw": 1
+        "style": 6,
+        "spawn_id": 794,
+        "aura_banner_token": 11,
+        "subfaction_id": 7
       },
-      "desc": "Ancestral Blessing (Insects): Allied Insects gain +1 ATK per 2 Insects in your graveyard (max +4)."
+      "desc": "Ancestral Blessing (Insects): Allied Insects gain +1 ATK per 2 Insects in your graveyard (max +4).",
+      "visual_family_id": 7,
+      "visual_family": "Army Ants, Termites & Giant Centipedes",
+      "visual_family_ar": "النمل الحربي والترمايت والحريشات البدائية"
     },
     {
       "id": 71,
@@ -1907,92 +2152,33 @@
     },
     {
       "id": 73,
-      "type": "covenant",
-      "name": "Vow of Quiet Purity",
+      "type": "leader",
+      "name": "Commander of Organic Sea Beasts, Armored Sharks & Giant Mollusks #73",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 0,
-      "playstyle_name": "Alpha",
+      "tribe": 8,
+      "tribe_name": "Beasts",
+      "playstyle": 4,
+      "playstyle_name": "Bastion",
       "role": -1,
       "role_name": "None",
-      "tier": 1,
+      "tier": 0,
       "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "style": 0,
-        "tier": 1,
-        "self_hp_turn": 0,
-        "self_hp_cap": 0,
-        "self_hp_init_loss": 0,
-        "self_hp_on_attack": 0,
-        "self_atk_pen": 0,
-        "self_def_pen": 0,
-        "self_atk_pct_pen": 0,
-        "self_def_pct_pen": 0,
-        "ally_dmg_eot": 0,
-        "ban_self_spells": false,
-        "ban_face_attack": false,
-        "ban_face_spell": false,
-        "ban_normal_attack": false,
-        "ban_self_heal": false,
-        "ban_skill_gt1": false,
-        "monster_tax_high": 0,
-        "monster_tax_all": 0,
-        "spell_tax_all": 0,
-        "discard_hand_eot": false,
-        "discard_cheapest_2t": false,
-        "sac_every_2nd": false,
-        "skip_every_3rd": false,
-        "single_attacker_turn": false,
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "max_mana_self": 0,
-        "turn_limit_lose": 0,
-        "self_def_cap": 0,
-        "ban_self_dots": true,
-        "ban_self_extra_draw": false,
-        "self_hp_extra_spell_dmg": 0,
-        "self_mana_tax_if_lt2": 0,
-        "ban_self_revive": false,
-        "delay_leader_turn5": false,
-        "self_minor_restriction": true,
-        "rew_atk": 0,
-        "rew_def": 5,
-        "rew_hp_turn": 0,
-        "rew_burn": 0,
-        "rew_poison": 0,
-        "rew_bleed": 0,
-        "rew_reflect": 0,
-        "rew_reflect_pct": 0,
-        "rew_leech_pct": 0,
-        "rew_haste": false,
-        "rew_taunt": false,
-        "rew_cleanse": true,
-        "rew_extra_draw": 0,
-        "rew_token_turn": 0,
-        "rew_skill_disc": 0,
-        "rew_spell_disc": 0,
-        "rew_spell_power": 0,
-        "rew_skill_power": 0,
-        "rew_temp_mana": 0,
-        "rew_dmg_reduce": 0,
-        "rew_disrupt_eot": 0,
-        "rew_steal_copy": 0,
-        "rew_double_skill": false,
-        "rew_stat_pct": 0,
-        "rew_enemy_mana_loss": 0,
-        "rew_enemy_face": 0,
-        "rew_revive_disc": 0
-      }
+      "visual_family_id": 5,
+      "visual_family": "Organic Sea Beasts, Armored Sharks & Giant Mollusks",
+      "visual_family_ar": "وحوش البحار العضوية والقشريات والأسماك المدرّعة",
+      "leader_ops": {
+        "tribe": 8,
+        "style": 4,
+        "aura_dmg_reduce": 6,
+        "subfaction_id": 5
+      },
+      "desc": "Commander Aura (Beasts / Organic Sea Beasts, Armored Sharks & Giant Mollusks — Bastion): Empowers allied Beasts (75% Tribe aura + 25% Organic Sea Beasts, Armored Sharks & Giant Mollusks bonus)."
     },
     {
       "id": 74,
@@ -2297,92 +2483,33 @@
     },
     {
       "id": 80,
-      "type": "covenant",
-      "name": "Pact of the Immortal Sanctuary",
+      "type": "leader",
+      "name": "Commander of Dragons, Wyverns & Prehistoric Behemoths #80",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 0,
-      "playstyle_name": "Alpha",
+      "tribe": 8,
+      "tribe_name": "Beasts",
+      "playstyle": 9,
+      "playstyle_name": "Arcane",
       "role": -1,
       "role_name": "None",
-      "tier": 2,
-      "mana": 2,
+      "tier": 0,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "style": 0,
-        "tier": 2,
-        "self_hp_turn": 0,
-        "self_hp_cap": 0,
-        "self_hp_init_loss": 0,
-        "self_hp_on_attack": 0,
-        "self_atk_pen": 0,
-        "self_def_pen": 0,
-        "self_atk_pct_pen": 0,
-        "self_def_pct_pen": 0,
-        "ally_dmg_eot": 0,
-        "ban_self_spells": false,
-        "ban_face_attack": true,
-        "ban_face_spell": false,
-        "ban_normal_attack": false,
-        "ban_self_heal": false,
-        "ban_skill_gt1": false,
-        "monster_tax_high": 0,
-        "monster_tax_all": 0,
-        "spell_tax_all": 0,
-        "discard_hand_eot": false,
-        "discard_cheapest_2t": false,
-        "sac_every_2nd": false,
-        "skip_every_3rd": false,
-        "single_attacker_turn": false,
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 5,
-        "max_mana_self": 0,
-        "turn_limit_lose": 0,
-        "self_def_cap": 0,
-        "ban_self_dots": false,
-        "ban_self_extra_draw": false,
-        "self_hp_extra_spell_dmg": 0,
-        "self_mana_tax_if_lt2": 0,
-        "ban_self_revive": false,
-        "delay_leader_turn5": false,
-        "self_minor_restriction": true,
-        "rew_atk": 4,
-        "rew_def": 6,
-        "rew_hp_turn": 0,
-        "rew_burn": 0,
-        "rew_poison": 0,
-        "rew_bleed": 0,
-        "rew_reflect": 0,
-        "rew_reflect_pct": 0,
-        "rew_leech_pct": 0,
-        "rew_haste": false,
-        "rew_taunt": false,
-        "rew_cleanse": true,
-        "rew_extra_draw": 0,
-        "rew_token_turn": 0,
-        "rew_skill_disc": 0,
-        "rew_spell_disc": 0,
-        "rew_spell_power": 0,
-        "rew_skill_power": 0,
-        "rew_temp_mana": 0,
-        "rew_dmg_reduce": 0,
-        "rew_disrupt_eot": 0,
-        "rew_steal_copy": 0,
-        "rew_double_skill": false,
-        "rew_stat_pct": 0,
-        "rew_enemy_mana_loss": 0,
-        "rew_enemy_face": 0,
-        "rew_revive_disc": 0
-      }
+      "visual_family_id": 8,
+      "visual_family": "Dragons, Wyverns & Prehistoric Behemoths",
+      "visual_family_ar": "التنانين البدائية والديناصورات والبهيموث",
+      "leader_ops": {
+        "tribe": 8,
+        "style": 9,
+        "aura_tribe_cost_disc": 1,
+        "subfaction_id": 8
+      },
+      "desc": "Commander Aura (Beasts / Dragons, Wyverns & Prehistoric Behemoths — Tactician): Empowers allied Beasts (75% Tribe aura + 25% Dragons, Wyverns & Prehistoric Behemoths bonus)."
     },
     {
       "id": 81,
@@ -2598,64 +2725,63 @@
     },
     {
       "id": 86,
-      "type": "covenant",
-      "name": "Vow of Harsh Tribute",
+      "type": "leader",
+      "name": "Commander of Hornets, Wasps & Hive Queens #86",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 1,
-      "playstyle_name": "Sparta",
+      "tribe": 9,
+      "tribe_name": "Insects",
+      "playstyle": 3,
+      "playstyle_name": "Viper",
       "role": -1,
       "role_name": "None",
-      "tier": 1,
+      "tier": 0,
       "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "center_only_summon": true,
-        "opp_disable_taunt_evasion": true,
-        "style": 1,
-        "tier": 1
-      }
+      "visual_family_id": 4,
+      "visual_family": "Hornets, Wasps & Hive Queens",
+      "visual_family_ar": "الدبابير والزنابير وملكات الخلايا",
+      "leader_ops": {
+        "tribe": 9,
+        "style": 3,
+        "aura_tribe_kill_mana": 2,
+        "subfaction_id": 4
+      },
+      "desc": "Commander Aura (Insects / Hornets, Wasps & Hive Queens — Mirage): Empowers allied Insects (75% Tribe aura + 25% Hornets, Wasps & Hive Queens bonus)."
     },
     {
       "id": 87,
-      "type": "covenant",
-      "name": "Covenant of Iron Silence",
+      "type": "leader",
+      "name": "Commander of Broodmothers, Great Larvae & Cambrian Apex #87",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 1,
-      "playstyle_name": "Sparta",
+      "tribe": 9,
+      "tribe_name": "Insects",
+      "playstyle": 7,
+      "playstyle_name": "Reaper",
       "role": -1,
       "role_name": "None",
-      "tier": 2,
-      "mana": 2,
+      "tier": 0,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "both_execute_below_pct": 20,
-        "style": 1,
-        "tier": 2
-      }
+      "visual_family_id": 8,
+      "visual_family": "Broodmothers, Great Larvae & Cambrian Apex",
+      "visual_family_ar": "أمّهات الأعشاش واليرقات ومفترسات الكامبري",
+      "leader_ops": {
+        "tribe": 9,
+        "style": 7,
+        "aura_leech": 50,
+        "subfaction_id": 8
+      },
+      "desc": "Commander Aura (Insects / Broodmothers, Great Larvae & Cambrian Apex — Tactician): Empowers allied Insects (75% Tribe aura + 25% Broodmothers, Great Larvae & Cambrian Apex bonus)."
     },
     {
       "id": 88,
@@ -3134,181 +3260,63 @@
     },
     {
       "id": 94,
-      "type": "covenant",
-      "name": "Vow of Blazing Frenzy",
+      "type": "leader",
+      "name": "Commander of Masked Assassins, Elven Blade-Dancers & Shadow-Archers #94",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 2,
-      "playstyle_name": "Pyro",
+      "tribe": 4,
+      "tribe_name": "Warriors",
+      "playstyle": 5,
+      "playstyle_name": "Mirage",
       "role": -1,
       "role_name": "None",
-      "tier": 1,
+      "tier": 0,
       "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "style": 2,
-        "tier": 1,
-        "self_hp_turn": 15,
-        "self_hp_cap": 0,
-        "self_hp_init_loss": 0,
-        "self_hp_on_attack": 0,
-        "self_atk_pen": 0,
-        "self_def_pen": 0,
-        "self_atk_pct_pen": 0,
-        "self_def_pct_pen": 0,
-        "ally_dmg_eot": 6,
-        "ban_self_spells": false,
-        "ban_face_attack": false,
-        "ban_face_spell": false,
-        "ban_normal_attack": false,
-        "ban_self_heal": false,
-        "ban_skill_gt1": false,
-        "monster_tax_high": 0,
-        "monster_tax_all": 0,
-        "spell_tax_all": 0,
-        "discard_hand_eot": false,
-        "discard_cheapest_2t": false,
-        "sac_every_2nd": false,
-        "skip_every_3rd": false,
-        "single_attacker_turn": false,
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "max_mana_self": 0,
-        "turn_limit_lose": 0,
-        "self_def_cap": 0,
-        "ban_self_dots": false,
-        "ban_self_extra_draw": false,
-        "self_hp_extra_spell_dmg": 0,
-        "self_mana_tax_if_lt2": 0,
-        "ban_self_revive": false,
-        "delay_leader_turn5": false,
-        "self_minor_restriction": true,
-        "rew_atk": 3,
-        "rew_def": 0,
-        "rew_hp_turn": 0,
-        "rew_burn": 6,
-        "rew_poison": 0,
-        "rew_bleed": 0,
-        "rew_reflect": 0,
-        "rew_reflect_pct": 0,
-        "rew_leech_pct": 0,
-        "rew_haste": false,
-        "rew_taunt": false,
-        "rew_cleanse": false,
-        "rew_extra_draw": 0,
-        "rew_token_turn": 0,
-        "rew_skill_disc": 0,
-        "rew_spell_disc": 0,
-        "rew_spell_power": 0,
-        "rew_skill_power": 0,
-        "rew_temp_mana": 0,
-        "rew_dmg_reduce": 0,
-        "rew_disrupt_eot": 0,
-        "rew_steal_copy": 0,
-        "rew_double_skill": false,
-        "rew_stat_pct": 0,
-        "rew_enemy_mana_loss": 0,
-        "rew_enemy_face": 0,
-        "rew_revive_disc": 0
-      }
+      "visual_family_id": 6,
+      "visual_family": "Masked Assassins, Elven Blade-Dancers & Shadow-Archers",
+      "visual_family_ar": "القتلة المقنّعون ومبارزو ورماة الجان (Elves)",
+      "leader_ops": {
+        "tribe": 4,
+        "style": 5,
+        "aura_evasion": 10,
+        "subfaction_id": 6
+      },
+      "desc": "Commander Aura (Warriors / Masked Assassins, Elven Blade-Dancers & Shadow-Archers — Bastion): Empowers allied Warriors (75% Tribe aura + 25% Masked Assassins, Elven Blade-Dancers & Shadow-Archers bonus)."
     },
     {
       "id": 95,
-      "type": "covenant",
-      "name": "Pact of the Bleeding Sun",
+      "type": "leader",
+      "name": "Commander of Heavy Cavalry, Armored Lancers & War-Riders #95",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 2,
-      "playstyle_name": "Pyro",
+      "tribe": 4,
+      "tribe_name": "Warriors",
+      "playstyle": 1,
+      "playstyle_name": "Sparta",
       "role": -1,
       "role_name": "None",
-      "tier": 2,
-      "mana": 2,
+      "tier": 0,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "style": 2,
-        "tier": 2,
-        "self_hp_turn": 0,
-        "self_hp_cap": 0,
-        "self_hp_init_loss": 0,
-        "self_hp_on_attack": 0,
-        "self_atk_pen": 0,
-        "self_def_pen": 0,
-        "self_atk_pct_pen": 0,
-        "self_def_pct_pen": 0,
-        "ally_dmg_eot": 0,
-        "ban_self_spells": false,
-        "ban_face_attack": false,
-        "ban_face_spell": false,
-        "ban_normal_attack": false,
-        "ban_self_heal": false,
-        "ban_skill_gt1": false,
-        "monster_tax_high": 0,
-        "monster_tax_all": 0,
-        "spell_tax_all": 0,
-        "discard_hand_eot": false,
-        "discard_cheapest_2t": false,
-        "sac_every_2nd": false,
-        "skip_every_3rd": false,
-        "single_attacker_turn": false,
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "max_mana_self": 0,
-        "turn_limit_lose": 0,
-        "self_def_cap": 0,
-        "ban_self_dots": false,
-        "ban_self_extra_draw": false,
-        "self_hp_extra_spell_dmg": 25,
-        "self_mana_tax_if_lt2": 0,
-        "ban_self_revive": false,
-        "delay_leader_turn5": false,
-        "self_minor_restriction": true,
-        "rew_atk": 0,
-        "rew_def": 0,
-        "rew_hp_turn": 0,
-        "rew_burn": 6,
-        "rew_poison": 0,
-        "rew_bleed": 0,
-        "rew_reflect": 0,
-        "rew_reflect_pct": 0,
-        "rew_leech_pct": 0,
-        "rew_haste": false,
-        "rew_taunt": false,
-        "rew_cleanse": false,
-        "rew_extra_draw": 0,
-        "rew_token_turn": 0,
-        "rew_skill_disc": 0,
-        "rew_spell_disc": 0,
-        "rew_spell_power": 0,
-        "rew_skill_power": 0,
-        "rew_temp_mana": 0,
-        "rew_dmg_reduce": 0,
-        "rew_disrupt_eot": 0,
-        "rew_steal_copy": 0,
-        "rew_double_skill": false,
-        "rew_stat_pct": 0,
-        "rew_enemy_mana_loss": 0,
-        "rew_enemy_face": 0,
-        "rew_revive_disc": 0
-      }
+      "visual_family_id": 7,
+      "visual_family": "Heavy Cavalry, Armored Lancers & War-Riders",
+      "visual_family_ar": "فرسان الخيالة المدرّعون والرمّاحون",
+      "leader_ops": {
+        "tribe": 4,
+        "style": 1,
+        "aura_tribe_summon_mana": 1,
+        "subfaction_id": 7
+      },
+      "desc": "Commander Aura (Warriors / Heavy Cavalry, Armored Lancers & War-Riders — Hive): Empowers allied Warriors (75% Tribe aura + 25% Heavy Cavalry, Armored Lancers & War-Riders bonus)."
     },
     {
       "id": 96,
@@ -3761,92 +3769,33 @@
     },
     {
       "id": 103,
-      "type": "covenant",
-      "name": "Vow of the Piercing Martyr",
+      "type": "leader",
+      "name": "Commander of Multi-Armed Hecatoncheires & Deep-Earth Colossi #103",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 3,
-      "playstyle_name": "Viper",
+      "tribe": 6,
+      "tribe_name": "Giants",
+      "playstyle": 7,
+      "playstyle_name": "Reaper",
       "role": -1,
       "role_name": "None",
-      "tier": 2,
-      "mana": 2,
+      "tier": 0,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "style": 3,
-        "tier": 2,
-        "self_hp_turn": 0,
-        "self_hp_cap": 0,
-        "self_hp_init_loss": 0,
-        "self_hp_on_attack": 6,
-        "self_atk_pen": 0,
-        "self_def_pen": 0,
-        "self_atk_pct_pen": 0,
-        "self_def_pct_pen": 0,
-        "ally_dmg_eot": 0,
-        "ban_self_spells": false,
-        "ban_face_attack": false,
-        "ban_face_spell": false,
-        "ban_normal_attack": false,
-        "ban_self_heal": false,
-        "ban_skill_gt1": false,
-        "monster_tax_high": 0,
-        "monster_tax_all": 0,
-        "spell_tax_all": 0,
-        "discard_hand_eot": false,
-        "discard_cheapest_2t": false,
-        "sac_every_2nd": false,
-        "skip_every_3rd": false,
-        "single_attacker_turn": false,
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "max_mana_self": 0,
-        "turn_limit_lose": 0,
-        "self_def_cap": 0,
-        "ban_self_dots": false,
-        "ban_self_extra_draw": false,
-        "self_hp_extra_spell_dmg": 0,
-        "self_mana_tax_if_lt2": 0,
-        "ban_self_revive": false,
-        "delay_leader_turn5": false,
-        "self_minor_restriction": true,
-        "rew_atk": 0,
-        "rew_def": 0,
-        "rew_hp_turn": 0,
-        "rew_burn": 0,
-        "rew_poison": 0,
-        "rew_bleed": 5,
-        "rew_reflect": 0,
-        "rew_reflect_pct": 0,
-        "rew_leech_pct": 0,
-        "rew_haste": false,
-        "rew_taunt": false,
-        "rew_cleanse": false,
-        "rew_extra_draw": 0,
-        "rew_token_turn": 0,
-        "rew_skill_disc": 0,
-        "rew_spell_disc": 0,
-        "rew_spell_power": 0,
-        "rew_skill_power": 0,
-        "rew_temp_mana": 0,
-        "rew_dmg_reduce": 0,
-        "rew_disrupt_eot": 0,
-        "rew_steal_copy": 0,
-        "rew_double_skill": false,
-        "rew_stat_pct": 0,
-        "rew_enemy_mana_loss": 0,
-        "rew_enemy_face": 0,
-        "rew_revive_disc": 0
-      }
+      "visual_family_id": 6,
+      "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
+      "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية",
+      "leader_ops": {
+        "tribe": 6,
+        "style": 7,
+        "aura_leech": 50,
+        "subfaction_id": 6
+      },
+      "desc": "Commander Aura (Giants / Multi-Armed Hecatoncheires & Deep-Earth Colossi — Reaper): Empowers allied Giants (75% Tribe aura + 25% Multi-Armed Hecatoncheires & Deep-Earth Colossi bonus)."
     },
     {
       "id": 104,
@@ -4119,34 +4068,33 @@
     },
     {
       "id": 109,
-      "type": "covenant",
-      "name": "Vow of the Twin Vipers",
+      "type": "leader",
+      "name": "Commander of Primordial World-Titans #109",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 3,
-      "playstyle_name": "Viper",
+      "tribe": 6,
+      "tribe_name": "Giants",
+      "playstyle": 9,
+      "playstyle_name": "Arcane",
       "role": -1,
       "role_name": "None",
-      "tier": 1,
+      "tier": 0,
       "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "ban_self_heal": true,
-        "rew_corrode_max_def": 3,
-        "style": 3,
-        "tier": 1
-      }
+      "visual_family_id": 8,
+      "visual_family": "Primordial World-Titans",
+      "visual_family_ar": "التيتان أسياد العالم البدائيون",
+      "leader_ops": {
+        "tribe": 6,
+        "style": 9,
+        "aura_tribe_cost_disc": 1,
+        "subfaction_id": 8
+      },
+      "desc": "Commander Aura (Giants / Primordial World-Titans — Arcane): Empowers allied Giants (75% Tribe aura + 25% Primordial World-Titans bonus)."
     },
     {
       "id": 110,
@@ -4450,33 +4398,33 @@
     },
     {
       "id": 116,
-      "type": "covenant",
-      "name": "Vow of the Runic Anvil",
+      "type": "leader",
+      "name": "Commander of Alchemists, Dwarven Runesmiths & Gnome Gem-Mages #116",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 4,
-      "playstyle_name": "Bastion",
+      "tribe": 3,
+      "tribe_name": "Mages",
+      "playstyle": 3,
+      "playstyle_name": "Viper",
       "role": -1,
       "role_name": "None",
-      "tier": 1,
+      "tier": 0,
       "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "both_death_mana_cap": 1,
-        "style": 4,
-        "tier": 1
-      }
+      "visual_family_id": 5,
+      "visual_family": "Alchemists, Dwarven Runesmiths & Gnome Gem-Mages",
+      "visual_family_ar": "الخيميائيون وصاغة الرونز (أقزام وغنوم سحرة)",
+      "leader_ops": {
+        "tribe": 3,
+        "style": 3,
+        "aura_tribe_kill_mana": 2,
+        "subfaction_id": 5
+      },
+      "desc": "Commander Aura (Mages / Alchemists, Dwarven Runesmiths & Gnome Gem-Mages — Tactician): Empowers allied Mages (75% Tribe aura + 25% Alchemists, Dwarven Runesmiths & Gnome Gem-Mages bonus)."
     },
     {
       "id": 117,
@@ -4658,33 +4606,33 @@
     },
     {
       "id": 119,
-      "type": "covenant",
-      "name": "Vow of Unyielding Bastion",
+      "type": "leader",
+      "name": "Commander of Masked Oracles & Element Priests #119",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 4,
-      "playstyle_name": "Bastion",
+      "tribe": 3,
+      "tribe_name": "Mages",
+      "playstyle": 0,
+      "playstyle_name": "Alpha",
       "role": -1,
       "role_name": "None",
-      "tier": 2,
-      "mana": 2,
+      "tier": 0,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "both_mana_bank_cap": 2,
-        "style": 4,
-        "tier": 2
-      }
+      "visual_family_id": 6,
+      "visual_family": "Masked Oracles & Element Priests",
+      "visual_family_ar": "كهنة المعابد والعرّافون المقنّعون",
+      "leader_ops": {
+        "tribe": 3,
+        "style": 0,
+        "aura_heal_def": 10,
+        "subfaction_id": 6
+      },
+      "desc": "Commander Aura (Mages / Masked Oracles & Element Priests — Tactician): Empowers allied Mages (75% Tribe aura + 25% Masked Oracles & Element Priests bonus)."
     },
     {
       "id": 120,
@@ -4808,33 +4756,33 @@
     },
     {
       "id": 124,
-      "type": "covenant",
-      "name": "Pact of the Shifting Mirage",
+      "type": "leader",
+      "name": "Commander of Pit Fiends, Balrogs & Infernal Brutes #124",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 5,
-      "playstyle_name": "Mirage",
+      "tribe": 1,
+      "tribe_name": "Demons",
+      "playstyle": 2,
+      "playstyle_name": "Pyro",
       "role": -1,
       "role_name": "None",
-      "tier": 1,
+      "tier": 0,
       "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "both_pain_to_atk_pct": 20,
-        "style": 5,
-        "tier": 1
-      }
+      "visual_family_id": 5,
+      "visual_family": "Pit Fiends & Infernal Colossi",
+      "visual_family_ar": "جبابرة الجحيم وأسياد الحمم",
+      "leader_ops": {
+        "tribe": 1,
+        "style": 2,
+        "aura_cleave_pct": 60,
+        "subfaction_id": 5
+      },
+      "desc": "Commander Aura (Demons / Pit Fiends, Balrogs & Infernal Brutes — Viper): Empowers allied Demons (75% Tribe aura + 25% Pit Fiends, Balrogs & Infernal Brutes bonus)."
     },
     {
       "id": 125,
@@ -5016,33 +4964,33 @@
     },
     {
       "id": 127,
-      "type": "covenant",
-      "name": "Covenant of Identity Theft",
+      "type": "leader",
+      "name": "Commander of Archdemons & Infernal Overlords #127",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 5,
-      "playstyle_name": "Mirage",
+      "tribe": 1,
+      "tribe_name": "Demons",
+      "playstyle": 2,
+      "playstyle_name": "Pyro",
       "role": -1,
       "role_name": "None",
-      "tier": 2,
-      "mana": 2,
+      "tier": 0,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "swap_stats_on_summon": true,
-        "style": 5,
-        "tier": 2
-      }
+      "visual_family_id": 8,
+      "visual_family": "Archdemons & Infernal Overlords",
+      "visual_family_ar": "أسياد وأباطرة الجحيم",
+      "leader_ops": {
+        "tribe": 1,
+        "style": 2,
+        "aura_cleave_pct": 60,
+        "subfaction_id": 8
+      },
+      "desc": "Commander Aura (Demons / Archdemons & Infernal Overlords — Arcane): Empowers allied Demons (75% Tribe aura + 25% Archdemons & Infernal Overlords bonus)."
     },
     {
       "id": 128,
@@ -5644,122 +5592,63 @@
     },
     {
       "id": 138,
-      "type": "covenant",
-      "name": "Covenant of the Glass Swarm",
+      "type": "leader",
+      "name": "Commander of Abyssal Parasites & Flesh-Winged Fiends #138",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 6,
-      "playstyle_name": "Hive",
+      "tribe": 5,
+      "tribe_name": "Abyssals",
+      "playstyle": 3,
+      "playstyle_name": "Viper",
       "role": -1,
       "role_name": "None",
-      "tier": 1,
+      "tier": 0,
       "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "both_hp_turn": 16,
-        "style": 6,
-        "tier": 1
-      }
+      "visual_family_id": 7,
+      "visual_family": "Abyssal Parasites & Flesh-Winged Fiends",
+      "visual_family_ar": "الطفيليات المظلمة والأجنحة الغشائية",
+      "leader_ops": {
+        "tribe": 5,
+        "style": 3,
+        "aura_tribe_kill_mana": 2,
+        "subfaction_id": 7
+      },
+      "desc": "Commander Aura (Abyssals / Abyssal Parasites & Flesh-Winged Fiends — Reaper): Empowers allied Abyssals (75% Tribe aura + 25% Abyssal Parasites & Flesh-Winged Fiends bonus)."
     },
     {
       "id": 139,
-      "type": "covenant",
-      "name": "Vow of the Overflowing Hive",
+      "type": "leader",
+      "name": "Commander of Fractured Rift & Mirror Entities #139",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 6,
-      "playstyle_name": "Hive",
+      "tribe": 5,
+      "tribe_name": "Abyssals",
+      "playstyle": 5,
+      "playstyle_name": "Mirage",
       "role": -1,
       "role_name": "None",
-      "tier": 2,
-      "mana": 2,
+      "tier": 0,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "style": 6,
-        "tier": 2,
-        "self_hp_turn": 28,
-        "self_hp_cap": 0,
-        "self_hp_init_loss": 0,
-        "self_hp_on_attack": 0,
-        "self_atk_pen": 0,
-        "self_def_pen": 0,
-        "self_atk_pct_pen": 0,
-        "self_def_pct_pen": 0,
-        "ally_dmg_eot": 0,
-        "ban_self_spells": false,
-        "ban_face_attack": false,
-        "ban_face_spell": false,
-        "ban_normal_attack": false,
-        "ban_self_heal": false,
-        "ban_skill_gt1": false,
-        "monster_tax_high": 0,
-        "monster_tax_all": 0,
-        "spell_tax_all": 0,
-        "discard_hand_eot": false,
-        "discard_cheapest_2t": false,
-        "sac_every_2nd": false,
-        "skip_every_3rd": false,
-        "single_attacker_turn": false,
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "max_mana_self": 0,
-        "turn_limit_lose": 0,
-        "self_def_cap": 0,
-        "ban_self_dots": false,
-        "ban_self_extra_draw": false,
-        "self_hp_extra_spell_dmg": 0,
-        "self_mana_tax_if_lt2": 0,
-        "ban_self_revive": false,
-        "delay_leader_turn5": false,
-        "self_minor_restriction": true,
-        "rew_atk": 3,
-        "rew_def": 3,
-        "rew_hp_turn": 0,
-        "rew_burn": 0,
-        "rew_poison": 0,
-        "rew_bleed": 0,
-        "rew_reflect": 0,
-        "rew_reflect_pct": 0,
-        "rew_leech_pct": 0,
-        "rew_haste": false,
-        "rew_taunt": false,
-        "rew_cleanse": false,
-        "rew_extra_draw": 0,
-        "rew_token_turn": 0,
-        "rew_skill_disc": 0,
-        "rew_spell_disc": 0,
-        "rew_spell_power": 0,
-        "rew_skill_power": 0,
-        "rew_temp_mana": 0,
-        "rew_dmg_reduce": 0,
-        "rew_disrupt_eot": 0,
-        "rew_steal_copy": 0,
-        "rew_double_skill": false,
-        "rew_stat_pct": 0,
-        "rew_enemy_mana_loss": 0,
-        "rew_enemy_face": 0,
-        "rew_revive_disc": 0
-      }
+      "visual_family_id": 8,
+      "visual_family": "Fractured Rift & Mirror Entities",
+      "visual_family_ar": "كيانات الهندسة المستحيلة والمرايا المكسورة",
+      "leader_ops": {
+        "tribe": 5,
+        "style": 5,
+        "aura_evasion": 10,
+        "subfaction_id": 8
+      },
+      "desc": "Commander Aura (Abyssals / Fractured Rift & Mirror Entities — Arcane): Empowers allied Abyssals (75% Tribe aura + 25% Fractured Rift & Mirror Entities bonus)."
     },
     {
       "id": 140,
@@ -5913,92 +5802,34 @@
     },
     {
       "id": 143,
-      "type": "covenant",
-      "name": "Vow of the Gore Fiend",
+      "type": "leader",
+      "name": "Commander of Skeletons & Bone Horrors #143",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 7,
-      "playstyle_name": "Reaper",
+      "tribe": 2,
+      "tribe_name": "Undead",
+      "playstyle": 6,
+      "playstyle_name": "Hive",
       "role": -1,
       "role_name": "None",
-      "tier": 1,
+      "tier": 0,
       "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "style": 7,
-        "tier": 1,
-        "self_hp_turn": 0,
-        "self_hp_cap": 0,
-        "self_hp_init_loss": 0,
-        "self_hp_on_attack": 0,
-        "self_atk_pen": 0,
-        "self_def_pen": 0,
-        "self_atk_pct_pen": 0,
-        "self_def_pct_pen": 0,
-        "ally_dmg_eot": 0,
-        "ban_self_spells": false,
-        "ban_face_attack": false,
-        "ban_face_spell": false,
-        "ban_normal_attack": false,
-        "ban_self_heal": false,
-        "ban_skill_gt1": false,
-        "monster_tax_high": 0,
-        "monster_tax_all": 0,
-        "spell_tax_all": 0,
-        "discard_hand_eot": false,
-        "discard_cheapest_2t": false,
-        "sac_every_2nd": true,
-        "skip_every_3rd": false,
-        "single_attacker_turn": false,
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "max_mana_self": 0,
-        "turn_limit_lose": 0,
-        "self_def_cap": 0,
-        "ban_self_dots": false,
-        "ban_self_extra_draw": false,
-        "self_hp_extra_spell_dmg": 0,
-        "self_mana_tax_if_lt2": 0,
-        "ban_self_revive": false,
-        "delay_leader_turn5": false,
-        "self_minor_restriction": true,
-        "rew_atk": 0,
-        "rew_def": 0,
-        "rew_hp_turn": 0,
-        "rew_burn": 0,
-        "rew_poison": 0,
-        "rew_bleed": 0,
-        "rew_reflect": 0,
-        "rew_reflect_pct": 0,
-        "rew_leech_pct": 0,
-        "rew_haste": false,
-        "rew_taunt": false,
-        "rew_cleanse": false,
-        "rew_extra_draw": 1,
-        "rew_token_turn": 0,
-        "rew_skill_disc": 0,
-        "rew_spell_disc": 0,
-        "rew_spell_power": 0,
-        "rew_skill_power": 0,
-        "rew_temp_mana": 0,
-        "rew_dmg_reduce": 0,
-        "rew_disrupt_eot": 0,
-        "rew_steal_copy": 0,
-        "rew_double_skill": false,
-        "rew_stat_pct": 0,
-        "rew_enemy_mana_loss": 0,
-        "rew_enemy_face": 0,
-        "rew_revive_disc": 0
-      }
+      "visual_family_id": 4,
+      "visual_family": "Skeletons & Bone Horrors",
+      "visual_family_ar": "الهياكل العظمية وتنانين العظم",
+      "leader_ops": {
+        "tribe": 2,
+        "style": 6,
+        "spawn_id": 794,
+        "aura_banner_token": 11,
+        "subfaction_id": 4
+      },
+      "desc": "Commander Aura (Undead / Skeletons & Bone Horrors — Bastion): Empowers allied Undead (75% Tribe aura + 25% Skeletons & Bone Horrors bonus)."
     },
     {
       "id": 144,
@@ -6186,92 +6017,33 @@
     },
     {
       "id": 148,
-      "type": "covenant",
-      "name": "Covenant of the Devouring Chains",
+      "type": "leader",
+      "name": "Commander of Shadowfiends & Nightmare Phantoms #148",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 7,
-      "playstyle_name": "Reaper",
+      "tribe": 2,
+      "tribe_name": "Undead",
+      "playstyle": 5,
+      "playstyle_name": "Mirage",
       "role": -1,
       "role_name": "None",
-      "tier": 2,
-      "mana": 2,
+      "tier": 0,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "style": 7,
-        "tier": 2,
-        "self_hp_turn": 0,
-        "self_hp_cap": 0,
-        "self_hp_init_loss": 0,
-        "self_hp_on_attack": 0,
-        "self_atk_pen": 0,
-        "self_def_pen": 0,
-        "self_atk_pct_pen": 0,
-        "self_def_pct_pen": 0,
-        "ally_dmg_eot": 0,
-        "ban_self_spells": false,
-        "ban_face_attack": false,
-        "ban_face_spell": false,
-        "ban_normal_attack": false,
-        "ban_self_heal": false,
-        "ban_skill_gt1": false,
-        "monster_tax_high": 0,
-        "monster_tax_all": 0,
-        "spell_tax_all": 0,
-        "discard_hand_eot": false,
-        "discard_cheapest_2t": false,
-        "sac_every_2nd": false,
-        "skip_every_3rd": false,
-        "single_attacker_turn": false,
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 2,
-        "max_hand_self": 7,
-        "max_mana_self": 0,
-        "turn_limit_lose": 0,
-        "self_def_cap": 0,
-        "ban_self_dots": false,
-        "ban_self_extra_draw": false,
-        "self_hp_extra_spell_dmg": 0,
-        "self_mana_tax_if_lt2": 0,
-        "ban_self_revive": false,
-        "delay_leader_turn5": false,
-        "self_minor_restriction": true,
-        "rew_atk": 3,
-        "rew_def": 3,
-        "rew_hp_turn": 0,
-        "rew_burn": 0,
-        "rew_poison": 0,
-        "rew_bleed": 0,
-        "rew_reflect": 0,
-        "rew_reflect_pct": 0,
-        "rew_leech_pct": 0,
-        "rew_haste": false,
-        "rew_taunt": false,
-        "rew_cleanse": false,
-        "rew_extra_draw": 0,
-        "rew_token_turn": 0,
-        "rew_skill_disc": 0,
-        "rew_spell_disc": 0,
-        "rew_spell_power": 0,
-        "rew_skill_power": 0,
-        "rew_temp_mana": 0,
-        "rew_dmg_reduce": 0,
-        "rew_disrupt_eot": 0,
-        "rew_steal_copy": 0,
-        "rew_double_skill": false,
-        "rew_stat_pct": 0,
-        "rew_enemy_mana_loss": 0,
-        "rew_enemy_face": 0,
-        "rew_revive_disc": 0
-      }
+      "visual_family_id": 8,
+      "visual_family": "Shadowfiends & Nightmare Phantoms",
+      "visual_family_ar": "مفترسو الظل وأشباح الكوابيس",
+      "leader_ops": {
+        "tribe": 2,
+        "style": 5,
+        "aura_evasion": 10,
+        "subfaction_id": 8
+      },
+      "desc": "Commander Aura (Undead / Shadowfiends & Nightmare Phantoms — Arcane): Empowers allied Undead (75% Tribe aura + 25% Shadowfiends & Nightmare Phantoms bonus)."
     },
     {
       "id": 149,
@@ -6543,34 +6315,33 @@
     },
     {
       "id": 154,
-      "type": "covenant",
-      "name": "Pact of the Single Strike",
+      "type": "leader",
+      "name": "Commander of Arachne, Scorpion-Taurs & Insectoid Hybrids #154",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 8,
-      "playstyle_name": "Tactician",
+      "tribe": 7,
+      "tribe_name": "Hybrids",
+      "playstyle": 5,
+      "playstyle_name": "Mirage",
       "role": -1,
       "role_name": "None",
-      "tier": 2,
-      "mana": 2,
+      "tier": 0,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "both_no_counter": true,
-        "both_no_reflect": true,
-        "style": 8,
-        "tier": 2
-      }
+      "visual_family_id": 7,
+      "visual_family": "Arachne, Scorpion-Taurs & Insectoid Hybrids",
+      "visual_family_ar": "هجائن العناكب والعقارب والحشرات",
+      "leader_ops": {
+        "tribe": 7,
+        "style": 5,
+        "aura_evasion": 10,
+        "subfaction_id": 7
+      },
+      "desc": "Commander Aura (Hybrids / Arachne, Scorpion-Taurs & Insectoid Hybrids — Hive): Empowers allied Hybrids (75% Tribe aura + 25% Arachne, Scorpion-Taurs & Insectoid Hybrids bonus)."
     },
     {
       "id": 155,
@@ -6782,35 +6553,33 @@
     },
     {
       "id": 158,
-      "type": "covenant",
-      "name": "Covenant of Total War",
+      "type": "leader",
+      "name": "Commander of Apex Tri-Hybrids & Arcane Chimeras #158",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
+      "tribe": 7,
+      "tribe_name": "Hybrids",
       "playstyle": 8,
       "playstyle_name": "Tactician",
       "role": -1,
       "role_name": "None",
-      "tier": 1,
+      "tier": 0,
       "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "spell_tax_all": 1,
-        "opp_heavy_cost_ge": 5,
-        "opp_heavy_def_pct_cut": 20,
+      "visual_family_id": 8,
+      "visual_family": "Apex Tri-Hybrids & Arcane Chimeras",
+      "visual_family_ar": "الهجائن العليا والوحوش ثلاثية الدمج",
+      "leader_ops": {
+        "tribe": 7,
         "style": 8,
-        "tier": 1
-      }
+        "aura_skill_power": 9,
+        "subfaction_id": 8
+      },
+      "desc": "Commander Aura (Hybrids / Apex Tri-Hybrids & Arcane Chimeras — Tactician): Empowers allied Hybrids (75% Tribe aura + 25% Apex Tri-Hybrids & Arcane Chimeras bonus)."
     },
     {
       "id": 159,
@@ -7175,33 +6944,33 @@
     },
     {
       "id": 165,
-      "type": "covenant",
-      "name": "Covenant of the Arcane Hermit",
+      "type": "leader",
+      "name": "Commander of Radiant Empresses & Adult Astral Queens #165",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 9,
-      "playstyle_name": "Arcane",
+      "tribe": 0,
+      "tribe_name": "Celestials",
+      "playstyle": 0,
+      "playstyle_name": "Alpha",
       "role": -1,
       "role_name": "None",
-      "tier": 1,
+      "tier": 0,
       "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 5,
-        "opp_summon_weaken": 3,
-        "style": 9,
-        "tier": 1
-      }
+      "visual_family_id": 5,
+      "visual_family": "Radiant Empresses & Adult Astral Queens",
+      "visual_family_ar": "ملكات وأميرات السماء البالغات",
+      "leader_ops": {
+        "tribe": 0,
+        "style": 0,
+        "aura_heal_def": 10,
+        "subfaction_id": 5
+      },
+      "desc": "Commander Aura (Celestials / Radiant Empresses & Adult Astral Queens — Hive): Empowers allied Celestials (75% Tribe aura + 25% Radiant Empresses & Adult Astral Queens bonus)."
     },
     {
       "id": 166,
@@ -7357,34 +7126,33 @@
     },
     {
       "id": 169,
-      "type": "covenant",
-      "name": "Vow of Pure Mana Flood",
+      "type": "leader",
+      "name": "Commander of Fallen Celestials & Eclipse Harbingers #169",
       "element": -1,
       "element_name": "Arcane",
-      "tribe": -1,
-      "tribe_name": "",
-      "playstyle": 9,
-      "playstyle_name": "Arcane",
+      "tribe": 0,
+      "tribe_name": "Celestials",
+      "playstyle": 7,
+      "playstyle_name": "Reaper",
       "role": -1,
       "role_name": "None",
-      "tier": 2,
-      "mana": 2,
+      "tier": 0,
+      "mana": 1,
       "atk": 0,
       "def": 0,
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 0,
-      "covenant_ops": {
-        "max_plays_turn": 99,
-        "max_summons_turn": 99,
-        "ban_hand_monster_ge": 99,
-        "max_board_self": 6,
-        "max_hand_self": 7,
-        "both_idle_dmg": 20,
-        "both_active3_heal": 15,
-        "style": 9,
-        "tier": 2
-      }
+      "visual_family_id": 6,
+      "visual_family": "Fallen Celestials & Eclipse Harbingers",
+      "visual_family_ar": "الملائكة الساقطون وحراس الكسوف",
+      "leader_ops": {
+        "tribe": 0,
+        "style": 7,
+        "aura_leech": 50,
+        "subfaction_id": 6
+      },
+      "desc": "Commander Aura (Celestials / Fallen Celestials & Eclipse Harbingers — Tactician): Empowers allied Celestials (75% Tribe aura + 25% Fallen Celestials & Eclipse Harbingers bonus)."
     },
     {
       "id": 170,
@@ -15598,8 +15366,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Celestial Beasts & Radiant Lung Dragons",
-      "visual_family_ar": "التنانين والمخلوقات السماوية"
+      "visual_family": "Astral Dragons & Celestial Steeds",
+      "visual_family_ar": "التنانين النجمية والمخلوقات السماوية"
     },
     {
       "id": 472,
@@ -15856,8 +15624,8 @@
       ],
       "actives": [],
       "visual_family_id": 4,
-      "visual_family": "Berserkers, Runic Vikings & Dwarven Ironbreakers",
-      "visual_family_ar": "البرابرة والفايكنج والأقزام الرونيون"
+      "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
+      "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون"
     },
     {
       "id": 479,
@@ -16193,8 +15961,8 @@
       ],
       "actives": [],
       "visual_family_id": 5,
-      "visual_family": "Jotunn & Elemental Storm-Giants",
-      "visual_family_ar": "عمالقة الأساطير الشمالية (اليوتن)"
+      "visual_family": "Ancient Armored Colossi & Storm-Giants",
+      "visual_family_ar": "جبابرة العواصف والدروع القديمة"
     },
     {
       "id": 487,
@@ -16550,8 +16318,8 @@
       ],
       "actives": [],
       "visual_family_id": 5,
-      "visual_family": "Hoplites, Phalanx & Gladiators",
-      "visual_family_ar": "الهوبليت والغلادياتور وحاملو الرماح"
+      "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
+      "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون"
     },
     {
       "id": 496,
@@ -17248,7 +17016,7 @@
         }
       ],
       "visual_family_id": 6,
-      "visual_family": "Multi-Armed Hecatoncheires & Deep-Earth Colossi",
+      "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
       "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية"
     },
     {
@@ -17279,7 +17047,7 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Shrouded Revenants & Draugr",
+      "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
       "visual_family_ar": "الرفات المكفّنة والموتى القدامى"
     },
     {
@@ -17704,8 +17472,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Berserkers, Runic Vikings & Dwarven Ironbreakers",
-      "visual_family_ar": "البرابرة والفايكنج والأقزام الرونيون"
+      "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
+      "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون"
     },
     {
       "id": 525,
@@ -18033,8 +17801,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Mind-Flayers & Psychic Horrors",
-      "visual_family_ar": "آكلو العقول وكهنة الهمس السحيق"
+      "visual_family": "Void Whisperers & Psychic Wraiths",
+      "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول"
     },
     {
       "id": 534,
@@ -18262,7 +18030,7 @@
         }
       ],
       "visual_family_id": 7,
-      "visual_family": "Vampires, Strigoi & Crypt Ghouls",
+      "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
     },
     {
@@ -18393,7 +18161,7 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Haunted Armor & Dullahan Knights",
+      "visual_family": "Haunted Armor & Headless Knights",
       "visual_family_ar": "الدروع المسكونة والفرسان بلا رؤوس"
     },
     {
@@ -18633,8 +18401,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Celestial Beasts & Radiant Lung Dragons",
-      "visual_family_ar": "التنانين والمخلوقات السماوية"
+      "visual_family": "Astral Dragons & Celestial Steeds",
+      "visual_family_ar": "التنانين النجمية والمخلوقات السماوية"
     },
     {
       "id": 546,
@@ -18773,8 +18541,8 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Samurai, Ronin & Blade Masters",
-      "visual_family_ar": "الساموراي والرونين وأسياد النصل"
+      "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
+      "visual_family_ar": "أسياد النصل والمبارزون المقنّعون"
     },
     {
       "id": 550,
@@ -19131,8 +18899,8 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Many-Eyed Orbs & Floating Watchers",
-      "visual_family_ar": "كائنات العيون الكثيرة والأجرام الطافية"
+      "visual_family": "Ocular Relics & Astral Gaze-Spheres",
+      "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية"
     },
     {
       "id": 558,
@@ -19415,8 +19183,8 @@
       ],
       "description": "Turn Aura: Heal Commander +8 HP & allies +4 DEF. Last Breath: Draw 1 & Heal +13 HP. Active (2M): Corpse Explosion (9). Active (4M): Return a monster from Graveyard to hand.",
       "visual_family_id": 8,
-      "visual_family": "Valkyries, Adult War-Queens & Apex Warlords",
-      "visual_family_ar": "أميرات الحرب والفالكيري وقادة الجيوش"
+      "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
+      "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش"
     },
     {
       "id": 565,
@@ -19562,8 +19330,8 @@
       ],
       "actives": [],
       "visual_family_id": 5,
-      "visual_family": "Pit Fiends, Balrogs & Infernal Brutes",
-      "visual_family_ar": "جبابرة الجحيم والبالروغ"
+      "visual_family": "Pit Fiends & Infernal Colossi",
+      "visual_family_ar": "جبابرة الجحيم وأسياد الحمم"
     },
     {
       "id": 569,
@@ -20129,8 +19897,8 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Many-Eyed Orbs & Floating Watchers",
-      "visual_family_ar": "كائنات العيون الكثيرة والأجرام الطافية"
+      "visual_family": "Ocular Relics & Astral Gaze-Spheres",
+      "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية"
     },
     {
       "id": 583,
@@ -20347,8 +20115,8 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Samurai, Ronin & Blade Masters",
-      "visual_family_ar": "الساموراي والرونين وأسياد النصل"
+      "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
+      "visual_family_ar": "أسياد النصل والمبارزون المقنّعون"
     },
     {
       "id": 589,
@@ -20398,7 +20166,7 @@
         }
       ],
       "visual_family_id": 7,
-      "visual_family": "Vampires, Strigoi & Crypt Ghouls",
+      "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
     },
     {
@@ -20853,7 +20621,7 @@
       ],
       "actives": [],
       "visual_family_id": 5,
-      "visual_family": "Shrouded Revenants & Draugr",
+      "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
       "visual_family_ar": "الرفات المكفّنة والموتى القدامى"
     },
     {
@@ -20966,8 +20734,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Hoplites, Phalanx & Gladiators",
-      "visual_family_ar": "الهوبليت والغلادياتور وحاملو الرماح"
+      "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
+      "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون"
     },
     {
       "id": 605,
@@ -21079,8 +20847,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Mind-Flayers & Psychic Horrors",
-      "visual_family_ar": "آكلو العقول وكهنة الهمس السحيق"
+      "visual_family": "Void Whisperers & Psychic Wraiths",
+      "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول"
     },
     {
       "id": 608,
@@ -21115,8 +20883,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Berserkers, Runic Vikings & Dwarven Ironbreakers",
-      "visual_family_ar": "البرابرة والفايكنج والأقزام الرونيون"
+      "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
+      "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون"
     },
     {
       "id": 609,
@@ -21259,8 +21027,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Jotunn & Elemental Storm-Giants",
-      "visual_family_ar": "عمالقة الأساطير الشمالية (اليوتن)"
+      "visual_family": "Ancient Armored Colossi & Storm-Giants",
+      "visual_family_ar": "جبابرة العواصف والدروع القديمة"
     },
     {
       "id": 613,
@@ -22147,7 +21915,7 @@
         }
       ],
       "visual_family_id": 6,
-      "visual_family": "Multi-Armed Hecatoncheires & Deep-Earth Colossi",
+      "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
       "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية"
     },
     {
@@ -22556,8 +22324,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Pit Fiends, Balrogs & Infernal Brutes",
-      "visual_family_ar": "جبابرة الجحيم والبالروغ"
+      "visual_family": "Pit Fiends & Infernal Colossi",
+      "visual_family_ar": "جبابرة الجحيم وأسياد الحمم"
     },
     {
       "id": 644,
@@ -22601,8 +22369,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Celestial Beasts & Radiant Lung Dragons",
-      "visual_family_ar": "التنانين والمخلوقات السماوية"
+      "visual_family": "Astral Dragons & Celestial Steeds",
+      "visual_family_ar": "التنانين النجمية والمخلوقات السماوية"
     },
     {
       "id": 645,
@@ -23024,8 +22792,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Mind-Flayers & Psychic Horrors",
-      "visual_family_ar": "آكلو العقول وكهنة الهمس السحيق"
+      "visual_family": "Void Whisperers & Psychic Wraiths",
+      "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول"
     },
     {
       "id": 654,
@@ -23307,7 +23075,7 @@
       ],
       "description": null,
       "visual_family_id": 3,
-      "visual_family": "Haunted Armor & Dullahan Knights",
+      "visual_family": "Haunted Armor & Headless Knights",
       "visual_family_ar": "الدروع المسكونة والفرسان بلا رؤوس"
     },
     {
@@ -23556,8 +23324,8 @@
       ],
       "actives": [],
       "visual_family_id": 8,
-      "visual_family": "Valkyries, Adult War-Queens & Apex Warlords",
-      "visual_family_ar": "أميرات الحرب والفالكيري وقادة الجيوش"
+      "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
+      "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش"
     },
     {
       "id": 667,
@@ -23886,7 +23654,7 @@
       ],
       "actives": [],
       "visual_family_id": 5,
-      "visual_family": "Shrouded Revenants & Draugr",
+      "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
       "visual_family_ar": "الرفات المكفّنة والموتى القدامى"
     },
     {
@@ -24358,8 +24126,8 @@
       ],
       "actives": [],
       "visual_family_id": 3,
-      "visual_family": "Many-Eyed Orbs & Floating Watchers",
-      "visual_family_ar": "كائنات العيون الكثيرة والأجرام الطافية"
+      "visual_family": "Ocular Relics & Astral Gaze-Spheres",
+      "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية"
     },
     {
       "id": 688,
@@ -24483,8 +24251,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Berserkers, Runic Vikings & Dwarven Ironbreakers",
-      "visual_family_ar": "البرابرة والفايكنج والأقزام الرونيون"
+      "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
+      "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون"
     },
     {
       "id": 691,
@@ -24555,8 +24323,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Pit Fiends, Balrogs & Infernal Brutes",
-      "visual_family_ar": "جبابرة الجحيم والبالروغ"
+      "visual_family": "Pit Fiends & Infernal Colossi",
+      "visual_family_ar": "جبابرة الجحيم وأسياد الحمم"
     },
     {
       "id": 693,
@@ -24618,8 +24386,8 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Samurai, Ronin & Blade Masters",
-      "visual_family_ar": "الساموراي والرونين وأسياد النصل"
+      "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
+      "visual_family_ar": "أسياد النصل والمبارزون المقنّعون"
     },
     {
       "id": 695,
@@ -24890,7 +24658,7 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Shrouded Revenants & Draugr",
+      "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
       "visual_family_ar": "الرفات المكفّنة والموتى القدامى"
     },
     {
@@ -25057,8 +24825,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Jotunn & Elemental Storm-Giants",
-      "visual_family_ar": "عمالقة الأساطير الشمالية (اليوتن)"
+      "visual_family": "Ancient Armored Colossi & Storm-Giants",
+      "visual_family_ar": "جبابرة العواصف والدروع القديمة"
     },
     {
       "id": 706,
@@ -25383,7 +25151,7 @@
         }
       ],
       "visual_family_id": 6,
-      "visual_family": "Multi-Armed Hecatoncheires & Deep-Earth Colossi",
+      "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
       "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية"
     },
     {
@@ -25982,8 +25750,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Hoplites, Phalanx & Gladiators",
-      "visual_family_ar": "الهوبليت والغلادياتور وحاملو الرماح"
+      "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
+      "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون"
     },
     {
       "id": 730,
@@ -26188,8 +25956,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Mind-Flayers & Psychic Horrors",
-      "visual_family_ar": "آكلو العقول وكهنة الهمس السحيق"
+      "visual_family": "Void Whisperers & Psychic Wraiths",
+      "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول"
     },
     {
       "id": 735,
@@ -26326,7 +26094,7 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Haunted Armor & Dullahan Knights",
+      "visual_family": "Haunted Armor & Headless Knights",
       "visual_family_ar": "الدروع المسكونة والفرسان بلا رؤوس"
     },
     {
@@ -26621,7 +26389,7 @@
       ],
       "actives": [],
       "visual_family_id": 7,
-      "visual_family": "Vampires, Strigoi & Crypt Ghouls",
+      "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
     },
     {
@@ -26725,8 +26493,8 @@
       ],
       "actives": [],
       "visual_family_id": 4,
-      "visual_family": "Celestial Beasts & Radiant Lung Dragons",
-      "visual_family_ar": "التنانين والمخلوقات السماوية"
+      "visual_family": "Astral Dragons & Celestial Steeds",
+      "visual_family_ar": "التنانين النجمية والمخلوقات السماوية"
     },
     {
       "id": 747,
@@ -27754,8 +27522,8 @@
         }
       ],
       "visual_family_id": 8,
-      "visual_family": "Valkyries, Adult War-Queens & Apex Warlords",
-      "visual_family_ar": "أميرات الحرب والفالكيري وقادة الجيوش"
+      "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
+      "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش"
     },
     {
       "id": 770,
@@ -27924,7 +27692,7 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Shrouded Revenants & Draugr",
+      "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
       "visual_family_ar": "الرفات المكفّنة والموتى القدامى"
     },
     {
@@ -28610,8 +28378,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Jotunn & Elemental Storm-Giants",
-      "visual_family_ar": "عمالقة الأساطير الشمالية (اليوتن)"
+      "visual_family": "Ancient Armored Colossi & Storm-Giants",
+      "visual_family_ar": "جبابرة العواصف والدروع القديمة"
     },
     {
       "id": 792,
@@ -28749,8 +28517,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Celestial Beasts & Radiant Lung Dragons",
-      "visual_family_ar": "التنانين والمخلوقات السماوية"
+      "visual_family": "Astral Dragons & Celestial Steeds",
+      "visual_family_ar": "التنانين النجمية والمخلوقات السماوية"
     },
     {
       "id": 796,
@@ -28786,7 +28554,7 @@
       ],
       "actives": [],
       "visual_family_id": 6,
-      "visual_family": "Multi-Armed Hecatoncheires & Deep-Earth Colossi",
+      "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
       "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية"
     },
     {
@@ -29300,8 +29068,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Mind-Flayers & Psychic Horrors",
-      "visual_family_ar": "آكلو العقول وكهنة الهمس السحيق"
+      "visual_family": "Void Whisperers & Psychic Wraiths",
+      "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول"
     },
     {
       "id": 810,
@@ -29534,7 +29302,7 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Haunted Armor & Dullahan Knights",
+      "visual_family": "Haunted Armor & Headless Knights",
       "visual_family_ar": "الدروع المسكونة والفرسان بلا رؤوس"
     },
     {
@@ -30097,7 +29865,7 @@
         }
       ],
       "visual_family_id": 7,
-      "visual_family": "Vampires, Strigoi & Crypt Ghouls",
+      "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
     },
     {
@@ -30218,8 +29986,8 @@
       ],
       "actives": [],
       "visual_family_id": 4,
-      "visual_family": "Berserkers, Runic Vikings & Dwarven Ironbreakers",
-      "visual_family_ar": "البرابرة والفايكنج والأقزام الرونيون"
+      "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
+      "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون"
     },
     {
       "id": 833,
@@ -30493,8 +30261,8 @@
       ],
       "actives": [],
       "visual_family_id": 5,
-      "visual_family": "Hoplites, Phalanx & Gladiators",
-      "visual_family_ar": "الهوبليت والغلادياتور وحاملو الرماح"
+      "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
+      "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون"
     },
     {
       "id": 840,
@@ -30993,8 +30761,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Pit Fiends, Balrogs & Infernal Brutes",
-      "visual_family_ar": "جبابرة الجحيم والبالروغ"
+      "visual_family": "Pit Fiends & Infernal Colossi",
+      "visual_family_ar": "جبابرة الجحيم وأسياد الحمم"
     },
     {
       "id": 852,
@@ -31394,8 +31162,8 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Many-Eyed Orbs & Floating Watchers",
-      "visual_family_ar": "كائنات العيون الكثيرة والأجرام الطافية"
+      "visual_family": "Ocular Relics & Astral Gaze-Spheres",
+      "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية"
     },
     {
       "id": 860,
@@ -31707,8 +31475,8 @@
         }
       ],
       "visual_family_id": 8,
-      "visual_family": "Valkyries, Adult War-Queens & Apex Warlords",
-      "visual_family_ar": "أميرات الحرب والفالكيري وقادة الجيوش"
+      "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
+      "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش"
     },
     {
       "id": 868,
@@ -31851,8 +31619,8 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Samurai, Ronin & Blade Masters",
-      "visual_family_ar": "الساموراي والرونين وأسياد النصل",
+      "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
+      "visual_family_ar": "أسياد النصل والمبارزون المقنّعون",
       "description": null
     },
     {
@@ -31990,8 +31758,8 @@
       ],
       "actives": [],
       "visual_family_id": 5,
-      "visual_family": "Hoplites, Phalanx & Gladiators",
-      "visual_family_ar": "الهوبليت والغلادياتور وحاملو الرماح"
+      "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
+      "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون"
     },
     {
       "id": 875,
@@ -32145,7 +31913,7 @@
       ],
       "actives": [],
       "visual_family_id": 3,
-      "visual_family": "Haunted Armor & Dullahan Knights",
+      "visual_family": "Haunted Armor & Headless Knights",
       "visual_family_ar": "الدروع المسكونة والفرسان بلا رؤوس"
     },
     {
@@ -33033,7 +32801,7 @@
       ],
       "actives": [],
       "visual_family_id": 5,
-      "visual_family": "Shrouded Revenants & Draugr",
+      "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
       "visual_family_ar": "الرفات المكفّنة والموتى القدامى"
     },
     {
@@ -33256,8 +33024,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Mind-Flayers & Psychic Horrors",
-      "visual_family_ar": "آكلو العقول وكهنة الهمس السحيق"
+      "visual_family": "Void Whisperers & Psychic Wraiths",
+      "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول"
     },
     {
       "id": 907,
@@ -33332,8 +33100,8 @@
         }
       ],
       "visual_family_id": 8,
-      "visual_family": "Valkyries, Adult War-Queens & Apex Warlords",
-      "visual_family_ar": "أميرات الحرب والفالكيري وقادة الجيوش"
+      "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
+      "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش"
     },
     {
       "id": 909,
@@ -33485,8 +33253,8 @@
       ],
       "actives": [],
       "visual_family_id": 3,
-      "visual_family": "Many-Eyed Orbs & Floating Watchers",
-      "visual_family_ar": "كائنات العيون الكثيرة والأجرام الطافية"
+      "visual_family": "Ocular Relics & Astral Gaze-Spheres",
+      "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية"
     },
     {
       "id": 913,
@@ -33536,8 +33304,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Pit Fiends, Balrogs & Infernal Brutes",
-      "visual_family_ar": "جبابرة الجحيم والبالروغ"
+      "visual_family": "Pit Fiends & Infernal Colossi",
+      "visual_family_ar": "جبابرة الجحيم وأسياد الحمم"
     },
     {
       "id": 914,
@@ -33817,8 +33585,8 @@
       ],
       "actives": [],
       "visual_family_id": 4,
-      "visual_family": "Celestial Beasts & Radiant Lung Dragons",
-      "visual_family_ar": "التنانين والمخلوقات السماوية"
+      "visual_family": "Astral Dragons & Celestial Steeds",
+      "visual_family_ar": "التنانين النجمية والمخلوقات السماوية"
     },
     {
       "id": 922,
@@ -33896,8 +33664,8 @@
       ],
       "actives": [],
       "visual_family_id": 4,
-      "visual_family": "Berserkers, Runic Vikings & Dwarven Ironbreakers",
-      "visual_family_ar": "البرابرة والفايكنج والأقزام الرونيون"
+      "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
+      "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون"
     },
     {
       "id": 924,
@@ -34262,8 +34030,8 @@
       ],
       "actives": [],
       "visual_family_id": 3,
-      "visual_family": "Samurai, Ronin & Blade Masters",
-      "visual_family_ar": "الساموراي والرونين وأسياد النصل"
+      "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
+      "visual_family_ar": "أسياد النصل والمبارزون المقنّعون"
     },
     {
       "id": 932,
@@ -34415,8 +34183,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Jotunn & Elemental Storm-Giants",
-      "visual_family_ar": "عمالقة الأساطير الشمالية (اليوتن)"
+      "visual_family": "Ancient Armored Colossi & Storm-Giants",
+      "visual_family_ar": "جبابرة العواصف والدروع القديمة"
     },
     {
       "id": 936,
@@ -34799,8 +34567,8 @@
         }
       ],
       "visual_family_id": 8,
-      "visual_family": "Valkyries, Adult War-Queens & Apex Warlords",
-      "visual_family_ar": "أميرات الحرب والفالكيري وقادة الجيوش"
+      "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
+      "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش"
     },
     {
       "id": 944,
@@ -34904,7 +34672,7 @@
         }
       ],
       "visual_family_id": 7,
-      "visual_family": "Vampires, Strigoi & Crypt Ghouls",
+      "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
     },
     {
@@ -34944,7 +34712,7 @@
         }
       ],
       "visual_family_id": 6,
-      "visual_family": "Multi-Armed Hecatoncheires & Deep-Earth Colossi",
+      "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
       "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية"
     },
     {
@@ -36015,8 +35783,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Mind-Flayers & Psychic Horrors",
-      "visual_family_ar": "آكلو العقول وكهنة الهمس السحيق"
+      "visual_family": "Void Whisperers & Psychic Wraiths",
+      "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول"
     },
     {
       "id": 972,
@@ -36113,8 +35881,8 @@
       "actives": [],
       "description": null,
       "visual_family_id": 3,
-      "visual_family": "Samurai, Ronin & Blade Masters",
-      "visual_family_ar": "الساموراي والرونين وأسياد النصل"
+      "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
+      "visual_family_ar": "أسياد النصل والمبارزون المقنّعون"
     },
     {
       "id": 975,
@@ -37294,8 +37062,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Jotunn & Elemental Storm-Giants",
-      "visual_family_ar": "عمالقة الأساطير الشمالية (اليوتن)"
+      "visual_family": "Ancient Armored Colossi & Storm-Giants",
+      "visual_family_ar": "جبابرة العواصف والدروع القديمة"
     },
     {
       "id": 1004,
@@ -37560,8 +37328,8 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Many-Eyed Orbs & Floating Watchers",
-      "visual_family_ar": "كائنات العيون الكثيرة والأجرام الطافية"
+      "visual_family": "Ocular Relics & Astral Gaze-Spheres",
+      "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية"
     },
     {
       "id": 1012,
@@ -37666,7 +37434,7 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Shrouded Revenants & Draugr",
+      "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
       "visual_family_ar": "الرفات المكفّنة والموتى القدامى"
     },
     {
@@ -37760,7 +37528,7 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Haunted Armor & Dullahan Knights",
+      "visual_family": "Haunted Armor & Headless Knights",
       "visual_family_ar": "الدروع المسكونة والفرسان بلا رؤوس"
     },
     {
@@ -37948,8 +37716,8 @@
       ],
       "actives": [],
       "visual_family_id": 4,
-      "visual_family": "Celestial Beasts & Radiant Lung Dragons",
-      "visual_family_ar": "التنانين والمخلوقات السماوية"
+      "visual_family": "Astral Dragons & Celestial Steeds",
+      "visual_family_ar": "التنانين النجمية والمخلوقات السماوية"
     },
     {
       "id": 1022,
@@ -38062,8 +37830,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Hoplites, Phalanx & Gladiators",
-      "visual_family_ar": "الهوبليت والغلادياتور وحاملو الرماح"
+      "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
+      "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون"
     },
     {
       "id": 1025,
@@ -38386,8 +38154,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Jotunn & Elemental Storm-Giants",
-      "visual_family_ar": "عمالقة الأساطير الشمالية (اليوتن)"
+      "visual_family": "Ancient Armored Colossi & Storm-Giants",
+      "visual_family_ar": "جبابرة العواصف والدروع القديمة"
     },
     {
       "id": 1032,
@@ -38919,8 +38687,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Pit Fiends, Balrogs & Infernal Brutes",
-      "visual_family_ar": "جبابرة الجحيم والبالروغ"
+      "visual_family": "Pit Fiends & Infernal Colossi",
+      "visual_family_ar": "جبابرة الجحيم وأسياد الحمم"
     },
     {
       "id": 1044,
@@ -39028,8 +38796,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Berserkers, Runic Vikings & Dwarven Ironbreakers",
-      "visual_family_ar": "البرابرة والفايكنج والأقزام الرونيون"
+      "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
+      "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون"
     },
     {
       "id": 1047,
@@ -39340,8 +39108,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Pit Fiends, Balrogs & Infernal Brutes",
-      "visual_family_ar": "جبابرة الجحيم والبالروغ"
+      "visual_family": "Pit Fiends & Infernal Colossi",
+      "visual_family_ar": "جبابرة الجحيم وأسياد الحمم"
     },
     {
       "id": 1054,
@@ -39510,8 +39278,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Hoplites, Phalanx & Gladiators",
-      "visual_family_ar": "الهوبليت والغلادياتور وحاملو الرماح"
+      "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
+      "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون"
     },
     {
       "id": 1057,
@@ -39871,8 +39639,8 @@
         }
       ],
       "visual_family_id": 8,
-      "visual_family": "Valkyries, Adult War-Queens & Apex Warlords",
-      "visual_family_ar": "أميرات الحرب والفالكيري وقادة الجيوش"
+      "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
+      "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش"
     },
     {
       "id": 1066,
@@ -39908,7 +39676,7 @@
       ],
       "actives": [],
       "visual_family_id": 7,
-      "visual_family": "Vampires, Strigoi & Crypt Ghouls",
+      "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
     },
     {
@@ -40095,7 +39863,7 @@
         }
       ],
       "visual_family_id": 6,
-      "visual_family": "Multi-Armed Hecatoncheires & Deep-Earth Colossi",
+      "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
       "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية"
     },
     {
@@ -40279,8 +40047,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Berserkers, Runic Vikings & Dwarven Ironbreakers",
-      "visual_family_ar": "البرابرة والفايكنج والأقزام الرونيون"
+      "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
+      "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون"
     },
     {
       "id": 1076,
@@ -40314,7 +40082,7 @@
       ],
       "actives": [],
       "visual_family_id": 5,
-      "visual_family": "Shrouded Revenants & Draugr",
+      "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
       "visual_family_ar": "الرفات المكفّنة والموتى القدامى"
     },
     {
@@ -41683,8 +41451,8 @@
       ],
       "actives": [],
       "visual_family_id": 4,
-      "visual_family": "Celestial Beasts & Radiant Lung Dragons",
-      "visual_family_ar": "التنانين والمخلوقات السماوية"
+      "visual_family": "Astral Dragons & Celestial Steeds",
+      "visual_family_ar": "التنانين النجمية والمخلوقات السماوية"
     },
     {
       "id": 1112,
@@ -41836,8 +41604,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Jotunn & Elemental Storm-Giants",
-      "visual_family_ar": "عمالقة الأساطير الشمالية (اليوتن)"
+      "visual_family": "Ancient Armored Colossi & Storm-Giants",
+      "visual_family_ar": "جبابرة العواصف والدروع القديمة"
     },
     {
       "id": 1116,
@@ -41909,7 +41677,7 @@
         }
       ],
       "visual_family_id": 6,
-      "visual_family": "Multi-Armed Hecatoncheires & Deep-Earth Colossi",
+      "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
       "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية"
     },
     {
@@ -42214,7 +41982,7 @@
         }
       ],
       "visual_family_id": 7,
-      "visual_family": "Vampires, Strigoi & Crypt Ghouls",
+      "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
     },
     {
@@ -42343,8 +42111,8 @@
       ],
       "actives": [],
       "visual_family_id": 3,
-      "visual_family": "Many-Eyed Orbs & Floating Watchers",
-      "visual_family_ar": "كائنات العيون الكثيرة والأجرام الطافية"
+      "visual_family": "Ocular Relics & Astral Gaze-Spheres",
+      "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية"
     },
     {
       "id": 1128,
@@ -42385,8 +42153,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Hoplites, Phalanx & Gladiators",
-      "visual_family_ar": "الهوبليت والغلادياتور وحاملو الرماح"
+      "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
+      "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون"
     },
     {
       "id": 1129,
@@ -42432,8 +42200,8 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Samurai, Ronin & Blade Masters",
-      "visual_family_ar": "الساموراي والرونين وأسياد النصل"
+      "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
+      "visual_family_ar": "أسياد النصل والمبارزون المقنّعون"
     },
     {
       "id": 1130,
@@ -42833,7 +42601,7 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Haunted Armor & Dullahan Knights",
+      "visual_family": "Haunted Armor & Headless Knights",
       "visual_family_ar": "الدروع المسكونة والفرسان بلا رؤوس"
     },
     {
@@ -43174,8 +42942,8 @@
         }
       ],
       "visual_family_id": 8,
-      "visual_family": "Valkyries, Adult War-Queens & Apex Warlords",
-      "visual_family_ar": "أميرات الحرب والفالكيري وقادة الجيوش"
+      "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
+      "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش"
     },
     {
       "id": 1148,
@@ -43342,7 +43110,7 @@
         }
       ],
       "visual_family_id": 7,
-      "visual_family": "Vampires, Strigoi & Crypt Ghouls",
+      "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
     },
     {
@@ -43387,8 +43155,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Mind-Flayers & Psychic Horrors",
-      "visual_family_ar": "آكلو العقول وكهنة الهمس السحيق"
+      "visual_family": "Void Whisperers & Psychic Wraiths",
+      "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول"
     },
     {
       "id": 1153,
@@ -43975,8 +43743,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Pit Fiends, Balrogs & Infernal Brutes",
-      "visual_family_ar": "جبابرة الجحيم والبالروغ"
+      "visual_family": "Pit Fiends & Infernal Colossi",
+      "visual_family_ar": "جبابرة الجحيم وأسياد الحمم"
     },
     {
       "id": 1166,
@@ -44432,7 +44200,7 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Shrouded Revenants & Draugr",
+      "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
       "visual_family_ar": "الرفات المكفّنة والموتى القدامى"
     },
     {
@@ -44738,7 +44506,7 @@
         }
       ],
       "visual_family_id": 6,
-      "visual_family": "Multi-Armed Hecatoncheires & Deep-Earth Colossi",
+      "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
       "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية"
     },
     {
@@ -45586,8 +45354,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Celestial Beasts & Radiant Lung Dragons",
-      "visual_family_ar": "التنانين والمخلوقات السماوية"
+      "visual_family": "Astral Dragons & Celestial Steeds",
+      "visual_family_ar": "التنانين النجمية والمخلوقات السماوية"
     },
     {
       "id": 1208,
@@ -45666,8 +45434,8 @@
         }
       ],
       "visual_family_id": 8,
-      "visual_family": "Valkyries, Adult War-Queens & Apex Warlords",
-      "visual_family_ar": "أميرات الحرب والفالكيري وقادة الجيوش"
+      "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
+      "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش"
     },
     {
       "id": 1210,
@@ -46098,8 +45866,8 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Many-Eyed Orbs & Floating Watchers",
-      "visual_family_ar": "كائنات العيون الكثيرة والأجرام الطافية"
+      "visual_family": "Ocular Relics & Astral Gaze-Spheres",
+      "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية"
     },
     {
       "id": 1220,
@@ -46131,8 +45899,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Jotunn & Elemental Storm-Giants",
-      "visual_family_ar": "عمالقة الأساطير الشمالية (اليوتن)"
+      "visual_family": "Ancient Armored Colossi & Storm-Giants",
+      "visual_family_ar": "جبابرة العواصف والدروع القديمة"
     },
     {
       "id": 1221,
@@ -46322,8 +46090,8 @@
       ],
       "actives": [],
       "visual_family_id": 4,
-      "visual_family": "Berserkers, Runic Vikings & Dwarven Ironbreakers",
-      "visual_family_ar": "البرابرة والفايكنج والأقزام الرونيون"
+      "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
+      "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون"
     },
     {
       "id": 1226,
@@ -46677,7 +46445,7 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Haunted Armor & Dullahan Knights",
+      "visual_family": "Haunted Armor & Headless Knights",
       "visual_family_ar": "الدروع المسكونة والفرسان بلا رؤوس"
     },
     {
@@ -47093,8 +46861,8 @@
       ],
       "actives": [],
       "visual_family_id": 4,
-      "visual_family": "Mind-Flayers & Psychic Horrors",
-      "visual_family_ar": "آكلو العقول وكهنة الهمس السحيق"
+      "visual_family": "Void Whisperers & Psychic Wraiths",
+      "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول"
     },
     {
       "id": 1244,
@@ -47288,7 +47056,7 @@
         }
       ],
       "visual_family_id": 7,
-      "visual_family": "Vampires, Strigoi & Crypt Ghouls",
+      "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
     },
     {
@@ -47322,8 +47090,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Pit Fiends, Balrogs & Infernal Brutes",
-      "visual_family_ar": "جبابرة الجحيم والبالروغ"
+      "visual_family": "Pit Fiends & Infernal Colossi",
+      "visual_family_ar": "جبابرة الجحيم وأسياد الحمم"
     },
     {
       "id": 1250,
@@ -47362,8 +47130,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Hoplites, Phalanx & Gladiators",
-      "visual_family_ar": "الهوبليت والغلادياتور وحاملو الرماح"
+      "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
+      "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون"
     },
     {
       "id": 1251,
@@ -47676,8 +47444,8 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Samurai, Ronin & Blade Masters",
-      "visual_family_ar": "الساموراي والرونين وأسياد النصل"
+      "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
+      "visual_family_ar": "أسياد النصل والمبارزون المقنّعون"
     },
     {
       "id": 1257,
@@ -48518,8 +48286,8 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Many-Eyed Orbs & Floating Watchers",
-      "visual_family_ar": "كائنات العيون الكثيرة والأجرام الطافية"
+      "visual_family": "Ocular Relics & Astral Gaze-Spheres",
+      "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية"
     },
     {
       "id": 1277,
@@ -48766,8 +48534,8 @@
       ],
       "actives": [],
       "visual_family_id": 4,
-      "visual_family": "Celestial Beasts & Radiant Lung Dragons",
-      "visual_family_ar": "التنانين والمخلوقات السماوية"
+      "visual_family": "Astral Dragons & Celestial Steeds",
+      "visual_family_ar": "التنانين النجمية والمخلوقات السماوية"
     },
     {
       "id": 1284,
@@ -49228,7 +48996,7 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Shrouded Revenants & Draugr",
+      "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
       "visual_family_ar": "الرفات المكفّنة والموتى القدامى"
     },
     {
@@ -49285,8 +49053,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Mind-Flayers & Psychic Horrors",
-      "visual_family_ar": "آكلو العقول وكهنة الهمس السحيق"
+      "visual_family": "Void Whisperers & Psychic Wraiths",
+      "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول"
     },
     {
       "id": 1297,
@@ -49316,8 +49084,8 @@
       ],
       "actives": [],
       "visual_family_id": 3,
-      "visual_family": "Samurai, Ronin & Blade Masters",
-      "visual_family_ar": "الساموراي والرونين وأسياد النصل"
+      "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
+      "visual_family_ar": "أسياد النصل والمبارزون المقنّعون"
     },
     {
       "id": 1298,
@@ -49956,7 +49724,7 @@
         }
       ],
       "visual_family_id": 6,
-      "visual_family": "Multi-Armed Hecatoncheires & Deep-Earth Colossi",
+      "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
       "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية"
     },
     {
@@ -50339,8 +50107,8 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Berserkers, Runic Vikings & Dwarven Ironbreakers",
-      "visual_family_ar": "البرابرة والفايكنج والأقزام الرونيون"
+      "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
+      "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون"
     },
     {
       "id": 1324,
@@ -51316,7 +51084,7 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Haunted Armor & Dullahan Knights",
+      "visual_family": "Haunted Armor & Headless Knights",
       "visual_family_ar": "الدروع المسكونة والفرسان بلا رؤوس"
     },
     {
@@ -51447,7 +51215,7 @@
         }
       ],
       "visual_family_id": 6,
-      "visual_family": "Multi-Armed Hecatoncheires & Deep-Earth Colossi",
+      "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
       "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية"
     },
     {
@@ -51511,8 +51279,8 @@
       ],
       "actives": [],
       "visual_family_id": 8,
-      "visual_family": "Valkyries, Adult War-Queens & Apex Warlords",
-      "visual_family_ar": "أميرات الحرب والفالكيري وقادة الجيوش"
+      "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
+      "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش"
     },
     {
       "id": 1351,
@@ -51637,7 +51405,7 @@
         }
       ],
       "visual_family_id": 7,
-      "visual_family": "Vampires, Strigoi & Crypt Ghouls",
+      "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
     },
     {
@@ -52041,8 +51809,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Hoplites, Phalanx & Gladiators",
-      "visual_family_ar": "الهوبليت والغلادياتور وحاملو الرماح"
+      "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
+      "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون"
     },
     {
       "id": 1363,
@@ -52071,8 +51839,8 @@
       ],
       "actives": [],
       "visual_family_id": 5,
-      "visual_family": "Jotunn & Elemental Storm-Giants",
-      "visual_family_ar": "عمالقة الأساطير الشمالية (اليوتن)"
+      "visual_family": "Ancient Armored Colossi & Storm-Giants",
+      "visual_family_ar": "جبابرة العواصف والدروع القديمة"
     },
     {
       "id": 1364,
@@ -52188,8 +51956,8 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Pit Fiends, Balrogs & Infernal Brutes",
-      "visual_family_ar": "جبابرة الجحيم والبالروغ"
+      "visual_family": "Pit Fiends & Infernal Colossi",
+      "visual_family_ar": "جبابرة الجحيم وأسياد الحمم"
     },
     {
       "id": 1367,
@@ -52372,9 +52140,9 @@
     {
       "id": 1371,
       "type": "monster",
-      "name": "Desert Giants Disruptor #1371",
+      "name": "Sand Giants Disruptor #1371",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 6,
       "tribe_name": "Giants",
       "playstyle": 3,
@@ -52412,9 +52180,9 @@
     {
       "id": 1372,
       "type": "monster",
-      "name": "Desert Demons Assassin #1372",
+      "name": "Sand Demons Assassin #1372",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 1,
       "tribe_name": "Demons",
       "playstyle": 7,
@@ -52449,9 +52217,9 @@
     {
       "id": 1373,
       "type": "monster",
-      "name": "Desert Warriors Defender #1373",
+      "name": "Sand Warriors Defender #1373",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 4,
       "tribe_name": "Warriors",
       "playstyle": 3,
@@ -52480,15 +52248,15 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Samurai, Ronin & Blade Masters",
-      "visual_family_ar": "الساموراي والرونين وأسياد النصل"
+      "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
+      "visual_family_ar": "أسياد النصل والمبارزون المقنّعون"
     },
     {
       "id": 1374,
       "type": "monster",
-      "name": "Desert Giants Assassin #1374",
+      "name": "Sand Giants Assassin #1374",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 6,
       "tribe_name": "Giants",
       "playstyle": 3,
@@ -52526,9 +52294,9 @@
     {
       "id": 1375,
       "type": "monster",
-      "name": "Desert Mages Defender #1375",
+      "name": "Sand Mages Defender #1375",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 3,
       "tribe_name": "Mages",
       "playstyle": 5,
@@ -52562,9 +52330,9 @@
     {
       "id": 1376,
       "type": "monster",
-      "name": "Desert Giants Defender #1376",
+      "name": "Sand Giants Defender #1376",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 6,
       "tribe_name": "Giants",
       "playstyle": 5,
@@ -52597,9 +52365,9 @@
     {
       "id": 1377,
       "type": "monster",
-      "name": "Desert Warriors Defender #1377",
+      "name": "Sand Warriors Defender #1377",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 4,
       "tribe_name": "Warriors",
       "playstyle": 5,
@@ -52637,9 +52405,9 @@
     {
       "id": 1378,
       "type": "monster",
-      "name": "Desert Undead Defender #1378",
+      "name": "Sand Undead Defender #1378",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 2,
       "tribe_name": "Undead",
       "playstyle": 5,
@@ -52661,15 +52429,15 @@
       ],
       "actives": [],
       "visual_family_id": 5,
-      "visual_family": "Shrouded Revenants & Draugr",
+      "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
       "visual_family_ar": "الرفات المكفّنة والموتى القدامى"
     },
     {
       "id": 1379,
       "type": "monster",
-      "name": "Desert Fractured Rift Evolver #1379",
+      "name": "Sand Fractured Rift Evolver #1379",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 5,
       "tribe_name": "Abyssals",
       "playstyle": 2,
@@ -52761,9 +52529,9 @@
     {
       "id": 1380,
       "type": "monster",
-      "name": "Desert Barrier #1380",
+      "name": "Sand Barrier #1380",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 2,
@@ -52791,9 +52559,9 @@
     {
       "id": 1381,
       "type": "monster",
-      "name": "Desert Barrier #1381",
+      "name": "Sand Barrier #1381",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 2,
@@ -52821,9 +52589,9 @@
     {
       "id": 1382,
       "type": "monster",
-      "name": "Desert Barrier #1382",
+      "name": "Sand Barrier #1382",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 2,
@@ -52850,9 +52618,9 @@
     {
       "id": 1383,
       "type": "monster",
-      "name": "Desert Abyssals Support #1383",
+      "name": "Sand Abyssals Support #1383",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 5,
       "tribe_name": "Abyssals",
       "playstyle": 2,
@@ -52875,15 +52643,15 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Many-Eyed Orbs & Floating Watchers",
-      "visual_family_ar": "كائنات العيون الكثيرة والأجرام الطافية"
+      "visual_family": "Ocular Relics & Astral Gaze-Spheres",
+      "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية"
     },
     {
       "id": 1384,
       "type": "monster",
-      "name": "Desert Abyssals Attacker #1384",
+      "name": "Sand Abyssals Attacker #1384",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 5,
       "tribe_name": "Abyssals",
       "playstyle": 2,
@@ -52922,9 +52690,9 @@
     {
       "id": 1385,
       "type": "monster",
-      "name": "Desert Celestials Disruptor #1385",
+      "name": "Sand Celestials Disruptor #1385",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 0,
       "tribe_name": "Celestials",
       "playstyle": 2,
@@ -52961,9 +52729,9 @@
     {
       "id": 1386,
       "type": "monster",
-      "name": "Desert Abyssals Attacker #1386",
+      "name": "Sand Abyssals Attacker #1386",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 5,
       "tribe_name": "Abyssals",
       "playstyle": 2,
@@ -52994,9 +52762,9 @@
     {
       "id": 1387,
       "type": "monster",
-      "name": "Desert Mages Attacker #1387",
+      "name": "Sand Mages Attacker #1387",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 3,
       "tribe_name": "Mages",
       "playstyle": 3,
@@ -53036,9 +52804,9 @@
     {
       "id": 1388,
       "type": "monster",
-      "name": "Desert Celestials Attacker #1388",
+      "name": "Sand Celestials Attacker #1388",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 0,
       "tribe_name": "Celestials",
       "playstyle": 3,
@@ -53066,9 +52834,9 @@
     {
       "id": 1389,
       "type": "monster",
-      "name": "Desert Hybrids Assassin #1389",
+      "name": "Sand Hybrids Assassin #1389",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 7,
       "tribe_name": "Hybrids",
       "playstyle": 3,
@@ -53098,9 +52866,9 @@
     {
       "id": 1390,
       "type": "monster",
-      "name": "Desert Undead Attacker #1390",
+      "name": "Sand Undead Attacker #1390",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 2,
       "tribe_name": "Undead",
       "playstyle": 2,
@@ -53136,9 +52904,9 @@
     {
       "id": 1391,
       "type": "monster",
-      "name": "Desert Abyssals Attacker #1391",
+      "name": "Sand Abyssals Attacker #1391",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 5,
       "tribe_name": "Abyssals",
       "playstyle": 5,
@@ -53171,9 +52939,9 @@
     {
       "id": 1392,
       "type": "monster",
-      "name": "Desert Celestials Attacker #1392",
+      "name": "Sand Celestials Attacker #1392",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 0,
       "tribe_name": "Celestials",
       "playstyle": 5,
@@ -53211,15 +52979,15 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Celestial Beasts & Radiant Lung Dragons",
-      "visual_family_ar": "التنانين والمخلوقات السماوية"
+      "visual_family": "Astral Dragons & Celestial Steeds",
+      "visual_family_ar": "التنانين النجمية والمخلوقات السماوية"
     },
     {
       "id": 1393,
       "type": "monster",
-      "name": "Desert Mages Attacker #1393",
+      "name": "Sand Mages Attacker #1393",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 3,
       "tribe_name": "Mages",
       "playstyle": 7,
@@ -53252,9 +53020,9 @@
     {
       "id": 1394,
       "type": "monster",
-      "name": "Desert Mages Attacker #1394",
+      "name": "Sand Mages Attacker #1394",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 3,
       "tribe_name": "Mages",
       "playstyle": 5,
@@ -53289,9 +53057,9 @@
     {
       "id": 1395,
       "type": "monster",
-      "name": "Desert Warriors Defender #1395",
+      "name": "Sand Warriors Defender #1395",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 4,
       "tribe_name": "Warriors",
       "playstyle": 5,
@@ -53320,9 +53088,9 @@
     {
       "id": 1396,
       "type": "monster",
-      "name": "Desert Undead Attacker #1396",
+      "name": "Sand Undead Attacker #1396",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 2,
       "tribe_name": "Undead",
       "playstyle": 7,
@@ -53358,9 +53126,9 @@
     {
       "id": 1397,
       "type": "monster",
-      "name": "Desert Demons Support #1397",
+      "name": "Sand Demons Support #1397",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 1,
       "tribe_name": "Demons",
       "playstyle": 5,
@@ -53397,9 +53165,9 @@
     {
       "id": 1398,
       "type": "monster",
-      "name": "Desert Abyssals Defender #1398",
+      "name": "Sand Abyssals Defender #1398",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 5,
       "tribe_name": "Abyssals",
       "playstyle": 2,
@@ -53430,9 +53198,9 @@
     {
       "id": 1399,
       "type": "monster",
-      "name": "Desert Celestials Defender #1399",
+      "name": "Sand Celestials Defender #1399",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 0,
       "tribe_name": "Celestials",
       "playstyle": 5,
@@ -53463,9 +53231,9 @@
     {
       "id": 1400,
       "type": "monster",
-      "name": "Desert Barrier #1400",
+      "name": "Sand Barrier #1400",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 2,
@@ -53490,9 +53258,9 @@
     {
       "id": 1401,
       "type": "monster",
-      "name": "Desert Astral Archons Evolver #1401",
+      "name": "Sand Astral Archons Evolver #1401",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 0,
       "tribe_name": "Celestials",
       "playstyle": 3,
@@ -53593,9 +53361,9 @@
     {
       "id": 1402,
       "type": "monster",
-      "name": "Desert Barrier #1402",
+      "name": "Sand Barrier #1402",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 3,
@@ -53622,9 +53390,9 @@
     {
       "id": 1403,
       "type": "monster",
-      "name": "Desert Barrier #1403",
+      "name": "Sand Barrier #1403",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 3,
@@ -53649,9 +53417,9 @@
     {
       "id": 1404,
       "type": "monster",
-      "name": "Desert Abyssals Attacker #1404",
+      "name": "Sand Abyssals Attacker #1404",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 5,
       "tribe_name": "Abyssals",
       "playstyle": 3,
@@ -53679,15 +53447,15 @@
       ],
       "actives": [],
       "visual_family_id": 4,
-      "visual_family": "Mind-Flayers & Psychic Horrors",
-      "visual_family_ar": "آكلو العقول وكهنة الهمس السحيق"
+      "visual_family": "Void Whisperers & Psychic Wraiths",
+      "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول"
     },
     {
       "id": 1405,
       "type": "monster",
-      "name": "Desert Giants Assassin #1405",
+      "name": "Sand Giants Assassin #1405",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 6,
       "tribe_name": "Giants",
       "playstyle": 3,
@@ -53716,9 +53484,9 @@
     {
       "id": 1406,
       "type": "monster",
-      "name": "Desert Insects Support #1406",
+      "name": "Sand Insects Support #1406",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 9,
       "tribe_name": "Insects",
       "playstyle": 3,
@@ -53751,9 +53519,9 @@
     {
       "id": 1407,
       "type": "monster",
-      "name": "Desert Hybrids Disruptor #1407",
+      "name": "Sand Hybrids Disruptor #1407",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 7,
       "tribe_name": "Hybrids",
       "playstyle": 7,
@@ -53785,9 +53553,9 @@
     {
       "id": 1408,
       "type": "monster",
-      "name": "Desert Hybrids Attacker #1408",
+      "name": "Sand Hybrids Attacker #1408",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 7,
       "tribe_name": "Hybrids",
       "playstyle": 3,
@@ -53822,9 +53590,9 @@
     {
       "id": 1409,
       "type": "monster",
-      "name": "Desert Insects Disruptor #1409",
+      "name": "Sand Insects Disruptor #1409",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 9,
       "tribe_name": "Insects",
       "playstyle": 3,
@@ -53858,9 +53626,9 @@
     {
       "id": 1410,
       "type": "monster",
-      "name": "Desert Beasts Attacker #1410",
+      "name": "Sand Beasts Attacker #1410",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 8,
       "tribe_name": "Beasts",
       "playstyle": 3,
@@ -53898,9 +53666,9 @@
     {
       "id": 1411,
       "type": "monster",
-      "name": "Desert Insects Attacker #1411",
+      "name": "Sand Insects Attacker #1411",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 9,
       "tribe_name": "Insects",
       "playstyle": 2,
@@ -53940,9 +53708,9 @@
     {
       "id": 1412,
       "type": "monster",
-      "name": "Desert Warriors Support #1412",
+      "name": "Sand Warriors Support #1412",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 4,
       "tribe_name": "Warriors",
       "playstyle": 5,
@@ -53972,15 +53740,15 @@
         }
       ],
       "visual_family_id": 4,
-      "visual_family": "Berserkers, Runic Vikings & Dwarven Ironbreakers",
-      "visual_family_ar": "البرابرة والفايكنج والأقزام الرونيون"
+      "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
+      "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون"
     },
     {
       "id": 1413,
       "type": "monster",
-      "name": "Desert Hybrids Support #1413",
+      "name": "Sand Hybrids Support #1413",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 7,
       "tribe_name": "Hybrids",
       "playstyle": 5,
@@ -54014,9 +53782,9 @@
     {
       "id": 1414,
       "type": "monster",
-      "name": "Desert Giants Support #1414",
+      "name": "Sand Giants Support #1414",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 6,
       "tribe_name": "Giants",
       "playstyle": 4,
@@ -54045,9 +53813,9 @@
     {
       "id": 1415,
       "type": "monster",
-      "name": "Desert Beasts Support #1415",
+      "name": "Sand Beasts Support #1415",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 8,
       "tribe_name": "Beasts",
       "playstyle": 4,
@@ -54085,9 +53853,9 @@
     {
       "id": 1416,
       "type": "monster",
-      "name": "Desert Warriors Disruptor #1416",
+      "name": "Sand Warriors Disruptor #1416",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 4,
       "tribe_name": "Warriors",
       "playstyle": 4,
@@ -54129,15 +53897,15 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Hoplites, Phalanx & Gladiators",
-      "visual_family_ar": "الهوبليت والغلادياتور وحاملو الرماح"
+      "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
+      "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون"
     },
     {
       "id": 1417,
       "type": "monster",
-      "name": "Desert Demons Support #1417",
+      "name": "Sand Demons Support #1417",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 1,
       "tribe_name": "Demons",
       "playstyle": 2,
@@ -54187,9 +53955,9 @@
     {
       "id": 1418,
       "type": "monster",
-      "name": "Desert Hybrids Disruptor #1418",
+      "name": "Sand Hybrids Disruptor #1418",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 7,
       "tribe_name": "Hybrids",
       "playstyle": 2,
@@ -54225,9 +53993,9 @@
     {
       "id": 1419,
       "type": "monster",
-      "name": "Desert Mages Defender #1419",
+      "name": "Sand Mages Defender #1419",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 3,
       "tribe_name": "Mages",
       "playstyle": 2,
@@ -54256,9 +54024,9 @@
     {
       "id": 1420,
       "type": "monster",
-      "name": "Desert Undead Defender #1420",
+      "name": "Sand Undead Defender #1420",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 2,
       "tribe_name": "Undead",
       "playstyle": 4,
@@ -54281,15 +54049,15 @@
       ],
       "actives": [],
       "visual_family_id": 3,
-      "visual_family": "Haunted Armor & Dullahan Knights",
+      "visual_family": "Haunted Armor & Headless Knights",
       "visual_family_ar": "الدروع المسكونة والفرسان بلا رؤوس"
     },
     {
       "id": 1421,
       "type": "monster",
-      "name": "Desert Mages Defender #1421",
+      "name": "Sand Mages Defender #1421",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 3,
       "tribe_name": "Mages",
       "playstyle": 2,
@@ -54331,9 +54099,9 @@
     {
       "id": 1422,
       "type": "monster",
-      "name": "Desert Hybrids Defender #1422",
+      "name": "Sand Hybrids Defender #1422",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 7,
       "tribe_name": "Hybrids",
       "playstyle": 4,
@@ -54375,9 +54143,9 @@
     {
       "id": 1423,
       "type": "monster",
-      "name": "Desert Apex Tri-Hybrids Evolver #1423",
+      "name": "Sand Apex Tri-Hybrids Evolver #1423",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 7,
       "tribe_name": "Hybrids",
       "playstyle": 3,
@@ -54485,9 +54253,9 @@
     {
       "id": 1424,
       "type": "monster",
-      "name": "Desert Barrier #1424",
+      "name": "Sand Barrier #1424",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 3,
@@ -54531,9 +54299,9 @@
     {
       "id": 1425,
       "type": "monster",
-      "name": "Desert Barrier #1425",
+      "name": "Sand Barrier #1425",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 3,
@@ -54558,9 +54326,9 @@
     {
       "id": 1426,
       "type": "monster",
-      "name": "Desert Barrier #1426",
+      "name": "Sand Barrier #1426",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 5,
@@ -54585,9 +54353,9 @@
     {
       "id": 1427,
       "type": "monster",
-      "name": "Desert Insects Disruptor #1427",
+      "name": "Sand Insects Disruptor #1427",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 9,
       "tribe_name": "Insects",
       "playstyle": 2,
@@ -54620,9 +54388,9 @@
     {
       "id": 1428,
       "type": "monster",
-      "name": "Desert Demons Disruptor #1428",
+      "name": "Sand Demons Disruptor #1428",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 1,
       "tribe_name": "Demons",
       "playstyle": 7,
@@ -54651,9 +54419,9 @@
     {
       "id": 1429,
       "type": "monster",
-      "name": "Desert Mages Support #1429",
+      "name": "Sand Mages Support #1429",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 3,
       "tribe_name": "Mages",
       "playstyle": 2,
@@ -54690,9 +54458,9 @@
     {
       "id": 1430,
       "type": "monster",
-      "name": "Desert Hybrids Defender #1430",
+      "name": "Sand Hybrids Defender #1430",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 7,
       "tribe_name": "Hybrids",
       "playstyle": 2,
@@ -54724,9 +54492,9 @@
     {
       "id": 1431,
       "type": "monster",
-      "name": "Desert Undead Attacker #1431",
+      "name": "Sand Undead Attacker #1431",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 2,
       "tribe_name": "Undead",
       "playstyle": 7,
@@ -54754,9 +54522,9 @@
     {
       "id": 1432,
       "type": "monster",
-      "name": "Desert Undead Assassin #1432",
+      "name": "Sand Undead Assassin #1432",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 2,
       "tribe_name": "Undead",
       "playstyle": 7,
@@ -54790,9 +54558,9 @@
     {
       "id": 1433,
       "type": "monster",
-      "name": "Desert Demons Support #1433",
+      "name": "Sand Demons Support #1433",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 1,
       "tribe_name": "Demons",
       "playstyle": 7,
@@ -54839,9 +54607,9 @@
     {
       "id": 1434,
       "type": "monster",
-      "name": "Desert Warriors Assassin #1434",
+      "name": "Sand Warriors Assassin #1434",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 4,
       "tribe_name": "Warriors",
       "playstyle": 7,
@@ -54885,9 +54653,9 @@
     {
       "id": 1435,
       "type": "monster",
-      "name": "Desert Mages Disruptor #1435",
+      "name": "Sand Mages Disruptor #1435",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 3,
       "tribe_name": "Mages",
       "playstyle": 2,
@@ -54926,9 +54694,9 @@
     {
       "id": 1436,
       "type": "monster",
-      "name": "Desert Beasts Assassin #1436",
+      "name": "Sand Beasts Assassin #1436",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 8,
       "tribe_name": "Beasts",
       "playstyle": 5,
@@ -54970,9 +54738,9 @@
     {
       "id": 1437,
       "type": "monster",
-      "name": "Desert Hybrids Support #1437",
+      "name": "Sand Hybrids Support #1437",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 7,
       "tribe_name": "Hybrids",
       "playstyle": 7,
@@ -55007,9 +54775,9 @@
     {
       "id": 1438,
       "type": "monster",
-      "name": "Desert Beasts Assassin #1438",
+      "name": "Sand Beasts Assassin #1438",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 8,
       "tribe_name": "Beasts",
       "playstyle": 4,
@@ -55058,9 +54826,9 @@
     {
       "id": 1439,
       "type": "monster",
-      "name": "Desert Giants Assassin #1439",
+      "name": "Sand Giants Assassin #1439",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 6,
       "tribe_name": "Giants",
       "playstyle": 3,
@@ -55095,9 +54863,9 @@
     {
       "id": 1440,
       "type": "monster",
-      "name": "Desert Insects Defender #1440",
+      "name": "Sand Insects Defender #1440",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 9,
       "tribe_name": "Insects",
       "playstyle": 3,
@@ -55135,9 +54903,9 @@
     {
       "id": 1441,
       "type": "monster",
-      "name": "Desert Warriors Assassin #1441",
+      "name": "Sand Warriors Assassin #1441",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 4,
       "tribe_name": "Warriors",
       "playstyle": 3,
@@ -55182,9 +54950,9 @@
     {
       "id": 1442,
       "type": "monster",
-      "name": "Desert Barrier #1442",
+      "name": "Sand Barrier #1442",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 5,
@@ -55214,9 +54982,9 @@
     {
       "id": 1443,
       "type": "monster",
-      "name": "Desert Broodmothers Evolver #1443",
+      "name": "Sand Broodmothers Evolver #1443",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 9,
       "tribe_name": "Insects",
       "playstyle": 5,
@@ -55314,9 +55082,9 @@
     {
       "id": 1444,
       "type": "monster",
-      "name": "Desert Barrier #1444",
+      "name": "Sand Barrier #1444",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 7,
@@ -55341,9 +55109,9 @@
     {
       "id": 1445,
       "type": "monster",
-      "name": "Desert Celestials Defender #1445",
+      "name": "Sand Celestials Defender #1445",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 0,
       "tribe_name": "Celestials",
       "playstyle": 5,
@@ -55382,9 +55150,9 @@
     {
       "id": 1446,
       "type": "monster",
-      "name": "Desert Insects Support #1446",
+      "name": "Sand Insects Support #1446",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 9,
       "tribe_name": "Insects",
       "playstyle": 5,
@@ -55424,9 +55192,9 @@
     {
       "id": 1447,
       "type": "monster",
-      "name": "Desert Demons Attacker #1447",
+      "name": "Sand Demons Attacker #1447",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 1,
       "tribe_name": "Demons",
       "playstyle": 5,
@@ -55470,9 +55238,9 @@
     {
       "id": 1448,
       "type": "monster",
-      "name": "Desert Giants Assassin #1448",
+      "name": "Sand Giants Assassin #1448",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 6,
       "tribe_name": "Giants",
       "playstyle": 5,
@@ -55502,15 +55270,15 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Jotunn & Elemental Storm-Giants",
-      "visual_family_ar": "عمالقة الأساطير الشمالية (اليوتن)"
+      "visual_family": "Ancient Armored Colossi & Storm-Giants",
+      "visual_family_ar": "جبابرة العواصف والدروع القديمة"
     },
     {
       "id": 1449,
       "type": "monster",
-      "name": "Desert Insects Attacker #1449",
+      "name": "Sand Insects Attacker #1449",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 9,
       "tribe_name": "Insects",
       "playstyle": 4,
@@ -55544,9 +55312,9 @@
     {
       "id": 1450,
       "type": "monster",
-      "name": "Desert Demons Attacker #1450",
+      "name": "Sand Demons Attacker #1450",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 1,
       "tribe_name": "Demons",
       "playstyle": 4,
@@ -55593,9 +55361,9 @@
     {
       "id": 1451,
       "type": "monster",
-      "name": "Desert Warriors Defender #1451",
+      "name": "Sand Warriors Defender #1451",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 4,
       "tribe_name": "Warriors",
       "playstyle": 2,
@@ -55623,15 +55391,15 @@
         }
       ],
       "visual_family_id": 8,
-      "visual_family": "Valkyries, Adult War-Queens & Apex Warlords",
-      "visual_family_ar": "أميرات الحرب والفالكيري وقادة الجيوش"
+      "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
+      "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش"
     },
     {
       "id": 1452,
       "type": "monster",
-      "name": "Desert Demons Defender #1452",
+      "name": "Sand Demons Defender #1452",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 1,
       "tribe_name": "Demons",
       "playstyle": 4,
@@ -55680,15 +55448,15 @@
         }
       ],
       "visual_family_id": 5,
-      "visual_family": "Pit Fiends, Balrogs & Infernal Brutes",
-      "visual_family_ar": "جبابرة الجحيم والبالروغ"
+      "visual_family": "Pit Fiends & Infernal Colossi",
+      "visual_family_ar": "جبابرة الجحيم وأسياد الحمم"
     },
     {
       "id": 1453,
       "type": "monster",
-      "name": "Desert Undead Defender #1453",
+      "name": "Sand Undead Defender #1453",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 2,
       "tribe_name": "Undead",
       "playstyle": 2,
@@ -55728,9 +55496,9 @@
     {
       "id": 1454,
       "type": "monster",
-      "name": "Desert Barrier #1454",
+      "name": "Sand Barrier #1454",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 7,
@@ -55770,9 +55538,9 @@
     {
       "id": 1455,
       "type": "monster",
-      "name": "Desert Barrier #1455",
+      "name": "Sand Barrier #1455",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 7,
@@ -55799,9 +55567,9 @@
     {
       "id": 1456,
       "type": "monster",
-      "name": "Desert Shadowfiends Evolver #1456",
+      "name": "Sand Shadowfiends Evolver #1456",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 2,
       "tribe_name": "Undead",
       "playstyle": 7,
@@ -55894,9 +55662,9 @@
     {
       "id": 1457,
       "type": "monster",
-      "name": "Desert Abyssals Attacker #1457",
+      "name": "Sand Abyssals Attacker #1457",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 5,
       "tribe_name": "Abyssals",
       "playstyle": 2,
@@ -55924,9 +55692,9 @@
     {
       "id": 1458,
       "type": "monster",
-      "name": "Desert Beasts Disruptor #1458",
+      "name": "Sand Beasts Disruptor #1458",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 8,
       "tribe_name": "Beasts",
       "playstyle": 5,
@@ -55971,9 +55739,9 @@
     {
       "id": 1459,
       "type": "monster",
-      "name": "Desert Celestials Attacker #1459",
+      "name": "Sand Celestials Attacker #1459",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 0,
       "tribe_name": "Celestials",
       "playstyle": 5,
@@ -56006,9 +55774,9 @@
     {
       "id": 1460,
       "type": "monster",
-      "name": "Desert Giants Assassin #1460",
+      "name": "Sand Giants Assassin #1460",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 6,
       "tribe_name": "Giants",
       "playstyle": 5,
@@ -56052,15 +55820,15 @@
         }
       ],
       "visual_family_id": 6,
-      "visual_family": "Multi-Armed Hecatoncheires & Deep-Earth Colossi",
+      "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
       "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية"
     },
     {
       "id": 1461,
       "type": "monster",
-      "name": "Desert Beasts Attacker #1461",
+      "name": "Sand Beasts Attacker #1461",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 8,
       "tribe_name": "Beasts",
       "playstyle": 5,
@@ -56088,9 +55856,9 @@
     {
       "id": 1462,
       "type": "monster",
-      "name": "Desert Barrier #1462",
+      "name": "Sand Barrier #1462",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 7,
@@ -56119,9 +55887,9 @@
     {
       "id": 1463,
       "type": "monster",
-      "name": "Desert Celestials Defender #1463",
+      "name": "Sand Celestials Defender #1463",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 0,
       "tribe_name": "Celestials",
       "playstyle": 2,
@@ -56161,9 +55929,9 @@
     {
       "id": 1464,
       "type": "monster",
-      "name": "Desert Undead Disruptor #1464",
+      "name": "Sand Undead Disruptor #1464",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 2,
       "tribe_name": "Undead",
       "playstyle": 5,
@@ -56206,15 +55974,15 @@
         }
       ],
       "visual_family_id": 7,
-      "visual_family": "Vampires, Strigoi & Crypt Ghouls",
+      "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
     },
     {
       "id": 1465,
       "type": "monster",
-      "name": "Desert Insects Support #1465",
+      "name": "Sand Insects Support #1465",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 9,
       "tribe_name": "Insects",
       "playstyle": 2,
@@ -56262,9 +56030,9 @@
     {
       "id": 1466,
       "type": "monster",
-      "name": "Desert Beasts Disruptor #1466",
+      "name": "Sand Beasts Disruptor #1466",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 8,
       "tribe_name": "Beasts",
       "playstyle": 7,
@@ -56307,9 +56075,9 @@
     {
       "id": 1467,
       "type": "monster",
-      "name": "Desert Abyssals Defender #1467",
+      "name": "Sand Abyssals Defender #1467",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 5,
       "tribe_name": "Abyssals",
       "playstyle": 4,
@@ -56347,9 +56115,9 @@
     {
       "id": 1468,
       "type": "monster",
-      "name": "Desert Beasts Disruptor #1468",
+      "name": "Sand Beasts Disruptor #1468",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 8,
       "tribe_name": "Beasts",
       "playstyle": 4,
@@ -56396,9 +56164,9 @@
     {
       "id": 1469,
       "type": "monster",
-      "name": "Desert Celestials Attacker #1469",
+      "name": "Sand Celestials Attacker #1469",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 0,
       "tribe_name": "Celestials",
       "playstyle": 4,
@@ -56436,9 +56204,9 @@
     {
       "id": 1470,
       "type": "monster",
-      "name": "Desert Barrier #1470",
+      "name": "Sand Barrier #1470",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": -1,
       "tribe_name": "Neutral",
       "playstyle": 7,
@@ -57114,7 +56882,7 @@
       "type": "monster",
       "name": "Dune-Fang Jackal",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 8,
       "tribe_name": "Beasts",
       "playstyle": 3,
@@ -57218,7 +56986,7 @@
       "type": "monster",
       "name": "Sandstone Pillar-Bearer",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 6,
       "tribe_name": "Giants",
       "playstyle": 4,
@@ -57332,7 +57100,7 @@
       "type": "monster",
       "name": "Sun-Scepter Acolyte",
       "element": 9,
-      "element_name": "Desert",
+      "element_name": "Sand",
       "tribe": 3,
       "tribe_name": "Mages",
       "playstyle": 2,
@@ -58982,8 +58750,8 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Samurai, Ronin & Blade Masters",
-      "visual_family_ar": "الساموراي والرونين وأسياد النصل"
+      "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
+      "visual_family_ar": "أسياد النصل والمبارزون المقنّعون"
     },
     {
       "id": 1494,
@@ -59340,8 +59108,8 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Many-Eyed Orbs & Floating Watchers",
-      "visual_family_ar": "كائنات العيون الكثيرة والأجرام الطافية"
+      "visual_family": "Ocular Relics & Astral Gaze-Spheres",
+      "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية"
     },
     {
       "id": 1497,
@@ -59557,7 +59325,7 @@
         }
       ],
       "visual_family_id": 3,
-      "visual_family": "Haunted Armor & Dullahan Knights",
+      "visual_family": "Haunted Armor & Headless Knights",
       "visual_family_ar": "الدروع المسكونة والفرسان بلا رؤوس"
     },
     {

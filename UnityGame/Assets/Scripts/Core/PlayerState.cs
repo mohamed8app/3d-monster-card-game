@@ -929,9 +929,12 @@ namespace MonsterCardGame.Core
             }
         }
 
+        public int leaderAntiHealTurns = 0;
+
         public void HealLeader(int healAmount, PlayerState opponent = null)
         {
             if (healAmount <= 0) return;
+            if (leaderAntiHealTurns > 0) return;
             if (V2CardMechanicsEngine.IsSelfHealBanned(this)) return;
 
             if (opponent != null)

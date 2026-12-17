@@ -23,7 +23,7 @@ BUFF_CAP_DEF = 15
 MAX_MANA_CAP = 999  # Unbounded Aether (unless restricted by an explicit Covenant cap)
 MAX_TURNS = 60
 
-ELEMENTS = ("Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Desert")
+ELEMENTS = ("Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Sand")
 TRIBES = ("Celestials", "Demons", "Undead", "Mages", "Warriors", "Abyssals", "Giants", "Hybrids", "Beasts", "Insects")
 FACTIONS = TRIBES
 PLAYSTYLES = ("Alpha", "Sparta", "Pyro", "Viper", "Bastion", "Mirage", "Hive", "Reaper", "Tactician", "Arcane")
@@ -284,6 +284,9 @@ class MonsterUnit:
         "vengeance_turns", "vengeance_stored", "legacy_transfer", "revenge_kill",
         "fate_link_slot", "shared_pain_turns", "atk_halved_turns", "atk_override_1t",
         "blood_siphon_pct",
+        # V4.4 New Tactical Status Effects (Sleep, Anti-Heal, Blind, Berserk)
+        "sleep_turns", "sleep_wake_bonus_pct", "anti_heal_turns", "blind_turns",
+        "berserk_turns", "berserk_atk_pct", "berserk_recoil",
     )
 
     def __init__(
@@ -422,6 +425,14 @@ class MonsterUnit:
         self.shifting_curse_dmg: int = 0
         self.shifting_curse_enemy_only: bool = False
         self.temp_mc_orig_owner: int = -1
+        # V4.4 New Tactical Status Effects (Sleep, Anti-Heal, Blind, Berserk)
+        self.sleep_turns: int = 0
+        self.sleep_wake_bonus_pct: int = 40
+        self.anti_heal_turns: int = 0
+        self.blind_turns: int = 0
+        self.berserk_turns: int = 0
+        self.berserk_atk_pct: int = 45
+        self.berserk_recoil: int = 3
 
         self.passives: List[Dict[str, Any]] = list(passives) if passives else []
         if self.is_spy:
@@ -555,6 +566,8 @@ class MonsterUnit:
             self.max_def += d_def
 
     def heal_def(self, amount: int) -> int:
+        if self.anti_heal_turns > 0:
+            return 0
         amt = max(0, int(amount))
         if amt <= 0 or self.deff >= self.max_def:
             return 0
@@ -566,7 +579,9 @@ class MonsterUnit:
         had = (self.burn > 0 or self.poison > 0 or self.bleed > 0
                or self.contagion_turns > 0
                or self.frozen > 0 or self.silenced > 0 or self.rooted > 0
-               or self.weakened > 0 or self.shifting_curse_dmg > 0)
+               or self.weakened > 0 or self.shifting_curse_dmg > 0
+               or self.sleep_turns > 0 or self.anti_heal_turns > 0
+               or self.blind_turns > 0 or self.berserk_turns > 0)
         self.burn = 0
         self.burn_turns = 0
         self.poison = 0
@@ -578,6 +593,10 @@ class MonsterUnit:
         self.rooted = 0
         self.weakened = 0
         self.shifting_curse_dmg = 0
+        self.sleep_turns = 0
+        self.anti_heal_turns = 0
+        self.blind_turns = 0
+        self.berserk_turns = 0
         return had
 
     def is_silenced(self) -> bool:
@@ -909,6 +928,7 @@ class PlayerState:
         "cov_mana_bank_next", "cov_death_mana_next",
         "leader_tribe_summons_turn", "leader_spell_disc_used_turn",
         "leader_kill_trig_turn", "leader_death_draw_turn", "leader_heavy_mana_turn",
+        "anti_heal_turns",
     )
 
     def __init__(self, side: int, deck_ids: List[int]) -> None:
@@ -933,6 +953,7 @@ class PlayerState:
         self.leader_muted_turns: int = 0
         self.leader_exorcised: bool = False
         self.leader_ops: Optional[Dict[str, Any]] = None
+        self.anti_heal_turns: int = 0
 
         self.covenant_card_id: int = 0
         self.covenant_active: bool = False
@@ -1019,6 +1040,8 @@ class PlayerState:
         return [i for i in range(BOARD_SLOTS) if self.board[i] is None and self.lane_locked_turns[i] <= 0]
 
     def heal_hp(self, amount: int) -> int:
+        if self.anti_heal_turns > 0:
+            return 0
         cov = self.active_covenant_ops()
         if cov and (cov.get("ban_self_heal") or cov.get("both_no_heal")):
             return 0

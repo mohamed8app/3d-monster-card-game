@@ -1102,7 +1102,7 @@ namespace MonsterCardGame.Core
                 (EnvironmentCardData.AreSameElement(activeEnv.element, "Earth") ||
                  EnvironmentCardData.AreSameElement(activeEnv.element, "Light"));
             bool isDesert = activeEnv != null && activeEnv.level > 0 &&
-                EnvironmentCardData.AreSameElement(activeEnv.element, "Desert");
+                EnvironmentCardData.AreSameElement(activeEnv.element, "Sand");
             int defBonus = isEarthOrLight ? new[] { 5, 10, 15 }[lvlIdx] : (isDesert ? new[] { 3, 6, 9 }[lvlIdx] : 0);
 
             PlayerState[] both = { gm.humanPlayer, gm.aiPlayer };
@@ -1558,7 +1558,7 @@ namespace MonsterCardGame.Core
                     {
                         case "env_summon":
                         {
-                            string[] envElems = { "Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Desert" };
+                            string[] envElems = { "Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Sand" };
                             string targetElem = (p.v1 >= 0 && p.v1 < envElems.Length)
                                 ? envElems[p.v1]
                                 : (instance.data != null ? instance.data.element : "");
@@ -5330,9 +5330,14 @@ namespace MonsterCardGame.Core
                         if (dm.skillLockedTurns > 0) dm.skillLockedTurns--;
                         if (dm.sharedPainTurns > 0) dm.sharedPainTurns--;
                         if (dm.atkHalvedTurns > 0) dm.atkHalvedTurns--;
+                        if (dm.sleepTurns > 0) dm.sleepTurns--;
+                        if (dm.antiHealTurns > 0) dm.antiHealTurns--;
+                        if (dm.blindTurns > 0) dm.blindTurns--;
+                        if (dm.berserkTurns > 0) dm.berserkTurns--;
                         dm.atkOverride1t = -1;
                     }
                 }
+                if (activePlayer.leaderAntiHealTurns > 0) activePlayer.leaderAntiHealTurns--;
             }
 
             // Round 41+ Sudden Death Penalty (-100 HP to BOTH Commanders ONCE per completed full round — 100% Python parity!)
@@ -5365,6 +5370,10 @@ namespace MonsterCardGame.Core
                     case "freeze": if (m.HasPassiveSubstr("Immunity to Ice") == null) m.frozenTurns = Mathf.Max(m.frozenTurns, dur); break;
                     case "silence": m.silencedTurns = Mathf.Max(m.silencedTurns, dur); break;
                     case "root": m.rootedTurns = Mathf.Max(m.rootedTurns, dur); break;
+                    case "sleep": m.sleepTurns = Mathf.Max(m.sleepTurns, dur); m.canAttack = false; break;
+                    case "anti_heal": m.antiHealTurns = Mathf.Max(m.antiHealTurns, dur); break;
+                    case "blind": m.blindTurns = Mathf.Max(m.blindTurns, dur); break;
+                    case "berserk": m.berserkTurns = Mathf.Max(m.berserkTurns, dur); break;
                 }
             }
             if (op.weaken > 0) { m.weakenedAtkFlat += op.weaken; m.weakenedTurns = 1; }

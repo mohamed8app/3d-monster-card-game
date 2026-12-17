@@ -46,7 +46,7 @@ namespace MonsterCardGame.Core
             new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
             {
                 ["Fire"] = 0, ["Water"] = 1, ["Nature"] = 2, ["Electric"] = 3, ["Ice"] = 4,
-                ["Earth"] = 5, ["Dark"] = 6, ["Light"] = 7, ["Air"] = 8, ["Desert"] = 9
+                ["Earth"] = 5, ["Dark"] = 6, ["Light"] = 7, ["Air"] = 8, ["Sand"] = 9, ["Desert"] = 9
             };
 
         public static void ClearCache()

@@ -54,7 +54,7 @@ TRIBE_AR = {
 ELEM_AR = {
     "Fire": "النار", "Water": "الماء", "Nature": "الطبيعة", "Electric": "الكهرباء",
     "Ice": "الجليد", "Earth": "الأرض", "Dark": "الظلام", "Light": "النور",
-    "Air": "الهواء", "Desert": "الصحراء",
+    "Air": "الهواء", "Sand": "الرمال", "Desert": "الرمال",
 }
 ROLE_AR = {
     "Attacker": "مهاجم", "Assassin": "قاتل", "Defender": "مدافع",

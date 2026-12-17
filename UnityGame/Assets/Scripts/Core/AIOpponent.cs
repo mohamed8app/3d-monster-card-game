@@ -757,7 +757,7 @@ namespace MonsterCardGame.Core
                         if (EnvironmentCardData.AreSameElement(probe.buffedElement, hc.element)) score += 1.5f;
                         else if (probe.IsDebuffedElement(hc.element)) score -= 1.0f;
                     }
-                    else if (EnvironmentCardData.AreSameElement(envElement, "Desert") && hc.cardType == CardType.Monster && string.Equals(hc.element, "Desert", StringComparison.OrdinalIgnoreCase))
+                    else if (EnvironmentCardData.AreSameElement(envElement, "Sand") && hc.cardType == CardType.Monster && EnvironmentCardData.AreSameElement(hc.element, "Sand"))
                     {
                         score += 1.4f;
                     }

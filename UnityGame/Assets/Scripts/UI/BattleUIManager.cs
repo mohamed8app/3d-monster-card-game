@@ -136,7 +136,7 @@ namespace MonsterCardGame.UI
 
         private static readonly string[] AllTestElements = {
             "Fire", "Water", "Ice", "Earth", "Electric", "Air",
-            "Nature", "Light", "Dark", "Desert"
+            "Nature", "Light", "Dark", "Sand"
         };
         private int currentTestEnvIndex = -1;
 

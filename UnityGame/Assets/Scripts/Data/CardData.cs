@@ -204,8 +204,8 @@ namespace MonsterCardGame.Data
                 case "Dark": return ElementType.Dark;
                 case "Arcane":
                 case "Arcane Monsters": return ElementType.Arcane;
-                case "Desert":
-                case "Sand": return ElementType.Desert;
+                case "Sand":
+                case "Desert": return ElementType.Sand;
                 default: return ElementType.Fire;
             }
         }

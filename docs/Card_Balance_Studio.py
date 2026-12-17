@@ -14,7 +14,9 @@ import py_compile
 import subprocess
 import sys
 import tkinter as tk
+from tkinter import ttk
 from collections import Counter
+from engine_duplicates_analyzer import analyze_engine_duplicates
 
 ROOT = r"d:\deck game"
 DOCS_DIR = os.path.join(ROOT, "Docs")
@@ -23,11 +25,11 @@ UNITY_GAME_MANAGER_CS = os.path.join(ROOT, "UnityGame", "Assets", "Scripts", "Co
 UNITY_PLAYER_STATE_CS = os.path.join(ROOT, "UnityGame", "Assets", "Scripts", "Core", "PlayerState.cs")
 CLAN_CATALOG_XLSX = os.path.join(DOCS_DIR, "كتالوج_هوية_العشائر.xlsx")
 
-ELEMENTS_ORDER = ["Fire", "Water", "Earth", "Air", "Electric", "Ice", "Nature", "Light", "Dark", "Desert"]
+ELEMENTS_ORDER = ["Fire", "Water", "Earth", "Air", "Electric", "Ice", "Nature", "Light", "Dark", "Sand"]
 
 ELEM_AR_MAP = {
     "Fire": "النار", "Water": "الماء", "Earth": "الأرض", "Air": "الهواء", "Electric": "الكهرباء",
-    "Ice": "الجليد", "Nature": "الطبيعة", "Light": "النور", "Dark": "الظلام", "Desert": "الصحراء",
+    "Ice": "الجليد", "Nature": "الطبيعة", "Light": "النور", "Dark": "الظلام", "Sand": "الرمال",
 }
 
 TRIBES_ORDER = [
@@ -64,7 +66,7 @@ MAIN_TABS = [
     ("covenants",    "العهود"),
     ("leaders",      "القادة"),
     ("environments", "البيئات"),
-    ("el_vs_tr",     "العنصر ضد العشيرة"),
+    ("el_vs_tr",     "ميكانزم التوزيع الرئيسي"),
     ("rules",        "قوانين اللعبة"),
     ("duplicates",   "تكرار المهارات والباسف والسحر"),
 ]
@@ -192,8 +194,8 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
             f"   - حواجز ودروع (Barriers): {len(bars)} بطاقة (15 لكل عنصر — هجوم 0 دائماً وممنوع أي سكيل نشط عادي).",
             f"   - وحوش متطورة (Evolving): {len(evos)} بطاقة (8 لكل عنصر / 8 لكل عشيرة / 1 لكل فصيلة بصرية — تتطور من مرحلة 1 → 2 → 3).",
             f"   - بطاقات سحر (Spells): {len(spells)} بطاقة (30 لكل أسلوب من الـ 10 أساليب، بتدرج تنازلي 80 / 70 / 50 / 40 / 30 / 20 / 10).",
-            f"   - عهود (Covenants): {len(covs)} بطاقة (10 لكل أسلوب، تفرض قيداً ذاتياً مقابل ميزة دائمة).",
-            f"   - قادة (Leaders): {len(leaders)} بطاقة (6 لكل عشيرة / 6 لكل أسلوب).",
+            f"   - عهود (Covenants): {len(covs)} بطاقة (8 لكل أسلوب، بتدرج تنازلي T1=2 و T2..T7=1، تفرض قيداً ذاتياً مقابل ميزة دائمة).",
+            f"   - قادة (Leaders): {len(leaders)} بطاقة (1 لكل فصيلة بصرية / 8 لكل عشيرة / 8 لكل أسلوب — بتكلفة موحّدة 1 مانا، 75% للعشيرة + 25% بونص للفصيلة).",
             f"   - بيئات (Environments): {len(envs)} بطاقات (1 لكل عنصر بتكلفة 1 مانا).",
         ])),
         ("3. قوانين التايرات والقدرات وخيارات A/B", "\n".join([
@@ -201,7 +203,7 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
             "• قاعدة التاير والمانا للوحوش (ثابتة وغير قابلة للتغيير): T1=13, T2=17, T3=17, T4=13, T5=9, T6=6, T7=5 لكل عنصر وكل عشيرة (منحنى التأسيس الجديد — يقفل نهائياً بعد اعتماده).",
             "• توزيع الدروع على التايرات: T1=3, T2=3, T3=3, T4=2, T5=2, T6=1, T7=1 لكل عنصر (12 درع عادي: 10 بـ 1 باسف + 2 بـ 2 باسف، بدون دروع فاضية).",
             "• توزيع السحر على التايرات: T1=8, T2=7, T3=5, T4=4, T5=3, T6=2, T7=1 لكل أسلوب (إجمالي 80 / 70 / 50 / 40 / 30 / 20 / 10).",
-            "• توزيع العهود على التايرات: T1=3, T2=2, T3=1, T4=1, T5=1, T6=1, T7=1 لكل أسلوب (إجمالي 30 / 20 / 10 / 10 / 10 / 10 / 10).",
+            "• توزيع العهود على التايرات: T1=2, T2=1, T3=1, T4=1, T5=1, T6=1, T7=1 لكل أسلوب (إجمالي 20 / 10 / 10 / 10 / 10 / 10 / 10 = 80).",
             f"• خيارات الموقف المخفي (A/B): إجمالي {len(ab_mons) + len(ab_bars)} بطاقة:",
             f"   - {len(ab_mons)} وحش عادي (7 لكل عنصر / 7 لكل عشيرة — 1 في كل تاير من 1 إلى 7) بـ A/B فقط بدون أي باسف أو سكيل إضافي.",
             f"   - {len(ab_bars)} درع (3 لكل عنصر — حصرياً في تاير 3 / 5 / 7) بـ 1 باسف + A/B فقط.",
@@ -234,10 +236,7 @@ def load_tribe_subfactions(cards: list[dict] | None = None) -> dict[str, list[tu
             items = sorted(by_tribe[t_key].items(), key=lambda kv: (kv[1][0], kv[0]))
             subs = []
             for vf_en, (_vf_id, vf_ar) in items:
-                short_ar = vf_ar.split(" و")[0].strip() if len(vf_ar) > 22 else vf_ar
-                if len(short_ar) > 20:
-                    short_ar = short_ar[:19] + "…"
-                subs.append((short_ar or vf_en[:18], vf_en))
+                subs.append((vf_ar or vf_en, vf_en))
             if subs:
                 res[t_key] = subs
     except Exception:
@@ -856,9 +855,12 @@ class CardBalanceStudioApp:
             cx = (x1 + x2) // 2
             rect = t_cv.create_rectangle(x1, y1, x2, y2, fill=OK_BG, outline=OK_FG, width=1, tags=("box_item",))
             std_id = t_cv.create_text(x1 + 6, y1 + 4, text="0", fill=GOLD, font=("Segoe UI", 8, "bold"), anchor="nw", tags=("box_item",))
-            title_id = t_cv.create_text(cx, y1 + 23, text=title_txt, fill="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
-            count_id = t_cv.create_text(cx, y1 + (44 if with_sub else 48), text="0", fill=OK_FG, font=("Segoe UI", 12, "bold"), anchor="center", tags=("box_item",))
-            sub_id = t_cv.create_text(cx, y1 + 63, text="", fill="#CBD5E1", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",)) if with_sub else None
+            t_pad = 28 if h >= 110 else 23
+            c_pad = (60 if with_sub else 56) if h >= 110 else (44 if with_sub else 48)
+            s_pad = 80 if h >= 110 else 63
+            title_id = t_cv.create_text(cx, y1 + t_pad, text=title_txt, fill="#E2E8F0", font=("Segoe UI", 7 if h >= 110 else 8, "bold"), anchor="center", width=w - 10, justify=tk.CENTER, tags=("box_item",))
+            count_id = t_cv.create_text(cx, y1 + c_pad, text="0", fill=OK_FG, font=("Segoe UI", 12, "bold"), anchor="center", tags=("box_item",))
+            sub_id = t_cv.create_text(cx, y1 + s_pad, text="", fill="#CBD5E1", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",)) if with_sub else None
             by2 = y2 - 6
             by1 = by2 - 16
             brect = t_cv.create_rectangle(cx - 18, by1, cx + 18, by2, fill=BADGE_OK_BG, outline="", tags=("box_item",))
@@ -875,17 +877,18 @@ class CardBalanceStudioApp:
             self.tribe_evo_tier_boxes[et] = draw_t_box(tx, 10, f"متطور تاير {et}")
             tx -= (w_box + gap)
 
-        # Row 2: 8 Visual Sub-Factions of the active Tribe (each showing +1 متطور)
+        # Row 2: 8 Visual Sub-Factions of the active Tribe (full untruncated names)
         tx = self._base_right
         sub_w = 132
+        sub_h = 118
         sub_y = 10 + h_box + 12
         self.tribe_sub_boxes: list[dict] = []
         for i in range(8):
-            self.tribe_sub_boxes.append(draw_t_box(tx, sub_y, f"فصيلة {i + 1}", w=sub_w, h=98, with_sub=True))
+            self.tribe_sub_boxes.append(draw_t_box(tx, sub_y, f"فصيلة {i + 1}", w=sub_w, h=sub_h, with_sub=True))
             tx -= (sub_w + gap)
 
         # Row 3: 7 Tiers for the active Tribe
-        y_t3 = sub_y + 98 + 12
+        y_t3 = sub_y + sub_h + 12
         tx = self._base_right
         self.tribe_tier_boxes: dict[int, dict] = {}
         for t in range(1, 8):
@@ -1182,15 +1185,14 @@ class CardBalanceStudioApp:
                 ("total", "إجمالي القادة", False),
                 ("ld_m1", "مانا القادة 1", False),
                 ("ld_m2", "مانا القادة 2", True),
-                ("ld_dup", "قادة عشيرة×أسلوب", True),
+                ("ld_dup", "فصائل القادة (80)", True),
             ],
             [(f"tr_{tk_}", t_ar, False) for tk_, t_ar in TRIBES_ORDER],
             [(f"ps_{pk}", p_ar, False) for pk, p_ar in PLAYSTYLES_ORDER],
         ])
 
-        # 6. Environments Main Tab (10 cards)
+        # 6. Environments Main Tab (10 cards — total lives in Catalog Overview)
         self.envs_canvas, self.envs_boxes = build_rows_tab("environments", [
-            [("total", "إجمالي البيئات", True)],
             [(f"el_{el}", ELEM_AR_MAP[el], True) for el in ELEMENTS_ORDER],
         ])
 
@@ -1209,7 +1211,7 @@ class CardBalanceStudioApp:
         self.evt_boxes: dict[tuple[str, str], dict] = {}
         ew, eh, eg, erw = 96, 54, 5, 90
         ey = 10
-        e_cv.create_text(self._base_right, ey, text="\u200fجدول العنصر ضد العشيرة (10 عناصر × 10 عشائر = 100 تقاطع — الفحص المنطقي والتوافقي)", fill=GOLD, font=("Segoe UI", 10, "bold"), anchor="ne", tags=("box_item",))
+        e_cv.create_text(self._base_right, ey, text="\u200fجدول العنصر ضد العشيرة (10 عناصر × 10 عشائر = 100 تقاطع — اضغط على أي مربع لعرض التسليكة البصرية المعتمدة)", fill=GOLD, font=("Segoe UI", 10, "bold"), anchor="ne", tags=("box_item",))
         ey += 26
         rx = self._base_right
         e_cv.create_text(rx - erw // 2, ey + 10, text="العشيرة \\ العنصر", fill="#94A3B8", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
@@ -1226,13 +1228,49 @@ class CardBalanceStudioApp:
             for el in ELEMENTS_ORDER:
                 x1, y2 = rx - ew, ey + eh
                 cx = (x1 + rx) // 2
-                rect = e_cv.create_rectangle(x1, ey, rx, y2, fill=OK_BG, outline=OK_FG, width=1, tags=("box_item",))
-                std_id = e_cv.create_text(x1 + 5, ey + 3, text="8", fill=GOLD, font=("Segoe UI", 7, "bold"), anchor="nw", tags=("box_item",))
-                cnt_id = e_cv.create_text(cx, ey + 20, text="0", fill=OK_FG, font=("Segoe UI", 11, "bold"), anchor="center", tags=("box_item",))
-                sub_id = e_cv.create_text(cx, ey + 39, text="", fill="#CBD5E1", font=("Segoe UI", 7, "bold"), anchor="center", tags=("box_item",))
+                evt_tag = f"evtcell_{tk_}_{el}"
+                rect = e_cv.create_rectangle(x1, ey, rx, y2, fill=OK_BG, outline=OK_FG, width=1, tags=("box_item", evt_tag))
+                std_id = e_cv.create_text(x1 + 5, ey + 3, text="8", fill=GOLD, font=("Segoe UI", 7, "bold"), anchor="nw", tags=("box_item", evt_tag))
+                cnt_id = e_cv.create_text(cx, ey + 20, text="0", fill=OK_FG, font=("Segoe UI", 11, "bold"), anchor="center", tags=("box_item", evt_tag))
+                sub_id = e_cv.create_text(cx, ey + 39, text="", fill="#CBD5E1", font=("Segoe UI", 7, "bold"), anchor="center", tags=("box_item", evt_tag))
+                e_cv.tag_bind(evt_tag, "<Button-1>", lambda _e, t_k=tk_, el_k=el: self._open_evt_cell_popup(t_k, el_k))
                 self.evt_boxes[(tk_, el)] = {"rect": rect, "std": std_id, "title": None, "count": cnt_id, "sub": sub_id, "badge_rect": None, "badge_txt": None}
                 rx -= (ew + eg)
             ey += eh + eg
+        # Table 2 on Main Distribution Tab: 80 Leaders (10 Tribes x 10 Playstyles — 7-to-3 Sub-Faction First)
+        ey += 20
+        e_cv.create_text(self._base_right, ey, text="\u200fجدول 2: توزيع الـ 80 قائد (7 أساليب/عشيرة + استبعاد 3 + توقيع ×2 واحد — اضغط على أي مربع لعرض أمثلة الفصيلة الكاملة من الإكسل)", fill=GOLD, font=("Segoe UI", 10, "bold"), anchor="ne", tags=("box_item",))
+        ey += 26
+        rx = self._base_right
+        e_cv.create_text(rx - erw // 2, ey + 10, text="العشيرة \\ الأسلوب", fill="#94A3B8", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
+        rx -= (erw + eg)
+        for _pk, p_ar in PLAYSTYLES_ORDER:
+            e_cv.create_text(rx - ew // 2, ey + 10, text=p_ar, fill="#E2E8F0", font=("Segoe UI", 7, "bold"), anchor="center", tags=("box_item",))
+            rx -= (ew + eg)
+        ey += 24
+        self.ld_mat_boxes: dict[tuple[str, str], dict] = {}
+        self._ld_cell_details: dict[tuple[str, str], list[tuple[str, str]]] = {}
+        eh_ld = 102
+        for tk_, t_ar in TRIBES_ORDER:
+            rx = self._base_right
+            e_cv.create_rectangle(rx - erw, ey, rx, ey + eh_ld, fill=BG_PANEL, outline=BORDER_SUBTLE, width=1, tags=("box_item",))
+            e_cv.create_text(rx - erw // 2, ey + eh_ld // 2, text=t_ar, fill=GOLD, font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+            rx -= (erw + eg)
+            for pk, _ in PLAYSTYLES_ORDER:
+                x1, y2 = rx - ew, ey + eh_ld
+                cx = (x1 + rx) // 2
+                cell_tag = f"ldcell_{tk_}_{pk}"
+                rect = e_cv.create_rectangle(x1, ey, rx, y2, fill=OK_BG, outline=OK_FG, width=1, tags=("box_item", cell_tag))
+                std_id = e_cv.create_text(x1 + 5, ey + 3, text="0", fill=GOLD, font=("Segoe UI", 7, "bold"), anchor="nw", tags=("box_item", cell_tag))
+                cnt_id = e_cv.create_text(cx, ey + 15, text="0", fill=OK_FG, font=("Segoe UI", 11, "bold"), anchor="center", tags=("box_item", cell_tag))
+                sub_id = e_cv.create_text(cx, ey + 55, text="", fill="#E2E8F0", font=("Segoe UI", 6, "bold"), anchor="center", width=ew - 6, justify=tk.CENTER, tags=("box_item", cell_tag))
+                by2 = y2 - 3; by1 = by2 - 12
+                brect = e_cv.create_rectangle(cx - 16, by1, cx + 16, by2, fill=BADGE_OK_BG, outline="", tags=("box_item", cell_tag))
+                btxt = e_cv.create_text(cx, (by1 + by2) // 2, text="OK", fill=OK_FG, font=("Segoe UI", 6, "bold"), anchor="center", tags=("box_item", cell_tag))
+                e_cv.tag_bind(cell_tag, "<Button-1>", lambda _e, t_k=tk_, p_k=pk: self._open_leader_cell_popup(t_k, p_k))
+                self.ld_mat_boxes[(tk_, pk)] = {"rect": rect, "std": std_id, "title": None, "count": cnt_id, "sub": sub_id, "badge_rect": brect, "badge_txt": btxt}
+                rx -= (ew + eg)
+            ey += eh_ld + eg
         e_ch = ey + 20
         e_cv.configure(scrollregion=(0, 0, self._base_right + 12, e_ch))
 
@@ -1287,8 +1325,123 @@ class CardBalanceStudioApp:
         self.rules_text.tag_configure("body", foreground="#E2E8F0", font=("Segoe UI", 10), justify="right", lmargin1=10, rmargin=10)
         self.main_tab_frames["rules"] = fr_rules
 
-        # 8. Duplicates Audit Main Tab (Empty placeholder for future work)
+        # 8. Duplicates Audit Main Tab (Engine-Op Two-Branch Analyzer)
         fr_dups = tk.Frame(self.body_container, bg=BG_DARK)
+        self._dup_data: dict = {"exact": [], "effect": [], "self_dups": []}
+        self._dup_branch = "exact"
+        self._dup_cat = "all"
+        self._dup_only_dups = tk.BooleanVar(value=True)
+        self._dup_search_var = tk.StringVar(value="")
+        self._dup_displayed_rows: list[dict] = []
+
+        # Branch Switcher Row (Branch 1: Exact vs Branch 2: Effect Family)
+        dup_top = tk.Frame(fr_dups, bg=BG_DARK)
+        dup_top.pack(fill=tk.X, padx=14, pady=(8, 4))
+        self.dup_branch_btns: dict[str, tk.Button] = {}
+        for b_key, b_lbl in [
+            ("exact",  "الفرع 1: تطابق بالملّي حتى الرقم (Exact Match)"),
+            ("effect", "الفرع 2: تطابق من حيث التأثير فقط (نفس النوع بأرقام مختلفة)"),
+        ]:
+            btn = tk.Button(
+                dup_top, text=f"\u200f{b_lbl}",
+                command=lambda k=b_key: self._set_dup_branch(k),
+                font=("Segoe UI", 9, "bold"), relief=tk.FLAT, cursor="hand2",
+                padx=14, pady=6, bd=1, highlightthickness=1,
+            )
+            btn.pack(side=tk.RIGHT, padx=(6, 0))
+            self.dup_branch_btns[b_key] = btn
+
+        # Category Filter + Search Row
+        dup_flt = tk.Frame(fr_dups, bg=BG_DARK)
+        dup_flt.pack(fill=tk.X, padx=14, pady=(2, 6))
+        self.dup_cat_btns: dict[str, tk.Button] = {}
+        for c_key, c_lbl in [
+            ("all", "الكل"),
+            ("active", "سكيلات الوحوش"),
+            ("passive", "باسف الوحوش"),
+            ("spell", "السحر"),
+            ("covenant", "العهود"),
+            ("leader", "القادة"),
+            ("ready_zero", "جاهز بالمحرك (0)"),
+        ]:
+            cbtn = tk.Button(
+                dup_flt, text=c_lbl,
+                command=lambda k=c_key: self._set_dup_cat(k),
+                font=("Segoe UI", 8, "bold"), relief=tk.FLAT, cursor="hand2",
+                padx=10, pady=4, bd=1, highlightthickness=1,
+            )
+            cbtn.pack(side=tk.RIGHT, padx=(4, 0))
+            self.dup_cat_btns[c_key] = cbtn
+
+        tk.Checkbutton(
+            dup_flt, text="\u200fالمكرر فقط (>1)", variable=self._dup_only_dups,
+            command=self._render_duplicates_table,
+            bg=BG_DARK, fg="#E2E8F0", selectcolor=BG_PANEL, activebackground=BG_DARK,
+            activeforeground=GOLD, font=("Segoe UI", 8, "bold"),
+        ).pack(side=tk.RIGHT, padx=(12, 6))
+
+        tk.Label(dup_flt, text="بحث:", bg=BG_DARK, fg="#94A3B8", font=("Segoe UI", 8, "bold")).pack(side=tk.LEFT, padx=(0, 4))
+        dup_ent = tk.Entry(
+            dup_flt, textvariable=self._dup_search_var, width=26,
+            bg=BG_PANEL, fg="#F8FAFC", insertbackground=GOLD,
+            relief=tk.FLAT, highlightbackground=BORDER_SUBTLE, highlightthickness=1,
+            font=("Segoe UI", 9),
+        )
+        dup_ent.pack(side=tk.LEFT)
+        self._dup_search_var.trace_add("write", lambda *_: self._render_duplicates_table())
+
+        # KPI Summary Strip
+        self.dup_kpi_lbl = tk.Label(
+            fr_dups, text="", bg=BG_PANEL, fg=GOLD,
+            font=("Segoe UI", 9, "bold"), anchor="e", justify=tk.RIGHT, padx=14, pady=6,
+            highlightbackground=BORDER_SUBTLE, highlightthickness=1,
+        )
+        self.dup_kpi_lbl.pack(fill=tk.X, padx=14, pady=(0, 6))
+
+        # Treeview Table (Dark theme)
+        dup_tbl_wrap = tk.Frame(fr_dups, bg=BG_DARK)
+        dup_tbl_wrap.pack(fill=tk.BOTH, expand=True, padx=14, pady=(0, 10))
+        style = ttk.Style()
+        try:
+            style.theme_use("clam")
+        except Exception:
+            pass
+        style.configure(
+            "Dup.Treeview",
+            background=BG_PANEL, foreground="#F1F5F9", fieldbackground=BG_PANEL,
+            rowheight=26, font=("Segoe UI", 9), bordercolor=BORDER_SUBTLE,
+        )
+        style.configure(
+            "Dup.Treeview.Heading",
+            background="#1E293B", foreground=GOLD, font=("Segoe UI", 9, "bold"), relief="flat",
+        )
+        style.map("Dup.Treeview", background=[("selected", "#2563EB")], foreground=[("selected", "#FFFFFF")])
+
+        cols = ("detail", "op", "ar", "cat", "count")
+        self.dup_tree = ttk.Treeview(dup_tbl_wrap, columns=cols, show="headings", style="Dup.Treeview")
+        self.dup_tree.heading("count",  text="التكرار")
+        self.dup_tree.heading("cat",    text="الفئة")
+        self.dup_tree.heading("ar",     text="التأثير (عربي)")
+        self.dup_tree.heading("op",     text="كود المحرك (Engine Op)")
+        self.dup_tree.heading("detail", text="التفاصيل / الأرقام والصيغ (اضغط مرتين لعرض البطاقات)")
+        self.dup_tree.column("count",  width=72,  anchor=tk.CENTER, stretch=False)
+        self.dup_tree.column("cat",    width=95,  anchor=tk.CENTER, stretch=False)
+        self.dup_tree.column("ar",     width=250, anchor=tk.E,      stretch=False)
+        self.dup_tree.column("op",     width=200, anchor=tk.CENTER, stretch=False)
+        self.dup_tree.column("detail", width=460, anchor=tk.E,      stretch=True)
+
+        self.dup_tree.tag_configure("high", background="#451A1A", foreground="#FCA5A5")
+        self.dup_tree.tag_configure("med",  background="#3B2809", foreground="#FDE68A")
+        self.dup_tree.tag_configure("low",  background="#0F2942", foreground="#BAE6FD")
+        self.dup_tree.tag_configure("uniq", background="#0B2E22", foreground="#6EE7B7")
+        self.dup_tree.tag_configure("zero", background="#2E1065", foreground="#E9D5FF")
+
+        dup_vsb = tk.Scrollbar(dup_tbl_wrap, orient="vertical", command=self.dup_tree.yview)
+        self.dup_tree.configure(yscrollcommand=dup_vsb.set)
+        self.dup_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        dup_vsb.pack(side=tk.RIGHT, fill=tk.Y)
+        self.dup_tree.bind("<Double-1>", self._open_dup_cards_popup)
+
         self.main_tab_frames["duplicates"] = fr_dups
 
         def on_mousewheel(evt) -> None:
@@ -1352,6 +1505,167 @@ class CardBalanceStudioApp:
                 highlightthickness=2 if is_sel else 1,
                 highlightbackground=GOLD if is_sel else BORDER_SUBTLE,
             )
+
+    def _set_dup_branch(self, branch: str) -> None:
+        self._dup_branch = branch
+        self._render_duplicates_table()
+
+    def _set_dup_cat(self, cat: str) -> None:
+        self._dup_cat = cat
+        self._render_duplicates_table()
+
+    def _render_duplicates_table(self) -> None:
+        for bk, btn in self.dup_branch_btns.items():
+            sel = (bk == self._dup_branch)
+            btn.config(
+                bg="#1E3A5F" if sel else BG_PANEL,
+                fg=GOLD if sel else "#CBD5E1",
+                highlightbackground=GOLD if sel else BORDER_SUBTLE,
+            )
+        for ck, btn in self.dup_cat_btns.items():
+            sel = (ck == self._dup_cat)
+            btn.config(
+                bg="#0F3A2E" if sel else BG_PANEL,
+                fg=OK_FG if sel else "#CBD5E1",
+                highlightbackground=OK_FG if sel else BORDER_SUBTLE,
+            )
+
+        rows = self._dup_data.get(self._dup_branch, [])
+        q = self._dup_search_var.get().strip().lower()
+        only_d = self._dup_only_dups.get()
+        filtered = []
+        for r in rows:
+            if self._dup_cat != "all" and r["cat"] != self._dup_cat:
+                continue
+            if only_d and r["count"] <= 1 and r["cat"] != "ready_zero":
+                continue
+            if q and not (
+                q in r["ar"].lower()
+                or q in r["op_str"].lower()
+                or q in r["detail"].lower()
+                or q in r["cat_ar"].lower()
+            ):
+                continue
+            filtered.append(r)
+
+        self._dup_displayed_rows = filtered
+        for item in self.dup_tree.get_children():
+            self.dup_tree.delete(item)
+        for idx, r in enumerate(filtered):
+            c = r["count"]
+            tag = "zero" if c == 0 else ("high" if c >= 10 else ("med" if c >= 4 else ("low" if c >= 2 else "uniq")))
+            self.dup_tree.insert(
+                "", tk.END, iid=str(idx),
+                values=(f"\u200f{r['detail']}", r["op_str"], f"\u200f{r['ar']}", r["cat_ar"], f"×{c}"),
+                tags=(tag,),
+            )
+
+        all_cat = [r for r in rows if self._dup_cat == "all" or r["cat"] == self._dup_cat]
+        dup_cnt = sum(1 for r in all_cat if r["count"] > 1)
+        max_c = max((r["count"] for r in all_cat), default=0)
+        self_d = len(self._dup_data.get("self_dups", []))
+        br_lbl = "تطابق بالملّي حتى الرقم" if self._dup_branch == "exact" else "تطابق من حيث التأثير فقط"
+        self.dup_kpi_lbl.config(
+            text=f"\u200f[{br_lbl}]   |   إجمالي المجموعات: {len(all_cat)}   |   مكرر (>1 بطاقة): {dup_cnt}   |   أعلى تكرار: ×{max_c}   |   تكرار داخل نفس البطاقة: {self_d}   (اضغط مرتين على أي صف لعرض البطاقات)"
+        )
+
+    def _open_dup_cards_popup(self, _evt=None) -> None:
+        sel = self.dup_tree.selection()
+        if not sel:
+            return
+        idx = int(sel[0])
+        if idx < 0 or idx >= len(self._dup_displayed_rows):
+            return
+        row = self._dup_displayed_rows[idx]
+        if self._examples_popup is not None and self._examples_popup.winfo_exists():
+            self._examples_popup.destroy()
+        pop = tk.Toplevel(self.root)
+        self._examples_popup = pop
+        pop.title(f"البطاقات المتطابقة (×{row['count']}) — {row['ar']}")
+        pop.geometry("820x520")
+        pop.configure(bg=BG_PANEL)
+        pop.transient(self.root)
+        tk.Label(
+            pop, text=f"\u200f{row['cat_ar']}  |  {row['ar']}  |  [{row['op_str']}]  —  عدد البطاقات: {row['count']}",
+            bg=BG_DARK, fg=GOLD, font=("Segoe UI", 10, "bold"), pady=10,
+        ).pack(fill=tk.X)
+        tk.Label(
+            pop, text=f"\u200f{row['detail']}", bg=BG_PANEL, fg="#CBD5E1",
+            font=("Segoe UI", 8), wraplength=780, pady=4,
+        ).pack(fill=tk.X, padx=10)
+
+        txt_wrap = tk.Frame(pop, bg=BG_PANEL)
+        txt_wrap.pack(fill=tk.BOTH, expand=True, padx=12, pady=6)
+        txt = tk.Text(
+            txt_wrap, bg=BG_DARK, fg="#F1F5F9", font=("Consolas", 9),
+            wrap=tk.WORD, relief=tk.FLAT, padx=10, pady=8,
+            highlightbackground=BORDER_SUBTLE, highlightthickness=1,
+        )
+        vsb = tk.Scrollbar(txt_wrap, orient="vertical", command=txt.yview)
+        txt.configure(yscrollcommand=vsb.set)
+        txt.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        vsb.pack(side=tk.RIGHT, fill=tk.Y)
+
+        for i, c in enumerate(row["cards"], 1):
+            el = ELEM_AR_MAP.get(c["element"], c["element"]) if c["element"] else ""
+            tr = dict(TRIBES_ORDER).get(c["tribe"], c["tribe"]) if c["tribe"] else ""
+            meta = " | ".join(x for x in [el, tr, c["playstyle"], f"T{c['tier']}", f"{c['mana']}M"] if x)
+            txt.insert(tk.END, f"{i:2d}. #{c['id']:<4d}  {c['name']}   [{meta}]\n    op: {c['op']}\n\n")
+        txt.configure(state=tk.DISABLED)
+        tk.Button(pop, text="إغلاق", command=pop.destroy, bg="#2563EB", fg="white", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=20, pady=5, cursor="hand2").pack(pady=(0, 10))
+
+    def _open_evt_cell_popup(self, t_key: str, el_key: str) -> None:
+        if self._examples_popup is not None and self._examples_popup.winfo_exists():
+            self._examples_popup.destroy()
+        tr_ar = dict(TRIBES_ORDER).get(t_key, t_key)
+        el_ar = ELEM_AR_MAP.get(el_key, el_key)
+        info = self._evt_guidance.get((t_key, el_key))
+        grade = info[0] if info else "طبيعي جداً"
+        note = info[2] if info else "توافق طبيعي ومباشر لكل الفصائل الثمانية دون الحاجة لتبرير بصري خاص — التزم بقواعد الفصيلة البصرية والعنصر في ART_STYLE_GUIDE.md."
+        pop = tk.Toplevel(self.root)
+        self._examples_popup = pop
+        pop.title(f"تقاطع {tr_ar} × {el_ar}")
+        pop.geometry("640x430")
+        pop.configure(bg=BG_PANEL)
+        pop.transient(self.root)
+        g_col = "#F59E0B" if "صعب" in grade else ("#38BDF8" if "مقنع" in grade else OK_FG)
+        tk.Label(pop, text=f"\u200f{tr_ar} × {el_ar}  —  التقييم: {grade}", bg=BG_DARK, fg=g_col, font=("Segoe UI", 11, "bold"), pady=10).pack(fill=tk.X)
+        body = tk.Frame(pop, bg=BG_PANEL)
+        body.pack(fill=tk.BOTH, expand=True, padx=14, pady=10)
+        tk.Label(body, text="\u200fالتسليكة البصرية المعتمدة (ممنوع التلوين الرخيص):", bg=BG_PANEL, fg=GOLD, font=("Segoe UI", 10, "bold"), anchor="e", justify=tk.RIGHT).pack(fill=tk.X, pady=(2, 4))
+        tk.Label(body, text=f"\u200f{note}", bg=BG_DARK, fg="#F1F5F9", font=("Segoe UI", 9), wraplength=580, anchor="e", justify=tk.RIGHT, padx=12, pady=10, highlightbackground=g_col, highlightthickness=1).pack(fill=tk.X, pady=(0, 10))
+        subs = self.subfactions_map.get(t_key, [])
+        if subs:
+            sf_list = "  •  ".join(ar for ar, _ in subs)
+            tk.Label(body, text="\u200fالفصائل الثمانية المشمولة في هذا التقاطع (1 وحش لكل فصيلة):", bg=BG_PANEL, fg="#94A3B8", font=("Segoe UI", 9, "bold"), anchor="e", justify=tk.RIGHT).pack(fill=tk.X, pady=(2, 3))
+            tk.Label(body, text=f"\u200f{sf_list}", bg=BG_DARK, fg="#CBD5E1", font=("Segoe UI", 8), wraplength=580, anchor="e", justify=tk.RIGHT, padx=10, pady=8, highlightbackground=BORDER_SUBTLE, highlightthickness=1).pack(fill=tk.X, pady=(0, 6))
+        tk.Button(pop, text="إغلاق", command=pop.destroy, bg="#2563EB", fg="white", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=20, pady=5, cursor="hand2").pack(pady=(0, 10))
+
+    def _open_leader_cell_popup(self, t_key: str, p_key: str) -> None:
+        items = self._ld_cell_details.get((t_key, p_key), [])
+        if not items:
+            return
+        if self._examples_cache is None:
+            self._examples_cache = load_subfaction_examples()
+        if self._examples_popup is not None and self._examples_popup.winfo_exists():
+            self._examples_popup.destroy()
+        tr_ar = dict(TRIBES_ORDER).get(t_key, t_key)
+        ps_ar = dict(PLAYSTYLES_ORDER).get(p_key, p_key)
+        pop = tk.Toplevel(self.root)
+        self._examples_popup = pop
+        pop.title(f"قادة {tr_ar} × {ps_ar}")
+        pop.geometry("600x400")
+        pop.configure(bg=BG_PANEL)
+        pop.transient(self.root)
+        tk.Label(pop, text=f"\u200f{tr_ar} × {ps_ar} ({len(items)} قائد)", bg=BG_DARK, fg=GOLD, font=("Segoe UI", 11, "bold"), pady=10).pack(fill=tk.X)
+        body = tk.Frame(pop, bg=BG_PANEL)
+        body.pack(fill=tk.BOTH, expand=True, padx=14, pady=10)
+        for sf_ar, sf_en in items:
+            info = self._examples_cache.get(sf_en, {})
+            ex_txt = info.get("examples", sf_en)
+            tk.Label(body, text=f"\u200f★ {sf_ar} ({sf_en})", bg=BG_PANEL, fg=OK_FG, font=("Segoe UI", 10, "bold"), anchor="e", justify=tk.RIGHT).pack(fill=tk.X, pady=(6, 2))
+            tk.Label(body, text=f"\u200f{ex_txt}", bg=BG_DARK, fg="#F1F5F9", font=("Segoe UI", 9), wraplength=540, anchor="e", justify=tk.RIGHT, padx=10, pady=8, highlightbackground=BORDER_SUBTLE, highlightthickness=1).pack(fill=tk.X, pady=(0, 6))
+        tk.Button(pop, text="إغلاق", command=pop.destroy, bg="#2563EB", fg="white", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=20, pady=5, cursor="hand2").pack(pady=(0, 10))
 
     def _open_subfaction_examples(self, sub_idx: int) -> None:
         t_key, t_ar = TRIBES_ORDER[self.active_tribe_idx]
@@ -1566,6 +1880,10 @@ class CardBalanceStudioApp:
         elem = ELEMENTS_ORDER[idx]
         if elem in self.elem_snapshots:
             _render_snapshot(self.elem_canvas, self.elem_boxes, self.elem_snapshots[elem])
+        # --- Duplicates Audit (Live Engine Ops — Exact + Effect Family) ---
+        self._dup_data = analyze_engine_duplicates()
+        self._render_duplicates_table()
+
         self._style_elem_tab_buttons()
 
     def _style_elem_tab_buttons(self) -> None:
@@ -2161,8 +2479,8 @@ class CardBalanceStudioApp:
                 if t_val != m_val:
                     cv_ps_tier_bad[pk][t_val] += 1
 
-        std_cv_global = {1: 30, 2: 20, 3: 10, 4: 10, 5: 10, 6: 10, 7: 10}
-        std_cv_per_ps = {1: 3, 2: 2, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1}
+        std_cv_global = {1: 20, 2: 10, 3: 10, 4: 10, 5: 10, 6: 10, 7: 10}
+        std_cv_per_ps = {1: 2, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1}
         g_tot_c = len(covs)
         g_tiers_all_ok = True
         for t in range(1, 8):
@@ -2188,55 +2506,50 @@ class CardBalanceStudioApp:
             _apply_box_state(self.covenants_canvas, self.covenants_boxes[f"ps_{pk}"], pok, str(pv), str(std_cv_ps))
             line1 = " ".join(f"T{t}:{tc[t]}" for t in (1, 2, 3))
             line2 = " ".join(f"T{t}:{tc[t]}" for t in (4, 5, 6, 7))
-            _apply_box_state(self.covenants_canvas, self.covenants_boxes[f"pst_{pk}"], ts_ok, str(tsum), "32", f"{line1}\n{line2}")
+            _apply_box_state(self.covenants_canvas, self.covenants_boxes[f"pst_{pk}"], ts_ok, str(tsum), "29", f"{line1}\n{line2}")
 
         self._style_cov_ps_buttons()
-        self.other_ok_map["covenants"] = (g_tot_c == 100) and g_tiers_all_ok and ps_all_ok
+        self.other_ok_map["covenants"] = (g_tot_c == 80) and g_tiers_all_ok and ps_all_ok
 
-        # --- Leaders (60) ---
+        # --- Leaders (80 — 1 per Sub-Faction, 8 per Tribe, 8 per Playstyle, unified 1 Mana, Option C) ---
         leaders = [c for c in cards if c.get("type") == "leader"]
         ld_tr = Counter(c.get("tribe_name", "") for c in leaders)
         ld_ps = Counter(c.get("playstyle_name", "") for c in leaders)
-        ld_tot_ok = (len(leaders) == 60)
-        _apply_box_state(self.leaders_canvas, self.leaders_boxes["total"], ld_tot_ok, str(len(leaders)), "60")
+        ld_tot_ok = (len(leaders) == 80)
+        _apply_box_state(self.leaders_canvas, self.leaders_boxes["total"], ld_tot_ok, str(len(leaders)), "80")
         ld_tr_ok = True
-        std_ld_tr = consensus([ld_tr[tk_] for tk_, _ in TRIBES_ORDER])
         for tk_, _ in TRIBES_ORDER:
             tv = ld_tr[tk_]
-            tok = (tv == std_ld_tr) and (std_ld_tr > 0)
+            tok = (tv == 8)
             if not tok:
                 ld_tr_ok = False
-            _apply_box_state(self.leaders_canvas, self.leaders_boxes[f"tr_{tk_}"], tok, str(tv), str(std_ld_tr))
+            _apply_box_state(self.leaders_canvas, self.leaders_boxes[f"tr_{tk_}"], tok, str(tv), "8")
         ld_ps_ok = True
-        std_ld_ps = consensus([ld_ps[pk] for pk, _ in PLAYSTYLES_ORDER])
         for pk, _ in PLAYSTYLES_ORDER:
             pv = ld_ps[pk]
-            pok = (pv == std_ld_ps) and (std_ld_ps > 0)
+            pok = (pv == 8)
             if not pok:
                 ld_ps_ok = False
-            _apply_box_state(self.leaders_canvas, self.leaders_boxes[f"ps_{pk}"], pok, str(pv), str(std_ld_ps))
+            _apply_box_state(self.leaders_canvas, self.leaders_boxes[f"ps_{pk}"], pok, str(pv), "8")
         ld_m_cnt = Counter(int(c.get("mana", 0) or 0) for c in leaders)
         ld_m1, ld_m2 = ld_m_cnt[1], ld_m_cnt[2]
-        ld_m_ok = (ld_m1 == 60 or ld_m2 == 60 or (ld_m1 == 30 and ld_m2 == 30))
-        _apply_box_state(self.leaders_canvas, self.leaders_boxes["ld_m1"], ld_m_ok, str(ld_m1), "30/60")
-        _apply_box_state(self.leaders_canvas, self.leaders_boxes["ld_m2"], ld_m_ok, str(ld_m2), "30/60", "متوازن" if ld_m_ok else "غير موحّد!")
+        ld_m_ok = (ld_m1 == 80 and ld_m2 == 0)
+        _apply_box_state(self.leaders_canvas, self.leaders_boxes["ld_m1"], ld_m_ok, str(ld_m1), "80")
+        _apply_box_state(self.leaders_canvas, self.leaders_boxes["ld_m2"], ld_m_ok, str(ld_m2), "0", "موحّد 1 مانا" if ld_m_ok else "غير موحّد!")
 
+        ld_sf_uniq = len({(c.get("tribe_name", ""), str(c.get("visual_family") or "")) for c in leaders if c.get("visual_family")})
         ld_tp_cnt = Counter((c.get("tribe_name", ""), c.get("playstyle_name", "")) for c in leaders)
-        ld_dup_pairs = sum(1 for v in ld_tp_cnt.values() if v > 1)
-        ld_dup_ok = (ld_dup_pairs == 0)
-        _apply_box_state(self.leaders_canvas, self.leaders_boxes["ld_dup"], ld_dup_ok, str(ld_dup_pairs), "0", "\u200f0 مكرر" if ld_dup_ok else f"\u200f{ld_dup_pairs} تقاطع مكرر")
+        ld_max_dup = max(ld_tp_cnt.values()) if ld_tp_cnt else 0
+        ld_sf_ok = (ld_sf_uniq == 80) and (ld_max_dup <= 2)
+        _apply_box_state(self.leaders_canvas, self.leaders_boxes["ld_dup"], ld_sf_ok, str(ld_sf_uniq), "80", "خيار C مضبوط" if ld_sf_ok else "خلل فصائل!")
 
-        self.other_ok_map["leaders"] = ld_tot_ok and ld_tr_ok and ld_ps_ok and ld_m_ok and ld_dup_ok
+        self.other_ok_map["leaders"] = ld_tot_ok and ld_tr_ok and ld_ps_ok and ld_m_ok and ld_sf_ok
 
         # --- Environments (10) ---
         envs = [c for c in cards if c.get("type") == "environment"]
         ev_el = Counter(c.get("element_name", "") for c in envs)
         ev_mana_bad = sum(1 for c in envs if int(c.get("mana", 0) or 0) != 1 or int(c.get("tier", 0) or 0) != 1)
         ev_tot_ok = (len(envs) == 10) and (ev_mana_bad == 0)
-        _apply_box_state(
-            self.envs_canvas, self.envs_boxes["total"], ev_tot_ok,
-            str(len(envs)), "10", "\u200f0 مخالف" if ev_mana_bad == 0 else f"\u200f{ev_mana_bad} مخالف",
-        )
         ev_el_ok = True
         for el in ELEMENTS_ORDER:
             evv = ev_el[el]
@@ -2645,16 +2958,16 @@ class CardBalanceStudioApp:
         ov_bar_ok = (len(bars_c) == 150)
         ov_evo_ok = (len(evos_c) == 80)
         ov_sp_ok = (len(spells) == 300)
-        ov_cov_ok = (len(covs) == 100)
-        ov_ld_ok = (len(leaders) == 60)
+        ov_cov_ok = (len(covs) == 80)
+        ov_ld_ok = (len(leaders) == 80)
         ov_env_ok = (len(envs) == 10)
         _apply_box_state(self.overview_canvas, self.overview_boxes["tot_all"], ov_tot_ok, str(len(cards)), "1500")
         _apply_box_state(self.overview_canvas, self.overview_boxes["tot_reg"], ov_reg_ok, str(len(reg_mons_c)), "800")
         _apply_box_state(self.overview_canvas, self.overview_boxes["tot_bar"], ov_bar_ok, str(len(bars_c)), "150")
         _apply_box_state(self.overview_canvas, self.overview_boxes["tot_evo"], ov_evo_ok, str(len(evos_c)), "80")
         _apply_box_state(self.overview_canvas, self.overview_boxes["tot_sp"], ov_sp_ok, str(len(spells)), "300")
-        _apply_box_state(self.overview_canvas, self.overview_boxes["tot_cov"], ov_cov_ok, str(len(covs)), "100")
-        _apply_box_state(self.overview_canvas, self.overview_boxes["tot_ld"], ov_ld_ok, str(len(leaders)), "60")
+        _apply_box_state(self.overview_canvas, self.overview_boxes["tot_cov"], ov_cov_ok, str(len(covs)), "80")
+        _apply_box_state(self.overview_canvas, self.overview_boxes["tot_ld"], ov_ld_ok, str(len(leaders)), "80")
         _apply_box_state(self.overview_canvas, self.overview_boxes["tot_env"], ov_env_ok, str(len(envs)), "10")
 
         ab_m_tot = sum(1 for c in reg_mons_c if _is_ab_c(c))
@@ -2689,27 +3002,124 @@ class CardBalanceStudioApp:
             and ov_ab_ok and ov_tm_ok and (et_bad == 0) and (len(sf_el_map) == 80 and sf_bad == 0) and (ev_et_dup == 0) and (mon_ps_bad == 0)
         )
 
-        # --- Populate Element vs Tribe (10 x 10 = 100 cells) Discussion Matrix ---
+        # --- Populate Element vs Tribe (10 x 10 = 100 cells) Discussion Matrix with Approved Visual Guidance ---
         evt_reg = Counter((c.get("tribe_name", ""), c.get("element_name", "")) for c in reg_mons_c)
         evt_evo = Counter((c.get("tribe_name", ""), c.get("element_name", "")) for c in evos_c)
-        lore_tension = {
-            ("Demons", "Light"), ("Demons", "Water"), ("Demons", "Nature"),
-            ("Celestials", "Dark"), ("Undead", "Light"), ("Undead", "Nature"),
-            ("Abyssals", "Fire"), ("Abyssals", "Desert"),
-            ("Insects", "Ice"), ("Giants", "Air"),
+        self._evt_guidance = {
+            ("Undead", "Light"): (
+                "صعب — تم الحل البصري", "توجيه بصري",
+                "• أصعب بطاقة في الـ 800 وحش: #7 (مصاصو الدماء) = «مصاص دماء منبوذ محترق بشمس بيضاء» (Sun-Seared Ashen Vampire) يتقشر جلده رماداً ويمتص ضوء الأرواح بأنياب وأجنحة خفاشية قاتمة.\n"
+                "• باقي الفصائل: هياكل مذهّبة من معابد قديمة بنار روحية بيضاء، دروع مقدسة مفرّغة، وأكفان بيضاء برونات ضوئية."
+            ),
+            ("Demons", "Water"): (
+                "صعب — تم الحل البصري", "توجيه بصري",
+                "• ركّز على «جحيم البخار المغلي والأعماق الكبريتية الغارقة» (Scalding Steam & Drowned Chains) مع الحفاظ على القرون والسلاسل الحديدية الصدئة.\n"
+                "• خاصة #5 (جبابرة الجحيم) و#7 (الكلاب الشيطانية): أجساد متفحمة يتصاعد منها بخار مغلي، ممنوع المجسّات البحرية (لتجنب التداخل مع الهاوية) وممنوع التلوين الأزرق."
+            ),
+            ("Demons", "Light"): (
+                "صعب — تم الحل البصري", "توجيه بصري",
+                "• الهوية: «النور الكاذب والإشعاع الجحيمي الأعمى» (Fallen Radiance) وليس نوراً ملائكياً.\n"
+                "• خاصة #1 (العفاريت) و#7 (الكلاب الشيطانية): أجساد سوداء متفحمة مشققة بوميض أبيض حارق وقرون محترقة — ممنوع التوهج الأصفر الرخيص."
+            ),
+            ("Demons", "Nature"): (
+                "صعب — تم الحل البصري", "توجيه بصري",
+                "• الهوية: «أشواك دموية سوداء ولحاء متفحم ونباتات لاحمة».\n"
+                "• خاصة #3 (فرسان الجحيم) و#5 (جبابرة الجحيم): أبقِ الدروع المعدنية الشيطانية والقرون والسلاسل بارزة وتخترقها الأشواك حتى لا تتشابه مع عمالقة الأشجار (Giants #4)."
+            ),
+            ("Abyssals", "Nature"): (
+                "صعب — تم الحل البصري", "توجيه بصري",
+                "• الهوية: «أبواغ كونية طفيلية وجذور أبعاد شاذة».\n"
+                "• خاصة #3 (العيون الطافية) = حلقات جذور وأبواغ شاذة حول كرة العيون، و#8 (المرايا المكسورة) = شقوق مرايا تنمو منها جذور بلورية مستحيلة الهندسة."
+            ),
+            ("Abyssals", "Sand"): (
+                "صعب — تم الحل البصري", "توجيه بصري",
+                "• ممتازة لـ #8 (مرايا سراب) و#5 (رمال متحركة حية Living Quicksand Ooze).\n"
+                "• خاصة #2 (الأخطبوطات الكونية) = مجسّات رملية متماسكة تخرج من دوامة كثبان (Sand-Vortex Kraken) بلا رطوبة، و#7 (الطفيليات) = جراد فراغ جاف بأجنحة غشائية متشققة."
+            ),
+            ("Beasts", "Sand"): (
+                "مقنع — ملاحظة فصيلة", "ملاحظة #5",
+                "• فصيلة #5 (وحوش البحار العضوية): «قرش رمال يسبح تحت الكثبان» (Sand-Swimming Dune-Shark) وسلطعونات رملية صخرية بلا مياه.\n"
+                "• باقي الفصائل طبيعية جداً (ديدان رمل، ضباع، سحالي شوكية، تنانين رمال)."
+            ),
+            ("Beasts", "Fire"): (
+                "طبيعي جداً — ملاحظة فصيلة", "ملاحظة #5",
+                "• فصيلة #5 (وحوش البحار العضوية): «قرش فوهات بركانية بحرية» (Hydrothermal Magma-Shark) بقشور بازلتية مشققة بحمم وبخار مغلي، لا سمكة حمراء."
+            ),
+            ("Hybrids", "Sand"): (
+                "مقنع — ملاحظة فصيلة", "ملاحظة #6",
+                "• فصيلة #6 (هجائن البحار): «رجال قرش رمال وسلطعون صحراوي» بقشور رملية متماسكة وأسلحة عظمية/حجرية."
+            ),
+            ("Hybrids", "Fire"): (
+                "طبيعي جداً — ملاحظة فصيلة", "ملاحظة #6",
+                "• فصيلة #6 (هجائن البحار): «هجائن فوهات بركانية بحرية» بجلد بازلتي متشقق بالحمم وبخار متصاعد."
+            ),
+            ("Undead", "Nature"): (
+                "مقنع — ملاحظة فصيلة", "توجيه بصري",
+                "• الهوية: جثث وهياكل تخترقها الجذور والطحالب والأشواك (Overgrown Undead).\n"
+                "• #2 (البانشي) = أوراق ذابلة وضباب، و#7 (مصاصو الدماء) = مصاصو عصارة وأشواك سوداء."
+            ),
+            ("Celestials", "Dark"): (
+                "مقنع — ملاحظة فصيلة", "توجيه بصري",
+                "• الهوية: «الكسوف والنجوم الميتة وسماء الليل» — خاصة #5 (ملكات السماء) تتحول لملكات كسوف بأجنحة رماد وحلقات كسوف أسود بحافة ذهبية شاحبة."
+            ),
+            ("Abyssals", "Fire"): (
+                "مقنع — ملاحظة فصيلة", "توجيه بصري",
+                "• الهوية: صدوع نجمية محترقة وهلاميات لافا حية — خاصة #2 (الأخطبوطات) و#7 (الطفيليات) بمجسّات بلازما وحمم لا تلوين أحمر."
+            ),
+            ("Insects", "Ice"): (
+                "مقنع — ملاحظة فصيلة", "توجيه بصري",
+                "• الهوية: «قشور بلورية صقيعية شفافة» (Cryo-Carapace) كالزجاج الجليدي مع صقيع حاد على المفاصل (خاصة #4 الدبابير و#7 النمل) — ممنوع التلوين الأزرق."
+            ),
+            ("Giants", "Air"): (
+                "مقنع — ملاحظة فصيلة", "توجيه بصري",
+                "• الهوية: عمالقة عواصف وسحاب — خاصة #3 (الغولم) = صخور طافية تربطها دوامات ريح مرئية، و#4 (الأشجار) = أشجار قمم جبال عاصفة."
+            ),
         }
         for tk_, _ in TRIBES_ORDER:
             for el in ELEMENTS_ORDER:
                 w_e = self.evt_boxes[(tk_, el)]
                 rv = evt_reg[(tk_, el)]
-                ev = evt_evo[(tk_, el)]
-                is_tense = (tk_, el) in lore_tension
-                bg = "#3B2809" if is_tense else OK_BG
-                fg = "#FBBF24" if is_tense else OK_FG
+                g_info = self._evt_guidance.get((tk_, el))
+                is_hard = g_info is not None and "صعب" in g_info[0]
+                is_note = g_info is not None and not is_hard
+                if is_hard:
+                    bg, fg = "#3B2809", "#FBBF24"
+                elif is_note:
+                    bg, fg = "#0F2942", "#38BDF8"
+                else:
+                    bg, fg = OK_BG, OK_FG
                 self.evt_canvas.itemconfig(w_e["rect"], fill=bg, outline=fg)
                 self.evt_canvas.itemconfig(w_e["count"], text=str(rv), fill=fg)
-                sub_s = "\u200fتعارض؟" if is_tense else ""
+                sub_s = f"\u200f{g_info[1]}" if g_info else ""
                 self.evt_canvas.itemconfig(w_e["sub"], text=sub_s)
+
+        # --- Populate Table 2: Leaders 10 Tribes x 10 Playstyles (7-to-3 Sub-Faction First = 80 Leaders) ---
+        std_ld_c = {
+            "Beasts":     {"Alpha": 1, "Sparta": 1, "Pyro": 0, "Viper": 1, "Bastion": 1, "Mirage": 0, "Hive": 2, "Reaper": 0, "Tactician": 1, "Arcane": 1},
+            "Insects":    {"Alpha": 0, "Sparta": 0, "Pyro": 1, "Viper": 2, "Bastion": 0, "Mirage": 1, "Hive": 1, "Reaper": 1, "Tactician": 1, "Arcane": 1},
+            "Warriors":   {"Alpha": 1, "Sparta": 2, "Pyro": 1, "Viper": 0, "Bastion": 1, "Mirage": 1, "Hive": 1, "Reaper": 0, "Tactician": 1, "Arcane": 0},
+            "Giants":     {"Alpha": 1, "Sparta": 1, "Pyro": 1, "Viper": 1, "Bastion": 2, "Mirage": 0, "Hive": 0, "Reaper": 1, "Tactician": 0, "Arcane": 1},
+            "Mages":      {"Alpha": 1, "Sparta": 0, "Pyro": 0, "Viper": 1, "Bastion": 0, "Mirage": 1, "Hive": 1, "Reaper": 1, "Tactician": 1, "Arcane": 2},
+            "Demons":     {"Alpha": 0, "Sparta": 1, "Pyro": 2, "Viper": 1, "Bastion": 1, "Mirage": 1, "Hive": 1, "Reaper": 1, "Tactician": 0, "Arcane": 0},
+            "Abyssals":   {"Alpha": 1, "Sparta": 1, "Pyro": 0, "Viper": 1, "Bastion": 0, "Mirage": 2, "Hive": 0, "Reaper": 1, "Tactician": 1, "Arcane": 1},
+            "Undead":     {"Alpha": 1, "Sparta": 0, "Pyro": 1, "Viper": 0, "Bastion": 1, "Mirage": 1, "Hive": 1, "Reaper": 2, "Tactician": 0, "Arcane": 1},
+            "Hybrids":    {"Alpha": 0, "Sparta": 1, "Pyro": 1, "Viper": 1, "Bastion": 1, "Mirage": 1, "Hive": 1, "Reaper": 0, "Tactician": 2, "Arcane": 0},
+            "Celestials": {"Alpha": 2, "Sparta": 1, "Pyro": 1, "Viper": 0, "Bastion": 1, "Mirage": 0, "Hive": 0, "Reaper": 1, "Tactician": 1, "Arcane": 1},
+        }
+        cur_ld_tp = Counter((c.get("tribe_name", ""), c.get("playstyle_name", "")) for c in leaders)
+        self._ld_cell_details.clear()
+        for c in leaders:
+            k_tp = (c.get("tribe_name", ""), c.get("playstyle_name", ""))
+            sf_ar = str(c.get("visual_family_ar") or c.get("visual_family") or "").strip()
+            sf_en = str(c.get("visual_family") or "").strip()
+            self._ld_cell_details.setdefault(k_tp, []).append((sf_ar, sf_en))
+        for tk_, _ in TRIBES_ORDER:
+            for pk, _ in PLAYSTYLES_ORDER:
+                rv = cur_ld_tp[(tk_, pk)]
+                sv = std_ld_c[tk_][pk]
+                sfs = self._ld_cell_details.get((tk_, pk), [])
+                short_lbl = " +\n".join(x[0] for x in sfs) if sfs else "—"
+                _apply_box_state(self.evt_canvas, self.ld_mat_boxes[(tk_, pk)], rv == sv, str(rv), str(sv), short_lbl)
 
         # --- Populate Tribe 3D Cross-Tables inside Tribes tab ---
         tr_rl_map: dict[str, Counter] = {tk_: Counter() for tk_, _ in TRIBES_ORDER}
@@ -2765,6 +3175,10 @@ class CardBalanceStudioApp:
             self.rules_text.insert(tk.END, f"\u200f{sec_hdr}\n", "hdr")
             self.rules_text.insert(tk.END, f"\u200f{sec_body}\n\n", "body")
         self.rules_text.configure(state=tk.DISABLED)
+
+        # --- Duplicates Audit (Live Engine Ops — Exact + Effect Family) ---
+        self._dup_data = analyze_engine_duplicates()
+        self._render_duplicates_table()
 
         self._style_elem_tab_buttons()
         self._style_tribe_tab_buttons()

@@ -695,6 +695,7 @@ namespace MonsterCardGame.UI
                 "Forest" => new[] { "env_forest", "env_nature", "forest", "nature", "9995" },
                 "Light" => new[] { "env_light", "light", "9996" },
                 "Dark" => new[] { "env_dark", "dark", "9997" },
+                "Sand" => new[] { "env_desert", "desert", "env_sand", "sand", "10", "450", "00", "battlefield" },
                 "Desert" => new[] { "env_desert", "desert", "10", "450", "00", "battlefield" },
                 "Arcane" => new[] { "env_desert", "desert", "env_magic", "arcane" },
                 _ => new[] { "00", "battlefield", "arena_ground", "ground", "default", "0" }
@@ -870,6 +871,7 @@ namespace MonsterCardGame.UI
                 "Dark" => "dark",
                 "Mecha" => "mecha",
                 "Undead" => "ghost",
+                "Sand" => "desert",
                 "Desert" => "desert",
                 "Arcane" => "desert",
                 _ => "default"

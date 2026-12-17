@@ -14,7 +14,8 @@
   * **Barriers (150):** Every Element (10) has **`T1=3, T2=3, T3=3, T4=2, T5=2, T6=1, T7=1`** (`15` per Element).
   * **Evolving Monsters (80):** Every Element (10) AND every Tribe (10) has **`T1=3, T2=2, T3=2, T4=1`** (`8` per Element/Tribe, `1` per visual sub-faction, `0` in `T5–T7`).
   * **Spells (300):** Every Playstyle (10) has **`T1=8, T2=7, T3=5, T4=4, T5=3, T6=2, T7=1`** (`30` per Playstyle; Global `80/70/50/40/30/20/10`).
-  * **Covenants (100):** Every Playstyle (10) has **`T1=3, T2=2, T3=1, T4=1, T5=1, T6=1, T7=1`** (`10` per Playstyle; Global `30/20/10/10/10/10/10`).
+  * **Covenants (80):** Every Playstyle (10) has **`T1=2, T2=1, T3=1, T4=1, T5=1, T6=1, T7=1`** (`8` per Playstyle; Global `20/10/10/10/10/10/10`).
+  * **Leaders (80):** `1` per visual sub-faction (`80`), `8` per Tribe (`10`), `8` per Playstyle (`10`), unified **`1 Mana`**, Option C flexible identity (`6–7` playstyles per Tribe, max `2` per `(Tribe, Playstyle)`), `75%` Tribe aura + `25%` Sub-Faction bonus.
   * **Scope of the lock:** it protects the approved foundation against balance-pass drift. While the foundation is still being designed, the tier curve may be revised deliberately; afterwards it is **STRICTLY FORBIDDEN** to ever raise or lower ANY card's **Play/Summon Mana Cost (Tier)** during balance passes or in Analytics (`skill_pricing_tab.py`) — no matter how OP or weak it performs (changing Mana Cost breaks the locked Tier quotas across all tabs). Always balance exclusively by tuning **`ATK` / `DEF` / Passives / Active Skill power / Spell effect values / Covenant effect & restriction values** (while **Monster Active Skill activation mana cost** remains free to scale up to **8 Mana** for high-impact skills).
 
 ## 3. Art & Visual Identity (Art Style Guide)

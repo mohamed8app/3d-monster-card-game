@@ -182,7 +182,10 @@ namespace MonsterCardGame.Utils
             Texture2D tex = LoadTextureByVariantKey(framedKey, false);
             if (tex == null && !string.IsNullOrEmpty(data.element))
             {
-                tex = LoadTextureByVariantKey($"env_{data.element.ToLowerInvariant()}_framed", false);
+                string elemKey = data.element.ToLowerInvariant();
+                tex = LoadTextureByVariantKey($"env_{elemKey}_framed", false);
+                if (tex == null && elemKey == "sand")
+                    tex = LoadTextureByVariantKey("env_desert_framed", false);
             }
 
             if (tex != null)
@@ -273,6 +276,7 @@ namespace MonsterCardGame.Utils
         {
             if (string.IsNullOrWhiteSpace(element)) element = "Fire";
             string cleanElem = element.Trim().ToLowerInvariant();
+            string frameFileElem = (cleanElem == "sand") ? "desert" : cleanElem;
 
             if (_elementalFrameCache.TryGetValue(cleanElem, out Sprite cached) && cached != null)
             {
@@ -282,6 +286,8 @@ namespace MonsterCardGame.Utils
             string[] nameVariants = {
                 $"card_frame_{cleanElem}",
                 $"card_frame_{cleanElem}.png",
+                $"card_frame_{frameFileElem}",
+                $"card_frame_{frameFileElem}.png",
                 "card_frame_overlay",
                 "card_frame_overlay.png",
                 "card_frame_fire",

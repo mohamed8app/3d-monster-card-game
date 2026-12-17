@@ -17,7 +17,7 @@ namespace MonsterCardGame.Data
         Light,
         Dark,
         Arcane,
-        Desert
+        Sand
     }
 
     [Serializable]

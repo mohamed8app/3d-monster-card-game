@@ -313,7 +313,7 @@ namespace MonsterCardGame.Core
                     foreach (var l in allLeaders) if (l != null) masterCardIndex[l.id] = l;
                     foreach (var cov in allCovenants) if (cov != null) masterCardIndex[cov.id] = cov;
                     foreach (var e in loadedEnvs) if (e != null) masterCardIndex[e.id] = e;
-                    string[] elems = { "Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Desert" };
+                    string[] elems = { "Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Sand" };
                     for (int i = 0; i < elems.Length; i++)
                     {
                         var env = new EnvironmentCardData(elems[i], 1);
@@ -364,12 +364,12 @@ namespace MonsterCardGame.Core
             }
             if (id >= 1 && id <= 10)
             {
-                string[] elems = { "Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Desert" };
+                string[] elems = { "Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Sand" };
                 return new EnvironmentCardData(elems[id - 1], 1);
             }
             if (id >= 441 && id <= 450)
             {
-                string[] elems = { "Fire", "Water", "Ice", "Earth", "Electric", "Air", "Nature", "Light", "Dark", "Desert" };
+                string[] elems = { "Fire", "Water", "Ice", "Earth", "Electric", "Air", "Nature", "Light", "Dark", "Sand" };
                 int idx = id - 441;
                 if (idx >= 0 && idx < elems.Length)
                 {
@@ -5283,7 +5283,7 @@ namespace MonsterCardGame.Core
                         else if (EnvironmentCardData.AreSameElement(eEl, "Dark")) am.ApplyPermBuff(5, 0);
                         else if (EnvironmentCardData.AreSameElement(eEl, "Light")) { am.burnDmg = 0; am.poisonDmg = 0; am.bleedDmg = 0; am.frozenTurns = 0; am.silencedTurns = 0; am.rootedTurns = 0; am.ApplyPermBuff(0, 8); }
                         else if (EnvironmentCardData.AreSameElement(eEl, "Air") && !am.IsBarrier && !am.IsAtkLocked) am.tempTurnAtk += 6;
-                        else if (EnvironmentCardData.AreSameElement(eEl, "Desert")) am.ApplyPermBuff(0, 5);
+                        else if (EnvironmentCardData.AreSameElement(eEl, "Sand")) am.ApplyPermBuff(0, 5);
                     }
                 }
             }

@@ -604,7 +604,7 @@ class BattleEngine:
             u.skill_uses_this_turn = [0, 0]
             u.double_skill_1t = False
             u.double_strike_temp = False
-            u.can_attack = u.can_ever_attack() and (u.frozen <= 0) and (u.disarm_turns <= 0) and (u.cocoon_turns <= 0)
+            u.can_attack = u.can_ever_attack() and (u.frozen <= 0) and (u.sleep_turns <= 0) and (u.disarm_turns <= 0) and (u.cocoon_turns <= 0)
 
             # Ascend turn progress
             if not u.ascended and not u.is_silenced():
@@ -815,8 +815,10 @@ class BattleEngine:
         if self._has_matching_tribe_ally(1 - side) and opp.leader_ops:
             atk -= int(opp.leader_ops.get("aura_weaken_opp", 0))
 
-        # Weakened debuff & V4.3 spell ATK modifiers
+        # Weakened debuff & V4.3/V4.4 spell ATK modifiers (including Berserk +45% ATK)
         atk -= int(u.weakened)
+        if u.berserk_turns > 0 and atk > 0:
+            atk += max(1, pct_of(atk, u.berserk_atk_pct))
         if u.atk_override_1t >= 0:
             return max(0, int(u.atk_override_1t))
         if u.atk_halved_turns > 0:
@@ -1155,7 +1157,7 @@ class BattleEngine:
         ban_skill_gt1 = bool(cov and cov.get("ban_skill_gt1"))
         for slot in range(BOARD_SLOTS):
             u = p.board[slot]
-            if u is None or (u.is_barrier and not u.has_hidden_stance) or u.is_spy or u.is_silenced() or u.frozen > 0:
+            if u is None or (u.is_barrier and not u.has_hidden_stance) or u.is_spy or u.is_silenced() or u.frozen > 0 or u.sleep_turns > 0:
                 continue
             max_per_skill = 2 if (u.double_skill_1t or (cov and cov.get("rew_double_skill"))) else 1
             for k, op in enumerate(u.actives[:2]):
@@ -1167,7 +1169,7 @@ class BattleEngine:
                         continue
                     sc = 0 if (not u.hidden_stance_armed_once and int(op.get("cost", 0)) == 0) else max(1, int(op.get("cost", 1)))
                 else:
-                    if u.skill_locked_turns > 0 or u.skill_uses_this_turn[k] >= max_per_skill:
+                    if u.skill_locked_turns > 0 or u.berserk_turns > 0 or u.skill_uses_this_turn[k] >= max_per_skill:
                         continue
                     if cov and cov.get("self_summon_skill_delay") and u.summoned_turn == self.turn:
                         continue
@@ -2756,7 +2758,7 @@ class BattleEngine:
         p = self.players[side]
         opp = self.players[1 - side]
         u = p.board[slot]
-        if u is None or (u.is_barrier and not u.has_hidden_stance) or u.is_spy or u.is_silenced() or u.frozen > 0:
+        if u is None or (u.is_barrier and not u.has_hidden_stance) or u.is_spy or u.is_silenced() or u.frozen > 0 or u.sleep_turns > 0:
             return
         if skill_idx < 0 or skill_idx >= len(u.actives) or skill_idx >= 2:
             return
@@ -2770,7 +2772,7 @@ class BattleEngine:
                 return
             cost = 0 if (not u.hidden_stance_armed_once and int(op.get("cost", 0)) == 0) else max(1, int(op.get("cost", 1)))
         else:
-            if u.skill_locked_turns > 0 or u.skill_uses_this_turn[skill_idx] >= max_per_skill:
+            if u.skill_locked_turns > 0 or u.berserk_turns > 0 or u.skill_uses_this_turn[skill_idx] >= max_per_skill:
                 return
             if cov and cov.get("self_summon_skill_delay") and u.summoned_turn == self.turn:
                 return
@@ -5023,7 +5025,7 @@ class BattleEngine:
                 if single_atk and attackers_done >= 1:
                     break
                 u = p.board[slot]
-                if u is None or not u.can_attack or u.attacked_this_turn or u.frozen > 0 or u.disarm_turns > 0 or u.cocoon_turns > 0 or not u.can_ever_attack():
+                if u is None or not u.can_attack or u.attacked_this_turn or u.frozen > 0 or u.sleep_turns > 0 or u.disarm_turns > 0 or u.cocoon_turns > 0 or not u.can_ever_attack():
                     continue
                 atk = self._effective_atk(side, u)
                 if atk <= 0:
@@ -5061,6 +5063,14 @@ class BattleEngine:
                         if u.deff <= 0:
                             break
 
+                    # V4.4 Berserk self-recoil damage on each attack
+                    if u.berserk_turns > 0 and u.berserk_recoil > 0:
+                        self._dmg_cause = "dot"
+                        dealt_bk = self._damage_unit(side, u, u.berserk_recoil, source_side=-1, is_dot=True)
+                        self._rec_status(side, "berserk_recoil", dmg=dealt_bk, kills=1 if u.deff <= 0 else 0)
+                        if u.deff <= 0:
+                            break
+
                     atk = self._effective_atk(side, u)
                     if atk <= 0:
                         break
@@ -5089,7 +5099,12 @@ class BattleEngine:
                         if not self.done and u.deff > 0 and not ban_face:
                             self._strike_commander(side, u, atk)
                     else:
-                        target = self._pick_combat_target(side, u.slot)
+                        if u.blind_turns > 0:
+                            # V4.4 Blind: normal attack hits a random valid enemy monster (or Commander if none)
+                            cands = [eu for eu in opp.board_units() if not eu.is_stealthed()]
+                            target = self.rng.choice(cands) if cands else None
+                        else:
+                            target = self._pick_combat_target(side, u.slot)
                         if target is not None:
                             self._resolve_monster_strike(side, u, target, atk)
                         elif not ban_face:
@@ -5208,6 +5223,14 @@ class BattleEngine:
                 u.shared_pain_turns -= 1
             if u.atk_halved_turns > 0:
                 u.atk_halved_turns -= 1
+            if u.sleep_turns > 0:
+                u.sleep_turns -= 1
+            if u.anti_heal_turns > 0:
+                u.anti_heal_turns -= 1
+            if u.blind_turns > 0:
+                u.blind_turns -= 1
+            if u.berserk_turns > 0:
+                u.berserk_turns -= 1
             u.atk_override_1t = -1
 
             # Return temporary mind-controlled unit at end of turn
@@ -6015,6 +6038,12 @@ class BattleEngine:
         raw_amt = int(amount)
         if raw_amt <= 0:
             return 0
+        if not is_dot and u.sleep_turns > 0:
+            # V4.4 Sleep: first non-DoT hit wakes the unit immediately and deals +40% wake-up bonus damage
+            _wake_extra = max(1, pct_of(raw_amt, u.sleep_wake_bonus_pct))
+            raw_amt = raw_amt + _wake_extra
+            u.sleep_turns = 0
+            self._rec_status(1 - owner_side, "sleep_wake", dmg=_wake_extra)
         if not is_dot and u.vulnerable_turns > 0:
             _vuln_extra = max(1, raw_amt // 2)
             raw_amt = raw_amt + _vuln_extra
@@ -7041,6 +7070,25 @@ class BattleEngine:
             self._rec_status(source_side, "weaken", applied=1)
             if source_side in (0, 1):
                 self.players[source_side].telemetry.disruptions_applied += 1
+        elif fx == "sleep":
+            u.sleep_turns = max(u.sleep_turns, v)
+            u.can_attack = False
+            self._rec_status(source_side, "sleep", applied=1)
+            if source_side in (0, 1):
+                self.players[source_side].telemetry.disruptions_applied += 1
+        elif fx == "anti_heal":
+            u.anti_heal_turns = max(u.anti_heal_turns, v)
+            self._rec_status(source_side, "anti_heal", applied=1)
+            if source_side in (0, 1):
+                self.players[source_side].telemetry.disruptions_applied += 1
+        elif fx == "blind":
+            u.blind_turns = max(u.blind_turns, v)
+            self._rec_status(source_side, "blind", applied=1)
+            if source_side in (0, 1):
+                self.players[source_side].telemetry.disruptions_applied += 1
+        elif fx == "berserk":
+            u.berserk_turns = max(u.berserk_turns, v)
+            self._rec_status(source_side, "berserk", applied=1)
         # V4.3 World Covenant: Dual-Status Detonation (2+ distinct ailments -> burst dmg & consume)
         if not self.done and u.deff > 0:
             _boom = self._world_cov_sum("both_dual_status_boom")

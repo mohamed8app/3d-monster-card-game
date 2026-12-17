@@ -23,7 +23,7 @@ OUT_JSON_PATH = os.path.abspath(
 
 ELEMENT_MAP = {
     "Fire": 0, "Water": 1, "Nature": 2, "Electric": 3, "Ice": 4,
-    "Earth": 5, "Dark": 6, "Light": 7, "Air": 8, "Desert": 9,
+    "Earth": 5, "Dark": 6, "Light": 7, "Air": 8, "Sand": 9, "Desert": 9,
 }
 TRIBE_MAP = {
     "Celestials": 0, "Demons": 1, "Undead": 2, "Mages": 3, "Warriors": 4,

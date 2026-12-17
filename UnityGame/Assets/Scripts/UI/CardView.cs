@@ -100,6 +100,7 @@ namespace MonsterCardGame.UI
                 case "Light": elemColor = new Color(1.0f, 0.95f, 0.6f); break;
                 case "Dark": elemColor = new Color(0.35f, 0.15f, 0.5f); break;
                 case "Arcane": elemColor = new Color(0.85f, 0.35f, 0.85f); break;
+                case "Sand":
                 case "Desert": elemColor = new Color(0.92f, 0.70f, 0.15f); break;
             }
             cardFrame.color = elemColor;

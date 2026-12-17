@@ -86,7 +86,8 @@ namespace MonsterCardGame.UI
         public void SetActiveEnvironment(string element)
         {
             activeElement = element ?? "";
-            bool isDesert = activeElement.Equals("Desert", StringComparison.OrdinalIgnoreCase);
+            bool isDesert = activeElement.Equals("Sand", StringComparison.OrdinalIgnoreCase)
+                || activeElement.Equals("Desert", StringComparison.OrdinalIgnoreCase);
 
             if (isDesert)
             {

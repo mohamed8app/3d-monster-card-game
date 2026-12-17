@@ -963,6 +963,7 @@ namespace MonsterCardGame.Core
             { "Nature", "Blight Ward" },
             { "Light", "Sunlit Ward" },
             { "Arcane", "Spellbinder Ward" },
+            { "Sand", "Sand Resistance" },
             { "Desert", "Desert Resistance" }
         };
 
@@ -1679,6 +1680,18 @@ namespace MonsterCardGame.Core
             {
                 reason = $"🔒 [{m.data.name}] Skills are Locked for {m.skillLockedTurns} turn(s)!";
                 return AbilityReadyState.Silenced;
+            }
+
+            if (m.berserkTurns > 0)
+            {
+                reason = $"🔥 [{m.data.name}] is Berserk ({m.berserkTurns}T) — Active Skills Locked!";
+                return AbilityReadyState.Silenced;
+            }
+
+            if (m.sleepTurns > 0)
+            {
+                reason = $"💤 [{m.data.name}] is Asleep for {m.sleepTurns} turn(s)!";
+                return AbilityReadyState.Frozen;
             }
 
             if (m.frozenTurns > 0)
@@ -5754,7 +5767,7 @@ namespace MonsterCardGame.Core
                 if (targetSlot != null)
                     DealSpellOrSkillDamage(targetSlot.slotIndex, targetSlot.currentMonster, 10 + bonusEff, m, opponent, player, true, showVfx);
             }
-            else if (act.Contains("Desert Sandstorm"))
+            else if (act.Contains("Desert Sandstorm") || act.Contains("Sand Sandstorm"))
             {
                 foreach (var eSlot in enemies)
                 {
@@ -5857,6 +5870,12 @@ namespace MonsterCardGame.Core
                 if (m.HasPassiveSubstr("Valkyrie Charge") != null && oppM.data.cost > m.data.cost) atk += 3;
             }
 
+            // V4.4 Berserk: +45% ATK bonus while Berserk is active
+            if (m.berserkTurns > 0 && atk > 0)
+            {
+                atk += Mathf.Max(1, (atk * m.berserkAtkPct) / 100);
+            }
+
             return Mathf.Max(0, atk);
         }
 
@@ -5873,7 +5892,21 @@ namespace MonsterCardGame.Core
             var slot = attacker.slots[slotIdx];
             if (slot == null || !slot.IsOccupied || slot.currentMonster == null || !slot.currentMonster.IsAlive) return false;
             var attackerMonster = slot.currentMonster;
-            if (!attackerMonster.canAttack || attackerMonster.frozenTurns > 0 || attackerMonster.disarmTurns > 0 || attackerMonster.cocoonTurns > 0) return false;
+            if (!attackerMonster.canAttack || attackerMonster.frozenTurns > 0 || attackerMonster.sleepTurns > 0 || attackerMonster.disarmTurns > 0 || attackerMonster.cocoonTurns > 0) return false;
+
+            // V4.4 Blind: redirects normal attack to a random valid enemy monster slot
+            if (attackerMonster.blindTurns > 0 && defender != null && defender.slots != null)
+            {
+                var blindCands = new List<int>();
+                for (int bi = 0; bi < defender.slots.Length; bi++)
+                {
+                    var bs = defender.slots[bi];
+                    if (bs != null && bs.IsOccupied && bs.currentMonster != null && bs.currentMonster.IsAlive && !bs.currentMonster.IsStealthed)
+                        blindCands.Add(bi);
+                }
+                if (blindCands.Count > 0)
+                    targetSlotIdx = blindCands[UnityEngine.Random.Range(0, blindCands.Count)];
+            }
 
             // Taunt Interception: if opposing lane isn't a Taunt unit and defender has Taunt elsewhere, redirect to nearest Taunt (unless disabled by Covenant!)
             int tauntIdx = V2CardMechanicsEngine.IsEnemyTauntEvasionDisabled(attacker) ? -1 : V2CardMechanicsEngine.FindBestTauntSlot(defender, slotIdx);
@@ -6244,7 +6277,7 @@ namespace MonsterCardGame.Core
                             return;
                         }
                     }
-                    else if (IsEnvElement(activeEnv, "Desert") && enemyMonster.data != null && EnvironmentCardData.AreSameElement(enemyMonster.data.element, "Desert"))
+                    else if (IsEnvElement(activeEnv, "Sand") && enemyMonster.data != null && EnvironmentCardData.AreSameElement(enemyMonster.data.element, "Sand"))
                     {
                         float desertEv = new[] { 0.03f, 0.06f, 0.09f }[lvlIdx];
                         if (UnityEngine.Random.value < desertEv)

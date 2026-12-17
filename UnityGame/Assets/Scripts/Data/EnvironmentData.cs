@@ -89,11 +89,11 @@ namespace MonsterCardGame.Data
                 new string[0],
                 "Dark Monsters Only: Restores +3/+6/+10 DEF to self when attacking (Lv 1/2/3)."
             ),
-            ["Desert"] = new EnvProfile(
+            ["Sand"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Desert Monsters Only: +3%/+6%/+9% Evasion & +2/+4/+6 DEF (Lv 1/2/3)."
+                "Sand Monsters Only: +3%/+6%/+9% Evasion & +2/+4/+6 DEF (Lv 1/2/3)."
             )
         };
 
@@ -109,9 +109,9 @@ namespace MonsterCardGame.Data
             string trimmed = elem.Trim();
             if (string.Equals(trimmed, "Forest", StringComparison.OrdinalIgnoreCase))
                 return "Nature";
-            if (string.Equals(trimmed, "Arcane", StringComparison.OrdinalIgnoreCase) || string.Equals(trimmed, "Magic", StringComparison.OrdinalIgnoreCase))
-                return "Desert";
-            foreach (var canonical in new[] { "Fire", "Water", "Ice", "Earth", "Electric", "Air", "Nature", "Light", "Dark", "Desert" })
+            if (string.Equals(trimmed, "Desert", StringComparison.OrdinalIgnoreCase) || string.Equals(trimmed, "Arcane", StringComparison.OrdinalIgnoreCase) || string.Equals(trimmed, "Magic", StringComparison.OrdinalIgnoreCase))
+                return "Sand";
+            foreach (var canonical in new[] { "Fire", "Water", "Ice", "Earth", "Electric", "Air", "Nature", "Light", "Dark", "Sand" })
             {
                 if (string.Equals(trimmed, canonical, StringComparison.OrdinalIgnoreCase))
                     return canonical;
@@ -281,14 +281,14 @@ namespace MonsterCardGame.Data
             {
                 "Fire" => 1, "Water" => 2, "Nature" => 3, "Forest" => 3, "Electric" => 4,
                 "Ice" => 5, "Earth" => 6, "Dark" => 7, "Light" => 8,
-                "Air" => 9, "Desert" => 10, "Arcane" => 10, "Magic" => 10,
+                "Air" => 9, "Sand" => 10, "Desert" => 10, "Arcane" => 10, "Magic" => 10,
                 _ => 1
             };
         }
 
         public static List<EnvironmentCardData> GetAllEnvironments()
         {
-            string[] elems = { "Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Desert" };
+            string[] elems = { "Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Sand" };
             var list = new List<EnvironmentCardData>();
             foreach (var elem in elems)
             {
@@ -299,7 +299,7 @@ namespace MonsterCardGame.Data
 
         public static EnvironmentCardData GetRandomEnvironment()
         {
-            string[] elems = { "Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Desert" };
+            string[] elems = { "Fire", "Water", "Nature", "Electric", "Ice", "Earth", "Dark", "Light", "Air", "Sand" };
             string randomElem = elems[UnityEngine.Random.Range(0, elems.Length)];
             return new EnvironmentCardData(randomElem, 1);
         }

@@ -183,6 +183,23 @@ namespace MonsterCardGame.Core
         public bool spellImmuneGranted = false;
         public int barrierDmgTakenTotal = 0;
 
+        // V4.4 New Tactical Status Effects (Sleep, Anti-Heal, Blind, Berserk)
+        public int sleepTurns = 0;
+        public int sleepWakeBonusPct = 40;
+        public int antiHealTurns = 0;
+        public int blindTurns = 0;
+        public int berserkTurns = 0;
+        public int berserkAtkPct = 45;
+        public int berserkRecoil = 3;
+
+        public int HealDef(int amount)
+        {
+            if (antiHealTurns > 0 || amount <= 0 || currentDef >= maxDef) return 0;
+            int healed = Mathf.Min(amount, maxDef - currentDef);
+            currentDef += healed;
+            return healed;
+        }
+
         public string GetHiddenStanceBadgeText(bool isOwner)
         {
             if (!hasHiddenStance || hiddenStanceMode == 0) return "";
@@ -533,6 +550,13 @@ namespace MonsterCardGame.Core
         {
             if (damage <= 0) return;
             if (cocoonTurns > 0) return;
+            // V4.4 Sleep: first hit wakes the monster immediately and deals +40% wake-up bonus damage
+            if (sleepTurns > 0)
+            {
+                int wakeExtra = Mathf.Max(1, (damage * sleepWakeBonusPct) / 100);
+                damage += wakeExtra;
+                sleepTurns = 0;
+            }
             // Flat Damage Reduction passive (dmg_reduce): reduces each incoming hit by flatDamageReduction
             if (silencedTurns <= 0 && flatDamageReduction > 0)
             {
@@ -684,7 +708,7 @@ namespace MonsterCardGame.Core
                 doubleStrike = HasPassiveSubstr("Twin Strike") != null || V2CardMechanicsEngine.UnitHasPassiveKind(this, "double_strike");
                 evoEvolvedThisTurn = false;
                 if (isEvolving && evoCond == "turn_summon_burst") evoProgress = 0;
-                if (!IsBarrier && currentTurn > summonedTurn && frozenTurns <= 0 && disarmTurns <= 0 && cocoonTurns <= 0)
+                if (!IsBarrier && currentTurn > summonedTurn && frozenTurns <= 0 && sleepTurns <= 0 && disarmTurns <= 0 && cocoonTurns <= 0)
                 {
                     canAttack = true;
                 }

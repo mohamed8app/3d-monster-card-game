@@ -471,10 +471,15 @@ namespace MonsterCardGame.Audio
             string key = "env_activate";
             if (env != null && !string.IsNullOrEmpty(env.element))
             {
-                string elemKey = $"env_{env.element.Trim().ToLowerInvariant()}";
+                string rawElem = env.element.Trim().ToLowerInvariant();
+                string elemKey = $"env_{rawElem}";
                 if (envClips.TryGetValue(elemKey, out clip) || sfxClips.TryGetValue(elemKey, out clip))
                 {
                     key = elemKey;
+                }
+                else if (rawElem == "sand" && (envClips.TryGetValue("env_desert", out clip) || sfxClips.TryGetValue("env_desert", out clip)))
+                {
+                    key = "env_desert";
                 }
             }
 
