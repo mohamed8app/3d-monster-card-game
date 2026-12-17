@@ -63,6 +63,7 @@ MAIN_TABS = [
     ("covenants",    "العهود"),
     ("leaders",      "القادة"),
     ("environments", "البيئات"),
+    ("matrix",       "جدول القدرات والأدوار"),
     ("rules",        "قوانين اللعبة"),
     ("duplicates",   "تكرار المهارات والباسف والسحر"),
 ]
@@ -196,7 +197,7 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
         ])),
         ("3. قوانين التايرات والقدرات وخيارات A/B", "\n".join([
             "• قانون التوحيد الصارم (التاير = سعر المانا — ممنوع التعديل نهائياً): في جميع بطاقات اللعب (الوحوش العادية، الدروع، الوحوش المتطورة، السحر، العهود) التاير هو نفسه سعر المانا بالضبط (Tier == Mana). يُمنع منعاً باتاً رفع أو خفض سعر المانا أو التاير لأي بطاقة أثناء التوازن حتى لا ينكسر توازن حصص التايرات؛ أي موازنة تتم حصرياً بتعديل الهجوم (ATK) أو الدفاع (DEF) أو الباسف أو قوة المهارة أو تأثير السحر/العهد فقط.",
-            "• قاعدة التاير والمانا للوحوش (ثابتة وغير قابلة للتغيير): T1=13, T2=18, T3=18, T4=13, T5=9, T6=5, T7=4 لكل عنصر وكل عشيرة.",
+            "• قاعدة التاير والمانا للوحوش (ثابتة وغير قابلة للتغيير): T1=13, T2=17, T3=17, T4=13, T5=9, T6=6, T7=5 لكل عنصر وكل عشيرة (منحنى التأسيس الجديد — يقفل نهائياً بعد اعتماده).",
             "• توزيع الدروع على التايرات: T1=3, T2=3, T3=3, T4=2, T5=2, T6=1, T7=1 لكل عنصر (12 درع عادي: 10 بـ 1 باسف + 2 بـ 2 باسف، بدون دروع فاضية).",
             "• توزيع السحر على التايرات: T1=8, T2=7, T3=5, T4=4, T5=3, T6=2, T7=1 لكل أسلوب (إجمالي 80 / 70 / 50 / 40 / 30 / 20 / 10).",
             "• توزيع العهود على التايرات: T1=3, T2=2, T3=1, T4=1, T5=1, T6=1, T7=1 لكل أسلوب (إجمالي 30 / 20 / 10 / 10 / 10 / 10 / 10).",
@@ -478,7 +479,11 @@ class CardBalanceStudioApp:
         self.tribe_ok_map: dict[str, bool] = {t[0]: True for t in TRIBES_ORDER}
         self.spell_ps_ok_map: dict[str, bool] = {p[0]: True for p in PLAYSTYLES_ORDER}
         self.cov_ps_ok_map: dict[str, bool] = {p[0]: True for p in PLAYSTYLES_ORDER}
-        self.other_ok_map: dict[str, bool] = {"spells": True, "covenants": True, "leaders": True, "environments": True}
+        self.other_ok_map: dict[str, bool] = {"spells": True, "covenants": True, "leaders": True, "environments": True, "matrix": True}
+        self.matrix_elem_buttons: list[tk.Button] = []
+        self.active_matrix_idx: int = 0  # 0 = All (Global), 1..10 = ELEMENTS_ORDER
+        self.matrix_ok_map: dict[str, bool] = {e: True for e in ELEMENTS_ORDER}
+        self.matrix_snapshots: dict[str, dict] = {}
         self.elem_snapshots: dict[str, dict] = {}
         self.tribe_snapshots: dict[str, dict] = {}
         self.spell_ps_snapshots: dict[str, dict] = {}
@@ -876,7 +881,12 @@ class CardBalanceStudioApp:
 
         # 5. Leaders Main Tab (60 cards)
         self.leaders_canvas, self.leaders_boxes = build_rows_tab("leaders", [
-            [("total", "إجمالي القادة", False)],
+            [
+                ("total", "إجمالي القادة", False),
+                ("ld_m1", "مانا القادة 1", False),
+                ("ld_m2", "مانا القادة 2", True),
+                ("ld_dup", "قادة عشيرة×أسلوب", True),
+            ],
             [(f"tr_{tk_}", t_ar, False) for tk_, t_ar in TRIBES_ORDER],
             [(f"ps_{pk}", p_ar, False) for pk, p_ar in PLAYSTYLES_ORDER],
         ])
@@ -886,6 +896,205 @@ class CardBalanceStudioApp:
             [("total", "إجمالي البيئات", True)],
             [(f"el_{el}", ELEM_AR_MAP[el], True) for el in ELEMENTS_ORDER],
         ])
+
+        # 6c. Power Pyramid Matrix Tab (Table 1: Regular Monsters Tier x Ability Count + Table 2: Barriers & Evolving)
+        fr_mat = tk.Frame(self.body_container, bg=BG_DARK)
+        mat_bar = tk.Frame(fr_mat, bg=BG_DARK)
+        mat_bar.pack(fill=tk.X, padx=12, pady=(2, 4))
+        mat_labels = [("ALL", "الإجمالي")] + [(e, ELEM_AR_MAP[e]) for e in ELEMENTS_ORDER]
+        for idx, (_mk, m_ar) in enumerate(mat_labels):
+            btn = tk.Button(
+                mat_bar, text=f"{m_ar} OK",
+                command=lambda i=idx: self.select_matrix_tab(i),
+                bg=OK_BG, fg=OK_FG, activebackground=BADGE_OK_BG, activeforeground="#FFFFFF",
+                font=("Segoe UI", 8, "bold"), relief=tk.FLAT, bd=0, padx=6, pady=6, cursor="hand2",
+            )
+            btn.pack(side=tk.RIGHT, fill=tk.X, expand=True, padx=2)
+            self.matrix_elem_buttons.append(btn)
+
+        m_wrap = tk.Frame(fr_mat, bg=BG_DARK)
+        m_wrap.pack(fill=tk.BOTH, expand=True, padx=12, pady=(4, 10))
+        self.matrix_canvas = tk.Canvas(m_wrap, bg=BG_DARK, highlightthickness=0, bd=0)
+        m_vsb = tk.Scrollbar(m_wrap, orient="vertical", command=self.matrix_canvas.yview)
+        self.matrix_canvas.configure(yscrollcommand=m_vsb.set)
+        self.matrix_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        m_vsb.pack(side=tk.RIGHT, fill=tk.Y)
+
+        m_cv = self.matrix_canvas
+        m_st = {"offset_x": 0}
+        self.matrix_boxes: dict[str, dict] = {}
+        mw, mh, mg = 114, 54, 6
+        tier_col_w = 78
+
+        def draw_m_cell(x2: int, y1: int, title_txt: str = "", w: int = mw, h: int = mh) -> dict:
+            x1, y2 = x2 - w, y1 + h
+            cx = (x1 + x2) // 2
+            rect = m_cv.create_rectangle(x1, y1, x2, y2, fill=OK_BG, outline=OK_FG, width=1, tags=("box_item",))
+            std_id = m_cv.create_text(x1 + 5, y1 + 3, text="0", fill=GOLD, font=("Segoe UI", 8, "bold"), anchor="nw", tags=("box_item",))
+            count_id = m_cv.create_text(cx, y1 + 21, text="0", fill=OK_FG, font=("Segoe UI", 12, "bold"), anchor="center", tags=("box_item",))
+            by2 = y2 - 4
+            by1 = by2 - 14
+            brect = m_cv.create_rectangle(cx - 17, by1, cx + 17, by2, fill=BADGE_OK_BG, outline="", tags=("box_item",))
+            btxt = m_cv.create_text(cx, (by1 + by2) // 2, text="OK", fill=OK_FG, font=("Segoe UI", 7, "bold"), anchor="center", tags=("box_item",))
+            return {"rect": rect, "std": std_id, "title": None, "count": count_id, "sub": None, "badge_rect": brect, "badge_txt": btxt}
+
+        # Table 1 Header: Regular Monsters (73 abilities + 7 A/B = 80 per Element)
+        my = 8
+        m_cv.create_text(self._base_right, my, text="\u200fجدول 1: هرم قدرات الوحوش العادية (73 بقدرات + 7 A/B لكل عنصر)", fill=GOLD, font=("Segoe UI", 10, "bold"), anchor="ne", tags=("box_item",))
+        my += 24
+        t1_cols = [
+            ("c1", "1 قدرة (1P/1A)"),
+            ("c2", "2 قدرة"),
+            ("c3", "3 قدرات"),
+            ("c4", "4 قدرات (القمة)"),
+            ("ab", "وحش A/B"),
+        ]
+        rx = self._base_right
+        m_cv.create_text(rx - tier_col_w // 2, my + 10, text="التاير", fill="#94A3B8", font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+        rx -= (tier_col_w + mg)
+        for _ck, c_lbl in t1_cols:
+            m_cv.create_text(rx - mw // 2, my + 10, text=c_lbl, fill="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
+            rx -= (mw + mg)
+        my += 24
+
+        for t in range(1, 8):
+            rx = self._base_right
+            m_cv.create_rectangle(rx - tier_col_w, my, rx, my + mh, fill=BG_PANEL, outline=BORDER_SUBTLE, width=1, tags=("box_item",))
+            m_cv.create_text(rx - tier_col_w // 2, my + mh // 2, text=f"تاير {t}", fill=GOLD, font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+            rx -= (tier_col_w + mg)
+            for ck, _ in t1_cols:
+                self.matrix_boxes[f"m_{t}_{ck}"] = draw_m_cell(rx, my)
+                rx -= (mw + mg)
+            my += mh + mg
+
+        # Table 2 Header: Barriers (15) + Evolving (8) per Element
+        my += 16
+        m_cv.create_text(self._base_right, my, text="\u200fجدول 2: توزيع الدروع (10 بـ 1 باسف + 2 بـ 2 باسف + 3 A/B) والوحوش المتطورة (8) لكل عنصر", fill=GOLD, font=("Segoe UI", 10, "bold"), anchor="ne", tags=("box_item",))
+        my += 24
+        t2_cols = [
+            ("b1", "درع 1 باسف"),
+            ("b2", "درع 2 باسف"),
+            ("bab", "درع A/B"),
+            ("evo", "وحش متطور"),
+        ]
+        rx = self._base_right
+        m_cv.create_text(rx - tier_col_w // 2, my + 10, text="التاير", fill="#94A3B8", font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+        rx -= (tier_col_w + mg)
+        for _ck, c_lbl in t2_cols:
+            m_cv.create_text(rx - mw // 2, my + 10, text=c_lbl, fill="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
+            rx -= (mw + mg)
+        my += 24
+
+        for t in range(1, 8):
+            rx = self._base_right
+            m_cv.create_rectangle(rx - tier_col_w, my, rx, my + mh, fill=BG_PANEL, outline=BORDER_SUBTLE, width=1, tags=("box_item",))
+            m_cv.create_text(rx - tier_col_w // 2, my + mh // 2, text=f"تاير {t}", fill=GOLD, font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+            rx -= (tier_col_w + mg)
+            for ck, _ in t2_cols:
+                self.matrix_boxes[f"b_{t}_{ck}"] = draw_m_cell(rx, my)
+                rx -= (mw + mg)
+            my += mh + mg
+
+        # Table 3: Passive/Skill combos per Tier (8 combos)
+        my += 16
+        m_cv.create_text(self._base_right, my, text="\u200fجدول 3: توزيع الباسف والسكيل لكل نمط في كل تاير (73 وحش لكل عنصر)", fill=GOLD, font=("Segoe UI", 10, "bold"), anchor="ne", tags=("box_item",))
+        my += 24
+        t3_cols = [("1P", "1 باسف"), ("1A", "1 سكيل"), ("2P", "2 باسف"), ("1P+1A", "باسف + سكيل"), ("2A", "2 سكيل"), ("2P+1A", "2 باسف + سكيل"), ("1P+2A", "باسف + 2 سكيل"), ("2P+2A", "2 باسف + 2 سكيل")]
+        rx = self._base_right
+        m_cv.create_text(rx - tier_col_w // 2, my + 10, text="التاير", fill="#94A3B8", font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+        rx -= (tier_col_w + mg)
+        for _ck, c_lbl in t3_cols:
+            m_cv.create_text(rx - mw // 2, my + 10, text=c_lbl, fill="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
+            rx -= (mw + mg)
+        my += 24
+        for t in range(1, 8):
+            rx = self._base_right
+            m_cv.create_rectangle(rx - tier_col_w, my, rx, my + mh, fill=BG_PANEL, outline=BORDER_SUBTLE, width=1, tags=("box_item",))
+            m_cv.create_text(rx - tier_col_w // 2, my + mh // 2, text=f"تاير {t}", fill=GOLD, font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+            rx -= (tier_col_w + mg)
+            for ck, _ in t3_cols:
+                self.matrix_boxes[f"c_{t}_{ck}"] = draw_m_cell(rx, my)
+                rx -= (mw + mg)
+            my += mh + mg
+
+        # Table 4: Passive vs Skill totals and shares per Tier (+ overall row)
+        my += 16
+        m_cv.create_text(self._base_right, my, text="\u200fجدول 4: إجمالي القدرات ونسبة الباسف والسكيل (المجموع = 100%)", fill=GOLD, font=("Segoe UI", 10, "bold"), anchor="ne", tags=("box_item",))
+        my += 24
+        t4_cols = [("abil", "إجمالي القدرات"), ("pas", "عدد الباسف"), ("skl", "عدد السكيل"), ("ppct", "نسبة الباسف"), ("spct", "نسبة السكيل"), ("sumpct", "مجموع النسبتين")]
+        rx = self._base_right
+        m_cv.create_text(rx - tier_col_w // 2, my + 10, text="التاير", fill="#94A3B8", font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+        rx -= (tier_col_w + mg)
+        for _ck, c_lbl in t4_cols:
+            m_cv.create_text(rx - mw // 2, my + 10, text=c_lbl, fill="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
+            rx -= (mw + mg)
+        my += 24
+        for t in list(range(1, 8)) + [0]:
+            rx = self._base_right
+            m_cv.create_rectangle(rx - tier_col_w, my, rx, my + mh, fill=BG_PANEL, outline=BORDER_SUBTLE, width=1, tags=("box_item",))
+            m_cv.create_text(rx - tier_col_w // 2, my + mh // 2, text=(f"تاير {t}" if t else "الإجمالي"), fill=GOLD, font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+            rx -= (tier_col_w + mg)
+            for ck, _ in t4_cols:
+                self.matrix_boxes[f"q_{t}_{ck}"] = draw_m_cell(rx, my)
+                rx -= (mw + mg)
+            my += mh + mg
+
+        # Table 5: Barriers - Passives vs A/B Stance totals and shares per Tier (+ overall row)
+        my += 16
+        m_cv.create_text(self._base_right, my, text="\u200fجدول 5: الدروع — إجمالي القدرات ونسبة الباسف ونسبة A/B (15 درع لكل عنصر، المجموع = 100%)", fill=GOLD, font=("Segoe UI", 10, "bold"), anchor="ne", tags=("box_item",))
+        my += 24
+        t5_cols = [("abil", "إجمالي القدرات"), ("pas", "عدد الباسف"), ("ab", "عدد A/B"), ("ppct", "نسبة الباسف"), ("apct", "نسبة A/B"), ("sumpct", "مجموع النسبتين")]
+        rx = self._base_right
+        m_cv.create_text(rx - tier_col_w // 2, my + 10, text="التاير", fill="#94A3B8", font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+        rx -= (tier_col_w + mg)
+        for _ck, c_lbl in t5_cols:
+            m_cv.create_text(rx - mw // 2, my + 10, text=c_lbl, fill="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
+            rx -= (mw + mg)
+        my += 24
+        for t in list(range(1, 8)) + [0]:
+            rx = self._base_right
+            m_cv.create_rectangle(rx - tier_col_w, my, rx, my + mh, fill=BG_PANEL, outline=BORDER_SUBTLE, width=1, tags=("box_item",))
+            m_cv.create_text(rx - tier_col_w // 2, my + mh // 2, text=(f"تاير {t}" if t else "الإجمالي"), fill=GOLD, font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+            rx -= (tier_col_w + mg)
+            for ck, _ in t5_cols:
+                self.matrix_boxes[f"r_{t}_{ck}"] = draw_m_cell(rx, my)
+                rx -= (mw + mg)
+            my += mh + mg
+
+        # Table 6: Tier (1..7 + Total) x Roles (5 Roles) — Count, Percentage, and Exact Standard
+        my += 16
+        m_cv.create_text(self._base_right, my, text="\u200fجدول 6: تقاطع التايرات مع الأدوار (7 تايرات × 5 أدوار — العدد والمعيار لكل عنصر)", fill=GOLD, font=("Segoe UI", 10, "bold"), anchor="ne", tags=("box_item",))
+        my += 24
+        rx = self._base_right
+        m_cv.create_text(rx - tier_col_w // 2, my + 10, text="التاير", fill="#94A3B8", font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+        rx -= (tier_col_w + mg)
+        for _rk, r_ar in ROLE_DEFS:
+            m_cv.create_text(rx - mw // 2, my + 10, text=r_ar, fill="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
+            rx -= (mw + mg)
+        my += 24
+        for t in list(range(1, 8)) + [0]:
+            rx = self._base_right
+            m_cv.create_rectangle(rx - tier_col_w, my, rx, my + mh, fill=BG_PANEL, outline=BORDER_SUBTLE, width=1, tags=("box_item",))
+            m_cv.create_text(rx - tier_col_w // 2, my + mh // 2, text=(f"تاير {t}" if t else "الإجمالي"), fill=GOLD, font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+            rx -= (tier_col_w + mg)
+            for rk, _ in ROLE_DEFS:
+                self.matrix_boxes[f"rl_{t}_{rk}"] = draw_m_cell(rx, my)
+                rx -= (mw + mg)
+            my += mh + mg
+
+        m_ch = my + 16
+        m_cv.configure(scrollregion=(0, 0, self._base_right + 12, m_ch))
+
+        def on_mat_resize(evt) -> None:
+            new_off = max(0, evt.width - 10 - self._base_right)
+            dx = new_off - m_st["offset_x"]
+            if dx:
+                m_cv.move("box_item", dx, 0)
+                m_st["offset_x"] = new_off
+                m_cv.configure(scrollregion=(0, 0, max(evt.width, self._base_right + 12), m_ch))
+
+        m_cv.bind("<Configure>", on_mat_resize)
+        self.main_tab_frames["matrix"] = fr_mat
 
         # 7. Game Rules Main Tab (Live readable text parsed from Unity C# & cards_10000.json)
         fr_rules = tk.Frame(self.body_container, bg=BG_DARK)
@@ -917,6 +1126,7 @@ class CardBalanceStudioApp:
                 "covenants": self.covenants_canvas,
                 "leaders": self.leaders_canvas,
                 "environments": self.envs_canvas,
+                "matrix": self.matrix_canvas,
             }
             active_cv = cv_map.get(self.active_main_tab)
             if active_cv is not None:
@@ -943,6 +1153,7 @@ class CardBalanceStudioApp:
             "covenants": self.other_ok_map["covenants"],
             "leaders": self.other_ok_map["leaders"],
             "environments": self.other_ok_map["environments"],
+            "matrix": self.other_ok_map["matrix"],
         }
         for m_key, m_ar in MAIN_TABS:
             is_sel = (m_key == self.active_main_tab)
@@ -1100,6 +1311,42 @@ class CardBalanceStudioApp:
         self.active_cov_ps_idx = idx
         self._render_active_cov_ps()
         self._style_cov_ps_buttons()
+
+    def select_matrix_tab(self, idx: int) -> None:
+        if idx < 0 or idx > len(ELEMENTS_ORDER):
+            idx = 0
+        self.active_matrix_idx = idx
+        self._render_active_matrix()
+        self._style_matrix_buttons()
+
+    def _render_active_matrix(self) -> None:
+        key = "ALL" if self.active_matrix_idx == 0 else ELEMENTS_ORDER[self.active_matrix_idx - 1]
+        snap = self.matrix_snapshots.get(key)
+        if not snap:
+            return
+        for bk, args in snap.items():
+            if bk in self.matrix_boxes:
+                _apply_box_state(self.matrix_canvas, self.matrix_boxes[bk], *args)
+
+    def _style_matrix_buttons(self) -> None:
+        labels = [("ALL", "الإجمالي")] + [(e, ELEM_AR_MAP[e]) for e in ELEMENTS_ORDER]
+        for idx, (mk, m_ar) in enumerate(labels):
+            ok = all(self.matrix_ok_map.values()) if mk == "ALL" else self.matrix_ok_map.get(mk, True)
+            is_sel = (idx == self.active_matrix_idx)
+            btn = self.matrix_elem_buttons[idx]
+            if ok:
+                bg = "#0E4A3D" if is_sel else OK_BG
+                fg = "#6EE7B7" if is_sel else OK_FG
+                lbl = f"{m_ar} OK"
+            else:
+                bg = "#611920" if is_sel else FAIL_BG
+                fg = "#FECACA" if is_sel else FAIL_FG
+                lbl = f"{m_ar} FAIL"
+            btn.config(
+                text=lbl, bg=bg, fg=fg,
+                highlightthickness=2 if is_sel else 1,
+                highlightbackground=GOLD if is_sel else (OK_FG if ok else FAIL_FG),
+            )
 
     def _style_cov_ps_buttons(self) -> None:
         for idx, (pk, p_ar) in enumerate(PLAYSTYLES_ORDER):
@@ -1387,8 +1634,8 @@ class CardBalanceStudioApp:
 
         std_mon = consensus([mon_counts[e] for e in ELEMENTS_ORDER])
         std_bar = consensus([bar_counts[e] for e in ELEMENTS_ORDER])
-        std_tier_m = {t: consensus([mon_tier_counts[e][t] for e in ELEMENTS_ORDER]) for t in range(1, 8)}
-        std_tier_b = {t: consensus([bar_tier_counts[e][t] for e in ELEMENTS_ORDER]) for t in range(1, 8)}
+        std_tier_m = {1: 13, 2: 17, 3: 17, 4: 13, 5: 9, 6: 6, 7: 5}  # LOCKED foundation curve (regular monsters per Element)
+        std_tier_b = {1: 3, 2: 3, 3: 3, 4: 2, 5: 2, 6: 1, 7: 1}  # LOCKED barrier curve per Element
 
         role_keys = tuple(rk for rk, _ in ROLE_DEFS)
         std_role = {rk: consensus([role_counts[e][rk] for e in ELEMENTS_ORDER]) for rk in role_keys}
@@ -1590,7 +1837,7 @@ class CardBalanceStudioApp:
         std_tribe_ab = 7   # 70 regular A/B monsters / 10 Tribes = 7 per Tribe
         std_tribe_evo_tier = {1: 3, 2: 2, 3: 2, 4: 1}  # Locked descending Evolving curve (T1..T4 only)
         std_tribe_sub = (std_tribe_mon // 8) if std_tribe_mon > 0 else 10
-        std_tribe_tier = {t: consensus([tribe_tier_counts[tr[0]][t] for tr in TRIBES_ORDER]) for t in range(1, 8)}
+        std_tribe_tier = {1: 13, 2: 17, 3: 17, 4: 13, 5: 9, 6: 6, 7: 5}  # LOCKED foundation curve (regular monsters per Tribe)
         std_tribe_role = {rk: consensus([tribe_role_counts[tr[0]][rk] for tr in TRIBES_ORDER]) for rk in role_keys}
         std_tribe_skill = {sk_key: consensus([tribe_skill_counts[tr[0]][sk_key] for tr in TRIBES_ORDER]) for sk_key, _ in SKILL_COMBOS_ORDER}
         role_ar_lookup = dict(ROLE_DEFS)
@@ -1827,7 +2074,18 @@ class CardBalanceStudioApp:
             if not pok:
                 ld_ps_ok = False
             _apply_box_state(self.leaders_canvas, self.leaders_boxes[f"ps_{pk}"], pok, str(pv), str(std_ld_ps))
-        self.other_ok_map["leaders"] = ld_tot_ok and ld_tr_ok and ld_ps_ok
+        ld_m_cnt = Counter(int(c.get("mana", 0) or 0) for c in leaders)
+        ld_m1, ld_m2 = ld_m_cnt[1], ld_m_cnt[2]
+        ld_m_ok = (ld_m1 == 60 or ld_m2 == 60 or (ld_m1 == 30 and ld_m2 == 30))
+        _apply_box_state(self.leaders_canvas, self.leaders_boxes["ld_m1"], ld_m_ok, str(ld_m1), "30/60")
+        _apply_box_state(self.leaders_canvas, self.leaders_boxes["ld_m2"], ld_m_ok, str(ld_m2), "30/60", "متوازن" if ld_m_ok else "غير موحّد!")
+
+        ld_tp_cnt = Counter((c.get("tribe_name", ""), c.get("playstyle_name", "")) for c in leaders)
+        ld_dup_pairs = sum(1 for v in ld_tp_cnt.values() if v > 1)
+        ld_dup_ok = (ld_dup_pairs == 0)
+        _apply_box_state(self.leaders_canvas, self.leaders_boxes["ld_dup"], ld_dup_ok, str(ld_dup_pairs), "0", "\u200f0 مكرر" if ld_dup_ok else f"\u200f{ld_dup_pairs} تقاطع مكرر")
+
+        self.other_ok_map["leaders"] = ld_tot_ok and ld_tr_ok and ld_ps_ok and ld_m_ok and ld_dup_ok
 
         # --- Environments (10) ---
         envs = [c for c in cards if c.get("type") == "environment"]
@@ -1847,6 +2105,272 @@ class CardBalanceStudioApp:
                 ev_el_ok = False
             _apply_box_state(self.envs_canvas, self.envs_boxes[f"el_{el}"], eok, str(evv), "1", "\u200f1 مانا")
         self.other_ok_map["environments"] = ev_tot_ok and ev_el_ok
+
+        # --- Power Pyramid Matrix (Table 1: Regular Monsters + Table 2: Barriers & Evolving) ---
+        reg_mons_c = [c for c in cards if c.get("type") == "monster" and not c.get("is_barrier") and not c.get("is_evolving") and int(c.get("id", 0)) <= 1470]
+        bars_c = [c for c in cards if c.get("type") == "monster" and c.get("is_barrier")]
+        evos_c = [c for c in cards if c.get("type") == "monster" and (c.get("is_evolving") or int(c.get("id", 0)) > 1470)]
+
+        def _is_ab_c(c: dict) -> bool:
+            return any("stance" in str(a.get("kind", "")).lower() for a in c.get("actives", []))
+        std_m_mat = {
+            1: {"c1": 7, "c2": 5, "c3": 0, "c4": 0, "ab": 1},
+            2: {"c1": 7, "c2": 6, "c3": 3, "c4": 0, "ab": 1},
+            3: {"c1": 5, "c2": 5, "c3": 6, "c4": 0, "ab": 1},
+            4: {"c1": 2, "c2": 4, "c3": 6, "c4": 0, "ab": 1},
+            5: {"c1": 1, "c2": 3, "c3": 2, "c4": 2, "ab": 1},
+            6: {"c1": 1, "c2": 1, "c3": 1, "c4": 2, "ab": 1},
+            7: {"c1": 1, "c2": 1, "c3": 1, "c4": 1, "ab": 1},
+        }
+        std_combo_mat = {
+            1: {"1P": 3, "1A": 4, "2P": 4, "1P+1A": 1, "2A": 0, "2P+1A": 0, "1P+2A": 0, "2P+2A": 0},
+            2: {"1P": 6, "1A": 1, "2P": 1, "1P+1A": 4, "2A": 1, "2P+1A": 3, "1P+2A": 0, "2P+2A": 0},
+            3: {"1P": 4, "1A": 1, "2P": 1, "1P+1A": 3, "2A": 1, "2P+1A": 6, "1P+2A": 0, "2P+2A": 0},
+            4: {"1P": 1, "1A": 1, "2P": 2, "1P+1A": 1, "2A": 1, "2P+1A": 4, "1P+2A": 2, "2P+2A": 0},
+            5: {"1P": 1, "1A": 0, "2P": 1, "1P+1A": 2, "2A": 0, "2P+1A": 1, "1P+2A": 1, "2P+2A": 2},
+            6: {"1P": 0, "1A": 1, "2P": 0, "1P+1A": 1, "2A": 0, "2P+1A": 1, "1P+2A": 0, "2P+2A": 2},
+            7: {"1P": 0, "1A": 1, "2P": 1, "1P+1A": 0, "2A": 0, "2P+1A": 0, "1P+2A": 1, "2P+2A": 1},
+        }
+        std_pas_t = {1: 12, 2: 18, 3: 21, 4: 16, 5: 12, 6: 7, 7: 5}
+        std_skl_t = {1: 5, 2: 10, 3: 12, 4: 12, 5: 9, 6: 7, 7: 5}
+        std_b_mat = {
+            1: {"b1": 3, "b2": 0, "bab": 0, "evo": 3},
+            2: {"b1": 3, "b2": 0, "bab": 0, "evo": 2},
+            3: {"b1": 2, "b2": 0, "bab": 1, "evo": 2},
+            4: {"b1": 1, "b2": 1, "bab": 0, "evo": 1},
+            5: {"b1": 1, "b2": 0, "bab": 1, "evo": 0},
+            6: {"b1": 0, "b2": 1, "bab": 0, "evo": 0},
+            7: {"b1": 0, "b2": 0, "bab": 1, "evo": 0},
+        }
+        m_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        b_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        for c in reg_mons_c:
+            el = c.get("element_name", "")
+            t = int(c.get("tier", 0) or 0)
+            if el not in m_counts or not (1 <= t <= 7):
+                continue
+            if _is_ab_c(c):
+                m_counts[el][(t, "ab")] += 1
+            else:
+                tot_ab = int(c.get("p_cnt", 0)) + int(c.get("a_cnt", 0))
+                ck = f"c{min(4, max(1, tot_ab))}"
+                m_counts[el][(t, ck)] += 1
+        for c in bars_c:
+            el = c.get("element_name", "")
+            t = int(c.get("tier", 0) or 0)
+            if el not in b_counts or not (1 <= t <= 7):
+                continue
+            if _is_ab_c(c):
+                b_counts[el][(t, "bab")] += 1
+            else:
+                pc = int(c.get("p_cnt", 0))
+                b_counts[el][(t, "b2" if pc >= 2 else "b1")] += 1
+        for c in evos_c:
+            el = c.get("element_name", "")
+            t = int(c.get("tier", 0) or 0)
+            if el in b_counts and 1 <= t <= 7:
+                b_counts[el][(t, "evo")] += 1
+
+        combo_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        pas_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        skl_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        for c in reg_mons_c:
+            el = c.get("element_name", "")
+            t = int(c.get("tier", 0) or 0)
+            if el not in combo_counts or not (1 <= t <= 7) or _is_ab_c(c):
+                continue
+            p_n = int(c.get("p_cnt", 0))
+            a_n = int(c.get("a_cnt", 0))
+            ck_name = (f"{p_n}P" if p_n else "") + ("+" if p_n and a_n else "") + (f"{a_n}A" if a_n else "")
+            combo_counts[el][(t, ck_name)] += 1
+            pas_counts[el][t] += p_n
+            skl_counts[el][t] += a_n
+
+        std_bar_pas_t = {1: 3, 2: 3, 3: 3, 4: 3, 5: 2, 6: 2, 7: 1}
+        std_bar_ab_t = {1: 0, 2: 0, 3: 1, 4: 0, 5: 1, 6: 0, 7: 1}
+        bar_pas_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        bar_ab_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        for c in bars_c:
+            el = c.get("element_name", "")
+            t = int(c.get("tier", 0) or 0)
+            if el not in bar_pas_counts or not (1 <= t <= 7):
+                continue
+            bar_pas_counts[el][t] += int(c.get("p_cnt", 0))
+            if _is_ab_c(c):
+                bar_ab_counts[el][t] += 1
+
+        def _r_cells(pas_by_t: dict, ab_by_t: dict, mult: int) -> dict[str, tuple]:
+            out: dict[str, tuple] = {}
+            tot_p = tot_a = 0
+            for t in range(1, 8):
+                p_v, a_v0 = pas_by_t[t], ab_by_t[t]
+                tot_p += p_v
+                tot_a += a_v0
+                a_v = p_v + a_v0
+                sp, sa0 = std_bar_pas_t[t] * mult, std_bar_ab_t[t] * mult
+                std_tot = std_bar_pas_t[t] + std_bar_ab_t[t]
+                pp = int(round(p_v * 100 / a_v)) if a_v else 0
+                ap = 100 - pp if a_v else 0
+                std_pp = int(round(std_bar_pas_t[t] * 100 / std_tot))
+                out[f"r_{t}_abil"] = (a_v == (sp + sa0), str(a_v), str(sp + sa0))
+                out[f"r_{t}_pas"] = (p_v == sp, str(p_v), str(sp))
+                out[f"r_{t}_ab"] = (a_v0 == sa0, str(a_v0), str(sa0))
+                out[f"r_{t}_ppct"] = (pp == std_pp, f"{pp}%", f"{std_pp}%")
+                out[f"r_{t}_apct"] = (ap == 100 - std_pp, f"{ap}%", f"{100 - std_pp}%")
+                out[f"r_{t}_sumpct"] = (pp + ap == 100, f"{pp + ap}%", "100%")
+            a_t = tot_p + tot_a
+            sum_p = sum(std_bar_pas_t.values()) * mult
+            sum_a = sum(std_bar_ab_t.values()) * mult
+            pp_t = int(round(tot_p * 100 / a_t)) if a_t else 0
+            std_pp_t = int(round(sum(std_bar_pas_t.values()) * 100 / (sum(std_bar_pas_t.values()) + sum(std_bar_ab_t.values()))))
+            out["r_0_abil"] = (a_t == sum_p + sum_a, str(a_t), str(sum_p + sum_a))
+            out["r_0_pas"] = (tot_p == sum_p, str(tot_p), str(sum_p))
+            out["r_0_ab"] = (tot_a == sum_a, str(tot_a), str(sum_a))
+            out["r_0_ppct"] = (pp_t == std_pp_t, f"{pp_t}%", f"{std_pp_t}%")
+            out["r_0_apct"] = ((100 - pp_t) == 100 - std_pp_t, f"{100 - pp_t}%", f"{100 - std_pp_t}%")
+            out["r_0_sumpct"] = (True, "100%", "100%")
+            return out
+
+        def _q_cells(pas_by_t: dict, skl_by_t: dict, mult: int) -> dict[str, tuple]:
+            out: dict[str, tuple] = {}
+            tot_p = tot_s = 0
+            for t in range(1, 8):
+                p_v, s_v = pas_by_t[t], skl_by_t[t]
+                tot_p += p_v
+                tot_s += s_v
+                a_v = p_v + s_v
+                sp, ss = std_pas_t[t] * mult, std_skl_t[t] * mult
+                sa = sp + ss
+                pp = int(round(p_v * 100 / a_v)) if a_v else 0
+                sp_pct = int(round(s_v * 100 / a_v)) if a_v else 0
+                std_pp = int(round(std_pas_t[t] * 100 / (std_pas_t[t] + std_skl_t[t])))
+                std_sp = 100 - std_pp
+                out[f"q_{t}_abil"] = (a_v == sa, str(a_v), str(sa))
+                out[f"q_{t}_pas"] = (p_v == sp, str(p_v), str(sp))
+                out[f"q_{t}_skl"] = (s_v == ss, str(s_v), str(ss))
+                out[f"q_{t}_ppct"] = (pp == std_pp, f"{pp}%", f"{std_pp}%")
+                out[f"q_{t}_spct"] = (sp_pct == std_sp, f"{sp_pct}%", f"{std_sp}%")
+                out[f"q_{t}_sumpct"] = (pp + sp_pct == 100, f"{pp + sp_pct}%", "100%")
+            a_t = tot_p + tot_s
+            sum_p = sum(std_pas_t.values()) * mult
+            sum_s = sum(std_skl_t.values()) * mult
+            pp_t = int(round(tot_p * 100 / a_t)) if a_t else 0
+            sp_t = 100 - pp_t if a_t else 0
+            std_pp_t = int(round(sum(std_pas_t.values()) * 100 / (sum(std_pas_t.values()) + sum(std_skl_t.values()))))
+            out["q_0_abil"] = (a_t == sum_p + sum_s, str(a_t), str(sum_p + sum_s))
+            out["q_0_pas"] = (tot_p == sum_p, str(tot_p), str(sum_p))
+            out["q_0_skl"] = (tot_s == sum_s, str(tot_s), str(sum_s))
+            out["q_0_ppct"] = (pp_t == std_pp_t, f"{pp_t}%", f"{std_pp_t}%")
+            out["q_0_spct"] = (sp_t == 100 - std_pp_t, f"{sp_t}%", f"{100 - std_pp_t}%")
+            out["q_0_sumpct"] = (pp_t + sp_t == 100, f"{pp_t + sp_t}%", "100%")
+            return out
+
+        std_role_mat = {
+            1: {"Attacker": 4, "Defender": 3, "Support": 2, "Assassin": 2, "Disruptor": 2},
+            2: {"Attacker": 4, "Defender": 4, "Support": 3, "Assassin": 3, "Disruptor": 3},
+            3: {"Attacker": 5, "Defender": 4, "Support": 3, "Assassin": 2, "Disruptor": 3},
+            4: {"Attacker": 4, "Defender": 3, "Support": 2, "Assassin": 2, "Disruptor": 2},
+            5: {"Attacker": 3, "Defender": 3, "Support": 1, "Assassin": 1, "Disruptor": 1},
+            6: {"Attacker": 1, "Defender": 2, "Support": 1, "Assassin": 1, "Disruptor": 1},
+            7: {"Attacker": 1, "Defender": 1, "Support": 1, "Assassin": 1, "Disruptor": 1},
+        }
+        rl_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        for c in reg_mons_c:
+            el = c.get("element_name", "")
+            t = int(c.get("tier", 0) or 0)
+            rk = c.get("role_name", "")
+            if el in rl_counts and 1 <= t <= 7 and rk:
+                rl_counts[el][(t, rk)] += 1
+
+        self.matrix_snapshots.clear()
+        for el in ELEMENTS_ORDER:
+            snap_e: dict[str, tuple] = {}
+            e_all_ok = True
+            for t in range(1, 8):
+                for ck, std_v in std_combo_mat[t].items():
+                    v = combo_counts[el][(t, ck)]
+                    ok_c = (v == std_v)
+                    if not ok_c:
+                        e_all_ok = False
+                    snap_e[f"c_{t}_{ck}"] = (ok_c, str(v), str(std_v))
+            q_e = _q_cells({t: pas_counts[el][t] for t in range(1, 8)}, {t: skl_counts[el][t] for t in range(1, 8)}, 1)
+            snap_e.update(q_e)
+            r_e = _r_cells({t: bar_pas_counts[el][t] for t in range(1, 8)}, {t: bar_ab_counts[el][t] for t in range(1, 8)}, 1)
+            snap_e.update(r_e)
+            if not all(v[0] for v in r_e.values()):
+                e_all_ok = False
+            for t in range(1, 8):
+                for rk, _ in ROLE_DEFS:
+                    rv = rl_counts[el][(t, rk)]
+                    sv = std_role_mat[t][rk]
+                    ok_r = (rv == sv)
+                    if not ok_r:
+                        e_all_ok = False
+                    snap_e[f"rl_{t}_{rk}"] = (ok_r, str(rv), str(sv))
+            for rk, _ in ROLE_DEFS:
+                rv_tot = sum(rl_counts[el][(t, rk)] for t in range(1, 8))
+                sv_tot = sum(std_role_mat[t][rk] for t in range(1, 8))
+                ok_rt = (rv_tot == sv_tot)
+                if not ok_rt:
+                    e_all_ok = False
+                snap_e[f"rl_0_{rk}"] = (ok_rt, str(rv_tot), str(sv_tot))
+            if not all(v[0] for v in q_e.values()):
+                e_all_ok = False
+            for t in range(1, 8):
+                for ck, std_v in std_m_mat[t].items():
+                    v = m_counts[el][(t, ck)]
+                    ok_c = (v == std_v)
+                    if not ok_c:
+                        e_all_ok = False
+                    snap_e[f"m_{t}_{ck}"] = (ok_c, str(v), str(std_v))
+                for ck, std_v in std_b_mat[t].items():
+                    v = b_counts[el][(t, ck)]
+                    ok_c = (v == std_v)
+                    if not ok_c:
+                        e_all_ok = False
+                    snap_e[f"b_{t}_{ck}"] = (ok_c, str(v), str(std_v))
+            self.matrix_snapshots[el] = snap_e
+            self.matrix_ok_map[el] = e_all_ok
+
+        snap_all: dict[str, tuple] = {}
+        for t in range(1, 8):
+            for ck, std_v in std_combo_mat[t].items():
+                v = sum(combo_counts[e][(t, ck)] for e in ELEMENTS_ORDER)
+                ok_c = all(self.matrix_snapshots[e][f"c_{t}_{ck}"][0] for e in ELEMENTS_ORDER)
+                snap_all[f"c_{t}_{ck}"] = (ok_c, str(v), str(std_v * len(ELEMENTS_ORDER)))
+            for ck, std_v in std_m_mat[t].items():
+                v = sum(m_counts[e][(t, ck)] for e in ELEMENTS_ORDER)
+                ok_c = all(self.matrix_snapshots[e][f"m_{t}_{ck}"][0] for e in ELEMENTS_ORDER)
+                snap_all[f"m_{t}_{ck}"] = (ok_c, str(v), str(std_v * len(ELEMENTS_ORDER)))
+            for ck, std_v in std_b_mat[t].items():
+                v = sum(b_counts[e][(t, ck)] for e in ELEMENTS_ORDER)
+                ok_c = all(self.matrix_snapshots[e][f"b_{t}_{ck}"][0] for e in ELEMENTS_ORDER)
+                snap_all[f"b_{t}_{ck}"] = (ok_c, str(v), str(std_v * len(ELEMENTS_ORDER)))
+        snap_all.update(_q_cells(
+            {t: sum(pas_counts[e][t] for e in ELEMENTS_ORDER) for t in range(1, 8)},
+            {t: sum(skl_counts[e][t] for e in ELEMENTS_ORDER) for t in range(1, 8)},
+            len(ELEMENTS_ORDER),
+        ))
+        snap_all.update(_r_cells(
+            {t: sum(bar_pas_counts[e][t] for e in ELEMENTS_ORDER) for t in range(1, 8)},
+            {t: sum(bar_ab_counts[e][t] for e in ELEMENTS_ORDER) for t in range(1, 8)},
+            len(ELEMENTS_ORDER),
+        ))
+        for t in range(1, 8):
+            for rk, _ in ROLE_DEFS:
+                rv = sum(rl_counts[e][(t, rk)] for e in ELEMENTS_ORDER)
+                sv = std_role_mat[t][rk] * len(ELEMENTS_ORDER)
+                ok_r = all(self.matrix_snapshots[e][f"rl_{t}_{rk}"][0] for e in ELEMENTS_ORDER)
+                snap_all[f"rl_{t}_{rk}"] = (ok_r, str(rv), str(sv))
+        for rk, _ in ROLE_DEFS:
+            rv_tot = sum(rl_counts[e][(t, rk)] for e in ELEMENTS_ORDER for t in range(1, 8))
+            sv_tot = sum(std_role_mat[t][rk] for t in range(1, 8)) * len(ELEMENTS_ORDER)
+            ok_rt = all(self.matrix_snapshots[e][f"rl_0_{rk}"][0] for e in ELEMENTS_ORDER)
+            snap_all[f"rl_0_{rk}"] = (ok_rt, str(rv_tot), str(sv_tot))
+        self.matrix_snapshots["ALL"] = snap_all
+        self.other_ok_map["matrix"] = all(self.matrix_ok_map.values())
+        self._render_active_matrix()
+        self._style_matrix_buttons()
 
         # --- Game Rules Text (Live from Unity C# & cards_10000.json) ---
         rules_sections = load_unity_engine_rules_text(cards)
