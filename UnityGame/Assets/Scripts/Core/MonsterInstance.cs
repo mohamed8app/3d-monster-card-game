@@ -65,7 +65,49 @@ namespace MonsterCardGame.Core
         public int bonusReflectPct = 0;
         public int bonusEvasionPct = 0;
         public int bonusLeechPct = 0;
+        public int bonusBloodSiphonPct = 0;
         public int bonusPiercePct = 0;
+
+        /// <summary>
+        /// Engine Rule: Leech (heals Commander) and Blood Siphon (heals Monster's own DEF) are strictly mutually exclusive.
+        /// </summary>
+        public bool HasActiveBloodSiphon()
+        {
+            if (bonusBloodSiphonPct > 0) return true;
+            if (silencedTurns <= 0 && V2CardMechanicsEngine.GetUnitPassivePct(this, "blood_siphon") > 0) return true;
+            return false;
+        }
+
+        public bool HasActiveLeech()
+        {
+            if (HasActiveBloodSiphon()) return false;
+            if (bonusLeechPct > 0) return true;
+            if (silencedTurns <= 0 && (V2CardMechanicsEngine.UnitHasPassiveKind(this, "life_leech") || HasPassiveSubstr("Leech") != null))
+                return true;
+            return false;
+        }
+
+        public int GetTotalBloodSiphonPct()
+        {
+            int passivePct = silencedTurns <= 0 ? V2CardMechanicsEngine.GetUnitPassivePct(this, "blood_siphon") : 0;
+            return Mathf.Max(passivePct, bonusBloodSiphonPct);
+        }
+
+        /// <summary>Grants Life Leech ONLY if this monster does NOT have Blood Siphon.</summary>
+        public bool TryGrantLeech(int pct)
+        {
+            if (pct <= 0 || HasActiveBloodSiphon()) return false;
+            bonusLeechPct += pct;
+            return true;
+        }
+
+        /// <summary>Grants Blood Siphon ONLY if this monster does NOT have Life Leech.</summary>
+        public bool TryGrantBloodSiphon(int pct)
+        {
+            if (pct <= 0 || HasActiveLeech()) return false;
+            bonusBloodSiphonPct = Mathf.Max(bonusBloodSiphonPct, pct);
+            return true;
+        }
         public int shiftingCurseDmg = 0;
         public bool shiftingCurseEnemyOnly = false;
         public int spyParasiteDmg = 0;

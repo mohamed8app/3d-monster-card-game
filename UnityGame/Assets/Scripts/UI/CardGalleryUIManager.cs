@@ -659,16 +659,18 @@ namespace MonsterCardGame.UI
             // =========================================================================
             // SHIP-READY UNIFIED PRODUCTION MAIN MENU (Floating Ornate Marble & Moon-Silver Plaques)
             // =========================================================================
-            // Pure Polished Black Marble & Matte Moon-Silver buttons (ZERO yellow!)
+            // Pure Polished Black Marble & Matte Moon-Silver buttons (47 Slim 8.19:1 + 48 Hero 5.09:1 — ZERO stretching!)
+            Sprite pureHeroWide = MarbleUITheme.GetSprite(MarbleUITheme.MenuBtnHeroWide);
+            Sprite pureSlimBtn = MarbleUITheme.GetSprite(MarbleUITheme.MenuBtnSlim);
             Sprite pureMarbleMenuBtn = MarbleUITheme.GetSprite(MarbleUITheme.MenuBtnNormal);
-            Sprite heroSpr = pureMarbleMenuBtn;
-            Sprite normSpr = pureMarbleMenuBtn;
-            Sprite hoverSpr = pureMarbleMenuBtn;
+            Sprite heroSpr = pureHeroWide ?? pureMarbleMenuBtn;
+            Sprite normSpr = pureSlimBtn ?? pureMarbleMenuBtn;
+            Sprite hoverSpr = pureSlimBtn ?? pureMarbleMenuBtn;
             if (heroSpr == null) { var heroTex = Resources.Load<Texture2D>("UI/menu_btn_hero"); if (heroTex != null) heroSpr = Sprite.Create(heroTex, new Rect(0, 0, heroTex.width, heroTex.height), new Vector2(0.5f, 0.5f)); }
             if (normSpr == null) { var normTex = Resources.Load<Texture2D>("UI/menu_btn_normal"); if (normTex != null) normSpr = Sprite.Create(normTex, new Rect(0, 0, normTex.width, normTex.height), new Vector2(0.5f, 0.5f)); }
             if (hoverSpr == null) { var hoverTex = Resources.Load<Texture2D>("UI/menu_btn_hover"); if (hoverTex != null) hoverSpr = Sprite.Create(hoverTex, new Rect(0, 0, hoverTex.width, hoverTex.height), new Vector2(0.5f, 0.5f)); }
 
-            // Helper to spawn a custom ornate dark-fantasy plaque button with silky-smooth hover fade!
+            // Helper to spawn a custom ornate dark-fantasy plaque button with silky-smooth hover fade & 0% stretch!
             Func<string, string, Vector2, Vector2, int, bool, Action, Button> createPlaqueBtn =
                 (btnName, label, pos, size, fontSize, isHero, onClick) =>
                 {
@@ -684,7 +686,7 @@ namespace MonsterCardGame.UI
                     var img = go.GetComponent<Image>();
                     img.sprite = isHero ? (heroSpr ?? normSpr) : normSpr;
                     img.type = Image.Type.Simple;
-                    img.preserveAspect = false;
+                    img.preserveAspect = true;
                     img.color = img.sprite != null ? Color.white : (isHero ? new Color(0.12f, 0.36f, 0.22f, 0.94f) : new Color(0.08f, 0.09f, 0.14f, 0.88f));
 
                     var btn = go.GetComponent<Button>();
@@ -892,7 +894,7 @@ namespace MonsterCardGame.UI
                 new Vector2(-66f, 78f), new Vector2(356f, 34f), initSm != null ? initSm.bgmVolume : 0.72f,
                 v => { SoundManager.Instance?.SetBgmVolume(v); refreshMainMenuSettingsUi(); });
             var setMusicBtn = GameBootstrapper.CreateMenuPlaqueButton(setAudioCard.transform, "BtnSettingsMusic", "ON",
-                new Vector2(200f, 78f), new Vector2(112f, 34f), 13, false,
+                new Vector2(194f, 78f), new Vector2(136f, 34f), 13, false,
                 () => { SoundManager.Instance?.ToggleBgmMute(); refreshMainMenuSettingsUi(); });
             setMusicLabel = setMusicBtn.GetComponentInChildren<Text>();
 
@@ -909,7 +911,7 @@ namespace MonsterCardGame.UI
                 new Vector2(-66f, -10f), new Vector2(356f, 34f), initSm != null ? initSm.sfxVolume : 0.88f,
                 v => { SoundManager.Instance?.SetSfxVolume(v); refreshMainMenuSettingsUi(); });
             var setSfxBtn = GameBootstrapper.CreateMenuPlaqueButton(setAudioCard.transform, "BtnSettingsSfx", "ON",
-                new Vector2(200f, -10f), new Vector2(112f, 34f), 13, false,
+                new Vector2(194f, -10f), new Vector2(136f, 34f), 13, false,
                 () => { SoundManager.Instance?.ToggleSfxMute(); refreshMainMenuSettingsUi(); });
             setSfxLabel = setSfxBtn.GetComponentInChildren<Text>();
 
@@ -926,14 +928,14 @@ namespace MonsterCardGame.UI
                 new Vector2(-66f, -98f), new Vector2(356f, 34f), initSm != null ? initSm.ambientVolume : 0.75f,
                 v => { SoundManager.Instance?.SetAmbientVolume(v); refreshMainMenuSettingsUi(); });
             var setAmbBtn = GameBootstrapper.CreateMenuPlaqueButton(setAudioCard.transform, "BtnSettingsAmb", "ON",
-                new Vector2(200f, -98f), new Vector2(112f, 34f), 13, false,
+                new Vector2(194f, -98f), new Vector2(136f, 34f), 13, false,
                 () => { SoundManager.Instance?.ToggleAmbientMute(); refreshMainMenuSettingsUi(); });
             setAmbLabel = setAmbBtn.GetComponentInChildren<Text>();
 
-            // Language Switcher (English Default <-> Full Arabic Localization with NotoNaskhArabic-Bold @ 105%)
+            // Language Switcher (Exact 8.19:1 Slim Marble Plaque)
             var setLangBtn = GameBootstrapper.CreateMenuPlaqueButton(settingsModal.transform, "BtnSettingsLanguage",
                 LocalizationManager.T("LANG_LABEL", "LANGUAGE: ENGLISH"),
-                new Vector2(0f, -92f), new Vector2(468f, 42f), 16, false,
+                new Vector2(0f, -92f), new Vector2(360f, 44f), 16, false,
                 () =>
                 {
                     LocalizationManager.ToggleLanguage();
@@ -941,10 +943,10 @@ namespace MonsterCardGame.UI
                 });
             setLangLabel = setLangBtn.GetComponentInChildren<Text>();
 
-            // Display Mode Toggle (Main Menu Image Plaque)
+            // Display Mode Toggle (Exact 8.19:1 Slim Marble Plaque)
             var setFsBtn = GameBootstrapper.CreateMenuPlaqueButton(settingsModal.transform, "BtnSettingsFullscreen",
                 Screen.fullScreen ? "DISPLAY: FULLSCREEN" : "DISPLAY: WINDOWED",
-                new Vector2(0f, -144f), new Vector2(468f, 42f), 16, false,
+                new Vector2(0f, -144f), new Vector2(360f, 44f), 16, false,
                 () =>
                 {
                     if (BattleUIManager.Instance != null) BattleUIManager.Instance.ToggleFullScreen();
@@ -971,10 +973,10 @@ namespace MonsterCardGame.UI
                 RegisterLoc(supportModal.transform.Find("BtnAct_2")?.GetComponentInChildren<Text>(), "SUPPORT_FAQ", false);
             }
 
-            // Technical Support Button inside Settings
+            // Technical Support Button inside Settings (Exact 8.19:1 Slim Marble Plaque)
             var setSupportBtn = GameBootstrapper.CreateMenuPlaqueButton(settingsModal.transform, "BtnSettingsSupport",
                 "SUPPORT",
-                new Vector2(0f, -196f), new Vector2(468f, 42f), 16, false,
+                new Vector2(0f, -196f), new Vector2(360f, 44f), 16, false,
                 () =>
                 {
                     if (supportModal != null)
@@ -985,10 +987,10 @@ namespace MonsterCardGame.UI
                 });
             RegisterLoc(setSupportBtn.GetComponentInChildren<Text>(), "SUPPORT", true);
 
-            // Close Button (Main Menu Image Plaque)
+            // Close Button (Exact 5.09:1 Hero Marble Plaque)
             var setCloseBtn = GameBootstrapper.CreateMenuPlaqueButton(settingsModal.transform, "BtnSettingsClose",
                 "CLOSE",
-                new Vector2(0f, -260f), new Vector2(300f, 44f), 18, true,
+                new Vector2(0f, -260f), new Vector2(244f, 48f), 18, true,
                 () => settingsModal.SetActive(false), playBackSfx: true);
             RegisterLoc(setCloseBtn.GetComponentInChildren<Text>(), "CLOSE", true);
             settingsModal.SetActive(false);
@@ -1054,17 +1056,18 @@ namespace MonsterCardGame.UI
                 null);
 
             // =========================================================================
-            // SINGLE UNIFIED VERTICAL MENU (Floating Cleanly Lower in Center Dark Void)
+            // SINGLE UNIFIED VERTICAL MENU (Exact Native Aspect Ratios — 0% Stretch!)
+            // PLAY: 346x68 (5.088:1 matching 48) | Items: 328x40 (8.200:1 matching 47)
             // =========================================================================
             var startBtn = createPlaqueBtn("BtnStartMatch", "PLAY",
-                new Vector2(0f, 114f), new Vector2(404f, 56f), 28, true,
+                new Vector2(0f, 118f), new Vector2(346f, 68f), 28, true,
                 () => StartOrResumeMatch());
             startBtnLabelText = startBtn.GetComponentInChildren<Text>();
             RegisterLoc(startBtnLabelText, "PLAY", true);
 
             float y = 56f;
-            float step = 40f;
-            Vector2 itemSize = new Vector2(364f, 37f);
+            float step = 42f;
+            Vector2 itemSize = new Vector2(328f, 40f);
 
             var btnCamp = createPlaqueBtn("BtnOpenCampaign", "CAMPAIGN", new Vector2(0f, y), itemSize, 18, false,
                 () => { campaignModal.SetActive(true); campaignModal.transform.SetAsLastSibling(); });

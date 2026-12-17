@@ -6561,8 +6561,26 @@ namespace MonsterCardGame.Core
                         desc = "Evasion (30%)";
                         break;
                     case "leech":
-                        m.bonusLeechPct = Mathf.Max(m.bonusLeechPct, 100);
-                        desc = "Life Leech (100%)";
+                        if (m.HasActiveBloodSiphon())
+                        {
+                            desc = "Blocked: Cannot combine Leech & Blood Siphon";
+                        }
+                        else
+                        {
+                            m.bonusLeechPct = Mathf.Max(m.bonusLeechPct, 100);
+                            desc = "Life Leech (100%)";
+                        }
+                        break;
+                    case "blood_siphon":
+                        if (m.HasActiveLeech())
+                        {
+                            desc = "Blocked: Cannot combine Blood Siphon & Leech";
+                        }
+                        else
+                        {
+                            m.bonusBloodSiphonPct = Mathf.Max(m.bonusBloodSiphonPct, 50);
+                            desc = "Blood Siphon (50% Self-DEF)";
+                        }
                         break;
                     case "test_dodge":
                         m.bonusEvasionPct = Mathf.Max(m.bonusEvasionPct, 30);
@@ -6620,6 +6638,7 @@ namespace MonsterCardGame.Core
                         m.spellReflectShield = false;
                         m.bonusEvasionPct = 0;
                         m.bonusLeechPct = 0;
+                        m.bonusBloodSiphonPct = 0;
                         m.doubleStrike = false;
                         m.doubleSkillOneTurn = false;
                         m.cocoonTurns = 0;

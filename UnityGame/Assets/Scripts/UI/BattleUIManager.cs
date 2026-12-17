@@ -4091,7 +4091,8 @@ namespace MonsterCardGame.UI
             if (m.bonusReflectFlat > 0) parts.Add($"<color=#FFB86C>✴ +{m.bonusReflectFlat} Reflect</color>");
             if (m.bonusReflectPct > 0) parts.Add($"<color=#FFB86C>✴ +{m.bonusReflectPct}% Reflect</color>");
             if (m.bonusEvasionPct > 0) parts.Add($"<color=#98FFC8>💨 +{m.bonusEvasionPct}% Evade</color>");
-            if (m.bonusLeechPct > 0) parts.Add($"<color=#FF6E88>🩸 +{m.bonusLeechPct}% Leech</color>");
+            if (m.HasActiveBloodSiphon()) parts.Add($"<color=#FF5E8E>🩸 {m.GetTotalBloodSiphonPct()}% Blood Siphon</color>");
+            else if (m.bonusLeechPct > 0) parts.Add($"<color=#FF6E88>🩸 +{m.bonusLeechPct}% Leech</color>");
             if (m.bonusPiercePct > 0 && m.silencedTurns > 0) parts.Add($"<color=#FFB090>🗡️ +{m.bonusPiercePct}% Pierce</color>");
             if (m.doubleStrike) parts.Add("<color=#60E8FF>⚔️×2 Double</color>");
             if (m.doubleSkillOneTurn) parts.Add("<color=#FFE066>⚡×2 2x Skill</color>");

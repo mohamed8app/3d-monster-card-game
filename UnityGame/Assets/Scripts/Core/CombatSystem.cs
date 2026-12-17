@@ -6364,19 +6364,15 @@ namespace MonsterCardGame.Core
                 // On-Hit Attacker Passives (100% Life Leech + Fixed Burn 6 / Poison 3 / Bleed 5 / Contagion 2)
                 if (attackerMonster.HasPassiveSubstr("Ember Fangs") != null || attackerMonster.HasPassiveSubstr("Eternal Flame") != null)
                     attackerMonster.bonusAtk += 2;
-                bool hasAnyLeech = attackerMonster.HasPassiveSubstr("Life Leech") != null ||
-                    attackerMonster.bonusLeechPct > 0 ||
-                    (attackerMonster.silencedTurns <= 0 && V2CardMechanicsEngine.UnitHasPassiveKind(attackerMonster, "life_leech"));
-                if (hasAnyLeech && dealtM > 0)
-                    attacker.HealLeader(dealtM, defender);
-                if (attackerMonster.silencedTurns <= 0 && dealtM > 0 && attackerMonster.currentDef > 0)
+                int siphonPct = attackerMonster.GetTotalBloodSiphonPct();
+                if (siphonPct > 0 && dealtM > 0 && attackerMonster.currentDef > 0)
                 {
-                    int siphonPct = V2CardMechanicsEngine.GetUnitPassivePct(attackerMonster, "blood_siphon");
-                    if (siphonPct > 0)
-                    {
-                        int siphonHeal = Mathf.Max(1, Mathf.RoundToInt(dealtM * siphonPct / 100f));
-                        attackerMonster.HealDefense(siphonHeal);
-                    }
+                    int siphonHeal = Mathf.Max(1, Mathf.RoundToInt(dealtM * siphonPct / 100f));
+                    attackerMonster.HealDefense(siphonHeal);
+                }
+                else if (attackerMonster.HasActiveLeech() && dealtM > 0)
+                {
+                    attacker.HealLeader(dealtM, defender);
                 }
                 if (attackerMonster.HasPassiveSubstr("Bloodscratch") != null && dealtM > 0)
                     attacker.HealLeader(dealtM, defender);
@@ -6638,19 +6634,15 @@ namespace MonsterCardGame.Core
                             attackerMonster.currentDef = Mathf.Min(maxDefCap, attackerMonster.currentDef + darkHeal);
                         }
                     }
-                    bool hasFaceLeech = attackerMonster.bonusLeechPct > 0 ||
-                        attackerMonster.HasPassiveSubstr("Life Leech") != null ||
-                        (attackerMonster.silencedTurns <= 0 && V2CardMechanicsEngine.UnitHasPassiveKind(attackerMonster, "life_leech"));
-                    if (hasFaceLeech)
-                        attacker.HealLeader(dealtDirect, defender);
-                    if (attackerMonster.silencedTurns <= 0 && dealtDirect > 0 && attackerMonster.currentDef > 0)
+                    int siphonFacePct = attackerMonster.GetTotalBloodSiphonPct();
+                    if (siphonFacePct > 0 && dealtDirect > 0 && attackerMonster.currentDef > 0)
                     {
-                        int siphonFacePct = V2CardMechanicsEngine.GetUnitPassivePct(attackerMonster, "blood_siphon");
-                        if (siphonFacePct > 0)
-                        {
-                            int siphonFaceHeal = Mathf.Max(1, Mathf.RoundToInt(dealtDirect * siphonFacePct / 100f));
-                            attackerMonster.HealDefense(siphonFaceHeal);
-                        }
+                        int siphonFaceHeal = Mathf.Max(1, Mathf.RoundToInt(dealtDirect * siphonFacePct / 100f));
+                        attackerMonster.HealDefense(siphonFaceHeal);
+                    }
+                    else if (attackerMonster.HasActiveLeech())
+                    {
+                        attacker.HealLeader(dealtDirect, defender);
                     }
                     V2CardMechanicsEngine.OnLeaderCombatHitDealt(attacker, attackerMonster, defender, null, dealtDirect);
                     V2CardMechanicsEngine.OnCovenantCombatHitDealt(attacker, attackerMonster, defender, null, dealtDirect);

@@ -94,18 +94,27 @@ namespace MonsterCardGame.UI
             trigger.triggers.Add(entry);
         }
 
+        private static Sprite _menuPlaqueSlimSprite;
+
         private static void EnsureMenuPlaqueSprites()
         {
-            // Pure Polished Black Marble & Matte Moon-Silver buttons (ZERO yellow!)
+            // Pure Polished Black Marble & Matte Moon-Silver buttons (exact native aspect sets — ZERO stretching!)
+            var pureHeroWide = MarbleUITheme.GetSprite(MarbleUITheme.MenuBtnHeroWide);
+            var pureSlimBtn = MarbleUITheme.GetSprite(MarbleUITheme.MenuBtnSlim);
             var pureMarbleBtn = MarbleUITheme.GetSprite(MarbleUITheme.MenuBtnNormal);
+
             if (_menuPlaqueHeroSprite == null)
             {
-                _menuPlaqueHeroSprite = pureMarbleBtn;
+                _menuPlaqueHeroSprite = pureHeroWide ?? pureMarbleBtn;
                 if (_menuPlaqueHeroSprite == null)
                 {
                     var tex = Resources.Load<Texture2D>("UI/menu_btn_hero");
                     if (tex != null) _menuPlaqueHeroSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
                 }
+            }
+            if (_menuPlaqueSlimSprite == null)
+            {
+                _menuPlaqueSlimSprite = pureSlimBtn ?? pureMarbleBtn;
             }
             if (_menuPlaqueNormalSprite == null)
             {
@@ -128,7 +137,7 @@ namespace MonsterCardGame.UI
         }
 
         /// <summary>
-        /// Creates a Main-Menu-grade ornate image plaque button using menu_btn_hero / menu_btn_normal / menu_btn_hover.
+        /// Creates a Main-Menu-grade ornate image plaque button with exact native aspect selection (ZERO stretching!).
         /// </summary>
         public static Button CreateMenuPlaqueButton(Transform parent, string name, string label, Vector2 pos, Vector2 size,
             int fontSize, bool isHero, UnityEngine.Events.UnityAction onClick, bool isDanger = false, bool playBackSfx = false)
@@ -144,10 +153,22 @@ namespace MonsterCardGame.UI
             rt.anchoredPosition = pos;
             rt.sizeDelta = size;
 
+            float rectAspect = size.x / Mathf.Max(1f, size.y);
             var img = go.GetComponent<Image>();
-            img.sprite = isHero ? (_menuPlaqueHeroSprite ?? _menuPlaqueNormalSprite) : _menuPlaqueNormalSprite;
+            if (isHero)
+            {
+                img.sprite = _menuPlaqueHeroSprite ?? _menuPlaqueNormalSprite;
+            }
+            else if (rectAspect >= 5.8f && _menuPlaqueSlimSprite != null)
+            {
+                img.sprite = _menuPlaqueSlimSprite;
+            }
+            else
+            {
+                img.sprite = _menuPlaqueNormalSprite;
+            }
             img.type = Image.Type.Simple;
-            img.preserveAspect = false;
+            img.preserveAspect = true;
             img.color = img.sprite != null
                 ? Color.white
                 : (isHero ? new Color(0.12f, 0.36f, 0.22f, 0.94f) : new Color(0.08f, 0.09f, 0.14f, 0.92f));
@@ -2401,7 +2422,7 @@ namespace MonsterCardGame.UI
                 });
 
             var sfxMuteBtn = CreateMenuPlaqueButton(controlsCard.transform, "BtnSfxMuteToggle", "ON",
-                new Vector2(166f, 70f), new Vector2(104f, 34f), 13, false,
+                new Vector2(162f, 70f), new Vector2(136f, 34f), 13, false,
                 () =>
                 {
                     MonsterCardGame.Audio.SoundManager.Instance?.ToggleSfxMute();
@@ -2431,7 +2452,7 @@ namespace MonsterCardGame.UI
                 });
 
             var ambMuteBtn = CreateMenuPlaqueButton(controlsCard.transform, "BtnAmbMuteToggle", "ON",
-                new Vector2(166f, -26f), new Vector2(104f, 34f), 13, false,
+                new Vector2(162f, -26f), new Vector2(136f, 34f), 13, false,
                 () =>
                 {
                     MonsterCardGame.Audio.SoundManager.Instance?.ToggleAmbientMute();
@@ -2439,10 +2460,10 @@ namespace MonsterCardGame.UI
                 });
             ui.settingsAmbMuteText = ambMuteBtn.GetComponentInChildren<Text>();
 
-            // Left Column Row 3: Display Mode Toggle (Main Menu Marble Plaque)
+            // Left Column Row 3: Display Mode Toggle (Exact 8.19:1 Slim Marble Plaque)
             var fsBtn = CreateMenuPlaqueButton(controlsCard.transform, "BtnSettingsDisplayMode",
                 Screen.fullScreen ? "DISPLAY: FULLSCREEN" : "DISPLAY: WINDOWED",
-                new Vector2(0f, -104f), new Vector2(410f, 44f), 15, false,
+                new Vector2(0f, -104f), new Vector2(360f, 44f), 15, false,
                 () =>
                 {
                     ui.ToggleFullScreen();
@@ -2450,30 +2471,30 @@ namespace MonsterCardGame.UI
                 });
             ui.settingsFullscreenText = fsBtn.GetComponentInChildren<Text>();
 
-            // Right Column: Action Buttons — 100% Marble Plaques cleanly inside the inner frame (zero coded boxes!)
+            // Right Column: Action Buttons — Exact Native Aspect Marble Plaques (0% stretch!)
             CreateMenuPlaqueButton(modalBox.transform, "BtnResumeBattle", "RESUME BATTLE",
-                new Vector2(236f, 76f), new Vector2(360f, 52f), 19, true,
+                new Vector2(236f, 76f), new Vector2(285f, 56f), 19, true,
                 () => ui.CloseBattleSettingsModal());
 
             CreateMenuPlaqueButton(modalBox.transform, "BtnRestartMatch", "RESTART MATCH",
-                new Vector2(236f, 10f), new Vector2(340f, 46f), 16, false,
+                new Vector2(236f, 10f), new Vector2(344f, 42f), 16, false,
                 () => ui.OnRestartFromSettings());
 
             CreateMenuPlaqueButton(modalBox.transform, "BtnReturnMainMenu", "MAIN MENU",
-                new Vector2(236f, -52f), new Vector2(340f, 46f), 16, false,
+                new Vector2(236f, -52f), new Vector2(344f, 42f), 16, false,
                 () => ui.OnReturnToMainMenuClicked(), playBackSfx: true);
 
             CreateMenuPlaqueButton(modalBox.transform, "BtnSettingsQuitApp", "QUIT GAME",
-                new Vector2(236f, -114f), new Vector2(300f, 42f), 14, false,
+                new Vector2(236f, -114f), new Vector2(344f, 42f), 15, false,
                 () => ui.OnQuitClicked(), isDanger: true, playBackSfx: true);
 
-            // Explicit SAVE & CANCEL buttons at bottom-center (modal never closes accidentally on outside click!)
+            // Explicit SAVE & CANCEL buttons at bottom-center (exact 5.09:1 Hero & 4.21:1 Normal aspects!)
             CreateMenuPlaqueButton(modalBox.transform, "BtnSettingsSave", "SAVE",
-                new Vector2(-125f, -196f), new Vector2(210f, 44f), 16, true,
+                new Vector2(-125f, -196f), new Vector2(224f, 44f), 16, true,
                 () => ui.SaveAndCloseBattleSettingsModal());
 
             CreateMenuPlaqueButton(modalBox.transform, "BtnSettingsCancel", "CANCEL",
-                new Vector2(125f, -196f), new Vector2(210f, 44f), 16, false,
+                new Vector2(125f, -196f), new Vector2(186f, 44f), 16, false,
                 () => ui.CancelAndCloseBattleSettingsModal(), playBackSfx: true);
 
             overlay.SetActive(false);
@@ -2585,13 +2606,13 @@ namespace MonsterCardGame.UI
             ui.gameOverNextInfoText = null;
             ui.gameOverStatsText = null;
 
-            // BOTTOM ACTION BUTTONS (Pure Marble Plaque Buttons)
+            // BOTTOM ACTION BUTTONS (Pure Native-Aspect Marble Plaque Buttons — 0% stretch!)
             ui.restartGameButton = CreateMenuPlaqueButton(modalBox.transform, "RestartBtn", "PLAY AGAIN",
-                new Vector2(-196f, -216f), new Vector2(344f, 54f), 20, true,
+                new Vector2(-190f, -216f), new Vector2(295f, 58f), 20, true,
                 () => ui.OnRestartClicked());
 
             ui.gameOverQuitButton = CreateMenuPlaqueButton(modalBox.transform, "MainMenuBtn", "MAIN MENU",
-                new Vector2(196f, -216f), new Vector2(330f, 50f), 18, false,
+                new Vector2(190f, -216f), new Vector2(344f, 42f), 17, false,
                 () => ui.OnReturnToMainMenuClicked(), playBackSfx: true);
 
             overlay.SetActive(false);

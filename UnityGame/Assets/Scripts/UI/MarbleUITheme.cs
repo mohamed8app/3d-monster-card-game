@@ -88,7 +88,9 @@ namespace MonsterCardGame.UI
         public const string MainMenuBgWide      = "ui_main_menu_bg_wide";
         public const string TitleCrest          = "ui_title_crest_emblem";
         public const string MenuBtnHero         = "ui_menu_btn_hero";
+        public const string MenuBtnHeroWide     = "ui_menu_btn_hero_wide";
         public const string MenuBtnNormal       = "ui_menu_btn_normal";
+        public const string MenuBtnSlim         = "ui_menu_btn_slim";
         public const string MenuBtnHover        = "ui_menu_btn_hover";
         public const string LoadingBarFrame     = "ui_loading_bar_frame";
         public const string LoadingBarFill      = "ui_loading_bar_fill";

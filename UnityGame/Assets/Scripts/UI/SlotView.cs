@@ -188,15 +188,17 @@ namespace MonsterCardGame.UI
         [NonSerialized] private Coroutine rootTransitionCo;
         private static Texture2D s_rootVinesTex;
 
-        // Life Leech (#22): Real Painted Crimson Blood-Siphon Ring locked around the ATK socket
+        // Life Leech (#22) & Blood Siphon (#30, mutually exclusive): Real Painted Ring locked around the ATK socket
         [NonSerialized] private GameObject leechRingRoot;
         [NonSerialized] private RectTransform leechRingRect;
         [NonSerialized] private CanvasGroup leechCanvasGroup;
         [NonSerialized] private RawImage leechRingImage;
         [NonSerialized] private CardStatusParticleVFX leechParticleVfx;
         [NonSerialized] private bool isLeechVisualActive = false;
+        [NonSerialized] private bool isBloodSiphonVisualMode = false;
         [NonSerialized] private Coroutine leechTransitionCo;
         private static Texture2D s_leechCrimsonRingTex;
+        private static Texture2D s_bloodSiphonRingTex;
 
         // Weaken (#14): Real Painted Downward Arcane Arrow gliding above Bottom-Left ATK socket
         [NonSerialized] private GameObject weakenArrowRoot;
@@ -968,9 +970,20 @@ namespace MonsterCardGame.UI
                 if (isLeechVisualActive && leechRingImage != null && leechRingRoot != null && leechRingRoot.activeSelf)
                 {
                     float nowL = Time.unscaledTime;
-                    leechRingImage.transform.localRotation = Quaternion.Euler(0f, 0f, -nowL * 36f);
-                    float pulse = Mathf.Lerp(0.84f, 1.0f, 0.5f + 0.5f * Mathf.Sin(nowL * 4.4f + slotIndex * 1.4f));
-                    leechRingImage.color = new Color(1.0f, 1.0f, 1.0f, pulse);
+                    if (isBloodSiphonVisualMode)
+                    {
+                        // Blood Siphon (#30): Smooth bright rose-ruby swirling vortex rotating counter-clockwise
+                        leechRingImage.transform.localRotation = Quaternion.Euler(0f, 0f, nowL * 46f);
+                        float pulse = Mathf.Lerp(0.88f, 1.0f, 0.5f + 0.5f * Mathf.Sin(nowL * 5.0f + slotIndex * 1.4f));
+                        leechRingImage.color = new Color(1.0f, 0.96f, 0.98f, pulse);
+                    }
+                    else
+                    {
+                        // Leech (#22): Original dark-blood fanged crimson ring rotating clockwise (100% untouched)
+                        leechRingImage.transform.localRotation = Quaternion.Euler(0f, 0f, -nowL * 36f);
+                        float pulse = Mathf.Lerp(0.84f, 1.0f, 0.5f + 0.5f * Mathf.Sin(nowL * 4.4f + slotIndex * 1.4f));
+                        leechRingImage.color = new Color(1.0f, 1.0f, 1.0f, pulse);
+                    }
                 }
                 if (isWeakenVisualActive && weakenArrowImage != null && weakenArrowRoot != null && weakenArrowRoot.activeSelf)
                 {
@@ -2048,6 +2061,8 @@ namespace MonsterCardGame.UI
 
             if (s_leechCrimsonRingTex == null)
                 s_leechCrimsonRingTex = Resources.Load<Texture2D>("StatusVFX/vfx_leech_crimson_ring");
+            if (s_bloodSiphonRingTex == null)
+                s_bloodSiphonRingTex = Resources.Load<Texture2D>("StatusVFX/vfx_blood_siphon_ring");
 
             // Lock dead-center onto the Bottom-Left ATK socket (exact match to tokenAtkText at 17.5, 20.5)
             Transform parentTf = fieldCardToken != null ? fieldCardToken.transform : transform;
@@ -3397,32 +3412,41 @@ namespace MonsterCardGame.UI
             if (instance.spellReflectShield)
                 traits.Add(("SPELL-REF", new Color(0.20f, 0.26f, 0.44f, 0.96f), new Color(0.58f, 0.82f, 1f, 1f), new Color(0.92f, 0.97f, 1f)));
 
-            bool isLeech = instance.bonusLeechPct > 0 ||
-                (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "life_leech") ||
-                 instance.HasPassiveSubstr("Leech") != null));
+            bool isBloodSiphon = instance.HasActiveBloodSiphon();
+            bool isLeechOnly = !isBloodSiphon && instance.HasActiveLeech();
+            bool hasDrainRing = isBloodSiphon || isLeechOnly;
             bool prevLeech = isLeechVisualActive;
-            isLeechVisualActive = isLeech;
-            if (isLeech != prevLeech)
+            isLeechVisualActive = hasDrainRing;
+            isBloodSiphonVisualMode = isBloodSiphon;
+            if (hasDrainRing)
             {
-                if (isLeech) EnsureLeechRingCreated();
+                EnsureLeechRingCreated();
+                if (leechRingImage != null)
+                {
+                    leechRingImage.texture = isBloodSiphon ? s_bloodSiphonRingTex : s_leechCrimsonRingTex;
+                    leechRingImage.rectTransform.sizeDelta = isBloodSiphon ? new Vector2(48f, 48f) : new Vector2(44f, 44f);
+                }
+            }
+            if (hasDrainRing != prevLeech)
+            {
                 if (leechTransitionCo != null) StopCoroutine(leechTransitionCo);
-                if (animateTraitChanges)
+                if (animateTraitChanges && leechRingRoot != null)
                 {
                     leechTransitionCo = StartCoroutine(AnimateSimpleCanvasGroupFade(
-                        leechRingRoot, leechCanvasGroup, leechRingRect, isLeech, 0.28f, 0.22f, () => leechTransitionCo = null));
+                        leechRingRoot, leechCanvasGroup, leechRingRect, hasDrainRing, 0.28f, 0.22f, () => leechTransitionCo = null));
                 }
                 else
                 {
                     if (leechRingRoot != null)
                     {
-                        leechRingRoot.SetActive(isLeech);
-                        if (isLeech) leechRingRoot.transform.SetAsLastSibling();
+                        leechRingRoot.SetActive(hasDrainRing);
+                        if (hasDrainRing) leechRingRoot.transform.SetAsLastSibling();
                     }
-                    if (leechCanvasGroup != null) leechCanvasGroup.alpha = isLeech ? 1f : 0f;
+                    if (leechCanvasGroup != null) leechCanvasGroup.alpha = hasDrainRing ? 1f : 0f;
                     if (leechRingRect != null) leechRingRect.localScale = Vector3.one;
                 }
             }
-            else if (isLeech && leechRingRoot != null)
+            else if (hasDrainRing && leechRingRoot != null)
             {
                 if (!leechRingRoot.activeSelf) leechRingRoot.SetActive(true);
                 leechRingRoot.transform.SetAsLastSibling();

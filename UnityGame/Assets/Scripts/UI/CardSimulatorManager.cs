@@ -2084,6 +2084,7 @@ namespace MonsterCardGame.UI
                 ("evasion",        "21. EVASION",     new Color(0.12f, 0.44f, 0.32f, 0.98f)),
 
                 ("leech",          "22. LEECH",       new Color(0.56f, 0.08f, 0.20f, 0.98f)),
+                ("blood_siphon",   "30. B.SIPHON",    new Color(0.76f, 0.14f, 0.44f, 0.98f)),
                 ("test_dodge",     "💨 TEST DODGE",   new Color(0.10f, 0.56f, 0.46f, 0.98f)),
                 ("cocoon",         "28a. COCOON",     new Color(0.22f, 0.46f, 0.36f, 0.98f)),
                 ("immortal",       "28b. IMMORT",     new Color(0.56f, 0.40f, 0.12f, 0.98f)),

@@ -2966,7 +2966,7 @@ namespace MonsterCardGame.Core
             if (op.reflect > 0) m.bonusReflectFlat += op.reflect;
             if (op.reflect_pct > 0) m.bonusReflectPct += op.reflect_pct;
             if (op.ev > 0) m.bonusEvasionPct += op.ev;
-            if (op.leech > 0) m.bonusLeechPct += op.leech;
+            if (op.leech > 0) m.TryGrantLeech(op.leech);
         }
 
         public static bool IsExplicitSpellTargetValid(PlayerState caster, PlayerState target, CardData spellCard, int explicitSlot, out string reason)
