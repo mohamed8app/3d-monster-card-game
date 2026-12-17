@@ -16189,23 +16189,14 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 14,
-          "v1": 3,
-          "v2": 8
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 14,
-          "v1": 3,
-          "v2": 8
+          "kind": "lb_burn_boom",
+          "v1": 6,
+          "dur": 2
         }
       ],
+      "actives": [],
       "visual_family_id": 5,
       "visual_family": "Jotunn & Elemental Storm-Giants",
       "visual_family_ar": "عمالقة الأساطير الشمالية (اليوتن)"
@@ -16879,34 +16870,16 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "on_hit_burn",
-          "v1": 6,
-          "dur": 2
-        }
-      ],
-      "actives": [
-        {
-          "kind": "poison_spread",
-          "cost": 2,
-          "v1": 3,
-          "fx": "burn",
-          "v2": 6,
-          "dur": 2
+          "kind": "strike_lane_and_commander"
         },
         {
-          "cost": 3,
-          "kind": "dmg_single",
-          "v1": 14,
-          "fx": "",
-          "v2": 3,
-          "dur": 1,
-          "exec_below": 0,
-          "leech": 0,
-          "heal_hp": 0,
-          "self_def": 0,
-          "spawn_tok": null
+          "kind": "haste",
+          "v1": 2,
+          "v2": 2,
+          "tok_atk": 0
         }
       ],
+      "actives": [],
       "visual_family_id": 8,
       "visual_family": "Fractured Rift & Mirror Entities",
       "visual_family_ar": "كيانات الهندسة المستحيلة والمرايا المكسورة"
@@ -17186,18 +17159,10 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 17,
+          "cost": 2,
+          "kind": "recall_ally",
           "v1": 8,
-          "v2": 5
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 17,
-          "v1": 8,
-          "v2": 5
+          "mana": 1
         }
       ],
       "visual_family_id": 1,
@@ -17371,10 +17336,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "recall_ally",
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 17,
           "v1": 8,
-          "mana": 1
+          "v2": 5
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 17,
+          "v1": 8,
+          "v2": 5
         }
       ],
       "visual_family_id": 7,
@@ -17713,12 +17686,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_burn_boom",
-          "v1": 6,
-          "dur": 2
+          "kind": "lb_revive",
+          "cap": 2
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 2,
+          "v1": 8,
+          "v2": 10
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 2,
+          "v1": 8,
+          "v2": 10
+        }
+      ]
     },
     {
       "id": 526,
@@ -17796,9 +17783,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "sac_ally_aether",
-          "v1": 1
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 10,
+          "v1": 5,
+          "v2": 10
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 10,
+          "v1": 5,
+          "v2": 10
         }
       ],
       "visual_family_id": 3,
@@ -17892,16 +17888,34 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "strike_lane_and_commander"
-        },
-        {
-          "kind": "haste",
-          "v1": 2,
-          "v2": 2,
-          "tok_atk": 0
+          "kind": "on_hit_burn",
+          "v1": 6,
+          "dur": 2
         }
       ],
-      "actives": [],
+      "actives": [
+        {
+          "kind": "poison_spread",
+          "cost": 2,
+          "v1": 3,
+          "fx": "burn",
+          "v2": 6,
+          "dur": 2
+        },
+        {
+          "cost": 3,
+          "kind": "dmg_single",
+          "v1": 14,
+          "fx": "",
+          "v2": 3,
+          "dur": 1,
+          "exec_below": 0,
+          "leech": 0,
+          "heal_hp": 0,
+          "self_def": 0,
+          "spawn_tok": null
+        }
+      ],
       "visual_family_id": 5,
       "visual_family": "Alchemists, Dwarven Runesmiths & Gnome Gem-Mages",
       "visual_family_ar": "الخيميائيون وصاغة الرونز (أقزام وغنوم سحرة)"
@@ -17928,10 +17942,18 @@
       "passives": [],
       "actives": [
         {
-          "kind": "tribe_rally_buff",
-          "cost": 2,
-          "v1": 1,
-          "v2": 2
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 13,
+          "v1": 6,
+          "v2": 3
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 13,
+          "v1": 6,
+          "v2": 3
         }
       ],
       "visual_family_id": 6,
@@ -18113,18 +18135,9 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 10,
-          "v1": 5,
-          "v2": 10
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 10,
-          "v1": 5,
-          "v2": 10
+          "cost": 1,
+          "kind": "sac_ally_aether",
+          "v1": 1
         }
       ],
       "visual_family_id": 4,
@@ -18150,14 +18163,23 @@
       "is_barrier": false,
       "p_cnt": 1,
       "a_cnt": 0,
-      "passives": [
+      "passives": [],
+      "actives": [
         {
-          "kind": "lb_burn_boom",
-          "v1": 6,
-          "dur": 2
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 14,
+          "v1": 3,
+          "v2": 8
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 14,
+          "v1": 3,
+          "v2": 8
         }
       ],
-      "actives": [],
       "visual_family_id": 7,
       "visual_family": "Vampires, Strigoi & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
@@ -18374,26 +18396,12 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_revive",
-          "cap": 2
+          "kind": "lb_burn_boom",
+          "v1": 6,
+          "dur": 2
         }
       ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 2,
-          "v1": 8,
-          "v2": 10
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 2,
-          "v1": 8,
-          "v2": 10
-        }
-      ]
+      "actives": []
     },
     {
       "id": 545,
@@ -18980,18 +18988,10 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 13,
-          "v1": 6,
-          "v2": 3
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 13,
-          "v1": 6,
-          "v2": 3
+          "kind": "tribe_rally_buff",
+          "cost": 2,
+          "v1": 1,
+          "v2": 2
         }
       ],
       "visual_family_id": 3,
@@ -19109,13 +19109,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "spawn_token",
-          "v1": 4,
-          "v2": 22,
-          "count": 1,
-          "haste": true,
-          "spawn_id": 479
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 17,
+          "v1": 10,
+          "v2": 7
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 17,
+          "v1": 10,
+          "v2": 7
         }
       ],
       "visual_family_id": 8,
@@ -19185,18 +19190,13 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 17,
-          "v1": 10,
-          "v2": 7
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 17,
-          "v1": 10,
-          "v2": 7
+          "cost": 2,
+          "kind": "spawn_token",
+          "v1": 4,
+          "v2": 22,
+          "count": 1,
+          "haste": true,
+          "spawn_id": 479
         }
       ],
       "visual_family_id": 3,
@@ -19224,26 +19224,16 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_dmg_all",
-          "v1": 18
-        }
-      ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 11,
-          "v1": 1,
-          "v2": 2
+          "kind": "spell_immune",
+          "v1": 8,
+          "v2": 8
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 11,
-          "v1": 1,
-          "v2": 2
+          "kind": "cost_discount",
+          "v1": 1
         }
-      ]
+      ],
+      "actives": []
     },
     {
       "id": 564,
@@ -19492,16 +19482,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "spell_immune",
-          "v1": 8,
-          "v2": 8
-        },
-        {
-          "kind": "cost_discount",
-          "v1": 1
+          "kind": "lb_dmg_all",
+          "v1": 18
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 11,
+          "v1": 1,
+          "v2": 2
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 11,
+          "v1": 1,
+          "v2": 2
+        }
+      ]
     },
     {
       "id": 570,
@@ -19764,11 +19764,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "heal_leader",
-          "v1": 12,
-          "v2": 0,
-          "cleanse": false
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 3,
+          "v1": 10,
+          "v2": 5
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 3,
+          "v1": 10,
+          "v2": 5
         }
       ],
       "visual_family_id": 1,
@@ -20238,13 +20245,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "cleave_enemy",
-          "v1": 11,
-          "fx": "",
-          "v2": 6,
-          "heal_hp": 0,
-          "self_def": 0
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 9,
+          "v1": 2,
+          "v2": 5
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 9,
+          "v1": 2,
+          "v2": 5
         }
       ],
       "visual_family_id": 3,
@@ -20270,14 +20282,16 @@
       "is_barrier": false,
       "p_cnt": 1,
       "a_cnt": 0,
-      "passives": [
+      "passives": [],
+      "actives": [
         {
-          "kind": "evasion",
-          "pct": 29,
-          "v1": 0
+          "cost": 1,
+          "kind": "heal_leader",
+          "v1": 12,
+          "v2": 0,
+          "cleanse": false
         }
       ],
-      "actives": [],
       "visual_family_id": 7,
       "visual_family": "Vampires, Strigoi & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
@@ -20340,18 +20354,13 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 9,
-          "v1": 2,
-          "v2": 5
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 9,
-          "v1": 2,
-          "v2": 5
+          "cost": 2,
+          "kind": "cleave_enemy",
+          "v1": 11,
+          "fx": "",
+          "v2": 6,
+          "heal_hp": 0,
+          "self_def": 0
         }
       ],
       "visual_family_id": 6,
@@ -21030,19 +21039,27 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "cost": 1,
-          "kind": "heal_leader",
-          "v1": 9,
-          "v2": 0,
-          "cleanse": false
+          "kind": "reflect",
+          "v1": 11,
+          "dot_k": "",
+          "dot_v": 0
         },
         {
-          "cost": 1,
-          "kind": "grant_double_strike",
-          "v1": 3
+          "kind": "steal_aether_face",
+          "v1": 1
+        }
+      ],
+      "actives": [
+        {
+          "cost": 2,
+          "kind": "cleave_enemy",
+          "v1": 10,
+          "fx": "",
+          "v2": 6,
+          "heal_hp": 0,
+          "self_def": 0
         }
       ],
       "visual_family_id": 5,
@@ -21532,13 +21549,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_cc",
-          "fx": "disarm",
-          "dur": 1,
-          "v1": 6
+          "kind": "barrier_wall_split",
+          "v1": 14
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 4,
+          "v1": 6,
+          "v2": 10
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 4,
+          "v1": 6,
+          "v2": 10
+        }
+      ]
     },
     {
       "id": 622,
@@ -21738,9 +21768,18 @@
       "passives": [],
       "actives": [
         {
-          "kind": "pierce_column_shot",
-          "cost": 1,
-          "v1": 6
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 5,
+          "v1": 8,
+          "v2": 8
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 5,
+          "v1": 8,
+          "v2": 8
         }
       ],
       "visual_family_id": 6,
@@ -21846,23 +21885,14 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 3,
-          "v1": 10,
-          "v2": 5
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 3,
-          "v1": 10,
-          "v2": 5
+          "kind": "evasion",
+          "pct": 29,
+          "v1": 0
         }
       ],
+      "actives": [],
       "visual_family_id": 4,
       "visual_family": "Necromancers, Death-Callers & Liches",
       "visual_family_ar": "النيكرومانسر وسحرة الموت والليتش"
@@ -21997,27 +22027,19 @@
       "is_barrier": false,
       "p_cnt": 2,
       "a_cnt": 1,
-      "passives": [
-        {
-          "kind": "reflect",
-          "v1": 11,
-          "dot_k": "",
-          "dot_v": 0
-        },
-        {
-          "kind": "steal_aether_face",
-          "v1": 1
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "cleave_enemy",
-          "v1": 10,
-          "fx": "",
-          "v2": 6,
-          "heal_hp": 0,
-          "self_def": 0
+          "cost": 1,
+          "kind": "heal_leader",
+          "v1": 9,
+          "v2": 0,
+          "cleanse": false
+        },
+        {
+          "cost": 1,
+          "kind": "grant_double_strike",
+          "v1": 3
         }
       ],
       "visual_family_id": 6,
@@ -22077,18 +22099,9 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 5,
-          "v1": 8,
-          "v2": 8
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 5,
-          "v1": 8,
-          "v2": 8
+          "kind": "pierce_column_shot",
+          "cost": 1,
+          "v1": 6
         }
       ],
       "visual_family_id": 1,
@@ -22219,26 +22232,13 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_wall_split",
-          "v1": 14
+          "kind": "barrier_retaliate_cc",
+          "fx": "disarm",
+          "dur": 1,
+          "v1": 6
         }
       ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 4,
-          "v1": 6,
-          "v2": 10
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 4,
-          "v1": 6,
-          "v2": 10
-        }
-      ]
+      "actives": []
     },
     {
       "id": 641,
@@ -22468,21 +22468,32 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
+      "passives": [
+        {
+          "kind": "doppelganger",
+          "v1": 99,
+          "v2": 4,
+          "rider": {
+            "r": "def_bonus",
+            "v": 4
+          }
+        }
+      ],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 1,
-          "stance_id": 9,
-          "v1": 4,
-          "v2": 12
+          "kind": "freeze_lane_lock",
+          "cost": 2,
+          "v1": 7
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 1,
-          "stance_id": 9,
-          "v1": 4,
-          "v2": 12
+          "cost": 3,
+          "kind": "aoe_enemy",
+          "v1": 12,
+          "fx": "weaken",
+          "v2": 8,
+          "leech": 0,
+          "cleanse": false,
+          "dur": 1
         }
       ],
       "visual_family_id": 2,
@@ -22539,21 +22550,24 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
+      "passives": [
+        {
+          "kind": "summon_silence",
+          "dur": 2,
+          "v1": 16
+        }
+      ],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 5,
-          "v1": 8,
-          "v2": 8
+          "kind": "def_crush_strike",
+          "cost": 2,
+          "pct": 60
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 5,
-          "v1": 8,
-          "v2": 8
+          "cost": 2,
+          "kind": "drain_enemy_mana",
+          "v1": 2,
+          "v2": 16
         }
       ],
       "visual_family_id": 7,
@@ -23212,26 +23226,16 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_heal_leader",
-          "v1": 45
-        }
-      ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 15,
-          "v1": 10,
-          "v2": 2
+          "kind": "cleanse_heal_aura",
+          "v1": 4,
+          "summon": false
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 15,
-          "v1": 10,
-          "v2": 2
+          "kind": "spell_intercept",
+          "v1": 12
         }
-      ]
+      ],
+      "actives": []
     },
     {
       "id": 664,
@@ -23375,24 +23379,21 @@
       "is_barrier": false,
       "p_cnt": 1,
       "a_cnt": 2,
-      "passives": [
-        {
-          "kind": "summon_silence",
-          "dur": 2,
-          "v1": 16
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "kind": "def_crush_strike",
-          "cost": 2,
-          "pct": 60
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 5,
+          "v1": 8,
+          "v2": 8
         },
         {
-          "cost": 2,
-          "kind": "drain_enemy_mana",
-          "v1": 2,
-          "v2": 16
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 5,
+          "v1": 8,
+          "v2": 8
         }
       ],
       "visual_family_id": 8,
@@ -23420,16 +23421,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 4,
-          "summon": false
-        },
-        {
-          "kind": "spell_intercept",
-          "v1": 12
+          "kind": "lb_heal_leader",
+          "v1": 45
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 15,
+          "v1": 10,
+          "v2": 2
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 15,
+          "v1": 10,
+          "v2": 2
+        }
+      ]
     },
     {
       "id": 669,
@@ -23496,32 +23507,21 @@
       "is_barrier": false,
       "p_cnt": 1,
       "a_cnt": 2,
-      "passives": [
-        {
-          "kind": "doppelganger",
-          "v1": 99,
-          "v2": 4,
-          "rider": {
-            "r": "def_bonus",
-            "v": 4
-          }
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "kind": "freeze_lane_lock",
-          "cost": 2,
-          "v1": 7
+          "kind": "arm_stance_a",
+          "cost": 1,
+          "stance_id": 9,
+          "v1": 4,
+          "v2": 12
         },
         {
-          "cost": 3,
-          "kind": "aoe_enemy",
-          "v1": 12,
-          "fx": "weaken",
-          "v2": 8,
-          "leech": 0,
-          "cleanse": false,
-          "dur": 1
+          "kind": "arm_stance_b",
+          "cost": 1,
+          "stance_id": 9,
+          "v1": 4,
+          "v2": 12
         }
       ],
       "visual_family_id": 7,
@@ -23957,9 +23957,18 @@
       "passives": [],
       "actives": [
         {
-          "kind": "swarm_bite_strike",
-          "cost": 1,
-          "v1": 2
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 1,
+          "v1": 4,
+          "v2": 0
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 1,
+          "v1": 4,
+          "v2": 0
         }
       ],
       "visual_family_id": 3,
@@ -24029,9 +24038,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "absorb_ally_atk",
-          "cap": 14
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 18,
+          "v1": 10,
+          "v2": 1
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 18,
+          "v1": 10,
+          "v2": 1
         }
       ],
       "visual_family_id": 3,
@@ -24227,31 +24245,21 @@
       "is_barrier": false,
       "p_cnt": 2,
       "a_cnt": 1,
-      "passives": [
-        {
-          "kind": "all_attack",
-          "v1": 8,
-          "cleanse": false,
-          "spell_imm": true,
-          "rider": {
-            "r": "def_bonus",
-            "v": 8
-          }
-        },
-        {
-          "kind": "env_summon",
-          "v1": 2
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "cost": 3,
-          "kind": "aoe_enemy",
-          "v1": 16,
-          "fx": "",
-          "v2": 3,
-          "leech": 0,
-          "cleanse": true
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 19,
+          "v1": 19,
+          "v2": 8
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 19,
+          "v1": 19,
+          "v2": 8
         }
       ],
       "visual_family_id": 5,
@@ -24421,18 +24429,10 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 12,
-          "v1": 75,
-          "v2": 3
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 12,
-          "v1": 75,
-          "v2": 3
+          "kind": "tax_enemy_hand",
+          "cost": 2,
+          "v1": 1,
+          "v2": 5
         }
       ],
       "visual_family_id": 3,
@@ -25513,13 +25513,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "weaken",
-          "v1": 5,
-          "dur": 1
+          "kind": "barrier_absorb_heal",
+          "v1": 40
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 6,
+          "v1": 2,
+          "v2": 10
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 6,
+          "v1": 2,
+          "v2": 10
+        }
+      ]
     },
     {
       "id": 723,
@@ -25846,18 +25859,9 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 1,
-          "v1": 4,
-          "v2": 0
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 1,
-          "v1": 4,
-          "v2": 0
+          "kind": "swarm_bite_strike",
+          "cost": 1,
+          "v1": 2
         }
       ],
       "visual_family_id": 8,
@@ -25960,31 +25964,12 @@
       "is_barrier": false,
       "p_cnt": 2,
       "a_cnt": 1,
-      "passives": [
-        {
-          "kind": "grave_scaling",
-          "v1": 2,
-          "v2": 3
-        },
-        {
-          "kind": "life_leech",
-          "pct": 35,
-          "v1": 6
-        }
-      ],
+      "passives": [],
       "actives": [
         {
           "cost": 2,
-          "kind": "dmg_single",
-          "v1": 14,
-          "fx": "",
-          "v2": 3,
-          "dur": 1,
-          "exec_below": 0,
-          "leech": 9,
-          "heal_hp": 0,
-          "self_def": 0,
-          "spawn_tok": null
+          "kind": "absorb_ally_atk",
+          "cap": 14
         }
       ],
       "visual_family_id": 7,
@@ -26010,21 +25995,31 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 19,
-          "v1": 19,
-          "v2": 8
+          "kind": "all_attack",
+          "v1": 8,
+          "cleanse": false,
+          "spell_imm": true,
+          "rider": {
+            "r": "def_bonus",
+            "v": 8
+          }
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 19,
-          "v1": 19,
-          "v2": 8
+          "kind": "env_summon",
+          "v1": 2
+        }
+      ],
+      "actives": [
+        {
+          "cost": 3,
+          "kind": "aoe_enemy",
+          "v1": 16,
+          "fx": "",
+          "v2": 3,
+          "leech": 0,
+          "cleanse": true
         }
       ],
       "visual_family_id": 7,
@@ -26213,26 +26208,13 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_absorb_heal",
-          "v1": 40
+          "kind": "barrier_retaliate_dot",
+          "fx": "weaken",
+          "v1": 5,
+          "dur": 1
         }
       ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 6,
-          "v1": 2,
-          "v2": 10
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 6,
-          "v1": 2,
-          "v2": 10
-        }
-      ]
+      "actives": []
     },
     {
       "id": 741,
@@ -26605,13 +26587,32 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 1,
-      "passives": [],
+      "passives": [
+        {
+          "kind": "life_leech",
+          "pct": 50,
+          "v1": 8
+        }
+      ],
       "actives": [
         {
-          "kind": "tax_enemy_hand",
+          "cost": 3,
+          "kind": "aoe_ally",
+          "atk": 10,
+          "deff": 10,
+          "cleanse": false,
+          "haste": false,
+          "reflect": 0,
+          "ev": 0,
+          "leech": 50,
+          "imm": false,
+          "hp": 0
+        },
+        {
           "cost": 2,
-          "v1": 1,
-          "v2": 5
+          "kind": "revive_board",
+          "cap": 6,
+          "v1": 7
         }
       ],
       "visual_family_id": 4,
@@ -26637,21 +26638,31 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 18,
-          "v1": 10,
-          "v2": 1
+          "kind": "grave_scaling",
+          "v1": 2,
+          "v2": 3
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 18,
-          "v1": 10,
-          "v2": 1
+          "kind": "life_leech",
+          "pct": 35,
+          "v1": 6
+        }
+      ],
+      "actives": [
+        {
+          "cost": 2,
+          "kind": "dmg_single",
+          "v1": 14,
+          "fx": "",
+          "v2": 3,
+          "dur": 1,
+          "exec_below": 0,
+          "leech": 9,
+          "heal_hp": 0,
+          "self_def": 0,
+          "spawn_tok": null
         }
       ],
       "visual_family_id": 4,
@@ -27219,26 +27230,18 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_wall_split",
-          "v1": 22
-        }
-      ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 2,
-          "v1": 7,
-          "v2": 10
+          "kind": "lb_token",
+          "v1": 6,
+          "v2": 17,
+          "count": 2,
+          "spawn_id": 727
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 2,
-          "v1": 7,
-          "v2": 10
+          "kind": "taunt",
+          "v1": 15
         }
-      ]
+      ],
+      "actives": []
     },
     {
       "id": 764,
@@ -27413,18 +27416,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_token",
-          "v1": 6,
-          "v2": 17,
-          "count": 2,
-          "spawn_id": 727
-        },
-        {
-          "kind": "taunt",
-          "v1": 15
+          "kind": "barrier_wall_split",
+          "v1": 22
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 2,
+          "v1": 7,
+          "v2": 10
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 2,
+          "v1": 7,
+          "v2": 10
+        }
+      ]
     },
     {
       "id": 769,
@@ -27445,32 +27456,21 @@
       "is_barrier": false,
       "p_cnt": 1,
       "a_cnt": 2,
-      "passives": [
-        {
-          "kind": "life_leech",
-          "pct": 50,
-          "v1": 8
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "cost": 3,
-          "kind": "aoe_ally",
-          "atk": 10,
-          "deff": 10,
-          "cleanse": false,
-          "haste": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 50,
-          "imm": false,
-          "hp": 0
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 12,
+          "v1": 75,
+          "v2": 3
         },
         {
-          "cost": 2,
-          "kind": "revive_board",
-          "cap": 6,
-          "v1": 7
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 12,
+          "v1": 75,
+          "v2": 3
         }
       ],
       "visual_family_id": 8,
@@ -27538,10 +27538,18 @@
       "passives": [],
       "actives": [
         {
-          "kind": "elem_surge_buff",
-          "cost": 1,
-          "v1": 1,
-          "v2": 2
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 14,
+          "v1": 3,
+          "v2": 8
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 14,
+          "v1": 3,
+          "v2": 8
         }
       ],
       "visual_family_id": 2,
@@ -27712,11 +27720,23 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "aura_elem_atk_pct",
-          "pct": 20
+          "kind": "lb_burn_boom",
+          "v1": 6,
+          "dur": 2
+        },
+        {
+          "kind": "aura_weaken_opp",
+          "v1": 3
         }
       ],
-      "actives": [],
+      "actives": [
+        {
+          "kind": "split_damage_enemies",
+          "cost": 1,
+          "cnt": 3,
+          "v1": 2
+        }
+      ],
       "visual_family_id": 6,
       "visual_family": "Void Stalkers & Rift Walkers",
       "visual_family_ar": "ممسوخو الصدع وصيادو الفراغ"
@@ -27927,13 +27947,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_burn_boom",
-          "v1": 6,
-          "rider": {
-            "r": "cleanse_def",
-            "v": 2
-          },
-          "dur": 2
+          "kind": "flank_bonus",
+          "v1": 3
+        },
+        {
+          "kind": "on_hit_contagion",
+          "v1": 2,
+          "dur": 4
         }
       ],
       "actives": [],
@@ -28183,13 +28203,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "flank_bonus",
-          "v1": 3
-        },
-        {
-          "kind": "on_hit_contagion",
-          "v1": 2,
-          "dur": 4
+          "kind": "lb_burn_boom",
+          "v1": 6,
+          "rider": {
+            "r": "cleanse_def",
+            "v": 2
+          },
+          "dur": 2
         }
       ],
       "actives": [],
@@ -28899,9 +28919,18 @@
       "passives": [],
       "actives": [
         {
-          "kind": "heal_to_damage",
-          "cost": 1,
-          "v1": 5
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 7,
+          "v1": 3,
+          "v2": 15
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 7,
+          "v1": 3,
+          "v2": 15
         }
       ],
       "visual_family_id": 1,
@@ -28996,18 +29025,10 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 14,
-          "v1": 3,
-          "v2": 8
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 14,
-          "v1": 3,
-          "v2": 8
+          "kind": "elem_surge_buff",
+          "cost": 1,
+          "v1": 1,
+          "v2": 2
         }
       ],
       "visual_family_id": 4,
@@ -29036,10 +29057,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "recall_enemy",
-          "v1": 0,
-          "cap": 99
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 18,
+          "v1": 10,
+          "v2": 1
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 18,
+          "v1": 10,
+          "v2": 1
         }
       ],
       "visual_family_id": 6,
@@ -29475,18 +29504,10 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 12,
-          "v1": 75,
-          "v2": 3
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 12,
-          "v1": 75,
-          "v2": 3
+          "kind": "split_damage_enemies",
+          "cost": 2,
+          "cnt": 3,
+          "v1": 3
         }
       ],
       "visual_family_id": 4,
@@ -29615,11 +29636,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_dmg_all",
-          "v1": 22
+          "kind": "barrier_spell_mirror",
+          "v1": 12
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 8,
+          "v1": 6,
+          "v2": 4
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 8,
+          "v1": 6,
+          "v2": 4
+        }
+      ]
     },
     {
       "id": 825,
@@ -29909,18 +29945,9 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 7,
-          "v1": 3,
-          "v2": 15
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 7,
-          "v1": 3,
-          "v2": 15
+          "kind": "heal_to_damage",
+          "cost": 1,
+          "v1": 5
         }
       ],
       "visual_family_id": 4,
@@ -29949,18 +29976,10 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 18,
-          "v1": 10,
-          "v2": 1
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 18,
-          "v1": 10,
-          "v2": 1
+          "cost": 2,
+          "kind": "recall_enemy",
+          "v1": 0,
+          "cap": 99
         }
       ],
       "visual_family_id": 7,
@@ -30053,15 +30072,13 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 1,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "split_damage_enemies",
-          "cost": 2,
-          "cnt": 3,
+          "kind": "env_summon",
           "v1": 3
         }
       ],
+      "actives": [],
       "visual_family_id": 2,
       "visual_family": "Chimeras, Manticores & Fused Beasts",
       "visual_family_ar": "الكيميرا والمانتيكور والوحوش المركّبة"
@@ -30195,26 +30212,11 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_spell_mirror",
-          "v1": 12
+          "kind": "lb_dmg_all",
+          "v1": 22
         }
       ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 8,
-          "v1": 6,
-          "v2": 4
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 8,
-          "v1": 6,
-          "v2": 4
-        }
-      ]
+      "actives": []
     },
     {
       "id": 841,
@@ -30474,23 +30476,11 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "lb_burn_boom",
-          "v1": 6,
-          "dur": 2
-        },
-        {
-          "kind": "aura_weaken_opp",
-          "v1": 3
+          "kind": "aura_elem_atk_pct",
+          "pct": 20
         }
       ],
-      "actives": [
-        {
-          "kind": "split_damage_enemies",
-          "cost": 1,
-          "cnt": 3,
-          "v1": 2
-        }
-      ],
+      "actives": [],
       "visual_family_id": 1,
       "visual_family": "Hooded Wraiths & Soul Reapers",
       "visual_family_ar": "الأطياف والريث المقنّعون"
@@ -31168,13 +31158,23 @@
       "is_barrier": false,
       "p_cnt": 1,
       "a_cnt": 0,
-      "passives": [
+      "passives": [],
+      "actives": [
         {
-          "kind": "env_summon",
-          "v1": 3
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 12,
+          "v1": 75,
+          "v2": 3
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 12,
+          "v1": 75,
+          "v2": 3
         }
       ],
-      "actives": [],
       "visual_family_id": 8,
       "visual_family": "Apex Tri-Hybrids & Arcane Chimeras",
       "visual_family_ar": "الهجائن العليا والوحوش ثلاثية الدمج"
@@ -31270,29 +31270,15 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "burn",
-          "v1": 5,
-          "v2": 6,
-          "dur": 2
-        }
-      ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 4,
-          "v1": 8,
-          "v2": 12
+          "kind": "dmg_reduce",
+          "v1": 3
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 4,
-          "v1": 8,
-          "v2": 12
+          "kind": "lb_dmg_all",
+          "v1": 16
         }
-      ]
+      ],
+      "actives": []
     },
     {
       "id": 866,
@@ -31427,15 +31413,29 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 3
-        },
-        {
-          "kind": "lb_dmg_all",
-          "v1": 16
+          "kind": "barrier_retaliate_dot",
+          "fx": "burn",
+          "v1": 5,
+          "v2": 6,
+          "dur": 2
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 4,
+          "v1": 8,
+          "v2": 12
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 4,
+          "v1": 8,
+          "v2": 12
+        }
+      ]
     },
     {
       "id": 870,
@@ -31687,9 +31687,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "pull_hook",
-          "v1": 4
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 14,
+          "v1": 3,
+          "v2": 8
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 14,
+          "v1": 3,
+          "v2": 8
         }
       ],
       "visual_family_id": 1,
@@ -31715,19 +31724,23 @@
       "is_barrier": false,
       "p_cnt": 1,
       "a_cnt": 0,
-      "passives": [
+      "passives": [],
+      "actives": [
         {
-          "kind": "all_attack",
-          "v1": 0,
-          "cleanse": false,
-          "spell_imm": false,
-          "rider": {
-            "r": "heal_hp",
-            "v": 7
-          }
+          "kind": "arm_stance_a",
+          "cost": 1,
+          "stance_id": 9,
+          "v1": 4,
+          "v2": 12
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 1,
+          "stance_id": 9,
+          "v1": 4,
+          "v2": 12
         }
       ],
-      "actives": [],
       "visual_family_id": 1,
       "visual_family": "Ogres & Ancient Trolls",
       "visual_family_ar": "الغيلان الضخمة والترولز القدماء"
@@ -32108,18 +32121,9 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 14,
-          "v1": 3,
-          "v2": 8
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 14,
-          "v1": 3,
-          "v2": 8
+          "cost": 1,
+          "kind": "pull_hook",
+          "v1": 4
         }
       ],
       "visual_family_id": 5,
@@ -32344,14 +32348,23 @@
       "is_barrier": false,
       "p_cnt": 1,
       "a_cnt": 0,
-      "passives": [
+      "passives": [],
+      "actives": [
         {
-          "kind": "evasion",
-          "pct": 25,
-          "v1": 0
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 20,
+          "v1": 13,
+          "v2": 15
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 20,
+          "v1": 13,
+          "v2": 15
         }
       ],
-      "actives": [],
       "visual_family_id": 4,
       "visual_family": "Megafauna, Hooved & Armored Brutes",
       "visual_family_ar": "العمالقة البريّة وذوات الحوافر والقرود الوحشية"
@@ -32587,15 +32600,19 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 1,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "cost": 1,
-          "kind": "taunt_shield",
-          "v1": 8,
-          "v2": 0
+          "kind": "all_attack",
+          "v1": 0,
+          "cleanse": false,
+          "spell_imm": false,
+          "rider": {
+            "r": "heal_hp",
+            "v": 7
+          }
         }
       ],
+      "actives": [],
       "visual_family_id": 2,
       "visual_family": "Tentacled Deep Horrors & Kraken-Kin",
       "visual_family_ar": "وحوش المجسّات والأخطبوطات الكونية"
@@ -33580,10 +33597,28 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "undying"
+          "kind": "barrier_retaliate_cc",
+          "fx": "freeze",
+          "dur": 1,
+          "v1": 3
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 11,
+          "v1": 1,
+          "v2": 1
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 11,
+          "v1": 1,
+          "v2": 1
+        }
+      ]
     },
     {
       "id": 927,
@@ -33833,18 +33868,10 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
           "cost": 1,
-          "stance_id": 9,
-          "v1": 4,
-          "v2": 12
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 1,
-          "stance_id": 9,
-          "v1": 4,
-          "v2": 12
+          "kind": "taunt_shield",
+          "v1": 8,
+          "v2": 0
         }
       ],
       "visual_family_id": 4,
@@ -33916,18 +33943,18 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 18,
-          "v1": 10,
-          "v2": 1
+          "kind": "corpse_explosion",
+          "cost": 2,
+          "v1": 7
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 18,
+          "cost": 3,
+          "kind": "aoe_enemy",
           "v1": 10,
-          "v2": 1
+          "fx": "",
+          "v2": 3,
+          "leech": 7,
+          "cleanse": false
         }
       ],
       "visual_family_id": 8,
@@ -34121,23 +34148,14 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 20,
-          "v1": 13,
-          "v2": 15
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 20,
-          "v1": 13,
-          "v2": 15
+          "kind": "evasion",
+          "pct": 25,
+          "v1": 0
         }
       ],
+      "actives": [],
       "visual_family_id": 7,
       "visual_family": "Heavy Cavalry, Armored Lancers & War-Riders",
       "visual_family_ar": "فرسان الخيالة المدرّعون والرمّاحون"
@@ -34203,28 +34221,10 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_retaliate_cc",
-          "fx": "freeze",
-          "dur": 1,
-          "v1": 3
+          "kind": "undying"
         }
       ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 11,
-          "v1": 1,
-          "v2": 1
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 11,
-          "v1": 1,
-          "v2": 1
-        }
-      ]
+      "actives": []
     },
     {
       "id": 942,
@@ -34418,21 +34418,23 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 7,
-          "v1": 3,
-          "v2": 15
+          "kind": "rooted_immune_regen",
+          "v1": 8,
+          "v2": 0
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 7,
-          "v1": 3,
-          "v2": 15
+          "kind": "spell_immune",
+          "v1": 15,
+          "v2": 0
+        }
+      ],
+      "actives": [
+        {
+          "kind": "freeze_lane_lock",
+          "cost": 2,
+          "v1": 7
         }
       ],
       "visual_family_id": 8,
@@ -34505,18 +34507,18 @@
       "passives": [],
       "actives": [
         {
-          "kind": "corpse_explosion",
-          "cost": 2,
-          "v1": 7
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 18,
+          "v1": 10,
+          "v2": 1
         },
         {
-          "cost": 3,
-          "kind": "aoe_enemy",
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 18,
           "v1": 10,
-          "fx": "",
-          "v2": 3,
-          "leech": 7,
-          "cleanse": false
+          "v2": 1
         }
       ],
       "visual_family_id": 6,
@@ -35307,26 +35309,15 @@
       "a_cnt": 2,
       "passives": [
         {
+          "kind": "dmg_reduce",
+          "v1": 5
+        },
+        {
           "kind": "damage_cap_armor",
           "v1": 10
         }
       ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 6,
-          "v1": 3,
-          "v2": 12
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 6,
-          "v1": 3,
-          "v2": 12
-        }
-      ]
+      "actives": []
     },
     {
       "id": 966,
@@ -35467,23 +35458,21 @@
       "is_barrier": false,
       "p_cnt": 2,
       "a_cnt": 1,
-      "passives": [
-        {
-          "kind": "rooted_immune_regen",
-          "v1": 8,
-          "v2": 0
-        },
-        {
-          "kind": "spell_immune",
-          "v1": 15,
-          "v2": 0
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "kind": "freeze_lane_lock",
-          "cost": 2,
-          "v1": 7
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 7,
+          "v1": 3,
+          "v2": 15
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 7,
+          "v1": 3,
+          "v2": 15
         }
       ],
       "visual_family_id": 8,
@@ -35511,15 +35500,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 5
-        },
-        {
           "kind": "damage_cap_armor",
           "v1": 10
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 6,
+          "v1": 3,
+          "v2": 12
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 6,
+          "v1": 3,
+          "v2": 12
+        }
+      ]
     },
     {
       "id": 971,
@@ -35795,9 +35795,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "double_skill_1t",
-          "v1": 3
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 13,
+          "v1": 8,
+          "v2": 4
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 13,
+          "v1": 8,
+          "v2": 4
         }
       ],
       "visual_family_id": 3,
@@ -36457,18 +36466,9 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 13,
-          "v1": 8,
-          "v2": 4
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 13,
-          "v1": 8,
-          "v2": 4
+          "cost": 1,
+          "kind": "double_skill_1t",
+          "v1": 3
         }
       ],
       "visual_family_id": 3,
@@ -36595,19 +36595,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "buff_ally",
-          "atk": 4,
-          "deff": 0,
-          "cleanse": false,
-          "haste": false,
-          "taunt": false,
-          "stealth": false,
-          "imm": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 0,
-          "self_dmg": 0
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 10,
+          "v1": 4,
+          "v2": 8
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 10,
+          "v1": 4,
+          "v2": 8
         }
       ],
       "visual_family_id": 5,
@@ -37233,20 +37232,16 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "on_tribe_summon_ping_opp",
-          "v1": 5
+          "kind": "lb_dmg_both_leaders",
+          "v1": 12
+        },
+        {
+          "kind": "life_leech",
+          "pct": 35,
+          "v1": 6
         }
       ],
       "actives": [
-        {
-          "cost": 2,
-          "kind": "cleave_enemy",
-          "v1": 8,
-          "fx": "",
-          "v2": 3,
-          "heal_hp": 0,
-          "self_def": 0
-        },
         {
           "cost": 2,
           "kind": "devour_3",
@@ -37352,10 +37347,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "grave_to_hand",
-          "cap": 5,
-          "v1": 12
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 3,
+          "v1": 10,
+          "v2": 5
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 3,
+          "v1": 10,
+          "v2": 5
         }
       ],
       "visual_family_id": 8,
@@ -37427,18 +37430,19 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 10,
-          "v1": 4,
-          "v2": 8
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 10,
-          "v1": 4,
-          "v2": 8
+          "cost": 1,
+          "kind": "buff_ally",
+          "atk": 4,
+          "deff": 0,
+          "cleanse": false,
+          "haste": false,
+          "taunt": false,
+          "stealth": false,
+          "imm": false,
+          "reflect": 0,
+          "ev": 0,
+          "leech": 0,
+          "self_dmg": 0
         }
       ],
       "visual_family_id": 2,
@@ -37690,11 +37694,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "damage_cap_armor",
-          "v1": 14
+          "kind": "cleanse_heal_aura",
+          "v1": 3
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 15,
+          "v1": 8,
+          "v2": 1
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 15,
+          "v1": 8,
+          "v2": 1
+        }
+      ]
     },
     {
       "id": 1027,
@@ -37852,18 +37871,10 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 3,
-          "v1": 10,
-          "v2": 5
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 3,
-          "v1": 10,
-          "v2": 5
+          "cost": 2,
+          "kind": "grave_to_hand",
+          "cap": 5,
+          "v1": 12
         }
       ],
       "visual_family_id": 5,
@@ -38070,22 +38081,23 @@
       "is_barrier": false,
       "p_cnt": 2,
       "a_cnt": 0,
-      "passives": [
+      "passives": [],
+      "actives": [
         {
-          "kind": "lb_token",
-          "v1": 6,
-          "v2": 18,
-          "count": 2,
-          "spawn_id": 996
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 16,
+          "v1": 12,
+          "v2": 3
         },
         {
-          "kind": "haste",
-          "v1": 7,
-          "v2": 0,
-          "tok_atk": 0
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 16,
+          "v1": 12,
+          "v2": 3
         }
       ],
-      "actives": [],
       "visual_family_id": 8,
       "visual_family": "Primordial World-Titans",
       "visual_family_ar": "التيتان أسياد العالم البدائيون"
@@ -38269,26 +38281,11 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 3
+          "kind": "damage_cap_armor",
+          "v1": 14
         }
       ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 15,
-          "v1": 8,
-          "v2": 1
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 15,
-          "v1": 8,
-          "v2": 1
-        }
-      ]
+      "actives": []
     },
     {
       "id": 1043,
@@ -38565,23 +38562,22 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 16,
-          "v1": 12,
-          "v2": 3
+          "kind": "lb_token",
+          "v1": 6,
+          "v2": 18,
+          "count": 2,
+          "spawn_id": 996
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 16,
-          "v1": 12,
-          "v2": 3
+          "kind": "haste",
+          "v1": 7,
+          "v2": 0,
+          "tok_atk": 0
         }
       ],
+      "actives": [],
       "visual_family_id": 8,
       "visual_family": "Archmages & Adult Sorceress Queens",
       "visual_family_ar": "ملكات السحر وأسياد المحفل الأعظم"
@@ -38742,16 +38738,20 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "lb_dmg_both_leaders",
-          "v1": 12
-        },
-        {
-          "kind": "life_leech",
-          "pct": 35,
-          "v1": 6
+          "kind": "on_tribe_summon_ping_opp",
+          "v1": 5
         }
       ],
       "actives": [
+        {
+          "cost": 2,
+          "kind": "cleave_enemy",
+          "v1": 8,
+          "fx": "",
+          "v2": 3,
+          "heal_hp": 0,
+          "self_def": 0
+        },
         {
           "cost": 2,
           "kind": "devour_3",
@@ -39208,28 +39208,15 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "poison",
-          "v1": 5,
-          "v2": 3
-        }
-      ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 8,
-          "v1": 8,
-          "v2": 5
+          "kind": "dmg_reduce",
+          "v1": 4
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 8,
-          "v1": 8,
-          "v2": 5
+          "kind": "damage_cap_armor",
+          "v1": 10
         }
-      ]
+      ],
+      "actives": []
     },
     {
       "id": 1063,
@@ -39338,21 +39325,24 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 18,
-          "v1": 10,
-          "v2": 1
+          "kind": "burn_enemy_aether_face",
+          "v1": 6,
+          "dur": 2
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 18,
-          "v1": 10,
-          "v2": 1
+          "kind": "haste",
+          "v1": 5,
+          "v2": 0,
+          "tok_atk": 0
+        }
+      ],
+      "actives": [
+        {
+          "kind": "swarm_bite_strike",
+          "cost": 2,
+          "v1": 3
         }
       ],
       "visual_family_id": 8,
@@ -39482,15 +39472,28 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 4
-        },
-        {
-          "kind": "damage_cap_armor",
-          "v1": 10
+          "kind": "barrier_retaliate_dot",
+          "fx": "poison",
+          "v1": 5,
+          "v2": 3
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 8,
+          "v1": 8,
+          "v2": 5
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 8,
+          "v1": 8,
+          "v2": 5
+        }
+      ]
     },
     {
       "id": 1069,
@@ -39511,24 +39514,21 @@
       "is_barrier": false,
       "p_cnt": 2,
       "a_cnt": 1,
-      "passives": [
-        {
-          "kind": "burn_enemy_aether_face",
-          "v1": 6,
-          "dur": 2
-        },
-        {
-          "kind": "haste",
-          "v1": 5,
-          "v2": 0,
-          "tok_atk": 0
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "kind": "swarm_bite_strike",
-          "cost": 2,
-          "v1": 3
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 18,
+          "v1": 10,
+          "v2": 1
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 18,
+          "v1": 10,
+          "v2": 1
         }
       ],
       "visual_family_id": 8,
@@ -39846,15 +39846,16 @@
       "is_barrier": false,
       "p_cnt": 1,
       "a_cnt": 0,
-      "passives": [
+      "passives": [],
+      "actives": [
         {
-          "kind": "spell_immune",
-          "v1": 3,
-          "v2": 0
+          "cost": 1,
+          "kind": "grave_to_hand",
+          "cap": 2,
+          "v1": 5
         }
       ],
-      "actives": [],
-      "description": "Spell Immune. Taunt.",
+      "description": null,
       "visual_family_id": 2,
       "visual_family": "Arachnids, Web-Weavers & Solifugae",
       "visual_family_ar": "العناكب والنسّاجون وعناكب الجمل"
@@ -40479,18 +40480,18 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 1,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "cost": 1,
-          "kind": "grave_to_hand",
-          "cap": 2,
-          "v1": 5
+          "kind": "spell_immune",
+          "v1": 3,
+          "v2": 0
         }
       ],
+      "actives": [],
       "visual_family_id": 8,
       "visual_family": "Shadowfiends & Nightmare Phantoms",
-      "visual_family_ar": "مفترسو الظل وأشباح الكوابيس"
+      "visual_family_ar": "مفترسو الظل وأشباح الكوابيس",
+      "description": "Spell Immune. Taunt."
     },
     {
       "id": 1094,
@@ -41020,25 +41021,13 @@
       "is_barrier": false,
       "p_cnt": 2,
       "a_cnt": 1,
-      "passives": [
-        {
-          "kind": "summon_silence",
-          "dur": 1,
-          "v1": 7
-        },
-        {
-          "kind": "root_lock",
-          "dur": 1,
-          "v1": 4,
-          "silence": false
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "cost": 1,
+          "cost": 2,
           "kind": "dmg_leader",
-          "v1": 9,
-          "weaken": 4
+          "v1": 11,
+          "weaken": 5
         }
       ],
       "visual_family_id": 6,
@@ -41252,8 +41241,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "relocate_self"
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 16,
+          "v1": 12,
+          "v2": 3
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 16,
+          "v1": 12,
+          "v2": 3
         }
       ],
       "visual_family_id": 7,
@@ -41282,18 +41281,8 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 16,
-          "v1": 12,
-          "v2": 3
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 16,
-          "v1": 12,
-          "v2": 3
+          "cost": 1,
+          "kind": "relocate_self"
         }
       ],
       "visual_family_id": 4,
@@ -41450,9 +41439,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "copy_enemy_hand",
-          "v1": 2
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 7,
+          "v1": 3,
+          "v2": 15
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 7,
+          "v1": 3,
+          "v2": 15
         }
       ],
       "visual_family_id": 6,
@@ -41732,11 +41730,28 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "turn_heal_aura",
-          "v1": 9
+          "kind": "barrier_retaliate_cc",
+          "fx": "silence",
+          "dur": 1,
+          "v1": 3
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 2,
+          "v1": 8,
+          "v2": 10
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 2,
+          "v1": 8,
+          "v2": 10
+        }
+      ]
     },
     {
       "id": 1125,
@@ -42078,18 +42093,9 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 7,
-          "v1": 3,
-          "v2": 15
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 7,
-          "v1": 3,
-          "v2": 15
+          "cost": 1,
+          "kind": "copy_enemy_hand",
+          "v1": 2
         }
       ],
       "visual_family_id": 6,
@@ -42187,13 +42193,25 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 1,
-      "passives": [],
+      "passives": [
+        {
+          "kind": "summon_silence",
+          "dur": 1,
+          "v1": 7
+        },
+        {
+          "kind": "root_lock",
+          "dur": 1,
+          "v1": 4,
+          "silence": false
+        }
+      ],
       "actives": [
         {
-          "cost": 2,
+          "cost": 1,
           "kind": "dmg_leader",
-          "v1": 11,
-          "weaken": 5
+          "v1": 9,
+          "weaken": 4
         }
       ],
       "visual_family_id": 4,
@@ -42316,28 +42334,11 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_retaliate_cc",
-          "fx": "silence",
-          "dur": 1,
-          "v1": 3
+          "kind": "turn_heal_aura",
+          "v1": 9
         }
       ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 2,
-          "v1": 8,
-          "v2": 10
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 2,
-          "v1": 8,
-          "v2": 10
-        }
-      ]
+      "actives": []
     },
     {
       "id": 1142,
@@ -42618,18 +42619,9 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 16,
-          "v1": 12,
-          "v2": 3
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 16,
-          "v1": 12,
-          "v2": 3
+          "cost": 2,
+          "kind": "detonate_dots",
+          "v1": 6
         }
       ],
       "visual_family_id": 8,
@@ -43082,9 +43074,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "detonate_dots",
-          "v1": 6
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 16,
+          "v1": 12,
+          "v2": 3
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 16,
+          "v1": 12,
+          "v2": 3
         }
       ],
       "visual_family_id": 6,
@@ -43336,26 +43337,15 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 7
-        }
-      ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 11,
-          "v1": 1,
-          "v2": 2
+          "kind": "dmg_reduce",
+          "v1": 5
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 11,
-          "v1": 1,
-          "v2": 2
+          "kind": "barrier_spell_mirror",
+          "v1": 8
         }
-      ]
+      ],
+      "actives": []
     },
     {
       "id": 1164,
@@ -43406,21 +43396,32 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 1,
-          "stance_id": 9,
-          "v1": 4,
-          "v2": 12
+          "kind": "aura_weaken_opp",
+          "v1": 8
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 1,
-          "stance_id": 9,
+          "kind": "on_spell_grow",
           "v1": 4,
-          "v2": 12
+          "v2": 5
+        }
+      ],
+      "actives": [
+        {
+          "kind": "elem_surge_buff",
+          "cost": 2,
+          "v1": 3,
+          "v2": 4
+        },
+        {
+          "cost": 3,
+          "kind": "aoe_enemy",
+          "v1": 16,
+          "fx": "",
+          "v2": 3,
+          "leech": 0,
+          "cleanse": false
         }
       ],
       "visual_family_id": 5,
@@ -43521,15 +43522,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 5
-        },
-        {
-          "kind": "barrier_spell_mirror",
-          "v1": 8
+          "kind": "cleanse_heal_aura",
+          "v1": 7
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 11,
+          "v1": 1,
+          "v2": 2
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 11,
+          "v1": 1,
+          "v2": 2
+        }
+      ]
     },
     {
       "id": 1169,
@@ -43595,32 +43607,21 @@
       "is_barrier": false,
       "p_cnt": 2,
       "a_cnt": 2,
-      "passives": [
-        {
-          "kind": "aura_weaken_opp",
-          "v1": 8
-        },
-        {
-          "kind": "on_spell_grow",
-          "v1": 4,
-          "v2": 5
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "kind": "elem_surge_buff",
-          "cost": 2,
-          "v1": 3,
-          "v2": 4
+          "kind": "arm_stance_a",
+          "cost": 1,
+          "stance_id": 9,
+          "v1": 4,
+          "v2": 12
         },
         {
-          "cost": 3,
-          "kind": "aoe_enemy",
-          "v1": 16,
-          "fx": "",
-          "v2": 3,
-          "leech": 0,
-          "cleanse": false
+          "kind": "arm_stance_b",
+          "cost": 1,
+          "stance_id": 9,
+          "v1": 4,
+          "v2": 12
         }
       ],
       "visual_family_id": 8,
@@ -43858,9 +43859,18 @@
       "passives": [],
       "actives": [
         {
-          "kind": "fortress_heal_self",
-          "cost": 1,
-          "v1": 6
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 20,
+          "v1": 13,
+          "v2": 15
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 20,
+          "v1": 13,
+          "v2": 15
         }
       ],
       "visual_family_id": 5,
@@ -44750,17 +44760,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "dmg_single",
-          "v1": 9,
-          "fx": "",
-          "v2": 3,
-          "dur": 1,
-          "exec_below": 0,
-          "leech": 0,
-          "heal_hp": 0,
-          "self_def": 8,
-          "spawn_tok": null
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 17,
+          "v1": 8,
+          "v2": 5
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 17,
+          "v1": 8,
+          "v2": 5
         }
       ],
       "visual_family_id": 2,
@@ -44789,8 +44800,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "mirror_enemy_exact"
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 5,
+          "v1": 6,
+          "v2": 6
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 5,
+          "v1": 6,
+          "v2": 6
         }
       ],
       "visual_family_id": 2,
@@ -45350,14 +45371,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "burn",
-          "v1": 6,
-          "v2": 6,
-          "dur": 2
+          "kind": "cleanse_heal_aura",
+          "v1": 5
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 4,
+          "v1": 6,
+          "v2": 10
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 4,
+          "v1": 6,
+          "v2": 10
+        }
+      ]
     },
     {
       "id": 1216,
@@ -45474,21 +45507,28 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
+      "passives": [
+        {
+          "kind": "evasion",
+          "pct": 35,
+          "v1": 0
+        }
+      ],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 17,
-          "v1": 8,
-          "v2": 5
+          "cost": 2,
+          "kind": "cleave_enemy",
+          "v1": 11,
+          "fx": "freeze",
+          "v2": 3,
+          "heal_hp": 0,
+          "self_def": 0
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 17,
-          "v1": 8,
-          "v2": 5
+          "cost": 2,
+          "kind": "dmg_leader",
+          "v1": 16,
+          "weaken": 8
         }
       ],
       "visual_family_id": 3,
@@ -45878,18 +45918,9 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 20,
-          "v1": 13,
-          "v2": 15
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 20,
-          "v1": 13,
-          "v2": 15
+          "kind": "fortress_heal_self",
+          "cost": 1,
+          "v1": 6
         }
       ],
       "visual_family_id": 1,
@@ -46095,26 +46126,14 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 5
+          "kind": "barrier_retaliate_dot",
+          "fx": "burn",
+          "v1": 6,
+          "v2": 6,
+          "dur": 2
         }
       ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 4,
-          "v1": 6,
-          "v2": 10
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 4,
-          "v1": 6,
-          "v2": 10
-        }
-      ]
+      "actives": []
     },
     {
       "id": 1237,
@@ -46266,21 +46285,22 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 19,
-          "v1": 16,
-          "v2": 6
+          "kind": "cleanse_heal_aura",
+          "v1": 13,
+          "summon": true
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 19,
-          "v1": 16,
-          "v2": 6
+          "kind": "taunt",
+          "v1": 13
+        }
+      ],
+      "actives": [
+        {
+          "kind": "def_crush_strike",
+          "cost": 2,
+          "pct": 60
         }
       ],
       "visual_family_id": 8,
@@ -46347,11 +46367,16 @@
       "actives": [
         {
           "cost": 1,
-          "kind": "warrior_call",
-          "to_board": false,
-          "disc": 2,
-          "cap": 5,
-          "buff": 0
+          "kind": "dmg_single",
+          "v1": 9,
+          "fx": "",
+          "v2": 3,
+          "dur": 1,
+          "exec_below": 0,
+          "leech": 0,
+          "heal_hp": 0,
+          "self_def": 8,
+          "spawn_tok": null
         }
       ],
       "visual_family_id": 8,
@@ -46487,22 +46512,21 @@
       "is_barrier": false,
       "p_cnt": 2,
       "a_cnt": 1,
-      "passives": [
-        {
-          "kind": "double_strike",
-          "v1": 7,
-          "v2": 0
-        },
-        {
-          "kind": "env_summon",
-          "v1": 7
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "kind": "echo_spell_ready",
-          "cost": 2,
-          "v1": 10
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 19,
+          "v1": 16,
+          "v2": 6
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 19,
+          "v1": 16,
+          "v2": 6
         }
       ],
       "visual_family_id": 4,
@@ -46600,22 +46624,11 @@
       "is_barrier": false,
       "p_cnt": 2,
       "a_cnt": 1,
-      "passives": [
-        {
-          "kind": "stealth",
-          "v1": 0,
-          "v2": 0
-        },
-        {
-          "kind": "on_tribe_ability_ping_leader",
-          "v1": 6
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "kind": "heal_to_damage",
           "cost": 2,
-          "v1": 11
+          "kind": "mirror_enemy_exact"
         }
       ],
       "visual_family_id": 7,
@@ -46643,44 +46656,23 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "on_spell_grow",
-          "v1": 3,
-          "v2": 4
-        },
-        {
-          "kind": "spell_immune",
-          "v1": 7,
-          "v2": 0
+          "kind": "turn_heal_aura",
+          "v1": 16,
+          "v2": 8
         }
       ],
       "actives": [
         {
           "cost": 2,
-          "kind": "buff_ally",
-          "atk": 8,
-          "deff": 30,
-          "cleanse": true,
-          "haste": false,
-          "taunt": false,
-          "stealth": false,
-          "imm": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 0,
-          "self_dmg": 0
+          "kind": "recall_enemy",
+          "v1": 0,
+          "cap": 99
         },
         {
-          "cost": 3,
-          "kind": "aoe_ally",
-          "atk": 8,
-          "deff": 9,
-          "cleanse": false,
-          "haste": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 0,
-          "imm": true,
-          "hp": 0
+          "cost": 2,
+          "kind": "drain_enemy_mana",
+          "v1": 2,
+          "v2": 16
         }
       ],
       "visual_family_id": 5,
@@ -46914,21 +46906,22 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 5,
-          "v1": 6,
-          "v2": 6
+          "kind": "stealth",
+          "v1": 0,
+          "v2": 0
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 5,
-          "v1": 6,
-          "v2": 6
+          "kind": "on_tribe_ability_ping_leader",
+          "v1": 6
+        }
+      ],
+      "actives": [
+        {
+          "kind": "heal_to_damage",
+          "cost": 2,
+          "v1": 11
         }
       ],
       "visual_family_id": 7,
@@ -46956,23 +46949,44 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "turn_heal_aura",
-          "v1": 16,
-          "v2": 8
+          "kind": "on_spell_grow",
+          "v1": 3,
+          "v2": 4
+        },
+        {
+          "kind": "spell_immune",
+          "v1": 7,
+          "v2": 0
         }
       ],
       "actives": [
         {
           "cost": 2,
-          "kind": "recall_enemy",
-          "v1": 0,
-          "cap": 99
+          "kind": "buff_ally",
+          "atk": 8,
+          "deff": 30,
+          "cleanse": true,
+          "haste": false,
+          "taunt": false,
+          "stealth": false,
+          "imm": false,
+          "reflect": 0,
+          "ev": 0,
+          "leech": 0,
+          "self_dmg": 0
         },
         {
-          "cost": 2,
-          "kind": "drain_enemy_mana",
-          "v1": 2,
-          "v2": 16
+          "cost": 3,
+          "kind": "aoe_ally",
+          "atk": 8,
+          "deff": 9,
+          "cleanse": false,
+          "haste": false,
+          "reflect": 0,
+          "ev": 0,
+          "leech": 0,
+          "imm": true,
+          "hp": 0
         }
       ],
       "visual_family_id": 8,
@@ -47124,28 +47138,15 @@
       "is_barrier": false,
       "p_cnt": 1,
       "a_cnt": 2,
-      "passives": [
-        {
-          "kind": "evasion",
-          "pct": 35,
-          "v1": 0
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "cleave_enemy",
-          "v1": 11,
-          "fx": "freeze",
-          "v2": 3,
-          "heal_hp": 0,
-          "self_def": 0
-        },
-        {
-          "cost": 2,
-          "kind": "dmg_leader",
-          "v1": 16,
-          "weaken": 8
+          "cost": 1,
+          "kind": "warrior_call",
+          "to_board": false,
+          "disc": 2,
+          "cap": 5,
+          "buff": 0
         }
       ],
       "visual_family_id": 7,
@@ -47250,20 +47251,20 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 13,
-          "summon": true
+          "kind": "double_strike",
+          "v1": 7,
+          "v2": 0
         },
         {
-          "kind": "taunt",
-          "v1": 13
+          "kind": "env_summon",
+          "v1": 7
         }
       ],
       "actives": [
         {
-          "kind": "def_crush_strike",
+          "kind": "echo_spell_ready",
           "cost": 2,
-          "pct": 60
+          "v1": 10
         }
       ],
       "visual_family_id": 8,
@@ -47327,29 +47328,15 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "bleed",
-          "v1": 5,
-          "v2": 5,
-          "dur": 3
-        }
-      ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 15,
-          "v1": 10,
-          "v2": 2
+          "kind": "dmg_reduce",
+          "v1": 6
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 15,
-          "v1": 10,
-          "v2": 2
+          "kind": "lb_heal_leader",
+          "v1": 40
         }
-      ]
+      ],
+      "actives": []
     },
     {
       "id": 1265,
@@ -47604,15 +47591,29 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 6
-        },
-        {
-          "kind": "lb_heal_leader",
-          "v1": 40
+          "kind": "barrier_retaliate_dot",
+          "fx": "bleed",
+          "v1": 5,
+          "v2": 5,
+          "dur": 3
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 15,
+          "v1": 10,
+          "v2": 2
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 15,
+          "v1": 10,
+          "v2": 2
+        }
+      ]
     },
     {
       "id": 1271,
@@ -47759,21 +47760,23 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 1,
-          "v1": 4,
-          "v2": 0
+          "kind": "deck_burn_summon",
+          "v1": 6,
+          "dur": 2
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 1,
-          "v1": 4,
-          "v2": 0
+          "kind": "summon_steal_atk",
+          "v1": 6
+        }
+      ],
+      "actives": [
+        {
+          "cost": 2,
+          "kind": "mind_control_temp",
+          "cap": 5,
+          "v1": 4
         }
       ],
       "visual_family_id": 4,
@@ -47843,9 +47846,18 @@
       "passives": [],
       "actives": [
         {
-          "kind": "recycle_hand_draw",
-          "cost": 1,
-          "v1": 2
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 1,
+          "v1": 4,
+          "v2": 0
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 1,
+          "v1": 4,
+          "v2": 0
         }
       ],
       "visual_family_id": 3,
@@ -47913,10 +47925,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "discount_hand_spells",
-          "v1": 1,
-          "v2": 3
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 19,
+          "v1": 16,
+          "v2": 6
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 19,
+          "v1": 16,
+          "v2": 6
         }
       ],
       "visual_family_id": 7,
@@ -48818,11 +48838,31 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "spell_ping",
-          "v1": 3
+          "kind": "aura_tribe_atk_pct",
+          "pct": 25
+        },
+        {
+          "kind": "summon_recall_enemy",
+          "v1": 6,
+          "v2": 7,
+          "rider": {
+            "r": "def_bonus",
+            "v": 7
+          }
         }
       ],
-      "actives": [],
+      "actives": [
+        {
+          "kind": "echo_spell_ready",
+          "cost": 2,
+          "v1": 10
+        },
+        {
+          "cost": 2,
+          "kind": "copy_enemy_hand",
+          "v1": 7
+        }
+      ],
       "visual_family_id": 5,
       "visual_family": "Alchemists, Dwarven Runesmiths & Gnome Gem-Mages",
       "visual_family_ar": "الخيميائيون وصاغة الرونز (أقزام وغنوم سحرة)"
@@ -49611,23 +49651,11 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "deck_burn_summon",
-          "v1": 6,
-          "dur": 2
-        },
-        {
-          "kind": "summon_steal_atk",
-          "v1": 6
+          "kind": "spell_ping",
+          "v1": 3
         }
       ],
-      "actives": [
-        {
-          "cost": 2,
-          "kind": "mind_control_temp",
-          "cap": 5,
-          "v1": 4
-        }
-      ],
+      "actives": [],
       "visual_family_id": 8,
       "visual_family": "Dragons, Wyverns & Prehistoric Behemoths",
       "visual_family_ar": "التنانين البدائية والديناصورات والبهيموث"
@@ -49813,11 +49841,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_heal_leader",
-          "v1": 55
+          "kind": "barrier_survive_draw",
+          "v1": 15
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 6,
+          "v1": 2,
+          "v2": 10
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 6,
+          "v1": 2,
+          "v2": 10
+        }
+      ]
     },
     {
       "id": 1327,
@@ -49944,31 +49987,12 @@
       "is_barrier": false,
       "p_cnt": 2,
       "a_cnt": 2,
-      "passives": [
-        {
-          "kind": "aura_tribe_atk_pct",
-          "pct": 25
-        },
-        {
-          "kind": "summon_recall_enemy",
-          "v1": 6,
-          "v2": 7,
-          "rider": {
-            "r": "def_bonus",
-            "v": 7
-          }
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "kind": "echo_spell_ready",
-          "cost": 2,
-          "v1": 10
-        },
-        {
-          "cost": 2,
-          "kind": "copy_enemy_hand",
-          "v1": 7
+          "kind": "recycle_hand_draw",
+          "cost": 1,
+          "v1": 2
         }
       ],
       "visual_family_id": 8,
@@ -50336,13 +50360,23 @@
       "is_barrier": false,
       "p_cnt": 1,
       "a_cnt": 0,
-      "passives": [
+      "passives": [],
+      "actives": [
         {
-          "kind": "env_summon",
-          "v1": 8
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 1,
+          "v1": 4,
+          "v2": 0
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 1,
+          "v1": 4,
+          "v2": 0
         }
       ],
-      "actives": [],
       "visual_family_id": 1,
       "visual_family": "Abyssal Dragons & Deep Leviathans",
       "visual_family_ar": "تنانين الهاوية والليفاياثان السحيق"
@@ -50369,17 +50403,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "dmg_single",
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 3,
           "v1": 8,
-          "fx": "",
-          "v2": 3,
-          "dur": 1,
-          "exec_below": 0,
-          "leech": 0,
-          "heal_hp": 0,
-          "self_def": 0,
-          "spawn_tok": null
+          "v2": 4
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 3,
+          "v1": 8,
+          "v2": 4
         }
       ],
       "visual_family_id": 6,
@@ -50566,18 +50601,10 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 19,
-          "v1": 16,
-          "v2": 6
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 19,
-          "v1": 16,
-          "v2": 6
+          "cost": 1,
+          "kind": "discount_hand_spells",
+          "v1": 1,
+          "v2": 3
         }
       ],
       "visual_family_id": 3,
@@ -50605,26 +50632,11 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_survive_draw",
-          "v1": 15
+          "kind": "lb_heal_leader",
+          "v1": 55
         }
       ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 6,
-          "v1": 2,
-          "v2": 10
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 6,
-          "v1": 2,
-          "v2": 10
-        }
-      ]
+      "actives": []
     },
     {
       "id": 1348,
@@ -51322,23 +51334,13 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 1,
-          "v1": 4,
-          "v2": 0
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 1,
-          "v1": 4,
-          "v2": 0
+          "kind": "env_summon",
+          "v1": 8
         }
       ],
+      "actives": [],
       "visual_family_id": 5,
       "visual_family": "Jotunn & Elemental Storm-Giants",
       "visual_family_ar": "عمالقة الأساطير الشمالية (اليوتن)"
@@ -51365,18 +51367,17 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 3,
+          "cost": 1,
+          "kind": "dmg_single",
           "v1": 8,
-          "v2": 4
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 3,
-          "v1": 8,
-          "v2": 4
+          "fx": "",
+          "v2": 3,
+          "dur": 1,
+          "exec_below": 0,
+          "leech": 0,
+          "heal_hp": 0,
+          "self_def": 0,
+          "spawn_tok": null
         }
       ],
       "visual_family_id": 3,
@@ -51490,28 +51491,17 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "weaken",
-          "v1": 4,
-          "dur": 1
-        }
-      ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 2,
-          "v1": 7,
-          "v2": 10
+          "kind": "dmg_reduce",
+          "v1": 6
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 2,
-          "v1": 7,
-          "v2": 10
+          "kind": "reflect",
+          "v1": 16,
+          "dot_k": "",
+          "dot_v": 0
         }
-      ]
+      ],
+      "actives": []
     },
     {
       "id": 1368,
@@ -51605,17 +51595,28 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 6
-        },
-        {
-          "kind": "reflect",
-          "v1": 16,
-          "dot_k": "",
-          "dot_v": 0
+          "kind": "barrier_retaliate_dot",
+          "fx": "weaken",
+          "v1": 4,
+          "dur": 1
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 2,
+          "v1": 7,
+          "v2": 10
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 2,
+          "v1": 7,
+          "v2": 10
+        }
+      ]
     },
     {
       "id": 1371,
@@ -51639,17 +51640,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "dmg_single",
-          "v1": 10,
-          "fx": "burn",
-          "v2": 3,
-          "dur": 2,
-          "exec_below": 0,
-          "leech": 0,
-          "heal_hp": 0,
-          "self_def": 0,
-          "spawn_tok": null
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 20,
+          "v1": 13,
+          "v2": 15
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 20,
+          "v1": 13,
+          "v2": 15
         }
       ],
       "visual_family_id": 2,
@@ -51752,13 +51754,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "cleave_enemy",
-          "v1": 12,
-          "fx": "",
-          "v2": 3,
-          "heal_hp": 0,
-          "self_def": 0
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 13,
+          "v1": 8,
+          "v2": 4
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 13,
+          "v1": 8,
+          "v2": 4
         }
       ],
       "visual_family_id": 4,
@@ -52541,11 +52548,31 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "stealth",
-          "v1": 9
+          "kind": "reflect",
+          "v1": 4,
+          "v2": 0
         }
       ],
-      "actives": [],
+      "actives": [
+        {
+          "kind": "grant_ability_ward",
+          "cost": 1,
+          "v1": 7
+        },
+        {
+          "cost": 3,
+          "kind": "aoe_ally",
+          "atk": 0,
+          "deff": 14,
+          "cleanse": false,
+          "haste": false,
+          "reflect": 10,
+          "ev": 0,
+          "leech": 0,
+          "imm": false,
+          "hp": 0
+        }
+      ],
       "visual_family_id": 2,
       "visual_family": "Orc Warlords & Goblin Raiders",
       "visual_family_ar": "الأوركس والغوبلن المقاتلون"
@@ -52621,18 +52648,17 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 20,
-          "v1": 13,
-          "v2": 15
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 20,
-          "v1": 13,
-          "v2": 15
+          "cost": 1,
+          "kind": "dmg_single",
+          "v1": 10,
+          "fx": "burn",
+          "v2": 3,
+          "dur": 2,
+          "exec_below": 0,
+          "leech": 0,
+          "heal_hp": 0,
+          "self_def": 0,
+          "spawn_tok": null
         }
       ],
       "visual_family_id": 3,
@@ -53334,13 +53360,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "cleave_enemy",
-          "v1": 15,
-          "fx": "",
-          "v2": 3,
-          "heal_hp": 0,
-          "self_def": 0
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 13,
+          "v1": 8,
+          "v2": 4
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 13,
+          "v1": 8,
+          "v2": 4
         }
       ],
       "visual_family_id": 1,
@@ -53399,18 +53430,13 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 13,
-          "v1": 8,
-          "v2": 4
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 13,
-          "v1": 8,
-          "v2": 4
+          "cost": 2,
+          "kind": "cleave_enemy",
+          "v1": 12,
+          "fx": "",
+          "v2": 3,
+          "heal_hp": 0,
+          "self_def": 0
         }
       ],
       "visual_family_id": 8,
@@ -53713,13 +53739,30 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_skill_tax_aura",
-          "v1": 1,
-          "v2": 6
+          "kind": "barrier_retaliate_dot",
+          "fx": "burn",
+          "v1": 3,
+          "v2": 3,
+          "dur": 2
         }
       ],
-      "actives": [],
-      "description": "Barrier (0 ATK). Taunt. Last Breath: Heal Commander +25 HP & Cleanse."
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 8,
+          "v1": 6,
+          "v2": 4
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 8,
+          "v1": 6,
+          "v2": 4
+        }
+      ],
+      "description": null
     },
     {
       "id": 1425,
@@ -54141,18 +54184,13 @@
       "passives": [],
       "actives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 13,
-          "v1": 8,
-          "v2": 4
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 13,
-          "v1": 8,
-          "v2": 4
+          "cost": 2,
+          "kind": "cleave_enemy",
+          "v1": 15,
+          "fx": "",
+          "v2": 3,
+          "heal_hp": 0,
+          "self_def": 0
         }
       ],
       "visual_family_id": 3,
@@ -54178,28 +54216,12 @@
       "is_barrier": false,
       "p_cnt": 1,
       "a_cnt": 2,
-      "passives": [
-        {
-          "kind": "life_leech",
-          "pct": 42,
-          "v1": 7
-        }
-      ],
+      "passives": [],
       "actives": [
         {
+          "kind": "polymorph_weak_1t",
           "cost": 2,
-          "kind": "cleave_enemy",
-          "v1": 13,
-          "fx": "",
-          "v2": 3,
-          "heal_hp": 0,
-          "self_def": 0
-        },
-        {
-          "cost": 2,
-          "kind": "grave_to_hand",
-          "cap": 7,
-          "v1": 18
+          "cap": 5
         }
       ],
       "visual_family_id": 8,
@@ -54358,12 +54380,28 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 1,
-      "passives": [],
+      "passives": [
+        {
+          "kind": "life_leech",
+          "pct": 42,
+          "v1": 7
+        }
+      ],
       "actives": [
         {
-          "kind": "polymorph_weak_1t",
           "cost": 2,
-          "cap": 5
+          "kind": "cleave_enemy",
+          "v1": 13,
+          "fx": "",
+          "v2": 3,
+          "heal_hp": 0,
+          "self_def": 0
+        },
+        {
+          "cost": 2,
+          "kind": "grave_to_hand",
+          "cap": 7,
+          "v1": 18
         }
       ],
       "visual_family_id": 1,
@@ -54391,29 +54429,13 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "burn",
-          "v1": 3,
-          "v2": 3,
-          "dur": 2
+          "kind": "barrier_skill_tax_aura",
+          "v1": 1,
+          "v2": 6
         }
       ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 8,
-          "v1": 6,
-          "v2": 4
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 8,
-          "v1": 6,
-          "v2": 4
-        }
-      ]
+      "actives": [],
+      "description": "Barrier (0 ATK). Taunt. Last Breath: Heal Commander +25 HP & Cleanse."
     },
     {
       "id": 1443,
@@ -54704,23 +54726,13 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 7,
-          "v1": 3,
-          "v2": 12
-        },
-        {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 7,
-          "v1": 3,
-          "v2": 12
+          "kind": "stealth",
+          "v1": 9
         }
       ],
+      "actives": [],
       "visual_family_id": 7,
       "visual_family": "Army Ants, Termites & Giant Centipedes",
       "visual_family_ar": "النمل الحربي والترمايت والحريشات البدائية"
@@ -54841,21 +54853,23 @@
       "is_barrier": false,
       "p_cnt": 0,
       "a_cnt": 2,
-      "passives": [],
-      "actives": [
+      "passives": [
         {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 7,
-          "v1": 3,
-          "v2": 12
+          "kind": "summon_draw",
+          "v1": 1,
+          "v2": 11
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 7,
-          "v1": 3,
-          "v2": 12
+          "kind": "rooted_immune_regen",
+          "v1": 6,
+          "v2": 0
+        }
+      ],
+      "actives": [
+        {
+          "kind": "silence_all_enemies_1t",
+          "cost": 4,
+          "v1": 4
         }
       ],
       "visual_family_id": 4,
@@ -55256,26 +55270,15 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_revive",
-          "cap": 4
-        }
-      ],
-      "actives": [
-        {
-          "kind": "arm_stance_a",
-          "cost": 0,
-          "stance_id": 4,
-          "v1": 8,
-          "v2": 12
+          "kind": "dmg_reduce",
+          "v1": 4
         },
         {
-          "kind": "arm_stance_b",
-          "cost": 0,
-          "stance_id": 4,
-          "v1": 8,
-          "v2": 12
+          "kind": "barrier_survive_draw",
+          "v1": 12
         }
-      ]
+      ],
+      "actives": []
     },
     {
       "id": 1463,
@@ -55486,23 +55489,21 @@
       "is_barrier": false,
       "p_cnt": 2,
       "a_cnt": 1,
-      "passives": [
-        {
-          "kind": "summon_draw",
-          "v1": 1,
-          "v2": 11
-        },
-        {
-          "kind": "rooted_immune_regen",
-          "v1": 6,
-          "v2": 0
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "kind": "silence_all_enemies_1t",
-          "cost": 4,
-          "v1": 4
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 7,
+          "v1": 3,
+          "v2": 12
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 7,
+          "v1": 3,
+          "v2": 12
         }
       ],
       "visual_family_id": 1,
@@ -55569,31 +55570,21 @@
       "is_barrier": false,
       "p_cnt": 1,
       "a_cnt": 2,
-      "passives": [
-        {
-          "kind": "reflect",
-          "v1": 4,
-          "v2": 0
-        }
-      ],
+      "passives": [],
       "actives": [
         {
-          "kind": "grant_ability_ward",
-          "cost": 1,
-          "v1": 7
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 7,
+          "v1": 3,
+          "v2": 12
         },
         {
-          "cost": 3,
-          "kind": "aoe_ally",
-          "atk": 0,
-          "deff": 14,
-          "cleanse": false,
-          "haste": false,
-          "reflect": 10,
-          "ev": 0,
-          "leech": 0,
-          "imm": false,
-          "hp": 0
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 7,
+          "v1": 3,
+          "v2": 12
         }
       ],
       "visual_family_id": 8,
@@ -55621,15 +55612,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 4
-        },
-        {
-          "kind": "barrier_survive_draw",
-          "v1": 12
+          "kind": "lb_revive",
+          "cap": 4
         }
       ],
-      "actives": []
+      "actives": [
+        {
+          "kind": "arm_stance_a",
+          "cost": 0,
+          "stance_id": 4,
+          "v1": 8,
+          "v2": 12
+        },
+        {
+          "kind": "arm_stance_b",
+          "cost": 0,
+          "stance_id": 4,
+          "v1": 8,
+          "v2": 12
+        }
+      ]
     },
     {
       "id": 1471,

@@ -200,9 +200,9 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
             "• توزيع الدروع على التايرات: T1=3, T2=3, T3=3, T4=2, T5=2, T6=1, T7=1 لكل عنصر (12 درع عادي: 10 بـ 1 باسف + 2 بـ 2 باسف، بدون دروع فاضية).",
             "• توزيع السحر على التايرات: T1=8, T2=7, T3=5, T4=4, T5=3, T6=2, T7=1 لكل أسلوب (إجمالي 80 / 70 / 50 / 40 / 30 / 20 / 10).",
             "• توزيع العهود على التايرات: T1=3, T2=2, T3=1, T4=1, T5=1, T6=1, T7=1 لكل أسلوب (إجمالي 30 / 20 / 10 / 10 / 10 / 10 / 10).",
-            f"• خيارات الموقف المخفي (A/B): إجمالي {len(ab_mons) + len(ab_bars)} بطاقة محصورة حصرياً في تاير 4 / 5 / 6:",
-            f"   - {len(ab_mons)} وحش عادي (7 لكل عنصر / 7 لكل عشيرة) بـ A/B فقط بدون أي باسف أو سكيل إضافي.",
-            f"   - {len(ab_bars)} درع (3 لكل عنصر: تاير 4 / 5 / 6) بـ 1 باسف + A/B فقط.",
+            f"• خيارات الموقف المخفي (A/B): إجمالي {len(ab_mons) + len(ab_bars)} بطاقة:",
+            f"   - {len(ab_mons)} وحش عادي (7 لكل عنصر / 7 لكل عشيرة — 1 في كل تاير من 1 إلى 7) بـ A/B فقط بدون أي باسف أو سكيل إضافي.",
+            f"   - {len(ab_bars)} درع (3 لكل عنصر — حصرياً في تاير 3 / 5 / 7) بـ 1 باسف + A/B فقط.",
             "• لا توجد وحوش عادية أو دروع بدون قدرات (0 باسف + 0 سكيل = 0).",
             f"• الوحوش المتطورة دورها مستقل (Evolving) وتتوزع في تاير 1..4 بنسبة (3 / 2 / 2 / 1) لكل عنصر وعشيرة (ممنوع تاير 5/6/7)، ومنها {len(siphon_evos)} وحوش بقدرة امتصاص الدماء (Blood Siphon) التي تعالج دفاع الوحش نفسه.",
         ])),
@@ -384,7 +384,7 @@ def _create_balance_canvas(parent: tk.Widget, base_right: int, include_elem_stat
         boxes["ab_tiers"][t] = draw_box(x, y, f"A/B تاير {t}", with_sub=True)
         x -= (w_box + gap)
     boxes["ab_bar_1p"] = draw_box(x, y, "\u200f1 باسف + A/B درع", with_sub=True); x -= (w_box + gap)
-    boxes["ab_t456"] = draw_box(x, y, "A/B تاير 4/5/6", with_sub=True)
+    boxes["ab_t456"] = draw_box(x, y, "دروع A/B تاير 3/5/7", with_sub=True)
     y += h_box + 12
 
     # Row 5: Non-A/B Barriers Passive Counts (3 boxes)
@@ -662,7 +662,15 @@ class CardBalanceStudioApp:
             self.tribe_skill_boxes[sk_key] = draw_t_box(tx, y_t5, sk_ar)
             tx -= (w_box + gap)
 
-        t_content_h = y_t5 + h_box + 20
+        # Row 6: A/B Breakdown by Tier (T1..T7 — 1 per Tier)
+        y_t6 = y_t5 + h_box + 10
+        tx = self._base_right
+        self.tribe_ab_tier_boxes: dict[int, dict] = {}
+        for abt in range(1, 8):
+            self.tribe_ab_tier_boxes[abt] = draw_t_box(tx, y_t6, f"A/B تاير {abt}")
+            tx -= (w_box + gap)
+
+        t_content_h = y_t6 + h_box + 20
         t_cv.configure(scrollregion=(0, 0, self._base_right + 12, t_content_h))
 
         def on_tribe_resize(evt) -> None:
@@ -1122,6 +1130,8 @@ class CardBalanceStudioApp:
         _apply_box_state(self.tribe_canvas, self.tribe_ab_box, *snap["ab"])
         for et in range(1, 5):
             _apply_box_state(self.tribe_canvas, self.tribe_evo_tier_boxes[et], *snap["evo_tiers"][et])
+        for abt in range(1, 8):
+            _apply_box_state(self.tribe_canvas, self.tribe_ab_tier_boxes[abt], *snap["ab_tiers"][abt])
         for idx_s, (title_ar, args) in enumerate(snap["subs"]):
             if idx_s < len(self.tribe_sub_boxes):
                 self.tribe_canvas.itemconfig(self.tribe_sub_boxes[idx_s]["title"], text=title_ar)
@@ -1262,6 +1272,7 @@ class CardBalanceStudioApp:
         tribe_evo_tier_counts: dict[str, Counter] = {t[0]: Counter() for t in TRIBES_ORDER}
         tribe_ab_counts = Counter()
         tribe_ab_clean_counts = Counter()
+        tribe_ab_tier_counts: dict[str, Counter] = {t[0]: Counter() for t in TRIBES_ORDER}
         tribe_sub_counts: dict[str, Counter] = {t[0]: Counter() for t in TRIBES_ORDER}
         tribe_sub_evo_counts: dict[str, Counter] = {t[0]: Counter() for t in TRIBES_ORDER}
         tribe_tier_counts: dict[str, Counter] = {t[0]: Counter() for t in TRIBES_ORDER}
@@ -1337,6 +1348,7 @@ class CardBalanceStudioApp:
                         tribe_tier_mana_bad[tr_name][t_num] += 1
                     if has_ab:
                         tribe_ab_counts[tr_name] += 1
+                        tribe_ab_tier_counts[tr_name][t_num] += 1
                         tr_acts = c.get("actives", [])
                         if len(c.get("passives", [])) == 0 and len(tr_acts) > 0 and all("stance" in str(a.get("kind", "")).lower() for a in tr_acts):
                             tribe_ab_clean_counts[tr_name] += 1
@@ -1458,10 +1470,10 @@ class CardBalanceStudioApp:
             ab_bar_1p_ok = (ab_bar_dirty == 0) and (ab_bar_1p_v == std_ab_bar) and (std_ab_bar > 0)
             ab_bar_1p_sub = "\u200f0 مخالف" if ab_bar_dirty == 0 else f"\u200f{ab_bar_dirty} مخالف!"
 
-            ab_in_456 = sum(ab_mon_tier_counts[elem][t] + ab_bar_tier_counts[elem][t] for t in (4, 5, 6))
-            ab_out_456 = ab_t - ab_in_456
-            ab_t456_ok = (ab_out_456 == 0) and (ab_in_456 == ab_t) and (ab_t > 0)
-            ab_t456_sub = "\u200f0 مخالف" if ab_out_456 == 0 else f"\u200f{ab_out_456} مخالف!"
+            ab_bar_in_357 = sum(ab_bar_tier_counts[elem][t] for t in (3, 5, 7))
+            ab_bar_out_357 = ab_b - ab_bar_in_357
+            ab_t456_ok = (ab_bar_out_357 == 0) and (ab_bar_in_357 == 3) and all(ab_bar_tier_counts[elem][t] == 1 for t in (3, 5, 7))
+            ab_t456_sub = "\u200f0 مخالف" if ab_bar_out_357 == 0 else f"\u200f{ab_bar_out_357} مخالف!"
 
             bar_p_snap: dict[int, tuple] = {}
             bar_p_ok = True
@@ -1494,7 +1506,7 @@ class CardBalanceStudioApp:
                 "ab_only": (ab_only_ok, str(ab_only_v), str(ab_mon_v), ab_only_sub),
                 "ab_tiers": ab_tiers_snap,
                 "ab_bar_1p": (ab_bar_1p_ok, str(ab_bar_1p_v), str(std_ab_bar), ab_bar_1p_sub),
-                "ab_t456": (ab_t456_ok, str(ab_in_456), str(ab_t), ab_t456_sub),
+                "ab_t456": (ab_t456_ok, str(ab_bar_in_357), "3", ab_t456_sub),
                 "bar_passives": bar_p_snap,
                 "evo_tiers": evo_tiers_snap,
             }
@@ -1641,6 +1653,15 @@ class CardBalanceStudioApp:
             tr_ab_ok = (tr_ab_v == std_tribe_ab) and (tr_ab_dirty == 0)
             tr_ab_sub = "\u200f0 مخالف" if tr_ab_dirty == 0 else f"\u200f{tr_ab_dirty} مخالف!"
 
+            tr_ab_tiers_snap: dict[int, tuple] = {}
+            tr_ab_tiers_ok = True
+            for abt in range(1, 8):
+                abtv = tribe_ab_tier_counts[t_key][abt]
+                abt_ok = (abtv == 1)
+                if not abt_ok:
+                    tr_ab_tiers_ok = False
+                tr_ab_tiers_snap[abt] = (abt_ok, str(abtv), "1")
+
             tr_evo_tiers_snap: dict[int, tuple] = {}
             tr_evo_tiers_ok = True
             for et in range(1, 5):
@@ -1658,13 +1679,14 @@ class CardBalanceStudioApp:
                 "evo": (tev_ok, str(tev), str(std_tribe_evo), f"\u200f{std_tribe_evo - tev} ناقص" if tev < std_tribe_evo else f"تاير {tev_t_str}"),
                 "ab": (tr_ab_ok, str(tr_ab_v), str(std_tribe_ab), tr_ab_sub),
                 "evo_tiers": tr_evo_tiers_snap,
+                "ab_tiers": tr_ab_tiers_snap,
                 "subs": subs_snap,
                 "sub_stats": sub_stats_map,
                 "tiers": tr_tiers_snap,
                 "roles": tr_roles_snap,
                 "skills": tr_skills_snap,
             }
-            self.tribe_ok_map[t_key] = tm_ok and tev_ok and tr_ab_ok and tr_evo_tiers_ok and subs_ok and tr_tiers_ok and tr_roles_ok and tr_skills_ok
+            self.tribe_ok_map[t_key] = tm_ok and tev_ok and tr_ab_ok and tr_ab_tiers_ok and tr_evo_tiers_ok and subs_ok and tr_tiers_ok and tr_roles_ok and tr_skills_ok
 
         self._render_active_tribe()
 
