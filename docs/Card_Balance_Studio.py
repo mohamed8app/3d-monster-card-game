@@ -192,16 +192,19 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
             f"   - بطاقات سحر (Spells): {len(spells)} بطاقة (30 لكل أسلوب من الـ 10 أساليب، بتدرج تنازلي 80 / 70 / 50 / 40 / 30 / 20 / 10).",
             f"   - عهود (Covenants): {len(covs)} بطاقة (10 لكل أسلوب، تفرض قيداً ذاتياً مقابل ميزة دائمة).",
             f"   - قادة (Leaders): {len(leaders)} بطاقة (6 لكل عشيرة / 6 لكل أسلوب).",
-            f"   - بيئات (Environments): {len(envs)} بطاقات (1 لكل عنصر بتكلفة 0 مانا).",
+            f"   - بيئات (Environments): {len(envs)} بطاقات (1 لكل عنصر بتكلفة 1 مانا).",
         ])),
         ("3. قوانين التايرات والقدرات وخيارات A/B", "\n".join([
+            "• قانون التوحيد الصارم (التاير = سعر المانا — ممنوع التعديل نهائياً): في جميع بطاقات اللعب (الوحوش العادية، الدروع، الوحوش المتطورة، السحر، العهود) التاير هو نفسه سعر المانا بالضبط (Tier == Mana). يُمنع منعاً باتاً رفع أو خفض سعر المانا أو التاير لأي بطاقة أثناء التوازن حتى لا ينكسر توازن حصص التايرات؛ أي موازنة تتم حصرياً بتعديل الهجوم (ATK) أو الدفاع (DEF) أو الباسف أو قوة المهارة أو تأثير السحر/العهد فقط.",
             "• قاعدة التاير والمانا للوحوش (ثابتة وغير قابلة للتغيير): T1=13, T2=18, T3=18, T4=13, T5=9, T6=5, T7=4 لكل عنصر وكل عشيرة.",
             "• توزيع الدروع على التايرات: T1=3, T2=3, T3=3, T4=2, T5=2, T6=1, T7=1 لكل عنصر (12 درع عادي: 10 بـ 1 باسف + 2 بـ 2 باسف، بدون دروع فاضية).",
+            "• توزيع السحر على التايرات: T1=8, T2=7, T3=5, T4=4, T5=3, T6=2, T7=1 لكل أسلوب (إجمالي 80 / 70 / 50 / 40 / 30 / 20 / 10).",
+            "• توزيع العهود على التايرات: T1=3, T2=2, T3=1, T4=1, T5=1, T6=1, T7=1 لكل أسلوب (إجمالي 30 / 20 / 10 / 10 / 10 / 10 / 10).",
             f"• خيارات الموقف المخفي (A/B): إجمالي {len(ab_mons) + len(ab_bars)} بطاقة محصورة حصرياً في تاير 4 / 5 / 6:",
             f"   - {len(ab_mons)} وحش عادي (7 لكل عنصر / 7 لكل عشيرة) بـ A/B فقط بدون أي باسف أو سكيل إضافي.",
             f"   - {len(ab_bars)} درع (3 لكل عنصر: تاير 4 / 5 / 6) بـ 1 باسف + A/B فقط.",
             "• لا توجد وحوش عادية أو دروع بدون قدرات (0 باسف + 0 سكيل = 0).",
-            f"• الوحوش المتطورة دورها مستقل (Evolving) وتتوزع في تاير 1..5 بنسبة (1 / 2 / 2 / 2 / 1) لكل عنصر وعشيرة، ومنها {len(siphon_evos)} وحوش بقدرة امتصاص الدماء (Blood Siphon) التي تعالج دفاع الوحش نفسه.",
+            f"• الوحوش المتطورة دورها مستقل (Evolving) وتتوزع في تاير 1..4 بنسبة (3 / 2 / 2 / 1) لكل عنصر وعشيرة (ممنوع تاير 5/6/7)، ومنها {len(siphon_evos)} وحوش بقدرة امتصاص الدماء (Blood Siphon) التي تعالج دفاع الوحش نفسه.",
         ])),
     ]
     return sections
@@ -343,6 +346,7 @@ def _create_balance_canvas(parent: tk.Widget, base_right: int, include_elem_stat
         "skills": {},
         "ab_tiers": {},
         "bar_passives": {},
+        "evo_tiers": {},
     }
 
     y = 10
@@ -387,6 +391,13 @@ def _create_balance_canvas(parent: tk.Widget, base_right: int, include_elem_stat
     x = right_edge
     for bp_k, bp_ar in ((0, "\u200f0 باسف دروع"), (1, "\u200f1 باسف دروع"), (2, "\u200f2 باسف دروع")):
         boxes["bar_passives"][bp_k] = draw_box(x, y, bp_ar)
+        x -= (w_box + gap)
+    y += h_box + 12
+
+    # Row 6: Evolving Monsters Breakdown by Tier (T1..T4)
+    x = right_edge
+    for et in range(1, 5):
+        boxes["evo_tiers"][et] = draw_box(x, y, f"متطور تاير {et}")
         x -= (w_box + gap)
 
     content_h = y + h_box + 20
@@ -437,6 +448,9 @@ def _render_snapshot(cv: tk.Canvas, boxes: dict, snap: dict) -> None:
     _apply_box_state(cv, boxes["ab_t456"], *snap["ab_t456"])
     for bp_k, args in snap["bar_passives"].items():
         _apply_box_state(cv, boxes["bar_passives"][bp_k], *args)
+    if "evo_tiers" in boxes and "evo_tiers" in snap:
+        for et in range(1, 5):
+            _apply_box_state(cv, boxes["evo_tiers"][et], *snap["evo_tiers"][et])
 
 
 class CardBalanceStudioApp:
@@ -605,13 +619,13 @@ class CardBalanceStudioApp:
             btxt = t_cv.create_text(cx, (by1 + by2) // 2, text="OK", fill=OK_FG, font=("Segoe UI", 7, "bold"), anchor="center", tags=("box_item",))
             return {"rect": rect, "std": std_id, "title": title_id, "count": count_id, "sub": sub_id, "badge_rect": brect, "badge_txt": btxt}
 
-        # Row 1: Monsters + Evolving Monsters + Tribe A/B + Evolving Tiers (T1..T5) (8 boxes)
+        # Row 1: Monsters + Evolving Monsters + Tribe A/B + Evolving Tiers (T1..T4) (7 boxes)
         tx = self._base_right
         self.tribe_mon_box = draw_t_box(tx, 10, "عدد الوحوش"); tx -= (w_box + gap)
         self.tribe_evo_box = draw_t_box(tx, 10, "الوحوش المتطورة", with_sub=True); tx -= (w_box + gap)
         self.tribe_ab_box = draw_t_box(tx, 10, "خيار A/B", with_sub=True); tx -= (w_box + gap)
         self.tribe_evo_tier_boxes: dict[int, dict] = {}
-        for et in range(1, 6):
+        for et in range(1, 5):
             self.tribe_evo_tier_boxes[et] = draw_t_box(tx, 10, f"متطور تاير {et}")
             tx -= (w_box + gap)
 
@@ -741,27 +755,32 @@ class CardBalanceStudioApp:
         sp_rows_spec = [
             [("ps_total", "عدد بطاقات الأسلوب", False)] + [(f"ps_t_{t}", f"تاير {t}", False) for t in range(1, 8)],
             [(f"g_t_{t}", f"إجمالي تاير {t}", False) for t in range(1, 8)],
+            [(f"pst_{pk}", f"تايرات {p_ar}", True) for pk, p_ar in PLAYSTYLES_ORDER],
         ]
         yy = 10
-        for r_items in sp_rows_spec:
+        for r_idx, r_items in enumerate(sp_rows_spec):
+            cur_h = 114 if r_idx == 2 else h_box
             xx = self._base_right
             for b_key, b_title, with_sub in r_items:
-                x1, y2 = xx - w_box, yy + h_box
+                x1, y2 = xx - w_box, yy + cur_h
                 cx = (x1 + xx) // 2
                 rect = sp_cv.create_rectangle(x1, yy, xx, y2, fill=OK_BG, outline=OK_FG, width=1, tags=("box_item",))
                 std_id = sp_cv.create_text(x1 + 6, yy + 4, text="0", fill=GOLD, font=("Segoe UI", 8, "bold"), anchor="nw", tags=("box_item",))
-                title_id = sp_cv.create_text(cx, yy + 23, text=b_title, fill="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
-                count_id = sp_cv.create_text(cx, yy + 48, text="0", fill=OK_FG, font=("Segoe UI", 12, "bold"), anchor="center", tags=("box_item",))
+                title_id = sp_cv.create_text(cx, yy + 22, text=b_title, fill="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
+                count_id = sp_cv.create_text(cx, yy + (42 if with_sub else 48), text="0", fill=OK_FG, font=("Segoe UI", 12, "bold"), anchor="center", tags=("box_item",))
+                sub_y = yy + (70 if r_idx == 2 else 63)
+                sub_font = ("Segoe UI", 7, "bold") if r_idx == 2 else ("Segoe UI", 8, "bold")
+                sub_id = sp_cv.create_text(cx, sub_y, text="", fill="#CBD5E1", font=sub_font, anchor="center", justify=tk.CENTER, tags=("box_item",)) if with_sub else None
                 by2 = y2 - 6
                 by1 = by2 - 16
                 brect = sp_cv.create_rectangle(cx - 18, by1, cx + 18, by2, fill=BADGE_OK_BG, outline="", tags=("box_item",))
                 btxt = sp_cv.create_text(cx, (by1 + by2) // 2, text="OK", fill=OK_FG, font=("Segoe UI", 7, "bold"), anchor="center", tags=("box_item",))
                 self.spells_boxes[b_key] = {
                     "rect": rect, "std": std_id, "title": title_id, "count": count_id,
-                    "sub": None, "badge_rect": brect, "badge_txt": btxt,
+                    "sub": sub_id, "badge_rect": brect, "badge_txt": btxt,
                 }
                 xx -= (w_box + gap)
-            yy += h_box + 14
+            yy += cur_h + 14
 
         sp_ch = yy + 10
         sp_cv.configure(scrollregion=(0, 0, self._base_right + 12, sp_ch))
@@ -804,21 +823,24 @@ class CardBalanceStudioApp:
         c_st = {"offset_x": 0}
         self.covenants_boxes: dict[str, dict] = {}
         cov_rows_spec = [
-            [(f"g_t_{t}", f"إجمالي تاير {t}", True) for t in range(1, 8)]
-            + [("g_tm_bad", "إجمالي تاير!=مانا", True)],
+            [(f"g_t_{t}", f"إجمالي تاير {t}", True) for t in range(1, 8)],
             [(f"ps_{pk}", p_ar, False) for pk, p_ar in PLAYSTYLES_ORDER],
+            [(f"pst_{pk}", f"تايرات {p_ar}", True) for pk, p_ar in PLAYSTYLES_ORDER],
         ]
         yy = 10
-        for r_items in cov_rows_spec:
+        for r_idx, r_items in enumerate(cov_rows_spec):
+            cur_h = 114 if r_idx == 2 else h_box
             xx = self._base_right
             for b_key, b_title, with_sub in r_items:
-                x1, y2 = xx - w_box, yy + h_box
+                x1, y2 = xx - w_box, yy + cur_h
                 cx = (x1 + xx) // 2
                 rect = c_cv.create_rectangle(x1, yy, xx, y2, fill=OK_BG, outline=OK_FG, width=1, tags=("box_item",))
                 std_id = c_cv.create_text(x1 + 6, yy + 4, text="0", fill=GOLD, font=("Segoe UI", 8, "bold"), anchor="nw", tags=("box_item",))
-                title_id = c_cv.create_text(cx, yy + 23, text=b_title, fill="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
-                count_id = c_cv.create_text(cx, yy + (44 if with_sub else 48), text="0", fill=OK_FG, font=("Segoe UI", 12, "bold"), anchor="center", tags=("box_item",))
-                sub_id = c_cv.create_text(cx, yy + 63, text="", fill="#CBD5E1", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",)) if with_sub else None
+                title_id = c_cv.create_text(cx, yy + 22, text=b_title, fill="#E2E8F0", font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
+                count_id = c_cv.create_text(cx, yy + (42 if with_sub else 48), text="0", fill=OK_FG, font=("Segoe UI", 12, "bold"), anchor="center", tags=("box_item",))
+                sub_y = yy + (70 if r_idx == 2 else 63)
+                sub_font = ("Segoe UI", 7, "bold") if r_idx == 2 else ("Segoe UI", 8, "bold")
+                sub_id = c_cv.create_text(cx, sub_y, text="", fill="#CBD5E1", font=sub_font, anchor="center", justify=tk.CENTER, tags=("box_item",)) if with_sub else None
                 by2 = y2 - 6
                 by1 = by2 - 16
                 brect = c_cv.create_rectangle(cx - 18, by1, cx + 18, by2, fill=BADGE_OK_BG, outline="", tags=("box_item",))
@@ -828,7 +850,7 @@ class CardBalanceStudioApp:
                     "sub": sub_id, "badge_rect": brect, "badge_txt": btxt,
                 }
                 xx -= (w_box + gap)
-            yy += h_box + 14
+            yy += cur_h + 14
 
         cv_ch = yy + 10
         c_cv.configure(scrollregion=(0, 0, self._base_right + 12, cv_ch))
@@ -1098,7 +1120,7 @@ class CardBalanceStudioApp:
         _apply_box_state(self.tribe_canvas, self.tribe_mon_box, *snap["mon"])
         _apply_box_state(self.tribe_canvas, self.tribe_evo_box, *snap["evo"])
         _apply_box_state(self.tribe_canvas, self.tribe_ab_box, *snap["ab"])
-        for et in range(1, 6):
+        for et in range(1, 5):
             _apply_box_state(self.tribe_canvas, self.tribe_evo_tier_boxes[et], *snap["evo_tiers"][et])
         for idx_s, (title_ar, args) in enumerate(snap["subs"]):
             if idx_s < len(self.tribe_sub_boxes):
@@ -1248,6 +1270,12 @@ class CardBalanceStudioApp:
         sub_tier_counts: dict[tuple[str, str], Counter] = {}
         sub_role_counts: dict[tuple[str, str], Counter] = {}
         sub_skill_counts: dict[tuple[str, str], Counter] = {}
+        elem_tier_mana_bad: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        elem_evo_mana_bad: Counter = Counter()
+        elem_evo_tier_counts: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        elem_evo_tier_mana_bad: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        tribe_tier_mana_bad: dict[str, Counter] = {t[0]: Counter() for t in TRIBES_ORDER}
+        tribe_evo_mana_bad: dict[str, Counter] = {t[0]: Counter() for t in TRIBES_ORDER}
 
         for c in cards:
             if c.get("type") != "monster":
@@ -1256,20 +1284,31 @@ class CardBalanceStudioApp:
             if en not in mon_tier_counts:
                 continue
             t_num = int(c.get("tier", 0) or 0)
+            m_num = int(c.get("mana", 0) or 0)
+            tm_mismatch = (t_num != m_num)
             if c.get("is_evolving") or int(c.get("id", 0)) > 1470:
                 evo_counts[en] += 1
+                if tm_mismatch:
+                    elem_evo_mana_bad[en] += 1
                 if t_num > 0:
                     evo_tiers[en].add(t_num)
+                    elem_evo_tier_counts[en][t_num] += 1
+                    if tm_mismatch:
+                        elem_evo_tier_mana_bad[en][t_num] += 1
                 tr_ev = c.get("tribe_name", "")
                 if tr_ev in tribe_evo_tiers:
                     tribe_evo_counts[tr_ev] += 1
                     if t_num > 0:
                         tribe_evo_tiers[tr_ev].add(t_num)
                         tribe_evo_tier_counts[tr_ev][t_num] += 1
+                        if tm_mismatch:
+                            tribe_evo_mana_bad[tr_ev][t_num] += 1
                     sf_ev = str(c.get("visual_family") or c.get("sub_faction") or "").strip()
                     if sf_ev:
                         tribe_sub_evo_counts[tr_ev][sf_ev] += 1
                 continue
+            if tm_mismatch:
+                elem_tier_mana_bad[en][t_num] += 1
             has_ab = any("stance" in str(a.get("kind", "")).lower() for a in c.get("actives", []))
             if has_ab:
                 ab_tot_counts[en] += 1
@@ -1294,6 +1333,8 @@ class CardBalanceStudioApp:
                 if tr_name in self.tribe_ok_map:
                     tribe_mon_counts[tr_name] += 1
                     tribe_tier_counts[tr_name][t_num] += 1
+                    if tm_mismatch:
+                        tribe_tier_mana_bad[tr_name][t_num] += 1
                     if has_ab:
                         tribe_ab_counts[tr_name] += 1
                         tr_acts = c.get("actives", [])
@@ -1345,6 +1386,7 @@ class CardBalanceStudioApp:
         std_ab_tier_b = {t: consensus([ab_bar_tier_counts[e][t] for e in ELEMENTS_ORDER]) for t in range(1, 8)}
         std_ab_only = consensus([ab_only_counts[e] for e in ELEMENTS_ORDER])
         std_evo = consensus([evo_counts[e] for e in ELEMENTS_ORDER])
+        std_evo_tier = {1: 3, 2: 2, 3: 2, 4: 1}
         std_skill = {sk_key: consensus([skill_counts[e][sk_key] for e in ELEMENTS_ORDER]) for sk_key, _ in SKILL_COMBOS_ORDER}
         std_bar_p = {bp_k: consensus([bar_passive_counts[e][bp_k] for e in ELEMENTS_ORDER]) for bp_k in (0, 1, 2)}
 
@@ -1362,7 +1404,7 @@ class CardBalanceStudioApp:
                 m_t = mon_tier_counts[elem][t]
                 b_t = bar_tier_counts[elem][t]
                 std_tot = std_tier_m[t] + std_tier_b[t]
-                t_ok = (m_t == std_tier_m[t]) and (b_t == std_tier_b[t]) and (std_tot > 0)
+                t_ok = (m_t == std_tier_m[t]) and (b_t == std_tier_b[t]) and (std_tot > 0) and (elem_tier_mana_bad[elem][t] == 0)
                 if not t_ok:
                     tiers_ok = False
                 tiers_snap[t] = (t_ok, str(m_t + b_t), str(std_tot), f"\u200f{b_t} درع منهم")
@@ -1381,7 +1423,7 @@ class CardBalanceStudioApp:
             ab_ok = (ab_t == std_ab_tot) and (ab_b == std_ab_bar) and (std_ab_tot > 0)
 
             ev = evo_counts[elem]
-            evo_ok = (ev == std_evo) and (std_evo > 0)
+            evo_ok = (ev == std_evo) and (std_evo > 0) and (elem_evo_mana_bad[elem] == 0) and all(t <= 4 for t in evo_tiers[elem])
             tiers_str = "/".join(str(t) for t in sorted(evo_tiers[elem])) if evo_tiers[elem] else "-"
 
             skills_snap: dict[tuple[int, int], tuple] = {}
@@ -1431,6 +1473,16 @@ class CardBalanceStudioApp:
                     bar_p_ok = False
                 bar_p_snap[bp_k] = (bpok, str(bpv), str(bp_std))
 
+            evo_tiers_snap: dict[int, tuple] = {}
+            evo_tiers_ok = True
+            for et in range(1, 5):
+                etv = elem_evo_tier_counts[elem][et]
+                et_std = std_evo_tier[et]
+                et_ok = (etv == et_std) and (et_std > 0) and (elem_evo_tier_mana_bad[elem][et] == 0)
+                if not et_ok:
+                    evo_tiers_ok = False
+                evo_tiers_snap[et] = (et_ok, str(etv), str(et_std))
+
             self.elem_snapshots[elem] = {
                 "mon": (m_ok, str(mn), str(std_mon)),
                 "bar": (b_ok, str(bn), str(std_bar)),
@@ -1444,8 +1496,9 @@ class CardBalanceStudioApp:
                 "ab_bar_1p": (ab_bar_1p_ok, str(ab_bar_1p_v), str(std_ab_bar), ab_bar_1p_sub),
                 "ab_t456": (ab_t456_ok, str(ab_in_456), str(ab_t), ab_t456_sub),
                 "bar_passives": bar_p_snap,
+                "evo_tiers": evo_tiers_snap,
             }
-            self.elem_ok_map[elem] = m_ok and b_ok and tiers_ok and roles_ok and ab_ok and ab_only_ok and ab_tiers_ok and ab_bar_1p_ok and ab_t456_ok and bar_p_ok and evo_ok and skills_ok
+            self.elem_ok_map[elem] = m_ok and b_ok and tiers_ok and roles_ok and ab_ok and ab_only_ok and ab_tiers_ok and ab_bar_1p_ok and ab_t456_ok and bar_p_ok and evo_ok and evo_tiers_ok and skills_ok
 
         # Build Global Summary Snapshot (all 10 Elements aggregated)
         n_el = len(ELEMENTS_ORDER)
@@ -1523,7 +1576,7 @@ class CardBalanceStudioApp:
         std_tribe_mon = consensus([tribe_mon_counts[t[0]] for t in TRIBES_ORDER])
         std_tribe_evo = 8  # Expected 1 Evolving Monster per visual sub-faction
         std_tribe_ab = 7   # 70 regular A/B monsters / 10 Tribes = 7 per Tribe
-        std_tribe_evo_tier = {1: 1, 2: 2, 3: 2, 4: 2, 5: 1}  # Matching Elements' 8 Evolving Monsters curve
+        std_tribe_evo_tier = {1: 3, 2: 2, 3: 2, 4: 1}  # Locked descending Evolving curve (T1..T4 only)
         std_tribe_sub = (std_tribe_mon // 8) if std_tribe_mon > 0 else 10
         std_tribe_tier = {t: consensus([tribe_tier_counts[tr[0]][t] for tr in TRIBES_ORDER]) for t in range(1, 8)}
         std_tribe_role = {rk: consensus([tribe_role_counts[tr[0]][rk] for tr in TRIBES_ORDER]) for rk in role_keys}
@@ -1559,7 +1612,7 @@ class CardBalanceStudioApp:
             tr_tiers_ok = True
             for t in range(1, 8):
                 tv = tribe_tier_counts[t_key][t]
-                t_ok = (tv == std_tribe_tier[t]) and (std_tribe_tier[t] > 0)
+                t_ok = (tv == std_tribe_tier[t]) and (std_tribe_tier[t] > 0) and (tribe_tier_mana_bad[t_key][t] == 0)
                 if not t_ok:
                     tr_tiers_ok = False
                 tr_tiers_snap[t] = (t_ok, str(tv), str(std_tribe_tier[t]))
@@ -1590,13 +1643,15 @@ class CardBalanceStudioApp:
 
             tr_evo_tiers_snap: dict[int, tuple] = {}
             tr_evo_tiers_ok = True
-            for et in range(1, 6):
+            for et in range(1, 5):
                 etv = tribe_evo_tier_counts[t_key][et]
                 et_std = std_tribe_evo_tier[et]
-                et_ok = (etv == et_std)
+                et_ok = (etv == et_std) and (et_std > 0) and (tribe_evo_mana_bad[t_key][et] == 0)
                 if not et_ok:
                     tr_evo_tiers_ok = False
                 tr_evo_tiers_snap[et] = (et_ok, str(etv), str(et_std))
+            if any(t > 4 for t in tribe_evo_tiers[t_key]):
+                tr_evo_tiers_ok = False
 
             self.tribe_snapshots[t_key] = {
                 "mon": (tm_ok, str(tm), str(std_tribe_mon)),
@@ -1615,14 +1670,23 @@ class CardBalanceStudioApp:
 
         # --- Spells (300) ---
         spells = [c for c in cards if c.get("type") == "spell"]
-        sp_tier = Counter(int(c.get("tier", 0) or 0) for c in spells)
+        sp_tier = Counter()
+        sp_tier_bad = Counter()
         sp_ps_tier: dict[str, Counter] = {pk: Counter() for pk, _ in PLAYSTYLES_ORDER}
+        sp_ps_tier_bad: dict[str, Counter] = {pk: Counter() for pk, _ in PLAYSTYLES_ORDER}
         sp_ps_tot = Counter()
         for sp in spells:
             pk = sp.get("playstyle_name", "")
+            t_v = int(sp.get("tier", 0) or 0)
+            m_v = int(sp.get("mana", 0) or 0)
+            sp_tier[t_v] += 1
+            if t_v != m_v:
+                sp_tier_bad[t_v] += 1
             if pk in sp_ps_tier:
                 sp_ps_tot[pk] += 1
-                sp_ps_tier[pk][int(sp.get("tier", 0) or 0)] += 1
+                sp_ps_tier[pk][t_v] += 1
+                if t_v != m_v:
+                    sp_ps_tier_bad[pk][t_v] += 1
 
         std_sp_tier_g = {1: 80, 2: 70, 3: 50, 4: 40, 5: 30, 6: 20, 7: 10}
         std_sp_tier_ps = {1: 8, 2: 7, 3: 5, 4: 4, 5: 3, 6: 2, 7: 1}
@@ -1630,7 +1694,7 @@ class CardBalanceStudioApp:
         sp_g_ok = (len(spells) == 300)
         for t in range(1, 8):
             tv = sp_tier[t]
-            tok = (tv == std_sp_tier_g[t])
+            tok = (tv == std_sp_tier_g[t]) and (sp_tier_bad[t] == 0)
             if not tok:
                 sp_g_ok = False
             _apply_box_state(self.spells_canvas, self.spells_boxes[f"g_t_{t}"], tok, str(tv), str(std_sp_tier_g[t]))
@@ -1643,7 +1707,7 @@ class CardBalanceStudioApp:
             t_all_ok = True
             for t in range(1, 8):
                 ptv = sp_ps_tier[pk][t]
-                ptok = (ptv == std_sp_tier_ps[t])
+                ptok = (ptv == std_sp_tier_ps[t]) and (sp_ps_tier_bad[pk][t] == 0)
                 if not ptok:
                     t_all_ok = False
                 t_snap[t] = (ptok, str(ptv), str(std_sp_tier_ps[t]))
@@ -1653,69 +1717,71 @@ class CardBalanceStudioApp:
             }
             self.spell_ps_ok_map[pk] = ptot_ok and t_all_ok
 
+            tc = sp_ps_tier[pk]
+            tsum = sum(t * tc[t] for t in range(1, 8))
+            ideal_sp_sum = sum(t * c for t, c in std_sp_tier_ps.items())
+            line1 = " ".join(f"T{t}:{tc[t]}" for t in (1, 2, 3))
+            line2 = " ".join(f"T{t}:{tc[t]}" for t in (4, 5, 6, 7))
+            _apply_box_state(self.spells_canvas, self.spells_boxes[f"pst_{pk}"], ptot_ok and t_all_ok, str(tsum), str(ideal_sp_sum), f"{line1}\n{line2}")
+
         self._render_active_spell_ps()
         self._style_spell_ps_buttons()
         self.other_ok_map["spells"] = sp_g_ok and all(self.spell_ps_ok_map.values())
 
-        # --- Covenants (100 — Tiers 1..7 + Percentage + Playstyles + Tier/Mana Check) ---
+        # --- Covenants (100 — Global Descending Tiers 1..7 + Playstyles + Fair Tier Share) ---
         covs = [c for c in cards if c.get("type") == "covenant"]
         cv_ps_tot = Counter()
-        cv_ps_tier: dict[str, Counter] = {pk: Counter() for pk, _ in PLAYSTYLES_ORDER}
-        cv_ps_tm_bad = Counter()
+        cv_ps_tier_sum = Counter()
+        cv_ps_tiers: dict[str, Counter] = {pk: Counter() for pk, _ in PLAYSTYLES_ORDER}
+        cv_ps_tier_bad: dict[str, Counter] = {pk: Counter() for pk, _ in PLAYSTYLES_ORDER}
+        g_cv_t = Counter()
+        g_cv_t_bad = Counter()
 
         for cv in covs:
             pk = cv.get("playstyle_name", "")
-            m_val = int(cv.get("mana", 0) or 0)
             t_val = int(cv.get("tier", 0) or 0)
-            if pk in cv_ps_tier:
+            m_val = int(cv.get("mana", 0) or 0)
+            g_cv_t[t_val] += 1
+            if t_val != m_val:
+                g_cv_t_bad[t_val] += 1
+            if pk in self.cov_ps_ok_map:
                 cv_ps_tot[pk] += 1
-                cv_ps_tier[pk][t_val] += 1
+                cv_ps_tier_sum[pk] += t_val
+                cv_ps_tiers[pk][t_val] += 1
                 if t_val != m_val:
-                    cv_ps_tm_bad[pk] += 1
+                    cv_ps_tier_bad[pk][t_val] += 1
 
-        std_cv_t = {t: consensus([cv_ps_tier[pk][t] for pk, _ in PLAYSTYLES_ORDER]) for t in range(1, 8)}
-
-        self.cov_ps_snapshots.clear()
-        for pk, _ in PLAYSTYLES_ORDER:
-            ptot = cv_ps_tot[pk]
-            ptot_ok = (ptot == 10)
-            t_ok_all = True
-            snap_d: dict[str, tuple] = {"ps_total": (ptot_ok, str(ptot), "10")}
-            for t in range(1, 8):
-                tv = cv_ps_tier[pk][t]
-                tok = (tv == std_cv_t[t])
-                if not tok:
-                    t_ok_all = False
-                pct_s = f"{(tv * 100.0 / ptot):.0f}%" if ptot > 0 else "0%"
-                snap_d[f"ps_t_{t}"] = (tok, str(tv), str(std_cv_t[t]), pct_s)
-            tm_b = cv_ps_tm_bad[pk]
-            tm_ok = (tm_b == 0)
-            snap_d["ps_tm_bad"] = (tm_ok, str(tm_b), "0", "\u200f0 مخالف" if tm_b == 0 else f"\u200f{tm_b} مخالف!")
-
-            self.cov_ps_snapshots[pk] = snap_d
-            self.cov_ps_ok_map[pk] = ptot_ok and t_ok_all and tm_ok
-
-        # Global Covenants Tiers 1..7 Row
-        g_cv_t = Counter(int(c.get("tier", 0) or 0) for c in covs)
+        std_cv_global = {1: 30, 2: 20, 3: 10, 4: 10, 5: 10, 6: 10, 7: 10}
+        std_cv_per_ps = {1: 3, 2: 2, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1}
         g_tot_c = len(covs)
-        g_tm_bad = sum(cv_ps_tm_bad.values())
+        g_tiers_all_ok = True
         for t in range(1, 8):
             gtv = g_cv_t[t]
-            g_ok = all(self.cov_ps_snapshots[pk][f"ps_t_{t}"][0] for pk, _ in PLAYSTYLES_ORDER)
+            g_ok = (gtv == std_cv_global[t]) and (g_cv_t_bad[t] == 0)
+            if not g_ok:
+                g_tiers_all_ok = False
             gpct_s = f"{(gtv * 100.0 / g_tot_c):.0f}%" if g_tot_c > 0 else "0%"
-            _apply_box_state(self.covenants_canvas, self.covenants_boxes[f"g_t_{t}"], g_ok, str(gtv), str(std_cv_t[t] * 10), gpct_s)
-        _apply_box_state(self.covenants_canvas, self.covenants_boxes["g_tm_bad"], g_tm_bad == 0, str(g_tm_bad), "0", "\u200f0 مخالف" if g_tm_bad == 0 else f"\u200f{g_tm_bad} مخالف!")
+            _apply_box_state(self.covenants_canvas, self.covenants_boxes[f"g_t_{t}"], g_ok, str(gtv), str(std_cv_global[t]), gpct_s)
 
-        # Row 3: 10 Playstyles count boxes
+        # Row 2: 10 Playstyles count boxes + Row 3: Exact Descending Per-Playstyle Tiers (3/2/1/1/1/1/1, sum=32)
         std_cv_ps = consensus([cv_ps_tot[pk] for pk, _ in PLAYSTYLES_ORDER])
+        ps_all_ok = True
         for pk, _ in PLAYSTYLES_ORDER:
             pv = cv_ps_tot[pk]
+            tsum = cv_ps_tier_sum[pk]
+            tc = cv_ps_tiers[pk]
             pok = (pv == std_cv_ps) and (std_cv_ps > 0)
+            ts_ok = all(tc[t] == std_cv_per_ps[t] and cv_ps_tier_bad[pk][t] == 0 for t in range(1, 8))
+            if not (pok and ts_ok):
+                ps_all_ok = False
+            self.cov_ps_ok_map[pk] = pok and ts_ok
             _apply_box_state(self.covenants_canvas, self.covenants_boxes[f"ps_{pk}"], pok, str(pv), str(std_cv_ps))
+            line1 = " ".join(f"T{t}:{tc[t]}" for t in (1, 2, 3))
+            line2 = " ".join(f"T{t}:{tc[t]}" for t in (4, 5, 6, 7))
+            _apply_box_state(self.covenants_canvas, self.covenants_boxes[f"pst_{pk}"], ts_ok, str(tsum), "32", f"{line1}\n{line2}")
 
-        self._render_active_cov_ps()
         self._style_cov_ps_buttons()
-        self.other_ok_map["covenants"] = (len(covs) == 100) and all(self.cov_ps_ok_map.values())
+        self.other_ok_map["covenants"] = (g_tot_c == 100) and g_tiers_all_ok and ps_all_ok
 
         # --- Leaders (60) ---
         leaders = [c for c in cards if c.get("type") == "leader"]
@@ -1744,7 +1810,7 @@ class CardBalanceStudioApp:
         # --- Environments (10) ---
         envs = [c for c in cards if c.get("type") == "environment"]
         ev_el = Counter(c.get("element_name", "") for c in envs)
-        ev_mana_bad = sum(1 for c in envs if int(c.get("mana", 0) or 0) != 0)
+        ev_mana_bad = sum(1 for c in envs if int(c.get("mana", 0) or 0) != 1 or int(c.get("tier", 0) or 0) != 1)
         ev_tot_ok = (len(envs) == 10) and (ev_mana_bad == 0)
         _apply_box_state(
             self.envs_canvas, self.envs_boxes["total"], ev_tot_ok,
@@ -1753,10 +1819,11 @@ class CardBalanceStudioApp:
         ev_el_ok = True
         for el in ELEMENTS_ORDER:
             evv = ev_el[el]
-            eok = (evv == 1)
+            el_bad = sum(1 for c in envs if c.get("element_name") == el and (int(c.get("mana", 0) or 0) != 1 or int(c.get("tier", 0) or 0) != 1))
+            eok = (evv == 1) and (el_bad == 0)
             if not eok:
                 ev_el_ok = False
-            _apply_box_state(self.envs_canvas, self.envs_boxes[f"el_{el}"], eok, str(evv), "1", "\u200f0 مانا")
+            _apply_box_state(self.envs_canvas, self.envs_boxes[f"el_{el}"], eok, str(evv), "1", "\u200f1 مانا")
         self.other_ok_map["environments"] = ev_tot_ok and ev_el_ok
 
         # --- Game Rules Text (Live from Unity C# & cards_10000.json) ---

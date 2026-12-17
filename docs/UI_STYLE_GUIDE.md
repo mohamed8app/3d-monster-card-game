@@ -48,3 +48,9 @@
   * `importer.anisoLevel = 16;`
   * `importer.textureCompression = TextureImporterCompression.Uncompressed;` (never compress or mutate source files on disk).
 * **Permanent Runtime Rule (`new Texture2D`):** Whenever loading high-res PNG/JPG textures from `StreamingAssets` at runtime (`MonsterArtLoader.cs`), ALWAYS create with `mipChain: true` and set `FilterMode.Trilinear`, `anisoLevel = 16`, and `mipMapBias = -0.45f` (NEVER override back to `FilterMode.Bilinear`).
+
+
+## 8. STRICTLY ZERO STRETCHING RULE (ABSOLUTE NON-NEGOTIABLE)
+* **NEVER stretch any UI image, logo, wordmark, button, panel, or icon horizontally OR vertically (`0%` distortion).**
+* Every `Image` MUST use `preserveAspect = true` (or its `RectTransform` must mathematically match the exact native aspect ratio of the sprite), and every `RawImage` MUST attach an `AspectRatioFitter` (`FitInParent` for logos/icons/panels, `EnvelopeParent` for full-bleed backgrounds) set to `(float)tex.width / tex.height`.
+* **If an existing asset's native aspect ratio does not match the target UI slot:** **STOP — DO NOT stretch it.** Always ask the user for a new standalone prompt generated at the exact target aspect ratio instead.

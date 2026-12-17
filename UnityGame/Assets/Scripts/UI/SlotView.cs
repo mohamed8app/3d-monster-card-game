@@ -351,6 +351,10 @@ namespace MonsterCardGame.UI
 
         private void UpdateSpyCrestBadge(MonsterInstance instance)
         {
+            // Programmatic colored text boxes disabled globally
+            if (spyCrestObj != null) spyCrestObj.SetActive(false);
+            return;
+#pragma warning disable CS0162
             bool show = instance != null && instance.IsAlive && instance.IsSpy;
             if (!show)
             {
@@ -525,32 +529,8 @@ namespace MonsterCardGame.UI
 
         public void UpdateLaneLockVisual(int lockedTurns)
         {
-            bool show = lockedTurns > 0 && currentCardData == null;
-            if (!show)
-            {
-                if (laneLockedOverlayObj != null) laneLockedOverlayObj.SetActive(false);
-                return;
-            }
-            if (laneLockedOverlayObj == null)
-            {
-                laneLockedOverlayObj = GameBootstrapper.CreatePanel(transform, "LaneLockedOverlay",
-                    new Color(0.06f, 0.22f, 0.38f, 0.92f),
-                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(130f, 36f));
-                var img = laneLockedOverlayObj.GetComponent<Image>();
-                img.raycastTarget = false;
-                var outline = laneLockedOverlayObj.AddComponent<Outline>();
-                outline.effectColor = new Color(0.48f, 0.90f, 1.0f, 0.98f);
-                outline.effectDistance = new Vector2(1.5f, 1.5f);
-                laneLockedOverlayText = GameBootstrapper.CreateText(laneLockedOverlayObj.transform, "LaneLockedText",
-                    "❄️ LOCKED (1T)", 11, new Color(0.90f, 0.98f, 1.0f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(124f, 30f));
-                laneLockedOverlayText.fontStyle = FontStyle.Bold;
-                laneLockedOverlayText.raycastTarget = false;
-                GameBootstrapper.AddTextShadow(laneLockedOverlayText);
-            }
-            laneLockedOverlayObj.SetActive(true);
-            laneLockedOverlayObj.transform.SetAsLastSibling();
-            if (laneLockedOverlayText != null)
-                laneLockedOverlayText.text = $"❄️ LOCKED ({lockedTurns}T)";
+            // Programmatic colored text boxes disabled globally
+            if (laneLockedOverlayObj != null) laneLockedOverlayObj.SetActive(false);
         }
 
         public void SetSummonHighlight(bool active)
@@ -622,30 +602,7 @@ namespace MonsterCardGame.UI
             isTargetedForAbility = active && (currentCardData != null) && (currentMonsterInstance != null) && currentMonsterInstance.IsAlive;
             if (isTargetedForAbility) isTargetedForEmptySlot = false;
             isEnemyAbilityTarget = enemyTarget;
-            EnsureTargetReticleCreated();
-            if (targetReticleBadge != null)
-            {
-                bool showBadge = isTargetedForAbility || isTargetedForEmptySlot;
-                targetReticleBadge.SetActive(showBadge);
-                if (isTargetedForAbility)
-                {
-                    targetReticleBadge.transform.SetAsLastSibling();
-                    if (targetReticleBg != null)
-                    {
-                        bool isSacrificeLabel = !string.IsNullOrEmpty(customLabel) && customLabel.Contains("SACRIFICE");
-                        targetReticleBg.color = (enemyTarget || isSacrificeLabel)
-                            ? new Color(0.78f, 0.12f, 0.18f, 0.95f)
-                            : new Color(0.10f, 0.56f, 0.34f, 0.95f);
-                    }
-                    if (targetReticleText != null)
-                    {
-                        targetReticleText.text = !string.IsNullOrEmpty(customLabel)
-                            ? customLabel
-                            : (enemyTarget ? "🎯 CLICK TARGET" : "✨ CLICK ALLY");
-                        targetReticleText.color = Color.white;
-                    }
-                }
-            }
+            if (targetReticleBadge != null) targetReticleBadge.SetActive(false);
             UpdatePersistentSkillCastBadge();
             RefreshTokenOutline();
         }
@@ -654,25 +611,7 @@ namespace MonsterCardGame.UI
         {
             isTargetedForEmptySlot = active && (currentCardData == null) && isPlayerSide;
             if (isTargetedForEmptySlot) isTargetedForAbility = false;
-            EnsureTargetReticleCreated();
-            if (targetReticleBadge != null)
-            {
-                bool showBadge = isTargetedForEmptySlot || isTargetedForAbility;
-                targetReticleBadge.SetActive(showBadge);
-                if (isTargetedForEmptySlot)
-                {
-                    targetReticleBadge.transform.SetAsLastSibling();
-                    if (targetReticleBg != null)
-                    {
-                        targetReticleBg.color = new Color(0.08f, 0.56f, 0.46f, 0.96f);
-                    }
-                    if (targetReticleText != null)
-                    {
-                        targetReticleText.text = string.IsNullOrEmpty(badgeLabel) ? "📍 PLACE HERE" : badgeLabel;
-                        targetReticleText.color = Color.white;
-                    }
-                }
-            }
+            if (targetReticleBadge != null) targetReticleBadge.SetActive(false);
             RefreshTokenOutline();
         }
 
@@ -745,38 +684,17 @@ namespace MonsterCardGame.UI
             flashingSkillCastColor = accent;
             RefreshTokenOutline();
 
-            if (skillCastBadgeObj != null)
-            {
-                skillCastBadgeObj.SetActive(!isTargetedForAbility);
-                skillCastBadgeObj.transform.SetAsLastSibling();
-                if (skillCastBadgeBg != null) skillCastBadgeBg.color = bgCol;
-                if (skillCastBadgeOutline != null) skillCastBadgeOutline.effectColor = Color.Lerp(accent, Color.white, 0.35f);
-                if (skillCastBadgeText != null)
-                {
-                    skillCastBadgeText.text = $"⚡{emoji} {shortSkillName}";
-                    skillCastBadgeText.color = Color.white;
-                }
-            }
+            if (skillCastBadgeObj != null) skillCastBadgeObj.SetActive(false);
 
             GameObject activeSigil = (skillIndex == 1 && abilitySigil2Obj != null && abilitySigil2Obj.activeSelf)
                 ? abilitySigil2Obj
                 : abilitySigilObj;
 
-            float duration = 1.6f;
+            float duration = 1.1f;
             float elapsed = 0f;
             while (elapsed < duration && currentMonsterInstance != null && currentMonsterInstance.IsAlive)
             {
                 elapsed += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
-                float wave = 0.5f + 0.5f * Mathf.Sin(elapsed * 14f);
-                if (skillCastBadgeObj != null && !isTargetedForAbility)
-                {
-                    float s = 1f + 0.08f * Mathf.Sin(Mathf.Min(1f, elapsed / 0.35f) * Mathf.PI);
-                    skillCastBadgeObj.transform.localScale = new Vector3(s, s, 1f);
-                    if (skillCastBadgeOutline != null)
-                    {
-                        skillCastBadgeOutline.effectColor = Color.Lerp(accent, Color.white, 0.25f + 0.65f * wave);
-                    }
-                }
                 if (activeSigil != null && activeSigil.activeSelf)
                 {
                     float sigScale = 1f + 0.28f * Mathf.Sin(Mathf.Clamp01(elapsed / 0.55f) * Mathf.PI);
@@ -786,7 +704,6 @@ namespace MonsterCardGame.UI
             }
 
             if (activeSigil != null) activeSigil.transform.localScale = Vector3.one;
-            if (skillCastBadgeObj != null) skillCastBadgeObj.transform.localScale = Vector3.one;
 
             isFlashingSkillCast = false;
             skillCastHighlightCoroutine = null;
@@ -796,6 +713,10 @@ namespace MonsterCardGame.UI
 
         private void UpdatePersistentSkillCastBadge()
         {
+            // Programmatic "SKILL USED" colored text boxes disabled globally (gem checkmark pip already shows used state!)
+            if (skillCastBadgeObj != null) skillCastBadgeObj.SetActive(false);
+            return;
+#pragma warning disable CS0162
             if (skillCastHighlightCoroutine != null) return;
 
             if (isTargetedForAbility || currentMonsterInstance == null || !currentMonsterInstance.IsAlive ||
@@ -3232,6 +3153,11 @@ namespace MonsterCardGame.UI
                 }
             }
 
+            // Programmatic colored top status orbs disabled globally (all effects use painted graphic VFX)
+            activeStatusOrbCount = 0;
+            if (statusOrbsRoot != null) statusOrbsRoot.SetActive(false);
+            return;
+#pragma warning disable CS0162
             if (specs.Count == 0)
             {
                 activeStatusOrbCount = 0;
@@ -3674,6 +3600,10 @@ namespace MonsterCardGame.UI
             if (notSilenced && UnitHasAnyLastBreath(instance))
                 traits.Add(("DEATH FX", new Color(0.24f, 0.14f, 0.30f, 0.96f), new Color(0.76f, 0.58f, 0.95f, 1f), new Color(0.95f, 0.90f, 1f)));
 
+            // Programmatic colored bottom trait text pills disabled globally (all traits use painted graphic VFX)
+            if (traitBadgesRoot != null) traitBadgesRoot.SetActive(false);
+            return;
+#pragma warning disable CS0162
             if (traits.Count == 0)
             {
                 if (traitBadgesRoot != null) traitBadgesRoot.SetActive(false);

@@ -1403,6 +1403,13 @@ namespace MonsterCardGame.UI
 
         private void UpdatePlayerTimedStatusHUD(PlayerState p, bool isPlayerSide)
         {
+            // Programmatic colored text pills above/below Commander disabled globally (will be replaced by graphic icons)
+            GameObject existing = isPlayerSide ? playerStatusStripRoot : enemyStatusStripRoot;
+            if (existing != null) existing.SetActive(false);
+        }
+
+        private void UpdatePlayerTimedStatusHUD_Legacy(PlayerState p, bool isPlayerSide)
+        {
             if (p == null) return;
             var badges = new List<(string text, Color bg, Color border, Color fg)>(8);
 

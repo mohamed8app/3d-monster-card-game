@@ -86,6 +86,10 @@ namespace MonsterCardGame.UI
 
         // Phase 3 — Main Menu, Audio, Modals, Victory/Defeat & Collection Vault
         public const string MainMenuBgWide      = "ui_main_menu_bg_wide";
+        public const string MainMenuBgSanctuary = "ui_main_menu_bg_sanctuary";
+        public const string PcTopNavBar         = "pc_top_nav_bar";
+        public const string PcActiveDeckBar     = "pc_active_deck_bar";
+        public const string DiamondAvatarFrame  = "ui_diamond_avatar_frame";
         public const string TitleCrest          = "ui_title_crest_emblem";
         public const string MenuBtnHero         = "ui_menu_btn_hero";
         public const string MenuBtnHeroWide     = "ui_menu_btn_hero_wide";
