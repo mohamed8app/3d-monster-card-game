@@ -34,6 +34,7 @@ namespace MonsterCardGame.UI
         private Color primaryColor = new Color(0.24f, 0.72f, 1.0f);
         private Color secondaryColor = new Color(0.45f, 0.48f, 1.0f);
         private bool hasActiveSpirit = false;
+        private bool hasEffectActive = false;
         private bool isHovered = false;
         private float summonBurstTimer = 0f;
         private float activeBlend = 0f;
@@ -87,11 +88,12 @@ namespace MonsterCardGame.UI
             }
         }
 
-        public void SetCategoryTheme(CardData spirit)
+        public void SetCategoryTheme(CardData spirit, bool isEffectActive = false)
         {
-            bool wasActive = hasActiveSpirit;
+            bool wasEffectActive = hasEffectActive;
             hasActiveSpirit = (spirit != null);
-            if (!wasActive && hasActiveSpirit)
+            hasEffectActive = (spirit != null && isEffectActive);
+            if (!wasEffectActive && hasEffectActive)
             {
                 TriggerSummonFlare();
             }
@@ -184,14 +186,14 @@ namespace MonsterCardGame.UI
             if (isHovered) baseIntensity += 0.28f;
             baseIntensity += burst;
 
-            // Smooth Enter / Exit transition between Dormant Rune Seal and Awakened Prismatic Halo
-            float targetBlend = hasActiveSpirit ? 1f : 0f;
-            activeBlend = Mathf.MoveTowards(activeBlend, targetBlend, dt * (hasActiveSpirit ? 2.8f : 3.2f));
+            // Smooth Enter / Exit transition: glow ONLY when the Leader has an active battlefield effect (not dormant/muted)
+            float targetBlend = hasEffectActive ? 1f : 0f;
+            activeBlend = Mathf.MoveTowards(activeBlend, targetBlend, dt * (hasEffectActive ? 2.8f : 3.2f));
 
-            // 1. Dormant carved obsidian-marble rune seal (visible when empty, fades away cleanly when Spirit is slotted)
+            // 1. Dormant rune seal stays hidden whenever a Spirit is equipped (only black frame + art shows when dormant/muted)
             if (dormantRuneSeal != null)
             {
-                float dormantAlpha = 1f - activeBlend;
+                float dormantAlpha = hasActiveSpirit ? 0f : (1f - activeBlend);
                 bool showDormant = dormantAlpha > 0.01f;
                 if (dormantRuneSeal.enabled != showDormant) dormantRuneSeal.enabled = showDormant;
                 if (showDormant)

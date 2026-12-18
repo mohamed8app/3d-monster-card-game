@@ -1690,10 +1690,26 @@ namespace MonsterCardGame.UI
             var gm = GameManager.Instance;
             if (gm == null) return;
 
+            var humanLeader = gm.humanPlayer != null ? gm.humanPlayer.activeLeader : null;
+            var humanCov = gm.humanPlayer != null ? gm.humanPlayer.activeCovenant : null;
+            var aiLeader = gm.aiPlayer != null ? gm.aiPlayer.activeLeader : null;
+            var aiCov = gm.aiPlayer != null ? gm.aiPlayer.activeCovenant : null;
+
+            bool showHumanLeader = (humanLeader != null) || (humanCov != null && playerCovenantCardArt == null);
+            bool showAiLeader = (aiLeader != null) || (aiCov != null && enemyCovenantCardArt == null);
+            if (playerLeaderSlotButton != null && playerLeaderSlotButton.gameObject.activeSelf != showHumanLeader)
+                playerLeaderSlotButton.gameObject.SetActive(showHumanLeader);
+            if (enemyLeaderSlotButton != null && enemyLeaderSlotButton.gameObject.activeSelf != showAiLeader)
+                enemyLeaderSlotButton.gameObject.SetActive(showAiLeader);
+
+            bool humanLeaderGlow = humanLeader != null && V2CardMechanicsEngine.IsLeaderEffectCurrentlyActive(gm.humanPlayer);
+            bool aiLeaderGlow = aiLeader != null && V2CardMechanicsEngine.IsLeaderEffectCurrentlyActive(gm.aiPlayer);
+
             UpdateSingleLeaderSlot(
-                gm.humanPlayer != null ? gm.humanPlayer.activeLeader : null,
-                gm.humanPlayer != null ? gm.humanPlayer.activeCovenant : null,
+                humanLeader,
+                humanCov,
                 true,
+                humanLeaderGlow,
                 playerLeaderCardArt,
                 playerLeaderEmptyGroup,
                 playerLeaderCostText,
@@ -1703,9 +1719,10 @@ namespace MonsterCardGame.UI
                 playerSpiritController);
 
             UpdateSingleLeaderSlot(
-                gm.aiPlayer != null ? gm.aiPlayer.activeLeader : null,
-                gm.aiPlayer != null ? gm.aiPlayer.activeCovenant : null,
+                aiLeader,
+                aiCov,
                 false,
+                aiLeaderGlow,
                 enemyLeaderCardArt,
                 enemyLeaderEmptyGroup,
                 enemyLeaderCostText,
@@ -1714,10 +1731,17 @@ namespace MonsterCardGame.UI
                 enemyLeaderDescText,
                 enemySpiritController);
 
-            UpdateDedicatedCovenantSlot(gm.humanPlayer != null ? gm.humanPlayer.activeCovenant : null, gm.humanPlayer != null && gm.humanPlayer.covenantMutedTurns > 0, playerCovenantCardArt);
-            playerCovenantVfx?.SyncCovenant(gm.humanPlayer != null ? gm.humanPlayer.activeCovenant : null, gm.humanPlayer != null && gm.humanPlayer.covenantMutedTurns > 0);
-            UpdateDedicatedCovenantSlot(gm.aiPlayer != null ? gm.aiPlayer.activeCovenant : null, gm.aiPlayer != null && gm.aiPlayer.covenantMutedTurns > 0, enemyCovenantCardArt);
-            enemyCovenantVfx?.SyncCovenant(gm.aiPlayer != null ? gm.aiPlayer.activeCovenant : null, gm.aiPlayer != null && gm.aiPlayer.covenantMutedTurns > 0);
+            if (playerCovenantSlotButton != null && playerCovenantSlotButton.gameObject.activeSelf != (humanCov != null))
+                playerCovenantSlotButton.gameObject.SetActive(humanCov != null);
+            if (enemyCovenantSlotButton != null && enemyCovenantSlotButton.gameObject.activeSelf != (aiCov != null))
+                enemyCovenantSlotButton.gameObject.SetActive(aiCov != null);
+
+            bool humanCovMuted = gm.humanPlayer != null && gm.humanPlayer.covenantMutedTurns > 0;
+            bool aiCovMuted = gm.aiPlayer != null && gm.aiPlayer.covenantMutedTurns > 0;
+            UpdateDedicatedCovenantSlot(humanCov, humanCovMuted, playerCovenantCardArt);
+            playerCovenantVfx?.SyncCovenant(humanCov, humanCovMuted);
+            UpdateDedicatedCovenantSlot(aiCov, aiCovMuted, enemyCovenantCardArt);
+            enemyCovenantVfx?.SyncCovenant(aiCov, aiCovMuted);
         }
 
         public static void ApplyCovenantFrameWithArt(Image hostImg, Sprite artSprite, Color tint, bool preserveAspect = false)
@@ -1811,8 +1835,8 @@ namespace MonsterCardGame.UI
             {
                 if (covSocketImg != null) covSocketImg.color = Color.white;
                 covArtImg.gameObject.SetActive(true);
-                Color tint = isMuted ? new Color(0.55f, 0.45f, 0.72f, 0.85f) : Color.white;
-                ApplyCovenantFrameWithArt(covArtImg, MonsterArtLoader.GetCardSprite(covenant), tint, false);
+                // Keep black frame & art crisp even when muted; only active VFX/chains turn off when muted!
+                ApplyCovenantFrameWithArt(covArtImg, MonsterArtLoader.GetCardSprite(covenant), Color.white, false);
             }
             else
             {
@@ -1910,6 +1934,7 @@ namespace MonsterCardGame.UI
             CardData leader,
             CardData covenant,
             bool isPlayer,
+            bool isEffectActive,
             Image artImg,
             GameObject emptyGroup,
             Text costTxt,
@@ -1919,7 +1944,7 @@ namespace MonsterCardGame.UI
             CommanderSpiritSlotController spiritCtrl)
         {
             Color catColor = MonsterArtLoader.GetSpiritCategoryColor(leader, isPlayer);
-            spiritCtrl?.SetCategoryTheme(leader);
+            spiritCtrl?.SetCategoryTheme(leader, isEffectActive);
 
             if (leader != null)
             {

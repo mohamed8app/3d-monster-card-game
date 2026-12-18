@@ -737,6 +737,20 @@ namespace MonsterCardGame.Core
             return sfId > 0 && unit.data != null && unit.data.visualFamilyId == sfId;
         }
 
+        /// <summary>
+        /// Returns true ONLY when the equipped Leader is not muted/exorcised AND currently has an active battlefield role
+        /// (at least 1 matching-Tribe ally on board, or an unconditional Leader aura like start-of-turn Commander heal).
+        /// </summary>
+        public static bool IsLeaderEffectCurrentlyActive(PlayerState owner)
+        {
+            if (!IsLeaderActiveForPlayer(owner)) return false;
+            if (HasMatchingTribeAlly(owner)) return true;
+            var lops = GetLeaderOps(owner.activeLeader);
+            if (lops != null && lops.tribe_passive != null && lops.tribe_passive.kind == "turn_start_heal_leader")
+                return true;
+            return false;
+        }
+
         public static int GetPlayerManaCap(PlayerState p)
         {
             if (IsCovenantActiveForPlayer(p))
