@@ -81,6 +81,12 @@ namespace MonsterCardGame.Core
         public int leaderKillTrigTurn = -1;
         public int leaderDeathDrawTurn = -1;
         public int leaderCleanseTurn = -1;
+        public int leaderManaBankNext = 0;
+        public int leaderFaceHitTurn = -1;
+        public int leaderOppDeathDiscRound = -1;
+        public int leaderSfCleaveTurn = -1;
+        public int leaderSurvivePingTurn = -1;
+        public int spellsPlayedThisTurn = 0;
         public bool leaderHeavyManaTurn = false;
         public int lastCovEnemyManaLockTurn = -1;
         public int cardsPlayedThisTurn = 0;
@@ -211,6 +217,12 @@ namespace MonsterCardGame.Core
             lastCovEnemyManaLockTurn = -1;
             cardsPlayedThisTurn = 0;
             monstersSummonedThisTurn = 0;
+            spellsPlayedThisTurn = 0;
+            leaderManaBankNext = 0;
+            leaderFaceHitTurn = -1;
+            leaderOppDeathDiscRound = -1;
+            leaderSfCleaveTurn = -1;
+            leaderSurvivePingTurn = -1;
             manaSpentThisTurn = 0;
             maxHandSize = DefaultMaxHandSize;
             maxHp = 400;
@@ -327,7 +339,13 @@ namespace MonsterCardGame.Core
             hasAetherDrawnThisTurn = false;
             cardsPlayedThisTurn = 0;
             monstersSummonedThisTurn = 0;
+            spellsPlayedThisTurn = 0;
             manaSpentThisTurn = 0;
+            if (leaderManaBankNext > 0)
+            {
+                currentMana += leaderManaBankNext;
+                leaderManaBankNext = 0;
+            }
             hsSpecialPlayedTurn = false;
             copyDiscUsedTurn = false;
             tempSpellPowerBonus = 0;

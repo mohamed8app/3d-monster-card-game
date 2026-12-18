@@ -370,7 +370,8 @@ namespace MonsterCardGame.Core
                     }
                     else
                     {
-                        m.currentDef -= 6;
+                        int burnDmg = 6 + V2CardMechanicsEngine.GetOpponentLeaderBurnBonus(player);
+                        m.currentDef -= burnDmg;
                         if (m.burnTurns > 0)
                         {
                             m.burnTurns--;
@@ -459,9 +460,10 @@ namespace MonsterCardGame.Core
                             {
                                 adjM.burnDmg += Mathf.Max(2, m.spyParasiteDmg / 2);
                             }
-                            else if (sfx == "bleed")
+                            else if (sfx == "bleed" && !adjM.IsBarrier)
                             {
-                                adjM.bleedDmg += Mathf.Max(2, m.spyParasiteDmg / 2);
+                                adjM.bleedDmg = 5;
+                                adjM.bleedTurns = Mathf.Max(adjM.bleedTurns, 3);
                             }
                             else if (sfx == "weaken")
                             {
@@ -4961,6 +4963,24 @@ namespace MonsterCardGame.Core
                     return;
                 if (m == null || !m.IsAlive)
                     return;
+            }
+            // V4.5 Leader #44 SF: Leader Spirit deals damage ONCE when opponent activates a monster skill
+            if (opponent != null && V2CardMechanicsEngine.IsLeaderActiveForPlayer(opponent))
+            {
+                var olops = V2CardMechanicsEngine.GetLeaderOps(opponent.activeLeader);
+                if (olops != null && olops.sf_passive != null && olops.sf_passive.kind == "sf_on_opp_skill_ping_leader" && opponent.slots != null)
+                {
+                    foreach (var osl in opponent.slots)
+                    {
+                        if (osl != null && osl.IsOccupied && osl.currentMonster != null && osl.currentMonster.IsAlive &&
+                            V2CardMechanicsEngine.DoesUnitMatchOwnerSubFaction(osl.currentMonster, opponent))
+                        {
+                            player?.TakeLeaderDamage(olops.sf_passive.v1 > 0 ? olops.sf_passive.v1 : 4);
+                            break;
+                        }
+                    }
+                    if (m == null || !m.IsAlive) return;
+                }
             }
             int preOppHp = opponent != null ? opponent.currentHp : 0;
             if (v2op != null && TryResolveV2ActiveSkill(v2op, slot, m, player, opponent, bonusEff, showVfx, explicitTargetSlot))

@@ -6487,9 +6487,16 @@ namespace MonsterCardGame.Core
                         desc = "Poison (-3/turn)";
                         break;
                     case "bleed":
-                        m.bleedDmg = 5;
-                        m.bleedTurns = Mathf.Max(m.bleedTurns, 2);
-                        desc = "Bleed (-5 on attack)";
+                        if (!m.IsBarrier)
+                        {
+                            m.bleedDmg = 5;
+                            m.bleedTurns = Mathf.Max(m.bleedTurns, 2);
+                            desc = "Bleed (-5 on attack)";
+                        }
+                        else
+                        {
+                            desc = "Immune: Barriers cannot Bleed";
+                        }
                         break;
                     case "contagion":
                         m.contagionTurns = 4;
@@ -6605,7 +6612,7 @@ namespace MonsterCardGame.Core
                     case "all7":
                         m.burnDmg = 6;
                         m.poisonDmg = 3;
-                        m.bleedDmg = 5;
+                        if (!m.IsBarrier) { m.bleedDmg = 5; m.bleedTurns = Mathf.Max(m.bleedTurns, 3); }
                         m.frozenTurns = Mathf.Max(m.frozenTurns, 2);
                         m.canAttack = false;
                         m.silencedTurns = Mathf.Max(m.silencedTurns, 2);

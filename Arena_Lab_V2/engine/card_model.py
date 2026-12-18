@@ -957,6 +957,9 @@ class PlayerState:
         "leader_tribe_summons_turn", "leader_spell_disc_used_turn",
         "leader_kill_trig_turn", "leader_death_draw_turn", "leader_heavy_mana_turn",
         "anti_heal_turns", "leader_cleanse_turn",
+        "leader_mana_bank_next", "leader_face_hit_turn", "leader_opp_death_disc_round",
+        "spells_played_turn", "monsters_summoned_turn",
+        "leader_sf_cleave_turn", "leader_survive_ping_turn",
     )
 
     def __init__(self, side: int, deck_ids: List[int]) -> None:
@@ -983,6 +986,13 @@ class PlayerState:
         self.leader_ops: Optional[Dict[str, Any]] = None
         self.anti_heal_turns: int = 0
         self.leader_cleanse_turn: int = -1
+        self.leader_mana_bank_next: int = 0
+        self.leader_face_hit_turn: int = -1
+        self.leader_opp_death_disc_round: int = -1
+        self.spells_played_turn: int = 0
+        self.monsters_summoned_turn: int = 0
+        self.leader_sf_cleave_turn: int = -1
+        self.leader_survive_ping_turn: int = -1
 
         self.covenant_card_id: int = 0
         self.covenant_active: bool = False

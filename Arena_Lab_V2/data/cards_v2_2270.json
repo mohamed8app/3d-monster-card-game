@@ -244,13 +244,22 @@
       "leader_ops": {
         "tribe": 0,
         "style": 2,
-        "aura_cleave_pct": 60,
-        "subfaction_id": 1
+        "subfaction_id": 1,
+        "tribe_passive": {
+          "kind": "spell_ping_leader_if_tribe",
+          "v1": 5
+        },
+        "sf_passive": {
+          "kind": "sf_combat_splash_leader",
+          "v1": 3
+        }
       },
       "desc": "Ancestral Blessing (Celestials): At the start of your turn, all allied Celestials restore +3 DEF.",
       "visual_family_id": 1,
       "visual_family": "Seraphim & Astral Vanguard",
-      "visual_family_ar": "الملائكة المحاربون وحملة الرماح"
+      "visual_family_ar": "الملائكة المحاربون وحملة الرماح",
+      "active_skill": "Tribe (Celestials): Whenever you cast a Spell with a Celestial on board, Leader deals 5 direct damage to enemy Commander. Sub-Faction: When a Seraphim/Astral Vanguard attacks an enemy monster, deal 3 direct damage to enemy Commander.",
+      "description": "Tribe (Celestials): Whenever you cast a Spell with a Celestial on board, Leader deals 5 direct damage to enemy Commander. Sub-Faction: When a Seraphim/Astral Vanguard attacks an enemy monster, deal 3 direct damage to enemy Commander."
     },
     {
       "id": 12,
@@ -373,13 +382,22 @@
       "leader_ops": {
         "tribe": 0,
         "style": 1,
-        "aura_tribe_summon_mana": 1,
-        "subfaction_id": 7
+        "subfaction_id": 7,
+        "tribe_passive": {
+          "kind": "turn_start_temp_mana_if_tribe",
+          "v1": 1
+        },
+        "sf_passive": {
+          "kind": "sf_opp_first_spell_tax",
+          "v1": 1
+        }
       },
       "desc": "Ancestral Blessing (Celestials): Your Spells gain +3 Spell Power while you control an allied Celestial.",
       "visual_family_id": 7,
       "visual_family": "Winged Gate-Guardians",
-      "visual_family_ar": "حراس البوابات السماوية المجنّحون"
+      "visual_family_ar": "حراس البوابات السماوية المجنّحون",
+      "active_skill": "Tribe (Celestials): Start of turn with an allied Celestial on board, gain +1 temporary Mana this turn. Sub-Faction: While a Winged Gate-Guardian is on board, opponent's first Spell each turn costs +1 Mana.",
+      "description": "Tribe (Celestials): Start of turn with an allied Celestial on board, gain +1 temporary Mana this turn. Sub-Faction: While a Winged Gate-Guardian is on board, opponent's first Spell each turn costs +1 Mana."
     },
     {
       "id": 16,
@@ -463,13 +481,22 @@
       "leader_ops": {
         "tribe": 1,
         "style": 1,
-        "aura_tribe_summon_mana": 1,
-        "subfaction_id": 3
+        "subfaction_id": 3,
+        "tribe_passive": {
+          "kind": "kill_lock_opp_mana_once",
+          "v1": 1
+        },
+        "sf_passive": {
+          "kind": "sf_kill_discard_if_hand_4",
+          "v1": 4
+        }
       },
       "desc": "Ancestral Blessing (Demons): Allied Demons inflict +2 Burn on combat hits.",
       "visual_family_id": 3,
       "visual_family": "Hellknights & Chain-Bound Executioners",
-      "visual_family_ar": "فرسان الجحيم وجلّادو السلاسل"
+      "visual_family_ar": "فرسان الجحيم وجلّادو السلاسل",
+      "active_skill": "Tribe (Demons): Once per turn on kill, lock 1 of opponent's Mana for their next turn. Sub-Faction: If the killer is a Hellknight/Chain-Executioner and opponent has 4+ cards in hand, opponent discards 1 random card.",
+      "description": "Tribe (Demons): Once per turn on kill, lock 1 of opponent's Mana for their next turn. Sub-Faction: If the killer is a Hellknight/Chain-Executioner and opponent has 4+ cards in hand, opponent discards 1 random card."
     },
     {
       "id": 19,
@@ -644,13 +671,22 @@
       "leader_ops": {
         "tribe": 2,
         "style": 2,
-        "aura_cleave_pct": 60,
-        "subfaction_id": 6
+        "subfaction_id": 6,
+        "tribe_passive": {
+          "kind": "tribe_death_ping_leader",
+          "v1": 5
+        },
+        "sf_passive": {
+          "kind": "sf_death_aoe_enemies",
+          "v1": 3
+        }
       },
       "desc": "Ancestral Blessing (Undead): Allied Undead take -2 less damage from every hit (min 1).",
       "visual_family_id": 6,
       "visual_family": "Spectral Beasts & Phantom Steeds",
-      "visual_family_ar": "الأشباح الوحشية وخيول الكوابيس"
+      "visual_family_ar": "الأشباح الوحشية وخيول الكوابيس",
+      "active_skill": "Tribe (Undead): When an allied Undead dies, Leader deals 5 direct damage to enemy Commander. Sub-Faction: If the fallen monster is a Spectral Beast/Phantom Steed, also deal 3 damage to all enemy monsters.",
+      "description": "Tribe (Undead): When an allied Undead dies, Leader deals 5 direct damage to enemy Commander. Sub-Faction: If the fallen monster is a Spectral Beast/Phantom Steed, also deal 3 damage to all enemy monsters."
     },
     {
       "id": 25,
@@ -1076,13 +1112,22 @@
       "leader_ops": {
         "tribe": 4,
         "style": 1,
-        "aura_tribe_summon_mana": 1,
-        "subfaction_id": 5
+        "subfaction_id": 5,
+        "tribe_passive": {
+          "kind": "first_tribe_summon_disc",
+          "v1": 1
+        },
+        "sf_passive": {
+          "kind": "sf_summon_lock_or_disarm_opp",
+          "v1": 1
+        }
       },
       "desc": "Ancestral Blessing (Warriors): Allied Warriors gain +7 DEF.",
       "visual_family_id": 5,
       "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
-      "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون"
+      "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون",
+      "active_skill": "Tribe (Warriors): The first Warrior you summon each turn costs 1 less Mana (min 1). Sub-Faction: On summoning a Shield-Warden/Great-Spearman, lock the opposing empty enemy slot for 1 turn, or Disarm the opposing enemy for 1 turn.",
+      "description": "Tribe (Warriors): The first Warrior you summon each turn costs 1 less Mana (min 1). Sub-Faction: On summoning a Shield-Warden/Great-Spearman, lock the opposing empty enemy slot for 1 turn, or Disarm the opposing enemy for 1 turn."
     },
     {
       "id": 39,
@@ -1146,13 +1191,22 @@
       "leader_ops": {
         "tribe": 4,
         "style": 2,
-        "aura_cleave_pct": 60,
-        "subfaction_id": 4
+        "subfaction_id": 4,
+        "tribe_passive": {
+          "kind": "kill_ping_leader",
+          "v1": 6
+        },
+        "sf_passive": {
+          "kind": "sf_kill_self_perm_atk",
+          "v1": 2
+        }
       },
       "desc": "Ancestral Blessing (Warriors): Whenever an allied Warrior survives damage, it gains +2 permanent ATK.",
       "visual_family_id": 4,
       "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
-      "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون"
+      "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون",
+      "active_skill": "Tribe (Warriors): When an allied Warrior kills an enemy monster, Leader deals 6 direct damage to enemy Commander. Sub-Faction: If the killer is a Feral Berserker/Ironbreaker, it gains +2 permanent ATK.",
+      "description": "Tribe (Warriors): When an allied Warrior kills an enemy monster, Leader deals 6 direct damage to enemy Commander. Sub-Faction: If the killer is a Feral Berserker/Ironbreaker, it gains +2 permanent ATK."
     },
     {
       "id": 41,
@@ -1266,13 +1320,22 @@
       "leader_ops": {
         "tribe": 5,
         "style": 1,
-        "aura_tribe_summon_mana": 1,
-        "subfaction_id": 2
+        "subfaction_id": 2,
+        "tribe_passive": {
+          "kind": "aura_opp_skill_tax",
+          "v1": 1
+        },
+        "sf_passive": {
+          "kind": "sf_on_opp_skill_ping_leader",
+          "v1": 4
+        }
       },
       "desc": "Ancestral Blessing (Abyssals): Allied Abyssals take -2 less damage from every hit (min 1).",
       "visual_family_id": 2,
       "visual_family": "Tentacled Deep Horrors & Kraken-Kin",
-      "visual_family_ar": "وحوش المجسّات والأخطبوطات الكونية"
+      "visual_family_ar": "وحوش المجسّات والأخطبوطات الكونية",
+      "active_skill": "Tribe (Abyssals): While an Abyssal is on board, enemy monster active skills cost +1 Mana. Sub-Faction: Whenever opponent activates a monster skill while a Tentacled Horror is on board, Leader deals 4 damage once to enemy Commander.",
+      "description": "Tribe (Abyssals): While an Abyssal is on board, enemy monster active skills cost +1 Mana. Sub-Faction: Whenever opponent activates a monster skill while a Tentacled Horror is on board, Leader deals 4 damage once to enemy Commander."
     },
     {
       "id": 45,
@@ -1395,13 +1458,22 @@
       "leader_ops": {
         "tribe": 6,
         "style": 2,
-        "aura_cleave_pct": 60,
-        "subfaction_id": 2
+        "subfaction_id": 2,
+        "tribe_passive": {
+          "kind": "summon_ping_opp_or_leader",
+          "v1": 6
+        },
+        "sf_passive": {
+          "kind": "sf_skill_power_bonus",
+          "v1": 4
+        }
       },
       "desc": "Ancestral Blessing (Giants): Allied Giants gain +7 ATK.",
       "visual_family_id": 2,
       "visual_family": "Cyclops & One-Eyed Colossi",
-      "visual_family_ar": "السايكلوبس ذوو العين الواحدة"
+      "visual_family_ar": "السايكلوبس ذوو العين الواحدة",
+      "active_skill": "Tribe (Giants): On summoning a Giant, deal 6 damage to the opposing enemy monster (or 6 to enemy Commander if the slot is empty). Sub-Faction: Cyclops/One-Eyed Colossi gain +4 damage to their active skills.",
+      "description": "Tribe (Giants): On summoning a Giant, deal 6 damage to the opposing enemy monster (or 6 to enemy Commander if the slot is empty). Sub-Faction: Cyclops/One-Eyed Colossi gain +4 damage to their active skills."
     },
     {
       "id": 49,
@@ -1465,13 +1537,23 @@
       "leader_ops": {
         "tribe": 6,
         "style": 1,
-        "aura_tribe_summon_mana": 1,
-        "subfaction_id": 5
+        "subfaction_id": 5,
+        "tribe_passive": {
+          "kind": "first_heavy_tribe_refund_mana",
+          "v1": 2,
+          "v2": 5
+        },
+        "sf_passive": {
+          "kind": "sf_summon_silence_strongest_opp",
+          "v1": 1
+        }
       },
       "desc": "Ancestral Blessing (Giants): Allied Giants reflect +4 damage back to attackers.",
       "visual_family_id": 5,
       "visual_family": "Ancient Armored Colossi & Storm-Giants",
-      "visual_family_ar": "جبابرة العواصف والدروع القديمة"
+      "visual_family_ar": "جبابرة العواصف والدروع القديمة",
+      "active_skill": "Tribe (Giants): The first Giant costing 5+ Mana you summon each turn refunds 2 Mana. Sub-Faction: If it is an Armored Colossus/Storm-Giant, Silence the strongest enemy monster for 1 turn on summon.",
+      "description": "Tribe (Giants): The first Giant costing 5+ Mana you summon each turn refunds 2 Mana. Sub-Faction: If it is an Armored Colossus/Storm-Giant, Silence the strongest enemy monster for 1 turn on summon."
     },
     {
       "id": 51,
@@ -1587,13 +1669,22 @@
       "leader_ops": {
         "tribe": 7,
         "style": 2,
-        "aura_cleave_pct": 60,
-        "subfaction_id": 2
+        "subfaction_id": 2,
+        "tribe_passive": {
+          "kind": "turn_end_ping_leader_if_tribe",
+          "v1": 5
+        },
+        "sf_passive": {
+          "kind": "sf_attack_cleave_flat_once",
+          "v1": 3
+        }
       },
       "desc": "Ancestral Blessing (Hybrids): At the start of your turn, restore +5 Commander HP while you control an allied Hybrid.",
       "visual_family_id": 2,
       "visual_family": "Chimeras, Manticores & Fused Beasts",
-      "visual_family_ar": "الكيميرا والمانتيكور والوحوش المركّبة"
+      "visual_family_ar": "الكيميرا والمانتيكور والوحوش المركّبة",
+      "active_skill": "Tribe (Hybrids): End of turn with a Hybrid on board, Leader deals 5 direct damage to enemy Commander. Sub-Faction: Once per turn when a Chimera/Manticore attacks a monster, deal 3 damage to enemies adjacent to the target.",
+      "description": "Tribe (Hybrids): End of turn with a Hybrid on board, Leader deals 5 direct damage to enemy Commander. Sub-Faction: Once per turn when a Chimera/Manticore attacks a monster, deal 3 damage to enemies adjacent to the target."
     },
     {
       "id": 55,
@@ -1707,13 +1798,22 @@
       "leader_ops": {
         "tribe": 7,
         "style": 1,
-        "aura_tribe_summon_mana": 1,
-        "subfaction_id": 4
+        "subfaction_id": 4,
+        "tribe_passive": {
+          "kind": "outnumber_opp_first_monster_tax",
+          "v1": 2
+        },
+        "sf_passive": {
+          "kind": "sf_bonus_vs_barrier",
+          "v1": 5
+        }
       },
       "desc": "Ancestral Blessing (Hybrids): Casting a Spell deals 5 damage to the enemy Commander while you control an allied Hybrid.",
       "visual_family_id": 4,
       "visual_family": "Minotaurs, Centaurs & Horned Hybrids",
-      "visual_family_ar": "المينوتور والسنتور وهجائن الحوافر"
+      "visual_family_ar": "المينوتور والسنتور وهجائن الحوافر",
+      "active_skill": "Tribe (Hybrids): While you control a Hybrid and outnumber enemy board monsters, opponent's first monster summoned each turn costs +2 Mana. Sub-Faction: Horned Hybrids deal +5 bonus damage when attacking Barriers.",
+      "description": "Tribe (Hybrids): While you control a Hybrid and outnumber enemy board monsters, opponent's first monster summoned each turn costs +2 Mana. Sub-Faction: Horned Hybrids deal +5 bonus damage when attacking Barriers."
     },
     {
       "id": 59,
@@ -1868,13 +1968,22 @@
       "leader_ops": {
         "tribe": 8,
         "style": 1,
-        "aura_tribe_summon_mana": 1,
-        "subfaction_id": 7
+        "subfaction_id": 7,
+        "tribe_passive": {
+          "kind": "opp_turn_death_hand_disc",
+          "v1": 1
+        },
+        "sf_passive": {
+          "kind": "sf_summon_root_opp",
+          "v1": 1
+        }
       },
       "desc": "Ancestral Blessing (Beasts): Allied Beasts gain +3 ATK while you control 3 or more allied Beasts.",
       "visual_family_id": 7,
       "visual_family": "Great Worms, Subterranean Burrowers & Bramble-Beasts",
-      "visual_family_ar": "الديدان العملاقة ومفترسات الأنفاق والأشواك"
+      "visual_family_ar": "الديدان العملاقة ومفترسات الأنفاق والأشواك",
+      "active_skill": "Tribe (Beasts): Once per round when an allied Beast dies during opponent's turn, reduce the cost of 1 random card in your hand by 1 Mana (min 1). Sub-Faction: On summoning a Great Worm/Bramble-Beast, Root the opposing enemy monster for 1 turn.",
+      "description": "Tribe (Beasts): Once per round when an allied Beast dies during opponent's turn, reduce the cost of 1 random card in your hand by 1 Mana (min 1). Sub-Faction: On summoning a Great Worm/Bramble-Beast, Root the opposing enemy monster for 1 turn."
     },
     {
       "id": 64,
@@ -1958,13 +2067,22 @@
       "leader_ops": {
         "tribe": 9,
         "style": 2,
-        "aura_cleave_pct": 60,
-        "subfaction_id": 3
+        "subfaction_id": 3,
+        "tribe_passive": {
+          "kind": "survive_hit_ping_leader_once",
+          "v1": 4
+        },
+        "sf_passive": {
+          "kind": "sf_combat_25pct_leader_no_barrier",
+          "v1": 25
+        }
       },
       "desc": "Ancestral Blessing (Insects): Allied Insects in Flank lanes (0, 1, 4, 5) gain +3 ATK.",
       "visual_family_id": 3,
       "visual_family": "Armored Beetles & Prehistoric Trilobites",
-      "visual_family_ar": "الخنافس المدرّعة وثلاثيات الفصوص البدائية"
+      "visual_family_ar": "الخنافس المدرّعة وثلاثيات الفصوص البدائية",
+      "active_skill": "Tribe (Insects): Once per turn when an Insect survives a hit, Leader deals 4 direct damage to enemy Commander. Sub-Faction: When an Armored Beetle/Trilobite attacks a non-Barrier monster, also deal 25% of its combat damage to enemy Commander.",
+      "description": "Tribe (Insects): Once per turn when an Insect survives a hit, Leader deals 4 direct damage to enemy Commander. Sub-Faction: When an Armored Beetle/Trilobite attacks a non-Barrier monster, also deal 25% of its combat damage to enemy Commander."
     },
     {
       "id": 67,
@@ -3369,10 +3487,19 @@
       "leader_ops": {
         "tribe": 4,
         "style": 1,
-        "aura_tribe_summon_mana": 1,
-        "subfaction_id": 7
+        "subfaction_id": 7,
+        "tribe_passive": {
+          "kind": "first_face_hit_draw",
+          "v1": 1
+        },
+        "sf_passive": {
+          "kind": "sf_face_hit_bank_mana",
+          "v1": 1
+        }
       },
-      "desc": "Commander Aura (Warriors / Heavy Cavalry, Armored Lancers & War-Riders — Hive): Empowers allied Warriors (75% Tribe aura + 25% Heavy Cavalry, Armored Lancers & War-Riders bonus)."
+      "desc": "Commander Aura (Warriors / Heavy Cavalry, Armored Lancers & War-Riders — Hive): Empowers allied Warriors (75% Tribe aura + 25% Heavy Cavalry, Armored Lancers & War-Riders bonus).",
+      "active_skill": "Tribe (Warriors): The first time each turn a Warrior deals direct combat damage to the enemy Commander, draw 1 card. Sub-Faction: If the attacker is Heavy Cavalry/Armored Lancer, bank +1 extra Mana for your next turn.",
+      "description": "Tribe (Warriors): The first time each turn a Warrior deals direct combat damage to the enemy Commander, draw 1 card. Sub-Faction: If the attacker is Heavy Cavalry/Armored Lancer, bank +1 extra Mana for your next turn."
     },
     {
       "id": 96,
@@ -4845,10 +4972,19 @@
       "leader_ops": {
         "tribe": 1,
         "style": 2,
-        "aura_cleave_pct": 60,
-        "subfaction_id": 5
+        "subfaction_id": 5,
+        "tribe_passive": {
+          "kind": "turn_start_aoe_enemies_if_tribe",
+          "v1": 2
+        },
+        "sf_passive": {
+          "kind": "sf_bonus_burn_dmg",
+          "v1": 2
+        }
       },
-      "desc": "Commander Aura (Demons / Pit Fiends, Balrogs & Infernal Brutes — Viper): Empowers allied Demons (75% Tribe aura + 25% Pit Fiends, Balrogs & Infernal Brutes bonus)."
+      "desc": "Commander Aura (Demons / Pit Fiends, Balrogs & Infernal Brutes — Viper): Empowers allied Demons (75% Tribe aura + 25% Pit Fiends, Balrogs & Infernal Brutes bonus).",
+      "active_skill": "Tribe (Demons): Start of turn with a Demon on board, Leader deals 2 damage to all enemy monsters. Sub-Faction: While a Pit Fiend/Infernal Colossus is on board, burning enemies take +2 extra Burn damage each turn.",
+      "description": "Tribe (Demons): Start of turn with a Demon on board, Leader deals 2 damage to all enemy monsters. Sub-Faction: While a Pit Fiend/Infernal Colossus is on board, burning enemies take +2 extra Burn damage each turn."
     },
     {
       "id": 125,
@@ -5053,10 +5189,19 @@
       "leader_ops": {
         "tribe": 1,
         "style": 2,
-        "aura_cleave_pct": 60,
-        "subfaction_id": 8
+        "subfaction_id": 8,
+        "tribe_passive": {
+          "kind": "first_tribe_summon_burn_opp",
+          "v1": 6
+        },
+        "sf_passive": {
+          "kind": "sf_summon_burn_other_or_burst",
+          "v1": 4
+        }
       },
-      "desc": "Commander Aura (Demons / Archdemons & Infernal Overlords — Arcane): Empowers allied Demons (75% Tribe aura + 25% Archdemons & Infernal Overlords bonus)."
+      "desc": "Commander Aura (Demons / Archdemons & Infernal Overlords — Arcane): Empowers allied Demons (75% Tribe aura + 25% Archdemons & Infernal Overlords bonus).",
+      "active_skill": "Tribe (Demons): The first Demon you summon each turn inflicts Burn (6 dmg for 2 turns) on the opposing enemy monster. Sub-Faction: If it is an Archdemon/Overlord, also Burn another random enemy monster (or deal +4 instant damage if already burning).",
+      "description": "Tribe (Demons): The first Demon you summon each turn inflicts Burn (6 dmg for 2 turns) on the opposing enemy monster. Sub-Faction: If it is an Archdemon/Overlord, also Burn another random enemy monster (or deal +4 instant damage if already burning)."
     },
     {
       "id": 128,

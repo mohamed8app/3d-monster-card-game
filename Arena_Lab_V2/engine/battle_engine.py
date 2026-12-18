@@ -387,6 +387,11 @@ class BattleEngine:
         if not p.telemetry.went_first and p.telemetry.hand_turns == 0:
             p.mana = min(p.mana_cap(), p.mana + 1)
         p.temp_mana = 0
+        p.spells_played_turn = 0
+        p.monsters_summoned_turn = 0
+        if p.leader_mana_bank_next > 0:
+            p.temp_mana += p.leader_mana_bank_next
+            p.leader_mana_bank_next = 0
         # V4.3 World Covenants: Mana Bank & Graveyard Death Mana carry-over
         if p.cov_mana_bank_next > 0:
             p.temp_mana += p.cov_mana_bank_next
@@ -569,6 +574,13 @@ class BattleEngine:
                     if self._unit_matches_leader_sf(side, au) and au.cleanse():
                         p.leader_cleanse_turn = self.turn
                         break
+            if tk == "turn_start_temp_mana_if_tribe" and self._has_matching_tribe_ally(side):
+                p.temp_mana += int(tp.get("v1", 1))
+            elif tk == "turn_start_aoe_enemies_if_tribe" and self._has_matching_tribe_ally(side):
+                aoe_d = int(tp.get("v1", 2))
+                for eu in list(opp.board_units()):
+                    if not eu.is_spy and eu.deff > 0:
+                        self._damage_unit(1 - side, eu, aoe_d, source_side=side, is_aoe=True)
 
         # Draw 1 card (plus Covenant extra draw unless ban_self_extra_draw is active)
         if p.no_draw_turns > 0:
@@ -977,12 +989,27 @@ class BattleEngine:
             if c.type == "monster" and not c.is_barrier and p.leader_tribe_summons_turn == 0:
                 l_tr_c = int(lops_c.get("tribe", -2))
                 c_disc = int(lops_c.get("aura_tribe_cost_disc", 0))
+                _tp_c = lops_c.get("tribe_passive") or {}
+                if _tp_c.get("kind") == "first_tribe_summon_disc":
+                    c_disc += int(_tp_c.get("v1", 1))
                 if c_disc > 0 and (c.tribe == l_tr_c or any(pa.get("kind") == "chameleon" for pa in c.passives)):
-                    cost -= c_disc
+                    cost = max(1, cost - c_disc) if cost >= 1 else 0
             elif c.type == "spell" and not p.leader_spell_disc_used_turn:
                 sp_disc = int(lops_c.get("aura_spell_disc", 0))
                 if sp_disc > 0 and self._has_matching_tribe_ally(side):
                     cost -= sp_disc
+        # V4.5 Opponent Sparta Leader Taxes (Golden Middle Rule: active only when matching Tribe/SF is on board!)
+        opp_p = self.players[1 - side]
+        if self._leader_aura_on(1 - side) and opp_p.leader_ops:
+            olops = opp_p.leader_ops
+            otp = olops.get("tribe_passive") or {}
+            osp = olops.get("sf_passive") or {}
+            if c.type == "spell" and p.spells_played_turn == 0 and osp.get("kind") == "sf_opp_first_spell_tax":
+                if any(self._unit_matches_leader_sf(1 - side, eu) for eu in opp_p.board_units()):
+                    cost += int(osp.get("v1", 1))
+            elif c.type == "monster" and p.monsters_summoned_turn == 0 and otp.get("kind") == "outnumber_opp_first_monster_tax":
+                if self._has_matching_tribe_ally(1 - side) and opp_p.board_count() > p.board_count():
+                    cost += int(otp.get("v1", 2))
         # Covenant spell discounts & cost taxes
         cov = p.active_covenant_ops()
         if cov:
@@ -1017,6 +1044,11 @@ class BattleEngine:
                 for pa in eu.passives:
                     if pa.get("kind") == "barrier_skill_tax_aura":
                         cost += max(1, int(pa.get("v1", 1)))
+        opp_sk = self.players[1 - side]
+        if self._leader_aura_on(1 - side) and opp_sk.leader_ops:
+            _otp_sk = opp_sk.leader_ops.get("tribe_passive") or {}
+            if _otp_sk.get("kind") == "aura_opp_skill_tax" and self._has_matching_tribe_ally(1 - side):
+                cost += int(_otp_sk.get("v1", 1))
         return max(0, int(cost))
 
     def _effective_skill_power_bonus(self, side: int, u: Optional[MonsterUnit] = None) -> int:
@@ -1024,6 +1056,9 @@ class BattleEngine:
         bonus = p.skill_bonus_temp
         if u is not None and self._unit_matches_leader(side, u) and p.leader_ops:
             bonus += int(p.leader_ops.get("aura_skill_power", 0))
+            _sp_skp = p.leader_ops.get("sf_passive") or {}
+            if _sp_skp.get("kind") == "sf_skill_power_bonus" and self._unit_matches_leader_sf(side, u):
+                bonus += int(_sp_skp.get("v1", 4))
         cov_skp = p.active_covenant_ops()
         if cov_skp:
             bonus += int(cov_skp.get("rew_skill_power", 0))
@@ -1879,6 +1914,7 @@ class BattleEngine:
                 ) or card.spell_ops.get("cleanse"):
                     self._pace_first_defense = self.turn
             p.telemetry.spells_cast += 1
+            p.spells_played_turn += 1
             if self._leader_aura_on(side) and p.leader_ops and int(p.leader_ops.get("aura_spell_disc", 0)) > 0 and self._has_matching_tribe_ally(side):
                 p.leader_spell_disc_used_turn = True
             _sp_snap = (
@@ -1941,6 +1977,8 @@ class BattleEngine:
                             weakest = min(m_allies, key=lambda x: x.deff)
                             p.telemetry.def_healed += weakest.heal_def(int(_tp_sp.get("v1", 5)))
                         self._heal_commander_with_hooks(side, int(_tp_sp.get("v2", 5)))
+                    elif _tp_sp.get("kind") == "spell_ping_leader_if_tribe" and self._has_matching_tribe_ally(side):
+                        self._damage_commander(1 - side, int(_tp_sp.get("v1", 5)), source_side=side)
                     if _sp_sp.get("kind") == "sf_turn_cleanse_one" and p.leader_cleanse_turn != self.turn:
                         for au in p.board_units():
                             if self._unit_matches_leader_sf(side, au) and au.cleanse():
@@ -1966,6 +2004,7 @@ class BattleEngine:
                 return
             if p.board[slot] is None and p.lane_locked_turns[slot] <= 0 and p.board_count() < p.board_limit() and slot in self._allowed_summon_slots(side):
                 p.summons_turn += 1
+                p.monsters_summoned_turn += 1
                 if 0 <= slot < BOARD_SLOTS:
                     p.telemetry.si_slot_summons[slot] += 1
                 summoned = self._summon_monster(side, card, slot)
@@ -1998,6 +2037,46 @@ class BattleEngine:
                             p.telemetry.def_healed += weakest.heal_def(int(_tp_sum.get("v2", 4)))
                     if _sp_sum.get("kind") == "sf_summon_perm_def" and self._unit_matches_leader_sf(side, summoned):
                         summoned.apply_perm_buff(0, int(_sp_sum.get("v1", 2)))
+                    if _tp_sum.get("kind") == "first_heavy_tribe_refund_mana" and not p.leader_heavy_mana_turn and card.mana >= int(_tp_sum.get("v2", 5)):
+                        p.leader_heavy_mana_turn = True
+                        p.temp_mana += int(_tp_sum.get("v1", 2))
+                    if _sp_sum.get("kind") == "sf_summon_lock_or_disarm_opp" and self._unit_matches_leader_sf(side, summoned):
+                        opp_s = self.players[1 - side]
+                        if 0 <= slot < BOARD_SLOTS:
+                            if opp_s.board[slot] is None:
+                                opp_s.lane_locked_turns[slot] = max(opp_s.lane_locked_turns[slot], 1)
+                            elif not opp_s.board[slot].is_barrier and not opp_s.board[slot].is_spy:
+                                self._apply_status(1 - side, opp_s.board[slot], "disarm", 1, source_side=side)
+                    elif _sp_sum.get("kind") == "sf_summon_silence_strongest_opp" and self._unit_matches_leader_sf(side, summoned):
+                        opp_s = self.players[1 - side]
+                        cands = [eu for eu in opp_s.board_units() if not eu.is_spy and eu.deff > 0]
+                        if cands:
+                            best_eu = max(cands, key=lambda x: (x.atk + x.deff, x.tier))
+                            self._apply_status(1 - side, best_eu, "silence", 1, source_side=side)
+                    elif _sp_sum.get("kind") == "sf_summon_root_opp" and self._unit_matches_leader_sf(side, summoned):
+                        opp_s = self.players[1 - side]
+                        if 0 <= slot < BOARD_SLOTS and opp_s.board[slot] is not None and not opp_s.board[slot].is_spy:
+                            self._apply_status(1 - side, opp_s.board[slot], "root", 1, source_side=side)
+                    if _tp_sum.get("kind") == "summon_ping_opp_or_leader":
+                        opp_s = self.players[1 - side]
+                        pd = int(_tp_sum.get("v1", 6))
+                        if 0 <= slot < BOARD_SLOTS and opp_s.board[slot] is not None and not opp_s.board[slot].is_spy and opp_s.board[slot].deff > 0:
+                            self._damage_unit(1 - side, opp_s.board[slot], pd, source_side=side)
+                        else:
+                            self._damage_commander(1 - side, pd, source_side=side)
+                    elif _tp_sum.get("kind") == "first_tribe_summon_burn_opp" and p.leader_tribe_summons_turn == 1:
+                        opp_s = self.players[1 - side]
+                        opp_tgt = opp_s.board[slot] if (0 <= slot < BOARD_SLOTS and opp_s.board[slot] is not None and not opp_s.board[slot].is_spy) else None
+                        if opp_tgt is not None:
+                            self._apply_status(1 - side, opp_tgt, "burn", 2, source_side=side)
+                        if _sp_sum.get("kind") == "sf_summon_burn_other_or_burst" and self._unit_matches_leader_sf(side, summoned):
+                            others = [eu for eu in opp_s.board_units() if eu is not opp_tgt and not eu.is_spy and eu.deff > 0]
+                            if others:
+                                pick_eu = self.rng.choice(others)
+                                if pick_eu.burn > 0:
+                                    self._damage_unit(1 - side, pick_eu, int(_sp_sum.get("v1", 4)), source_side=side)
+                                else:
+                                    self._apply_status(1 - side, pick_eu, "burn", 2, source_side=side)
                 if not self.done:
                     _ms_cov_o = self.players[1 - side].active_covenant_ops()
                     if _ms_cov_o:
@@ -3023,6 +3102,13 @@ class BattleEngine:
             return
         if self.done or u.deff <= 0 or p.board[slot] is not u:
             return
+        # V4.5 Leader #44 SF: Leader Spirit deals damage ONCE when opponent activates a monster skill
+        if self._leader_aura_on(1 - side) and opp.leader_ops:
+            _osp_sk = opp.leader_ops.get("sf_passive") or {}
+            if _osp_sk.get("kind") == "sf_on_opp_skill_ping_leader" and any(self._unit_matches_leader_sf(1 - side, eu) for eu in opp.board_units()):
+                self._damage_commander(side, int(_osp_sk.get("v1", 4)), source_side=1 - side)
+                if self.done or u.deff <= 0 or p.board[slot] is not u:
+                    return
         # V4.3 Covenant Active Skill Tax (both_skill_self_dmg & opp_skill_self_dmg)
         _sk_cov_dmg = self._world_cov_sum("both_skill_self_dmg")
         _opp_sk_cov = opp.active_covenant_ops()
@@ -5270,6 +5356,10 @@ class BattleEngine:
             # Burn ticks (fixed 6 + escalate aura, hits monsters & barriers, NO Commander splash)
             if u.burn > 0:
                 esc_v = sum(eu.burn_escalate_v for eu in opp.board_units() if not eu.is_silenced() and eu.burn_escalate_v > 0)
+                if self._leader_aura_on(1 - side) and opp.leader_ops:
+                    _osp_b = opp.leader_ops.get("sf_passive") or {}
+                    if _osp_b.get("kind") == "sf_bonus_burn_dmg" and any(self._unit_matches_leader_sf(1 - side, eu) for eu in opp.board_units()):
+                        esc_v += int(_osp_b.get("v1", 2))
                 bd = 6 + esc_v
                 self._dmg_cause = "dot"
                 dealt_bu = self._damage_unit(side, u, bd, source_side=1 - side, is_dot=True)
@@ -5324,6 +5414,8 @@ class BattleEngine:
                 for au in p.board_units():
                     if self._unit_matches_leader(side, au):
                         p.telemetry.def_healed += au.heal_def(hv_e)
+            elif _tp_e.get("kind") == "turn_end_ping_leader_if_tribe" and self._has_matching_tribe_ally(side):
+                self._damage_commander(1 - side, int(_tp_e.get("v1", 5)), source_side=side)
             if _sp_e.get("kind") == "sf_turn_end_full_def_perm_atk":
                 av_e = int(_sp_e.get("v1", 2))
                 for au in p.board_units():
@@ -5551,6 +5643,9 @@ class BattleEngine:
             l_ab = int(p.leader_ops.get("aura_anti_barrier", 0))
             if l_ab > 0 and (defender.is_barrier or defender.taunt):
                 dmg += l_ab
+            _sp_b = p.leader_ops.get("sf_passive") or {}
+            if defender.is_barrier and _sp_b.get("kind") == "sf_bonus_vs_barrier" and self._unit_matches_leader_sf(side, attacker):
+                dmg += int(_sp_b.get("v1", 5))
         if not attacker.is_silenced() and attacker.strip_buffs_bonus > 0:
             if defender.perm_atk_buff > 0 or defender.perm_def_buff > 0:
                 defender.atk = max(0, defender.atk - defender.perm_atk_buff)
@@ -5630,6 +5725,21 @@ class BattleEngine:
                     if 0 <= adj < BOARD_SLOTS and opp.board[adj] is not None:
                         c_dealt = self._damage_unit(opp_side, opp.board[adj], cdmg, source_side=side, is_aoe=True)
                         attacker.dmg_dealt_total += c_dealt
+            # V4.5 Pyro Leader Combat Hooks (#11, #54, #66)
+            if _lops and not self.done:
+                _sp_cb = _lops.get("sf_passive") or {}
+                _sk_cb = str(_sp_cb.get("kind", ""))
+                if _sk_cb == "sf_combat_splash_leader" and self._unit_matches_leader_sf(side, attacker):
+                    self._damage_commander(opp_side, int(_sp_cb.get("v1", 3)), source_side=side)
+                elif _sk_cb == "sf_attack_cleave_flat_once" and p.leader_sf_cleave_turn != self.turn and self._unit_matches_leader_sf(side, attacker):
+                    p.leader_sf_cleave_turn = self.turn
+                    fl_d = int(_sp_cb.get("v1", 3))
+                    for adj in (defender.slot - 1, defender.slot + 1):
+                        if 0 <= adj < BOARD_SLOTS and opp.board[adj] is not None and not opp.board[adj].is_spy:
+                            self._damage_unit(opp_side, opp.board[adj], fl_d, source_side=side, is_aoe=True)
+                elif _sk_cb == "sf_combat_25pct_leader_no_barrier" and not defender.is_barrier and self._unit_matches_leader_sf(side, attacker):
+                    pct_d = max(1, pct_of(dealt, int(_sp_cb.get("v1", 25))))
+                    self._damage_commander(opp_side, pct_d, source_side=side)
 
         # Reflect / Thorns retaliation (automatic, works even on Barriers; skipped under both_no_reflect!)
         if not attacker.is_spy and not self._world_cov_any("both_no_reflect"):
@@ -5700,6 +5810,19 @@ class BattleEngine:
             p.telemetry.mp_passive_triggers += 1
         elif dmg > 0 and attacker.has_active_leech(_l_leech):
             p.heal_hp(max(1, pct_of(dmg, 25)))
+        if dmg > 0 and not self.done and self._unit_matches_leader(side, attacker) and p.leader_ops:
+            _tp_f = p.leader_ops.get("tribe_passive") or {}
+            _sp_f = p.leader_ops.get("sf_passive") or {}
+            if p.leader_face_hit_turn != self.turn and _tp_f.get("kind") == "first_face_hit_draw":
+                p.leader_face_hit_turn = self.turn
+                _cov_f = p.active_covenant_ops()
+                if p.no_draw_turns <= 0 and not (_cov_f and _cov_f.get("ban_self_extra_draw")):
+                    self._draw_card(side, check_deckout=False)
+                if _sp_f.get("kind") == "sf_face_hit_bank_mana" and self._unit_matches_leader_sf(side, attacker):
+                    p.leader_mana_bank_next += int(_sp_f.get("v1", 1))
+            elif _sp_f.get("kind") == "sf_face_hit_bank_mana" and self._unit_matches_leader_sf(side, attacker) and p.leader_face_hit_turn != self.turn:
+                p.leader_face_hit_turn = self.turn
+                p.leader_mana_bank_next += int(_sp_f.get("v1", 1))
         if dmg > 0 and not attacker.is_silenced() and attacker.steal_aether_face and opp.max_mana > 0:
             opp.max_mana = max(0, opp.max_mana - 1)
             opp.mana = min(opp.mana, opp.max_mana + 1)
@@ -6365,6 +6488,9 @@ class BattleEngine:
                     triggered_sv = True
                 if triggered_sv:
                     u.survive_heal_turn = self.turn
+            if u.deff > 0 and _tp_sv.get("kind") == "survive_hit_ping_leader_once" and self.players[owner_side].leader_survive_ping_turn != self.turn:
+                self.players[owner_side].leader_survive_ping_turn = self.turn
+                self._damage_commander(1 - owner_side, int(_tp_sv.get("v1", 4)), source_side=owner_side)
         if not u.is_silenced():
             if not u.enrage_active and (u.enrage_atk > 0 or u.enrage_reflect > 0) and u.deff < u.max_def:
                 u.enrage_active = True
@@ -6578,6 +6704,20 @@ class BattleEngine:
                 if p.no_draw_turns <= 0 and not (_cov_dd and _cov_dd.get("ban_self_extra_draw")):
                     p.leader_death_draw_turn = self.turn
                     self._draw_card(owner_side, check_deckout=False)
+            _tp_od = p.leader_ops.get("tribe_passive") or {}
+            if self.active != owner_side and _tp_od.get("kind") == "opp_turn_death_hand_disc" and p.leader_opp_death_disc_round != self.turn and p.hand:
+                elig_hc = [hc for hc in p.hand if self._effective_card_cost(owner_side, hc) > 1]
+                if elig_hc:
+                    self.rng.choice(elig_hc).cost_mod -= int(_tp_od.get("v1", 1))
+                    p.leader_opp_death_disc_round = self.turn
+            if _tp_od.get("kind") == "tribe_death_ping_leader":
+                self._damage_commander(1 - owner_side, int(_tp_od.get("v1", 5)), source_side=owner_side)
+                _sp_od = p.leader_ops.get("sf_passive") or {}
+                if _sp_od.get("kind") == "sf_death_aoe_enemies" and self._unit_matches_leader_sf(owner_side, u):
+                    aoe_d = int(_sp_od.get("v1", 3))
+                    for eu in list(self.players[1 - owner_side].board_units()):
+                        if not eu.is_spy and eu.deff > 0:
+                            self._damage_unit(1 - owner_side, eu, aoe_d, source_side=owner_side, is_aoe=True)
         if (
             killer_unit is not None
             and killer_side in (0, 1)
@@ -6602,10 +6742,16 @@ class BattleEngine:
                 for au in kp.board_units():
                     if au is not killer_unit:
                         au.apply_perm_buff(atk_g, 0)
+            if _tp_k.get("kind") == "kill_ping_leader":
+                self._damage_commander(owner_side, int(_tp_k.get("v1", 6)), source_side=killer_side)
+            if _sp_k.get("kind") == "sf_kill_self_perm_atk" and killer_unit.deff > 0 and self._unit_matches_leader_sf(killer_side, killer_unit):
+                killer_unit.apply_perm_buff(int(_sp_k.get("v1", 2)), 0)
             if kp.leader_kill_trig_turn != self.turn:
                 km = int(klops.get("aura_tribe_kill_mana", 0))
                 kd = int(klops.get("aura_tribe_kill_draw", 0))
-                if km > 0 or kd > 0:
+                _lock_m = int(_tp_k.get("v1", 1)) if _tp_k.get("kind") == "kill_lock_opp_mana_once" else 0
+                _disc_min = int(_sp_k.get("v1", 4)) if (_sp_k.get("kind") == "sf_kill_discard_if_hand_4" and self._unit_matches_leader_sf(killer_side, killer_unit)) else 0
+                if km > 0 or kd > 0 or _lock_m > 0 or _disc_min > 0:
                     kp.leader_kill_trig_turn = self.turn
                     if km > 0:
                         kp.temp_mana += km
@@ -6613,6 +6759,11 @@ class BattleEngine:
                         _cov_kd = kp.active_covenant_ops()
                         if kp.no_draw_turns <= 0 and not (_cov_kd and _cov_kd.get("ban_self_extra_draw")):
                             self._draw_card(killer_side, check_deckout=False)
+                    if _lock_m > 0:
+                        p.locked_mana_next = min(3, p.locked_mana_next + _lock_m)
+                    if _disc_min > 0 and len(p.hand) >= _disc_min:
+                        p.graveyard.append(p.hand.pop(self.rng.randrange(len(p.hand))).card_id)
+                        kp.telemetry.disruptions_applied += 1
 
         for s_idx in (0, 1):
             for au in list(self.players[s_idx].board_units()):
