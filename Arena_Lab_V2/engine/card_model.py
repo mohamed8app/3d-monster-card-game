@@ -106,6 +106,7 @@ class CardDef:
         "atk", "deff", "is_barrier", "is_all_attack", "p_cnt", "a_cnt",
         "env_id", "leader_ops", "covenant_ops", "spell_ops", "passives", "actives",
         "is_evolving", "evo_cond", "evo_targets", "evo_desc", "evo_stages",
+        "visual_family_id",
     )
 
     def __init__(self, raw: Dict[str, Any]) -> None:
@@ -138,6 +139,7 @@ class CardDef:
             self.actives = raw_actives
             self.a_cnt = int(raw.get("a_cnt", len(raw_actives)))
         self.env_id: int = int(raw.get("env_id", -1))
+        self.visual_family_id: int = int(raw.get("visual_family_id", 0) or 0)
         self.leader_ops: Optional[Dict[str, Any]] = raw.get("leader_ops")
         self.covenant_ops: Optional[Dict[str, Any]] = raw.get("covenant_ops")
         self.spell_ops: Optional[Dict[str, Any]] = raw.get("spell_ops")
@@ -225,6 +227,8 @@ class HandCard:
 
     def __init__(self, card_id: int, cost_mod: int = 0, drawn_turn: int = 0) -> None:
         self.card_id: int = int(card_id)
+        self.visual_family_id: int = 0
+        self.survive_heal_turn: int = -1
         self.cost_mod: int = int(cost_mod)
         self.drawn_turn: int = int(drawn_turn)
 
@@ -287,6 +291,7 @@ class MonsterUnit:
         # V4.4 New Tactical Status Effects (Sleep, Anti-Heal, Blind, Berserk)
         "sleep_turns", "sleep_wake_bonus_pct", "anti_heal_turns", "blind_turns",
         "berserk_turns", "berserk_atk_pct", "berserk_recoil",
+        "visual_family_id", "survive_heal_turn",
     )
 
     def __init__(
@@ -314,6 +319,8 @@ class MonsterUnit:
         summoned_turn: int = 1,
     ) -> None:
         self.card_id: int = int(card_id)
+        self.visual_family_id: int = 0
+        self.survive_heal_turn: int = -1
         self.name: str = name
         self.owner: int = int(owner)
         self.slot: int = int(slot)
@@ -557,15 +564,34 @@ class MonsterUnit:
         return d_atk, d_def
 
     def apply_temp_buff(self, d_atk: int = 0, d_def: int = 0) -> None:
-        """Applies 1-turn temporary ATK buff (DEF buff routes through +100% permanent cap)."""
-        d_atk = int(d_atk)
-        d_def = int(d_def)
-        if self.is_barrier or self.atk_locked or self.is_spy:
-            d_atk = 0
-        if d_atk != 0:
-            self.temp_atk_buff += d_atk
-        if d_def > 0:
-            self.apply_perm_buff(0, d_def)
+        """Law #14: NO temporary ATK or DEF buffs exist in the game — all buffs are permanent (capped at +100%)."""
+        self.apply_perm_buff(int(d_atk), int(d_def))
+
+    # Law #15: Fixed Combat Healing Ratios (50% Self Blood Siphon, 25% Commander Leech, mutually exclusive, non-stacking)
+    FIXED_BLOOD_SIPHON_PCT: int = 50
+    FIXED_LEECH_PCT: int = 25
+
+    def has_active_blood_siphon(self) -> bool:
+        if self.is_barrier:
+            return False
+        return (not self.is_silenced()) and self.blood_siphon_pct > 0
+
+    def has_active_leech(self, aura_leech: int = 0) -> bool:
+        if self.is_barrier or self.has_active_blood_siphon():
+            return False
+        return ((not self.is_silenced()) and self.life_leech_pct > 0) or (int(aura_leech) > 0)
+
+    def grant_leech(self, pct: int = 25) -> bool:
+        if self.is_barrier or int(pct) <= 0 or self.blood_siphon_pct > 0:
+            return False
+        self.life_leech_pct = self.FIXED_LEECH_PCT
+        return True
+
+    def grant_blood_siphon(self, pct: int = 50) -> bool:
+        if self.is_barrier or int(pct) <= 0 or self.life_leech_pct > 0:
+            return False
+        self.blood_siphon_pct = self.FIXED_BLOOD_SIPHON_PCT
+        return True
 
     def heal_def(self, amount: int) -> int:
         if self.anti_heal_turns > 0:
@@ -930,7 +956,7 @@ class PlayerState:
         "cov_mana_bank_next", "cov_death_mana_next",
         "leader_tribe_summons_turn", "leader_spell_disc_used_turn",
         "leader_kill_trig_turn", "leader_death_draw_turn", "leader_heavy_mana_turn",
-        "anti_heal_turns",
+        "anti_heal_turns", "leader_cleanse_turn",
     )
 
     def __init__(self, side: int, deck_ids: List[int]) -> None:
@@ -956,6 +982,7 @@ class PlayerState:
         self.leader_exorcised: bool = False
         self.leader_ops: Optional[Dict[str, Any]] = None
         self.anti_heal_turns: int = 0
+        self.leader_cleanse_turn: int = -1
 
         self.covenant_card_id: int = 0
         self.covenant_active: bool = False

@@ -240,9 +240,11 @@ def _fmt_params(items: tuple[tuple[str, Any], ...]) -> str:
     return " | ".join(f"{k}={v}" for k, v in items)
 
 
-def analyze_engine_duplicates(cards_path: str = CARDS_V2_JSON) -> dict[str, Any]:
+def analyze_engine_duplicates(cards_path: str = CARDS_V2_JSON, approved_ids: set[int] | None = None) -> dict[str, Any]:
     with open(cards_path, "r", encoding="utf-8") as f:
         cards = json.load(f).get("cards", [])
+    if approved_ids is not None:
+        cards = [c for c in cards if int(c.get("id", 0)) in approved_ids]
 
     # Each entry: (cat, sig_key) -> {"ar": str, "op_str": str, "params_str": str, "cards": list[dict], "exact_variants": set}
     exact_groups: dict[tuple[str, Any], dict[str, Any]] = {}
@@ -359,16 +361,27 @@ def analyze_engine_duplicates(cards_path: str = CARDS_V2_JSON) -> dict[str, Any]
 
         elif tp == "leader":
             lo = c.get("leader_ops") or {}
-            params = _norm_dict_items(lo, ignore_keys={"tribe", "style", "subfaction_id", "subfaction_bonus_pct"})
-            eff_keys = tuple(k for k, _ in params)
-            ex_key = params
-            eff_key = eff_keys
-            op_name = " + ".join(eff_keys) if eff_keys else "empty_leader"
-            ar_lbl = " + ".join(_ar_for_kind(k) for k in eff_keys) if eff_keys else "قائد بدون أورا"
-            p_str = _fmt_params(params)
-            c_rec = {**base_card, "op": lo}
-            add_group(exact_groups, "leader", ex_key, ar_lbl, op_name, p_str, c_rec)
-            add_group(effect_groups, "leader", eff_key, ar_lbl, op_name, "", c_rec, exact_tag=p_str)
+            slots = _iter_leader_slots(lo)
+            if slots:
+                for slot_lbl, lk, lp in slots:
+                    ex_key = (lk, lp)
+                    eff_key = lk
+                    ar_lbl = _fmt_leader_slot_ar(lk, lp)
+                    p_str = _fmt_params(lp)
+                    c_rec = {**base_card, "op": {"kind": lk, **dict(lp)}, "slot_lbl": slot_lbl}
+                    add_group(exact_groups, "leader", ex_key, ar_lbl, lk, p_str, c_rec)
+                    add_group(effect_groups, "leader", eff_key, ar_lbl, lk, "", c_rec, exact_tag=p_str)
+            else:
+                params = _norm_dict_items(lo, ignore_keys={"tribe", "style", "subfaction_id", "subfaction_bonus_pct"})
+                eff_keys = tuple(k for k, _ in params)
+                ex_key = params
+                eff_key = eff_keys
+                op_name = " + ".join(eff_keys) if eff_keys else "empty_leader"
+                ar_lbl = " + ".join(_ar_for_kind(k) for k in eff_keys) if eff_keys else "قائد بدون أورا"
+                p_str = _fmt_params(params)
+                c_rec = {**base_card, "op": lo}
+                add_group(exact_groups, "leader", ex_key, ar_lbl, op_name, p_str, c_rec)
+                add_group(effect_groups, "leader", eff_key, ar_lbl, op_name, "", c_rec, exact_tag=p_str)
 
     def finalize(store: dict, is_effect_branch: bool) -> list[dict[str, Any]]:
         rows = []
@@ -431,10 +444,12 @@ def analyze_engine_duplicates(cards_path: str = CARDS_V2_JSON) -> dict[str, Any]
     }
 
 
-def build_duplicate_lookup(cards_path: str = CARDS_V2_JSON) -> dict[str, Any]:
-    """Builds O(1) exact & effect duplicate counts across all 1,500 cards for live checking."""
+def build_duplicate_lookup(cards_path: str = CARDS_V2_JSON, approved_ids: set[int] | None = None) -> dict[str, Any]:
+    """Builds O(1) exact & effect duplicate counts (filtered to approved_ids when provided)."""
     with open(cards_path, "r", encoding="utf-8") as f:
         cards = json.load(f).get("cards", [])
+    if approved_ids is not None:
+        cards = [c for c in cards if int(c.get("id", 0)) in approved_ids]
 
     exact_cnt: Counter = Counter()
     effect_cnt: Counter = Counter()
@@ -494,9 +509,15 @@ def build_duplicate_lookup(cards_path: str = CARDS_V2_JSON) -> dict[str, Any]:
             effect_cnt[("covenant", tuple(k for k, _ in params))] += 1
         elif tp == "leader":
             lo = c.get("leader_ops") or {}
-            params = _norm_dict_items(lo, ignore_keys={"tribe", "style", "subfaction_id", "subfaction_bonus_pct"})
-            exact_cnt[("leader", params)] += 1
-            effect_cnt[("leader", tuple(k for k, _ in params))] += 1
+            slots = _iter_leader_slots(lo)
+            if slots:
+                for _, lk, lp in slots:
+                    exact_cnt[("leader", lk, lp)] += 1
+                    effect_cnt[("leader", lk)] += 1
+            else:
+                params = _norm_dict_items(lo, ignore_keys={"tribe", "style", "subfaction_id", "subfaction_bonus_pct"})
+                exact_cnt[("leader", params)] += 1
+                effect_cnt[("leader", tuple(k for k, _ in params))] += 1
 
     return {
         "exact_cnt": exact_cnt,
@@ -506,6 +527,50 @@ def build_duplicate_lookup(cards_path: str = CARDS_V2_JSON) -> dict[str, Any]:
         "card_stats": card_stats,
         "all_kinds": {k: sorted(v) for k, v in all_kinds.items()},
     }
+
+
+LEADER_PASSIVE_AR_FMT = {
+    "turn_grant_blood_siphon_one": lambda v1, v2: "بداية كل دور: يمنح وحشاً واحداً من العشيرة (غير درع وبدون ليتش) سحب دم ذاتي (50%)",
+    "sf_summon_perm_def": lambda v1, v2: f"كل وحش جديد من الفصيلة ينزل المعركة بعد القائد يكسب +{v1} دفاع دائم مرة واحدة",
+    "kill_heal_self_and_leader": lambda v1, v2: f"عند قتل وحش للخصم: يستعيد القاتل +{v1} دفاع ويعالج القائد +{v2} حياة",
+    "sf_kill_allies_perm_atk": lambda v1, v2: f"إذا كان القاتل من الفصيلة: يمنح باقي حلفائك +{v1} هجوم دائم",
+    "summon_heal_leader_and_weakest": lambda v1, v2: f"عند استدعاء وحش من العشيرة: يعالج القائد +{v1} حياة وأضعف حليف +{v2} دفاع",
+    "sf_turn_start_heal_def": lambda v1, v2: f"بداية كل دور: وحوش الفصيلة تستعيد +{v1} دفاع",
+    "spell_heal_weakest_and_leader": lambda v1, v2: f"مع كل بطاقة سحر تلعبها: يعالج أضعف وحش من العشيرة +{v1} دفاع والقائد +{v2} حياة",
+    "sf_turn_cleanse_one": lambda v1, v2: "مرة كل دور: يطهّر حليفاً من الفصيلة من كل اللعنات والتعطيل",
+    "turn_grant_leech_one": lambda v1, v2: "بداية كل دور: يمنح وحشاً واحداً من العشيرة (غير درع وبدون سحب دم ذاتي) ليتش (25%)",
+    "sf_turn_grant_blood_siphon_rand": lambda v1, v2: "بداية كل دور: يمنح وحشاً عشوائياً من الفصيلة (غير درع وبدون ليتش) سحب دم ذاتي (50%)",
+    "survive_hit_heal_def": lambda v1, v2: f"عند نجاة وحش من العشيرة من ضربة (مرة كل دور): يستعيد +{v1} دفاع فوراً",
+    "sf_survive_hit_perm_def": lambda v1, v2: f"وحوش الفصيلة تكسب +{v1} دفاع دائم عند النجاة من ضربة (مرة كل دور)",
+    "turn_start_heal_leader": lambda v1, v2: f"بداية دورك: يعالج القائد +{v1} حياة",
+    "sf_presence_bonus_leader_heal": lambda v1, v2: f"بوجود وحش من الفصيلة في ساحتك: يزيد علاج القائد بداية الدور +{v1} حياة إضافية",
+    "turn_end_heal_all_tribe_def": lambda v1, v2: f"نهاية دورك: يعالج كل وحوش العشيرة في ساحتك +{v1} دفاع",
+    "sf_turn_end_full_def_perm_atk": lambda v1, v2: f"نهاية دورك: إذا كان وحش من الفصيلة مكتمل الدفاع يكسب +{v1} هجوم دائم",
+}
+
+
+def _iter_leader_slots(lo: dict[str, Any]) -> list[tuple[str, str, tuple]]:
+    """Returns [(slot_label, kind, norm_params), ...] for dual-passive Leaders (tribe_passive + sf_passive) or legacy aura."""
+    out: list[tuple[str, str, tuple]] = []
+    tp = lo.get("tribe_passive")
+    sp = lo.get("sf_passive")
+    if isinstance(tp, dict) and tp.get("kind"):
+        k = str(tp["kind"])
+        out.append(("ميزة العشيرة (75%)", k, _norm_dict_items(tp, ignore_keys={"kind"})))
+    if isinstance(sp, dict) and sp.get("kind"):
+        k = str(sp["kind"])
+        out.append(("ميزة الفصيلة (25%)", k, _norm_dict_items(sp, ignore_keys={"kind"})))
+    return out
+
+
+def _fmt_leader_slot_ar(kind: str, params: tuple) -> str:
+    d = dict(params)
+    v1 = int(d.get("v1", 0) or 0)
+    v2 = int(d.get("v2", 0) or 0)
+    fn = LEADER_PASSIVE_AR_FMT.get(kind)
+    if fn:
+        return fn(v1, v2)
+    return _ar_for_kind(kind)
 
 
 ENV_AURA_AR = {
@@ -687,12 +752,12 @@ def inspect_single_card_duplicates(c: dict[str, Any], lookup: dict[str, Any]) ->
                 continue
             fx = str(ps.get("fx") or "")
             params = _norm_dict_items(ps, ignore_keys={"kind"})
-            ex_n = ex_c.get(("passive", kind, params), 1)
-            ef_n = ef_c.get(("passive", (kind, fx)), 1)
+            ex_n = ex_c.get(("passive", kind, params), 0)
+            ef_n = ef_c.get(("passive", (kind, fx)), 0)
             human_txt = _explain_op_human_ar("passive", ps)
-            if ex_n == 1 and ef_n == 1:
+            if ex_n <= 1 and ef_n <= 1:
                 st = "🟢 فريد 100% ✓"
-            elif ex_n == 1:
+            elif ex_n <= 1:
                 st = f"🟡 قيمة فريدة ✓ | نفس التأثير بقيم أخرى ×{ef_n}"
             else:
                 st = f"🔴 متطابق بالملّي ×{ex_n} | نفس التأثير ×{ef_n}"
@@ -705,24 +770,24 @@ def inspect_single_card_duplicates(c: dict[str, Any], lookup: dict[str, Any]) ->
             fx = str(a.get("fx") or "")
             params = _norm_dict_items(a, ignore_keys={"kind"})
             ek = (kind, fx, a.get("stance_id")) if kind in ("arm_stance_a", "arm_stance_b") else (kind, fx)
-            ex_n = ex_c.get(("active", kind, params), 1)
-            ef_n = ef_c.get(("active", ek), 1)
+            ex_n = ex_c.get(("active", kind, params), 0)
+            ef_n = ef_c.get(("active", ek), 0)
             human_txt = _explain_op_human_ar("active", a)
-            if ex_n == 1 and ef_n == 1:
+            if ex_n <= 1 and ef_n <= 1:
                 st = "🟢 فريد 100% ✓"
-            elif ex_n == 1:
+            elif ex_n <= 1:
                 st = f"🟡 قيمة فريدة ✓ | نفس التأثير بقيم أخرى ×{ef_n}"
             else:
                 st = f"🔴 متطابق بالملّي ×{ex_n} | نفس التأثير ×{ef_n}"
             active_lines.append(f"• {human_txt}  ←  {st}")
 
-        atk_v, def_v, t_v = lookup.get("card_stats", {}).get(cid, (0, 0, int(c.get("tier", 0) or 0)))
-        s_all = lookup.get("stats_all_cnt", {}).get((atk_v, def_v), 1)
-        s_tier = lookup.get("stats_tier_cnt", {}).get((t_v, atk_v, def_v), 1)
-        if s_all == 1:
-            stats_line = f"الهجوم: {atk_v}   |   الدفاع: {def_v}  ←  🟢 فريد 100% في اللعبة كلها ✓"
+        atk_v, def_v, t_v = lookup.get("card_stats", {}).get(cid, (int(c.get("atk", 0) or 0), int(c.get("def", c.get("deff", 0)) or 0), int(c.get("tier", 0) or 0)))
+        s_all = lookup.get("stats_all_cnt", {}).get((atk_v, def_v), 0)
+        s_tier = lookup.get("stats_tier_cnt", {}).get((t_v, atk_v, def_v), 0)
+        if s_all <= 1:
+            stats_line = f"الهجوم: {atk_v}   |   الدفاع: {def_v}  ←  🟢 فريد 100% بين المعتمد ✓"
         else:
-            stats_line = f"الهجوم: {atk_v}   |   الدفاع: {def_v}  ←  🔴 متطابق في اللعبة ×{s_all} وحوش (منهم ×{s_tier} في تاير T{t_v})"
+            stats_line = f"الهجوم: {atk_v}   |   الدفاع: {def_v}  ←  🔴 متطابق في المعتمد ×{s_all} وحوش (منهم ×{s_tier} في تاير T{t_v})"
     elif tp == "spell":
         so = c.get("ops") or c.get("spell_ops") or {}
         kind = str(so.get("kind") or "")
@@ -746,12 +811,26 @@ def inspect_single_card_duplicates(c: dict[str, Any], lookup: dict[str, Any]) ->
         stats_line = f"بطاقة عهد (تكلفة {mana} مانا)"
     elif tp == "leader":
         lo = c.get("ops") or c.get("leader_ops") or {}
-        params = _norm_dict_items(lo, ignore_keys={"tribe", "style", "subfaction_id", "subfaction_bonus_pct"})
-        ex_n = ex_c.get(("leader", params), 1)
-        ef_n = ef_c.get(("leader", tuple(k for k, _ in params)), 1)
-        st = "🟢 فريد 100% ✓" if (ex_n == 1 and ef_n == 1) else f"🔴 متطابق بالملّي ×{ex_n} | نفس الأورا ×{ef_n}"
-        desc_ar = "، ".join(f"{_ar_for_kind(k)}: {v}" for k, v in params)
-        passive_lines.append(f"• {desc_ar or 'أورا القائد'}  ←  {st}")
+        slots = _iter_leader_slots(lo)
+        if slots:
+            for slot_lbl, lk, lp in slots:
+                ex_n = ex_c.get(("leader", lk, lp), 1)
+                ef_n = ef_c.get(("leader", lk), 1)
+                if ex_n <= 1 and ef_n <= 1:
+                    st = "🟢 فريد 100% ✓"
+                elif ex_n <= 1:
+                    st = f"🟡 قيمة فريدة ✓ | نفس الوظيفة ×{ef_n}"
+                else:
+                    st = f"🔴 متطابق بالملّي ×{ex_n} | نفس الوظيفة ×{ef_n}"
+                desc_ar = _fmt_leader_slot_ar(lk, lp)
+                passive_lines.append(f"• {slot_lbl}: {desc_ar}  ←  {st}")
+        else:
+            params = _norm_dict_items(lo, ignore_keys={"tribe", "style", "subfaction_id", "subfaction_bonus_pct"})
+            ex_n = ex_c.get(("leader", params), 1)
+            ef_n = ef_c.get(("leader", tuple(k for k, _ in params)), 1)
+            st = "🟢 فريد 100% ✓" if (ex_n == 1 and ef_n == 1) else f"🔴 متطابق بالملّي ×{ex_n} | نفس الأورا ×{ef_n}"
+            desc_ar = "، ".join(f"{_ar_for_kind(k)}: {v}" for k, v in params)
+            passive_lines.append(f"• {desc_ar or 'أورا القائد'}  ←  {st}")
         stats_line = "بطاقة قائد (1 مانا | 75% عشيرة + 25% فصيلة)"
     else:
         el_k = c.get("element_name", "")
@@ -782,16 +861,16 @@ def check_card_uniqueness(c: dict[str, Any], lookup: dict[str, Any]) -> tuple[st
             fx = str(a.get("fx") or "")
             params = _norm_dict_items(a, ignore_keys={"kind"})
             ek = (kind, fx, a.get("stance_id")) if kind in ("arm_stance_a", "arm_stance_b") else (kind, fx)
-            max_ex = max(max_ex, ex_c.get(("active", kind, params), 1))
-            max_ef = max(max_ef, ef_c.get(("active", ek), 1))
+            max_ex = max(max_ex, ex_c.get(("active", kind, params), 0))
+            max_ef = max(max_ef, ef_c.get(("active", ek), 0))
         for ps in c.get("passives", []):
             kind = str(ps.get("kind") or "")
             if not kind:
                 continue
             fx = str(ps.get("fx") or "")
             params = _norm_dict_items(ps, ignore_keys={"kind"})
-            max_ex = max(max_ex, ex_c.get(("passive", kind, params), 1))
-            max_ef = max(max_ef, ef_c.get(("passive", (kind, fx)), 1))
+            max_ex = max(max_ex, ex_c.get(("passive", kind, params), 0))
+            max_ef = max(max_ef, ef_c.get(("passive", (kind, fx)), 0))
     elif tp == "spell":
         so = c.get("ops") or c.get("spell_ops") or {}
         kind = str(so.get("kind") or "")
@@ -799,19 +878,25 @@ def check_card_uniqueness(c: dict[str, Any], lookup: dict[str, Any]) -> tuple[st
             fx = str(so.get("fx") or "")
             mana = int(c.get("mana", 0) or 0)
             params = _norm_dict_items(so, ignore_keys={"kind"})
-            max_ex = max(max_ex, ex_c.get(("spell", mana, kind, params), 1))
-            max_ef = max(max_ef, ef_c.get(("spell", (kind, fx)), 1))
+            max_ex = max(max_ex, ex_c.get(("spell", mana, kind, params), 0))
+            max_ef = max(max_ef, ef_c.get(("spell", (kind, fx)), 0))
     elif tp == "covenant":
         co = c.get("ops") or c.get("covenant_ops") or {}
         mana = int(c.get("mana", 0) or 0)
         params = _norm_dict_items(co, ignore_keys={"style", "tier"}, defaults=COV_DEFAULTS)
-        max_ex = max(max_ex, ex_c.get(("covenant", mana, params), 1))
-        max_ef = max(max_ef, ef_c.get(("covenant", tuple(k for k, _ in params)), 1))
+        max_ex = max(max_ex, ex_c.get(("covenant", mana, params), 0))
+        max_ef = max(max_ef, ef_c.get(("covenant", tuple(k for k, _ in params)), 0))
     elif tp == "leader":
         lo = c.get("ops") or c.get("leader_ops") or {}
-        params = _norm_dict_items(lo, ignore_keys={"tribe", "style", "subfaction_id", "subfaction_bonus_pct"})
-        max_ex = max(max_ex, ex_c.get(("leader", params), 1))
-        max_ef = max(max_ef, ef_c.get(("leader", tuple(k for k, _ in params)), 1))
+        slots = _iter_leader_slots(lo)
+        if slots:
+            for _, lk, lp in slots:
+                max_ex = max(max_ex, ex_c.get(("leader", lk, lp), 0))
+                max_ef = max(max_ef, ef_c.get(("leader", lk), 0))
+        else:
+            params = _norm_dict_items(lo, ignore_keys={"tribe", "style", "subfaction_id", "subfaction_bonus_pct"})
+            max_ex = max(max_ex, ex_c.get(("leader", params), 0))
+            max_ef = max(max_ef, ef_c.get(("leader", tuple(k for k, _ in params)), 0))
     else:
         return ("uniq", "بيئة فريدة")
 

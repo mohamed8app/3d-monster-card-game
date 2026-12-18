@@ -2775,7 +2775,7 @@ namespace MonsterCardGame.Core
                     var al = ResolveTargetAllySlot(caster, target, 269, explicitSlot);
                     if (al != null && al.IsOccupied)
                     {
-                        al.currentMonster.tempTurnAtk += 12 + valBonus;
+                        al.currentMonster.ApplyPermBuff(12 + valBonus, 0);
                         al.currentMonster.AddBonusDef(3);
                     }
                     break;
@@ -2811,7 +2811,7 @@ namespace MonsterCardGame.Core
                     {
                         al.currentMonster.frozenTurns = 0;
                         al.currentMonster.canAttack = true;
-                        al.currentMonster.tempTurnAtk += 3 + valBonus / 2;
+                        al.currentMonster.ApplyPermBuff(3 + valBonus / 2, 0);
                     }
                     break;
                 }
@@ -2823,7 +2823,7 @@ namespace MonsterCardGame.Core
                     {
                         al.currentMonster.doubleStrike = true;
                         al.currentMonster.canAttack = true;
-                        al.currentMonster.tempTurnAtk += 4 + valBonus / 2;
+                        al.currentMonster.ApplyPermBuff(4 + valBonus / 2, 0);
                     }
                     break;
                 }
@@ -3076,7 +3076,7 @@ namespace MonsterCardGame.Core
                     if (al != null && al.IsOccupied && al.currentMonster.currentDef > 6)
                     {
                         al.currentMonster.currentDef -= 6;
-                        al.currentMonster.tempTurnAtk += 14 + valBonus;
+                        al.currentMonster.ApplyPermBuff(14 + valBonus, 0);
                     }
                     break;
                 }
@@ -3091,12 +3091,12 @@ namespace MonsterCardGame.Core
                         if (activeEnvironment != null && m.data != null &&
                             EnvironmentCardData.AreSameElement(activeEnvironment.buffedElement, m.data.element))
                         {
-                            m.tempTurnAtk += Mathf.Max(1, m.baseAtk + m.bonusAtk) + valBonus;
+                            m.ApplyPermBuff(Mathf.Max(1, m.baseAtk + m.bonusAtk) + valBonus, 0);
                             m.bubbleShield = true;
                         }
                         else
                         {
-                            m.tempTurnAtk += 10 + valBonus;
+                            m.ApplyPermBuff(10 + valBonus, 0);
                         }
                     }
                     break;
@@ -4778,7 +4778,7 @@ namespace MonsterCardGame.Core
                         if (al != null && al.IsOccupied)
                         {
                             al.currentMonster.doubleStrike = true;
-                            al.currentMonster.tempTurnAtk += 4 + valBonus / 2;
+                            al.currentMonster.ApplyPermBuff(4 + valBonus / 2, 0);
                         }
                         break;
                     }
@@ -5275,14 +5275,14 @@ namespace MonsterCardGame.Core
                         if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive || s.currentMonster.data == null) continue;
                         var am = s.currentMonster;
                         if (!EnvironmentCardData.AreSameElement(am.data.element, eEl)) continue;
-                        if (EnvironmentCardData.AreSameElement(eEl, "Fire") && !am.IsBarrier && !am.IsAtkLocked) am.tempTurnAtk += 4;
+                        if (EnvironmentCardData.AreSameElement(eEl, "Fire") && !am.IsBarrier && !am.IsAtkLocked) am.ApplyPermBuff(4, 0);
                         else if (EnvironmentCardData.AreSameElement(eEl, "Water")) { am.burnDmg = 0; am.poisonDmg = 0; am.bleedDmg = 0; am.frozenTurns = 0; am.silencedTurns = 0; am.rootedTurns = 0; am.HealDefense(12); }
                         else if (EnvironmentCardData.AreSameElement(eEl, "Nature")) am.ApplyPermBuff(0, 6);
                         else if (EnvironmentCardData.AreSameElement(eEl, "Ice")) am.ApplyPermBuff(0, 8);
                         else if (EnvironmentCardData.AreSameElement(eEl, "Earth")) am.ApplyPermBuff(0, 10);
                         else if (EnvironmentCardData.AreSameElement(eEl, "Dark")) am.ApplyPermBuff(5, 0);
                         else if (EnvironmentCardData.AreSameElement(eEl, "Light")) { am.burnDmg = 0; am.poisonDmg = 0; am.bleedDmg = 0; am.frozenTurns = 0; am.silencedTurns = 0; am.rootedTurns = 0; am.ApplyPermBuff(0, 8); }
-                        else if (EnvironmentCardData.AreSameElement(eEl, "Air") && !am.IsBarrier && !am.IsAtkLocked) am.tempTurnAtk += 6;
+                        else if (EnvironmentCardData.AreSameElement(eEl, "Air") && !am.IsBarrier && !am.IsAtkLocked) am.ApplyPermBuff(6, 0);
                         else if (EnvironmentCardData.AreSameElement(eEl, "Sand")) am.ApplyPermBuff(0, 5);
                     }
                 }

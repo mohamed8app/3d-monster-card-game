@@ -165,6 +165,7 @@ namespace MonsterCardGame.Data
         public string evo_desc = "";
         public string evo_stages_json = "";
         public string v2_ops_json = "";
+        public int visualFamilyId = 0;
         public string passives_text = "";
         public string active_skill = "";
         public List<string> passives = new List<string>();

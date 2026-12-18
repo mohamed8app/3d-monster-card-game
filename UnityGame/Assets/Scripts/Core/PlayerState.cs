@@ -80,6 +80,7 @@ namespace MonsterCardGame.Core
         public bool leaderSpellDiscUsedTurn = false;
         public int leaderKillTrigTurn = -1;
         public int leaderDeathDrawTurn = -1;
+        public int leaderCleanseTurn = -1;
         public bool leaderHeavyManaTurn = false;
         public int lastCovEnemyManaLockTurn = -1;
         public int cardsPlayedThisTurn = 0;

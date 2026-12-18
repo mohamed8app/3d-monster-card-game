@@ -155,10 +155,21 @@ namespace MonsterCardGame.Core
         }
 
         [Serializable]
+        public class V2LeaderPassiveOp
+        {
+            public string kind = "";
+            public int v1 = 0;
+            public int v2 = 0;
+        }
+
+        [Serializable]
         public class V2LeaderOps
         {
             public int tribe = -1;
             public int style = 0;
+            public int subfaction_id = 0;
+            public V2LeaderPassiveOp tribe_passive;
+            public V2LeaderPassiveOp sf_passive;
             public int aura_atk = 0;
             public int aura_def = 0;
             public int aura_heal_def = 0;
@@ -715,6 +726,15 @@ namespace MonsterCardGame.Core
             if (unit.HasPassiveSubstr("Chameleon") != null) return true;
             return !string.IsNullOrEmpty(owner.activeLeader.tribe) &&
                    string.Equals(unit.data.tribe, owner.activeLeader.tribe, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static bool DoesUnitMatchOwnerSubFaction(MonsterInstance unit, PlayerState owner)
+        {
+            if (!DoesUnitMatchOwnerLeader(unit, owner)) return false;
+            var lops = GetLeaderOps(owner.activeLeader);
+            int sfId = lops != null ? lops.subfaction_id : 0;
+            if (sfId <= 0 && owner.activeLeader != null) sfId = owner.activeLeader.visualFamilyId;
+            return sfId > 0 && unit.data != null && unit.data.visualFamilyId == sfId;
         }
 
         public static int GetPlayerManaCap(PlayerState p)
@@ -1453,6 +1473,31 @@ namespace MonsterCardGame.Core
                         player.leaderHeavyManaTurn = true;
                         player.currentMana += lops.aura_heavy_tribe_mana;
                     }
+                    // V4.5 Dual-Passive Leader System — On Summon
+                    if (lops.tribe_passive != null && lops.tribe_passive.kind == "summon_heal_leader_and_weakest")
+                    {
+                        player.HealLeader(lops.tribe_passive.v1 > 0 ? lops.tribe_passive.v1 : 8, opponent);
+                        MonsterInstance weakest = null;
+                        if (player.slots != null)
+                        {
+                            foreach (var sl in player.slots)
+                            {
+                                if (sl != null && sl.IsOccupied && sl.currentMonster != null && sl.currentMonster.IsAlive &&
+                                    sl.currentMonster.currentDef < sl.currentMonster.baseDef)
+                                {
+                                    if (weakest == null || sl.currentMonster.currentDef < weakest.currentDef)
+                                        weakest = sl.currentMonster;
+                                }
+                            }
+                        }
+                        if (weakest != null)
+                            weakest.HealDefense(lops.tribe_passive.v2 > 0 ? lops.tribe_passive.v2 : 4);
+                    }
+                    if (lops.sf_passive != null && lops.sf_passive.kind == "sf_summon_perm_def" &&
+                        DoesUnitMatchOwnerSubFaction(instance, player))
+                    {
+                        instance.AddBonusDef(lops.sf_passive.v1 > 0 ? lops.sf_passive.v1 : 2);
+                    }
                 }
             }
 
@@ -1597,7 +1642,7 @@ namespace MonsterCardGame.Core
                             {
                                 instance.canAttack = true;
                                 instance.hasHaste = true;
-                                if (p.v1 > 0 && !instance.IsAtkLocked) instance.tempTurnAtk += p.v1;
+                                if (p.v1 > 0) instance.ApplyPermBuff(p.v1, 0);
                             }
                             break;
                         case "ability_immune":
@@ -2210,6 +2255,98 @@ namespace MonsterCardGame.Core
                         SyncLeaderDefAura(activePlayer);
                 }
             }
+
+            // V4.5 Dual-Passive Leader System (tribe_passive 75% + sf_passive 25%) — Turn Start
+            string tk = lops.tribe_passive != null ? (lops.tribe_passive.kind ?? "") : "";
+            string sk = lops.sf_passive != null ? (lops.sf_passive.kind ?? "") : "";
+            if (tk == "turn_grant_blood_siphon_one" && activePlayer.slots != null)
+            {
+                foreach (var s in activePlayer.slots)
+                {
+                    if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
+                    var m = s.currentMonster;
+                    if (DoesUnitMatchOwnerLeader(m, activePlayer) && !m.IsBarrier && !m.HasActiveBloodSiphon() && !m.HasActiveLeech())
+                    {
+                        m.TryGrantBloodSiphon(MonsterInstance.FixedBloodSiphonPct);
+                        break;
+                    }
+                }
+            }
+            else if (tk == "turn_grant_leech_one" && activePlayer.slots != null)
+            {
+                foreach (var s in activePlayer.slots)
+                {
+                    if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
+                    var m = s.currentMonster;
+                    if (DoesUnitMatchOwnerLeader(m, activePlayer) && !m.IsBarrier && !m.HasActiveLeech() && !m.HasActiveBloodSiphon())
+                    {
+                        m.TryGrantLeech(MonsterInstance.FixedLeechPct);
+                        break;
+                    }
+                }
+            }
+            else if (tk == "turn_start_heal_leader")
+            {
+                int amt = lops.tribe_passive.v1 > 0 ? lops.tribe_passive.v1 : 10;
+                if (sk == "sf_presence_bonus_leader_heal" && activePlayer.slots != null)
+                {
+                    foreach (var s in activePlayer.slots)
+                    {
+                        if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive &&
+                            DoesUnitMatchOwnerSubFaction(s.currentMonster, activePlayer))
+                        {
+                            amt += lops.sf_passive.v1 > 0 ? lops.sf_passive.v1 : 5;
+                            break;
+                        }
+                    }
+                }
+                if (amt > 0) activePlayer.HealLeader(amt, otherPlayer);
+            }
+            if (sk == "sf_turn_start_heal_def" && activePlayer.slots != null)
+            {
+                int hv = lops.sf_passive.v1 > 0 ? lops.sf_passive.v1 : 3;
+                foreach (var s in activePlayer.slots)
+                {
+                    if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive &&
+                        DoesUnitMatchOwnerSubFaction(s.currentMonster, activePlayer))
+                    {
+                        s.currentMonster.HealDefense(hv);
+                    }
+                }
+            }
+            else if (sk == "sf_turn_grant_blood_siphon_rand" && activePlayer.slots != null)
+            {
+                var eligSf = new List<MonsterInstance>();
+                foreach (var s in activePlayer.slots)
+                {
+                    if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
+                    var m = s.currentMonster;
+                    if (DoesUnitMatchOwnerSubFaction(m, activePlayer) && !m.IsBarrier && !m.HasActiveLeech() && !m.HasActiveBloodSiphon())
+                        eligSf.Add(m);
+                }
+                if (eligSf.Count > 0)
+                {
+                    var pick = eligSf[UnityEngine.Random.Range(0, eligSf.Count)];
+                    pick.TryGrantBloodSiphon(MonsterInstance.FixedBloodSiphonPct);
+                }
+            }
+            else if (sk == "sf_turn_cleanse_one" && activePlayer.slots != null)
+            {
+                int curRound = GetCurrentFullRound();
+                if (activePlayer.leaderCleanseTurn != curRound)
+                {
+                    foreach (var s in activePlayer.slots)
+                    {
+                        if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive &&
+                            DoesUnitMatchOwnerSubFaction(s.currentMonster, activePlayer) &&
+                            s.currentMonster.CleanseAllDebuffs())
+                        {
+                            activePlayer.leaderCleanseTurn = curRound;
+                            break;
+                        }
+                    }
+                }
+            }
         }
 
         public static float GetLeaderEvasionChance(PlayerState defenderOwner, MonsterInstance defender)
@@ -2275,8 +2412,11 @@ namespace MonsterCardGame.Core
                 var lops = GetLeaderOps(attackerOwner.activeLeader);
                 if (lops != null)
                 {
-                    if (lops.aura_leech > 0)
-                        attackerOwner.HealLeader(dmgDealt, defenderOwner);
+                    if (lops.aura_leech > 0 && !attacker.HasActiveBloodSiphon() && !attacker.HasActiveLeech())
+                    {
+                        int auraLeechHeal = Mathf.Max(1, Mathf.RoundToInt(dmgDealt * MonsterInstance.FixedLeechPct / 100f));
+                        attackerOwner.HealLeader(auraLeechHeal, defenderOwner);
+                    }
                     if (defender != null && defender.IsAlive && !IsSelfDotsBanned(attackerOwner))
                     {
                         if (lops.aura_burn > 0) { defender.burnDmg = 6; defender.burnTurns = Mathf.Max(defender.burnTurns, 2); }
@@ -2318,6 +2458,23 @@ namespace MonsterCardGame.Core
                     {
                         defender.ApplyPermBuff(dlops.aura_survive_atk, 0);
                     }
+                    int curR = GetCurrentFullRound();
+                    if (defender.IsAlive && defender.surviveHealTurn != curR)
+                    {
+                        bool trigSv = false;
+                        if (dlops.tribe_passive != null && dlops.tribe_passive.kind == "survive_hit_heal_def")
+                        {
+                            defender.HealDefense(dlops.tribe_passive.v1 > 0 ? dlops.tribe_passive.v1 : 4);
+                            trigSv = true;
+                        }
+                        if (dlops.sf_passive != null && dlops.sf_passive.kind == "sf_survive_hit_perm_def" &&
+                            DoesUnitMatchOwnerSubFaction(defender, defenderOwner))
+                        {
+                            defender.AddBonusDef(dlops.sf_passive.v1 > 0 ? dlops.sf_passive.v1 : 1);
+                            trigSv = true;
+                        }
+                        if (trigSv) defender.surviveHealTurn = curR;
+                    }
                 }
             }
         }
@@ -2353,6 +2510,25 @@ namespace MonsterCardGame.Core
                     if (killerM.IsAlive && klops.aura_kill_heal > 0)
                     {
                         killerM.HealDefense(klops.aura_kill_heal);
+                    }
+                    if (klops.tribe_passive != null && klops.tribe_passive.kind == "kill_heal_self_and_leader")
+                    {
+                        if (killerM.IsAlive)
+                            killerM.HealDefense(klops.tribe_passive.v1 > 0 ? klops.tribe_passive.v1 : 6);
+                        killerOwner.HealLeader(klops.tribe_passive.v2 > 0 ? klops.tribe_passive.v2 : 8, deadOwner);
+                    }
+                    if (klops.sf_passive != null && klops.sf_passive.kind == "sf_kill_allies_perm_atk" &&
+                        DoesUnitMatchOwnerSubFaction(killerM, killerOwner) && killerOwner.slots != null)
+                    {
+                        int atkG = klops.sf_passive.v1 > 0 ? klops.sf_passive.v1 : 1;
+                        foreach (var sl in killerOwner.slots)
+                        {
+                            if (sl != null && sl.IsOccupied && sl.currentMonster != null && sl.currentMonster.IsAlive &&
+                                sl.currentMonster != killerM)
+                            {
+                                sl.currentMonster.ApplyPermBuff(atkG, 0);
+                            }
+                        }
                     }
                     if (killerOwner.leaderKillTrigTurn != curRound && (klops.aura_tribe_kill_mana > 0 || klops.aura_tribe_kill_draw > 0))
                     {
@@ -3685,7 +3861,7 @@ namespace MonsterCardGame.Core
                         var am = dss.currentMonster;
                         if (am == null || !am.IsAlive) continue;
                         if (!am.IsBarrier) am.doubleStrike = true;
-                        if (op.atk > 0 && !am.IsBarrier && !am.IsAtkLocked) am.tempTurnAtk += op.atk;
+                        if (op.atk > 0) am.ApplyPermBuff(op.atk, 0);
                     }
                     if (op.mana > 0) caster.currentMana += op.mana;
                     break;
@@ -4096,7 +4272,7 @@ namespace MonsterCardGame.Core
                     {
                         foreach (var s in caster.slots)
                             if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive && !s.currentMonster.IsBarrier && !s.currentMonster.IsAtkLocked)
-                                s.currentMonster.tempTurnAtk += op.atk;
+                                s.currentMonster.ApplyPermBuff(op.atk, 0);
                     }
                     break;
                 }
@@ -4724,7 +4900,7 @@ namespace MonsterCardGame.Core
                         if (bestM != null)
                         {
                             var am = aSl.currentMonster;
-                            am.tempTurnAtk += Mathf.Max(0, bestM.atk - (am.baseAtk + am.bonusAtk));
+                            am.ApplyPermBuff(Mathf.Max(0, bestM.atk - (am.baseAtk + am.bonusAtk)), 0);
                             am.AddBonusDef(Mathf.Max(0, bestM.def - am.currentDef));
                         }
                     }
@@ -4783,7 +4959,7 @@ namespace MonsterCardGame.Core
                 {
                     var aSl = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
                     if (aSl != null && aSl.IsOccupied && aSl.currentMonster != null && !aSl.currentMonster.IsBarrier && !aSl.currentMonster.IsAtkLocked)
-                        aSl.currentMonster.tempTurnAtk += aSl.currentMonster.GetEffectiveAtk(null, caster);
+                        aSl.currentMonster.ApplyPermBuff(aSl.currentMonster.GetEffectiveAtk(null, caster), 0);
                     break;
                 }
                 case "mulligan_hand":
@@ -4973,13 +5149,53 @@ namespace MonsterCardGame.Core
                 for (int di = 0; di < op.draw; di++) caster.DrawCard();
             }
 
-            // Trigger Leader Spell-Ping Aura if active and controlling a matching-Tribe ally
-            if (HasMatchingTribeAlly(caster))
+            // Trigger Leader Spell-Ping Aura & Dual-Passive Spell Hooks
+            if (IsLeaderActiveForPlayer(caster))
             {
                 var lops = GetLeaderOps(caster.activeLeader);
-                if (lops != null && lops.aura_spell_ping > 0)
+                if (lops != null)
                 {
-                    ApplySpellLeaderDamage(caster, target, lops.aura_spell_ping);
+                    if (HasMatchingTribeAlly(caster) && lops.aura_spell_ping > 0)
+                    {
+                        ApplySpellLeaderDamage(caster, target, lops.aura_spell_ping);
+                    }
+                    if (lops.tribe_passive != null && lops.tribe_passive.kind == "spell_heal_weakest_and_leader")
+                    {
+                        MonsterInstance weakest = null;
+                        if (caster.slots != null)
+                        {
+                            foreach (var sl in caster.slots)
+                            {
+                                if (sl != null && sl.IsOccupied && sl.currentMonster != null && sl.currentMonster.IsAlive &&
+                                    DoesUnitMatchOwnerLeader(sl.currentMonster, caster) &&
+                                    sl.currentMonster.currentDef < sl.currentMonster.baseDef)
+                                {
+                                    if (weakest == null || sl.currentMonster.currentDef < weakest.currentDef)
+                                        weakest = sl.currentMonster;
+                                }
+                            }
+                        }
+                        if (weakest != null)
+                            weakest.HealDefense(lops.tribe_passive.v1 > 0 ? lops.tribe_passive.v1 : 5);
+                        caster.HealLeader(lops.tribe_passive.v2 > 0 ? lops.tribe_passive.v2 : 5, target);
+                    }
+                    if (lops.sf_passive != null && lops.sf_passive.kind == "sf_turn_cleanse_one" && caster.slots != null)
+                    {
+                        int curRound = GetCurrentFullRound();
+                        if (caster.leaderCleanseTurn != curRound)
+                        {
+                            foreach (var sl in caster.slots)
+                            {
+                                if (sl != null && sl.IsOccupied && sl.currentMonster != null && sl.currentMonster.IsAlive &&
+                                    DoesUnitMatchOwnerSubFaction(sl.currentMonster, caster) &&
+                                    sl.currentMonster.CleanseAllDebuffs())
+                                {
+                                    caster.leaderCleanseTurn = curRound;
+                                    break;
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
@@ -5324,6 +5540,40 @@ namespace MonsterCardGame.Core
                             }
                         }
                     }
+                    // V4.5 Dual-Passive Leader System — Turn End
+                    if (IsLeaderActiveForPlayer(activePlayer) && activePlayer.slots != null)
+                    {
+                        var lopsE = GetLeaderOps(activePlayer.activeLeader);
+                        if (lopsE != null)
+                        {
+                            if (lopsE.tribe_passive != null && lopsE.tribe_passive.kind == "turn_end_heal_all_tribe_def")
+                            {
+                                int hvE = lopsE.tribe_passive.v1 > 0 ? lopsE.tribe_passive.v1 : 3;
+                                foreach (var sl in activePlayer.slots)
+                                {
+                                    if (sl != null && sl.IsOccupied && sl.currentMonster != null && sl.currentMonster.IsAlive &&
+                                        DoesUnitMatchOwnerLeader(sl.currentMonster, activePlayer))
+                                    {
+                                        sl.currentMonster.HealDefense(hvE);
+                                    }
+                                }
+                            }
+                            if (lopsE.sf_passive != null && lopsE.sf_passive.kind == "sf_turn_end_full_def_perm_atk")
+                            {
+                                int avE = lopsE.sf_passive.v1 > 0 ? lopsE.sf_passive.v1 : 2;
+                                foreach (var sl in activePlayer.slots)
+                                {
+                                    if (sl != null && sl.IsOccupied && sl.currentMonster != null && sl.currentMonster.IsAlive &&
+                                        DoesUnitMatchOwnerSubFaction(sl.currentMonster, activePlayer) &&
+                                        sl.currentMonster.currentDef >= sl.currentMonster.baseDef)
+                                    {
+                                        sl.currentMonster.ApplyPermBuff(avE, 0);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     // V4.2 Hidden Stance End-of-Opponent-Turn triggers (HS-06B, HS-13A/B, HS-15B, HS-18A/B, HS-20B)
                     if (otherPlayer != null)
                     {

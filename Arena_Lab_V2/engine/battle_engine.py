@@ -536,6 +536,39 @@ class BattleEngine:
                 tok = self._spawn_token(side, l_ban, l_ban + 2, name="Tribal Banner", haste=False, tribe=l_tr, spawn_id=l_sid)
                 if tok is not None:
                     self._sync_leader_def_aura(side)
+            # V4.5 Dual-Passive Leader System (tribe_passive 75% + sf_passive 25%) — Turn Start
+            tp = lops.get("tribe_passive") or {}
+            sp_l = lops.get("sf_passive") or {}
+            tk = str(tp.get("kind", ""))
+            sk = str(sp_l.get("kind", ""))
+            if tk == "turn_grant_blood_siphon_one":
+                elig = [au for au in p.board_units() if self._unit_matches_leader(side, au) and not au.is_barrier and au.blood_siphon_pct <= 0 and au.life_leech_pct <= 0]
+                if elig:
+                    elig[0].grant_blood_siphon(50)
+            elif tk == "turn_grant_leech_one":
+                elig = [au for au in p.board_units() if self._unit_matches_leader(side, au) and not au.is_barrier and au.life_leech_pct <= 0 and au.blood_siphon_pct <= 0]
+                if elig:
+                    elig[0].grant_leech(25)
+            elif tk == "turn_start_heal_leader":
+                amt = int(tp.get("v1", 10))
+                if sk == "sf_presence_bonus_leader_heal" and any(self._unit_matches_leader_sf(side, au) for au in p.board_units()):
+                    amt += int(sp_l.get("v1", 5))
+                if amt > 0:
+                    self._heal_commander_with_hooks(side, amt)
+            if sk == "sf_turn_start_heal_def":
+                hv = int(sp_l.get("v1", 3))
+                for au in p.board_units():
+                    if self._unit_matches_leader_sf(side, au):
+                        p.telemetry.def_healed += au.heal_def(hv)
+            elif sk == "sf_turn_grant_blood_siphon_rand":
+                elig_sf = [au for au in p.board_units() if self._unit_matches_leader_sf(side, au) and not au.is_barrier and au.life_leech_pct <= 0 and au.blood_siphon_pct <= 0]
+                if elig_sf:
+                    self.rng.choice(elig_sf).grant_blood_siphon(50)
+            elif sk == "sf_turn_cleanse_one" and p.leader_cleanse_turn != self.turn:
+                for au in p.board_units():
+                    if self._unit_matches_leader_sf(side, au) and au.cleanse():
+                        p.leader_cleanse_turn = self.turn
+                        break
 
         # Draw 1 card (plus Covenant extra draw unless ban_self_extra_draw is active)
         if p.no_draw_turns > 0:
@@ -681,6 +714,13 @@ class BattleEngine:
         if u.chameleon and not u.is_silenced():
             return True
         return u.tribe == int(p.leader_ops.get("tribe", -2))
+
+    def _unit_matches_leader_sf(self, side: int, u: MonsterUnit) -> bool:
+        if not self._unit_matches_leader(side, u):
+            return False
+        p = self.players[side]
+        sf_id = int((p.leader_ops or {}).get("subfaction_id", 0) or 0)
+        return sf_id > 0 and int(u.visual_family_id) == sf_id
 
     def _has_matching_tribe_ally(self, side: int) -> bool:
         if not self._leader_aura_on(side):
@@ -1892,6 +1932,20 @@ class BattleEngine:
                             self._damage_commander(1 - side, u.spell_ping_dmg, source_side=side)
                 if self._has_matching_tribe_ally(side) and p.leader_ops and p.leader_ops.get("aura_spell_ping", 0) > 0:
                     self._damage_commander(1 - side, int(p.leader_ops["aura_spell_ping"]), source_side=side)
+                if self._leader_aura_on(side) and p.leader_ops:
+                    _tp_sp = p.leader_ops.get("tribe_passive") or {}
+                    _sp_sp = p.leader_ops.get("sf_passive") or {}
+                    if _tp_sp.get("kind") == "spell_heal_weakest_and_leader":
+                        m_allies = [au for au in p.board_units() if self._unit_matches_leader(side, au) and au.deff < au.max_def]
+                        if m_allies:
+                            weakest = min(m_allies, key=lambda x: x.deff)
+                            p.telemetry.def_healed += weakest.heal_def(int(_tp_sp.get("v1", 5)))
+                        self._heal_commander_with_hooks(side, int(_tp_sp.get("v2", 5)))
+                    if _sp_sp.get("kind") == "sf_turn_cleanse_one" and p.leader_cleanse_turn != self.turn:
+                        for au in p.board_units():
+                            if self._unit_matches_leader_sf(side, au) and au.cleanse():
+                                p.leader_cleanse_turn = self.turn
+                                break
                 # V4.3 Covenant Spell hooks (self_hp_extra_spell_dmg & opp_spell_heal_you)
                 _sp_cov_s = p.active_covenant_ops()
                 if _sp_cov_s and int(_sp_cov_s.get("self_hp_extra_spell_dmg", 0)) > 0:
@@ -1933,6 +1987,17 @@ class BattleEngine:
                     if not p.leader_heavy_mana_turn and card.mana >= 5 and int(lops_s.get("aura_heavy_tribe_mana", 0)) > 0:
                         p.leader_heavy_mana_turn = True
                         p.temp_mana += int(lops_s["aura_heavy_tribe_mana"])
+                    # V4.5 Dual-Passive Leader System — On Summon
+                    _tp_sum = lops_s.get("tribe_passive") or {}
+                    _sp_sum = lops_s.get("sf_passive") or {}
+                    if _tp_sum.get("kind") == "summon_heal_leader_and_weakest":
+                        self._heal_commander_with_hooks(side, int(_tp_sum.get("v1", 8)))
+                        dmg_allies = [au for au in p.board_units() if au.deff < au.max_def]
+                        if dmg_allies:
+                            weakest = min(dmg_allies, key=lambda x: x.deff)
+                            p.telemetry.def_healed += weakest.heal_def(int(_tp_sum.get("v2", 4)))
+                    if _sp_sum.get("kind") == "sf_summon_perm_def" and self._unit_matches_leader_sf(side, summoned):
+                        summoned.apply_perm_buff(0, int(_sp_sum.get("v1", 2)))
                 if not self.done:
                     _ms_cov_o = self.players[1 - side].active_covenant_ops()
                     if _ms_cov_o:
@@ -2150,7 +2215,8 @@ class BattleEngine:
                 u.taunt = any(pa.get("kind") in ("taunt", "taunt_evasion", "taunt_reflect_pct") for pa in u.passives)
                 u.cov_taunt_applied = False
             if old_ops.get("rew_leech_pct"):
-                u.life_leech_pct = max(0, u.life_leech_pct - int(old_ops["rew_leech_pct"]))
+                has_p_leech = any(pa.get("kind") == "life_leech" for pa in u.passives)
+                u.life_leech_pct = 25 if (has_p_leech and u.blood_siphon_pct <= 0) else 0
             if old_ops.get("rew_burn"):
                 u.on_hit_burn = max(0, u.on_hit_burn - int(old_ops["rew_burn"]))
             if old_ops.get("rew_poison"):
@@ -2181,7 +2247,8 @@ class BattleEngine:
             if ops.get("rew_haste") and u.can_ever_attack():
                 u.haste = True
                 u.can_attack = True
-            u.life_leech_pct += int(ops.get("rew_leech_pct", 0))
+            if ops.get("rew_leech_pct", 0) > 0:
+                u.grant_leech(25)
             u.on_hit_burn += int(ops.get("rew_burn", 0))
             u.on_hit_poison += int(ops.get("rew_poison", 0))
             u.on_hit_bleed += int(ops.get("rew_bleed", 0))
@@ -2309,6 +2376,7 @@ class BattleEngine:
             actives=card.actives,
             summoned_turn=self.turn,
         )
+        u.visual_family_id = card.visual_family_id
         u.cov_def_applied = cov_def
         if card.is_evolving:
             u.is_evolving = True
@@ -2359,7 +2427,8 @@ class BattleEngine:
             if cov.get("rew_taunt") and not u.taunt:
                 u.taunt = True
                 u.cov_taunt_applied = True
-            u.life_leech_pct += int(cov.get("rew_leech_pct", 0))
+            if cov.get("rew_leech_pct", 0) > 0:
+                u.grant_leech(25)
             u.on_hit_burn += int(cov.get("rew_burn", 0))
             u.on_hit_poison += int(cov.get("rew_poison", 0))
             u.on_hit_bleed += int(cov.get("rew_bleed", 0))
@@ -2603,11 +2672,11 @@ class BattleEngine:
                 u.on_death_regen_def += v1
                 u.on_death_regen_hp += v2
             elif k == "life_leech":
-                u.life_leech_pct += pct
+                u.grant_leech(25)
                 if v1 > 0:
                     u.apply_perm_buff(v1, 0)
             elif k == "blood_siphon":
-                u.blood_siphon_pct += max(1, pct if pct > 0 else (v1 if v1 > 0 else 50))
+                u.grant_blood_siphon(50)
             elif k == "summon_freeze":
                 t = self._best_enemy_unit(side, max_mana=v1)
                 if t:
@@ -3149,7 +3218,7 @@ class BattleEngine:
                 if op.get("ev", 0) > 0:
                     au.evasion_pct += int(op["ev"])
                 if op.get("leech", 0) > 0:
-                    au.life_leech_pct += int(op["leech"])
+                    au.grant_leech(25)
                 if op.get("imm"):
                     au.status_immune = True
             if op.get("hp", 0) > 0:
@@ -3175,7 +3244,7 @@ class BattleEngine:
             if op.get("ev", 0) > 0:
                 au.evasion_pct += int(op["ev"])
             if op.get("leech", 0) > 0:
-                au.life_leech_pct += int(op["leech"])
+                au.grant_leech(25)
             if op.get("self_dmg", 0) > 0:
                 self._damage_commander(side, int(op["self_dmg"]), source_side=-1)
         elif k == "revive_board":
@@ -3743,8 +3812,7 @@ class BattleEngine:
             if p.hp > hp_cost:
                 self._damage_commander(side, hp_cost, source_side=-1)
                 if not self.done:
-                    if not u.atk_locked:
-                        u.temp_atk_buff += max(3, v2 + bonus)
+                    u.apply_perm_buff(max(3, v2 + bonus), 0)
                     t = self._pick_ability_enemy(side, -1)
                     if t is not None:
                         self._damage_unit(1 - side, t, max(4, v2 + bonus), source_side=side)
@@ -3775,9 +3843,7 @@ class BattleEngine:
         elif k == "grave_empower_self":
             stacks = len(p.graveyard) // 2
             gain_g = min(14, max(2, v1 * stacks))
-            if not u.atk_locked:
-                u.temp_atk_buff += gain_g
-            u.apply_perm_buff(0, gain_g)
+            u.apply_perm_buff(gain_g, gain_g)
         elif k == "silence_all_enemies_1t":
             for eu in list(opp.board_units()):
                 if not eu.is_spy:
@@ -3909,7 +3975,7 @@ class BattleEngine:
                 if op.get("exec_below", 0) > 0 and t.deff > 0 and t.deff <= int(op["exec_below"]):
                     self._destroy_unit(1 - side, t, killer_side=side)
                 if op.get("leech", 0) > 0 and dealt > 0:
-                    p.heal_hp(pct_of(dealt, int(op["leech"])))
+                    p.heal_hp(max(1, pct_of(dealt, 25)))
                 fx = op.get("fx", "")
                 if fx and t.deff > 0:
                     self._apply_status(1 - side, t, fx, v2 if fx in ("burn", "poison", "bleed", "weaken") else int(op.get("dur", 1)), source_side=side)
@@ -4528,7 +4594,7 @@ class BattleEngine:
                 if op.get("ev", 0) > 0:
                     au.evasion_pct += int(op["ev"])
                 if op.get("leech", 0) > 0:
-                    au.life_leech_pct += int(op["leech"])
+                    au.grant_leech(25)
                 applied += 1
                 if applied >= cnt:
                     break
@@ -5249,7 +5315,22 @@ class BattleEngine:
             if p.board[slot] is not u or u.deff <= 0:
                 continue
 
-            # Decrement timed debuffs at END of affected owner's turn (Reform #12 — Turn vs Full Round)
+            # V4.5 Dual-Passive Leader System — Turn End
+        if not self.done and self._leader_aura_on(side) and p.leader_ops:
+            _tp_e = p.leader_ops.get("tribe_passive") or {}
+            _sp_e = p.leader_ops.get("sf_passive") or {}
+            if _tp_e.get("kind") == "turn_end_heal_all_tribe_def":
+                hv_e = int(_tp_e.get("v1", 3))
+                for au in p.board_units():
+                    if self._unit_matches_leader(side, au):
+                        p.telemetry.def_healed += au.heal_def(hv_e)
+            if _sp_e.get("kind") == "sf_turn_end_full_def_perm_atk":
+                av_e = int(_sp_e.get("v1", 2))
+                for au in p.board_units():
+                    if self._unit_matches_leader_sf(side, au) and au.deff >= au.max_def:
+                        au.apply_perm_buff(av_e, 0)
+
+        # Decrement timed debuffs at END of affected owner's turn (Reform #12 — Turn vs Full Round)
             if u.frozen > 0:
                 u.frozen -= 1
             if u.silenced > 0:
@@ -5505,16 +5586,16 @@ class BattleEngine:
             drain_d = (5, 10, 15)[min(2, max(0, self.env_level - 1))]
             p.telemetry.def_healed += attacker.heal_def(drain_d)
 
-        # On-hit DoTs, Life Leech, Armor Pierce & Cleave (unit passives + dynamic continuous Leader aura!)
+        # On-hit DoTs, Fixed Blood Siphon (50% Self-DEF) / Fixed Life Leech (25% Commander HP, mutually exclusive)
         if dealt > 0:
             _lops = p.leader_ops if (self._unit_matches_leader(side, attacker) and p.leader_ops) else None
-            leech_tot = (0 if attacker.is_silenced() else attacker.life_leech_pct) + (int(_lops.get("aura_leech", 0)) if _lops else 0)
-            if leech_tot > 0:
-                p.heal_hp(dealt)
-                pt.mp_passive_triggers += 1
-            if not attacker.is_silenced() and attacker.blood_siphon_pct > 0 and attacker.deff > 0:
-                siphon_amt = max(1, pct_of(dealt, attacker.blood_siphon_pct))
+            _l_leech_m = int(_lops.get("aura_leech", 0)) if _lops else 0
+            if attacker.has_active_blood_siphon() and attacker.deff > 0:
+                siphon_amt = max(1, pct_of(dealt, 50))
                 p.telemetry.def_healed += attacker.heal_def(siphon_amt)
+                pt.mp_passive_triggers += 1
+            elif attacker.has_active_leech(_l_leech_m):
+                p.heal_hp(max(1, pct_of(dealt, 25)))
                 pt.mp_passive_triggers += 1
             if defender.deff > 0:
                 if not attacker.is_silenced() and attacker.corrode_max_def > 0:
@@ -5613,13 +5694,12 @@ class BattleEngine:
             drain_d = (5, 10, 15)[min(2, max(0, self.env_level - 1))]
             p.telemetry.def_healed += attacker.heal_def(drain_d)
         _l_leech = int(p.leader_ops.get("aura_leech", 0)) if (self._unit_matches_leader(side, attacker) and p.leader_ops) else 0
-        leech_face = (0 if attacker.is_silenced() else attacker.life_leech_pct) + _l_leech
-        if leech_face > 0:
-            p.heal_hp(dmg)
-        if dmg > 0 and not attacker.is_silenced() and attacker.blood_siphon_pct > 0 and attacker.deff > 0:
-            siphon_face = max(1, pct_of(dmg, attacker.blood_siphon_pct))
+        if dmg > 0 and attacker.has_active_blood_siphon() and attacker.deff > 0:
+            siphon_face = max(1, pct_of(dmg, 50))
             p.telemetry.def_healed += attacker.heal_def(siphon_face)
             p.telemetry.mp_passive_triggers += 1
+        elif dmg > 0 and attacker.has_active_leech(_l_leech):
+            p.heal_hp(max(1, pct_of(dmg, 25)))
         if dmg > 0 and not attacker.is_silenced() and attacker.steal_aether_face and opp.max_mana > 0:
             opp.max_mana = max(0, opp.max_mana - 1)
             opp.mana = min(opp.mana, opp.max_mana + 1)
@@ -6272,6 +6352,19 @@ class BattleEngine:
             l_surv = int(self.players[owner_side].leader_ops.get("aura_survive_atk", 0))
             if l_surv > 0 and not u.atk_locked:
                 u.apply_perm_buff(l_surv, 0)
+            _lops_sv = self.players[owner_side].leader_ops
+            _tp_sv = _lops_sv.get("tribe_passive") or {}
+            _sp_sv = _lops_sv.get("sf_passive") or {}
+            if u.deff > 0 and u.survive_heal_turn != self.turn:
+                triggered_sv = False
+                if _tp_sv.get("kind") == "survive_hit_heal_def":
+                    self.players[owner_side].telemetry.def_healed += u.heal_def(int(_tp_sv.get("v1", 4)))
+                    triggered_sv = True
+                if _sp_sv.get("kind") == "sf_survive_hit_perm_def" and self._unit_matches_leader_sf(owner_side, u):
+                    u.apply_perm_buff(0, int(_sp_sv.get("v1", 1)))
+                    triggered_sv = True
+                if triggered_sv:
+                    u.survive_heal_turn = self.turn
         if not u.is_silenced():
             if not u.enrage_active and (u.enrage_atk > 0 or u.enrage_reflect > 0) and u.deff < u.max_def:
                 u.enrage_active = True
@@ -6498,6 +6591,17 @@ class BattleEngine:
                 kh = int(klops.get("aura_kill_heal", 0))
                 if kh > 0:
                     kp.telemetry.def_healed += killer_unit.heal_def(kh)
+            _tp_k = klops.get("tribe_passive") or {}
+            _sp_k = klops.get("sf_passive") or {}
+            if _tp_k.get("kind") == "kill_heal_self_and_leader":
+                if killer_unit.deff > 0:
+                    kp.telemetry.def_healed += killer_unit.heal_def(int(_tp_k.get("v1", 6)))
+                self._heal_commander_with_hooks(killer_side, int(_tp_k.get("v2", 8)))
+            if _sp_k.get("kind") == "sf_kill_allies_perm_atk" and self._unit_matches_leader_sf(killer_side, killer_unit):
+                atk_g = int(_sp_k.get("v1", 1))
+                for au in kp.board_units():
+                    if au is not killer_unit:
+                        au.apply_perm_buff(atk_g, 0)
             if kp.leader_kill_trig_turn != self.turn:
                 km = int(klops.get("aura_tribe_kill_mana", 0))
                 kd = int(klops.get("aura_tribe_kill_draw", 0))
@@ -6603,7 +6707,7 @@ class BattleEngine:
     def _trigger_ascend(self, side: int, u: MonsterUnit, pa: Dict[str, Any]) -> None:
         u.ascended = True
         u.apply_perm_buff(int(pa.get("v1", 7)), int(pa.get("v2", 9)))
-        u.life_leech_pct += int(pa.get("pct", 35))
+        u.grant_leech(25)
         self.players[side].telemetry.mp_ascends += 1
         self.players[side].telemetry.mp_passive_triggers += 1
         self._add_highlight(side, "Ascend_Evolution")
@@ -6714,7 +6818,7 @@ class BattleEngine:
         u.evasion_pct = 0
         u.reflect_flat = 0
         u.reflect_pct = 0
-        u.life_leech_pct = int(cov.get("rew_leech_pct", 0)) if cov else 0
+        u.life_leech_pct = 25 if (cov and int(cov.get("rew_leech_pct", 0)) > 0) else 0
         u.blood_siphon_pct = 0
         u.on_hit_burn = int(cov.get("rew_burn", 0)) if cov else 0
         u.on_hit_poison = int(cov.get("rew_poison", 0)) if cov else 0
@@ -6828,9 +6932,9 @@ class BattleEngine:
             elif k == "on_hit_contagion":
                 u.on_hit_contagion += max(1, v1)
             elif k == "life_leech":
-                u.life_leech_pct += pct
+                u.grant_leech(25)
             elif k == "blood_siphon":
-                u.blood_siphon_pct += max(1, pct if pct > 0 else (v1 if v1 > 0 else 50))
+                u.grant_blood_siphon(50)
             elif k == "rooted_immune_regen":
                 u.status_immune = True
                 u.dmg_reduce_flat += v2

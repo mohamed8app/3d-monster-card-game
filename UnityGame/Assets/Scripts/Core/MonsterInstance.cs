@@ -68,11 +68,16 @@ namespace MonsterCardGame.Core
         public int bonusBloodSiphonPct = 0;
         public int bonusPiercePct = 0;
 
+        // Law #15: Fixed Combat Healing Ratios (50% Self Blood Siphon, 25% Commander Leech — non-stacking & mutually exclusive)
+        public const int FixedBloodSiphonPct = 50;
+        public const int FixedLeechPct = 25;
+
         /// <summary>
-        /// Engine Rule: Leech (heals Commander) and Blood Siphon (heals Monster's own DEF) are strictly mutually exclusive.
+        /// Engine Rule: Leech (heals Commander 25%) and Blood Siphon (heals Monster's own DEF 50%) are strictly mutually exclusive.
         /// </summary>
         public bool HasActiveBloodSiphon()
         {
+            if (IsBarrier) return false;
             if (bonusBloodSiphonPct > 0) return true;
             if (silencedTurns <= 0 && V2CardMechanicsEngine.GetUnitPassivePct(this, "blood_siphon") > 0) return true;
             return false;
@@ -80,7 +85,7 @@ namespace MonsterCardGame.Core
 
         public bool HasActiveLeech()
         {
-            if (HasActiveBloodSiphon()) return false;
+            if (IsBarrier || HasActiveBloodSiphon()) return false;
             if (bonusLeechPct > 0) return true;
             if (silencedTurns <= 0 && (V2CardMechanicsEngine.UnitHasPassiveKind(this, "life_leech") || HasPassiveSubstr("Leech") != null))
                 return true;
@@ -89,23 +94,22 @@ namespace MonsterCardGame.Core
 
         public int GetTotalBloodSiphonPct()
         {
-            int passivePct = silencedTurns <= 0 ? V2CardMechanicsEngine.GetUnitPassivePct(this, "blood_siphon") : 0;
-            return Mathf.Max(passivePct, bonusBloodSiphonPct);
+            return HasActiveBloodSiphon() ? FixedBloodSiphonPct : 0;
         }
 
-        /// <summary>Grants Life Leech ONLY if this monster does NOT have Blood Siphon.</summary>
+        /// <summary>Grants fixed 25% Life Leech ONLY if non-Barrier and does NOT have Blood Siphon (never stacks).</summary>
         public bool TryGrantLeech(int pct)
         {
-            if (pct <= 0 || HasActiveBloodSiphon()) return false;
-            bonusLeechPct += pct;
+            if (IsBarrier || pct <= 0 || HasActiveBloodSiphon()) return false;
+            bonusLeechPct = FixedLeechPct;
             return true;
         }
 
-        /// <summary>Grants Blood Siphon ONLY if this monster does NOT have Life Leech.</summary>
+        /// <summary>Grants fixed 50% Blood Siphon ONLY if non-Barrier and does NOT have Life Leech (never stacks).</summary>
         public bool TryGrantBloodSiphon(int pct)
         {
-            if (pct <= 0 || HasActiveLeech()) return false;
-            bonusBloodSiphonPct = Mathf.Max(bonusBloodSiphonPct, pct);
+            if (IsBarrier || pct <= 0 || HasActiveLeech()) return false;
+            bonusBloodSiphonPct = FixedBloodSiphonPct;
             return true;
         }
         public int shiftingCurseDmg = 0;
@@ -191,6 +195,30 @@ namespace MonsterCardGame.Core
         public int berserkTurns = 0;
         public int berserkAtkPct = 45;
         public int berserkRecoil = 3;
+        public int surviveHealTurn = -1;
+
+        public bool CleanseAllDebuffs()
+        {
+            bool had = burnDmg > 0 || poisonDmg > 0 || bleedDmg > 0 || contagionTurns > 0
+                || frozenTurns > 0 || silencedTurns > 0 || rootedTurns > 0
+                || weakenedTurns > 0 || weakenedAtkFlat > 0 || shiftingCurseDmg > 0
+                || sleepTurns > 0 || antiHealTurns > 0 || blindTurns > 0 || berserkTurns > 0;
+            if (!had) return false;
+            burnDmg = 0; burnTurns = 0;
+            poisonDmg = 0;
+            bleedDmg = 0; bleedTurns = 0;
+            contagionTurns = 0;
+            frozenTurns = 0;
+            silencedTurns = 0;
+            rootedTurns = 0;
+            weakenedTurns = 0; weakenedAtkFlat = 0;
+            shiftingCurseDmg = 0;
+            sleepTurns = 0;
+            antiHealTurns = 0;
+            blindTurns = 0;
+            berserkTurns = 0;
+            return true;
+        }
 
         public int HealDef(int amount)
         {

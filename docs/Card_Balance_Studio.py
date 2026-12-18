@@ -240,7 +240,7 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
         ])),
         ("5. ممنوعات وحدود ثابتة وألوان الأرقام", "\n".join([
             "1- الدروع لا تهاجم: هجومها صفر دائماً ولا تحمل مهارة نشطة عادية.",
-            "2- حصانة الدروع: لا تقبل النزيف أو العدوى أو نزع السلاح أو العمى أو الهيجان الأعمى؛ وتقبل الحرق والسم والتجميد والنوم والإسكات والهشاشة ومنع العلاج.",
+            "2- حصانة الدروع: لا تقبل النزيف أو العدوى أو نزع السلاح أو العمى أو الهيجان الأعمى ولا الليتش ولا سحب الدم الذاتي؛ وتقبل الحرق والسم والتجميد والنوم والإسكات والهشاشة ومنع العلاج.",
             "3- وحوش الهجوم الشامل: هجومها ثابت لا يزيد بالبفات وينقص بالإضعاف فقط.",
             "4- وحدات الجواسيس: تُزرع في ملعب الخصم بهجوم ثابت 1 بلا مهارات وتؤذي المجاورين لها نهاية الدور.",
             "5- الحرق لا يتكدّس: 6 ضرر لمدة دورين (تتجدد مدته).",
@@ -252,12 +252,14 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
             "11- ممنوع الجمع بين الاستفزاز والتخفي على نفس الوحش.",
             "12- ممنوع الجمع بين الهجوم الشامل والضربة المزدوجة على نفس الوحش.",
             "13- سقف البفات الدائمة: أقصى زيادة دائمة للهجوم والدفاع هي +100% من الرقم الأساسي.",
-            "14- اللون الأبيض للرقم: طبيعي (مساوي للأساسي).",
-            "15- اللون الأحمر للرقم: أقل من الطبيعي (متضرر أو مضَعَّف).",
-            "16- اللون الأخضر للرقم: واخد بف فوق الطبيعي وقابل للزيادة.",
-            "17- اللون الأزرق للرقم: وصل للحد الأقصى (+100%) ومعدش هيزيد.",
-            "18- لعنات الخصم تنقص نهاية دورك؛ والحمايات الذاتية تنتهي بداية دورك التالي.",
-            "19- منع الإهدار الذكي: تُقفل المهارة تلقائياً لحماية اللاعب إذا لم تُحدث أي أثر (مثل: زيادة هجوم/دفاع لوحش وصل +100%، شفاء قائد/وحش مكتمل أو ممنوع من العلاج، إحياء أو استدعاء والساحة ممتلئة، تطهير بلا لعنات، سحب واليد ممتلئة، مانا دائمة عند 10، أو منح ضربة مزدوجة بلا هدف).",
+            "14- ممنوع البفات المؤقتة للهجوم والدفاع: لا يوجد هجوم مؤقت ولا دفاع مؤقت في اللعبة؛ أي زيادة هجوم أو دفاع يحصل عليها الوحش تكون دائمة (حتى سقف +100%).",
+            "15- النسب الثابتة للشفاء القتالي: سحب الدم الذاتي للوحش ثابت دائماً عند 50% كدفاع، والليتش (امتصاص الحياة للقائد) ثابت دائماً عند 25% — ممنوع النسب المتأرجحة وممنوع تكديسهما.",
+            "16- اللون الأبيض للرقم: طبيعي (مساوي للأساسي).",
+            "17- اللون الأحمر للرقم: أقل من الطبيعي (متضرر أو مضَعَّف).",
+            "18- اللون الأخضر للرقم: واخد بف فوق الطبيعي وقابل للزيادة.",
+            "19- اللون الأزرق للرقم: وصل للحد الأقصى (+100%) ومعدش هيزيد.",
+            "20- لعنات الخصم تنقص نهاية دورك؛ والحمايات الذاتية تنتهي بداية دورك التالي.",
+            "21- منع الإهدار الذكي: تُقفل المهارة تلقائياً لحماية اللاعب إذا لم تُحدث أي أثر (مثل: زيادة هجوم/دفاع لوحش وصل +100%، شفاء قائد/وحش مكتمل أو ممنوع من العلاج، إحياء أو استدعاء والساحة ممتلئة، تطهير بلا لعنات، سحب واليد ممتلئة، مانا دائمة عند 10، أو منح ضربة مزدوجة بلا هدف).",
         ])),
         ("6. البيئات العشر (1 مانا — مستويات 1 و 2 و 3)", "\n".join(
             f"{i}- {ELEM_AR_MAP[el]}: {ENV_AURA_AR[el].replace(' (Lv1/2/3)', '').replace(' (مستوى 1/2/3)', '')}" for i, el in enumerate(ELEMENTS_ORDER, 1)
@@ -1402,6 +1404,7 @@ class CardBalanceStudioApp:
         self._dup_branch = "exact"
         self._dup_cat = "all"
         self._dup_only_dups = tk.BooleanVar(value=True)
+        self._dup_approved_only = tk.BooleanVar(value=True)
         self._dup_search_var = tk.StringVar(value="")
         self._dup_displayed_rows: list[dict] = []
 
@@ -1449,7 +1452,14 @@ class CardBalanceStudioApp:
             command=self._render_duplicates_table,
             bg=BG_DARK, fg="#E2E8F0", selectcolor=BG_PANEL, activebackground=BG_DARK,
             activeforeground=GOLD, font=("Segoe UI", 8, "bold"),
-        ).pack(side=tk.RIGHT, padx=(12, 6))
+        ).pack(side=tk.RIGHT, padx=(10, 4))
+
+        tk.Checkbutton(
+            dup_flt, text="\u200f✅ المعتمدة فقط (موافق)", variable=self._dup_approved_only,
+            command=self._refresh_approved_duplicates,
+            bg=BG_DARK, fg=OK_FG, selectcolor=BG_PANEL, activebackground=BG_DARK,
+            activeforeground=GOLD, font=("Segoe UI", 8, "bold"),
+        ).pack(side=tk.RIGHT, padx=(6, 4))
 
         tk.Label(dup_flt, text="بحث:", bg=BG_DARK, fg="#94A3B8", font=("Segoe UI", 8, "bold")).pack(side=tk.LEFT, padx=(0, 4))
         dup_ent = tk.Entry(
@@ -1530,9 +1540,9 @@ class CardBalanceStudioApp:
         self._tuning_sf_var = tk.StringVar(value="الكل")
         self._tuning_displayed_cards: list[dict] = []
         self.raw_cards_cache: list[dict] = []
-        self._dup_lookup: dict = build_duplicate_lookup()
         self._tuning_loading_state = True
         self._load_tuning_progress()
+        self._dup_lookup: dict = build_duplicate_lookup(approved_ids=self._tuning_approved_ids)
 
         def _mk_flt_row(parent, title_lbl: str) -> tk.Frame:
             row = tk.Frame(parent, bg=BG_DARK)
@@ -1845,6 +1855,12 @@ class CardBalanceStudioApp:
         except Exception:
             pass
 
+    def _refresh_approved_duplicates(self) -> None:
+        app_set = self._tuning_approved_ids if self._dup_approved_only.get() else None
+        self._dup_data = analyze_engine_duplicates(approved_ids=app_set)
+        self._dup_lookup = build_duplicate_lookup(approved_ids=self._tuning_approved_ids)
+        self._render_duplicates_table()
+
     def _toggle_card_approved_by_id(self, cid: int) -> None:
         if cid in self._tuning_approved_ids:
             self._tuning_approved_ids.remove(cid)
@@ -1852,6 +1868,7 @@ class CardBalanceStudioApp:
             self._tuning_approved_ids.add(cid)
         self._tuning_last_card_id = cid
         self._save_tuning_progress()
+        self._refresh_approved_duplicates()
         self._render_tuning_table()
 
     def _toggle_selected_card_approved(self) -> None:
@@ -2042,25 +2059,25 @@ class CardBalanceStudioApp:
         # When viewing a category that doesn't use an axis (e.g. Environments), check full game cards so all unfinished axes stay RED (only finished branches turn GREEN!)
         is_env_view = (self._tuning_type == "environment")
 
+        base_frame_pool = cards
         _style_framed_group(self.tuning_ps_btns, self._tuning_playstyle, "#2E1065", "#E9D5FF",
-                            lambda k: (cards if is_env_view else pool_tp) if k == "all" else [c for c in (cards if is_env_view else pool_tp) if c.get("playstyle_name") == k] or [c for c in cards if c.get("playstyle_name") == k])
+                            lambda k: base_frame_pool if k == "all" else ([c for c in base_frame_pool if c.get("playstyle_name") == k] or [c for c in cards if c.get("playstyle_name") == k]))
         pool_ps = pool_tp if self._tuning_playstyle == "all" else [c for c in pool_tp if c.get("playstyle_name") == self._tuning_playstyle]
 
         _style_framed_group(self.tuning_tr_btns, self._tuning_tribe, "#0F3A2E", OK_FG,
-                            lambda k: (cards if is_env_view else pool_ps) if k == "all" else [c for c in (cards if is_env_view else pool_ps) if c.get("tribe_name") == k] or [c for c in cards if c.get("tribe_name") == k])
+                            lambda k: base_frame_pool if k == "all" else ([c for c in base_frame_pool if c.get("tribe_name") == k] or [c for c in cards if c.get("tribe_name") == k]))
         pool_tr = pool_ps if self._tuning_tribe == "all" else [c for c in pool_ps if c.get("tribe_name") == self._tuning_tribe]
 
-        elem_frame_pool = cards if is_env_view else pool_tr
         _style_framed_group(self.tuning_elem_btns, self._tuning_element, "#3B2809", GOLD,
-                            lambda k: elem_frame_pool if k == "all" else [c for c in elem_frame_pool if c.get("element_name") == k] or [c for c in cards if c.get("element_name") == k])
+                            lambda k: base_frame_pool if k == "all" else ([c for c in base_frame_pool if c.get("element_name") == k] or [c for c in cards if c.get("element_name") == k]))
         pool_el = pool_tr if self._tuning_element == "all" else [c for c in pool_tr if c.get("element_name") == self._tuning_element]
 
         _style_framed_group(self.tuning_role_btns, self._tuning_role, "#0F2942", "#38BDF8",
-                            lambda k: (cards if is_env_view else pool_el) if k == "all" else [c for c in (cards if is_env_view else pool_el) if c.get("role_name") == k] or [c for c in cards if c.get("role_name") == k])
+                            lambda k: base_frame_pool if k == "all" else ([c for c in base_frame_pool if c.get("role_name") == k] or [c for c in cards if c.get("role_name") == k]))
         pool_rl = pool_el if self._tuning_role == "all" else [c for c in pool_el if c.get("role_name") == self._tuning_role]
 
         _style_framed_group(self.tuning_tier_btns, self._tuning_tier, "#3B2809", GOLD,
-                            lambda k: (cards if is_env_view else pool_rl) if k == "all" else [c for c in (cards if is_env_view else pool_rl) if str(c.get("tier", "")) == k] or [c for c in cards if str(c.get("tier", "")) == k])
+                            lambda k: base_frame_pool if k == "all" else ([c for c in base_frame_pool if str(c.get("tier", "")) == k] or [c for c in cards if str(c.get("tier", "")) == k]))
         pool_ti = pool_rl if self._tuning_tier == "all" else [c for c in pool_rl if str(c.get("tier", "")) == self._tuning_tier]
 
         # Populate Sub-Faction Combobox with ✅ / 🔴 status prefixes + green/red outer frame
@@ -2434,7 +2451,9 @@ class CardBalanceStudioApp:
         for r in rows:
             if self._dup_cat != "all" and r["cat"] != self._dup_cat:
                 continue
-            if only_d and r["count"] <= 1 and r["cat"] != "ready_zero":
+            if self._dup_cat == "all" and r["cat"] == "ready_zero":
+                continue
+            if only_d and r["count"] <= 1 and self._dup_cat != "ready_zero":
                 continue
             if q and not (
                 q in r["ar"].lower()
@@ -2777,9 +2796,8 @@ class CardBalanceStudioApp:
         elem = ELEMENTS_ORDER[idx]
         if elem in self.elem_snapshots:
             _render_snapshot(self.elem_canvas, self.elem_boxes, self.elem_snapshots[elem])
-        # --- Duplicates Audit (Live Engine Ops — Exact + Effect Family) ---
-        self._dup_data = analyze_engine_duplicates()
-        self._render_duplicates_table()
+        # --- Duplicates Audit (Live Engine Ops — Approved Cards Only by default!) ---
+        self._refresh_approved_duplicates()
 
         self._style_elem_tab_buttons()
 
@@ -3733,6 +3751,13 @@ class CardBalanceStudioApp:
             pp0 = int(round(ep0 * 100 / (ep0 + es0))) if (ep0 + es0) else 0
             snap_e["ev_0_avg"] = (ep0 + es0 == 15, f"{(ep0 + es0) / en0:.2f}" if en0 else "0.00", "1.88")
             snap_e["ev_0_pct"] = (pp0 == 60, f"{pp0}%/{100 - pp0}%", "60%/40%")
+            std_ra_c = {
+                "Attacker":  {1: 6, 2: 7, 3: 6, 4: 1},
+                "Defender":  {1: 6, 2: 6, 3: 5, 4: 1},
+                "Disruptor": {1: 4, 2: 4, 3: 3, 4: 1},
+                "Support":   {1: 4, 2: 4, 3: 3, 4: 1},
+                "Assassin":  {1: 4, 2: 4, 3: 2, 4: 1},
+            }
             for rk, _ in ROLE_DEFS:
                 grp_re = [c for c in reg_mons_c if c.get("element_name") == el and c.get("role_name") == rk and not _is_ab_c(c)]
                 cc_re = Counter(int(c.get("p_cnt", 0)) + int(c.get("a_cnt", 0)) for c in grp_re)
@@ -3740,10 +3765,20 @@ class CardBalanceStudioApp:
                 ta_re = sum(int(c.get("a_cnt", 0)) for c in grp_re)
                 avg_re = (tp_re + ta_re) / len(grp_re) if grp_re else 0.0
                 pp_re = int(round(tp_re * 100 / (tp_re + ta_re))) if (tp_re + ta_re) else 0
+                st_c = std_ra_c[rk]
+                st_tot_n = sum(st_c.values())
+                st_avg = sum(k * v for k, v in st_c.items()) / st_tot_n if st_tot_n else 0.0
                 for k_n in range(1, 5):
-                    snap_e[f"ra_{rk}_c{k_n}"] = (True, str(cc_re[k_n]), "-")
-                snap_e[f"ra_{rk}_avg"] = (True, f"{avg_re:.2f}", "~2.07")
-                snap_e[f"ra_{rk}_pct"] = (True, f"{pp_re}%/{100 - pp_re}%", "60%/40%")
+                    ok_kn = (cc_re[k_n] == st_c[k_n])
+                    if not ok_kn:
+                        e_all_ok = False
+                    snap_e[f"ra_{rk}_c{k_n}"] = (ok_kn, str(cc_re[k_n]), str(st_c[k_n]))
+                ok_avg_re = (abs(avg_re - st_avg) < 0.005)
+                ok_pct_re = (52 <= pp_re <= 68)
+                if not (ok_avg_re and ok_pct_re):
+                    e_all_ok = False
+                snap_e[f"ra_{rk}_avg"] = (ok_avg_re, f"{avg_re:.2f}", f"{st_avg:.2f}")
+                snap_e[f"ra_{rk}_pct"] = (ok_pct_re, f"{pp_re}%/{100 - pp_re}%", "60%/40%")
             if not all(v[0] for v in q_e.values()):
                 e_all_ok = False
             for t in range(1, 8):
@@ -3837,11 +3872,20 @@ class CardBalanceStudioApp:
             ta_ra = sum(int(c.get("a_cnt", 0)) for c in grp_ra)
             avg_ra = (tp_ra + ta_ra) / len(grp_ra) if grp_ra else 0.0
             pp_ra = int(round(tp_ra * 100 / (tp_ra + ta_ra))) if (tp_ra + ta_ra) else 0
-            ok_ra_g = (1.85 <= avg_ra <= 2.30) and (50 <= pp_ra <= 68)
+            st_c_g = {
+                "Attacker":  {1: 60, 2: 70, 3: 60, 4: 10},
+                "Defender":  {1: 60, 2: 60, 3: 50, 4: 10},
+                "Disruptor": {1: 40, 2: 40, 3: 30, 4: 10},
+                "Support":   {1: 40, 2: 40, 3: 30, 4: 10},
+                "Assassin":  {1: 40, 2: 40, 3: 20, 4: 10},
+            }[rk]
+            st_avg_g = sum(k * v for k, v in st_c_g.items()) / sum(st_c_g.values())
+            ok_avg_g = (abs(avg_ra - st_avg_g) < 0.005)
+            ok_pct_g = (55 <= pp_ra <= 65)
             for k_n in range(1, 5):
-                snap_all[f"ra_{rk}_c{k_n}"] = (True, str(cc_ra[k_n]), "-")
-            snap_all[f"ra_{rk}_avg"] = (ok_ra_g, f"{avg_ra:.2f}", "~2.07")
-            snap_all[f"ra_{rk}_pct"] = (ok_ra_g, f"{pp_ra}%/{100 - pp_ra}%", "60%/40%")
+                snap_all[f"ra_{rk}_c{k_n}"] = (cc_ra[k_n] == st_c_g[k_n], str(cc_ra[k_n]), str(st_c_g[k_n]))
+            snap_all[f"ra_{rk}_avg"] = (ok_avg_g, f"{avg_ra:.2f}", f"{st_avg_g:.2f}")
+            snap_all[f"ra_{rk}_pct"] = (ok_pct_g, f"{pp_ra}%/{100 - pp_ra}%", "60%/40%")
         self.matrix_snapshots["ALL"] = snap_all
         for el in ELEMENTS_ORDER:
             if el in self.elem_snapshots and el in self.matrix_snapshots:
@@ -4079,9 +4123,8 @@ class CardBalanceStudioApp:
         for txt_w in (self.rules_text_right, self.rules_text_left):
             txt_w.configure(state=tk.DISABLED)
 
-        # --- Duplicates Audit (Live Engine Ops — Exact + Effect Family) ---
-        self._dup_data = analyze_engine_duplicates()
-        self._render_duplicates_table()
+        # --- Duplicates Audit (Live Engine Ops — Approved Cards Only by default!) ---
+        self._refresh_approved_duplicates()
 
         self._style_elem_tab_buttons()
         self._style_tribe_tab_buttons()

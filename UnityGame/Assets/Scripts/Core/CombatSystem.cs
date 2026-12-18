@@ -3389,7 +3389,7 @@ namespace MonsterCardGame.Core
                     if (au != null && !au.IsBarrier)
                     {
                         au.doubleStrike = true;
-                        if (v1 > 0 && !au.IsAllAttack) au.tempTurnAtk += v1;
+                        if (v1 > 0) au.ApplyPermBuff(v1, 0);
                         if (showVfx) SpawnSlotStatusVfx(playerIsHuman, tSlot, $"⚔️ DOUBLE STRIKE (+{v1})", Color.yellow);
                     }
                     return true;
@@ -3576,7 +3576,7 @@ namespace MonsterCardGame.Core
                         if (!stolen.IsBarrier)
                         {
                             stolen.canAttack = true;
-                            if (v1 > 0 && !stolen.IsAllAttack) stolen.tempTurnAtk += v1;
+                            if (v1 > 0) stolen.ApplyPermBuff(v1, 0);
                         }
                         if (showVfx) SpawnSlotStatusVfx(playerIsHuman, emptyAlly.slotIndex, "🎭 MIND CONTROLLED!", Color.magenta);
                     }
@@ -3628,7 +3628,7 @@ namespace MonsterCardGame.Core
                         int gain = Mathf.Min(capA, sumAtk);
                         if (gain > 0)
                         {
-                            m.tempTurnAtk += gain;
+                            m.ApplyPermBuff(gain, 0);
                             if (showVfx) SpawnSlotStatusVfx(playerIsHuman, slot, $"⚔️ +{gain} ATK (1T)", new Color(1f, 0.78f, 0.22f));
                         }
                     }
@@ -4569,7 +4569,7 @@ namespace MonsterCardGame.Core
                         if (player.IsAlive)
                         {
                             int boost = Mathf.Max(3, v2 + bonus);
-                            if (!m.IsAtkLocked) m.tempTurnAtk += boost;
+                            m.ApplyPermBuff(boost, 0);
                             var ts = GetEnemyTarget(slot, enemies, opponent, false, -1);
                             if (ts != null && ts.currentMonster != null && ts.currentMonster.IsAlive)
                                 DealSpellOrSkillDamage(ts.slotIndex, ts.currentMonster, Mathf.Max(4, v2 + bonus), m, opponent, player, true, showVfx);
@@ -4641,7 +4641,7 @@ namespace MonsterCardGame.Core
                 {
                     int stacks = player.graveyard != null ? (player.graveyard.Count / 2) : 0;
                     int gainG = Mathf.Min(14, Mathf.Max(2, v1 * stacks));
-                    if (!m.IsAtkLocked) m.tempTurnAtk += gainG;
+                    m.ApplyPermBuff(gainG, 0);
                     m.AddBonusDef(gainG);
                     if (showVfx) SpawnSlotStatusVfx(playerIsHuman, slot, $"💀 EMPOWER +{gainG}/+{gainG}", new Color(0.75f, 0.45f, 1f));
                     return true;
@@ -6520,7 +6520,8 @@ namespace MonsterCardGame.Core
                 }
                 else if (attackerMonster.HasActiveLeech() && dealtM > 0)
                 {
-                    attacker.HealLeader(dealtM, defender);
+                    int leechHeal = Mathf.Max(1, Mathf.RoundToInt(dealtM * MonsterInstance.FixedLeechPct / 100f));
+                    attacker.HealLeader(leechHeal, defender);
                 }
                 if (attackerMonster.HasPassiveSubstr("Bloodscratch") != null && dealtM > 0)
                     attacker.HealLeader(dealtM, defender);
@@ -6790,7 +6791,8 @@ namespace MonsterCardGame.Core
                     }
                     else if (attackerMonster.HasActiveLeech())
                     {
-                        attacker.HealLeader(dealtDirect, defender);
+                        int leechFaceHeal = Mathf.Max(1, Mathf.RoundToInt(dealtDirect * MonsterInstance.FixedLeechPct / 100f));
+                        attacker.HealLeader(leechFaceHeal, defender);
                     }
                     V2CardMechanicsEngine.OnLeaderCombatHitDealt(attacker, attackerMonster, defender, null, dealtDirect);
                     V2CardMechanicsEngine.OnCovenantCombatHitDealt(attacker, attackerMonster, defender, null, dealtDirect);
