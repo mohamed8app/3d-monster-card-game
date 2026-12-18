@@ -35,6 +35,9 @@ namespace MonsterCardGame.UI
         private Text playBtnLabelText;
         private Text randomDuelBtnLabelText;
         private Text activeDeckLabelText;
+        private Text quickAiDuelLabelText;
+        private Text quickCampaignLabelText;
+        private Text quickRankedLabelText;
 
         private readonly List<(Text txt, string key, bool preferFantasy)> localizedTexts = new List<(Text, string, bool)>();
         private Action refreshSettingsLocalizationHook;
@@ -328,6 +331,30 @@ namespace MonsterCardGame.UI
                     activeDeckLabelText.text = "ACTIVE DECK: RANDOM DECK";
                 }
             }
+            if (quickAiDuelLabelText != null)
+            {
+                quickAiDuelLabelText.font = LocalizationManager.GetActiveFont(true);
+                quickAiDuelLabelText.fontStyle = FontStyle.Normal;
+                quickAiDuelLabelText.text = LocalizationManager.IsArabic
+                    ? LocalizationManager.FormatText(canResume ? "استئناف المبارزة" : "ضد البوت")
+                    : (canResume ? "RESUME DUEL" : "AI DUEL");
+            }
+            if (quickCampaignLabelText != null)
+            {
+                quickCampaignLabelText.font = LocalizationManager.GetActiveFont(true);
+                quickCampaignLabelText.fontStyle = FontStyle.Normal;
+                quickCampaignLabelText.text = LocalizationManager.IsArabic
+                    ? LocalizationManager.FormatText("الحملة")
+                    : "CAMPAIGN";
+            }
+            if (quickRankedLabelText != null)
+            {
+                quickRankedLabelText.font = LocalizationManager.GetActiveFont(true);
+                quickRankedLabelText.fontStyle = FontStyle.Normal;
+                quickRankedLabelText.text = LocalizationManager.IsArabic
+                    ? LocalizationManager.FormatText("المصنف")
+                    : "RANKED";
+            }
         }
 
         private static void AttachUiHoverSfx(GameObject go)
@@ -407,15 +434,16 @@ namespace MonsterCardGame.UI
                 topBarImg.color = new Color(0.04f, 0.045f, 0.06f, 0.94f);
             }
 
-            // Far-Left: Game Icon + Mini Wordmark (STRICTLY 0% STRETCH via AspectRatioFitter.FitInParent!)
-            var iconTex = Resources.Load<Texture2D>("UI/deck_of_veils_icon");
+            // Far-Left: Sculpted Marble & Gold Veil Crest + Mini Wordmark (STRICTLY 0% STRETCH via AspectRatioFitter.FitInParent!)
+            var iconTex = MarbleUITheme.GetTexture(MarbleUITheme.TitleCrest)
+                       ?? Resources.Load<Texture2D>("UI/deck_of_veils_icon");
             if (iconTex != null)
             {
                 var iconBox = new GameObject("TopBarGameIconBox", typeof(RectTransform));
                 iconBox.transform.SetParent(topBarObj.transform, false);
                 var ibRt = iconBox.GetComponent<RectTransform>();
-                ibRt.anchorMin = new Vector2(0.014f, 0.14f);
-                ibRt.anchorMax = new Vector2(0.048f, 0.86f);
+                ibRt.anchorMin = new Vector2(0.028f, 0.14f);
+                ibRt.anchorMax = new Vector2(0.082f, 0.86f);
                 ibRt.offsetMin = Vector2.zero;
                 ibRt.offsetMax = Vector2.zero;
 
@@ -440,8 +468,8 @@ namespace MonsterCardGame.UI
                 var mlBox = new GameObject("TopBarWordmarkBox", typeof(RectTransform));
                 mlBox.transform.SetParent(topBarObj.transform, false);
                 var mlbRt = mlBox.GetComponent<RectTransform>();
-                mlbRt.anchorMin = new Vector2(0.052f, 0.22f);
-                mlbRt.anchorMax = new Vector2(0.215f, 0.78f);
+                mlbRt.anchorMin = new Vector2(0.086f, 0.22f);
+                mlbRt.anchorMax = new Vector2(0.244f, 0.78f);
                 mlbRt.offsetMin = Vector2.zero;
                 mlbRt.offsetMax = Vector2.zero;
 
@@ -490,15 +518,15 @@ namespace MonsterCardGame.UI
             }
 
             // =========================================================================
-            // 3. OPEN DRAMATIC CENTER-LEFT SANCTUARY WORDMARK (STRICTLY 0% STRETCH!)
+            // 3. DEAD-CENTER SANCTUARY WORDMARK BELOW ECLIPSE (STRICTLY 0% STRETCH!)
             // =========================================================================
             if (wordmarkTex != null)
             {
                 var htBox = new GameObject("HeroWordmarkBox", typeof(RectTransform));
                 htBox.transform.SetParent(mainMenuOverlay.transform, false);
                 var htbRt = htBox.GetComponent<RectTransform>();
-                htbRt.anchorMin = new Vector2(0.055f, 0.535f);
-                htbRt.anchorMax = new Vector2(0.465f, 0.675f);
+                htbRt.anchorMin = new Vector2(0.265f, 0.535f);
+                htbRt.anchorMax = new Vector2(0.735f, 0.680f);
                 htbRt.offsetMin = Vector2.zero;
                 htbRt.offsetMax = Vector2.zero;
 
@@ -518,17 +546,23 @@ namespace MonsterCardGame.UI
             }
 
             var subTxt = GameBootstrapper.CreateText(mainMenuOverlay.transform, "SanctuarySubtitle",
-                "THE VEILED SANCTUARY", 15,
-                new Color(0.82f, 0.86f, 0.92f, 0.88f), TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
+                "THE VEILED SANCTUARY", 18,
+                new Color(0.92f, 0.95f, 0.99f, 0.96f), TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
             var subRt = subTxt.rectTransform;
-            subRt.anchorMin = new Vector2(0.055f, 0.482f);
-            subRt.anchorMax = new Vector2(0.445f, 0.522f);
+            subRt.anchorMin = new Vector2(0.300f, 0.495f);
+            subRt.anchorMax = new Vector2(0.700f, 0.535f);
             subRt.offsetMin = Vector2.zero;
             subRt.offsetMax = Vector2.zero;
             subTxt.font = GameBootstrapper.GetFantasyFont();
             subTxt.fontStyle = FontStyle.Normal;
             subTxt.raycastTarget = false;
             GameBootstrapper.AddTextShadow(subTxt);
+            var subShadow = subTxt.GetComponent<Shadow>();
+            if (subShadow != null)
+            {
+                subShadow.effectColor = new Color(0f, 0f, 0f, 0.92f);
+                subShadow.effectDistance = new Vector2(2f, -2f);
+            }
 
             // =========================================================================
             // 4. BOTTOM-RIGHT PRIMARY ACTION ZONE: ACTIVE DECK BAR (51 — 5.97:1) + HERO PLAY BUTTON (48 — 5.09:1)
@@ -557,12 +591,32 @@ namespace MonsterCardGame.UI
                 dbImg.color = new Color(0.05f, 0.06f, 0.09f, 0.92f);
             }
 
+            var deckIconObj = new GameObject("ActiveDeckIcon", typeof(RectTransform), typeof(Image));
+            deckIconObj.transform.SetParent(deckBarObj.transform, false);
+            var diRt = deckIconObj.GetComponent<RectTransform>();
+            diRt.anchorMin = new Vector2(0.048f, 0.17f);
+            diRt.anchorMax = new Vector2(0.190f, 0.83f);
+            diRt.offsetMin = Vector2.zero;
+            diRt.offsetMax = Vector2.zero;
+            var diImg = deckIconObj.GetComponent<Image>();
+            diImg.raycastTarget = false;
+            if (MarbleUITheme.ApplySprite(diImg, MarbleUITheme.IconActiveDeckVeil, true) ||
+                MarbleUITheme.ApplySprite(diImg, MarbleUITheme.IconActiveDeck, true))
+            {
+                diImg.type = Image.Type.Simple;
+                diImg.preserveAspect = true;
+            }
+            else
+            {
+                deckIconObj.SetActive(false);
+            }
+
             activeDeckLabelText = GameBootstrapper.CreateText(deckBarObj.transform, "ActiveDeckLabel",
                 "ACTIVE DECK: RANDOM DECK", 15,
                 new Color(0.90f, 0.93f, 0.97f), TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
             var adRt = activeDeckLabelText.rectTransform;
-            adRt.anchorMin = new Vector2(0.08f, 0.12f);
-            adRt.anchorMax = new Vector2(0.92f, 0.88f);
+            adRt.anchorMin = new Vector2(0.205f, 0.12f);
+            adRt.anchorMax = new Vector2(0.94f, 0.88f);
             adRt.offsetMin = Vector2.zero;
             adRt.offsetMax = Vector2.zero;
             activeDeckLabelText.resizeTextForBestFit = true;
@@ -590,6 +644,40 @@ namespace MonsterCardGame.UI
             pbRt.offsetMax = Vector2.zero;
             playBtnLabelText = playBtn.GetComponentInChildren<Text>();
             RegisterLoc(playBtnLabelText, "PLAY", true);
+
+            // =========================================================================
+            // 4b. LOWER-LEFT QUICK-ACCESS MODE SPOTLIGHT CARDS (PC ONLY — 0% STRETCH!)
+            // =========================================================================
+            if (!isMobile)
+            {
+                var cardsRow = new GameObject("QuickModeCardsRow", typeof(RectTransform));
+                cardsRow.transform.SetParent(mainMenuOverlay.transform, false);
+                var crRt = cardsRow.GetComponent<RectTransform>();
+                crRt.anchorMin = new Vector2(0.058f, 0.098f);
+                crRt.anchorMax = new Vector2(0.410f, 0.394f);
+                crRt.offsetMin = Vector2.zero;
+                crRt.offsetMax = Vector2.zero;
+
+                quickAiDuelLabelText = BuildQuickModeCard(cardsRow.transform, "QuickModeCard_AiDuel",
+                    "AI DUEL", MarbleUITheme.PcModeArtAiDuel,
+                    new Vector2(0f, 0f), new Vector2(204f, 320f), true,
+                    () =>
+                    {
+                        if (!CanResumeLiveMatch() && GameManager.Instance != null)
+                        {
+                            GameManager.Instance.ConfigureRandomDeckDuel();
+                        }
+                        StartOrResumeMatch();
+                    });
+
+                quickCampaignLabelText = BuildQuickModeCard(cardsRow.transform, "QuickModeCard_Campaign",
+                    "CAMPAIGN", MarbleUITheme.PcModeArtCampaign,
+                    new Vector2(230f, 0f), new Vector2(204f, 320f), false, null);
+
+                quickRankedLabelText = BuildQuickModeCard(cardsRow.transform, "QuickModeCard_Ranked",
+                    "RANKED", MarbleUITheme.PcModeArtRanked,
+                    new Vector2(460f, 0f), new Vector2(204f, 320f), false, null);
+            }
 
             // =========================================================================
             // 5. BOTTOM-LEFT SUBTLE DEVELOPER LAB BUTTON (Simulator & AI Coach Replay)
@@ -749,6 +837,112 @@ namespace MonsterCardGame.UI
                 onClick?.Invoke();
             });
             AttachUiHoverSfx(obj);
+        }
+
+        private Text BuildQuickModeCard(Transform parent, string name, string label, string artKey,
+            Vector2 anchoredPos, Vector2 size, bool isActive, Action onClick)
+        {
+            var cardObj = new GameObject(name, typeof(RectTransform), typeof(CanvasGroup), typeof(Image), typeof(Button));
+            cardObj.transform.SetParent(parent, false);
+            var rt = cardObj.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.zero;
+            rt.pivot = Vector2.zero;
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = size;
+
+            var hitImg = cardObj.GetComponent<Image>();
+            hitImg.color = Color.clear;
+            hitImg.raycastTarget = isActive;
+
+            var cg = cardObj.GetComponent<CanvasGroup>();
+            cg.alpha = 1f;
+
+            // Layer 1: Hollow arched-window art (EnvelopeParent, 0% distortion, tucked behind frame bevel)
+            var artWindow = new GameObject("ModeArtWindow", typeof(RectTransform), typeof(RectMask2D));
+            artWindow.transform.SetParent(cardObj.transform, false);
+            var awRt = artWindow.GetComponent<RectTransform>();
+            awRt.anchorMin = new Vector2(0.088f, 0.280f);
+            awRt.anchorMax = new Vector2(0.912f, 0.940f);
+            awRt.offsetMin = Vector2.zero;
+            awRt.offsetMax = Vector2.zero;
+
+            var artTex = MarbleUITheme.GetTexture(artKey);
+            if (artTex != null)
+            {
+                var artObj = new GameObject("ModeArtImage", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
+                artObj.transform.SetParent(artWindow.transform, false);
+                var aiRt = artObj.GetComponent<RectTransform>();
+                aiRt.anchorMin = Vector2.zero;
+                aiRt.anchorMax = Vector2.one;
+                aiRt.offsetMin = Vector2.zero;
+                aiRt.offsetMax = Vector2.zero;
+                var fitter = artObj.GetComponent<AspectRatioFitter>();
+                fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                fitter.aspectRatio = (float)artTex.width / Mathf.Max(1, artTex.height);
+                var rawImg = artObj.GetComponent<RawImage>();
+                rawImg.texture = artTex;
+                rawImg.raycastTarget = false;
+            }
+
+            // Layer 2: Polished Black Marble & Matte Moon-Silver frame overlay (exact 0.6377 native aspect)
+            var frameObj = new GameObject("ModeFrameOverlay", typeof(RectTransform), typeof(Image));
+            frameObj.transform.SetParent(cardObj.transform, false);
+            var fRt = frameObj.GetComponent<RectTransform>();
+            fRt.anchorMin = Vector2.zero;
+            fRt.anchorMax = Vector2.one;
+            fRt.offsetMin = Vector2.zero;
+            fRt.offsetMax = Vector2.zero;
+            var fImg = frameObj.GetComponent<Image>();
+            fImg.raycastTarget = false;
+            if (MarbleUITheme.ApplySprite(fImg, MarbleUITheme.PcModeCardFrame, true))
+            {
+                fImg.type = Image.Type.Simple;
+                fImg.preserveAspect = true;
+            }
+
+            // Layer 3: Lower marble nameplate title (strictly inside Y=[0.065..0.215])
+            var titleTxt = GameBootstrapper.CreateText(cardObj.transform, "ModeTitleLabel", label, 16,
+                new Color(0.95f, 0.97f, 1.0f),
+                TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
+            var tRt = titleTxt.rectTransform;
+            tRt.anchorMin = new Vector2(0.10f, 0.065f);
+            tRt.anchorMax = new Vector2(0.90f, 0.215f);
+            tRt.offsetMin = Vector2.zero;
+            tRt.offsetMax = Vector2.zero;
+            titleTxt.font = GameBootstrapper.GetFantasyFont();
+            titleTxt.fontStyle = FontStyle.Normal;
+            titleTxt.resizeTextForBestFit = true;
+            titleTxt.resizeTextMinSize = 10;
+            titleTxt.resizeTextMaxSize = 17;
+            titleTxt.raycastTarget = false;
+            GameBootstrapper.AddTextShadow(titleTxt);
+
+            var btn = cardObj.GetComponent<Button>();
+            btn.interactable = isActive;
+            btn.targetGraphic = fImg;
+            if (isActive)
+            {
+                var cb = btn.colors;
+                cb.normalColor = Color.white;
+                cb.highlightedColor = new Color(1.16f, 1.20f, 1.26f, 1f);
+                cb.pressedColor = new Color(0.86f, 0.90f, 0.96f, 1f);
+                cb.colorMultiplier = 1f;
+                cb.fadeDuration = 0.12f;
+                btn.colors = cb;
+                btn.onClick.AddListener(() =>
+                {
+                    SoundManager.Instance?.PlayUiClick();
+                    onClick?.Invoke();
+                });
+                AttachUiHoverSfx(cardObj);
+            }
+            else
+            {
+                btn.transition = Selectable.Transition.None;
+            }
+
+            return titleTxt;
         }
 
         // =========================================================================

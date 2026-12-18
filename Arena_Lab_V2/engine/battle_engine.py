@@ -581,6 +581,33 @@ class BattleEngine:
                 for eu in list(opp.board_units()):
                     if not eu.is_spy and eu.deff > 0:
                         self._damage_unit(1 - side, eu, aoe_d, source_side=side, is_aoe=True)
+            elif tk == "turn_start_strongest_tribe_perm_def" and self._has_matching_tribe_ally(side):
+                t_allies = [au for au in p.board_units() if self._unit_matches_leader(side, au)]
+                if t_allies:
+                    strongest = max(t_allies, key=lambda x: (x.atk + x.deff, x.tier))
+                    strongest.apply_perm_buff(0, int(tp.get("v1", 2)))
+            elif tk == "turn_start_2t_copy_opp_grave" and self._has_matching_tribe_ally(side):
+                if (self.turn - p.leader_grave_copy_turn) >= 2 and len(p.hand) < p.hand_limit():
+                    opp_mons = [cid for cid in opp.graveyard if self.db.get(cid).type == "monster"]
+                    if opp_mons:
+                        p.leader_grave_copy_turn = self.turn
+                        p.add_to_hand(opp_mons[-1], is_copied=True)
+                        p.telemetry.clones_made += 1
+            elif tk == "turn_start_poison_strongest_opp" and self._has_matching_tribe_ally(side):
+                non_p = [eu for eu in opp.board_units() if not eu.is_spy and eu.deff > 0 and eu.poison <= 0]
+                if non_p:
+                    tgt_p = max(non_p, key=lambda x: (x.atk + x.deff, x.tier))
+                    self._apply_status(1 - side, tgt_p, "poison", 1, source_side=side)
+                else:
+                    all_eu = [eu for eu in opp.board_units() if not eu.is_spy and eu.deff > 0]
+                    if all_eu:
+                        tgt_p = max(all_eu, key=lambda x: (x.atk + x.deff, x.tier))
+                        self._damage_unit(1 - side, tgt_p, int(tp.get("v1", 3)), source_side=side)
+            elif tk == "turn_start_strongest_perm_def" and self._has_matching_tribe_ally(side):
+                m_allies = [au for au in p.board_units() if self._unit_matches_leader(side, au) and au.deff > 0]
+                if m_allies:
+                    strongest = max(m_allies, key=lambda x: (x.atk + x.deff, x.tier))
+                    strongest.apply_perm_buff(0, int(tp.get("v1", 2)))
 
         # Draw 1 card (plus Covenant extra draw unless ban_self_extra_draw is active)
         if p.no_draw_turns > 0:
@@ -941,6 +968,9 @@ class BattleEngine:
                 ev += (5, 10, 15)[el_idx]
         if self._unit_matches_leader(side, u) and self.players[side].leader_ops:
             ev += int(self.players[side].leader_ops.get("aura_evasion", 0))
+            _tp_ev = self.players[side].leader_ops.get("tribe_passive") or {}
+            if _tp_ev.get("kind") == "tribe_evasion_pct":
+                ev += int(_tp_ev.get("v1", 12))
         cov_ev = self.players[side].active_covenant_ops()
         if cov_ev:
             ev += int(cov_ev.get("rew_evasion", 0))
@@ -960,11 +990,17 @@ class BattleEngine:
         p = self.players[side]
         if self._unit_matches_leader(side, u) and p.leader_ops:
             flat += int(p.leader_ops.get("aura_reflect", 0))
+            _tp_rf = p.leader_ops.get("tribe_passive") or {}
+            if _tp_rf.get("kind") in ("aura_tribe_reflect_flat", "tribe_reflect_flat"):
+                flat += int(_tp_rf.get("v1", 3))
         cov_ref = p.active_covenant_ops()
         if cov_ref:
             flat += int(cov_ref.get("rew_reflect", 0))
-            rpct += int(cov_ref.get("rew_reflect_pct", 0))
-        return max(0, flat), min(80, max(0, rpct))
+            if int(cov_ref.get("rew_reflect_pct", 0)) > 0:
+                rpct = 50
+        # Fixed 50% Percentage Reflect Law (non-stacking across passives, buffs, and covenants)
+        rpct = 50 if rpct > 0 else 0
+        return max(0, flat), rpct
 
     def _effective_card_cost(self, side: int, hc: HandCard) -> int:
         c = self.db.get(hc.card_id)
@@ -1799,6 +1835,15 @@ class BattleEngine:
         p.hand.pop(hand_idx)
         self._spend_mana(side, cost)
         p.cards_played_turn += 1
+        # V4.5 Leader #33 (Mirage Mages): first copied/stolen card played each turn refunds 1 Mana + draws 1 card
+        if hc.is_copied and p.leader_copied_play_turn != self.turn and self._leader_aura_on(side) and p.leader_ops and self._has_matching_tribe_ally(side):
+            _tp_cp = p.leader_ops.get("tribe_passive") or {}
+            if _tp_cp.get("kind") == "first_copied_play_refund_draw":
+                p.leader_copied_play_turn = self.turn
+                p.temp_mana += int(_tp_cp.get("v1", 1))
+                _cov_cp = p.active_covenant_ops()
+                if p.no_draw_turns <= 0 and not (_cov_cp and _cov_cp.get("ban_self_extra_draw")):
+                    self._draw_card(side, check_deckout=False)
         # V4.3 Overplay Punish (العقاب المزدوج): >2 cards played -> take leader damage once
         if p.overplay_punish_dmg > 0 and p.cards_played_turn > 2:
             pun = p.overplay_punish_dmg
@@ -1979,6 +2024,10 @@ class BattleEngine:
                         self._heal_commander_with_hooks(side, int(_tp_sp.get("v2", 5)))
                     elif _tp_sp.get("kind") == "spell_ping_leader_if_tribe" and self._has_matching_tribe_ally(side):
                         self._damage_commander(1 - side, int(_tp_sp.get("v1", 5)), source_side=side)
+                    elif _tp_sp.get("kind") == "spell_poison_random_opp" and self._has_matching_tribe_ally(side):
+                        eus_sp = [eu for eu in self.players[1 - side].board_units() if not eu.is_spy and eu.deff > 0]
+                        if eus_sp:
+                            self._apply_status(1 - side, self.rng.choice(eus_sp), "poison", 1, source_side=side)
                     if _sp_sp.get("kind") == "sf_turn_cleanse_one" and p.leader_cleanse_turn != self.turn:
                         for au in p.board_units():
                             if self._unit_matches_leader_sf(side, au) and au.cleanse():
@@ -1997,6 +2046,14 @@ class BattleEngine:
                 self._advance_board_evo(1 - side, "opp_spells_cast", 1)
                 if _sp_k == "clone_board":
                     self._advance_board_evo(side, "copy_effects_used", 1)
+                # V4.5 Leader #139 (Mirage Mirror Entities): mirror opponent's first spell each turn to hand (-1 cost)
+                opp_ms = self.players[1 - side]
+                if not self.done and self._leader_aura_on(1 - side) and opp_ms.leader_ops and opp_ms.leader_opp_spell_mirror_turn != self.turn:
+                    _otp_ms = opp_ms.leader_ops.get("tribe_passive") or {}
+                    if _otp_ms.get("kind") == "opp_first_spell_mirror_to_hand" and self._has_matching_tribe_ally(1 - side) and len(opp_ms.hand) < opp_ms.hand_limit():
+                        opp_ms.leader_opp_spell_mirror_turn = self.turn
+                        opp_ms.add_to_hand(card.id, cost_mod=-int(_otp_ms.get("v1", 1)), is_copied=True)
+                        opp_ms.telemetry.clones_made += 1
         elif card.type == "monster":
             self._dmg_cause = "passive"
             _cov_bar = p.active_covenant_ops()
@@ -2008,6 +2065,14 @@ class BattleEngine:
                 if 0 <= slot < BOARD_SLOTS:
                     p.telemetry.si_slot_summons[slot] += 1
                 summoned = self._summon_monster(side, card, slot)
+                if summoned is not None and not self.done and summoned.is_barrier and self._has_matching_tribe_ally(side) and p.leader_ops:
+                    _tp_bar = p.leader_ops.get("tribe_passive") or {}
+                    if _tp_bar.get("kind") == "barrier_summon_perm_def_if_tribe":
+                        summoned.apply_perm_buff(0, int(_tp_bar.get("v1", 4)))
+                if summoned is not None and not self.done and card.is_barrier and self._leader_aura_on(side) and p.leader_ops:
+                    _tp_bar = p.leader_ops.get("tribe_passive") or {}
+                    if _tp_bar.get("kind") == "aura_barrier_summon_perm_def" and self._has_matching_tribe_ally(side):
+                        summoned.apply_perm_buff(0, int(_tp_bar.get("v1", 4)))
                 if summoned is not None and not self.done and self._unit_matches_leader(side, summoned) and p.leader_ops:
                     p.leader_tribe_summons_turn += 1
                     lops_s = p.leader_ops
@@ -2077,6 +2142,75 @@ class BattleEngine:
                                     self._damage_unit(1 - side, pick_eu, int(_sp_sum.get("v1", 4)), source_side=side)
                                 else:
                                     self._apply_status(1 - side, pick_eu, "burn", 2, source_side=side)
+                    elif _tp_sum.get("kind") == "first_tribe_summon_poison_opp" and p.leader_tribe_summons_turn == 1:
+                        opp_s = self.players[1 - side]
+                        if 0 <= slot < BOARD_SLOTS and opp_s.board[slot] is not None and not opp_s.board[slot].is_spy:
+                            self._apply_status(1 - side, opp_s.board[slot], "poison", 1, source_side=side)
+                    elif _tp_sum.get("kind") == "tribe_summon_perm_def":
+                        summoned.apply_perm_buff(0, int(_tp_sum.get("v1", 3)))
+                    elif _tp_sum.get("kind") == "first_tribe_summon_stealth_1t" and p.leader_tribe_summons_turn == 1:
+                        if not summoned.taunt:
+                            summoned.stealth = True
+                    elif _tp_sum.get("kind") == "summon_steal_or_copy_opp_hand_2t" and (self.turn - p.leader_hand_steal_turn) >= 2:
+                        opp_hs = self.players[1 - side]
+                        if opp_hs.hand and len(p.hand) < p.hand_limit():
+                            p.leader_hand_steal_turn = self.turn
+                            r_idx = self.rng.randrange(len(opp_hs.hand))
+                            if len(opp_hs.hand) >= int(_tp_sum.get("v1", 4)):
+                                stolen_hc = opp_hs.hand.pop(r_idx)
+                                p.add_to_hand(stolen_hc.card_id, is_copied=True)
+                                p.telemetry.disruptions_applied += 1
+                            else:
+                                p.add_to_hand(opp_hs.hand[r_idx].card_id, is_copied=True)
+                            p.telemetry.clones_made += 1
+                    if _sp_sum.get("kind") == "sf_summon_copy_opp_deck_once" and p.leader_sf_copy_deck_turn != self.turn and self._unit_matches_leader_sf(side, summoned):
+                        opp_cd = self.players[1 - side]
+                        if opp_cd.deck and len(p.hand) < p.hand_limit():
+                            p.leader_sf_copy_deck_turn = self.turn
+                            p.add_to_hand(self.rng.choice(opp_cd.deck), is_copied=True)
+                            p.telemetry.clones_made += 1
+                    if _sp_sum.get("kind") == "sf_grant_taunt_if_no_stealth" and self._unit_matches_leader_sf(side, summoned):
+                        if not summoned.stealth:
+                            summoned.taunt = True
+                    elif _sp_sum.get("kind") == "sf_first_summon_ability_immune_1t" and p.leader_sf_ab_imm_turn != self.turn and self._unit_matches_leader_sf(side, summoned):
+                        summoned.ability_immune_turns = max(summoned.ability_immune_turns, int(_sp_sum.get("v1", 1)))
+                        p.leader_sf_ab_imm_turn = self.turn
+                    elif _tp_sum.get("kind") == "tribe_summon_perm_def":
+                        summoned.apply_perm_buff(0, int(_tp_sum.get("v1", 3)))
+                    elif _tp_sum.get("kind") == "first_tribe_summon_stealth_1t" and p.leader_tribe_summons_turn == 1:
+                        if not summoned.taunt:
+                            summoned.stealth = True
+                    elif _tp_sum.get("kind") == "summon_steal_or_copy_opp_hand_2t" and (self.turn - p.leader_hand_steal_turn) >= 2:
+                        opp_hs = self.players[1 - side]
+                        if opp_hs.hand and len(p.hand) < p.hand_limit():
+                            p.leader_hand_steal_turn = self.turn
+                            r_idx = self.rng.randrange(len(opp_hs.hand))
+                            if len(opp_hs.hand) >= int(_tp_sum.get("v1", 4)):
+                                stolen_hc = opp_hs.hand.pop(r_idx)
+                                p.add_to_hand(stolen_hc.card_id, is_copied=True)
+                                p.telemetry.disruptions_applied += 1
+                            else:
+                                p.add_to_hand(opp_hs.hand[r_idx].card_id, is_copied=True)
+                            p.telemetry.clones_made += 1
+                    if _sp_sum.get("kind") == "sf_summon_copy_opp_deck_once" and p.leader_sf_copy_deck_turn != self.turn and self._unit_matches_leader_sf(side, summoned):
+                        opp_cd = self.players[1 - side]
+                        if opp_cd.deck and len(p.hand) < p.hand_limit():
+                            p.leader_sf_copy_deck_turn = self.turn
+                            p.add_to_hand(self.rng.choice(opp_cd.deck), is_copied=True)
+                            p.telemetry.clones_made += 1
+                    if _sp_sum.get("kind") == "sf_summon_weaken_opp_perm" and self._unit_matches_leader_sf(side, summoned):
+                        opp_s = self.players[1 - side]
+                        if 0 <= slot < BOARD_SLOTS and opp_s.board[slot] is not None and not opp_s.board[slot].is_spy and not opp_s.board[slot].is_barrier:
+                            eu_w = opp_s.board[slot]
+                            w_amt = int(_sp_sum.get("v2", 3)) if (eu_w.poison > 0 or eu_w.bleed > 0) else int(_sp_sum.get("v1", 2))
+                            eu_w.atk = max(0, eu_w.atk - w_amt)
+                    elif _sp_sum.get("kind") == "sf_summon_corrode_opp_max_def" and self._unit_matches_leader_sf(side, summoned):
+                        opp_s = self.players[1 - side]
+                        if 0 <= slot < BOARD_SLOTS and opp_s.board[slot] is not None and not opp_s.board[slot].is_spy:
+                            eu_c = opp_s.board[slot]
+                            cut_c = int(_sp_sum.get("v1", 3))
+                            eu_c.max_def = max(1, eu_c.max_def - cut_c)
+                            eu_c.deff = min(eu_c.deff, eu_c.max_def)
                 if not self.done:
                     _ms_cov_o = self.players[1 - side].active_covenant_ops()
                     if _ms_cov_o:
@@ -2456,6 +2590,12 @@ class BattleEngine:
             summoned_turn=self.turn,
         )
         u.visual_family_id = card.visual_family_id
+        if u.visual_family_id and self._leader_aura_on(side) and p.leader_ops:
+            _sp_s = p.leader_ops.get("sf_passive") or {}
+            if _sp_s.get("kind") == "sf_grant_taunt_no_stealth" and self._unit_matches_leader_sf(side, u) and not u.stealth:
+                u.taunt = True
+            elif _sp_s.get("kind") == "sf_first_summon_ability_immune_1t" and self._unit_matches_leader_sf(side, u) and p.leader_tribe_summons_turn == 0:
+                u.ability_immune_turns = max(u.ability_immune_turns, int(_sp_s.get("v1", 1)))
         u.cov_def_applied = cov_def
         if card.is_evolving:
             u.is_evolving = True
@@ -2690,7 +2830,7 @@ class BattleEngine:
                         p.telemetry.clones_made += 1
             elif k == "taunt_reflect_pct":
                 u.taunt = True
-                u.reflect_pct += pct
+                u.reflect_pct = 50
                 if v1 > 0:
                     u.apply_perm_buff(0, v1)
             elif k == "taunt_evasion":
@@ -3145,6 +3285,7 @@ class BattleEngine:
             sk_k = str(op.get("kind", ""))
             if sk_k in ("heal_leader", "buff_ally", "aoe_ally", "recall_ally", "recall_enemy") or op.get("cleanse") or op.get("taunt") or op.get("fx") in ("freeze", "silence", "weaken"):
                 self._pace_first_defense = self.turn
+        self._active_skill_caster = u
         self._dmg_cause = "active"
         _sk_dmg_before = p.telemetry.cq_skill_dmg_total
         _sk_dm0 = p.telemetry.dmg_to_monsters
@@ -4676,7 +4817,7 @@ class BattleEngine:
                 if op.get("reflect", 0) > 0:
                     au.reflect_flat += int(op["reflect"])
                 if op.get("reflect_pct", 0) > 0:
-                    au.reflect_pct += int(op["reflect_pct"])
+                    au.reflect_pct = 50
                 if op.get("ev", 0) > 0:
                     au.evasion_pct += int(op["ev"])
                 if op.get("leech", 0) > 0:
@@ -5259,6 +5400,8 @@ class BattleEngine:
                         self._dmg_cause = "dot"
                         dealt_bl = self._damage_unit(side, u, bleed_d, source_side=1 - side, is_dot=True)
                         self._rec_status(1 - side, "bleed", dmg=dealt_bl, kills=1 if u.deff <= 0 else 0)
+                        if dealt_bl > 0:
+                            self._on_enemy_poison_or_bleed_dmg(side)
                         if u.deff <= 0:
                             break
 
@@ -5374,8 +5517,15 @@ class BattleEngine:
             # Poison ticks (fixed 3, permanent until cleansed or death, NO max_def erosion, NO splash)
             if u.poison > 0:
                 self._dmg_cause = "dot"
-                dealt_po = self._damage_unit(side, u, 3, source_side=1 - side, is_dot=True)
+                p_d = 3
+                if self._leader_aura_on(1 - side) and opp.leader_ops:
+                    _osp_p = opp.leader_ops.get("sf_passive") or {}
+                    if _osp_p.get("kind") == "sf_bonus_poison_dmg" and any(self._unit_matches_leader_sf(1 - side, eu) for eu in opp.board_units()):
+                        p_d += int(_osp_p.get("v1", 2))
+                dealt_po = self._damage_unit(side, u, p_d, source_side=1 - side, is_dot=True)
                 self._rec_status(1 - side, "poison", dmg=dealt_po, kills=1 if u.deff <= 0 else 0)
+                if dealt_po > 0:
+                    self._on_enemy_poison_or_bleed_dmg(side)
             if p.board[slot] is not u or u.deff <= 0:
                 continue
 
@@ -5416,11 +5566,27 @@ class BattleEngine:
                         p.telemetry.def_healed += au.heal_def(hv_e)
             elif _tp_e.get("kind") == "turn_end_ping_leader_if_tribe" and self._has_matching_tribe_ally(side):
                 self._damage_commander(1 - side, int(_tp_e.get("v1", 5)), source_side=side)
+            elif _tp_e.get("kind") == "turn_end_ping_poison_bleed_enemies" and self._has_matching_tribe_ally(side):
+                pv_e = int(_tp_e.get("v1", 3))
+                for eu in list(opp.board_units()):
+                    if not eu.is_spy and eu.deff > 0 and (eu.poison > 0 or eu.bleed > 0):
+                        self._damage_unit(1 - side, eu, pv_e, source_side=side, is_aoe=True)
+            if _sp_e.get("kind") == "sf_turn_end_weakest_ally_perm_def" and any(self._unit_matches_leader_sf(side, au) for au in p.board_units()):
+                allies_e = p.board_units()
+                if allies_e:
+                    weak_e = min(allies_e, key=lambda x: x.deff)
+                    weak_e.apply_perm_buff(0, int(_sp_e.get("v1", 3)))
             if _sp_e.get("kind") == "sf_turn_end_full_def_perm_atk":
                 av_e = int(_sp_e.get("v1", 2))
                 for au in p.board_units():
                     if self._unit_matches_leader_sf(side, au) and au.deff >= au.max_def:
                         au.apply_perm_buff(av_e, 0)
+            elif _sp_e.get("kind") == "sf_turn_end_weakest_perm_def":
+                if any(self._unit_matches_leader_sf(side, au) for au in p.board_units()):
+                    all_au = [au for au in p.board_units() if au.deff > 0]
+                    if all_au:
+                        weakest_e = min(all_au, key=lambda x: x.deff)
+                        weakest_e.apply_perm_buff(0, int(_sp_e.get("v1", 3)))
 
         # Decrement timed debuffs at END of affected owner's turn (Reform #12 — Turn vs Full Round)
             if u.frozen > 0:
@@ -5644,8 +5810,10 @@ class BattleEngine:
             if l_ab > 0 and (defender.is_barrier or defender.taunt):
                 dmg += l_ab
             _sp_b = p.leader_ops.get("sf_passive") or {}
-            if defender.is_barrier and _sp_b.get("kind") == "sf_bonus_vs_barrier" and self._unit_matches_leader_sf(side, attacker):
+            if _sp_b.get("kind") == "sf_bonus_vs_barrier" and defender.is_barrier and self._unit_matches_leader_sf(side, attacker):
                 dmg += int(_sp_b.get("v1", 5))
+            elif _sp_b.get("kind") == "sf_bonus_vs_bleeding" and defender.bleed > 0 and self._unit_matches_leader_sf(side, attacker):
+                dmg += int(_sp_b.get("v1", 4))
         if not attacker.is_silenced() and attacker.strip_buffs_bonus > 0:
             if defender.perm_atk_buff > 0 or defender.perm_def_buff > 0:
                 defender.atk = max(0, defender.atk - defender.perm_atk_buff)
@@ -5740,9 +5908,42 @@ class BattleEngine:
                 elif _sk_cb == "sf_combat_25pct_leader_no_barrier" and not defender.is_barrier and self._unit_matches_leader_sf(side, attacker):
                     pct_d = max(1, pct_of(dealt, int(_sp_cb.get("v1", 25))))
                     self._damage_commander(opp_side, pct_d, source_side=side)
+                elif _sk_cb == "sf_attack_dot_heal_self" and (defender.poison > 0 or defender.bleed > 0) and attacker.deff > 0 and self._unit_matches_leader_sf(side, attacker):
+                    p.telemetry.def_healed += attacker.heal_def(int(_sp_cb.get("v1", 3)))
+                elif _sk_cb == "sf_attack_steal_perm_buffs" and attacker.deff > 0 and self._unit_matches_leader_sf(side, attacker):
+                    st_a = max(0, defender.perm_atk_buff)
+                    st_d = max(0, defender.perm_def_buff)
+                    if st_a > 0:
+                        defender.atk = max(0, defender.atk - st_a)
+                        defender.perm_atk_buff = 0
+                    if st_d > 0:
+                        defender.max_def = max(1, defender.max_def - st_d)
+                        defender.deff = min(defender.deff, defender.max_def)
+                        defender.perm_def_buff = 0
+                    if st_a > 0 or st_d > 0:
+                        attacker.apply_perm_buff(st_a, st_d)
+                elif _sk_cb == "sf_attack_blind_1t" and not defender.is_barrier and defender.deff > 0 and self._unit_matches_leader_sf(side, attacker):
+                    self._apply_status(opp_side, defender, "blind", int(_sp_cb.get("v1", 1)), source_side=side)
+                elif _sk_cb == "sf_attack_steal_perm_def" and attacker.deff > 0 and self._unit_matches_leader_sf(side, attacker):
+                    st_v = int(_sp_cb.get("v1", 2))
+                    if defender.max_def > 1:
+                        actual_st = min(st_v, defender.max_def - 1)
+                        defender.max_def = max(1, defender.max_def - actual_st)
+                        defender.deff = min(defender.deff, defender.max_def)
+                        attacker.apply_perm_buff(0, actual_st)
+                _tp_cb = _lops.get("tribe_passive") or {}
+                _tk_cb = str(_tp_cb.get("kind", ""))
+                if _tk_cb == "tribe_attack_bleed" and not defender.is_barrier and defender.deff > 0:
+                    self._apply_status(opp_side, defender, "bleed", int(_tp_cb.get("v1", 3)), source_side=side)
+                elif _tk_cb == "tribe_attack_poison" and defender.deff > 0:
+                    self._apply_status(opp_side, defender, "poison", 1, source_side=side)
 
         # Reflect / Thorns retaliation (automatic, works even on Barriers; skipped under both_no_reflect!)
         if not attacker.is_spy and not self._world_cov_any("both_no_reflect"):
+            if self._unit_matches_leader_sf(opp_side, defender) and opp.leader_ops:
+                _osp_wk = opp.leader_ops.get("sf_passive") or {}
+                if _osp_wk.get("kind") == "sf_on_attacked_weaken_attacker_perm" and attacker.deff > 0 and not attacker.is_barrier:
+                    attacker.atk = max(0, attacker.atk - int(_osp_wk.get("v1", 2)))
             self._dmg_cause = "counter"
             r_flat, r_pct = self._effective_reflect(opp_side, defender)
             ref_dmg = r_flat + (pct_of(dmg, r_pct) if r_pct > 0 else 0)
@@ -5759,8 +5960,22 @@ class BattleEngine:
                 cnt_dealt = self._damage_unit(side, attacker, c_atk, source_side=opp_side)
                 defender.dmg_dealt_total += cnt_dealt
 
+        if not self.done and self._unit_matches_leader(opp_side, defender) and opp.leader_ops:
+            _sp_def = opp.leader_ops.get("sf_passive") or {}
+            if _sp_def.get("kind") == "sf_on_attacked_weaken_attacker_perm" and self._unit_matches_leader_sf(opp_side, defender):
+                if not attacker.is_barrier and attacker.deff > 0:
+                    attacker.atk = max(0, attacker.atk - int(_sp_def.get("v1", 2)))
+        if dealt > 0 and attacker.deff > 0 and not self.done and self._unit_matches_leader(side, attacker) and p.leader_ops:
+            _tp_surv_a = p.leader_ops.get("tribe_passive") or {}
+            if _tp_surv_a.get("kind") == "tribe_attack_survive_perm_def":
+                attacker.apply_perm_buff(0, int(_tp_surv_a.get("v1", 2)))
+
         atk_taken = max(0, atk_pre_def - attacker.deff)
         atk_died = (attacker.deff <= 0)
+        if not atk_died and self._unit_matches_leader(side, attacker) and p.leader_ops:
+            _tp_as = p.leader_ops.get("tribe_passive") or {}
+            if _tp_as.get("kind") == "tribe_attack_survive_perm_def":
+                attacker.apply_perm_buff(0, int(_tp_as.get("v1", 2)))
         if def_died and atk_died:
             pt.cq_mutual_kills += 1
             pt.cq_fair_trades += 1
@@ -5823,6 +6038,14 @@ class BattleEngine:
             elif _sp_f.get("kind") == "sf_face_hit_bank_mana" and self._unit_matches_leader_sf(side, attacker) and p.leader_face_hit_turn != self.turn:
                 p.leader_face_hit_turn = self.turn
                 p.leader_mana_bank_next += int(_sp_f.get("v1", 1))
+            if _tp_f.get("kind") == "face_hit_steal_opp_deck_every_2t" and (self.turn - p.leader_face_steal_turn) >= 2:
+                if opp.deck and len(p.hand) < p.hand_limit():
+                    p.leader_face_steal_turn = self.turn
+                    r_di = self.rng.randrange(len(opp.deck))
+                    stolen_cid = opp.deck.pop(r_di)
+                    p.add_to_hand(stolen_cid, is_copied=True)
+                    p.telemetry.disruptions_applied += 1
+                    p.telemetry.clones_made += 1
         if dmg > 0 and not attacker.is_silenced() and attacker.steal_aether_face and opp.max_mana > 0:
             opp.max_mana = max(0, opp.max_mana - 1)
             opp.mana = min(opp.mana, opp.max_mana + 1)
@@ -6225,6 +6448,10 @@ class BattleEngine:
         if amt <= 0 or self.done:
             return
         tp = self.players[target_side]
+        if source_side in (0, 1) and source_side != target_side and self._leader_aura_on(target_side) and tp.leader_ops and self._has_matching_tribe_ally(target_side):
+            _tp_cd = tp.leader_ops.get("tribe_passive") or {}
+            if _tp_cd.get("kind") in ("aura_reduce_commander_dmg", "aura_reduce_leader_dmg_if_tribe"):
+                amt = max(1, amt - int(_tp_cd.get("v1", 3)))
         tp.hp -= amt
         if source_side in (0, 1) and source_side != target_side:
             tp.hs_face_dmg_taken_turn += amt
@@ -6315,6 +6542,16 @@ class BattleEngine:
             l_red = int(self.players[owner_side].leader_ops.get("aura_dmg_reduce", 0))
             if l_red > 0:
                 amt = max(1, amt - l_red)
+            _lops_dr = self.players[owner_side].leader_ops
+            _sp_dr = _lops_dr.get("sf_passive") or {}
+            if self._dmg_cause == "attack" and _sp_dr.get("kind") in ("sf_combat_dmg_reduce", "sf_dmg_reduce_flat") and self._unit_matches_leader_sf(owner_side, u):
+                amt = max(1, amt - int(_sp_dr.get("v1", 2)))
+            if self._dmg_cause == "active" and _sp_dr.get("kind") == "sf_skill_dmg_cap" and self._unit_matches_leader_sf(owner_side, u):
+                amt = min(amt, int(_sp_dr.get("v1", 8)))
+        if not is_dot and not _ign_red and amt > 0 and self._dmg_cause in ("active", "spell") and self._leader_aura_on(owner_side) and self.players[owner_side].leader_ops and self._has_matching_tribe_ally(owner_side):
+            _tp_sr = self.players[owner_side].leader_ops.get("tribe_passive") or {}
+            if _tp_sr.get("kind") in ("aura_reduce_skill_spell_dmg_if_tribe", "aura_reduce_spell_skill_dmg_if_tribe"):
+                amt = max(1, amt - int(_tp_sr.get("v1", 3)))
         if not is_dot and not _ign_red and amt > 0:
             _cov_dr = self.players[owner_side].active_covenant_ops()
             if _cov_dr and int(_cov_dr.get("rew_dmg_reduce", 0)) > 0:
@@ -6359,6 +6596,13 @@ class BattleEngine:
             overkill = max(0, amt - pre_def)
             u.deff -= dealt
 
+        if dealt > 0 and self._dmg_cause == "active" and source_side in (0, 1) and source_side != owner_side:
+            _ac = getattr(self, "_active_skill_caster", None)
+            if _ac is not None and _ac.deff > 0 and self._leader_aura_on(owner_side) and self.players[owner_side].leader_ops:
+                _sp_ar = self.players[owner_side].leader_ops.get("sf_passive") or {}
+                if _sp_ar.get("kind") == "sf_on_ally_skill_dmg_reflect_caster" and any(self._unit_matches_leader_sf(owner_side, au) for au in self.players[owner_side].board_units()):
+                    self._active_skill_caster = None
+                    self._damage_unit(source_side, _ac, int(_sp_ar.get("v1", 4)), source_side=owner_side, is_dot=True)
         if dealt > 0 and u.vengeance_turns > 0:
             u.vengeance_stored += dealt
         if dealt > 0 and u.shared_pain_turns > 0 and not is_dot and not is_aoe:
@@ -6466,6 +6710,14 @@ class BattleEngine:
             if _p2a > 0 and not u.is_barrier and not u.atk_locked:
                 u.apply_perm_buff(max(1, pct_of(dealt, _p2a)), 0)
 
+        if dealt > 0 and self._dmg_cause == "active" and killer_unit is not None and killer_unit.deff > 0 and source_side in (0, 1) and source_side != owner_side:
+            if self._leader_aura_on(owner_side) and self.players[owner_side].leader_ops:
+                _sp_sr = self.players[owner_side].leader_ops.get("sf_passive") or {}
+                if _sp_sr.get("kind") == "sf_on_ally_skill_dmg_reflect_leader" and any(self._unit_matches_leader_sf(owner_side, au) for au in self.players[owner_side].board_units()):
+                    prev_c = self._dmg_cause
+                    self._dmg_cause = "counter"
+                    self._damage_unit(source_side, killer_unit, int(_sp_sr.get("v1", 4)), source_side=owner_side)
+                    self._dmg_cause = prev_c
         # Survived hit -> Leader Battle-Hardened aura + Enrage activation, HS-19B & Hydra Split check
         if dealt > 0 and u.deff > 0 and source_side in (0, 1) and source_side != owner_side:
             self._trigger_hidden_stances(owner_side, "ally_nonlethal_dmg", unit=u, dmg=dealt)
@@ -6491,6 +6743,22 @@ class BattleEngine:
             if u.deff > 0 and _tp_sv.get("kind") == "survive_hit_ping_leader_once" and self.players[owner_side].leader_survive_ping_turn != self.turn:
                 self.players[owner_side].leader_survive_ping_turn = self.turn
                 self._damage_commander(1 - owner_side, int(_tp_sv.get("v1", 4)), source_side=owner_side)
+            elif u.deff > 0 and _tp_sv.get("kind") == "survive_hit_contagion_attacker_once" and killer_unit is not None and not killer_unit.is_barrier and killer_unit.deff > 0 and source_side in (0, 1) and source_side != owner_side:
+                if self.players[owner_side].leader_survive_contagion_turn != self.turn:
+                    self.players[owner_side].leader_survive_contagion_turn = self.turn
+                    self._apply_status(source_side, killer_unit, "contagion", int(_tp_sv.get("v1", 4)), source_side=owner_side)
+            elif u.deff > 0 and _tp_sv.get("kind") == "survive_hit_adapt_atk_once" and killer_unit is not None and source_side in (0, 1) and source_side != owner_side:
+                if self.players[owner_side].leader_adapt_atk_turn != self.turn and u.atk < killer_unit.atk:
+                    self.players[owner_side].leader_adapt_atk_turn = self.turn
+                    gain_ad = min(int(_tp_sv.get("v1", 2)), max(0, killer_unit.atk - u.atk))
+                    if gain_ad > 0:
+                        u.apply_perm_buff(gain_ad, 0)
+            if u.deff > 0 and _sp_sv.get("kind") == "sf_survive_spawn_mirror_token_once" and self._unit_matches_leader_sf(owner_side, u):
+                if self.players[owner_side].leader_sf_mirror_tok_turn != self.turn:
+                    tok = self._spawn_token(owner_side, int(_sp_sv.get("v1", 1)), int(_sp_sv.get("v2", 3)), name="Illusion Twin", haste=False, use_card_stats=False)
+                    if tok is not None:
+                        self.players[owner_side].leader_sf_mirror_tok_turn = self.turn
+                        self.players[owner_side].telemetry.clones_made += 1
         if not u.is_silenced():
             if not u.enrage_active and (u.enrage_atk > 0 or u.enrage_reflect > 0) and u.deff < u.max_def:
                 u.enrage_active = True
@@ -6718,6 +6986,23 @@ class BattleEngine:
                     for eu in list(self.players[1 - owner_side].board_units()):
                         if not eu.is_spy and eu.deff > 0:
                             self._damage_unit(1 - owner_side, eu, aoe_d, source_side=owner_side, is_aoe=True)
+            elif _tp_od.get("kind") == "tribe_death_bleed_killer_or_strongest":
+                opp_d = self.players[1 - owner_side]
+                if killer_unit is not None and killer_side == (1 - owner_side) and killer_unit.deff > 0 and not killer_unit.is_barrier and not killer_unit.is_spy:
+                    self._apply_status(1 - owner_side, killer_unit, "bleed", int(_tp_od.get("v1", 3)), source_side=owner_side)
+                else:
+                    nb_eus = [eu for eu in opp_d.board_units() if not eu.is_barrier and not eu.is_spy and eu.deff > 0]
+                    if nb_eus:
+                        self._apply_status(1 - owner_side, max(nb_eus, key=lambda x: (x.atk + x.deff, x.tier)), "bleed", int(_tp_od.get("v1", 3)), source_side=owner_side)
+            _sp_od2 = p.leader_ops.get("sf_passive") or {}
+            if _sp_od2.get("kind") == "sf_death_plant_spy" and self._unit_matches_leader_sf(owner_side, u):
+                self._plant_spy(owner_side, deff=int(_sp_od2.get("v2", 4)), dmg=2)
+        # V4.5 Leader #138 SF: DoT-afflicted enemy death pings enemy Commander
+        opp_ld = self.players[1 - owner_side]
+        if (u.poison > 0 or u.bleed > 0 or u.contagion_turns > 0) and self._leader_aura_on(1 - owner_side) and opp_ld.leader_ops:
+            _osp_dd = opp_ld.leader_ops.get("sf_passive") or {}
+            if _osp_dd.get("kind") == "sf_dot_enemy_death_ping_leader" and any(self._unit_matches_leader_sf(1 - owner_side, eu) for eu in opp_ld.board_units()):
+                self._damage_commander(owner_side, int(_osp_dd.get("v1", 5)), source_side=1 - owner_side)
         if (
             killer_unit is not None
             and killer_side in (0, 1)
@@ -6746,6 +7031,8 @@ class BattleEngine:
                 self._damage_commander(owner_side, int(_tp_k.get("v1", 6)), source_side=killer_side)
             if _sp_k.get("kind") == "sf_kill_self_perm_atk" and killer_unit.deff > 0 and self._unit_matches_leader_sf(killer_side, killer_unit):
                 killer_unit.apply_perm_buff(int(_sp_k.get("v1", 2)), 0)
+            elif _sp_k.get("kind") == "sf_kill_gain_stealth_1t" and killer_unit.deff > 0 and not killer_unit.taunt and self._unit_matches_leader_sf(killer_side, killer_unit):
+                killer_unit.stealth = True
             if kp.leader_kill_trig_turn != self.turn:
                 km = int(klops.get("aura_tribe_kill_mana", 0))
                 kd = int(klops.get("aura_tribe_kill_draw", 0))
@@ -7044,7 +7331,7 @@ class BattleEngine:
                 u.taunt = True
             elif k == "taunt_reflect_pct":
                 u.taunt = True
-                u.reflect_pct += pct
+                u.reflect_pct = 50
                 if v1 > 0:
                     u.reflect_flat += v1
             elif k == "reflect":
@@ -7328,9 +7615,35 @@ class BattleEngine:
         arr[1] += int(dmg)
         arr[2] += int(kills)
 
+    def _on_enemy_poison_or_bleed_dmg(self, victim_side: int) -> None:
+        att_side = 1 - victim_side
+        att_p = self.players[att_side]
+        if not self._leader_aura_on(att_side) or not att_p.leader_ops:
+            return
+        _sp_dh = att_p.leader_ops.get("sf_passive") or {}
+        if _sp_dh.get("kind") == "sf_dot_tick_heal_weakest_once" and att_p.leader_dot_heal_turn != self.turn:
+            if any(self._unit_matches_leader_sf(att_side, au) for au in att_p.board_units()):
+                dmg_allies = [au for au in att_p.board_units() if au.deff < au.max_def]
+                if dmg_allies:
+                    weakest = min(dmg_allies, key=lambda x: x.deff)
+                    att_p.telemetry.def_healed += weakest.heal_def(int(_sp_dh.get("v1", 3)))
+                    att_p.leader_dot_heal_turn = self.turn
+
     def _apply_status(self, owner_side: int, u: MonsterUnit, fx: str, val: int, source_side: int) -> None:
         if u.deff <= 0 or (u.status_immune and not u.is_silenced()):
             return
+        if fx in ("poison", "bleed") and self._leader_aura_on(owner_side) and self.players[owner_side].leader_ops:
+            _sp_im = self.players[owner_side].leader_ops.get("sf_passive") or {}
+            if _sp_im.get("kind") == "sf_immune_poison_bleed" and self._unit_matches_leader_sf(owner_side, u):
+                return
+        if fx in ("burn", "freeze") and self._leader_aura_on(owner_side) and self.players[owner_side].leader_ops:
+            _sp_bf = self.players[owner_side].leader_ops.get("sf_passive") or {}
+            if _sp_bf.get("kind") == "sf_immune_burn_freeze" and self._unit_matches_leader_sf(owner_side, u):
+                return
+        if fx in ("burn", "freeze") and self._leader_aura_on(owner_side) and self.players[owner_side].leader_ops:
+            _sp_ib = self.players[owner_side].leader_ops.get("sf_passive") or {}
+            if _sp_ib.get("kind") == "sf_immune_burn_freeze" and self._unit_matches_leader_sf(owner_side, u):
+                return
         _cov_si = self.players[owner_side].active_covenant_ops()
         if _cov_si and _cov_si.get("rew_status_immune"):
             return
@@ -7412,6 +7725,10 @@ class BattleEngine:
     def _recall_unit(self, owner_side: int, u: MonsterUnit, source_side: int) -> bool:
         if u.rooted > 0 or u.is_spy:
             return False
+        if self._unit_matches_leader(owner_side, u) and self.players[owner_side].leader_ops:
+            _tp_rc = self.players[owner_side].leader_ops.get("tribe_passive") or {}
+            if _tp_rc.get("kind") in ("tribe_immune_bounce_reposition", "tribe_anchor_immune_bounce"):
+                return False
         p = self.players[owner_side]
         p.board[u.slot] = None
         if not u.is_token and not u.is_spy:
@@ -7586,6 +7903,16 @@ class BattleEngine:
         p.telemetry.cards_drawn += 1
         if self.turn <= 3 and self.db.get(cid).type in ("leader", "covenant"):
             p.telemetry.cf_early_special = True
+        # V4.5 Leader #43 SF: when opponent draws an extra card (not turn-start draw), copy it into owner's hand once/turn
+        if not check_deckout and self.turn >= 1:
+            opp_dr = self.players[1 - side]
+            if self._leader_aura_on(1 - side) and opp_dr.leader_ops and opp_dr.leader_opp_xdraw_copy_turn != self.turn:
+                _osp_dr = opp_dr.leader_ops.get("sf_passive") or {}
+                if _osp_dr.get("kind") == "sf_opp_extra_draw_copy_once" and len(opp_dr.hand) < opp_dr.hand_limit():
+                    if any(self._unit_matches_leader_sf(1 - side, eu) for eu in opp_dr.board_units()):
+                        opp_dr.leader_opp_xdraw_copy_turn = self.turn
+                        opp_dr.add_to_hand(cid, is_copied=True)
+                        opp_dr.telemetry.clones_made += 1
 
     # ------------------------------------------------------------------
     # Smart Targeting Helpers

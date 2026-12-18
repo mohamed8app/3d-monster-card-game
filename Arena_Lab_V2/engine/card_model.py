@@ -223,14 +223,13 @@ def get_card_db(json_path: str = DEFAULT_CARDS_JSON) -> CardDB:
 
 
 class HandCard:
-    __slots__ = ("card_id", "cost_mod", "drawn_turn")
+    __slots__ = ("card_id", "cost_mod", "drawn_turn", "is_copied")
 
-    def __init__(self, card_id: int, cost_mod: int = 0, drawn_turn: int = 0) -> None:
+    def __init__(self, card_id: int, cost_mod: int = 0, drawn_turn: int = 0, is_copied: bool = False) -> None:
         self.card_id: int = int(card_id)
-        self.visual_family_id: int = 0
-        self.survive_heal_turn: int = -1
         self.cost_mod: int = int(cost_mod)
         self.drawn_turn: int = int(drawn_turn)
+        self.is_copied: bool = bool(is_copied)
 
 
 class MonsterUnit:
@@ -567,9 +566,10 @@ class MonsterUnit:
         """Law #14: NO temporary ATK or DEF buffs exist in the game — all buffs are permanent (capped at +100%)."""
         self.apply_perm_buff(int(d_atk), int(d_def))
 
-    # Law #15: Fixed Combat Healing Ratios (50% Self Blood Siphon, 25% Commander Leech, mutually exclusive, non-stacking)
+    # Law #15: Fixed Combat Ratios (50% Self Blood Siphon, 25% Commander Leech, 50% Percentage Reflect — non-stacking)
     FIXED_BLOOD_SIPHON_PCT: int = 50
     FIXED_LEECH_PCT: int = 25
+    FIXED_REFLECT_PCT: int = 50
 
     def has_active_blood_siphon(self) -> bool:
         if self.is_barrier:
@@ -960,6 +960,11 @@ class PlayerState:
         "leader_mana_bank_next", "leader_face_hit_turn", "leader_opp_death_disc_round",
         "spells_played_turn", "monsters_summoned_turn",
         "leader_sf_cleave_turn", "leader_survive_ping_turn",
+        "leader_dot_heal_turn", "leader_survive_contagion_turn",
+        "leader_sf_ab_imm_turn",
+        "leader_face_steal_turn", "leader_copied_play_turn", "leader_sf_copy_deck_turn",
+        "leader_hand_steal_turn", "leader_opp_xdraw_copy_turn", "leader_opp_spell_mirror_turn",
+        "leader_sf_mirror_tok_turn", "leader_grave_copy_turn", "leader_adapt_atk_turn",
     )
 
     def __init__(self, side: int, deck_ids: List[int]) -> None:
@@ -993,6 +998,18 @@ class PlayerState:
         self.monsters_summoned_turn: int = 0
         self.leader_sf_cleave_turn: int = -1
         self.leader_survive_ping_turn: int = -1
+        self.leader_dot_heal_turn: int = -1
+        self.leader_survive_contagion_turn: int = -1
+        self.leader_sf_ab_imm_turn: int = -1
+        self.leader_face_steal_turn: int = -99
+        self.leader_copied_play_turn: int = -1
+        self.leader_sf_copy_deck_turn: int = -1
+        self.leader_hand_steal_turn: int = -99
+        self.leader_opp_xdraw_copy_turn: int = -1
+        self.leader_opp_spell_mirror_turn: int = -1
+        self.leader_sf_mirror_tok_turn: int = -1
+        self.leader_grave_copy_turn: int = -99
+        self.leader_adapt_atk_turn: int = -1
 
         self.covenant_card_id: int = 0
         self.covenant_active: bool = False
@@ -1056,7 +1073,7 @@ class PlayerState:
                 return cm
         return MAX_MANA_CAP
 
-    def add_to_hand(self, card_id: int, cost_mod: int = 0, drawn_turn: int = 0) -> Optional[int]:
+    def add_to_hand(self, card_id: int, cost_mod: int = 0, drawn_turn: int = 0, is_copied: bool = False) -> Optional[int]:
         """Adds card to hand. If hand is already at limit (Max 7), burns OLDEST card to graveyard."""
         burned: Optional[int] = None
         cap = self.hand_limit()
@@ -1065,7 +1082,7 @@ class PlayerState:
             self.graveyard.append(oldest.card_id)
             self.telemetry.cards_burned_hand7 += 1
             burned = oldest.card_id
-        self.hand.append(HandCard(card_id, cost_mod, drawn_turn))
+        self.hand.append(HandCard(card_id, cost_mod, drawn_turn, is_copied=is_copied))
         self.telemetry.cards_drawn_ids.append(int(card_id))
         return burned
 

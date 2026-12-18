@@ -363,7 +363,8 @@ namespace MonsterCardGame.Core
 
                 if (m.burnDmg > 0)
                 {
-                    if (m.HasPassiveSubstr("Moisture Shield") != null || m.HasPassiveSubstr("Immunity to Fire") != null || m.HasPassiveSubstr("Water Resilience") != null)
+                    if (m.HasPassiveSubstr("Moisture Shield") != null || m.HasPassiveSubstr("Immunity to Fire") != null ||
+                        m.HasPassiveSubstr("Water Resilience") != null || V2CardMechanicsEngine.IsUnitImmuneToBurnFreeze(player, m))
                     {
                         m.burnDmg = 0;
                         m.burnTurns = 0;
@@ -382,10 +383,18 @@ namespace MonsterCardGame.Core
 
                 if (m.poisonDmg > 0)
                 {
-                    if (m.HasPassiveSubstr("Immunity to Poison") != null)
+                    if (m.HasPassiveSubstr("Immunity to Poison") != null || V2CardMechanicsEngine.IsUnitImmuneToPoisonBleed(player, m))
                         m.poisonDmg = 0;
                     else
-                        m.currentDef -= 3;
+                    {
+                        m.currentDef -= (3 + V2CardMechanicsEngine.GetOpponentLeaderPoisonBonus(player));
+                        V2CardMechanicsEngine.OnEnemyTookPoisonOrBleedDamage(player);
+                    }
+                }
+                if (m.bleedDmg > 0 && V2CardMechanicsEngine.IsUnitImmuneToPoisonBleed(player, m))
+                {
+                    m.bleedDmg = 0;
+                    m.bleedTurns = 0;
                 }
 
                 if (m.contagionTurns > 0 && !m.IsBarrier)
@@ -420,6 +429,10 @@ namespace MonsterCardGame.Core
                     }
                 }
 
+                if (m.frozenTurns > 0 && V2CardMechanicsEngine.IsUnitImmuneToBurnFreeze(player, m))
+                {
+                    m.frozenTurns = 0;
+                }
                 if (m.bleedTurns > 0)
                 {
                     m.bleedTurns--;
@@ -1224,6 +1237,7 @@ namespace MonsterCardGame.Core
                 if (flatRed > 0)
                     dmg = Mathf.Max(1, dmg - Mathf.RoundToInt(flatRed * mult));
             }
+            dmg = V2CardMechanicsEngine.ApplyLeaderIncomingDefenseMods(opponent, targetM, dmg, isCombat, isSpell, covIgnoreRed);
 
             return Mathf.Max(0, dmg);
         }
@@ -1276,6 +1290,8 @@ namespace MonsterCardGame.Core
             }
 
             targetM.currentDef -= appliedDmg;
+            if (!isSpell && appliedDmg > 0 && sourceM != null && sourceM.IsAlive)
+                V2CardMechanicsEngine.OnAllyTookActiveSkillDamage(opponent, player, sourceM);
             if (!isAoe && appliedDmg > 0)
                 TriggerSharedPainSingleTarget(opponent, player, targetM, appliedDmg, sourceM);
 
@@ -1712,7 +1728,7 @@ namespace MonsterCardGame.Core
             // V4.4 Smart No-Waste Guard: block pure 0-effect skills (already at full HP / +100% max cap)
             if (v2op != null)
             {
-                if (v2op.kind == "heal_leader" && player != null && (player.currentHp >= player.maxHp || player.leaderAntiHealTurns > 0) && v2op.v2 <= 0)
+                if (v2op.kind == "heal_leader" && owner != null && (owner.currentHp >= owner.maxHp || owner.leaderAntiHealTurns > 0) && v2op.v2 <= 0)
                 {
                     reason = "🔒 القائد عند أقصى حياة (أو ممنوع من العلاج) — لا فائدة من تفعيل المهارة!";
                     return AbilityReadyState.NoValidTarget;
@@ -1734,14 +1750,14 @@ namespace MonsterCardGame.Core
                         return AbilityReadyState.NoValidTarget;
                     }
                 }
-                if (v2op.kind == "buff_ally" && v2op.ev <= 0 && !v2op.cleanse && player != null && player.slots != null)
+                if (v2op.kind == "buff_ally" && v2op.ev <= 0 && !v2op.cleanse && owner != null && owner.slots != null)
                 {
                     bool wantA = v2op.atk > 0;
                     bool wantD = v2op.deff > 0;
                     if (wantA || wantD)
                     {
                         bool anyCanGrow = false;
-                        foreach (var s in player.slots)
+                        foreach (var s in owner.slots)
                         {
                             if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
                             var am = s.currentMonster;
@@ -1759,14 +1775,14 @@ namespace MonsterCardGame.Core
                         }
                     }
                 }
-                if (v2op.kind == "aoe_ally" && v2op.ev <= 0 && !v2op.cleanse && player != null && player.slots != null)
+                if (v2op.kind == "aoe_ally" && v2op.ev <= 0 && !v2op.cleanse && owner != null && owner.slots != null)
                 {
                     bool wantA = v2op.atk > 0;
                     bool wantD = v2op.deff > 0;
                     if (wantA || wantD)
                     {
                         bool anyCanGrow = false;
-                        foreach (var s in player.slots)
+                        foreach (var s in owner.slots)
                         {
                             if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
                             var am = s.currentMonster;
@@ -1780,10 +1796,10 @@ namespace MonsterCardGame.Core
                         }
                     }
                 }
-                if (v2op.kind == "cleanse_ally" && player != null && player.slots != null)
+                if (v2op.kind == "cleanse_ally" && owner != null && owner.slots != null)
                 {
                     bool anyDebuffed = false;
-                    foreach (var s in player.slots)
+                    foreach (var s in owner.slots)
                     {
                         if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
                         var am = s.currentMonster;
@@ -1798,20 +1814,20 @@ namespace MonsterCardGame.Core
                         return AbilityReadyState.NoValidTarget;
                     }
                 }
-                if ((v2op.kind == "pure_draw" || v2op.kind == "draw_cards") && player != null && player.hand.Count >= player.maxHandSize)
+                if ((v2op.kind == "pure_draw" || v2op.kind == "draw_cards") && owner != null && owner.hand.Count >= owner.maxHandSize)
                 {
                     reason = "🔒 يدك ممتلئة بالفعل — لا يمكن سحب أوراق إضافية!";
                     return AbilityReadyState.NoValidTarget;
                 }
-                if (v2op.kind == "perm_mana" && player != null && player.maxMana >= 10)
+                if (v2op.kind == "perm_mana" && owner != null && owner.power >= V2CardMechanicsEngine.GetPlayerManaCap(owner))
                 {
-                    reason = "🔒 وصلت لأقصى مانا دائمة (10) — لا فائدة من تفعيل المهارة!";
+                    reason = "🚫 Aether is already at Covenant cap!";
                     return AbilityReadyState.NoValidTarget;
                 }
-                if (v2op.kind == "grant_double_strike" && player != null && player.slots != null)
+                if (v2op.kind == "grant_double_strike" && owner != null && owner.slots != null)
                 {
                     bool anyNeedsDs = false;
-                    foreach (var s in player.slots)
+                    foreach (var s in owner.slots)
                     {
                         if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
                         var am = s.currentMonster;
@@ -2991,7 +3007,8 @@ namespace MonsterCardGame.Core
             switch (fx)
             {
                 case "burn":
-                    if (blockDots) break;
+                    var tgtOwB = GameManager.Instance != null ? (targetIsHuman ? GameManager.Instance.humanPlayer : GameManager.Instance.aiPlayer) : null;
+                    if (blockDots || V2CardMechanicsEngine.IsUnitImmuneToBurnFreeze(tgtOwB, target)) break;
                     target.burnDmg = 6;
                     target.burnTurns = Mathf.Max(target.burnTurns, dur > 0 ? dur : 2);
                     if (showVfx) SpawnSlotStatusVfx(targetIsHuman, slotIdx, "🔥 BURN 6", new Color(1f, 0.45f, 0.15f));
@@ -3013,6 +3030,8 @@ namespace MonsterCardGame.Core
                     if (showVfx) SpawnSlotStatusVfx(targetIsHuman, slotIdx, "🦠 CONTAGION 2", new Color(0.55f, 0.85f, 0.20f));
                     break;
                 case "freeze":
+                    var tgtOwF = GameManager.Instance != null ? (targetIsHuman ? GameManager.Instance.humanPlayer : GameManager.Instance.aiPlayer) : null;
+                    if (V2CardMechanicsEngine.IsUnitImmuneToBurnFreeze(tgtOwF, target)) break;
                     target.frozenTurns = Mathf.Max(target.frozenTurns, Mathf.Max(1, dur));
                     if (showVfx) SpawnSlotStatusVfx(targetIsHuman, slotIdx, "❄️ FROZEN!", new Color(0.55f, 0.88f, 1f));
                     break;
@@ -6156,9 +6175,11 @@ namespace MonsterCardGame.Core
                     if (!attackerMonster.IsAlive) break;
 
                     // Bleed triggers on attack (fixed 5 dmg, attacking monsters only, no Commander splash)
-                    if (attackerMonster.bleedDmg > 0 && !attackerMonster.IsBarrier)
+                    if (attackerMonster.bleedDmg > 0 && !attackerMonster.IsBarrier &&
+                        !V2CardMechanicsEngine.IsUnitImmuneToPoisonBleed(attacker, attackerMonster))
                     {
                         attackerMonster.TakeDamage(5);
+                        V2CardMechanicsEngine.OnEnemyTookPoisonOrBleedDamage(attacker);
                         if (!attackerMonster.IsAlive)
                         {
                             HandleMonsterDeath(attacker, defender, slotIdx, attackerMonster, null);
@@ -6660,16 +6681,15 @@ namespace MonsterCardGame.Core
                             }
                             else if (pa.kind == "taunt_reflect_pct" && atkPower > 0)
                             {
-                                int pct = pa.pct > 0 ? pa.pct : 20;
-                                attackerMonster.TakeDamage(Mathf.Max(1, V2CardMechanicsEngine.StrictRoundPct(atkPower, pct)));
+                                // Handled once below via unified fixed 50% percentage Reflect rule
                             }
                         }
                     }
                 }
                 if (enemyMonster.bonusReflectFlat > 0)
                     attackerMonster.TakeDamage(enemyMonster.bonusReflectFlat);
-                if (enemyMonster.bonusReflectPct > 0 && atkPower > 0)
-                    attackerMonster.TakeDamage(Mathf.Max(1, V2CardMechanicsEngine.StrictRoundPct(atkPower, enemyMonster.bonusReflectPct)));
+                if (enemyMonster.HasActiveReflectPct() && atkPower > 0)
+                    attackerMonster.TakeDamage(Mathf.Max(1, V2CardMechanicsEngine.StrictRoundPct(atkPower, MonsterInstance.FixedReflectPct)));
                 if (enemyMonster.HasPassiveSubstr("Static Discharge") != null && attackerMonster.IsAlive && !attackerMonster.statusImmune && attackerMonster.HasPassiveSubstr("Immunity to Electric") == null)
                     attackerMonster.silencedTurns = Mathf.Max(attackerMonster.silencedTurns, 1);
                 if (enemyMonster.HasPassiveSubstr("Static Stinger") != null)

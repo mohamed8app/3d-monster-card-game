@@ -283,7 +283,7 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
             "12- ممنوع الجمع بين الهجوم الشامل والضربة المزدوجة على نفس الوحش.",
             "13- سقف البفات الدائمة: أقصى زيادة دائمة للهجوم والدفاع هي +100% من الرقم الأساسي.",
             "14- ممنوع البفات المؤقتة للهجوم والدفاع: لا يوجد هجوم مؤقت ولا دفاع مؤقت في اللعبة؛ أي زيادة هجوم أو دفاع يحصل عليها الوحش تكون دائمة (حتى سقف +100%).",
-            "15- النسب الثابتة للشفاء القتالي: سحب الدم الذاتي للوحش ثابت دائماً عند 50% كدفاع، والليتش (امتصاص الحياة للقائد) ثابت دائماً عند 25% — ممنوع النسب المتأرجحة وممنوع تكديسهما.",
+            "15- النسب القتالية الثابتة: سحب الدم الذاتي للوحش ثابت دائماً عند 50% كدفاع، والليتش (امتصاص الحياة للقائد) ثابت دائماً عند 25%، وعكس الضرر المئوي (سواء باسف أو بف أو عهد) ثابت دائماً عند 50% من الضرر — ممنوع النسب المتأرجحة وممنوع تكديسها.",
             "16- اللون الأبيض للرقم: طبيعي (مساوي للأساسي).",
             "17- اللون الأحمر للرقم: أقل من الطبيعي (متضرر أو مضَعَّف).",
             "18- اللون الأخضر للرقم: واخد بف فوق الطبيعي وقابل للزيادة.",
@@ -292,6 +292,7 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
             "21- منع الإهدار الذكي: تُقفل المهارة تلقائياً لحماية اللاعب إذا لم تُحدث أي أثر (مثل: زيادة هجوم/دفاع لوحش وصل +100%، شفاء قائد/وحش مكتمل أو ممنوع من العلاج، إحياء أو استدعاء والساحة ممتلئة، تطهير بلا لعنات، سحب واليد ممتلئة، مانا دائمة عند 10، أو منح ضربة مزدوجة بلا هدف).",
             "22- قانون الوسط الذهبي للقادة: الأصل أن القائد يدعم جيشك ومواردك (75% عشيرة + 25% فصيلة)، ويُسمح بتأثير خفيف على الخصم بشرط حديدي ألا يعمل تلقائياً بدون وحوش — بل يرتبط بوجود وحوش عشيرتك في الساحة أو بحدث قتالي (استدعاء / هجوم / قتل)؛ فإذا ماتت وحوش العشيرة تطفي التميمة فوراً.",
             "23- قاعدة عدم تضاعف ميزة القائد: التأثير التفاعلي أو العقابي ينفّذه القائد نفسه «مرة واحدة» عند تحقق الشرط (وجود وحش من العشيرة أو الفصيلة)، ولا يتضاعف بعدد وحوش الفصيلة في الساحة لمنع الكسر.",
+            "24- الحد الأقصى لقدرات الوحش (4 قدرات): ممنوع منعاً باتاً وجود أي وحش في اللعبة يمتلك أكثر من 4 قدرات إجمالاً (مجموع الباسف + السكيل النشط ≤ 4 في كل المراحل).",
         ])),
         ("6. البيئات العشر (1 مانا — مستويات 1 و 2 و 3)", "\n".join(
             f"{i}- {ELEM_AR_MAP[el]}: {ENV_AURA_AR[el].replace(' (Lv1/2/3)', '').replace(' (مستوى 1/2/3)', '')}" for i, el in enumerate(ELEMENTS_ORDER, 1)
@@ -809,6 +810,14 @@ class CardBalanceStudioApp:
 
         self._code_path = os.path.abspath(__file__)
         self._code_mtime = os.path.getmtime(self._code_path) if os.path.isfile(self._code_path) else 0.0
+        self._watch_files = [
+            self._code_path,
+            os.path.join(DOCS_DIR, "engine_duplicates_analyzer.py"),
+            os.path.join(os.path.dirname(DOCS_DIR), "Arena_Lab_V2", "tabs", "arabic_glossary.py"),
+        ]
+        self._watch_mtimes = {
+            p: (os.path.getmtime(p) if os.path.isfile(p) else 0.0) for p in self._watch_files
+        }
 
         self.active_main_tab: str = "elements"
         self.active_elem_idx: int = 0
@@ -2899,8 +2908,13 @@ class CardBalanceStudioApp:
 
     def on_refresh_click(self) -> None:
         try:
-            if os.path.isfile(self._code_path) and os.path.getmtime(self._code_path) > self._code_mtime + 0.05:
-                py_compile.compile(self._code_path, doraise=True)
+            changed_files = [
+                p for p in getattr(self, "_watch_files", [self._code_path])
+                if os.path.isfile(p) and os.path.getmtime(p) > self._watch_mtimes.get(p, 0.0) + 0.05
+            ]
+            if changed_files:
+                for p in changed_files:
+                    py_compile.compile(p, doraise=True)
                 launcher = os.path.join(DOCS_DIR, "Card_Balance_Studio.pyw")
                 target = launcher if os.path.isfile(launcher) else self._code_path
                 subprocess.Popen([
@@ -2922,6 +2936,7 @@ class CardBalanceStudioApp:
 
     def refresh_from_engine(self) -> None:
         cards = load_unity_cards()
+        self.subfactions_map = load_tribe_subfactions(cards)
 
         mon_counts = Counter()
         bar_counts = Counter()

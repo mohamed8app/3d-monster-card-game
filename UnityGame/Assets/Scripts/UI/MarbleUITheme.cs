@@ -90,6 +90,12 @@ namespace MonsterCardGame.UI
         public const string PcTopNavBar         = "pc_top_nav_bar";
         public const string PcActiveDeckBar     = "pc_active_deck_bar";
         public const string DiamondAvatarFrame  = "ui_diamond_avatar_frame";
+        public const string PcModeCardFrame     = "pc_mode_card_frame";
+        public const string PcModeArtAiDuel     = "pc_mode_art_ai_duel";
+        public const string PcModeArtCampaign   = "pc_mode_art_campaign";
+        public const string PcModeArtRanked     = "pc_mode_art_ranked";
+        public const string IconActiveDeck      = "ui_icon_active_deck";
+        public const string IconActiveDeckVeil  = "ui_icon_active_deck_veil";
         public const string TitleCrest          = "ui_title_crest_emblem";
         public const string MenuBtnHero         = "ui_menu_btn_hero";
         public const string MenuBtnHeroWide     = "ui_menu_btn_hero_wide";

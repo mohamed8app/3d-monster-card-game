@@ -86,6 +86,19 @@ namespace MonsterCardGame.Core
         public int leaderOppDeathDiscRound = -1;
         public int leaderSfCleaveTurn = -1;
         public int leaderSurvivePingTurn = -1;
+        public int leaderDotHealTurn = -1;
+        public int leaderSurviveContagionTurn = -1;
+        public int leaderFaceStealTurn = -99;
+        public int leaderCopiedPlayTurn = -1;
+        public int leaderSfCopyDeckTurn = -1;
+        public int leaderHandStealTurn = -99;
+        public int leaderOppXDrawCopyTurn = -1;
+        public int leaderOppSpellMirrorTurn = -1;
+        public int leaderSfMirrorTokTurn = -1;
+        public int leaderGraveCopyTurn = -99;
+        public int leaderAdaptAtkTurn = -1;
+        public int cardsDrawnThisTurn = 0;
+        public HashSet<CardData> copiedHandCards = new HashSet<CardData>();
         public int spellsPlayedThisTurn = 0;
         public bool leaderHeavyManaTurn = false;
         public int lastCovEnemyManaLockTurn = -1;
@@ -223,6 +236,19 @@ namespace MonsterCardGame.Core
             leaderOppDeathDiscRound = -1;
             leaderSfCleaveTurn = -1;
             leaderSurvivePingTurn = -1;
+            leaderDotHealTurn = -1;
+            leaderSurviveContagionTurn = -1;
+            leaderFaceStealTurn = -99;
+            leaderCopiedPlayTurn = -1;
+            leaderSfCopyDeckTurn = -1;
+            leaderHandStealTurn = -99;
+            leaderOppXDrawCopyTurn = -1;
+            leaderOppSpellMirrorTurn = -1;
+            leaderSfMirrorTokTurn = -1;
+            leaderGraveCopyTurn = -99;
+            leaderAdaptAtkTurn = -1;
+            cardsDrawnThisTurn = 0;
+            copiedHandCards.Clear();
             manaSpentThisTurn = 0;
             maxHandSize = DefaultMaxHandSize;
             maxHp = 400;
@@ -340,6 +366,7 @@ namespace MonsterCardGame.Core
             cardsPlayedThisTurn = 0;
             monstersSummonedThisTurn = 0;
             spellsPlayedThisTurn = 0;
+            cardsDrawnThisTurn = 0;
             manaSpentThisTurn = 0;
             if (leaderManaBankNext > 0)
             {
@@ -521,6 +548,11 @@ namespace MonsterCardGame.Core
                 if (GameManager.Instance != null)
                     handDrawnTurn[card] = GameManager.Instance.currentTurn;
                 AddCardToHandWithBurnLimit(card);
+                cardsDrawnThisTurn++;
+                if (cardsDrawnThisTurn > 1 && GameManager.Instance != null && GameManager.Instance.currentTurn >= 1)
+                {
+                    V2CardMechanicsEngine.OnPlayerExtraCardDrawn(this, card);
+                }
                 onCardDrawnToHand?.Invoke(this, card);
                 if (MonsterCardGame.Audio.SoundManager.Instance != null)
                 {
@@ -783,6 +815,7 @@ namespace MonsterCardGame.Core
         public void ConsumeCardDiscount(CardData card)
         {
             if (card == null) return;
+            bool wasCopied = copiedHandCards.Remove(card);
             exactCardManaCap1.Remove(card);
             exactCardManaDiscounts.Remove(card);
             exactCardManaTaxes.Remove(card);
@@ -790,6 +823,10 @@ namespace MonsterCardGame.Core
             {
                 if (rem <= 1) discountedCardIds.Remove(card.id);
                 else discountedCardIds[card.id] = rem - 1;
+            }
+            if (wasCopied)
+            {
+                V2CardMechanicsEngine.OnPlayerPlayedCopiedCard(this);
             }
         }
 
@@ -871,6 +908,7 @@ namespace MonsterCardGame.Core
         public void TakeLeaderDamage(int damage)
         {
             if (damage <= 0 || teamImmuneTurns > 0) return;
+            damage = V2CardMechanicsEngine.ModifyLeaderIncomingCommanderDamage(this, damage);
 
             if (slots != null)
             {

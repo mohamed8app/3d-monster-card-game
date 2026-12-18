@@ -68,9 +68,17 @@ namespace MonsterCardGame.Core
         public int bonusBloodSiphonPct = 0;
         public int bonusPiercePct = 0;
 
-        // Law #15: Fixed Combat Healing Ratios (50% Self Blood Siphon, 25% Commander Leech — non-stacking & mutually exclusive)
+        // Law #15: Fixed Combat Ratios (50% Self Blood Siphon, 25% Commander Leech, 50% Percentage Reflect — non-stacking)
         public const int FixedBloodSiphonPct = 50;
         public const int FixedLeechPct = 25;
+        public const int FixedReflectPct = 50;
+
+        public bool HasActiveReflectPct()
+        {
+            if (bonusReflectPct > 0) return true;
+            if (silencedTurns <= 0 && V2CardMechanicsEngine.UnitHasPassiveKind(this, "taunt_reflect_pct")) return true;
+            return false;
+        }
 
         /// <summary>
         /// Engine Rule: Leech (heals Commander 25%) and Blood Siphon (heals Monster's own DEF 50%) are strictly mutually exclusive.
