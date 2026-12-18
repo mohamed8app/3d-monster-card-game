@@ -14,7 +14,7 @@ import py_compile
 import subprocess
 import sys
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, font as tkfont
 from collections import Counter
 from engine_duplicates_analyzer import (
     ENV_AURA_AR,
@@ -31,6 +31,7 @@ UNITY_GAME_MANAGER_CS = os.path.join(ROOT, "UnityGame", "Assets", "Scripts", "Co
 UNITY_PLAYER_STATE_CS = os.path.join(ROOT, "UnityGame", "Assets", "Scripts", "Core", "PlayerState.cs")
 CLAN_CATALOG_XLSX = os.path.join(DOCS_DIR, "كتالوج_هوية_العشائر.xlsx")
 TUNING_PROGRESS_JSON = os.path.join(DOCS_DIR, "tuning_progress.json")
+CARD_PROPOSALS_JSON = os.path.join(DOCS_DIR, "card_proposals.json")
 
 ELEMENTS_ORDER = ["Fire", "Water", "Earth", "Air", "Electric", "Ice", "Nature", "Light", "Dark", "Sand"]
 
@@ -195,8 +196,11 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
             f"4- يد البداية: اللاعب الأول {p1_hand} بطاقات، والثاني {p2_hand} بطاقات.",
             f"5- الحد الأقصى لبطاقات اليد: {max_hand} بطاقات.",
             f"6- خانات ساحة المعركة: {board_slots} خانات لكل لاعب.",
-            "7- المانا الأساسية: تزيد +1 كل دور مع إمكانية التضحية لبناء المانا الدائمة.",
-            f"8- سحب بطاقة إضافية: بتكلفة {aether_draw_cost} مانا.",
+            "7- المانا الأساسية: تزيد +1 كل دور بحد أقصى 10 مانا دائمة.",
+            "8- التضحية والسحب الإضافي: تضحية واحدة في الدور لبناء مانا دائمة، وسحب إضافي واحد في الدور بتكلفة 2 مانا.",
+            "9- دوار الاستدعاء: الوحش لا يهاجم في نفس دور نزوله إلا إذا امتلك سرعة فورية.",
+            "10- خانات القائد والعهد والبيئة: لكل لاعب قائد واحد وعهد واحد نشط، وبيئة واحدة مشتركة بين اللاعبين (حتى مستوى 3).",
+            "11- الموت المفاجئ: بدءاً من الجولة 41 يخسر كل قائد 100 نقطة حياة كل جولة لإنهاء المباراة.",
         ])),
         ("2. أعداد البطاقات (1,500 بطاقة)", "\n".join([
             f"1- وحوش عادية: {len(reg_mons)} بطاقة.",
@@ -235,23 +239,25 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
             "8- تفعيل النفس الأخير عند موت الوحش.",
         ])),
         ("5. ممنوعات وحدود ثابتة وألوان الأرقام", "\n".join([
-            "1- الدروع: هجومها صفر دائماً، لا تهاجم، لا تنزف، ولا تحمل مهارة نشطة عادية.",
-            "2- وحوش الهجوم الشامل: هجومها ثابت لا يزيد بالبفات وينقص بالإضعاف فقط.",
-            "3- الحرق لا يتكدّس: 6 ضرر لمدة دورين (تتجدد مدته).",
-            "4- السم لا يتكدّس: 3 ضرر دائم كل دور.",
-            "5- النزيف لا يتكدّس: 5 ضرر عند الهجوم لمدة 3 أدوار.",
-            "6- العدوى لا تتكدّس: 2 ضرر لمدة 4 أدوار.",
-            "7- ممنوع تكرار نفس نوع الباسف أو السكيل مرتين على نفس الوحش.",
-            "8- ممنوع الجمع بين سرقة الحياة للقائد وامتصاص الدم أو الشفاء الذاتي على نفس الوحش.",
-            "9- ممنوع الجمع بين الاستفزاز والتخفي على نفس الوحش.",
-            "10- ممنوع الجمع بين الهجوم الشامل والضربة المزدوجة على نفس الوحش.",
-            "11- سقف البفات الدائمة: أقصى زيادة دائمة للهجوم والدفاع هي +100% من الرقم الأساسي.",
-            "12- اللون الأبيض للرقم: طبيعي (مساوي للأساسي).",
-            "13- اللون الأحمر للرقم: أقل من الطبيعي (متضرر أو مضَعَّف).",
-            "14- اللون الأخضر للرقم: واخد بف فوق الطبيعي وقابل للزيادة.",
-            "15- اللون الأزرق للرقم: وصل للحد الأقصى (+100%) ومعدش هيزيد.",
-            "16- لعنات الخصم تنقص نهاية دورك؛ والحمايات الذاتية تنتهي بداية دورك التالي.",
-            "17- منع الإهدار الذكي: إذا وصل الوحش لسقف +100% تُقفل مهارة زيادة هجومه أو دفاعه تماماً (ولا تتحول لعلاج)، إلا إذا كانت تستهدف حليفاً آخر لم يصل للسقف بعد.",
+            "1- الدروع لا تهاجم: هجومها صفر دائماً ولا تحمل مهارة نشطة عادية.",
+            "2- حصانة الدروع: لا تقبل النزيف أو العدوى أو نزع السلاح أو العمى أو الهيجان الأعمى؛ وتقبل الحرق والسم والتجميد والنوم والإسكات والهشاشة ومنع العلاج.",
+            "3- وحوش الهجوم الشامل: هجومها ثابت لا يزيد بالبفات وينقص بالإضعاف فقط.",
+            "4- وحدات الجواسيس: تُزرع في ملعب الخصم بهجوم ثابت 1 بلا مهارات وتؤذي المجاورين لها نهاية الدور.",
+            "5- الحرق لا يتكدّس: 6 ضرر لمدة دورين (تتجدد مدته).",
+            "6- السم لا يتكدّس: 3 ضرر دائم كل دور.",
+            "7- النزيف لا يتكدّس: 5 ضرر عند الهجوم لمدة 3 أدوار.",
+            "8- العدوى لا تتكدّس: 2 ضرر لمدة 4 أدوار.",
+            "9- ممنوع تكرار نفس نوع الباسف أو السكيل مرتين على نفس الوحش.",
+            "10- ممنوع الجمع بين سرقة الحياة للقائد وامتصاص الدم أو الشفاء الذاتي على نفس الوحش.",
+            "11- ممنوع الجمع بين الاستفزاز والتخفي على نفس الوحش.",
+            "12- ممنوع الجمع بين الهجوم الشامل والضربة المزدوجة على نفس الوحش.",
+            "13- سقف البفات الدائمة: أقصى زيادة دائمة للهجوم والدفاع هي +100% من الرقم الأساسي.",
+            "14- اللون الأبيض للرقم: طبيعي (مساوي للأساسي).",
+            "15- اللون الأحمر للرقم: أقل من الطبيعي (متضرر أو مضَعَّف).",
+            "16- اللون الأخضر للرقم: واخد بف فوق الطبيعي وقابل للزيادة.",
+            "17- اللون الأزرق للرقم: وصل للحد الأقصى (+100%) ومعدش هيزيد.",
+            "18- لعنات الخصم تنقص نهاية دورك؛ والحمايات الذاتية تنتهي بداية دورك التالي.",
+            "19- منع الإهدار الذكي: تُقفل المهارة تلقائياً لحماية اللاعب إذا لم تُحدث أي أثر (مثل: زيادة هجوم/دفاع لوحش وصل +100%، شفاء قائد/وحش مكتمل أو ممنوع من العلاج، إحياء أو استدعاء والساحة ممتلئة، تطهير بلا لعنات، سحب واليد ممتلئة، مانا دائمة عند 10، أو منح ضربة مزدوجة بلا هدف).",
         ])),
         ("6. البيئات العشر (1 مانا — مستويات 1 و 2 و 3)", "\n".join(
             f"{i}- {ELEM_AR_MAP[el]}: {ENV_AURA_AR[el].replace(' (Lv1/2/3)', '').replace(' (مستوى 1/2/3)', '')}" for i, el in enumerate(ELEMENTS_ORDER, 1)
@@ -1512,6 +1518,7 @@ class CardBalanceStudioApp:
         # 9. Ability Tuning Main Tab (ورشة ريفاكتور وضبط القدرات — 7 فلاتر + فحص التكرار + نظام الموافقة المستقل)
         fr_tuning = tk.Frame(self.body_container, bg=BG_DARK)
         self._tuning_approved_ids: set[int] = set()
+        self._tuning_proposals: dict[int, dict] = {}
         self._tuning_last_card_id: int = 0
         self._tuning_type = "monster"
         self._tuning_playstyle = "all"
@@ -1656,12 +1663,15 @@ class CardBalanceStudioApp:
         self.tuning_tree.tag_configure("exact_dup",    background="#451A1A", foreground="#FCA5A5")
 
         t_vsb = tk.Scrollbar(t_tbl_wrap, orient="vertical", command=self.tuning_tree.yview)
-        self.tuning_tree.configure(yscrollcommand=t_vsb.set)
+        t_hsb = tk.Scrollbar(t_tbl_wrap, orient="horizontal", command=self.tuning_tree.xview)
+        self.tuning_tree.configure(yscrollcommand=t_vsb.set, xscrollcommand=t_hsb.set)
+        t_hsb.pack(side=tk.BOTTOM, fill=tk.X)
         self.tuning_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         t_vsb.pack(side=tk.RIGHT, fill=tk.Y)
         self.tuning_tree.bind("<Button-1>", self._on_tuning_tree_click)
         self.tuning_tree.bind("<<TreeviewSelect>>", self._on_tuning_card_select)
-        self.tuning_tree.bind("<Double-1>", self._open_tuning_card_popup)
+        self.tuning_tree.bind("<Double-1>", self._open_tuning_proposal_popup)
+        self.tuning_tree.bind("<Configure>", lambda _e: self._fit_tuning_tree_right())
 
         # Spacious Horizontal Read-Only Inspector below table (3 roomy side-by-side panels + 1-click Approve button)
         insp_fr = tk.Frame(fr_tuning, bg=BG_PANEL, highlightbackground=GOLD, highlightthickness=1)
@@ -1784,6 +1794,13 @@ class CardBalanceStudioApp:
     # --- Ability Tuning Progress Persistence (Docs\tuning_progress.json — 100% separate from engine JSONs) ---
     def _load_tuning_progress(self) -> None:
         self._saved_last_tab = None
+        if os.path.exists(CARD_PROPOSALS_JSON):
+            try:
+                with open(CARD_PROPOSALS_JSON, "r", encoding="utf-8") as f:
+                    pdata = json.load(f)
+                self._tuning_proposals = {int(k): v for k, v in pdata.get("proposals", {}).items()}
+            except Exception:
+                self._tuning_proposals = {}
         if not os.path.exists(TUNING_PROGRESS_JSON):
             return
         try:
@@ -2131,12 +2148,31 @@ class CardBalanceStudioApp:
                 exact_cnt += 1
 
             row_tag = "approved_row" if is_app else d_tag
-            app_lbl = "✅ موافق" if is_app else "⬜ باقي"
+            has_prop = cid in self._tuning_proposals
+            app_lbl = "✅ موافق" if is_app else ("📝 مقترح" if has_prop else "⬜ باقي")
             self.tuning_tree.insert(
                 "", tk.END, iid=str(idx),
                 values=(f"\u200f{d_txt}", f"\u200f{quota_s}", t_lbl, rl_ar, ps_ar, f"\u200f{sf_ar}", tr_ar, el_ar, f"#{cid}", app_lbl),
                 tags=(row_tag,),
             )
+
+        # Auto-fit every column width and pin all columns flush to the RIGHT wall (extra space on the LEFT)
+        self._tuning_col_widths = None
+        try:
+            f_cell = tkfont.Font(family="Segoe UI", size=9)
+            f_hdr  = tkfont.Font(family="Segoe UI", size=9, weight="bold")
+            cols_order = self.tuning_tree["columns"]
+            max_w = [f_hdr.measure(self.tuning_tree.heading(col, "text")) + 24 for col in cols_order]
+            for iid in self.tuning_tree.get_children()[:150]:
+                vals = self.tuning_tree.item(iid, "values")
+                for ci, v in enumerate(vals):
+                    w = f_cell.measure(str(v)) + 24
+                    if w > max_w[ci]:
+                        max_w[ci] = w
+            self._tuning_col_widths = [min(340, max(54, w)) for w in max_w]
+            self._fit_tuning_tree_right()
+        except Exception:
+            pass
 
         if restore_iid is not None:
             self.tuning_tree.selection_set(restore_iid)
@@ -2144,8 +2180,156 @@ class CardBalanceStudioApp:
             self._on_tuning_card_select()
 
         self.tuning_kpi_lbl.config(
-            text=f"\u200fالتقدم الكلي: ✅ {len(app_ids)} / {len(cards)}   |   النتائج: {len(filtered)} (موافق: {app_shown})   |   🟢 فريد: {uniq_cnt}   |   🟡 تأثير مكرر: {eff_cnt}   |   🔴 مكرر بالملّي: {exact_cnt}"
+            text=f"\u200fالتقدم الكلي: ✅ {len(app_ids)} / {len(cards)}   |   📝 اقتراحات محفوظة: {len(self._tuning_proposals)}   |   النتائج: {len(filtered)} (موافق: {app_shown})   |   🟢 فريد: {uniq_cnt}   |   🟡 تأثير مكرر: {eff_cnt}   |   🔴 مكرر بالملّي: {exact_cnt}   (اضغط مرتين لكتابة اقتراح)"
         )
+
+    def _save_card_proposals(self) -> None:
+        try:
+            payload = {
+                "updated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "count": len(self._tuning_proposals),
+                "proposals": {str(k): v for k, v in sorted(self._tuning_proposals.items())},
+            }
+            with open(CARD_PROPOSALS_JSON, "w", encoding="utf-8") as f:
+                json.dump(payload, f, ensure_ascii=False, indent=2)
+        except Exception:
+            pass
+
+    def _open_tuning_proposal_popup(self, _evt=None) -> None:
+        sel = self.tuning_tree.selection()
+        if not sel:
+            return
+        idx = int(sel[0])
+        if idx < 0 or idx >= len(self._tuning_displayed_cards):
+            return
+        c = self._tuning_displayed_cards[idx]
+        cid = int(c["id"])
+        tp = c.get("type", "monster")
+        el_ar = ELEM_AR_MAP.get(c.get("element_name", ""), "")
+        tr_ar = dict(TRIBES_ORDER).get(c.get("tribe_name", ""), "")
+        sf_ar = str(c.get("visual_family_ar") or "")
+        ps_ar = dict(PLAYSTYLES_ORDER).get(c.get("playstyle_name", ""), "")
+        rl_ar = dict(ROLE_DEFS).get(c.get("role_name", ""), "")
+        atk_v, def_v, t_v = self._dup_lookup.get("card_stats", {}).get(cid, (0, 0, int(c.get("tier", 0) or 0)))
+
+        existing = self._tuning_proposals.get(cid, {})
+        if self._examples_popup is not None and self._examples_popup.winfo_exists():
+            self._examples_popup.destroy()
+
+        pop = tk.Toplevel(self.root)
+        self._examples_popup = pop
+        pop.title(f"اقتراح تعديل البطاقة #{cid}")
+        pop.geometry("700x560")
+        pop.configure(bg=BG_PANEL)
+        pop.transient(self.root)
+
+        hdr_meta = " • ".join(x for x in [f"#{cid}", el_ar, tr_ar, sf_ar, ps_ar, rl_ar, (f"T{t_v}" if t_v else "")] if x)
+        tk.Label(pop, text=f"\u200f📝 اقتراح تعديل:  {hdr_meta}", bg=BG_DARK, fg=GOLD, font=("Segoe UI", 10, "bold"), pady=10, padx=12).pack(fill=tk.X)
+
+        body = tk.Frame(pop, bg=BG_PANEL)
+        body.pack(fill=tk.BOTH, expand=True, padx=16, pady=10)
+
+        p_entries: list[tk.Text] = []
+        a_entries: list[tk.Text] = []
+        single_entry: tk.Text | None = None
+        atk_var = tk.StringVar(value=str(existing.get("proposed_atk", atk_v)))
+        def_var = tk.StringVar(value=str(existing.get("proposed_def", def_v)))
+
+        def _mk_box(label_txt: str, fg_col: str, init_val: str = "", h: int = 3) -> tk.Text:
+            tk.Label(body, text=f"\u200f{label_txt}:", bg=BG_PANEL, fg=fg_col, font=("Segoe UI", 9, "bold"), anchor="e").pack(fill=tk.X, pady=(6, 2))
+            t = tk.Text(body, height=h, bg=BG_DARK, fg="#F8FAFC", insertbackground=GOLD, font=("Segoe UI", 10),
+                        wrap=tk.WORD, relief=tk.FLAT, padx=10, pady=6, highlightbackground=BORDER_SUBTLE, highlightthickness=1)
+            t.tag_configure("r", justify="right")
+            if init_val:
+                t.insert("1.0", init_val, "r")
+            t.pack(fill=tk.X)
+            return t
+
+        if tp == "monster":
+            # Stats row (ATK / DEF)
+            st_row = tk.Frame(body, bg=BG_PANEL)
+            st_row.pack(fill=tk.X, pady=(0, 6))
+            tk.Label(st_row, text=f"\u200fالهجوم (الحالي {atk_v}):", bg=BG_PANEL, fg=GOLD, font=("Segoe UI", 9, "bold")).pack(side=tk.RIGHT, padx=(0, 4))
+            tk.Entry(st_row, textvariable=atk_var, width=8, bg=BG_DARK, fg="#F8FAFC", insertbackground=GOLD, justify=tk.CENTER, font=("Segoe UI", 10, "bold"), relief=tk.FLAT, highlightbackground=BORDER_SUBTLE, highlightthickness=1).pack(side=tk.RIGHT, padx=(0, 18))
+            tk.Label(st_row, text=f"\u200fالدفاع (الحالي {def_v}):", bg=BG_PANEL, fg=GOLD, font=("Segoe UI", 9, "bold")).pack(side=tk.RIGHT, padx=(0, 4))
+            tk.Entry(st_row, textvariable=def_var, width=8, bg=BG_DARK, fg="#F8FAFC", insertbackground=GOLD, justify=tk.CENTER, font=("Segoe UI", 10, "bold"), relief=tk.FLAT, highlightbackground=BORDER_SUBTLE, highlightthickness=1).pack(side=tk.RIGHT)
+
+            has_ab = any(str(a.get("kind", "")).startswith("arm_stance_") for a in c.get("actives", []))
+            p_n = int(c.get("p_cnt", 0) or 0)
+            a_n = int(c.get("a_cnt", 0) or 0)
+            prev_ps = existing.get("proposed_passives", [])
+            prev_as = existing.get("proposed_actives", [])
+
+            for i in range(p_n):
+                p_entries.append(_mk_box(f"باسف {i + 1} المقترح", "#34D399" if i == 0 else "#38BDF8", prev_ps[i] if i < len(prev_ps) else "", h=2))
+            if has_ab:
+                a_entries.append(_mk_box("خيار A المقترح", "#FBBF24", prev_as[0] if len(prev_as) > 0 else "", h=2))
+                a_entries.append(_mk_box("خيار B المقترح", "#FB7185", prev_as[1] if len(prev_as) > 1 else "", h=2))
+            else:
+                for i in range(a_n):
+                    a_entries.append(_mk_box(f"سكيل {i + 1} المقترح (اكتب المانا والتأثير)", "#FBBF24" if i == 0 else "#FB7185", prev_as[i] if i < len(prev_as) else "", h=2))
+        else:
+            lbl_map = {"spell": "اقتراح تعديل بطاقة السحر", "covenant": "اقتراح تعديل العهد (الميزة والقيد)", "leader": "اقتراح تعديل القائد (75% عشيرة + 25% فصيلة)", "environment": "اقتراح تعديل البيئة"}
+            single_entry = _mk_box(lbl_map.get(tp, "اقتراح التعديل"), "#38BDF8", existing.get("proposed_text", ""), h=6)
+
+        notes_entry = _mk_box("ملاحظات إضافية للمناقشة (اختياري)", "#94A3B8", existing.get("notes", ""), h=2)
+
+        btn_row = tk.Frame(pop, bg=BG_PANEL)
+        btn_row.pack(fill=tk.X, padx=16, pady=(4, 12))
+
+        def _do_save() -> None:
+            rec = {
+                "card_id": cid,
+                "type": tp,
+                "element": c.get("element_name", ""),
+                "tribe": c.get("tribe_name", ""),
+                "subfaction_ar": sf_ar,
+                "playstyle": c.get("playstyle_name", ""),
+                "role": c.get("role_name", ""),
+                "tier": t_v,
+                "mana": int(c.get("mana", 0) or 0),
+                "current_atk": atk_v,
+                "current_def": def_v,
+                "notes": notes_entry.get("1.0", tk.END).strip(),
+                "status": "pending",
+                "updated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            }
+            if tp == "monster":
+                rec["proposed_atk"] = atk_var.get().strip()
+                rec["proposed_def"] = def_var.get().strip()
+                rec["proposed_passives"] = [e.get("1.0", tk.END).strip() for e in p_entries]
+                rec["proposed_actives"] = [e.get("1.0", tk.END).strip() for e in a_entries]
+            else:
+                rec["proposed_text"] = single_entry.get("1.0", tk.END).strip() if single_entry else ""
+            self._tuning_proposals[cid] = rec
+            self._save_card_proposals()
+            self._render_tuning_table()
+            pop.destroy()
+
+        def _do_delete() -> None:
+            if cid in self._tuning_proposals:
+                del self._tuning_proposals[cid]
+                self._save_card_proposals()
+                self._render_tuning_table()
+            pop.destroy()
+
+        tk.Button(btn_row, text="💾 حفظ الاقتراح", command=_do_save, bg="#166534", fg="#DCFCE7", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, cursor="hand2", padx=18, pady=6).pack(side=tk.RIGHT, padx=(6, 0))
+        if cid in self._tuning_proposals:
+            tk.Button(btn_row, text="🗑️ مسح الاقتراح", command=_do_delete, bg="#7F1D1D", fg="#FECACA", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, cursor="hand2", padx=14, pady=6).pack(side=tk.RIGHT, padx=(6, 0))
+        tk.Button(btn_row, text="إلغاء", command=pop.destroy, bg="#334155", fg="#F8FAFC", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, cursor="hand2", padx=14, pady=6).pack(side=tk.LEFT)
+
+    def _fit_tuning_tree_right(self) -> None:
+        widths = getattr(self, "_tuning_col_widths", None)
+        if not widths:
+            return
+        cols_order = self.tuning_tree["columns"]
+        avail = max(self.tuning_tree.winfo_width(), self.root.winfo_width() - 60)
+        fixed_right = sum(widths[1:])
+        left_w = max(widths[0], avail - fixed_right - 6)
+        self.tuning_tree.column(cols_order[0], width=left_w, minwidth=widths[0], stretch=True)
+        for ci in range(1, len(cols_order)):
+            self.tuning_tree.column(cols_order[ci], width=widths[ci], minwidth=widths[ci], stretch=False)
+        self.tuning_tree.xview_moveto(1.0)
 
     def _open_tuning_card_popup(self, _evt=None) -> None:
         sel = self.tuning_tree.selection()

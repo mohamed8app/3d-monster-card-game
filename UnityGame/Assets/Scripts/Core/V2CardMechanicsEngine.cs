@@ -5812,15 +5812,39 @@ namespace MonsterCardGame.Core
                 foreach (var p in st.passives)
                     if (p != null && p.kind == "all_attack") isAllAtk = true;
             }
+            var prevOps = GetMonsterOps(u);
+            var nextPassives = (st.passives != null && st.passives.Count > 0)
+                ? new List<V2OpItem>(st.passives)
+                : (prevOps != null && prevOps.passives != null ? new List<V2OpItem>(prevOps.passives) : new List<V2OpItem>());
+            var nextActives = (st.actives != null && st.actives.Count > 0)
+                ? new List<V2OpItem>(st.actives)
+                : (prevOps != null && prevOps.actives != null ? new List<V2OpItem>(prevOps.actives) : new List<V2OpItem>());
+
             u.evoStageOps = new V2MonsterOps
             {
                 is_barrier = false,
                 is_all_attack = isAllAtk,
-                passives = st.passives != null ? new List<V2OpItem>(st.passives) : new List<V2OpItem>(),
-                actives = st.actives != null ? new List<V2OpItem>(st.actives) : new List<V2OpItem>(),
+                passives = nextPassives,
+                actives = nextActives,
             };
-            u.passives = st.passives_text != null ? new List<string>(st.passives_text) : new List<string>();
-            u.actives = st.active_skills_text != null ? new List<string>(st.active_skills_text) : new List<string>();
+            if (st.passives_text != null && st.passives_text.Count > 0)
+            {
+                u.passives = new List<string>(st.passives_text);
+            }
+            if (st.active_skills_text != null && st.active_skills_text.Count >= nextActives.Count && st.active_skills_text.Count > 0)
+            {
+                u.actives = new List<string>(st.active_skills_text);
+            }
+            else if (u.actives == null)
+            {
+                u.actives = new List<string>();
+            }
+            // Guarantee UI skill buttons ALWAYS match active op count on evolution!
+            while (u.actives.Count < nextActives.Count)
+            {
+                var aop = nextActives[u.actives.Count];
+                u.actives.Add($"[{Mathf.Max(0, aop.cost)} Mana] {aop.kind}");
+            }
             while (u.activeUsedThisTurn.Count < u.actives.Count) u.activeUsedThisTurn.Add(false);
             while (u.activeUseCountsThisTurn.Count < u.actives.Count) u.activeUseCountsThisTurn.Add(0);
 

@@ -1757,6 +1757,70 @@ namespace MonsterCardGame.Core
                         }
                     }
                 }
+                if (v2op.kind == "aoe_ally" && v2op.ev <= 0 && !v2op.cleanse && player != null && player.slots != null)
+                {
+                    bool wantA = v2op.atk > 0;
+                    bool wantD = v2op.deff > 0;
+                    if (wantA || wantD)
+                    {
+                        bool anyCanGrow = false;
+                        foreach (var s in player.slots)
+                        {
+                            if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
+                            var am = s.currentMonster;
+                            if ((wantA && !am.IsBarrier && !am.IsAtkLocked && !am.IsAtkPermCapped) || (wantD && !am.IsDefPermCapped))
+                            { anyCanGrow = true; break; }
+                        }
+                        if (!anyCanGrow)
+                        {
+                            reason = "🔒 كل وحوشك وصلت للحد الأقصى (+100%) — لا فائدة من الدعم الجماعي!";
+                            return AbilityReadyState.NoValidTarget;
+                        }
+                    }
+                }
+                if (v2op.kind == "cleanse_ally" && player != null && player.slots != null)
+                {
+                    bool anyDebuffed = false;
+                    foreach (var s in player.slots)
+                    {
+                        if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
+                        var am = s.currentMonster;
+                        if (am.burnTurns > 0 || am.poisonDmg > 0 || am.bleedTurns > 0 || am.contagionTurns > 0 ||
+                            am.frozenTurns > 0 || am.silencedTurns > 0 || am.rootedTurns > 0 || am.weakenedTurns > 0 ||
+                            am.sleepTurns > 0 || am.antiHealTurns > 0 || am.blindTurns > 0 || am.disarmTurns > 0 || am.skillLockedTurns > 0)
+                        { anyDebuffed = true; break; }
+                    }
+                    if (!anyDebuffed)
+                    {
+                        reason = "🔒 لا يوجد أي وحش حليف عليه لعنة أو تعطيل للتطهير!";
+                        return AbilityReadyState.NoValidTarget;
+                    }
+                }
+                if ((v2op.kind == "pure_draw" || v2op.kind == "draw_cards") && player != null && player.hand.Count >= player.maxHandSize)
+                {
+                    reason = "🔒 يدك ممتلئة بالفعل — لا يمكن سحب أوراق إضافية!";
+                    return AbilityReadyState.NoValidTarget;
+                }
+                if (v2op.kind == "perm_mana" && player != null && player.maxMana >= 10)
+                {
+                    reason = "🔒 وصلت لأقصى مانا دائمة (10) — لا فائدة من تفعيل المهارة!";
+                    return AbilityReadyState.NoValidTarget;
+                }
+                if (v2op.kind == "grant_double_strike" && player != null && player.slots != null)
+                {
+                    bool anyNeedsDs = false;
+                    foreach (var s in player.slots)
+                    {
+                        if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
+                        var am = s.currentMonster;
+                        if (!am.IsBarrier && !am.doubleStrike) { anyNeedsDs = true; break; }
+                    }
+                    if (!anyNeedsDs)
+                    {
+                        reason = "🔒 لا يوجد وحش حليف يحتاج ضربة مزدوجة!";
+                        return AbilityReadyState.NoValidTarget;
+                    }
+                }
             }
 
             if (v2op != null && (v2op.kind == "arm_stance_a" || v2op.kind == "arm_stance_b"))

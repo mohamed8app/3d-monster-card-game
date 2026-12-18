@@ -1197,6 +1197,26 @@ class BattleEngine:
                             )
                             if not _any_can_grow:
                                 continue
+                    if ak == "aoe_ally" and not op.get("ev") and not op.get("cleanse") and not op.get("draw"):
+                        _want_a = int(op.get("atk", 0) or 0) > 0
+                        _want_d = int(op.get("deff", 0) or 0) > 0
+                        _want_h = int(op.get("v1", 0) or 0) > 0 and not (_want_a or _want_d)
+                        if _want_a or _want_d:
+                            if not any((_want_a and not au.is_barrier and not au.atk_locked and au.perm_atk_buff < au.base_atk) or (_want_d and au.perm_def_buff < au.base_def) for au in p.board_units()):
+                                continue
+                        elif _want_h:
+                            if not any(au.deff < au.max_def and au.anti_heal_turns <= 0 for au in p.board_units()):
+                                continue
+                    if ak == "cleanse_ally":
+                        if not any((au.burn > 0 or au.poison > 0 or au.bleed > 0 or au.contagion_turns > 0 or au.frozen > 0 or au.silenced > 0 or au.rooted > 0 or au.weakened > 0 or au.sleep_turns > 0 or au.anti_heal_turns > 0 or au.blind_turns > 0 or au.disarm_turns > 0 or au.skill_locked_turns > 0) for au in p.board_units()):
+                            continue
+                    if ak in ("pure_draw", "draw_cards") and len(p.hand) >= p.hand_limit():
+                        continue
+                    if ak == "perm_mana" and p.max_mana >= p.mana_cap():
+                        continue
+                    if ak == "grant_double_strike":
+                        if not any((not au.is_barrier and not au.is_spy and not au.double_strike and not au.double_strike_temp) for au in p.board_units()):
+                            continue
                     sc = self._effective_skill_cost(s, u, op)
                 if ban_skill_gt1 and sc > 1:
                     continue
