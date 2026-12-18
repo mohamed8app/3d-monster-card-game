@@ -534,26 +534,30 @@ class MonsterUnit:
         return (self.ability_immune and self.silenced <= 0) or self.ability_immune_turns > 0
 
     def apply_perm_buff(self, d_atk: int = 0, d_def: int = 0) -> Tuple[int, int]:
-        """Applies permanent buff respecting Constitution caps (+10 ATK / +15 DEF) & Barrier/All-Attack ATK Lock."""
+        """Applies permanent buff respecting +100% (2x base) cap & Barrier/All-Attack ATK Lock."""
         d_atk = int(d_atk)
         d_def = int(d_def)
         if self.is_barrier or self.atk_locked or self.is_spy:
             d_atk = 0
         if d_atk > 0:
-            allowed_a = max(0, BUFF_CAP_ATK - self.perm_atk_buff)
+            cap_a = max(0, int(self.base_atk))
+            allowed_a = max(0, cap_a - self.perm_atk_buff)
             d_atk = min(d_atk, allowed_a)
             self.perm_atk_buff += d_atk
             self.atk += d_atk
         if d_def > 0:
-            allowed_d = max(0, BUFF_CAP_DEF - self.perm_def_buff)
-            d_def = min(d_def, allowed_d)
-            self.perm_def_buff += d_def
-            self.deff += d_def
-            self.max_def += d_def
+            cap_d = max(0, int(self.base_def))
+            allowed_d = max(0, cap_d - self.perm_def_buff)
+            d_def_add = min(d_def, allowed_d)
+            if d_def_add > 0:
+                self.perm_def_buff += d_def_add
+                self.deff += d_def_add
+                self.max_def += d_def_add
+            d_def = d_def_add
         return d_atk, d_def
 
     def apply_temp_buff(self, d_atk: int = 0, d_def: int = 0) -> None:
-        """Applies 1-turn temporary buff; Barriers and ATK-locked units NEVER gain ATK."""
+        """Applies 1-turn temporary ATK buff (DEF buff routes through +100% permanent cap)."""
         d_atk = int(d_atk)
         d_def = int(d_def)
         if self.is_barrier or self.atk_locked or self.is_spy:
@@ -561,9 +565,7 @@ class MonsterUnit:
         if d_atk != 0:
             self.temp_atk_buff += d_atk
         if d_def > 0:
-            self.temp_def_buff += d_def
-            self.deff += d_def
-            self.max_def += d_def
+            self.apply_perm_buff(0, d_def)
 
     def heal_def(self, amount: int) -> int:
         if self.anti_heal_turns > 0:

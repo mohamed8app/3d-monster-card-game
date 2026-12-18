@@ -337,8 +337,7 @@ namespace MonsterCardGame.Core
                 if (natureArenaActive && m.IsAlive && m.data != null &&
                     EnvironmentCardData.AreSameElement(m.data.element, "Nature"))
                 {
-                    m.baseDef += natureGrowth;
-                    m.currentDef += natureGrowth;
+                    m.AddBonusDef(natureGrowth);
                     int covCap = V2CardMechanicsEngine.GetUnitCovenantDefCap(m);
                     if (covCap > 0)
                     {
@@ -724,8 +723,16 @@ namespace MonsterCardGame.Core
             }
             if (deadM.data != null && deadM.data.id < 9000 && !deadM.isSummonedSpawn)
             {
-                owner.graveyard.Add(deadM.data);
-                owner.RecordMonsterDeath(deadM.data.id, GameManager.Instance != null ? GameManager.Instance.currentTurn : 1);
+                bool returnToHand = deadM.silencedTurns <= 0 && V2CardMechanicsEngine.UnitHasPassiveKind(deadM, "death_return_to_hand");
+                if (returnToHand && owner.hand.Count < owner.maxHandSize)
+                {
+                    owner.hand.Add(deadM.data);
+                }
+                else
+                {
+                    owner.graveyard.Add(deadM.data);
+                    owner.RecordMonsterDeath(deadM.data.id, GameManager.Instance != null ? GameManager.Instance.currentTurn : 1);
+                }
             }
 
             // Shifting Curse jumps ONLY to an adjacent alive monster on host death (ends if none adjacent)
@@ -1186,7 +1193,7 @@ namespace MonsterCardGame.Core
                 EnvironmentCardData.AreSameElement(targetElem, "Water") && dmg > 0)
             {
                 int wIdx = Mathf.Clamp(activeEnv.level - 1, 0, 2);
-                int wRed = new[] { 3, 6, 10 }[wIdx];
+                int wRed = new[] { 4, 8, 12 }[wIdx];
                 dmg = Mathf.Max(1, dmg - wRed);
             }
 
@@ -1698,6 +1705,58 @@ namespace MonsterCardGame.Core
             {
                 reason = $"❄️ [{m.data.name}] is Frozen for {m.frozenTurns} turn(s)!";
                 return AbilityReadyState.Frozen;
+            }
+
+            // V4.4 Smart No-Waste Guard: block pure 0-effect skills (already at full HP / +100% max cap)
+            if (v2op != null)
+            {
+                if (v2op.kind == "heal_leader" && player != null && (player.currentHp >= player.maxHp || player.leaderAntiHealTurns > 0) && v2op.v2 <= 0)
+                {
+                    reason = "🔒 القائد عند أقصى حياة (أو ممنوع من العلاج) — لا فائدة من تفعيل المهارة!";
+                    return AbilityReadyState.NoValidTarget;
+                }
+                if ((v2op.kind == "heal_self" || v2op.kind == "self_heal") && (m.currentDef >= m.baseDef || m.antiHealTurns > 0) && !v2op.cleanse)
+                {
+                    reason = "🔒 الدفاع مكتمل بالفعل (أو ممنوع من العلاج) — لا فائدة من تفعيل المهارة!";
+                    return AbilityReadyState.NoValidTarget;
+                }
+                if (v2op.kind == "buff_self" || v2op.kind == "self_buff")
+                {
+                    bool wantA = v2op.atk > 0;
+                    bool wantD = v2op.deff > 0;
+                    bool aFull = !wantA || m.IsBarrier || m.IsAtkLocked || m.IsAtkPermCapped;
+                    bool dFull = !wantD || m.IsDefPermCapped;
+                    if ((wantA || wantD) && aFull && dFull && v2op.ev <= 0 && !v2op.cleanse)
+                    {
+                        reason = "🔒 الوحش وصل للحد الأقصى (+100%) — المهارة مقفولة!";
+                        return AbilityReadyState.NoValidTarget;
+                    }
+                }
+                if (v2op.kind == "buff_ally" && v2op.ev <= 0 && !v2op.cleanse && player != null && player.slots != null)
+                {
+                    bool wantA = v2op.atk > 0;
+                    bool wantD = v2op.deff > 0;
+                    if (wantA || wantD)
+                    {
+                        bool anyCanGrow = false;
+                        foreach (var s in player.slots)
+                        {
+                            if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
+                            var am = s.currentMonster;
+                            if ((wantA && !am.IsBarrier && !am.IsAtkLocked && !am.IsAtkPermCapped) ||
+                                (wantD && !am.IsDefPermCapped))
+                            {
+                                anyCanGrow = true;
+                                break;
+                            }
+                        }
+                        if (!anyCanGrow)
+                        {
+                            reason = "🔒 كل وحوشك وصلت للحد الأقصى (+100%) — لا يوجد هدف قابل للزيادة!";
+                            return AbilityReadyState.NoValidTarget;
+                        }
+                    }
+                }
             }
 
             if (v2op != null && (v2op.kind == "arm_stance_a" || v2op.kind == "arm_stance_b"))
@@ -3848,8 +3907,7 @@ namespace MonsterCardGame.Core
                     {
                         var ally = allySlot.currentMonster;
                         int gainD = Mathf.Max(1, ally.baseAtk + ally.bonusAtk);
-                        ally.currentDef += gainD;
-                        ally.baseDef += gainD;
+                        ally.AddBonusDef(gainD);
                         ally.baseAtk = 0;
                         ally.bonusAtk = 0;
                         ally.tempTurnAtk = 0;
@@ -4520,8 +4578,7 @@ namespace MonsterCardGame.Core
                     int stacks = player.graveyard != null ? (player.graveyard.Count / 2) : 0;
                     int gainG = Mathf.Min(14, Mathf.Max(2, v1 * stacks));
                     if (!m.IsAtkLocked) m.tempTurnAtk += gainG;
-                    m.baseDef += gainG;
-                    m.currentDef += gainG;
+                    m.AddBonusDef(gainG);
                     if (showVfx) SpawnSlotStatusVfx(playerIsHuman, slot, $"💀 EMPOWER +{gainG}/+{gainG}", new Color(0.75f, 0.45f, 1f));
                     return true;
                 }
@@ -6279,7 +6336,7 @@ namespace MonsterCardGame.Core
                     }
                     else if (IsEnvElement(activeEnv, "Sand") && enemyMonster.data != null && EnvironmentCardData.AreSameElement(enemyMonster.data.element, "Sand"))
                     {
-                        float desertEv = new[] { 0.03f, 0.06f, 0.09f }[lvlIdx];
+                        float desertEv = new[] { 0.05f, 0.10f, 0.15f }[lvlIdx];
                         if (UnityEngine.Random.value < desertEv)
                         {
                             MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
@@ -6445,7 +6502,7 @@ namespace MonsterCardGame.Core
                     if (IsEnvElement(activeEnv, "Earth") && enemyMonster.data != null &&
                         EnvironmentCardData.AreSameElement(enemyMonster.data.element, "Earth") && attackerMonster.IsAlive)
                     {
-                        attackerMonster.TakeDamage(new[] { 5, 10, 15 }[lvlIdx]);
+                        attackerMonster.TakeDamage(new[] { 6, 12, 18 }[lvlIdx]);
                     }
                     else if (IsEnvElement(activeEnv, "Ice") && enemyMonster.data != null &&
                         EnvironmentCardData.AreSameElement(enemyMonster.data.element, "Ice") && attackerMonster.IsAlive)

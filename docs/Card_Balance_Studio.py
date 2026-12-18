@@ -16,7 +16,13 @@ import sys
 import tkinter as tk
 from tkinter import ttk
 from collections import Counter
-from engine_duplicates_analyzer import analyze_engine_duplicates
+from engine_duplicates_analyzer import (
+    ENV_AURA_AR,
+    analyze_engine_duplicates,
+    build_duplicate_lookup,
+    check_card_uniqueness,
+    inspect_single_card_duplicates,
+)
 
 ROOT = r"d:\deck game"
 DOCS_DIR = os.path.join(ROOT, "Docs")
@@ -24,6 +30,7 @@ UNITY_CARDS_JSON = os.path.join(ROOT, "UnityGame", "Assets", "Resources", "cards
 UNITY_GAME_MANAGER_CS = os.path.join(ROOT, "UnityGame", "Assets", "Scripts", "Core", "GameManager.cs")
 UNITY_PLAYER_STATE_CS = os.path.join(ROOT, "UnityGame", "Assets", "Scripts", "Core", "PlayerState.cs")
 CLAN_CATALOG_XLSX = os.path.join(DOCS_DIR, "كتالوج_هوية_العشائر.xlsx")
+TUNING_PROGRESS_JSON = os.path.join(DOCS_DIR, "tuning_progress.json")
 
 ELEMENTS_ORDER = ["Fire", "Water", "Earth", "Air", "Electric", "Ice", "Nature", "Light", "Dark", "Sand"]
 
@@ -59,16 +66,17 @@ PLAYSTYLES_ORDER = [
 ]
 
 MAIN_TABS = [
-    ("overview",     "الكتالوج العام"),
-    ("elements",     "العناصر"),
-    ("tribes",       "العشائر"),
-    ("spells",       "السحر"),
-    ("covenants",    "العهود"),
-    ("leaders",      "القادة"),
-    ("environments", "البيئات"),
-    ("el_vs_tr",     "ميكانزم التوزيع الرئيسي"),
-    ("rules",        "قوانين اللعبة"),
-    ("duplicates",   "تكرار المهارات والباسف والسحر"),
+    ("overview",       "الكتالوج العام"),
+    ("elements",       "العناصر"),
+    ("tribes",         "العشائر"),
+    ("spells",         "السحر"),
+    ("covenants",      "العهود"),
+    ("leaders",        "القادة"),
+    ("environments",   "البيئات"),
+    ("el_vs_tr",       "ميكانزم التوزيع الرئيسي"),
+    ("rules",          "قوانين اللعبة"),
+    ("duplicates",     "تكرار المهارات والباسف والسحر"),
+    ("ability_tuning", "ضبط القدرات"),
 ]
 
 ROLE_DEFS = [
@@ -180,36 +188,74 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
     siphon_evos = [c for c in evos if any(p.get("kind") == "blood_siphon" for p in c.get("passives", []))]
 
     sections: list[tuple[str, str]] = [
-        ("1. قوانين المباراة الأساسية (مقروءة مباشرة من PlayerState.cs و GameManager.cs)", "\n".join([
-            f"• نقاط حياة القائد (Leader HP): {max_hp} نقطة.",
-            f"• حجم المجموعة (Deck Size): {deck_size} بطاقة لكل لاعب، بحد أقصى {max_copies} نسخة من نفس البطاقة.",
-            f"• بطاقات البداية (Opening Hand): اللاعب الأول يبدأ بـ {p1_hand} بطاقات، واللاعب الثاني بـ {p2_hand} بطاقات.",
-            f"• الحد الأقصى لليد (Max Hand Size): {max_hand} بطاقات.",
-            f"• خانات ساحة المعركة (Board Slots): {board_slots} خانات لكل لاعب.",
-            f"• اقتصاد الأثير والسحب (Aether Economy): +1 مانا أساسية كل دور + تضحية لبناء الأثير الدائم + سحب بطاقة إضافية بتكلفة {aether_draw_cost} مانا.",
+        ("1. أساسيات المباراة", "\n".join([
+            f"1- دم القائد: {max_hp} نقطة.",
+            f"2- حجم المجموعة: {deck_size} بطاقة لكل لاعب.",
+            f"3- الحد الأقصى لتكرار نفس البطاقة في المجموعة: {max_copies} نسخة.",
+            f"4- يد البداية: اللاعب الأول {p1_hand} بطاقات، والثاني {p2_hand} بطاقات.",
+            f"5- الحد الأقصى لبطاقات اليد: {max_hand} بطاقات.",
+            f"6- خانات ساحة المعركة: {board_slots} خانات لكل لاعب.",
+            "7- المانا الأساسية: تزيد +1 كل دور مع إمكانية التضحية لبناء المانا الدائمة.",
+            f"8- سحب بطاقة إضافية: بتكلفة {aether_draw_cost} مانا.",
         ])),
-        ("2. هيكل كتالوج البطاقات الفعلي (مقروء مباشرة من cards_10000.json)", "\n".join([
-            f"• إجمالي بطاقات اللعبة: {tot_cards} بطاقة موزعة على 5 أنواع:",
-            f"   - وحوش عادية: {len(reg_mons)} بطاقة (80 لكل عنصر / 80 لكل عشيرة / 10 لكل فصيلة بصرية من الـ 80).",
-            f"   - حواجز ودروع (Barriers): {len(bars)} بطاقة (15 لكل عنصر — هجوم 0 دائماً وممنوع أي سكيل نشط عادي).",
-            f"   - وحوش متطورة (Evolving): {len(evos)} بطاقة (8 لكل عنصر / 8 لكل عشيرة / 1 لكل فصيلة بصرية — تتطور من مرحلة 1 → 2 → 3).",
-            f"   - بطاقات سحر (Spells): {len(spells)} بطاقة (30 لكل أسلوب من الـ 10 أساليب، بتدرج تنازلي 80 / 70 / 50 / 40 / 30 / 20 / 10).",
-            f"   - عهود (Covenants): {len(covs)} بطاقة (8 لكل أسلوب، بتدرج تنازلي T1=2 و T2..T7=1، تفرض قيداً ذاتياً مقابل ميزة دائمة).",
-            f"   - قادة (Leaders): {len(leaders)} بطاقة (1 لكل فصيلة بصرية / 8 لكل عشيرة / 8 لكل أسلوب — بتكلفة موحّدة 1 مانا، 75% للعشيرة + 25% بونص للفصيلة).",
-            f"   - بيئات (Environments): {len(envs)} بطاقات (1 لكل عنصر بتكلفة 1 مانا).",
+        ("2. أعداد البطاقات (1,500 بطاقة)", "\n".join([
+            f"1- وحوش عادية: {len(reg_mons)} بطاقة.",
+            f"2- دروع وحواجز: {len(bars)} بطاقة.",
+            f"3- وحوش متطورة: {len(evos)} بطاقة (تاير 1 إلى 4 فقط، تطور واحد كحد أقصى في الدور).",
+            f"4- بطاقات السحر: {len(spells)} بطاقة.",
+            f"5- بطاقات العهود: {len(covs)} بطاقة.",
+            f"6- بطاقات القادة: {len(leaders)} بطاقة (تكلفة 1 مانا).",
+            f"7- بطاقات البيئات: {len(envs)} بطاقات (تكلفة 1 مانا).",
+            f"8- الموقف المخفي: {len(ab_mons)} وحش عادي (1 لكل تاير) و {len(ab_bars)} درع (تاير 3 و 5 و 7).",
+            "9- القاعدة المقفولة: التاير يساوي سعر المانا دائماً (ممنوع تغيير المانا عند التوازن).",
         ])),
-        ("3. قوانين التايرات والقدرات وخيارات A/B", "\n".join([
-            "• قانون التوحيد الصارم (التاير = سعر المانا — ممنوع التعديل نهائياً): في جميع بطاقات اللعب (الوحوش العادية، الدروع، الوحوش المتطورة، السحر، العهود) التاير هو نفسه سعر المانا بالضبط (Tier == Mana). يُمنع منعاً باتاً رفع أو خفض سعر المانا أو التاير لأي بطاقة أثناء التوازن حتى لا ينكسر توازن حصص التايرات؛ أي موازنة تتم حصرياً بتعديل الهجوم (ATK) أو الدفاع (DEF) أو الباسف أو قوة المهارة أو تأثير السحر/العهد فقط.",
-            "• قاعدة التاير والمانا للوحوش (ثابتة وغير قابلة للتغيير): T1=13, T2=17, T3=17, T4=13, T5=9, T6=6, T7=5 لكل عنصر وكل عشيرة (منحنى التأسيس الجديد — يقفل نهائياً بعد اعتماده).",
-            "• توزيع الدروع على التايرات: T1=3, T2=3, T3=3, T4=2, T5=2, T6=1, T7=1 لكل عنصر (12 درع عادي: 10 بـ 1 باسف + 2 بـ 2 باسف، بدون دروع فاضية).",
-            "• توزيع السحر على التايرات: T1=8, T2=7, T3=5, T4=4, T5=3, T6=2, T7=1 لكل أسلوب (إجمالي 80 / 70 / 50 / 40 / 30 / 20 / 10).",
-            "• توزيع العهود على التايرات: T1=2, T2=1, T3=1, T4=1, T5=1, T6=1, T7=1 لكل أسلوب (إجمالي 20 / 10 / 10 / 10 / 10 / 10 / 10 = 80).",
-            f"• خيارات الموقف المخفي (A/B): إجمالي {len(ab_mons) + len(ab_bars)} بطاقة:",
-            f"   - {len(ab_mons)} وحش عادي (7 لكل عنصر / 7 لكل عشيرة — 1 في كل تاير من 1 إلى 7) بـ A/B فقط بدون أي باسف أو سكيل إضافي.",
-            f"   - {len(ab_bars)} درع (3 لكل عنصر — حصرياً في تاير 3 / 5 / 7) بـ 1 باسف + A/B فقط.",
-            "• لا توجد وحوش عادية أو دروع بدون قدرات (0 باسف + 0 سكيل = 0).",
-            f"• الوحوش المتطورة دورها مستقل (Evolving) وتتوزع في تاير 1..4 بنسبة (3 / 2 / 2 / 1) لكل عنصر وعشيرة (ممنوع تاير 5/6/7)، ومنها {len(siphon_evos)} وحوش بقدرة امتصاص الدماء (Blood Siphon) التي تعالج دفاع الوحش نفسه.",
+        ("3. فضّ التعارض بين التأثيرات", "\n".join([
+            "1- التجميد: يمنع الهجوم والمهارات حتى تنتهي مدته.",
+            "2- النوم: يمنع الهجوم والمهارات، لكن أول ضربة توقظ الوحش فوراً بضرر +40% إضافي.",
+            "3- الإسكات: يعطّل الباسف والمهارة النشطة ويترك الهجوم العادي.",
+            "4- نزع السلاح: يمنع الهجوم العادي ويترك الباسف والمهارة النشطة.",
+            "5- قفل المهارات: يمنع المهارة النشطة فقط.",
+            "6- الهيجان الأعمى: يمنح +45% هجوم، ويقفل المهارات، ويلحق 3 ضرر ذاتي عند كل هجمة.",
+            "7- منع العلاج: يوقف كل أنواع الشفاء وامتصاص الحياة والدم على الوحش أو القائد.",
+            "8- العمى: يوجّه الهجوم العادي لهدف عشوائي بدل الخانة المقابلة.",
+            "9- التجذير: يمنع النقل بين الخانات أو الإرجاع إلى اليد.",
+            "10- الاستفزاز: يجبر الأعداء على مهاجمته أولاً إلا لو كان متخفياً.",
+            "11- التخفي: يمنع استهداف الوحش حتى يهاجم.",
+            "12- التطهير: يزيل كل اللعنات وحالات التعطيل دفعة واحدة.",
+            "13- تبديد البفات: يزيل الزيادات والحمايات المكتسبة أثناء القتال فقط، ولا يمسّ الباسف الأصلي للبطاقة (تعطيل الباسف من اختصاص الإسكات فقط).",
         ])),
+        ("4. ترتيب حساب الضرر (خطوة بخطوة)", "\n".join([
+            "1- المناعة والشرنقة (صفر ضرر).",
+            "2- المراوغة (تفادي كامل للضربة).",
+            "3- زيادة ضرر إيقاظ النوم (+40%) والهشاشة (+50%).",
+            "4- تقليل الضرر الثابت (بيئة الماء والدروع الثابتة).",
+            "5- سقف الضرر الأقصى وحماية الحاجز المجاور.",
+            "6- الخلود (يبقى الوحش عند 1 دفاع بدل الموت).",
+            "7- عكس الضرر وامتصاص الحياة والدم.",
+            "8- تفعيل النفس الأخير عند موت الوحش.",
+        ])),
+        ("5. ممنوعات وحدود ثابتة وألوان الأرقام", "\n".join([
+            "1- الدروع: هجومها صفر دائماً، لا تهاجم، لا تنزف، ولا تحمل مهارة نشطة عادية.",
+            "2- وحوش الهجوم الشامل: هجومها ثابت لا يزيد بالبفات وينقص بالإضعاف فقط.",
+            "3- الحرق لا يتكدّس: 6 ضرر لمدة دورين (تتجدد مدته).",
+            "4- السم لا يتكدّس: 3 ضرر دائم كل دور.",
+            "5- النزيف لا يتكدّس: 5 ضرر عند الهجوم لمدة 3 أدوار.",
+            "6- العدوى لا تتكدّس: 2 ضرر لمدة 4 أدوار.",
+            "7- ممنوع تكرار نفس نوع الباسف أو السكيل مرتين على نفس الوحش.",
+            "8- ممنوع الجمع بين سرقة الحياة للقائد وامتصاص الدم أو الشفاء الذاتي على نفس الوحش.",
+            "9- ممنوع الجمع بين الاستفزاز والتخفي على نفس الوحش.",
+            "10- ممنوع الجمع بين الهجوم الشامل والضربة المزدوجة على نفس الوحش.",
+            "11- سقف البفات الدائمة: أقصى زيادة دائمة للهجوم والدفاع هي +100% من الرقم الأساسي.",
+            "12- اللون الأبيض للرقم: طبيعي (مساوي للأساسي).",
+            "13- اللون الأحمر للرقم: أقل من الطبيعي (متضرر أو مضَعَّف).",
+            "14- اللون الأخضر للرقم: واخد بف فوق الطبيعي وقابل للزيادة.",
+            "15- اللون الأزرق للرقم: وصل للحد الأقصى (+100%) ومعدش هيزيد.",
+            "16- لعنات الخصم تنقص نهاية دورك؛ والحمايات الذاتية تنتهي بداية دورك التالي.",
+            "17- منع الإهدار الذكي: إذا وصل الوحش لسقف +100% تُقفل مهارة زيادة هجومه أو دفاعه تماماً (ولا تتحول لعلاج)، إلا إذا كانت تستهدف حليفاً آخر لم يصل للسقف بعد.",
+        ])),
+        ("6. البيئات العشر (1 مانا — مستويات 1 و 2 و 3)", "\n".join(
+            f"{i}- {ELEM_AR_MAP[el]}: {ENV_AURA_AR[el].replace(' (Lv1/2/3)', '').replace(' (مستوى 1/2/3)', '')}" for i, el in enumerate(ELEMENTS_ORDER, 1)
+        )),
     ]
     return sections
 
@@ -701,6 +747,10 @@ class CardBalanceStudioApp:
         self.root = root
         self.root.title("Deck of Veils — فحص توازن محرك اللعبة")
         self.root.geometry("1200x790")
+        try:
+            self.root.state("zoomed")
+        except Exception:
+            pass
         self.root.configure(bg=BG_DARK)
 
         self._code_path = os.path.abspath(__file__)
@@ -737,6 +787,9 @@ class CardBalanceStudioApp:
         self._build_ui()
         self.refresh_from_engine()
         self._restore_tab_from_args()
+        if getattr(self, "_saved_last_tab", None) == "ability_tuning" and "--tab" not in sys.argv:
+            self.active_main_tab = "ability_tuning"
+        self._tuning_loading_state = False
         self.select_main_tab(self.active_main_tab)
         self.select_elem_tab(self.active_elem_idx)
         self.select_tribe_tab(self.active_tribe_idx)
@@ -1307,22 +1360,34 @@ class CardBalanceStudioApp:
             ],
         ])
 
-        # 7. Game Rules Main Tab (Live readable text parsed from Unity C# & cards_10000.json)
+        # 7. Game Rules Main Tab (Two Side-by-Side Columns — 1 Rule Per Line)
         fr_rules = tk.Frame(self.body_container, bg=BG_DARK)
-        r_wrap = tk.Frame(fr_rules, bg=BG_DARK)
-        r_wrap.pack(fill=tk.BOTH, expand=True, padx=16, pady=(8, 12))
-        self.rules_text = tk.Text(
-            r_wrap, bg=BG_PANEL, fg="#F1F5F9", font=("Segoe UI", 11),
-            wrap=tk.WORD, relief=tk.FLAT, padx=18, pady=14,
-            highlightbackground=BORDER_SUBTLE, highlightthickness=1,
-            spacing1=4, spacing3=6,
-        )
-        r_vsb = tk.Scrollbar(r_wrap, orient="vertical", command=self.rules_text.yview)
-        self.rules_text.configure(yscrollcommand=r_vsb.set)
-        self.rules_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        r_vsb.pack(side=tk.RIGHT, fill=tk.Y)
-        self.rules_text.tag_configure("hdr", foreground=GOLD, font=("Segoe UI", 12, "bold"), justify="right", spacing1=10, spacing3=4)
-        self.rules_text.tag_configure("body", foreground="#E2E8F0", font=("Segoe UI", 10), justify="right", lmargin1=10, rmargin=10)
+        r_grid = tk.Frame(fr_rules, bg=BG_DARK)
+        r_grid.pack(fill=tk.BOTH, expand=True, padx=14, pady=(8, 12))
+        r_grid.columnconfigure(0, weight=1)
+        r_grid.columnconfigure(1, weight=1)
+        r_grid.rowconfigure(0, weight=1)
+
+        def _mk_rules_col(col_idx: int) -> tk.Text:
+            col_fr = tk.Frame(r_grid, bg=BG_DARK)
+            col_fr.grid(row=0, column=col_idx, sticky="nsew", padx=6)
+            txt = tk.Text(
+                col_fr, bg=BG_PANEL, fg="#F1F5F9", font=("Segoe UI", 10),
+                wrap=tk.WORD, relief=tk.FLAT, padx=16, pady=12,
+                highlightbackground=BORDER_SUBTLE, highlightthickness=1,
+                spacing1=3, spacing3=5,
+            )
+            vsb = tk.Scrollbar(col_fr, orient="vertical", command=txt.yview)
+            txt.configure(yscrollcommand=vsb.set)
+            txt.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+            vsb.pack(side=tk.RIGHT, fill=tk.Y)
+            txt.tag_configure("hdr", foreground=GOLD, font=("Segoe UI", 11, "bold"), justify="right", spacing1=8, spacing3=4)
+            txt.tag_configure("body", foreground="#E2E8F0", font=("Segoe UI", 10), justify="right", lmargin1=8, rmargin=8)
+            return txt
+
+        self.rules_text_left  = _mk_rules_col(0)
+        self.rules_text_right = _mk_rules_col(1)
+        self.rules_text = self.rules_text_right  # backward-compat alias
         self.main_tab_frames["rules"] = fr_rules
 
         # 8. Duplicates Audit Main Tab (Engine-Op Two-Branch Analyzer)
@@ -1444,6 +1509,213 @@ class CardBalanceStudioApp:
 
         self.main_tab_frames["duplicates"] = fr_dups
 
+        # 9. Ability Tuning Main Tab (ورشة ريفاكتور وضبط القدرات — 7 فلاتر + فحص التكرار + نظام الموافقة المستقل)
+        fr_tuning = tk.Frame(self.body_container, bg=BG_DARK)
+        self._tuning_approved_ids: set[int] = set()
+        self._tuning_last_card_id: int = 0
+        self._tuning_type = "monster"
+        self._tuning_playstyle = "all"
+        self._tuning_tribe = "all"
+        self._tuning_element = "all"
+        self._tuning_role = "all"
+        self._tuning_tier = "all"
+        self._tuning_search_var = tk.StringVar(value="")
+        self._tuning_sf_var = tk.StringVar(value="الكل")
+        self._tuning_displayed_cards: list[dict] = []
+        self.raw_cards_cache: list[dict] = []
+        self._dup_lookup: dict = build_duplicate_lookup()
+        self._tuning_loading_state = True
+        self._load_tuning_progress()
+
+        def _mk_flt_row(parent, title_lbl: str) -> tk.Frame:
+            row = tk.Frame(parent, bg=BG_DARK)
+            row.pack(fill=tk.X, padx=12, pady=(2, 2))
+            tk.Label(row, text=f"\u200f{title_lbl}:", bg=BG_DARK, fg=GOLD, font=("Segoe UI", 8, "bold"), width=8, anchor="e").pack(side=tk.RIGHT, padx=(4, 0))
+            return row
+
+        def _mk_framed_btn(parent, text: str, cmd, padx: int = 6, pady: int = 2) -> tuple[tk.Frame, tk.Button]:
+            frm = tk.Frame(parent, bg="#EF4444", padx=2, pady=2)
+            frm.pack(side=tk.RIGHT, padx=(3, 0))
+            btn = tk.Button(frm, text=text, command=cmd, bg=BG_PANEL, fg="#CBD5E1",
+                            font=("Segoe UI", 8, "bold"), relief=tk.FLAT, cursor="hand2", padx=padx, pady=pady, bd=0)
+            btn.pack()
+            return frm, btn
+
+        # Row 1: نوع البطاقة + زر تصفير الفلاتر + بحث
+        r_tp = _mk_flt_row(fr_tuning, "النوع")
+        self.tuning_type_btns: dict[str, tuple[tk.Frame, tk.Button]] = {}
+        for tp_key, tp_lbl in [
+            ("all",         "الكل"),
+            ("monster",     "وحوش عادية"),
+            ("barrier",     "دروع/حواجز"),
+            ("evolving",    "متطورة"),
+            ("spell",       "سحر"),
+            ("covenant",    "عهود"),
+            ("leader",      "قادة"),
+            ("environment", "بيئات"),
+        ]:
+            self.tuning_type_btns[tp_key] = _mk_framed_btn(r_tp, tp_lbl, lambda k=tp_key: self._set_tuning_filter("type", k), padx=7, pady=2)
+
+        tk.Button(
+            r_tp, text="↺ تصفير الفلاتر", command=self._reset_tuning_filters,
+            bg="#7F1D1D", fg="#FECACA", font=("Segoe UI", 8, "bold"), relief=tk.FLAT, cursor="hand2", padx=10, pady=3,
+        ).pack(side=tk.LEFT, padx=(0, 8))
+
+        t_ent = tk.Entry(r_tp, textvariable=self._tuning_search_var, width=22, bg=BG_PANEL, fg="#F8FAFC",
+                         insertbackground=GOLD, relief=tk.FLAT, highlightbackground=BORDER_SUBTLE, highlightthickness=1, font=("Segoe UI", 9))
+        t_ent.pack(side=tk.LEFT, padx=(0, 4))
+        tk.Label(r_tp, text="بحث:", bg=BG_DARK, fg="#94A3B8", font=("Segoe UI", 8, "bold")).pack(side=tk.LEFT, padx=(0, 4))
+        self._tuning_search_var.trace_add("write", lambda *_: self._render_tuning_table())
+
+        # Row 2: الأسلوب (Playstyle)
+        r_ps = _mk_flt_row(fr_tuning, "الأسلوب")
+        self.tuning_ps_btns: dict[str, tuple[tk.Frame, tk.Button]] = {}
+        for pk, p_lbl in [("all", "الكل")] + list(PLAYSTYLES_ORDER):
+            self.tuning_ps_btns[pk] = _mk_framed_btn(r_ps, p_lbl, lambda k=pk: self._set_tuning_filter("playstyle", k), padx=5, pady=1)
+
+        # Row 3: العشيرة (Tribe) + قائمة الطائفة (Sub-Faction) قصادها مباشرة
+        r_tr = _mk_flt_row(fr_tuning, "العشيرة")
+        self.tuning_tr_btns: dict[str, tuple[tk.Frame, tk.Button]] = {}
+        for tk_, t_lbl in [("all", "الكل")] + list(TRIBES_ORDER):
+            self.tuning_tr_btns[tk_] = _mk_framed_btn(r_tr, t_lbl, lambda k=tk_: self._set_tuning_filter("tribe", k), padx=5, pady=1)
+
+        self.tuning_sf_frame = tk.Frame(r_tr, bg="#EF4444", padx=2, pady=2)
+        self.tuning_sf_frame.pack(side=tk.LEFT, padx=(0, 4))
+        self.tuning_sf_combo = ttk.Combobox(self.tuning_sf_frame, textvariable=self._tuning_sf_var, state="readonly", width=34, font=("Segoe UI", 8))
+        self.tuning_sf_combo.pack()
+        tk.Label(r_tr, text="الطائفة:", bg=BG_DARK, fg=GOLD, font=("Segoe UI", 8, "bold")).pack(side=tk.LEFT, padx=(0, 4))
+        self.tuning_sf_combo.bind("<<ComboboxSelected>>", lambda _e: (self._save_tuning_progress(), self._render_tuning_table()))
+
+        # Row 4: العنصر (Element)
+        r_el = _mk_flt_row(fr_tuning, "العنصر")
+        self.tuning_elem_btns: dict[str, tuple[tk.Frame, tk.Button]] = {}
+        for el_key, el_lbl in [("all", "الكل")] + [(e, ELEM_AR_MAP[e]) for e in ELEMENTS_ORDER]:
+            self.tuning_elem_btns[el_key] = _mk_framed_btn(r_el, el_lbl, lambda k=el_key: self._set_tuning_filter("element", k), padx=6, pady=1)
+
+        # Row 5: الدور (Role) + التاير (Tier)
+        r_dt = _mk_flt_row(fr_tuning, "الدور/تاير")
+        self.tuning_role_btns: dict[str, tuple[tk.Frame, tk.Button]] = {}
+        for rk, r_lbl in [("all", "كل الأدوار")] + list(ROLE_DEFS):
+            self.tuning_role_btns[rk] = _mk_framed_btn(r_dt, r_lbl, lambda k=rk: self._set_tuning_filter("role", k), padx=5, pady=1)
+
+        tk.Label(r_dt, text="|", bg=BG_DARK, fg=BORDER_SUBTLE).pack(side=tk.RIGHT, padx=5)
+        self.tuning_tier_btns: dict[str, tuple[tk.Frame, tk.Button]] = {}
+        for t_key, t_lbl in [("all", "كل التاير")] + [(str(t), f"T{t}") for t in range(1, 8)]:
+            self.tuning_tier_btns[t_key] = _mk_framed_btn(r_dt, t_lbl, lambda k=t_key: self._set_tuning_filter("tier", k), padx=4, pady=1)
+
+        # KPI Summary Strip
+        self.tuning_kpi_lbl = tk.Label(
+            fr_tuning, text="", bg=BG_PANEL, fg=GOLD,
+            font=("Segoe UI", 9, "bold"), anchor="e", justify=tk.RIGHT, padx=12, pady=5,
+            highlightbackground=BORDER_SUBTLE, highlightthickness=1,
+        )
+        self.tuning_kpi_lbl.pack(fill=tk.X, padx=12, pady=(2, 4))
+
+        # Treeview Table (مع عمود فحص التكرار المباشر بجانب كل وحش — ارتفاع مضبوط ليترك مساحة واسعة للوحة الفحص بالأسفل)
+        t_tbl_wrap = tk.Frame(fr_tuning, bg=BG_DARK)
+        t_tbl_wrap.pack(fill=tk.X, expand=False, padx=12, pady=(0, 6))
+
+        style.configure(
+            "Tuning.Treeview",
+            background=BG_PANEL, foreground="#F1F5F9", fieldbackground=BG_PANEL,
+            rowheight=24, font=("Segoe UI", 9), bordercolor=BORDER_SUBTLE,
+        )
+        style.configure(
+            "Tuning.Treeview.Heading",
+            background="#1E293B", foreground=GOLD, font=("Segoe UI", 9, "bold"), relief="flat",
+        )
+        style.map("Tuning.Treeview", background=[("selected", "#2563EB")], foreground=[("selected", "#FFFFFF")])
+
+        cols_t = ("dup_chk", "quota", "tier", "role", "playstyle", "subfaction", "tribe", "elem", "id", "approved")
+        self.tuning_tree = ttk.Treeview(t_tbl_wrap, columns=cols_t, show="headings", style="Tuning.Treeview", height=4)
+        self.tuning_tree.heading("approved",   text="موافق؟")
+        self.tuning_tree.heading("id",         text="#ID")
+        self.tuning_tree.heading("elem",       text="العنصر")
+        self.tuning_tree.heading("tribe",      text="العشيرة")
+        self.tuning_tree.heading("subfaction", text="الطائفة / الفصيلة")
+        self.tuning_tree.heading("playstyle",  text="الأسلوب")
+        self.tuning_tree.heading("role",       text="الدور")
+        self.tuning_tree.heading("tier",       text="التاير")
+        self.tuning_tree.heading("quota",      text="المفترض (باسف/سكيل)")
+        self.tuning_tree.heading("dup_chk",    text="فحص التكرار")
+
+        self.tuning_tree.column("approved",   width=74,  anchor=tk.CENTER, stretch=False)
+        self.tuning_tree.column("id",         width=54,  anchor=tk.CENTER, stretch=False)
+        self.tuning_tree.column("elem",       width=74,  anchor=tk.CENTER, stretch=False)
+        self.tuning_tree.column("tribe",      width=92,  anchor=tk.CENTER, stretch=False)
+        self.tuning_tree.column("subfaction", width=220, anchor=tk.E,      stretch=False)
+        self.tuning_tree.column("playstyle",  width=115, anchor=tk.CENTER, stretch=False)
+        self.tuning_tree.column("role",       width=72,  anchor=tk.CENTER, stretch=False)
+        self.tuning_tree.column("tier",       width=52,  anchor=tk.CENTER, stretch=False)
+        self.tuning_tree.column("quota",      width=155, anchor=tk.CENTER, stretch=False)
+        self.tuning_tree.column("dup_chk",    width=225, anchor=tk.E,      stretch=True)
+
+        self.tuning_tree.tag_configure("approved_row", background="#064E3B", foreground="#6EE7B7")
+        self.tuning_tree.tag_configure("uniq",         background="#0B2E22", foreground="#6EE7B7")
+        self.tuning_tree.tag_configure("eff_dup",      background="#3B2809", foreground="#FDE68A")
+        self.tuning_tree.tag_configure("exact_dup",    background="#451A1A", foreground="#FCA5A5")
+
+        t_vsb = tk.Scrollbar(t_tbl_wrap, orient="vertical", command=self.tuning_tree.yview)
+        self.tuning_tree.configure(yscrollcommand=t_vsb.set)
+        self.tuning_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        t_vsb.pack(side=tk.RIGHT, fill=tk.Y)
+        self.tuning_tree.bind("<Button-1>", self._on_tuning_tree_click)
+        self.tuning_tree.bind("<<TreeviewSelect>>", self._on_tuning_card_select)
+        self.tuning_tree.bind("<Double-1>", self._open_tuning_card_popup)
+
+        # Spacious Horizontal Read-Only Inspector below table (3 roomy side-by-side panels + 1-click Approve button)
+        insp_fr = tk.Frame(fr_tuning, bg=BG_PANEL, highlightbackground=GOLD, highlightthickness=1)
+        insp_fr.pack(fill=tk.BOTH, expand=True, padx=12, pady=(2, 10))
+
+        insp_hdr_bar = tk.Frame(insp_fr, bg=BG_DARK)
+        insp_hdr_bar.pack(fill=tk.X)
+        self.tuning_insp_hdr = tk.Label(
+            insp_hdr_bar, text="\u200fاضغط على أي بطاقة من الجدول أعلاه لعرض فحص التكرار الفوري (الهجوم/الدفاع  |  الباسفات  |  السكيلز)",
+            bg=BG_DARK, fg=GOLD, font=("Segoe UI", 10, "bold"), anchor="e", justify=tk.RIGHT, padx=14, pady=6,
+        )
+        self.tuning_insp_hdr.pack(side=tk.RIGHT, fill=tk.X, expand=True)
+        self.tuning_approve_btn = tk.Button(
+            insp_hdr_bar, text="✅ موافق على البطاقة", command=self._toggle_selected_card_approved,
+            bg="#166534", fg="#DCFCE7", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, cursor="hand2", padx=14, pady=4,
+        )
+        self.tuning_approve_btn.pack(side=tk.LEFT, padx=10, pady=3)
+
+        insp_row = tk.Frame(insp_fr, bg=BG_PANEL)
+        insp_row.pack(fill=tk.BOTH, expand=True, padx=8, pady=8)
+        insp_row.columnconfigure(0, weight=2)
+        insp_row.columnconfigure(1, weight=2)
+        insp_row.columnconfigure(2, weight=1)
+        insp_row.rowconfigure(0, weight=1)
+
+        def _mk_insp_col(parent, col_idx: int, title: str) -> tuple[tk.Text, tk.Label]:
+            box = tk.Frame(parent, bg=BG_DARK, highlightbackground=BORDER_SUBTLE, highlightthickness=1)
+            box.grid(row=0, column=col_idx, sticky="nsew", padx=5, pady=2)
+            hdr_bar = tk.Frame(box, bg="#1E293B")
+            hdr_bar.pack(fill=tk.X)
+            tk.Label(hdr_bar, text=f"\u200f{title}", bg="#1E293B", fg=GOLD, font=("Segoe UI", 9, "bold"), anchor="e", padx=10, pady=5).pack(side=tk.RIGHT)
+            badge = tk.Label(hdr_bar, text="", bg="#1E293B", fg="#94A3B8", font=("Segoe UI", 8, "bold"), anchor="w", padx=10, pady=5)
+            badge.pack(side=tk.LEFT)
+            txt = tk.Text(
+                box, bg=BG_DARK, fg="#F8FAFC", font=("Segoe UI", 11, "bold"),
+                wrap=tk.WORD, relief=tk.FLAT, padx=14, pady=12, bd=0, highlightthickness=0,
+                spacing1=3, spacing3=6, state=tk.DISABLED,
+            )
+            txt.tag_configure("rtl_align", justify="right")
+            txt.tag_configure("rtl", justify="right", foreground="#F8FAFC")
+            txt.tag_configure("p1",  justify="right", foreground="#34D399", font=("Segoe UI", 11, "bold"))
+            txt.tag_configure("p2",  justify="right", foreground="#38BDF8", font=("Segoe UI", 11, "bold"))
+            txt.tag_configure("s1",  justify="right", foreground="#FBBF24", font=("Segoe UI", 11, "bold"))
+            txt.tag_configure("s2",  justify="right", foreground="#FB7185", font=("Segoe UI", 11, "bold"))
+            txt.tag_configure("st",  justify="right", foreground="#FDE68A", font=("Segoe UI", 12, "bold"))
+            txt.pack(fill=tk.BOTH, expand=True)
+            return txt, badge
+
+        self.tuning_insp_act,   self.tuning_insp_act_badge   = _mk_insp_col(insp_row, 0, "⚡ السكيلز النشطة")
+        self.tuning_insp_pass,  self.tuning_insp_pass_badge  = _mk_insp_col(insp_row, 1, "🛡️ الباسفات")
+        self.tuning_insp_stats, self.tuning_insp_stats_badge = _mk_insp_col(insp_row, 2, "⚔️ الهجوم والدفاع")
+
+        self.main_tab_frames["ability_tuning"] = fr_tuning
+
         def on_mousewheel(evt) -> None:
             cv_map = {
                 "overview": self.overview_canvas,
@@ -1469,6 +1741,9 @@ class CardBalanceStudioApp:
             fr.pack_forget()
         self.main_tab_frames[key].pack(fill=tk.BOTH, expand=True)
         self._style_main_tab_buttons()
+        if key == "ability_tuning":
+            self._render_tuning_table()
+        self._save_tuning_progress()
 
     def _style_main_tab_buttons(self) -> None:
         all_elem_ok = all(self.elem_ok_map.values())
@@ -1485,7 +1760,7 @@ class CardBalanceStudioApp:
         for m_key, m_ar in MAIN_TABS:
             is_sel = (m_key == self.active_main_tab)
             btn = self.main_tab_buttons[m_key]
-            if m_key in ("rules", "duplicates", "el_vs_tr"):
+            if m_key in ("rules", "duplicates", "el_vs_tr", "ability_tuning"):
                 bg = "#1E293B" if is_sel else BG_PANEL
                 fg = GOLD if is_sel else "#CBD5E1"
                 lbl = m_ar
@@ -1505,6 +1780,444 @@ class CardBalanceStudioApp:
                 highlightthickness=2 if is_sel else 1,
                 highlightbackground=GOLD if is_sel else BORDER_SUBTLE,
             )
+
+    # --- Ability Tuning Progress Persistence (Docs\tuning_progress.json — 100% separate from engine JSONs) ---
+    def _load_tuning_progress(self) -> None:
+        self._saved_last_tab = None
+        if not os.path.exists(TUNING_PROGRESS_JSON):
+            return
+        try:
+            with open(TUNING_PROGRESS_JSON, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            self._tuning_approved_ids = {int(x) for x in data.get("approved_ids", [])}
+            self._tuning_last_card_id = int(data.get("last_card_id", 0) or 0)
+            self._saved_last_tab = data.get("last_tab")
+            fl = data.get("last_filters") or {}
+            self._tuning_type = fl.get("type", "monster")
+            self._tuning_playstyle = fl.get("playstyle", "all")
+            self._tuning_tribe = fl.get("tribe", "all")
+            self._tuning_element = fl.get("element", "all")
+            self._tuning_role = fl.get("role", "all")
+            self._tuning_tier = fl.get("tier", "all")
+            self._tuning_sf_var.set(fl.get("subfaction", "الكل"))
+            self._tuning_search_var.set(fl.get("search", ""))
+        except Exception:
+            pass
+
+    def _save_tuning_progress(self) -> None:
+        if getattr(self, "_tuning_loading_state", False):
+            return
+        try:
+            payload = {
+                "approved_ids": sorted(self._tuning_approved_ids),
+                "last_tab": self.active_main_tab,
+                "last_card_id": int(self._tuning_last_card_id or 0),
+                "last_filters": {
+                    "type": self._tuning_type,
+                    "playstyle": self._tuning_playstyle,
+                    "tribe": self._tuning_tribe,
+                    "element": self._tuning_element,
+                    "role": self._tuning_role,
+                    "tier": self._tuning_tier,
+                    "subfaction": self._tuning_sf_var.get().lstrip("✅🔴 ").strip() or "الكل",
+                    "search": self._tuning_search_var.get(),
+                },
+            }
+            with open(TUNING_PROGRESS_JSON, "w", encoding="utf-8") as f:
+                json.dump(payload, f, ensure_ascii=False, indent=2)
+        except Exception:
+            pass
+
+    def _toggle_card_approved_by_id(self, cid: int) -> None:
+        if cid in self._tuning_approved_ids:
+            self._tuning_approved_ids.remove(cid)
+        else:
+            self._tuning_approved_ids.add(cid)
+        self._tuning_last_card_id = cid
+        self._save_tuning_progress()
+        self._render_tuning_table()
+
+    def _toggle_selected_card_approved(self) -> None:
+        sel = self.tuning_tree.selection()
+        if not sel:
+            return
+        idx = int(sel[0])
+        if 0 <= idx < len(self._tuning_displayed_cards):
+            self._toggle_card_approved_by_id(int(self._tuning_displayed_cards[idx]["id"]))
+
+    def _on_tuning_tree_click(self, evt) -> None:
+        region = self.tuning_tree.identify_region(evt.x, evt.y)
+        if region != "cell":
+            return
+        col = self.tuning_tree.identify_column(evt.x)
+        # 'approved' is the 10th column (#10) in cols_t
+        if col == "#10":
+            row_id = self.tuning_tree.identify_row(evt.y)
+            if row_id != "":
+                idx = int(row_id)
+                if 0 <= idx < len(self._tuning_displayed_cards):
+                    self._toggle_card_approved_by_id(int(self._tuning_displayed_cards[idx]["id"]))
+                    return "break"
+
+    # --- Ability Tuning Tab Handlers & Renderers ---
+    def _set_tuning_filter(self, axis: str, val: str) -> None:
+        if axis == "type":
+            self._tuning_type = val
+        elif axis == "playstyle":
+            self._tuning_playstyle = val
+        elif axis == "tribe":
+            self._tuning_tribe = val
+            self._tuning_sf_var.set("الكل")
+        elif axis == "element":
+            self._tuning_element = val
+        elif axis == "role":
+            self._tuning_role = val
+        elif axis == "tier":
+            self._tuning_tier = val
+        self._save_tuning_progress()
+        self._render_tuning_table()
+
+    def _reset_tuning_filters(self) -> None:
+        self._tuning_type = "monster"
+        self._tuning_playstyle = "all"
+        self._tuning_tribe = "all"
+        self._tuning_element = "all"
+        self._tuning_role = "all"
+        self._tuning_tier = "all"
+        self._tuning_sf_var.set("الكل")
+        self._tuning_search_var.set("")
+        self._save_tuning_progress()
+        self._render_tuning_table()
+
+    def _on_tuning_card_select(self, _evt=None) -> None:
+        sel = self.tuning_tree.selection()
+        if not sel:
+            return
+        idx = int(sel[0])
+        if idx < 0 or idx >= len(self._tuning_displayed_cards):
+            return
+        c = self._tuning_displayed_cards[idx]
+        cid = int(c["id"])
+        self._tuning_last_card_id = cid
+        self._save_tuning_progress()
+        is_app = cid in self._tuning_approved_ids
+        self.tuning_approve_btn.config(
+            text=("✅ تمت الموافقة (اضغط للإلغاء)" if is_app else "⬜ موافق على البطاقة"),
+            bg=("#166534" if is_app else "#334155"),
+            fg=("#DCFCE7" if is_app else "#F8FAFC"),
+        )
+        res = inspect_single_card_duplicates(c, self._dup_lookup)
+        el_ar = ELEM_AR_MAP.get(c.get("element_name", ""), "")
+        tr_ar = dict(TRIBES_ORDER).get(c.get("tribe_name", ""), "")
+        sf_ar = str(c.get("visual_family_ar") or "")
+        hdr = f"\u200f#{c['id']}  {c.get('name', '')}   |   {el_ar} • {tr_ar} • {sf_ar}   |   T{c.get('tier', 0)} / {c.get('mana', 0)}M"
+        self.tuning_insp_hdr.config(text=hdr)
+
+        def _fill_insp_box(txt_w: tk.Text, badge_w: tk.Label, lines: list[str], label_prefix: str = "", badge_prefix: str = "", is_stats: bool = False) -> None:
+            statuses = []
+            txt_w.configure(state=tk.NORMAL)
+            txt_w.delete("1.0", tk.END)
+            for i, ln in enumerate(lines, 1):
+                clean = ln.lstrip("• ").strip()
+                if "  ←  " in clean:
+                    b, s = clean.split("  ←  ", 1)
+                    b, s = b.strip(), s.strip()
+                else:
+                    b, s = clean, ""
+                if i > 1:
+                    txt_w.insert(tk.END, "\n\n", "rtl")
+                if is_stats:
+                    txt_w.insert(tk.END, f"\u200f{b}", "st")
+                elif label_prefix and "لا يوجد" not in b:
+                    tag_k = ("p1" if i == 1 else "p2") if label_prefix == "باسف" else ("s1" if i == 1 else "s2")
+                    txt_w.insert(tk.END, f"\u200f▪ {label_prefix} {i}\n", tag_k)
+                    txt_w.insert(tk.END, f"\u200f{b}", "rtl")
+                else:
+                    txt_w.insert(tk.END, f"\u200f{b}", "rtl")
+                if s:
+                    if badge_prefix and len(lines) > 1:
+                        s = f"({badge_prefix}{i}) {s}"
+                    statuses.append(s)
+            txt_w.tag_add("rtl_align", "1.0", tk.END)
+            txt_w.configure(state=tk.DISABLED)
+            stat_txt = "   |   ".join(statuses) if statuses else "—"
+            fg = FAIL_FG if any("🔴" in s for s in statuses) else ("#FDE68A" if any("🟡" in s for s in statuses) else (OK_FG if any("🟢" in s for s in statuses) else "#94A3B8"))
+            badge_w.config(text=f"\u200f{stat_txt}", fg=fg)
+
+        _fill_insp_box(self.tuning_insp_stats, self.tuning_insp_stats_badge, [res["stats"]], is_stats=True)
+        _fill_insp_box(self.tuning_insp_pass,  self.tuning_insp_pass_badge,  res["passives"], label_prefix="باسف", badge_prefix="ب")
+        _fill_insp_box(self.tuning_insp_act,   self.tuning_insp_act_badge,   res["actives"],  label_prefix="سكيل", badge_prefix="س")
+
+    def _format_passives_str(self, passives: list) -> str:
+        if not passives:
+            return "—"
+        items = []
+        for p in passives:
+            k = str(p.get("kind", ""))
+            v1 = p.get("v1", "")
+            pct = p.get("pct", "")
+            if pct != "" and pct is not None:
+                items.append(f"{k}({pct}%)")
+            elif v1 != "" and v1 is not None and v1 != 0:
+                items.append(f"{k}({v1})")
+            else:
+                items.append(f"{k}")
+        return " + ".join(items)
+
+    def _format_actives_str(self, actives: list) -> str:
+        if not actives:
+            return "—"
+        items = []
+        for a in actives:
+            k = str(a.get("kind", ""))
+            cost = a.get("cost", 0)
+            v1 = a.get("v1", "")
+            if v1 != "" and v1 is not None and v1 != 0:
+                items.append(f"[{cost}M] {k}({v1})")
+            else:
+                items.append(f"[{cost}M] {k}")
+        return " + ".join(items)
+
+    def _format_ops_summary(self, c: dict) -> str:
+        ops = c.get("ops", {})
+        if c.get("is_barrier"):
+            return "درع تاونت (ATK: 0) + A/B Stance"
+        if c.get("is_evolving"):
+            cond = ops.get("evo_cond", "")
+            return f"متطور [3 مراحل] | شرط: {cond}"
+        p_cnt = c.get("p_cnt", 0)
+        a_cnt = c.get("a_cnt", 0)
+        if p_cnt == 0 and a_cnt == 0:
+            return "A/B Stance فقط (بدون قدرات)"
+        ps_name = c.get("playstyle_name", "")
+        return f"{p_cnt} باسف + {a_cnt} سكيل نشط" + (f" ({ps_name})" if ps_name and ps_name != "None" else "")
+
+    def _render_tuning_table(self) -> None:
+        if not hasattr(self, "raw_cards_cache") or not self.raw_cards_cache:
+            self.raw_cards_cache = load_unity_cards()
+        cards = self.raw_cards_cache
+        app_ids = self._tuning_approved_ids
+
+        def _match_type(c: dict, tp: str) -> bool:
+            ct, ib, ie = c["type"], c["is_barrier"], c["is_evolving"]
+            if tp == "all": return True
+            if tp == "monster": return ct == "monster" and not ib and not ie
+            if tp == "barrier": return ib
+            if tp == "evolving": return ie
+            return ct == tp
+
+        def _frame_color(subset: list[dict]) -> str:
+            if not subset:
+                return "#334155"  # Neutral gray if 0 cards in this branch
+            return "#22C55E" if all(int(x["id"]) in app_ids for x in subset) else "#EF4444"
+
+        def _style_framed_group(btns: dict, cur: str, sel_bg: str, sel_fg: str, subset_fn) -> None:
+            for k, (frm, b) in btns.items():
+                sel = (k == cur)
+                frm.config(bg=_frame_color(subset_fn(k)))
+                b.config(bg="#2563EB" if sel else BG_PANEL, fg="#FFFFFF" if sel else "#CBD5E1")
+
+        # Cascading branch pools: Type -> Playstyle -> Tribe -> Element -> Role / Tier -> Sub-Faction
+        _style_framed_group(self.tuning_type_btns, self._tuning_type, "#1E3A5F", GOLD,
+                            lambda k: [c for c in cards if _match_type(c, k)])
+        pool_tp = [c for c in cards if _match_type(c, self._tuning_type)]
+
+        # When viewing a category that doesn't use an axis (e.g. Environments), check full game cards so all unfinished axes stay RED (only finished branches turn GREEN!)
+        is_env_view = (self._tuning_type == "environment")
+
+        _style_framed_group(self.tuning_ps_btns, self._tuning_playstyle, "#2E1065", "#E9D5FF",
+                            lambda k: (cards if is_env_view else pool_tp) if k == "all" else [c for c in (cards if is_env_view else pool_tp) if c.get("playstyle_name") == k] or [c for c in cards if c.get("playstyle_name") == k])
+        pool_ps = pool_tp if self._tuning_playstyle == "all" else [c for c in pool_tp if c.get("playstyle_name") == self._tuning_playstyle]
+
+        _style_framed_group(self.tuning_tr_btns, self._tuning_tribe, "#0F3A2E", OK_FG,
+                            lambda k: (cards if is_env_view else pool_ps) if k == "all" else [c for c in (cards if is_env_view else pool_ps) if c.get("tribe_name") == k] or [c for c in cards if c.get("tribe_name") == k])
+        pool_tr = pool_ps if self._tuning_tribe == "all" else [c for c in pool_ps if c.get("tribe_name") == self._tuning_tribe]
+
+        elem_frame_pool = cards if is_env_view else pool_tr
+        _style_framed_group(self.tuning_elem_btns, self._tuning_element, "#3B2809", GOLD,
+                            lambda k: elem_frame_pool if k == "all" else [c for c in elem_frame_pool if c.get("element_name") == k] or [c for c in cards if c.get("element_name") == k])
+        pool_el = pool_tr if self._tuning_element == "all" else [c for c in pool_tr if c.get("element_name") == self._tuning_element]
+
+        _style_framed_group(self.tuning_role_btns, self._tuning_role, "#0F2942", "#38BDF8",
+                            lambda k: (cards if is_env_view else pool_el) if k == "all" else [c for c in (cards if is_env_view else pool_el) if c.get("role_name") == k] or [c for c in cards if c.get("role_name") == k])
+        pool_rl = pool_el if self._tuning_role == "all" else [c for c in pool_el if c.get("role_name") == self._tuning_role]
+
+        _style_framed_group(self.tuning_tier_btns, self._tuning_tier, "#3B2809", GOLD,
+                            lambda k: (cards if is_env_view else pool_rl) if k == "all" else [c for c in (cards if is_env_view else pool_rl) if str(c.get("tier", "")) == k] or [c for c in cards if str(c.get("tier", "")) == k])
+        pool_ti = pool_rl if self._tuning_tier == "all" else [c for c in pool_rl if str(c.get("tier", "")) == self._tuning_tier]
+
+        # Populate Sub-Faction Combobox with ✅ / 🔴 status prefixes + green/red outer frame
+        if self._tuning_tribe != "all" and self._tuning_tribe in self.subfactions_map:
+            raw_sfs = [ar for ar, _ in self.subfactions_map[self._tuning_tribe]]
+        else:
+            raw_sfs = [ar for subs in self.subfactions_map.values() for ar, _ in subs]
+        sf_opts = ["الكل"]
+        for sf_name in raw_sfs:
+            sf_sub = [c for c in pool_ti if str(c.get("visual_family_ar") or "") == sf_name]
+            if not sf_sub:
+                sf_opts.append(sf_name)
+            elif all(int(x["id"]) in app_ids for x in sf_sub):
+                sf_opts.append(f"✅ {sf_name}")
+            else:
+                sf_opts.append(f"🔴 {sf_name}")
+        self.tuning_sf_combo["values"] = sf_opts
+        cur_sf_clean = self._tuning_sf_var.get().lstrip("✅🔴 ").strip() or "الكل"
+        matched_sf_disp = next((opt for opt in sf_opts if opt.lstrip("✅🔴 ").strip() == cur_sf_clean), "الكل")
+        self._tuning_sf_var.set(matched_sf_disp)
+        cur_sf = matched_sf_disp.lstrip("✅🔴 ").strip()
+
+        pool_sf = pool_ti if cur_sf == "الكل" else [c for c in pool_ti if str(c.get("visual_family_ar") or "") == cur_sf]
+        self.tuning_sf_frame.config(bg=_frame_color(cards if is_env_view else (pool_sf or cards)))
+
+        q = self._tuning_search_var.get().strip().lower()
+        filtered = []
+        uniq_cnt = eff_cnt = exact_cnt = app_shown = 0
+        ps_ar_map = dict(PLAYSTYLES_ORDER)
+        tr_ar_map = dict(TRIBES_ORDER)
+        rl_ar_map = dict(ROLE_DEFS)
+
+        for c in pool_sf:
+            passives_str = self._format_passives_str(c.get("passives", []))
+            actives_str = self._format_actives_str(c.get("actives", []))
+            if q:
+                st = f"{c['id']} {c.get('name','')} {c.get('element_name','')} {c.get('tribe_name','')} {c.get('visual_family_ar','')} {passives_str} {actives_str}".lower()
+                if q not in st:
+                    continue
+            filtered.append(c)
+
+        self._tuning_displayed_cards = filtered
+        for item in self.tuning_tree.get_children():
+            self.tuning_tree.delete(item)
+
+        restore_iid = None
+        for idx, c in enumerate(filtered):
+            cid = int(c["id"])
+            if cid == self._tuning_last_card_id:
+                restore_iid = str(idx)
+            is_app = cid in app_ids
+            if is_app:
+                app_shown += 1
+
+            el_ar = ELEM_AR_MAP.get(c.get("element_name", ""), c.get("element_name", "")) or "—"
+            tr_ar = tr_ar_map.get(c.get("tribe_name", ""), "") or "—"
+            sf_ar = str(c.get("visual_family_ar") or "—")
+            ps_ar = ps_ar_map.get(c.get("playstyle_name", ""), "") or "—"
+            rl_ar = rl_ar_map.get(c.get("role_name", ""), "") or ("متطور" if c.get("is_evolving") else ("درع" if c.get("is_barrier") else "—"))
+            t_lbl = f"T{c.get('tier', 0)}" if int(c.get("tier", 0) or 0) > 0 else "—"
+
+            # Exact locked ability quota for this card
+            has_ab = any(str(a.get("kind", "")).startswith("arm_stance_") for a in c.get("actives", []))
+            if c.get("type") == "environment":
+                quota_s = "هالة بيئة دائمة (1M)"
+            elif c.get("type") == "spell":
+                quota_s = f"سحر ({c.get('mana', 0)}M)"
+            elif c.get("type") == "covenant":
+                quota_s = f"عهد ({c.get('mana', 0)}M)"
+            elif c.get("type") == "leader":
+                quota_s = "قائد (75% عشيرة + 25% فصيلة)"
+            elif c.get("is_barrier"):
+                quota_s = f"درع: {c.get('p_cnt', 0)} باسف" + (" + A/B" if has_ab else "")
+            elif has_ab:
+                quota_s = "خيار A/B فقط"
+            else:
+                quota_s = f"{c.get('p_cnt', 0)} باسف + {c.get('a_cnt', 0)} سكيل"
+
+            d_tag, d_txt = check_card_uniqueness(c, self._dup_lookup)
+            if d_tag == "uniq":
+                uniq_cnt += 1
+            elif d_tag == "eff_dup":
+                eff_cnt += 1
+            else:
+                exact_cnt += 1
+
+            row_tag = "approved_row" if is_app else d_tag
+            app_lbl = "✅ موافق" if is_app else "⬜ باقي"
+            self.tuning_tree.insert(
+                "", tk.END, iid=str(idx),
+                values=(f"\u200f{d_txt}", f"\u200f{quota_s}", t_lbl, rl_ar, ps_ar, f"\u200f{sf_ar}", tr_ar, el_ar, f"#{cid}", app_lbl),
+                tags=(row_tag,),
+            )
+
+        if restore_iid is not None:
+            self.tuning_tree.selection_set(restore_iid)
+            self.tuning_tree.see(restore_iid)
+            self._on_tuning_card_select()
+
+        self.tuning_kpi_lbl.config(
+            text=f"\u200fالتقدم الكلي: ✅ {len(app_ids)} / {len(cards)}   |   النتائج: {len(filtered)} (موافق: {app_shown})   |   🟢 فريد: {uniq_cnt}   |   🟡 تأثير مكرر: {eff_cnt}   |   🔴 مكرر بالملّي: {exact_cnt}"
+        )
+
+    def _open_tuning_card_popup(self, _evt=None) -> None:
+        sel = self.tuning_tree.selection()
+        if not sel:
+            return
+        idx = int(sel[0])
+        if idx < 0 or idx >= len(self._tuning_displayed_cards):
+            return
+        c = self._tuning_displayed_cards[idx]
+        if self._examples_popup is not None and self._examples_popup.winfo_exists():
+            self._examples_popup.destroy()
+
+        pop = tk.Toplevel(self.root)
+        self._examples_popup = pop
+        pop.title(f"هيكلة وفحص الكارت #{c['id']} — {c.get('name', '')}")
+        pop.geometry("760x560")
+        pop.configure(bg=BG_PANEL)
+        pop.transient(self.root)
+
+        el_ar = ELEM_AR_MAP.get(c["element_name"], c["element_name"])
+        tr_ar = dict(TRIBES_ORDER).get(c["tribe_name"], c["tribe_name"]) if c["tribe_name"] else ""
+        meta_str = f"#{c['id']}  |  {c.get('name', '')}  |  {el_ar}  |  {tr_ar}  |  T{c['tier']}  |  {c['mana']}M"
+
+        tk.Label(
+            pop, text=f"\u200f{meta_str}",
+            bg=BG_DARK, fg=GOLD, font=("Segoe UI", 11, "bold"), pady=10,
+        ).pack(fill=tk.X)
+
+        txt_wrap = tk.Frame(pop, bg=BG_PANEL)
+        txt_wrap.pack(fill=tk.BOTH, expand=True, padx=12, pady=8)
+
+        txt = tk.Text(
+            txt_wrap, bg=BG_DARK, fg="#F1F5F9", font=("Consolas", 10),
+            wrap=tk.WORD, relief=tk.FLAT, padx=12, pady=10,
+            highlightbackground=BORDER_SUBTLE, highlightthickness=1,
+        )
+        vsb = tk.Scrollbar(txt_wrap, orient="vertical", command=txt.yview)
+        txt.configure(yscrollcommand=vsb.set)
+        txt.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        vsb.pack(side=tk.RIGHT, fill=tk.Y)
+
+        txt.insert(tk.END, f"Card ID: #{c['id']}\n")
+        txt.insert(tk.END, f"Name: {c.get('name', '')}\n")
+        txt.insert(tk.END, f"Type: {c.get('type', '')} (is_barrier: {c['is_barrier']}, is_evolving: {c['is_evolving']})\n")
+        txt.insert(tk.END, f"Element: {c.get('element_name', '')} | Tribe: {c.get('tribe_name', '')} | Playstyle: {c.get('playstyle_name', '')}\n")
+        txt.insert(tk.END, f"Tier: {c['tier']} | Mana Cost: {c['mana']}\n")
+        txt.insert(tk.END, f"Visual Family: {c.get('visual_family', '')} ({c.get('visual_family_ar', '')})\n\n")
+
+        txt.insert(tk.END, "--- PASSIVES ---\n")
+        if c.get("passives"):
+            for i, p in enumerate(c["passives"], 1):
+                txt.insert(tk.END, f"  {i}. {json.dumps(p, ensure_ascii=False, indent=2)}\n")
+        else:
+            txt.insert(tk.END, "  (None)\n")
+
+        txt.insert(tk.END, "\n--- ACTIVES / SKILLS ---\n")
+        if c.get("actives"):
+            for i, a in enumerate(c["actives"], 1):
+                txt.insert(tk.END, f"  {i}. {json.dumps(a, ensure_ascii=False, indent=2)}\n")
+        else:
+            txt.insert(tk.END, "  (None)\n")
+
+        txt.insert(tk.END, "\n--- ENGINE OPS PAYLOAD ---\n")
+        txt.insert(tk.END, json.dumps(c.get("ops", {}), ensure_ascii=False, indent=2))
+
+        txt.configure(state=tk.DISABLED)
+
+        tk.Button(
+            pop, text="إغلاق", command=pop.destroy,
+            bg="#2563EB", fg="white", font=("Segoe UI", 9, "bold"),
+            relief=tk.FLAT, padx=20, pady=5, cursor="hand2",
+        ).pack(pady=(0, 10))
 
     def _set_dup_branch(self, branch: str) -> None:
         self._dup_branch = branch
@@ -3167,14 +3880,20 @@ class CardBalanceStudioApp:
                 self.tribe_ok_map[tk_] = self.tribe_ok_map[tk_] and t_mat_ok
         self._render_active_tribe()
 
-        # --- Game Rules Text (Live from Unity C# & cards_10000.json) ---
+        # --- Game Rules Text (2 Balanced Columns: Right = 1, 2, 4, 6 | Left = 3, 5) ---
         rules_sections = load_unity_engine_rules_text(cards)
-        self.rules_text.configure(state=tk.NORMAL)
-        self.rules_text.delete("1.0", tk.END)
-        for sec_hdr, sec_body in rules_sections:
-            self.rules_text.insert(tk.END, f"\u200f{sec_hdr}\n", "hdr")
-            self.rules_text.insert(tk.END, f"\u200f{sec_body}\n\n", "body")
-        self.rules_text.configure(state=tk.DISABLED)
+        right_idxs = {0, 1, 3, 5}
+        for txt_w in (self.rules_text_right, self.rules_text_left):
+            txt_w.configure(state=tk.NORMAL)
+            txt_w.delete("1.0", tk.END)
+        for i_sec, (sec_hdr, sec_body) in enumerate(rules_sections):
+            target_w = self.rules_text_right if i_sec in right_idxs else self.rules_text_left
+            target_w.insert(tk.END, f"\u200f{sec_hdr}\n", "hdr")
+            for ln in sec_body.splitlines():
+                target_w.insert(tk.END, f"\u200f{ln}\n", "body")
+            target_w.insert(tk.END, "\n", "body")
+        for txt_w in (self.rules_text_right, self.rules_text_left):
+            txt_w.configure(state=tk.DISABLED)
 
         # --- Duplicates Audit (Live Engine Ops — Exact + Effect Family) ---
         self._dup_data = analyze_engine_duplicates()

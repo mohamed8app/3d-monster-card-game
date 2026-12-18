@@ -1626,16 +1626,25 @@ namespace MonsterCardGame.UI
             {
                 tokenAtkText.enabled = instance.disarmTurns <= 0;
                 tokenAtkText.text = effectiveAtk.ToString();
-                if (effectiveAtk > instance.data.atk || envMod > 1.01f)
+                int origAtk = instance.OrigBaseAtk;
+                if (effectiveAtk < origAtk)
                 {
-                    tokenAtkText.color = new Color(0.40f, 1f, 0.55f);
+                    // Red: below normal base ATK
+                    tokenAtkText.color = new Color(1f, 0.35f, 0.35f);
                 }
-                else if (effectiveAtk < instance.data.atk || envMod < 0.99f)
+                else if (instance.IsAtkPermCapped && effectiveAtk > origAtk)
                 {
-                    tokenAtkText.color = new Color(1f, 0.45f, 0.45f);
+                    // Blue: reached +100% max permanent ATK cap (cannot grow further)
+                    tokenAtkText.color = new Color(0.28f, 0.78f, 1f);
+                }
+                else if (effectiveAtk > origAtk)
+                {
+                    // Green: buffed above normal, still able to grow
+                    tokenAtkText.color = new Color(0.32f, 1f, 0.48f);
                 }
                 else
                 {
+                    // White: normal base ATK
                     tokenAtkText.color = Color.white;
                 }
             }
@@ -1643,16 +1652,25 @@ namespace MonsterCardGame.UI
             if (tokenDefText != null)
             {
                 tokenDefText.text = instance.currentDef.ToString();
-                if (instance.baseDef > 0 && instance.currentDef < instance.baseDef)
+                int origDef = instance.OrigBaseDef;
+                if (instance.currentDef < origDef)
                 {
-                    tokenDefText.color = new Color(1f, 0.45f, 0.45f);
+                    // Red: below normal base DEF
+                    tokenDefText.color = new Color(1f, 0.35f, 0.35f);
                 }
-                else if (instance.baseDef > 0 && instance.currentDef > instance.baseDef)
+                else if (instance.IsDefPermCapped && instance.currentDef >= origDef)
                 {
-                    tokenDefText.color = new Color(0.45f, 0.98f, 1f);
+                    // Blue: reached +100% max permanent DEF cap (cannot grow further)
+                    tokenDefText.color = new Color(0.28f, 0.78f, 1f);
+                }
+                else if (instance.currentDef > origDef)
+                {
+                    // Green: buffed above normal, still able to grow
+                    tokenDefText.color = new Color(0.32f, 1f, 0.48f);
                 }
                 else
                 {
+                    // White: normal base DEF
                     tokenDefText.color = Color.white;
                 }
             }

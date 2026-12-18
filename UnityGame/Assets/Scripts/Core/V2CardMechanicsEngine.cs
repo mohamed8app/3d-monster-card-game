@@ -1098,12 +1098,15 @@ namespace MonsterCardGame.Core
             if (gm == null) return;
             var activeEnv = gm.activeEnvironment;
             int lvlIdx = (activeEnv != null && activeEnv.level > 0) ? Mathf.Clamp(activeEnv.level - 1, 0, 2) : 0;
-            bool isEarthOrLight = activeEnv != null && activeEnv.level > 0 &&
-                (EnvironmentCardData.AreSameElement(activeEnv.element, "Earth") ||
-                 EnvironmentCardData.AreSameElement(activeEnv.element, "Light"));
-            bool isDesert = activeEnv != null && activeEnv.level > 0 &&
+            bool isEarth = activeEnv != null && activeEnv.level > 0 &&
+                EnvironmentCardData.AreSameElement(activeEnv.element, "Earth");
+            bool isLight = activeEnv != null && activeEnv.level > 0 &&
+                EnvironmentCardData.AreSameElement(activeEnv.element, "Light");
+            bool isSand = activeEnv != null && activeEnv.level > 0 &&
                 EnvironmentCardData.AreSameElement(activeEnv.element, "Sand");
-            int defBonus = isEarthOrLight ? new[] { 5, 10, 15 }[lvlIdx] : (isDesert ? new[] { 3, 6, 9 }[lvlIdx] : 0);
+            int defBonus = isEarth ? new[] { 7, 14, 20 }[lvlIdx]
+                : (isLight ? new[] { 3, 6, 9 }[lvlIdx]
+                : (isSand ? new[] { 4, 8, 12 }[lvlIdx] : 0));
 
             PlayerState[] both = { gm.humanPlayer, gm.aiPlayer };
             for (int pi = 0; pi < both.Length; pi++)
@@ -1565,6 +1568,25 @@ namespace MonsterCardGame.Core
                             if (!string.IsNullOrEmpty(targetElem) && GameManager.Instance != null)
                             {
                                 GameManager.Instance.ApplySharedEnvironmentChange(player, targetElem, instance.data != null ? instance.data.name : "Domain Herald", instance.data);
+                            }
+                            break;
+                        }
+                        case "on_summon_bounce_opp":
+                        {
+                            int mySlot = instance.currentSlot != null ? instance.currentSlot.slotIndex : -1;
+                            if (opponent != null && opponent.slots != null && mySlot >= 0 && mySlot < opponent.slots.Length)
+                            {
+                                var oppSlot = opponent.slots[mySlot];
+                                if (oppSlot != null && oppSlot.IsOccupied && oppSlot.currentMonster != null)
+                                {
+                                    var em = oppSlot.currentMonster;
+                                    if (em.IsAlive && !em.IsLocked && em.rootedTurns <= 0 && em.cocoonTurns <= 0)
+                                    {
+                                        if (opponent.hand.Count < opponent.maxHandSize) opponent.hand.Add(em.data);
+                                        oppSlot.ClearSlot();
+                                        SyncEnvironmentDefAura();
+                                    }
+                                }
                             }
                             break;
                         }

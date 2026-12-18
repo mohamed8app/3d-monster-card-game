@@ -9,10 +9,23 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import sys
 from collections import Counter, defaultdict
 from typing import Any
 
-CARDS_V2_JSON = os.path.join(r"d:\deck game", "Arena_Lab_V2", "data", "cards_v2_2270.json")
+_LAB_ROOT = os.path.join(r"d:\deck game", "Arena_Lab_V2")
+_LAB_TABS = os.path.join(_LAB_ROOT, "tabs")
+for _p in (_LAB_ROOT, _LAB_TABS):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+try:
+    from arabic_glossary import PASSIVE_AR as _GL_PASSIVE, ACTIVE_AR as _GL_ACTIVE, SPELL_AR as _GL_SPELL
+except Exception:
+    _GL_PASSIVE, _GL_ACTIVE, _GL_SPELL = {}, {}, {}
+
+CARDS_V2_JSON = os.path.join(_LAB_ROOT, "data", "cards_v2_2270.json")
 
 CAT_AR = {
     "active": "سكيل وحش",
@@ -29,6 +42,8 @@ ENGINE_READY_MECHANICS = [
     ("anti_heal", "الجرح الغائر / منع العلاج (Anti-Heal)",         "fx='anti_heal' | يمنع الوحش أو القائد من تلقي أي علاج لعدد أدوار"),
     ("blind",     "العمى (Blind — هجوم عشوائي)",                   "fx='blind' | يوجّه الهجوم العادي للوحش المصاب إلى هدف عدو عشوائي"),
     ("berserk",   "الهيجان الأعمى (Berserk +45% هجوم / ارتداد 3)", "fx='berserk' | يمنح +45% هجوم ويقفل المهارات النشطة مع ضرر ذاتي 3 عند الهجوم"),
+    ("on_summon_bounce_opp", "الإبعاد عند النزول (إرجاع الوحش المقابل ليد الخصم)", "باسف عند النزول: لو نزل أمام وحش عدو (غير متجذّر) يرجعه فوراً ليد الخصم"),
+    ("death_return_to_hand", "العودة الأبدية لليد (بدل المقبرة)", "باسف عند الموت: كلما يموت يعود إلى يد صاحبه بدلاً من المقبرة ليُستدعى مجدداً"),
 ]
 
 OP_KIND_AR = {
@@ -120,6 +135,14 @@ FX_AR = {
     "weaken": "إضعاف",
     "shield": "درع",
     "regen": "تجديد",
+    "disarm": "نزع السلاح",
+    "sleep": "سُبات/نوم",
+    "anti_heal": "منع العلاج",
+    "berserk": "هيجان أعمى",
+    "spell": "سحر",
+    "top_monster": "أقوى وحش في المجموعة",
+    "top3_pick2": "اختيار 2 من أعلى 3 بطاقات",
+    "none": "",
 }
 
 COV_DEFAULTS = {
@@ -131,43 +154,62 @@ COV_DEFAULTS = {
 }
 
 
-def _ar_for_kind(kind: str, fx: str = "") -> str:
-    base = OP_KIND_AR.get(kind)
+def _strip_latin_parens(s: str) -> str:
+    """Removes parenthetical English tags like (Haste) or (Evasion) so output is 100% pure Arabic."""
+    s = re.sub(r"\s*\([A-Za-z0-9_\s/\-\+%:\.,']+\)", "", s)
+    return re.sub(r"\s{2,}", " ", s).strip()
+
+
+def _ar_for_kind(kind: str, fx: str = "", cat: str = "") -> str:
+    # 1. Check live engine Arabic glossary first (direct from Arena_Lab_V2)
+    gl_hit = None
+    if cat == "passive" and kind in _GL_PASSIVE:
+        gl_hit = _GL_PASSIVE[kind][0]
+    elif cat == "active" and kind in _GL_ACTIVE:
+        gl_hit = _GL_ACTIVE[kind][0]
+    elif cat == "spell" and kind in _GL_SPELL:
+        gl_hit = _GL_SPELL[kind][0]
+    else:
+        for gl in (_GL_ACTIVE, _GL_PASSIVE, _GL_SPELL):
+            if kind in gl:
+                gl_hit = gl[kind][0]
+                break
+
+    base = _strip_latin_parens(gl_hit) if gl_hit else _strip_latin_parens(OP_KIND_AR.get(kind, ""))
     if not base:
-        # Smart keyword fallback for readable Arabic hint
         kl = kind.lower()
         if "copy" in kl or "clone" in kl or "mirror" in kl:
-            base = f"نسخ/محاكاة ({kind})"
+            base = "نسخ ومحاكاة"
         elif "steal" in kl or "theft" in kl:
-            base = f"سرقة ({kind})"
+            base = "سرقة بطاقة"
         elif "aoe" in kl:
-            base = f"تأثير جماعي ({kind})"
+            base = "تأثير جماعي"
         elif "heal" in kl or "regen" in kl:
-            base = f"شفاء/تجديد ({kind})"
+            base = "شفاء وتجديد"
         elif "dmg" in kl or "strike" in kl or "blast" in kl:
-            base = f"ضرر ({kind})"
+            base = "ضرر مباشر"
         elif "burn" in kl:
-            base = f"حرق ({kind})"
+            base = "حرق"
         elif "poison" in kl or "venom" in kl:
-            base = f"سم ({kind})"
+            base = "سم"
         elif "bleed" in kl:
-            base = f"نزيف ({kind})"
+            base = "نزيف"
         elif "freeze" in kl or "chill" in kl:
-            base = f"تجميد ({kind})"
+            base = "تجميد"
         elif "revive" in kl or "grave" in kl or "corpse" in kl:
-            base = f"مقبرة/بعث ({kind})"
+            base = "مقبرة وبعث"
         elif "spawn" in kl or "summon" in kl or "token" in kl:
-            base = f"استدعاء ({kind})"
+            base = "استدعاء"
         elif "mana" in kl:
-            base = f"مانا ({kind})"
+            base = "مانا"
         elif "draw" in kl:
-            base = f"سحب أوراق ({kind})"
+            base = "سحب أوراق"
         elif "buff" in kl or "aura" in kl:
-            base = f"تعزيز/أورا ({kind})"
+            base = "تعزيز وهالة"
         else:
-            base = kind
+            base = "قدرة خاصة"
     if fx:
-        fx_lbl = FX_AR.get(str(fx).lower(), str(fx))
+        fx_lbl = FX_AR.get(str(fx).lower(), "حالة خاصة")
         return f"{base} + {fx_lbl}"
     return base
 
@@ -387,6 +429,433 @@ def analyze_engine_duplicates(cards_path: str = CARDS_V2_JSON) -> dict[str, Any]
         "effect": effect_rows,
         "self_dups": self_duplicates,
     }
+
+
+def build_duplicate_lookup(cards_path: str = CARDS_V2_JSON) -> dict[str, Any]:
+    """Builds O(1) exact & effect duplicate counts across all 1,500 cards for live checking."""
+    with open(cards_path, "r", encoding="utf-8") as f:
+        cards = json.load(f).get("cards", [])
+
+    exact_cnt: Counter = Counter()
+    effect_cnt: Counter = Counter()
+    stats_all_cnt: Counter = Counter()
+    stats_tier_cnt: Counter = Counter()
+    card_stats: dict[int, tuple[int, int, int]] = {}
+    all_kinds: dict[str, set[str]] = {"active": set(), "passive": set(), "spell": set()}
+    for fx_k, _, _ in ENGINE_READY_MECHANICS:
+        all_kinds["active"].add(fx_k)
+        all_kinds["passive"].add(fx_k)
+        all_kinds["spell"].add(fx_k)
+
+    for c in cards:
+        tp = c.get("type", "")
+        cid = int(c.get("id", 0))
+        if tp == "monster":
+            atk_v = int(c.get("atk", 0) or 0)
+            def_v = int(c.get("def", c.get("deff", 0)) or 0)
+            t_v = int(c.get("tier", 0) or 0)
+            card_stats[cid] = (atk_v, def_v, t_v)
+            stats_all_cnt[(atk_v, def_v)] += 1
+            stats_tier_cnt[(t_v, atk_v, def_v)] += 1
+            for a in c.get("actives", []):
+                kind = str(a.get("kind") or "")
+                if not kind:
+                    continue
+                all_kinds["active"].add(kind)
+                fx = str(a.get("fx") or "")
+                params = _norm_dict_items(a, ignore_keys={"kind"})
+                exact_cnt[("active", kind, params)] += 1
+                ek = (kind, fx, a.get("stance_id")) if kind in ("arm_stance_a", "arm_stance_b") else (kind, fx)
+                effect_cnt[("active", ek)] += 1
+            for ps in c.get("passives", []):
+                kind = str(ps.get("kind") or "")
+                if not kind:
+                    continue
+                all_kinds["passive"].add(kind)
+                fx = str(ps.get("fx") or "")
+                params = _norm_dict_items(ps, ignore_keys={"kind"})
+                exact_cnt[("passive", kind, params)] += 1
+                effect_cnt[("passive", (kind, fx))] += 1
+        elif tp == "spell":
+            so = c.get("spell_ops") or {}
+            kind = str(so.get("kind") or "")
+            if kind:
+                all_kinds["spell"].add(kind)
+                fx = str(so.get("fx") or "")
+                mana = int(c.get("mana", 0) or 0)
+                params = _norm_dict_items(so, ignore_keys={"kind"})
+                exact_cnt[("spell", mana, kind, params)] += 1
+                effect_cnt[("spell", (kind, fx))] += 1
+        elif tp == "covenant":
+            co = c.get("covenant_ops") or {}
+            mana = int(c.get("mana", 0) or 0)
+            params = _norm_dict_items(co, ignore_keys={"style", "tier"}, defaults=COV_DEFAULTS)
+            exact_cnt[("covenant", mana, params)] += 1
+            effect_cnt[("covenant", tuple(k for k, _ in params))] += 1
+        elif tp == "leader":
+            lo = c.get("leader_ops") or {}
+            params = _norm_dict_items(lo, ignore_keys={"tribe", "style", "subfaction_id", "subfaction_bonus_pct"})
+            exact_cnt[("leader", params)] += 1
+            effect_cnt[("leader", tuple(k for k, _ in params))] += 1
+
+    return {
+        "exact_cnt": exact_cnt,
+        "effect_cnt": effect_cnt,
+        "stats_all_cnt": stats_all_cnt,
+        "stats_tier_cnt": stats_tier_cnt,
+        "card_stats": card_stats,
+        "all_kinds": {k: sorted(v) for k, v in all_kinds.items()},
+    }
+
+
+ENV_AURA_AR = {
+    "Fire":     "لوحوش النار فقط: +5 / +10 / +15 هجوم (Lv1/2/3)",
+    "Water":    "لوحوش الماء فقط: تقليل الضرر المستلم -4 / -8 / -12 لكل ضربة (Lv1/2/3)",
+    "Nature":   "لوحوش الطبيعة فقط: نمو +4 / +8 / +12 دفاع دائم بداية الدور (Lv1/2/3)",
+    "Electric": "لوحوش الكهرباء فقط: تخفيض تكلفة المانا في اليد -1 / -2 / -3 (Lv1/2/3)",
+    "Ice":      "لوحوش الجليد فقط: +3 / +6 / +10 هجوم و +4 / +8 / +12 عكس ضرر (Lv1/2/3)",
+    "Earth":    "لوحوش الأرض فقط: +7 / +14 / +20 دفاع مستمر و +6 / +12 / +18 عكس ضرر (Lv1/2/3)",
+    "Dark":     "لوحوش الظلام فقط: استعادة +5 / +10 / +15 دفاع عند الهجوم (Lv1/2/3)",
+    "Light":    "لوحوش النور فقط: +2 / +4 / +6 هجوم و +3 / +6 / +9 دفاع مستمر (Lv1/2/3)",
+    "Air":      "لوحوش الهواء فقط: +6% / +12% / +18% مراوغة (مستوى 1/2/3)",
+    "Sand":     "لوحوش الرمال فقط: +5% / +10% / +15% مراوغة و +4 / +8 / +12 دفاع مستمر (مستوى 1/2/3)",
+}
+
+def _explain_op_human_ar(cat: str, op: dict[str, Any], mana_override: int = 0) -> str:
+    """Translates any live engine op dict into 100% natural, zero-code Arabic."""
+    kind = str(op.get("kind") or "").strip()
+    cost = int(op.get("cost", mana_override) or mana_override or 0)
+    v1 = int(op.get("v1", 0) or 0)
+    v2 = int(op.get("v2", 0) or 0)
+    pct = int(op.get("pct", 0) or 0)
+    dur = int(op.get("dur", 0) or 0)
+    atk = int(op.get("atk", 0) or 0)
+    deff = int(op.get("deff", 0) or 0)
+    cnt = int(op.get("cnt", op.get("count", 0)) or 0)
+    ev = int(op.get("ev", 0) or 0)
+    fx = str(op.get("fx") or "").strip()
+    fx_ar = FX_AR.get(fx.lower(), fx) if fx else ""
+    fx_tail = f" مع تطبيق {fx_ar}" + (f" لمدة {dur} دور" if dur > 0 else "") if fx_ar else ""
+    cost_pre = f"[{cost} مانا] " if cat in ("active", "spell") else ""
+
+    # --- Active Skills & Spells ---
+    if kind == "cleave_enemy":
+        return f"{cost_pre}يضرب وحشاً عدواً بـ {v1} ضرر ويمتد {v2} ضرر للمجاورين{fx_tail}"
+    if kind == "dmg_single":
+        if v1 > 0:
+            return f"{cost_pre}يلحق {v1} ضرر بوحش عدو واحد{fx_tail}"
+        return f"{cost_pre}يستهدف وحشاً عدواً واحداً{fx_tail}"
+    if kind == "aoe_enemy":
+        return f"{cost_pre}يلحق {v1} ضرر جماعي بكل وحوش الخصم{fx_tail}"
+    if kind == "dmg_leader":
+        return f"{cost_pre}يلحق {v1} ضرر مباشر بقائد الخصم{fx_tail}"
+    if kind == "heal_leader":
+        return f"{cost_pre}يعالج قائدك بـ {v1} نقطة حياة"
+    if kind == "buff_ally":
+        parts = []
+        if atk > 0: parts.append(f"+{atk} هجوم")
+        if deff > 0: parts.append(f"+{deff} دفاع")
+        if ev > 0: parts.append(f"+{ev}% مراوغة")
+        if v1 > 0 and not parts: parts.append(f"+{v1} تعزيز")
+        tgt = f"لـ {cnt} وحش حليف" if cnt > 1 else "لوحش حليف"
+        return f"{cost_pre}يمنح {' و '.join(parts) if parts else 'تعزيز'} {tgt}"
+    if kind == "aoe_ally":
+        parts = []
+        if atk > 0: parts.append(f"+{atk} هجوم")
+        if deff > 0: parts.append(f"+{deff} دفاع")
+        if v1 > 0 and not parts: parts.append(f"+{v1} علاج/دعم")
+        return f"{cost_pre}يمنح {' و '.join(parts) if parts else 'دعم جماعي'} لكل وحوشك"
+    if kind == "recall_enemy":
+        return f"{cost_pre}يرجّع وحشاً عدواً إلى يد الخصم" + (f" (بحد أقصى تكلفة {op.get('max_cost')})" if op.get("max_cost") else "")
+    if kind == "recall_ally":
+        return f"{cost_pre}يرجّع وحشاً حليفاً إلى يدك" + (f" ويعالج قائدك {v1}" if v1 > 0 else "")
+    if kind == "recall_spell":
+        return f"{cost_pre}يسترجع بطاقة سحر من المقبرة إلى يدك"
+    if kind in ("spawn_token", "spawn_tokens"):
+        n = cnt or v1 or 1
+        return f"{cost_pre}يستدعي {n} وحش مساعد (توكن) إلى ساحتك"
+    if kind in ("gain_temp_mana", "temp_mana"):
+        return f"{cost_pre}يمنحك +{v1 or 1} مانا مؤقتة لهذا الدور"
+    if kind == "perm_mana":
+        return f"{cost_pre}يمنحك +{v1 or 1} مانا دائمة"
+    if kind == "pure_draw":
+        return f"{cost_pre}يسحب {v1 or cnt or 1} بطاقة من مجموعتك"
+    if kind == "revive_board":
+        return f"{cost_pre}يبعث وحشاً من مقبرتك إلى الساحة"
+    if kind == "execute_enemy":
+        return f"{cost_pre}يعدم وحشاً عدواً فوراً" + (f" (إذا دفاعه أقل من {op.get('exec_below')})" if op.get("exec_below") else "")
+    if kind == "mind_control":
+        return f"{cost_pre}يسيطر على وحش عدو وينقله لصفّك"
+    if kind == "grant_double_strike":
+        return f"{cost_pre}يمنح وحشاً حليفاً ضربة مزدوجة"
+    if kind == "mirror_aether_strike":
+        return f"{cost_pre}ضربة أثيرية تلحق ضرراً حسب مانا الخصم (معامل ×{v1 or 1})"
+    if kind == "corpse_explosion":
+        return f"{cost_pre}انفجار مقبرة يلحق ضرراً للأعداء حسب عدد موتى المقبرة (قيمة {v1})"
+    if kind == "relocate_self":
+        return f"{cost_pre}ينقل الوحش إلى خانة أخرى فارغة في ساحتك"
+    if kind == "arm_stance_a":
+        return f"خيار الموقف الخفي (A): يجهّز فخاً تكتيكياً (قيمة {v1}" + (f" / {v2})" if v2 > 0 else ")")
+    if kind == "arm_stance_b":
+        return f"خيار الموقف الخفي (B): يجهّز فخاً تكتيكياً بديلاً (قيمة {v1}" + (f" / {v2})" if v2 > 0 else ")")
+
+    # --- Passives ---
+    if kind == "haste":
+        return "سرعة فورية: يهاجم في نفس دور استدعائه" + (f" مع +{v1} هجوم" if v1 > 0 else "")
+    if kind == "evasion":
+        return f"مراوغة: فرصة {pct or v1}% لتفادي الهجمات"
+    if kind == "reflect":
+        return f"عكس ضرر: يردّ {v1 or pct} ضرر لكل من يهاجمه"
+    if kind == "taunt":
+        return "استفزاز: يجبر الأعداء على مهاجمته أولاً" + (f" (تقليل ضرر {v1})" if v1 > 0 else "")
+    if kind == "cleave":
+        return f"هجوم كاسح: يمتد {pct or v1}% من ضرر هجومه للوحوش المجاورة"
+    if kind == "life_leech":
+        return f"امتصاص حياة: يعالج قائدك بمقدار {pct or v1 or 100}% من الضرر"
+    if kind == "stealth":
+        return "تخفي: لا يمكن استهدافه حتى يهاجم"
+    if kind == "spell_immune":
+        return "حصانة سحرية: لا يتأثر ببطاقات السحر"
+    if kind == "on_hit_burn":
+        return f"عند الهجوم: يحرق العدو بـ {v1 or 6} ضرر لمدة {dur or 2} دور"
+    if kind == "on_hit_poison":
+        return f"عند الهجوم: يسمّم العدو بـ {v1 or 3} ضرر كل دور"
+    if kind == "on_hit_bleed":
+        return f"عند الهجوم: يصيب العدو بنزيف {v1 or 5} ضرر لمدة {dur or 3} أدوار"
+    if kind == "on_hit_contagion":
+        return f"عند الهجوم: ينشر عدوى بـ {v1 or 2} ضرر لمدة {dur or 4} أدوار"
+    if kind == "turn_heal_aura":
+        return f"بداية كل دور: يعالج {v1} دفاع/حياة لحلفائك"
+    if kind == "cleanse_heal_aura":
+        return f"هالة تطهير وشفاء: يزيل اللعنات ويعالج {v1} دفاع"
+    if kind == "rooted_immune_regen":
+        return f"ثبات وتجديد: مناعة ضد النقل والتثبيت مع تجديد +{v1} دفاع كل دور"
+    if kind == "env_summon":
+        return "عند الاستدعاء: يفعّل أو يرقّي بيئة عنصره بمستوى إضافي"
+    if kind == "on_summon_bounce_opp":
+        return "عند النزول: إذا وُجد وحش عدو في الخانة المقابلة يرجعه فوراً إلى يد الخصم"
+    if kind == "death_return_to_hand":
+        return "عند الموت: يعود فوراً إلى يد صاحبه بدلاً من المقبرة ليمكن استدعاؤه من جديد"
+    if kind == "barrier_retaliate_dot":
+        return f"ردّ الحاجز: يصيب أي مهاجم بضرر مستمر ({v1} ضرر){fx_tail}"
+    if kind == "blood_siphon":
+        return f"امتصاص دم (متطور): يستعيد {pct or v1}% من ضرره كدفاع"
+    if kind == "lb_heal_leader":
+        return f"عند الموت: يعالج قائدك بـ {v1} نقطة حياة"
+    if kind == "lb_burn_boom":
+        return f"عند الموت: يحرق الأعداء بـ {v1 or 6} ضرر لمدة {dur or 2} دور"
+    if kind == "pack_aura":
+        return f"هالة القطيع: يمنح +{v1} هجوم و +{v2} دفاع لكل حليف مجاور"
+    if kind == "spell_intercept":
+        return f"اعتراض السحر: يلحق {v1} ضرر عند لعب الخصم لبطاقة سحر"
+
+    # Generic 100% pure Arabic fallback using Arena_Lab_V2/tabs/arabic_glossary.py (ZERO English!)
+    gl_map = _GL_PASSIVE if cat == "passive" else (_GL_SPELL if cat == "spell" else _GL_ACTIVE)
+    gl_entry = gl_map.get(kind) or _GL_ACTIVE.get(kind) or _GL_PASSIVE.get(kind) or _GL_SPELL.get(kind)
+    if gl_entry:
+        title_ar = _strip_latin_parens(gl_entry[0])
+        desc_ar = _strip_latin_parens(gl_entry[1]).rstrip(".")
+        ar_core = f"{title_ar}: {desc_ar}"
+    else:
+        ar_core = _ar_for_kind(kind, fx, cat=cat)
+    nums = []
+    if v1 > 0: nums.append(f"قيمة {v1}")
+    if v2 > 0: nums.append(f"ثانوي {v2}")
+    if pct > 0: nums.append(f"نسبة {pct}%")
+    if atk > 0: nums.append(f"+{atk} هجوم")
+    if deff > 0: nums.append(f"+{deff} دفاع")
+    if dur > 0: nums.append(f"لمدة {dur} دور")
+    if cnt > 0: nums.append(f"العدد {cnt}")
+    extra = f" ({'، '.join(nums)})" if nums else ""
+    return f"{cost_pre}{ar_core}{extra}{fx_tail}"
+
+
+def inspect_single_card_duplicates(c: dict[str, Any], lookup: dict[str, Any]) -> dict[str, Any]:
+    """Returns super-clear 100% Arabic per-passive, per-active, and ATK/DEF duplicate results for one chosen card."""
+    ex_c = lookup["exact_cnt"]
+    ef_c = lookup["effect_cnt"]
+    cid = int(c.get("id", 0))
+    tp = c.get("type", "")
+
+    passive_lines: list[str] = []
+    active_lines: list[str] = []
+
+    if tp == "monster":
+        for ps in c.get("passives", []):
+            kind = str(ps.get("kind") or "")
+            if not kind:
+                continue
+            fx = str(ps.get("fx") or "")
+            params = _norm_dict_items(ps, ignore_keys={"kind"})
+            ex_n = ex_c.get(("passive", kind, params), 1)
+            ef_n = ef_c.get(("passive", (kind, fx)), 1)
+            human_txt = _explain_op_human_ar("passive", ps)
+            if ex_n == 1 and ef_n == 1:
+                st = "🟢 فريد 100% ✓"
+            elif ex_n == 1:
+                st = f"🟡 قيمة فريدة ✓ | نفس التأثير بقيم أخرى ×{ef_n}"
+            else:
+                st = f"🔴 متطابق بالملّي ×{ex_n} | نفس التأثير ×{ef_n}"
+            passive_lines.append(f"• {human_txt}  ←  {st}")
+
+        for a in c.get("actives", []):
+            kind = str(a.get("kind") or "")
+            if not kind:
+                continue
+            fx = str(a.get("fx") or "")
+            params = _norm_dict_items(a, ignore_keys={"kind"})
+            ek = (kind, fx, a.get("stance_id")) if kind in ("arm_stance_a", "arm_stance_b") else (kind, fx)
+            ex_n = ex_c.get(("active", kind, params), 1)
+            ef_n = ef_c.get(("active", ek), 1)
+            human_txt = _explain_op_human_ar("active", a)
+            if ex_n == 1 and ef_n == 1:
+                st = "🟢 فريد 100% ✓"
+            elif ex_n == 1:
+                st = f"🟡 قيمة فريدة ✓ | نفس التأثير بقيم أخرى ×{ef_n}"
+            else:
+                st = f"🔴 متطابق بالملّي ×{ex_n} | نفس التأثير ×{ef_n}"
+            active_lines.append(f"• {human_txt}  ←  {st}")
+
+        atk_v, def_v, t_v = lookup.get("card_stats", {}).get(cid, (0, 0, int(c.get("tier", 0) or 0)))
+        s_all = lookup.get("stats_all_cnt", {}).get((atk_v, def_v), 1)
+        s_tier = lookup.get("stats_tier_cnt", {}).get((t_v, atk_v, def_v), 1)
+        if s_all == 1:
+            stats_line = f"الهجوم: {atk_v}   |   الدفاع: {def_v}  ←  🟢 فريد 100% في اللعبة كلها ✓"
+        else:
+            stats_line = f"الهجوم: {atk_v}   |   الدفاع: {def_v}  ←  🔴 متطابق في اللعبة ×{s_all} وحوش (منهم ×{s_tier} في تاير T{t_v})"
+    elif tp == "spell":
+        so = c.get("ops") or c.get("spell_ops") or {}
+        kind = str(so.get("kind") or "")
+        fx = str(so.get("fx") or "")
+        mana = int(c.get("mana", 0) or 0)
+        params = _norm_dict_items(so, ignore_keys={"kind"})
+        ex_n = ex_c.get(("spell", mana, kind, params), 1)
+        ef_n = ef_c.get(("spell", (kind, fx)), 1)
+        st = "🟢 فريد 100% ✓" if (ex_n == 1 and ef_n == 1) else (f"🟡 قيمة فريدة ✓ | نفس التأثير ×{ef_n}" if ex_n == 1 else f"🔴 متطابق بالملّي ×{ex_n} | نفس التأثير ×{ef_n}")
+        active_lines.append(f"• {_explain_op_human_ar('spell', so, mana_override=mana)}  ←  {st}")
+        stats_line = f"بطاقة سحر (تكلفة {mana} مانا)"
+    elif tp == "covenant":
+        co = c.get("ops") or c.get("covenant_ops") or {}
+        mana = int(c.get("mana", 0) or 0)
+        params = _norm_dict_items(co, ignore_keys={"style", "tier"}, defaults=COV_DEFAULTS)
+        ex_n = ex_c.get(("covenant", mana, params), 1)
+        ef_n = ef_c.get(("covenant", tuple(k for k, _ in params)), 1)
+        st = "🟢 فريد 100% ✓" if (ex_n == 1 and ef_n == 1) else (f"🟡 قيمة فريدة ✓ | نفس القالب ×{ef_n}" if ex_n == 1 else f"🔴 متطابق بالملّي ×{ex_n}")
+        desc_ar = "، ".join(f"{_ar_for_kind(k)} ({v})" if not isinstance(v, bool) else _ar_for_kind(k) for k, v in params)
+        passive_lines.append(f"• عهد ({mana} مانا): {desc_ar or 'قواعد العهد'}  ←  {st}")
+        stats_line = f"بطاقة عهد (تكلفة {mana} مانا)"
+    elif tp == "leader":
+        lo = c.get("ops") or c.get("leader_ops") or {}
+        params = _norm_dict_items(lo, ignore_keys={"tribe", "style", "subfaction_id", "subfaction_bonus_pct"})
+        ex_n = ex_c.get(("leader", params), 1)
+        ef_n = ef_c.get(("leader", tuple(k for k, _ in params)), 1)
+        st = "🟢 فريد 100% ✓" if (ex_n == 1 and ef_n == 1) else f"🔴 متطابق بالملّي ×{ex_n} | نفس الأورا ×{ef_n}"
+        desc_ar = "، ".join(f"{_ar_for_kind(k)}: {v}" for k, v in params)
+        passive_lines.append(f"• {desc_ar or 'أورا القائد'}  ←  {st}")
+        stats_line = "بطاقة قائد (1 مانا | 75% عشيرة + 25% فصيلة)"
+    else:
+        el_k = c.get("element_name", "")
+        env_txt = ENV_AURA_AR.get(el_k, "هالة بيئة دائمة")
+        passive_lines.append(f"• هالة البيئة الدائمة: {env_txt}  ←  🟢 فريد 100% ✓")
+        stats_line = "بطاقة بيئة دائمة (1 مانا | مستويات 1/2/3)  ←  🟢 فريد 100% ✓"
+
+    return {
+        "passives": passive_lines or ["• لا يوجد باسف"],
+        "actives": active_lines or ["• لا يوجد سكيل نشط"],
+        "stats": stats_line,
+    }
+
+
+def check_card_uniqueness(c: dict[str, Any], lookup: dict[str, Any]) -> tuple[str, str]:
+    """Returns (tag: 'uniq'|'eff_dup'|'exact_dup', arabic_badge_text) for any card."""
+    ex_c = lookup["exact_cnt"]
+    ef_c = lookup["effect_cnt"]
+    tp = c.get("type", "")
+    max_ex = 1
+    max_ef = 1
+
+    if tp == "monster":
+        for a in c.get("actives", []):
+            kind = str(a.get("kind") or "")
+            if not kind:
+                continue
+            fx = str(a.get("fx") or "")
+            params = _norm_dict_items(a, ignore_keys={"kind"})
+            ek = (kind, fx, a.get("stance_id")) if kind in ("arm_stance_a", "arm_stance_b") else (kind, fx)
+            max_ex = max(max_ex, ex_c.get(("active", kind, params), 1))
+            max_ef = max(max_ef, ef_c.get(("active", ek), 1))
+        for ps in c.get("passives", []):
+            kind = str(ps.get("kind") or "")
+            if not kind:
+                continue
+            fx = str(ps.get("fx") or "")
+            params = _norm_dict_items(ps, ignore_keys={"kind"})
+            max_ex = max(max_ex, ex_c.get(("passive", kind, params), 1))
+            max_ef = max(max_ef, ef_c.get(("passive", (kind, fx)), 1))
+    elif tp == "spell":
+        so = c.get("ops") or c.get("spell_ops") or {}
+        kind = str(so.get("kind") or "")
+        if kind:
+            fx = str(so.get("fx") or "")
+            mana = int(c.get("mana", 0) or 0)
+            params = _norm_dict_items(so, ignore_keys={"kind"})
+            max_ex = max(max_ex, ex_c.get(("spell", mana, kind, params), 1))
+            max_ef = max(max_ef, ef_c.get(("spell", (kind, fx)), 1))
+    elif tp == "covenant":
+        co = c.get("ops") or c.get("covenant_ops") or {}
+        mana = int(c.get("mana", 0) or 0)
+        params = _norm_dict_items(co, ignore_keys={"style", "tier"}, defaults=COV_DEFAULTS)
+        max_ex = max(max_ex, ex_c.get(("covenant", mana, params), 1))
+        max_ef = max(max_ef, ef_c.get(("covenant", tuple(k for k, _ in params)), 1))
+    elif tp == "leader":
+        lo = c.get("ops") or c.get("leader_ops") or {}
+        params = _norm_dict_items(lo, ignore_keys={"tribe", "style", "subfaction_id", "subfaction_bonus_pct"})
+        max_ex = max(max_ex, ex_c.get(("leader", params), 1))
+        max_ef = max(max_ef, ef_c.get(("leader", tuple(k for k, _ in params)), 1))
+    else:
+        return ("uniq", "بيئة فريدة")
+
+    if max_ex > 1:
+        return ("exact_dup", f"مكررة بالملّي ×{max_ex} | نفس التأثير ×{max_ef}")
+    if max_ef > 1:
+        return ("eff_dup", f"قيمة فريدة ✓ | نفس التأثير ×{max_ef}")
+    return ("uniq", "فريدة 100% ✓")
+
+
+def check_proposed_ability(
+    cat: str, kind: str, cost: int, v1: int, pct: int, dur: int, fx: str, lookup: dict[str, Any]
+) -> tuple[str, str]:
+    """Instant uniqueness check for a newly proposed ability before adding it to a card."""
+    ex_c = lookup["exact_cnt"]
+    ef_c = lookup["effect_cnt"]
+    op: dict[str, Any] = {"kind": kind}
+    if cat == "active" and cost > 0:
+        op["cost"] = cost
+    if v1 > 0:
+        op["v1"] = v1
+    if pct > 0:
+        op["pct"] = pct
+    if dur > 0:
+        op["dur"] = dur
+    if fx:
+        op["fx"] = fx
+
+    params = _norm_dict_items(op, ignore_keys={"kind"})
+    if cat == "spell":
+        ex_n = ex_c.get(("spell", cost, kind, params), 0)
+        ef_n = ef_c.get(("spell", (kind, fx)), 0)
+    elif cat == "passive":
+        ex_n = ex_c.get(("passive", kind, params), 0)
+        ef_n = ef_c.get(("passive", (kind, fx)), 0)
+    else:
+        ex_n = ex_c.get(("active", kind, params), 0)
+        ef_n = ef_c.get(("active", (kind, fx)), 0)
+
+    if ex_n == 0 and ef_n == 0:
+        return ("uniq", f"فريدة من نوعها 100%! (0 بطاقات تستخدمها — أول بطاقة في اللعبة)")
+    if ex_n == 0:
+        return ("eff_dup", f"قيمة فريدة ✓ (0 تطابق بالملّي) — لكن نفس التأثير متكرر بقيم مختلفة ×{ef_n} مرة")
+    return ("exact_dup", f"مكررة بالملّي ×{ex_n} مرة بنفس الأرقام! (ونفس التأثير إجمالاً ×{ef_n} مرة)")
 
 
 if __name__ == "__main__":

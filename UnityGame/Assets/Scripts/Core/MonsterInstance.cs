@@ -194,8 +194,8 @@ namespace MonsterCardGame.Core
 
         public int HealDef(int amount)
         {
-            if (antiHealTurns > 0 || amount <= 0 || currentDef >= maxDef) return 0;
-            int healed = Mathf.Min(amount, maxDef - currentDef);
+            if (antiHealTurns > 0 || amount <= 0 || currentDef >= baseDef) return 0;
+            int healed = Mathf.Min(amount, baseDef - currentDef);
             currentDef += healed;
             return healed;
         }
@@ -434,8 +434,8 @@ namespace MonsterCardGame.Core
                 return Mathf.Clamp(lockedAtk, 0, baseAtk);
             }
 
-            // V2 Constitution Rule #27: Permanent cumulative ATK bonus is capped at +10
-            int clampedBonusAtk = Mathf.Clamp(bonusAtk, -99, MaxPermBonusAtk);
+            // V4.4 Unified +100% (2x base) permanent ATK cap
+            int clampedBonusAtk = Mathf.Clamp(bonusAtk, -99, MaxPermAtkCap);
             int totalAtk = baseAtk + clampedBonusAtk + tempTurnAtk - weakenedAtkFlat;
 
             int slotIdx = currentSlot != null ? currentSlot.slotIndex : -1;
@@ -446,11 +446,15 @@ namespace MonsterCardGame.Core
                 bool matchesEnvElem = EnvironmentCardData.AreSameElement(activeEnv.element, data.element);
                 if (matchesEnvElem)
                 {
-                    if (EnvironmentCardData.AreSameElement(activeEnv.element, "Fire") ||
-                        EnvironmentCardData.AreSameElement(activeEnv.element, "Light"))
+                    if (EnvironmentCardData.AreSameElement(activeEnv.element, "Fire"))
                     {
-                        // Fire & Light Arena: +4/+8/+12 ATK for matching monsters ONLY
-                        totalAtk += new[] { 4, 8, 12 }[lvlIdx];
+                        // Fire Arena: +5/+10/+15 ATK for Fire monsters ONLY
+                        totalAtk += new[] { 5, 10, 15 }[lvlIdx];
+                    }
+                    else if (EnvironmentCardData.AreSameElement(activeEnv.element, "Light"))
+                    {
+                        // Light Arena: +2/+4/+6 ATK for Light monsters ONLY
+                        totalAtk += new[] { 2, 4, 6 }[lvlIdx];
                     }
                     else if (EnvironmentCardData.AreSameElement(activeEnv.element, "Ice"))
                     {
@@ -623,7 +627,7 @@ namespace MonsterCardGame.Core
 
         public void HealDefense(int amount)
         {
-            if (amount <= 0) return;
+            if (antiHealTurns > 0 || amount <= 0) return;
             // baseDef already includes permBonusDef (up to +MaxPermBonusDef = +15); never double-add MaxPermBonusDef!
             int maxCap = baseDef;
             int covCap = V2CardMechanicsEngine.GetUnitCovenantDefCap(this);
@@ -631,19 +635,24 @@ namespace MonsterCardGame.Core
             currentDef = Mathf.Min(maxCap, currentDef + amount);
         }
 
+        // V4.4 Unified +100% (2x original base) permanent ATK/DEF cap helpers
+        public int OrigBaseAtk => data != null ? Mathf.Max(0, data.atk) : Mathf.Max(0, baseAtk);
+        public int OrigBaseDef => data != null ? Mathf.Max(1, data.def) : Mathf.Max(1, baseDef - permBonusDef);
+        public int MaxPermAtkCap => (IsBarrier || IsAtkLocked) ? 0 : OrigBaseAtk;
+        public int MaxPermDefCap => OrigBaseDef;
+        public bool IsAtkPermCapped => !IsBarrier && !IsAtkLocked && MaxPermAtkCap > 0 && bonusAtk >= MaxPermAtkCap;
+        public bool IsDefPermCapped => MaxPermDefCap > 0 && permBonusDef >= MaxPermDefCap;
+
         public void AddBonusDef(int amount)
         {
             if (amount <= 0) return;
-            int allowed = Mathf.Min(amount, Mathf.Max(0, MaxPermBonusDef - permBonusDef));
+            int capDef = MaxPermDefCap;
+            int allowed = Mathf.Min(amount, Mathf.Max(0, capDef - permBonusDef));
             if (allowed > 0)
             {
                 permBonusDef += allowed;
                 baseDef += allowed;
                 currentDef += allowed;
-            }
-            else
-            {
-                HealDefense(amount);
             }
             int covCap = V2CardMechanicsEngine.GetUnitCovenantDefCap(this);
             if (covCap > 0)
@@ -661,7 +670,7 @@ namespace MonsterCardGame.Core
         {
             if (!IsBarrier && !IsAtkLocked && atkDelta > 0)
             {
-                bonusAtk = Mathf.Min(MaxPermBonusAtk, bonusAtk + atkDelta);
+                bonusAtk = Mathf.Min(MaxPermAtkCap, bonusAtk + atkDelta);
             }
             if (defDelta > 0)
             {

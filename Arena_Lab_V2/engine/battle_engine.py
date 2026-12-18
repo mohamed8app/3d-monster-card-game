@@ -498,8 +498,7 @@ class BattleEngine:
             cov_cap = int(cov.get("self_def_cap", 0)) if cov else 0
             for u in p.board_units():
                 if u.element == 2:
-                    u.max_def += grow_d
-                    u.deff += grow_d
+                    u.apply_perm_buff(0, grow_d)
                     if cov_cap > 0:
                         u.max_def = min(u.max_def, cov_cap)
                         u.deff = min(u.deff, cov_cap)
@@ -726,8 +725,10 @@ class BattleEngine:
         #   - Light Arena (7): +4/+8/+12 ATK for Light monsters
         if self.env_id >= 0 and self.env_level > 0 and u.element == self.env_id:
             el_idx = min(2, max(0, self.env_level - 1))
-            if self.env_id in (0, 7):
-                atk += (4, 8, 12)[el_idx]
+            if self.env_id == 0:
+                atk += (5, 10, 15)[el_idx]
+            elif self.env_id == 7:
+                atk += (2, 4, 6)[el_idx]
             elif self.env_id == 4:
                 atk += (3, 6, 10)[el_idx]
 
@@ -884,8 +885,8 @@ class BattleEngine:
             el_idx = min(2, max(0, self.env_level - 1))
             if self.env_id == 8:  # Air Arena: +6/+12/+18% Evasion for Air monsters ONLY
                 ev += (6, 12, 18)[el_idx]
-            elif self.env_id == 9:  # Desert Arena: +3/+6/+9% Evasion for Desert monsters ONLY
-                ev += (3, 6, 9)[el_idx]
+            elif self.env_id == 9:  # Sand Arena: +5/+10/+15% Evasion for Sand monsters ONLY
+                ev += (5, 10, 15)[el_idx]
         if self._unit_matches_leader(side, u) and self.players[side].leader_ops:
             ev += int(self.players[side].leader_ops.get("aura_evasion", 0))
         cov_ev = self.players[side].active_covenant_ops()
@@ -900,8 +901,8 @@ class BattleEngine:
             flat += u.enrage_reflect
         if self.env_id >= 0 and self.env_level > 0 and u.element == self.env_id:
             el_idx = min(2, max(0, self.env_level - 1))
-            if self.env_id == 5:  # Earth Arena: +5/+10/+15 Reflect for Earth monsters ONLY
-                flat += (5, 10, 15)[el_idx]
+            if self.env_id == 5:  # Earth Arena: +6/+12/+18 Reflect for Earth monsters ONLY
+                flat += (6, 12, 18)[el_idx]
             elif self.env_id == 4:  # Ice Arena: +4/+8/+12 Reflect for Ice monsters ONLY
                 flat += (4, 8, 12)[el_idx]
         p = self.players[side]
@@ -1173,6 +1174,29 @@ class BattleEngine:
                         continue
                     if cov and cov.get("self_summon_skill_delay") and u.summoned_turn == self.turn:
                         continue
+                    # V4.4 Smart No-Waste Guard: block pure 0-effect heals/self-buffs at cap
+                    if ak == "heal_leader" and (p.hp >= p.max_hp or p.anti_heal_turns > 0) and not op.get("draw") and not op.get("v2"):
+                        continue
+                    if ak in ("heal_self", "self_heal") and (u.deff >= u.max_def or u.anti_heal_turns > 0) and not op.get("cleanse"):
+                        continue
+                    if ak in ("buff_self", "self_buff"):
+                        _want_a = int(op.get("atk", 0) or 0) > 0
+                        _want_d = int(op.get("deff", 0) or 0) > 0
+                        _a_full = (not _want_a) or u.is_barrier or u.atk_locked or (u.perm_atk_buff >= u.base_atk)
+                        _d_full = (not _want_d) or (u.perm_def_buff >= u.base_def)
+                        if (_want_a or _want_d) and _a_full and _d_full and not op.get("ev") and not op.get("cleanse"):
+                            continue
+                    if ak == "buff_ally" and not op.get("ev") and not op.get("cleanse") and not op.get("draw"):
+                        _want_a = int(op.get("atk", 0) or 0) > 0
+                        _want_d = int(op.get("deff", 0) or 0) > 0
+                        if _want_a or _want_d:
+                            _any_can_grow = any(
+                                (_want_a and not au.is_barrier and not au.atk_locked and au.perm_atk_buff < au.base_atk)
+                                or (_want_d and au.perm_def_buff < au.base_def)
+                                for au in p.board_units()
+                            )
+                            if not _any_can_grow:
+                                continue
                     sc = self._effective_skill_cost(s, u, op)
                 if ban_skill_gt1 and sc > 1:
                     continue
@@ -1915,10 +1939,12 @@ class BattleEngine:
             cov_cap = int(cov.get("self_def_cap", 0)) if cov else 0
             for u in pl.board_units():
                 if self.env_level > 0 and u.element == self.env_id:
-                    if self.env_id in (5, 7):
-                        want = (5, 10, 15)[lvl_idx]
-                    elif self.env_id == 9:
+                    if self.env_id == 5:
+                        want = (7, 14, 20)[lvl_idx]
+                    elif self.env_id == 7:
                         want = (3, 6, 9)[lvl_idx]
+                    elif self.env_id == 9:
+                        want = (4, 8, 12)[lvl_idx]
                     else:
                         want = 0
                 else:
@@ -2476,6 +2502,11 @@ class BattleEngine:
                 target_env = v1 if (0 <= v1 < 10) else u.element
                 if 0 <= target_env < 10:
                     self._play_environment(side, target_env)
+            elif k == "on_summon_bounce_opp":
+                if 0 <= u.slot < BOARD_SLOTS:
+                    opp_u = self.players[1 - side].board[u.slot]
+                    if opp_u is not None and opp_u.deff > 0 and not opp_u.is_spy and opp_u.rooted <= 0 and opp_u.cocoon_turns <= 0:
+                        self._recall_unit(1 - side, opp_u, source_side=side)
             elif k == "grave_scaling":
                 u.grave_scale_atk += v1
                 u.grave_scale_def += v2
@@ -3430,9 +3461,7 @@ class BattleEngine:
                     ally = cands[0]
             if ally is not None:
                 gain_d = max(1, ally.atk)
-                ally.deff += gain_d
-                ally.max_def += gain_d
-                ally.base_def += gain_d
+                ally.apply_perm_buff(0, gain_d)
                 ally.atk = 0
                 ally.base_atk = 0
                 ally.perm_atk_buff = 0
@@ -3728,9 +3757,7 @@ class BattleEngine:
             gain_g = min(14, max(2, v1 * stacks))
             if not u.atk_locked:
                 u.temp_atk_buff += gain_g
-            u.temp_def_buff += gain_g
-            u.max_def += gain_g
-            u.deff += gain_g
+            u.apply_perm_buff(0, gain_g)
         elif k == "silence_all_enemies_1t":
             for eu in list(opp.board_units()):
                 if not eu.is_spy:
@@ -6057,9 +6084,9 @@ class BattleEngine:
                 raw_amt += max(1, pct_of(raw_amt, int(_src_cov["opp_barrier_taunt_vuln_pct"])))
         _ign_red = bool(not is_dot and _src_cov and _src_cov.get("rew_ignore_dmg_reduce"))
         amt = raw_amt if _ign_red else max(0, raw_amt - (0 if u.is_silenced() else u.dmg_reduce_flat))
-        # Water Arena (1): Water monsters reduce incoming non-DoT damage by -3/-6/-10 per hit (min 1)
+        # Water Arena (1): Water monsters reduce incoming non-DoT damage by -4/-8/-12 per hit (min 1)
         if not is_dot and not _ign_red and amt > 0 and self.env_id == 1 and self.env_level > 0 and u.element == 1:
-            w_red = (3, 6, 10)[min(2, max(0, self.env_level - 1))]
+            w_red = (4, 8, 12)[min(2, max(0, self.env_level - 1))]
             amt = max(1, amt - w_red)
         if not _ign_red and amt > 0 and self._unit_matches_leader(owner_side, u) and self.players[owner_side].leader_ops:
             l_red = int(self.players[owner_side].leader_ops.get("aura_dmg_reduce", 0))
@@ -6291,7 +6318,11 @@ class BattleEngine:
                 self._destroy_unit(1 - owner_side, opp_u, killer_side=owner_side, cause="spell")
                 self._rec_status(owner_side, "fate_link", dmg=_fl_dmg, kills=1)
         if not u.is_token and not u.is_spy and u.card_id > 0:
-            p.graveyard.append(u.card_id)
+            _ret_hand = (not u.is_silenced()) and any(pa.get("kind") == "death_return_to_hand" for pa in u.passives)
+            if _ret_hand and len(p.hand) < p.hand_limit():
+                p.hand.append(HandCard(card_id=u.card_id))
+            else:
+                p.graveyard.append(u.card_id)
         # V4.3 Symmetric World Death Laws (both_death_face_dmg & both_death_mana_cap)
         if not self.done and not u.is_spy:
             _death_f = self._world_cov_sum("both_death_face_dmg")

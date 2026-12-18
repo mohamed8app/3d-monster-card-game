@@ -39,25 +39,25 @@ namespace MonsterCardGame.Data
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Fire Monsters Only: +3/+6/+10 ATK (Lv 1/2/3)."
+                "Fire Monsters Only: +5/+10/+15 ATK (Lv 1/2/3)."
             ),
             ["Water"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Water Monsters Only: -2/-4/-7 incoming damage reduction per hit (Lv 1/2/3)."
+                "Water Monsters Only: -4/-8/-12 incoming damage reduction per hit (Lv 1/2/3)."
             ),
             ["Ice"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Ice Monsters Only: +2/+4/+6 ATK & +2/+4/+6 combat Reflect (Lv 1/2/3)."
+                "Ice Monsters Only: +3/+6/+10 ATK & +4/+8/+12 combat Reflect (Lv 1/2/3)."
             ),
             ["Earth"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Earth Monsters Only: +3/+6/+10 combat Reflect (Lv 1/2/3)."
+                "Earth Monsters Only: +7/+14/+20 DEF & +6/+12/+18 combat Reflect (Lv 1/2/3)."
             ),
             ["Electric"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
@@ -69,31 +69,31 @@ namespace MonsterCardGame.Data
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Air Monsters Only: +5%/+10%/+15% Evasion (Lv 1/2/3)."
+                "Air Monsters Only: +6%/+12%/+18% Evasion (Lv 1/2/3)."
             ),
             ["Nature"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Nature Monsters Only: +3/+6/+10 permanent DEF growth at the start of your turn (Lv 1/2/3)."
+                "Nature Monsters Only: +4/+8/+12 permanent DEF growth at the start of your turn (Lv 1/2/3)."
             ),
             ["Light"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Light Monsters Only: +2/+4/+6 ATK & +2/+4/+6 DEF (Lv 1/2/3)."
+                "Light Monsters Only: +2/+4/+6 ATK & +3/+6/+9 DEF (Lv 1/2/3)."
             ),
             ["Dark"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Dark Monsters Only: Restores +3/+6/+10 DEF to self when attacking (Lv 1/2/3)."
+                "Dark Monsters Only: Restores +5/+10/+15 DEF to self when attacking (Lv 1/2/3)."
             ),
             ["Sand"] = new EnvProfile(
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new[] { 0f, 0f, 0f }, new[] { 0f, 0f, 0f },
                 new string[0],
-                "Sand Monsters Only: +3%/+6%/+9% Evasion & +2/+4/+6 DEF (Lv 1/2/3)."
+                "Sand Monsters Only: +5%/+10%/+15% Evasion & +4/+8/+12 DEF (Lv 1/2/3)."
             )
         };
 
