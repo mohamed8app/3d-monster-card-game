@@ -1178,10 +1178,18 @@ class BattleEngine:
             if c.type == "spell":
                 cost -= int(cov.get("rew_spell_disc", 0))
                 cost += int(cov.get("spell_tax_all", 0))
+                if int(cov.get("cov_first_spell_turn_disc_1", 0)) > 0 and p.spells_played_turn == 0:
+                    cost = max(0, cost - int(cov["cov_first_spell_turn_disc_1"]))
+                if int(cov.get("cov_all_spells_double_cast_and_disc2", 0)) > 0:
+                    cost = max(1, cost - int(cov["cov_all_spells_double_cast_and_disc2"]))
             elif c.type == "monster":
                 cost += int(cov.get("monster_tax_all", 0))
                 if c.tier >= 5:
                     cost += int(cov.get("monster_tax_high", 0))
+                if int(cov.get("tax_low_monsters_t13_plus1", 0)) > 0 and c.tier in (1, 2, 3):
+                    cost += int(cov["tax_low_monsters_t13_plus1"])
+                if int(cov.get("tax_summon_before_spell_turn", 0)) > 0 and p.spells_played_turn == 0:
+                    cost += int(cov["tax_summon_before_spell_turn"])
         return max(0, int(cost))
 
     def _effective_skill_cost(self, side: int, u: MonsterUnit, op: Dict[str, Any]) -> int:
@@ -1251,6 +1259,8 @@ class BattleEngine:
         cov = p.active_covenant_ops()
         if cov:
             sp += int(cov.get("rew_spell_power", 0))
+            if int(cov.get("cov_spell_storm_chain_plus4", 0)) > 0 and p.spells_played_turn > 1:
+                sp += (p.spells_played_turn - 1) * int(cov["cov_spell_storm_chain_plus4"])
         sp += self._world_cov_sum("both_spell_power")
         for u in p.board_units():
             if not u.is_silenced() and u.spell_power > 0:
@@ -1311,6 +1321,10 @@ class BattleEngine:
                     if cov and int(cov.get("ban_orig_monster_ge", 0)) > 0 and not hc.is_copied and c.tier >= int(cov["ban_orig_monster_ge"]):
                         continue
                     if cov and int(cov.get("ban_summon_tier_ge4", 0)) > 0 and c.tier >= int(cov["ban_summon_tier_ge4"]):
+                        continue
+                    if cov and cov.get("ban_all_hand_summons_forever"):
+                        continue
+                    if cov and cov.get("max_1_summon_on_spell_turn") and p.spells_played_turn > 0 and p.summons_turn >= 1:
                         continue
                     if cov and int(cov.get("ban_summon_from_hand_if_board_ge3", 0)) > 0 and b_cnt >= int(cov["ban_summon_from_hand_if_board_ge3"]):
                         continue
@@ -2154,7 +2168,7 @@ class BattleEngine:
                 p.spell_power_temp += next_sp
             _cov_sp_vuln = p.active_covenant_ops()
             _strip_si_units = []
-            if _cov_sp_vuln and int(_cov_sp_vuln.get("opp_spell_vuln_pct", 0)) > 0:
+            if _cov_sp_vuln and (int(_cov_sp_vuln.get("opp_spell_vuln_pct", 0)) > 0 or _cov_sp_vuln.get("cov_spells_pierce_spell_immune")):
                 for _eu_si in self.players[1 - side].board_units():
                     if _eu_si.spell_immune:
                         _eu_si.spell_immune = False
@@ -2162,6 +2176,8 @@ class BattleEngine:
             try:
                 self._cast_spell(side, card, slot)
                 if echo and not self.done:
+                    self._cast_spell(side, card, slot)
+                if not self.done and _cov_sp_vuln and int(_cov_sp_vuln.get("cov_all_spells_double_cast_and_disc2", 0)) > 0:
                     self._cast_spell(side, card, slot)
             finally:
                 for _eu_si in _strip_si_units:
@@ -2266,6 +2282,29 @@ class BattleEngine:
                     _sp_k_dc = str(_sp_op_dc.get("kind", ""))
                     if _sp_k_dc.startswith("dmg_") or _sp_k_dc in ("vuln_shot", "contagion_shot", "life_drain", "corpse_explosion") or int(_sp_op_dc.get("dmg", 0)) > 0:
                         self._cast_spell(side, card, slot)
+                if not self.done and _sp_cov_s:
+                    if int(_sp_cov_s.get("self_spell_weakens_weakest_ally_1atk", 0)) > 0:
+                        w_al = min([au for au in p.board_units() if not au.is_barrier and au.atk > 1], key=lambda x: (x.atk, x.deff), default=None)
+                        if w_al is not None:
+                            w_al.atk = max(1, w_al.atk - int(_sp_cov_s["self_spell_weakens_weakest_ally_1atk"]))
+                    if int(_sp_cov_s.get("self_board_2_dmg_on_spell", 0)) > 0:
+                        sd_sp = int(_sp_cov_s["self_board_2_dmg_on_spell"])
+                        for _au_sd in list(p.board_units()):
+                            if not self.done and _au_sd.deff > 0:
+                                self._damage_unit(side, _au_sd, sd_sp, source_side=-1)
+                    if not self.done and int(_sp_cov_s.get("cov_every_2_spells_ping_strongest_6", 0)) > 0 and p.spells_played_turn % 2 == 0:
+                        eus_s6 = [eu for eu in self.players[1 - side].board_units() if not eu.is_spy and eu.deff > 0]
+                        if eus_s6:
+                            st_e6 = max(eus_s6, key=lambda x: (x.atk + x.deff, x.tier))
+                            self._damage_unit(1 - side, st_e6, int(_sp_cov_s["cov_every_2_spells_ping_strongest_6"]), source_side=side)
+                    if not self.done and int(_sp_cov_s.get("cov_spell_play_draw1_cap2", 0)) > 0 and p.spells_played_turn <= int(_sp_cov_s["cov_spell_play_draw1_cap2"]):
+                        if p.no_draw_turns <= 0 and not _sp_cov_s.get("ban_self_extra_draw"):
+                            self._draw_card(side, check_deckout=False)
+                    if not self.done and int(_sp_cov_s.get("cov_spells_plus50pct_and_aoe4", 0)) > 0:
+                        aoe4 = int(_sp_cov_s["cov_spells_plus50pct_and_aoe4"])
+                        for _eu_a4 in list(self.players[1 - side].board_units()):
+                            if not self.done and not _eu_a4.is_spy and _eu_a4.deff > 0:
+                                self._damage_unit(1 - side, _eu_a4, aoe4, source_side=side)
                 _sp_cov_o = self.players[1 - side].active_covenant_ops()
                 if not self.done and _sp_cov_o and int(_sp_cov_o.get("opp_spell_heal_you", 0)) > 0:
                     self._heal_commander_with_hooks(1 - side, int(_sp_cov_o["opp_spell_heal_you"]))
@@ -4833,6 +4872,12 @@ class BattleEngine:
                 for _fk in ("v1", "v2", "hp", "heal", "atk", "deff"):
                     if int(op.get(_fk, 0)) > 0:
                         op[_fk] = int(op[_fk]) + amp_s
+        _cov_sp50 = p.active_covenant_ops()
+        if _cov_sp50 and int(_cov_sp50.get("cov_spells_plus50pct_and_aoe4", 0)) > 0:
+            op = dict(op)
+            for _fk in ("v1", "v2", "dmg", "hp", "heal", "atk", "deff"):
+                if int(op.get(_fk, 0)) > 0:
+                    op[_fk] = int(op[_fk]) + max(1, pct_of(int(op[_fk]), 50))
         sp = self._effective_spell_power(side)
         draw_n = int(op.get("draw", 0))
 
@@ -6252,6 +6297,13 @@ class BattleEngine:
                 for _u2s in list(p.board_units()):
                     if _u2s.skills_used_this_turn >= 2 and not self.done:
                         self._destroy_unit(side, _u2s, killer_side=-1)
+            if int(cov.get("lock_1_mana_next_if_no_spell_turn", 0)) > 0 and p.spells_played_turn <= 0:
+                p.locked_mana_next = min(3, p.locked_mana_next + int(cov["lock_1_mana_next_if_no_spell_turn"]))
+            if int(cov.get("eot_discard_monster_if_gt2_in_hand", 0)) > 0:
+                m_idxs = [hi for hi, hc in enumerate(p.hand) if self.db.get(hc.card_id).type == "monster"]
+                if len(m_idxs) > int(cov["eot_discard_monster_if_gt2_in_hand"]):
+                    di_m = self.rng.choice(m_idxs)
+                    p.graveyard.append(p.hand.pop(di_m).card_id)
             if int(cov.get("cov_empty_hand_eot_draw3_t13_1m", 0)) > 0 and len(p.hand) == 0:
                 n_d3 = int(cov["cov_empty_hand_eot_draw3_t13_1m"])
                 for _ in range(n_d3):
@@ -8572,12 +8624,15 @@ class BattleEngine:
             _scov_cc = src_p.active_covenant_ops()
             if _scov_cc and _scov_cc.get("cov_skill_debuffs_plus1_round"):
                 val += 1
-        elif self._dmg_cause == "spell" and source_side in (0, 1) and fx in ("freeze", "silence", "root", "blind", "sleep", "anti_heal"):
+        elif self._dmg_cause == "spell" and source_side in (0, 1) and fx in ("freeze", "silence", "root", "blind", "sleep", "anti_heal", "burn", "bleed", "contagion"):
             src_p = self.players[source_side]
-            if self._leader_aura_on(source_side) and src_p.leader_ops and self._has_matching_tribe_ally(source_side):
+            if fx in ("freeze", "silence", "root", "blind", "sleep", "anti_heal") and self._leader_aura_on(source_side) and src_p.leader_ops and self._has_matching_tribe_ally(source_side):
                 _tp_scc = src_p.leader_ops.get("tribe_passive") or {}
                 if _tp_scc.get("kind") == "tribe_spell_cc_dur_plus_1":
                     val += int(_tp_scc.get("v1", 1))
+            _scov_spcc = src_p.active_covenant_ops()
+            if _scov_spcc and _scov_spcc.get("cov_spell_debuffs_plus1_round"):
+                val += 1
         if fx in ("poison", "bleed") and self._leader_aura_on(owner_side) and self.players[owner_side].leader_ops:
             _sp_im = self.players[owner_side].leader_ops.get("sf_passive") or {}
             if _sp_im.get("kind") == "sf_immune_poison_bleed" and self._unit_matches_leader_sf(owner_side, u):

@@ -932,6 +932,20 @@ namespace MonsterCardGame.Core
                         res = (card.cardType == CardType.Monster) ? Mathf.Max(1, res - 1) : Mathf.Max(0, res - 1);
                     if (covC.cov_second_play_half_cost && cardsPlayedThisTurn == 1 && res > 0)
                         res = (res + 1) / 2;
+                    if (card.cardType == CardType.Spell)
+                    {
+                        if (covC.cov_first_spell_turn_disc_1 > 0 && spellsPlayedThisTurn == 0)
+                            res = Mathf.Max(0, res - covC.cov_first_spell_turn_disc_1);
+                        if (covC.cov_all_spells_double_cast_and_disc2 > 0)
+                            res = Mathf.Max(1, res - covC.cov_all_spells_double_cast_and_disc2);
+                    }
+                    else if (card.cardType == CardType.Monster)
+                    {
+                        if (covC.tax_low_monsters_t13_plus1 > 0 && card.cost >= 1 && card.cost <= 3)
+                            res += covC.tax_low_monsters_t13_plus1;
+                        if (covC.tax_summon_before_spell_turn > 0 && spellsPlayedThisTurn == 0)
+                            res += covC.tax_summon_before_spell_turn;
+                    }
                 }
             }
             return res;

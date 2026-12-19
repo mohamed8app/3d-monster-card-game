@@ -1958,12 +1958,60 @@ namespace MonsterCardGame.Core
                     v2Repeats += caster.nextSpellRepeats;
                     caster.nextSpellRepeats = 0;
                 }
+                var covArcCast = V2CardMechanicsEngine.IsCovenantActiveForPlayer(caster) ? V2CardMechanicsEngine.GetCovenantOps(caster.activeCovenant) : null;
+                if (covArcCast != null && covArcCast.cov_all_spells_double_cast_and_disc2 > 0)
+                    v2Repeats += 1;
+                var strippedSi = new List<MonsterInstance>();
+                if (covArcCast != null && covArcCast.cov_spells_pierce_spell_immune && target != null && target.slots != null)
+                {
+                    foreach (var sSi in target.slots)
+                        if (sSi != null && sSi.IsOccupied && sSi.currentMonster != null && sSi.currentMonster.IsAlive && sSi.currentMonster.spellImmuneGranted)
+                        {
+                            sSi.currentMonster.spellImmuneGranted = false;
+                            strippedSi.Add(sSi.currentMonster);
+                        }
+                }
                 bool anyV2Executed = false;
                 bool strictTarget = primaryTargetSlot >= 0;
                 for (int r = 0; r < v2Repeats; r++)
                 {
                     if (V2CardMechanicsEngine.TryExecuteV2Spell(caster, target, spellCard, primaryTargetSlot, strictTarget))
                         anyV2Executed = true;
+                }
+                foreach (var mSi in strippedSi)
+                    if (mSi != null && mSi.IsAlive) mSi.spellImmuneGranted = true;
+                if (anyV2Executed && covArcCast != null)
+                {
+                    if (covArcCast.self_spell_weakens_weakest_ally_1atk > 0 && caster.slots != null)
+                    {
+                        MonsterInstance wAl = null;
+                        foreach (var sw in caster.slots)
+                            if (sw != null && sw.IsOccupied && sw.currentMonster != null && sw.currentMonster.IsAlive && !sw.currentMonster.IsBarrier &&
+                                (sw.currentMonster.baseAtk + sw.currentMonster.bonusAtk) > 1 &&
+                                (wAl == null || (sw.currentMonster.baseAtk + sw.currentMonster.bonusAtk) < (wAl.baseAtk + wAl.bonusAtk)))
+                                wAl = sw.currentMonster;
+                        if (wAl != null) wAl.bonusAtk -= covArcCast.self_spell_weakens_weakest_ally_1atk;
+                    }
+                    if (covArcCast.self_board_2_dmg_on_spell > 0 && caster.slots != null)
+                        foreach (var sa in caster.slots)
+                            if (sa != null && sa.IsOccupied && sa.currentMonster != null && sa.currentMonster.IsAlive)
+                                sa.currentMonster.TakeDamage(covArcCast.self_board_2_dmg_on_spell);
+                    if (covArcCast.cov_every_2_spells_ping_strongest_6 > 0 && caster.spellsPlayedThisTurn % 2 == 0 && target != null && target.slots != null)
+                    {
+                        MonsterInstance stE = null;
+                        foreach (var se in target.slots)
+                            if (se != null && se.IsOccupied && se.currentMonster != null && se.currentMonster.IsAlive &&
+                                (stE == null || (se.currentMonster.baseAtk + se.currentMonster.bonusAtk + se.currentMonster.currentDef) > (stE.baseAtk + stE.bonusAtk + stE.currentDef)))
+                                stE = se.currentMonster;
+                        stE?.TakeDamage(covArcCast.cov_every_2_spells_ping_strongest_6);
+                    }
+                    if (covArcCast.cov_spell_play_draw1_cap2 > 0 && caster.spellsPlayedThisTurn <= covArcCast.cov_spell_play_draw1_cap2 &&
+                        !V2CardMechanicsEngine.IsExtraDrawBanned(caster) && caster.denyDrawSacTurns <= 0)
+                        caster.DrawCard();
+                    if (covArcCast.cov_spells_plus50pct_and_aoe4 > 0 && target != null && target.slots != null)
+                        foreach (var se4 in target.slots)
+                            if (se4 != null && se4.IsOccupied && se4.currentMonster != null && se4.currentMonster.IsAlive)
+                                se4.currentMonster.TakeDamage(covArcCast.cov_spells_plus50pct_and_aoe4);
                 }
                 if (!isEchoSetup) caster.nextSpellBonusPower = 0;
                 if (anyV2Executed)

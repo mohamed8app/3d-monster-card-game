@@ -398,6 +398,22 @@ namespace MonsterCardGame.Core
             public bool cov_single_skill_free_double_trigger = false;
             public bool cov_all_skills_usable_twice_turn = false;
             public int cov_all_skills_cost_1_and_12_face = 0;
+            public bool max_1_summon_on_spell_turn = false;
+            public int self_spell_weakens_weakest_ally_1atk = 0;
+            public int lock_1_mana_next_if_no_spell_turn = 0;
+            public int tax_summon_before_spell_turn = 0;
+            public int tax_low_monsters_t13_plus1 = 0;
+            public int eot_discard_monster_if_gt2_in_hand = 0;
+            public int self_board_2_dmg_on_spell = 0;
+            public bool ban_all_hand_summons_forever = false;
+            public int cov_every_2_spells_ping_strongest_6 = 0;
+            public int cov_first_spell_turn_disc_1 = 0;
+            public bool cov_spell_debuffs_plus1_round = false;
+            public bool cov_spells_pierce_spell_immune = false;
+            public int cov_spell_storm_chain_plus4 = 0;
+            public int cov_spell_play_draw1_cap2 = 0;
+            public int cov_spells_plus50pct_and_aoe4 = 0;
+            public int cov_all_spells_double_cast_and_disc2 = 0;
             public int rew_extra_draw = 0;
             public int rew_token_turn = 0;
             public int rew_skill_disc = 0;
@@ -1563,6 +1579,16 @@ namespace MonsterCardGame.Core
                     if (cov.ban_summon_tier_ge4 > 0 && card.cost >= cov.ban_summon_tier_ge4)
                     {
                         reason = $"Covenant [{p.activeCovenant.name}] forbids summoning Tier {cov.ban_summon_tier_ge4}-7 monsters!";
+                        return false;
+                    }
+                    if (cov.ban_all_hand_summons_forever)
+                    {
+                        reason = $"Covenant [{p.activeCovenant.name}] forbids summoning monsters from hand!";
+                        return false;
+                    }
+                    if (cov.max_1_summon_on_spell_turn && p.spellsPlayedThisTurn > 0 && p.monstersSummonedThisTurn >= 1)
+                    {
+                        reason = $"Covenant [{p.activeCovenant.name}] limits summons to 1 on turns you cast a spell!";
                         return false;
                     }
                     if (cov.ban_summon_from_hand_if_board_ge3 > 0 && CountAliveBoardMonsters(p) >= cov.ban_summon_from_hand_if_board_ge3)
@@ -5310,6 +5336,23 @@ namespace MonsterCardGame.Core
                 if (cov != null)
                 {
                     spBonus += cov.rew_spell_power;
+                    if (cov.cov_spell_storm_chain_plus4 > 0 && caster.spellsPlayedThisTurn > 1)
+                        spBonus += (caster.spellsPlayedThisTurn - 1) * cov.cov_spell_storm_chain_plus4;
+                    if (cov.cov_spells_plus50pct_and_aoe4 > 0)
+                    {
+                        op = op.ShallowClone();
+                        if (op.v1 > 0) op.v1 += Mathf.Max(1, StrictRoundPct(op.v1, 50));
+                        if (op.v2 > 0) op.v2 += Mathf.Max(1, StrictRoundPct(op.v2, 50));
+                        if (op.hp > 0) op.hp += Mathf.Max(1, StrictRoundPct(op.hp, 50));
+                        if (op.heal > 0) op.heal += Mathf.Max(1, StrictRoundPct(op.heal, 50));
+                        if (op.atk > 0) op.atk += Mathf.Max(1, StrictRoundPct(op.atk, 50));
+                        if (op.deff > 0) op.deff += Mathf.Max(1, StrictRoundPct(op.deff, 50));
+                    }
+                    if (cov.cov_spell_debuffs_plus1_round && op.dur > 0)
+                    {
+                        op = op.ShallowClone();
+                        op.dur += 1;
+                    }
                 }
             }
             spBonus += GetWorldSpellPowerBonus();
@@ -7558,6 +7601,22 @@ namespace MonsterCardGame.Core
                                 s2.ClearSlot();
                                 OnLeaderMonsterDied(activePlayer, null, dead2s, null);
                             }
+                        }
+                    }
+                    if (cov.lock_1_mana_next_if_no_spell_turn > 0 && activePlayer.spellsPlayedThisTurn <= 0)
+                        activePlayer.lockedManaNext = Mathf.Min(3, activePlayer.lockedManaNext + cov.lock_1_mana_next_if_no_spell_turn);
+                    if (cov.eot_discard_monster_if_gt2_in_hand > 0 && activePlayer.hand != null)
+                    {
+                        var monIdxs = new List<int>();
+                        for (int hi = 0; hi < activePlayer.hand.Count; hi++)
+                            if (activePlayer.hand[hi] != null && activePlayer.hand[hi].cardType == CardType.Monster)
+                                monIdxs.Add(hi);
+                        if (monIdxs.Count > cov.eot_discard_monster_if_gt2_in_hand)
+                        {
+                            int rmIdx = monIdxs[UnityEngine.Random.Range(0, monIdxs.Count)];
+                            var rmC = activePlayer.hand[rmIdx];
+                            activePlayer.hand.RemoveAt(rmIdx);
+                            if (activePlayer.graveyard != null) activePlayer.graveyard.Add(rmC);
                         }
                     }
                     if (cov.cov_empty_hand_eot_draw3_t13_1m > 0 && (activePlayer.hand == null || activePlayer.hand.Count == 0))
