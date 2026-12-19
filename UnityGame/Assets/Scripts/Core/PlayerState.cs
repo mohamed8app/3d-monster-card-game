@@ -465,7 +465,7 @@ namespace MonsterCardGame.Core
             int locked = lockedManaNext;
             lockedManaNext = 0;
             lockedManaThisTurn = locked;
-            int baseTurnMana = Mathf.Min(manaCap, power + 1);
+            int baseTurnMana = Mathf.Min(manaCap, power + (V2CardMechanicsEngine.HasFreezeMaxManaRamp(this) ? 0 : 1));
             currentMana = Mathf.Max(0, baseTurnMana - locked);
             hasSacrificedThisTurn = false;
             hasAetherDrawnThisTurn = false;
@@ -832,7 +832,8 @@ namespace MonsterCardGame.Core
                 hand.Remove(cardToSacrifice);
                 graveyard.Add(cardToSacrifice);
 
-                power = Mathf.Min(manaCap, power + 1);
+                if (!V2CardMechanicsEngine.HasFreezeMaxManaRamp(this))
+                    power = Mathf.Min(manaCap, power + 1);
                 currentMana++;
                 hasSacrificedThisTurn = true;
             }

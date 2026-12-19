@@ -384,7 +384,7 @@ class BattleEngine:
             p.telemetry.re_reach_cap_turn = self.turn
         locked = p.locked_mana_next
         p.locked_mana_next = 0
-        base_turn_mana = min(p.mana_cap(), p.max_mana + 1)
+        base_turn_mana = min(p.mana_cap(), p.max_mana + (0 if (cov_ts0 and cov_ts0.get("freeze_max_mana_ramp")) else 1))
         p.mana = max(0, base_turn_mana - locked)
         # V4.3 Reform #9 (P2 Fair Start): Second player receives 2 Mana instead of 1 on their first turn only (3 with sacrifice)
         if not p.telemetry.went_first and p.telemetry.hand_turns == 0:
@@ -1921,7 +1921,9 @@ class BattleEngine:
                 if alt_opts > 0:
                     sctx[4] += 1
                 p.graveyard.append(hc.card_id)
-                p.max_mana += 1
+                _cov_sac_fr = p.active_covenant_ops()
+                if not (_cov_sac_fr and _cov_sac_fr.get("freeze_max_mana_ramp")):
+                    p.max_mana += 1
                 p.mana += 1
                 p.sacrificed_this_turn = True
                 p.telemetry.sacrifices_made += 1

@@ -3139,13 +3139,15 @@
         "max_plays_turn": 99,
         "max_summons_turn": 99,
         "ban_hand_monster_ge": 99,
-        "max_board_self": 4,
+        "max_board_self": 6,
         "max_hand_self": 7,
         "style": 1,
         "tier": 5,
+        "freeze_max_mana_ramp": true,
         "cov_kill_grant_mana": 2
       },
-      "effect_text": "Binding: Your maximum board size is reduced to 4 monsters. Covenant: Whenever you destroy an enemy monster, immediately gain +2 Mana this turn."
+      "effect_text": "Binding: Your maximum board size is reduced to 4 monsters. Covenant: Whenever you destroy an enemy monster, immediately gain +2 Mana this turn.",
+      "desc": "Binding: Your permanent Aether growth is frozen and your +1 baseline turn Mana is removed for the rest of the match. Covenant: Every enemy monster you kill immediately grants you +2 Mana this turn."
     },
     {
       "id": 89,

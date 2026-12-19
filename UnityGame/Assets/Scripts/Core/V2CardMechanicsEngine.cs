@@ -406,6 +406,7 @@ namespace MonsterCardGame.Core
             public int eot_discard_monster_if_gt2_in_hand = 0;
             public int self_board_2_dmg_on_spell = 0;
             public bool ban_all_hand_summons_forever = false;
+            public bool freeze_max_mana_ramp = false;
             public int cov_every_2_spells_ping_strongest_6 = 0;
             public int cov_first_spell_turn_disc_1 = 0;
             public bool cov_spell_debuffs_plus1_round = false;
@@ -712,6 +713,16 @@ namespace MonsterCardGame.Core
         public static int GetWorldSpellPowerBonus()
         {
             return GetWorldCovenantSum(c => c.both_spell_power);
+        }
+
+        public static bool HasFreezeMaxManaRamp(PlayerState owner)
+        {
+            if (owner != null && IsCovenantActiveForPlayer(owner))
+            {
+                var cov = GetCovenantOps(owner.activeCovenant);
+                if (cov != null && cov.freeze_max_mana_ramp) return true;
+            }
+            return false;
         }
 
         public static int GetWorldCombatDmgReduce()
