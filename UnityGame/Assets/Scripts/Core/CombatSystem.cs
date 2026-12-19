@@ -1580,6 +1580,10 @@ namespace MonsterCardGame.Core
                 var cov = V2CardMechanicsEngine.GetCovenantOps(player.activeCovenant);
                 if (cov != null)
                 {
+                    if (cov.cov_single_skill_free_double_trigger && player.leaderAllSkillsTurn == 0)
+                        return 0;
+                    if (cov.cov_all_skills_cost_1_and_12_face > 0)
+                        return Mathf.Min(1, Mathf.Max(0, baseSkillCost));
                     covDisc = cov.rew_skill_disc;
                     extraCost += cov.self_skill_tax;
                 }
@@ -3084,6 +3088,21 @@ namespace MonsterCardGame.Core
             int bonus = bonusEff + covSkillBonus + leaderSkillBonus;
             int v1 = op.v1;
             int v2 = op.v2;
+            int ampBh = V2CardMechanicsEngine.GetLeaderSkillBuffHealAmp(player, m);
+            if (ampBh > 0 && (op.kind == "heal_leader" || op.kind == "buff_ally" || op.kind == "aoe_ally" ||
+                op.kind == "buff_center" || op.kind == "heal_ally" || op.kind == "heal_self" || op.kind == "heal_all_allies"))
+            {
+                if (v1 > 0) v1 += ampBh;
+                if (v2 > 0) v2 += ampBh;
+            }
+            v1 = V2CardMechanicsEngine.ApplyCovenantSkillPowerScale(player, v1);
+            v2 = V2CardMechanicsEngine.ApplyCovenantSkillPowerScale(player, v2);
+            int ccExtra = V2CardMechanicsEngine.GetLeaderSkillCcBonusRounds(player, m);
+            if (ccExtra > 0 && (op.fx == "freeze" || op.fx == "silence" || op.fx == "root" || op.fx == "blind" || op.fx == "sleep" || op.fx == "anti_heal" || op.fx == "burn" || op.fx == "bleed" || op.fx == "contagion" || op.root || op.silence))
+            {
+                op = op.ShallowClone();
+                op.dur = Mathf.Max(1, op.dur) + ccExtra;
+            }
 
             switch (op.kind)
             {
@@ -5004,6 +5023,13 @@ namespace MonsterCardGame.Core
             int preOppHp = opponent != null ? opponent.currentHp : 0;
             if (v2op != null && TryResolveV2ActiveSkill(v2op, slot, m, player, opponent, bonusEff, showVfx, explicitTargetSlot))
             {
+                V2CardMechanicsEngine.OnMonsterActiveSkillUsed(player, opponent, m, resolvedIdx);
+                if (V2CardMechanicsEngine.IsCovenantActiveForPlayer(player))
+                {
+                    var covDbl = V2CardMechanicsEngine.GetCovenantOps(player.activeCovenant);
+                    if (covDbl != null && covDbl.cov_single_skill_free_double_trigger && m != null && m.IsAlive && opponent != null && opponent.IsAlive)
+                        TryResolveV2ActiveSkill(v2op, slot, m, player, opponent, bonusEff, showVfx, explicitTargetSlot);
+                }
                 // V2.8 Evolving triggers on Active Skill execution
                 string sk = v2op.kind ?? "";
                 V2CardMechanicsEngine.AdvanceBoardEvolution(player, opponent, "ally_abilities_used", 1);
@@ -6069,7 +6095,8 @@ namespace MonsterCardGame.Core
             }
 
             // Taunt Interception: if opposing lane isn't a Taunt unit and defender has Taunt elsewhere, redirect to nearest Taunt (unless disabled by Covenant!)
-            int tauntIdx = V2CardMechanicsEngine.IsEnemyTauntEvasionDisabled(attacker) ? -1 : V2CardMechanicsEngine.FindBestTauntSlot(defender, slotIdx);
+            bool hiveBypassTaunt = V2CardMechanicsEngine.HasBoard4PlusIgnoreTaunt(attacker);
+            int tauntIdx = (V2CardMechanicsEngine.IsEnemyTauntEvasionDisabled(attacker) || hiveBypassTaunt) ? -1 : V2CardMechanicsEngine.FindBestTauntSlot(defender, slotIdx);
             var laneDefSlot = slotIdx < defender.slots.Length ? defender.slots[slotIdx] : null;
             bool laneHasTaunt = laneDefSlot != null && laneDefSlot.IsOccupied && V2CardMechanicsEngine.IsMonsterTaunt(laneDefSlot.currentMonster);
             if (!laneHasTaunt && tauntIdx >= 0)
@@ -6080,6 +6107,8 @@ namespace MonsterCardGame.Core
             var resolvedDefSlot = (targetSlotIdx >= 0 && targetSlotIdx < defender.slots.Length) ? defender.slots[targetSlotIdx] : null;
             var oppM = (resolvedDefSlot != null && resolvedDefSlot.IsOccupied && resolvedDefSlot.currentMonster != null && resolvedDefSlot.currentMonster.IsAlive)
                 ? resolvedDefSlot.currentMonster : null;
+            if (hiveBypassTaunt && oppM != null && (oppM.IsBarrier || V2CardMechanicsEngine.IsMonsterTaunt(oppM)))
+                oppM = null;
             isDirectToLeader = (oppM == null);
 
             if (isDirectToLeader && V2CardMechanicsEngine.IsFaceAttackBanned(attacker))
@@ -6239,13 +6268,13 @@ namespace MonsterCardGame.Core
                         if (attackerSlotView != null)
                         {
                             attackerSlotView.SetStandbyPaused(true);
-                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack();
+                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack(sweepAtk);
                             yield return BattleAnimations.AnimateCardAttack(attackerSlotView.transform, sweepTargetPos, executeSweepImpact);
                             attackerSlotView.SetStandbyPaused(false);
                         }
                         else
                         {
-                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack();
+                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack(sweepAtk);
                             executeSweepImpact();
                         }
                     }
@@ -6253,13 +6282,16 @@ namespace MonsterCardGame.Core
                     {
                         // Re-resolve target per strike in case first strike cleared a blocker/Taunt
                         int strikeTargetIdx = slotIdx;
-                        int tauntIdx = V2CardMechanicsEngine.IsEnemyTauntEvasionDisabled(attacker) ? -1 : V2CardMechanicsEngine.FindBestTauntSlot(defender, slotIdx);
+                        bool hiveBypassTaunt = V2CardMechanicsEngine.HasBoard4PlusIgnoreTaunt(attacker);
+                        int tauntIdx = (V2CardMechanicsEngine.IsEnemyTauntEvasionDisabled(attacker) || hiveBypassTaunt) ? -1 : V2CardMechanicsEngine.FindBestTauntSlot(defender, slotIdx);
                         var laneDefSlot = defender.slots[slotIdx];
                         bool laneHasTaunt = laneDefSlot != null && laneDefSlot.IsOccupied && V2CardMechanicsEngine.IsMonsterTaunt(laneDefSlot.currentMonster);
                         if (!laneHasTaunt && tauntIdx >= 0) strikeTargetIdx = tauntIdx;
 
                         var defenderSlot = defender.slots[strikeTargetIdx];
                         var oppM = (defenderSlot != null && defenderSlot.IsOccupied && defenderSlot.currentMonster.IsAlive && !defenderSlot.currentMonster.IsStealthed) ? defenderSlot.currentMonster : null;
+                        if (hiveBypassTaunt && oppM != null && (oppM.IsBarrier || V2CardMechanicsEngine.IsMonsterTaunt(oppM)))
+                            oppM = null;
                         bool isDirectToLeader = (oppM == null);
                         if (isDirectToLeader && banFace) break;
 
@@ -6290,13 +6322,13 @@ namespace MonsterCardGame.Core
                         if (attackerSlotView != null)
                         {
                             attackerSlotView.SetStandbyPaused(true);
-                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack();
+                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack(atkPower);
                             yield return BattleAnimations.AnimateCardAttack(attackerSlotView.transform, targetPos, executeStrikeImpact);
                             attackerSlotView.SetStandbyPaused(false);
                         }
                         else
                         {
-                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack();
+                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardAttack(atkPower);
                             executeStrikeImpact();
                         }
                     }

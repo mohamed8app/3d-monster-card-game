@@ -2085,11 +2085,15 @@ namespace MonsterCardGame.UI
 
                 ("leech",          "22. LEECH",       new Color(0.56f, 0.08f, 0.20f, 0.98f)),
                 ("blood_siphon",   "30. B.SIPHON",    new Color(0.76f, 0.14f, 0.44f, 0.98f)),
+                ("double_strike",  "24a. DOUBLE",     new Color(0.08f, 0.48f, 0.68f, 0.98f)),
+                ("double_skill",   "24b. 2x SKILL",   new Color(0.68f, 0.46f, 0.08f, 0.98f)),
                 ("test_dodge",     "💨 TEST DODGE",   new Color(0.10f, 0.56f, 0.46f, 0.98f)),
                 ("cocoon",         "28a. COCOON",     new Color(0.22f, 0.46f, 0.36f, 0.98f)),
                 ("immortal",       "28b. IMMORT",     new Color(0.56f, 0.40f, 0.12f, 0.98f)),
                 ("bind_cov",       "⛓ BIND COV",     new Color(0.46f, 0.32f, 0.14f, 0.98f)),
                 ("break_cov",      "💥 BREAK COV",    new Color(0.56f, 0.14f, 0.44f, 0.98f)),
+                ("lane_lock",      "38. LANE LOCK",   new Color(0.10f, 0.40f, 0.64f, 0.98f)),
+                ("slot_trap",      "39. SLOT TRAP",   new Color(0.62f, 0.16f, 0.12f, 0.98f)),
             };
 
             const int cols = 2;

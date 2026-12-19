@@ -95,16 +95,32 @@ namespace MonsterCardGame.UI
         {
             if (cardData == null || dimGraphics.Count == 0) return;
 
-            bool unaffordable = false;
+            bool unplayable = false;
             var gm = GameManager.Instance;
             if (gm != null && gm.humanPlayer != null && !gm.isSimulatorMode && !gm.isCoachReplayMode)
             {
                 int effCost = gm.humanPlayer.GetEffectiveCardCost(cardData);
-                unaffordable = effCost > gm.humanPlayer.currentMana;
+                unplayable = effCost > gm.humanPlayer.currentMana;
+
+                // Dim monsters the same way when all 6 allied board slots are occupied
+                if (!unplayable && cardData.cardType == CardType.Monster && gm.humanPlayer.slots != null)
+                {
+                    bool hasEmptySlot = false;
+                    var slots = gm.humanPlayer.slots;
+                    for (int i = 0; i < slots.Length; i++)
+                    {
+                        if (slots[i] != null && !slots[i].IsOccupied)
+                        {
+                            hasEmptySlot = true;
+                            break;
+                        }
+                    }
+                    if (!hasEmptySlot) unplayable = true;
+                }
             }
 
-            // Keep unaffordable cards consistently dimmed (even when hovered/selected) until Mana is sufficient
-            float targetDim = unaffordable ? 0.64f : 1.0f;
+            // Keep unplayable cards consistently dimmed (even when hovered/selected) until Mana & slot allow play
+            float targetDim = unplayable ? 0.64f : 1.0f;
             float nextDim = instant
                 ? targetDim
                 : Mathf.Lerp(currentDimFactor, targetDim, Time.unscaledDeltaTime * 12f);
@@ -274,6 +290,7 @@ namespace MonsterCardGame.UI
                 return;
 
             isDragging = true;
+            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardSelect();
             originalParent = transform.parent;
             originalSiblingIndex = transform.GetSiblingIndex();
             dragHandGeneration = BattleUIManager.Instance != null ? BattleUIManager.Instance.HandRenderGeneration : -1;

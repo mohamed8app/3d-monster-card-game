@@ -28,7 +28,9 @@ namespace MonsterCardGame.UI.VFX
             AltarFire = 8,
             CardIncinerate = 9,
             EnvFrameFire = 10,
-            DiamondEdgeFlare = 11
+            DiamondEdgeFlare = 11,
+            EvolutionAura = 12,
+            EvoStage3Lightning = 13
         }
 
         private struct Particle
@@ -68,6 +70,9 @@ namespace MonsterCardGame.UI.VFX
         [NonSerialized] public float envFlameIntensity = 0f;
         [NonSerialized] public Color diamondFlareColor = new Color(0.18f, 1.0f, 0.48f, 1f);
         [NonSerialized] public float diamondFlareIntensity = 0f;
+        [NonSerialized] public int evolutionStageLevel = 1;
+        [NonSerialized] public Color evolutionAuraColor = new Color(1.0f, 0.92f, 0.45f, 1f);
+        [NonSerialized] public bool evolutionDarkAlphaBlend = false;
         private float diamondProgress = 0f;
         private uint rngState = 2463534242u;
 
@@ -75,6 +80,23 @@ namespace MonsterCardGame.UI.VFX
         {
             altarSurgeDuration = Mathf.Max(0.4f, duration);
             altarSurgeTimer = altarSurgeDuration;
+        }
+
+        public void SetEvolutionStage(int stage, Color stageColor, bool useDarkAlphaBlend = false)
+        {
+            int clamped = Mathf.Clamp(stage, 1, 3);
+            evolutionAuraColor = stageColor;
+            if (evolutionDarkAlphaBlend != useDarkAlphaBlend)
+            {
+                evolutionDarkAlphaBlend = useDarkAlphaBlend;
+                ApplyMaterialForKind();
+            }
+            if (evolutionStageLevel != clamped)
+            {
+                evolutionStageLevel = clamped;
+                if (isActiveAndEnabled && effectKind == EffectKind.EvolutionAura)
+                    Prewarm(0.55f);
+            }
         }
 
         private float GetAltarSurgeLevel()
@@ -89,6 +111,7 @@ namespace MonsterCardGame.UI.VFX
 
         private static Texture2D s_masterAtlas;
         private static Texture2D s_evasionWhiteWindTex;
+        private static Texture2D s_evoLightningBoltTex;
         private static Material s_additiveMat;
 
         public static Material GetAdditiveUIMaterial()
@@ -115,6 +138,12 @@ namespace MonsterCardGame.UI.VFX
                         s_evasionWhiteWindTex = Resources.Load<Texture2D>("StatusVFX/vfx_evasion_white_wind");
                     if (s_evasionWhiteWindTex != null) return s_evasionWhiteWindTex;
                 }
+                if (effectKind == EffectKind.EvoStage3Lightning)
+                {
+                    if (s_evoLightningBoltTex == null)
+                        s_evoLightningBoltTex = Resources.Load<Texture2D>("StatusVFX/vfx_evo_lightning_bolt");
+                    if (s_evoLightningBoltTex != null) return s_evoLightningBoltTex;
+                }
                 if (s_masterAtlas == null)
                     s_masterAtlas = Resources.Load<Texture2D>("StatusVFX/vfx_status_particle_atlas");
                 return s_masterAtlas != null ? s_masterAtlas : base.mainTexture;
@@ -140,9 +169,10 @@ namespace MonsterCardGame.UI.VFX
 
         private void ApplyMaterialForKind()
         {
-            if (effectKind == EffectKind.Bleed || effectKind == EffectKind.Stealth)
+            if (effectKind == EffectKind.Bleed || effectKind == EffectKind.Stealth
+                || (effectKind == EffectKind.EvolutionAura && evolutionDarkAlphaBlend))
             {
-                // Standard UI alpha-blend preserves rich dark glossy crimson (Bleed) and dark smoky shadow veil (Stealth)
+                // Standard UI alpha-blend preserves rich dark glossy crimson (Bleed), dark shadow veil (Stealth), and deep Dark-Element purple-black aura
                 material = null;
                 return;
             }
@@ -314,6 +344,26 @@ namespace MonsterCardGame.UI.VFX
                         while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnDiamondFlareTrail(); }
                         while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnDiamondMicroSpark(); }
                     }
+                    break;
+                }
+
+                case EffectKind.EvolutionAura:
+                {
+                    int stg = Mathf.Clamp(evolutionStageLevel, 1, 3);
+                    float moteRate   = stg == 1 ? 18f : (stg == 2 ? 36f : 56f);
+                    float streamRate = stg == 1 ? 10f : (stg == 2 ? 22f : 36f);
+                    secondaryEmitAccum += dt * moteRate;
+                    primaryEmitAccum   += dt * streamRate;
+                    while (secondaryEmitAccum >= 1f) { secondaryEmitAccum -= 1f; SpawnEvoEnergyMote(stg); }
+                    while (primaryEmitAccum >= 1f)   { primaryEmitAccum   -= 1f; SpawnEvoEnergyStream(stg); }
+                    break;
+                }
+
+                case EffectKind.EvoStage3Lightning:
+                {
+                    // Ultra-thin razor-sharp painted lightning bolts (03.jpeg) crackling around Stage 3 card edges!
+                    primaryEmitAccum += dt * 8.5f;
+                    while (primaryEmitAccum >= 1f) { primaryEmitAccum -= 1f; SpawnEvoThinLightningBolt(); }
                     break;
                 }
             }
@@ -559,6 +609,29 @@ namespace MonsterCardGame.UI.VFX
                             p.vx *= (1f - 1.5f * dt);
                             p.vy *= (1f - 1.5f * dt);
                         }
+                        break;
+                    }
+
+                    case EffectKind.EvolutionAura:
+                    {
+                        if (p.subKind == 0)
+                        {
+                            // Vertical surging Ki-energy ribbons streaming upward along card edges
+                            float shimmer = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
+                            p.x += (p.vx + shimmer) * dt;
+                            p.y += p.vy * dt;
+                            p.vx *= (1f - 2.6f * dt);
+                            p.vy += (evolutionStageLevel >= 2 ? 68f : 22f) * dt;
+                        }
+                        else if (p.subKind == 1)
+                        {
+                            // Ascending pure energy motes & star-sparks
+                            float sway = Mathf.Sin(simTime * p.curlFreq + p.seed) * p.curlAmp;
+                            p.x += (p.vx + sway) * dt;
+                            p.y += p.vy * dt;
+                            p.vy += 36f * dt;
+                        }
+                        // subKind == 2 (Stage 3 lightning arcs) stay anchored & crackle sharply in place
                         break;
                     }
                 }
@@ -1274,6 +1347,130 @@ namespace MonsterCardGame.UI.VFX
             };
         }
 
+        // --- 12. EVOLUTION POWER AURA (Pure Rising Ki/Arcane Energy — ZERO Fire! Strictly aligned to 148x184 card frame) ---
+        private void PickEvoRimPoint(int stg, out float px, out float py, out float outX, out float outY)
+        {
+            Rect r = rectTransform.rect;
+            float hw = r.width > 20f ? r.width * 0.5f : 74f;
+            float hh = r.height > 20f ? r.height * 0.5f : 92f;
+            float pad = stg == 1 ? 3.5f : (stg == 2 ? 5.0f : 6.5f);
+            // Bias towards Left (36%), Right (36%), Top (20%), Bottom (8%) for iconic rising power-up energy
+            float pick = Rand01();
+            if (pick < 0.36f) // Left edge
+            {
+                px = -hw - RandRange(0f, pad);
+                py = RandRange(-hh + 8f, hh - 10f);
+                outX = -1f; outY = 0f;
+            }
+            else if (pick < 0.72f) // Right edge
+            {
+                px = hw + RandRange(0f, pad);
+                py = RandRange(-hh + 8f, hh - 10f);
+                outX = 1f; outY = 0f;
+            }
+            else if (pick < 0.92f) // Top edge
+            {
+                px = RandRange(-hw + 4f, hw - 4f);
+                py = hh + RandRange(0f, pad * 0.85f);
+                outX = 0f; outY = 1f;
+            }
+            else // Bottom rim
+            {
+                px = RandRange(-hw + 8f, hw - 8f);
+                py = -hh - RandRange(0f, pad * 0.55f);
+                outX = 0f; outY = -1f;
+            }
+        }
+
+        private void SpawnEvoEnergyStream(int stg)
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            PickEvoRimPoint(stg, out float px, out float py, out float outX, out float outY);
+            float outPush = stg == 1 ? RandRange(2f, 5f) : (stg == 2 ? RandRange(4f, 8f) : RandRange(5f, 11f));
+            float upVel   = stg == 1 ? RandRange(32f, 56f) : (stg == 2 ? RandRange(66f, 112f) : RandRange(96f, 152f));
+            float szStart = stg == 1 ? RandRange(4.5f, 6.5f) : (stg == 2 ? RandRange(5.5f, 8.2f) : RandRange(6.5f, 9.6f));
+            float szEnd   = RandRange(1.6f, 2.8f);
+            float life    = stg == 1 ? RandRange(0.42f, 0.68f) : (stg == 2 ? RandRange(0.30f, 0.50f) : RandRange(0.24f, 0.42f));
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 0,
+                age = 0f,
+                lifetime = life,
+                x = px + outX * 2f,
+                y = py,
+                vx = outX * outPush,
+                vy = upVel + Mathf.Max(0f, outY) * 10f,
+                startSize = szStart,
+                endSize = szEnd,
+                angle = -outX * RandRange(0.02f, 0.08f),
+                curlFreq = RandRange(8f, 14f),
+                curlAmp = RandRange(2f, 5f),
+                seed = RandRange(0f, 100f),
+                tileIndex = 3 // Sleek fine vertical spark streak (thin & compact!)
+            };
+        }
+
+        private void SpawnEvoEnergyMote(int stg)
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            PickEvoRimPoint(stg, out float px, out float py, out float outX, out float outY);
+            float upVel = stg == 1 ? RandRange(40f, 72f) : (stg == 2 ? RandRange(78f, 130f) : RandRange(110f, 175f));
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 1,
+                age = 0f,
+                lifetime = stg == 1 ? RandRange(0.50f, 0.85f) : RandRange(0.36f, 0.62f),
+                x = px + outX * RandRange(2f, 6f),
+                y = py + outY * 2f,
+                vx = outX * RandRange(4f, 12f),
+                vy = upVel,
+                startSize = stg == 1 ? RandRange(3.2f, 5.0f) : (stg == 2 ? RandRange(3.8f, 6.0f) : RandRange(4.4f, 6.8f)),
+                endSize = 1.0f,
+                angle = 0f,
+                curlFreq = RandRange(7f, 13f),
+                curlAmp = RandRange(4f, 9f),
+                seed = RandRange(0f, 100f),
+                tileIndex = 6 // Crisp glowing rising energy mote
+            };
+        }
+
+        private void SpawnEvoThinLightningBolt()
+        {
+            int idx = FindFreeSlot();
+            if (idx < 0) return;
+
+            PickEvoRimPoint(3, out float px, out float py, out float outX, out float outY);
+            bool isTop = outY > 0.5f;
+            float rot = isTop
+                ? (Mathf.PI * 0.5f + RandRange(-0.18f, 0.18f))
+                : RandRange(-0.22f, 0.22f);
+
+            pool[idx] = new Particle
+            {
+                active = true,
+                subKind = 0,
+                age = 0f,
+                lifetime = RandRange(0.11f, 0.22f), // Crisp quick electric crackle!
+                x = px + outX * RandRange(3f, 8f),
+                y = py + outY * RandRange(2f, 6f),
+                vx = 0f,
+                vy = 0f,
+                startSize = RandRange(15f, 21f), // Very thin delicate width!
+                endSize = RandRange(13f, 18f),
+                angle = rot,
+                seed = RandRange(0f, 1000f),
+                tileIndex = -1 // Full vfx_evo_lightning_bolt.png
+            };
+        }
+
         private Color EvaluateColor(float t, byte subKind)
         {
             switch (effectKind)
@@ -1450,6 +1647,39 @@ namespace MonsterCardGame.UI.VFX
                     return col;
                 }
 
+                case EffectKind.EvolutionAura:
+                {
+                    int stg = Mathf.Clamp(evolutionStageLevel, 1, 3);
+                    float fadeIn = Mathf.Clamp01(t / 0.14f);
+                    float fadeOut = 1f - Mathf.Clamp01((t - 0.38f) / 0.62f);
+                    float env = fadeIn * fadeOut;
+
+                    Color baseCol = evolutionAuraColor;
+                    if (evolutionDarkAlphaBlend)
+                    {
+                        // Dark Element: Deep Abyssal Purple -> Pitch Shadow-Black rising motes
+                        Color darkCore = Color.Lerp(baseCol, new Color(0.48f, 0.14f, 0.78f, 1f), subKind == 1 ? 0.50f : 0.25f);
+                        Color darkTail = new Color(0.05f, 0.01f, 0.09f, 1f);
+                        Color dc = Color.Lerp(darkCore, darkTail, Mathf.Clamp01(t * 1.15f));
+                        dc.a = env * (stg == 1 ? 0.85f : (stg == 2 ? 0.94f : 1.00f));
+                        return dc;
+                    }
+                    Color brightCore = Color.Lerp(baseCol, Color.white, subKind == 1 ? 0.55f : 0.35f);
+                    Color c = Color.Lerp(brightCore, baseCol, Mathf.Clamp01(t * 1.25f));
+                    float stageAlpha = stg == 1 ? 0.78f : (stg == 2 ? 0.90f : 0.98f);
+                    c.a = env * stageAlpha * (subKind == 1 ? 1.0f : 0.80f);
+                    return c;
+                }
+
+                case EffectKind.EvoStage3Lightning:
+                {
+                    // Sharp crackling white-hot core tinted with Element Stage 3 color
+                    float flash = (1f - t) * (0.76f + 0.24f * Mathf.Sin(t * 32f));
+                    Color c = Color.Lerp(Color.white, evolutionAuraColor, 0.42f);
+                    c.a = Mathf.Clamp01(flash) * 0.94f;
+                    return c;
+                }
+
                 default: // Evasion (pure crisp white airy wind streaks)
                 {
                     float a = Mathf.Sin(t * Mathf.PI) * 0.68f;
@@ -1525,6 +1755,16 @@ namespace MonsterCardGame.UI.VFX
                     // Natural sleek aspect ratio of vfx_evasion_white_wind.png
                     stretchY = 0.28f;
                 }
+                else if (effectKind == EffectKind.EvolutionAura)
+                {
+                    // Sleek rising sparks (subKind 0) & crisp glowing motes (subKind 1)
+                    stretchY = p.subKind == 0 ? 2.25f : 1.0f;
+                }
+                else if (effectKind == EffectKind.EvoStage3Lightning)
+                {
+                    // Very slim, tall, razor-thin lightning arcs (03.jpeg)!
+                    stretchY = 3.15f;
+                }
 
                 AddQuad(vh, ref vertBase, p.x, p.y, size * 0.5f, size * 0.5f * stretchY, p.angle, p.tileIndex,
                     EvaluateColor(t, p.subKind));
@@ -1542,9 +1782,19 @@ namespace MonsterCardGame.UI.VFX
             Vector2 c2 = new Vector2(hx * cosA - (hy) * sinA + px, hx * sinA + (hy) * cosA + py);
             Vector2 c3 = new Vector2(hx * cosA - (-hy) * sinA + px, hx * sinA + (-hy) * cosA + py);
 
-            // Full-texture UV when tileIndex < 0 (dedicated painted VFX texture), else 4x3 atlas tile
+            // Dedicated UV modes: -10 = Left half (01 Ki Wisp), -11 = Right half (03 Lightning Bolt), <0 = Full texture, >=0 = 4x3 atlas
             float u0, u1, v0, v1;
-            if (tileIndex < 0)
+            if (tileIndex == -10)
+            {
+                u0 = 0.005f; u1 = 0.495f;
+                v0 = 0.005f; v1 = 0.995f;
+            }
+            else if (tileIndex == -11)
+            {
+                u0 = 0.505f; u1 = 0.995f;
+                v0 = 0.005f; v1 = 0.995f;
+            }
+            else if (tileIndex < 0)
             {
                 u0 = 0.005f; u1 = 0.995f;
                 v0 = 0.005f; v1 = 0.995f;

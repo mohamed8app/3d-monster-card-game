@@ -840,8 +840,8 @@ namespace MonsterCardGame.Core
                 }
                 else if (c.cardType == CardType.Covenant)
                 {
-                    // V4.3 Option A — Sacred Irreversible Oath: Altar locks once active until shattered!
-                    if (!p.covenantDestroyed && p.activeCovenant == null)
+                    // Covenant Ascension Law: empty Altar OR strictly higher Tier upgrade
+                    if (V2CardMechanicsEngine.CanPlayCovenantUpgrade(p, c))
                     {
                         var cops = V2CardMechanicsEngine.GetCovenantOps(c);
                         if (cops == null || cops.self_hp_init_loss <= 0 || p.currentHp > cops.self_hp_init_loss)

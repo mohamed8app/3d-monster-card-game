@@ -38,10 +38,10 @@ CAT_AR = {
 
 # V4.4 Mechanics implemented in Python + Unity engines (0 cards assigned yet — ready to distribute!)
 ENGINE_READY_MECHANICS = [
-    ("sleep",     "السُّبات / النوم (Sleep +40% ضرر إيقاظ)",       "fx='sleep' | ينام الوحش (لا هجوم ولا مهارة) وأول ضربة توقظه بضرر +40%"),
-    ("anti_heal", "الجرح الغائر / منع العلاج (Anti-Heal)",         "fx='anti_heal' | يمنع الوحش أو القائد من تلقي أي علاج لعدد أدوار"),
-    ("blind",     "العمى (Blind — هجوم عشوائي)",                   "fx='blind' | يوجّه الهجوم العادي للوحش المصاب إلى هدف عدو عشوائي"),
-    ("berserk",   "الهيجان الأعمى (Berserk +45% هجوم / ارتداد 3)", "fx='berserk' | يمنح +45% هجوم ويقفل المهارات النشطة مع ضرر ذاتي 3 عند الهجوم"),
+    ("sleep",     "السُّبات / النوم (+40% ضرر إيقاظ)",             "ينام الوحش (لا هجوم ولا مهارة) وأول ضربة توقظه بضرر +40%"),
+    ("anti_heal", "الجرح الغائر / منع العلاج",                     "يمنع الوحش أو القائد من تلقي أي علاج لعدد جولات"),
+    ("blind",     "العمى (هجوم عشوائي)",                           "يوجّه الهجوم العادي للوحش المصاب إلى هدف عدو عشوائي"),
+    ("berserk",   "الهيجان الأعمى (+45% هجوم / ارتداد 3)",         "يمنح +45% هجوم ويقفل المهارات النشطة مع ضرر ذاتي 3 عند الهجوم"),
     ("on_summon_bounce_opp", "الإبعاد عند النزول (إرجاع الوحش المقابل ليد الخصم)", "باسف عند النزول: لو نزل أمام وحش عدو (غير متجذّر) يرجعه فوراً ليد الخصم"),
     ("death_return_to_hand", "العودة الأبدية لليد (بدل المقبرة)", "باسف عند الموت: كلما يموت يعود إلى يد صاحبه بدلاً من المقبرة ليُستدعى مجدداً"),
 ]
@@ -160,7 +160,232 @@ def _strip_latin_parens(s: str) -> str:
     return re.sub(r"\s{2,}", " ", s).strip()
 
 
+COV_KEY_AR = {
+    # Restrictions (Alpha + Sparta + Pyro — 24 unique bindings)
+    "spell_tax_all": "قيد: تزيد تكلفة كل بطاقات السحر لديك",
+    "max_summons_turn": "قيد: أقصى عدد لاستدعاء الوحوش في الدور",
+    "single_attacker_turn": "قيد: لا يمكنك الهجوم إلا بوحش واحد فقط في الدور",
+    "ban_self_dots": "قيد: يُمنع استخدام السم والحرق والنزيف تماماً",
+    "self_hp_turn": "قيد: بداية كل دور يفقد قائدك حياة",
+    "ban_face_attack": "قيد: يُمنع مهاجمة قائد الخصم مباشرةً بوحوشك",
+    "self_summon_def_pct_cut": "قيد: كل وحش تستدعيه ينزل بنقص من دفاعه الأساسي",
+    "self_hp_init_loss": "قيد: تدفع فوراً من حياة قائدك عند التفعيل",
+    "max_hand_self": "قيد: ينخفض سقف يدك إلى بطاقات فقط",
+    "ban_self_extra_draw": "قيد: يُمنع أي سحب إضافي لك فوق سحب بداية الدور",
+    "max_plays_turn": "قيد: لا يمكنك لعب أكثر من هذا العدد من البطاقات في الدور",
+    "ban_self_spells": "قيد: يُمنع عليك لعب أي بطاقة سحر لبقية المعركة",
+    "ban_summon_tier_le": "قيد: يُمنع استدعاء وحوش تاير 1 وتاير 2",
+    "max_board_self": "قيد: ينخفض سقف ساحتك إلى وحوش فقط",
+    "ban_self_heal": "قيد: يُمنع علاج قائدك نهائياً لبقية المعركة",
+    "sac_every_2nd": "قيد: تُضحّي بأضعف وحش في ساحتك كل دورين",
+    "ban_self_barriers": "قيد: يُمنع استخدام أي دروع أو حواجز في ساحتك",
+    "ban_self_taunt_stealth": "قيد: وحوشك الجديدة لا تكسب الاستفزاز أو التخفي أبداً (قتال مكشوف)",
+    "self_hp_on_attack": "قيد: مع كل هجوم يشنه أحد وحوشك يفقد قائدك حياة",
+    "ally_dmg_eot": "قيد: نهاية كل دور لك تتلقى كل وحوشك في الساحة ضرراً ذاتياً",
+    "discard_cheapest_eot": "قيد: نهاية كل دور لك تُلقي أرخص بطاقة من يدك إلى المقبرة",
+    "ban_self_revive": "قيد: يُمنع البعث أو استرجاع أي بطاقة من المقبرة لبقية المعركة",
+    "ban_self_active_skills": "قيد: يُمنع تفعيل أي مهارات نشطة لوحوشك لبقية المعركة",
+    "turn_limit_lose": "قيد: قنبلة موقوتة — إذا لم تفز خلال هذه الجولات من التفعيل تخسر فوراً",
+    "self_summon_atk_pct_cut": "قيد: كل وحش جديد تستدعيه ينزل بنقص من هجومه الأساسي",
+    "monster_tax_high": "قيد: تزيد تكلفة استدعاء الوحوش الثقيلة (5+ مانا) لديك",
+    "ban_hand_monster_ge": "قيد: يُمنع استدعاء الوحوش ذات التكلفة العالية",
+    "ban_face_spell": "قيد: يُمنع لعب بطاقات سحر الضرر المباشر لبقية المعركة",
+    "self_summon_poisoned": "قيد: كل وحش جديد تستدعيه ينزل مصاباً بالسم ذاتياً",
+    "monster_tax_all": "قيد: تزيد تكلفة استدعاء كل وحوشك",
+    "mute_own_leader": "قيد: تُكتم وتُعطَّل تميمة قائدك تماماً طالما هذا العهد مفعّل",
+    "self_hp_on_spell_skill": "قيد: مع كل بطاقة سحر أو مهارة نشطة تستخدمها يفقد قائدك حياة",
+    "ban_self_haste": "قيد: وحوشك لا تستطيع الهجوم في دور نزولها حتى لو امتلكت السرعة الفورية",
+    "ban_self_environments": "قيد: يُمنع عليك لعب أي بطاقة بيئة لبقية المعركة",
+    "ban_flank_1_6_summon": "قيد: يُمنع استدعاء وحوش في الخانتين الطرفيتين (الأجنحة: الخانة 1 و 6)",
+    "ban_self_sacrifice": "قيد: يُمنع عليك التضحية بالبطاقات لرفع المانا لبقية المعركة",
+    "self_skill_tax": "قيد: تزيد تكلفة تفعيل مهارات وحوشك النشطة",
+    "ban_normal_attack": "قيد: يُمنع عليك الهجوم العادي تماماً بوحوشك (جيشك يدافع فقط ولا يهاجم أبداً!)",
+    "freeze_self_base_atk": "قيد: يتجمّد هجوم كل وحوشك عند قيمته الأساسية (لا يقبل أي زيادة هجوم دائمة)",
+    "self_hp_on_copied_play": "قيد: مع كل بطاقة منسوخة أو مسروقة تلعبها يفقد قائدك حياة",
+    "self_hp_eot_if_no_copied_hand": "قيد: نهاية دورك إذا لم يكن بيدك أي بطاقة منسوخة أو مسروقة يفقد قائدك حياة",
+    "ban_own_deck_draw": "قيد: لا تسحب من مجموعتك الأصلية أبداً لبقية المعركة",
+    "ban_orig_monster_ge": "قيد: يُمنع استدعاء وحوشك الأصلية (غير المنسوخة) من التاير العالي",
+    "orig_monster_tax": "قيد: تزيد تكلفة وحوشك الأصلية (غير المنسوخة)",
+    "discard_hand_on_play": "قيد: تُلقي كل بطاقات يدك الحالية إلى المقبرة لحظة تفعيل هذا العهد",
+    "ban_orig_spells": "قيد: يُمنع لعب بطاقات السحر من مجموعتك الأصلية (السحر المنسوخ/المسروق فقط مسموح)",
+    "require_sac_3_allies_on_play": "قيد: شرط التفعيل — يجب وجود وحوش حية في ساحتك وتُضحّي بها جميعاً لحظة التفعيل!",
+    "ban_face_attack_lt3_board": "قيد: لا يمكنك مهاجمة قائد الخصم مباشرةً إلا بوجود وحوش كافية في الساحة",
+    "self_def_cap": "قيد: سقف دفاع كل وحوشك لا يتجاوز الحد المحدد",
+    "self_hp_eot_lt3_board": "قيد: نهاية دورك إذا كان لديك أقل من 3 وحوش في الساحة يفقد قائدك حياة",
+    "ban_spell_ge_3": "قيد: يُمنع لعب أي بطاقة سحر بتكلفة عالية لبقية المعركة",
+    "self_vuln_50_le2_board": "قيد: إذا كان لديك وحشان أو أقل في الساحة تتلقى وحوشك ضرراً إضافياً",
+    "skip_draw_if_hand_ge4": "قيد: بداية دورك إذا امتلأت يدك بالعدد المحدد تُلغى بطاقة السحب الطبيعية",
+    "ban_summon_tier_ge4": "قيد: يُمنع استدعاء الوحوش الكبيرة من يدك (جيشك صغار فقط)",
+    "self_hp_eot_not_full6": "قيد: نهاية دورك إذا لم تكن ساحتك ممتلئة بـ 6 وحوش يفقد قائدك حياة",
+    # Alpha Covenants (8 unique laws)
+    "cov_overheal_to_opp_leader": "عهد: أي فائض علاج لدفاع وحشك أو حياة قائدك يتحوّل مباشرةً إلى ضرر ضوئي بقائد الخصم",
+    "cov_unit_heal_mirrors_leader": "عهد: كلما عُولج أي وحش لديك يُعالج قائدك بنفس القيمة (100%)",
+    "cov_combat_survive_full_def": "عهد: كل وحش لديك ينجو من قتال يعود دفاعه فوراً إلى 100% بالكامل",
+    "cov_first_lethal_survive_1def": "عهد: أول ضربة قاتلة يتلقاها كل وحش في ساحتك ينجو منها بـ 1 دفاع ولا يموت",
+    "cov_double_all_healing": "عهد: كل شفاء يتلقاه قائدك أو وحوشك من أي مصدر يتضاعف مرتين (×2)",
+    "cov_leader_heal_dmg_opp_100": "عهد: كل نقطة شفاء يتلقاها قائدك تُلحق نفس القيمة (100%) ضرراً مباشراً بقائد الخصم",
+    "cov_turn_start_cleanse_heal75": "عهد: بداية دورك يُطهَّر كل وحش حي بساحتك ويستعيد 75% من دفاعه المفقود",
+    "cov_uncap_hp_win_at_500": "عهد حاسم: يُزال سقف الـ 400 حياة، وإذا بدأت دورك بحياة 500+ تفوز بالمباراة فوراً",
+    # Sparta Covenants (8 unique self-economy laws)
+    "cov_mana_bank_cap": "عهد: بنك المانا — المانا المتبقية نهاية دورك تُخزَّن وتُضاف لمانتك في دورك القادم",
+    "cov_topdeck_disc_1": "عهد: البطاقة التي تسحبها بداية دورك تنخفض تكلفتها بـ -1 مانا تلقائياً في نفس الدور",
+    "cov_second_play_half_cost": "عهد: البطاقة الثانية التي تلعبها في دورك (وحشاً أو سحراً) تُدفع بنصف تكلفتها بالمانا فقط (50%)",
+    "cov_opp_spell_bank_mana": "عهد: كلما لعب الخصم بطاقة سحر تُخزَّن لك مانا إضافية تبدأ بها دورك القادم",
+    "cov_double_mana_ramp": "عهد: تسريع المانا المضاعف — مانتك القصوى تزيد +2 مانا كل دور بدلاً من +1",
+    "cov_kill_grant_mana": "عهد: غنائم القتل — كل وحش للخصم تقتله يمنحك فوراً مانا إضافية في نفس الدور",
+    "cov_blood_mana_hp_per_mana": "عهد: مانا الدم — بعد نفاد مانتك تلعب بطاقاتك بدفع حياة عن كل 1 مانا ناقصة",
+    "cov_first_play_free_0m": "عهد حاسم: أول بطاقة تلعبها في كل دور (حتى لو تاير 7) مجانية تماماً (0 مانا)",
+    # Pyro Covenants (8 unique direct-burn laws)
+    "cov_overkill_to_opp_leader": "عهد: امتداد الضرر الزائد — أي ضرر قتالي زائد عن دفاع وحش الخصم عند قتله يمتد فوراً إلى قائد الخصم",
+    "cov_burn_death_spread_ping": "عهد: انتشار النار — كلما مات عدو محترق ينتقل حرقه لعدو آخر ويُلحق ضرراً بقائد الخصم",
+    "cov_pierce_reduce_evasion": "عهد: اختراق الحماية — كل ضربات وحوشك وسحرك ومهاراتك تتجاهل تقليل الضرر والمراوغة تماماً",
+    "cov_ally_death_50pct_atk_face": "عهد: انفجار الموت — كلما مات أي وحش من وحوشك ينفجر ويُلحق نسبة من هجومه الأساسي بقائد الخصم",
+    "cov_double_burn_dmg": "عهد: مضاعفة نار الحرق (×2) — كل ضرر حرق يتلقاه وحوش الخصم يتضاعف (12 بدل 6 كل دور)",
+    "cov_play_cost_x2_face_dmg": "عهد: إحراق المانا إلى ضرر — كل بطاقة تلعبها تُلحق ضرراً بقائد الخصم يساوي ضعف تكلفتها بالمانا",
+    "cov_dmg_spell_double_cast": "عهد: الصدى الناري (×2) — كل بطاقة سحر ضرر تلعبها تُنفَّذ مرتين تلقائياً",
+    "cov_double_opp_leader_dmg": "عهد حاسم: مضاعفة كل ضرر على قائد الخصم (×2) — كل ضرر تُلحقه بقائد الخصم يتضاعف مرتين!",
+    # Viper Covenants (8 unique poison/bleed laws)
+    "cov_dot_blocks_enemy_heal": "عهد: جرح لا يلتئم — أي عدو مصاب بالسم أو النزيف يُمنع تماماً من تلقي أي علاج لدفاعه",
+    "cov_dot_enemy_vuln_25": "عهد: ضعف المصابين — كل عدو مصاب بالسم أو النزيف يتلقى ضرراً إضافياً من هجمات وحوشك",
+    "cov_combat_inflicts_poison": "عهد: النصل السام — أي وحش عدو يشتبك قتالياً مع أحد وحوشك (هجوماً أو دفاعاً) يُصاب بالسم تلقائياً",
+    "cov_dot_50pct_to_opp_leader": "عهد: تسرّب السم للقائد — كلما تلقى عدو ضرراً من السم أو النزيف أو العدوى يتلقى قائد الخصم نصف نفس الضرر",
+    "cov_dot_death_spread_all": "عهد: انتقال الأوبئة — عند موت عدو مصاب بالسم أو النزيف أو العدوى تنتقل كل أوبئته لعدو آخر تلقائياً",
+    "cov_dot_uncleanse_double_tick": "عهد: الطاعون المزدوج — السم والنزيف على وحوش الخصم لا يُطهّران أبداً ويتفعّلان مرتين كل دور (×2)",
+    "cov_dot_exec_below_35": "عهد: إعدام المصابين — أي عدو مصاب بالسم أو النزيف ينخفض دفاعه للحد المحدد يموت فوراً!",
+    "cov_poison_bleed_combo_exec_20": "عهد حاسم: الكومبو القاتل — أي وحش عدو يجتمع عليه السم والنزيف معاً يموت فوراً ويُلحق ضرراً بقائد الخصم!",
+    # Bastion Covenants (8 unique defense/fortress laws)
+    "cov_barriers_immune_silence_bounce": "عهد: حصانة الدروع — كل دروعك وحواجزك محصّنة تماماً ضد الإسكات والإرجاع لليد والنقل القسري",
+    "cov_split_dmg_with_barrier_50": "عهد: تقاسم الحماية — أي ضربة قتالية على أحد وحوشك تنقسم بالتساوي (50% / 50%) بينه وبين أقوى درع لديك",
+    "cov_all_allies_taunt": "عهد: الحصن المنيع — كل وحوشك في الساحة (غير المتخفية) تكسب الاستفزاز تلقائياً لحماية قائدك",
+    "cov_strike_with_def": "عهد: الهجوم بالدفاع — كل وحوشك (عدا الدروع ذات الهجوم 0) تضرب في القتال بقيمة دفاعها الحالي بدلاً من هجومها!",
+    "cov_reflect_spell_skill_50_leader": "عهد: مرآة السحر — أي ضرر يتلقاه أحد وحوشك من سحر أو مهارات الخصم يُعكَس 50% منه فوراً إلى قائد الخصم",
+    "cov_double_counter_and_barrier_ref50": "عهد: الردّ القتالي المضاعف (×2) — كل عدو يهاجم وحشاً لك يتلقى ضعف الردّ القتالي، ودروعك تعكس 50% للمهاجم وقائد الخصم",
+    "cov_all_allies_spell_status_immune": "عهد: الحصانة المطلقة — جميع وحوشك ودروعك محصّنة تماماً ضد بطاقات سحر الخصم وضد جميع اللعنات والتعطيل",
+    "cov_lone_colossus_taunt_2x_cap15_ref50": "عهد حاسم: العملاق الوحيد — وحشك أو درعك الوحيد يكسب الاستفزاز ويتضاعف دفاعه الأقصى (×2) ولا يتلقى أكثر من 15 ضرر بالضربة ويعكس 50% للمهاجم وقائد الخصم!",
+    # Mirage Covenants (8 unique copy/steal laws)
+    "cov_copied_cards_disc_2": "عهد: تخفيض المسروقات — كل بطاقة منسوخة أو مسروقة في يدك تنخفض تكلفتها بالمانا",
+    "cov_kill_copy_victim_once": "عهد: غنائم الظل — كلما قتل أحد وحوشك وحشاً للخصم (مرة في دورك) تُنسَخ بطاقة القتيل إلى يدك",
+    "cov_draw_from_opp_deck": "عهد: السحب من مجموعة الخصم — بداية كل دور لك تسحب بطاقتك الطبيعية مباشرةً من مجموعة الخصم بدلاً من مجموعتك!",
+    "cov_first_copied_echo_plus1": "عهد: صدى المسروقات — أول بطاقة منسوخة أو مسروقة تلعبها كل دور تُعيد نسخ نفسها إلى يدك نهاية الدور بتكلفة +1 مانا",
+    "cov_opp_first_summon_copy_disc2": "عهد: مرآة الوحوش — أول وحش يستدعيه الخصم كل دور تُنسَخ منه نسخة إلى يدك بتكلفة أقل بالمانا",
+    "cov_copy_opp_hand_and_steal_3t": "عهد: السطو على اليد — فور التفعيل تنسخ يد الخصم بالكامل إلى يدك، وبداية كل 3 أدوار تسرق بطاقة عشوائية حقيقية من يد الخصم!",
+    "cov_first_summon_phantom_twin_50": "عهد: التوأم الشبح — أول وحش تستدعيه من يدك كل دور يُستنسخ منه فوراً توأم شبح بـ 50% من هجومه ودفاعه وبقدراته الكاملة!",
+    "cov_mirror_opp_board_and_2t_50def": "عهد حاسم: المرآة الحية للجيش — فور التفعيل تستنسخ جيش الخصم بالكامل إلى ساحتك، وبعدها كل دورين يُستنسخ أول وحش ينزله الخصم في ساحتك بـ 50% من دفاعه الأساسي!",
+    # Hive Covenants (8 unique swarm/breeding laws)
+    "cov_adj_pair_first_summon_haste": "عهد: اندفاع الخلية — طالما لديك خانتان متجاورتان ممتلئتان، أول وحش تستدعيه كل دور يكسب السرعة الفورية",
+    "cov_t12_summon_spawn_t1_tribe_once": "عهد: التفقيس التلقائي — أول وحش تاير 1 أو 2 تستدعيه من يدك كل دور يستدعي معه وحش تاير 1 حقيقي من نفس عشيرته (بأرقامه وقدراته)",
+    "cov_4plus_board_aoe_immune": "عهد: درع القطيع — طالما لديك 4+ وحوش في الساحة، جميع وحوشك محصّنة تماماً ضد الهجمات الجماعية",
+    "cov_4plus_board_ignore_taunt": "عهد: الالتفاف حول الدروع — عندما يكون لديك 4+ وحوش في الساحة، جميع وحوشك تتجاهل الاستفزاز والدروع وتضرب قائد الخصم مباشرةً",
+    "cov_first_t13_summon_clone_once": "عهد: التكاثر السريع — أول وحش تستدعيه كل دور بتكلفة 1–3 مانا يُستدعى منه نسخة ثانية مطابقة فوراً في خانة فارغة (بأرقامه وقدراته)",
+    "cov_empty_hand_eot_draw3_t13_1m": "عهد: إمداد اليد الفارغة — نهاية دورك إذا أفرغت يدك (0 بطاقات) تسحب بطاقات فوراً وتنخفض تكلفة وحوش T1–T3 فيها إلى 1 مانا",
+    "cov_every_3_ally_deaths_spawn_t67": "عهد: اندماج السرب في العملاق — كلما ماتت وحوش من جيشك يُستدعى فوراً في ساحتك وحش عملاق عشوائي من تاير 6 أو 7 (بأرقامه وقدراته)!",
+    "cov_turn_start_fill_t12_and_5atk_2x": "عهد حاسم: السرب الأبدي — بداية كل دور تُملأ خاناتك الفارغة بوحوش تاير 1–2 حقيقية، وإذا هاجم 5+ وحوش بنفس الدور تضرب بضعف الضرر (×2)!",
+    # Reaper Covenants (8 unique graveyard/revive laws)
+    "self_hp_on_ally_death": "قيد: كلما مات أي وحش من وحوشك في الساحة يفقد قائدك حياة",
+    "self_hp_eot_if_grave_lt3": "قيد: نهاية دورك إذا كان في مقبرتك أقل من 3 بطاقات يفقد قائدك حياة",
+    "self_summon_skill_delay": "قيد: أي وحش تستدعيه من يدك لا يمكنه استخدام مهارته النشطة في دور نزوله",
+    "discard_random_on_turn_start": "قيد: بداية كل دور لك تُلقي بطاقة عشوائية من يدك إلى المقبرة",
+    "ban_summon_from_hand_if_board_ge3": "قيد: لا يمكنك استدعاء وحوش من يدك طالما لديك 3+ وحوش في الساحة (البعث فقط يكمل الساحة)",
+    "self_hp_on_revive": "قيد: في كل مرة يُبعَث فيها وحش إلى ساحتك يفقد قائدك حياة",
+    "self_sac_weakest_eot": "قيد: نهاية كل دور لك تُضحّي تلقائياً بأضعف وحش على ساحتك (يدخل المقبرة)",
+    "self_hp_cap": "قيد: ينخفض الحد الأقصى لصحة قائدك لبقية المعركة",
+    "cov_first_ally_death_return_hand_disc1": "عهد: تدوير العظام — أول وحش يموت من جيشك كل دور تعود نسخة منه من المقبرة إلى يدك بتكلفة أقل -1 مانا (بحد أدنى 1)",
+    "cov_every_2_ally_deaths_recover_random_spell": "عهد: حصاد السحر من الموتى — كلما مات وحشان من جيشك تسترجع من مقبرتك إلى يدك بطاقة سحر عشوائية",
+    "cov_revived_units_gain_haste": "عهد: صدى النهوض — كل وحش يُبعَث من المقبرة إلى ساحتك ينزل بخاصية السرعة الفورية ويهجم في نفس دوره فوراً!",
+    "cov_turn_start_revive_random_50def": "عهد: رهان القبر — بداية كل دور لك يُبعَث تلقائياً وحش عشوائي من مقبرتك إلى الساحة بـ 50% من دفاعه الأساسي وبقدراته الكاملة!",
+    "cov_first_ally_death_revive_50_once": "عهد: النهوض الأول — أول وحش حليف يموت في كل دور يعود للحياة فوراً في نفس خانته بـ 50% من دفاعه الأساسي!",
+    "cov_first_enemy_death_revive_ally_50": "عهد: تجنيد موتى الخصم — أول وحش للخصم يموت كل دور يُبعَث فوراً في ساحتك أنت بـ 50% من دفاعه الأساسي ليقاتل في صفك!",
+    "cov_death_revive_strongest_grave_once": "عهد: بوابة العالم السفلي — أول وحش يموت أو تُضحّي به من ساحتك كل دور يبعث مكانه تلقائياً أقوى وحش في مقبرتك بكامل أرقامه وقدراته!",
+    "cov_lich_king_fill_revive_50pct_boost": "عهد حاسم: جيش ملك الموتى — فور التفعيل تُملأ خاناتك الفارغة بأقوى الوحوش في مقبرتك مع سرعة فورية، وكل وحش يُبعَث من مقبرتك يكسب +50% هجوم ودفاع دائمين!",
+    # Tactician Covenants (8 unique active-skill mastery laws)
+    "self_hp_eot_if_no_skill_turn": "قيد: نهاية دورك إذا لم تُفعّل أي مهارة نشطة خلال هذا الدور يفقد قائدك حياة",
+    "self_hp_on_skill_use": "قيد: في كل مرة تُفعّل فيها مهارة نشطة يفقد قائدك حياة",
+    "self_skill_user_skip_attack": "قيد: أي وحش يستخدم مهارته النشطة في هذا الدور لا يمكنه الهجوم القتالي العادي في نفس الدور",
+    "ban_attack_if_no_skill_turn": "قيد: لا يمكن لأي وحش من وحوشك الهجوم في دورك إلا بعد تفعيل مهارة نشطة واحدة على الأقل في نفس الدور",
+    "self_skill_costs_2_def": "قيد: في كل مرة يستخدم فيها وحش مهارته النشطة يفقد ذلك الوحش من دفاعه الحالي",
+    "max_1_skill_per_turn": "قيد: لا يمكنك تفعيل أكثر من مهارة نشطة واحدة فقط في كل دور (على مستوى جيشك كله)",
+    "self_2nd_skill_user_dies_eot": "قيد: أي وحش يستخدم مهارته النشطة مرتين في نفس الدور يحترق ويموت تلقائياً نهاية نفس الدور!",
+    "self_combat_atk_halved": "قيد: ينخفض ضرر الهجمات القتالية العادية لجميع وحوشك إلى النصف لبقية المعركة",
+    "cov_first_skill_turn_refund_1m": "عهد: شرارة البراعة — أول مهارة نشطة تُفعّلها في كل دور تسترجع لك فوراً مانا إضافية في نفس الدور",
+    "cov_first_skill_silence_immune_1r": "عهد: حصن التكتيك — أول وحش يُفعّل مهارته النشطة في كل دور يكسب حصانة ضد الصمت لمدة جولة واحدة",
+    "cov_skill_debuffs_plus1_round": "عهد: إطالة الزمن — كل تأثير مؤقت تُطبقه مهارات وحوشك النشطة تزيد مدته +1 جولة إضافية!",
+    "cov_skill_power_plus_50pct": "عهد: تضخيم المهارات — كل أرقام مهارات وحوشك النشطة (الضرر والشفاء والزيادات) تزيد بنسبة إضافية!",
+    "cov_every_2_skills_draw1_and_1m": "عهد: إيقاع الرمال — كلما فعّلت مهارتين نشطتين في نفس الدور تسحب فوراً بطاقة وتكسب +1 مانا!",
+    "cov_single_skill_free_double_trigger": "عهد: ضربة الملك المنفرد — مهارتك النشطة الوحيدة في كل دور تكون مجانية (0 مانا) وتُنفَّذ مرتين متتاليتين (×2)!",
+    "cov_all_skills_usable_twice_turn": "عهد: الإيقاع المزدوج — كل وحش في ساحتك يمكنه استخدام مهارته النشطة مرتين في نفس الدور (بدفع تكلفتها في كل مرة)!",
+    "cov_all_skills_cost_1_and_12_face": "عهد حاسم: سيمفونية المايسترو — تنخفض تكلفة كل مهارات وحوشك النشطة إلى 1 مانا فقط، ومع كل مهارة تُفعّلها يتلقى قائد الخصم ضرراً مباشراً!",
+}
+
+COV_KEY_FMT = {
+    "spell_tax_all": lambda v: f"قيد: تزيد تكلفة كل بطاقات السحر لديك بـ +{v} مانا",
+    "max_summons_turn": lambda v: f"قيد: لا يمكنك استدعاء أكثر من {v} وحش في كل دور",
+    "self_hp_turn": lambda v: f"قيد: بداية كل دور يفقد قائدك -{v} حياة",
+    "self_summon_def_pct_cut": lambda v: f"قيد: كل وحش جديد تستدعيه ينزل بنقص {v}% من دفاعه الأساسي",
+    "self_hp_init_loss": lambda v: f"قيد: تدفع فوراً -{v} من حياة قائدك عند التفعيل",
+    "max_hand_self": lambda v: f"قيد: ينخفض سقف يدك إلى {v} بطاقات فقط",
+    "max_plays_turn": lambda v: f"قيد: لا يمكنك لعب أكثر من {v} بطاقات في دورك",
+    "ban_summon_tier_le": lambda v: f"قيد: يُمنع استدعاء وحوش تاير 1 إلى تاير {v}",
+    "max_board_self": lambda v: f"قيد: ينخفض سقف ساحتك إلى {v} وحوش فقط",
+    "self_hp_on_attack": lambda v: f"قيد: مع كل هجوم يشنه أحد وحوشك يفقد قائدك -{v} حياة",
+    "ally_dmg_eot": lambda v: f"قيد: نهاية كل دور لك تتلقى كل وحوشك في الساحة {v} ضرر ذاتي",
+    "turn_limit_lose": lambda v: f"قيد: قنبلة موقوتة — إذا لم تفز خلال {v} جولات من التفعيل تخسر المباراة فوراً!",
+    "cov_uncap_hp_win_at_500": lambda v: f"عهد حاسم: يُزال سقف الـ 400 حياة، وإذا بدأت دورك بحياة {v}+ تفوز بالمباراة فوراً!",
+    "cov_mana_bank_cap": lambda v: f"عهد: بنك المانا — المانا المتبقية نهاية دورك تُخزَّن لدورك القادم (بحد أقصى +{v} مانا)",
+    "cov_opp_spell_bank_mana": lambda v: f"عهد: كلما لعب الخصم بطاقة سحر تُخزَّن لك +{v} مانا إضافية تبدأ بها دورك القادم",
+    "cov_kill_grant_mana": lambda v: f"عهد: غنائم القتل — كل وحش للخصم تقتله يمنحك فوراً +{v} مانا في نفس الدور",
+    "cov_blood_mana_hp_per_mana": lambda v: f"عهد: مانا الدم — بعد نفاد مانتك تلعب بطاقاتك بدفع {v} حياة عن كل 1 مانا ناقصة",
+    "cov_burn_death_spread_ping": lambda v: f"عهد: انتشار النار — كلما مات عدو محترق ينتقل حرقه لعدو آخر ويُلحق {v} ضرر بقائد الخصم",
+    "cov_ally_death_50pct_atk_face": lambda v: f"عهد: انفجار الموت — كلما مات أي وحش من وحوشك ينفجر ويُلحق {v}% من هجومه الأساسي بقائد الخصم",
+    "cov_play_cost_x2_face_dmg": lambda v: f"عهد: إحراق المانا إلى ضرر — كل بطاقة تلعبها تُلحق ضرراً بقائد الخصم يساوي {v}× تكلفتها بالمانا",
+    "self_summon_atk_pct_cut": lambda v: f"قيد: كل وحش جديد تستدعيه ينزل بنقص -{v}% من هجومه الأساسي",
+    "monster_tax_high": lambda v: f"قيد: تزيد تكلفة استدعاء الوحوش الثقيلة (5+ مانا) لديك بـ +{v} مانا",
+    "ban_hand_monster_ge": lambda v: f"قيد: يُمنع استدعاء وحوش تاير {v} فأعلى",
+    "monster_tax_all": lambda v: f"قيد: تزيد تكلفة استدعاء كل وحوشك بـ +{v} مانا",
+    "self_hp_on_spell_skill": lambda v: f"قيد: مع كل بطاقة سحر أو مهارة نشطة تستخدمها يفقد قائدك -{v} حياة",
+    "cov_dot_enemy_vuln_25": lambda v: f"عهد: ضعف المصابين — كل عدو مصاب بالسم أو النزيف يتلقى +{v}% ضرر إضافي من هجمات وحوشك",
+    "cov_dot_50pct_to_opp_leader": lambda v: f"عهد: تسرّب السم للقائد — كلما تلقى عدو ضرراً من السم أو النزيف أو العدوى يتلقى قائد الخصم {v}% من نفس الضرر مباشرةً",
+    "cov_dot_exec_below_35": lambda v: f"عهد: إعدام المصابين — أي عدو مصاب بالسم أو النزيف ينخفض دفاعه إلى {v}% أو أقل من دفاعه الأساسي يموت فوراً!",
+    "cov_poison_bleed_combo_exec_20": lambda v: f"عهد حاسم: الكومبو القاتل — أي وحش عدو يجتمع عليه السم والنزيف معاً يموت فوراً ويُلحق موته {v} ضرر مباشر بقائد الخصم!",
+    "self_skill_tax": lambda v: f"قيد: تزيد تكلفة تفعيل مهارات وحوشك النشطة بـ +{v} مانا",
+    "self_hp_on_copied_play": lambda v: f"قيد: مع كل بطاقة منسوخة أو مسروقة تلعبها يفقد قائدك -{v} حياة",
+    "self_hp_eot_if_no_copied_hand": lambda v: f"قيد: نهاية دورك إذا لم يكن بيدك أي بطاقة منسوخة أو مسروقة يفقد قائدك -{v} حياة",
+    "ban_orig_monster_ge": lambda v: f"قيد: يُمنع استدعاء وحوشك الأصلية (غير المنسوخة) من تاير {v} فأعلى",
+    "orig_monster_tax": lambda v: f"قيد: تزيد تكلفة وحوشك الأصلية (غير المنسوخة) بـ +{v} مانا",
+    "require_sac_3_allies_on_play": lambda v: f"قيد: شرط التفعيل — يجب وجود {v}+ وحوش حية في ساحتك وتُضحّي بها جميعاً لحظة التفعيل!",
+    "cov_copied_cards_disc_2": lambda v: f"عهد: تخفيض المسروقات — كل بطاقة منسوخة أو مسروقة في يدك تنخفض تكلفتها بـ -{v} مانا (بحد أدنى 1 للوحوش و 0 للسحر)",
+    "cov_opp_first_summon_copy_disc2": lambda v: f"عهد: مرآة الوحوش — أول وحش يستدعيه الخصم كل دور تُنسَخ منه نسخة إلى يدك بتكلفة أقل بـ -{v} مانا (بحد أدنى 1)",
+    "cov_copy_opp_hand_and_steal_3t": lambda v: f"عهد: السطو على اليد — فور التفعيل تنسخ يد الخصم بالكامل إلى يدك، وبداية كل {v} أدوار تسرق بطاقة عشوائية حقيقية من يد الخصم!",
+    "ban_face_attack_lt3_board": lambda v: f"قيد: لا يمكنك مهاجمة قائد الخصم مباشرةً إلا إذا كان لديك {v}+ وحوش في الساحة",
+    "self_def_cap": lambda v: f"قيد: سقف دفاع كل وحوشك لا يتجاوز {v} دفاع كحد أقصى",
+    "self_hp_eot_lt3_board": lambda v: f"قيد: نهاية دورك إذا كان لديك أقل من 3 وحوش في الساحة يفقد قائدك -{v} حياة",
+    "ban_spell_ge_3": lambda v: f"قيد: يُمنع لعب أي بطاقة سحر بتكلفة {v}+ مانا لبقية المعركة",
+    "self_vuln_50_le2_board": lambda v: f"قيد: إذا كان لديك وحشان أو أقل في الساحة تتلقى وحوشك +{v}% ضرر إضافي",
+    "skip_draw_if_hand_ge4": lambda v: f"قيد: بداية دورك إذا كان في يدك {v}+ بطاقات تُلغى بطاقة السحب الطبيعية لهذا الدور",
+    "ban_summon_tier_ge4": lambda v: f"قيد: يُمنع استدعاء وحوش تاير {v} إلى تاير 7 من يدك (جيشك تاير 1–3 فقط!)",
+    "self_hp_eot_not_full6": lambda v: f"قيد: نهاية دورك إذا لم تكن ساحتك ممتلئة بـ 6 وحوش يفقد قائدك -{v} حياة",
+    "cov_empty_hand_eot_draw3_t13_1m": lambda v: f"عهد: إمداد اليد الفارغة — نهاية دورك إذا أفرغت يدك (0 بطاقات) تسحب فوراً {v} بطاقات وتنخفض تكلفة وحوش تاير 1–3 فيها إلى 1 مانا",
+    "cov_every_3_ally_deaths_spawn_t67": lambda v: f"عهد: اندماج السرب في العملاق — كلما مات {v} وحوش من جيشك يُستدعى فوراً وحش عملاق عشوائي من تاير 6 أو 7 (بأرقامه وقدراته الكاملة)!",
+    "self_hp_on_ally_death": lambda v: f"قيد: كلما مات أي وحش من وحوشك في الساحة يفقد قائدك -{v} حياة",
+    "self_hp_eot_if_grave_lt3": lambda v: f"قيد: نهاية دورك إذا كان في مقبرتك أقل من 3 بطاقات يفقد قائدك -{v} حياة",
+    "ban_summon_from_hand_if_board_ge3": lambda v: f"قيد: لا يمكنك استدعاء وحوش من يدك طالما لديك {v}+ وحوش في الساحة (البعث من المقبرة فقط يكمل ساحتك)",
+    "self_hp_on_revive": lambda v: f"قيد: في كل مرة يُبعَث فيها وحش إلى ساحتك يفقد قائدك -{v} حياة",
+    "self_hp_cap": lambda v: f"قيد: ينخفض الحد الأقصى لصحة قائدك إلى {v} حياة فقط لبقية المعركة",
+    "cov_every_2_ally_deaths_recover_random_spell": lambda v: f"عهد: حصاد السحر من الموتى — كلما مات {v} وحوش من جيشك تسترجع من مقبرتك إلى يدك بطاقة سحر عشوائية",
+    "self_hp_eot_if_no_skill_turn": lambda v: f"قيد: نهاية دورك إذا لم تُفعّل أي مهارة نشطة خلال هذا الدور يفقد قائدك -{v} حياة",
+    "self_hp_on_skill_use": lambda v: f"قيد: في كل مرة تُفعّل فيها مهارة نشطة يفقد قائدك -{v} حياة",
+    "self_skill_costs_2_def": lambda v: f"قيد: في كل مرة يستخدم فيها وحش مهارته النشطة يفقد ذلك الوحش -{v} من دفاعه الحالي",
+    "max_1_skill_per_turn": lambda v: f"قيد: لا يمكنك تفعيل أكثر من {v} مهارة نشطة فقط في كل دور (على مستوى جيشك كله)",
+    "self_combat_atk_halved": lambda v: f"قيد: ينخفض ضرر الهجمات القتالية العادية لجميع وحوشك بنسبة -{v}% لبقية المعركة",
+    "cov_first_skill_turn_refund_1m": lambda v: f"عهد: شرارة البراعة — أول مهارة نشطة تُفعّلها في كل دور تسترجع لك فوراً +{v} مانا في نفس الدور",
+    "cov_skill_power_plus_50pct": lambda v: f"عهد: تضخيم المهارات — كل أرقام مهارات وحوشك النشطة (الضرر، الشفاء، وزيادات الهجوم والدفاع) تزيد بنسبة +{v}%!",
+    "cov_every_2_skills_draw1_and_1m": lambda v: f"عهد: إيقاع الرمال — كلما فعّلت {v} مهارات نشطة في نفس الدور تسحب فوراً بطاقة وتكسب +1 مانا!",
+    "cov_all_skills_cost_1_and_12_face": lambda v: f"عهد حاسم: سيمفونية المايسترو — تنخفض تكلفة كل مهارات وحوشك النشطة إلى 1 مانا فقط، ومع كل مهارة تُفعّلها يتلقى قائد الخصم {v} ضرر مباشر!",
+}
+
+
 def _ar_for_kind(kind: str, fx: str = "", cat: str = "") -> str:
+    if kind in COV_KEY_AR:
+        return COV_KEY_AR[kind]
     # 1. Check live engine Arabic glossary first (direct from Arena_Lab_V2)
     gl_hit = None
     if cat == "passive" and kind in _GL_PASSIVE:
@@ -234,10 +459,130 @@ def _norm_dict_items(d: dict[str, Any], ignore_keys: set[str] | None = None, def
     return tuple(items)
 
 
+_PARAM_KEY_AR = {
+    "v1": "قيمة 1",
+    "v2": "قيمة 2",
+    "pct": "نسبة %",
+    "dur": "المدة (جولات)",
+    "cost": "التكلفة",
+    "cap": "السقف",
+    "max_cost": "أقصى تكلفة",
+    "count": "العدد",
+    "cnt": "العدد",
+    "fx": "تأثير",
+    "draw": "سحب",
+    "dmg": "ضرر",
+    "heal": "شفاء",
+    "hp": "حياة",
+    "atk": "هجوم",
+    "deff": "دفاع",
+    "mana": "مانا",
+}
+
+
 def _fmt_params(items: tuple[tuple[str, Any], ...]) -> str:
     if not items:
         return "بدون قيم إضافية"
-    return " | ".join(f"{k}={v}" for k, v in items)
+    parts = []
+    for k, v in items:
+        k_ar = COV_KEY_AR.get(k) or _PARAM_KEY_AR.get(k) or _ar_for_kind(k)
+        if isinstance(v, bool):
+            parts.append(k_ar if v else f"بدون {k_ar}")
+        else:
+            parts.append(f"{k_ar}: {v}")
+    return " | ".join(parts)
+
+
+def _classify_mechanic_family(cat: str, key: str, fx: str = "") -> tuple[str, str]:
+    """Maps any mechanic key across Leaders/Covenants/Spells/Actives/Passives to a unified Arabic family (id, label)."""
+    k = (key or "").lower()
+    f = (fx or "").lower()
+    # 1. Covenant Bindings (Self-imposed penalties/restrictions)
+    if cat == "covenant" and not k.startswith(("cov_", "rew_")):
+        if "hp" in k:
+            return ("bind_hp", "قيد: خصم أو تقييد حياة القائد")
+        if "tax" in k or "mana" in k:
+            return ("bind_mana", "قيد: ضريبة مانا أو تقييد المانا")
+        if "board" in k or "flank" in k:
+            return ("bind_board", "قيد: تقييد خانات أو سقف الساحة")
+        if "hand" in k or "discard" in k or "draw" in k:
+            return ("bind_hand_draw", "قيد: تقييد اليد أو السحب أو الإلقاء")
+        if "sac" in k or "ally_dmg" in k or "dies_eot" in k or "costs_2_def" in k or "poisoned" in k or "vuln" in k or "def_cap" in k or "pct_cut" in k or "atk_halved" in k or "freeze_self" in k:
+            return ("bind_ally_weaken", "قيد: إضعاف أو تضحية أو ضرر ذاتي لوحوشك")
+        if "skill" in k:
+            return ("bind_skill", "قيد: منع أو تقييد المهارات النشطة")
+        if "spell" in k:
+            return ("bind_spell", "قيد: منع أو تقييد بطاقات السحر")
+        if "attack" in k or "attacker" in k or "skip_every" in k:
+            return ("bind_attack", "قيد: منع أو تقييد الهجوم القتالي")
+        if "summon" in k or "monster" in k or "barrier" in k or "revive" in k:
+            return ("bind_summon", "قيد: منع أو تقييد استدعاء الوحوش أو البعث")
+        if "heal" in k or "dots" in k or "taunt" in k or "haste" in k or "env" in k or "leader" in k or "turn_limit" in k or "plays" in k:
+            return ("bind_other_rule", "قيد: منع خاصية أو حد لعب/جولات")
+        return (f"bind_{k}", f"قيد: {_ar_for_kind(k)}")
+
+    # 2. Cross-category combat & gameplay families (Leaders + Covenants + Spells + Actives + Passives)
+    if "reflect" in k or "ref50" in k:
+        return ("fam_reflect", "عكس الضرر (50%)")
+    if "haste" in k:
+        return ("fam_haste", "السرعة الفورية (هجوم نفس الدور)")
+    if "taunt" in k:
+        return ("fam_taunt", "الاستفزاز أو تجاهل الاستفزاز")
+    if "stealth" in k:
+        return ("fam_stealth", "التخفي")
+    if "evasion" in k or "evade" in k:
+        return ("fam_evasion", "المراوغة أو كسر المراوغة")
+    if "immune" in k or "ward" in k or "cleanse" in k:
+        return ("fam_immune_cleanse", "الحصانة والمناعة والتطهير")
+    if "poison" in k or f == "poison":
+        return ("fam_poison", "السم وتأثيرات السم")
+    if "bleed" in k or f == "bleed":
+        return ("fam_bleed", "النزيف وتأثيرات النزيف")
+    if "burn" in k or f == "burn":
+        return ("fam_burn", "الحرق وتأثيرات الحرق")
+    if "contagion" in k or f == "contagion":
+        return ("fam_contagion", "العدوى وانتشار الأوبئة")
+    if "dot" in k:
+        return ("fam_dot_synergy", "تآزر الضرر المستمر (سم/نزيف/حرق/عدوى)")
+    if "freeze" in k or f == "freeze":
+        return ("fam_freeze", "التجميد")
+    if "silence" in k or f == "silence":
+        return ("fam_silence", "الصمت (تعطيل القدرات)")
+    if "sleep" in k or f == "sleep" or "blind" in k or f == "blind" or "root" in k or f == "root" or "cc_dur" in k or "debuffs_plus1" in k:
+        return ("fam_cc", "التعطيل والسيطرة (نوم/عمى/تثبيت/إطالة لعنات)")
+    if "anti_heal" in k or f == "anti_heal" or "blocks_enemy_heal" in k:
+        return ("fam_anti_heal", "منع العلاج")
+    if "revive" in k or "grave" in k or "lich" in k or "corpse" in k or "death_return" in k or "ally_death" in k:
+        return ("fam_grave_revive", "المقبرة والبعث والاسترجاع من الموتى")
+    if "copy" in k or "clone" in k or "mirror" in k or "steal" in k or "phantom" in k or "echo" in k or "opp_deck" in k or "doppelganger" in k or "mind_control" in k:
+        return ("fam_copy_steal", "النسخ والاستنساخ والسرقة والسيطرة")
+    if "spawn" in k or "token" in k or "fill_t12" in k or "warrior_call" in k:
+        return ("fam_swarm_spawn", "الاستدعاء التلقائي والتكاثر والقطيع")
+    if "leech" in k or "siphon" in k:
+        return ("fam_leech_siphon", "امتصاص الحياة وسحب الدم")
+    if "heal" in k or "overheal" in k or "regen" in k or "uncap_hp" in k or "survive" in k:
+        return ("fam_heal", "الشفاء والنجاة وإعادة الحياة")
+    if "mana" in k or "disc" in k or "free_0m" in k or "half_cost" in k or "refund" in k or "aether" in k or "ramp" in k:
+        return ("fam_mana", "المانا والتخفيض وتوليد الأثير")
+    if "draw" in k or "topdeck" in k or "recall" in k or "bounce" in k:
+        return ("fam_draw_bounce", "سحب البطاقات والإرجاع لليد")
+    if "double_skill" in k or "skill_power" in k or "skills_usable_twice" in k or "skill_cost" in k or "skill_use" in k or "skill_dmg" in k or "skill_buff" in k or "single_skill" in k:
+        return ("fam_skill_amp", "دعم وتضخيم وتكرار المهارات النشطة")
+    if "spell" in k:
+        return ("fam_spell_amp", "دعم وتضخيم وتكرار بطاقات السحر")
+    if "exec" in k or "destroy" in k or "kill" in k:
+        return ("fam_execute", "الإعدام الفوري وتأثيرات القتل")
+    if "face" in k or "opp_leader" in k or "dmg_leader" in k or "overkill" in k:
+        return ("fam_face_dmg", "الضرر المباشر لقائد الخصم والاختراق")
+    if "aoe" in k or "cleave" in k or "sweep" in k:
+        return ("fam_aoe", "الضرر الجماعي والهجوم الكاسح")
+    if "barrier" in k or "split_dmg" in k or "cap15" in k or "strike_with_def" in k or "dmg_reduce" in k:
+        return ("fam_defense", "الدفاع والحصن وتقليص الضرر والدروع")
+    if "double_strike" in k or "2x" in k or "atk" in k or "def" in k or "buff" in k or "pack_aura" in k:
+        return ("fam_stats_strike", "تعزيز الهجوم والدفاع أو الضربة المزدوجة")
+    if "stance" in k:
+        return ("fam_stance", "المواقف الخفية (أ / ب)")
+    return (f"fam_{k}", _ar_for_kind(k, fx, cat=cat))
 
 
 def analyze_engine_duplicates(cards_path: str = CARDS_V2_JSON, approved_ids: set[int] | None = None) -> dict[str, Any]:
@@ -249,7 +594,28 @@ def analyze_engine_duplicates(cards_path: str = CARDS_V2_JSON, approved_ids: set
     # Each entry: (cat, sig_key) -> {"ar": str, "op_str": str, "params_str": str, "cards": list[dict], "exact_variants": set}
     exact_groups: dict[tuple[str, Any], dict[str, Any]] = {}
     effect_groups: dict[tuple[str, Any], dict[str, Any]] = {}
+    family_groups: dict[str, dict[str, Any]] = {}
     self_duplicates: list[dict[str, Any]] = []
+
+    def add_family(cat: str, key: str, fx: str, card_info: dict, variant_lbl: str) -> None:
+        fid, flbl = _classify_mechanic_family(cat, key, fx)
+        if fid not in family_groups:
+            family_groups[fid] = {
+                "cat": "all",
+                "cats_seen": Counter(),
+                "ar": flbl,
+                "op_str": fid,
+                "cards": [],
+                "card_ids": set(),
+                "variants": Counter(),
+            }
+        fg = family_groups[fid]
+        fg["cats_seen"][cat] += 1
+        rec_key = (card_info["id"], cat)
+        if rec_key not in fg["card_ids"]:
+            fg["card_ids"].add(rec_key)
+            fg["cards"].append({**card_info, "matched_cat": cat, "matched_cat_ar": CAT_AR.get(cat, cat)})
+        fg["variants"][f"[{CAT_AR.get(cat, cat)}] {variant_lbl}"] += 1
 
     def add_group(store: dict, cat: str, key: Any, ar_lbl: str, op_str: str, params_str: str, card_info: dict, exact_tag: str = "") -> None:
         gk = (cat, key)
@@ -314,6 +680,7 @@ def analyze_engine_duplicates(cards_path: str = CARDS_V2_JSON, approved_ids: set
                 c_rec = {**base_card, "op": a}
                 add_group(exact_groups, "active", ex_key, ar_lbl, kind, f"مانا {cost} | {p_str}", c_rec)
                 add_group(effect_groups, "active", eff_key, ar_lbl, kind + (f" ({fx})" if fx else ""), "", c_rec, exact_tag=f"مانا {cost} ({p_str})")
+                add_family("active", kind, fx, c_rec, ar_lbl)
 
             for ps in c.get("passives", []):
                 kind = str(ps.get("kind") or "")
@@ -328,6 +695,7 @@ def analyze_engine_duplicates(cards_path: str = CARDS_V2_JSON, approved_ids: set
                 c_rec = {**base_card, "op": ps}
                 add_group(exact_groups, "passive", ex_key, ar_lbl, kind, p_str, c_rec)
                 add_group(effect_groups, "passive", eff_key, ar_lbl, kind + (f" ({fx})" if fx else ""), "", c_rec, exact_tag=p_str)
+                add_family("passive", kind, fx, c_rec, ar_lbl)
 
         elif tp == "spell":
             so = c.get("spell_ops") or {}
@@ -344,20 +712,21 @@ def analyze_engine_duplicates(cards_path: str = CARDS_V2_JSON, approved_ids: set
             c_rec = {**base_card, "op": so}
             add_group(exact_groups, "spell", ex_key, ar_lbl, kind, f"مانا {mana} | {p_str}", c_rec)
             add_group(effect_groups, "spell", eff_key, ar_lbl, kind + (f" ({fx})" if fx else ""), "", c_rec, exact_tag=f"مانا {mana} ({p_str})")
+            add_family("spell", kind, fx, c_rec, ar_lbl)
 
         elif tp == "covenant":
             co = c.get("covenant_ops") or {}
             mana = int(c.get("mana", 0) or 0)
             params = _norm_dict_items(co, ignore_keys={"style", "tier"}, defaults=COV_DEFAULTS)
-            eff_keys = tuple(k for k, _ in params)
-            ex_key = (mana, params)
-            eff_key = eff_keys
-            op_name = " + ".join(eff_keys) if eff_keys else "empty_covenant"
-            ar_lbl = f"عهد: {' + '.join(eff_keys[:3])}" + ("..." if len(eff_keys) > 3 else "")
-            p_str = _fmt_params(params)
-            c_rec = {**base_card, "op": co}
-            add_group(exact_groups, "covenant", ex_key, ar_lbl, op_name, f"مانا {mana} | {p_str}", c_rec)
-            add_group(effect_groups, "covenant", eff_key, ar_lbl, op_name, "", c_rec, exact_tag=f"مانا {mana} ({p_str})")
+            for ck, cv in params:
+                fn = COV_KEY_FMT.get(ck)
+                ar_k = fn(cv) if (fn is not None and not isinstance(cv, bool)) else _ar_for_kind(ck)
+                ex_key = (ck, cv)
+                eff_key = ck
+                c_rec = {**base_card, "op": {ck: cv}}
+                add_group(exact_groups, "covenant", ex_key, ar_k, ck, f"مانا {mana}", c_rec)
+                add_group(effect_groups, "covenant", eff_key, ar_k, ck, "", c_rec, exact_tag=f"{cv}")
+                add_family("covenant", ck, "", c_rec, ar_k[:48])
 
         elif tp == "leader":
             lo = c.get("leader_ops") or {}
@@ -371,6 +740,7 @@ def analyze_engine_duplicates(cards_path: str = CARDS_V2_JSON, approved_ids: set
                     c_rec = {**base_card, "op": {"kind": lk, **dict(lp)}, "slot_lbl": slot_lbl}
                     add_group(exact_groups, "leader", ex_key, ar_lbl, lk, p_str, c_rec)
                     add_group(effect_groups, "leader", eff_key, ar_lbl, lk, "", c_rec, exact_tag=p_str)
+                    add_family("leader", lk, "", c_rec, ar_lbl[:48])
             else:
                 params = _norm_dict_items(lo, ignore_keys={"tribe", "style", "subfaction_id", "subfaction_bonus_pct"})
                 eff_keys = tuple(k for k, _ in params)
@@ -407,6 +777,22 @@ def analyze_engine_duplicates(cards_path: str = CARDS_V2_JSON, approved_ids: set
 
     exact_rows = finalize(exact_groups, False)
     effect_rows = finalize(effect_groups, True)
+    family_rows = []
+    for fg in family_groups.values():
+        cnt = len(fg["cards"])
+        cats_summary = " + ".join(f"{CAT_AR.get(k, k)} ×{n}" for k, n in fg["cats_seen"].most_common())
+        top_v = " | ".join(f"{k}" for k, _ in fg["variants"].most_common(2))
+        family_rows.append({
+            "count": cnt,
+            "cat": "all" if len(fg["cats_seen"]) > 1 else next(iter(fg["cats_seen"])),
+            "cats_set": set(fg["cats_seen"].keys()),
+            "cat_ar": cats_summary,
+            "ar": fg["ar"],
+            "op_str": f"{len(fg['variants'])} صيغة",
+            "detail": top_v,
+            "cards": sorted(fg["cards"], key=lambda x: x["id"]),
+        })
+    family_rows.sort(key=lambda r: (-r["count"], r["ar"]))
 
     # Inject engine-implemented mechanics that currently have 0 cards using them
     used_fx = set()
@@ -440,6 +826,7 @@ def analyze_engine_duplicates(cards_path: str = CARDS_V2_JSON, approved_ids: set
     return {
         "exact": exact_rows,
         "effect": effect_rows,
+        "family": family_rows,
         "self_dups": self_duplicates,
     }
 
@@ -505,8 +892,9 @@ def build_duplicate_lookup(cards_path: str = CARDS_V2_JSON, approved_ids: set[in
             co = c.get("covenant_ops") or {}
             mana = int(c.get("mana", 0) or 0)
             params = _norm_dict_items(co, ignore_keys={"style", "tier"}, defaults=COV_DEFAULTS)
-            exact_cnt[("covenant", mana, params)] += 1
-            effect_cnt[("covenant", tuple(k for k, _ in params))] += 1
+            for ck, cv in params:
+                exact_cnt[("covenant", ck, cv)] += 1
+                effect_cnt[("covenant", ck)] += 1
         elif tp == "leader":
             lo = c.get("leader_ops") or {}
             slots = _iter_leader_slots(lo)
@@ -631,6 +1019,74 @@ LEADER_PASSIVE_AR_FMT = {
     "sf_attack_blind_1t": lambda v1, v2: "عند هجوم وحش من الفصيلة على وحش للخصم (غير درع): يُلقي عليه العمى لمدة دور واحد",
     "survive_hit_adapt_atk_once": lambda v1, v2: f"عندما ينجو وحش من العشيرة من ضربة عدو (مرة/دور): يتكيّف ويكسب +{v1} هجوم دائم (بحد أقصى ما لدى المهاجم)",
     "sf_attack_steal_perm_def": lambda v1, v2: f"عند هجوم وحش من الفصيلة على وحش للخصم: يسرق {v1} دفاع دائم من الهدف ويعطيهما لنفسه",
+    # Hive Leaders (8 Leaders — 16 unique passives)
+    "aura_3plus_board_tribe_atk": lambda v1, v2: f"طالما لديك 3+ وحوش في الساحة: تكسب وحوش العشيرة هالة +{v1} هجوم مستمرة",
+    "sf_first_summon_haste": lambda v1, v2: "أول وحش من الفصيلة تستدعيه في دورك: يكسب سرعة فورية يهاجم بها في نفس دور نزوله",
+    "spell_2t_spawn_sf_t1_vanilla": lambda v1, v2: "عند لعب بطاقة سحر وبساحتك وحش من العشيرة (مرة كل دورين): يستدعي وحش تاير 1 أو 2 عشوائياً من الفصيلة بأرقامه وقدراته الكاملة",
+    "sf_on_ally_summon_buff_adj": lambda v1, v2: f"كلما نزل وحش جديد في ساحتك وبها وحش من الفصيلة: يكسب كل وحش مجاور له +{v1} هجوم و +{v2} دفاع دائم",
+    "second_tribe_summon_allies_perm_atk": lambda v1, v2: f"عند استدعاء ثاني وحش من العشيرة في نفس الدور (مرة/دور): يكسب كل حلفائك في الساحة +{v1} هجوم دائم",
+    "sf_death_draw_monster_once": lambda v1, v2: "عند موت وحش من الفصيلة (مرة/دور): تسحب بطاقة وحش من مجموعتك لإمداد الجيش",
+    "aura_pack_atk_per_other_ally": lambda v1, v2: f"كل وحش من العشيرة يكسب هالة +{v1} هجوم مستمرة عن كل حليف آخر معه في الساحة",
+    "sf_kill_spawn_sf_t1_vanilla_once": lambda v1, v2: "عند قتل وحش من الفصيلة لوحش للخصم (مرة/دور): يستدعي وحش تاير 1 أو 2 عشوائياً من الفصيلة بأرقامه وقدراته الكاملة",
+    "aura_3plus_board_aoe_reduce_50": lambda v1, v2: f"طالما لديك 3+ وحوش في الساحة (منها وحش من العشيرة): يتقلّص ضرر الهجمات الجماعية على وحوشك بنسبة {v1}%",
+    "sf_attack_swarm4_ping_per_ally_once": lambda v1, v2: f"عند هجوم وحش من الفصيلة وبساحتك 4+ وحوش (مرة/دور): يُلحق القائد {v1} ضرر بقائد الخصم عن كل حليف آخر لديك",
+    "summon_adj_ally_perm_atk_def": lambda v1, v2: f"عند استدعاء وحش من العشيرة في خانة مجاورة لحليف آخر: يكسب الوحش المستدعى +{v1} هجوم و +{v2} دفاع دائم",
+    "sf_t2_cost_1": lambda v1, v2: f"وحوش الفصيلة من تاير 2 (2 مانا): تُستدعى بتكلفة {v1} مانا فقط",
+    "tribe_nontoken_death_split_50_once": lambda v1, v2: f"أول مرة كل دور يموت فيها وحش من العشيرة (غير تابع): يستدعي مكانه نسخة مقاتلة منه بـ {v1}% من هجومه ودفاعه الأساسي وبقدراته الكاملة",
+    "sf_turn_end_swarm4_allies_perm_def": lambda v1, v2: f"نهاية دورك (بوجود وحش من الفصيلة وكان لديك 4+ وحوش): يكسب كل حلفائك +{v1} دفاع دائم",
+    "turn_start_le2_spawn_tribe_t1_vanilla": lambda v1, v2: f"بداية دورك (بوجود وحش من العشيرة وكان لديك {v1} وحوش أو أقل): يستدعي وحش تاير 1 أو 2 عشوائياً من العشيرة بأرقامه وقدراته الكاملة",
+    "sf_ally_death_strongest_perm_atk_def_once": lambda v1, v2: f"عند موت أي حليف في ساحتك وبها وحش من الفصيلة (مرة/دور): يكسب أقوى وحش من الفصيلة +{v1} هجوم و +{v2} دفاع دائم",
+    # Reaper Leaders (8 Leaders — 16 unique passives)
+    "tribe_death_return_rand_spell_once": lambda v1, v2: "عند موت وحش من العشيرة (مرة/دور): يُرجع سحراً عشوائياً من مقبرتك إلى يدك",
+    "sf_spell_if_3grave_spells_refund_ping": lambda v1, v2: f"مع كل بطاقة سحر تلعبها وبساحتك وحش من الفصيلة (مرة/دور): إذا كان في مقبرتك 3+ بطاقات سحر، تسترد {v1} مانا ويُلحق القائد {v2} ضرر بقائد الخصم",
+    "opp_death_revive_t12_if_tribe_once": lambda v1, v2: f"عند موت وحش للخصم وبساحتك وحش من العشيرة (مرة/دور): يُبعَث وحش عشوائي (تاير 1 أو {v1}) من مقبرتك للساحة بأرقامه وقدراته الكاملة",
+    "sf_kill_perm_def_and_3grave_draw": lambda v1, v2: f"عند قتل وحش من الفصيلة لوحش للخصم: يكسب القاتل +{v1} دفاع دائم، وإذا كان في مقبرتك {v2}+ وحوش تسحب 1 بطاقة (مرة/دور)",
+    "tribe_revived_perm_atk_def": lambda v1, v2: f"أي وحش من العشيرة يُبعَث من المقبرة إلى الساحة (بسحر أو مهارة أو قائد): يكسب +{v1} هجوم و +{v2} دفاع دائم فوراً",
+    "sf_first_death_return_hand_disc": lambda v1, v2: f"أول مرة كل دور يموت فيها وحش من الفصيلة: يعود إلى يدك بتكلفة أقل بـ {v1} مانا",
+    "turn_start_2t_return_best_tribe_grave": lambda v1, v2: f"بداية دورك كل دورين (بوجود وحش من العشيرة في ساحتك): يُرجع أميز وحش من العشيرة في مقبرتك إلى يدك بتكلفة أقل بـ {v1} مانا",
+    "sf_on_grave_recover_draw_once": lambda v1, v2: "كلما أُعيدت بطاقة من مقبرتك لليد أو بُعث وحش من مقبرتك وبساحتك وحش من الفصيلة (مرة/دور): تسحب 1 بطاقة",
+    "tribe_summon_entomb_perm_atk_def_once": lambda v1, v2: f"عند استدعاء وحش من العشيرة (مرة/دور): يدفن أعلى وحش من مجموعتك مباشرة إلى مقبرتك، ويكسب الوحش المستدعى +{v1} هجوم و +{v2} دفاع دائم",
+    "sf_death_weaken_strongest_opp_grave5": lambda v1, v2: f"عند موت وحش من الفصيلة: يُضعِف هجوم أقوى عدو في ساحة الخصم بـ -{v1} هجوم دائم (وتصبح -{v2} إذا كان في مقبرتك 5+ وحوش)",
+    "tribe_death_disc_priciest_hand_once": lambda v1, v2: f"عند موت وحش من العشيرة (مرة/دور): تنخفض تكلفة أغلى وحش من العشيرة في يدك بـ -{v1} مانا (بحد أدنى 1)",
+    "sf_summon_scale_tribe_grave_perm": lambda v1, v2: f"عند استدعاء وحش من الفصيلة: يكسب +{v1} هجوم و +{v1} دفاع دائم عن كل 2 وحوش من العشيرة في مقبرتك (بحد أقصى +{v2}/+{v2})",
+    "aura_tribe_grave_scale_atk_def": lambda v1, v2: f"كل وحش من العشيرة يكسب هالة +{v1} هجوم و +{v1} دفاع مستمرة عن كل 2 وحوش في مقبرتك (بحد أقصى +{v2}/+{v2})",
+    "sf_death_weakest_ally_perm_atk": lambda v1, v2: f"عند موت وحش من الفصيلة: ينقل إرثه لأضعف حليف في ساحتك فيكسب +{v1} هجوم دائم",
+    "tribe_death_2t_30pct_atk_strike_heal": lambda v1, v2: f"أول مرة كل دورين يموت فيها وحش من العشيرة: يُلحق القائد {v1}% من هجومه الأساسي بالوحش المقابل (أو بقائد الخصم إن كانت فارغة) ويعالج قائدك بنفس القيمة",
+    "sf_turn_start_3grave_first_spell_disc": lambda v1, v2: f"بداية دورك (بوجود وحش من الفصيلة وكان في مقبرتك {v2}+ وحوش): تنخفض تكلفة أول بطاقة سحر تلعبها هذا الدور بـ -{v1} مانا",
+    # Tactician Leaders (8 Leaders — 16 unique passives)
+    "tribe_skill_buff_heal_amp": lambda v1, v2: f"تضخيم مهارات الدعم: أي مهارة نشطة لوحش من العشيرة تمنح هجوماً أو دفاعاً أو علاجاً تزيد قيمتها بـ +{v1} إضافية",
+    "sf_skill_use_self_def_and_leader_heal_once": lambda v1, v2: f"عند تفعيل مهارة نشطة لوحش من الفصيلة (مرة في دورك): يكسب الفاعل +{v1} دفاع دائم ويُعالج القائد +{v2} حياة",
+    "tribe_skill_use_draw_once": lambda v1, v2: f"عند تفعيل مهارة نشطة لوحش من العشيرة (مرة في دورك): تسحب {v1} بطاقة",
+    "sf_first_skill_recast_once": lambda v1, v2: "أول مهارة نشطة يُفعّلها وحش من الفصيلة في دورك: يُسمح بإعادة تفعيل نفس المهارة مرة ثانية في نفس الدور (بدفع تكلفتها بالمانا)",
+    "first_tribe_skill_cost_disc": lambda v1, v2: f"أول مهارة نشطة يُفعّلها وحش من العشيرة في دورك: تكلفتها أقل بـ -{v1} مانا (بحد أدنى 0)",
+    "sf_flank_1_6_aura_atk": lambda v1, v2: f"وحوش الفصيلة في الخانتين الطرفيتين (الأجنحة: الخانة 1 و 6) تكسب هالة +{v1} هجوم مستمرة",
+    "tribe_skill_cc_dur_plus_1": lambda v1, v2: f"إطالة مدة المهارات: أي مهارة نشطة لوحش من العشيرة تُلحق تجميداً أو إسكاتاً أو تثبيتاً أو عمى أو نوماً أو منع علاج تزيد مدتها بـ +{v1} جولة إضافية",
+    "sf_skill_use_weaken_strongest_opp_once": lambda v1, v2: f"عند تفعيل مهارة نشطة لوحش من الفصيلة (مرة في دورك): يُضعِف هجوم أقوى عدو في ساحة الخصم بـ -{v1} هجوم دائم",
+    "tribe_skill_dmg_bonus": lambda v1, v2: f"زيادة ضرر المهارات: كل مهارات الضرر النشطة لوحوش العشيرة يُزاد ضررها بـ +{v1} ضرر إضافي",
+    "sf_skill_use_next_summon_disc_once": lambda v1, v2: f"عند تفعيل مهارة نشطة لوحش من الفصيلة (مرة في دورك): تنخفض تكلفة أول وحش تستدعيه هذا الدور بـ -{v1} مانا (بحد أدنى 1)",
+    "tribe_post_skill_attack_bonus_once": lambda v1, v2: f"أول مرة في دورك يهاجم فيها وحش من العشيرة بعد أن فعّل مهارة نشطة في نفس الدور: يُلحق +{v1} ضرر قتالي إضافي",
+    "sf_skill_use_self_perm_atk_def_once": lambda v1, v2: f"عند تفعيل مهارة نشطة لوحش من الفصيلة (مرة في دورك): يكسب الفاعل +{v1} هجوم دائم و +{v2} دفاع دائم",
+    "tribe_skill_use_refund_mana_once": lambda v1, v2: f"عند تفعيل مهارة نشطة لوحش من العشيرة (مرة في دورك): تسترد {v1} مانا فوراً",
+    "sf_center_3_4_aura_atk_def": lambda v1, v2: f"وحوش الفصيلة في خانتي القلب (الوسط: الخانة 3 و 4) تكسب هالة +{v1} هجوم و +{v2} دفاع مستمرة",
+    "second_skill_turn_allies_perm_atk_def": lambda v1, v2: f"عند تفعيل ثاني مهارة نشطة في نفس الدور (بوجود وحش من العشيرة — مرة في دورك): يكسب كل حلفائك في الساحة +{v1} هجوم و +{v2} دفاع دائم",
+    "sf_3plus_abilities_aura_atk_def": lambda v1, v2: f"وحوش الفصيلة التي تمتلك 3+ قدرات إجمالاً (باسف + سكيل) تكسب هالة +{v1} هجوم و +{v2} دفاع مستمرة",
+    # Arcane Leaders (8 Leaders — 16 unique passives)
+    "tribe_spell_buff_heal_amp": lambda v1, v2: f"تضخيم سحر الدعم: أي بطاقة سحر تلعبها وبساحتك وحش من العشيرة وتمنح هجوماً أو دفاعاً أو علاجاً تزيد قيمتها بـ +{v1} إضافية",
+    "sf_first_summon_spell_immune_1t": lambda v1, v2: "أول وحش من الفصيلة تستدعيه في دورك: يكسب حصانة ضد بطاقات سحر الخصم لمدة جولة واحدة",
+    "tribe_spell_cc_dur_plus_1": lambda v1, v2: f"إطالة مدة السحر: أي بطاقة سحر تلعبها وبساحتك وحش من العشيرة وتُلحق تجميداً أو إسكاتاً أو تثبيتاً أو عمى أو نوماً أو منع علاج تزيد مدتها بـ +{v1} جولة إضافية",
+    "sf_spell_ping_debuffed_enemies_once": lambda v1, v2: f"مع كل بطاقة سحر تلعبها وبساحتك وحش من الفصيلة (مرة في دورك): يُلحق القائد {v1} ضرر بكل عدو مصاب بتعطيل أو لعنة",
+    "aura_tribe_spell_power": lambda v1, v2: f"قوة السحر: طالما لديك وحش من العشيرة في الساحة، يُزاد ضرر كل بطاقات السحر لديك بـ +{v1} ضرر إضافي",
+    "sf_hand_spells_aura_atk": lambda v1, v2: f"كل وحش من الفصيلة في ساحتك يكسب هالة +{v1} هجوم مستمرة عن كل بطاقة سحر في يدك (بحد أقصى +{v2} هجوم)",
+    "first_spell_disc_if_tribe": lambda v1, v2: f"أول بطاقة سحر تلعبها في دورك (بوجود وحش من العشيرة): تكلفتها أقل بـ -{v1} مانا (بحد أدنى 0)",
+    "sf_summon_draw_spell_once": lambda v1, v2: "عند استدعاء وحش من الفصيلة (مرة في دورك): تسحب بطاقة سحر عشوائية مباشرة من مجموعتك إلى يدك",
+    "second_spell_aoe_enemies_once": lambda v1, v2: f"مطر السحر (كومبو): عند لعب ثاني بطاقة سحر في نفس الدور (بوجود وحش من العشيرة — مرة في دورك): يُلحق القائد {v1} ضرر جماعي بكل وحوش الخصم",
+    "sf_spell_strongest_perm_atk_def_once": lambda v1, v2: f"عند لعب بطاقة سحر وبساحتك وحش من الفصيلة (مرة في دورك): يكسب أقوى وحش من الفصيلة لديك +{v1} هجوم و +{v2} دفاع دائم",
+    "spell_all_tribe_perm_atk_def_once": lambda v1, v2: f"عند لعب بطاقة سحر وبساحتك وحش من العشيرة (مرة في دورك): يكسب كل وحوش العشيرة في ساحتك +{v1} هجوم و +{v2} دفاع دائم",
+    "sf_second_spell_draw_once": lambda v1, v2: "عند لعب ثاني بطاقة سحر في نفس الدور وبساحتك وحش من الفصيلة (مرة في دورك): تسحب 1 بطاقة فوراً",
+    "heavy_spell_3plus_refund_mana_once": lambda v1, v2: f"عند لعب بطاقة سحر بتكلفة {v2}+ مانا وبساحتك وحش من العشيرة (مرة في دورك): تسترد {v1} مانا فوراً",
+    "sf_post_spell_first_attack_bonus_once": lambda v1, v2: f"بعد لعب بطاقة سحر في دورك (مرة في دورك): أول وحش من الفصيلة يهاجم هذا الدور يُلحق +{v1} ضرر قتالي إضافي",
+    "heavy_spell_4plus_cost_disc": lambda v1, v2: f"كل بطاقات السحر الثقيلة (بتكلفة {v2}+ مانا) تنخفض تكلفتها بـ -{v1} مانا طالما لديك وحش من العشيرة في الساحة",
+    "sf_turn_end_after_spell_perm_def": lambda v1, v2: f"نهاية دورك (إذا لعبت بطاقة سحر هذا الدور وبساحتك وحش من الفصيلة): تكسب كل وحوش الفصيلة في ساحتك +{v1} دفاع دائم",
 }
 
 
@@ -875,6 +1331,8 @@ def inspect_single_card_duplicates(c: dict[str, Any], lookup: dict[str, Any]) ->
             stats_line = f"الهجوم: {atk_v}   |   الدفاع: {def_v}  ←  🔴 متطابق في المعتمد ×{s_all} وحوش (منهم ×{s_tier} في تاير T{t_v})"
     elif tp == "spell":
         so = c.get("ops") or c.get("spell_ops") or {}
+        if isinstance(so, dict) and isinstance(so.get("spell_ops"), dict):
+            so = so["spell_ops"]
         kind = str(so.get("kind") or "")
         fx = str(so.get("fx") or "")
         mana = int(c.get("mana", 0) or 0)
@@ -886,16 +1344,35 @@ def inspect_single_card_duplicates(c: dict[str, Any], lookup: dict[str, Any]) ->
         stats_line = f"بطاقة سحر (تكلفة {mana} مانا)"
     elif tp == "covenant":
         co = c.get("ops") or c.get("covenant_ops") or {}
+        if isinstance(co, dict) and isinstance(co.get("covenant_ops"), dict):
+            co = co["covenant_ops"]
         mana = int(c.get("mana", 0) or 0)
         params = _norm_dict_items(co, ignore_keys={"style", "tier"}, defaults=COV_DEFAULTS)
-        ex_n = ex_c.get(("covenant", mana, params), 1)
-        ef_n = ef_c.get(("covenant", tuple(k for k, _ in params)), 1)
-        st = "🟢 فريد 100% ✓" if (ex_n == 1 and ef_n == 1) else (f"🟡 قيمة فريدة ✓ | نفس القالب ×{ef_n}" if ex_n == 1 else f"🔴 متطابق بالملّي ×{ex_n}")
-        desc_ar = "، ".join(f"{_ar_for_kind(k)} ({v})" if not isinstance(v, bool) else _ar_for_kind(k) for k, v in params)
-        passive_lines.append(f"• عهد ({mana} مانا): {desc_ar or 'قواعد العهد'}  ←  {st}")
+        q_lines = []
+        r_lines = []
+        for k, v in params:
+            fn = COV_KEY_FMT.get(k)
+            if fn is not None and not isinstance(v, bool):
+                txt = fn(v)
+            else:
+                lbl = _ar_for_kind(k)
+                txt = f"{lbl} ({v})" if not isinstance(v, bool) else lbl
+            ex_n = ex_c.get(("covenant", k, v), 1)
+            ef_n = ef_c.get(("covenant", k), 1)
+            st = "🟢 فريد 100% ✓" if (ex_n <= 1 and ef_n <= 1) else (f"🟡 قيمة فريدة ✓ | نفس النوع ×{ef_n}" if ex_n <= 1 else f"🔴 متطابق بالملّي ×{ex_n}")
+            line = f"• {txt}  ←  {st}"
+            if txt.startswith("قيد:") or k.startswith(("ban_", "self_", "spell_tax", "monster_tax", "max_", "single_", "discard_", "sac_", "skip_", "delay_", "turn_limit", "ally_dmg_", "orig_", "require_", "freeze_", "mute_")):
+                q_lines.append(line)
+            else:
+                r_lines.append(line)
+        passive_lines.extend(q_lines + r_lines)
+        if not passive_lines:
+            passive_lines.append(f"• قواعد العهد ({mana} مانا)  ←  🟢 فريد 100% ✓")
         stats_line = f"بطاقة عهد (تكلفة {mana} مانا)"
     elif tp == "leader":
         lo = c.get("ops") or c.get("leader_ops") or {}
+        if isinstance(lo, dict) and isinstance(lo.get("leader_ops"), dict):
+            lo = lo["leader_ops"]
         slots = _iter_leader_slots(lo)
         if slots:
             for slot_lbl, lk, lp in slots:
@@ -958,6 +1435,8 @@ def check_card_uniqueness(c: dict[str, Any], lookup: dict[str, Any]) -> tuple[st
             max_ef = max(max_ef, ef_c.get(("passive", (kind, fx)), 0))
     elif tp == "spell":
         so = c.get("ops") or c.get("spell_ops") or {}
+        if isinstance(so, dict) and isinstance(so.get("spell_ops"), dict):
+            so = so["spell_ops"]
         kind = str(so.get("kind") or "")
         if kind:
             fx = str(so.get("fx") or "")
@@ -967,12 +1446,16 @@ def check_card_uniqueness(c: dict[str, Any], lookup: dict[str, Any]) -> tuple[st
             max_ef = max(max_ef, ef_c.get(("spell", (kind, fx)), 0))
     elif tp == "covenant":
         co = c.get("ops") or c.get("covenant_ops") or {}
-        mana = int(c.get("mana", 0) or 0)
+        if isinstance(co, dict) and isinstance(co.get("covenant_ops"), dict):
+            co = co["covenant_ops"]
         params = _norm_dict_items(co, ignore_keys={"style", "tier"}, defaults=COV_DEFAULTS)
-        max_ex = max(max_ex, ex_c.get(("covenant", mana, params), 0))
-        max_ef = max(max_ef, ef_c.get(("covenant", tuple(k for k, _ in params)), 0))
+        for ck, cv in params:
+            max_ex = max(max_ex, ex_c.get(("covenant", ck, cv), 0))
+            max_ef = max(max_ef, ef_c.get(("covenant", ck), 0))
     elif tp == "leader":
         lo = c.get("ops") or c.get("leader_ops") or {}
+        if isinstance(lo, dict) and isinstance(lo.get("leader_ops"), dict):
+            lo = lo["leader_ops"]
         slots = _iter_leader_slots(lo)
         if slots:
             for _, lk, lp in slots:

@@ -270,7 +270,7 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
         ])),
         ("5. ممنوعات وحدود ثابتة وألوان الأرقام", "\n".join([
             "1- الدروع لا تهاجم: هجومها صفر دائماً ولا تحمل مهارة نشطة عادية.",
-            "2- حصانة الدروع: لا تقبل النزيف أو العدوى أو نزع السلاح أو العمى أو الهيجان الأعمى ولا الليتش ولا سحب الدم الذاتي؛ وتقبل الحرق والسم والتجميد والنوم والإسكات والهشاشة ومنع العلاج.",
+            "2- حصانة الدروع: لا تقبل السم أو النزيف أو العدوى أو نزع السلاح أو العمى أو الهيجان الأعمى ولا الليتش ولا سحب الدم الذاتي؛ وتقبل الحرق والتجميد والنوم والإسكات والهشاشة ومنع العلاج.",
             "3- وحوش الهجوم الشامل: هجومها ثابت لا يزيد بالبفات وينقص بالإضعاف فقط.",
             "4- وحدات الجواسيس: تُزرع في ملعب الخصم بهجوم ثابت 1 بلا مهارات وتؤذي المجاورين لها نهاية الدور.",
             "5- الحرق لا يتكدّس: ضرر ثابت 6 كل دور (عدد الجولات يتحدد حسب السكيل أو السحر، والافتراضي دورين).",
@@ -289,10 +289,18 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
             "18- اللون الأخضر للرقم: واخد بف فوق الطبيعي وقابل للزيادة.",
             "19- اللون الأزرق للرقم: وصل للحد الأقصى (+100%) ومعدش هيزيد.",
             "20- لعنات الخصم تنقص نهاية دورك؛ والحمايات الذاتية تنتهي بداية دورك التالي.",
-            "21- منع الإهدار الذكي: تُقفل المهارة تلقائياً لحماية اللاعب إذا لم تُحدث أي أثر (مثل: زيادة هجوم/دفاع لوحش وصل +100%، شفاء قائد/وحش مكتمل أو ممنوع من العلاج، إحياء أو استدعاء والساحة ممتلئة، تطهير بلا لعنات، سحب واليد ممتلئة، مانا دائمة عند 10، أو منح ضربة مزدوجة بلا هدف).",
+            "21- منع الإهدار الذكي: تُقفل المهارة تلقائياً لحماية اللاعب إذا لم تُحدث أي أثر (مثل: زيادة هجوم/دفاع لوحش وصل +100%، شفاء قائد/وحش مكتمل أو ممنوع من العلاج، إحياء أو استدعاء والساحة ممتلئة، تطهير بلا لعنات، سحب واليد ممتلئة، أو منح ضربة مزدوجة بلا هدف).",
             "22- قانون الوسط الذهبي للقادة: الأصل أن القائد يدعم جيشك ومواردك (75% عشيرة + 25% فصيلة)، ويُسمح بتأثير خفيف على الخصم بشرط حديدي ألا يعمل تلقائياً بدون وحوش — بل يرتبط بوجود وحوش عشيرتك في الساحة أو بحدث قتالي (استدعاء / هجوم / قتل)؛ فإذا ماتت وحوش العشيرة تطفي التميمة فوراً.",
             "23- قاعدة عدم تضاعف ميزة القائد: التأثير التفاعلي أو العقابي ينفّذه القائد نفسه «مرة واحدة» عند تحقق الشرط (وجود وحش من العشيرة أو الفصيلة)، ولا يتضاعف بعدد وحوش الفصيلة في الساحة لمنع الكسر.",
             "24- الحد الأقصى لقدرات الوحش (4 قدرات): ممنوع منعاً باتاً وجود أي وحش في اللعبة يمتلك أكثر من 4 قدرات إجمالاً (مجموع الباسف + السكيل النشط ≤ 4 في كل المراحل).",
+            "25- قواعد الموقف المخفي (A/B): يُسلَّح أحد الخيارين سراً في دورك ويُقفل الزران لبقية نفس الدور؛ لو لم يتحقق الشرط يظل متسلّحاً ومخفياً للجولات القادمة مجاناً، ويمكنك في أي جولة جديدة تبديله للخيار الآخر؛ وعند تحقق الشرط في دور الخصم ينكشف ويتفعّل مرة واحدة فقط ثم يُستهلك.",
+            "26- قانون منع نفي بطاقات المقبرة: ممنوع تماماً نفي أو حذف أي بطاقة من المقبرة (سواء مقبرتك أو مقبرة الخصم) بأي قائد أو مهارة أو سحر؛ المقبرة سجل دائم طول المعركة لا يُمحى منه شيء.",
+            "27- قانون شروط الاستدعاء والاسترجاع من المقبرة: أي بعث أو استرجاع من المقبرة يجب أن يكون مشروطاً بواحد من الأنماط المعتمدة فقط: (أ) بطاقة عشوائية بالكامل من أي نوع، أو (ب) نوع محدد عشوائياً (وحش / سحر / عهد / قائد)، أو (ج) أميز/أقوى وحش عشوائي، أو (د) أميز وحش من العشيرة، أو (هـ) أميز وحش من الفصيلة.",
+            "28- قانون تكرار بعث الوحش من المقبرة: أي وحش مات في معركة أو تم التضحية به وتُسجّل في المقبرة يجوز بعثه واستدعاؤه أكثر من مرة بشكل طبيعي تماماً طالما عاد للمقبرة مجدداً (لا يوجد قيد يمنع بعث نفس الوحش أكثر من مرة).",
+            "29- قانون الدور والجولة وزمن التأثيرات: «الدور» هو دور لاعب واحد فقط، أما «الجولة» فهي دورك + دور الخصم معاً (دوران). أي تأثير مؤقت لمدة «جولة واحدة» يبدأ من لحظة التفعيل ويستمر طوال دورين كاملين، ولا ينقص عدّاده إلا في نهاية دور صاحب الوحدة المصابة (أو بداية دورك القادم للحصانات الذاتية) حتى لا يضيع التأثير أبداً قبل أن يُنفَّذ أثره الفعلي.",
+            "30- قانون العهد والقيد (1 قيد × 1 قانون مجنون): كل بطاقة عهد تفرض قيداً واحداً صريحاً أو ضريبة واحدة واضحة مقابل قانون واحد صافي يكسر قواعد اللعبة لصالح أسلوبها (بدون بفات عادية +X/+Y تشبه القادة)، وتتدرج قوتها بوضوح من تاير 1 اللطيف حتى تاير 7 الحاسم.",
+            "31- قانون تقريب النسب المئوية: أي عملية حسابية داخل اللعبة تعتمد على نسبة مئوية (%) تُقرَّب دائماً إلى أقرب رقم صحيح (لا توجد كسور أبداً في الهجوم أو الدفاع أو الضرر أو الشفاء).",
+            "32- قانون ترقية العهد (بدون ضريبة دم): بمجرد تفعيل عهد لا يمكنك استبداله بعهد من نفس التاير أو تاير أقل، لكن يمكنك دائماً ترقية عهدك النشط بوضع عهد جديد من تاير أعلى فقط (تاير الجديد > تاير القديم) بدون أي ضريبة دم؛ فينكسر العهد القديم ويدخل المقبرة ويثبت العهد الأعلى مكانه (وبذلك تظل عهود تاير 7 نهائية لا يمكن الهروب من قيودها، ولا يُفتح المذبح لتاير أقل إلا إذا كسر الخصم عهدك).",
         ])),
         ("6. البيئات العشر (1 مانا — مستويات 1 و 2 و 3)", "\n".join(
             f"{i}- {ELEM_AR_MAP[el]}: {ENV_AURA_AR[el].replace(' (Lv1/2/3)', '').replace(' (مستوى 1/2/3)', '')}" for i, el in enumerate(ELEMENTS_ORDER, 1)
@@ -1455,7 +1463,7 @@ class CardBalanceStudioApp:
 
         # 8. Duplicates Audit Main Tab (Engine-Op Two-Branch Analyzer)
         fr_dups = tk.Frame(self.body_container, bg=BG_DARK)
-        self._dup_data: dict = {"exact": [], "effect": [], "self_dups": []}
+        self._dup_data: dict = {"exact": [], "effect": [], "family": [], "self_dups": []}
         self._dup_branch = "exact"
         self._dup_cat = "all"
         self._dup_only_dups = tk.BooleanVar(value=True)
@@ -1463,13 +1471,14 @@ class CardBalanceStudioApp:
         self._dup_search_var = tk.StringVar(value="")
         self._dup_displayed_rows: list[dict] = []
 
-        # Branch Switcher Row (Branch 1: Exact vs Branch 2: Effect Family)
+        # Branch Switcher Row (Branch 1: Exact vs Branch 2: Same Key vs Branch 3: Cross-Category Family)
         dup_top = tk.Frame(fr_dups, bg=BG_DARK)
         dup_top.pack(fill=tk.X, padx=14, pady=(8, 4))
         self.dup_branch_btns: dict[str, tk.Button] = {}
         for b_key, b_lbl in [
-            ("exact",  "الفرع 1: تطابق بالملّي حتى الرقم (Exact Match)"),
-            ("effect", "الفرع 2: تطابق من حيث التأثير فقط (نفس النوع بأرقام مختلفة)"),
+            ("exact",  "الفرع 1: تطابق بالملّي حتى الرقم"),
+            ("effect", "الفرع 2: نفس الميكانيك بأرقام مختلفة"),
+            ("family", "الفرع 3: تكرار العائلة الشامل (قادة + عهود + سحر + وحوش)"),
         ]:
             btn = tk.Button(
                 dup_top, text=f"\u200f{b_lbl}",
@@ -1999,7 +2008,11 @@ class CardBalanceStudioApp:
         el_ar = ELEM_AR_MAP.get(c.get("element_name", ""), "")
         tr_ar = dict(TRIBES_ORDER).get(c.get("tribe_name", ""), "")
         sf_ar = str(c.get("visual_family_ar") or "")
-        hdr = f"\u200f#{c['id']}  {c.get('name', '')}   |   {el_ar} • {tr_ar} • {sf_ar}   |   T{c.get('tier', 0)} / {c.get('mana', 0)}M"
+        meta_parts = [x for x in (el_ar, tr_ar, sf_ar) if x]
+        meta_s = " • ".join(meta_parts) if meta_parts else "—"
+        t_val = int(c.get("tier", 0) or 0)
+        m_val = int(c.get("mana", 0) or 0)
+        hdr = f"\u200f#{c['id']}   |   {meta_s}   |   " + (f"تاير {t_val} / " if t_val > 0 else "") + f"{m_val} مانا"
         self.tuning_insp_hdr.config(text=hdr)
 
         def _fill_insp_box(txt_w: tk.Text, badge_w: tk.Label, lines: list[str], label_prefix: str = "", badge_prefix: str = "", is_stats: bool = False) -> None:
@@ -2070,16 +2083,16 @@ class CardBalanceStudioApp:
     def _format_ops_summary(self, c: dict) -> str:
         ops = c.get("ops", {})
         if c.get("is_barrier"):
-            return "درع تاونت (ATK: 0) + A/B Stance"
+            return "درع استفزاز (هجوم: 0) + موقف مخفي"
         if c.get("is_evolving"):
             cond = ops.get("evo_cond", "")
             return f"متطور [3 مراحل] | شرط: {cond}"
         p_cnt = c.get("p_cnt", 0)
         a_cnt = c.get("a_cnt", 0)
         if p_cnt == 0 and a_cnt == 0:
-            return "A/B Stance فقط (بدون قدرات)"
-        ps_name = c.get("playstyle_name", "")
-        return f"{p_cnt} باسف + {a_cnt} سكيل نشط" + (f" ({ps_name})" if ps_name and ps_name != "None" else "")
+            return "موقف مخفي فقط (بدون قدرات)"
+        ps_name = dict(PLAYSTYLES_ORDER).get(c.get("playstyle_name", ""), "")
+        return f"{p_cnt} باسف + {a_cnt} سكيل نشط" + (f" ({ps_name})" if ps_name else "")
 
     def _render_tuning_table(self) -> None:
         if not hasattr(self, "raw_cards_cache") or not self.raw_cards_cache:
@@ -2187,7 +2200,7 @@ class CardBalanceStudioApp:
             if is_app:
                 app_shown += 1
 
-            el_ar = ELEM_AR_MAP.get(c.get("element_name", ""), c.get("element_name", "")) or "—"
+            el_ar = ELEM_AR_MAP.get(c.get("element_name", ""), "") or "—"
             tr_ar = tr_ar_map.get(c.get("tribe_name", ""), "") or "—"
             sf_ar = str(c.get("visual_family_ar") or "—")
             ps_ar = ps_ar_map.get(c.get("playstyle_name", ""), "") or "—"
@@ -2427,7 +2440,7 @@ class CardBalanceStudioApp:
         pop.configure(bg=BG_PANEL)
         pop.transient(self.root)
 
-        el_ar = ELEM_AR_MAP.get(c["element_name"], c["element_name"])
+        el_ar = ELEM_AR_MAP.get(c["element_name"], "") or "—"
         tr_ar = dict(TRIBES_ORDER).get(c["tribe_name"], c["tribe_name"]) if c["tribe_name"] else ""
         meta_str = f"#{c['id']}  |  {c.get('name', '')}  |  {el_ar}  |  {tr_ar}  |  T{c['tier']}  |  {c['mana']}M"
 
@@ -2510,7 +2523,14 @@ class CardBalanceStudioApp:
         only_d = self._dup_only_dups.get()
         filtered = []
         for r in rows:
-            if self._dup_cat != "all" and r["cat"] != self._dup_cat:
+            if self._dup_branch == "family" and self._dup_cat != "all":
+                if self._dup_cat not in r.get("cats_set", {r["cat"]}):
+                    continue
+                sub_cards = [cd for cd in r["cards"] if cd.get("matched_cat") == self._dup_cat]
+                if not sub_cards:
+                    continue
+                r = {**r, "count": len(sub_cards), "cards": sub_cards}
+            elif self._dup_cat != "all" and r["cat"] != self._dup_cat:
                 continue
             if self._dup_cat == "all" and r["cat"] == "ready_zero":
                 continue
@@ -2524,6 +2544,8 @@ class CardBalanceStudioApp:
             ):
                 continue
             filtered.append(r)
+        if self._dup_branch == "family":
+            filtered.sort(key=lambda x: (-x["count"], x["ar"]))
 
         self._dup_displayed_rows = filtered
         for item in self.dup_tree.get_children():
@@ -2541,7 +2563,10 @@ class CardBalanceStudioApp:
         dup_cnt = sum(1 for r in all_cat if r["count"] > 1)
         max_c = max((r["count"] for r in all_cat), default=0)
         self_d = len(self._dup_data.get("self_dups", []))
-        br_lbl = "تطابق بالملّي حتى الرقم" if self._dup_branch == "exact" else "تطابق من حيث التأثير فقط"
+        br_lbl = (
+            "تطابق بالملّي حتى الرقم" if self._dup_branch == "exact"
+            else ("نفس الميكانيك بأرقام مختلفة" if self._dup_branch == "effect" else "تكرار العائلة الشامل عبر كل البطاقات")
+        )
         self.dup_kpi_lbl.config(
             text=f"\u200f[{br_lbl}]   |   إجمالي المجموعات: {len(all_cat)}   |   مكرر (>1 بطاقة): {dup_cnt}   |   أعلى تكرار: ×{max_c}   |   تكرار داخل نفس البطاقة: {self_d}   (اضغط مرتين على أي صف لعرض البطاقات)"
         )

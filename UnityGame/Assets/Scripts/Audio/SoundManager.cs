@@ -298,16 +298,26 @@ namespace MonsterCardGame.Audio
             else PlayFirstAvailable(0f, 0.88f, 0.40f, "turn_start_enemy", "turn_switch", "turn_start");
         }
         public void PlayTurnEnd() => PlaySFX("turn_end", 0f, 0.95f, 0.12f);
-        public void PlayCombatStart() => PlaySFX("combat_start", 0f, 1f, 0.15f);
+        public void PlayCombatStart() { /* Disabled: attack button ui_click + 3-tier card_attack handle combat audio cleanly */ }
 
         public void PlayCardDraw() => PlaySFX("card_draw", 0.03f, 0.9f, 0.06f);
         public void PlayCardHover() => PlaySFX("card_hover", 0.02f, 0.45f, 0.09f);
-        public void PlayCardSelect() => PlaySFX("card_select", 0.02f, 0.75f, 0.05f);
+        public void PlayCardSelect() => PlaySFX("card_select", 0.02f, 0.75f, 0.02f);
         public void PlayCardSacrifice() => PlaySFX("card_sacrifice", 0.02f, 1f, 0.08f);
         public void PlayCardPlay() => PlayFirstAvailable(0.02f, 1f, 0.05f, "card_summon", "card_play");
 
-        public void PlayCardAttack() => PlaySFX("card_attack", 0.03f, 1f, 0.05f);
-        public void PlayCardHit() => PlaySFX("card_hit", 0.03f, 0.95f, 0.05f);
+        public void PlayCardAttack(int effectiveAtk = 8)
+        {
+            // 3-Tier Dynamic Attack Weight based on live combat ATK (after Buffs/Auras/Environments):
+            // 1..6 -> card_attack_light | 7..12 -> card_attack (Medium) | 13+ -> card_attack_heavy
+            if (effectiveAtk >= 13)
+                PlayFirstAvailable(0.02f, 1.0f, 0.05f, "card_attack_heavy", "card_attack");
+            else if (effectiveAtk <= 6)
+                PlayFirstAvailable(0.03f, 0.92f, 0.05f, "card_attack_light", "card_attack");
+            else
+                PlaySFX("card_attack", 0.03f, 1f, 0.05f);
+        }
+        public void PlayCardHit() { /* Disabled: physical strike impact is handled by 3-tier card_attack */ }
         public void PlaySkillHit() => PlaySFX("skill_hit", 0.03f, 0.85f, 0.06f);
         public void PlayCardShieldBlock() => PlaySFX("card_shield_block", 0.02f, 0.95f, 0.08f);
         public void PlayCardDeath(bool isBarrier = false)
@@ -453,12 +463,36 @@ namespace MonsterCardGame.Audio
 
             AudioClip clip = null;
             string key = "hidden_stance_trigger";
-            if (!sfxClips.TryGetValue(key, out clip))
+
+            // 3-Tier Hidden Dual-Stance (A/B) Trigger SFX:
+            // T1-T2 -> hidden_stance_trigger_light | T3-T5 -> hidden_stance_trigger_medium | T6-T7 -> hidden_stance_trigger (Legendary)
+            int tier = 0;
+            if (monsterCard != null)
+            {
+                tier = (monsterCard.tier_num >= 1 && monsterCard.tier_num <= 7)
+                    ? monsterCard.tier_num
+                    : Mathf.Clamp(monsterCard.cost, 1, 7);
+
+                string bandKey = (tier <= 2) ? "hidden_stance_trigger_light"
+                               : (tier <= 5) ? "hidden_stance_trigger_medium"
+                                             : "hidden_stance_trigger";
+
+                if (sfxClips.TryGetValue(bandKey, out clip) && clip != null)
+                {
+                    key = bandKey;
+                }
+            }
+
+            if (clip == null && !sfxClips.TryGetValue("hidden_stance_trigger", out clip))
             {
                 sfxClips.TryGetValue("trap_trigger", out clip);
             }
             if (clip != null)
             {
+                // Subtle BGM ducking for Legendary ambush reveals (T6 & T7)
+                if (tier >= 7) DuckBgm(Mathf.Max(2.0f, clip.length), 0.30f);
+                else if (tier == 6) DuckBgm(Mathf.Max(1.5f, clip.length), 0.45f);
+
                 PlayClip(clip, signatureSfxSource, signatureSfxVolume, 0f, 0.08f, key);
                 return;
             }

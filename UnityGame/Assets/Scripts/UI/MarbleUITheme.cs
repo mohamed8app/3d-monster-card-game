@@ -57,7 +57,7 @@ namespace MonsterCardGame.UI
         public const string BadgeAtk            = "ui_badge_atk";
         public const string BadgeDef            = "ui_badge_def";
         public const string SealChronicle           = "ui_seal_chronicle";
-        public const string SealSettings            = "ui_seal_settings";
+        public const string SealSettings            = "ui_seal_settings_gear";
         public const string InspectorChronicleLit   = "vfx_inspector_btn_chronicle_lit";
         public const string InspectorSettingsLit    = "vfx_inspector_btn_settings_lit";
         public const string SealAudio           = "ui_seal_audio";
@@ -96,6 +96,13 @@ namespace MonsterCardGame.UI
         public const string PcModeArtRanked     = "pc_mode_art_ranked";
         public const string IconActiveDeck      = "ui_icon_active_deck";
         public const string IconActiveDeckVeil  = "ui_icon_active_deck_veil";
+        public const string LogoVeilStarOnly    = "ui_logo_veil_star_only";
+        public const string IndicatorRedDot     = "ui_indicator_red_dot";
+
+        // Mobile (20:9) Main Menu Hub
+        public const string MobBottomNavBar     = "mob_bottom_nav_bar";
+        public const string MobProfileBanner    = "mob_profile_banner_plate";
+        public const string MobBtnPlayHero      = "mob_btn_play_hero";
         public const string TitleCrest          = "ui_title_crest_emblem";
         public const string MenuBtnHero         = "ui_menu_btn_hero";
         public const string MenuBtnHeroWide     = "ui_menu_btn_hero_wide";

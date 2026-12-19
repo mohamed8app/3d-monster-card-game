@@ -39,10 +39,13 @@ namespace MonsterCardGame.Core
         public int rootedTurns = 0;
         public int burnDmg = 0;
         public int burnTurns = 0;
-        public int poisonDmg = 0;
-        public int bleedDmg = 0;
+        private int _poisonDmg = 0;
+        public int poisonDmg { get => IsBarrier ? 0 : _poisonDmg; set => _poisonDmg = IsBarrier ? 0 : value; }
+        private int _bleedDmg = 0;
+        public int bleedDmg { get => IsBarrier ? 0 : _bleedDmg; set => _bleedDmg = IsBarrier ? 0 : value; }
         public int bleedTurns = 0;
-        public int contagionTurns = 0;
+        private int _contagionTurns = 0;
+        public int contagionTurns { get => IsBarrier ? 0 : _contagionTurns; set => _contagionTurns = IsBarrier ? 0 : value; }
         public int weakenedTurns = 0;
         public int weakenedAtkFlat = 0;
         public int ascendTurns = 0;
@@ -193,6 +196,8 @@ namespace MonsterCardGame.Core
         public int atkHalvedTurns = 0;
         public int atkOverride1t = -1;
         public bool spellImmuneGranted = false;
+        public int spellImmuneTempTurns = 0;
+        public bool covFirstLethalUsed = false;
         public int barrierDmgTakenTotal = 0;
 
         // V4.4 New Tactical Status Effects (Sleep, Anti-Heal, Blind, Berserk)
@@ -608,12 +613,18 @@ namespace MonsterCardGame.Core
             {
                 damage = damageCapArmor;
             }
+            damage = V2CardMechanicsEngine.ModifyUnitIncomingDamageCovenant(this, damage);
             // V2 Constitution Rule #20: Bubble Shield & Digital Armor are eliminated; all protection is explicit +DEF
             bubbleShield = false;
             int preDef = currentDef;
             if (undyingTurns > 0 && damage >= currentDef)
             {
                 currentDef = Mathf.Max(1, Mathf.Min(currentDef, 1));
+            }
+            else if (!covFirstLethalUsed && damage >= currentDef && V2CardMechanicsEngine.HasUnitCovenantFirstLethalSave(this))
+            {
+                currentDef = 1;
+                covFirstLethalUsed = true;
             }
             else
             {
@@ -634,6 +645,11 @@ namespace MonsterCardGame.Core
                 {
                     int exPct = Mathf.Min(50, V2CardMechanicsEngine.GetWorldCovenantSum(c => c.both_execute_below_pct));
                     if (exPct > 0 && baseDef > 0 && (currentDef * 100) <= (baseDef * exPct))
+                    {
+                        currentDef = 0;
+                        return;
+                    }
+                    if ((poisonDmg > 0 || bleedDmg > 0) && baseDef > 0 && V2CardMechanicsEngine.ShouldExecuteDotUnitByEnemyCovenant(this))
                     {
                         currentDef = 0;
                         return;
@@ -664,11 +680,18 @@ namespace MonsterCardGame.Core
         public void HealDefense(int amount)
         {
             if (antiHealTurns > 0 || amount <= 0) return;
+            if ((poisonDmg > 0 || bleedDmg > 0) && V2CardMechanicsEngine.IsUnitHealBlockedByEnemyCovenant(this)) return;
+            if (V2CardMechanicsEngine.IsUnitCovenantDoubleHeal(this)) amount *= 2;
             // baseDef already includes permBonusDef (up to +MaxPermBonusDef = +15); never double-add MaxPermBonusDef!
             int maxCap = baseDef;
             int covCap = V2CardMechanicsEngine.GetUnitCovenantDefCap(this);
             if (covCap > 0) maxCap = Mathf.Min(maxCap, covCap);
-            currentDef = Mathf.Min(maxCap, currentDef + amount);
+            int missing = Mathf.Max(0, maxCap - currentDef);
+            int healed = Mathf.Min(amount, missing);
+            int excess = Mathf.Max(0, amount - healed);
+            if (healed > 0) currentDef += healed;
+            if (healed > 0 || excess > 0)
+                V2CardMechanicsEngine.OnUnitHealedCovenant(this, healed, excess);
         }
 
         // V4.4 Unified +100% (2x original base) permanent ATK/DEF cap helpers
@@ -726,6 +749,11 @@ namespace MonsterCardGame.Core
                 cycloneDiveUsed = false;
                 guardLinkSlot = -1;
                 if (abilityImmuneTurns > 0) abilityImmuneTurns--;
+                if (spellImmuneTempTurns > 0)
+                {
+                    spellImmuneTempTurns--;
+                    if (spellImmuneTempTurns <= 0) spellImmuneGranted = false;
+                }
                 if (vulnerableTurns > 0) vulnerableTurns--;
                 // Protective self-buffs expire at the start of the owner's next turn (after shielding through opp turn).
                 // Enemy debuffs (frozenTurns, silencedTurns, rootedTurns, weakenedTurns, disarmTurns, skillLockedTurns,

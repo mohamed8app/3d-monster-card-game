@@ -40,7 +40,6 @@ namespace MonsterCardGame.UI
             {
                 new SoundEntry { key = "match_start",   folder = "SFX/", triggerDesc = "Duel opening when entering the battlefield" },
                 new SoundEntry { key = "turn_switch",   folder = "SFX/", triggerDesc = "Every Turn Start (Player turn & Enemy turn)" },
-                new SoundEntry { key = "combat_start",  folder = "SFX/", triggerDesc = "Entering Combat / Attack phase" },
                 new SoundEntry { key = "victory",       folder = "SFX/", triggerDesc = "Match Victory screen fanfare" },
                 new SoundEntry { key = "defeat",        folder = "SFX/", triggerDesc = "Match Defeat screen sting" },
             }),
@@ -52,7 +51,9 @@ namespace MonsterCardGame.UI
                 new SoundEntry { key = "card_sacrifice", folder = "SFX/", triggerDesc = "Sacrificing a card from Hand to gain +1 Aether Mana" },
                 new SoundEntry { key = "card_summon",    folder = "SFX/", triggerDesc = "Deploying any normal Monster onto a board slot" },
                 new SoundEntry { key = "barrier_summon", folder = "SFX/", triggerDesc = "Erecting a 0-ATK Barrier onto a board slot" },
-                new SoundEntry { key = "card_attack",    folder = "SFX/", triggerDesc = "Monster launching a normal physical attack" },
+                new SoundEntry { key = "card_attack_light", folder = "SFX/", triggerDesc = "Physical Attack — Light Strike (Live ATK 1–6)" },
+                new SoundEntry { key = "card_attack",       folder = "SFX/", triggerDesc = "Physical Attack — Medium Strike (Live ATK 7–12)" },
+                new SoundEntry { key = "card_attack_heavy", folder = "SFX/", triggerDesc = "Physical Attack — Heavy Colossal Strike (Live ATK 13+)" },
                 new SoundEntry { key = "monster_skill",  folder = "SFX/", triggerDesc = "Monster activating an Active Skill" },
                 new SoundEntry { key = "skill_hit",      folder = "SFX/", triggerDesc = "Enemy Monster taking Active Skill / effect damage" },
                 new SoundEntry { key = "card_death",     folder = "SFX/", triggerDesc = "Living Monster dying (spirit release)" },
@@ -62,8 +63,10 @@ namespace MonsterCardGame.UI
             {
                 new SoundEntry { key = "monster_evolve_s2",     folder = "SFX/", triggerDesc = "Evolving Monster ascending to Stage 2" },
                 new SoundEntry { key = "monster_evolve_s3",     folder = "SFX/", triggerDesc = "Evolving Monster ascending to final Stage 3" },
-                new SoundEntry { key = "hidden_stance_trigger", folder = "SFX/", triggerDesc = "Hidden Dual-Stance (A/B) trap revealing on clash" },
-                new SoundEntry { key = "env_activate",          folder = "SFX/", triggerDesc = "Environment card shifting the arena realm" },
+                new SoundEntry { key = "hidden_stance_trigger_light",  folder = "SFX/HiddenStance/", triggerDesc = "Hidden Stance (A/B) Trigger — Light (Tier 1–2 Quick Trap)" },
+                new SoundEntry { key = "hidden_stance_trigger_medium", folder = "SFX/HiddenStance/", triggerDesc = "Hidden Stance (A/B) Trigger — Medium (Tier 3–5 Arcane Ambush)" },
+                new SoundEntry { key = "hidden_stance_trigger",        folder = "SFX/",              triggerDesc = "Hidden Stance (A/B) Trigger — Legendary (Tier 6–7 Current Sound)" },
+                new SoundEntry { key = "env_activate",             folder = "SFX/", triggerDesc = "Environment card shifting the arena realm" },
             }),
             ("5. FACTION COMMANDER SPIRITS (10 FACTIONS)", new SoundEntry[]
             {

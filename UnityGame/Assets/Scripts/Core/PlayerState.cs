@@ -97,6 +97,59 @@ namespace MonsterCardGame.Core
         public int leaderSfMirrorTokTurn = -1;
         public int leaderGraveCopyTurn = -99;
         public int leaderAdaptAtkTurn = -1;
+        public int leaderSfHasteTurn = -1;
+        public int leaderSpellSpawnTurn = -99;
+        public int leaderSfDeathDrawTurn = -1;
+        public int leaderSfKillSpawnTurn = -1;
+        public int leaderSwarm4PingTurn = -1;
+        public int leaderSplit50Turn = -1;
+        public int leaderSfAllyDeathBuffTurn = -1;
+        public int leaderDeathSpellRetTurn = -1;
+        public int leaderSf3SpellRefundTurn = -1;
+        public int leaderOppDeathRevTurn = -1;
+        public int leaderSfKillG3DrawTurn = -1;
+        public int leaderSfDeathHandTurn = -1;
+        public int leaderBestGraveTurn = -99;
+        public int leaderSfGraveRecDrawTurn = -1;
+        public int leaderEntombTurn = -1;
+        public int leaderDeathDiscHandTurn = -1;
+        public int leaderEclipseDeathTurn = -99;
+        public int leaderTribeSkillsTurn = 0;
+        public int leaderAllSkillsTurn = 0;
+        public int leaderSfSkillDefHealTurn = -1;
+        public int leaderSkillDrawTurn = -1;
+        public int leaderSfRecastTurn = -1;
+        public int leaderSfSkillWeakenTurn = -1;
+        public int leaderSfNextSummonDisc = 0;
+        public int leaderSfNextSummonDiscTurn = -1;
+        public int leaderPostSkillAtkTurn = -1;
+        public int leaderSfSkillSelfBuffTurn = -1;
+        public int leaderSkillManaRefTurn = -1;
+        public int leader2ndSkillBuffTurn = -1;
+        public int leaderSfSpellImmTurn = -1;
+        public int leaderSfSpellPingDebTurn = -1;
+        public int leaderSfSumDrawSpellTurn = -1;
+        public int leader2ndSpellAoeTurn = -1;
+        public int leaderSfSpellStrongTurn = -1;
+        public int leaderSpellAllTribeTurn = -1;
+        public int leaderSf2ndSpellDrawTurn = -1;
+        public int leaderHeavySpellRefTurn = -1;
+        public int leaderSfPostSpellAtkTurn = -1;
+        public int covenantPlayedRound = 0;
+        public int covKillCopyTurn = -1;
+        public int covEchoCardId = 0;
+        public int covEchoTurn = -1;
+        public int covOppSumCopyTurn = -1;
+        public int covTwinTurn = -1;
+        public int covMirror2tTurn = -99;
+        public int covHasteTurn = -1;
+        public int covT12SpawnTurn = -1;
+        public int covT13CloneTurn = -1;
+        public int covAllyDeathsAcc = 0;
+        public int covDeathReturnTurn = -1;
+        public int covFirstDeathReviveTurn = -1;
+        public int covEnemyDeathReviveTurn = -1;
+        public int attacksMadeTurn = 0;
         public int cardsDrawnThisTurn = 0;
         public HashSet<CardData> copiedHandCards = new HashSet<CardData>();
         public int spellsPlayedThisTurn = 0;
@@ -247,6 +300,59 @@ namespace MonsterCardGame.Core
             leaderSfMirrorTokTurn = -1;
             leaderGraveCopyTurn = -99;
             leaderAdaptAtkTurn = -1;
+            leaderSfHasteTurn = -1;
+            leaderSpellSpawnTurn = -99;
+            leaderSfDeathDrawTurn = -1;
+            leaderSfKillSpawnTurn = -1;
+            leaderSwarm4PingTurn = -1;
+            leaderSplit50Turn = -1;
+            leaderSfAllyDeathBuffTurn = -1;
+            leaderDeathSpellRetTurn = -1;
+            leaderSf3SpellRefundTurn = -1;
+            leaderOppDeathRevTurn = -1;
+            leaderSfKillG3DrawTurn = -1;
+            leaderSfDeathHandTurn = -1;
+            leaderBestGraveTurn = -99;
+            leaderSfGraveRecDrawTurn = -1;
+            leaderEntombTurn = -1;
+            leaderDeathDiscHandTurn = -1;
+            leaderEclipseDeathTurn = -99;
+            leaderTribeSkillsTurn = 0;
+            leaderAllSkillsTurn = 0;
+            leaderSfSkillDefHealTurn = -1;
+            leaderSkillDrawTurn = -1;
+            leaderSfRecastTurn = -1;
+            leaderSfSkillWeakenTurn = -1;
+            leaderSfNextSummonDisc = 0;
+            leaderSfNextSummonDiscTurn = -1;
+            leaderPostSkillAtkTurn = -1;
+            leaderSfSkillSelfBuffTurn = -1;
+            leaderSkillManaRefTurn = -1;
+            leader2ndSkillBuffTurn = -1;
+            leaderSfSpellImmTurn = -1;
+            leaderSfSpellPingDebTurn = -1;
+            leaderSfSumDrawSpellTurn = -1;
+            leader2ndSpellAoeTurn = -1;
+            leaderSfSpellStrongTurn = -1;
+            leaderSpellAllTribeTurn = -1;
+            leaderSf2ndSpellDrawTurn = -1;
+            leaderHeavySpellRefTurn = -1;
+            leaderSfPostSpellAtkTurn = -1;
+            covenantPlayedRound = 0;
+            covKillCopyTurn = -1;
+            covEchoCardId = 0;
+            covEchoTurn = -1;
+            covOppSumCopyTurn = -1;
+            covTwinTurn = -1;
+            covMirror2tTurn = -99;
+            covHasteTurn = -1;
+            covT12SpawnTurn = -1;
+            covT13CloneTurn = -1;
+            covAllyDeathsAcc = 0;
+            covDeathReturnTurn = -1;
+            covFirstDeathReviveTurn = -1;
+            covEnemyDeathReviveTurn = -1;
+            attacksMadeTurn = 0;
             cardsDrawnThisTurn = 0;
             copiedHandCards.Clear();
             manaSpentThisTurn = 0;
@@ -307,7 +413,7 @@ namespace MonsterCardGame.Core
                 if (c == null) continue;
                 // Omit already-active or consumed 1-time Leader / Covenant on Cycle 2+ refills (Python parity)
                 if (c.cardType == CardType.Leader && (activeLeader != null || leaderExorcised)) continue;
-                if (c.cardType == CardType.Covenant && (activeCovenant != null || covenantDestroyed)) continue;
+                if (c.cardType == CardType.Covenant && (covenantDestroyed || (activeCovenant != null && c.cost <= activeCovenant.cost))) continue;
                 int cur = copyCounts.TryGetValue(c.id, out int cc) ? cc : 0;
                 if (cur < MaxCopiesPerCard)
                 {
@@ -809,13 +915,90 @@ namespace MonsterCardGame.Core
             int idDisc = (discountedCardIds.TryGetValue(card.id, out int charges) && charges > 0) ? 1 : 0;
             int disc = Mathf.Max(exactDisc, idDisc);
             int covDelta = V2CardMechanicsEngine.GetCardCostDelta(this, card);
-            return Mathf.Max(0, card.cost - disc + exactTax + covDelta);
+            int res = Mathf.Max(0, card.cost - disc + exactTax + covDelta);
+            if (V2CardMechanicsEngine.IsCovenantActiveForPlayer(this))
+            {
+                var covC = V2CardMechanicsEngine.GetCovenantOps(activeCovenant);
+                if (covC != null)
+                {
+                    if (covC.cov_first_play_free_0m && cardsPlayedThisTurn == 0)
+                        return 0;
+                    if (covC.cov_copied_cards_disc_2 > 0 && copiedHandCards.Contains(card))
+                        res = (card.cardType == CardType.Monster) ? Mathf.Max(1, res - covC.cov_copied_cards_disc_2) : Mathf.Max(0, res - covC.cov_copied_cards_disc_2);
+                    if (covC.orig_monster_tax > 0 && card.cardType == CardType.Monster && !copiedHandCards.Contains(card))
+                        res += covC.orig_monster_tax;
+                    if (covC.cov_topdeck_disc_1 && GameManager.Instance != null &&
+                        handDrawnTurn.TryGetValue(card, out int dTurn) && dTurn == GameManager.Instance.currentTurn)
+                        res = (card.cardType == CardType.Monster) ? Mathf.Max(1, res - 1) : Mathf.Max(0, res - 1);
+                    if (covC.cov_second_play_half_cost && cardsPlayedThisTurn == 1 && res > 0)
+                        res = (res + 1) / 2;
+                }
+            }
+            return res;
+        }
+
+        public bool CanAffordCardCost(int effCost)
+        {
+            if (effCost <= currentMana) return true;
+            if (V2CardMechanicsEngine.IsCovenantActiveForPlayer(this))
+            {
+                var covBm = V2CardMechanicsEngine.GetCovenantOps(activeCovenant);
+                if (covBm != null && covBm.cov_blood_mana_hp_per_mana > 0)
+                {
+                    int deficit = effCost - currentMana;
+                    return deficit * covBm.cov_blood_mana_hp_per_mana < currentHp;
+                }
+            }
+            return false;
+        }
+
+        public void SpendCardCostWithBloodMana(int effCost)
+        {
+            if (effCost <= currentMana)
+            {
+                currentMana -= effCost;
+            }
+            else
+            {
+                int deficit = effCost - currentMana;
+                currentMana = 0;
+                if (V2CardMechanicsEngine.IsCovenantActiveForPlayer(this))
+                {
+                    var covBm = V2CardMechanicsEngine.GetCovenantOps(activeCovenant);
+                    if (covBm != null && covBm.cov_blood_mana_hp_per_mana > 0)
+                        TakeLeaderDamage(deficit * covBm.cov_blood_mana_hp_per_mana);
+                }
+            }
+            RecordManaSpent(effCost);
+            if (effCost > 0 && V2CardMechanicsEngine.IsCovenantActiveForPlayer(this) && GameManager.Instance != null)
+            {
+                var covPx = V2CardMechanicsEngine.GetCovenantOps(activeCovenant);
+                if (covPx != null && covPx.cov_play_cost_x2_face_dmg > 0)
+                {
+                    var oppPx = (this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer;
+                    oppPx?.TakeLeaderDamage(effCost * covPx.cov_play_cost_x2_face_dmg);
+                }
+            }
         }
 
         public void ConsumeCardDiscount(CardData card)
         {
             if (card == null) return;
             bool wasCopied = copiedHandCards.Remove(card);
+            if (wasCopied && V2CardMechanicsEngine.IsCovenantActiveForPlayer(this))
+            {
+                var covCp = V2CardMechanicsEngine.GetCovenantOps(activeCovenant);
+                if (covCp != null)
+                {
+                    if (covCp.self_hp_on_copied_play > 0) TakeLeaderDamage(covCp.self_hp_on_copied_play);
+                    int curRcp = V2CardMechanicsEngine.GetCurrentFullRound();
+                    if (covCp.cov_first_copied_echo_plus1 && covEchoTurn != curRcp)
+                    {
+                        covEchoTurn = curRcp;
+                        covEchoCardId = card.id;
+                    }
+                }
+            }
             exactCardManaCap1.Remove(card);
             exactCardManaDiscounts.Remove(card);
             exactCardManaTaxes.Remove(card);
@@ -861,7 +1044,7 @@ namespace MonsterCardGame.Core
             }
 
             int effCost = GetEffectiveCardCost(card);
-            if (effCost > currentMana)
+            if (!CanAffordCardCost(effCost))
             {
                 lastSummonFailReason = $"Not enough Mana for [{card.name}]! Required: {effCost}💧, Available: {currentMana}💧";
                 Debug.LogWarning(lastSummonFailReason);
@@ -872,8 +1055,7 @@ namespace MonsterCardGame.Core
                 && GameManager.Instance.isSimulatorMode
                 && this == GameManager.Instance.humanPlayer;
 
-            currentMana -= effCost;
-            RecordManaSpent(effCost);
+            SpendCardCostWithBloodMana(effCost);
             ConsumeCardDiscount(card);
             if (!simKeepHand)
                 hand.Remove(card);
@@ -908,6 +1090,16 @@ namespace MonsterCardGame.Core
         public void TakeLeaderDamage(int damage)
         {
             if (damage <= 0 || teamImmuneTurns > 0) return;
+            if (damage < 9000 && GameManager.Instance != null)
+            {
+                var oppD2 = (this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer;
+                if (oppD2 != null && V2CardMechanicsEngine.IsCovenantActiveForPlayer(oppD2))
+                {
+                    var ocov2x = V2CardMechanicsEngine.GetCovenantOps(oppD2.activeCovenant);
+                    if (ocov2x != null && ocov2x.cov_double_opp_leader_dmg)
+                        damage *= 2;
+                }
+            }
             damage = V2CardMechanicsEngine.ModifyLeaderIncomingCommanderDamage(this, damage);
 
             if (slots != null)
@@ -1018,19 +1210,25 @@ namespace MonsterCardGame.Core
                 }
             }
 
+            var covH = V2CardMechanicsEngine.IsCovenantActiveForPlayer(this) ? V2CardMechanicsEngine.GetCovenantOps(activeCovenant) : null;
+            if (covH != null && covH.cov_double_all_healing) healAmount *= 2;
+            int effMaxHp = (covH != null && covH.cov_uncap_hp_win_at_500 > 0) ? 9999 : maxHp;
             int previousHp = currentHp;
-            currentHp = Mathf.Min(maxHp, currentHp + healAmount);
-            Debug.Log($"💚 [{playerName}] healed Commander for {healAmount} HP. Current HP: {currentHp}/{maxHp}");
+            int gained = Mathf.Min(healAmount, Mathf.Max(0, effMaxHp - currentHp));
+            int overheal = Mathf.Max(0, healAmount - gained);
+            currentHp += gained;
+            Debug.Log($"💚 [{playerName}] healed Commander for {gained} HP (overheal {overheal}). Current HP: {currentHp}/{effMaxHp}");
             if (currentHp > previousHp)
             {
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayHpHeal();
             }
+            var oppH = opponent ?? (GameManager.Instance != null
+                ? ((this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer)
+                : null);
+            V2CardMechanicsEngine.OnCommanderHealedCovenant(this, oppH, gained, overheal);
             // V4.2 Mythic Evolution Passive: overheal_to_shield triggers shield + enemy ping on Commander heal!
             if (slots != null)
             {
-                var oppH = opponent ?? (GameManager.Instance != null
-                    ? ((this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer)
-                    : null);
                 V2CardMechanicsEngine.TriggerOverhealToShield(this, oppH);
             }
         }

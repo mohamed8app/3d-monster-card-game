@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,6 +29,9 @@ namespace MonsterCardGame.UI
         private GameObject playModesModal;
         private GameObject settingsModal;
         private GameObject devLabModal;
+        private Image transitionCurtainImage;
+        private Coroutine transitionCoroutine;
+        private bool isTransitioning = false;
 
         public bool IsAnyOverlayActive =>
             mainMenuOverlay != null && mainMenuOverlay.activeInHierarchy;
@@ -104,12 +108,28 @@ namespace MonsterCardGame.UI
             }
 
             mgr.BuildMainMenuOverlay(rootObj.transform);
+            mgr.EnsureTransitionCurtain();
             mgr.ShowMainMenu();
             return mgr;
         }
 
         public void ShowMainMenu()
         {
+            if (transitionCoroutine != null)
+            {
+                StopCoroutine(transitionCoroutine);
+                transitionCoroutine = null;
+            }
+            isTransitioning = false;
+            if (transitionCurtainImage != null)
+            {
+                var c = transitionCurtainImage.color;
+                c.a = 0f;
+                transitionCurtainImage.color = c;
+                transitionCurtainImage.raycastTarget = false;
+                transitionCurtainImage.gameObject.SetActive(false);
+            }
+
             Time.timeScale = 0f;
             BattleUIManager.Instance?.ResetAndIsolateForMenuExit();
             CardSimulatorManager.Instance?.ExitSimulatorUI();
@@ -164,7 +184,7 @@ namespace MonsterCardGame.UI
                             gm.ConfigureRandomDeckDuel();
                             pendingFreshMatch = true;
                         }
-                        StartOrResumeMatch();
+                        StartOrResumeMatchImmediate();
                         break;
                     }
                 }
@@ -172,10 +192,104 @@ namespace MonsterCardGame.UI
             catch { }
         }
 
+        private void EnsureTransitionCurtain()
+        {
+            if (transitionCurtainImage != null) return;
+            var obj = new GameObject("TransitionFadeCurtain", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster), typeof(Image));
+            obj.transform.SetParent(transform, false);
+            var rt = obj.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            var canvas = obj.GetComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 32000;
+
+            transitionCurtainImage = obj.GetComponent<Image>();
+            transitionCurtainImage.color = new Color(0.015f, 0.018f, 0.032f, 0f);
+            transitionCurtainImage.raycastTarget = false;
+            obj.SetActive(false);
+        }
+
+        private void BeginBattleTransition(Action switchAction, float bgmFadeSeconds = 0.65f)
+        {
+            if (isTransitioning) return;
+            EnsureTransitionCurtain();
+            if (transitionCoroutine != null) StopCoroutine(transitionCoroutine);
+            transitionCoroutine = StartCoroutine(TransitionToBattleRoutine(switchAction, bgmFadeSeconds));
+        }
+
+        private IEnumerator TransitionToBattleRoutine(Action switchAction, float bgmFadeSeconds)
+        {
+            isTransitioning = true;
+            var obj = transitionCurtainImage.gameObject;
+            obj.SetActive(true);
+            transitionCurtainImage.raycastTarget = true;
+
+            Color baseCol = new Color(0.015f, 0.018f, 0.032f, 0f);
+            transitionCurtainImage.color = baseCol;
+
+            SoundManager.Instance?.StopBGM(Mathf.Min(bgmFadeSeconds, 0.45f));
+
+            // Phase 1: Crisp smooth unscaled fade out to deep obsidian black (0.22s)
+            const float fadeOutDur = 0.22f;
+            float t = 0f;
+            while (t < fadeOutDur)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / fadeOutDur);
+                float eased = u * u * (3f - 2f * u);
+                baseCol.a = eased;
+                transitionCurtainImage.color = baseCol;
+                yield return null;
+            }
+            baseCol.a = 1f;
+            transitionCurtainImage.color = baseCol;
+
+            // Switch cleanly behind opaque black veil
+            switchAction?.Invoke();
+
+            // Brief single frame + 0.06s settle behind curtain to prevent any flicker
+            yield return null;
+            float hold = 0f;
+            const float holdDur = 0.06f;
+            while (hold < holdDur)
+            {
+                hold += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            // Phase 2: Crisp smooth unscaled fade in to reveal the live battlefield (0.30s)
+            const float fadeInDur = 0.30f;
+            t = 0f;
+            while (t < fadeInDur)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / fadeInDur);
+                float eased = u * u * (3f - 2f * u);
+                baseCol.a = 1f - eased;
+                transitionCurtainImage.color = baseCol;
+                yield return null;
+            }
+            baseCol.a = 0f;
+            transitionCurtainImage.color = baseCol;
+            transitionCurtainImage.raycastTarget = false;
+            obj.SetActive(false);
+
+            isTransitioning = false;
+            transitionCoroutine = null;
+        }
+
         public void StartOrResumeMatch()
         {
+            BeginBattleTransition(StartOrResumeMatchImmediate, 0.80f);
+        }
+
+        private void StartOrResumeMatchImmediate()
+        {
             Time.timeScale = 1f;
-            SoundManager.Instance?.StopBGM(0.85f);
             CardSimulatorManager.Instance?.ExitSimulatorUI();
             AICoachReplayManager.Instance?.ExitCoachReplayUI();
 
@@ -224,8 +338,12 @@ namespace MonsterCardGame.UI
 
         public void OpenCardSimulator()
         {
+            BeginBattleTransition(OpenCardSimulatorImmediate, 0.60f);
+        }
+
+        private void OpenCardSimulatorImmediate()
+        {
             Time.timeScale = 1f;
-            SoundManager.Instance?.StopBGM(0.6f);
             AICoachReplayManager.Instance?.ExitCoachReplayUI();
             if (GameManager.Instance != null && GameManager.Instance.isCoachReplayMode)
             {
@@ -255,8 +373,12 @@ namespace MonsterCardGame.UI
 
         public void OpenAICoachReplay()
         {
+            BeginBattleTransition(OpenAICoachReplayImmediate, 0.60f);
+        }
+
+        private void OpenAICoachReplayImmediate()
+        {
             Time.timeScale = 1f;
-            SoundManager.Instance?.StopBGM(0.6f);
             CardSimulatorManager.Instance?.ExitSimulatorUI();
             if (GameManager.Instance != null && GameManager.Instance.isSimulatorMode)
             {
@@ -373,6 +495,12 @@ namespace MonsterCardGame.UI
 
             bool isMobile = UILayoutProfile.IsMobile;
 
+            if (isMobile)
+            {
+                BuildMobileMainMenuOverlay();
+                return;
+            }
+
             // =========================================================================
             // 1. FULL-BLEED OBSIDIAN MARBLE HALL BACKGROUND (User-Approved Marble Sanctuary)
             // =========================================================================
@@ -434,16 +562,16 @@ namespace MonsterCardGame.UI
                 topBarImg.color = new Color(0.04f, 0.045f, 0.06f, 0.94f);
             }
 
-            // Far-Left: Sculpted Marble & Gold Veil Crest + Mini Wordmark (STRICTLY 0% STRETCH via AspectRatioFitter.FitInParent!)
-            var iconTex = MarbleUITheme.GetTexture(MarbleUITheme.TitleCrest)
+            // Far-Left: Frameless Veil & Star Game Logo + Mini Wordmark (STRICTLY 0% STRETCH via AspectRatioFitter.FitInParent!)
+            var iconTex = MarbleUITheme.GetTexture(MarbleUITheme.LogoVeilStarOnly)
                        ?? Resources.Load<Texture2D>("UI/deck_of_veils_icon");
             if (iconTex != null)
             {
                 var iconBox = new GameObject("TopBarGameIconBox", typeof(RectTransform));
                 iconBox.transform.SetParent(topBarObj.transform, false);
                 var ibRt = iconBox.GetComponent<RectTransform>();
-                ibRt.anchorMin = new Vector2(0.028f, 0.14f);
-                ibRt.anchorMax = new Vector2(0.082f, 0.86f);
+                ibRt.anchorMin = new Vector2(0.032f, 0.14f);
+                ibRt.anchorMax = new Vector2(0.068f, 0.86f);
                 ibRt.offsetMin = Vector2.zero;
                 ibRt.offsetMax = Vector2.zero;
 
@@ -468,8 +596,8 @@ namespace MonsterCardGame.UI
                 var mlBox = new GameObject("TopBarWordmarkBox", typeof(RectTransform));
                 mlBox.transform.SetParent(topBarObj.transform, false);
                 var mlbRt = mlBox.GetComponent<RectTransform>();
-                mlbRt.anchorMin = new Vector2(0.086f, 0.22f);
-                mlbRt.anchorMax = new Vector2(0.244f, 0.78f);
+                mlbRt.anchorMin = new Vector2(0.072f, 0.22f);
+                mlbRt.anchorMax = new Vector2(0.232f, 0.78f);
                 mlbRt.offsetMin = Vector2.zero;
                 mlbRt.offsetMax = Vector2.zero;
 
@@ -488,17 +616,17 @@ namespace MonsterCardGame.UI
                 mlImg.raycastTarget = false;
             }
 
-            // Center 4 Pillars: HOME | TOURNAMENTS | COLLECTION | STORE
-            BuildTopNavTab(topBarObj.transform, "TabHome", "HOME", "HOME", new Vector2(0.28f, 0.40f), isActive: true, onClick: null);
-            BuildTopNavTab(topBarObj.transform, "TabTournaments", "TOURNAMENTS", "TOURNAMENTS", new Vector2(0.40f, 0.54f), isActive: false, onClick: null);
-            BuildTopNavTab(topBarObj.transform, "TabCollection", "COLLECTION", "COLLECTION", new Vector2(0.54f, 0.67f), isActive: false, onClick: null);
-            BuildTopNavTab(topBarObj.transform, "TabStore", "STORE", "STORE", new Vector2(0.67f, 0.77f), isActive: false, onClick: null);
+            // Center 4 Pillars: HOME | TOURNAMENTS | COLLECTION | STORE (Red dot marks unfinished inner UI!)
+            BuildTopNavTab(topBarObj.transform, "TabHome", "HOME", "HOME", new Vector2(0.28f, 0.40f), isActive: true, onClick: null, showTodoDot: false);
+            BuildTopNavTab(topBarObj.transform, "TabTournaments", "TOURNAMENTS", "TOURNAMENTS", new Vector2(0.40f, 0.54f), isActive: false, onClick: null, showTodoDot: true);
+            BuildTopNavTab(topBarObj.transform, "TabCollection", "COLLECTION", "COLLECTION", new Vector2(0.54f, 0.67f), isActive: false, onClick: null, showTodoDot: true);
+            BuildTopNavTab(topBarObj.transform, "TabStore", "STORE", "STORE", new Vector2(0.67f, 0.77f), isActive: false, onClick: null, showTodoDot: true);
 
             // Right Utility Icons: Diamond Profile + Codex + Settings + Quit (PC Only)
-            BuildTopBarProfileDiamond(topBarObj.transform, isMobile ? 0.835f : 0.815f);
+            BuildTopBarProfileDiamond(topBarObj.transform, isMobile ? 0.835f : 0.815f, showTodoDot: true);
 
             BuildTopBarSealIcon(topBarObj.transform, "BtnTopCodex", MarbleUITheme.SealChronicle,
-                isMobile ? 0.895f : 0.870f, () => { /* Codex — future AAA screen */ }, false);
+                isMobile ? 0.895f : 0.870f, () => { /* Codex — future AAA screen */ }, false, showTodoDot: true);
 
             BuildTopBarSealIcon(topBarObj.transform, "BtnTopSettings", MarbleUITheme.SealSettings,
                 isMobile ? 0.955f : 0.918f, () =>
@@ -509,12 +637,12 @@ namespace MonsterCardGame.UI
                         settingsModal.SetActive(true);
                         settingsModal.transform.SetAsLastSibling();
                     }
-                }, false);
+                }, false, showTodoDot: false);
 
             if (!isMobile)
             {
                 BuildTopBarSealIcon(topBarObj.transform, "BtnTopQuit", MarbleUITheme.SealClose,
-                    0.966f, () => Application.Quit(), true);
+                    0.966f, () => Application.Quit(), true, showTodoDot: false);
             }
 
             // =========================================================================
@@ -543,25 +671,6 @@ namespace MonsterCardGame.UI
                 var htImg = heroTitle.GetComponent<RawImage>();
                 htImg.texture = wordmarkTex;
                 htImg.raycastTarget = false;
-            }
-
-            var subTxt = GameBootstrapper.CreateText(mainMenuOverlay.transform, "SanctuarySubtitle",
-                "THE VEILED SANCTUARY", 18,
-                new Color(0.92f, 0.95f, 0.99f, 0.96f), TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
-            var subRt = subTxt.rectTransform;
-            subRt.anchorMin = new Vector2(0.300f, 0.495f);
-            subRt.anchorMax = new Vector2(0.700f, 0.535f);
-            subRt.offsetMin = Vector2.zero;
-            subRt.offsetMax = Vector2.zero;
-            subTxt.font = GameBootstrapper.GetFantasyFont();
-            subTxt.fontStyle = FontStyle.Normal;
-            subTxt.raycastTarget = false;
-            GameBootstrapper.AddTextShadow(subTxt);
-            var subShadow = subTxt.GetComponent<Shadow>();
-            if (subShadow != null)
-            {
-                subShadow.effectColor = new Color(0f, 0f, 0f, 0.92f);
-                subShadow.effectDistance = new Vector2(2f, -2f);
             }
 
             // =========================================================================
@@ -706,7 +815,344 @@ namespace MonsterCardGame.UI
             BuildDevLabModal(mainMenuOverlay.transform);
         }
 
-        private void BuildTopNavTab(Transform parent, string name, string label, string locKey, Vector2 xSpan, bool isActive, Action onClick)
+        // =========================================================================
+        // DEDICATED MOBILE (20:9) MAIN MENU HUB — STRICTLY 0% STRETCH & ZERO QUIT!
+        // Follows Docs/MAIN_MENU_ARCHITECTURE.md exactly: HOME | TOURNAMENTS | COLLECTION | STORE
+        // Keeps Desktop (PC 16:9) 100% isolated and untouched!
+        // =========================================================================
+        private void BuildMobileMainMenuOverlay()
+        {
+            // 1. Full-Bleed Obsidian Marble Hall (3061x1312 ≈ 21:9, native fit on 20:9!)
+            Texture2D bgTex = MarbleUITheme.GetTexture(MarbleUITheme.MainMenuBgWide)
+                           ?? Resources.Load<Texture2D>("UI/main_menu_bg");
+            if (bgTex != null)
+            {
+                var bgGo = new GameObject("MobileMenuBackdrop", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
+                bgGo.transform.SetParent(mainMenuOverlay.transform, false);
+                var bgRt = bgGo.GetComponent<RectTransform>();
+                bgRt.anchorMin = Vector2.zero;
+                bgRt.anchorMax = Vector2.one;
+                bgRt.offsetMin = Vector2.zero;
+                bgRt.offsetMax = Vector2.zero;
+                var fitter = bgGo.GetComponent<AspectRatioFitter>();
+                fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                fitter.aspectRatio = (float)bgTex.width / Mathf.Max(1, bgTex.height);
+                var bgImg = bgGo.GetComponent<RawImage>();
+                bgImg.texture = bgTex;
+                bgImg.color = new Color(0.95f, 0.96f, 0.98f, 1f);
+                bgImg.raycastTarget = false;
+            }
+
+            // 2. Top-Left Profile Banner Plate (62 — 4.45:1) + Larger Overlapping Diamond Avatar (52 — 1:1)
+            var profBanner = new GameObject("MobileProfileBanner", typeof(RectTransform), typeof(Image), typeof(Button));
+            profBanner.transform.SetParent(mainMenuOverlay.transform, false);
+            var pbRt = profBanner.GetComponent<RectTransform>();
+            pbRt.anchorMin = new Vector2(0.062f, 0.760f);
+            pbRt.anchorMax = new Vector2(0.358f, 0.916f);
+            pbRt.offsetMin = Vector2.zero;
+            pbRt.offsetMax = Vector2.zero;
+            var pbImg = profBanner.GetComponent<Image>();
+            if (MarbleUITheme.ApplySprite(pbImg, MarbleUITheme.MobProfileBanner, true))
+            {
+                pbImg.type = Image.Type.Simple;
+                pbImg.preserveAspect = true;
+            }
+            profBanner.GetComponent<Button>().transition = Selectable.Transition.None;
+
+            var pName = GameBootstrapper.CreateText(profBanner.transform, "ProfileName", "COMMANDER", 34,
+                new Color(0.95f, 0.97f, 1.0f), TextAnchor.MiddleLeft, Vector2.zero, Vector2.zero);
+            var pnRt = pName.rectTransform;
+            pnRt.anchorMin = new Vector2(0.255f, 0.45f);
+            pnRt.anchorMax = new Vector2(0.855f, 0.85f);
+            pnRt.offsetMin = Vector2.zero;
+            pnRt.offsetMax = Vector2.zero;
+            pName.font = GameBootstrapper.GetFantasyFont();
+            pName.fontStyle = FontStyle.Normal;
+            pName.resizeTextForBestFit = true;
+            pName.resizeTextMinSize = 16;
+            pName.resizeTextMaxSize = 36;
+            pName.raycastTarget = false;
+            GameBootstrapper.AddTextShadow(pName);
+
+            var pRank = GameBootstrapper.CreateText(profBanner.transform, "ProfileRank", "RANK  —", 22,
+                new Color(0.80f, 0.86f, 0.94f), TextAnchor.MiddleLeft, Vector2.zero, Vector2.zero);
+            var prRt = pRank.rectTransform;
+            prRt.anchorMin = new Vector2(0.255f, 0.15f);
+            prRt.anchorMax = new Vector2(0.835f, 0.46f);
+            prRt.offsetMin = Vector2.zero;
+            prRt.offsetMax = Vector2.zero;
+            pRank.fontStyle = FontStyle.Bold;
+            pRank.resizeTextForBestFit = true;
+            pRank.resizeTextMinSize = 13;
+            pRank.resizeTextMaxSize = 24;
+            pRank.raycastTarget = false;
+            GameBootstrapper.AddTextShadow(pRank);
+
+            // Overlapping exact 1:1 Diamond Avatar Frame (larger & bolder + red todo dot for unfinished Profile screen!)
+            var diamond = new GameObject("MobileProfileDiamond", typeof(RectTransform), typeof(Image), typeof(Button));
+            diamond.transform.SetParent(mainMenuOverlay.transform, false);
+            var dRt = diamond.GetComponent<RectTransform>();
+            dRt.anchorMin = new Vector2(0.068f, 0.838f);
+            dRt.anchorMax = new Vector2(0.068f, 0.838f);
+            dRt.pivot = new Vector2(0.5f, 0.5f);
+            dRt.anchoredPosition = Vector2.zero;
+            dRt.sizeDelta = new Vector2(224f, 224f);
+            diamond.GetComponent<Image>().color = Color.clear;
+            diamond.GetComponent<Button>().transition = Selectable.Transition.None;
+
+            var avObj = new GameObject("MobAvatarArt", typeof(RectTransform), typeof(Image));
+            avObj.transform.SetParent(diamond.transform, false);
+            var avRt = avObj.GetComponent<RectTransform>();
+            avRt.anchorMin = new Vector2(0.11f, 0.11f);
+            avRt.anchorMax = new Vector2(0.89f, 0.89f);
+            avRt.offsetMin = Vector2.zero;
+            avRt.offsetMax = Vector2.zero;
+            var avImg = avObj.GetComponent<Image>();
+            avImg.raycastTarget = false;
+            MarbleUITheme.ApplySprite(avImg, MarbleUITheme.CommanderAvatarPlayer, true);
+
+            var dFrameSpr = MarbleUITheme.GetSprite(MarbleUITheme.DiamondAvatarFrame);
+            if (dFrameSpr != null)
+            {
+                var frObj = new GameObject("MobDiamondFrame", typeof(RectTransform), typeof(Image));
+                frObj.transform.SetParent(diamond.transform, false);
+                var frRt = frObj.GetComponent<RectTransform>();
+                frRt.anchorMin = Vector2.zero;
+                frRt.anchorMax = Vector2.one;
+                frRt.offsetMin = Vector2.zero;
+                frRt.offsetMax = Vector2.zero;
+                var frImg = frObj.GetComponent<Image>();
+                frImg.sprite = dFrameSpr;
+                frImg.preserveAspect = true;
+                frImg.color = Color.white;
+                frImg.raycastTarget = false;
+            }
+            AttachRedTodoDot(diamond.transform, new Vector2(0.80f, 0.80f), new Vector2(-4f, -4f), 34f);
+
+            // 3. Top-Right Utility Seals: SETTINGS + CODEX (STRICTLY NO QUIT ON MOBILE!)
+            BuildMobileTopSeal(mainMenuOverlay.transform, "BtnMobSettings", MarbleUITheme.SealSettings,
+                new Vector2(0.845f, 0.845f), 128f, () =>
+                {
+                    if (settingsModal != null)
+                    {
+                        refreshSettingsLocalizationHook?.Invoke();
+                        settingsModal.SetActive(true);
+                        settingsModal.transform.SetAsLastSibling();
+                    }
+                }, false);
+
+            BuildMobileTopSeal(mainMenuOverlay.transform, "BtnMobCodex", MarbleUITheme.SealChronicle,
+                new Vector2(0.935f, 0.845f), 128f, null, true);
+
+            // 4. Center Sanctuary Wordmark (Clean, no floating emblem above — 0% Stretch!)
+            var wmTex = Resources.Load<Texture2D>("UI/deck_of_veils_wordmark");
+            if (wmTex != null)
+            {
+                var wmBox = new GameObject("MobHeroWordmarkBox", typeof(RectTransform));
+                wmBox.transform.SetParent(mainMenuOverlay.transform, false);
+                var wmbRt = wmBox.GetComponent<RectTransform>();
+                wmbRt.anchorMin = new Vector2(0.220f, 0.475f);
+                wmbRt.anchorMax = new Vector2(0.780f, 0.675f);
+                wmbRt.offsetMin = Vector2.zero;
+                wmbRt.offsetMax = Vector2.zero;
+
+                var wmObj = new GameObject("MobHeroWordmark", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
+                wmObj.transform.SetParent(wmBox.transform, false);
+                var wRt = wmObj.GetComponent<RectTransform>();
+                wRt.anchorMin = Vector2.zero;
+                wRt.anchorMax = Vector2.one;
+                wRt.offsetMin = Vector2.zero;
+                wRt.offsetMax = Vector2.zero;
+                var wFit = wmObj.GetComponent<AspectRatioFitter>();
+                wFit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                wFit.aspectRatio = (float)wmTex.width / Mathf.Max(1, wmTex.height);
+                var wImg = wmObj.GetComponent<RawImage>();
+                wImg.texture = wmTex;
+                wImg.raycastTarget = false;
+            }
+
+            // 5. Bottom-Left 4-Tab Thumb Bar (61 — 11.03:1, exact measured dividers [0.2713, 0.4996, 0.7278]!)
+            var mobNav = new GameObject("MobileBottomNavBar", typeof(RectTransform), typeof(Image));
+            mobNav.transform.SetParent(mainMenuOverlay.transform, false);
+            var mnRt = mobNav.GetComponent<RectTransform>();
+            mnRt.anchorMin = new Vector2(0.020f, 0.046f);
+            mnRt.anchorMax = new Vector2(0.680f, 0.179f);
+            mnRt.offsetMin = Vector2.zero;
+            mnRt.offsetMax = Vector2.zero;
+            var mnImg = mobNav.GetComponent<Image>();
+            mnImg.raycastTarget = true;
+            if (MarbleUITheme.ApplySprite(mnImg, MarbleUITheme.MobBottomNavBar, true))
+            {
+                mnImg.type = Image.Type.Simple;
+                mnImg.preserveAspect = true;
+            }
+
+            // Locked pillars: HOME | TOURNAMENTS | COLLECTION | STORE
+            BuildMobileBottomTab(mobNav.transform, "MobTabHome", "HOME", "HOME", new Vector2(0.055f, 0.268f), true, false);
+            BuildMobileBottomTab(mobNav.transform, "MobTabTournaments", "TOURNAMENTS", "TOURNAMENTS", new Vector2(0.275f, 0.496f), false, true);
+            BuildMobileBottomTab(mobNav.transform, "MobTabCollection", "COLLECTION", "COLLECTION", new Vector2(0.503f, 0.724f), false, true);
+            BuildMobileBottomTab(mobNav.transform, "MobTabStore", "STORE", "STORE", new Vector2(0.731f, 0.945f), false, true);
+
+            // 6. Bottom-Right Chunky Hero PLAY Button (63 — 2.43:1, zero stretch!)
+            var playObj = new GameObject("MobBtnHeroPlay", typeof(RectTransform), typeof(Image), typeof(Button));
+            playObj.transform.SetParent(mainMenuOverlay.transform, false);
+            var plRt = playObj.GetComponent<RectTransform>();
+            plRt.anchorMin = new Vector2(0.700f, 0.030f);
+            plRt.anchorMax = new Vector2(0.980f, 0.295f);
+            plRt.offsetMin = Vector2.zero;
+            plRt.offsetMax = Vector2.zero;
+            var plImg = playObj.GetComponent<Image>();
+            if (MarbleUITheme.ApplySprite(plImg, MarbleUITheme.MobBtnPlayHero, true))
+            {
+                plImg.type = Image.Type.Simple;
+                plImg.preserveAspect = true;
+            }
+            var plBtn = playObj.GetComponent<Button>();
+            plBtn.targetGraphic = plImg;
+            var cb = plBtn.colors;
+            cb.normalColor = Color.white;
+            cb.highlightedColor = new Color(1.16f, 1.20f, 1.26f, 1f);
+            cb.pressedColor = new Color(0.86f, 0.90f, 0.96f, 1f);
+            plBtn.colors = cb;
+            plBtn.onClick.AddListener(() =>
+            {
+                SoundManager.Instance?.PlayUiClick();
+                RefreshPlayButtonLabels();
+                if (playModesModal != null)
+                {
+                    playModesModal.SetActive(true);
+                    playModesModal.transform.SetAsLastSibling();
+                }
+            });
+            AttachUiHoverSfx(playObj);
+
+            playBtnLabelText = GameBootstrapper.CreateText(playObj.transform, "Label", "PLAY", 54,
+                new Color(0.96f, 0.98f, 1.0f), TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
+            var plLblRt = playBtnLabelText.rectTransform;
+            plLblRt.anchorMin = new Vector2(0.16f, 0.20f);
+            plLblRt.anchorMax = new Vector2(0.84f, 0.80f);
+            plLblRt.offsetMin = Vector2.zero;
+            plLblRt.offsetMax = Vector2.zero;
+            playBtnLabelText.font = GameBootstrapper.GetFantasyFont();
+            playBtnLabelText.fontStyle = FontStyle.Normal;
+            playBtnLabelText.resizeTextForBestFit = true;
+            playBtnLabelText.resizeTextMinSize = 28;
+            playBtnLabelText.resizeTextMaxSize = 62;
+            playBtnLabelText.raycastTarget = false;
+            GameBootstrapper.AddTextShadow(playBtnLabelText);
+            RegisterLoc(playBtnLabelText, "PLAY", true);
+
+            // 7. Shared Overlay Modals (Play Modes, Settings, Dev Lab)
+            BuildPlayModesModal(mainMenuOverlay.transform);
+            BuildMainMenuSettingsModal(mainMenuOverlay.transform);
+            BuildDevLabModal(mainMenuOverlay.transform);
+        }
+
+        private void BuildMobileTopSeal(Transform parent, string name, string spriteKey, Vector2 anchor, float sizePx, Action onClick, bool showTodoDot)
+        {
+            var obj = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            obj.transform.SetParent(parent, false);
+            var rt = obj.GetComponent<RectTransform>();
+            rt.anchorMin = anchor;
+            rt.anchorMax = anchor;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(sizePx, sizePx);
+
+            var img = obj.GetComponent<Image>();
+            MarbleUITheme.ApplySprite(img, spriteKey, true);
+            img.preserveAspect = true;
+
+            var btn = obj.GetComponent<Button>();
+            btn.targetGraphic = img;
+            var cb = btn.colors;
+            cb.normalColor = Color.white;
+            cb.highlightedColor = new Color(1.16f, 1.20f, 1.26f, 1f);
+            cb.pressedColor = new Color(0.86f, 0.90f, 0.96f, 1f);
+            btn.colors = cb;
+            btn.onClick.AddListener(() =>
+            {
+                if (onClick != null)
+                {
+                    SoundManager.Instance?.PlayUiClick();
+                    onClick.Invoke();
+                }
+            });
+            if (showTodoDot)
+            {
+                AttachRedTodoDot(obj.transform, new Vector2(0.84f, 0.84f), Vector2.zero, 28f);
+            }
+        }
+
+        private void BuildMobileBottomTab(Transform parent, string name, string label, string locKey, Vector2 xSpan, bool isActive, bool showTodoDot)
+        {
+            var tab = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            tab.transform.SetParent(parent, false);
+            var rt = tab.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(xSpan.x, 0.14f);
+            rt.anchorMax = new Vector2(xSpan.y, 0.86f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            var hit = tab.GetComponent<Image>();
+            hit.color = Color.clear;
+            tab.GetComponent<Button>().transition = Selectable.Transition.None;
+
+            var txt = GameBootstrapper.CreateText(tab.transform, "Label", label, 28,
+                isActive ? new Color(0.98f, 0.99f, 1.0f) : new Color(0.80f, 0.84f, 0.90f),
+                TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
+            var tRt = txt.rectTransform;
+            tRt.anchorMin = new Vector2(0.05f, 0.08f);
+            tRt.anchorMax = new Vector2(0.95f, 0.92f);
+            tRt.offsetMin = Vector2.zero;
+            tRt.offsetMax = Vector2.zero;
+            txt.font = GameBootstrapper.GetFantasyFont();
+            txt.fontStyle = FontStyle.Normal;
+            txt.resizeTextForBestFit = true;
+            txt.resizeTextMinSize = 16;
+            txt.resizeTextMaxSize = 31;
+            txt.raycastTarget = false;
+            GameBootstrapper.AddTextShadow(txt);
+            RegisterLoc(txt, locKey, true);
+
+            if (isActive)
+            {
+                var ul = GameBootstrapper.CreatePanel(tab.transform, "MobActiveUnderline",
+                    new Color(0.88f, 0.93f, 1.0f, 0.94f),
+                    new Vector2(0.26f, 0.14f), new Vector2(0.74f, 0.20f), Vector2.zero, Vector2.zero);
+                ul.GetComponent<Image>().raycastTarget = false;
+            }
+            if (showTodoDot)
+            {
+                AttachRedTodoDot(tab.transform, new Vector2(0.88f, 0.80f), Vector2.zero, 25f);
+            }
+        }
+
+        private static void AttachRedTodoDot(Transform parent, Vector2 anchor, Vector2 offset, float sizePx = 18f)
+        {
+            if (parent == null) return;
+            var dot = new GameObject("UnfinishedTodoDot", typeof(RectTransform), typeof(Image));
+            dot.transform.SetParent(parent, false);
+            var rt = dot.GetComponent<RectTransform>();
+            rt.anchorMin = anchor;
+            rt.anchorMax = anchor;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = offset;
+            rt.sizeDelta = new Vector2(sizePx, sizePx);
+            var img = dot.GetComponent<Image>();
+            img.raycastTarget = false;
+            if (!MarbleUITheme.ApplySprite(img, MarbleUITheme.IndicatorRedDot, true))
+            {
+                img.color = new Color(0.92f, 0.16f, 0.18f, 1f);
+            }
+            else
+            {
+                img.type = Image.Type.Simple;
+                img.preserveAspect = true;
+            }
+        }
+
+        private void BuildTopNavTab(Transform parent, string name, string label, string locKey, Vector2 xSpan, bool isActive, Action onClick, bool showTodoDot = false)
         {
             var tabObj = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             tabObj.transform.SetParent(parent, false);
@@ -745,6 +1191,11 @@ namespace MonsterCardGame.UI
                 ul.GetComponent<Image>().raycastTarget = false;
             }
 
+            if (showTodoDot)
+            {
+                AttachRedTodoDot(tabObj.transform, new Vector2(0.86f, 0.68f), new Vector2(0f, 0f), 17f);
+            }
+
             var btn = tabObj.GetComponent<Button>();
             btn.transition = Selectable.Transition.None;
             btn.onClick.AddListener(() =>
@@ -758,7 +1209,7 @@ namespace MonsterCardGame.UI
             if (onClick != null) AttachUiHoverSfx(tabObj);
         }
 
-        private void BuildTopBarProfileDiamond(Transform parent, float centerX)
+        private void BuildTopBarProfileDiamond(Transform parent, float centerX, bool showTodoDot = false)
         {
             // Exact 1:1 square diamond profile socket (52 — ui_diamond_avatar_frame.png, hole=[0.142..0.857])
             var holder = new GameObject("TopBarProfileDiamond", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -805,9 +1256,13 @@ namespace MonsterCardGame.UI
             var btn = holder.GetComponent<Button>();
             btn.transition = Selectable.Transition.None;
             // Profile (Replays + Leaderboards + Rank) — intentionally dormant until dedicated AAA Profile screen is built
+            if (showTodoDot)
+            {
+                AttachRedTodoDot(holder.transform, new Vector2(0.78f, 0.78f), new Vector2(-4f, -4f), 20f);
+            }
         }
 
-        private void BuildTopBarSealIcon(Transform parent, string name, string spriteKey, float centerX, Action onClick, bool playBackSfx)
+        private void BuildTopBarSealIcon(Transform parent, string name, string spriteKey, float centerX, Action onClick, bool playBackSfx, bool showTodoDot = false)
         {
             var obj = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             obj.transform.SetParent(parent, false);
@@ -837,6 +1292,10 @@ namespace MonsterCardGame.UI
                 onClick?.Invoke();
             });
             AttachUiHoverSfx(obj);
+            if (showTodoDot)
+            {
+                AttachRedTodoDot(obj.transform, new Vector2(0.86f, 0.80f), new Vector2(0f, 0f), 18f);
+            }
         }
 
         private Text BuildQuickModeCard(Transform parent, string name, string label, string artKey,
@@ -940,6 +1399,7 @@ namespace MonsterCardGame.UI
             else
             {
                 btn.transition = Selectable.Transition.None;
+                AttachRedTodoDot(cardObj.transform, new Vector2(0.86f, 0.90f), new Vector2(0f, 0f), 22f);
             }
 
             return titleTxt;
@@ -1030,6 +1490,8 @@ namespace MonsterCardGame.UI
             cg.alpha = 0.42f;
             cg.interactable = false;
             cg.blocksRaycasts = false;
+            // Vivid red dot placed on parent (outside dimmed CanvasGroup) so it stays 100% sharp!
+            AttachRedTodoDot(parent, new Vector2(0.5f, 0.5f), pos + new Vector2(134f, 12f), 17f);
         }
 
         // =========================================================================

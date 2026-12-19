@@ -1932,7 +1932,7 @@ namespace MonsterCardGame.Core
 
             if (BattleUIManager.Instance != null)
             {
-                BattleUIManager.Instance.ShowSpellBanner(spellCard, caster.playerName);
+                BattleUIManager.Instance.ShowSpellBanner(spellCard, caster.playerName, caster == humanPlayer, primaryTargetSlot, primaryTargetIsAlly);
                 BattleUIManager.Instance.LogCombatMessage($"🔮 [{caster.playerName}] cast Spell #{spellCard.name} ({effSpellCost}💧): {spellCard.description}", spellCard);
             }
 
@@ -6443,6 +6443,58 @@ namespace MonsterCardGame.Core
             }
 
             // Covenant Slot VFX test shortcuts (work even with an empty monster board!)
+            if (statusKind == "lane_lock")
+            {
+                int emptyIdx = -1;
+                for (int i = 0; i < 6; i++)
+                {
+                    if (owner.slots != null && i < owner.slots.Length && !owner.slots[i].IsOccupied &&
+                        owner.laneLockedTurns != null && owner.laneLockedTurns[i] <= 0)
+                    {
+                        emptyIdx = i;
+                        break;
+                    }
+                }
+                if (emptyIdx >= 0)
+                {
+                    owner.laneLockedTurns[emptyIdx] = 2;
+                    BattleUIManager.Instance?.UpdateUI();
+                    BattleUIManager.Instance?.LogCombatMessage($"❄️ [SIM] Frozen Lane Lock applied to {(playerSide ? "Player" : "Enemy")} Slot {emptyIdx + 1} (2T).");
+                }
+                else if (owner.laneLockedTurns != null)
+                {
+                    for (int i = 0; i < owner.laneLockedTurns.Length; i++) owner.laneLockedTurns[i] = 0;
+                    BattleUIManager.Instance?.UpdateUI();
+                    BattleUIManager.Instance?.LogCombatMessage($"❄️ [SIM] Cleared Frozen Lane Locks on {(playerSide ? "Player" : "Enemy")} side.");
+                }
+                return;
+            }
+            if (statusKind == "slot_trap")
+            {
+                int emptyIdx = -1;
+                for (int i = 0; i < 6; i++)
+                {
+                    if (owner.slots != null && i < owner.slots.Length && !owner.slots[i].IsOccupied &&
+                        owner.slotTraps != null && owner.slotTraps[i] <= 0)
+                    {
+                        emptyIdx = i;
+                        break;
+                    }
+                }
+                if (emptyIdx >= 0)
+                {
+                    owner.slotTraps[emptyIdx] = 25;
+                    BattleUIManager.Instance?.UpdateUI();
+                    BattleUIManager.Instance?.LogCombatMessage($"🪤 [SIM] Armed 25-DMG Slot Trap on {(playerSide ? "Player" : "Enemy")} Slot {emptyIdx + 1} — summon a monster there to trigger!");
+                }
+                else if (owner.slotTraps != null)
+                {
+                    for (int i = 0; i < owner.slotTraps.Length; i++) owner.slotTraps[i] = 0;
+                    BattleUIManager.Instance?.UpdateUI();
+                    BattleUIManager.Instance?.LogCombatMessage($"🪤 [SIM] Cleared Slot Traps on {(playerSide ? "Player" : "Enemy")} side.");
+                }
+                return;
+            }
             if (statusKind == "bind_cov")
             {
                 CardData covCard = (allCovenants != null && allCovenants.Count > 0) ? allCovenants[0] : null;

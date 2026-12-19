@@ -1197,10 +1197,22 @@ namespace MonsterCardGame.UI
                 : $"❤️ {gm.humanPlayer.currentHp} / {gm.humanPlayer.maxHp} HP";
             if (playerHpSlider != null) playerHpSlider.value = (float)gm.humanPlayer.currentHp / gm.humanPlayer.maxHp;
             playerHudVfx?.SyncStats(gm.humanPlayer.currentHp, gm.humanPlayer.maxHp, gm.humanPlayer.currentMana, gm.humanPlayer.power);
+            if (lastTrackedPlayerHp >= 0 && gm.humanPlayer.currentHp > lastTrackedPlayerHp && playerHpText != null)
+            {
+                SpawnStatDeltaNumber(playerHpText.transform.position + new Vector3(28f, 8f, 0f),
+                    gm.humanPlayer.currentHp - lastTrackedPlayerHp, BattleAnimations.CombatNumKind.Heal);
+            }
+            lastTrackedPlayerHp = gm.humanPlayer.currentHp;
 
             if (enemyHpText != null) enemyHpText.text = MarbleUITheme.IsAvailable
                 ? $"{gm.aiPlayer.currentHp} / {gm.aiPlayer.maxHp}"
                 : $"❤️ {gm.aiPlayer.currentHp} / {gm.aiPlayer.maxHp} HP";
+            if (lastTrackedEnemyHp >= 0 && gm.aiPlayer.currentHp > lastTrackedEnemyHp && enemyHpText != null)
+            {
+                SpawnStatDeltaNumber(enemyHpText.transform.position + new Vector3(28f, 8f, 0f),
+                    gm.aiPlayer.currentHp - lastTrackedEnemyHp, BattleAnimations.CombatNumKind.Heal);
+            }
+            lastTrackedEnemyHp = gm.aiPlayer.currentHp;
             if (enemyHpSlider != null) enemyHpSlider.value = (float)gm.aiPlayer.currentHp / gm.aiPlayer.maxHp;
             enemyHudVfx?.SyncStats(gm.aiPlayer.currentHp, gm.aiPlayer.maxHp, gm.aiPlayer.currentMana, gm.aiPlayer.power);
 
@@ -1517,6 +1529,8 @@ namespace MonsterCardGame.UI
                 {
                     int pLockT = (gm.humanPlayer.laneLockedTurns != null && i < gm.humanPlayer.laneLockedTurns.Length) ? gm.humanPlayer.laneLockedTurns[i] : 0;
                     playerSlotViews[i].UpdateLaneLockVisual(pLockT);
+                    int pTrapD = (gm.humanPlayer.slotTraps != null && i < gm.humanPlayer.slotTraps.Length) ? gm.humanPlayer.slotTraps[i] : 0;
+                    playerSlotViews[i].UpdateSlotTrapVisual(pTrapD);
                 }
 
                 var eSlot = gm.aiPlayer.slots[i];
@@ -1532,6 +1546,8 @@ namespace MonsterCardGame.UI
                 {
                     int eLockT = (gm.aiPlayer.laneLockedTurns != null && i < gm.aiPlayer.laneLockedTurns.Length) ? gm.aiPlayer.laneLockedTurns[i] : 0;
                     enemySlotViews[i].UpdateLaneLockVisual(eLockT);
+                    int eTrapD = (gm.aiPlayer.slotTraps != null && i < gm.aiPlayer.slotTraps.Length) ? gm.aiPlayer.slotTraps[i] : 0;
+                    enemySlotViews[i].UpdateSlotTrapVisual(eTrapD);
                 }
             }
         }
@@ -5841,20 +5857,95 @@ namespace MonsterCardGame.UI
             }
         }
 
-        public void ShowSpellBanner(CardData spellCard, string casterName)
+        public void ShowSpellBanner(CardData spellCard, string casterName, bool casterIsHuman = true, int primaryTargetSlot = -1, bool primaryTargetIsAlly = false)
         {
             if (!IsBattleScreenVisible) return;
-            // Zero popup banner spam — auto-inspect enemy spells in Left-Wing Inspector + play battlefield mirage VFX!
-            if (spellCard != null && !string.Equals(casterName, "You", StringComparison.OrdinalIgnoreCase))
+            // Zero popup banner spam — auto-inspect enemy spells in Left-Wing Inspector + play playstyle spell VFX!
+            if (spellCard != null && !casterIsHuman)
             {
                 ShowCardDetails(spellCard);
             }
-            PlayBattlefieldSpellMirage(spellCard);
+
+            if (spellCard != null && string.Equals(spellCard.playstyle, "Pyro", StringComparison.OrdinalIgnoreCase))
+            {
+                PlayPyroSpellSequenceVfx(spellCard, casterIsHuman, primaryTargetSlot, primaryTargetIsAlly);
+            }
+            else
+            {
+                PlayBattlefieldSpellMirage(spellCard);
+            }
+
             if (BattlefieldAtmosphereEngine.Instance != null && spellCard != null)
             {
                 Color c = MonsterArtLoader.GetElementColor(spellCard.element);
                 BattlefieldAtmosphereEngine.Instance.TriggerActionPulse(c, 1.35f);
             }
+        }
+
+        private void PlayPyroSpellSequenceVfx(CardData spellCard, bool casterIsHuman, int primaryTargetSlot, bool primaryTargetIsAlly)
+        {
+            if (spellCard == null || centerBoardRect == null) return;
+
+            Transform fxLayer = (cardFlightLayer != null) ? cardFlightLayer : transform;
+            Vector3 centerPos = centerBoardRect.position;
+            Vector3 startPos = casterIsHuman
+                ? (playerHandContainer != null ? playerHandContainer.position : centerPos + new Vector3(0f, -260f, 0f))
+                : centerPos + new Vector3(0f, 260f, 0f);
+
+            // Resolve target row bounds (enemy row by default, or allied row for ally buffs)
+            bool targetRowIsPlayer = primaryTargetIsAlly ? casterIsHuman : !casterIsHuman;
+            SlotView[] rowArr = targetRowIsPlayer ? playerSlotViews : enemySlotViews;
+            Vector3 rowLeftPos = centerPos + new Vector3(-260f, targetRowIsPlayer ? -120f : 120f, 0f);
+            Vector3 rowRightPos = centerPos + new Vector3(260f, targetRowIsPlayer ? -120f : 120f, 0f);
+            if (rowArr != null && rowArr.Length >= 6 && rowArr[0] != null && rowArr[5] != null)
+            {
+                rowLeftPos = rowArr[0].transform.position;
+                rowRightPos = rowArr[5].transform.position;
+            }
+            Vector3 rowMidPos = (rowLeftPos + rowRightPos) * 0.5f;
+
+            // Resolve exact primary impact point
+            Vector3 targetPos = rowMidPos;
+            string descLow = (spellCard.description ?? "").ToLowerInvariant();
+            if (primaryTargetSlot >= 0)
+            {
+                var sv = GetSlotView(primaryTargetSlot, targetRowIsPlayer);
+                if (sv != null) targetPos = sv.transform.position;
+            }
+            else if (descLow.Contains("commander") || descLow.Contains("leader"))
+            {
+                var ldr = GetLeaderTransform(!casterIsHuman);
+                if (ldr != null) targetPos = ldr.position;
+            }
+
+            // Determine 3-Tier Pyro Intensity Level:
+            //   Level 3 (Apex Cataclysm): Tier 6-7
+            //   Level 2 (AoE / Row Sweep): Tier 4-5 OR Multi-target/AoE spell
+            //   Level 1 (Single Target Bolt): Tier 1-3 single target
+            int tier = spellCard.tier_num > 0 ? spellCard.tier_num : spellCard.cost;
+            bool isMultiTarget = descLow.Contains("all enemy") || descLow.Contains("all allied") ||
+                                 descLow.Contains("adjacent") || descLow.Contains("every ") ||
+                                 descLow.Contains("all monsters") || descLow.Contains("board");
+            int pyroLevel = tier >= 6 ? 3 : ((tier >= 4 || isMultiTarget) ? 2 : 1);
+
+            var flyingCard = CreateFlyingCardVisual(spellCard, false, out _);
+            if (flyingCard != null) activeFlightVisuals.Add(flyingCard);
+
+            StartCoroutine(BattleAnimations.AnimatePyroSpellSequence(
+                this,
+                flyingCard,
+                fxLayer,
+                startPos,
+                centerPos,
+                targetPos,
+                rowLeftPos,
+                rowRightPos,
+                pyroLevel,
+                casterIsHuman,
+                () =>
+                {
+                    if (flyingCard != null) activeFlightVisuals.Remove(flyingCard);
+                }));
         }
 
         public void PlayBattlefieldSpellMirage(CardData spellCard)
@@ -5924,19 +6015,75 @@ namespace MonsterCardGame.UI
             }
         }
 
-        public void SpawnDamageNumber(Vector3 worldPos, int damage, bool isLeaderHit)
+        [NonSerialized] private int lastTrackedPlayerHp = -1;
+        [NonSerialized] private int lastTrackedEnemyHp = -1;
+
+        public void SpawnStatDeltaNumber(Vector3 worldPos, int delta, BattleAnimations.CombatNumKind kind)
         {
-            if (!IsBattleScreenVisible) return;
+            if (!IsBattleScreenVisible || delta == 0) return;
             var canvas = GetComponentInParent<Canvas>();
             if (canvas != null)
             {
-                StartCoroutine(BattleAnimations.AnimateFloatingDamage(canvas.transform, worldPos, damage, isLeaderHit));
+                StartCoroutine(BattleAnimations.AnimateFloatingStatDelta(canvas.transform, worldPos, delta, kind));
+            }
+        }
+
+        public void SpawnDamageNumber(Vector3 worldPos, int damage, bool isLeaderHit)
+        {
+            if (!IsBattleScreenVisible || damage <= 0) return;
+            Vector3 spawnPos = worldPos;
+            if (!isLeaderHit)
+            {
+                // Snap monster damage cleanly right above the target monster's DEF circle!
+                SlotView nearest = FindNearestSlotView(worldPos);
+                if (nearest != null)
+                {
+                    spawnPos = nearest.GetDefSocketWorldPos() + new Vector3(0f, 14f, 0f);
+                }
+            }
+            else
+            {
+                // Keep Commander damage cleanly readable beside HP bar (shifted slightly inward for PC + Mobile 20:9!)
+                spawnPos = worldPos + new Vector3(28f, 8f, 0f);
+            }
+
+            var canvas = GetComponentInParent<Canvas>();
+            if (canvas != null)
+            {
+                StartCoroutine(BattleAnimations.AnimateFloatingDamage(canvas.transform, spawnPos, damage, isLeaderHit));
             }
             if (BattlefieldAtmosphereEngine.Instance != null)
             {
                 Color pulseCol = isLeaderHit ? new Color(1f, 0.25f, 0.2f) : new Color(1f, 0.65f, 0.25f);
                 BattlefieldAtmosphereEngine.Instance.TriggerActionPulse(pulseCol, isLeaderHit ? 1.4f : 0.85f);
             }
+        }
+
+        private SlotView FindNearestSlotView(Vector3 worldPos)
+        {
+            SlotView best = null;
+            float bestDistSq = 95f * 95f;
+            if (playerSlotViews != null)
+            {
+                for (int i = 0; i < playerSlotViews.Length; i++)
+                {
+                    var sv = playerSlotViews[i];
+                    if (sv == null) continue;
+                    float dSq = (sv.transform.position - worldPos).sqrMagnitude;
+                    if (dSq < bestDistSq) { bestDistSq = dSq; best = sv; }
+                }
+            }
+            if (enemySlotViews != null)
+            {
+                for (int i = 0; i < enemySlotViews.Length; i++)
+                {
+                    var sv = enemySlotViews[i];
+                    if (sv == null) continue;
+                    float dSq = (sv.transform.position - worldPos).sqrMagnitude;
+                    if (dSq < bestDistSq) { bestDistSq = dSq; best = sv; }
+                }
+            }
+            return best;
         }
 
         public void ShakeScreen()

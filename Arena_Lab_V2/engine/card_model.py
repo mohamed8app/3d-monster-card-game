@@ -247,7 +247,8 @@ class MonsterUnit:
         "burn", "burn_turns", "poison", "bleed", "bleed_turns", "contagion_turns", "frozen", "silenced", "rooted", "weakened",
         "stealth", "taunt", "haste", "double_strike", "evasion_pct", "life_leech_pct",
         "reflect_flat", "reflect_pct", "cleave_pct", "bypass_pct",
-        "spell_immune", "status_immune", "enrage_atk", "enrage_reflect", "enrage_active",
+        "spell_immune", "spell_immune_temp_turns", "status_immune", "enrage_atk", "enrage_reflect", "enrage_active",
+        "cov_first_lethal_used", "_on_heal_cb",
         "undying_ready", "undying_used", "ascend_turns", "ascend_kills", "ascended",
         "hydra_split_turn", "shifting_curse_dmg", "shifting_curse_enemy_only",
         "prev_turn_def", "temp_mc_orig_owner",
@@ -401,6 +402,9 @@ class MonsterUnit:
         self.cleave_pct: int = 0
         self.bypass_pct: int = 0
         self.spell_immune: bool = False
+        self.spell_immune_temp_turns: int = 0
+        self.cov_first_lethal_used: bool = False
+        self._on_heal_cb = None
         self.status_immune: bool = False
         self.enrage_atk: int = 0
         self.enrage_reflect: int = 0
@@ -597,10 +601,20 @@ class MonsterUnit:
         if self.anti_heal_turns > 0:
             return 0
         amt = max(0, int(amount))
-        if amt <= 0 or self.deff >= self.max_def:
+        if amt <= 0:
             return 0
-        healed = min(amt, self.max_def - self.deff)
-        self.deff += healed
+        cb = self._on_heal_cb
+        if cb is not None:
+            amt = cb("pre", self, amt, 0)
+            if amt <= 0:
+                return 0
+        missing = max(0, self.max_def - self.deff)
+        healed = min(amt, missing)
+        excess = max(0, amt - healed)
+        if healed > 0:
+            self.deff += healed
+        if cb is not None and (healed > 0 or excess > 0):
+            cb("post", self, healed, excess)
         return healed
 
     def cleanse(self) -> bool:
@@ -965,6 +979,26 @@ class PlayerState:
         "leader_face_steal_turn", "leader_copied_play_turn", "leader_sf_copy_deck_turn",
         "leader_hand_steal_turn", "leader_opp_xdraw_copy_turn", "leader_opp_spell_mirror_turn",
         "leader_sf_mirror_tok_turn", "leader_grave_copy_turn", "leader_adapt_atk_turn",
+        "leader_sf_haste_turn", "leader_spell_spawn_turn", "leader_sf_death_draw_turn",
+        "leader_sf_kill_spawn_turn", "leader_swarm4_ping_turn", "leader_split50_turn",
+        "leader_sf_ally_death_buff_turn",
+        "leader_death_spell_ret_turn", "leader_sf_3spell_refund_turn", "leader_opp_death_rev_turn",
+        "leader_sf_kill_g3_draw_turn", "leader_sf_death_hand_turn", "leader_best_grave_turn",
+        "leader_sf_grave_rec_draw_turn", "leader_entomb_turn", "leader_death_disc_hand_turn",
+        "leader_eclipse_death_turn",
+        "leader_tribe_skills_turn", "leader_all_skills_turn", "leader_sf_skill_def_heal_turn",
+        "leader_skill_draw_turn", "leader_sf_recast_turn", "leader_sf_skill_weaken_turn",
+        "leader_sf_next_summon_disc", "leader_sf_next_summon_disc_turn", "leader_post_skill_atk_turn",
+        "leader_sf_skill_self_buff_turn", "leader_skill_mana_ref_turn", "leader_2nd_skill_buff_turn",
+        "leader_sf_spell_imm_turn", "leader_sf_spell_ping_deb_turn", "leader_sf_sum_draw_spell_turn",
+        "leader_2nd_spell_aoe_turn", "leader_sf_spell_strong_turn", "leader_spell_all_tribe_turn",
+        "leader_sf_2nd_spell_draw_turn", "leader_heavy_spell_ref_turn", "leader_sf_post_spell_atk_turn",
+        "last_overheal", "covenant_played_turn",
+        "cov_kill_copy_turn", "cov_echo_card_id", "cov_echo_turn", "cov_opp_sum_copy_turn",
+        "cov_twin_turn", "cov_mirror_2t_turn",
+        "cov_haste_turn", "cov_t12_spawn_turn", "cov_t13_clone_turn", "cov_ally_deaths_acc",
+        "cov_death_return_turn", "cov_first_death_revive_turn", "cov_enemy_death_revive_turn",
+        "attacks_made_turn",
     )
 
     def __init__(self, side: int, deck_ids: List[int]) -> None:
@@ -1010,6 +1044,60 @@ class PlayerState:
         self.leader_sf_mirror_tok_turn: int = -1
         self.leader_grave_copy_turn: int = -99
         self.leader_adapt_atk_turn: int = -1
+        self.leader_sf_haste_turn: int = -1
+        self.leader_spell_spawn_turn: int = -99
+        self.leader_sf_death_draw_turn: int = -1
+        self.leader_sf_kill_spawn_turn: int = -1
+        self.leader_swarm4_ping_turn: int = -1
+        self.leader_split50_turn: int = -1
+        self.leader_sf_ally_death_buff_turn: int = -1
+        self.leader_death_spell_ret_turn: int = -1
+        self.leader_sf_3spell_refund_turn: int = -1
+        self.leader_opp_death_rev_turn: int = -1
+        self.leader_sf_kill_g3_draw_turn: int = -1
+        self.leader_sf_death_hand_turn: int = -1
+        self.leader_best_grave_turn: int = -99
+        self.leader_sf_grave_rec_draw_turn: int = -1
+        self.leader_entomb_turn: int = -1
+        self.leader_death_disc_hand_turn: int = -1
+        self.leader_eclipse_death_turn: int = -99
+        self.leader_tribe_skills_turn: int = 0
+        self.leader_all_skills_turn: int = 0
+        self.leader_sf_skill_def_heal_turn: int = -1
+        self.leader_skill_draw_turn: int = -1
+        self.leader_sf_recast_turn: int = -1
+        self.leader_sf_skill_weaken_turn: int = -1
+        self.leader_sf_next_summon_disc: int = 0
+        self.leader_sf_next_summon_disc_turn: int = -1
+        self.leader_post_skill_atk_turn: int = -1
+        self.leader_sf_skill_self_buff_turn: int = -1
+        self.leader_skill_mana_ref_turn: int = -1
+        self.leader_2nd_skill_buff_turn: int = -1
+        self.leader_sf_spell_imm_turn: int = -1
+        self.leader_sf_spell_ping_deb_turn: int = -1
+        self.leader_sf_sum_draw_spell_turn: int = -1
+        self.leader_2nd_spell_aoe_turn: int = -1
+        self.leader_sf_spell_strong_turn: int = -1
+        self.leader_spell_all_tribe_turn: int = -1
+        self.leader_sf_2nd_spell_draw_turn: int = -1
+        self.leader_heavy_spell_ref_turn: int = -1
+        self.leader_sf_post_spell_atk_turn: int = -1
+        self.last_overheal: int = 0
+        self.covenant_played_turn: int = 0
+        self.cov_kill_copy_turn: int = -1
+        self.cov_echo_card_id: int = 0
+        self.cov_echo_turn: int = -1
+        self.cov_opp_sum_copy_turn: int = -1
+        self.cov_twin_turn: int = -1
+        self.cov_mirror_2t_turn: int = -99
+        self.cov_haste_turn: int = -1
+        self.cov_t12_spawn_turn: int = -1
+        self.cov_t13_clone_turn: int = -1
+        self.cov_ally_deaths_acc: int = 0
+        self.cov_death_return_turn: int = -1
+        self.cov_first_death_revive_turn: int = -1
+        self.cov_enemy_death_revive_turn: int = -1
+        self.attacks_made_turn: int = 0
 
         self.covenant_card_id: int = 0
         self.covenant_active: bool = False
@@ -1107,8 +1195,13 @@ class PlayerState:
                 return 0
         amt = max(0, int(amount))
         if amt <= 0 or self.hp <= 0:
+            self.last_overheal = 0
             return 0
-        healed = min(amt, self.max_hp - self.hp)
+        if cov and cov.get("cov_double_all_healing"):
+            amt *= 2
+        eff_max = 9999 if (cov and int(cov.get("cov_uncap_hp_win_at_500", 0)) > 0) else self.max_hp
+        healed = min(amt, max(0, eff_max - self.hp))
+        self.last_overheal = max(0, amt - healed)
         if healed > 0:
             self.hp += healed
             self.telemetry.hp_healed += healed

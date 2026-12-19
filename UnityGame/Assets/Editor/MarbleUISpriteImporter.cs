@@ -80,7 +80,9 @@ namespace MonsterCardGame.Editor
 
             if (name == "ui_menu_btn_slim" || name == "ui_menu_btn_hero_wide" || name == "ui_result_modal_frame" ||
                 name == "pc_mode_card_frame" || name == "ui_icon_active_deck" || name == "ui_icon_active_deck_veil" ||
-                name == "ui_title_crest_emblem")
+                name == "ui_title_crest_emblem" || name == "ui_logo_veil_star_only" || name == "ui_indicator_red_dot" ||
+                name == "mob_bottom_nav_bar" || name == "mob_profile_banner_plate" || name == "mob_btn_play_hero" ||
+                name == "ui_seal_settings_gear")
                 return Vector4.zero;
 
             if (name.StartsWith("ui_menu_btn_") || name == "ui_tab_active" || name == "ui_tab_inactive" || name == "ui_deck_slot_row_plate")
