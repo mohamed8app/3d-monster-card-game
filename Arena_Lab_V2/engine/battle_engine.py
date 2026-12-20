@@ -5008,6 +5008,7 @@ class BattleEngine:
             "revive_grave_best_t3_buff2", "grave_hoard_two_monsters_t4", "fate_link_ally_opposing",
             "return_two_grave_spells", "demonic_pact_hp30_revive_t5_haste",
             "rebirth_scroll_self_revive_1x", "revive_two_grave_monsters_t2",
+            "corpse_theft_revive_enemy_t5", "titan_reanimation_any_grave", "mass_unearth_two_best_t4",
             "buff_ally", "aoe_ally", "pure_draw", "temp_mana", "perm_mana",
             "revive_board", "grave_to_hand", "spawn_tokens", "echo_next_spell", "time_rewind",
             "boost_skills", "grant_double_strike", "double_skill_1t", "trigger_lb", "swap_lanes", "stat_flip",
@@ -6671,6 +6672,81 @@ class BattleEngine:
                     break
                 pick_gi = self.rng.choice(g_idxs)
                 cd = self.db.get(p.graveyard.pop(pick_gi))
+                rv = self._summon_monster(side, cd, empties[0])
+                if rv is not None:
+                    rv.can_attack = False
+                    p.telemetry.revives_done += 1
+        elif k == "corpse_theft_revive_enemy_t5":
+            cap_ct = int(op.get("cap", 5))
+            empties = p.empty_slots()
+            if empties and p.board_count() < p.board_limit() and opp.graveyard:
+                g_idxs = [gi for gi, gcid in enumerate(opp.graveyard) if self.db.get(gcid).type == "monster" and self.db.get(gcid).tier <= cap_ct]
+                if g_idxs:
+                    best_gi = max(g_idxs, key=lambda gi: (self.db.get(opp.graveyard[gi]).tier, self.db.get(opp.graveyard[gi]).atk + self.db.get(opp.graveyard[gi]).deff))
+                    cd = self.db.get(opp.graveyard.pop(best_gi))
+                    rv = self._summon_monster(side, cd, empties[0])
+                    if rv is not None:
+                        rv.can_attack = False
+                        p.telemetry.revives_done += 1
+        elif k == "titan_reanimation_any_grave":
+            empties = p.empty_slots()
+            if empties and p.board_count() < p.board_limit() and p.graveyard:
+                g_idxs = [gi for gi, gcid in enumerate(p.graveyard) if self.db.get(gcid).type == "monster"]
+                if g_idxs:
+                    best_gi = max(g_idxs, key=lambda gi: (self.db.get(p.graveyard[gi]).tier, self.db.get(p.graveyard[gi]).atk + self.db.get(p.graveyard[gi]).deff))
+                    cd = self.db.get(p.graveyard.pop(best_gi))
+                    rv = self._summon_monster(side, cd, empties[0])
+                    if rv is not None:
+                        rv.can_attack = False
+                        p.telemetry.revives_done += 1
+        elif k == "corpse_explosion_sac_strongest_def":
+            allies_ce = list(p.board_units())
+            if allies_ce:
+                top_a = max(allies_ce, key=lambda x: (x.max_def, x.tier))
+                dmg_ce = min(int(op.get("cap", 32)), max(1, top_a.max_def)) + sp
+                self._destroy_unit(side, top_a, killer_side=side, cause="spell")
+                for eu in list(opp.board_units()):
+                    if not eu.spell_immune and eu.deff > 0:
+                        self._damage_unit(1 - side, eu, dmg_ce, source_side=side, is_aoe=True)
+                self._damage_commander(1 - side, dmg_ce, source_side=side)
+        elif k == "mass_unearth_two_best_t4":
+            cnt_mu = int(op.get("cnt", 2))
+            cap_mu = int(op.get("cap", 4))
+            for _ in range(cnt_mu):
+                empties = p.empty_slots()
+                if not empties or p.board_count() >= p.board_limit() or not p.graveyard:
+                    break
+                g_idxs = [gi for gi, gcid in enumerate(p.graveyard) if self.db.get(gcid).type == "monster" and self.db.get(gcid).tier <= cap_mu]
+                if not g_idxs:
+                    break
+                best_gi = max(g_idxs, key=lambda gi: (self.db.get(p.graveyard[gi]).tier, self.db.get(p.graveyard[gi]).atk + self.db.get(p.graveyard[gi]).deff))
+                cd = self.db.get(p.graveyard.pop(best_gi))
+                rv = self._summon_monster(side, cd, empties[0])
+                if rv is not None:
+                    rv.can_attack = False
+                    p.telemetry.revives_done += 1
+        elif k == "underworld_harvest_exec_strongest_heal":
+            elig_uh = [eu for eu in opp.board_units() if not eu.spell_immune and eu.deff > 0]
+            if elig_uh:
+                top_e = max(elig_uh, key=lambda x: (x.tier, x.atk))
+                heal_v = min(int(op.get("cap", 45)), max(1, top_e.max_def))
+                self._destroy_unit(1 - side, top_e, killer_side=side, cause="spell")
+                self._heal_commander_with_hooks(side, heal_v)
+        elif k == "soul_cataclysm_wipe_revive_2":
+            for bs_sc in (side, 1 - side):
+                for u_sc in list(self.players[bs_sc].board_units()):
+                    if u_sc.deff > 0 and (bs_sc == side or not u_sc.spell_immune):
+                        self._destroy_unit(bs_sc, u_sc, killer_side=side, cause="spell")
+            cnt_sc = int(op.get("cnt", 2))
+            for _ in range(cnt_sc):
+                empties = p.empty_slots()
+                if not empties or p.board_count() >= p.board_limit() or not p.graveyard:
+                    break
+                g_idxs = [gi for gi, gcid in enumerate(p.graveyard) if self.db.get(gcid).type == "monster"]
+                if not g_idxs:
+                    break
+                best_gi = max(g_idxs, key=lambda gi: (self.db.get(p.graveyard[gi]).tier, self.db.get(p.graveyard[gi]).atk + self.db.get(p.graveyard[gi]).deff))
+                cd = self.db.get(p.graveyard.pop(best_gi))
                 rv = self._summon_monster(side, cd, empties[0])
                 if rv is not None:
                     rv.can_attack = False

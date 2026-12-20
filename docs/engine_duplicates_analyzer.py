@@ -1670,6 +1670,18 @@ def _explain_op_human_ar(cat: str, op: dict[str, Any], mana_override: int = 0) -
         return f"{cost_pre}مذبح الأرواح: يُضحّي بأضعف وحش بساحتك ليُلحق بجميع وحوش الخصم وقائد الخصم معاً {v1 or 12} ضرر أرواح (فوري)"
     if kind == "revive_two_grave_monsters_t2":
         return f"{cost_pre}بعث الميدان: يبعث فوراً في خانتين فارغتين وحشين عشوائيين من تاير 1–{op.get('cap', 2)} من مقبرتك بأرقامهما الأساسية (فوري)"
+    if kind == "corpse_theft_revive_enemy_t5":
+        return f"{cost_pre}سرقة الجثة: يبعث في ساحتك أعلى وحش تاير 1–{op.get('cap', 5)} من مقبرة الخصم بأرقامه الأساسية الكاملة (فوري)"
+    if kind == "titan_reanimation_any_grave":
+        return f"{cost_pre}بعث العملاق: يبعث في خانة فارغة أعلى وحش تاير في مقبرتك بدون سقف تاير بأرقامه الأساسية الكاملة (فوري)"
+    if kind == "corpse_explosion_sac_strongest_def":
+        return f"{cost_pre}انفجار الجثث: يُضحّي بأقوى وحش بساحتك ليُلحق بجميع وحوش الخصم وقائد الخصم 100% من دفاعه الأقصى حتى سقف {op.get('cap', 32)} (فوري)"
+    if kind == "mass_unearth_two_best_t4":
+        return f"{cost_pre}البعث الجماعي: يبعث في خانتين فارغتين أقوى وحشين من تاير 1–{op.get('cap', 4)} في مقبرتك بأرقامهما الأساسية الكاملة (فوري)"
+    if kind == "underworld_harvest_exec_strongest_heal":
+        return f"{cost_pre}حصاد العالم السفلي: يُعدِم أقوى وحش في ساحة الخصم (بدون سقف تاير) ويعالج قائدك بـ 100% من دفاعه الأقصى حتى +{op.get('cap', 45)} حياة (فوري)"
+    if kind == "soul_cataclysm_wipe_revive_2":
+        return f"{cost_pre}كارثة الأرواح: يُدمّر جميع الوحوش (غير المنيعة للسحر) في الساحتين ثم يبعث إلى ساحتك أقوى وحشين من مقبرتك (فوري)"
     if kind in ("spawn_token", "spawn_tokens"):
         n = cnt or v1 or 1
         return f"{cost_pre}يستدعي {n} وحش مساعد (توكن) إلى ساحتك"

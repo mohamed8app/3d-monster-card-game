@@ -11699,14 +11699,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "revive_board",
-        "cnt": 1,
-        "cap": 5,
-        "haste": false,
-        "atk": 0,
-        "hp": 0,
-        "from_enemy": true
-      }
+        "kind": "corpse_theft_revive_enemy_t5",
+        "cap": 5
+      },
+      "desc": "Revive the highest-Tier (T1-T5) monster from the opponent's graveyard onto your board (consumed from their graveyard; attacks starting next turn)."
     },
     {
       "id": 403,
@@ -11728,14 +11724,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "revive_board",
-        "cnt": 1,
-        "cap": 99,
-        "haste": false,
-        "atk": 0,
-        "hp": 0,
-        "from_enemy": false
-      }
+        "kind": "titan_reanimation_any_grave"
+      },
+      "desc": "Revive the highest-Tier monster from your graveyard with no Tier cap (even T7) into an empty slot with its full base stats and abilities (attacks starting next turn)."
     },
     {
       "id": 404,
@@ -11757,14 +11748,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "revive_board",
+        "kind": "mass_unearth_two_best_t4",
         "cnt": 2,
-        "cap": 3,
-        "haste": false,
-        "atk": 0,
-        "hp": 0,
-        "from_enemy": false
-      }
+        "cap": 4
+      },
+      "desc": "Revive the 2 strongest Tier 1-4 monsters from your graveyard into empty slots with their full base stats and abilities (attack starting next turn)."
     },
     {
       "id": 405,
@@ -11786,14 +11774,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "revive_board",
-        "cnt": 1,
-        "cap": 4,
-        "haste": false,
-        "atk": 0,
-        "hp": 0,
-        "from_enemy": false
-      }
+        "kind": "underworld_harvest_exec_strongest_heal",
+        "cap": 45
+      },
+      "desc": "Immediately execute the strongest enemy monster (by Tier then ATK, no Tier cap) and heal your Commander for 100% of its max DEF (max +45 HP, capped at 400)."
     },
     {
       "id": 406,
@@ -11815,11 +11799,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "dmg_leader",
-        "v1": 0,
-        "grave_mult": 4
+        "kind": "corpse_explosion_sac_strongest_def",
+        "cap": 32
       },
-      "desc": "Deal AoE damage to all enemy monsters and enemy Commander equal to 6 x monsters in your graveyard (max 42)."
+      "desc": "Sacrifice your highest-max-DEF allied monster to deal damage equal to 100% of its max DEF (max 32 per target) to all enemy monsters and the enemy Commander."
     },
     {
       "id": 407,
@@ -11866,12 +11849,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "heal_leader",
-        "v1": 8,
-        "max_hp": 0,
-        "cleanse": false,
-        "draw": 0
-      }
+        "kind": "soul_cataclysm_wipe_revive_2",
+        "cnt": 2
+      },
+      "desc": "Destroy all non-spell-immune monsters on both boards, then immediately revive the 2 highest-Tier monsters from your graveyard onto your board (attack starting next turn)."
     },
     {
       "id": 409,

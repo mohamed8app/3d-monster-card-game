@@ -9274,6 +9274,147 @@ namespace MonsterCardGame.Core
                     }
                     break;
 
+                case "corpse_theft_revive_enemy_t5":
+                    if (target.graveyard != null && FindEmptySlotRespectingCap(caster) != null)
+                    {
+                        int capCt = op.cap > 0 ? op.cap : 5;
+                        int bestGi = -1;
+                        MonsterData bestMd = null;
+                        for (int gi = 0; gi < target.graveyard.Count; gi++)
+                            if (target.graveyard[gi] is MonsterData md && md.cost <= capCt)
+                                if (bestMd == null || md.cost > bestMd.cost || (md.cost == bestMd.cost && (md.atk + md.def) > (bestMd.atk + bestMd.def)))
+                                { bestMd = md; bestGi = gi; }
+                        if (bestGi >= 0 && bestMd != null)
+                        {
+                            target.graveyard.RemoveAt(bestGi);
+                            var rv = SpawnRealCatalogMonster(caster, target, bestMd.id, haste: false,
+                                fallbackAtk: bestMd.atk, fallbackDef: bestMd.def, fallbackName: bestMd.name, fallbackTribe: bestMd.tribe ?? "Undead", overrideStats: false);
+                            if (rv != null) rv.canAttack = false;
+                        }
+                    }
+                    break;
+
+                case "titan_reanimation_any_grave":
+                    if (caster.graveyard != null && FindEmptySlotRespectingCap(caster) != null)
+                    {
+                        int bestGi = -1;
+                        MonsterData bestMd = null;
+                        for (int gi = 0; gi < caster.graveyard.Count; gi++)
+                            if (caster.graveyard[gi] is MonsterData md)
+                                if (bestMd == null || md.cost > bestMd.cost || (md.cost == bestMd.cost && (md.atk + md.def) > (bestMd.atk + bestMd.def)))
+                                { bestMd = md; bestGi = gi; }
+                        if (bestGi >= 0 && bestMd != null)
+                        {
+                            caster.graveyard.RemoveAt(bestGi);
+                            var rv = SpawnRealCatalogMonster(caster, target, bestMd.id, haste: false,
+                                fallbackAtk: bestMd.atk, fallbackDef: bestMd.def, fallbackName: bestMd.name, fallbackTribe: bestMd.tribe ?? "Undead", overrideStats: false);
+                            if (rv != null) rv.canAttack = false;
+                        }
+                    }
+                    break;
+
+                case "corpse_explosion_sac_strongest_def":
+                {
+                    BoardSlot topSlot = null;
+                    if (caster.slots != null)
+                        foreach (var s in caster.slots)
+                            if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive)
+                                if (topSlot == null || Mathf.Max(s.currentMonster.maxDef, s.currentMonster.baseDef) > Mathf.Max(topSlot.currentMonster.maxDef, topSlot.currentMonster.baseDef))
+                                    topSlot = s;
+                    if (topSlot != null)
+                    {
+                        int capCe = op.cap > 0 ? op.cap : 32;
+                        int dmgCe = Mathf.Min(capCe, Mathf.Max(1, Mathf.Max(topSlot.currentMonster.maxDef, topSlot.currentMonster.baseDef))) + spBonus;
+                        topSlot.currentMonster.currentDef = 0;
+                        HandleSpellMonsterDeath(caster, caster, topSlot);
+                        if (target.slots != null)
+                            foreach (var es in target.slots)
+                                if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.spellImmuneGranted)
+                                {
+                                    ApplyTargetDamageWithReduction(target, es.currentMonster, dmgCe, isAoe: true);
+                                    if (!es.currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, es);
+                                }
+                        ApplySpellLeaderDamage(caster, target, dmgCe);
+                    }
+                    break;
+                }
+
+                case "mass_unearth_two_best_t4":
+                    if (caster.graveyard != null)
+                    {
+                        int cntMu = op.cnt > 0 ? op.cnt : 2;
+                        int capMu = op.cap > 0 ? op.cap : 4;
+                        for (int ri = 0; ri < cntMu; ri++)
+                        {
+                            if (FindEmptySlotRespectingCap(caster) == null) break;
+                            int bestGi = -1;
+                            MonsterData bestMd = null;
+                            for (int gi = 0; gi < caster.graveyard.Count; gi++)
+                                if (caster.graveyard[gi] is MonsterData md && md.cost <= capMu)
+                                    if (bestMd == null || md.cost > bestMd.cost || (md.cost == bestMd.cost && (md.atk + md.def) > (bestMd.atk + bestMd.def)))
+                                    { bestMd = md; bestGi = gi; }
+                            if (bestGi < 0 || bestMd == null) break;
+                            caster.graveyard.RemoveAt(bestGi);
+                            var rv = SpawnRealCatalogMonster(caster, target, bestMd.id, haste: false,
+                                fallbackAtk: bestMd.atk, fallbackDef: bestMd.def, fallbackName: bestMd.name, fallbackTribe: bestMd.tribe ?? "Undead", overrideStats: false);
+                            if (rv != null) rv.canAttack = false;
+                        }
+                    }
+                    break;
+
+                case "underworld_harvest_exec_strongest_heal":
+                {
+                    BoardSlot topE = null;
+                    if (target.slots != null)
+                        foreach (var es in target.slots)
+                            if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.spellImmuneGranted)
+                            {
+                                int ca = es.currentMonster.data != null ? es.currentMonster.data.cost : 0;
+                                int cb = topE != null && topE.currentMonster.data != null ? topE.currentMonster.data.cost : -1;
+                                if (topE == null || ca > cb || (ca == cb && es.currentMonster.currentAtk > topE.currentMonster.currentAtk))
+                                    topE = es;
+                            }
+                    if (topE != null)
+                    {
+                        int capUh = op.cap > 0 ? op.cap : 45;
+                        int healV = Mathf.Min(capUh, Mathf.Max(1, Mathf.Max(topE.currentMonster.maxDef, topE.currentMonster.baseDef)));
+                        topE.currentMonster.currentDef = 0;
+                        HandleSpellMonsterDeath(target, caster, topE);
+                        caster.HealLeader(healV, target);
+                    }
+                    break;
+                }
+
+                case "soul_cataclysm_wipe_revive_2":
+                    if (caster.slots != null)
+                        foreach (var s in caster.slots)
+                            if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive)
+                            { s.currentMonster.currentDef = 0; HandleSpellMonsterDeath(caster, caster, s); }
+                    if (target.slots != null)
+                        foreach (var es in target.slots)
+                            if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.spellImmuneGranted)
+                            { es.currentMonster.currentDef = 0; HandleSpellMonsterDeath(target, caster, es); }
+                    if (caster.graveyard != null)
+                    {
+                        int cntSc = op.cnt > 0 ? op.cnt : 2;
+                        for (int ri = 0; ri < cntSc; ri++)
+                        {
+                            if (FindEmptySlotRespectingCap(caster) == null) break;
+                            int bestGi = -1;
+                            MonsterData bestMd = null;
+                            for (int gi = 0; gi < caster.graveyard.Count; gi++)
+                                if (caster.graveyard[gi] is MonsterData md)
+                                    if (bestMd == null || md.cost > bestMd.cost || (md.cost == bestMd.cost && (md.atk + md.def) > (bestMd.atk + bestMd.def)))
+                                    { bestMd = md; bestGi = gi; }
+                            if (bestGi < 0 || bestMd == null) break;
+                            caster.graveyard.RemoveAt(bestGi);
+                            var rv = SpawnRealCatalogMonster(caster, target, bestMd.id, haste: false,
+                                fallbackAtk: bestMd.atk, fallbackDef: bestMd.def, fallbackName: bestMd.name, fallbackTribe: bestMd.tribe ?? "Undead", overrideStats: false);
+                            if (rv != null) rv.canAttack = false;
+                        }
+                    }
+                    break;
+
                 case "burn_enemy":
                     var bs = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
                     if (bs != null && bs.IsOccupied && bs.currentMonster != null && !bs.currentMonster.statusImmune && !IsSelfDotsBanned(caster))
@@ -11685,6 +11826,9 @@ namespace MonsterCardGame.Core
                 case "demonic_pact_hp30_revive_t5_haste":
                 case "rebirth_scroll_self_revive_1x":
                 case "revive_two_grave_monsters_t2":
+                case "corpse_theft_revive_enemy_t5":
+                case "titan_reanimation_any_grave":
+                case "mass_unearth_two_best_t4":
                 case "eternal_radiance_t7":
                 case "buff_ally":
                 case "aoe_ally":
