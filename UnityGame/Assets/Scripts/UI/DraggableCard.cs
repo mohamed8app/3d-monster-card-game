@@ -196,7 +196,6 @@ namespace MonsterCardGame.UI
             if (BattleUIManager.Instance != null && cardData != null)
             {
                 BattleUIManager.Instance.ShowCardDetails(cardData);
-                BattleUIManager.Instance.OpenMobileInspectPopup();
             }
         }
 
@@ -233,32 +232,61 @@ namespace MonsterCardGame.UI
                 return;
             }
 
-            // Double Left Click on Spell / Environment / Leader / Covenant: Instant play directly from hand
-            if (eventData.clickCount >= 2 && cardData != null && cardData.cardType != CardType.Monster)
+            bool isMobile = UILayoutProfile.IsMobile;
+
+            // Mobile: Double-Tap is strictly dedicated to inspecting card details (NO accidental casting/summoning!).
+            // Playing ANY card on Mobile is mandatory Drag-and-Drop onto the arena/slot.
+            if (isMobile)
             {
-                BattleUIManager.Instance?.CloseMobileInspectPopup();
-                bool played = false;
-                if (cardData.cardType == CardType.Spell) played = TryCastSpell();
-                else if (cardData.cardType == CardType.Environment) played = TryActivateEnvironment();
-                else if (cardData.cardType == CardType.Leader) played = TrySummonLeader();
-                else if (cardData.cardType == CardType.Covenant) played = TryActivateCovenant();
-                if (played)
+                if (eventData.clickCount >= 2 && BattleUIManager.Instance != null && cardData != null)
                 {
-                    Destroy(gameObject);
+                    BattleUIManager.Instance.ShowCardDetails(cardData);
+                    BattleUIManager.Instance.OpenMobileInspectPopup();
                     return;
                 }
-                if (cardData.cardType == CardType.Spell && BattleUIManager.Instance != null && BattleUIManager.Instance.IsSelectingSpellTarget)
+                if (BattleUIManager.Instance != null && cardData != null)
                 {
-                    return;
+                    BattleUIManager.Instance.OnCardSelectedInHand(cardData);
+                }
+                return;
+            }
+
+            // Desktop (PC): Double Left Click plays Spell / Environment / Leader / Covenant,
+            // AND auto-summons Monster/Barrier if ONLY 1 empty slot remains on the player's board!
+            if (eventData.clickCount >= 2 && cardData != null)
+            {
+                if (cardData.cardType == CardType.Monster)
+                {
+                    int loneSlot = FindSingleEmptyPlayerSlot();
+                    if (loneSlot >= 0 && TrySummonToSlot(loneSlot))
+                    {
+                        Destroy(gameObject);
+                        return;
+                    }
+                }
+                else
+                {
+                    bool played = false;
+                    if (cardData.cardType == CardType.Spell) played = TryCastSpell();
+                    else if (cardData.cardType == CardType.Environment) played = TryActivateEnvironment();
+                    else if (cardData.cardType == CardType.Leader) played = TrySummonLeader();
+                    else if (cardData.cardType == CardType.Covenant) played = TryActivateCovenant();
+                    if (played)
+                    {
+                        Destroy(gameObject);
+                        return;
+                    }
+                    if (cardData.cardType == CardType.Spell && BattleUIManager.Instance != null && BattleUIManager.Instance.IsSelectingSpellTarget)
+                    {
+                        return;
+                    }
                 }
             }
 
-            // Left Click: Select card in hand and display details in Inspector (+ open popup on Mobile)
+            // Left Click (PC): Select card in hand and display details in Left Inspector
             if (BattleUIManager.Instance != null && cardData != null)
             {
                 BattleUIManager.Instance.OnCardSelectedInHand(cardData);
-                BattleUIManager.Instance.ShowCardDetails(cardData);
-                BattleUIManager.Instance.OpenMobileInspectPopup();
             }
         }
 
@@ -464,24 +492,34 @@ namespace MonsterCardGame.UI
                 }
             }
 
-            // 2. If Spell, Environment, or Leader card is dragged to the arena above the hand dock
-            if (!handled && !(triedDirectSlot && cardData.cardType == CardType.Spell))
+            // 2. If dragged above the hand dock (normalized threshold works on BOTH 720x324 preview & 4K screens!)
+            float arenaDropMinY = Screen.height * 0.23f;
+            if (!handled && !(triedDirectSlot && cardData.cardType == CardType.Spell) && eventData.position.y > arenaDropMinY)
             {
-                if (cardData.cardType == CardType.Spell && eventData.position.y > 220f)
+                if (cardData.cardType == CardType.Spell)
                 {
                     handled = TryCastSpell();
                 }
-                else if (cardData.cardType == CardType.Environment && eventData.position.y > 220f)
+                else if (cardData.cardType == CardType.Environment)
                 {
                     handled = TryActivateEnvironment();
                 }
-                else if (cardData.cardType == CardType.Leader && eventData.position.y > 220f)
+                else if (cardData.cardType == CardType.Leader)
                 {
                     handled = TrySummonLeader();
                 }
-                else if (cardData.cardType == CardType.Covenant && eventData.position.y > 220f)
+                else if (cardData.cardType == CardType.Covenant)
                 {
                     handled = TryActivateCovenant();
+                }
+                else if (cardData.cardType == CardType.Monster)
+                {
+                    // Only 1 empty slot left on the board -> auto-summon into that lone slot when dropped anywhere on the battlefield!
+                    int loneSlot = FindSingleEmptyPlayerSlot();
+                    if (loneSlot >= 0)
+                    {
+                        handled = TrySummonToSlot(loneSlot);
+                    }
                 }
             }
 
@@ -535,6 +573,25 @@ namespace MonsterCardGame.UI
             {
                 Destroy(gameObject);
             }
+        }
+
+        private int FindSingleEmptyPlayerSlot()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.humanPlayer == null || gm.humanPlayer.slots == null) return -1;
+            int found = -1;
+            int emptyCount = 0;
+            int slotCap = Mathf.Min(6, gm.humanPlayer.slots.Length);
+            for (int i = 0; i < slotCap; i++)
+            {
+                if (gm.humanPlayer.slots[i] != null && !gm.humanPlayer.slots[i].IsOccupied)
+                {
+                    emptyCount++;
+                    found = i;
+                    if (emptyCount > 1) return -1;
+                }
+            }
+            return emptyCount == 1 ? found : -1;
         }
 
         private bool TrySummonToSlot(int slotIndex)

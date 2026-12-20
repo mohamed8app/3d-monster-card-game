@@ -1359,7 +1359,7 @@ def _explain_op_human_ar(cat: str, op: dict[str, Any], mana_override: int = 0) -
     if kind == "aoe_burn_all_2r":
         return f"{cost_pre}موجة الجحيم: يُشعل جميع وحوش الخصم في الساحة بحرق ثابت (6 ضرر/دور) لمدة {dur or 2} جولة كاملة (جميع الخصوم)"
     if kind == "break_reflect_evasion_1t":
-        return f"{cost_pre}إبطال عكس الضرر والمراوغة: يُعطّل عكس الضرر والمراوغة عند الخصم طوال دورك ويُلحق {v1 or 6} ضرر بكل وحش يمتلكهما (فوري)"
+        return f"{cost_pre}إبطال عكس الضرر والمراوغة: يمحو نهائياً عكس الضرر والمراوغة عن جميع وحوش الخصم ويُلحق فوراً {v1 or 6} ضرر بكل وحش كان يمتلكهما (فوري)"
     if kind == "dmg_leader_per_own_hand_5":
         return f"{cost_pre}حرق اليد: يُلحق بقائد الخصم {v1 or 5} ضرر مباشر عن كل بطاقة في يدك لحظة التفعيل (فوري)"
     if kind == "solar_strike_blood":
@@ -1637,7 +1637,7 @@ def _explain_op_human_ar(cat: str, op: dict[str, Any], mana_override: int = 0) -
     if kind == "vengeful_curse_10_on_kill":
         return f"{cost_pre}لعنة الانتقام: إذا قتل وحش عدو وحشك المختار في القتال يتلقى القاتل فوراً {v1 or 10} ضرر انتقامي (فردي حليف)"
     if kind == "death_mana_aura_1t_cap3":
-        return f"{cost_pre}حصد الأرواح: طوال دورك الحالي فقط، كل وحش يموت يمنحك +1 مانا مؤقتة حتى سقف +{op.get('cap', 3)} مانا (فوري)"
+        return f"{cost_pre}حصد الأرواح: إذا كان في مقبرتك وحش واحد على الأقل يمنحك فوراً +{v1 or 2} مانا مؤقتة لهذا الدور فقط (فوري)"
     if kind == "revive_grave_best_t2":
         return f"{cost_pre}بعث العظام: يبعث فوراً في خانة فارغة أقوى وحش تاير 1–{op.get('cap', 2)} متاح في مقبرتك بأرقامه الأساسية الكاملة (فوري)"
     if kind == "bloodrush_pact_hp15_atk5_haste":
@@ -1682,6 +1682,132 @@ def _explain_op_human_ar(cat: str, op: dict[str, Any], mana_override: int = 0) -
         return f"{cost_pre}حصاد العالم السفلي: يُعدِم أقوى وحش في ساحة الخصم (بدون سقف تاير) ويعالج قائدك بـ 100% من دفاعه الأقصى حتى +{op.get('cap', 45)} حياة (فوري)"
     if kind == "soul_cataclysm_wipe_revive_2":
         return f"{cost_pre}كارثة الأرواح: يُدمّر جميع الوحوش (غير المنيعة للسحر) في الساحتين ثم يبعث إلى ساحتك أقوى وحشين من مقبرتك (فوري)"
+    if kind == "tactical_shift_open_lane":
+        return f"{cost_pre}التحول التكتيكي: ينقل وحشاً حليفاً لأقرب خانة مفتوحة (أمامها خانة عدو فارغة) ويتبادل مع شاغلها لفتح مسار هجوم مباشر (فردي حليف)"
+    if kind == "quick_charge_next_skill_disc2":
+        return f"{cost_pre}الشحن السريع: يُخفّض تكلفة أول مهارة نشطة لوحش تُفعّلها هذا الدور بـ -{v1 or 2} مانا بحد أدنى 1 مانا (فوري)"
+    if kind == "clear_mind_unsilence_buff3":
+        return f"{cost_pre}صفاء الذهن: يزيل الصمت وقفل المهارات والتجميد عن وحش حليف ويمنحه +{v1 or 3} هجوم دائم إن كان يمتلك مهارة نشطة (فردي حليف)"
+    if kind == "tactical_edge_skill_ally_3_3":
+        return f"{cost_pre}الأفضلية التكتيكية: يمنح وحشاً حليفاً يمتلك مهارة نشطة +{v1 or 3}/+{v1 or 3} دائم (الدروع دفاع فقط) (فردي حليف)"
+    if kind == "pull_hook_center_vuln_1t":
+        return f"{cost_pre}خطّاف السحب التكتيكي: يسحب وحش خصم إلى قلب ساحة الخصم (خانة 3 أو 4) ويُصيبه بالهشاشة +50% ضرر لهذا الدور (فردي خصم)"
+    if kind == "double_skill_burst_1_ally":
+        return f"{cost_pre}انفجار المهارة المزدوج: يسمح لوحش حليف يمتلك مهارة نشطة بتفعيل مهارته مرتين في هذا الدور (فردي حليف)"
+    if kind == "tutor_active_skill_monster":
+        return f"{cost_pre}بصيرة الميدان: يسحب مباشرةً من مجموعتك إلى يدك أول وحش يمتلك مهارة نشطة متاح (فوري)"
+    if kind == "skill_power_aura_1t_4":
+        return f"{cost_pre}مناورة التركيز: طوال دورك الحالي تزيد قوة ضرر وشفاء جميع مهارات وحوشك النشطة بـ +{v1 or 4} قوة إضافية (فوري)"
+    if kind == "skill_spark_5_per_skill_ally":
+        return f"{cost_pre}شرارة المهارة: يُلحق بأقوى وحش خصم (حسب التاير ثم الهجوم) {v1 or 5} ضرر عن كل وحش حليف يمتلك مهارة نشطة بساحتك حتى سقف {op.get('cap', 25)} (فوري)"
+    if kind == "tempest_strike_skill_ally_atk2_dbl":
+        return f"{cost_pre}ضربة العاصفة: يمنح وحشاً حليفاً يمتلك مهارة نشطة (غير حاجز) +{atk or 2} هجوم دائم والضربة المزدوجة لهذا الدور (فردي حليف)"
+    if kind == "tutor_two_active_skill_monsters":
+        return f"{cost_pre}نداء الخبير: يسحب مباشرةً من مجموعتك إلى يدك وحشين يمتلكان مهارة نشطة بقدر مساحة يدك (فوري)"
+    if kind == "rank_synergy_if_skill_used_3_3":
+        return f"{cost_pre}تآزر الرتب: إذا فعّلت مهارة نشطة لوحش هذا الدور يمنح جميع وحوشك الحالية +{v1 or 3}/+{v1 or 3} دائم (الدروع دفاع فقط) (جميع الحلفاء)"
+    if kind == "skill_recharge_reset_and_cost1":
+        return f"{cost_pre}إعادة الشحن: يُعيد تفعيل المهارة النشطة لوحش حليف ويُخفّض تكلفة مهارته النشطة التالية هذا الدور إلى 1 مانا (فردي حليف)"
+    if kind == "field_conductor_two_double_skill":
+        return f"{cost_pre}المايسترو الميداني: يسمح لأقوى وحشين حليفين يمتلكان مهارات نشطة بتفعيل مهاراتهما مرتين في هذا الدور (فوري)"
+    if kind == "tactical_battery_skill_refund_cap4":
+        return f"{cost_pre}البطارية التكتيكية: طوال دورك الحالي، كل مهارة نشطة لوحش حليف تُفعّلها تستردّ +1 مانا مؤقتة حتى سقف +{op.get('cap', 4)} مانا (فوري)"
+    if kind == "twin_formation_skill_allies_4_2":
+        return f"{cost_pre}تشكيل التوائم: يمنح جميع وحوشك التي تمتلك مهارة نشطة +{atk or 4}/+{deff or 2} دائم (الدروع دفاع فقط) (جميع الحلفاء)"
+    if kind == "formation_bypass_atk3_1t":
+        return f"{cost_pre}اختراق التشكيل: يمنح وحشاً حليفاً (غير حاجز) +{atk or 3} هجوم دائم وتجاوز الاستفزاز والدروع لضرب قائد الخصم مباشرةً لهذا الدور (فردي حليف)"
+    if kind == "flank_crush_dmg12_freeze_1r":
+        return f"{cost_pre}سحق الأجنحة: يُلحق {v1 or 12} ضرر بالوحشين في خانتي الأجنحة عند الخصم (1 و 6) ويُجمّدهما لمدة {dur or 1} جولة كاملة (فوري)"
+    if kind == "tactical_draft_all_skills_disc2_1t":
+        return f"{cost_pre}التخفيض التكتيكي: يُخفّض تكلفة جميع مهارات وحوشك النشطة طوال دورك الحالي بـ -{v1 or 2} مانا بحد أدنى 1 مانا (فوري)"
+    if kind == "masters_aegis_skill_allies_ward_def4":
+        return f"{cost_pre}درع المايسترو: يمنح جميع وحوشك التي تمتلك مهارة نشطة حصانة ضد اللعنات والصمت والقدرات لمدة {dur or 1} جولة مع +{deff or 4} دفاع دائم (جميع الحلفاء)"
+    if kind == "grand_skill_surge_power_8_1t":
+        return f"{cost_pre}موجة المهارات الكبرى: طوال دورك الحالي تزيد قوة ضرر وشفاء جميع مهارات وحوشك النشطة بـ +{v1 or 8} قوة إضافية (فوري)"
+    if kind == "twin_battle_tempo_dbl_strike_skill":
+        return f"{cost_pre}إيقاع المعركة المزدوج: يمنح وحشاً حليفاً يمتلك مهارة نشطة (غير حاجز) الضربة المزدوجة وتفعيل مهارته النشطة مرتين هذا الدور (فردي حليف)"
+    if kind == "full_arsenal_free_skills_1t":
+        return f"{cost_pre}الترسانة الكاملة: طوال دورك الحالي تصبح تكلفة تفعيل مهارات جميع وحوشك النشطة 0 مانا مجاناً (فوري)"
+    if kind == "apex_maestro_summon_deck_skill_t3":
+        return f"{cost_pre}استدعاء المايسترو: يستدعي مباشرةً من مجموعتك إلى خانة فارغة أقوى وحش يمتلك مهارة نشطة من تاير 1–{op.get('cap', 3)} (فوري)"
+    if kind == "focus_maneuver_buff2_strike5":
+        return f"{cost_pre}مناورة التركيز: يمنح وحشاً حليفاً يمتلك مهارة نشطة +{atk or 2} هجوم دائم ويُلحق فوراً {v1 or 5} ضرر بالمقابل أو قائد الخصم (فردي حليف)"
+    if kind == "tactical_battery_instant_mana_per_skill_ally":
+        return f"{cost_pre}البطارية التكتيكية: يمنحك فوراً +1 مانا مؤقتة عن كل وحش حليف يمتلك مهارة نشطة بساحتك حتى سقف +{op.get('cap', 4)} مانا (فوري)"
+    if kind == "grand_skill_surge_buff3_aoe8":
+        return f"{cost_pre}موجة المهارات الكبرى: يمنح جميع وحوشك التي تمتلك مهارة نشطة +{atk or 3} هجوم دائم ويُلحق فوراً {v1 or 8} ضرر بجميع وحوش الخصم (فوري)"
+    if kind == "arena_symphony_reset_all_mana2":
+        return f"{cost_pre}سيمفونية الساحة: يُعيد تعيين استخدام المهارة النشطة لجميع وحوشك التي تمتلك مهارات نشطة ويمنحك فوراً +{v1 or 2} مانا مؤقتة (فوري)"
+    if kind == "unified_strike_6_per_skill_ally":
+        return f"{cost_pre}الضربة الموحّدة: يُلحق بجميع وحوش الخصم وقائد الخصم معاً {v1 or 6} ضرر عن كل وحش حليف يمتلك مهارة نشطة حتى سقف {op.get('cap', 30)} (فوري)"
+    if kind == "grand_double_tempo_all_skills":
+        return f"{cost_pre}الإيقاع المزدوج الكبير: يسمح لجميع وحوشك الحالية التي تمتلك مهارات نشطة بتفعيل مهاراتها مرتين في هذا الدور (جميع الحلفاء)"
+    if kind == "golden_formation_5_5_roles":
+        return f"{cost_pre}التشكيل الذهبي: يمنح جميع وحوشك +{v1 or 5}/+{v1 or 5} دائم ويمنح القلب (3 و 4) الاستفزاز والأجنحة (1 و 6) التسرّع (جميع الحلفاء)"
+    if kind == "mastery_of_war_summon_two_skill_t4":
+        return f"{cost_pre}إتقان فن الحرب: يستدعي مباشرةً من مجموعتك إلى خانتين فارغتين أقوى وحشين يمتلكان مهارة نشطة من تاير 1–{op.get('cap', 4)} (فوري)"
+    if kind == "arcane_skill_amp_t7_6_6_reset_mana4":
+        return f"{cost_pre}مُضخّم المهارات الأعظم: يمنح جميع وحوشك التي تمتلك مهارة نشطة +{v1 or 6}/+{v1 or 6} دائم ويُعيد تفعيل مهاراتها ويمنحك +{v2 or 4} مانا فورية (فوري)"
+    if kind == "aether_surge_mana2_if_spell":
+        return f"{cost_pre}تدفّق الأثير: إذا كنت قد لعبت بطاقة سحر أخرى هذا الدور بالفعل يمنحك فوراً +{v1 or 2} مانا مؤقتة لهذا الدور (فوري)"
+    if kind == "tutor_first_spell_deck":
+        return f"{cost_pre}بصيرة الحكيم: يسحب مباشرةً من مجموعتك إلى يدك أول بطاقة سحر متاحة بقدر مساحة يدك (فوري)"
+    if kind == "discount_one_hand_spell_1":
+        return f"{cost_pre}ريح الإلهام: يُخفّض تكلفة بطاقة سحر عشوائية في يدك (تكلفتها أعلى من 1) بـ -1 مانا غير متراكم بحد أدنى 1 مانا (فوري)"
+    if kind == "mana_overload_4_plus_4_per_spell":
+        return f"{cost_pre}فرط المانا: يُلحق بوحش عدو {v1 or 4} ضرر + {v1 or 4} عن كل سحر آخر لعبته هذا الدور بالفعل حتى سقف {op.get('cap', 16)} (فردي خصم)"
+    if kind == "chain_spark_aoe_3":
+        return f"{cost_pre}الشرارة المتسلسلة: يُلحق فوراً {v1 or 3} ضرر سحري بجميع وحوش الخصم (جميع الخصوم)"
+    if kind == "quick_conversion_discard_top_draw_2":
+        return f"{cost_pre}التحويل السريع: يُلقي أعلى بطاقة تاير في يدك إلى مقبرتك ليسحب فوراً {op.get('draw', 2)} بطاقات من مجموعتك (فوري)"
+    if kind == "mana_recycler_buff_1_per_spell":
+        return f"{cost_pre}مُعيد تدوير المانا: يمنح وحشاً حليفاً +1/+1 دائم + +1/+1 عن كل سحر آخر لعبته هذا الدور بالفعل حتى +{op.get('cap', 5)}/+{op.get('cap', 5)} (فردي حليف)"
+    if kind == "arcane_mulligan_hand":
+        return f"{cost_pre}إعادة تشكيل اليد: يُعيد جميع بطاقات يدك الأخرى لمجموعتك ويخلطها ويسحب فوراً نفس العدد من جديد (فوري)"
+    if kind == "tutor_two_spells_deck":
+        return f"{cost_pre}البحث في كتاب السحر: يسحب مباشرةً من مجموعتك إلى يدك {op.get('cnt', 2)} بطاقات سحرية بقدر مساحة يدك (فوري)"
+    if kind == "aether_spring_perm_mana_1":
+        return f"{cost_pre}نبع الأثير: يزيد أثيرك الدائم (المانا القصوى) بـ +{v1 or 1} مانا دائمة فوراً بحد أقصى 7 (فوري)"
+    if kind == "arcane_bolt_3x5_random":
+        return f"{cost_pre}صاعقة الأركين: يُطلق فوراً {op.get('cnt', 3)} صواعق سحرية عشوائية بقيمة {v1 or 5} ضرر لكل صاعقة على الأعداء أو قائد الخصم (فوري)"
+    if kind == "discount_all_hand_spells_1":
+        return f"{cost_pre}الانسجام الأثيري: يُخفّض تكلفة جميع بطاقات السحر في يدك بـ -1 مانا غير متراكم بحد أدنى 1 مانا (فوري)"
+    if kind == "copy_cheapest_hand_spell_t3":
+        return f"{cost_pre}مرآة التعويذة: ينسخ أرخص بطاقة سحر أخرى في يدك (تاير 1–{op.get('cap', 3)}) ويضيف نسخة منها ليدك بتكلفتها الأصلية (فوري)"
+    if kind == "melt_enemy_cur_def_50":
+        return f"{cost_pre}إذابة الدرع السحري: يُنقص الدفاع الحالي لوحش خصم بنسبة -{pct or 50}% فوراً بحد أدنى 1 دفاع (فردي خصم)"
+    if kind == "starstorm_aoe_3_plus_2_per_spell":
+        return f"{cost_pre}شظايا النجوم: يُلحق بجميع وحوش الخصم {v1 or 3} ضرر + {v2 or 2} عن كل سحر آخر لعبته هذا الدور حتى سقف {op.get('cap', 11)} (جميع الخصوم)"
+    if kind == "deep_insight_draw_3":
+        return f"{cost_pre}البصيرة العميقة: يسحب فوراً {op.get('draw', 3)} بطاقات من مجموعتك إلى يدك بقدر مساحة يدك (فوري)"
+    if kind == "mind_storm_6_per_hand_spell":
+        return f"{cost_pre}عاصفة العقل: يُلحق بقائد الخصم مباشرةً {v1 or 6} ضرر عن كل بطاقة سحر في يدك حالياً حتى سقف {op.get('cap', 30)} (فوري)"
+    if kind == "power_battery_perm1_temp2":
+        return f"{cost_pre}بطارية الأثير: يزيد أثيرك الدائم +{v1 or 1} (حتى سقف 7) ويمنحك فوراً +{v2 or 2} مانا مؤقتة لهذا الدور (فوري)"
+    if kind == "arcane_echo_copy_last_own_spell_1m":
+        return f"{cost_pre}الصدى السحري الفوري: ينسخ آخر بطاقة سحر أخرى لعبتها في المعركة (تاير 1–{op.get('cap', 4)}) ويضيفها ليدك بتكلفة 1 مانا (فوري)"
+    if kind == "arcane_cleave_11_adj_6":
+        return f"{cost_pre}قاطع الأركين: يُلحق {v1 or 11} ضرر سحري بوحش عدو و {v2 or 6} ضرر بكل جار ملاصق له (فردي خصم)"
+    if kind == "ancient_mana_flood_perm_2":
+        return f"{cost_pre}فيضان المانا القديم: يزيد أثيرك الدائم (المانا القصوى) بـ +{v1 or 2} مانا دائمة فوراً بحد أقصى 7 (فوري)"
+    if kind == "magic_torrent_discount_all_hand_2_draw1":
+        return f"{cost_pre}سيل السحر: يُخفّض تكلفة جميع بطاقات يدك بـ -{v1 or 2} مانا غير متراكم بحد أدنى 1 ويسحب بطاقة واحدة من مجموعتك (فوري)"
+    if kind == "archive_wisdom_bounce_deck_t5_tutor":
+        return f"{cost_pre}أرشيف الحكمة: يُعيد أقوى وحش خصم تاير 1–{op.get('cap', 5)} إلى مجموعة الخصم ويسحب لك فوراً بطاقة سحر من مجموعتك (فوري)"
+    if kind == "divine_power_burst_4x8_random":
+        return f"{cost_pre}انفجار القوة السماوية: يُطلق فوراً {op.get('cnt', 4)} صواعق سحرية عشوائية بقيمة {v1 or 8} ضرر لكل صاعقة على الأعداء أو قائد الخصم (فوري)"
+    if kind == "starfall_volley_6x7_random":
+        return f"{cost_pre}مطر النجوم: يُطلق فوراً {op.get('cnt', 6)} صواعق نجمية عشوائية بقيمة {v1 or 7} ضرر لكل صاعقة على وحوش الخصم أو قائد الخصم (فوري)"
+    if kind == "grand_echo_copy_2x_last_spell_minus2":
+        return f"{cost_pre}الصدى العظيم: ينسخ آخر بطاقة سحر أخرى لعبتها (تاير 1–{op.get('cap', 5)}) مرتين ليدك بتكلفة مخفضة بمقدار -{v1 or 2} مانا بحد أدنى 1 (فوري)"
+    if kind == "overwhelming_aether_max7_tutor2_temp2":
+        return f"{cost_pre}الأثير الساحق: يرفع أثيرك الدائم فوراً إلى 7 ويسحب {op.get('cnt', 2)} بطاقة سحر من مجموعتك ويمنحك +{v1 or 2} مانا مؤقتة لهذا الدور (فوري)"
+    if kind == "arcane_tempest_aoe14_draw_per_kill":
+        return f"{cost_pre}عاصفة الأركين: يُلحق بجميع وحوش الخصم {v1 or 14} ضرر سحري ويسحب بطاقة عن كل وحش قُتل حتى سقف {op.get('cap', 3)} (فوري)"
+    if kind == "grand_polymorph_all_enemies_sheep":
+        return f"{cost_pre}التحويل الأعظم: يُحوّل جميع وحوش الخصم غير المنيعة للسحر (بلا سقف تاير) فوراً إلى خراف أثيرية (1 هجوم / 1 دفاع بلا قدرات) (فوري)"
+    if kind == "spellbook_nova_16_plus_4_per_spell_cap36":
+        return f"{cost_pre}مستعر كتاب السحر: يُلحق بجميع وحوش الخصم وبقائد الخصم {v1 or 16} ضرر + {v2 or 4} ضرر عن كل سحر آخر بيدك أو لعبته هذا الدور حتى سقف {op.get('cap', 36)} (فوري)"
     if kind in ("spawn_token", "spawn_tokens"):
         n = cnt or v1 or 1
         return f"{cost_pre}يستدعي {n} وحش مساعد (توكن) إلى ساحتك"

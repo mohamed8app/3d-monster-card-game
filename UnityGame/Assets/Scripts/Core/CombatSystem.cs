@@ -1322,7 +1322,7 @@ namespace MonsterCardGame.Core
             if (targetM.bubbleShield && !ignoreImmunity)
             {
                 targetM.bubbleShield = false;
-                MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                MonsterCardGame.Audio.SoundManager.Instance?.PlayCardImmune();
                 if (showVfx) SpawnSlotStatusVfx(targetIsHuman, targetSlot, "🫧 BLOCKED!", new Color(0.45f, 0.90f, 1f));
                 return;
             }
@@ -1330,7 +1330,7 @@ namespace MonsterCardGame.Core
             int appliedDmg = ApplyIncomingDefenseMods(targetM, opponent, sourceM, dmg, isCombat: false, isSpell: isSpell, isSingleSpell: isSingleSpell, ignoreImmunity: ignoreImmunity);
             if (appliedDmg <= 0)
             {
-                MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                MonsterCardGame.Audio.SoundManager.Instance?.PlayCardImmune();
                 if (showVfx) SpawnSlotStatusVfx(targetIsHuman, targetSlot, "🛡️ IMMUNE!", new Color(0.75f, 0.85f, 1f));
                 return;
             }
@@ -1615,6 +1615,10 @@ namespace MonsterCardGame.Core
             }
             if (player != null && player.freeSkillManaZero) return 0;
             if (baseSkillCost <= 0) return 0;
+            if (player != null && player.nextSkillDisc1t > 0 && baseSkillCost > 1)
+                baseSkillCost = Mathf.Max(1, baseSkillCost - player.nextSkillDisc1t);
+            if (myM != null && myM.nextSkillCost1 && baseSkillCost > 1)
+                baseSkillCost = 1;
 
             var oppSlot = (opponent != null && slotIndex >= 0 && slotIndex < 6) ? opponent.slots[slotIndex] : null;
             var oppM = (oppSlot != null && oppSlot.IsOccupied) ? oppSlot.currentMonster : null;
@@ -2462,6 +2466,13 @@ namespace MonsterCardGame.Core
             int bonusEff = player.freeSkillBonus;
             player.freeSkillBonus = 0;
             player.freeSkillManaZero = false;
+            player.nextSkillDisc1t = 0;
+            if (m != null) m.nextSkillCost1 = false;
+            if (player.skillManaRefundRem > 0)
+            {
+                player.skillManaRefundRem--;
+                player.currentMana++;
+            }
 
             if (m.HasPassiveSubstr("Mana Recovery") != null)
             {
@@ -6511,7 +6522,7 @@ namespace MonsterCardGame.Core
                 if (enemyMonster.bubbleShield && !cyclonePierce)
                 {
                     enemyMonster.bubbleShield = false;
-                    MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                    MonsterCardGame.Audio.SoundManager.Instance?.PlayCardImmune();
                     SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "🫧 BLOCKED!", new Color(0.45f, 0.90f, 1f));
                     return;
                 }
@@ -6521,45 +6532,45 @@ namespace MonsterCardGame.Core
                 {
                     if (enemyMonster.HasPassiveSubstr("Mist Veil") != null && UnityEngine.Random.value < 0.15f)
                     {
-                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 EVADED!", new Color(0.75f, 0.92f, 1f));
                         return;
                     }
                     if (enemyMonster.HasPassiveSubstr("Nimble Agility") != null && UnityEngine.Random.value < 0.15f)
                     {
-                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 EVADED!", new Color(0.75f, 0.92f, 1f));
                         return;
                     }
                     if (enemyMonster.HasPassiveSubstr("Light Evasion") != null && UnityEngine.Random.value < 0.20f)
                     {
-                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 EVADED!", new Color(0.75f, 0.92f, 1f));
                         return;
                     }
                     if (enemyMonster.HasPassiveSubstr("Skyborne Agility") != null &&
                         (defSlotIdx == 0 || defSlotIdx == 1 || defSlotIdx == 4 || defSlotIdx == 5) && UnityEngine.Random.value < 0.25f)
                     {
-                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 EVADED!", new Color(0.75f, 0.92f, 1f));
                         return;
                     }
                     if (enemyMonster.HasPassiveSubstr("Mystic Intuition") != null && UnityEngine.Random.value < 0.25f)
                     {
-                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 EVADED!", new Color(0.75f, 0.92f, 1f));
                         return;
                     }
                     if (enemyMonster.HasPassiveSubstr("Mystic Reflex") != null && UnityEngine.Random.value < 0.25f)
                     {
                         enemyMonster.bonusAtk += 2;
-                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 REFLEX +2 ATK!", new Color(0.75f, 0.92f, 1f));
                         return;
                     }
                     if (enemyMonster.HasPassiveSubstr("Phase Shift") != null && UnityEngine.Random.value < 0.30f)
                     {
-                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 PHASED!", new Color(0.75f, 0.92f, 1f));
                         return;
                     }
@@ -6568,7 +6579,7 @@ namespace MonsterCardGame.Core
                         attackerMonster.data.tribe != "Undead" && attackerMonster.HasPassiveSubstr("Phase Shift") == null &&
                         UnityEngine.Random.value < 0.35f)
                     {
-                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "👻 ETHEREAL!", new Color(0.80f, 0.70f, 1f));
                         return;
                     }
@@ -6577,7 +6588,7 @@ namespace MonsterCardGame.Core
                         float airEv = new[] { 0.06f, 0.12f, 0.18f }[lvlIdx];
                         if (UnityEngine.Random.value < airEv)
                         {
-                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                             SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "🌪️ WIND EVADE!", new Color(0.65f, 1f, 0.85f));
                             return;
                         }
@@ -6587,7 +6598,7 @@ namespace MonsterCardGame.Core
                         float desertEv = new[] { 0.05f, 0.10f, 0.15f }[lvlIdx];
                         if (UnityEngine.Random.value < desertEv)
                         {
-                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                            MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                             SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "🏜️ MIRAGE EVADE!", new Color(0.95f, 0.82f, 0.45f));
                             return;
                         }
@@ -6595,21 +6606,21 @@ namespace MonsterCardGame.Core
                     float spiritEvade = CommanderSpiritEffects.GetCombatEvasionChance(defender, defSlotIdx, enemyMonster);
                     if (spiritEvade > 0f && UnityEngine.Random.value < spiritEvade)
                     {
-                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 DODGE", new Color(0.75f, 0.92f, 1f));
                         return;
                     }
                     float covEvade = V2CardMechanicsEngine.GetCovenantEvasionChance(defender);
                     if (covEvade > 0f && UnityEngine.Random.value < covEvade)
                     {
-                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 COVENANT EVADE!", new Color(0.75f, 0.92f, 1f));
                         return;
                     }
                     int effBonusEv = Mathf.Max(enemyMonster.bonusEvasionPct, enemyMonster.evasionTurns > 0 ? 50 : 0);
                     if (effBonusEv > 0 && UnityEngine.Random.value < Mathf.Clamp01(effBonusEv / 100f))
                     {
-                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 EVADE!", new Color(0.75f, 0.92f, 1f));
                         return;
                     }
@@ -6622,7 +6633,7 @@ namespace MonsterCardGame.Core
                     isCombat: true, isSpell: false, isSingleSpell: false, ignoreImmunity: cyclonePierce);
                 if (atkPower <= 0)
                 {
-                    MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
+                    MonsterCardGame.Audio.SoundManager.Instance?.PlayCardImmune();
                     SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "🛡️ IMMUNE!", new Color(0.75f, 0.85f, 1f));
                     return;
                 }

@@ -64,8 +64,7 @@ namespace MonsterCardGame.Audio
 
         // Adaptive Battle BGM state & mixing
         private const float BattleBgmVolumeScale = 0.68f;
-        private const float BattleClimaxHpThreshold = 0.35f;
-        private const int BattleClimaxTurnThreshold = 12;
+        private const int BattleClimaxHpAbsolute = 120;
         private bool isBattleBgmActive = false;
         private bool isBattleClimaxActive = false;
         public bool IsBattleClimaxActive => isBattleClimaxActive;
@@ -297,7 +296,7 @@ namespace MonsterCardGame.Audio
             if (isPlayerTurn) PlayFirstAvailable(0f, 0.95f, 0.40f, "turn_start_player", "turn_switch", "turn_start");
             else PlayFirstAvailable(0f, 0.88f, 0.40f, "turn_start_enemy", "turn_switch", "turn_start");
         }
-        public void PlayTurnEnd() => PlaySFX("turn_end", 0f, 0.95f, 0.12f);
+        public void PlayTurnEnd() { /* Disabled: turn_switch handles both manual and automatic turn transitions */ }
         public void PlayCombatStart() { /* Disabled: attack button ui_click + 3-tier card_attack handle combat audio cleanly */ }
 
         public void PlayCardDraw() => PlaySFX("card_draw", 0.03f, 0.9f, 0.06f);
@@ -319,15 +318,26 @@ namespace MonsterCardGame.Audio
         }
         public void PlayCardHit() { /* Disabled: physical strike impact is handled by 3-tier card_attack */ }
         public void PlaySkillHit() => PlaySFX("skill_hit", 0.03f, 0.85f, 0.06f);
-        public void PlayCardShieldBlock() => PlaySFX("card_shield_block", 0.02f, 0.95f, 0.08f);
+        public void PlayCardImmune() => PlayFirstAvailable(0.02f, 0.95f, 0.08f, "card_immune", "card_shield_block");
+        public void PlayCardEvade() => PlayFirstAvailable(0.03f, 0.92f, 0.08f, "card_evade", "card_shield_block");
+        public void PlayCardShieldBlock() => PlayCardImmune();
+        public void PlayCovenantBind(CardData covCard = null)
+        {
+            AudioClip clip = FindClipByKey("covenant_bind");
+            if (clip != null)
+            {
+                DuckBgm(Mathf.Max(1.6f, clip.length), 0.35f);
+                PlayClip(clip, signatureSfxSource, signatureSfxVolume, 0f, 0.15f, "covenant_bind");
+            }
+        }
         public void PlayCardDeath(bool isBarrier = false)
         {
             if (isBarrier) PlayFirstAvailable(0.02f, 1f, 0.07f, "barrier_death", "card_death");
             else PlaySFX("card_death", 0.02f, 1f, 0.07f);
         }
 
-        public void PlayHpDamage() => PlaySFX("hp_damage", 0.02f, 1f, 0.08f);
-        public void PlayHpHeal() => PlaySFX("hp_heal", 0.02f, 0.95f, 0.08f);
+        public void PlayHpDamage() { /* Disabled: attacks, skills & spells carry their own impact audio */ }
+        public void PlayHpHeal() { /* Disabled: healing spells & skills carry their own audio */ }
 
         public void PlayUiHover() => PlaySFX("ui_hover", 0.03f, 0.55f, 0.06f);
         public void PlayUiClick() => PlaySFX("ui_click", 0.02f, 0.85f, 0.04f);
@@ -603,13 +613,10 @@ namespace MonsterCardGame.Audio
         {
             if (!isBattleBgmActive || isBattleClimaxActive) return;
 
-            float humanRatio = (humanMaxHp > 0) ? ((float)humanHp / humanMaxHp) : 1f;
-            float aiRatio = (aiMaxHp > 0) ? ((float)aiHp / aiMaxHp) : 1f;
-
-            if (humanRatio <= BattleClimaxHpThreshold || aiRatio <= BattleClimaxHpThreshold || currentTurn >= BattleClimaxTurnThreshold)
+            if (humanHp <= BattleClimaxHpAbsolute || aiHp <= BattleClimaxHpAbsolute)
             {
                 isBattleClimaxActive = true;
-                Debug.Log($"🔥 [SoundManager] Battle Climax triggered! (You: {humanHp}/{humanMaxHp}, Enemy: {aiHp}/{aiMaxHp}, Turn: {currentTurn})");
+                Debug.Log($"🔥 [SoundManager] Battle Climax triggered at <= {BattleClimaxHpAbsolute} HP! (You: {humanHp}/{humanMaxHp}, Enemy: {aiHp}/{aiMaxHp}, Turn: {currentTurn})");
                 TransitionToBGM("bgm_battle_climax", fadeOutDuration: 1.6f, fadeInDuration: 1.8f, breathPause: 0.15f);
             }
         }

@@ -1168,7 +1168,17 @@ namespace MonsterCardGame.UI
                 return;
             }
 
-            if (eventData != null && eventData.clickCount >= 2 && isPlayerSide &&
+            bool isMobile = UILayoutProfile.IsMobile;
+
+            // Mobile: Double-Tap opens Details Popup for any occupied monster on the board!
+            if (isMobile && eventData != null && eventData.clickCount >= 2 && currentCardData != null)
+            {
+                BattleUIManager.Instance.ShowMonsterDetails(currentCardData, currentMonsterInstance, isPlayerSide);
+                BattleUIManager.Instance.OpenMobileInspectPopup();
+                return;
+            }
+
+            if (!isMobile && eventData != null && eventData.clickCount >= 2 && isPlayerSide &&
                 currentMonsterInstance != null && currentMonsterInstance.HasActiveSkill)
             {
                 BattleUIManager.Instance.OnSlotAbilityButtonClicked(slotIndex, 0);
@@ -1176,10 +1186,9 @@ namespace MonsterCardGame.UI
             }
 
             BattleUIManager.Instance.OnSlotClicked(slotIndex, isPlayerSide);
-            if (currentCardData != null)
+            if (!isMobile && currentCardData != null)
             {
                 BattleUIManager.Instance.ShowMonsterDetails(currentCardData, currentMonsterInstance, isPlayerSide);
-                BattleUIManager.Instance.OpenMobileInspectPopup();
             }
         }
 

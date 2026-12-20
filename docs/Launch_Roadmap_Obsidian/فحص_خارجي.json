@@ -1,0 +1,17 @@
+{
+  "_comment": "هذه البنود خارجية (ليست ملفات على القرص) — غيّرها إلى true فقط عند إتمامها فعلياً على أرض الواقع.",
+  "domain_deckofveils_registered": false,
+  "trademark_checked": false,
+  "website_live": false,
+  "delta_launcher_live": false,
+  "facebook_page_ready": false,
+  "youtube_channel_and_trailer_ready": false,
+  "discord_community_ready": false,
+  "google_play_console_ready": false,
+  "google_play_closed_test_passed": false,
+  "google_play_published": false,
+  "closed_alpha_done": false,
+  "open_beta_done": false,
+  "payment_gateway_live": false,
+  "official_launch_v1": false
+}

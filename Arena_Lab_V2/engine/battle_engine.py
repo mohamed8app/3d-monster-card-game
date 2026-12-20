@@ -192,6 +192,10 @@ def get_spell_target_side(spell_ops: Optional[Dict[str, Any]]) -> str:
         "perm_mind_control_t5", "doppelganger_enemy_t5_haste", "perm_mind_control_any",
         "necro_siphon_dmg9_kill_heal15", "tomb_curse_sac_weakest_exec_t3", "death_prophecy_t4_2r",
         "execute_damaged_enemy_t4",
+        "pull_hook_center_vuln_1t",
+        "mana_overload_4_plus_4_per_spell",
+        "melt_enemy_cur_def_50",
+        "arcane_cleave_11_adj_6",
     ):
         return "enemy"
     if sk in (
@@ -220,6 +224,11 @@ def get_spell_target_side(spell_ops: Optional[Dict[str, Any]]) -> str:
         "soul_bargain_sac_mana_2", "grave_whisper_legacy_3_3", "vengeful_curse_10_on_kill",
         "bloodrush_pact_hp15_atk5_haste",
         "fate_link_ally_opposing", "rebirth_scroll_self_revive_1x",
+        "tactical_shift_open_lane", "clear_mind_unsilence_buff3", "tactical_edge_skill_ally_3_3", "double_skill_burst_1_ally",
+        "tempest_strike_skill_ally_atk2_dbl", "skill_recharge_reset_and_cost1",
+        "formation_bypass_atk3_1t", "twin_battle_tempo_dbl_strike_skill",
+        "focus_maneuver_buff2_strike5",
+        "mana_recycler_buff_1_per_spell",
     ):
         return "ally"
     return "none"
@@ -1279,6 +1288,14 @@ class BattleEngine:
         cost -= p.skill_discount_temp
         if p.skill_tax_turns > 0 and p.skill_tax_amt > 0:
             cost += p.skill_tax_amt
+        if p.free_skills_1t:
+            return 0
+        if p.next_skill_disc_1t > 0 and cost > 1:
+            cost = max(1, cost - p.next_skill_disc_1t)
+        if p.turn_skill_disc_1t > 0 and cost > 1:
+            cost = max(1, cost - p.turn_skill_disc_1t)
+        if u is not None and u.next_skill_cost1 and cost > 1:
+            cost = 1
         for eu in self.players[1 - side].board_units():
             if not eu.is_silenced():
                 for pa in eu.passives:
@@ -3849,7 +3866,12 @@ class BattleEngine:
             u.skill_uses_this_turn[skill_idx] += 1
             u.skills_used_this_turn += 1
             u.skills_used_total += 1
+            u.next_skill_cost1 = False
+            p.next_skill_disc_1t = 0
             p.leader_all_skills_turn += 1
+            if p.skill_mana_refund_rem > 0:
+                p.skill_mana_refund_rem -= 1
+                p.temp_mana += 1
             if _self_sk_cov:
                 if int(_self_sk_cov.get("cov_first_skill_turn_refund_1m", 0)) > 0 and p.leader_all_skills_turn == 1:
                     p.temp_mana += int(_self_sk_cov["cov_first_skill_turn_refund_1m"])
@@ -5009,6 +5031,27 @@ class BattleEngine:
             "return_two_grave_spells", "demonic_pact_hp30_revive_t5_haste",
             "rebirth_scroll_self_revive_1x", "revive_two_grave_monsters_t2",
             "corpse_theft_revive_enemy_t5", "titan_reanimation_any_grave", "mass_unearth_two_best_t4",
+            "tactical_shift_open_lane", "quick_charge_next_skill_disc2", "clear_mind_unsilence_buff3",
+            "tactical_edge_skill_ally_3_3", "double_skill_burst_1_ally", "tutor_active_skill_monster",
+            "skill_power_aura_1t_4", "tempest_strike_skill_ally_atk2_dbl",
+            "tutor_two_active_skill_monsters", "rank_synergy_if_skill_used_3_3",
+            "skill_recharge_reset_and_cost1", "field_conductor_two_double_skill",
+            "tactical_battery_skill_refund_cap4", "twin_formation_skill_allies_4_2",
+            "formation_bypass_atk3_1t", "tactical_draft_all_skills_disc2_1t",
+            "masters_aegis_skill_allies_ward_def4", "grand_skill_surge_power_8_1t",
+            "twin_battle_tempo_dbl_strike_skill", "full_arsenal_free_skills_1t",
+            "apex_maestro_summon_deck_skill_t3",
+            "tactical_battery_instant_mana_per_skill_ally", "arena_symphony_reset_all_mana2",
+            "grand_double_tempo_all_skills", "golden_formation_5_5_roles",
+            "mastery_of_war_summon_two_skill_t4", "arcane_skill_amp_t7_6_6_reset_mana4",
+            "aether_surge_mana2_if_spell", "tutor_first_spell_deck", "discount_one_hand_spell_1",
+            "quick_conversion_discard_top_draw_2", "mana_recycler_buff_1_per_spell", "arcane_mulligan_hand",
+            "tutor_two_spells_deck", "aether_spring_perm_mana_1",
+            "discount_all_hand_spells_1", "copy_cheapest_hand_spell_t3",
+            "deep_insight_draw_3", "power_battery_perm1_temp2",
+            "arcane_echo_copy_last_own_spell_1m", "ancient_mana_flood_perm_2",
+            "magic_torrent_discount_all_hand_2_draw1", "grand_echo_copy_2x_last_spell_minus2",
+            "overwhelming_aether_max7_tutor2_temp2",
             "buff_ally", "aoe_ally", "pure_draw", "temp_mana", "perm_mana",
             "revive_board", "grave_to_hand", "spawn_tokens", "echo_next_spell", "time_rewind",
             "boost_skills", "grant_double_strike", "double_skill_1t", "trigger_lb", "swap_lanes", "stat_flip",
@@ -5459,10 +5502,13 @@ class BattleEngine:
                 if not eu_b.spell_immune and eu_b.deff > 0:
                     self._apply_status(1 - side, eu_b, "burn", dur_ab, source_side=side)
         elif k == "break_reflect_evasion_1t":
-            p.ignore_opp_ref_ev_turn = self.turn
             ping_re = max(1, int(op.get("v1", 6))) + sp
             for eu_re in list(opp.board_units()):
-                if not eu_re.spell_immune and eu_re.deff > 0 and (eu_re.reflect_pct > 0 or eu_re.reflect_flat > 0 or eu_re.evasion_pct > 0):
+                if not eu_re.spell_immune and eu_re.deff > 0 and (eu_re.reflect_pct > 0 or eu_re.reflect_flat > 0 or eu_re.evasion_pct > 0 or eu_re.evasion_turns > 0):
+                    eu_re.reflect_pct = 0
+                    eu_re.reflect_flat = 0
+                    eu_re.evasion_pct = 0
+                    eu_re.evasion_turns = 0
                     self._damage_unit(1 - side, eu_re, ping_re, source_side=side, is_aoe=True)
         elif k == "dmg_leader_per_own_hand_5":
             cnt_h = len(p.hand)
@@ -5645,7 +5691,7 @@ class BattleEngine:
             au = self._pick_ally_target(side, slot)
             if au is not None and not au.is_barrier:
                 au.on_hit_bleed = max(au.on_hit_bleed, 5)
-                au.double_strike_1t = True
+                au.double_strike = True
         elif k == "hemorrhage_bleed_to_leader":
             u_dmg = max(1, int(op.get("v1", 6))) + sp
             l_dmg = max(1, int(op.get("v2", 8)))
@@ -5859,7 +5905,8 @@ class BattleEngine:
                 add_d = min(int(op.get("cap", 35)), max(0, au.deff))
                 if add_d > 0:
                     au.apply_perm_buff(0, add_d)
-                au.has_taunt = True
+                if not au.stealth:
+                    au.taunt = True
         elif k == "summon_two_real_barriers_t3":
             b_tier = max(1, int(op.get("v1", 3)))
             cnt_b = max(1, int(op.get("cnt", 2)))
@@ -5892,7 +5939,7 @@ class BattleEngine:
                 for eu in list(opp.board_units()):
                     if not eu.spell_immune and eu.deff > 0:
                         self._damage_unit(1 - side, eu, aoe_f, source_side=side, is_aoe=True)
-                self._damage_leader(1 - side, aoe_f, source_side=side, is_spell=True)
+                self._damage_commander(1 - side, aoe_f, source_side=side)
         elif k == "copy_enemy_deck_card":
             if opp.deck and len(p.hand) < 10:
                 cid_cp = self.rng.choice(opp.deck)
@@ -6090,9 +6137,10 @@ class BattleEngine:
             if elig_at and allies_at:
                 top_e = max(elig_at, key=lambda x: (x.tier, x.atk + x.deff))
                 top_a = max(allies_at, key=lambda x: (x.tier, x.atk + x.deff))
-                if top_e.has_taunt:
-                    top_e.has_taunt = False
-                    top_a.has_taunt = True
+                if top_e.taunt:
+                    top_e.taunt = False
+                    if not top_a.stealth:
+                        top_a.taunt = True
                 if top_e.reflect_pct > 0:
                     top_e.reflect_pct = 0
                     top_a.reflect_pct = 50
@@ -6516,7 +6564,8 @@ class BattleEngine:
             if au is not None:
                 au.vengeful_curse_dmg += max(1, int(op.get("v1", 10)))
         elif k == "death_mana_aura_1t_cap3":
-            p.death_mana_turn_rem = max(p.death_mana_turn_rem, max(1, int(op.get("cap", 3))))
+            if any(self.db.get(gcid).type == "monster" for gcid in p.graveyard):
+                p.temp_mana += max(1, int(op.get("v1", 2)))
         elif k == "revive_grave_best_t2":
             cap_rv = int(op.get("cap", 2))
             empties = p.empty_slots()
@@ -6751,6 +6800,494 @@ class BattleEngine:
                 if rv is not None:
                     rv.can_attack = False
                     p.telemetry.revives_done += 1
+        elif k == "tactical_shift_open_lane":
+            au = self._pick_ally_target(side, slot)
+            if au is not None:
+                open_lanes = [sl for sl in range(BOARD_SLOTS) if opp.board[sl] is None and sl != au.slot]
+                if open_lanes:
+                    dst = min(open_lanes, key=lambda sl: abs(sl - au.slot))
+                    src = au.slot
+                    other = p.board[dst]
+                    p.board[dst] = au
+                    au.slot = dst
+                    p.board[src] = other
+                    if other is not None:
+                        other.slot = src
+        elif k == "quick_charge_next_skill_disc2":
+            p.next_skill_disc_1t = max(p.next_skill_disc_1t, max(1, int(op.get("v1", 2))))
+        elif k == "clear_mind_unsilence_buff3":
+            au = self._pick_ally_target(side, slot)
+            if au is not None:
+                au.silenced = 0
+                au.skill_locked_turns = 0
+                au.frozen = 0
+                if au.actives:
+                    bv = max(1, int(op.get("v1", 3)))
+                    if au.is_barrier:
+                        au.apply_perm_buff(0, bv)
+                    elif not au.atk_locked:
+                        au.apply_perm_buff(bv, 0)
+        elif k == "tactical_edge_skill_ally_3_3":
+            au = self._pick_ally_target(side, slot)
+            if au is not None and au.actives:
+                bv = max(1, int(op.get("v1", 3)))
+                au.apply_perm_buff(0 if (au.is_barrier or au.atk_locked) else bv, bv)
+        elif k == "pull_hook_center_vuln_1t":
+            t = self._pick_enemy_target(side, slot)
+            if t is not None and not t.spell_immune:
+                if t.slot not in (2, 3):
+                    dst = 2 if opp.board[2] is None else (3 if opp.board[3] is None else (2 if abs(t.slot - 2) <= abs(t.slot - 3) else 3))
+                    src = t.slot
+                    other = opp.board[dst]
+                    opp.board[dst] = t
+                    t.slot = dst
+                    opp.board[src] = other
+                    if other is not None:
+                        other.slot = src
+                t.vulnerable_turns = max(t.vulnerable_turns, 1)
+                p.telemetry.disruptions_applied += 1
+        elif k == "double_skill_burst_1_ally":
+            au = self._pick_ally_target(side, slot)
+            if au is not None and au.actives and not au.is_barrier:
+                au.double_skill_1t = True
+        elif k == "tutor_active_skill_monster":
+            if len(p.hand) < 10 and p.deck:
+                for i, cid in enumerate(p.deck):
+                    cd = self.db.get(cid)
+                    if cd.type == "monster" and cd.actives:
+                        p.deck.pop(i)
+                        p.hand.append(HandCard(card_id=cid, cost_mod=0))
+                        p.telemetry.cards_drawn += 1
+                        break
+        elif k == "skill_power_aura_1t_4":
+            p.skill_bonus_temp += max(1, int(op.get("v1", 4)))
+        elif k == "skill_spark_5_per_skill_ally":
+            sk_cnt = sum(1 for au in p.board_units() if au.actives)
+            elig_e = [eu for eu in opp.board_units() if not eu.spell_immune and eu.deff > 0]
+            if sk_cnt > 0 and elig_e:
+                top_e = max(elig_e, key=lambda x: (x.tier, x.atk))
+                dmg_ss = min(int(op.get("cap", 25)), sk_cnt * max(1, int(op.get("v1", 5)))) + sp
+                self._damage_unit(1 - side, top_e, dmg_ss, source_side=side)
+        elif k == "tempest_strike_skill_ally_atk2_dbl":
+            au = self._pick_ally_target(side, slot, non_barrier=True)
+            if au is not None and au.actives and not au.is_barrier:
+                if not au.atk_locked:
+                    au.apply_perm_buff(max(1, int(op.get("atk", 2))), 0)
+                au.double_strike_temp = True
+        elif k == "tutor_two_active_skill_monsters":
+            cnt_ts = int(op.get("cnt", 2))
+            for _ in range(cnt_ts):
+                if len(p.hand) >= 10 or not p.deck:
+                    break
+                found_i = -1
+                for i, cid in enumerate(p.deck):
+                    cd = self.db.get(cid)
+                    if cd.type == "monster" and cd.actives:
+                        found_i = i
+                        break
+                if found_i < 0:
+                    break
+                p.hand.append(HandCard(card_id=p.deck.pop(found_i), cost_mod=0))
+                p.telemetry.cards_drawn += 1
+        elif k == "rank_synergy_if_skill_used_3_3":
+            if p.leader_all_skills_turn > 0:
+                bv = max(1, int(op.get("v1", 3)))
+                for au in p.board_units():
+                    au.apply_perm_buff(0 if (au.is_barrier or au.atk_locked) else bv, bv)
+        elif k == "skill_recharge_reset_and_cost1":
+            au = self._pick_ally_target(side, slot)
+            if au is not None and au.actives and not au.is_barrier:
+                au.skills_used_this_turn = 0
+                au.skill_uses_this_turn = [0, 0]
+                au.next_skill_cost1 = True
+        elif k == "field_conductor_two_double_skill":
+            cnt_fc = int(op.get("cnt", 2))
+            sk_allies = [au for au in p.board_units() if au.actives and not au.is_barrier]
+            sk_allies.sort(key=lambda x: (x.tier, x.atk + x.deff), reverse=True)
+            for au in sk_allies[:cnt_fc]:
+                au.double_skill_1t = True
+        elif k == "tactical_battery_skill_refund_cap4":
+            p.skill_mana_refund_rem = max(p.skill_mana_refund_rem, max(1, int(op.get("cap", 4))))
+        elif k == "twin_formation_skill_allies_4_2":
+            atk_tf = max(1, int(op.get("atk", 4)))
+            def_tf = max(1, int(op.get("deff", 2)))
+            for au in p.board_units():
+                if au.actives:
+                    if au.is_barrier:
+                        au.apply_perm_buff(0, atk_tf)
+                    else:
+                        au.apply_perm_buff(0 if au.atk_locked else atk_tf, def_tf)
+        elif k == "formation_bypass_atk3_1t":
+            au = self._pick_ally_target(side, slot, non_barrier=True)
+            if au is not None and not au.is_barrier:
+                if not au.atk_locked:
+                    au.apply_perm_buff(max(1, int(op.get("atk", 3))), 0)
+                au.temp_bypass_1t = True
+                au.bypass_pct = max(au.bypass_pct, 100)
+        elif k == "flank_crush_dmg12_freeze_1r":
+            dmg_fc = max(1, int(op.get("v1", 12))) + sp
+            dur_fc = max(1, int(op.get("dur", 1)))
+            for fsl in (0, BOARD_SLOTS - 1):
+                eu = opp.board[fsl]
+                if eu is not None and not eu.spell_immune and eu.deff > 0:
+                    self._damage_unit(1 - side, eu, dmg_fc, source_side=side, is_aoe=True)
+                    if eu.deff > 0:
+                        self._apply_status(1 - side, eu, "freeze", dur_fc, source_side=side)
+        elif k == "tactical_draft_all_skills_disc2_1t":
+            p.turn_skill_disc_1t = max(p.turn_skill_disc_1t, max(1, int(op.get("v1", 2))))
+        elif k == "masters_aegis_skill_allies_ward_def4":
+            def_ma = max(1, int(op.get("deff", 4)))
+            dur_ma = max(1, int(op.get("dur", 1)))
+            for au in p.board_units():
+                if au.actives:
+                    au.apply_perm_buff(0, def_ma)
+                    au.ability_immune_turns = max(au.ability_immune_turns, dur_ma)
+                    au.silenced = 0
+                    au.skill_locked_turns = 0
+        elif k == "grand_skill_surge_power_8_1t":
+            p.skill_bonus_temp += max(1, int(op.get("v1", 8)))
+        elif k == "twin_battle_tempo_dbl_strike_skill":
+            au = self._pick_ally_target(side, slot, non_barrier=True)
+            if au is not None and au.actives and not au.is_barrier:
+                au.double_strike_temp = True
+                au.double_skill_1t = True
+        elif k == "full_arsenal_free_skills_1t":
+            p.free_skills_1t = True
+        elif k == "apex_maestro_summon_deck_skill_t3":
+            cap_am = int(op.get("cap", 3))
+            empties = p.empty_slots()
+            if empties and p.board_count() < p.board_limit() and p.deck:
+                idxs = [i for i, cid in enumerate(p.deck) if self.db.get(cid).type == "monster" and self.db.get(cid).actives and self.db.get(cid).tier <= cap_am]
+                if idxs:
+                    best_i = max(idxs, key=lambda i: (self.db.get(p.deck[i]).tier, self.db.get(p.deck[i]).atk + self.db.get(p.deck[i]).deff))
+                    cd = self.db.get(p.deck.pop(best_i))
+                    u_s = self._summon_monster(side, cd, empties[0])
+                    if u_s is not None:
+                        u_s.can_attack = False
+        elif k == "focus_maneuver_buff2_strike5":
+            au = self._pick_ally_target(side, slot)
+            if au is not None and au.actives:
+                if not au.is_barrier and not au.atk_locked:
+                    au.apply_perm_buff(max(1, int(op.get("atk", 2))), 0)
+                dmg_fm = max(1, int(op.get("v1", 5))) + sp
+                eu = opp.board[au.slot] if (0 <= au.slot < BOARD_SLOTS) else None
+                if eu is not None and not eu.spell_immune and eu.deff > 0:
+                    self._damage_unit(1 - side, eu, dmg_fm, source_side=side)
+                else:
+                    self._damage_commander(1 - side, dmg_fm, source_side=side)
+        elif k == "tactical_battery_instant_mana_per_skill_ally":
+            sk_cnt = sum(1 for au in p.board_units() if au.actives)
+            if sk_cnt > 0:
+                p.temp_mana += min(int(op.get("cap", 4)), sk_cnt)
+        elif k == "grand_skill_surge_buff3_aoe8":
+            atk_gs = max(1, int(op.get("atk", 3)))
+            dmg_gs = max(1, int(op.get("v1", 8))) + sp
+            for au in p.board_units():
+                if au.actives and not au.is_barrier and not au.atk_locked:
+                    au.apply_perm_buff(atk_gs, 0)
+            for eu in list(opp.board_units()):
+                if not eu.spell_immune and eu.deff > 0:
+                    self._damage_unit(1 - side, eu, dmg_gs, source_side=side, is_aoe=True)
+        elif k == "arena_symphony_reset_all_mana2":
+            any_sk = False
+            for au in p.board_units():
+                if au.actives and not au.is_barrier:
+                    au.skills_used_this_turn = 0
+                    au.skill_uses_this_turn = [0, 0]
+                    any_sk = True
+            if any_sk:
+                p.temp_mana += max(1, int(op.get("v1", 2)))
+        elif k == "unified_strike_6_per_skill_ally":
+            sk_cnt = sum(1 for au in p.board_units() if au.actives)
+            if sk_cnt > 0:
+                dmg_us = min(int(op.get("cap", 30)), sk_cnt * max(1, int(op.get("v1", 6)))) + sp
+                for eu in list(opp.board_units()):
+                    if not eu.spell_immune and eu.deff > 0:
+                        self._damage_unit(1 - side, eu, dmg_us, source_side=side, is_aoe=True)
+                self._damage_commander(1 - side, dmg_us, source_side=side)
+        elif k == "grand_double_tempo_all_skills":
+            for au in p.board_units():
+                if au.actives and not au.is_barrier:
+                    au.double_skill_1t = True
+        elif k == "golden_formation_5_5_roles":
+            bv = max(1, int(op.get("v1", 5)))
+            for au in p.board_units():
+                au.apply_perm_buff(0 if (au.is_barrier or au.atk_locked) else bv, bv)
+                if au.slot in (2, 3):
+                    if not au.stealth:
+                    au.taunt = True
+                elif au.slot in (0, BOARD_SLOTS - 1) and not au.is_barrier:
+                    au.can_attack = au.can_ever_attack()
+        elif k == "mastery_of_war_summon_two_skill_t4":
+            cnt_mw = int(op.get("cnt", 2))
+            cap_mw = int(op.get("cap", 4))
+            for _ in range(cnt_mw):
+                empties = p.empty_slots()
+                if not empties or p.board_count() >= p.board_limit() or not p.deck:
+                    break
+                idxs = [i for i, cid in enumerate(p.deck) if self.db.get(cid).type == "monster" and self.db.get(cid).actives and self.db.get(cid).tier <= cap_mw]
+                if not idxs:
+                    break
+                best_i = max(idxs, key=lambda i: (self.db.get(p.deck[i]).tier, self.db.get(p.deck[i]).atk + self.db.get(p.deck[i]).deff))
+                cd = self.db.get(p.deck.pop(best_i))
+                u_s = self._summon_monster(side, cd, empties[0])
+                if u_s is not None:
+                    u_s.can_attack = False
+        elif k == "arcane_skill_amp_t7_6_6_reset_mana4":
+            bv = max(1, int(op.get("v1", 6)))
+            for au in p.board_units():
+                if au.actives:
+                    au.apply_perm_buff(0 if (au.is_barrier or au.atk_locked) else bv, bv)
+                    if not au.is_barrier:
+                        au.skills_used_this_turn = 0
+                        au.skill_uses_this_turn = [0, 0]
+            p.temp_mana += max(1, int(op.get("v2", 4)))
+        elif k == "aether_surge_mana2_if_spell":
+            if max(0, p.spells_played_turn - 1) >= 1:
+                p.temp_mana += max(1, int(op.get("v1", 2)))
+        elif k == "tutor_first_spell_deck":
+            if len(p.hand) < 10 and p.deck:
+                for i, cid in enumerate(p.deck):
+                    if self.db.get(cid).type == "spell":
+                        p.hand.append(HandCard(card_id=p.deck.pop(i), cost_mod=0))
+                        p.telemetry.cards_drawn += 1
+                        break
+        elif k == "discount_one_hand_spell_1":
+            elig_s = [hc for hc in p.hand if self.db.get(hc.card_id).type == "spell" and self._effective_card_cost(side, hc) > 1 and hc.card_id not in p.recalled_discounted_ids]
+            if elig_s:
+                pick_hc = self.rng.choice(elig_s)
+                p.recalled_discounted_ids.add(pick_hc.card_id)
+                pick_hc.cost_mod -= 1
+        elif k == "mana_overload_4_plus_4_per_spell":
+            t = self._pick_enemy_target(side, slot)
+            if t is not None and not t.spell_immune:
+                prev_sp = max(0, p.spells_played_turn - 1)
+                dmg_mo = min(int(op.get("cap", 16)), max(1, int(op.get("v1", 4))) * (1 + prev_sp)) + sp
+                self._damage_unit(1 - side, t, dmg_mo, source_side=side)
+        elif k == "chain_spark_aoe_3":
+            dmg_cs = max(1, int(op.get("v1", 3))) + sp
+            for eu in list(opp.board_units()):
+                if not eu.spell_immune and eu.deff > 0:
+                    self._damage_unit(1 - side, eu, dmg_cs, source_side=side, is_aoe=True)
+        elif k == "quick_conversion_discard_top_draw_2":
+            if p.hand:
+                top_i = max(range(len(p.hand)), key=lambda i: self.db.get(p.hand[i].card_id).tier)
+                disc_hc = p.hand.pop(top_i)
+                p.graveyard.append(disc_hc.card_id)
+                for _ in range(max(1, int(op.get("draw", 2)))):
+                    if len(p.hand) < 10:
+                        self._draw_one(side)
+        elif k == "mana_recycler_buff_1_per_spell":
+            au = self._pick_ally_target(side, slot)
+            if au is not None:
+                prev_sp = max(0, p.spells_played_turn - 1)
+                gain = min(int(op.get("cap", 5)), 1 + prev_sp)
+                au.apply_perm_buff(0 if (au.is_barrier or au.atk_locked) else gain, gain)
+        elif k == "arcane_mulligan_hand":
+            n_m = len(p.hand)
+            if n_m > 0:
+                for hc in p.hand:
+                    p.deck.append(hc.card_id)
+                p.hand.clear()
+                self.rng.shuffle(p.deck)
+                for _ in range(n_m):
+                    if len(p.hand) < 10:
+                        self._draw_one(side)
+        elif k == "tutor_two_spells_deck":
+            cnt_ts = int(op.get("cnt", 2))
+            for _ in range(cnt_ts):
+                if len(p.hand) >= 10 or not p.deck:
+                    break
+                found_i = -1
+                for i, cid in enumerate(p.deck):
+                    if self.db.get(cid).type == "spell":
+                        found_i = i
+                        break
+                if found_i < 0:
+                    break
+                p.hand.append(HandCard(card_id=p.deck.pop(found_i), cost_mod=0))
+                p.telemetry.cards_drawn += 1
+        elif k == "aether_spring_perm_mana_1":
+            p.max_mana = min(p.mana_cap(), p.max_mana + max(1, int(op.get("v1", 1))))
+        elif k == "arcane_bolt_3x5_random":
+            cnt_ab = int(op.get("cnt", 3))
+            dmg_ab = max(1, int(op.get("v1", 5))) + sp
+            for _ in range(cnt_ab):
+                if self.done:
+                    break
+                targets_ab = [eu for eu in opp.board_units() if not eu.spell_immune and eu.deff > 0]
+                if targets_ab and self.rng.random() < (len(targets_ab) / (len(targets_ab) + 1.0)):
+                    self._damage_unit(1 - side, self.rng.choice(targets_ab), dmg_ab, source_side=side)
+                else:
+                    self._damage_commander(1 - side, dmg_ab, source_side=side)
+        elif k == "discount_all_hand_spells_1":
+            for hc in p.hand:
+                if self.db.get(hc.card_id).type == "spell" and self._effective_card_cost(side, hc) > 1 and hc.card_id not in p.recalled_discounted_ids:
+                    p.recalled_discounted_ids.add(hc.card_id)
+                    hc.cost_mod -= 1
+        elif k == "copy_cheapest_hand_spell_t3":
+            cap_ch = int(op.get("cap", 3))
+            if len(p.hand) < 10:
+                sp_h = [hc for hc in p.hand if self.db.get(hc.card_id).type == "spell" and self.db.get(hc.card_id).tier <= cap_ch]
+                if sp_h:
+                    cheapest = min(sp_h, key=lambda hc: self.db.get(hc.card_id).tier)
+                    p.hand.append(HandCard(card_id=cheapest.card_id, cost_mod=0))
+                    p.telemetry.cards_drawn += 1
+        elif k == "melt_enemy_cur_def_50":
+            t = self._pick_enemy_target(side, slot)
+            if t is not None and not t.spell_immune and t.deff > 1:
+                cut_d = max(1, pct_of(t.deff, int(op.get("pct", 50))))
+                t.deff = max(1, t.deff - cut_d)
+        elif k == "starstorm_aoe_3_plus_2_per_spell":
+            prev_sp = max(0, p.spells_played_turn - 1)
+            dmg_st = min(int(op.get("cap", 11)), max(1, int(op.get("v1", 3))) + prev_sp * max(1, int(op.get("v2", 2)))) + sp
+            for eu in list(opp.board_units()):
+                if not eu.spell_immune and eu.deff > 0:
+                    self._damage_unit(1 - side, eu, dmg_st, source_side=side, is_aoe=True)
+        elif k == "deep_insight_draw_3":
+            for _ in range(max(1, int(op.get("draw", 3)))):
+                if len(p.hand) < 10:
+                    self._draw_one(side)
+        elif k == "mind_storm_6_per_hand_spell":
+            sp_cnt = sum(1 for hc in p.hand if self.db.get(hc.card_id).type == "spell")
+            if sp_cnt > 0:
+                dmg_ms = min(int(op.get("cap", 30)), sp_cnt * max(1, int(op.get("v1", 6)))) + sp
+                self._damage_commander(1 - side, dmg_ms, source_side=side)
+        elif k == "power_battery_perm1_temp2":
+            p.max_mana = min(p.mana_cap(), p.max_mana + max(1, int(op.get("v1", 1))))
+            p.temp_mana += max(1, int(op.get("v2", 2)))
+        elif k == "arcane_echo_copy_last_own_spell_1m":
+            cap_ae = int(op.get("cap", 4))
+            if len(p.hand) < 10 and p.graveyard:
+                for gi in range(len(p.graveyard) - 1, -1, -1):
+                    gcid = p.graveyard[gi]
+                    cd = self.db.get(gcid)
+                    if gcid != 457 and cd.type == "spell" and cd.tier <= cap_ae:
+                        p.hand.append(HandCard(card_id=gcid, cost_mod=-max(0, cd.mana - 1)))
+                        p.telemetry.cards_drawn += 1
+                        break
+        elif k == "arcane_cleave_11_adj_6":
+            t = self._pick_enemy_target(side, slot)
+            if t is not None and not t.spell_immune:
+                tsl = t.slot
+                d_main = max(1, int(op.get("v1", 11))) + sp
+                d_adj = max(1, int(op.get("v2", 6))) + sp
+                self._damage_unit(1 - side, t, d_main, source_side=side)
+                for asl in (tsl - 1, tsl + 1):
+                    if 0 <= asl < BOARD_SLOTS and opp.board[asl] is not None and not opp.board[asl].spell_immune and opp.board[asl].deff > 0:
+                        self._damage_unit(1 - side, opp.board[asl], d_adj, source_side=side, is_aoe=True)
+        elif k == "ancient_mana_flood_perm_2":
+            p.max_mana = min(p.mana_cap(), p.max_mana + max(1, int(op.get("v1", 2))))
+        elif k == "magic_torrent_discount_all_hand_2_draw1":
+            disc_mt = max(1, int(op.get("v1", 2)))
+            for hc in p.hand:
+                cur_c = self._effective_card_cost(side, hc)
+                if cur_c > 1 and hc.card_id not in p.recalled_discounted_ids:
+                    p.recalled_discounted_ids.add(hc.card_id)
+                    hc.cost_mod -= min(disc_mt, cur_c - 1)
+            if len(p.hand) < 10:
+                self._draw_one(side)
+        elif k == "archive_wisdom_bounce_deck_t5_tutor":
+            cap_aw = int(op.get("cap", 5))
+            elig_aw = [eu for eu in opp.board_units() if not eu.spell_immune and eu.tier <= cap_aw]
+            if elig_aw:
+                top_e = max(elig_aw, key=lambda x: (x.tier, x.atk))
+                opp.board[top_e.slot] = None
+                if not top_e.is_token and top_e.card_id > 0:
+                    opp.deck.append(top_e.card_id)
+                p.telemetry.disruptions_applied += 2
+            if len(p.hand) < 10 and p.deck:
+                for i, cid in enumerate(p.deck):
+                    if self.db.get(cid).type == "spell":
+                        p.hand.append(HandCard(card_id=p.deck.pop(i), cost_mod=0))
+                        p.telemetry.cards_drawn += 1
+                        break
+        elif k == "divine_power_burst_4x8_random":
+            cnt_dp = int(op.get("cnt", 4))
+            dmg_dp = max(1, int(op.get("v1", 8))) + sp
+            for _ in range(cnt_dp):
+                if self.done:
+                    break
+                targets_dp = [eu for eu in opp.board_units() if not eu.spell_immune and eu.deff > 0]
+                if targets_dp and self.rng.random() < (len(targets_dp) / (len(targets_dp) + 1.0)):
+                    self._damage_unit(1 - side, self.rng.choice(targets_dp), dmg_dp, source_side=side)
+                else:
+                    self._damage_commander(1 - side, dmg_dp, source_side=side)
+        elif k == "starfall_volley_6x7_random":
+            cnt_sv = int(op.get("cnt", 6))
+            dmg_sv = max(1, int(op.get("v1", 7))) + sp
+            for _ in range(cnt_sv):
+                if self.done:
+                    break
+                targets_sv = [eu for eu in opp.board_units() if not eu.spell_immune and eu.deff > 0]
+                if targets_sv and self.rng.random() < (len(targets_sv) / (len(targets_sv) + 1.0)):
+                    self._damage_unit(1 - side, self.rng.choice(targets_sv), dmg_sv, source_side=side)
+                else:
+                    self._damage_commander(1 - side, dmg_sv, source_side=side)
+        elif k == "grand_echo_copy_2x_last_spell_minus2":
+            cap_ge = int(op.get("cap", 5))
+            copies_ge = max(1, int(op.get("cnt", 2)))
+            disc_ge = max(1, int(op.get("v1", 2)))
+            if len(p.hand) < 10 and p.graveyard:
+                for gi in range(len(p.graveyard) - 1, -1, -1):
+                    gcid = p.graveyard[gi]
+                    cd = self.db.get(gcid)
+                    if gcid != 465 and cd.type == "spell" and cd.tier <= cap_ge:
+                        mod_ge = -min(disc_ge, max(0, cd.mana - 1))
+                        for _ in range(copies_ge):
+                            if len(p.hand) < 10:
+                                p.hand.append(HandCard(card_id=gcid, cost_mod=mod_ge))
+                                p.telemetry.cards_drawn += 1
+                        break
+        elif k == "overwhelming_aether_max7_tutor2_temp2":
+            p.max_mana = p.mana_cap()
+            p.temp_mana += max(1, int(op.get("v1", 2)))
+            want_oa = max(1, int(op.get("cnt", 2)))
+            got_oa = 0
+            while got_oa < want_oa and len(p.hand) < 10 and p.deck:
+                found_idx = -1
+                for i, cid in enumerate(p.deck):
+                    if self.db.get(cid).type == "spell":
+                        found_idx = i
+                        break
+                if found_idx < 0:
+                    break
+                p.hand.append(HandCard(card_id=p.deck.pop(found_idx), cost_mod=0))
+                p.telemetry.cards_drawn += 1
+                got_oa += 1
+        elif k == "arcane_tempest_aoe14_draw_per_kill":
+            dmg_at = max(1, int(op.get("v1", 14))) + sp
+            kills_at = 0
+            for eu in list(opp.board_units()):
+                if not eu.spell_immune and eu.deff > 0:
+                    self._damage_unit(1 - side, eu, dmg_at, source_side=side, is_aoe=True)
+                    if eu.deff <= 0:
+                        kills_at += 1
+            for _ in range(min(int(op.get("cap", 3)), kills_at)):
+                if len(p.hand) < 10:
+                    self._draw_one(side)
+        elif k == "grand_polymorph_all_enemies_sheep":
+            poly_cnt = 0
+            for eu in list(opp.board_units()):
+                if not eu.spell_immune:
+                    ts = eu.slot
+                    opp.board[ts] = MonsterUnit(
+                        card_id=0, name="Sheep Token", owner=1 - side, slot=ts,
+                        element=-1, tribe=-1, playstyle=-1, role=0, tier=1, mana=1,
+                        atk=1, deff=1, is_token=True, summoned_turn=self.turn,
+                    )
+                    poly_cnt += 1
+            if poly_cnt > 0:
+                p.telemetry.disruptions_applied += poly_cnt * 2
+                self._add_highlight(side, "Grand_Polymorph")
+        elif k == "spellbook_nova_16_plus_4_per_spell_cap36":
+            hand_sp = sum(1 for hc in p.hand if self.db.get(hc.card_id).type == "spell")
+            turn_sp = max(0, p.spells_played_turn - 1)
+            dmg_sn = min(int(op.get("cap", 36)), max(1, int(op.get("v1", 16))) + (hand_sp + turn_sp) * max(1, int(op.get("v2", 4)))) + sp
+            for eu in list(opp.board_units()):
+                if not eu.spell_immune and eu.deff > 0:
+                    self._damage_unit(1 - side, eu, dmg_sn, source_side=side, is_aoe=True)
+            self._damage_commander(1 - side, dmg_sn, source_side=side)
         elif k == "time_rewind":
             for au in p.board_units():
                 au.cleanse()
@@ -8136,6 +8673,16 @@ class BattleEngine:
             elif _eu_eph.temp_cleave_1t:
                 _eu_eph.temp_cleave_1t = False
         p.death_mana_turn_rem = 0
+        p.next_skill_disc_1t = 0
+        p.turn_skill_disc_1t = 0
+        p.free_skills_1t = False
+        p.skill_mana_refund_rem = 0
+        for _u_sc1 in p.board_units():
+            _u_sc1.next_skill_cost1 = False
+            if _u_sc1.temp_bypass_1t:
+                _u_sc1.temp_bypass_1t = False
+                if not any(pa.get("kind") in ("bypass", "pierce") for pa in _u_sc1.passives):
+                    _u_sc1.bypass_pct = 0
         if not self.done:
             _eot_b_dmg = self._world_cov_sum("both_eot_board_dmg")
             if _eot_b_dmg > 0:
@@ -8610,6 +9157,24 @@ class BattleEngine:
         if val > 0 and cov.get("cov_unit_heal_mirrors_leader") and not self.done:
             self._heal_commander_with_hooks(u.owner, val)
         return val
+
+    def _heal_unit_with_hooks(self, side: int, u: MonsterUnit, amount: int) -> int:
+        if u is None or u.deff <= 0 or amount <= 0 or self.done:
+            return 0
+        p = self.players[side]
+        cov = p.active_covenant_ops()
+        if cov and (cov.get("ban_self_heal") or cov.get("both_no_heal")):
+            return 0
+        return u.heal_def(max(0, int(amount)))
+
+    def _draw_one(self, side: int) -> None:
+        p = self.players[side]
+        cov = p.active_covenant_ops()
+        if cov and cov.get("ban_self_extra_draw"):
+            return
+        if p.no_draw_turns > 0 or len(p.hand) >= p.effective_max_hand():
+            return
+        self._draw_card(side)
 
     def _heal_commander_with_hooks(self, side: int, amount: int) -> int:
         p = self.players[side]

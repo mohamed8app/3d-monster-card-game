@@ -7792,7 +7792,7 @@
         "kind": "break_reflect_evasion_1t",
         "v1": 6
       },
-      "desc": "Disable all enemy Reflect and Evasion effects for your turn, and deal 6 fire damage to every enemy monster that has Reflect or Evasion."
+      "desc": "Permanently strip Reflect and Evasion from all enemy monsters and immediately deal 6 fire damage to each affected enemy."
     },
     {
       "id": 247,
@@ -11373,9 +11373,9 @@
       "a_cnt": 0,
       "spell_ops": {
         "kind": "death_mana_aura_1t_cap3",
-        "cap": 3
+        "v1": 2
       },
-      "desc": "For this turn only, each monster that dies on either board grants you +1 mana for this turn (max +3 mana)."
+      "desc": "If there is at least 1 monster in your graveyard, immediately gain +2 mana for this turn only."
     },
     {
       "id": 390,
@@ -11926,9 +11926,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "mercy_execute",
-        "draw": 1
-      }
+        "kind": "skill_spark_5_per_skill_ally",
+        "v1": 5,
+        "cap": 25
+      },
+      "desc": "Deal 5 damage per allied monster with an Active Skill on your board (max 25) to the strongest enemy monster (ordered by Tier then ATK)."
     },
     {
       "id": 412,
@@ -11950,10 +11952,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "buff_ally",
-        "cnt": 1,
-        "atk": 11
-      }
+        "kind": "tactical_shift_open_lane"
+      },
+      "desc": "Move a target allied monster to the nearest open lane (opposite an empty enemy slot), swapping with an ally if needed."
     },
     {
       "id": 413,
@@ -11975,12 +11976,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "temp_mana",
-        "v1": 2,
-        "hp_cost": 0,
-        "draw": 0,
-        "sp": 0
-      }
+        "kind": "quick_charge_next_skill_disc2",
+        "v1": 2
+      },
+      "desc": "Reduce the mana cost of the first monster Active Skill you activate this turn by -2 mana (min 1 mana)."
     },
     {
       "id": 414,
@@ -12002,22 +12001,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "buff_ally",
-        "cnt": 1,
-        "atk": 0,
-        "deff": 4,
-        "taunt": false,
-        "haste": false,
-        "stealth": false,
-        "cleanse": true,
-        "imm": false,
-        "bypass": false,
-        "reflect": 0,
-        "reflect_pct": 0,
-        "ev": 0,
-        "leech": 0,
-        "draw": 0
-      }
+        "kind": "clear_mind_unsilence_buff3",
+        "v1": 3
+      },
+      "desc": "Remove Silence, Skill Lock, and Freeze from a target allied monster; if it has an Active Skill, it also gains permanent +3 ATK (or +3 DEF if Barrier)."
     },
     {
       "id": 415,
@@ -12039,22 +12026,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "buff_ally",
-        "cnt": 1,
-        "atk": 4,
-        "deff": 0,
-        "taunt": false,
-        "haste": true,
-        "stealth": false,
-        "cleanse": false,
-        "imm": false,
-        "bypass": false,
-        "reflect": 0,
-        "reflect_pct": 0,
-        "ev": 0,
-        "leech": 0,
-        "draw": 0
-      }
+        "kind": "tactical_edge_skill_ally_3_3",
+        "v1": 3
+      },
+      "desc": "Grant a target allied monster that has an Active Skill permanent +3/+3 (Barriers gain DEF only)."
     },
     {
       "id": 416,
@@ -12076,10 +12051,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "buff_ally",
-        "cnt": 1,
-        "imm": true
-      }
+        "kind": "pull_hook_center_vuln_1t"
+      },
+      "desc": "Pull a target enemy monster into the enemy Center slots (3 or 4, swapping with whoever is there) and inflict Vulnerable (+50% damage) for this turn."
     },
     {
       "id": 417,
@@ -12101,10 +12075,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "board_wipe",
-        "v1": 0,
-        "cap": 0
-      }
+        "kind": "arcane_skill_amp_t7_6_6_reset_mana4",
+        "v1": 6,
+        "v2": 4
+      },
+      "desc": "All allied monsters with Active Skills permanently gain +6/+6 (Barriers DEF only), reset their Active Skill usage for this turn, and immediately gain +4 mana for this turn."
     },
     {
       "id": 418,
@@ -12126,12 +12101,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "double_skill_1t",
-        "cnt": 1,
-        "mana": 0,
-        "dbl_atk": false,
-        "free": false
-      }
+        "kind": "double_skill_burst_1_ally"
+      },
+      "desc": "Allow a target allied monster with an Active Skill to activate its Active Skill twice this turn (paying mana for each activation)."
     },
     {
       "id": 419,
@@ -12153,11 +12125,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "grant_double_strike",
-        "cnt": 1,
-        "atk": 2,
-        "mana": 0
-      }
+        "kind": "tempest_strike_skill_ally_atk2_dbl",
+        "atk": 2
+      },
+      "desc": "Grant a target non-Barrier allied monster with an Active Skill permanent +2 ATK and Double Strike for this turn."
     },
     {
       "id": 420,
@@ -12179,9 +12150,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "heal_leader",
-        "v1": 36
-      }
+        "kind": "tutor_two_active_skill_monsters",
+        "cnt": 2
+      },
+      "desc": "Draw 2 monsters with Active Skills directly from your deck into your hand (up to available hand space)."
     },
     {
       "id": 421,
@@ -12203,12 +12175,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "stat_flip",
-        "twin": false,
-        "bonus_def": 0,
-        "hp": 0
+        "kind": "rank_synergy_if_skill_used_3_3",
+        "v1": 3
       },
-      "desc": "If you activated a monster skill this turn, all friendly monsters permanently gain +5 ATK and +5 DEF."
+      "desc": "If you have already activated a monster Active Skill this turn, all allied monsters permanently gain +3/+3 (Barriers gain DEF only)."
     },
     {
       "id": 422,
@@ -12230,9 +12200,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "perm_mana",
-        "v1": 1
-      }
+        "kind": "tutor_active_skill_monster"
+      },
+      "desc": "Draw the first available monster with an Active Skill directly from your deck into your hand (up to hand space)."
     },
     {
       "id": 423,
@@ -12254,12 +12224,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "temp_mana",
-        "v1": 1,
-        "hp_cost": 0,
-        "draw": 0,
-        "sp": 0
-      }
+        "kind": "skill_recharge_reset_and_cost1"
+      },
+      "desc": "Reset a target allied monster's Active Skill usage for this turn and reduce its next Active Skill activation cost this turn to 1 mana."
     },
     {
       "id": 424,
@@ -12281,12 +12248,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "double_skill_1t",
-        "cnt": 2,
-        "mana": 0,
-        "dbl_atk": false,
-        "free": false
-      }
+        "kind": "field_conductor_two_double_skill",
+        "cnt": 2
+      },
+      "desc": "Allow your 2 strongest allied monsters with Active Skills to activate their Active Skills twice this turn (paying mana for each activation)."
     },
     {
       "id": 425,
@@ -12308,9 +12273,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "aoe_ally",
-        "atk": 6
-      }
+        "kind": "twin_formation_skill_allies_4_2",
+        "atk": 4,
+        "deff": 2
+      },
+      "desc": "All allied monsters that have an Active Skill permanently gain +4/+2 (Barriers gain +0/+4 DEF only)."
     },
     {
       "id": 426,
@@ -12332,22 +12299,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "buff_ally",
-        "cnt": 1,
-        "atk": 5,
-        "deff": 0,
-        "taunt": false,
-        "haste": false,
-        "stealth": false,
-        "cleanse": false,
-        "imm": false,
-        "bypass": true,
-        "reflect": 0,
-        "reflect_pct": 0,
-        "ev": 0,
-        "leech": 0,
-        "draw": 0
-      }
+        "kind": "formation_bypass_atk3_1t",
+        "atk": 3
+      },
+      "desc": "Grant a target non-Barrier allied monster permanent +3 ATK and Bypass for this turn (ignores Taunt and Barriers to strike the enemy Commander directly)."
     },
     {
       "id": 427,
@@ -12369,12 +12324,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "aoe_enemy",
-        "v1": 0,
-        "fx": "freeze",
-        "dur": 1,
-        "cnt": 2
-      }
+        "kind": "flank_crush_dmg12_freeze_1r",
+        "v1": 12,
+        "dur": 1
+      },
+      "desc": "Deal 12 damage to enemy monsters in the Flank slots (1 & 6) and Freeze them for 1 full round."
     },
     {
       "id": 428,
@@ -12396,12 +12350,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "temp_mana",
-        "v1": 1,
-        "hp_cost": 0,
-        "draw": 0,
-        "sp": 0
-      }
+        "kind": "tactical_battery_instant_mana_per_skill_ally",
+        "cap": 4
+      },
+      "desc": "Immediately gain +1 mana for this turn for each allied monster with an Active Skill currently on your board (max +4 mana)."
     },
     {
       "id": 429,
@@ -12423,10 +12375,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "board_wipe",
-        "v1": 20,
-        "cap": 0
-      }
+        "kind": "grand_skill_surge_buff3_aoe8",
+        "atk": 3,
+        "v1": 8
+      },
+      "desc": "All allied monsters with Active Skills permanently gain +3 ATK, and immediately deal 8 damage to all enemy monsters."
     },
     {
       "id": 430,
@@ -12448,11 +12401,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "grant_double_strike",
-        "cnt": 1,
-        "atk": 0,
-        "mana": 0
-      }
+        "kind": "twin_battle_tempo_dbl_strike_skill"
+      },
+      "desc": "Grant a target non-Barrier allied monster with an Active Skill both Double Strike and Double Active Skill usage for this turn."
     },
     {
       "id": 431,
@@ -12474,11 +12425,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "execute_enemy",
-        "cap": 999,
-        "cnt": 2,
-        "weakest": true
-      }
+        "kind": "tactical_draft_all_skills_disc2_1t",
+        "v1": 2
+      },
+      "desc": "For this turn only, reduce the mana cost of all your monsters' Active Skills by -2 mana (min 1 mana)."
     },
     {
       "id": 432,
@@ -12500,9 +12450,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "aoe_ally",
-        "deff": 10
-      }
+        "kind": "masters_aegis_skill_allies_ward_def4",
+        "deff": 4,
+        "dur": 1
+      },
+      "desc": "All allied monsters that have an Active Skill permanently gain +4 DEF and immunity to debuffs, Silence, and abilities for 1 full round."
     },
     {
       "id": 433,
@@ -12524,9 +12476,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "dmg_single",
-        "v1": 44
-      }
+        "kind": "arena_symphony_reset_all_mana2",
+        "v1": 2
+      },
+      "desc": "Reset the Active Skill usage of all your allied monsters with Active Skills this turn and immediately gain +2 mana for this turn."
     },
     {
       "id": 434,
@@ -12548,18 +12501,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "aoe_ally",
-        "atk": 6,
-        "deff": 6,
-        "full_heal": false,
-        "hp": 0,
-        "cleanse": false,
-        "haste": false,
-        "reflect": 0,
-        "reflect_pct": 0,
-        "imm": false,
-        "draw": 0
-      }
+        "kind": "golden_formation_5_5_roles",
+        "v1": 5
+      },
+      "desc": "All allied monsters permanently gain +5/+5 (Barriers DEF only); Center allies (3 & 4) gain permanent Taunt and Flank allies (1 & 6) gain Haste."
     },
     {
       "id": 435,
@@ -12581,12 +12526,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "double_skill_1t",
-        "cnt": 1,
-        "mana": 0,
-        "dbl_atk": false,
-        "free": false
-      }
+        "kind": "full_arsenal_free_skills_1t"
+      },
+      "desc": "For this turn only, all of your allied monsters' Active Skills cost 0 mana to activate."
     },
     {
       "id": 436,
@@ -12608,17 +12550,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "dmg_single",
-        "v1": 8,
-        "fx": "",
-        "v2": 2,
-        "dur": 1,
-        "leech": 0,
-        "overkill": false,
-        "draw": 0,
-        "bonus_if_dmg": 0,
-        "mana_on_kill": 0
-      }
+        "kind": "unified_strike_6_per_skill_ally",
+        "v1": 6,
+        "cap": 30
+      },
+      "desc": "Deal 6 damage per allied monster with an Active Skill on your board (max 30 per target) to all enemy monsters and the enemy Commander."
     },
     {
       "id": 437,
@@ -12640,11 +12576,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "aoe_enemy",
-        "v1": 0,
-        "fx": "poison",
-        "v2": 2
-      }
+        "kind": "grand_double_tempo_all_skills"
+      },
+      "desc": "Allow all your allied monsters with Active Skills to activate their Active Skills twice this turn (paying mana for each activation)."
     },
     {
       "id": 438,
@@ -12666,18 +12600,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "aoe_ally",
-        "atk": 6,
-        "deff": 0,
-        "full_heal": false,
-        "hp": 0,
-        "cleanse": false,
-        "haste": true,
-        "reflect": 0,
-        "reflect_pct": 0,
-        "imm": false,
-        "draw": 0
-      }
+        "kind": "mastery_of_war_summon_two_skill_t4",
+        "cnt": 2,
+        "cap": 4
+      },
+      "desc": "Directly summon the 2 strongest Tier 1-4 monsters with Active Skills from your deck into empty slots (skills ready immediately; attack starting next turn)."
     },
     {
       "id": 439,
@@ -12699,9 +12626,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "tutor_card",
-        "fx": "top3_pick2"
-      }
+        "kind": "apex_maestro_summon_deck_skill_t3",
+        "cap": 3
+      },
+      "desc": "Directly summon the strongest Tier 1-3 monster with an Active Skill from your deck into an empty slot (consumed from deck; skill ready immediately, attacks next turn)."
     },
     {
       "id": 440,
@@ -12723,12 +12651,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "dmg_single",
-        "v1": 0,
-        "fx": "weaken",
-        "v2": 8,
-        "dur": 1
-      }
+        "kind": "focus_maneuver_buff2_strike5",
+        "atk": 2,
+        "v1": 5
+      },
+      "desc": "Grant a target allied monster with an Active Skill permanent +2 ATK and immediately deal 5 damage to its opposing enemy (or enemy Commander if opposing slot is empty)."
     },
     {
       "id": 441,
@@ -12750,12 +12677,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "temp_mana",
-        "v1": 2,
-        "hp_cost": 0,
-        "draw": 0,
-        "sp": 0
-      }
+        "kind": "aether_surge_mana2_if_spell",
+        "v1": 2
+      },
+      "desc": "If you have already played another Spell card this turn, immediately gain +2 mana for this turn."
     },
     {
       "id": 442,
@@ -12777,10 +12702,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "buff_ally",
-        "cnt": 1,
-        "imm": true
-      }
+        "kind": "tutor_first_spell_deck"
+      },
+      "desc": "Draw the first available Spell card directly from your deck into your hand (up to available hand space)."
     },
     {
       "id": 443,
@@ -12802,11 +12726,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "recall_spell",
-        "enemy": true,
-        "cnt": 1,
-        "cap": 99
-      }
+        "kind": "discount_one_hand_spell_1"
+      },
+      "desc": "Reduce the mana cost of a random Spell card in your hand (cost > 1) by -1 mana (non-stacking, min 1 mana)."
     },
     {
       "id": 444,
@@ -12828,17 +12750,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "dmg_single",
-        "v1": 6,
-        "fx": "",
-        "v2": 2,
-        "dur": 1,
-        "leech": 0,
-        "overkill": false,
-        "draw": 0,
-        "bonus_if_dmg": 0,
-        "mana_on_kill": 0
-      }
+        "kind": "mana_overload_4_plus_4_per_spell",
+        "v1": 4,
+        "cap": 16
+      },
+      "desc": "Deal 4 spell damage to a target enemy monster, plus 4 additional damage for each other Spell card you played this turn (max 16)."
     },
     {
       "id": 445,
@@ -12860,17 +12776,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "dmg_single",
-        "v1": 6,
-        "fx": "",
-        "v2": 2,
-        "dur": 1,
-        "leech": 0,
-        "overkill": false,
-        "draw": 0,
-        "bonus_if_dmg": 0,
-        "mana_on_kill": 0
-      }
+        "kind": "chain_spark_aoe_3",
+        "v1": 3
+      },
+      "desc": "Immediately deal 3 spell damage to all enemy monsters."
     },
     {
       "id": 446,
@@ -12892,9 +12801,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "temp_mana",
-        "v1": 2
-      }
+        "kind": "quick_conversion_discard_top_draw_2",
+        "draw": 2
+      },
+      "desc": "Requires another card in hand: discard the highest-Tier card in your hand to immediately draw 2 cards from your deck."
     },
     {
       "id": 447,
@@ -12916,12 +12826,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "dmg_single",
-        "v1": 0,
-        "fx": "bleed",
-        "v2": 4,
-        "dur": 3
-      }
+        "kind": "tutor_two_spells_deck",
+        "cnt": 2
+      },
+      "desc": "Draw 2 Spell cards directly from your deck into your hand (up to available hand space)."
     },
     {
       "id": 448,
@@ -12943,12 +12851,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "temp_mana",
-        "v1": 3,
-        "hp_cost": 0,
-        "draw": 0,
-        "sp": 0
-      }
+        "kind": "aether_spring_perm_mana_1",
+        "v1": 1
+      },
+      "desc": "Permanently increase your Max Mana (Aether) by +1 (capped at 7)."
     },
     {
       "id": 449,
@@ -12970,12 +12876,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "temp_mana",
-        "v1": 1,
-        "hp_cost": 0,
-        "draw": 0,
-        "sp": 0
-      }
+        "kind": "mana_recycler_buff_1_per_spell",
+        "cap": 5
+      },
+      "desc": "Grant a target allied monster permanent +1/+1, plus +1/+1 for each other Spell card you played this turn (max +5/+5; Barriers DEF only)."
     },
     {
       "id": 450,
@@ -12997,12 +12901,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "spawn_tokens",
-        "v1": 0,
-        "v2": 1,
-        "cnt": 1,
-        "taunt": true
-      }
+        "kind": "arcane_bolt_3x5_random",
+        "cnt": 3,
+        "v1": 5
+      },
+      "desc": "Immediately fire 3 random arcane bolts dealing 5 damage each to enemy monsters or the enemy Commander."
     },
     {
       "id": 451,
@@ -13024,17 +12927,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "dmg_single",
-        "v1": 8,
-        "fx": "",
-        "v2": 2,
-        "dur": 1,
-        "leech": 0,
-        "overkill": false,
-        "draw": 0,
-        "bonus_if_dmg": 0,
-        "mana_on_kill": 0
-      }
+        "kind": "discount_all_hand_spells_1"
+      },
+      "desc": "Reduce the mana cost of all Spell cards currently in your hand by -1 mana (non-stacking, min 1 mana)."
     },
     {
       "id": 452,
@@ -13056,11 +12951,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "dmg_single",
-        "v1": 0,
-        "fx": "freeze",
-        "dur": 1
-      }
+        "kind": "copy_cheapest_hand_spell_t3",
+        "cap": 3
+      },
+      "desc": "Copy the cheapest other Tier 1-3 Spell card in your hand and add a copy of it to your hand at its original mana cost."
     },
     {
       "id": 453,
@@ -13082,11 +12976,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "aoe_enemy",
-        "v1": 0,
-        "fx": "silence",
-        "dur": 1
-      }
+        "kind": "deep_insight_draw_3",
+        "draw": 3
+      },
+      "desc": "Immediately draw 3 cards from your deck into your hand (up to available hand space)."
     },
     {
       "id": 454,
@@ -13108,9 +13001,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "perm_mana",
+        "kind": "ancient_mana_flood_perm_2",
         "v1": 2
-      }
+      },
+      "desc": "Permanently increase your Max Mana by +2 (capped at 7)."
     },
     {
       "id": 455,
@@ -13132,9 +13026,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "hand_tax_dmg",
-        "v1": 8
-      }
+        "kind": "mind_storm_6_per_hand_spell",
+        "v1": 6,
+        "cap": 30
+      },
+      "desc": "Deal 6 damage to the enemy Commander for each Spell card currently in your hand (max 30 damage)."
     },
     {
       "id": 456,
@@ -13156,13 +13052,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "perm_mana",
-        "v1": 2,
-        "hp_cost": 0,
-        "sac": false,
-        "hp_heal": 0,
-        "draw": 0
-      }
+        "kind": "power_battery_perm1_temp2",
+        "v1": 1,
+        "v2": 2
+      },
+      "desc": "Permanently increase your Max Mana by +1 (capped at 7) and immediately gain +2 Mana this turn."
     },
     {
       "id": 457,
@@ -13184,10 +13078,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "echo_next_spell",
-        "v1": 0,
-        "draw": 0
-      }
+        "kind": "arcane_echo_copy_last_own_spell_1m",
+        "cap": 4
+      },
+      "desc": "Add a copy of the last Tier 1-4 Spell you played to your hand, and set its mana cost to 1."
     },
     {
       "id": 458,
@@ -13209,12 +13103,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "cleave_enemy",
+        "kind": "arcane_cleave_11_adj_6",
         "v1": 11,
-        "fx": "",
-        "v2": 2,
-        "draw": 0
-      }
+        "v2": 6
+      },
+      "desc": "Deal 11 arcane damage to a target enemy monster and 6 arcane damage to its adjacent enemy neighbors."
     },
     {
       "id": 459,
@@ -13236,12 +13129,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "temp_mana",
-        "v1": 6,
-        "hp_cost": 0,
-        "draw": 0,
-        "sp": 0
-      }
+        "kind": "magic_torrent_discount_all_hand_2_draw1",
+        "v1": 2
+      },
+      "desc": "Reduce the mana cost of all cards in your hand by -2 mana (non-stacking, min 1 mana) and draw 1 card."
     },
     {
       "id": 460,
@@ -13263,12 +13154,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "recall_spell",
-        "enemy": true,
-        "cnt": 1,
-        "cap": 99,
-        "to_deck": true
-      }
+        "kind": "archive_wisdom_bounce_deck_t5_tutor",
+        "cap": 5
+      },
+      "desc": "Return the highest-Tier Tier 1-5 enemy monster (by Tier then ATK) to the opponent's deck, then draw 1 Spell card from your deck."
     },
     {
       "id": 461,
@@ -13290,10 +13179,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "random_bolts",
-        "cnt": 4,
-        "dmg": 6
-      }
+        "kind": "starfall_volley_6x7_random",
+        "cnt": 6,
+        "v1": 7
+      },
+      "desc": "Immediately unleash 6 random starfall bolts dealing 7 damage each to enemy monsters or the enemy Commander."
     },
     {
       "id": 462,
@@ -13315,13 +13205,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "perm_mana",
-        "v1": 2,
-        "hp_cost": 0,
-        "sac": false,
-        "hp_heal": 0,
-        "draw": 0
-      }
+        "kind": "divine_power_burst_4x8_random",
+        "cnt": 4,
+        "v1": 8
+      },
+      "desc": "Immediately unleash 4 random arcane blasts dealing 8 damage each to enemy monsters or the enemy Commander."
     },
     {
       "id": 463,
@@ -13343,11 +13231,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "recall_spell",
-        "enemy": false,
-        "cnt": 1,
-        "cap": 99
-      }
+        "kind": "arcane_mulligan_hand"
+      },
+      "desc": "Shuffle all other cards in your hand back into your deck and immediately draw the same number of cards."
     },
     {
       "id": 464,
@@ -13369,16 +13255,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "aoe_enemy",
-        "v1": 11,
-        "fx": "",
-        "v2": 3,
-        "dur": 1,
-        "face": 0,
-        "leech": false,
-        "heal": 0,
-        "draw": 0
-      }
+        "kind": "arcane_tempest_aoe14_draw_per_kill",
+        "v1": 14,
+        "cap": 3
+      },
+      "desc": "Deal 14 arcane damage to all enemy monsters, then draw 1 card for each enemy monster killed by this spell (max 3)."
     },
     {
       "id": 465,
@@ -13400,10 +13281,12 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "echo_next_spell",
-        "v1": 4,
-        "draw": 0
-      }
+        "kind": "grand_echo_copy_2x_last_spell_minus2",
+        "cnt": 2,
+        "cap": 5,
+        "v1": 2
+      },
+      "desc": "Immediately add 2 copies of the last Tier 1-5 Spell you played to your hand, each discounted by -2 mana (min 1 mana)."
     },
     {
       "id": 466,
@@ -13425,9 +13308,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "polymorph",
-        "cap": 99
-      }
+        "kind": "grand_polymorph_all_enemies_sheep"
+      },
+      "desc": "Immediately transform all non-Spell-Immune enemy monsters (any Tier) into 1/1 Sheep Tokens with no abilities."
     },
     {
       "id": 467,
@@ -13449,9 +13332,11 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "perm_mana",
+        "kind": "overwhelming_aether_max7_tutor2_temp2",
+        "cnt": 2,
         "v1": 2
-      }
+      },
+      "desc": "Immediately raise your Max Mana to 7, draw 2 Spell cards from your deck, and gain +2 temporary Mana this turn."
     },
     {
       "id": 468,
@@ -13473,16 +13358,12 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "aoe_enemy",
-        "v1": 19,
-        "fx": "",
-        "v2": 3,
-        "dur": 1,
-        "face": 0,
-        "leech": false,
-        "heal": 0,
-        "draw": 0
-      }
+        "kind": "spellbook_nova_16_plus_4_per_spell_cap36",
+        "v1": 16,
+        "v2": 4,
+        "cap": 36
+      },
+      "desc": "Deal 16 arcane damage to all enemy monsters and the enemy Commander, plus 4 for each other Spell in your hand or played this turn (max 36 per target)."
     },
     {
       "id": 469,
@@ -13504,10 +13385,10 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "melt_enemy_def",
-        "pct": 50,
-        "aoe": false
-      }
+        "kind": "melt_enemy_cur_def_50",
+        "pct": 50
+      },
+      "desc": "Immediately reduce a target enemy monster's current DEF by -50% (rounded to nearest integer, min 1 DEF)."
     },
     {
       "id": 470,
@@ -13529,10 +13410,12 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "tutor_card",
-        "fx": "spell"
+        "kind": "starstorm_aoe_3_plus_2_per_spell",
+        "v1": 3,
+        "v2": 2,
+        "cap": 11
       },
-      "desc": "Fire 6 random bolts of 12 damage across enemies and Commander, and reduce hand Spells to 1 Mana this turn."
+      "desc": "Deal 3 damage to all enemy monsters, plus 2 additional damage for each other Spell card you played this turn (max 11 per enemy)."
     },
     {
       "id": 471,

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Networking;
 using UnityEngine.UI;
 using UnityEngine.Video;
@@ -281,11 +282,13 @@ namespace MonsterCardGame.UI
         [Header("Monster & Card Details Inspector")]
         public GameObject cardDetailsPanel;
         public GameObject mobileInspectOverlay;
+        private float _mobileInspectOpenedAt = -1f;
 
         public void OpenMobileInspectPopup()
         {
             if (mobileInspectOverlay != null)
             {
+                _mobileInspectOpenedAt = Time.unscaledTime;
                 mobileInspectOverlay.SetActive(true);
                 mobileInspectOverlay.transform.SetAsLastSibling();
             }
@@ -946,6 +949,42 @@ namespace MonsterCardGame.UI
 
         private void Update()
         {
+            // Mobile: Tap anywhere empty outside the details popup or any card/socket to close it automatically!
+            if (mobileInspectOverlay != null && mobileInspectOverlay.activeSelf &&
+                Time.unscaledTime - _mobileInspectOpenedAt > 0.08f &&
+                Input.GetMouseButtonDown(0) && EventSystem.current != null)
+            {
+                var pd = new PointerEventData(EventSystem.current) { position = Input.mousePosition };
+                var hits = new List<RaycastResult>();
+                EventSystem.current.RaycastAll(pd, hits);
+                bool hitPopupOrInspectable = false;
+                for (int i = 0; i < hits.Count; i++)
+                {
+                    var go = hits[i].gameObject;
+                    if (go == null) continue;
+                    if (go.transform.IsChildOf(mobileInspectOverlay.transform))
+                    {
+                        hitPopupOrInspectable = true;
+                        break;
+                    }
+                    if (go.GetComponentInParent<DraggableCard>() != null)
+                    {
+                        hitPopupOrInspectable = true;
+                        break;
+                    }
+                    var sv = go.GetComponentInParent<SlotView>();
+                    if (sv != null && sv.currentCardData != null)
+                    {
+                        hitPopupOrInspectable = true;
+                        break;
+                    }
+                }
+                if (!hitPopupOrInspectable)
+                {
+                    CloseMobileInspectPopup();
+                }
+            }
+
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (IsSelectingAbilityTarget)
@@ -4486,28 +4525,29 @@ namespace MonsterCardGame.UI
             int effectiveLen = len + (lineCount - 1) * 28;
 
             bool isAr = LocalizationManager.IsArabic;
+            float m = UILayoutProfile.IsMobile ? 1.42f : 1.0f;
             if (effectiveLen < 125)
             {
-                txt.resizeTextMinSize = 15;
-                txt.resizeTextMaxSize = 23;
-                txt.fontSize = 21;
-                txt.lineSpacing = 1.26f;
+                txt.resizeTextMinSize = Mathf.RoundToInt(15 * m);
+                txt.resizeTextMaxSize = Mathf.RoundToInt(23 * m);
+                txt.fontSize = Mathf.RoundToInt(21 * m);
+                txt.lineSpacing = 1.24f;
                 txt.alignment = isAr ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
             }
             else if (effectiveLen < 280)
             {
-                txt.resizeTextMinSize = 13;
-                txt.resizeTextMaxSize = 18;
-                txt.fontSize = 17;
+                txt.resizeTextMinSize = Mathf.RoundToInt(13 * m);
+                txt.resizeTextMaxSize = Mathf.RoundToInt(18 * m);
+                txt.fontSize = Mathf.RoundToInt(17 * m);
                 txt.lineSpacing = 1.18f;
                 txt.alignment = isAr ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
             }
             else
             {
-                txt.resizeTextMinSize = 11;
-                txt.resizeTextMaxSize = 15;
-                txt.fontSize = 14;
-                txt.lineSpacing = 1.10f;
+                txt.resizeTextMinSize = Mathf.RoundToInt(11 * m);
+                txt.resizeTextMaxSize = Mathf.RoundToInt(15 * m);
+                txt.fontSize = Mathf.RoundToInt(14 * m);
+                txt.lineSpacing = 1.12f;
                 txt.alignment = isAr ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
             }
             txt.text = richText ?? "";

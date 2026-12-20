@@ -51,6 +51,8 @@ namespace MonsterCardGame.Core
         public int manaBurnTurns = 0;
         public int manaBurnDmg = 0;
         public int deathManaTurnRem = 0;
+        public int nextSkillDisc1t = 0;
+        public int skillManaRefundRem = 0;
         public int lastSpellPlayedId = 0;
         public HashSet<int> recalledDiscountedIds = new HashSet<int>();
         public int noSacTurns = 0;

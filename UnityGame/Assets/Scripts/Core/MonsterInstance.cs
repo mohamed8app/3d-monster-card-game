@@ -195,6 +195,7 @@ namespace MonsterCardGame.Core
         public int deathLegacyBuff = 0;
         public int vengefulCurseDmg = 0;
         public bool fullRebirth1x = false;
+        public bool nextSkillCost1 = false;
         public int deathProphecyTurns = 0;
         public bool spellReflectShield = false;
         public int vengeanceTurns = 0;

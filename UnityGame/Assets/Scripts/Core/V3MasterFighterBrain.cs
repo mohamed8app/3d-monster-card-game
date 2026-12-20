@@ -817,6 +817,10 @@ namespace MonsterCardGame.Core
                 case "tomb_curse_sac_weakest_exec_t3":
                 case "death_prophecy_t4_2r":
                 case "execute_damaged_enemy_t4":
+                case "pull_hook_center_vuln_1t":
+                case "mana_overload_4_plus_4_per_spell":
+                case "melt_enemy_cur_def_50":
+                case "arcane_cleave_11_adj_6":
                     return 2;
                 case "buff_ally":
                 case "stat_flip":
@@ -880,6 +884,16 @@ namespace MonsterCardGame.Core
                 case "bloodrush_pact_hp15_atk5_haste":
                 case "fate_link_ally_opposing":
                 case "rebirth_scroll_self_revive_1x":
+                case "tactical_shift_open_lane":
+                case "clear_mind_unsilence_buff3":
+                case "tactical_edge_skill_ally_3_3":
+                case "double_skill_burst_1_ally":
+                case "tempest_strike_skill_ally_atk2_dbl":
+                case "skill_recharge_reset_and_cost1":
+                case "formation_bypass_atk3_1t":
+                case "twin_battle_tempo_dbl_strike_skill":
+                case "focus_maneuver_buff2_strike5":
+                case "mana_recycler_buff_1_per_spell":
                 case "fate_link":
                 case "refresh_ally":
                 case "double_atk_1t":

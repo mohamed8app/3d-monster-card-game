@@ -1416,7 +1416,7 @@ namespace MonsterCardGame.UI
             // 4.3 Mobile Hidden-by-Default Tap-to-Inspect Popup (65 — mob_card_inspect_popup.png 1432x2185, exact 0.6554 aspect!)
             // Placed cleanly on the left side when tapped so ALL battlefield slots remain visible & tappable on the right!
             var mobInspectOverlay = CreateAnchoredBox(hudRoot, "MobileCardInspectOverlay", Color.clear,
-                new Vector2(0.012f, 0.145f), new Vector2(0.320f, 0.855f), false);
+                new Vector2(0.012f, 0.095f), new Vector2(0.370f, 0.905f), false);
             var mioImg = mobInspectOverlay.GetComponent<Image>();
             if (mioImg != null) mioImg.raycastTarget = false;
             ui.mobileInspectOverlay = mobInspectOverlay;
@@ -1477,12 +1477,12 @@ namespace MonsterCardGame.UI
             ui.detailCostText.font = GetFont();
             ui.detailCostText.fontStyle = FontStyle.Bold;
             ui.detailCostText.text = "-";
-            ui.detailCostText.fontSize = 26;
+            ui.detailCostText.fontSize = 34;
             ui.detailCostText.color = Color.white;
             ui.detailCostText.alignment = TextAnchor.MiddleCenter;
             ui.detailCostText.resizeTextForBestFit = true;
-            ui.detailCostText.resizeTextMinSize = 14;
-            ui.detailCostText.resizeTextMaxSize = 28;
+            ui.detailCostText.resizeTextMinSize = 20;
+            ui.detailCostText.resizeTextMaxSize = 38;
             ui.detailCostText.raycastTarget = false;
             AddTextShadow(ui.detailCostText);
 
@@ -1498,14 +1498,14 @@ namespace MonsterCardGame.UI
             ui.detailNameText.font = LocalizationManager.GetActiveFont(true);
             ui.detailNameText.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
             ui.detailNameText.text = "Select a Card";
-            ui.detailNameText.fontSize = 22;
+            ui.detailNameText.fontSize = 28;
             ui.detailNameText.color = new Color(0.96f, 0.97f, 0.99f);
             ui.detailNameText.alignment = TextAnchor.MiddleCenter;
             ui.detailNameText.horizontalOverflow = HorizontalWrapMode.Wrap;
             ui.detailNameText.verticalOverflow = VerticalWrapMode.Truncate;
             ui.detailNameText.resizeTextForBestFit = true;
-            ui.detailNameText.resizeTextMinSize = 14;
-            ui.detailNameText.resizeTextMaxSize = 24;
+            ui.detailNameText.resizeTextMinSize = 19;
+            ui.detailNameText.resizeTextMaxSize = 32;
             ui.detailNameText.raycastTarget = false;
             AddTextShadow(ui.detailNameText);
 
@@ -1525,14 +1525,14 @@ namespace MonsterCardGame.UI
             ui.detailMetaText.font = GetFont();
             ui.detailMetaText.fontStyle = FontStyle.Bold;
             ui.detailMetaText.text = "Tap any card";
-            ui.detailMetaText.fontSize = 17;
+            ui.detailMetaText.fontSize = 23;
             ui.detailMetaText.color = new Color(0.82f, 0.91f, 0.99f);
             ui.detailMetaText.alignment = TextAnchor.MiddleCenter;
             ui.detailMetaText.horizontalOverflow = HorizontalWrapMode.Wrap;
             ui.detailMetaText.verticalOverflow = VerticalWrapMode.Truncate;
             ui.detailMetaText.resizeTextForBestFit = true;
-            ui.detailMetaText.resizeTextMinSize = 12;
-            ui.detailMetaText.resizeTextMaxSize = 19;
+            ui.detailMetaText.resizeTextMinSize = 16;
+            ui.detailMetaText.resizeTextMaxSize = 26;
             ui.detailMetaText.raycastTarget = false;
             AddTextShadow(ui.detailMetaText);
 
@@ -1548,14 +1548,14 @@ namespace MonsterCardGame.UI
             ui.detailStatusText.font = GetFont();
             ui.detailStatusText.fontStyle = FontStyle.Bold;
             ui.detailStatusText.text = "Ready";
-            ui.detailStatusText.fontSize = 16;
+            ui.detailStatusText.fontSize = 22;
             ui.detailStatusText.color = new Color(0.36f, 0.91f, 0.60f);
             ui.detailStatusText.alignment = TextAnchor.MiddleCenter;
             ui.detailStatusText.horizontalOverflow = HorizontalWrapMode.Wrap;
             ui.detailStatusText.verticalOverflow = VerticalWrapMode.Truncate;
             ui.detailStatusText.resizeTextForBestFit = true;
-            ui.detailStatusText.resizeTextMinSize = 12;
-            ui.detailStatusText.resizeTextMaxSize = 18;
+            ui.detailStatusText.resizeTextMinSize = 16;
+            ui.detailStatusText.resizeTextMaxSize = 25;
             ui.detailStatusText.raycastTarget = false;
             AddTextShadow(ui.detailStatusText);
             ui.detailStatsText = ui.detailStatusText;
@@ -1571,14 +1571,14 @@ namespace MonsterCardGame.UI
             ui.detailDescText = descObj.AddComponent<Text>();
             ui.detailDescText.font = GetFont();
             ui.detailDescText.text = "";
-            ui.detailDescText.fontSize = 21;
+            ui.detailDescText.fontSize = 27;
             ui.detailDescText.color = new Color(0.95f, 0.97f, 0.99f);
             ui.detailDescText.alignment = TextAnchor.UpperLeft;
             ui.detailDescText.horizontalOverflow = HorizontalWrapMode.Wrap;
             ui.detailDescText.verticalOverflow = VerticalWrapMode.Truncate;
             ui.detailDescText.resizeTextForBestFit = true;
-            ui.detailDescText.resizeTextMinSize = 13;
-            ui.detailDescText.resizeTextMaxSize = 25;
+            ui.detailDescText.resizeTextMinSize = 17;
+            ui.detailDescText.resizeTextMaxSize = 33;
             ui.detailDescText.lineSpacing = 1.18f;
             ui.detailDescText.raycastTarget = false;
             AddTextShadow(ui.detailDescText);

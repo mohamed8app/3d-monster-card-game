@@ -66,7 +66,7 @@ namespace MonsterCardGame.UI
                 new SoundEntry { key = "hidden_stance_trigger_light",  folder = "SFX/HiddenStance/", triggerDesc = "Hidden Stance (A/B) Trigger — Light (Tier 1–2 Quick Trap)" },
                 new SoundEntry { key = "hidden_stance_trigger_medium", folder = "SFX/HiddenStance/", triggerDesc = "Hidden Stance (A/B) Trigger — Medium (Tier 3–5 Arcane Ambush)" },
                 new SoundEntry { key = "hidden_stance_trigger",        folder = "SFX/",              triggerDesc = "Hidden Stance (A/B) Trigger — Legendary (Tier 6–7 Current Sound)" },
-                new SoundEntry { key = "env_activate",             folder = "SFX/", triggerDesc = "Environment card shifting the arena realm" },
+                new SoundEntry { key = "env_activate",          folder = "SFX/",              triggerDesc = "Environment card shifting the arena realm" },
             }),
             ("5. FACTION COMMANDER SPIRITS (10 FACTIONS)", new SoundEntry[]
             {

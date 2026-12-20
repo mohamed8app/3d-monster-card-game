@@ -284,7 +284,7 @@ class MonsterUnit:
         "low_hand_frenzy_atk", "low_hand_double", "copy_disc_atk", "copy_disc_def",
         # V4.3 Single-Effect Spell Mechanics state
         "elixir_revive", "disarm_turns", "skill_locked_turns", "cocoon_turns",
-        "undying_turns", "half_dmg_turns", "stealth_turns", "evasion_turns", "mana_siphon_spy", "ephemeral_die_eot", "temp_cleave_1t", "death_legacy_buff", "vengeful_curse_dmg", "full_rebirth_1x", "death_prophecy_turns", "spell_reflect_shield",
+        "undying_turns", "half_dmg_turns", "stealth_turns", "evasion_turns", "mana_siphon_spy", "ephemeral_die_eot", "temp_cleave_1t", "death_legacy_buff", "vengeful_curse_dmg", "full_rebirth_1x", "next_skill_cost1", "temp_bypass_1t", "death_prophecy_turns", "spell_reflect_shield",
         "vengeance_turns", "vengeance_stored", "legacy_transfer", "revenge_kill",
         "fate_link_slot", "shared_pain_turns", "atk_halved_turns", "atk_override_1t",
         "blood_siphon_pct",
@@ -427,6 +427,8 @@ class MonsterUnit:
         self.death_legacy_buff: int = 0
         self.vengeful_curse_dmg: int = 0
         self.full_rebirth_1x: bool = False
+        self.next_skill_cost1: bool = False
+        self.temp_bypass_1t: bool = False
         self.death_prophecy_turns: int = 0
         self.spell_reflect_shield: bool = False
         self.vengeance_turns: int = 0
@@ -975,7 +977,7 @@ class PlayerState:
         "savior_used_match", "hs_ally_died_opp_turn", "hs_special_played_turn", "hs_face_dmg_taken_turn",
         "copy_disc_used_turn",
         # V4.3 Single-Effect Spell PlayerState & World Covenant / Tribal Leader state
-        "slot_traps", "skill_tax_turns", "skill_tax_amt", "spell_tax_turns", "spell_tax_amt", "monster_tax_turns", "monster_tax_amt", "mana_burn_turns", "mana_burn_dmg", "death_mana_turn_rem", "no_sac_turns", "ignore_opp_ref_ev_turn", "overplay_punish_dmg", "opp_ref", "last_spell_played_id", "recalled_discounted_ids",
+        "slot_traps", "skill_tax_turns", "skill_tax_amt", "spell_tax_turns", "spell_tax_amt", "monster_tax_turns", "monster_tax_amt", "mana_burn_turns", "mana_burn_dmg", "death_mana_turn_rem", "next_skill_disc_1t", "turn_skill_disc_1t", "free_skills_1t", "skill_mana_refund_rem", "no_sac_turns", "ignore_opp_ref_ev_turn", "overplay_punish_dmg", "opp_ref", "last_spell_played_id", "recalled_discounted_ids",
         "cov_mana_bank_next", "cov_death_mana_next",
         "leader_tribe_summons_turn", "leader_spell_disc_used_turn",
         "leader_kill_trig_turn", "leader_death_draw_turn", "leader_heavy_mana_turn",
@@ -1144,6 +1146,10 @@ class PlayerState:
         self.mana_burn_turns: int = 0
         self.mana_burn_dmg: int = 0
         self.death_mana_turn_rem: int = 0
+        self.next_skill_disc_1t: int = 0
+        self.turn_skill_disc_1t: int = 0
+        self.free_skills_1t: bool = False
+        self.skill_mana_refund_rem: int = 0
         self.last_spell_played_id: int = 0
         self.recalled_discounted_ids: set = set()
         self.no_sac_turns: int = 0
