@@ -141,6 +141,7 @@ namespace MonsterCardGame.Core
         [Header("Players")]
         public PlayerState humanPlayer;
         public PlayerState aiPlayer;
+        public PlayerState ActivePlayer => isPlayerTurn ? humanPlayer : aiPlayer;
         public AIOpponent aiOpponent;
 
         [Header("State")]

@@ -1176,6 +1176,11 @@ namespace MonsterCardGame.UI
             }
 
             BattleUIManager.Instance.OnSlotClicked(slotIndex, isPlayerSide);
+            if (currentCardData != null)
+            {
+                BattleUIManager.Instance.ShowMonsterDetails(currentCardData, currentMonsterInstance, isPlayerSide);
+                BattleUIManager.Instance.OpenMobileInspectPopup();
+            }
         }
 
         public void SetSigilHovered(bool hovered)

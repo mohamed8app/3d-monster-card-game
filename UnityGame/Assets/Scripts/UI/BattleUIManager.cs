@@ -280,6 +280,24 @@ namespace MonsterCardGame.UI
 
         [Header("Monster & Card Details Inspector")]
         public GameObject cardDetailsPanel;
+        public GameObject mobileInspectOverlay;
+
+        public void OpenMobileInspectPopup()
+        {
+            if (mobileInspectOverlay != null)
+            {
+                mobileInspectOverlay.SetActive(true);
+                mobileInspectOverlay.transform.SetAsLastSibling();
+            }
+        }
+
+        public void CloseMobileInspectPopup()
+        {
+            if (mobileInspectOverlay != null)
+            {
+                mobileInspectOverlay.SetActive(false);
+            }
+        }
         public Image detailCardArt;
         public Text detailCostText;
         public Text detailAtkText;
@@ -2125,6 +2143,7 @@ namespace MonsterCardGame.UI
             if (envToInspect != null)
             {
                 ShowCardDetails(envToInspect);
+                OpenMobileInspectPopup();
             }
         }
 
@@ -2165,10 +2184,12 @@ namespace MonsterCardGame.UI
             if (gm.humanPlayer.activeLeader != null)
             {
                 ShowCardDetails(gm.humanPlayer.activeLeader);
+                OpenMobileInspectPopup();
             }
             else if (gm.humanPlayer.activeCovenant != null)
             {
                 ShowCardDetails(gm.humanPlayer.activeCovenant);
+                OpenMobileInspectPopup();
             }
         }
 
@@ -2180,6 +2201,7 @@ namespace MonsterCardGame.UI
             if (gm.aiPlayer.activeLeader != null)
             {
                 ShowCardDetails(gm.aiPlayer.activeLeader);
+                OpenMobileInspectPopup();
             }
         }
 
@@ -2205,6 +2227,7 @@ namespace MonsterCardGame.UI
             if (gm.humanPlayer.activeCovenant != null)
             {
                 ShowCardDetails(gm.humanPlayer.activeCovenant);
+                OpenMobileInspectPopup();
             }
         }
 
@@ -2216,6 +2239,7 @@ namespace MonsterCardGame.UI
             if (gm.aiPlayer.activeCovenant != null)
             {
                 ShowCardDetails(gm.aiPlayer.activeCovenant);
+                OpenMobileInspectPopup();
             }
         }
 
@@ -3892,7 +3916,7 @@ namespace MonsterCardGame.UI
         public void ShowMonsterDetails(CardData data, MonsterInstance instance, bool isPlayer)
         {
             if (data == null) return;
-            if (cardDetailsPanel != null) cardDetailsPanel.SetActive(true);
+            if (mobileInspectOverlay == null && cardDetailsPanel != null) cardDetailsPanel.SetActive(true);
 
             UpdateDetailArtNumber(data, instance);
 
@@ -4183,7 +4207,7 @@ namespace MonsterCardGame.UI
             {
                 CardSimulatorManager.Instance.NotifyCardInspected(data);
             }
-            if (cardDetailsPanel != null) cardDetailsPanel.SetActive(true);
+            if (mobileInspectOverlay == null && cardDetailsPanel != null) cardDetailsPanel.SetActive(true);
 
             UpdateDetailArtNumber(data);
 
@@ -6288,6 +6312,7 @@ namespace MonsterCardGame.UI
         public void ResetAndIsolateForMenuExit()
         {
             CloseBattleSettingsModal(resumeTime: false);
+            CloseMobileInspectPopup();
             if (gameOverPanel != null) gameOverPanel.SetActive(false);
             if (combatLogPanelObj != null) combatLogPanelObj.SetActive(false);
 
@@ -6412,6 +6437,7 @@ namespace MonsterCardGame.UI
             if (gameOverPanel == null) return;
 
             CloseBattleSettingsModal(resumeTime: false);
+            CloseMobileInspectPopup();
             Time.timeScale = 1f;
             StopGameOverRevealIfRunning();
 

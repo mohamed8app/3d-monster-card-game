@@ -689,9 +689,9 @@ namespace MonsterCardGame.Core
             if (deadM.fullRebirth1x && !deadM.isSummonedSpawn && deadM.data != null)
             {
                 deadM.fullRebirth1x = false;
-                deadM.currentAtk = deadM.data.atk;
+                deadM.baseAtk = deadM.data.atk;
+                deadM.bonusAtk = 0;
                 deadM.baseDef = Mathf.Max(1, deadM.data.def);
-                deadM.maxDef = deadM.baseDef;
                 deadM.currentDef = deadM.baseDef;
                 deadM.CleanseAllDebuffs();
                 return false;
@@ -707,7 +707,7 @@ namespace MonsterCardGame.Core
                     {
                         int ca = s.currentMonster.data != null ? s.currentMonster.data.cost : 0;
                         int cb = topAl != null && topAl.data != null ? topAl.data.cost : -1;
-                        if (topAl == null || ca > cb || (ca == cb && (s.currentMonster.currentAtk + s.currentMonster.currentDef) > (topAl.currentAtk + topAl.currentDef)))
+                        if (topAl == null || ca > cb || (ca == cb && (s.currentMonster.baseAtk + s.currentMonster.bonusAtk + s.currentMonster.currentDef) > (topAl.baseAtk + topAl.bonusAtk + topAl.currentDef)))
                             topAl = s.currentMonster;
                     }
                 if (topAl != null) topAl.ApplyPermBuff(topAl.IsBarrier ? 0 : dlV, dlV);

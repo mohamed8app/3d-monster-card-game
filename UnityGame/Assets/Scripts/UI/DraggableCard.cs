@@ -192,9 +192,11 @@ namespace MonsterCardGame.UI
 
         public void OnPointerDown(PointerEventData eventData)
         {
+            if (eventData != null && eventData.button == PointerEventData.InputButton.Right) return;
             if (BattleUIManager.Instance != null && cardData != null)
             {
                 BattleUIManager.Instance.ShowCardDetails(cardData);
+                BattleUIManager.Instance.OpenMobileInspectPopup();
             }
         }
 
@@ -234,6 +236,7 @@ namespace MonsterCardGame.UI
             // Double Left Click on Spell / Environment / Leader / Covenant: Instant play directly from hand
             if (eventData.clickCount >= 2 && cardData != null && cardData.cardType != CardType.Monster)
             {
+                BattleUIManager.Instance?.CloseMobileInspectPopup();
                 bool played = false;
                 if (cardData.cardType == CardType.Spell) played = TryCastSpell();
                 else if (cardData.cardType == CardType.Environment) played = TryActivateEnvironment();
@@ -250,10 +253,12 @@ namespace MonsterCardGame.UI
                 }
             }
 
-            // Left Click: Select card in hand and display details in Inspector
+            // Left Click: Select card in hand and display details in Inspector (+ open popup on Mobile)
             if (BattleUIManager.Instance != null && cardData != null)
             {
                 BattleUIManager.Instance.OnCardSelectedInHand(cardData);
+                BattleUIManager.Instance.ShowCardDetails(cardData);
+                BattleUIManager.Instance.OpenMobileInspectPopup();
             }
         }
 
@@ -298,6 +303,7 @@ namespace MonsterCardGame.UI
             gm.CancelAutoEndTurn();
             if (BattleUIManager.Instance != null)
             {
+                BattleUIManager.Instance.CloseMobileInspectPopup();
                 BattleUIManager.Instance.SetDraggingCard(this);
             }
 

@@ -1383,20 +1383,20 @@ namespace MonsterCardGame.UI
             }
             else
             {
-            // Legacy / Mobile fallback
-            // 4.1 Chronicle Log Octagonal Marble Seal (larger & bold!)
+            // Dedicated Mobile (20:9) HUD Corner Seals + Hidden-by-Default Tap-to-Inspect Popup (65 — 0% Stretch!)
+            // 4.1 Chronicle Log Octagonal Marble Seal (cleanly below Enemy HUD, zero overlap!)
             var chronicleBtnObj = CreateAnchoredBox(hudRoot, "LeftChronicleIconBtn", new Color(1f, 1f, 1f, 0f),
-                useMarbleUI ? new Vector2(0.010f, 0.726f) : new Vector2(0.0155f, 0.7236f),
-                useMarbleUI ? new Vector2(0.068f, 0.788f) : new Vector2(0.1058f, 0.7667f), true);
+                isMobInsp ? new Vector2(0.012f, 0.720f) : (useMarbleUI ? new Vector2(0.010f, 0.726f) : new Vector2(0.0155f, 0.7236f)),
+                isMobInsp ? new Vector2(0.056f, 0.792f) : (useMarbleUI ? new Vector2(0.068f, 0.788f) : new Vector2(0.1058f, 0.7667f)), true);
             if (useMarbleUI) MarbleUITheme.ApplySprite(chronicleBtnObj.GetComponent<Image>(), MarbleUITheme.SealChronicle, true);
             var chronicleBtn = chronicleBtnObj.AddComponent<Button>();
             chronicleBtn.targetGraphic = chronicleBtnObj.GetComponent<Image>();
             chronicleBtn.onClick.AddListener(() => { ui.ToggleCombatLogDrawer(); });
 
-            // 4.2 Settings Octagonal Marble Seal (larger & bold!)
+            // 4.2 Settings Octagonal Marble Seal (uses new 64 Gear Icon!)
             var gearBtnObj = CreateAnchoredBox(hudRoot, "LeftMenuGearIconBtn", new Color(1f, 0.88f, 0.52f, 0.004f),
-                useMarbleUI ? new Vector2(0.074f, 0.726f) : new Vector2(0.1162f, 0.7236f),
-                useMarbleUI ? new Vector2(0.132f, 0.788f) : new Vector2(0.2064f, 0.7667f), true);
+                isMobInsp ? new Vector2(0.062f, 0.720f) : (useMarbleUI ? new Vector2(0.074f, 0.726f) : new Vector2(0.1162f, 0.7236f)),
+                isMobInsp ? new Vector2(0.106f, 0.792f) : (useMarbleUI ? new Vector2(0.132f, 0.788f) : new Vector2(0.2064f, 0.7667f)), true);
             if (useMarbleUI) MarbleUITheme.ApplySprite(gearBtnObj.GetComponent<Image>(), MarbleUITheme.SealSettings, true);
             var gearBtn = gearBtnObj.AddComponent<Button>();
             gearBtn.targetGraphic = gearBtnObj.GetComponent<Image>();
@@ -1413,129 +1413,178 @@ namespace MonsterCardGame.UI
                 ui.ToggleBattleSettingsModal();
             });
 
-            // 4.3 Left Card & Covenant Inspector (fills gap cleanly between Player & Enemy HUDs!)
-            Vector2 inspMin = isMobInsp ? new Vector2(0.010f, 0.175f) : new Vector2(0.008f, 0.214f);
-            Vector2 inspMax = isMobInsp ? new Vector2(0.250f, 0.765f) : new Vector2(0.232f, 0.720f);
-            var detailsPanel = CreateAnchoredBox(hudRoot, "CardDetailsInspectorPanel", new Color(0f, 0f, 0f, 0f),
-                inspMin, inspMax, false);
-            if (useMarbleUI)
+            // 4.3 Mobile Hidden-by-Default Tap-to-Inspect Popup (65 — mob_card_inspect_popup.png 1432x2185, exact 0.6554 aspect!)
+            // Placed cleanly on the left side when tapped so ALL battlefield slots remain visible & tappable on the right!
+            var mobInspectOverlay = CreateAnchoredBox(hudRoot, "MobileCardInspectOverlay", Color.clear,
+                new Vector2(0.012f, 0.145f), new Vector2(0.320f, 0.855f), false);
+            var mioImg = mobInspectOverlay.GetComponent<Image>();
+            if (mioImg != null) mioImg.raycastTarget = false;
+            ui.mobileInspectOverlay = mobInspectOverlay;
+
+            var detailsPanel = new GameObject("CardDetailsInspectorPanel", typeof(RectTransform), typeof(Image), typeof(AspectRatioFitter));
+            detailsPanel.transform.SetParent(mobInspectOverlay.transform, false);
+            var dpRt = detailsPanel.GetComponent<RectTransform>();
+            dpRt.anchorMin = Vector2.zero;
+            dpRt.anchorMax = Vector2.one;
+            dpRt.offsetMin = Vector2.zero;
+            dpRt.offsetMax = Vector2.zero;
+            var dpFit = detailsPanel.GetComponent<AspectRatioFitter>();
+            dpFit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            dpFit.aspectRatio = 1432f / 2185f;
+            var dpImg = detailsPanel.GetComponent<Image>();
+            dpImg.raycastTarget = true;
+            if (useMarbleUI && (MarbleUITheme.ApplySprite(dpImg, MarbleUITheme.MobCardInspectPopup, true) ||
+                                MarbleUITheme.ApplySprite(dpImg, MarbleUITheme.PcInspectorPanel, true)))
             {
-                MarbleUITheme.ApplySprite(detailsPanel.GetComponent<Image>(),
-                    isMobInsp ? MarbleUITheme.MobLeftCondPanel : MarbleUITheme.PcInspectorPanel, false);
+                dpImg.type = Image.Type.Simple;
+                dpImg.preserveAspect = true;
+            }
+            else
+            {
+                dpImg.color = new Color(0.04f, 0.05f, 0.08f, 0.96f);
             }
             ui.cardDetailsPanel = detailsPanel;
 
-            // Header bar (Transparent over Marble slab — zero procedural box!)
-            var detailHeaderBar = CreateAnchoredBox(detailsPanel.transform, "DetailHeaderBar",
-                useMarbleUI ? Color.clear : new Color(0.07f, 0.09f, 0.13f, 0.72f),
-                new Vector2(0.06f, 0.83f), new Vector2(0.94f, 0.95f), false);
-
-            var nameObj = new GameObject("DetailName");
-            nameObj.transform.SetParent(detailHeaderBar.transform, false);
-            var nameRt = nameObj.AddComponent<RectTransform>();
-            nameRt.anchorMin = new Vector2(0.03f, 0.05f);
-            nameRt.anchorMax = new Vector2(0.82f, 0.95f);
-            nameRt.offsetMin = Vector2.zero;
-            nameRt.offsetMax = Vector2.zero;
-            ui.detailNameText = nameObj.AddComponent<Text>();
-            ui.detailNameText.font = GetFont();
-            ui.detailNameText.fontStyle = FontStyle.Bold;
-            ui.detailNameText.text = "Select a Card";
-            ui.detailNameText.fontSize = 16;
-            ui.detailNameText.color = new Color(0.95f, 0.96f, 0.99f);
-            ui.detailNameText.alignment = TextAnchor.MiddleLeft;
-            ui.detailNameText.resizeTextForBestFit = true;
-            ui.detailNameText.resizeTextMinSize = 12;
-            ui.detailNameText.resizeTextMaxSize = 18;
-            AddTextShadow(ui.detailNameText);
-
-            var costHolder = CreateAnchoredBox(detailHeaderBar.transform, "FullCostCircle", new Color(0.14f, 0.36f, 0.68f, 1f),
-                new Vector2(0.82f, 0.05f), new Vector2(0.98f, 0.95f), false);
-            if (!MarbleUITheme.ApplySprite(costHolder.GetComponent<Image>(), MarbleUITheme.BadgeMana, true))
+            // Close (X) Seal Button cleanly perched at the top-right chamfered corner
+            var closeInspectObj = new GameObject("MobileInspectCloseBtn", typeof(RectTransform), typeof(Image), typeof(Button));
+            closeInspectObj.transform.SetParent(detailsPanel.transform, false);
+            var ciRt = closeInspectObj.GetComponent<RectTransform>();
+            ciRt.anchorMin = new Vector2(0.95f, 0.96f);
+            ciRt.anchorMax = new Vector2(0.95f, 0.96f);
+            ciRt.pivot = new Vector2(0.5f, 0.5f);
+            ciRt.anchoredPosition = Vector2.zero;
+            ciRt.sizeDelta = new Vector2(62f, 62f);
+            var ciImg = closeInspectObj.GetComponent<Image>();
+            MarbleUITheme.ApplySprite(ciImg, MarbleUITheme.SealClose, true);
+            ciImg.preserveAspect = true;
+            var ciBtn = closeInspectObj.GetComponent<Button>();
+            ciBtn.targetGraphic = ciImg;
+            ciBtn.onClick.AddListener(() =>
             {
-                costHolder.GetComponent<Image>().sprite = GetCircleSprite();
-            }
+                MonsterCardGame.Audio.SoundManager.Instance?.PlayUiBack();
+                ui.CloseMobileInspectPopup();
+            });
+
+            // Sapphire-Blue Diamond Gem Mana Cost (exact measured center on 65: X=[0.066..0.244], Y=[0.834..0.953])
             var costTxtObj = new GameObject("MedallionText");
-            costTxtObj.transform.SetParent(costHolder.transform, false);
+            costTxtObj.transform.SetParent(detailsPanel.transform, false);
             var costTxtRt = costTxtObj.AddComponent<RectTransform>();
-            costTxtRt.anchorMin = Vector2.zero;
-            costTxtRt.anchorMax = Vector2.one;
+            costTxtRt.anchorMin = new Vector2(0.066f, 0.834f);
+            costTxtRt.anchorMax = new Vector2(0.244f, 0.953f);
             costTxtRt.offsetMin = Vector2.zero;
             costTxtRt.offsetMax = Vector2.zero;
             ui.detailCostText = costTxtObj.AddComponent<Text>();
             ui.detailCostText.font = GetFont();
             ui.detailCostText.fontStyle = FontStyle.Bold;
             ui.detailCostText.text = "-";
-            ui.detailCostText.fontSize = 16;
+            ui.detailCostText.fontSize = 26;
             ui.detailCostText.color = Color.white;
             ui.detailCostText.alignment = TextAnchor.MiddleCenter;
+            ui.detailCostText.resizeTextForBestFit = true;
+            ui.detailCostText.resizeTextMinSize = 14;
+            ui.detailCostText.resizeTextMaxSize = 28;
+            ui.detailCostText.raycastTarget = false;
             AddTextShadow(ui.detailCostText);
 
-            // Art window removed per clean text-first inspector layout (full width for stats, cost & skills!)
-            ui.detailCardArt = null;
+            // Card Name strictly centered inside the upper title bar of 65 (X=[0.245..0.855], Y=[0.848..0.935])
+            var nameObj = new GameObject("DetailName");
+            nameObj.transform.SetParent(detailsPanel.transform, false);
+            var nameRt = nameObj.AddComponent<RectTransform>();
+            nameRt.anchorMin = new Vector2(0.245f, 0.848f);
+            nameRt.anchorMax = new Vector2(0.855f, 0.935f);
+            nameRt.offsetMin = Vector2.zero;
+            nameRt.offsetMax = Vector2.zero;
+            ui.detailNameText = nameObj.AddComponent<Text>();
+            ui.detailNameText.font = LocalizationManager.GetActiveFont(true);
+            ui.detailNameText.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
+            ui.detailNameText.text = "Select a Card";
+            ui.detailNameText.fontSize = 22;
+            ui.detailNameText.color = new Color(0.96f, 0.97f, 0.99f);
+            ui.detailNameText.alignment = TextAnchor.MiddleCenter;
+            ui.detailNameText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            ui.detailNameText.verticalOverflow = VerticalWrapMode.Truncate;
+            ui.detailNameText.resizeTextForBestFit = true;
+            ui.detailNameText.resizeTextMinSize = 14;
+            ui.detailNameText.resizeTextMaxSize = 24;
+            ui.detailNameText.raycastTarget = false;
+            AddTextShadow(ui.detailNameText);
 
-            var metaBar = CreateAnchoredBox(detailsPanel.transform, "MetaBar",
-                useMarbleUI ? Color.clear : new Color(0.08f, 0.10f, 0.15f, 0.84f),
-                new Vector2(0.06f, 0.74f), new Vector2(0.94f, 0.82f), false);
+            ui.detailCardArt = null;
+            ui.detailAtkText = null;
+            ui.detailDefText = null;
+
+            // Meta line cleanly inside top of big obsidian chamber (Y=[0.742..0.790])
             var metaTxtObj = new GameObject("DetailMeta");
-            metaTxtObj.transform.SetParent(metaBar.transform, false);
+            metaTxtObj.transform.SetParent(detailsPanel.transform, false);
             var metaRt = metaTxtObj.AddComponent<RectTransform>();
-            metaRt.anchorMin = new Vector2(0.03f, 0.04f);
-            metaRt.anchorMax = new Vector2(0.97f, 0.96f);
+            metaRt.anchorMin = new Vector2(0.112f, 0.742f);
+            metaRt.anchorMax = new Vector2(0.888f, 0.790f);
             metaRt.offsetMin = Vector2.zero;
             metaRt.offsetMax = Vector2.zero;
             ui.detailMetaText = metaTxtObj.AddComponent<Text>();
             ui.detailMetaText.font = GetFont();
             ui.detailMetaText.fontStyle = FontStyle.Bold;
             ui.detailMetaText.text = "Tap any card";
-            ui.detailMetaText.fontSize = 14;
-            ui.detailMetaText.color = new Color(0.76f, 0.88f, 0.98f);
+            ui.detailMetaText.fontSize = 17;
+            ui.detailMetaText.color = new Color(0.82f, 0.91f, 0.99f);
             ui.detailMetaText.alignment = TextAnchor.MiddleCenter;
+            ui.detailMetaText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            ui.detailMetaText.verticalOverflow = VerticalWrapMode.Truncate;
             ui.detailMetaText.resizeTextForBestFit = true;
-            ui.detailMetaText.resizeTextMinSize = 10;
-            ui.detailMetaText.resizeTextMaxSize = 15;
+            ui.detailMetaText.resizeTextMinSize = 12;
+            ui.detailMetaText.resizeTextMaxSize = 19;
+            ui.detailMetaText.raycastTarget = false;
             AddTextShadow(ui.detailMetaText);
 
-            ui.detailAtkText = null;
-            ui.detailDefText = null;
-
-            var statusBadge = CreateAnchoredBox(detailsPanel.transform, "DetailStatusBadge",
-                useMarbleUI ? Color.clear : new Color(0.07f, 0.10f, 0.14f, 0.90f),
-                new Vector2(0.06f, 0.65f), new Vector2(0.94f, 0.73f), false);
+            // Live Status line (Y=[0.692..0.740])
             var stTxtObj = new GameObject("DetailStatus");
-            stTxtObj.transform.SetParent(statusBadge.transform, false);
+            stTxtObj.transform.SetParent(detailsPanel.transform, false);
             var stRt = stTxtObj.AddComponent<RectTransform>();
-            stRt.anchorMin = new Vector2(0.03f, 0.04f); stRt.anchorMax = new Vector2(0.97f, 0.96f); stRt.offsetMin = Vector2.zero; stRt.offsetMax = Vector2.zero;
+            stRt.anchorMin = new Vector2(0.112f, 0.692f);
+            stRt.anchorMax = new Vector2(0.888f, 0.740f);
+            stRt.offsetMin = Vector2.zero;
+            stRt.offsetMax = Vector2.zero;
             ui.detailStatusText = stTxtObj.AddComponent<Text>();
-            ui.detailStatusText.font = GetFont(); ui.detailStatusText.fontStyle = FontStyle.Bold; ui.detailStatusText.text = "Ready";
-            ui.detailStatusText.fontSize = 13; ui.detailStatusText.color = new Color(0.54f, 0.92f, 0.70f); ui.detailStatusText.alignment = TextAnchor.MiddleCenter;
-            ui.detailStatusText.horizontalOverflow = HorizontalWrapMode.Wrap; ui.detailStatusText.verticalOverflow = VerticalWrapMode.Truncate;
-            ui.detailStatusText.resizeTextForBestFit = true; ui.detailStatusText.resizeTextMinSize = 10; ui.detailStatusText.resizeTextMaxSize = 14;
+            ui.detailStatusText.font = GetFont();
+            ui.detailStatusText.fontStyle = FontStyle.Bold;
+            ui.detailStatusText.text = "Ready";
+            ui.detailStatusText.fontSize = 16;
+            ui.detailStatusText.color = new Color(0.36f, 0.91f, 0.60f);
+            ui.detailStatusText.alignment = TextAnchor.MiddleCenter;
+            ui.detailStatusText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            ui.detailStatusText.verticalOverflow = VerticalWrapMode.Truncate;
+            ui.detailStatusText.resizeTextForBestFit = true;
+            ui.detailStatusText.resizeTextMinSize = 12;
+            ui.detailStatusText.resizeTextMaxSize = 18;
+            ui.detailStatusText.raycastTarget = false;
+            AddTextShadow(ui.detailStatusText);
             ui.detailStatsText = ui.detailStatusText;
 
-            var descBox = CreateAnchoredBox(detailsPanel.transform, "DescBox",
-                useMarbleUI ? Color.clear : new Color(0.03f, 0.04f, 0.06f, 0.65f),
-                new Vector2(0.06f, 0.05f), new Vector2(0.94f, 0.63f), false);
+            // Main large obsidian reading chamber (Y=[0.072..0.680])
             var descObj = new GameObject("DetailDesc");
-            descObj.transform.SetParent(descBox.transform, false);
+            descObj.transform.SetParent(detailsPanel.transform, false);
             var descRt = descObj.AddComponent<RectTransform>();
-            descRt.anchorMin = Vector2.zero;
-            descRt.anchorMax = Vector2.one;
-            descRt.offsetMin = new Vector2(10, 8);
-            descRt.offsetMax = new Vector2(-10, -8);
+            descRt.anchorMin = new Vector2(0.112f, 0.072f);
+            descRt.anchorMax = new Vector2(0.888f, 0.680f);
+            descRt.offsetMin = Vector2.zero;
+            descRt.offsetMax = Vector2.zero;
             ui.detailDescText = descObj.AddComponent<Text>();
             ui.detailDescText.font = GetFont();
-            ui.detailDescText.text = "Tap any Monster, Spell, Covenant, Environment, or Spirit to inspect full abilities and effects.";
-            ui.detailDescText.fontSize = 16;
-            ui.detailDescText.color = new Color(0.94f, 0.96f, 0.99f);
+            ui.detailDescText.text = "";
+            ui.detailDescText.fontSize = 21;
+            ui.detailDescText.color = new Color(0.95f, 0.97f, 0.99f);
             ui.detailDescText.alignment = TextAnchor.UpperLeft;
             ui.detailDescText.horizontalOverflow = HorizontalWrapMode.Wrap;
             ui.detailDescText.verticalOverflow = VerticalWrapMode.Truncate;
             ui.detailDescText.resizeTextForBestFit = true;
-            ui.detailDescText.resizeTextMinSize = 12;
-            ui.detailDescText.resizeTextMaxSize = 18;
-            ui.detailDescText.lineSpacing = 1.15f;
+            ui.detailDescText.resizeTextMinSize = 13;
+            ui.detailDescText.resizeTextMaxSize = 25;
+            ui.detailDescText.lineSpacing = 1.18f;
+            ui.detailDescText.raycastTarget = false;
             AddTextShadow(ui.detailDescText);
+
+            // Start completely hidden on Mobile so the battlefield stays 100% open until player taps a card!
+            mobInspectOverlay.SetActive(false);
             }
 
             // 4.4 Hidden-by-default Battle Chronicle Popup Drawer
@@ -1619,8 +1668,9 @@ namespace MonsterCardGame.UI
             var anchorRect = anchor.AddComponent<RectTransform>();
             if (useMarble && isMobile)
             {
-                anchorRect.anchorMin = new Vector2(0.776f, 0.016f);
-                anchorRect.anchorMax = new Vector2(0.884f, 0.200f);
+                // Centered dead-on the midline between the two monster rows right beside the Environment card (0% stretch!)
+                anchorRect.anchorMin = new Vector2(0.766f, 0.420f);
+                anchorRect.anchorMax = new Vector2(0.874f, 0.605f);
             }
             else if (useMarble)
             {
