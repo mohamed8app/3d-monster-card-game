@@ -313,7 +313,7 @@ namespace MonsterCardGame.Audio
             if (effectiveAtk >= 13)
                 PlayFirstAvailable(0.02f, 1.0f, 0.05f, "card_attack_heavy", "card_attack");
             else if (effectiveAtk <= 6)
-                PlayFirstAvailable(0.03f, 0.92f, 0.05f, "card_attack_light", "card_attack");
+                PlayFirstAvailable(0.03f, 1.0f, 0.05f, "card_attack_light", "card_attack");
             else
                 PlaySFX("card_attack", 0.03f, 1f, 0.05f);
         }
@@ -353,6 +353,31 @@ namespace MonsterCardGame.Audio
             if (!spellClips.TryGetValue(idKey, out clip) && !string.IsNullOrEmpty(spellCard.name))
             {
                 spellClips.TryGetValue($"spell_{spellCard.name.Trim().ToLowerInvariant()}", out clip);
+            }
+
+            if (clip == null && !string.IsNullOrEmpty(spellCard.playstyle))
+            {
+                string psBase = $"spell_{spellCard.playstyle.Trim().ToLowerInvariant()}";
+                AudioClip v1 = null, v2 = null;
+                if (!spellClips.TryGetValue($"{psBase}_1", out v1)) sfxClips.TryGetValue($"{psBase}_1", out v1);
+                if (!spellClips.TryGetValue($"{psBase}_2", out v2)) sfxClips.TryGetValue($"{psBase}_2", out v2);
+
+                if (v1 != null && v2 != null)
+                {
+                    clip = (Random.value < 0.5f) ? v1 : v2;
+                }
+                else if (v1 != null)
+                {
+                    clip = v1;
+                }
+                else if (v2 != null)
+                {
+                    clip = v2;
+                }
+                else if (!spellClips.TryGetValue(psBase, out clip))
+                {
+                    sfxClips.TryGetValue(psBase, out clip);
+                }
             }
 
             if (clip == null)

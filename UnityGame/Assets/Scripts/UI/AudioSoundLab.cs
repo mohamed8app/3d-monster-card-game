@@ -81,16 +81,18 @@ namespace MonsterCardGame.UI
                 new SoundEntry { key = "leader_demons",     folder = "SFX/Leaders/", triggerDesc = "Deploying a Demons Clan Commander Spirit" },
                 new SoundEntry { key = "leader_celestials", folder = "SFX/Leaders/", triggerDesc = "Deploying a Celestials Clan Commander Spirit" },
             }),
-            ("6. SPELL CATEGORIES (8 ARCHETYPES COVERING ALL 300 SPELLS)", new SoundEntry[]
+            ("6. SPELL PLAYSTYLES (10 PLAYSTYLES COVERING ALL 300 SPELLS)", new SoundEntry[]
             {
-                new SoundEntry { key = "spell_fire",      folder = "SFX/Spells/", triggerDesc = "Fire / Pyro / Burn / Meteor Spells" },
-                new SoundEntry { key = "spell_ice",       folder = "SFX/Spells/", triggerDesc = "Ice / Frost / Freeze Spells" },
-                new SoundEntry { key = "spell_lightning", folder = "SFX/Spells/", triggerDesc = "Lightning / Storm / Starfall Spells" },
-                new SoundEntry { key = "spell_poison",    folder = "SFX/Spells/", triggerDesc = "Poison / Acid / Venom / Plague Spells" },
-                new SoundEntry { key = "spell_earth",     folder = "SFX/Spells/", triggerDesc = "Earth / Stone / Seismic Spells" },
-                new SoundEntry { key = "spell_shadow",    folder = "SFX/Spells/", triggerDesc = "Curse / Silence / Execute / Shadow / Bleed Spells" },
-                new SoundEntry { key = "spell_buff_heal", folder = "SFX/Spells/", triggerDesc = "Buff / Heal / Shield / Cleanse / Double Strike Spells" },
-                new SoundEntry { key = "spell_utility",   folder = "SFX/Spells/", triggerDesc = "Summon / Draw / Mana / Swap / Recall Spells" },
+                new SoundEntry { key = "spell_alpha",     folder = "SFX/Spells/", triggerDesc = "Alpha Playstyle Spells (Light, Mending, Tempo & Siphon)" },
+                new SoundEntry { key = "spell_sparta",    folder = "SFX/Spells/", triggerDesc = "Sparta Playstyle Spells (Shackle, Silence, Dispel & Control)" },
+                new SoundEntry { key = "spell_pyro",      folder = "SFX/Spells/", triggerDesc = "Pyro Playstyle Spells (Ember, Burn, Burst & Direct Firepower)" },
+                new SoundEntry { key = "spell_viper",     folder = "SFX/Spells/", triggerDesc = "Viper Playstyle Spells (Venom, Bleed, Acid & Corrosion)" },
+                new SoundEntry { key = "spell_bastion",   folder = "SFX/Spells/", triggerDesc = "Bastion Playstyle Spells (Stone, Taunt, Armor & Fortification)" },
+                new SoundEntry { key = "spell_mirage",    folder = "SFX/Spells/", triggerDesc = "Mirage Playstyle Spells (Stealth, Illusion, Pilfer & Mist)" },
+                new SoundEntry { key = "spell_hive",      folder = "SFX/Spells/", triggerDesc = "Hive Playstyle Spells (Swarm, Brood, Pack Howl & Unity)" },
+                new SoundEntry { key = "spell_reaper",    folder = "SFX/Spells/", triggerDesc = "Reaper Playstyle Spells (Soul Bargain, Graveyard & Necromancy)" },
+                new SoundEntry { key = "spell_tactician", folder = "SFX/Spells/", triggerDesc = "Tactician Playstyle Spells (Skill Charge, Shift & Mastery)" },
+                new SoundEntry { key = "spell_arcane",    folder = "SFX/Spells/", triggerDesc = "Arcane Playstyle Spells (Aether Surge, Mana & Pure Sorcery)" },
             }),
         };
 

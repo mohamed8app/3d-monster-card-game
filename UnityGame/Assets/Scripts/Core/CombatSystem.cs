@@ -373,6 +373,7 @@ namespace MonsterCardGame.Core
                     {
                         int burnDmg = 6 + V2CardMechanicsEngine.GetOpponentLeaderBurnBonus(player);
                         m.currentDef -= burnDmg;
+                        V2CardMechanicsEngine.OnEnemyDotTickCovenantHooks(player, m, burnDmg);
                         if (m.burnTurns > 0)
                         {
                             m.burnTurns--;
@@ -387,8 +388,10 @@ namespace MonsterCardGame.Core
                         m.poisonDmg = 0;
                     else
                     {
-                        m.currentDef -= (3 + V2CardMechanicsEngine.GetOpponentLeaderPoisonBonus(player));
+                        int poisonTick = 3 + V2CardMechanicsEngine.GetOpponentLeaderPoisonBonus(player);
+                        m.currentDef -= poisonTick;
                         V2CardMechanicsEngine.OnEnemyTookPoisonOrBleedDamage(player);
+                        V2CardMechanicsEngine.OnEnemyDotTickCovenantHooks(player, m, poisonTick);
                     }
                 }
                 if (m.bleedDmg > 0 && V2CardMechanicsEngine.IsUnitImmuneToPoisonBleed(player, m))
@@ -400,6 +403,7 @@ namespace MonsterCardGame.Core
                 if (m.contagionTurns > 0 && !m.IsBarrier)
                 {
                     m.currentDef -= 2;
+                    V2CardMechanicsEngine.OnEnemyDotTickCovenantHooks(player, m, 2);
                     if (m.IsAlive && player.slots != null)
                     {
                         int infCnt = 0;
@@ -682,7 +686,49 @@ namespace MonsterCardGame.Core
         public bool HandleMonsterDeath(PlayerState owner, PlayerState killerOwner, int slot, MonsterInstance deadM, MonsterInstance killerM)
         {
             if (deadM == null) return false;
+            if (deadM.fullRebirth1x && !deadM.isSummonedSpawn && deadM.data != null)
+            {
+                deadM.fullRebirth1x = false;
+                deadM.currentAtk = deadM.data.atk;
+                deadM.baseDef = Mathf.Max(1, deadM.data.def);
+                deadM.maxDef = deadM.baseDef;
+                deadM.currentDef = deadM.baseDef;
+                deadM.CleanseAllDebuffs();
+                return false;
+            }
             if (TrySalvationSave(owner, slot, deadM)) return false;
+            if (deadM.deathLegacyBuff > 0 && owner != null && owner.slots != null)
+            {
+                int dlV = deadM.deathLegacyBuff;
+                deadM.deathLegacyBuff = 0;
+                MonsterInstance topAl = null;
+                foreach (var s in owner.slots)
+                    if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster != deadM && s.currentMonster.IsAlive)
+                    {
+                        int ca = s.currentMonster.data != null ? s.currentMonster.data.cost : 0;
+                        int cb = topAl != null && topAl.data != null ? topAl.data.cost : -1;
+                        if (topAl == null || ca > cb || (ca == cb && (s.currentMonster.currentAtk + s.currentMonster.currentDef) > (topAl.currentAtk + topAl.currentDef)))
+                            topAl = s.currentMonster;
+                    }
+                if (topAl != null) topAl.ApplyPermBuff(topAl.IsBarrier ? 0 : dlV, dlV);
+            }
+            if (deadM.vengefulCurseDmg > 0)
+            {
+                int vcV = deadM.vengefulCurseDmg;
+                deadM.vengefulCurseDmg = 0;
+                if (killerM != null && killerM != deadM && killerM.IsAlive && killerOwner != null && killerOwner != owner)
+                {
+                    killerM.TakeDamage(vcV);
+                    if (!killerM.IsAlive && killerM.currentSlot != null)
+                        HandleMonsterDeath(killerOwner, owner, killerM.currentSlot.slotIndex, killerM, deadM);
+                }
+            }
+            var curActive = GameManager.Instance != null ? GameManager.Instance.ActivePlayer : null;
+            if (curActive != null && curActive.deathManaTurnRem > 0)
+            {
+                curActive.deathManaTurnRem--;
+                curActive.currentMana++;
+            }
 
             BattleUIManager.Instance?.PlayMonsterDeathEffect(owner, slot, deadM);
             MonsterCardGame.Audio.SoundManager.Instance?.PlayCardDeath(deadM.data != null && deadM.data.is_barrier);
@@ -1878,6 +1924,11 @@ namespace MonsterCardGame.Core
                 return AbilityReadyState.NoValidTarget;
             }
 
+            if (V2CardMechanicsEngine.IsAllActiveSkillsBanned(owner))
+            {
+                reason = $"🚫 Covenant [{owner.activeCovenant.name}] blocks activating any more Active Skills this turn!";
+                return AbilityReadyState.NoValidTarget;
+            }
             if (V2CardMechanicsEngine.IsSkillAbove1ManaBanned(owner) && manaCost > 1)
             {
                 reason = $"🚫 Covenant [{owner.activeCovenant.name}] forbids activating skills costing more than 1 Mana!";
@@ -2949,9 +3000,12 @@ namespace MonsterCardGame.Core
             if (sv == null) return;
             if (!string.IsNullOrEmpty(label) &&
                 (label.IndexOf("EVAD", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
-                 label.IndexOf("DODGE", System.StringComparison.OrdinalIgnoreCase) >= 0))
+                 label.IndexOf("DODGE", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 label.IndexOf("PHASED", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 label.IndexOf("ETHEREAL", System.StringComparison.OrdinalIgnoreCase) >= 0))
             {
                 sv.PlayDodgeVanishFeedback();
+                return; // Sidestep + vanish animation speaks for itself — zero floating text clutter!
             }
             var canvas = BattleUIManager.Instance.GetComponentInParent<Canvas>();
             if (canvas != null)
@@ -3040,6 +3094,8 @@ namespace MonsterCardGame.Core
                     if (showVfx) SpawnSlotStatusVfx(targetIsHuman, slotIdx, "❄️ FROZEN!", new Color(0.55f, 0.88f, 1f));
                     break;
                 case "silence":
+                    var tgtOwS = GameManager.Instance != null ? (targetIsHuman ? GameManager.Instance.humanPlayer : GameManager.Instance.aiPlayer) : null;
+                    if (V2CardMechanicsEngine.IsUnitBarrierSilenceImmune(tgtOwS, target)) break;
                     target.silencedTurns = Mathf.Max(target.silencedTurns, Mathf.Max(1, dur));
                     if (showVfx) SpawnSlotStatusVfx(targetIsHuman, slotIdx, "🔇 SILENCED!", new Color(0.75f, 0.65f, 0.95f));
                     break;
@@ -6209,6 +6265,7 @@ namespace MonsterCardGame.Core
                     {
                         attackerMonster.TakeDamage(5);
                         V2CardMechanicsEngine.OnEnemyTookPoisonOrBleedDamage(attacker);
+                        V2CardMechanicsEngine.OnEnemyDotTickCovenantHooks(attacker, attackerMonster, 5);
                         if (!attackerMonster.IsAlive)
                         {
                             HandleMonsterDeath(attacker, defender, slotIdx, attackerMonster, null);
@@ -6281,31 +6338,85 @@ namespace MonsterCardGame.Core
                     else
                     {
                         // Re-resolve target per strike in case first strike cleared a blocker/Taunt
+                        PlayerState strikeDefOwner = defender;
+                        bool strikeDefIsPlayer = !isAttackerPlayer;
                         int strikeTargetIdx = slotIdx;
-                        bool hiveBypassTaunt = V2CardMechanicsEngine.HasBoard4PlusIgnoreTaunt(attacker);
-                        int tauntIdx = (V2CardMechanicsEngine.IsEnemyTauntEvasionDisabled(attacker) || hiveBypassTaunt) ? -1 : V2CardMechanicsEngine.FindBestTauntSlot(defender, slotIdx);
-                        var laneDefSlot = defender.slots[slotIdx];
-                        bool laneHasTaunt = laneDefSlot != null && laneDefSlot.IsOccupied && V2CardMechanicsEngine.IsMonsterTaunt(laneDefSlot.currentMonster);
-                        if (!laneHasTaunt && tauntIdx >= 0) strikeTargetIdx = tauntIdx;
+                        BoardSlot defenderSlot = null;
+                        MonsterInstance oppM = null;
+                        bool isDirectToLeader = false;
 
-                        var defenderSlot = defender.slots[strikeTargetIdx];
-                        var oppM = (defenderSlot != null && defenderSlot.IsOccupied && defenderSlot.currentMonster.IsAlive && !defenderSlot.currentMonster.IsStealthed) ? defenderSlot.currentMonster : null;
-                        if (hiveBypassTaunt && oppM != null && (oppM.IsBarrier || V2CardMechanicsEngine.IsMonsterTaunt(oppM)))
-                            oppM = null;
-                        bool isDirectToLeader = (oppM == null);
-                        if (isDirectToLeader && banFace) break;
+                        if (attackerMonster.blindTurns > 0)
+                        {
+                            // Law #33 (Chaotic Blind): may hit ANY random enemy monster, other allied monster, enemy Commander, or own Commander!
+                            var blindPool = new List<(int kind, int idx)>();
+                            if (defender != null && defender.slots != null)
+                                for (int bi = 0; bi < defender.slots.Length; bi++)
+                                    if (defender.slots[bi] != null && defender.slots[bi].IsOccupied && defender.slots[bi].currentMonster != null &&
+                                        defender.slots[bi].currentMonster.IsAlive && !defender.slots[bi].currentMonster.IsStealthed)
+                                        blindPool.Add((0, bi));
+                            if (attacker != null && attacker.slots != null)
+                                for (int bi = 0; bi < attacker.slots.Length; bi++)
+                                    if (bi != slotIdx && attacker.slots[bi] != null && attacker.slots[bi].IsOccupied &&
+                                        attacker.slots[bi].currentMonster != null && attacker.slots[bi].currentMonster.IsAlive)
+                                        blindPool.Add((1, bi));
+                            if (!banFace) blindPool.Add((2, -1));
+                            blindPool.Add((3, -1));
+                            var pickB = blindPool[UnityEngine.Random.Range(0, blindPool.Count)];
+                            if (pickB.kind == 0)
+                            {
+                                strikeTargetIdx = pickB.idx;
+                                defenderSlot = defender.slots[strikeTargetIdx];
+                                oppM = defenderSlot.currentMonster;
+                            }
+                            else if (pickB.kind == 1)
+                            {
+                                strikeDefOwner = attacker;
+                                strikeDefIsPlayer = isAttackerPlayer;
+                                strikeTargetIdx = pickB.idx;
+                                defenderSlot = attacker.slots[strikeTargetIdx];
+                                oppM = defenderSlot.currentMonster;
+                            }
+                            else if (pickB.kind == 2)
+                            {
+                                isDirectToLeader = true;
+                            }
+                            else
+                            {
+                                strikeDefOwner = attacker;
+                                strikeDefIsPlayer = isAttackerPlayer;
+                                isDirectToLeader = true;
+                            }
+                        }
+                        else
+                        {
+                            bool hiveBypassTaunt = V2CardMechanicsEngine.HasBoard4PlusIgnoreTaunt(attacker);
+                            int tauntIdx = (V2CardMechanicsEngine.IsEnemyTauntEvasionDisabled(attacker) || hiveBypassTaunt) ? -1 : V2CardMechanicsEngine.FindBestTauntSlot(defender, slotIdx);
+                            var laneDefSlot = defender.slots[slotIdx];
+                            bool laneHasTaunt = laneDefSlot != null && laneDefSlot.IsOccupied && V2CardMechanicsEngine.IsMonsterTaunt(laneDefSlot.currentMonster);
+                            if (!laneHasTaunt && tauntIdx >= 0) strikeTargetIdx = tauntIdx;
 
-                        int atkPower = ComputeAttackPower(slotIdx, attackerMonster, oppM, activeEnv, defender, attacker);
+                            defenderSlot = defender.slots[strikeTargetIdx];
+                            oppM = (defenderSlot != null && defenderSlot.IsOccupied && defenderSlot.currentMonster.IsAlive && !defenderSlot.currentMonster.IsStealthed) ? defenderSlot.currentMonster : null;
+                            if (hiveBypassTaunt && oppM != null && (oppM.IsBarrier || V2CardMechanicsEngine.IsMonsterTaunt(oppM)))
+                                oppM = null;
+                            isDirectToLeader = (oppM == null);
+                            if (isDirectToLeader && banFace) break;
+                        }
+
+                        int atkPower = ComputeAttackPower(slotIdx, attackerMonster, oppM, activeEnv, strikeDefOwner, attacker);
                         if (atkPower <= 0) continue;
 
-                        var defenderSlotView = BattleUIManager.Instance != null ? BattleUIManager.Instance.GetSlotView(strikeTargetIdx, !isAttackerPlayer) : null;
+                        var defenderSlotView = BattleUIManager.Instance != null ? BattleUIManager.Instance.GetSlotView(strikeTargetIdx, strikeDefIsPlayer) : null;
+                        Transform strikeLeaderT = (strikeDefOwner == attacker && BattleUIManager.Instance != null)
+                            ? BattleUIManager.Instance.GetLeaderTransform(isAttackerPlayer)
+                            : defenderLeaderTransform;
                         Vector3 targetPos = (!isDirectToLeader && defenderSlotView != null)
                             ? defenderSlotView.transform.position
-                            : (defenderLeaderTransform != null ? defenderLeaderTransform.position : Vector3.zero);
+                            : (strikeLeaderT != null ? strikeLeaderT.position : Vector3.zero);
 
                         System.Action executeStrikeImpact = () =>
                         {
-                            ApplyDamageImpact(attacker, attackerMonster, atkPower, slotIdx, defender, strikeTargetIdx, defenderSlot, defenderSlotView, defenderLeaderTransform, isDirectToLeader);
+                            ApplyDamageImpact(attacker, attackerMonster, atkPower, slotIdx, strikeDefOwner, strikeTargetIdx, defenderSlot, defenderSlotView, strikeLeaderT, isDirectToLeader);
 
                             // V2.6 Dual Assault (strike_lane_and_commander): deal opposing monster + Enemy Commander damage simultaneously in ONE single strike!
                             if (!isDirectToLeader && attackerMonster.IsStrikeLaneAndCommander && !banFace &&
@@ -6495,7 +6606,8 @@ namespace MonsterCardGame.Core
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 COVENANT EVADE!", new Color(0.75f, 0.92f, 1f));
                         return;
                     }
-                    if (enemyMonster.bonusEvasionPct > 0 && UnityEngine.Random.value < Mathf.Clamp01(enemyMonster.bonusEvasionPct / 100f))
+                    int effBonusEv = Mathf.Max(enemyMonster.bonusEvasionPct, enemyMonster.evasionTurns > 0 ? 50 : 0);
+                    if (effBonusEv > 0 && UnityEngine.Random.value < Mathf.Clamp01(effBonusEv / 100f))
                     {
                         MonsterCardGame.Audio.SoundManager.Instance?.PlayCardShieldBlock();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 EVADE!", new Color(0.75f, 0.92f, 1f));
@@ -6634,19 +6746,23 @@ namespace MonsterCardGame.Core
                     }
                 }
                 int attackerPreReflectDef = attackerMonster.currentDef;
-                // 2. Earth Arena (+3/+6/+10) & Ice Arena (+2/+4/+6): Flat combat Reflect for matching-element defenders ONLY (skipped under both_no_reflect!)
-                if (!V2CardMechanicsEngine.HasWorldCovenantFlag(c => c.both_no_reflect))
+                int combinedReflectDmg = 0;
+                bool worldNoReflect = V2CardMechanicsEngine.HasWorldCovenantFlag(c => c.both_no_reflect);
+                // 2. Earth Arena (+6/+12/+18) & Ice Arena (+4/+8/+12): Flat combat Reflect for matching-element defenders ONLY (skipped under both_no_reflect!)
+                if (!worldNoReflect && !attackerMonster.IsSpy)
                 {
                     if (IsEnvElement(activeEnv, "Earth") && enemyMonster.data != null &&
                         EnvironmentCardData.AreSameElement(enemyMonster.data.element, "Earth") && attackerMonster.IsAlive)
                     {
-                        attackerMonster.TakeDamage(new[] { 6, 12, 18 }[lvlIdx]);
+                        combinedReflectDmg += new[] { 6, 12, 18 }[lvlIdx];
                     }
                     else if (IsEnvElement(activeEnv, "Ice") && enemyMonster.data != null &&
                         EnvironmentCardData.AreSameElement(enemyMonster.data.element, "Ice") && attackerMonster.IsAlive)
                     {
-                        attackerMonster.TakeDamage(new[] { 4, 8, 12 }[lvlIdx]);
+                        combinedReflectDmg += new[] { 4, 8, 12 }[lvlIdx];
                     }
+                    if (dealtM > 0)
+                        combinedReflectDmg += V2CardMechanicsEngine.GetDefenderLeaderAndCovenantReflect(defender, enemyMonster, atkPower);
                 }
                 if (attackerMonster.HasPassiveSubstr("Psychic Drain") != null)
                 {
@@ -6690,7 +6806,7 @@ namespace MonsterCardGame.Core
                 }
 
                 // Defensive Counter-Passives & Spell Reflect Buffs (skipped under both_no_reflect / both_no_counter!)
-                if (!attackerMonster.IsSpy && !V2CardMechanicsEngine.HasWorldCovenantFlag(c => c.both_no_reflect) && !V2CardMechanicsEngine.HasWorldCovenantFlag(c => c.both_no_counter))
+                if (!attackerMonster.IsSpy && !worldNoReflect && !V2CardMechanicsEngine.HasWorldCovenantFlag(c => c.both_no_counter))
                 {
                 // V2 Monster Intrinsic Reflect Passives ("reflect" & "taunt_reflect_pct") — works even while Frozen, suppressed only by Silence!
                 if (enemyMonster.silencedTurns <= 0)
@@ -6703,7 +6819,7 @@ namespace MonsterCardGame.Core
                             if (pa == null) continue;
                             if (pa.kind == "reflect" && pa.v1 > 0)
                             {
-                                attackerMonster.TakeDamage(pa.v1);
+                                combinedReflectDmg += pa.v1;
                                 if (attackerMonster.IsAlive && !attackerMonster.statusImmune && !string.IsNullOrEmpty(pa.dot_k))
                                 {
                                     if (pa.dot_k == "burn") { attackerMonster.burnDmg = 6; attackerMonster.burnTurns = Mathf.Max(attackerMonster.burnTurns, 2); }
@@ -6719,16 +6835,16 @@ namespace MonsterCardGame.Core
                     }
                 }
                 if (enemyMonster.bonusReflectFlat > 0)
-                    attackerMonster.TakeDamage(enemyMonster.bonusReflectFlat);
+                    combinedReflectDmg += enemyMonster.bonusReflectFlat;
                 if (enemyMonster.HasActiveReflectPct() && atkPower > 0)
-                    attackerMonster.TakeDamage(Mathf.Max(1, V2CardMechanicsEngine.StrictRoundPct(atkPower, MonsterInstance.FixedReflectPct)));
+                    combinedReflectDmg += Mathf.Max(1, V2CardMechanicsEngine.StrictRoundPct(atkPower, MonsterInstance.FixedReflectPct));
                 if (enemyMonster.HasPassiveSubstr("Static Discharge") != null && attackerMonster.IsAlive && !attackerMonster.statusImmune && attackerMonster.HasPassiveSubstr("Immunity to Electric") == null)
                     attackerMonster.silencedTurns = Mathf.Max(attackerMonster.silencedTurns, 1);
                 if (enemyMonster.HasPassiveSubstr("Static Stinger") != null)
-                    attackerMonster.TakeDamage(2);
+                    combinedReflectDmg += 2;
                 if (enemyMonster.HasPassiveSubstr("Poison Thorns") != null)
                 {
-                    attackerMonster.TakeDamage(3);
+                    combinedReflectDmg += 3;
                     if (attackerMonster.IsAlive && !attackerMonster.statusImmune && attackerMonster.HasPassiveSubstr("Immunity to Poison") == null)
                         attackerMonster.poisonDmg = 3;
                 }
@@ -6750,27 +6866,32 @@ namespace MonsterCardGame.Core
                 }
                 if (enemyMonster.HasPassiveSubstr("Backlash Spark") != null)
                 {
-                    attackerMonster.TakeDamage(3);
+                    combinedReflectDmg += 3;
                     if (enemyMonster.IsAlive) enemyMonster.bonusAtk += 1;
                 }
                 if (enemyMonster.HasPassiveSubstr("Flint Skin") != null)
-                    attackerMonster.TakeDamage(5);
+                    combinedReflectDmg += 5;
                 if (enemyMonster.HasPassiveSubstr("Permafrost Spike") != null)
                 {
-                    attackerMonster.TakeDamage(4);
+                    combinedReflectDmg += 4;
                     if (attackerMonster.IsAlive && !attackerMonster.statusImmune && attackerMonster.HasPassiveSubstr("Immunity to Ice") == null)
                         attackerMonster.bonusAtk = Mathf.Max(-attackerMonster.baseAtk + 1, attackerMonster.bonusAtk - 2);
                 }
                 if (enemyMonster.HasPassiveSubstr("Magma Core") != null)
                 {
-                    attackerMonster.TakeDamage(4);
+                    combinedReflectDmg += 4;
                     if (enemyMonster.IsAlive) enemyMonster.AddBonusDef(2);
                 }
                 }
-                if (enemyMonster.HasPassiveSubstr("Protective Flame") != null)
-                    attackerMonster.TakeDamage(2);
-                if (enemyMonster.HasPassiveSubstr("Burning Embers") != null)
-                    attackerMonster.TakeDamage(Mathf.Max(2, Mathf.RoundToInt(atkPower * 0.25f)));
+                if (!worldNoReflect)
+                {
+                    if (enemyMonster.HasPassiveSubstr("Protective Flame") != null)
+                        combinedReflectDmg += 2;
+                    if (enemyMonster.HasPassiveSubstr("Burning Embers") != null)
+                        combinedReflectDmg += Mathf.Max(2, Mathf.RoundToInt(atkPower * 0.25f));
+                }
+                if (combinedReflectDmg > 0 && attackerMonster.IsAlive)
+                    attackerMonster.TakeDamage(combinedReflectDmg);
                 if (enemyMonster.HasPassiveSubstr("Auto-Freeze Attacker") != null && attackerMonster.IsAlive && !attackerMonster.statusImmune && attackerMonster.HasPassiveSubstr("Immunity to Ice") == null)
                     attackerMonster.frozenTurns = Mathf.Max(attackerMonster.frozenTurns, 1);
 

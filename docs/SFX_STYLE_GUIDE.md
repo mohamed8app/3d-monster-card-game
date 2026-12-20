@@ -74,3 +74,15 @@ Crisp studio foley recording, clean binaural 3D stereo, zero background noise
 * **ضربات الكروت والهجمات (Attack / Hit):** من `0.8` إلى `1.5` ثانية.
 * **التعاويذ واستدعاء الوحوش (Spells / Summons):** من `1.5` إلى `3.0` ثوانٍ.
 * **زئير الوحوش والأحداث الكبرى (Roars / Ultimate Abilities):** من `2.5` إلى `4.0` ثوانٍ.
+
+---
+
+## ⭐ 6. الإعدادات والبرومبتات المعتمدة والمجرّبة (Locked Approved Formulas)
+* **إعدادات ElevenLabs SFX المعتمدة دائماً:** إغلاق العصا السحرية (`🪄 Off`) + ضبط الالتزام بالبرومبت (`◎ 55% – 60%`) + قص الصمت الفارغ بهامش أمان طفيف بعد التوليد.
+* **قاعدة الكلمات السحرية المتحدثة (Incantation Voice Rule):** عند توليد صوت شخصية تنطق كلمات سحرية خيالية غير مفهومة، يُكتب النص الخيالي مباشرة بين علامتي تنصيص (`"Aelira Vael"`, `"Arihidi Sol"`) مع منع الغناء والموسيقى (`pure isolated voice only, no singing, no music`) حتى لا يقرأ الموقع كلمات الوصف الإنجليزية، ثم يُضاف عليها إيكو سحري وتُدمج بالبايثون مع طبقة السحر.
+  * **برومبت صوت الأميرة المعتمد (`Alpha` Healing Incantation):**
+    > `Gentle warm angelic fantasy princess softly whispering the fictional spell "Aelira Vael", calm noble female voice, pure isolated voice only, no singing, no music, Crisp studio foley recording, clean binaural 3D stereo, zero background noise`
+  * **برومبت طبقة سحر الشفاء المعتمد (`Alpha` Magic Layer):**
+    > `Warm dark fantasy RPG healing spell sound effect, lush rising harmonic golden glow with soft soothing angelic hum and gentle warm resonant crystal warmth restoring vitality and health, rich lifegiving tone, no wind, no whoosh, no air, no speech, Crisp studio foley recording, clean binaural 3D stereo, zero background noise`
+  * **برومبت الهجوم الجسدي المعتمد (ساحة معركة فانتازيا — `card_attack` 3 Tiers):**
+    > `Loud epic dark fantasy combat strike in an open battlefield, swift deadly ethereal slash cutting through wind into a sharp glowing energy detonation with a tight clean bass shockwave, full volume, no wrestling slam, Crisp studio foley recording, clean binaural 3D stereo, zero background noise`

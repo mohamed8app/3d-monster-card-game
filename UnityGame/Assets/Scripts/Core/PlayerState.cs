@@ -44,6 +44,17 @@ namespace MonsterCardGame.Core
         public int[] slotTraps = new int[6];
         public int skillTaxTurns = 0;
         public int skillTaxAmt = 0;
+        public int spellTaxTurns = 0;
+        public int spellTaxAmt = 0;
+        public int monsterTaxTurns = 0;
+        public int monsterTaxAmt = 0;
+        public int manaBurnTurns = 0;
+        public int manaBurnDmg = 0;
+        public int deathManaTurnRem = 0;
+        public int lastSpellPlayedId = 0;
+        public HashSet<int> recalledDiscountedIds = new HashSet<int>();
+        public int noSacTurns = 0;
+        public int ignoreOppRefEvRound = -1;
         public int overplayPunishDmg = 0;
 
         public bool IsSlotLocked(int idx)
@@ -149,6 +160,8 @@ namespace MonsterCardGame.Core
         public int covDeathReturnTurn = -1;
         public int covFirstDeathReviveTurn = -1;
         public int covEnemyDeathReviveTurn = -1;
+        public int leaderSpellSkillImmuneTurns = 0;
+        public int leaderFaceRecoilTurns = 0;
         public int attacksMadeTurn = 0;
         public int cardsDrawnThisTurn = 0;
         public HashSet<CardData> copiedHandCards = new HashSet<CardData>();
@@ -284,6 +297,8 @@ namespace MonsterCardGame.Core
             cardsPlayedThisTurn = 0;
             monstersSummonedThisTurn = 0;
             spellsPlayedThisTurn = 0;
+            if (leaderSpellSkillImmuneTurns > 0) leaderSpellSkillImmuneTurns--;
+            if (leaderFaceRecoilTurns > 0) leaderFaceRecoilTurns--;
             leaderManaBankNext = 0;
             leaderFaceHitTurn = -1;
             leaderOppDeathDiscRound = -1;
@@ -352,6 +367,9 @@ namespace MonsterCardGame.Core
             covDeathReturnTurn = -1;
             covFirstDeathReviveTurn = -1;
             covEnemyDeathReviveTurn = -1;
+            leaderSpellSkillImmuneTurns = 0;
+            leaderFaceRecoilTurns = 0;
+            ignoreOppRefEvRound = -1;
             attacksMadeTurn = 0;
             cardsDrawnThisTurn = 0;
             copiedHandCards.Clear();
@@ -472,6 +490,8 @@ namespace MonsterCardGame.Core
             cardsPlayedThisTurn = 0;
             monstersSummonedThisTurn = 0;
             spellsPlayedThisTurn = 0;
+            if (leaderSpellSkillImmuneTurns > 0) leaderSpellSkillImmuneTurns--;
+            if (leaderFaceRecoilTurns > 0) leaderFaceRecoilTurns--;
             cardsDrawnThisTurn = 0;
             manaSpentThisTurn = 0;
             if (leaderManaBankNext > 0)
@@ -501,6 +521,17 @@ namespace MonsterCardGame.Core
                 skillTaxTurns--;
                 if (skillTaxTurns <= 0) skillTaxAmt = 0;
             }
+            if (spellTaxTurns > 0)
+            {
+                spellTaxTurns--;
+                if (spellTaxTurns <= 0) spellTaxAmt = 0;
+            }
+            if (monsterTaxTurns > 0)
+            {
+                monsterTaxTurns--;
+                if (monsterTaxTurns <= 0) monsterTaxAmt = 0;
+            }
+            if (noSacTurns > 0) noSacTurns--;
 
             // 2. Check Total Eclipse effect (denies draw & sacrifice for 1 turn) or explicit Turn-1 skip
             if (denyDrawSacTurns > 0)
@@ -508,6 +539,12 @@ namespace MonsterCardGame.Core
                 denyDrawSacTurns--;
                 hasSacrificedThisTurn = true;
                 Debug.Log($"🌑 [{playerName}] is under Total Eclipse—cannot draw or sacrifice this turn!");
+            }
+            else if (!skipDraw && V2CardMechanicsEngine.IsCovenantActiveForPlayer(this))
+            {
+                var covSkD = V2CardMechanicsEngine.GetCovenantOps(activeCovenant);
+                if (covSkD != null && covSkD.skip_draw_if_hand_ge4 > 0 && hand != null && hand.Count >= covSkD.skip_draw_if_hand_ge4)
+                    skipDraw = true;
             }
             else if (!skipDraw)
             {
@@ -594,6 +631,30 @@ namespace MonsterCardGame.Core
 
         public CardData DrawCardAndReturn()
         {
+            if (V2CardMechanicsEngine.IsCovenantActiveForPlayer(this) && GameManager.Instance != null)
+            {
+                var covDr = V2CardMechanicsEngine.GetCovenantOps(activeCovenant);
+                if (covDr != null && covDr.cov_draw_from_opp_deck)
+                {
+                    var oppDr = (this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer;
+                    if (oppDr != null && oppDr.deck != null && oppDr.deck.Count > 0)
+                    {
+                        int rIdx = UnityEngine.Random.Range(0, oppDr.deck.Count);
+                        var stolenDeckCard = oppDr.deck[rIdx];
+                        oppDr.deck.RemoveAt(rIdx);
+                        if (stolenDeckCard != null)
+                        {
+                            AddCardToHandWithBurnLimit(stolenDeckCard);
+                            copiedHandCards.Add(stolenDeckCard);
+                            cardsDrawnThisTurn++;
+                            return stolenDeckCard;
+                        }
+                    }
+                    return null;
+                }
+                if (covDr != null && covDr.ban_own_deck_draw)
+                    return null;
+            }
             if (deck.Count == 0)
             {
                 deckCycleCount++;
@@ -793,15 +854,20 @@ namespace MonsterCardGame.Core
 
         public bool SacrificeCard(CardData cardToSacrifice)
         {
-            if (hasSacrificedThisTurn)
+            if (hasSacrificedThisTurn || noSacTurns > 0)
             {
-                Debug.LogWarning("You can only sacrifice one card per turn!");
+                Debug.LogWarning("You cannot sacrifice a card this turn!");
                 return false;
             }
 
             if (denyDrawSacTurns > 0)
             {
                 Debug.LogWarning("Card sacrifice is blocked this turn!");
+                return false;
+            }
+            if (V2CardMechanicsEngine.IsSelfSacrificeBanned(this))
+            {
+                Debug.LogWarning("Active Covenant forbids sacrificing cards for Aether!");
                 return false;
             }
 
@@ -916,7 +982,9 @@ namespace MonsterCardGame.Core
             int idDisc = (discountedCardIds.TryGetValue(card.id, out int charges) && charges > 0) ? 1 : 0;
             int disc = Mathf.Max(exactDisc, idDisc);
             int covDelta = V2CardMechanicsEngine.GetCardCostDelta(this, card);
-            int res = Mathf.Max(0, card.cost - disc + exactTax + covDelta);
+            int spTax = (card.cardType == CardType.Spell && spellTaxTurns > 0) ? spellTaxAmt : 0;
+            int monTax = (card.cardType == CardType.Monster && monsterTaxTurns > 0) ? monsterTaxAmt : 0;
+            int res = Mathf.Max(0, card.cost - disc + exactTax + covDelta + spTax + monTax);
             if (V2CardMechanicsEngine.IsCovenantActiveForPlayer(this))
             {
                 var covC = V2CardMechanicsEngine.GetCovenantOps(activeCovenant);

@@ -185,6 +185,16 @@ namespace MonsterCardGame.Core
         public int skillLockedTurns = 0;
         public int cocoonTurns = 0;
         public int undyingTurns = 0;
+        public int halfDmgTurns = 0;
+        public int stealthTurns = 0;
+        public int evasionTurns = 0;
+        public bool manaSiphonSpy = false;
+        public bool tempMcDoubleStrike = false;
+        public bool ephemeralDieEot = false;
+        public bool tempCleave1t = false;
+        public int deathLegacyBuff = 0;
+        public int vengefulCurseDmg = 0;
+        public bool fullRebirth1x = false;
         public int deathProphecyTurns = 0;
         public bool spellReflectShield = false;
         public int vengeanceTurns = 0;
@@ -205,6 +215,9 @@ namespace MonsterCardGame.Core
         public int sleepWakeBonusPct = 40;
         public int antiHealTurns = 0;
         public int blindTurns = 0;
+        public int onHitPoison = 0;
+        public int onHitBleed = 0;
+        public int spellInterceptDmg = 0;
         public int berserkTurns = 0;
         public int berserkAtkPct = 45;
         public int berserkRecoil = 3;
@@ -217,10 +230,14 @@ namespace MonsterCardGame.Core
                 || weakenedTurns > 0 || weakenedAtkFlat > 0 || shiftingCurseDmg > 0
                 || sleepTurns > 0 || antiHealTurns > 0 || blindTurns > 0 || berserkTurns > 0;
             if (!had) return false;
-            burnDmg = 0; burnTurns = 0;
-            poisonDmg = 0;
-            bleedDmg = 0; bleedTurns = 0;
-            contagionTurns = 0;
+            bool lockDots = V2CardMechanicsEngine.IsUnitDotUncleansableByEnemyCovenant(this);
+            if (!lockDots)
+            {
+                burnDmg = 0; burnTurns = 0;
+                poisonDmg = 0;
+                bleedDmg = 0; bleedTurns = 0;
+                contagionTurns = 0;
+            }
             frozenTurns = 0;
             silencedTurns = 0;
             rootedTurns = 0;
@@ -236,6 +253,8 @@ namespace MonsterCardGame.Core
         public int HealDef(int amount)
         {
             if (antiHealTurns > 0 || amount <= 0 || currentDef >= baseDef) return 0;
+            if (GameManager.Instance != null && CommanderSpiritEffects.TryResolveOwner(this, out PlayerState hOwner, out _, out _) && V2CardMechanicsEngine.IsSelfHealBanned(hOwner))
+                return 0;
             int healed = Mathf.Min(amount, baseDef - currentDef);
             currentDef += healed;
             return healed;
@@ -259,7 +278,8 @@ namespace MonsterCardGame.Core
         }
 
         public bool IsAlive => currentDef > 0;
-        public bool IsStealthed => stealthGranted || (silencedTurns <= 0 && HasPassiveSubstr("Night Stealth") != null);
+        public bool IsStealthed => (stealthGranted || (silencedTurns <= 0 && HasPassiveSubstr("Night Stealth") != null))
+            && !(GameManager.Instance != null && CommanderSpiritEffects.TryResolveOwner(this, out PlayerState sOwner, out _, out _) && V2CardMechanicsEngine.IsSelfTauntStealthBanned(sOwner));
         public bool IsBarrier => data != null && (data.is_barrier ||
             string.Equals(data.role, "Barrier", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(data.role, "Pure Shield", StringComparison.OrdinalIgnoreCase));
@@ -608,6 +628,11 @@ namespace MonsterCardGame.Core
                 damage = Mathf.Max(0, damage - flatDamageReduction);
                 if (damage <= 0) return;
             }
+            // Bastion T5 #313 Law of Granite: 50% damage reduction for 1 full round
+            if (halfDmgTurns > 0 && damage > 0)
+            {
+                damage = Mathf.Max(1, Mathf.RoundToInt(damage * 0.5f));
+            }
             // V4.2 Mythic Evolution Passive: damage_cap_armor caps maximum single-hit damage!
             if (silencedTurns <= 0 && damageCapArmor > 0 && damage > damageCapArmor)
             {
@@ -760,6 +785,13 @@ namespace MonsterCardGame.Core
                 // sharedPainTurns, atkHalvedTurns, atkOverride1t) tick ONLY at EndTurn (ApplyTurnEndV2Rules)!
                 if (cocoonTurns > 0) cocoonTurns--;
                 if (undyingTurns > 0) undyingTurns--;
+                if (halfDmgTurns > 0) halfDmgTurns--;
+                if (stealthTurns > 0)
+                {
+                    stealthTurns--;
+                    if (stealthTurns <= 0) stealthGranted = false;
+                }
+                if (evasionTurns > 0) evasionTurns--;
                 if (vengeanceTurns > 0)
                 {
                     vengeanceTurns--;

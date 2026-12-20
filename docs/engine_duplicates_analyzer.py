@@ -1206,7 +1206,470 @@ def _explain_op_human_ar(cat: str, op: dict[str, Any], mana_override: int = 0) -
     if kind == "recall_ally":
         return f"{cost_pre}يرجّع وحشاً حليفاً إلى يدك" + (f" ويعالج قائدك {v1}" if v1 > 0 else "")
     if kind == "recall_spell":
-        return f"{cost_pre}يسترجع بطاقة سحر من المقبرة إلى يدك"
+        if op.get("enemy"):
+            return f"{cost_pre}يرجّع وحشاً عدواً إلى يد الخصم (فردي خصم)"
+        return f"{cost_pre}يرجّع وحشاً حليفاً من ساحتك إلى يدك لإنقاذه (فردي حليف)"
+    if kind == "heal_ally":
+        return f"{cost_pre}يعالج وحشاً حليفاً بمقدار +{v1} دفاع (فردي حليف)"
+    if kind == "blood_to_ally_def":
+        return f"{cost_pre}سحب الزئبق: يدفع قائدك -{v1} حياة ليمنح وحشاً حليفاً +{deff} دفاع دائم (فردي حليف)"
+    if kind == "heal_all_allies":
+        return f"{cost_pre}يعالج جميع وحوشك المصابة في الساحة بمقدار +{v1} دفاع (جميع الحلفاء)"
+    if kind == "cleanse_all":
+        return f"{cost_pre}تطهير جماعي: يزيل كل اللعنات والضرر المستمر عن كل وحوشك (جميع الحلفاء)"
+    if kind == "heal_most_injured_pct":
+        return f"{cost_pre}يعالج أكثر وحش حليف متضرراً بنسبة {pct or 50}% من دفاعه الناقص (تلقائي)"
+    if kind == "grant_ability_ward":
+        return f"{cost_pre}يمنح وحشاً حليفاً حصانة ضد اللعنات والقدرات لمدة {dur or 1} جولة كاملة (فردي حليف)"
+    if kind == "grant_leech_25":
+        return f"{cost_pre}يمنح وحشاً حليفاً خاصية امتصاص الحياة الدائم 25% (فردي حليف)"
+    if kind == "strip_buffs_heal_3x":
+        return f"{cost_pre}مخلب الامتصاص: يمسح كل زيادات الهجوم والدفاع الدائمة عن وحش عدو ويعالج قائدك بـ {v1 or 3}× ما تم مسحه (فردي خصم)"
+    if kind == "heal_leader_per_ally":
+        return f"{cost_pre}يعالج قائدك بمقدار +{v1 or 10} حياة عن كل وحش حليف حي في ساحتك (فوري)"
+    if kind == "leader_sanctuary_1r":
+        return f"{cost_pre}ملاذ القائد: يمنح قائدك حصانة كاملة ضد ضرر السحر والمهارات النشطة لمدة {dur or 1} جولة كاملة (فوري)"
+    if kind == "cleanse_antiheal_heal_leader":
+        return f"{cost_pre}يزيل لعنة منع العلاج عن قائدك ويعالجه فوراً +{v1 or 25} حياة (فوري)"
+    if kind == "time_rewind_single":
+        return f"{cost_pre}يعيد وحشاً حليفاً بالزمن: يزيل لعناته ويعيد دفاعه كاملاً 100% (فردي حليف)"
+    if kind == "equalize_allies_def":
+        return f"{cost_pre}معجزة عدن: يجمع الدفاع الحالي لكل وحوشك ويوزعه بالتساوي بينهم دون توليد أي دفاع إضافي (جميع الحلفاء)"
+    if kind == "heal_all_and_leader":
+        return f"{cost_pre}يعالج جميع وحوشك المصابة +{v1 or 8} دفاع ويعالج قائدك +{int(op.get('hp', 15))} حياة (فوري)"
+    if kind == "cleanse_all_heal_cleansed":
+        return f"{cost_pre}يطهّر كل وحوشك من اللعنات والضرر المستمر ويعالج كل وحش مُطهَّر +{v1 or 12} دفاع (جميع الحلفاء)"
+    if kind == "martyr_shield":
+        return f"{cost_pre}رابط الحياة النقي: لمدة {dur or 1} جولة كاملة يتحول أي ضرر موجّه لقائدك إلى هذا الوحش المختار (فردي حليف)"
+    if kind == "heal_leader_half_deficit":
+        return f"{cost_pre}توازن الأرواح: إذا صحتك أقل من الخصم يعالج قائدك بـ {pct or 50}% من الفارق (بحد أدنى +{v1 or 15} حياة) (فوري)"
+    if kind == "grant_blood_siphon_50":
+        return f"{cost_pre}يمنح وحشاً حليفاً خاصية سحب الدم الذاتي الدائم 50% كدفاع (فردي حليف)"
+    if kind == "elixir_immortality":
+        return f"{cost_pre}إكسير الخلود: يمنح وحشاً حليفاً درع نجاة لمرة واحدة ينجو به من أول ضربة قاتلة عند 1 دفاع (فردي حليف)"
+    if kind == "heal_ally_strike_strongest_2x":
+        return f"{cost_pre}يعالج وحشاً حليفاً +{v1 or 12} دفاع ويضرب أقوى وحش عدو بـ {v2 or 2}× مقدار الشفاء الفعلي (فردي حليف)"
+    if kind == "heal_all_allies_pct":
+        return f"{cost_pre}يعالج جميع وحوشك المصابة بنسبة {pct or 50}% من دفاعها الناقص (جميع الحلفاء)"
+    if kind == "full_heal_cleanse_all_allies":
+        return f"{cost_pre}يطهّر جميع وحوشك من اللعنات ويعيد دفاع كل وحش منها كاملاً 100% (جميع الحلفاء)"
+    if kind == "sanctuary_all_allies_1r":
+        return f"{cost_pre}يمنح جميع وحوشك حصانة كاملة ضد السحر واللعنات والقدرات لمدة {dur or 1} جولة كاملة (جميع الحلفاء)"
+    if kind == "heal_leader_top2_allies_def":
+        return f"{cost_pre}يعالج قائدك بمقدار مجموع الدفاع الحالي لأقوى وحشين في ساحتك (فوري)"
+    if kind == "hp_lead_strike_leader_50pct":
+        return f"{cost_pre}إذا صحتك أعلى من الخصم يُلحق بقائد الخصم {pct or 50}% من الفارق ضرراً مباشراً بحد أقصى {int(op.get('cap', 60))} (فوري)"
+    if kind == "sacred_balance_heal_75":
+        return f"{cost_pre}التوازن المقدس: يزيل منع العلاج عن قائدك ويعالجه +{v1 or 75} حياة (حتى سقف 400) ويطهّر جميع وحوشك من اللعنات (فوري)"
+    if kind == "heal_leader_missing_pct":
+        return f"{cost_pre}يعالج قائدك بنسبة {pct or 25}% من حياته الناقصة بحد أدنى +{v1 or 25} حياة (فوري)"
+    if kind == "eternal_radiance_t7":
+        return f"{cost_pre}يزيل منع العلاج ويعالج قائدك +{v1 or 80} حياة، ويعيد دفاع كل وحوشك 100% مع درع النجاة لمرة واحدة (فوري)"
+    if kind == "forbidden_slot":
+        return f"{cost_pre}قيد الخانة: يُغلق خانة فارغة عند الخصم لمدة {dur or 1} جولة كاملة (فوري على خانة عدو فارغة)"
+    if kind == "silence_enemy":
+        return f"{cost_pre}يُصمِت وحشاً عدواً ويعطّل قدراته لمدة {dur or 1} جولة كاملة (فردي خصم)"
+    if kind == "dispel_single_buffs":
+        return f"{cost_pre}يمسح كل زيادات الهجوم والدفاع الدائمة عن وحش عدو ويعيده لأرقامه الأساسية (فردي خصم)"
+    if kind == "weaken_single_perm":
+        return f"{cost_pre}يُضعف هجوم وحش عدو بمقدار -{v1 or 4} هجوم دائم بحد أدنى 1 (فردي خصم)"
+    if kind == "drain_enemy_mana":
+        return f"{cost_pre}يُجمّد {v1 or 1} مانا من مانا الخصم في دوره القادم (فوري)"
+    if kind == "freeze_enemy":
+        cap_s = f" (حتى تاير {int(op.get('cap', 0))})" if int(op.get("cap", 0) or 0) > 0 and int(op.get("cap", 0) or 0) < 99 else ""
+        return f"{cost_pre}يُجمّد وحشاً عدواً{cap_s} لمدة {dur or 1} جولة كاملة (فردي خصم)"
+    if kind == "skill_tax":
+        return f"{cost_pre}يفرض ضريبة +{v1 or 1} مانا على مهارات وحوش الخصم النشطة لمدة {dur or 1} جولة كاملة (فوري)"
+    if kind == "hand_discard_spell":
+        return f"{cost_pre}يُجبر الخصم على إلقاء {v1 or 1} بطاقة عشوائية من يده إلى مقبرته فوراً (فوري)"
+    if kind == "memory_lock":
+        return f"{cost_pre}قفل الذاكرة: يمنع وحشاً عدواً من استخدام مهاراته النشطة لمدة {dur or 2} جولة كاملة (فردي خصم)"
+    if kind == "deny_enemy_draw_1t":
+        return f"{cost_pre}منع السحب: يمنع الخصم من سحب بطاقته الطبيعية في بداية دوره القادم (فوري)"
+    if kind == "recall_enemy_tax1":
+        return f"{cost_pre}يُرجِع وحشاً عدواً (تاير 1–{int(op.get('cap', 3))}) إلى يده وتزيد تكلفته +{v1 or 1} مانا (فردي خصم)"
+    if kind == "steal_enemy_mana_1":
+        return f"{cost_pre}سرقة المانا: يُجمّد {v1 or 1} مانا من الخصم في دوره القادم ويمنحك +{v1 or 1} مانا فورية (فوري)"
+    if kind == "spell_tax_enemy_1r":
+        return f"{cost_pre}ضريبة السحر: يزيد تكلفة جميع بطاقات سحر الخصم بـ +{v1 or 2} مانا لمدة {dur or 1} جولة كاملة (فوري)"
+    if kind == "disarm_enemy":
+        return f"{cost_pre}نزع السلاح: يمنع وحشاً عدواً من أي تاير من الهجوم القتالي لمدة {dur or 2} جولة كاملة (فردي خصم)"
+    if kind == "punish_enemy_hand_ge4":
+        return f"{cost_pre}ضريبة تخزين اليد: إذا كان بيد الخصم {v2 or 4}+ بطاقات يتلقى قائده {v1 or 6} ضرر عن كل بطاقة في يده (فوري)"
+    if kind == "counter_betrayal":
+        return f"{cost_pre}الخيانة: يدفع قائدك -{int(op.get('self_dmg', 35))} حياة ويُحطّم عهد الخصم النشط فوراً (فوري)"
+    if kind == "shatter_enemy_aether_1":
+        return f"{cost_pre}كسر الأثير الدائم: يُنقص الأثير الدائم (المانا القصوى) للخصم بـ -{v1 or 1} مانا دائمة بحد أدنى 1 (فوري)"
+    if kind == "freeze_enemy_center_1r":
+        return f"{cost_pre}تجميد الطليعة: يُجمّد الوحشين في قلب ساحة الخصم (خانتي 3 و 4) لمدة {dur or 1} جولة كاملة (فوري)"
+    if kind == "purge_enemy_buffs":
+        return f"{cost_pre}تبديد جماعي: يمسح كل الزيادات الدائمة عن جميع وحوش الخصم دفعة واحدة (جميع الخصوم)"
+    if kind == "phase_out_enemy_1r":
+        return f"{cost_pre}سجن الشتاء: يُخرج وحشاً عدواً مؤقتاً من القتال والحماية والاستفزاز لمدة {dur or 1} جولة مع بقاء خانته محجوزة (فردي خصم)"
+    if kind == "counter_stand_alone":
+        return f"{cost_pre}عزل القائد والعهد: يُسكِت قائد الخصم وعهده النشط معاً لمدة {dur or 3} جولات كاملة (فوري)"
+    if kind == "mana_burn":
+        return f"{cost_pre}حرق المانا: لمدة {dur or 2} جولة، كل 1 مانا يتركها الخصم غير مستخدمة نهاية دوره تُلحق {v1 or 8} ضرر بقائد الخصم بحد أقصى 40 ضرر في الدور (فوري)"
+    if kind == "monster_tax_enemy_1r":
+        return f"{cost_pre}ضريبة الوحوش: يزيد تكلفة استدعاء جميع وحوش الخصم في يده بـ +{v1 or 2} مانا لمدة {dur or 1} جولة كاملة (فوري)"
+    if kind == "silence_all_enemies_1r":
+        return f"{cost_pre}الصمت المطلق: يُصمِت جميع وحوش الخصم في الساحة لمدة {dur or 1} جولة كاملة (جميع الخصوم)"
+    if kind == "narrow_enemy_lanes_2r":
+        return f"{cost_pre}تضييق الميدان: يُغلق خانتي الأجنحة (1 و 6) عند الخصم لمدة {dur or 2} جولة ويُجمّد أي وحش فيهما لجولة (فوري)"
+    if kind == "equalize_mana_and_hand":
+        return f"{cost_pre}التوازن الساحق: يخفض أثير الخصم ليتساوى معك (حتى -{v1 or 2}) ويُلقي فائض يده ليتساوى معك (حتى {v2 or 2} بطاقات) (فوري)"
+    if kind == "lock_enemy_mana_3":
+        return f"{cost_pre}ذبول المانا: يُجمّد {v1 or 3} مانا من مانا الخصم في دوره القادم ويمنعه من التضحية بالأثير (فوري)"
+    if kind == "banish_top2_enemies_to_deck":
+        return f"{cost_pre}إبعاد العمالقة: يُعيد أقوى {cnt or 2} وحوش في ساحة الخصم (من أي تاير) إلى مجموعة الخصم (فوري)"
+    if kind == "counter_oblivion":
+        return f"{cost_pre}النسيان: يُحطّم عهد الخصم النشط فوراً بدون أي ضريبة دم عليك (فوري)"
+    if kind == "counter_exorcism":
+        return f"{cost_pre}طرد الأرواح: يطرد بطاقة روح القائد (القائد القبلي) للخصم نهائياً لبقية المعركة فيوقف هالته القبلية وميزته الفرعية (فوري)"
+    if kind == "piercing_bolt_overkill":
+        return f"{cost_pre}صاعقة الاختراق: يُلحق {v1 or 7} ضرر بوحش عدو وأي ضرر فائض عن قتله ينتقل لقائد الخصم (فردي خصم)"
+    if kind == "burn_single_2r":
+        return f"{cost_pre}يُشعل وحشاً عدواً بحرق ثابت (6 ضرر/دور) لمدة {dur or 2} جولة كاملة (فردي خصم)"
+    if kind == "grant_haste_1":
+        return f"{cost_pre}يمنح وحشاً حليفاً السرعة الفورية ليهجم في نفس دور استدعائه فوراً (فردي حليف)"
+    if kind == "pain_to_atk_buff_1":
+        return f"{cost_pre}غضب الصهارة: يُلحق {v1 or 3} ضرر ذاتي بوحشك المختار ويمنحه +{atk or 5} هجوم دائم فوراً (فردي حليف)"
+    if kind == "extend_all_burns_1r":
+        return f"{cost_pre}تأجيج النيران: يزيد مدة الحرق على كل الأعداء المحترقين +{dur or 1} جولة ويُلحق بكل منهم {v1 or 3} ضرر ناري (فوري)"
+    if kind == "dmg_enemy_center_6":
+        return f"{cost_pre}فناء المركز: يُلحق {v1 or 6} ضرر ناري بالوحشين في قلب ساحة الخصم (خانتي 3 و 4) (فوري)"
+    if kind == "bounty_strike_mana":
+        return f"{cost_pre}ضربة الغنيمة: يُلحق {v1 or 11} ضرر بوحش عدو وإذا قتله تسترجع فوراً +{v2 or 2} مانا في نفس الدور (فردي خصم)"
+    if kind == "exec_damaged_enemy_12":
+        return f"{cost_pre}الإعدام السريع: يُلحق {v1 or 8} ضرر بوحش عدو، ويتضاعف إلى {(v1 or 8)*2} ضرر إذا كان متضرراً أو محترقاً (فردي خصم)"
+    if kind == "dmg_leader_if_opp_below_200":
+        return f"{cost_pre}المنهي بلا رحمة: يُلحق {v1 or 15} ضرر بقائد الخصم، ويرتفع إلى {v2 or 28} ضرر إذا صحته {int(op.get('cap', 200))} أو أقل (فوري)"
+    if kind == "dmg_leader_per_enemy_5":
+        return f"{cost_pre}ثاقب العرش: يُلحق بقائد الخصم {v1 or 6} ضرر مباشر عن كل وحش عدو موجود في ساحة الخصم (فوري)"
+    if kind == "ember_splash_adj":
+        return f"{cost_pre}رذاذ الجمر: يُلحق {v1 or 8} ضرر ناري بوحش عدو و {v2 or 4} ضرر بكل جار ملاصق له (فردي خصم)"
+    if kind == "hero_sacrifice":
+        return f"{cost_pre}التضحية الشمسية: تُضحّي بوحش حليف لتُلحق بجميع وحوش الخصم وقائد الخصم ضرراً يساوي {pct or 50}% من هجومه بحد أقصى {op.get('cap', 12)} لكل هدف (فردي حليف)"
+    if kind == "titan_scorch_30pct":
+        return f"{cost_pre}احتراق العملاق: يُلحق بوحش عدو ضرراً نارياً يساوي {pct or 35}% من دفاعه الأقصى بحد أدنى {v1 or 6} ضرر (فردي خصم)"
+    if kind == "overkill_cannon_ally_atk":
+        return f"{cost_pre}مدفع الاختراق الفائض: يُلحق بوحش عدو ضرراً يساوي هجوم أقوى وحش حليف لديك، والفائض ينتقل لقائد الخصم (فردي خصم)"
+    if kind == "random_bolts_fire":
+        return f"{cost_pre}سهم النار المتسلسل: يُطلق {cnt or 4} صواعق نارية عشوائية بقيمة {v1 or 6} ضرر لكل صاعقة على الأعداء أو قائد الخصم (فوري)"
+    if kind == "aoe_burn_all_2r":
+        return f"{cost_pre}موجة الجحيم: يُشعل جميع وحوش الخصم في الساحة بحرق ثابت (6 ضرر/دور) لمدة {dur or 2} جولة كاملة (جميع الخصوم)"
+    if kind == "break_reflect_evasion_1t":
+        return f"{cost_pre}إبطال عكس الضرر والمراوغة: يُعطّل عكس الضرر والمراوغة عند الخصم طوال دورك ويُلحق {v1 or 6} ضرر بكل وحش يمتلكهما (فوري)"
+    if kind == "dmg_leader_per_own_hand_5":
+        return f"{cost_pre}حرق اليد: يُلحق بقائد الخصم {v1 or 5} ضرر مباشر عن كل بطاقة في يدك لحظة التفعيل (فوري)"
+    if kind == "solar_strike_blood":
+        return f"{cost_pre}الضربة الشمسية: يدفع قائدك -{int(op.get('self_dmg', 15))} حياة ويُلحق {v1 or 34} ضرر مباشر بقائد الخصم (فوري)"
+    if kind == "aoe_enemy_and_leader_10":
+        return f"{cost_pre}ثوران البركان: يُلحق {v1 or 10} ضرر ناري بجميع وحوش الخصم و {v1 or 10} ضرر مباشر بقائد الخصم (فوري)"
+    if kind == "detonate_burns_x2":
+        return f"{cost_pre}تفجير الحرق: يُفجّر ويستهلك الحرق المشتعل على كل الأعداء المحترقين بـ {v1 or 2}× إجمالي ضرر الحرق المتبقي عليهم (فوري)"
+    if kind == "meteor_shatter_barriers":
+        return f"{cost_pre}مطر الشهب: يُلحق {v1 or 12} ضرر بجميع وحوش الخصم، ويتضاعف إلى {(v1 or 12)*2} ضد الدروع والمستفزين (جميع الخصوم)"
+    if kind == "arena_firestorm_16_burn":
+        return f"{cost_pre}عاصفة نار الساحة: يُلحق {v1 or 16} ضرر بجميع وحوش الخصم ويُشعل كل ناجٍ بحرق ثابت (6 ضرر/دور) لمدة {dur or 2} جولة (جميع الخصوم)"
+    if kind == "triple_blaze_3x12":
+        return f"{cost_pre}اللهب الثلاثي: يُلحق {v1 or 12} ضرر بـ {cnt or 3} وحوش عدو مختلفة، وأي ضربة فائضة تضرب قائد الخصم بـ {v1 or 12} ضرر (فوري)"
+    if kind == "pyro_apocalypse_both_18":
+        return f"{cost_pre}نهاية العالم النارية: يُلحق {v1 or 18} ضرر بجميع الوحوش في الساحتين وعن كل وحش عدو يقتله الانفجار يتلقى قائد الخصم {v2 or 8} ضرر مباشر (فوري)"
+    if kind == "pyroclasm_20pct_leader":
+        return f"{cost_pre}الانفجار البركاني: يُلحق بقائد الخصم {pct or 20}% من حياته الحالية ضرراً مباشراً (بحد أدنى {v1 or 25} وبحد أقصى {int(op.get('cap', 60))}) (فوري)"
+    if kind == "supernova_allies_atk_haste":
+        return f"{cost_pre}طفرة المستعر الأعظم: يمنح جميع وحوشك المهاجمة +{atk or 6} هجوم دائم والسرعة الفورية (جميع الحلفاء)"
+    if kind == "starfire_cataclysm_t7":
+        return f"{cost_pre}كارثة نار النجوم: يُلحق {v1 or 22} ضرر بكل وحوش الخصم و {v2 or 35} ضرر بقائد الخصم ويُشعل الناجين بحرق لمدة {dur or 3} جولات (فوري)"
+    if kind == "poison_single_perm":
+        return f"{cost_pre}سهم السم: يُسمّم وحشاً عدواً بسم دائم ثابت (3 ضرر/دور) لا ينتهي إلا بالتطهير (فردي خصم)"
+    if kind == "bleed_single_3r":
+        return f"{cost_pre}شق الشريان: يُصيب وحشاً عدواً (غير حاجز) بنزيف ثابت (5 ضرر/دور) لمدة {dur or 3} جولات كاملة (فردي خصم)"
+    if kind == "grant_on_hit_poison":
+        return f"{cost_pre}طلاء النصل: يمنح وحشاً حليفاً قدرة تسميم أي وحش عدو يهاجمه بسم دائم (3 ضرر/دور) (فردي حليف)"
+    if kind == "corrode_enemy_max_def_6":
+        return f"{cost_pre}شوكة التآكل: يُنقص الحد الأقصى لدفاع وحش عدو بمقدار -{v1 or 6} بشكل دائم لا يُعالج (فردي خصم)"
+    if kind == "apply_vulnerable_1r":
+        return f"{cost_pre}الهشاشة: يضع علامة الهشاشة على وحش عدو لمدة {dur or 1} جولة كاملة فيتلقى +50% ضرر إضافي (فردي خصم)"
+    if kind == "apply_contagion_3r":
+        return f"{cost_pre}سم العليق: يُصيب وحشاً عدواً بالعدوى الثابتة (2 ضرر/دور وتنتشر لجيرانه) لمدة {dur or 3} جولات (فردي خصم)"
+    if kind == "shifting_curse":
+        return f"{cost_pre}اللعنة المتنقلة: تضع لعنة ({v1 or 4} ضرر/دور) على وحش عدو وتنتقل تلقائياً لعدو آخر عند موته (فردي خصم)"
+    if kind == "anti_heal_leader_1r":
+        return f"{cost_pre}منع العلاج: يُصيب قائد الخصم بلعنة منع العلاج لمدة {dur or 1} جولة كاملة (فوري)"
+    if kind == "blighted_fang_strike":
+        return f"{cost_pre}ناب الوباء: يُلحق {v1 or 7} ضرر بوحش عدو، ويرتفع إلى {v2 or 15} ضرر إذا كان مصاباً بالسم أو النزيف أو العدوى (فردي خصم)"
+    if kind == "bleed_two_random_3r":
+        return f"{cost_pre}النزيف المزدوج: يُصيب {cnt or 2} وحوش عدو عشوائية (غير حواجز) بنزيف ثابت (5 ضرر/دور) لمدة {dur or 3} جولات (فوري)"
+    if kind == "trigger_all_dots_now":
+        return f"{cost_pre}تسريع السموم: يُفعّل فوراً ضربة دور إضافية لكل سم ونزيف وعدوى على وحوش الخصم دون إنقاص عدّادها (جميع الخصوم)"
+    if kind == "shared_pain":
+        return f"{cost_pre}الألم المشترك: يربط وحشين للخصم لمدة {dur or 2} جولة فينتقل 50% من الضرر الفردي بينهما (فردي خصم)"
+    if kind == "sleep_enemy_2r":
+        return f"{cost_pre}السُّبات / النوم: يُصيب وحشاً عدواً بالنوم لمدة {dur or 2} جولة كاملة (فردي خصم)"
+    if kind == "blind_and_poison_enemy":
+        return f"{cost_pre}سم العمى: يُصيب وحشاً عدواً بالعمى العشوائي الشامل لمدة {dur or 1} جولة + سم دائم (3 ضرر/دور) (فردي خصم)"
+    if kind == "poison_target_and_adj":
+        return f"{cost_pre}انفجار السم: يُسمّم وحشاً عدواً وجاريه الملاصقين (يمينه وشماله) بالسم الدائم (3 ضرر/دور) (فردي خصم)"
+    if kind == "aoe_bleed_all_3r":
+        return f"{cost_pre}هطول قرمزي: يُصيب جميع وحوش الخصم (غير الحواجز) بنزيف ثابت (5 ضرر/دور) لمدة {dur or 3} جولات (جميع الخصوم)"
+    if kind == "acid_melt_halve_max_def":
+        return f"{cost_pre}ذوبان الحمض: يُنقص الحد الأقصى لدفاع وحش عدو بنسبة -{pct or 40}% بشكل دائم لا يُعالج (فردي خصم)"
+    if kind == "mercy_kill_dot_below_50":
+        return f"{cost_pre}قتل الرحمة: يُعدِم فوراً وحشاً عدواً مصاباً بالسم أو النزيف أو العدوى إذا دفاعه {pct or 50}% أو أقل من الأقصى (فردي خصم)"
+    if kind == "aoe_contagion_all_4r":
+        return f"{cost_pre}انتشار العدوى: يُصيب جميع وحوش الخصم (غير الحواجز) بالعدوى الثابتة (2 ضرر/دور) لمدة {dur or 4} جولات (جميع الخصوم)"
+    if kind == "grant_on_hit_bleed_double_strike":
+        return f"{cost_pre}هياج الأفعى: يمنح وحشاً حليفاً طلاء النزيف الدائم (5 ضرر/3 جولات) + الضربة المزدوجة لهذا الدور (فردي حليف)"
+    if kind == "hemorrhage_bleed_to_leader":
+        return f"{cost_pre}النزف الحاد: عن كل عدو مصاب بالسم/النزيف/العدوى يتلقى ذلك العدو {v1 or 6} ضرر ويتلقى قائد الخصم {v2 or 8} ضرر مباشر (فوري)"
+    if kind == "plague_spread_all":
+        return f"{cost_pre}الدورة القاتلة: ينسخ كل السموم والنزيف والعدوى واللعنات عن وحش عدو إلى جميع وحوش الخصم الأخرى بالمدة المتبقية نفسها (فردي خصم)"
+    if kind == "no_heal_all_2r":
+        return f"{cost_pre}عاصفة الدم: يُصيب قائد الخصم وكل وحوشه بمنع العلاج لمدة {dur or 2} جولة ويُلحق بكل وحش عدو {v1 or 6} ضرر (فوري)"
+    if kind == "shifting_curse_heavy_8":
+        return f"{cost_pre}اللعنة المتنقلة المركّزة: تضع لعنة ({v1 or 8} ضرر/دور) على وحش عدو وتنتقل لعدو آخر عند موته (فردي خصم)"
+    if kind == "plague_cloud_poison_vuln_all":
+        return f"{cost_pre}سحابة الطاعون: يُسمّم جميع وحوش الخصم بالسم الدائم ويضع عليها الهشاشة (+50% ضرر) لمدة {dur or 1} جولة (جميع الخصوم)"
+    if kind == "black_pestilence_triple_dot":
+        return f"{cost_pre}الطاعون الأسود: يُصيب أقوى {cnt or 2} وحوش للخصم بالسم الدائم + النزيف (3 جولات) + العدوى (4 جولات) معاً (فوري)"
+    if kind == "corrode_all_enemies_30pct":
+        return f"{cost_pre}التآكل الشامل: يُنقص الحد الأقصى لدفاع جميع وحوش الخصم بنسبة -{pct or 30}% دائماً (مقرّباً لأقرب عدد صحيح وبحد أدنى 1 دفاع) (جميع الخصوم)"
+    if kind == "mass_sleep_and_blind_2r":
+        return f"{cost_pre}ضباب السُّبات والعمى: كل عدو مصاب بوباء ينام لمدة {dur or 2} جولة، وكل عدو سليم يُصاب بالعمى العشوائي الشامل لجولة (جميع الخصوم)"
+    if kind == "plague_drain_exec_heal":
+        return f"{cost_pre}مذبحة الأوبئة: يُعدِم فوراً جميع الأعداء المصابين بحالتين+ (سم/نزيف/عدوى) ويعالج قائدك +{v1 or 15} حياة عن كل قتيل (فوري)"
+    if kind == "eternal_viper_doom_t7":
+        return f"{cost_pre}هلاك الأفعى الأبدي: يُصيب كل وحوش الخصم بالسم والنزيف والعدوى ثم يُفجّر {v1 or 20} ضرر وبائي فوري عليها جميعاً (جميع الخصوم)"
+    if kind == "buff_ally_def_7":
+        return f"{cost_pre}تعزيز الحجر: يمنح وحشاً حليفاً +{deff or 7} دفاع دائم حتى سقف +100% (فردي حليف)"
+    if kind == "grant_taunt_perm":
+        return f"{cost_pre}نداء الاستفزاز: يمنح وحشاً حليفاً خاصية الاستفزاز الدائم لحماية قائدك (فردي حليف)"
+    if kind == "grant_reflect_50_perm":
+        return f"{cost_pre}معطف الأشواك: يمنح وحشاً حليفاً عكس الضرر الثابت الدائم 50% (فردي حليف)"
+    if kind == "root_enemy_2r":
+        return f"{cost_pre}جذور الإرساء: يُجذّر وحشاً عدواً لمدة {dur or 2} جولة كاملة فيمنعه من الهجوم والنقل والإرجاع (فردي خصم)"
+    if kind == "fortify_barriers_taunts_5":
+        return f"{cost_pre}متراس الصقيع: يمنح جميع دروعك وحواجزك ووحوشك المستفزة +{deff or 5} دفاع دائم (جميع الحلفاء)"
+    if kind == "grant_armor_reduce_3_perm":
+        return f"{cost_pre}الدرع المدرّع: يمنح وحشاً حليفاً تقليص ضرر دائم -{v1 or 3} من كل ضرر يتلقاه بحد أدنى 1 (فردي حليف)"
+    if kind == "fortify_center_allies_4":
+        return f"{cost_pre}رابطة الطليعة: يمنح الوحشين في قلب ساحتك (خانتي 3 و 4) +{deff or 4} دفاع دائم (فوري)"
+    if kind == "leader_face_recoil_50_1r":
+        return f"{cost_pre}ارتداد الحصن: لمدة {dur or 1} جولة كاملة، أي وحش عدو يضرب قائدك مباشرة يرتد عليه 50% من ضرره (فوري)"
+    if kind == "cursed_mirror":
+        return f"{cost_pre}مرآة البلور: يمنح وحشاً حليفاً درع انعكاس السحر فيعكس أول سحر يستهدفه على قائد الخصم (فردي حليف)"
+    if kind == "summon_real_barrier_t2":
+        return f"{cost_pre}جدار الجرانيت: يستدعي فوراً درعاً/حاجزاً حقيقياً عشوائياً من تاير {v1 or 2} بأرقامه وقدراته في خانة فارغة بساحتك (فوري)"
+    if kind == "delayed_vengeance":
+        return f"{cost_pre}شحن الانتقام: لمدة {dur or 1} جولة يُخزّن كل ضرر يتلقاه وحشك المختار ثم ينفجر بداية دورك القادم في العدو المقابل (فردي حليف)"
+    if kind == "grant_spell_immune_perm":
+        return f"{cost_pre}درع السحر: يمنح وحشاً حليفاً مناعة دائمة ضد بطاقات السحر لبقية المعركة (فردي حليف)"
+    if kind == "def_slam_single_50":
+        return f"{cost_pre}صدمة الحصن: يُلحق بوحش عدو ضرراً يساوي {pct or 50}% من دفاع أعلى وحش أو درع في ساحتك بحد أقصى {int(op.get('cap', 22))} (فردي خصم)"
+    if kind == "stat_flip":
+        return f"{cost_pre}قلب الإحصائيات: يبدّل هجوم وحش حليف (غير حاجز) مع دفاعه الحالي بشكل دائم (فردي حليف)"
+    if kind == "grant_undying_1r":
+        return f"{cost_pre}الخلود المؤقت: لمدة {dur or 1} جولة كاملة لا يمكن للوحش المختار أن يموت أبداً ولا يقل دفاعه عن 1 (فردي حليف)"
+    if kind == "phalanx_def5_center_taunt":
+        return f"{cost_pre}تشكيل الكتيبة: يمنح كل وحوشك +{deff or 5} دفاع دائم ويمنح الوحشين في قلب الساحة (3 و 4) الاستفزاز الدائم (جميع الحلفاء)"
+    if kind == "grant_damage_cap_armor_8":
+        return f"{cost_pre}سقف الضرر المدرّع: يمنح وحشاً حليفاً درعاً دائماً يمنع أي ضربة أو سحر فردي من إلحاق أكثر من {v1 or 8} ضرر به (فردي حليف)"
+    if kind == "grant_spell_intercept_perm":
+        return f"{cost_pre}اعتراض السحر: يمنح وحشاً حليفاً قدرة امتصاص أول سحر هجومي للخصم كل دور مقابل {v1 or 8} ضرر دفاع فقط (فردي حليف)"
+    if kind == "retribution_seal_50_atk":
+        return f"{cost_pre}ختم القصاص: يُلحق بأقوى وحش عدو ضرراً يساوي 50% من هجومه ويمنح كل دروعك عكس ضرر دائم 50% (فوري)"
+    if kind == "def_slam_cleave_60":
+        return f"{cost_pre}ضربة العملاق الكاسحة: يُلحق بوحش عدو {pct or 60}% من أعلى دفاع بساحتك (حتى {int(op.get('cap', 28))}) ونصفه لجاريه الملاصقين (فردي خصم)"
+    if kind == "summon_real_barrier_t4":
+        return f"{cost_pre}الطليعة الحديدية: يستدعي فوراً درعاً/حاجزاً حقيقياً عشوائياً من تاير {v1 or 4} بأرقامه وقدراته في خانة فارغة (فوري)"
+    if kind == "copy_highest_def_to_ally":
+        return f"{cost_pre}مرآة الجبل: يرفع دفاع وحش حليف ليتساوى مع أعلى دفاع موجود في الساحتين حتى سقف +100% (فردي حليف)"
+    if kind == "justice_mirror":
+        return f"{cost_pre}مرآة العدالة: لمدة {dur or 1} جولة كاملة أي ضرر قتالي يتلقاه وحشك المختار يُردّ بنسبة 100% مباشرةً إلى قائد الخصم (فردي حليف)"
+    if kind == "all_allies_armor4_cleanse":
+        return f"{cost_pre}المرآة الكبرى: يمنح جميع وحوشك تقليص ضرر دائم -{v1 or 4} ويُطهّرها جميعاً من كل اللعنات (جميع الحلفاء)"
+    if kind == "barrier_sum_aoe_40":
+        return f"{cost_pre}زلزال القلاع: يُلحق بجميع وحوش الخصم ضرراً يساوي {pct or 40}% من مجموع دفاع دروعك بساحتك (حتى {op.get('cap', 28)} أو {v1 or 6} أساسياً) (جماعي خصم)"
+    if kind == "all_allies_half_dmg_1r":
+        return f"{cost_pre}درع الجرانيت الجماعي: لمدة {dur or 1} جولة كاملة يخفض كل ضرر تتلقاه جميع وحوشك ودروعك بنسبة 50% (جميع الحلفاء)"
+    if kind == "double_ally_def_taunt":
+        return f"{cost_pre}العمود الخالد: يُضاعف دفاع وحش أو درع حليف بشكل دائم (حتى +{op.get('cap', 35)}) ويمنحه استفزازاً دائماً (فردي حليف)"
+    if kind == "summon_two_real_barriers_t3":
+        return f"{cost_pre}نداء القلاع: يستدعي فوراً درعين حقيقيين عشوائيين من تاير {v1 or 3} بأرقامهما وقدراتهما في خانتين فارغتين (فوري)"
+    if kind == "siphon_enemy_atk_to_ally_def":
+        return f"{cost_pre}حصن العرش: يُخفّض هجوم جميع وحوش الخصم بنسبة {pct or 50}% دائماً ويُضيف مجموع الهجوم المفقود كدفاع دائم لأعلى حليف دفاعاً (حتى +{op.get('cap', 45)}) (فوري)"
+    if kind == "total_board_def_aoe_face_50":
+        return f"{cost_pre}الجبل الساحق: يُلحق بجميع وحوش الخصم وقائد الخصم معاً ضرراً يساوي {pct or 50}% من مجموع دفاع ساحتك (حتى {op.get('cap', 50)}) (جماعي خصم + قائد)"
+    if kind == "copy_enemy_deck_card":
+        return f"{cost_pre}النشل: ينسخ بطاقة عشوائية من مجموعة الخصم إلى يدك بتكلفتها الأصلية (فوري)"
+    if kind == "grant_stealth_1r":
+        return f"{cost_pre}عباءة التخفّي: يمنح وحشاً حليفاً التخفّي لمدة {dur or 1} جولة كاملة حتى يهاجم (فردي حليف)"
+    if kind == "grant_evasion_1r":
+        return f"{cost_pre}ضباب السراب: يمنح وحشاً حليفاً المراوغة بنسبة 50% لمدة {dur or 1} جولة كاملة (فردي حليف)"
+    if kind == "steal_atk_3_to_weakest_ally":
+        return f"{cost_pre}سرقة القوة: يسرق {v1 or 3} هجوم دائم من وحش خصم ويمنحه لأضعف وحش هجومي بساحتك (فردي خصم)"
+    if kind == "mirage_lane_swap_enemy":
+        return f"{cost_pre}تبديل المسار: ينقل وحش خصم للخانة المقابلة لأقوى وحش بساحتك ويتبادل الخانة مع شاغلها (فردي خصم)"
+    if kind == "thief_recall_ally_disc1":
+        return f"{cost_pre}انسحاب اللص: يُعيد وحشاً حليفاً حقيقياً إلى يدك بتخفيض -{v1 or 1} مانا غير متراكم (بحد أدنى 1 مانا) (فردي حليف)"
+    if kind == "copy_last_enemy_spell":
+        return f"{cost_pre}محاكاة السحر: ينسخ آخر بطاقة سحر لعبها الخصم إلى يدك بتكلفتها الأصلية وشروطها الكاملة (فوري)"
+    if kind == "phantom_copy_ally_50":
+        return f"{cost_pre}النسخة الشبحية: يصنع نسخة شبحية (توكن لا يدخل المقبرة ولا يُعاد لليد) من حليف تاير 1–{op.get('cap', 3)} بنسبة {pct or 50}% هجوم ودفاع (فردي حليف)"
+    if kind == "buff_heist_50":
+        return f"{cost_pre}سرقة التعزيزات: يُزيل جميع الزيادات الإضافية عن وحش خصم وينقل 50% منها (حتى +{op.get('cap', 8)}/+{op.get('cap', 8)}) لأقوى حليف بساحتك (فردي خصم)"
+    if kind == "plant_spy_mana_siphon":
+        return f"{cost_pre}زرع الجاسوس: يزرع في ساحة الخصم جاسوساً (توكن 0/{deff or 4} قابل للاستهداف والتدمير) يسرق 1 مانا متاحة بداية دور الخصم لدورك القادم (فوري)"
+    if kind == "flip_enemy_atk_def":
+        return f"{cost_pre}قلب الخصم: يُبدّل هجوم وحش خصم (غير حاجز) مع دفاعه الحالي بشكل دائم (فردي خصم)"
+    if kind == "copy_strongest_enemy_grave":
+        return f"{cost_pre}نهب المقبرة: ينسخ أقوى وحش في مقبرة الخصم إلى يدك بتكلفته الأصلية دون حذفه من المقبرة (فوري)"
+    if kind == "power_mirror_enemy_max_atk":
+        return f"{cost_pre}مرآة القوة: يرفع هجوم وحش حليف (غير حاجز) ليطابق أعلى هجوم في ساحة الخصم حتى سقف +{op.get('cap', 10)} هجوم (فردي حليف)"
+    if kind == "doppelganger_enemy_t3":
+        return f"{cost_pre}الشبيه الأصغر: يستدعي نسخة شبحية (توكن بدون مهارات) من وحش خصم تاير 1–{op.get('cap', 3)} بأرقامه الأساسية الكاملة (فردي خصم)"
+    if kind == "brief_hijack_t2_1t":
+        return f"{cost_pre}الاختطاف الخاطف: يستولي مؤقتاً على وحش خصم تاير 1–{op.get('cap', 2)} ليهاجم لصالحك هذا الدور فقط ثم يعود لصاحبه نهاية الدور (فردي خصم)"
+    if kind == "steal_highest_tier_enemy_deck":
+        return f"{cost_pre}سطو المجموعة: يسرق أعلى بطاقة تاير من مجموعة الخصم (يحذفها من مجموعته) وينقلها إلى يدك بتكلفتها الأصلية (فوري)"
+    if kind == "swap_ally_atk_with_strongest_enemy":
+        return f"{cost_pre}تبادل الهوية: يُبدّل هجوم وحش حليف (غير حاجز) مع هجوم أقوى وحش خصم (غير حاجز) بشكل دائم (فردي حليف)"
+    if kind == "twin_bounce_enemy_t4":
+        return f"{cost_pre}ارتداد مزدوج: يُعيد أقوى وحشين في ساحة الخصم من تاير 1–{op.get('cap', 4)} (حسب التاير ثم الهجوم) إلى يد الخصم بقدر المساحة المتاحة في يده (فوري)"
+    if kind == "polymorph_enemy_t5":
+        return f"{cost_pre}التحويل المسخ: يحوّل وحش خصم تاير 1–{op.get('cap', 5)} إلى خروف وهمي (توكن 1/1 بدون مهارات أو باسفات) (فردي خصم)"
+    if kind == "all_allies_stealth_evasion_1r":
+        return f"{cost_pre}خزنة الأوهام: يمنح جميع وحوشك التخفّي والمراوغة 50% لمدة {dur or 1} جولة كاملة حتى يهاجم كل وحش (جميع الحلفاء)"
+    if kind == "blood_mind_control_t3_perm":
+        return f"{cost_pre}خيوط الدمى الدموية: مقابل ضريبة دم {op.get('hp_cost', 30)} من حياة قائدك يستولي بشكل دائم وكامل على وحش خصم تاير 1–{op.get('cap', 3)} (فردي خصم)"
+    if kind == "steal_enemy_aura_keywords":
+        return f"{cost_pre}سرقة الهالة: يسرق الاستفزاز وعكس الضرر 50% والمراوغة من أقوى وحش خصم ويزيلها عنه ويمنحها لأقوى حليف بساحتك (فوري)"
+    if kind == "mirage_army_two_phantoms_t4":
+        return f"{cost_pre}جيش السراب: يصنع في خانتين فارغتين نسختين شبحيتين (توكن بدون مهارات) من حليف تاير 1–{op.get('cap', 4)} بنسبة {pct or 50}% هجوم ودفاع (فردي حليف)"
+    if kind == "copy_two_enemy_hand_spells":
+        return f"{cost_pre}السطو السحري الكبير: ينسخ بطاقتين سحريتين عشوائيتين من يد الخصم الحقيقية إلى يدك بتكلفتهما الأصلية (فوري)"
+    if kind == "clone_ally_full_token":
+        return f"{cost_pre}الاستنساخ الأسطوري: يستدعي نسخة كاملة (100% أرقام ومهارات وباسفات — توكن لا يدخل المقبرة) من أي وحش حليف بدون سقف تاير (فردي حليف)"
+    if kind == "perm_mind_control_t5":
+        return f"{cost_pre}خيانة الطليعة: يستولي بشكل دائم وكامل على وحش خصم تاير 1–{op.get('cap', 5)} وينقله لخانة فارغة بساحتك (فردي خصم)"
+    if kind == "doppelganger_enemy_t5_haste":
+        return f"{cost_pre}الشبيه الأعلى: يستدعي نسخة كاملة (100% أرقام ومهارات وباسفات — توكن) من وحش خصم تاير 1–{op.get('cap', 5)} مع التسرّع للهجوم فوراً (فردي خصم)"
+    if kind == "perm_mind_control_any":
+        return f"{cost_pre}السيطرة المطلقة: يستولي بشكل دائم وكامل على أي وحش في ساحة الخصم بدون سقف تاير وينقله لساحتك (فردي خصم)"
+    if kind == "destiny_theft_two_haste_dbl":
+        return f"{cost_pre}سرقة القدر: يستولي مؤقتاً على أقوى وحشين في ساحة الخصم (حسب التاير ثم الهجوم) مع التسرّع والضربة المزدوجة لهذا الدور فقط ثم يعودان نهاية الدور (فوري)"
+    if kind == "clone_ally_two_full_haste":
+        return f"{cost_pre}الحفل التنكّري الأعلى: يصنع نسختين كاملتين (100% أرقام ومهارات وباسفات — توكن) من أي وحش حليف مع التسرّع للهجوم فوراً (فردي حليف)"
+    if kind == "summon_deck_monster_t1":
+        return f"{cost_pre}بيوض السرب: يستدعي مباشرةً من مجموعتك إلى خانة فارغة وحشاً عشوائياً من تاير {v1 or 1} غير حاجز (فوري)"
+    if kind == "pack_howl_all_atk_2":
+        return f"{cost_pre}عواء القطيع: يمنح جميع وحوشك المهاجمة (غير الحواجز) +{atk or 2} هجوم دائم فوراً (جميع الحلفاء)"
+    if kind == "swift_deck_clone_t1_ephemeral":
+        return f"{cost_pre}الهجمة الخاطفة: يستدعي نسخة (توكن) من وحش تاير {v1 or 1} عشوائي من مجموعتك مع التسرّع للهجوم فوراً ثم يموت نهاية الدور (فوري)"
+    if kind == "pack_solidarity_per_ally":
+        return f"{cost_pre}تضامن القطيع: يمنح وحشاً حليفاً +1/+1 دائم عن كل وحش حليف آخر بساحتك حتى سقف +{op.get('cap', 5)}/+{op.get('cap', 5)} (فردي حليف)"
+    if kind == "swarm_spark_mana_2_if_3":
+        return f"{cost_pre}شرارة السرب: إذا كان بساحتك {v2 or 3}+ وحوش حية يمنحك فوراً +{v1 or 2} مانا لهذا الدور فقط (فوري)"
+    if kind == "tutor_deck_monster_t1":
+        return f"{cost_pre}نداء السرب الصغير: يسحب مباشرةً من مجموعتك إلى يدك أول وحش تاير {v1 or 1} متاح (فوري)"
+    if kind == "tactical_harvest_sac_draw_2":
+        return f"{cost_pre}الحصاد التكتيكي: يُضحّي بوحش حليف لتسحب فوراً {op.get('draw', 2)} بطاقات من مجموعتك بقدر مساحة يدك (فردي حليف)"
+    if kind == "burst_spawn_clone_ally_t2":
+        return f"{cost_pre}فورة التكاثر: يُكاثر وحشاً حليفاً تاير 1–{op.get('cap', 2)} (غير حاجز) فيستدعي نسخة مطابقة له (توكن لا يدخل المقبرة) (فردي حليف)"
+    if kind == "summon_deck_monster_t2":
+        return f"{cost_pre}نداء السرب: يستدعي مباشرةً من مجموعتك إلى خانة فارغة وحشاً عشوائياً من تاير {v1 or 2} غير حاجز (فوري)"
+    if kind == "stampede_all_haste_atk_1":
+        return f"{cost_pre}اندفاع القطيع: يمنح جميع وحوشك المهاجمة (غير الحواجز) التسرّع لهذا الدور مع +{atk or 1} هجوم دائم (جميع الحلفاء)"
+    if kind == "tutor_two_deck_monsters_t12":
+        return f"{cost_pre}استكشاف السرب: يسحب مباشرةً من مجموعتك إلى يدك وحشين عشوائيين من تاير 1–{op.get('cap', 2)} بقدر مساحة يدك (فوري)"
+    if kind == "fission_sac_summon_two_t1_deck":
+        return f"{cost_pre}الانقسام الثنائي: يُضحّي بوحش حليف تاير 2+ (غير حاجز) ليستدعي وحشين عشوائيين من تاير 1 مباشرةً من مجموعتك (فردي حليف)"
+    if kind == "flank_ambush_atk4_cleave_1t":
+        return f"{cost_pre}كمين الأجنحة: يمنح الوحشين في خانتي الأجنحة (1 و 6) +{atk or 4} هجوم دائم والضربة الكاسحة 50% لهذا الدور (فوري)"
+    if kind == "swarm_slot_trap_10":
+        return f"{cost_pre}فخّ السرب: يزرع فخاً في خانة فارغة بساحة الخصم يُلحق {v1 or 10} ضرر بأول وحش ينزل فيها (فوري)"
+    if kind == "locust_overrun_4_per_ally":
+        return f"{cost_pre}اجتياح الجراد: يُلحق بأقوى وحش خصم (حسب التاير ثم الهجوم) {v1 or 4} ضرر عن كل وحش حليف حي بساحتك حتى سقف {op.get('cap', 24)} (فوري)"
+    if kind == "summon_two_deck_monsters_t1":
+        return f"{cost_pre}نداء الفيلق: يستدعي مباشرةً من مجموعتك إلى خانتين فارغتين وحشين عشوائيين من تاير 1 غير حواجز (فوري)"
+    if kind == "pack_roar_all_3_3":
+        return f"{cost_pre}زئير القطيع: يمنح جميع وحوشك الحالية +{atk or 3}/+{deff or 3} دائم (الدروع تكسب الدفاع فقط) (جميع الحلفاء)"
+    if kind == "swarm_refill_draw_per_empty":
+        return f"{cost_pre}إمداد السرب: يسحب من مجموعتك بطاقة عن كل خانة فارغة في ساحتك بحد أقصى {op.get('cap', 3)} (يشترط خانة فارغة واحدة على الأقل) (فوري)"
+    if kind == "feed_the_queen_sac_transfer":
+        return f"{cost_pre}إطعام الملكة: يُضحّي بوحش حليف لينقل 100% من هجومه ودفاعه الأساسيين (حتى +{op.get('cap', 12)}/+{op.get('cap', 12)}) لأقوى حليف آخر بساحتك (فردي حليف)"
+    if kind == "hive_invasion_all_cleave_1t":
+        return f"{cost_pre}غزو الخلية: يمنح جميع وحوشك المهاجمة (غير الحواجز) الضربة الكاسحة 50% للجارين لهذا الدور (جميع الحلفاء)"
+    if kind == "alpha_rampage_atk5_dbl_1t":
+        return f"{cost_pre}هياج الألفا: يمنح وحشاً حليفاً (غير حاجز) +{atk or 5} هجوم دائم والضربة المزدوجة لهذا الدور (فردي حليف)"
+    if kind == "summon_two_deck_monsters_t2":
+        return f"{cost_pre}المدّ الحيّ: يستدعي مباشرةً من مجموعتك إلى خانتين فارغتين وحشين عشوائيين من تاير 2 غير حواجز (فوري)"
+    if kind == "swarm_detonation_aoe_face_4_per_ally":
+        return f"{cost_pre}تفجير السرب: يُلحق بجميع وحوش الخصم وقائد الخصم معاً {v1 or 4} ضرر عن كل وحش حليف حي بساحتك حتى سقف {op.get('cap', 24)} لكل هدف (فوري)"
+    if kind == "empire_swarm_all_plus_per_ally":
+        return f"{cost_pre}إمبراطورية السرب: يمنح كل وحش حليف في ساحتك +1/+1 دائم عن كل وحش حليف حي بساحتك (جميع الحلفاء)"
+    if kind == "summon_three_deck_monsters_t12":
+        return f"{cost_pre}السرب اللانهائي: يستدعي مباشرةً من مجموعتك إلى ما يصل إلى {op.get('cnt', 3)} خانات فارغة وحوشاً عشوائية من تاير 1–{op.get('cap', 2)} غير حواجز (فوري)"
+    if kind == "apex_stampede_all_5_3_haste":
+        return f"{cost_pre}اندفاع القمة: يمنح جميع وحوشك المهاجمة (غير الحواجز) +{atk or 5}/+{deff or 3} دائم مع التسرّع لهذا الدور (جميع الحلفاء)"
+    if kind == "hive_evolution_sac_weakest_summon_top_deck":
+        return f"{cost_pre}تطور الخلية: يُضحّي بأضعف وحش بساحتك ليستدعي مكانه من مجموعتك أعلى وحش تاير متاح (1–{op.get('cap', 6)}) مع التسرّع للهجوم فوراً (فوري)"
+    if kind == "omni_swarm_tutor_3_disc1":
+        return f"{cost_pre}خزنة السرب الكبرى: يسحب أول {op.get('cnt', 3)} وحوش متاحة من مجموعتك ليدك بتخفيض -1 مانا غير متراكم (بحد أدنى 1 مانا) (فوري)"
+    if kind == "overwhelming_numbers_all_atk3_dbl":
+        return f"{cost_pre}التفوق العددي: يمنح جميع وحوشك المهاجمة (غير الحواجز) +{atk or 3} هجوم دائم والضربة المزدوجة لهذا الدور (جميع الحلفاء)"
+    if kind == "final_stampede_board_atk_face":
+        return f"{cost_pre}الاندفاع الأخير: يُلحق بقائد الخصم مباشرةً ضرراً يساوي مجموع هجوم جميع وحوشك الحية بساحتك حتى سقف {op.get('cap', 55)} دون استهلاك هجماتها (فوري)"
+    if kind == "arcane_salvage_last_spell":
+        return f"{cost_pre}انتشال السحر: يُعيد آخر بطاقة سحر في مقبرتك (باستثناء نفسها) إلى يدك بتكلفتها الأصلية (فوري)"
+    if kind == "monster_extraction_grave_t3":
+        return f"{cost_pre}انتشال الوحش: يُعيد آخر وحش تاير 1–{op.get('cap', 3)} مات في مقبرتك إلى يدك بتكلفته الأصلية (فوري)"
+    if kind == "revive_grave_monster_t1":
+        return f"{cost_pre}شرارة البعث: يبعث فوراً في خانة فارغة أول وحش تاير {v1 or 1} متاح في مقبرتك بأرقامه الأساسية الكاملة (فوري)"
+    if kind == "soul_bargain_sac_mana_2":
+        return f"{cost_pre}صفقة الأرواح: يُضحّي بوحش حليف ليمنحك فوراً +{v1 or 2} مانا مؤقتة لهذا الدور فقط (فردي حليف)"
+    if kind == "entomb_top_deck_monster":
+        return f"{cost_pre}الدفن المتعمّد: يُرسل أعلى وحش تاير متاح في مجموعتك مباشرةً إلى مقبرتك تجهيزاً لبعثه (فوري)"
+    if kind == "grave_whisper_legacy_3_3":
+        return f"{cost_pre}إرث القبر: يمنح وحشاً حليفاً إرث الموت (+{v1 or 3}/+{v1 or 3} دائم لأقوى حليف آخر عند موته) (فردي حليف)"
+    if kind == "vengeful_curse_10_on_kill":
+        return f"{cost_pre}لعنة الانتقام: إذا قتل وحش عدو وحشك المختار في القتال يتلقى القاتل فوراً {v1 or 10} ضرر انتقامي (فردي حليف)"
+    if kind == "death_mana_aura_1t_cap3":
+        return f"{cost_pre}حصد الأرواح: طوال دورك الحالي فقط، كل وحش يموت يمنحك +1 مانا مؤقتة حتى سقف +{op.get('cap', 3)} مانا (فوري)"
+    if kind == "revive_grave_best_t2":
+        return f"{cost_pre}بعث العظام: يبعث فوراً في خانة فارغة أقوى وحش تاير 1–{op.get('cap', 2)} متاح في مقبرتك بأرقامه الأساسية الكاملة (فوري)"
+    if kind == "bloodrush_pact_hp15_atk5_haste":
+        return f"{cost_pre}عهد اندفاع الدم: مقابل ضريبة دم {op.get('hp_cost', 15)} من حياة قائدك يمنح وحشاً حليفاً (غير حاجز) +{atk or 5} هجوم دائم والتسرّع (فردي حليف)"
+    if kind == "necro_siphon_dmg9_kill_heal15":
+        return f"{cost_pre}امتصاص الأرواح: يُلحق بوحش عدو {v1 or 9} ضرر وإذا قتله يعالج قائدك +{op.get('hp', 15)} حياة حتى سقف 400 (فردي خصم)"
+    if kind == "tomb_curse_sac_weakest_exec_t3":
+        return f"{cost_pre}لعنة القبر: يُضحّي بأضعف وحش بساحتك ليُعدِم فوراً وحش خصم تاير 1–{op.get('cap', 3)} (فردي خصم)"
+    if kind == "wraith_surge_temp_grave_t3":
+        return f"{cost_pre}اندفاع الأشباح: يستدعي نسخة شبحية (توكن بدون مهارات ولا يستهلك الأصل) من آخر وحش تاير 1–{op.get('cap', 3)} بمقبرتك مع التسرّع وتموت نهاية الدور (فوري)"
+    if kind == "call_fallen_top_grave_to_hand":
+        return f"{cost_pre}نداء الساقطين: يُعيد أقوى وحش (أعلى تاير) في مقبرتك إلى يدك بتكلفته الأصلية (فوري)"
+    if kind == "death_prophecy_t4_2r":
+        return f"{cost_pre}نبوءة الموت: يضع نبوءة الموت على وحش خصم تاير 1–{op.get('cap', 4)} فيموت فوراً بعد {dur or 2} جولات ما لم يُطهَّر (فردي خصم)"
+    if kind == "revive_grave_best_t3_buff2":
+        return f"{cost_pre}بعث المقاتل: يبعث في خانة فارغة أقوى وحش تاير 1–{op.get('cap', 3)} من مقبرتك مع +{v1 or 2}/+{v1 or 2} دائم (فوري)"
+    if kind == "grave_hoard_two_monsters_t4":
+        return f"{cost_pre}خزينة المقبرة: يُعيد وحشين عشوائيين من تاير 1–{op.get('cap', 4)} من مقبرتك إلى يدك بتكلفتهما الأصلية (فوري)"
+    if kind == "execute_damaged_enemy_t4":
+        return f"{cost_pre}الإعدام القاتل: يُعدِم فوراً وحش خصم تاير 1–{op.get('cap', 4)} متضرراً دفاعه أقل من الأقصى (فردي خصم)"
+    if kind == "fate_link_ally_opposing":
+        return f"{cost_pre}ربط القدر: يربط وحشاً حليفاً بالوحش الخصم المقابل له (أو أقوى خصم) فيموت الخصم المرتبط فوراً عند موت حليفك (فردي حليف)"
+    if kind == "return_two_grave_spells":
+        return f"{cost_pre}عودة الأسياد: يُعيد آخر بطاقتين سحريتين في مقبرتك (باستثناء نفسها) إلى يدك بتكلفتهما الأصلية (فوري)"
+    if kind == "demonic_pact_hp30_revive_t5_haste":
+        return f"{cost_pre}الصفقة الشيطانية: مقابل ضريبة دم {op.get('hp_cost', 30)} يبعث أعلى وحش تاير 1–{op.get('cap', 5)} بمقبرتك مع التسرّع للهجوم فوراً (فوري)"
+    if kind == "rebirth_scroll_self_revive_1x":
+        return f"{cost_pre}لفافة الولادة الجديدة: يمنح وحشاً حليفاً حقيقياً ختم البعث التلقائي لمرة واحدة فيعود بأرقامه الأساسية 100% عند موته الأول (فردي حليف)"
+    if kind == "altar_of_souls_sac_aoe_face_12":
+        return f"{cost_pre}مذبح الأرواح: يُضحّي بأضعف وحش بساحتك ليُلحق بجميع وحوش الخصم وقائد الخصم معاً {v1 or 12} ضرر أرواح (فوري)"
+    if kind == "revive_two_grave_monsters_t2":
+        return f"{cost_pre}بعث الميدان: يبعث فوراً في خانتين فارغتين وحشين عشوائيين من تاير 1–{op.get('cap', 2)} من مقبرتك بأرقامهما الأساسية (فوري)"
     if kind in ("spawn_token", "spawn_tokens"):
         n = cnt or v1 or 1
         return f"{cost_pre}يستدعي {n} وحش مساعد (توكن) إلى ساحتك"

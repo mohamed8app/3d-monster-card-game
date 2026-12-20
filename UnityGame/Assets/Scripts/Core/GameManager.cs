@@ -1700,6 +1700,16 @@ namespace MonsterCardGame.Core
                     reason = $"Your active Covenant [{caster.activeCovenant.name}] forbids casting Magic Spells!";
                     return false;
                 }
+                if (cov != null && cov.ban_orig_spells && !caster.copiedHandCards.Contains(spellCard))
+                {
+                    reason = $"Your active Covenant [{caster.activeCovenant.name}] forbids casting original Spells (copied Spells only)!";
+                    return false;
+                }
+                if (cov != null && cov.ban_spell_ge_3 > 0 && spellCard.cost >= cov.ban_spell_ge_3)
+                {
+                    reason = $"Your active Covenant [{caster.activeCovenant.name}] forbids casting Spells costing {cov.ban_spell_ge_3}+ Mana!";
+                    return false;
+                }
             }
             int effCost = caster.GetEffectiveCardCost(spellCard);
             if (effCost > caster.currentMana)
@@ -1960,6 +1970,9 @@ namespace MonsterCardGame.Core
                 }
                 var covArcCast = V2CardMechanicsEngine.IsCovenantActiveForPlayer(caster) ? V2CardMechanicsEngine.GetCovenantOps(caster.activeCovenant) : null;
                 if (covArcCast != null && covArcCast.cov_all_spells_double_cast_and_disc2 > 0)
+                    v2Repeats += 1;
+                if (covArcCast != null && covArcCast.cov_dmg_spell_double_cast && v2Op != null &&
+                    ((v2Op.kind != null && (v2Op.kind.StartsWith("dmg_") || v2Op.kind == "vuln_shot" || v2Op.kind == "contagion_shot" || v2Op.kind == "life_drain" || v2Op.kind == "corpse_explosion")) || v2Op.dmg > 0))
                     v2Repeats += 1;
                 var strippedSi = new List<MonsterInstance>();
                 if (covArcCast != null && covArcCast.cov_spells_pierce_spell_immune && target != null && target.slots != null)
@@ -5276,6 +5289,12 @@ namespace MonsterCardGame.Core
         {
             if (envCard == null || envCard.cardType != CardType.Environment) return false;
 
+            if (V2CardMechanicsEngine.IsSelfEnvironmentBanned(player))
+            {
+                MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                BattleUIManager.Instance?.LogCombatMessage($"❌ Covenant [{player.activeCovenant?.name}] forbids playing Environment cards!");
+                return false;
+            }
             if (!V2CardMechanicsEngine.CanPlayerPlayAnyCard(player, out string playReason))
             {
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
@@ -5368,6 +5387,12 @@ namespace MonsterCardGame.Core
                             string.Equals(leaderCard.card_type, "leader", StringComparison.OrdinalIgnoreCase);
             if (!isLeader) return false;
 
+            if (V2CardMechanicsEngine.IsSelfEnvironmentBanned(player))
+            {
+                MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                BattleUIManager.Instance?.LogCombatMessage($"❌ Covenant [{player.activeCovenant?.name}] forbids playing Environment cards!");
+                return false;
+            }
             if (!V2CardMechanicsEngine.CanPlayerPlayAnyCard(player, out string playReason))
             {
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
@@ -6774,9 +6799,6 @@ namespace MonsterCardGame.Core
                         if (sv != null)
                         {
                             sv.PlayDodgeVanishFeedback();
-                            if (canvas != null)
-                                BattleUIManager.Instance.StartCoroutine(BattleAnimations.AnimateFloatingStatus(
-                                    canvas.transform, sv.transform.position, "💨 EVADED!", new Color(0.55f, 1f, 0.82f)));
                         }
                     }
                 }

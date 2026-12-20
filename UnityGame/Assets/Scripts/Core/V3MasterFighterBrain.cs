@@ -772,6 +772,51 @@ namespace MonsterCardGame.Core
                 case "reset_stats":
                 case "giant_slayer":
                 case "halve_enemy_atk_single":
+                case "strip_buffs_heal_3x":
+                case "silence_enemy":
+                case "freeze_enemy":
+                case "dispel_single_buffs":
+                case "weaken_single_perm":
+                case "recall_enemy_tax1":
+                case "phase_out_enemy_1r":
+                case "piercing_bolt_overkill":
+                case "burn_single_2r":
+                case "bounty_strike_mana":
+                case "exec_damaged_enemy_12":
+                case "ember_splash_adj":
+                case "titan_scorch_30pct":
+                case "overkill_cannon_ally_atk":
+                case "poison_single_perm":
+                case "bleed_single_3r":
+                case "corrode_enemy_max_def_6":
+                case "apply_vulnerable_1r":
+                case "apply_contagion_3r":
+                case "blighted_fang_strike":
+                case "sleep_enemy_2r":
+                case "blind_and_poison_enemy":
+                case "poison_target_and_adj":
+                case "acid_melt_halve_max_def":
+                case "mercy_kill_dot_below_50":
+                case "plague_spread_all":
+                case "shifting_curse_heavy_8":
+                case "root_enemy_2r":
+                case "def_slam_single_50":
+                case "def_slam_cleave_60":
+                case "steal_atk_3_to_weakest_ally":
+                case "mirage_lane_swap_enemy":
+                case "buff_heist_50":
+                case "flip_enemy_atk_def":
+                case "doppelganger_enemy_t3":
+                case "brief_hijack_t2_1t":
+                case "polymorph_enemy_t5":
+                case "blood_mind_control_t3_perm":
+                case "perm_mind_control_t5":
+                case "doppelganger_enemy_t5_haste":
+                case "perm_mind_control_any":
+                case "necro_siphon_dmg9_kill_heal15":
+                case "tomb_curse_sac_weakest_exec_t3":
+                case "death_prophecy_t4_2r":
+                case "execute_damaged_enemy_t4":
                     return 2;
                 case "buff_ally":
                 case "stat_flip":
@@ -793,6 +838,48 @@ namespace MonsterCardGame.Core
                 case "vengeful_curse":
                 case "shadow_split":
                 case "temp_evolve_hand":
+                case "heal_ally":
+                case "blood_to_ally_def":
+                case "grant_ability_ward":
+                case "grant_leech_25":
+                case "time_rewind_single":
+                case "grant_blood_siphon_50":
+                case "heal_ally_strike_strongest_2x":
+                case "grant_haste_1":
+                case "pain_to_atk_buff_1":
+                case "grant_on_hit_poison":
+                case "grant_on_hit_bleed_double_strike":
+                case "buff_ally_def_7":
+                case "grant_taunt_perm":
+                case "grant_reflect_50_perm":
+                case "grant_armor_reduce_3_perm":
+                case "grant_spell_immune_perm":
+                case "grant_undying_1r":
+                case "grant_damage_cap_armor_8":
+                case "grant_spell_intercept_perm":
+                case "copy_highest_def_to_ally":
+                case "double_ally_def_taunt":
+                case "grant_stealth_1r":
+                case "grant_evasion_1r":
+                case "thief_recall_ally_disc1":
+                case "phantom_copy_ally_50":
+                case "power_mirror_enemy_max_atk":
+                case "swap_ally_atk_with_strongest_enemy":
+                case "mirage_army_two_phantoms_t4":
+                case "clone_ally_full_token":
+                case "clone_ally_two_full_haste":
+                case "pack_solidarity_per_ally":
+                case "tactical_harvest_sac_draw_2":
+                case "burst_spawn_clone_ally_t2":
+                case "fission_sac_summon_two_t1_deck":
+                case "feed_the_queen_sac_transfer":
+                case "alpha_rampage_atk5_dbl_1t":
+                case "soul_bargain_sac_mana_2":
+                case "grave_whisper_legacy_3_3":
+                case "vengeful_curse_10_on_kill":
+                case "bloodrush_pact_hp15_atk5_haste":
+                case "fate_link_ally_opposing":
+                case "rebirth_scroll_self_revive_1x":
                 case "fate_link":
                 case "refresh_ally":
                 case "double_atk_1t":

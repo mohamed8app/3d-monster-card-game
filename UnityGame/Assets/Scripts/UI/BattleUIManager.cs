@@ -1197,20 +1197,38 @@ namespace MonsterCardGame.UI
                 : $"❤️ {gm.humanPlayer.currentHp} / {gm.humanPlayer.maxHp} HP";
             if (playerHpSlider != null) playerHpSlider.value = (float)gm.humanPlayer.currentHp / gm.humanPlayer.maxHp;
             playerHudVfx?.SyncStats(gm.humanPlayer.currentHp, gm.humanPlayer.maxHp, gm.humanPlayer.currentMana, gm.humanPlayer.power);
-            if (lastTrackedPlayerHp >= 0 && gm.humanPlayer.currentHp > lastTrackedPlayerHp && playerHpText != null)
+            if (lastTrackedPlayerHp >= 0 && playerHpText != null)
             {
-                SpawnStatDeltaNumber(playerHpText.transform.position + new Vector3(28f, 8f, 0f),
-                    gm.humanPlayer.currentHp - lastTrackedPlayerHp, BattleAnimations.CombatNumKind.Heal);
+                int hpDiff = gm.humanPlayer.currentHp - lastTrackedPlayerHp;
+                if (hpDiff > 0)
+                {
+                    SpawnStatDeltaNumber(playerHpText.transform.position + new Vector3(28f, 8f, 0f),
+                        hpDiff, BattleAnimations.CombatNumKind.Heal);
+                }
+                else if (hpDiff < 0 && (Time.unscaledTime - lastExplicitPlayerLeaderDmgTime) > 0.18f)
+                {
+                    SpawnStatDeltaNumber(playerHpText.transform.position + new Vector3(28f, 8f, 0f),
+                        hpDiff, BattleAnimations.CombatNumKind.LeaderDamage);
+                }
             }
             lastTrackedPlayerHp = gm.humanPlayer.currentHp;
 
             if (enemyHpText != null) enemyHpText.text = MarbleUITheme.IsAvailable
                 ? $"{gm.aiPlayer.currentHp} / {gm.aiPlayer.maxHp}"
                 : $"❤️ {gm.aiPlayer.currentHp} / {gm.aiPlayer.maxHp} HP";
-            if (lastTrackedEnemyHp >= 0 && gm.aiPlayer.currentHp > lastTrackedEnemyHp && enemyHpText != null)
+            if (lastTrackedEnemyHp >= 0 && enemyHpText != null)
             {
-                SpawnStatDeltaNumber(enemyHpText.transform.position + new Vector3(28f, 8f, 0f),
-                    gm.aiPlayer.currentHp - lastTrackedEnemyHp, BattleAnimations.CombatNumKind.Heal);
+                int eHpDiff = gm.aiPlayer.currentHp - lastTrackedEnemyHp;
+                if (eHpDiff > 0)
+                {
+                    SpawnStatDeltaNumber(enemyHpText.transform.position + new Vector3(28f, 8f, 0f),
+                        eHpDiff, BattleAnimations.CombatNumKind.Heal);
+                }
+                else if (eHpDiff < 0 && (Time.unscaledTime - lastExplicitEnemyLeaderDmgTime) > 0.18f)
+                {
+                    SpawnStatDeltaNumber(enemyHpText.transform.position + new Vector3(28f, 8f, 0f),
+                        eHpDiff, BattleAnimations.CombatNumKind.LeaderDamage);
+                }
             }
             lastTrackedEnemyHp = gm.aiPlayer.currentHp;
             if (enemyHpSlider != null) enemyHpSlider.value = (float)gm.aiPlayer.currentHp / gm.aiPlayer.maxHp;
@@ -6017,6 +6035,8 @@ namespace MonsterCardGame.UI
 
         [NonSerialized] private int lastTrackedPlayerHp = -1;
         [NonSerialized] private int lastTrackedEnemyHp = -1;
+        [NonSerialized] private float lastExplicitPlayerLeaderDmgTime = -10f;
+        [NonSerialized] private float lastExplicitEnemyLeaderDmgTime = -10f;
 
         public void SpawnStatDeltaNumber(Vector3 worldPos, int delta, BattleAnimations.CombatNumKind kind)
         {
@@ -6045,6 +6065,19 @@ namespace MonsterCardGame.UI
             {
                 // Keep Commander damage cleanly readable beside HP bar (shifted slightly inward for PC + Mobile 20:9!)
                 spawnPos = worldPos + new Vector3(28f, 8f, 0f);
+                // Record explicit leader damage timestamp so UpdateUI delta tracker never spawns a duplicate -HP!
+                if (playerHpText != null && enemyHpText != null)
+                {
+                    float dPlayer = (worldPos - playerHpText.transform.position).sqrMagnitude;
+                    float dEnemy  = (worldPos - enemyHpText.transform.position).sqrMagnitude;
+                    if (dPlayer <= dEnemy) lastExplicitPlayerLeaderDmgTime = Time.unscaledTime;
+                    else lastExplicitEnemyLeaderDmgTime = Time.unscaledTime;
+                }
+                else
+                {
+                    lastExplicitPlayerLeaderDmgTime = Time.unscaledTime;
+                    lastExplicitEnemyLeaderDmgTime = Time.unscaledTime;
+                }
             }
 
             var canvas = GetComponentInParent<Canvas>();

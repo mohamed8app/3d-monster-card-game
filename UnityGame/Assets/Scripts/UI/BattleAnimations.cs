@@ -821,9 +821,42 @@ namespace MonsterCardGame.UI
         /// <summary>
         /// Floating status / buff label above a board slot or commander
         /// </summary>
+        private static bool ShouldSuppressFloatingStatusLabel(string label)
+        {
+            if (string.IsNullOrWhiteSpace(label)) return true;
+            string u = label.ToUpperInvariant();
+
+            // 1. Forbidden real-world/Pharaonic text
+            if (u.Contains("PHARAOH")) return true;
+
+            // 2. Evasion / Dodge callouts (sidestep + vanish animation speaks for itself!)
+            if (u.Contains("EVAD") || u.Contains("DODGE") || u.Contains("PHASED") || u.Contains("ETHEREAL"))
+                return true;
+
+            // 3. Statuses that already have approved painted/particle VFX (#1-#5, #9-#15, #18, #24, #40)
+            if (u.Contains("BURN") || u.Contains("POISON") || u.Contains("BLEED") || u.Contains("CONTAGION")
+                || u.Contains("FROZEN") || u.Contains("SILENCED") || u.Contains("ROOTED")
+                || u.Contains("VULNERABLE") || u.Contains("VULN") || u.Contains("WEAKENED")
+                || u.Contains("2X SKILL") || u.Contains("DOUBLE STRIKE") || u.Contains("EVOLVED")
+                || u.Contains("TAUNT"))
+                return true;
+
+            // 4. Redundant stat-delta & Commander HP callouts already displayed by AAA Floating Combat Numbers (#55)
+            //    e.g., "+6 DEF", "-3 ATK", "+15 HP", "-12 HP 🔥", "+5 ATK / +15 DEF", "+4/+4", "FORTRESS +10 DEF"
+            bool hasStatWord = u.Contains("ATK") || u.Contains("DEF") || u.Contains("HP") || u.Contains("/+");
+            bool hasSignedNum = label.Contains("+") || label.Contains("-");
+            if (hasStatWord && hasSignedNum
+                && !u.Contains("SWAP") && !u.Contains("FLIP") && !u.Contains("DEVOUR")
+                && !u.Contains("SIPHON") && !u.Contains("DISPLACED") && !u.Contains("CLEANSED")
+                && !u.Contains("REVIVE"))
+                return true;
+
+            return false;
+        }
+
         public static IEnumerator AnimateFloatingStatus(Transform canvasTransform, Vector3 worldPos, string label, Color textColor)
         {
-            if (canvasTransform == null || string.IsNullOrEmpty(label)) yield break;
+            if (canvasTransform == null || ShouldSuppressFloatingStatusLabel(label)) yield break;
 
             var host = ResolveBattleOverlayParent(canvasTransform);
             var obj = new GameObject("FloatingStatus");
@@ -867,45 +900,9 @@ namespace MonsterCardGame.UI
 
         public static IEnumerator AnimateFloatingHeal(Transform canvasTransform, Vector3 worldPos, int healAmount)
         {
-            if (canvasTransform == null) yield break;
-
-            var host = ResolveBattleOverlayParent(canvasTransform);
-            var obj = new GameObject("FloatingHealText");
-            obj.transform.SetParent(host, false);
-            obj.transform.position = worldPos + new Vector3(0, 30f, 0);
-
-            var rect = obj.AddComponent<RectTransform>();
-            rect.sizeDelta = new Vector2(180, 50);
-
-            var outline = obj.AddComponent<Outline>();
-            outline.effectColor = new Color(0f, 0.3f, 0.1f);
-            outline.effectDistance = new Vector2(2, 2);
-
-            var txt = obj.AddComponent<Text>();
-            txt.font = GameBootstrapper.GetFont();
-            txt.text = $"+{healAmount} HP 💚";
-            txt.fontSize = 26;
-            txt.color = new Color(0.2f, 1f, 0.45f);
-            txt.alignment = TextAnchor.MiddleCenter;
-
-            var group = obj.AddComponent<CanvasGroup>();
-
-            float duration = 0.9f;
-            float t = 0;
-            Vector3 startP = obj.transform.position;
-            Vector3 targetP = startP + new Vector3(0, 60f, 0);
-
-            while (t < duration)
-            {
-                if (obj == null) yield break;
-                t += Time.deltaTime;
-                float p = t / duration;
-                obj.transform.position = Vector3.Lerp(startP, targetP, EaseOutQuad(p));
-                group.alpha = 1f - (p * p);
-                yield return null;
-            }
-
-            if (obj != null) GameObject.Destroy(obj);
+            // Retired legacy heal popup: BattleUIManager automatically spawns a single unified AAA green Heal number
+            // on Commander HP increase (preventing duplicate +HP numbers on Leech/Spells/Skills/Spirits).
+            yield break;
         }
 
         /// <summary>
