@@ -2586,41 +2586,46 @@ namespace MonsterCardGame.UI
                 layout.padding = new RectOffset(0, 0, 0, 0);
 
                 var parentRt = handContainer.parent as RectTransform;
-                float outerTrayW = (parentRt != null && parentRt.rect.width > 120f) ? parentRt.rect.width : 995f;
-                // Reserve ~46px total for left & right chamfered moon-silver bevel rims so cards NEVER touch or overhang the frame!
-                float innerTrayW = Mathf.Max(400f, outerTrayW - 46f);
+                bool isMobile = UILayoutProfile.IsMobile;
+                float outerTrayW = (parentRt != null && parentRt.rect.width > 120f) ? parentRt.rect.width : (isMobile ? 1188f : 995f);
+                // Reserve ~46px (PC) / ~50px (Mobile slim frame) total for left & right chamfered moon-silver bevel rims!
+                float innerTrayW = Mathf.Max(400f, outerTrayW - (isMobile ? 50f : 46f));
 
                 if (isPlayer)
                 {
+                    float maxScale = isMobile ? 1.14f : 0.95f;
                     if (n >= 7)
                     {
                         // 7+ cards: 0px spacing + exact auto-fit scale so all 7 cards stay 100% inside the marble tray!
                         layout.spacing = 0f;
-                        float fitScale = Mathf.Min(0.95f, innerTrayW / (n * 138f));
+                        float fitScale = Mathf.Min(maxScale, innerTrayW / (n * 138f));
                         handContainer.localScale = Vector3.one * fitScale;
                     }
                     else
                     {
-                        handContainer.localScale = Vector3.one * 0.95f;
-                        float availLocalW = innerTrayW / 0.95f;
+                        float targetScale = Mathf.Min(maxScale, innerTrayW / Mathf.Max(1f, n * 138f));
+                        handContainer.localScale = Vector3.one * targetScale;
+                        float availLocalW = innerTrayW / targetScale;
                         float fitSpacing = n > 1 ? (availLocalW - n * 138f) / (n - 1) : 8f;
-                        layout.spacing = Mathf.Clamp(fitSpacing, 0f, 8f);
+                        layout.spacing = Mathf.Clamp(fitSpacing, 0f, isMobile ? 10f : 8f);
                     }
                     var hcRt = handContainer as RectTransform;
                     if (hcRt != null) hcRt.anchoredPosition = Vector2.zero;
                 }
                 else
                 {
+                    float enemyMaxScale = isMobile ? 0.80f : 0.95f;
                     if (n >= 7)
                     {
                         layout.spacing = 0f;
-                        float fitScale = Mathf.Min(0.95f, innerTrayW / (n * 138f));
+                        float fitScale = Mathf.Min(enemyMaxScale, innerTrayW / (n * 138f));
                         handContainer.localScale = Vector3.one * fitScale;
                     }
                     else
                     {
-                        handContainer.localScale = Vector3.one * 0.95f;
-                        float availLocalW = innerTrayW / 0.95f;
+                        float targetScale = Mathf.Min(enemyMaxScale, innerTrayW / Mathf.Max(1f, n * 138f));
+                        handContainer.localScale = Vector3.one * targetScale;
+                        float availLocalW = innerTrayW / targetScale;
                         float fitSpacing = n > 1 ? (availLocalW - n * 138f) / (n - 1) : 8f;
                         layout.spacing = Mathf.Clamp(fitSpacing, 0f, 8f);
                     }

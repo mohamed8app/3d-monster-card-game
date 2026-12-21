@@ -74,6 +74,7 @@ Arena_Lab_V2/Replays/
 Arena_Lab_V2/_backups/
 Arena_Lab_V2/_old_logs_trash/
 Arena_Lab_V2/data/_backups_v42/
+Tools/_backups/
 *.pt
 *.pth
 *.bak

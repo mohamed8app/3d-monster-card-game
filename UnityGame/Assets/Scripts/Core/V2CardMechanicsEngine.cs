@@ -6419,7 +6419,7 @@ namespace MonsterCardGame.Core
                         (op.cap <= 0 || op.cap >= 99 || rs.currentMonster.data == null || rs.currentMonster.data.cost <= op.cap))
                     {
                         var rm = rs.currentMonster;
-                        if (!IsUnitBarrierSilenceImmune(target, rm))
+                        if (!IsUnitBounceImmune(target, rm))
                         {
                             var rc = rm.data;
                             rs.ClearSlot();
@@ -6571,7 +6571,7 @@ namespace MonsterCardGame.Core
                         {
                             var bSl = candsB[bi];
                             var bm = bSl.currentMonster;
-                            if (bm != null && !IsUnitBarrierSilenceImmune(target, bm))
+                            if (bm != null && !IsUnitBounceImmune(target, bm))
                             {
                                 var bData = bm.data;
                                 bSl.ClearSlot();
@@ -6873,8 +6873,11 @@ namespace MonsterCardGame.Core
                                 !es.currentMonster.spellImmuneGranted && es.currentMonster.burnTurns > 0)
                             {
                                 int remB = es.currentMonster.burnTurns * 6;
-                                es.currentMonster.burnTurns = 0;
-                                es.currentMonster.burnDmg = 0;
+                                if (!IsUnitDotUncleansableByEnemyCovenant(es.currentMonster))
+                                {
+                                    es.currentMonster.burnTurns = 0;
+                                    es.currentMonster.burnDmg = 0;
+                                }
                                 ApplyTargetDamageWithReduction(target, es.currentMonster, remB * multB + spBonus, isAoe: true);
                                 if (!es.currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, es);
                             }
@@ -7120,7 +7123,7 @@ namespace MonsterCardGame.Core
                                 int totDot = (em.poisonDmg > 0 ? 3 : 0) + (em.bleedDmg > 0 ? 5 : 0) + (em.contagionTurns > 0 ? 2 : 0);
                                 if (totDot > 0)
                                 {
-                                    ApplyTargetDamageWithReduction(target, em, totDot);
+                                    ApplyTargetDamageWithReduction(target, em, totDot, isAoe: true);
                                     if (!em.IsAlive) HandleSpellMonsterDeath(target, caster, es);
                                 }
                             }
@@ -7418,7 +7421,7 @@ namespace MonsterCardGame.Core
 
                 case "grant_taunt_perm":
                     foreach (var tSl in PickTargetAllies(caster, targetSlotIdx, 1, strictExplicitTarget))
-                        if (!tSl.currentMonster.IsStealthed) tSl.currentMonster.tauntGranted = true;
+                        if (!tSl.currentMonster.IsStealthed) tSl.currentMonster.tauntGranted = !IsSelfTauntStealthBanned(caster);
                     break;
 
                 case "grant_reflect_50_perm":
@@ -7524,7 +7527,7 @@ namespace MonsterCardGame.Core
                         foreach (int ci in new[] { 2, 3 })
                             if (ci < caster.slots.Length && caster.slots[ci] != null && caster.slots[ci].IsOccupied &&
                                 caster.slots[ci].currentMonster != null && caster.slots[ci].currentMonster.IsAlive && !caster.slots[ci].currentMonster.IsStealthed)
-                                caster.slots[ci].currentMonster.tauntGranted = true;
+                                caster.slots[ci].currentMonster.tauntGranted = !IsSelfTauntStealthBanned(caster);
                     }
                     break;
 
@@ -7685,7 +7688,7 @@ namespace MonsterCardGame.Core
                     {
                         int addD = Mathf.Min(capDd, Mathf.Max(0, ddSl.currentMonster.currentDef));
                         if (addD > 0) ddSl.currentMonster.ApplyPermBuff(0, addD);
-                        if (!ddSl.currentMonster.IsStealthed) ddSl.currentMonster.tauntGranted = true;
+                        if (!ddSl.currentMonster.IsStealthed) ddSl.currentMonster.tauntGranted = !IsSelfTauntStealthBanned(caster);
                     }
                     break;
                 }
@@ -7767,7 +7770,7 @@ namespace MonsterCardGame.Core
                 }
 
                 case "copy_enemy_deck_card":
-                    if (target.deck != null && target.deck.Count > 0 && caster.hand != null && caster.hand.Count < 10)
+                    if (target.deck != null && target.deck.Count > 0 && caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         var cpCard = target.deck[UnityEngine.Random.Range(0, target.deck.Count)];
                         if (cpCard != null) caster.AddCardToHandWithBurnLimit(cpCard);
@@ -7777,7 +7780,7 @@ namespace MonsterCardGame.Core
                 case "grant_stealth_1r":
                     foreach (var stSl in PickTargetAllies(caster, targetSlotIdx, 1, strictExplicitTarget))
                     {
-                        stSl.currentMonster.stealthGranted = true;
+                        stSl.currentMonster.stealthGranted = !IsSelfTauntStealthBanned(caster);
                         stSl.currentMonster.stealthTurns = Mathf.Max(stSl.currentMonster.stealthTurns, Mathf.Max(1, op.dur > 0 ? op.dur : 1));
                     }
                     break;
@@ -7844,7 +7847,7 @@ namespace MonsterCardGame.Core
                     var trAs = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
                     if (trAs != null && trAs.IsOccupied && trAs.currentMonster != null && !trAs.currentMonster.IsLocked &&
                         trAs.currentMonster.data != null && trAs.currentMonster.data.id > 0 && !trAs.currentMonster.isSummonedSpawn &&
-                        caster.hand != null && caster.hand.Count < 10)
+                        caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         var cd = trAs.currentMonster.data;
                         trAs.ClearSlot();
@@ -7859,7 +7862,7 @@ namespace MonsterCardGame.Core
                 }
 
                 case "copy_last_enemy_spell":
-                    if (caster.hand != null && caster.hand.Count < 10)
+                    if (caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         CardData spCopy = null;
                         var allSpList = SpellDatabase.GetAllSpells();
@@ -7959,7 +7962,7 @@ namespace MonsterCardGame.Core
                 }
 
                 case "copy_strongest_enemy_grave":
-                    if (caster.hand != null && caster.hand.Count < 10 && target.graveyard != null && target.graveyard.Count > 0)
+                    if (caster.hand != null && caster.hand.Count < caster.maxHandSize && target.graveyard != null && target.graveyard.Count > 0)
                     {
                         MonsterData bestG = null;
                         foreach (var gc in target.graveyard)
@@ -8029,7 +8032,7 @@ namespace MonsterCardGame.Core
                 }
 
                 case "steal_highest_tier_enemy_deck":
-                    if (target.deck != null && target.deck.Count > 0 && caster.hand != null && caster.hand.Count < 10)
+                    if (target.deck != null && target.deck.Count > 0 && caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         int bestIdx = 0;
                         for (int di = 1; di < target.deck.Count; di++)
@@ -8067,7 +8070,7 @@ namespace MonsterCardGame.Core
                 {
                     int capTb = op.cap > 0 ? op.cap : 4;
                     int cntTb = op.cnt > 0 ? op.cnt : 2;
-                    int handSpace = target.hand != null ? Mathf.Max(0, 10 - target.hand.Count) : 0;
+                    int handSpace = target.hand != null ? Mathf.Max(0, target.maxHandSize - target.hand.Count) : 0;
                     int toBounce = Mathf.Min(cntTb, handSpace);
                     if (toBounce > 0 && target.slots != null)
                     {
@@ -8115,7 +8118,7 @@ namespace MonsterCardGame.Core
                         foreach (var s in caster.slots)
                             if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive)
                             {
-                                s.currentMonster.stealthGranted = true;
+                                s.currentMonster.stealthGranted = !IsSelfTauntStealthBanned(caster);
                                 s.currentMonster.stealthTurns = Mathf.Max(s.currentMonster.stealthTurns, durSe);
                                 s.currentMonster.evasionTurns = Mathf.Max(s.currentMonster.evasionTurns, durSe);
                             }
@@ -8162,7 +8165,7 @@ namespace MonsterCardGame.Core
                         {
                             topE.tauntGranted = false;
                             topE.covTauntApplied = false;
-                            if (!topA.IsStealthed) topA.tauntGranted = true;
+                            if (!topA.IsStealthed) topA.tauntGranted = !IsSelfTauntStealthBanned(caster);
                         }
                         if (topE.bonusReflectPct > 0)
                         {
@@ -8204,13 +8207,13 @@ namespace MonsterCardGame.Core
                 }
 
                 case "copy_two_enemy_hand_spells":
-                    if (target.hand != null && caster.hand != null && caster.hand.Count < 10)
+                    if (target.hand != null && caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         int cntCs = op.cnt > 0 ? op.cnt : 2;
                         var eSpells = new List<CardData>();
                         foreach (var hc in target.hand)
                             if (hc != null && hc.cardType == CardType.Spell) eSpells.Add(hc);
-                        for (int ci = 0; ci < cntCs && eSpells.Count > 0 && caster.hand.Count < 10; ci++)
+                        for (int ci = 0; ci < cntCs && eSpells.Count > 0 && caster.hand.Count < caster.maxHandSize; ci++)
                         {
                             int rIdx = UnityEngine.Random.Range(0, eSpells.Count);
                             caster.AddCardToHandWithBurnLimit(eSpells[rIdx]);
@@ -8420,7 +8423,7 @@ namespace MonsterCardGame.Core
                 }
 
                 case "tutor_deck_monster_t1":
-                    if (caster.deck != null && caster.hand != null && caster.hand.Count < 10)
+                    if (caster.deck != null && caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         int tReq = op.v1 > 0 ? op.v1 : 1;
                         for (int di = 0; di < caster.deck.Count; di++)
@@ -8444,8 +8447,8 @@ namespace MonsterCardGame.Core
                         HandleSpellMonsterDeath(caster, caster, thAs);
                         int drawCnt = Mathf.Max(1, op.draw > 0 ? op.draw : 2);
                         for (int dr = 0; dr < drawCnt; dr++)
-                            if (caster.hand != null && caster.hand.Count < 10)
-                                caster.DrawCard();
+                            if (caster.hand != null && caster.hand.Count < caster.maxHandSize)
+                                if (!IsExtraDrawBanned(caster)) caster.DrawCard();
                     }
                     break;
                 }
@@ -8507,7 +8510,7 @@ namespace MonsterCardGame.Core
                     {
                         int cntTu = op.cnt > 0 ? op.cnt : 2;
                         int capTu = op.cap > 0 ? op.cap : 2;
-                        for (int ti = 0; ti < cntTu && caster.hand.Count < 10; ti++)
+                        for (int ti = 0; ti < cntTu && caster.hand.Count < caster.maxHandSize; ti++)
                         {
                             var idxs = new List<int>();
                             for (int di = 0; di < caster.deck.Count; di++)
@@ -8654,8 +8657,8 @@ namespace MonsterCardGame.Core
                             if (s != null && !s.IsOccupied) emptyCnt++;
                         int capSr = op.cap > 0 ? op.cap : 3;
                         int nDraw = Mathf.Min(capSr, emptyCnt);
-                        for (int dr = 0; dr < nDraw && caster.hand.Count < 10; dr++)
-                            caster.DrawCard();
+                        for (int dr = 0; dr < nDraw && caster.hand.Count < caster.maxHandSize; dr++)
+                            if (!IsExtraDrawBanned(caster)) caster.DrawCard();
                     }
                     break;
 
@@ -8826,7 +8829,7 @@ namespace MonsterCardGame.Core
                     {
                         int cntOs = op.cnt > 0 ? op.cnt : 3;
                         int drawnOs = 0;
-                        for (int di = 0; di < caster.deck.Count && drawnOs < cntOs && caster.hand.Count < 10; )
+                        for (int di = 0; di < caster.deck.Count && drawnOs < cntOs && caster.hand.Count < caster.maxHandSize; )
                         {
                             if (caster.deck[di] is MonsterData md)
                             {
@@ -8878,7 +8881,7 @@ namespace MonsterCardGame.Core
                 }
 
                 case "arcane_salvage_last_spell":
-                    if (caster.graveyard != null && caster.hand != null && caster.hand.Count < 10)
+                    if (caster.graveyard != null && caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         for (int gi = caster.graveyard.Count - 1; gi >= 0; gi--)
                         {
@@ -8894,7 +8897,7 @@ namespace MonsterCardGame.Core
                     break;
 
                 case "monster_extraction_grave_t3":
-                    if (caster.graveyard != null && caster.hand != null && caster.hand.Count < 10)
+                    if (caster.graveyard != null && caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         int capMe = op.cap > 0 ? op.cap : 3;
                         for (int gi = caster.graveyard.Count - 1; gi >= 0; gi--)
@@ -8910,6 +8913,7 @@ namespace MonsterCardGame.Core
                     break;
 
                 case "revive_grave_monster_t1":
+                    if (IsSelfReviveBanned(caster)) break;
                     if (caster.graveyard != null && FindEmptySlotRespectingCap(caster) != null)
                     {
                         int tReq = op.v1 > 0 ? op.v1 : 1;
@@ -8986,6 +8990,7 @@ namespace MonsterCardGame.Core
                     break;
 
                 case "revive_grave_best_t2":
+                    if (IsSelfReviveBanned(caster)) break;
                     if (caster.graveyard != null && FindEmptySlotRespectingCap(caster) != null)
                     {
                         int capRv = op.cap > 0 ? op.cap : 2;
@@ -9063,6 +9068,7 @@ namespace MonsterCardGame.Core
                 }
 
                 case "wraith_surge_temp_grave_t3":
+                    if (IsSelfReviveBanned(caster)) break;
                     if (caster.graveyard != null && FindEmptySlotRespectingCap(caster) != null)
                     {
                         int capWs = op.cap > 0 ? op.cap : 3;
@@ -9080,7 +9086,7 @@ namespace MonsterCardGame.Core
                     break;
 
                 case "call_fallen_top_grave_to_hand":
-                    if (caster.graveyard != null && caster.hand != null && caster.hand.Count < 10)
+                    if (caster.graveyard != null && caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         int bestGi = -1;
                         MonsterData bestMd = null;
@@ -9109,6 +9115,7 @@ namespace MonsterCardGame.Core
                 }
 
                 case "revive_grave_best_t3_buff2":
+                    if (IsSelfReviveBanned(caster)) break;
                     if (caster.graveyard != null && FindEmptySlotRespectingCap(caster) != null)
                     {
                         int capRv = op.cap > 0 ? op.cap : 3;
@@ -9137,7 +9144,7 @@ namespace MonsterCardGame.Core
                     {
                         int cntGh = op.cnt > 0 ? op.cnt : 2;
                         int capGh = op.cap > 0 ? op.cap : 4;
-                        for (int ci = 0; ci < cntGh && caster.hand.Count < 10; ci++)
+                        for (int ci = 0; ci < cntGh && caster.hand.Count < caster.maxHandSize; ci++)
                         {
                             var gIdxs = new List<int>();
                             for (int gi = 0; gi < caster.graveyard.Count; gi++)
@@ -9188,7 +9195,7 @@ namespace MonsterCardGame.Core
                     if (caster.graveyard != null && caster.hand != null)
                     {
                         int cntRs = op.cnt > 0 ? op.cnt : 2;
-                        for (int ci = 0; ci < cntRs && caster.hand.Count < 10; ci++)
+                        for (int ci = 0; ci < cntRs && caster.hand.Count < caster.maxHandSize; ci++)
                         {
                             int foundI = -1;
                             for (int gi = caster.graveyard.Count - 1; gi >= 0; gi--)
@@ -9203,6 +9210,7 @@ namespace MonsterCardGame.Core
                     break;
 
                 case "demonic_pact_hp30_revive_t5_haste":
+                    if (IsSelfReviveBanned(caster)) break;
                     if (caster.currentHp > Mathf.Max(1, op.hp_cost > 0 ? op.hp_cost : 30) && caster.graveyard != null && FindEmptySlotRespectingCap(caster) != null)
                     {
                         int hpC = Mathf.Max(1, op.hp_cost > 0 ? op.hp_cost : 30);
@@ -9259,6 +9267,7 @@ namespace MonsterCardGame.Core
                 }
 
                 case "revive_two_grave_monsters_t2":
+                    if (IsSelfReviveBanned(caster)) break;
                     if (caster.graveyard != null)
                     {
                         int cntR2 = op.cnt > 0 ? op.cnt : 2;
@@ -9284,6 +9293,7 @@ namespace MonsterCardGame.Core
                     break;
 
                 case "corpse_theft_revive_enemy_t5":
+                    if (IsSelfReviveBanned(caster)) break;
                     if (target.graveyard != null && FindEmptySlotRespectingCap(caster) != null)
                     {
                         int capCt = op.cap > 0 ? op.cap : 5;
@@ -9304,6 +9314,7 @@ namespace MonsterCardGame.Core
                     break;
 
                 case "titan_reanimation_any_grave":
+                    if (IsSelfReviveBanned(caster)) break;
                     if (caster.graveyard != null && FindEmptySlotRespectingCap(caster) != null)
                     {
                         int bestGi = -1;
@@ -9349,6 +9360,7 @@ namespace MonsterCardGame.Core
                 }
 
                 case "mass_unearth_two_best_t4":
+                    if (IsSelfReviveBanned(caster)) break;
                     if (caster.graveyard != null)
                     {
                         int cntMu = op.cnt > 0 ? op.cnt : 2;
@@ -9395,6 +9407,7 @@ namespace MonsterCardGame.Core
                 }
 
                 case "soul_cataclysm_wipe_revive_2":
+                    if (IsSelfReviveBanned(caster)) break;
                     if (caster.slots != null)
                         foreach (var s in caster.slots)
                             if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive)
@@ -9519,7 +9532,7 @@ namespace MonsterCardGame.Core
                     break;
 
                 case "tutor_active_skill_monster":
-                    if (caster.deck != null && caster.hand != null && caster.hand.Count < 10)
+                    if (caster.deck != null && caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         for (int di = 0; di < caster.deck.Count; di++)
                         {
@@ -9591,7 +9604,7 @@ namespace MonsterCardGame.Core
                     if (caster.deck != null && caster.hand != null)
                     {
                         int cntTs = op.cnt > 0 ? op.cnt : 2;
-                        for (int ci = 0; ci < cntTs && caster.hand.Count < 10; ci++)
+                        for (int ci = 0; ci < cntTs && caster.hand.Count < caster.maxHandSize; ci++)
                         {
                             int foundI = -1;
                             for (int di = 0; di < caster.deck.Count; di++)
@@ -9897,7 +9910,7 @@ namespace MonsterCardGame.Core
                             if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive)
                             {
                                 s.currentMonster.ApplyPermBuff(s.currentMonster.IsBarrier ? 0 : bv, bv);
-                                if (s.slotIndex == 2 || s.slotIndex == 3) { s.currentMonster.tauntGranted = true; }
+                                if (s.slotIndex == 2 || s.slotIndex == 3) { s.currentMonster.tauntGranted = !IsSelfTauntStealthBanned(caster); }
                                 else if ((s.slotIndex == 0 || s.slotIndex == caster.slots.Length - 1) && !s.currentMonster.IsBarrier) s.currentMonster.canAttack = true;
                             }
                     }
@@ -9954,7 +9967,7 @@ namespace MonsterCardGame.Core
                     break;
 
                 case "tutor_first_spell_deck":
-                    if (caster.deck != null && caster.hand != null && caster.hand.Count < 10)
+                    if (caster.deck != null && caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         for (int di = 0; di < caster.deck.Count; di++)
                             if (caster.deck[di] != null && caster.deck[di].cardType == CardType.Spell)
@@ -10020,8 +10033,8 @@ namespace MonsterCardGame.Core
                         caster.hand.RemoveAt(topI);
                         if (discC != null) caster.graveyard.Add(discC);
                         int drN = Mathf.Max(1, op.draw > 0 ? op.draw : 2);
-                        for (int dr = 0; dr < drN && caster.hand.Count < 10; dr++)
-                            caster.DrawCard();
+                        for (int dr = 0; dr < drN && caster.hand.Count < caster.maxHandSize; dr++)
+                            if (!IsExtraDrawBanned(caster)) caster.DrawCard();
                     }
                     break;
 
@@ -10046,8 +10059,8 @@ namespace MonsterCardGame.Core
                             int j = UnityEngine.Random.Range(0, i + 1);
                             var tmp = caster.deck[i]; caster.deck[i] = caster.deck[j]; caster.deck[j] = tmp;
                         }
-                        for (int dr = 0; dr < nM && caster.hand.Count < 10; dr++)
-                            caster.DrawCard();
+                        for (int dr = 0; dr < nM && caster.hand.Count < caster.maxHandSize; dr++)
+                            if (!IsExtraDrawBanned(caster)) caster.DrawCard();
                     }
                     break;
 
@@ -10055,7 +10068,7 @@ namespace MonsterCardGame.Core
                     if (caster.deck != null && caster.hand != null)
                     {
                         int cntTs = op.cnt > 0 ? op.cnt : 2;
-                        for (int ci = 0; ci < cntTs && caster.hand.Count < 10; ci++)
+                        for (int ci = 0; ci < cntTs && caster.hand.Count < caster.maxHandSize; ci++)
                         {
                             int foundI = -1;
                             for (int di = 0; di < caster.deck.Count; di++)
@@ -10105,7 +10118,7 @@ namespace MonsterCardGame.Core
                     break;
 
                 case "copy_cheapest_hand_spell_t3":
-                    if (caster.hand != null && caster.hand.Count < 10)
+                    if (caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         int capCh = op.cap > 0 ? op.cap : 3;
                         CardData cheapest = null;
@@ -10144,8 +10157,8 @@ namespace MonsterCardGame.Core
                 case "deep_insight_draw_3":
                 {
                     int drN = Mathf.Max(1, op.draw > 0 ? op.draw : 3);
-                    for (int dr = 0; dr < drN && caster.hand != null && caster.hand.Count < 10; dr++)
-                        caster.DrawCard();
+                    for (int dr = 0; dr < drN && caster.hand != null && caster.hand.Count < caster.maxHandSize; dr++)
+                        if (!IsExtraDrawBanned(caster)) caster.DrawCard();
                     break;
                 }
 
@@ -10169,7 +10182,7 @@ namespace MonsterCardGame.Core
                     break;
 
                 case "arcane_echo_copy_last_own_spell_1m":
-                    if (caster.graveyard != null && caster.hand != null && caster.hand.Count < 10)
+                    if (caster.graveyard != null && caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         int capAe = op.cap > 0 ? op.cap : 4;
                         for (int gi = caster.graveyard.Count - 1; gi >= 0; gi--)
@@ -10231,7 +10244,7 @@ namespace MonsterCardGame.Core
                                 caster.exactCardManaDiscounts[hc] = Mathf.Max(prevD, effD);
                             }
                         }
-                    if (caster.hand != null && caster.hand.Count < 10) caster.DrawCard();
+                    if (caster.hand != null && caster.hand.Count < caster.maxHandSize) if (!IsExtraDrawBanned(caster)) caster.DrawCard();
                     break;
                 }
 
@@ -10258,7 +10271,7 @@ namespace MonsterCardGame.Core
                         topE.ClearSlot();
                         if (!isTok && md != null && md.id > 0 && target.deck != null) target.deck.Add(md);
                     }
-                    if (caster.deck != null && caster.hand != null && caster.hand.Count < 10)
+                    if (caster.deck != null && caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         for (int di = 0; di < caster.deck.Count; di++)
                             if (caster.deck[di] != null && caster.deck[di].cardType == CardType.Spell)
@@ -10318,7 +10331,7 @@ namespace MonsterCardGame.Core
 
                 case "grand_echo_copy_2x_last_spell_minus2":
                 {
-                    if (caster.graveyard != null && caster.hand != null && caster.hand.Count < 10)
+                    if (caster.graveyard != null && caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
                         int capGe = op.cap > 0 ? op.cap : 5;
                         int copiesGe = op.cnt > 0 ? op.cnt : 2;
@@ -10329,7 +10342,7 @@ namespace MonsterCardGame.Core
                             if (gc != null && gc.cardType == CardType.Spell && gc.id != 465 && gc.cost <= capGe)
                             {
                                 int effDisc = Mathf.Min(discGe, Mathf.Max(0, gc.cost - 1));
-                                for (int ci = 0; ci < copiesGe && caster.hand.Count < 10; ci++)
+                                for (int ci = 0; ci < copiesGe && caster.hand.Count < caster.maxHandSize; ci++)
                                 {
                                     var copyGe = JsonUtility.FromJson<CardData>(JsonUtility.ToJson(gc));
                                     copyGe.cardType = gc.cardType;
@@ -10349,7 +10362,7 @@ namespace MonsterCardGame.Core
                     caster.currentMana += Mathf.Max(1, op.v1 > 0 ? op.v1 : 2);
                     int wantOa = Mathf.Max(1, op.cnt > 0 ? op.cnt : 2);
                     int gotOa = 0;
-                    while (gotOa < wantOa && caster.hand != null && caster.hand.Count < 10 && caster.deck != null)
+                    while (gotOa < wantOa && caster.hand != null && caster.hand.Count < caster.maxHandSize && caster.deck != null)
                     {
                         int foundIdx = -1;
                         for (int di = 0; di < caster.deck.Count; di++)
@@ -10379,8 +10392,8 @@ namespace MonsterCardGame.Core
                                 }
                             }
                     int drCap = Mathf.Min(op.cap > 0 ? op.cap : 3, killsAt);
-                    for (int dr = 0; dr < drCap && caster.hand != null && caster.hand.Count < 10; dr++)
-                        caster.DrawCard();
+                    for (int dr = 0; dr < drCap && caster.hand != null && caster.hand.Count < caster.maxHandSize; dr++)
+                        if (!IsExtraDrawBanned(caster)) caster.DrawCard();
                     break;
                 }
 

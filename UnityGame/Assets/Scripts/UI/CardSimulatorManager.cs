@@ -95,6 +95,9 @@ namespace MonsterCardGame.UI
         private Text currentCardTitleText;
         private Text currentCardStatusText;
         private Text enemyAtkToggleText;
+        private Text autoStageToggleText;
+        private Image autoStageToggleImg;
+        private bool autoStageSpellScenarios = true;
         private InputField jumpIdInput;
         private readonly Dictionary<SimFilter, Image> filterBtnImages = new Dictionary<SimFilter, Image>();
 
@@ -207,7 +210,15 @@ namespace MonsterCardGame.UI
                 var restoreClone = gm.CloneCardById(activeFocusCard.id) ?? activeFocusCard;
                 gm.humanPlayer.hand.Insert(0, restoreClone);
                 activeFocusCard = restoreClone;
-                if (gm.humanPlayer.currentMana < 20) gm.humanPlayer.currentMana = 20;
+                if (autoStageSpellScenarios && activeFocusCard.cardType == CardType.Spell)
+                {
+                    if (gm.humanPlayer.currentMana < activeFocusCard.cost)
+                        gm.humanPlayer.currentMana = Mathf.Max(activeFocusCard.cost, 7);
+                }
+                else if (gm.humanPlayer.currentMana < 20)
+                {
+                    gm.humanPlayer.currentMana = 20;
+                }
                 BattleUIManager.Instance?.UpdateUI();
             }
         }
@@ -461,6 +472,11 @@ namespace MonsterCardGame.UI
                 gm.humanPlayer.currentMana = Mathf.Max(20, gm.humanPlayer.currentMana);
                 activeFocusCard = clone;
 
+                if (autoStageSpellScenarios && proto.cardType == CardType.Spell)
+                {
+                    StageSpellScenario(clone);
+                }
+
                 if (BattleUIManager.Instance != null)
                 {
                     BattleUIManager.Instance.ClearBoardSelection();
@@ -595,6 +611,298 @@ namespace MonsterCardGame.UI
 
             BattleUIManager.Instance?.LogCombatMessage($"💀 [SIM] Added test monsters to Ally Graveyard ({gm.humanPlayer.graveyard.Count}) & Enemy Graveyard ({gm.aiPlayer.graveyard.Count}).");
             BattleUIManager.Instance?.UpdateUI();
+        }
+
+        private void RefreshAutoStageButtonUI()
+        {
+            if (autoStageToggleText != null)
+                autoStageToggleText.text = autoStageSpellScenarios ? "AUTO STAGE: ON" : "AUTO STAGE: OFF";
+            if (autoStageToggleImg != null)
+                autoStageToggleImg.color = autoStageSpellScenarios
+                    ? new Color(0.10f, 0.50f, 0.28f, 0.98f)
+                    : new Color(0.24f, 0.26f, 0.34f, 0.98f);
+        }
+
+        private MonsterInstance SpawnRealMonsterForStage(bool playerSide, int slotIndex, int minCost, int maxCost, bool requireBarrier = false, bool requireActiveSkill = false, bool injured = false)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.allMonsters == null || gm.allMonsters.Count == 0) return null;
+            var owner = playerSide ? gm.humanPlayer : gm.aiPlayer;
+            if (owner == null || slotIndex < 0 || slotIndex >= owner.slots.Length) return null;
+
+            MonsterData chosen = null;
+            foreach (var md in gm.allMonsters)
+            {
+                if (md == null) continue;
+                if (requireBarrier != md.is_barrier) continue;
+                if (md.cost < minCost || md.cost > maxCost) continue;
+                if (requireActiveSkill)
+                {
+                    var mops = V2CardMechanicsEngine.GetMonsterOps(md);
+                    if (mops == null || mops.actives == null || mops.actives.Count == 0) continue;
+                }
+                chosen = md;
+                break;
+            }
+            CardData card = chosen != null
+                ? (gm.CloneCardById(chosen.id) ?? chosen)
+                : gm.CreateSimulatorDummyCard(playerSide ? $"Ally T{minCost}" : $"Enemy T{minCost}", requireBarrier ? 0 : 10 + minCost * 3, 20 + minCost * 8, requireBarrier);
+
+            owner.slots[slotIndex].ClearSlot();
+            var inst = new MonsterInstance(card, gm.currentTurn);
+            if (!inst.IsBarrier) inst.canAttack = true;
+            if (injured && inst.currentDef > 12)
+                inst.currentDef = Mathf.Max(6, inst.currentDef / 2);
+            owner.slots[slotIndex].PlaceMonster(inst);
+            return inst;
+        }
+
+        private void EnsureTestDecksPopulated()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null) return;
+            foreach (var p in new[] { gm.humanPlayer, gm.aiPlayer })
+            {
+                if (p == null) continue;
+                p.deck.Clear();
+                int addedMon = 0;
+                for (int t = 1; t <= 6 && gm.allMonsters != null; t++)
+                {
+                    int perTier = 0;
+                    foreach (var md in gm.allMonsters)
+                    {
+                        if (md != null && !md.is_barrier && md.cost == t)
+                        {
+                            var cl = gm.CloneCardById(md.id);
+                            if (cl != null) { p.deck.Add(cl); addedMon++; perTier++; }
+                            if (perTier >= 2) break;
+                        }
+                    }
+                }
+                int[] sampleSpells = { 171, 201, 231, 261, 291, 445, 450, 458 };
+                foreach (int sid in sampleSpells)
+                {
+                    var sp = gm.CloneCardById(sid);
+                    if (sp != null) p.deck.Add(sp);
+                }
+            }
+        }
+
+        private void StageSpellScenario(CardData spell)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || spell == null || gm.humanPlayer == null || gm.aiPlayer == null) return;
+
+            var p = gm.humanPlayer;
+            var e = gm.aiPlayer;
+            int id = spell.id;
+            var op = V2CardMechanicsEngine.GetSpellOps(spell);
+            string kind = op != null ? (op.kind ?? "") : "";
+
+            gm.SimulatorClearBoard();
+            p.graveyard.Clear();
+            e.graveyard.Clear();
+            e.hand.Clear();
+            p.recalledDiscountedIds.Clear();
+            p.exactCardManaDiscounts.Clear();
+            p.discountedCardIds.Clear();
+            p.exactCardManaCap1.Clear();
+            p.leaderAntiHealTurns = 0;
+            e.leaderAntiHealTurns = 0;
+            p.manaBurnTurns = 0;
+            e.manaBurnTurns = 0;
+            p.spellsPlayedThisTurn = 0;
+            e.spellsPlayedThisTurn = 0;
+            p.maxHp = 400;
+            e.maxHp = 400;
+            p.currentHp = 320;
+            e.currentHp = 320;
+            p.power = 7;
+            p.currentMana = 7;
+            e.power = 6;
+            e.currentMana = 6;
+
+            EnsureTestDecksPopulated();
+
+            string stageSummary;
+
+            // 1) ALPHA (#171-#200): Healing, Cleanse, Anti-Heal Clear, Overheal, HP Lead
+            if (id >= 171 && id <= 200)
+            {
+                p.currentHp = (id == 194) ? 350 : 240;
+                e.currentHp = (id == 194) ? 230 : 320;
+                if (id == 184 || id == 196) p.leaderAntiHealTurns = 2;
+
+                var a0 = SpawnRealMonsterForStage(true, 1, 2, 3, false, false, injured: true);
+                var a1 = SpawnRealMonsterForStage(true, 2, 3, 4, false, false, injured: true);
+                var a2 = SpawnRealMonsterForStage(true, 4, 4, 5, false, false, injured: false);
+                if (a0 != null) { a0.poisonDmg = 4; a0.weakenedTurns = 2; }
+                if (a1 != null) { a1.burnDmg = 6; a1.burnTurns = 2; a1.currentDef = Mathf.Max(5, a1.currentDef / 2); }
+                if (a2 != null) { a2.bleedDmg = 5; a2.bleedTurns = 2; }
+                SpawnRealMonsterForStage(false, 1, 2, 3);
+                var e1 = SpawnRealMonsterForStage(false, 2, 4, 5);
+                if (e1 != null) e1.ApplyPermBuff(6, 6); // buffed enemy for #177 strip_buffs
+                stageSummary = "Alpha Healing/Cleanse Stage: Ally HP damaged, 3 allies injured+debuffed, enemy buffed.";
+            }
+            // 2) SPARTA (#201-#230): Control, Resource Siege, Exorcism, Hand Tax, Mana Burn
+            else if (id >= 201 && id <= 230)
+            {
+                SpawnRealMonsterForStage(true, 1, 2, 3);
+                SpawnRealMonsterForStage(true, 3, 3, 4);
+                var e0 = SpawnRealMonsterForStage(false, 0, 1, 2);
+                var e1 = SpawnRealMonsterForStage(false, 2, 3, 4);
+                var e2 = SpawnRealMonsterForStage(false, 4, 5, 6);
+                if (e1 != null) e1.ApplyPermBuff(5, 5);
+                if (e2 != null) e2.bonusReflectPct = 50;
+                // Populate Enemy Hand (5 cards) & Enemy Leader Spirit for #229 Exorcism / hand disruption
+                foreach (int eid in new[] { 171, 231, 445, 450, 291 })
+                {
+                    var ec = gm.CloneCardById(eid);
+                    if (ec != null) e.hand.Add(ec);
+                }
+                if (gm.masterCardIndex.TryGetValue(11, out var ldr)) e.activeLeader = gm.CloneCardById(ldr.id) ?? ldr;
+                stageSummary = "Sparta Siege Stage: 3 enemies (T1-T6, buffed), 5 enemy hand cards, 6 enemy Mana, Enemy Leader active.";
+            }
+            // 3) PYRO (#231-#260): Direct Burn, Detonate Burn, Strip Reflect/Evasion, Solar Sacrifice
+            else if (id >= 231 && id <= 260)
+            {
+                var a0 = SpawnRealMonsterForStage(true, 1, 3, 4);
+                var a1 = SpawnRealMonsterForStage(true, 3, 2, 3);
+                if (a0 != null) a0.ApplyPermBuff(4, 0);
+                var e0 = SpawnRealMonsterForStage(false, 0, 1, 2);
+                var e1 = SpawnRealMonsterForStage(false, 2, 3, 4);
+                var e2 = SpawnRealMonsterForStage(false, 3, 4, 5);
+                var e3 = SpawnRealMonsterForStage(false, 5, 2, 3);
+                if (e1 != null) { e1.burnDmg = 6; e1.burnTurns = 2; e1.bonusReflectPct = 50; }
+                if (e2 != null) { e2.burnDmg = 6; e2.burnTurns = 2; e2.bonusEvasionPct = 35; }
+                stageSummary = "Pyro Burn Stage: 2 allies (ready for Sacrifice), 4 enemies (2 Burning + Reflect/Evasion).";
+            }
+            // 4) VIPER (#261-#290): Poison, Bleed, Contagion, Corrosion, Execute
+            else if (id >= 261 && id <= 290)
+            {
+                SpawnRealMonsterForStage(true, 1, 2, 3);
+                SpawnRealMonsterForStage(true, 3, 3, 4);
+                var e0 = SpawnRealMonsterForStage(false, 1, 1, 2);
+                var e1 = SpawnRealMonsterForStage(false, 2, 3, 4);
+                var e2 = SpawnRealMonsterForStage(false, 3, 4, 5);
+                var e3 = SpawnRealMonsterForStage(false, 4, 2, 3);
+                if (e0 != null) { e0.currentDef = 8; e0.poisonDmg = 5; }
+                if (e1 != null) { e1.poisonDmg = 5; e1.bleedDmg = 5; e1.bleedTurns = 3; }
+                if (e2 != null) { e2.contagionTurns = 3; }
+                stageSummary = "Viper Venom Stage: 4 enemies (1 low-DEF Execute target, Poison + Bleed + Contagion active).";
+            }
+            // 5) BASTION (#291-#320): Barriers, Defense, Taunt, Reflect, ATK Halving
+            else if (id >= 291 && id <= 320)
+            {
+                SpawnRealMonsterForStage(true, 1, 2, 4, requireBarrier: true);
+                SpawnRealMonsterForStage(true, 3, 3, 5, requireBarrier: true);
+                SpawnRealMonsterForStage(true, 2, 3, 4, requireBarrier: false, injured: true);
+                SpawnRealMonsterForStage(true, 4, 2, 3, requireBarrier: false);
+                var e0 = SpawnRealMonsterForStage(false, 1, 3, 4);
+                var e1 = SpawnRealMonsterForStage(false, 2, 4, 5);
+                var e2 = SpawnRealMonsterForStage(false, 4, 5, 6);
+                if (e1 != null) e1.ApplyPermBuff(8, 0);
+                stageSummary = "Bastion Fortress Stage: 2 Ally Barriers + 2 Ally fighters vs 3 high-ATK enemies.";
+            }
+            // 6) MIRAGE (#321-#350): Copy, Steal, Mind Control (T1-T3 / T5 / T6), Aura Theft, Spell Mimic
+            else if (id >= 321 && id <= 350)
+            {
+                SpawnRealMonsterForStage(true, 1, 2, 3);
+                var e0 = SpawnRealMonsterForStage(false, 0, 1, 2);
+                var e1 = SpawnRealMonsterForStage(false, 2, 3, 3);
+                var e2 = SpawnRealMonsterForStage(false, 3, 4, 5);
+                var e3 = SpawnRealMonsterForStage(false, 5, 6, 7);
+                if (e1 != null) { e1.tauntGranted = true; e1.bonusReflectPct = 50; e1.bonusEvasionPct = 35; }
+                e.lastSpellPlayedId = 445; // For #327 Spell Mimic
+                foreach (int eid in new[] { 231, 445, 450, 171 })
+                {
+                    var ec = gm.CloneCardById(eid);
+                    if (ec != null) e.hand.Add(ec);
+                }
+                stageSummary = "Mirage Heist Stage: Enemy T2/T3/T5/T6 (1 w/ Taunt+Reflect+Evasion), 4 Enemy Hand Spells, lastSpell=#445.";
+            }
+            // 7) HIVE (#351-#380): Deck Summons, Swarm Clones, Flanks (1&6) & Center (3&4)
+            else if (id >= 351 && id <= 380)
+            {
+                SpawnRealMonsterForStage(true, 0, 1, 2); // Flank 1
+                SpawnRealMonsterForStage(true, 2, 2, 3); // Center 3
+                SpawnRealMonsterForStage(true, 5, 1, 2); // Flank 6 (leaves 3 empty slots for summons!)
+                SpawnRealMonsterForStage(false, 1, 2, 3);
+                SpawnRealMonsterForStage(false, 2, 3, 4);
+                SpawnRealMonsterForStage(false, 4, 4, 5);
+                stageSummary = "Hive Swarm Stage: 3 Allies on Flanks(1,6)+Center(3) with 3 empty slots + full T1-T6 deck.";
+            }
+            // 8) REAPER (#381-#410): Graveyard Revive, Corpse Theft, Sacrifice, Fate Link
+            else if (id >= 381 && id <= 410)
+            {
+                SpawnRealMonsterForStage(true, 1, 2, 3);
+                SpawnRealMonsterForStage(true, 3, 3, 4);
+                SpawnRealMonsterForStage(false, 1, 2, 3);
+                SpawnRealMonsterForStage(false, 2, 4, 5);
+                SpawnRealMonsterForStage(false, 4, 5, 6);
+                // Populate Ally Graveyard (T2, T4, T5, T7 monsters + 2 spells) & Enemy Graveyard (T3, T5, T6)
+                int[] allyTiers = { 2, 4, 5, 7 };
+                foreach (int t in allyTiers)
+                {
+                    var m = gm.allMonsters.Find(x => x != null && !x.is_barrier && x.cost == t);
+                    if (m != null) p.graveyard.Add(gm.CloneCardById(m.id) ?? m);
+                }
+                foreach (int sid in new[] { 445, 231 })
+                {
+                    var sp = gm.CloneCardById(sid);
+                    if (sp != null) p.graveyard.Add(sp);
+                }
+                int[] enemyTiers = { 3, 5, 6 };
+                foreach (int t in enemyTiers)
+                {
+                    var m = gm.allMonsters.Find(x => x != null && !x.is_barrier && x.cost == t);
+                    if (m != null) e.graveyard.Add(gm.CloneCardById(m.id) ?? m);
+                }
+                stageSummary = $"Reaper Graveyard Stage: Ally GY={p.graveyard.Count} (T2/T4/T5/T7 + 2 Spells), Enemy GY={e.graveyard.Count}, 4 empty slots.";
+            }
+            // 9) TACTICIAN (#411-#440): Active Skill Monsters, Flanks/Center, Skill Reset
+            else if (id >= 411 && id <= 440)
+            {
+                var a0 = SpawnRealMonsterForStage(true, 0, 2, 4, false, requireActiveSkill: true); // Flank 1
+                var a1 = SpawnRealMonsterForStage(true, 2, 3, 5, false, requireActiveSkill: true); // Center 3
+                var a2 = SpawnRealMonsterForStage(true, 3, 2, 4, false, requireActiveSkill: true); // Center 4
+                if (a1 != null) a1.skillsUsedThisTurn = 1; // Already used skill so Reset/Double-Skill shows immediately!
+                SpawnRealMonsterForStage(false, 0, 2, 3); // Flank 1
+                SpawnRealMonsterForStage(false, 2, 3, 4); // Center 3
+                SpawnRealMonsterForStage(false, 5, 4, 5); // Flank 6
+                stageSummary = "Tactician Skill Stage: 3 Active-Skill Allies (1 exhausted) on Flank/Center vs Flank/Center enemies.";
+            }
+            // 10) ARCANE (#441-#470): Spell Combos, Hand Spells, Echo Graveyard, Mana Ramp
+            else
+            {
+                p.spellsPlayedThisTurn = 2; // Pre-armed combo count so combo-scaling spells trigger immediately!
+                if (id == 448 || id == 454 || id == 456 || id == 467)
+                {
+                    p.power = 4;
+                    p.currentMana = Mathf.Max(spell.cost, 5);
+                }
+                // Add companion spells in hand for Hand-Discount / Copy / Mind Storm / Mulligan / Discard
+                foreach (int companionId in new[] { 445, 450, 458 })
+                {
+                    if (companionId != id)
+                    {
+                        var cc = gm.CloneCardById(companionId);
+                        if (cc != null) p.hand.Add(cc);
+                    }
+                }
+                // Add a real T3 Spell in Ally Graveyard for #457 Arcane Echo & #465 Grand Echo
+                var echoSpell = gm.CloneCardById(458);
+                if (echoSpell != null) p.graveyard.Add(echoSpell);
+
+                SpawnRealMonsterForStage(true, 2, 2, 4);
+                SpawnRealMonsterForStage(false, 1, 2, 3);
+                SpawnRealMonsterForStage(false, 2, 3, 4);
+                SpawnRealMonsterForStage(false, 3, 4, 5);
+                SpawnRealMonsterForStage(false, 5, 5, 6);
+                stageSummary = $"Arcane Combo Stage: 2 prior spells played, 3 companion spells in hand, GY spell #458, Mana={p.currentMana}/{p.power}, 4 enemies.";
+            }
+
+            BattleUIManager.Instance?.LogCombatMessage($"🎯 [AUTO-STAGE #{id} {spell.name}] {stageSummary}", spell);
         }
 
         private static bool IsEvolvingMonsterCard(CardData c)
@@ -1290,22 +1598,36 @@ namespace MonsterCardGame.UI
                 });
 
             // ---------------- ROW 3 (y = -54): Virtual Battlefield Setup Controls ----------------
+            var autoStageBtn = GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "BtnAutoStage", "AUTO STAGE: ON",
+                new Color(0.10f, 0.50f, 0.28f, 0.98f), Color.white,
+                new Vector2(-598f, -54f), new Vector2(106f, 34f), 9,
+                () =>
+                {
+                    autoStageSpellScenarios = !autoStageSpellScenarios;
+                    RefreshAutoStageButtonUI();
+                    if (autoStageSpellScenarios && activeFocusCard != null && activeFocusCard.cardType == CardType.Spell)
+                        DealSingleCardSequential(activeFocusCard);
+                });
+            autoStageToggleText = autoStageBtn.GetComponentInChildren<Text>();
+            autoStageToggleImg = autoStageBtn.GetComponent<Image>();
+
             GameBootstrapper.CreateBeveledButton(
-                topBarPanel.transform, "BtnFill3v3", "FILL 3v3",
+                topBarPanel.transform, "BtnFill3v3", "3v3",
                 new Color(0.20f, 0.34f, 0.50f, 0.98f), Color.white,
-                new Vector2(-594f, -54f), new Vector2(88f, 34f), 10,
+                new Vector2(-520f, -54f), new Vector2(44f, 34f), 10,
                 () => FillTestArena(3));
 
             GameBootstrapper.CreateBeveledButton(
-                topBarPanel.transform, "BtnAddAlly", "+ ALLY DUMMY",
+                topBarPanel.transform, "BtnAddAlly", "+ ALLY",
                 new Color(0.14f, 0.42f, 0.28f, 0.98f), Color.white,
-                new Vector2(-496f, -54f), new Vector2(96f, 34f), 10,
+                new Vector2(-460f, -54f), new Vector2(68f, 34f), 10,
                 () => GameManager.Instance?.SimulatorSpawnMonster(true, null));
 
             GameBootstrapper.CreateBeveledButton(
-                topBarPanel.transform, "BtnAddEnemy", "+ ENEMY DUMMY",
+                topBarPanel.transform, "BtnAddEnemy", "+ ENEMY",
                 new Color(0.48f, 0.18f, 0.20f, 0.98f), Color.white,
-                new Vector2(-394f, -54f), new Vector2(98f, 34f), 10,
+                new Vector2(-384f, -54f), new Vector2(76f, 34f), 10,
                 () => GameManager.Instance?.SimulatorSpawnMonster(false, null));
 
             GameBootstrapper.CreateBeveledButton(

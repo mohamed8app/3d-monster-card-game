@@ -1176,8 +1176,18 @@ namespace MonsterCardGame.UI
             var slotsOverlay = new GameObject("BattleSlotsOverlay");
             slotsOverlay.transform.SetParent(screenRoot.transform, false);
             var slotsRt = slotsOverlay.AddComponent<RectTransform>();
-            slotsRt.anchorMin = useMarbleUI ? new Vector2(0.236f, 0.190f) : new Vector2(0.2289f, 0.1850f);
-            slotsRt.anchorMax = useMarbleUI ? new Vector2(0.764f, 0.835f) : new Vector2(0.7711f, 0.8150f);
+            bool isMobileSlots = UILayoutProfile.Current.isMobileLayout;
+            if (isMobileSlots)
+            {
+                // Mobile (20:9): Expands across freed left area (inspector is popup-only!) for MUCH bigger monster cards!
+                slotsRt.anchorMin = new Vector2(0.108f, 0.264f);
+                slotsRt.anchorMax = new Vector2(0.760f, 0.818f);
+            }
+            else
+            {
+                slotsRt.anchorMin = useMarbleUI ? new Vector2(0.236f, 0.190f) : new Vector2(0.2289f, 0.1850f);
+                slotsRt.anchorMax = useMarbleUI ? new Vector2(0.764f, 0.835f) : new Vector2(0.7711f, 0.8150f);
+            }
             slotsRt.offsetMin = Vector2.zero;
             slotsRt.offsetMax = Vector2.zero;
             BuildSlotsRow(slotsOverlay.transform, ui, ai, false);
@@ -2056,12 +2066,17 @@ namespace MonsterCardGame.UI
             // Symmetrical Right-Wing Spirit Amulet sockets mirrored +/-0.190 around exact battlefield midline (Y_mid = 0.5125)
             // Player raised +0.025 (0.225..0.420) cleanly above taller Hand Tray; Enemy lowered -0.025 (0.605..0.800) identically!
             bool useMarble = MarbleUITheme.IsAvailable;
-            Vector2 aMin = useMarble
-                ? (isPlayerSide ? new Vector2(0.782f, 0.225f) : new Vector2(0.782f, 0.605f))
-                : (isPlayerSide ? new Vector2(0.7910f, 0.2215f) : new Vector2(0.7910f, 0.7646f));
-            Vector2 aMax = useMarble
-                ? (isPlayerSide ? new Vector2(0.890f, 0.420f) : new Vector2(0.890f, 0.800f))
-                : (isPlayerSide ? new Vector2(0.8805f, 0.3896f) : new Vector2(0.8805f, 0.9326f));
+            bool isMobileLeader = UILayoutProfile.Current.isMobileLayout;
+            Vector2 aMin = (useMarble && isMobileLeader)
+                ? (isPlayerSide ? new Vector2(0.776f, 0.270f) : new Vector2(0.776f, 0.608f))
+                : (useMarble
+                    ? (isPlayerSide ? new Vector2(0.782f, 0.225f) : new Vector2(0.782f, 0.605f))
+                    : (isPlayerSide ? new Vector2(0.7910f, 0.2215f) : new Vector2(0.7910f, 0.7646f)));
+            Vector2 aMax = (useMarble && isMobileLeader)
+                ? (isPlayerSide ? new Vector2(0.878f, 0.416f) : new Vector2(0.878f, 0.754f))
+                : (useMarble
+                    ? (isPlayerSide ? new Vector2(0.890f, 0.420f) : new Vector2(0.890f, 0.800f))
+                    : (isPlayerSide ? new Vector2(0.8805f, 0.3896f) : new Vector2(0.8805f, 0.9326f)));
 
             var panel = new GameObject(panelName);
             panel.transform.SetParent(parent, false);
@@ -3222,19 +3237,22 @@ namespace MonsterCardGame.UI
                 ui.aetherDrawButtonText = dcTxt;
                 ui.playerDeckCountText = null;
 
-                // 2. Full-Height Symmetrical 7-Card Black Marble Hand Tray (45) — 100% vertically mirrored with Enemy Hand Tray!
-                //    Spans X=[0.324..0.836], Y=[0.008..0.198] (~983x205px) cleanly between Player Deck Vault (0.314) & Sacrifice Altar (0.839)!
+                // 2. Hand Tray: PC uses 45 (5.25:1) untouched | Mobile uses dedicated slim 66 (4.8093:1) taller for larger cards!
+                bool isMobileHand = UILayoutProfile.Current.isMobileLayout;
                 var dock = CreateAnchoredBox(parent, "HandPanel", Color.clear,
-                    new Vector2(0.324f, 0.008f), new Vector2(0.836f, 0.198f), false);
+                    isMobileHand ? new Vector2(0.312f, 0.008f) : new Vector2(0.324f, 0.008f),
+                    isMobileHand ? new Vector2(0.865f, 0.264f) : new Vector2(0.836f, 0.198f), false);
                 if (MarbleUITheme.IsAvailable)
                 {
                     var railObj = CreateAnchoredBox(dock.transform, "MarbleHandDockRail", Color.white,
                         Vector2.zero, Vector2.one, false);
                     var railImg = railObj.GetComponent<Image>();
-                    if (MarbleUITheme.ApplySprite(railImg, MarbleUITheme.HandTrayFrame, false))
+                    string trayKey = isMobileHand ? MarbleUITheme.MobHandTrayFrame : MarbleUITheme.HandTrayFrame;
+                    if (MarbleUITheme.ApplySprite(railImg, trayKey, isMobileHand) ||
+                        MarbleUITheme.ApplySprite(railImg, MarbleUITheme.HandTrayFrame, false))
                     {
                         railImg.type = Image.Type.Simple;
-                        railImg.preserveAspect = false;
+                        railImg.preserveAspect = isMobileHand;
                     }
                     else
                     {
@@ -3248,9 +3266,9 @@ namespace MonsterCardGame.UI
                 rectCC.anchorMin = new Vector2(0.5f, 0.5f);
                 rectCC.anchorMax = new Vector2(0.5f, 0.5f);
                 rectCC.pivot = new Vector2(0.5f, 0.5f);
-                rectCC.sizeDelta = new Vector2(960f, 184f);
+                rectCC.sizeDelta = isMobileHand ? new Vector2(1020f, 198f) : new Vector2(960f, 184f);
                 rectCC.anchoredPosition = Vector2.zero;
-                rectCC.localScale = Vector3.one * 0.95f;
+                rectCC.localScale = Vector3.one * (isMobileHand ? 1.14f : 0.95f);
 
                 var layout = cardsContainer.AddComponent<HorizontalLayoutGroup>();
                 layout.padding = new RectOffset(0, 0, 0, 0);
@@ -3262,10 +3280,11 @@ namespace MonsterCardGame.UI
                 layout.childForceExpandHeight = false;
                 ui.playerHandContainer = cardsContainer.transform;
 
-                // 3. Marble Sacrifice / Card Burn Altar tucked cleanly between Player Hand Tray (0.836) & Covenant Socket (0.902)
-                //    Top edge (0.176) stays 53px cleanly below Player Spirit Amulet (0.225) — zero overlap anywhere!
+                // 3. Marble Sacrifice / Card Burn Altar tucked cleanly beside Player Hand Tray (PC untouched | Mobile nudged right cleanly!)
+                bool isMobileAltar = UILayoutProfile.Current.isMobileLayout;
                 var graveDock = CreateAnchoredBox(parent, "PlayerSacrificeGraveyardDropZone", new Color(1f, 0.44f, 0.12f, 0f),
-                    new Vector2(0.839f, 0.068f), new Vector2(0.899f, 0.176f), true);
+                    isMobileAltar ? new Vector2(0.869f, 0.072f) : new Vector2(0.839f, 0.068f),
+                    isMobileAltar ? new Vector2(0.929f, 0.184f) : new Vector2(0.899f, 0.176f), true);
                 var graveImg = graveDock.GetComponent<Image>();
                 MarbleUITheme.ApplySprite(graveImg, MarbleUITheme.SacrificeBurnAltar, true);
                 var graveOut = graveDock.AddComponent<Outline>();
@@ -3372,20 +3391,23 @@ namespace MonsterCardGame.UI
                 edcTxt.raycastTarget = false;
                 AddTextShadow(edcTxt);
 
-                // 2. Identical Full-Height Symmetrical 7-Card Black Marble Hand Tray (45) for Enemy Hand!
-                //    100% vertically mirrored with Player Hand Tray: X=[0.324..0.836], Y=[0.802..0.992] (~983x205px)!
+                // 2. Enemy Hand Tray: PC uses 45 (5.25:1) untouched | Mobile uses compact slim 66 (4.8093:1) to free arena height!
+                bool isMobileEnemyHand = UILayoutProfile.Current.isMobileLayout;
                 var dock = CreateAnchoredBox(parent, "TopHeaderZone", Color.clear,
-                    new Vector2(0.324f, 0.802f), new Vector2(0.836f, 0.992f), false);
+                    isMobileEnemyHand ? new Vector2(0.400f, 0.818f) : new Vector2(0.324f, 0.802f),
+                    isMobileEnemyHand ? new Vector2(0.776f, 0.992f) : new Vector2(0.836f, 0.992f), false);
 
                 if (MarbleUITheme.IsAvailable)
                 {
                     var topRailObj = CreateAnchoredBox(dock.transform, "EnemyHandCompassShelf", Color.white,
                         Vector2.zero, Vector2.one, false);
                     var topRailImg = topRailObj.GetComponent<Image>();
-                    if (MarbleUITheme.ApplySprite(topRailImg, MarbleUITheme.HandTrayFrame, false))
+                    string enemyTrayKey = isMobileEnemyHand ? MarbleUITheme.MobHandTrayFrame : MarbleUITheme.HandTrayFrame;
+                    if (MarbleUITheme.ApplySprite(topRailImg, enemyTrayKey, isMobileEnemyHand) ||
+                        MarbleUITheme.ApplySprite(topRailImg, MarbleUITheme.HandTrayFrame, false))
                     {
                         topRailImg.type = Image.Type.Simple;
-                        topRailImg.preserveAspect = false;
+                        topRailImg.preserveAspect = isMobileEnemyHand;
                     }
                     else
                     {
@@ -3399,9 +3421,9 @@ namespace MonsterCardGame.UI
                 rectCC.anchorMin = new Vector2(0.5f, 0.5f);
                 rectCC.anchorMax = new Vector2(0.5f, 0.5f);
                 rectCC.pivot = new Vector2(0.5f, 0.5f);
-                rectCC.sizeDelta = new Vector2(960f, 184f);
+                rectCC.sizeDelta = isMobileEnemyHand ? new Vector2(960f, 184f) : new Vector2(960f, 184f);
                 rectCC.anchoredPosition = Vector2.zero;
-                rectCC.localScale = Vector3.one * 0.95f;
+                rectCC.localScale = Vector3.one * (isMobileEnemyHand ? 0.80f : 0.95f);
 
                 var layout = cardsContainer.AddComponent<HorizontalLayoutGroup>();
                 layout.padding = new RectOffset(4, 4, 0, 0);
@@ -3438,7 +3460,11 @@ namespace MonsterCardGame.UI
 
         private static void BuildSlotsRow(Transform parent, BattleUIManager ui, PlayerState player, bool isPlayerSide)
         {
-            float anchorY = isPlayerSide ? 0.255f : 0.745f;
+            bool isMobile = UILayoutProfile.Current.isMobileLayout;
+            float anchorY = isMobile
+                ? (isPlayerSide ? 0.245f : 0.755f)
+                : (isPlayerSide ? 0.255f : 0.745f);
+            float slotScale = isMobile ? 1.24f : 0.94f;
 
             for (int i = 0; i < 6; i++)
             {
@@ -3447,7 +3473,7 @@ namespace MonsterCardGame.UI
                 var slotObj = CreatePanel(parent, $"{(isPlayerSide ? "P" : "E")}_SlotView_{i}",
                     Color.clear,
                     new Vector2(anchorX, anchorY), new Vector2(anchorX, anchorY), Vector2.zero, new Vector2(148, 184));
-                slotObj.transform.localScale = Vector3.one * 0.94f;
+                slotObj.transform.localScale = Vector3.one * slotScale;
 
                 var slotImg = slotObj.GetComponent<Image>();
                 slotImg.color = Color.clear;

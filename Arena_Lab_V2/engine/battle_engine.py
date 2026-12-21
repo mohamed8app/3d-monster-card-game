@@ -7015,7 +7015,7 @@ class BattleEngine:
                 au.apply_perm_buff(0 if (au.is_barrier or au.atk_locked) else bv, bv)
                 if au.slot in (2, 3):
                     if not au.stealth:
-                    au.taunt = True
+                        au.taunt = True
                 elif au.slot in (0, BOARD_SLOTS - 1) and not au.is_barrier:
                     au.can_attack = au.can_ever_attack()
         elif k == "mastery_of_war_summon_two_skill_t4":
@@ -9172,7 +9172,7 @@ class BattleEngine:
         cov = p.active_covenant_ops()
         if cov and cov.get("ban_self_extra_draw"):
             return
-        if p.no_draw_turns > 0 or len(p.hand) >= p.effective_max_hand():
+        if p.no_draw_turns > 0 or len(p.hand) >= p.hand_limit():
             return
         self._draw_card(side)
 

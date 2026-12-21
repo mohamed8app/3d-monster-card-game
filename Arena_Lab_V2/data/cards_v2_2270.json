@@ -254,7 +254,7 @@
           "v1": 3
         }
       },
-      "desc": "Ancestral Blessing (Celestials): At the start of your turn, all allied Celestials restore +3 DEF.",
+      "desc": "Tribe (Celestials): Whenever you cast a Spell with a Celestial on board, Leader deals 5 direct damage to enemy Commander. Sub-Faction: When a Seraphim/Astral Vanguard attacks an enemy monster, deal 3 direct damage to enemy Commander.",
       "visual_family_id": 1,
       "visual_family": "Seraphim & Astral Vanguard",
       "visual_family_ar": "الملائكة المحاربون وحملة الرماح",
@@ -293,7 +293,7 @@
           "v1": 2
         }
       },
-      "desc": "Ancestral Blessing (Celestials): At the start of your turn, restore +5 Commander HP while you control an allied Celestial.",
+      "desc": "Tribe (Celestials): While a Celestial is on board, direct damage to your Commander is reduced by 3 per hit (min 1). Sub-Faction: Starlight Monoliths reduce incoming combat damage by 2 per hit.",
       "visual_family_id": 2,
       "visual_family": "Starlight Monoliths & Living Sanctum-Guards",
       "visual_family_ar": "حراس المعابد النجمية وتماثيل النور",
@@ -332,7 +332,7 @@
           "v1": 5
         }
       },
-      "desc": "Ancestral Blessing (Celestials): Allied Celestials gain +7 DEF.",
+      "desc": "Tribe (Celestials): Start of turn, heal Commander +10 HP. Sub-Faction: While a Star Dragon is on your board, heal +5 extra HP (+15 total).",
       "visual_family_id": 4,
       "visual_family": "Astral Dragons & Celestial Steeds",
       "visual_family_ar": "التنانين النجمية والمخلوقات السماوية",
@@ -371,7 +371,7 @@
           "v2": 6
         }
       },
-      "desc": "Ancestral Blessing (Celestials): At the start of your turn, cleanse 1 allied Celestial and restore +3 DEF.",
+      "desc": "Tribe (Celestials): Allied Celestial Active Skills that grant ATK, DEF, or healing gain +2 bonus value. Sub-Faction: Once per turn when a Sub-Faction monster uses an Active Skill, it gains +2 permanent DEF and heals your Commander +6 HP.",
       "visual_family_id": 3,
       "visual_family": "Constellation Wardens & Star-Forged Avatars",
       "visual_family_ar": "حراس الأبراج والكواكب النجمية",
@@ -409,7 +409,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Celestials): Your Spells gain +3 Spell Power while you control an allied Celestial.",
+      "desc": "Tribe (Celestials): Start of turn with an allied Celestial on board, gain +1 temporary Mana this turn. Sub-Faction: While a Winged Gate-Guardian is on board, opponent's first Spell each turn costs +1 Mana.",
       "visual_family_id": 7,
       "visual_family": "Winged Gate-Guardians",
       "visual_family_ar": "حراس البوابات السماوية المجنّحون",
@@ -447,7 +447,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Celestials): Allied Celestials gain +3 ATK while your Commander HP is 280 or higher.",
+      "desc": "Tribe (Celestials): While a Celestial is on board, your Spells that grant ATK, DEF, or healing gain +3 bonus value. Sub-Faction: The first Sub-Faction monster you summon each turn gains Spell Immunity for 1 round.",
       "visual_family_id": 8,
       "visual_family": "Astral Archons & Supreme Celestial Lords",
       "visual_family_ar": "أسياد السماء والعروش العظام",
@@ -485,7 +485,7 @@
           "v1": 2
         }
       },
-      "desc": "Ancestral Blessing (Demons): Opposing monsters suffer -2 ATK while you control an allied Demon.",
+      "desc": "Tribe (Demons): While a Demon is on board, allied Demons reflect 3 damage to attackers. Sub-Faction: When an enemy attacks a Demonic Gargoyle, the attacker permanently loses 2 ATK.",
       "visual_family_id": 2,
       "visual_family": "Demonic Gargoyles & Winged Fiends",
       "visual_family_ar": "الغارغويل الشيطانية المجنّحة",
@@ -524,7 +524,7 @@
           "v1": 4
         }
       },
-      "desc": "Ancestral Blessing (Demons): Allied Demons inflict +2 Burn on combat hits.",
+      "desc": "Tribe (Demons): Once per turn on kill, lock 1 of opponent's Mana for their next turn. Sub-Faction: If the killer is a Hellknight/Chain-Executioner and opponent has 4+ cards in hand, opponent discards 1 random card.",
       "visual_family_id": 3,
       "visual_family": "Hellknights & Chain-Bound Executioners",
       "visual_family_ar": "فرسان الجحيم وجلّادو السلاسل",
@@ -564,7 +564,7 @@
           "v2": 4
         }
       },
-      "desc": "Ancestral Blessing (Demons): Allied Demons gain +2 ATK.",
+      "desc": "Tribe (Demons): Once every 2 turns when a Demon deals direct combat damage to the enemy Commander, steal 1 random card from opponent's deck into your hand. Sub-Faction: When an Imp/Trickster dies, plant a 1/4 Spy in an empty enemy slot.",
       "visual_family_id": 1,
       "visual_family": "Imps, Gremlins & Fiendish Tricksters",
       "visual_family_ar": "العفاريت الصغار ومخلوقات الفوضى",
@@ -603,7 +603,7 @@
           "v1": 4
         }
       },
-      "desc": "Ancestral Blessing (Demons): Allied Demons inflict +2 Bleed on combat hits.",
+      "desc": "Tribe (Demons): When a Demon attacks an enemy monster (non-Barrier), inflict Bleed (3 turns). Sub-Faction: Nightmare Fiends/Shadow Stalkers deal +4 bonus combat damage to bleeding enemies.",
       "visual_family_id": 4,
       "visual_family": "Nightmare Fiends & Shadow Stalkers",
       "visual_family_ar": "شياطين الكوابيس والظلال المشوّهة",
@@ -642,7 +642,7 @@
           "v2": 5
         }
       },
-      "desc": "Ancestral Blessing (Demons): Allied Demons gain +10% Evasion.",
+      "desc": "Tribe (Demons): Once per turn when an allied Demon dies, return a random Spell from your graveyard to your hand. Sub-Faction: Once per turn when you cast a Spell with a Sub-Faction monster on board and 3+ Spells in graveyard, refund 1 Mana and deal 5 damage to the enemy Commander.",
       "visual_family_id": 6,
       "visual_family": "Infernal Warlocks & Adult Demon-Queens",
       "visual_family_ar": "سحرة الجحيم وملكات اللعنات",
@@ -680,7 +680,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Demons): Allied Demons gain +20% Life Leech on combat hits.",
+      "desc": "Tribe (Demons): While you control 3+ monsters on board, allied Demons gain a continuous +3 ATK aura. Sub-Faction: The first Hellhound/Demonic Steed you summon each turn gains Haste.",
       "visual_family_id": 7,
       "visual_family": "Hellhounds, Cerberus-Kin & Demonic Steeds",
       "visual_family_ar": "الكلاب الشيطانية ومطايا الجحيم الممسوخة",
@@ -719,7 +719,7 @@
           "v2": 3
         }
       },
-      "desc": "Ancestral Blessing (Undead): Opposing monsters suffer -2 ATK while you control an allied Undead.",
+      "desc": "Tribe (Undead): Once per turn when an enemy monster dies while an allied Undead is on board, revive a random Tier 1-2 monster from your graveyard with full stats and abilities. Sub-Faction: When a Sub-Faction monster kills an enemy, it gains +3 permanent DEF, and if you have 3+ monsters in graveyard draw 1 card (once/turn).",
       "visual_family_id": 1,
       "visual_family": "Hooded Wraiths & Soul Reapers",
       "visual_family_ar": "الأطياف والريث المقنّعون",
@@ -757,7 +757,7 @@
           "v1": 3
         }
       },
-      "desc": "Ancestral Blessing (Undead): Allied Undead take -2 less damage from every hit (min 1).",
+      "desc": "Tribe (Undead): When an allied Undead dies, Leader deals 5 direct damage to enemy Commander. Sub-Faction: If the fallen monster is a Spectral Beast/Phantom Steed, also deal 3 damage to all enemy monsters.",
       "visual_family_id": 6,
       "visual_family": "Spectral Beasts & Phantom Steeds",
       "visual_family_ar": "الأشباح الوحشية وخيول الكوابيس",
@@ -796,7 +796,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Undead): Allied Undead gain +10% Evasion.",
+      "desc": "Tribe (Undead): Any allied Undead revived from the graveyard immediately gains +3 permanent ATK and +3 permanent DEF. Sub-Faction: The first time a Sub-Faction monster dies each turn, return it to your hand costing -1 Mana.",
       "description": "On Play: Draw 1 & Grant +4 DEF. Aura: Allied Undead gain +3 ATK, +25% Evasion, and +4 Flank ATK.",
       "visual_family_id": 5,
       "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
@@ -834,7 +834,7 @@
           "v1": 4
         }
       },
-      "desc": "Ancestral Blessing (Undead): Allied Undead facing an empty lane gain +3 ATK.",
+      "desc": "Tribe (Undead): While an allied Undead is on board, Spells that apply Freeze, Silence, Root, Blind, Sleep, or Anti-Heal last +1 extra round. Sub-Faction: Once per turn when you cast a Spell with a Sub-Faction monster on board, deal 4 damage to every debuffed or crowd-controlled enemy.",
       "visual_family_id": 2,
       "visual_family": "Banshees & Spectral Queens",
       "visual_family_ar": "البانشي وملكات الأرواح البالغات",
@@ -872,7 +872,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Undead): Whenever an allied Undead dies, deal 6 damage to the enemy Commander.",
+      "desc": "Tribe (Undead): Start of turn, grant 1 non-Barrier Undead without Blood Siphon Leech (25% Commander HP). Sub-Faction: Start of turn, grant 1 random Vampire without Leech Blood Siphon (50% self-DEF).",
       "visual_family_id": 7,
       "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر",
@@ -911,7 +911,7 @@
           "v1": 8
         }
       },
-      "desc": "Ancestral Blessing (Undead): Allied Undead gain +1 ATK per 2 Undead in your graveyard (max +4).",
+      "desc": "Tribe (Undead): On summoning an Undead monster, it gains +3 permanent DEF. Sub-Faction: Haunted Armor/Headless Knights take at most 8 damage from any single enemy active skill hit.",
       "visual_family_id": 3,
       "visual_family": "Haunted Armor & Headless Knights",
       "visual_family_ar": "الدروع المسكونة والفرسان بلا رؤوس",
@@ -949,7 +949,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Mages): Allied Mages gain +4 ATK when attacking Barriers or Taunt defenders.",
+      "desc": "Tribe (Mages): Every 2 turns at turn start (with an allied Mage on board), return the strongest Mage from your graveyard to your hand costing -1 Mana. Sub-Faction: Once per turn when a card is recovered or revived from your graveyard with a Sub-Faction monster on board, draw 1 card.",
       "visual_family_id": 4,
       "visual_family": "Necromancers, Death-Callers & Liches",
       "visual_family_ar": "النيكرومانسر وسحرة الموت والليتش",
@@ -988,7 +988,7 @@
           "v2": 2
         }
       },
-      "desc": "Ancestral Blessing (Mages): Allied Mages gain +8% Evasion.",
+      "desc": "Tribe (Mages): Once every 2 turns when you cast a Spell with a Mage on board, summon a random Tier 1 Shaman/Druid monster (real stats & art, no abilities) in an empty slot. Sub-Faction: While a Shaman/Druid is on board, whenever an ally is summoned, its adjacent allies gain +1 ATK and +2 DEF permanently.",
       "visual_family_id": 3,
       "visual_family": "Tribal/Orc Shamans & Elven Moon/Nature Druids",
       "visual_family_ar": "الشامان وسحرة القبائل ودرويد الجان (Elves)",
@@ -1028,7 +1028,7 @@
           "v2": 6
         }
       },
-      "desc": "Ancestral Blessing (Mages): Allied Mages Active Skills cost -1 Mana (min 1).",
+      "desc": "Tribe (Mages): While an allied Mage is on board, all your Spells gain +4 Spell Power damage. Sub-Faction: Each Sub-Faction monster on board gains an aura of +2 ATK per Spell in your hand (max +6 ATK).",
       "visual_family_id": 1,
       "visual_family": "Arcane & Astral Sorcerers",
       "visual_family_ar": "سحرة الأبراج والأجرام السماوية",
@@ -1065,7 +1065,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Mages): Allied Mages Active Skills gain +2 Power.",
+      "desc": "Tribe (Mages): While an allied Mage is on board, the first Spell you cast each turn costs -1 Mana (min 0). Sub-Faction: Once per turn when you summon a Sub-Faction monster, draw a random Spell directly from your deck.",
       "visual_family_id": 2,
       "visual_family": "Grimoire & Rune-Scribe Mages",
       "visual_family_ar": "سحرة الكتب المحرّمة والمخطوطات",
@@ -1103,7 +1103,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Mages): Your Spells gain +3 Spell Power while you control an allied Mage.",
+      "desc": "Tribe (Mages): The first copied/stolen card you play each turn while controlling a Mage refunds 1 Mana and draws 1 card. Sub-Faction: Once per turn on summoning a Chronomancer/Portal Weaver, copy 1 random card from opponent's deck into your hand.",
       "visual_family_id": 7,
       "visual_family": "Chronomancers & Portal Weavers",
       "visual_family_ar": "سحرة البوابات والزمن والأوهام",
@@ -1141,7 +1141,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Mages): Casting a Spell deals 5 damage to the enemy Commander while you control an allied Mage.",
+      "desc": "Tribe (Mages): Once per turn when an allied Mage uses an Active Skill, draw 1 card. Sub-Faction: The first Active Skill used by a Sub-Faction monster each turn may be activated a second time that same turn (paying its Mana cost).",
       "visual_family_id": 8,
       "visual_family": "Archmages & Adult Sorceress Queens",
       "visual_family_ar": "ملكات السحر وأسياد المحفل الأعظم",
@@ -1179,7 +1179,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Warriors): Allied Warriors gain +4 ATK when attacking Barriers or Taunt defenders.",
+      "desc": "Tribe (Warriors): Once per turn when you summon your second Warrior in the same turn, all allied monsters gain +2 permanent ATK. Sub-Faction: Once per turn when an Orc/Goblin dies, draw 1 monster card from your deck.",
       "visual_family_id": 2,
       "visual_family": "Orc Warlords & Goblin Raiders",
       "visual_family_ar": "الأوركس والغوبلن المقاتلون",
@@ -1217,7 +1217,7 @@
           "v1": 3
         }
       },
-      "desc": "Ancestral Blessing (Warriors): Allied Warriors in Center lanes (2-3) gain +3 ATK.",
+      "desc": "Tribe (Warriors): The first Active Skill activated by an allied Warrior each turn costs -1 Mana (min 0). Sub-Faction: Sub-Faction monsters in the outer Flank slots (1 and 6) gain an aura of +3 ATK.",
       "visual_family_id": 3,
       "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
       "visual_family_ar": "أسياد النصل والمبارزون المقنّعون",
@@ -1255,7 +1255,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Warriors): Draw 1 card whenever an allied Warrior destroys an enemy.",
+      "desc": "Tribe (Warriors): While a Warrior is on board, allied Barriers gain +4 permanent DEF when summoned. Sub-Faction: Armored Knights/Paladins gain Taunt automatically (unless they have Stealth).",
       "visual_family_id": 1,
       "visual_family": "Armored Knights & Paladins",
       "visual_family_ar": "الفرسان المدرّعون والبلادين",
@@ -1294,7 +1294,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Warriors): Allied Warriors gain +7 DEF.",
+      "desc": "Tribe (Warriors): The first Warrior you summon each turn costs 1 less Mana (min 1). Sub-Faction: On summoning a Shield-Warden/Great-Spearman, lock the opposing empty enemy slot for 1 turn, or Disarm the opposing enemy for 1 turn.",
       "visual_family_id": 5,
       "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
       "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون",
@@ -1334,7 +1334,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Warriors): Allied Warriors gain +3 ATK while you control 3 or more allied Warriors.",
+      "desc": "Tribe (Warriors): On kill, killer restores +6 DEF and heals Commander +8 HP. Sub-Faction: If killer is a War Princess/Winged Fighter, grant other allies +1 permanent ATK.",
       "visual_family_id": 8,
       "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
       "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش",
@@ -1373,7 +1373,7 @@
           "v1": 2
         }
       },
-      "desc": "Ancestral Blessing (Warriors): Whenever an allied Warrior survives damage, it gains +2 permanent ATK.",
+      "desc": "Tribe (Warriors): When an allied Warrior kills an enemy monster, Leader deals 6 direct damage to enemy Commander. Sub-Faction: If the killer is a Feral Berserker/Ironbreaker, it gains +2 permanent ATK.",
       "visual_family_id": 4,
       "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
       "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون",
@@ -1412,7 +1412,7 @@
           "v2": 2
         }
       },
-      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals gain +2 ATK.",
+      "desc": "Tribe (Dwarves): Once per turn when you cast your second Spell in a turn with an allied Dwarf on board, deal 5 AoE damage to all enemy monsters. Sub-Faction: Once per turn when you cast a Spell with a Sub-Faction monster on board, your strongest Sub-Faction monster gains +2 permanent ATK and +2 permanent DEF.",
       "visual_family_id": 1,
       "visual_family": "Abyssal Dragons & Deep Leviathans",
       "visual_family_ar": "تنانين الهاوية والليفاياثان السحيق",
@@ -1449,7 +1449,7 @@
           "v1": 2
         }
       },
-      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals inflict +2 Burn on combat hits.",
+      "desc": "Tribe (Dwarves): Allied Dwarf Active Skills that apply Freeze, Silence, Root, Blind, Sleep, or Anti-Heal last +1 extra round. Sub-Faction: Once per turn when a Sub-Faction monster uses an Active Skill, permanently weaken the strongest enemy by -2 ATK.",
       "visual_family_id": 3,
       "visual_family": "Ocular Relics & Astral Gaze-Spheres",
       "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية",
@@ -1487,7 +1487,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals reflect +4 damage back to attackers.",
+      "desc": "Tribe (Abyssals): Once every 2 turns on summoning an Abyssal, steal 1 random card from opponent's hand if they have 4+ cards (otherwise copy it). Sub-Faction: Once per turn while a Void Whisperer is on board, when opponent draws an extra card, copy it into your hand.",
       "visual_family_id": 4,
       "visual_family": "Void Whisperers & Psychic Wraiths",
       "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول",
@@ -1526,7 +1526,7 @@
           "v1": 4
         }
       },
-      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals take -2 less damage from every hit (min 1).",
+      "desc": "Tribe (Abyssals): While an Abyssal is on board, enemy monster active skills cost +1 Mana. Sub-Faction: Whenever opponent activates a monster skill while a Tentacled Horror is on board, Leader deals 4 damage once to enemy Commander.",
       "visual_family_id": 2,
       "visual_family": "Tentacled Deep Horrors & Kraken-Kin",
       "visual_family_ar": "وحوش المجسّات والأخطبوطات الكونية",
@@ -1565,7 +1565,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals Active Skills cost -1 Mana (min 1).",
+      "desc": "Tribe (Abyssals): Once per turn when an Abyssal survives a hit, restore +4 DEF. Sub-Faction: Shapeshifters/Slimes also gain +1 permanent DEF on surviving a hit.",
       "visual_family_id": 5,
       "visual_family": "Shapeshifters & Predatory Ooze-Beasts",
       "visual_family_ar": "المتحوّلون والهلاميات المفترسة",
@@ -1605,7 +1605,7 @@
           "v2": 4
         }
       },
-      "desc": "Ancestral Blessing (Abyssals): Allied Abyssals in Center lanes (2-3) gain +3 ATK.",
+      "desc": "Tribe (Dwarves): Once per turn when you summon an allied Dwarf, bury the highest-Tier monster from your deck into your graveyard and grant the summoned Dwarf +2 permanent ATK and +2 permanent DEF. Sub-Faction: When a Sub-Faction monster dies, permanently weaken the strongest enemy by -2 ATK (-4 ATK if 5+ monsters are in your graveyard).",
       "visual_family_id": 6,
       "visual_family": "Void Stalkers & Rift Walkers",
       "visual_family_ar": "ممسوخو الصدع وصيادو الفراغ",
@@ -1643,7 +1643,7 @@
           "v1": 3
         }
       },
-      "desc": "Ancestral Blessing (Giants): Allied Giants attacks splash 25% Cleave damage to adjacent enemies.",
+      "desc": "Tribe (Giants): Allied Giants are immune to recall, bounce-to-hand, and forced relocation. Sub-Faction: End of turn while a Siege Behemoth is on board, your weakest ally gains +3 permanent DEF.",
       "visual_family_id": 7,
       "visual_family": "Siege Behemoths & Fortress-Bearers",
       "visual_family_ar": "عمالقة القلاع والحصار",
@@ -1682,7 +1682,7 @@
           "v1": 4
         }
       },
-      "desc": "Ancestral Blessing (Giants): Allied Giants gain +7 ATK.",
+      "desc": "Tribe (Giants): On summoning a Giant, deal 6 damage to the opposing enemy monster (or 6 to enemy Commander if the slot is empty). Sub-Faction: Cyclops/One-Eyed Colossi gain +4 damage to their active skills.",
       "visual_family_id": 2,
       "visual_family": "Cyclops & One-Eyed Colossi",
       "visual_family_ar": "السايكلوبس ذوو العين الواحدة",
@@ -1722,7 +1722,7 @@
           "v1": 3
         }
       },
-      "desc": "Ancestral Blessing (Giants): Allied Giants gain +7 DEF.",
+      "desc": "Tribe (Giants): On summoning a Giant, heal Commander +8 HP and weakest ally +4 DEF. Sub-Faction: Tree Giants restore +3 DEF at the start of each turn.",
       "visual_family_id": 4,
       "visual_family": "Ancient Treants & Living Monoliths",
       "visual_family_ar": "عمالقة الأشجار والأعمدة الحية",
@@ -1762,7 +1762,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Giants): Allied Giants reflect +4 damage back to attackers.",
+      "desc": "Tribe (Giants): The first Giant costing 5+ Mana you summon each turn refunds 2 Mana. Sub-Faction: If it is an Armored Colossus/Storm-Giant, Silence the strongest enemy monster for 1 turn on summon.",
       "visual_family_id": 5,
       "visual_family": "Ancient Armored Colossi & Storm-Giants",
       "visual_family_ar": "جبابرة العواصف والدروع القديمة",
@@ -1802,7 +1802,7 @@
           "v2": 3
         }
       },
-      "desc": "Ancestral Blessing (Giants): Whenever an allied Giant dies, deal 6 damage to the enemy Commander.",
+      "desc": "Tribe (Giants): The first Giant you summon each turn inflicts Poison on the opposing enemy monster. Sub-Faction: On summoning an Ogre/Ancient Troll, permanently reduce opposing enemy ATK by -2 (-3 if already Poisoned or Bleeding).",
       "description": "Tribe (Giants): The first Giant you summon each turn inflicts Poison on the opposing enemy monster. Sub-Faction: On summoning an Ogre/Ancient Troll, permanently reduce opposing enemy ATK by -2 (-3 if already Poisoned or Bleeding).",
       "visual_family_id": 1,
       "visual_family": "Ogres & Ancient Trolls",
@@ -1841,7 +1841,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Giants): Allied Giants gain +4 ATK while your Commander HP is 220 or lower.",
+      "desc": "Tribe (Giants): While a Giant is on board, incoming Spell and active skill damage to your monsters is reduced by 3 per hit (min 1). Sub-Faction: Elemental Golems are immune to Burn and Freeze.",
       "visual_family_id": 3,
       "visual_family": "Elemental Golems & Rune-Forged Constructs",
       "visual_family_ar": "الغولم والكيانات الصخرية والبلورية",
@@ -1880,7 +1880,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Hybrids): At the start of your turn, all allied Hybrids restore +3 DEF.",
+      "desc": "Tribe (Hybrids): Each allied Hybrid gains a continuous +1 ATK aura for each other ally on your board. Sub-Faction: Once per turn when a Werewolf kills an enemy monster, summon a random Tier 1 Werewolf (real stats & art, no abilities) in an empty slot.",
       "visual_family_id": 1,
       "visual_family": "Werewolves & Beast-Shifters",
       "visual_family_ar": "المستذئبون وهجائن الضواري (Lycanthropes)",
@@ -1920,7 +1920,7 @@
           "v1": 3
         }
       },
-      "desc": "Ancestral Blessing (Hybrids): At the start of your turn, restore +5 Commander HP while you control an allied Hybrid.",
+      "desc": "Tribe (Hybrids): End of turn with a Hybrid on board, Leader deals 5 direct damage to enemy Commander. Sub-Faction: Once per turn when a Chimera/Manticore attacks a monster, deal 3 damage to enemies adjacent to the target.",
       "visual_family_id": 2,
       "visual_family": "Chimeras, Manticores & Fused Beasts",
       "visual_family_ar": "الكيميرا والمانتيكور والوحوش المركّبة",
@@ -1958,7 +1958,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Hybrids): Allied Hybrids in Flank lanes (0, 1, 4, 5) gain +3 ATK.",
+      "desc": "Tribe (Elves): All damage Active Skills of allied Elves deal +3 bonus damage. Sub-Faction: Once per turn when a Sub-Faction monster uses an Active Skill, reduce the cost of the next monster you summon this turn by -1 Mana (min 1).",
       "visual_family_id": 5,
       "visual_family": "Avian Hybrids & Winged Talon-Kin",
       "visual_family_ar": "هجائن الطيور والكواسر المجنّحة",
@@ -1996,7 +1996,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Hybrids): If your board is empty at the start of your turn, summon a 4/6 Hybrid Banner Token.",
+      "desc": "Tribe (Hybrids): When an allied Hybrid attacks and survives combat, it gains +2 permanent DEF. Sub-Faction: The first Deep Hybrid you summon each turn gains immunity to enemy active skills for 1 turn.",
       "visual_family_id": 6,
       "visual_family": "Shark-Kin, Crustacean & Deep Hybrids",
       "visual_family_ar": "هجائن البحار والأعماق والبرمائيات",
@@ -2035,7 +2035,7 @@
           "v1": 2
         }
       },
-      "desc": "Ancestral Blessing (Hybrids): Allied Hybrids facing an empty lane gain +3 ATK.",
+      "desc": "Tribe (Hybrids): When a Hybrid attacks an enemy monster, inflict Poison. Sub-Faction: While a Naga/Serpent-Kin is on board, poisoned enemies take +2 extra Poison damage each turn.",
       "visual_family_id": 3,
       "visual_family": "Naga, Serpent-Kin & Reptilian Hybrids",
       "visual_family_ar": "الناغا وهجائن الزواحف والأفاعي",
@@ -2074,7 +2074,7 @@
           "v1": 5
         }
       },
-      "desc": "Ancestral Blessing (Hybrids): Casting a Spell deals 5 damage to the enemy Commander while you control an allied Hybrid.",
+      "desc": "Tribe (Hybrids): While you control a Hybrid and outnumber enemy board monsters, opponent's first monster summoned each turn costs +2 Mana. Sub-Faction: Horned Hybrids deal +5 bonus damage when attacking Barriers.",
       "visual_family_id": 4,
       "visual_family": "Minotaurs, Centaurs & Horned Hybrids",
       "visual_family_ar": "المينوتور والسنتور وهجائن الحوافر",
@@ -2113,7 +2113,7 @@
           "v1": 2
         }
       },
-      "desc": "Ancestral Blessing (Beasts): Whenever an allied Beast slays an enemy, it restores +5 DEF.",
+      "desc": "Tribe (Beasts): While you control 3+ monsters (including a Beast), incoming AoE damage to your monsters is reduced by 50%. Sub-Faction: Once per turn when a Giant Bat/Cave-Stalker attacks while you have 4+ monsters, Leader deals 2 damage to enemy Commander per other ally.",
       "visual_family_id": 6,
       "visual_family": "Giant Bats, Cave-Stalkers & Nocturnal Beasts",
       "visual_family_ar": "الخفافيش العملاقة ومفترسات الكهوف الليلية",
@@ -2152,7 +2152,7 @@
           "v2": 2
         }
       },
-      "desc": "Ancestral Blessing (Beasts): At the start of your turn, cleanse 1 allied Beast and restore +3 DEF.",
+      "desc": "Tribe (Beasts): Once per turn, the first allied Beast to attack after using an Active Skill that same turn deals +5 bonus combat damage. Sub-Faction: Once per turn when a Sub-Faction monster uses an Active Skill, it gains +2 permanent ATK and +2 permanent DEF.",
       "visual_family_id": 3,
       "visual_family": "Raptors & Mythic Avians",
       "visual_family_ar": "الطيور الجارحة والمخلوقات المجنّحة",
@@ -2190,7 +2190,7 @@
           "v1": 2
         }
       },
-      "desc": "Ancestral Blessing (Beasts): Allied Beasts gain +2 ATK.",
+      "desc": "Tribe (Beasts): Start of turn, grant 1 non-Barrier Beast without Leech Blood Siphon (50% self-DEF). Sub-Faction: Each newly summoned Megafauna/Hooved Beast gains +2 permanent DEF once.",
       "visual_family_id": 4,
       "visual_family": "Megafauna, Hooved & Armored Brutes",
       "visual_family_ar": "العمالقة البريّة وذوات الحوافر والقرود الوحشية",
@@ -2230,7 +2230,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Beasts): Allied Beasts inflict +2 Bleed on combat hits.",
+      "desc": "Tribe (Beasts): When you summon a Beast adjacent to another ally, it gains +2 ATK and +2 DEF permanently. Sub-Faction: Tier 2 Canines/Felines in your hand cost 1 Mana to summon.",
       "visual_family_id": 1,
       "visual_family": "Canines, Felines & Nocturnal Predators",
       "visual_family_ar": "الضواري والذئاب والسنوريات والخفافيش",
@@ -2269,7 +2269,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Beasts): Allied Beasts gain +3 ATK while you control 3 or more allied Beasts.",
+      "desc": "Tribe (Beasts): Once per round when an allied Beast dies during opponent's turn, reduce the cost of 1 random card in your hand by 1 Mana (min 1). Sub-Faction: On summoning a Great Worm/Bramble-Beast, Root the opposing enemy monster for 1 turn.",
       "visual_family_id": 7,
       "visual_family": "Great Worms, Subterranean Burrowers & Bramble-Beasts",
       "visual_family_ar": "الديدان العملاقة ومفترسات الأنفاق والأشواك",
@@ -2308,7 +2308,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Beasts): Whenever an allied Beast survives damage, it gains +2 permanent ATK.",
+      "desc": "Tribe (Beasts): Start of turn with a Beast on board, Leader inflicts Poison on the strongest non-poisoned enemy (or deals 3 damage if all are poisoned). Sub-Faction: Reptiles/Serpents/Amphibians are immune to Poison and Bleed.",
       "visual_family_id": 2,
       "visual_family": "Reptiles, Serpents & Amphibians",
       "visual_family_ar": "الزواحف والأفاعي والبرمائيات السامة",
@@ -2347,7 +2347,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Insects): Allied Insects inflict +2 Poison on combat hits.",
+      "desc": "Tribe (Insects): The first Insect you summon each turn gains Stealth for 1 turn (unless it has Taunt). Sub-Faction: When an Arachnid/Web-Weaver attacks an enemy monster, steal all of its positive permanent ATK and DEF buffs.",
       "visual_family_id": 2,
       "visual_family": "Arachnids, Web-Weavers & Solifugae",
       "visual_family_ar": "العناكب والنسّاجون وعناكب الجمل",
@@ -2386,7 +2386,7 @@
           "v1": 25
         }
       },
-      "desc": "Ancestral Blessing (Insects): Allied Insects in Flank lanes (0, 1, 4, 5) gain +3 ATK.",
+      "desc": "Tribe (Insects): Once per turn when an Insect survives a hit, Leader deals 4 direct damage to enemy Commander. Sub-Faction: When an Armored Beetle/Trilobite attacks a non-Barrier monster, also deal 25% of its combat damage to enemy Commander.",
       "visual_family_id": 3,
       "visual_family": "Armored Beetles & Prehistoric Trilobites",
       "visual_family_ar": "الخنافس المدرّعة وثلاثيات الفصوص البدائية",
@@ -2425,7 +2425,7 @@
           "v2": 2
         }
       },
-      "desc": "Ancestral Blessing (Insects): Allied Insects Active Skills gain +2 Power.",
+      "desc": "Tribe (Insects): Once per turn when an allied Insect activates an Active Skill, immediately refund 1 Mana. Sub-Faction: Sub-Faction monsters in the Center slots (3 and 4) gain an aura of +2 ATK and +2 DEF.",
       "visual_family_id": 5,
       "visual_family": "Mantises, Locusts & Thorn-Bugs",
       "visual_family_ar": "السرعوف القاتل والجراد وحشرات الأشواك",
@@ -2463,7 +2463,7 @@
           "v1": 1
         }
       },
-      "desc": "Ancestral Blessing (Insects): If your board is empty at the start of your turn, summon a 4/6 Insect Banner Token.",
+      "desc": "Tribe (Insects): Once per turn when you cast a Spell with an allied Insect on board, all allied Insects gain +1 permanent ATK and +1 permanent DEF. Sub-Faction: Once per turn when you cast your second Spell in a turn with a Sub-Faction monster on board, draw 1 card.",
       "visual_family_id": 6,
       "visual_family": "Nightmare Moths & Giant Dragonflies",
       "visual_family_ar": "العثّات الكابوسية واليعاسيب البدائية",
@@ -2501,7 +2501,7 @@
           "v1": 3
         }
       },
-      "desc": "Ancestral Blessing (Insects): Allied Insects attacks splash 25% Cleave damage to adjacent enemies.",
+      "desc": "Tribe (Insects): When an allied Insect dies, Leader inflicts Bleed (3 turns) on its killer or the strongest non-Barrier enemy. Sub-Faction: When a Scorpion attacks a Poisoned or Bleeding enemy, restore +3 DEF to itself.",
       "visual_family_id": 1,
       "visual_family": "Scorpions & Prehistoric Sea Scorpions",
       "visual_family_ar": "العقارب والعقارب البحرية البدائية",
@@ -2540,7 +2540,7 @@
           "v1": 2
         }
       },
-      "desc": "Ancestral Blessing (Insects): Allied Insects gain +1 ATK per 2 Insects in your graveyard (max +4).",
+      "desc": "Tribe (Insects): Once per turn when a non-token allied Insect dies, summon a vanilla copy of it in that slot with 50% of its base ATK and DEF. Sub-Faction: End of turn while you control an Army Ant/Termite and 4+ monsters, all allies gain +2 permanent DEF.",
       "visual_family_id": 7,
       "visual_family": "Army Ants, Termites & Giant Centipedes",
       "visual_family_ar": "النمل الحربي والترمايت والحريشات البدائية",
@@ -2578,7 +2578,8 @@
         "spell_tax_all": 1,
         "cov_overheal_to_opp_leader": true
       },
-      "effect_text": "Binding: All your Spells cost +1 Mana. Covenant: Any excess healing beyond a monster's max DEF or your Commander's max HP deals that exact excess as radiant damage to the enemy Commander."
+      "effect_text": "Binding: All your Spells cost +1 Mana. Covenant: Any excess healing beyond a monster's max DEF or your Commander's max HP deals that exact excess as radiant damage to the enemy Commander.",
+      "desc": "Restriction: All your Spells cost +1 extra Mana. Covenant: Any excess healing beyond a monster's Max DEF or your Commander's Max HP is dealt directly as damage to the enemy Commander."
     },
     {
       "id": 72,
@@ -2609,7 +2610,8 @@
         "tier": 1,
         "cov_unit_heal_mirrors_leader": true
       },
-      "effect_text": "Binding: You may summon at most 1 monster per turn. Covenant: Whenever any allied monster is healed, your Commander is also healed for 100% of that amount."
+      "effect_text": "Binding: You may summon at most 1 monster per turn. Covenant: Whenever any allied monster is healed, your Commander is also healed for 100% of that amount.",
+      "desc": "Restriction: You may summon at most 1 monster per turn. Covenant: Whenever any allied monster is healed, your Commander is also healed for 100% of that amount."
     },
     {
       "id": 73,
@@ -2646,7 +2648,7 @@
           "v1": 4
         }
       },
-      "desc": "Commander Aura (Beasts / Organic Sea Beasts, Armored Sharks & Giant Mollusks — Bastion): Empowers allied Beasts (75% Tribe aura + 25% Organic Sea Beasts, Armored Sharks & Giant Mollusks bonus).",
+      "desc": "Tribe (Beasts): Start of turn with a Beast on board, your strongest allied Beast gains +2 permanent DEF. Sub-Faction: While an Organic Sea Beast is on board, whenever an ally takes damage from an enemy active skill, Leader reflects 4 damage to the caster.",
       "active_skill": "Tribe (Beasts): Start of turn with a Beast on board, your strongest allied Beast gains +2 permanent DEF. Sub-Faction: While an Organic Sea Beast is on board, whenever an ally takes damage from an enemy active skill, Leader reflects 4 damage to the caster.",
       "description": "Tribe (Beasts): Start of turn with a Beast on board, your strongest allied Beast gains +2 permanent DEF. Sub-Faction: While an Organic Sea Beast is on board, whenever an ally takes damage from an enemy active skill, Leader reflects 4 damage to the caster."
     },
@@ -2680,7 +2682,8 @@
         "single_attacker_turn": true,
         "cov_combat_survive_full_def": true
       },
-      "effect_text": "Binding: Only 1 of your monsters may attack per turn. Covenant: Any allied monster that survives combat immediately restores its DEF to 100%."
+      "effect_text": "Binding: Only 1 of your monsters may attack per turn. Covenant: Any allied monster that survives combat immediately restores its DEF to 100%.",
+      "desc": "Restriction: Only 1 allied monster may attack per turn. Covenant: Any allied monster that survives combat immediately restores its DEF to 100%."
     },
     {
       "id": 75,
@@ -2712,7 +2715,8 @@
         "ban_self_dots": true,
         "cov_first_lethal_survive_1def": true
       },
-      "effect_text": "Binding: You cannot inflict Poison, Burn, or Bleed. Covenant: The first time each allied monster would take lethal damage, it survives at 1 DEF instead."
+      "effect_text": "Binding: You cannot inflict Poison, Burn, or Bleed. Covenant: The first time each allied monster would take lethal damage, it survives at 1 DEF instead.",
+      "desc": "Restriction: You cannot apply Poison, Burn, or Bleed effects. Covenant: The first lethal hit each allied monster would take leaves it alive at 1 DEF."
     },
     {
       "id": 76,
@@ -2744,7 +2748,8 @@
         "self_hp_turn": 15,
         "cov_double_all_healing": true
       },
-      "effect_text": "Binding: Start of your turn, your Commander loses 15 HP. Covenant: All healing received by your Commander and your monsters from any source is doubled (2x)."
+      "effect_text": "Binding: Start of your turn, your Commander loses 15 HP. Covenant: All healing received by your Commander and your monsters from any source is doubled (2x).",
+      "desc": "Restriction: At the start of each turn, your Commander loses 15 HP. Covenant: All healing received by your Commander or monsters from any source is doubled (x2)."
     },
     {
       "id": 77,
@@ -2776,7 +2781,8 @@
         "self_summon_def_pct_cut": 50,
         "cov_turn_start_cleanse_heal75": true
       },
-      "effect_text": "Binding: Every monster you summon enters with 50% reduced base DEF. Covenant: Start of your turn, every surviving allied monster is cleansed of all debuffs and restores 75% of its missing DEF."
+      "effect_text": "Binding: Every monster you summon enters with 50% reduced base DEF. Covenant: Start of your turn, every surviving allied monster is cleansed of all debuffs and restores 75% of its missing DEF.",
+      "desc": "Restriction: Every newly summoned allied monster enters with -50% base DEF. Covenant: At the start of your turn, cleanse all allied monsters and restore 75% of their missing DEF."
     },
     {
       "id": 78,
@@ -2808,7 +2814,8 @@
         "self_hp_init_loss": 100,
         "cov_uncap_hp_win_at_500": 500
       },
-      "effect_text": "Binding: When activated, your Commander immediately pays 100 HP. Covenant: Your Commander's 400 HP cap is removed; if you start your turn at 500+ HP, you immediately win the match!"
+      "effect_text": "Binding: When activated, your Commander immediately pays 100 HP. Covenant: Your Commander's 400 HP cap is removed; if you start your turn at 500+ HP, you immediately win the match!",
+      "desc": "Restriction: Immediately pay 100 Commander HP upon activation. Covenant: Removes the 400 HP cap; if you start your turn at 500+ HP, you immediately win the match."
     },
     {
       "id": 79,
@@ -2840,7 +2847,8 @@
         "ban_face_attack": true,
         "cov_leader_heal_dmg_opp_100": true
       },
-      "effect_text": "Binding: Your monsters can never attack the enemy Commander directly. Covenant: Whenever your Commander is healed, deal 100% of that healed amount as direct damage to the enemy Commander."
+      "effect_text": "Binding: Your monsters can never attack the enemy Commander directly. Covenant: Whenever your Commander is healed, deal 100% of that healed amount as direct damage to the enemy Commander.",
+      "desc": "Restriction: Your monsters cannot attack the enemy Commander directly. Covenant: Every point of healing your Commander receives deals 100% of that amount as direct damage to the enemy Commander."
     },
     {
       "id": 80,
@@ -2877,7 +2885,7 @@
           "v1": 4
         }
       },
-      "desc": "Commander Aura (Beasts / Dragons, Wyverns & Prehistoric Behemoths — Tactician): Empowers allied Beasts (75% Tribe aura + 25% Dragons, Wyverns & Prehistoric Behemoths bonus).",
+      "desc": "Tribe (Beasts): Once per turn when you cast a Spell costing 3+ Mana with an allied Beast on board, immediately refund 2 Mana. Sub-Faction: Once per turn after casting a Spell, the first Sub-Faction monster to attack that turn deals +4 bonus combat damage.",
       "effect_text": "Tribe: Once per turn when you cast a Spell costing 3+ Mana while controlling a Beast, refund 2 Mana immediately. Sub-Faction: Once per turn after casting a Spell, the first Sub-Faction monster that attacks this turn deals +4 bonus combat damage."
     },
     {
@@ -2910,7 +2918,8 @@
         "cov_second_play_half_cost": true
       },
       "description": "Covenant: Lose 10 HP on activation. Reward: Enemy loses 2 Mana on their next turn.",
-      "effect_text": "Binding: You may play at most 2 cards per turn. Covenant: The second card you play each turn costs 50% Mana (rounded up)."
+      "effect_text": "Binding: You may play at most 2 cards per turn. Covenant: The second card you play each turn costs 50% Mana (rounded up).",
+      "desc": "Restriction: You may play at most 2 cards per turn. Covenant: The second card you play each turn (monster or spell) costs 50% less Mana."
     },
     {
       "id": 82,
@@ -2941,7 +2950,8 @@
         "tier": 1,
         "cov_mana_bank_cap": 4
       },
-      "effect_text": "Binding: Your maximum hand size is reduced to 5 cards. Covenant: Unspent Mana at the end of your turn is banked into your next turn (up to +4 Mana)."
+      "effect_text": "Binding: Your maximum hand size is reduced to 5 cards. Covenant: Unspent Mana at the end of your turn is banked into your next turn (up to +4 Mana).",
+      "desc": "Restriction: Your maximum hand size is reduced to 5 cards. Covenant: Unspent Mana at the end of your turn is banked into your next turn (up to +4 Mana)."
     },
     {
       "id": 83,
@@ -2973,7 +2983,8 @@
         "ban_self_spells": true,
         "cov_opp_spell_bank_mana": 2
       },
-      "effect_text": "Binding: You cannot cast any Spells for the rest of the match. Covenant: Whenever your opponent casts a Spell, bank +2 bonus Mana for your next turn."
+      "effect_text": "Binding: You cannot cast any Spells for the rest of the match. Covenant: Whenever your opponent casts a Spell, bank +2 bonus Mana for your next turn.",
+      "desc": "Restriction: You cannot cast any Spell cards for the rest of the match. Covenant: Whenever the opponent casts a Spell, bank +2 extra Mana for the start of your next turn."
     },
     {
       "id": 84,
@@ -3005,7 +3016,8 @@
         "ban_self_extra_draw": true,
         "cov_topdeck_disc_1": true
       },
-      "effect_text": "Binding: You cannot draw extra cards beyond your start-of-turn draw. Covenant: The card you draw at the start of your turn costs 1 less Mana that turn (min 1 for monsters, 0 for spells)."
+      "effect_text": "Binding: You cannot draw extra cards beyond your start-of-turn draw. Covenant: The card you draw at the start of your turn costs 1 less Mana that turn (min 1 for monsters, 0 for spells).",
+      "desc": "Restriction: You cannot draw extra cards beyond your natural start-of-turn draw. Covenant: The card you draw at the start of your turn costs -1 Mana that turn."
     },
     {
       "id": 85,
@@ -3037,7 +3049,8 @@
         "ban_summon_tier_le": 2,
         "cov_double_mana_ramp": true
       },
-      "effect_text": "Binding: You cannot summon Tier 1 or Tier 2 monsters (1-2 Mana). Covenant: Your max Mana grows by +2 each turn instead of +1."
+      "effect_text": "Binding: You cannot summon Tier 1 or Tier 2 monsters (1-2 Mana). Covenant: Your max Mana grows by +2 each turn instead of +1.",
+      "desc": "Restriction: You cannot summon Tier 1-2 monsters. Covenant: Your Max Mana (Aether) increases by +2 each turn instead of +1."
     },
     {
       "id": 86,
@@ -3074,7 +3087,7 @@
           "v1": 3
         }
       },
-      "desc": "Commander Aura (Insects / Hornets, Wasps & Hive Queens — Mirage): Empowers allied Insects (75% Tribe aura + 25% Hornets, Wasps & Hive Queens bonus).",
+      "desc": "Tribe (Insects): End of turn with an Insect on board, Leader deals 3 damage to every Poisoned or Bleeding enemy. Sub-Faction: On summoning a Hornet/Wasp/Hive Queen, reduce the opposing enemy's Max DEF by -3 (min 1).",
       "active_skill": "Tribe (Insects): End of turn with an Insect on board, Leader deals 3 damage to every Poisoned or Bleeding enemy. Sub-Faction: On summoning a Hornet/Wasp/Hive Queen, reduce the opposing enemy's Max DEF by -3 (min 1).",
       "description": "Tribe (Insects): End of turn with an Insect on board, Leader deals 3 damage to every Poisoned or Bleeding enemy. Sub-Faction: On summoning a Hornet/Wasp/Hive Queen, reduce the opposing enemy's Max DEF by -3 (min 1)."
     },
@@ -3113,7 +3126,7 @@
           "v2": 5
         }
       },
-      "desc": "Commander Aura (Insects / Broodmothers, Great Larvae & Cambrian Apex — Tactician): Empowers allied Insects (75% Tribe aura + 25% Broodmothers, Great Larvae & Cambrian Apex bonus).",
+      "desc": "Tribe (Insects): Once per turn when an allied Insect dies, reduce the cost of the highest-cost Insect in your hand by -1 Mana (min 1). Sub-Faction: When a Sub-Faction monster is summoned, it gains +1 permanent ATK and +1 permanent DEF per 2 Insects in your graveyard (max +5/+5).",
       "effect_text": "Tribe: Once per turn when an Insect dies, reduce the cost of the most expensive Insect in your hand by 1 Mana (min 1). Sub-Faction: When summoned, a Sub-Faction monster gains +1/+1 permanently for every 2 Insects in your graveyard (max +5/+5)."
     },
     {
@@ -3147,7 +3160,7 @@
         "cov_kill_grant_mana": 2
       },
       "effect_text": "Binding: Your maximum board size is reduced to 4 monsters. Covenant: Whenever you destroy an enemy monster, immediately gain +2 Mana this turn.",
-      "desc": "Binding: Your permanent Aether growth is frozen and your +1 baseline turn Mana is removed for the rest of the match. Covenant: Every enemy monster you kill immediately grants you +2 Mana this turn."
+      "desc": "Restriction: Your Max Mana growth and natural +1 turn Mana gain freeze for the rest of the match. Covenant: Every enemy monster you kill immediately grants you +2 Mana this turn."
     },
     {
       "id": 89,
@@ -3179,7 +3192,8 @@
         "ban_self_heal": true,
         "cov_blood_mana_hp_per_mana": 10
       },
-      "effect_text": "Binding: Your Commander can never be healed for the rest of the match. Covenant: Blood Mana — if you lack enough Mana to play a card, pay 10 Commander HP for each missing Mana instead."
+      "effect_text": "Binding: Your Commander can never be healed for the rest of the match. Covenant: Blood Mana — if you lack enough Mana to play a card, pay 10 Commander HP for each missing Mana instead.",
+      "desc": "Restriction: Your Commander cannot be healed for the rest of the match. Covenant: After running out of Mana, you may play cards by paying 10 Commander HP per missing Mana."
     },
     {
       "id": 90,
@@ -3211,7 +3225,8 @@
         "sac_every_2nd": true,
         "cov_first_play_free_0m": true
       },
-      "effect_text": "Binding: Every 2nd round, sacrifice your weakest allied monster. Covenant: The first card you play each turn (even Tier 7) costs 0 Mana!"
+      "effect_text": "Binding: Every 2nd round, sacrifice your weakest allied monster. Covenant: The first card you play each turn (even Tier 7) costs 0 Mana!",
+      "desc": "Restriction: Every 2 turns, sacrifice your weakest allied monster. Covenant: The first card you play each turn (even Tier 7) is completely free (0 Mana)."
     },
     {
       "id": 91,
@@ -3243,7 +3258,8 @@
         "ban_self_barriers": true,
         "cov_overkill_to_opp_leader": true
       },
-      "effect_text": "Binding: You cannot summon or control any Barriers. Covenant: Any excess combat damage beyond an enemy monster's DEF on kill splashes directly to the enemy Commander."
+      "effect_text": "Binding: You cannot summon or control any Barriers. Covenant: Any excess combat damage beyond an enemy monster's DEF on kill splashes directly to the enemy Commander.",
+      "desc": "Restriction: You cannot summon or use Barriers. Covenant: Excess lethal combat damage dealt to an enemy monster carries over directly to the enemy Commander."
     },
     {
       "id": 92,
@@ -3275,7 +3291,8 @@
         "ban_self_taunt_stealth": true,
         "cov_burn_death_spread_ping": 8
       },
-      "effect_text": "Binding: Your newly summoned monsters never gain Taunt or Stealth. Covenant: Whenever a Burning enemy dies, its Burn spreads to another enemy and deals 8 damage to the enemy Commander."
+      "effect_text": "Binding: Your newly summoned monsters never gain Taunt or Stealth. Covenant: Whenever a Burning enemy dies, its Burn spreads to another enemy and deals 8 damage to the enemy Commander.",
+      "desc": "Restriction: Your newly summoned monsters can never gain Taunt or Stealth. Covenant: Whenever a Burning enemy dies, its Burn spreads to another enemy and deals 8 damage to the enemy Commander."
     },
     {
       "id": 93,
@@ -3307,7 +3324,8 @@
         "self_hp_on_attack": 6,
         "cov_pierce_reduce_evasion": true
       },
-      "effect_text": "Binding: Each time one of your monsters attacks, your Commander loses 6 HP. Covenant: All your monster attacks, Spells, and Active Skills completely ignore damage reduction and Evasion."
+      "effect_text": "Binding: Each time one of your monsters attacks, your Commander loses 6 HP. Covenant: All your monster attacks, Spells, and Active Skills completely ignore damage reduction and Evasion.",
+      "desc": "Restriction: Each time an allied monster attacks, your Commander loses 6 HP. Covenant: All damage from your monsters, spells, and skills completely ignores damage reduction and Evasion."
     },
     {
       "id": 94,
@@ -3344,7 +3362,7 @@
           "v1": 1
         }
       },
-      "desc": "Commander Aura (Warriors / Masked Assassins, Elven Blade-Dancers & Shadow-Archers — Bastion): Empowers allied Warriors (75% Tribe aura + 25% Masked Assassins, Elven Blade-Dancers & Shadow-Archers bonus).",
+      "desc": "Tribe (Warriors): While a Warrior is on board, allied Warriors gain +12% Evasion. Sub-Faction: When a Masked Assassin/Blade-Dancer kills an enemy monster, it gains Stealth for 1 turn (unless it has Taunt).",
       "active_skill": "Tribe (Warriors): While a Warrior is on board, allied Warriors gain +12% Evasion. Sub-Faction: When a Masked Assassin/Blade-Dancer kills an enemy monster, it gains Stealth for 1 turn (unless it has Taunt).",
       "description": "Tribe (Warriors): While a Warrior is on board, allied Warriors gain +12% Evasion. Sub-Faction: When a Masked Assassin/Blade-Dancer kills an enemy monster, it gains Stealth for 1 turn (unless it has Taunt)."
     },
@@ -3383,7 +3401,7 @@
           "v1": 1
         }
       },
-      "desc": "Commander Aura (Warriors / Heavy Cavalry, Armored Lancers & War-Riders — Hive): Empowers allied Warriors (75% Tribe aura + 25% Heavy Cavalry, Armored Lancers & War-Riders bonus).",
+      "desc": "Tribe (Warriors): The first time each turn a Warrior deals direct combat damage to the enemy Commander, draw 1 card. Sub-Faction: If the attacker is Heavy Cavalry/Armored Lancer, bank +1 extra Mana for your next turn.",
       "active_skill": "Tribe (Warriors): The first time each turn a Warrior deals direct combat damage to the enemy Commander, draw 1 card. Sub-Faction: If the attacker is Heavy Cavalry/Armored Lancer, bank +1 extra Mana for your next turn.",
       "description": "Tribe (Warriors): The first time each turn a Warrior deals direct combat damage to the enemy Commander, draw 1 card. Sub-Faction: If the attacker is Heavy Cavalry/Armored Lancer, bank +1 extra Mana for your next turn."
     },
@@ -3417,7 +3435,8 @@
         "ally_dmg_eot": 3,
         "cov_ally_death_50pct_atk_face": 50
       },
-      "effect_text": "Binding: End of your turn, all your allied monsters take 3 self-damage. Covenant: Whenever any of your monsters dies, it explodes for 50% of its base ATK as direct damage to the enemy Commander."
+      "effect_text": "Binding: End of your turn, all your allied monsters take 3 self-damage. Covenant: Whenever any of your monsters dies, it explodes for 50% of its base ATK as direct damage to the enemy Commander.",
+      "desc": "Restriction: At the end of your turn, all allied monsters take 3 self-damage. Covenant: Whenever an allied monster dies, it explodes for 50% of its base ATK as damage to the enemy Commander."
     },
     {
       "id": 97,
@@ -3449,7 +3468,8 @@
         "discard_cheapest_eot": true,
         "cov_double_burn_dmg": true
       },
-      "effect_text": "Binding: End of your turn, discard the cheapest card in your hand to your graveyard. Covenant: All Burn damage dealt to enemy monsters is doubled (12 instead of 6 per turn)."
+      "effect_text": "Binding: End of your turn, discard the cheapest card in your hand to your graveyard. Covenant: All Burn damage dealt to enemy monsters is doubled (12 instead of 6 per turn).",
+      "desc": "Restriction: At the end of your turn, discard the cheapest card in your hand. Covenant: All Burn damage dealt to enemy monsters is doubled (12 instead of 6 per turn)."
     },
     {
       "id": 98,
@@ -3481,7 +3501,8 @@
         "ban_self_revive": true,
         "cov_play_cost_x2_face_dmg": 2
       },
-      "effect_text": "Binding: You cannot revive or recover cards from your graveyard for the rest of the match. Covenant: Every card you play deals direct damage to the enemy Commander equal to 2x its Mana cost."
+      "effect_text": "Binding: You cannot revive or recover cards from your graveyard for the rest of the match. Covenant: Every card you play deals direct damage to the enemy Commander equal to 2x its Mana cost.",
+      "desc": "Restriction: You cannot revive or recover cards from your graveyard. Covenant: Every card you play deals direct damage to the enemy Commander equal to 2x its Mana cost."
     },
     {
       "id": 99,
@@ -3513,7 +3534,8 @@
         "ban_self_active_skills": true,
         "cov_dmg_spell_double_cast": true
       },
-      "effect_text": "Binding: You cannot activate any monster Active Skills for the rest of the match. Covenant: Every damaging Spell you cast automatically triggers twice (2x)."
+      "effect_text": "Binding: You cannot activate any monster Active Skills for the rest of the match. Covenant: Every damaging Spell you cast automatically triggers twice (2x).",
+      "desc": "Restriction: You cannot activate any monster Active Skills for the rest of the match. Covenant: Every damage Spell you cast automatically triggers twice (x2)."
     },
     {
       "id": 100,
@@ -3545,7 +3567,8 @@
         "turn_limit_lose": 4,
         "cov_double_opp_leader_dmg": true
       },
-      "effect_text": "Binding: Doomsday Clock — if you do not win within 4 rounds of activating this Covenant, you immediately lose! Covenant: All damage you deal to the enemy Commander (from any source) is doubled (2x)!"
+      "effect_text": "Binding: Doomsday Clock — if you do not win within 4 rounds of activating this Covenant, you immediately lose! Covenant: All damage you deal to the enemy Commander (from any source) is doubled (2x)!",
+      "desc": "Restriction: If you do not win within 4 rounds of activation, you immediately lose the match. Covenant: All damage you deal to the enemy Commander is doubled (x2)."
     },
     {
       "id": 101,
@@ -3576,7 +3599,8 @@
         "tier": 2,
         "cov_combat_inflicts_poison": true
       },
-      "effect_text": "Binding: You cannot summon Tier 6 or Tier 7 monsters. Covenant: Any enemy monster that engages in combat with your monsters (attacking or defending) is automatically Poisoned."
+      "effect_text": "Binding: You cannot summon Tier 6 or Tier 7 monsters. Covenant: Any enemy monster that engages in combat with your monsters (attacking or defending) is automatically Poisoned.",
+      "desc": "Restriction: You cannot summon Tier 6 or higher monsters from hand. Covenant: Any enemy monster that engages in combat with your monsters (attacking or defending) is automatically Poisoned."
     },
     {
       "id": 102,
@@ -3608,7 +3632,8 @@
         "self_summon_atk_pct_cut": 20,
         "cov_dot_blocks_enemy_heal": true
       },
-      "effect_text": "Binding: Newly summoned monsters enter with -20% base ATK. Covenant: Any enemy afflicted by Poison or Bleed cannot receive DEF healing."
+      "effect_text": "Binding: Newly summoned monsters enter with -20% base ATK. Covenant: Any enemy afflicted by Poison or Bleed cannot receive DEF healing.",
+      "desc": "Restriction: Every newly summoned allied monster enters with -20% base ATK. Covenant: Any Poisoned or Bleeding enemy monster is completely blocked from DEF healing."
     },
     {
       "id": 103,
@@ -3645,7 +3670,7 @@
           "v1": 4
         }
       },
-      "desc": "Commander Aura (Giants / Multi-Armed Hecatoncheires & Deep-Earth Colossi — Reaper): Empowers allied Giants (75% Tribe aura + 25% Multi-Armed Hecatoncheires & Deep-Earth Colossi bonus).",
+      "desc": "Tribe (Giants): Each allied Giant gains an aura of +1 ATK and +1 DEF per 2 monsters in your graveyard (max +6/+6). Sub-Faction: When a Sub-Faction monster dies, pass its legacy to your weakest ally, granting it +4 permanent ATK.",
       "effect_text": "Tribe: Each Giant gains +1/+1 aura for every 2 monsters in your graveyard (max +6/+6). Sub-Faction: When a Sub-Faction monster dies, your weakest surviving ally gains +4 ATK permanently."
     },
     {
@@ -3678,7 +3703,8 @@
         "monster_tax_high": 1,
         "cov_dot_enemy_vuln_25": 25
       },
-      "effect_text": "Binding: Heavy monsters (5+ Mana) cost +1 Mana to summon. Covenant: Enemies afflicted by Poison or Bleed take +25% bonus combat damage from your monsters."
+      "effect_text": "Binding: Heavy monsters (5+ Mana) cost +1 Mana to summon. Covenant: Enemies afflicted by Poison or Bleed take +25% bonus combat damage from your monsters.",
+      "desc": "Restriction: Heavy monsters (5+ Mana) cost +1 extra Mana to summon. Covenant: Poisoned or Bleeding enemy monsters take +25% bonus damage from your monsters' attacks."
     },
     {
       "id": 105,
@@ -3710,7 +3736,8 @@
         "mute_own_leader": true,
         "cov_dot_exec_below_35": 35
       },
-      "effect_text": "Binding: Your Leader Spirit is completely muted while this Covenant is active. Covenant: Any enemy afflicted by Poison or Bleed that drops to 35% or less of its base DEF is immediately executed!"
+      "effect_text": "Binding: Your Leader Spirit is completely muted while this Covenant is active. Covenant: Any enemy afflicted by Poison or Bleed that drops to 35% or less of its base DEF is immediately executed!",
+      "desc": "Restriction: Your Commander Spirit is silenced and disabled while this Covenant is active. Covenant: Any Poisoned or Bleeding enemy monster that drops to 35% or less of its base DEF is immediately executed."
     },
     {
       "id": 106,
@@ -3742,7 +3769,8 @@
         "ban_face_spell": true,
         "cov_dot_50pct_to_opp_leader": 50
       },
-      "effect_text": "Binding: You cannot cast direct-damage Spells for the rest of the match. Covenant: Whenever an enemy takes Poison, Bleed, or Contagion damage, the enemy Commander takes 50% of that damage directly."
+      "effect_text": "Binding: You cannot cast direct-damage Spells for the rest of the match. Covenant: Whenever an enemy takes Poison, Bleed, or Contagion damage, the enemy Commander takes 50% of that damage directly.",
+      "desc": "Restriction: You cannot play direct face-damage Spells for the rest of the match. Covenant: Whenever an enemy takes Poison, Bleed, or Contagion damage, the enemy Commander takes 50% of that damage directly."
     },
     {
       "id": 107,
@@ -3774,7 +3802,8 @@
         "self_summon_poisoned": true,
         "cov_dot_death_spread_all": true
       },
-      "effect_text": "Binding: Every monster you summon enters afflicted with Poison. Covenant: When an enemy afflicted by Poison, Bleed, or Contagion dies, all of its afflictions spread to another enemy monster."
+      "effect_text": "Binding: Every monster you summon enters afflicted with Poison. Covenant: When an enemy afflicted by Poison, Bleed, or Contagion dies, all of its afflictions spread to another enemy monster.",
+      "desc": "Restriction: Every newly summoned allied monster enters Poisoned. Covenant: When an enemy afflicted by Poison, Bleed, or Contagion dies, all its ailments automatically spread to another enemy."
     },
     {
       "id": 108,
@@ -3806,7 +3835,8 @@
         "self_hp_on_spell_skill": 15,
         "cov_poison_bleed_combo_exec_20": 20
       },
-      "effect_text": "Binding: Every Spell or Active Skill you use costs your Commander 15 HP. Covenant: Any enemy afflicted by both Poison and Bleed at the same time is immediately executed and deals 20 direct damage to the enemy Commander!"
+      "effect_text": "Binding: Every Spell or Active Skill you use costs your Commander 15 HP. Covenant: Any enemy afflicted by both Poison and Bleed at the same time is immediately executed and deals 20 direct damage to the enemy Commander!",
+      "desc": "Restriction: Each Spell or Active Skill you use costs your Commander 15 HP. Covenant: Any enemy monster afflicted by both Poison and Bleed simultaneously is immediately executed and deals 20 damage to the enemy Commander."
     },
     {
       "id": 109,
@@ -3843,7 +3873,7 @@
           "v1": 3
         }
       },
-      "desc": "Commander Aura (Giants / Primordial World-Titans — Arcane): Empowers allied Giants (75% Tribe aura + 25% Primordial World-Titans bonus).",
+      "desc": "Tribe (Giants): While an allied Giant is on board, all heavy Spells (4+ Mana) cost -1 Mana. Sub-Faction: At end of turn, if you cast a Spell this turn and control a Sub-Faction monster, all Sub-Faction monsters on board gain +3 permanent DEF.",
       "effect_text": "Tribe: While you control a Giant, all Spells costing 4+ Mana cost 1 less Mana. Sub-Faction: End of your turn, if you cast a Spell this turn while a Sub-Faction monster is on board, all Sub-Faction monsters gain +3 DEF permanently."
     },
     {
@@ -3876,7 +3906,8 @@
         "monster_tax_all": 1,
         "cov_dot_uncleanse_double_tick": true
       },
-      "effect_text": "Binding: All your monsters cost +1 Mana to summon. Covenant: Poison and Bleed on enemy monsters can never be cleansed and tick twice every turn (2x)."
+      "effect_text": "Binding: All your monsters cost +1 Mana to summon. Covenant: Poison and Bleed on enemy monsters can never be cleansed and tick twice every turn (2x).",
+      "desc": "Restriction: All your monsters cost +1 extra Mana to summon. Covenant: Poison and Bleed on enemy monsters can never be cleansed and trigger twice per turn (x2)."
     },
     {
       "id": 111,
@@ -3908,7 +3939,8 @@
         "ban_self_haste": true,
         "cov_barriers_immune_silence_bounce": true
       },
-      "effect_text": "Binding: Your monsters cannot attack on the turn they are summoned, even with Haste. Covenant: All your Barriers are permanently immune to Silence, Bounce, and forced relocation."
+      "effect_text": "Binding: Your monsters cannot attack on the turn they are summoned, even with Haste. Covenant: All your Barriers are permanently immune to Silence, Bounce, and forced relocation.",
+      "desc": "Restriction: Your monsters cannot attack on the turn they are summoned, even with Haste. Covenant: All your Barriers are completely immune to Silence, bounce to hand, and forced relocation."
     },
     {
       "id": 112,
@@ -3940,7 +3972,8 @@
         "self_skill_tax": 1,
         "cov_reflect_spell_skill_50_leader": true
       },
-      "effect_text": "Binding: Your monsters' Active Skills cost +1 Mana. Covenant: 50% of any damage dealt to your monsters by enemy Spells or Active Skills is reflected directly to the enemy Commander."
+      "effect_text": "Binding: Your monsters' Active Skills cost +1 Mana. Covenant: 50% of any damage dealt to your monsters by enemy Spells or Active Skills is reflected directly to the enemy Commander.",
+      "desc": "Restriction: Your monsters' Active Skills cost +1 extra Mana. Covenant: 50% of any damage your monsters take from enemy Spells or Active Skills is immediately reflected to the enemy Commander."
     },
     {
       "id": 113,
@@ -3972,7 +4005,8 @@
         "ban_self_sacrifice": true,
         "cov_strike_with_def": true
       },
-      "effect_text": "Binding: You cannot sacrifice cards to gain Mana/Aether for the rest of the match. Covenant: All your non-Barrier monsters strike in combat using their current DEF instead of ATK!"
+      "effect_text": "Binding: You cannot sacrifice cards to gain Mana/Aether for the rest of the match. Covenant: All your non-Barrier monsters strike in combat using their current DEF instead of ATK!",
+      "desc": "Restriction: You cannot sacrifice cards for Aether for the rest of the match. Covenant: All your non-Barrier monsters strike in combat using their current DEF instead of ATK."
     },
     {
       "id": 114,
@@ -4004,7 +4038,8 @@
         "ban_self_environments": true,
         "cov_split_dmg_with_barrier_50": true
       },
-      "effect_text": "Binding: You cannot play any Environment cards for the rest of the match. Covenant: Any combat damage dealt to one of your non-Barrier monsters is split 50%/50% between it and your strongest Barrier."
+      "effect_text": "Binding: You cannot play any Environment cards for the rest of the match. Covenant: Any combat damage dealt to one of your non-Barrier monsters is split 50%/50% between it and your strongest Barrier.",
+      "desc": "Restriction: You cannot play Environment cards for the rest of the match. Covenant: Any combat hit on an allied monster is split evenly (50% / 50%) between it and your strongest Barrier."
     },
     {
       "id": 115,
@@ -4036,7 +4071,8 @@
         "ban_normal_attack": true,
         "cov_double_counter_and_barrier_ref50": true
       },
-      "effect_text": "Binding: Your monsters can never initiate normal attacks (defense only). Covenant: Enemies attacking your monsters take 2x counter-attack damage, and your Barriers reflect 50% damage to both attacker and enemy Commander."
+      "effect_text": "Binding: Your monsters can never initiate normal attacks (defense only). Covenant: Enemies attacking your monsters take 2x counter-attack damage, and your Barriers reflect 50% damage to both attacker and enemy Commander.",
+      "desc": "Restriction: Your monsters can never perform normal attacks. Covenant: Enemies attacking your monsters suffer double counter-damage (x2), and your Barriers reflect 50% to both the attacker and enemy Commander."
     },
     {
       "id": 116,
@@ -4073,7 +4109,7 @@
           "v1": 3
         }
       },
-      "desc": "Commander Aura (Mages / Alchemists, Dwarven Runesmiths & Gnome Gem-Mages — Tactician): Empowers allied Mages (75% Tribe aura + 25% Alchemists, Dwarven Runesmiths & Gnome Gem-Mages bonus).",
+      "desc": "Tribe (Mages): Whenever you cast a Spell with a Mage on board, Leader inflicts Poison on a random enemy monster. Sub-Faction: Once per turn while an Alchemist/Runesmith is on board, when an enemy takes Poison or Bleed damage, heal your weakest ally +3 DEF.",
       "active_skill": "Tribe (Mages): Whenever you cast a Spell with a Mage on board, Leader inflicts Poison on a random enemy monster. Sub-Faction: Once per turn while an Alchemist/Runesmith is on board, when an enemy takes Poison or Bleed damage, heal your weakest ally +3 DEF.",
       "description": "Tribe (Mages): Whenever you cast a Spell with a Mage on board, Leader inflicts Poison on a random enemy monster. Sub-Faction: Once per turn while an Alchemist/Runesmith is on board, when an enemy takes Poison or Bleed damage, heal your weakest ally +3 DEF."
     },
@@ -4107,7 +4143,8 @@
         "ban_flank_1_6_summon": true,
         "cov_all_allies_taunt": true
       },
-      "effect_text": "Binding: You cannot summon monsters in the outer flank slots (Slots 1 and 6). Covenant: All your non-Stealth allied monsters automatically gain Taunt."
+      "effect_text": "Binding: You cannot summon monsters in the outer flank slots (Slots 1 and 6). Covenant: All your non-Stealth allied monsters automatically gain Taunt.",
+      "desc": "Restriction: You cannot summon monsters in the outer Flank slots (1 and 6). Covenant: All your non-Stealthed monsters on board automatically gain Taunt."
     },
     {
       "id": 118,
@@ -4139,7 +4176,8 @@
         "freeze_self_base_atk": true,
         "cov_all_allies_spell_status_immune": true
       },
-      "effect_text": "Binding: Your monsters' ATK is frozen at its base value (no permanent ATK buffs allowed). Covenant: All your monsters and Barriers are completely immune to enemy Spells and all status afflictions."
+      "effect_text": "Binding: Your monsters' ATK is frozen at its base value (no permanent ATK buffs allowed). Covenant: All your monsters and Barriers are completely immune to enemy Spells and all status afflictions.",
+      "desc": "Restriction: Your monsters' ATK is locked at base value (cannot gain permanent ATK). Covenant: All your monsters and Barriers are completely immune to enemy Spells and all debuffs/CC."
     },
     {
       "id": 119,
@@ -4177,7 +4215,7 @@
           "v1": 1
         }
       },
-      "desc": "Commander Aura (Mages / Masked Oracles & Element Priests — Tactician): Empowers allied Mages (75% Tribe aura + 25% Masked Oracles & Element Priests bonus).",
+      "desc": "Tribe (Mages): Whenever you cast a Spell, heal weakest Mage +5 DEF and Commander +5 HP. Sub-Faction: Once per turn, cleanse a Temple Priest ally of all curses and debuffs.",
       "active_skill": "Tribe (Mages): Whenever you cast a Spell, heal weakest Mage +5 DEF and Commander +5 HP. Sub-Faction: Once per turn, cleanse a Temple Priest ally of all curses and debuffs.",
       "description": "Tribe (Mages): Whenever you cast a Spell, heal weakest Mage +5 DEF and Commander +5 HP. Sub-Faction: Once per turn, cleanse a Temple Priest ally of all curses and debuffs."
     },
@@ -4210,7 +4248,8 @@
         "tier": 7,
         "cov_lone_colossus_taunt_2x_cap15_ref50": true
       },
-      "effect_text": "Binding: Your maximum board size is reduced to 1 monster only! Covenant: Your sole monster or Barrier gains Taunt, 2x max DEF, takes at most 15 damage per hit, and reflects 50% damage to both attacker and enemy Commander!"
+      "effect_text": "Binding: Your maximum board size is reduced to 1 monster only! Covenant: Your sole monster or Barrier gains Taunt, 2x max DEF, takes at most 15 damage per hit, and reflects 50% damage to both attacker and enemy Commander!",
+      "desc": "Restriction: Your maximum board size is reduced to 1 monster. Covenant: Your lone monster or Barrier gains Taunt, doubles its Max DEF (x2), caps incoming hits at 15 damage, and reflects 50% to the attacker and enemy Commander."
     },
     {
       "id": 121,
@@ -4242,7 +4281,8 @@
         "ban_own_deck_draw": true,
         "cov_draw_from_opp_deck": true
       },
-      "effect_text": "Binding: You never draw from your own deck for the rest of the match. Covenant: Start of your turn, draw your normal card directly from your opponent's deck instead!"
+      "effect_text": "Binding: You never draw from your own deck for the rest of the match. Covenant: Start of your turn, draw your normal card directly from your opponent's deck instead!",
+      "desc": "Restriction: You never draw from your own deck for the rest of the match. Covenant: At the start of each turn, draw your natural card directly from the opponent's deck instead."
     },
     {
       "id": 122,
@@ -4274,7 +4314,8 @@
         "self_hp_on_copied_play": 8,
         "cov_copied_cards_disc_2": 2
       },
-      "effect_text": "Binding: Each time you play a copied or stolen card, your Commander loses 8 HP. Covenant: All copied or stolen cards in your hand cost 2 less Mana (min 1 for monsters, 0 for spells)."
+      "effect_text": "Binding: Each time you play a copied or stolen card, your Commander loses 8 HP. Covenant: All copied or stolen cards in your hand cost 2 less Mana (min 1 for monsters, 0 for spells).",
+      "desc": "Restriction: Each copied or stolen card you play costs your Commander 8 HP. Covenant: Copied or stolen cards in your hand cost -2 Mana (min 1 for monsters, 0 for spells)."
     },
     {
       "id": 123,
@@ -4306,7 +4347,8 @@
         "self_hp_eot_if_no_copied_hand": 8,
         "cov_kill_copy_victim_once": true
       },
-      "effect_text": "Binding: End of your turn, if you hold no copied or stolen card in hand, your Commander loses 8 HP. Covenant: Once per turn when one of your monsters destroys an enemy monster, copy that victim into your hand."
+      "effect_text": "Binding: End of your turn, if you hold no copied or stolen card in hand, your Commander loses 8 HP. Covenant: Once per turn when one of your monsters destroys an enemy monster, copy that victim into your hand.",
+      "desc": "Restriction: At the end of your turn, if you hold no copied or stolen cards, your Commander loses 8 HP. Covenant: Once per turn when an allied monster kills an enemy monster, add a copy of that victim to your hand."
     },
     {
       "id": 124,
@@ -4343,7 +4385,7 @@
           "v1": 2
         }
       },
-      "desc": "Commander Aura (Demons / Pit Fiends, Balrogs & Infernal Brutes — Viper): Empowers allied Demons (75% Tribe aura + 25% Pit Fiends, Balrogs & Infernal Brutes bonus).",
+      "desc": "Tribe (Demons): Start of turn with a Demon on board, Leader deals 2 damage to all enemy monsters. Sub-Faction: While a Pit Fiend/Infernal Colossus is on board, burning enemies take +2 extra Burn damage each turn.",
       "active_skill": "Tribe (Demons): Start of turn with a Demon on board, Leader deals 2 damage to all enemy monsters. Sub-Faction: While a Pit Fiend/Infernal Colossus is on board, burning enemies take +2 extra Burn damage each turn.",
       "description": "Tribe (Demons): Start of turn with a Demon on board, Leader deals 2 damage to all enemy monsters. Sub-Faction: While a Pit Fiend/Infernal Colossus is on board, burning enemies take +2 extra Burn damage each turn."
     },
@@ -4377,7 +4419,8 @@
         "ban_orig_monster_ge": 5,
         "cov_first_copied_echo_plus1": true
       },
-      "effect_text": "Binding: You cannot summon original (non-copied) Tier 5-7 monsters from your deck. Covenant: The first copied or stolen card you play each turn echoes a copy of itself back to your hand at end of turn costing +1 Mana."
+      "effect_text": "Binding: You cannot summon original (non-copied) Tier 5-7 monsters from your deck. Covenant: The first copied or stolen card you play each turn echoes a copy of itself back to your hand at end of turn costing +1 Mana.",
+      "desc": "Restriction: You cannot summon your own original (non-copied) Tier 5+ monsters. Covenant: The first copied or stolen card you play each turn returns a copy of itself to your hand at end of turn costing +1 Mana."
     },
     {
       "id": 126,
@@ -4409,7 +4452,8 @@
         "orig_monster_tax": 2,
         "cov_opp_first_summon_copy_disc2": 2
       },
-      "effect_text": "Binding: Your original (non-copied) monsters cost +2 Mana to summon. Covenant: The first monster your opponent summons each turn is copied into your hand costing 2 less Mana (min 1)."
+      "effect_text": "Binding: Your original (non-copied) monsters cost +2 Mana to summon. Covenant: The first monster your opponent summons each turn is copied into your hand costing 2 less Mana (min 1).",
+      "desc": "Restriction: Your own original (non-copied) monsters cost +2 extra Mana. Covenant: The first monster the opponent summons each turn is copied to your hand at -2 Mana cost (min 1)."
     },
     {
       "id": 127,
@@ -4446,7 +4490,7 @@
           "v1": 4
         }
       },
-      "desc": "Commander Aura (Demons / Archdemons & Infernal Overlords — Arcane): Empowers allied Demons (75% Tribe aura + 25% Archdemons & Infernal Overlords bonus).",
+      "desc": "Tribe (Demons): The first Demon you summon each turn inflicts Burn (6 dmg for 2 turns) on the opposing enemy monster. Sub-Faction: If it is an Archdemon/Overlord, also Burn another random enemy monster (or deal +4 instant damage if already burning).",
       "active_skill": "Tribe (Demons): The first Demon you summon each turn inflicts Burn (6 dmg for 2 turns) on the opposing enemy monster. Sub-Faction: If it is an Archdemon/Overlord, also Burn another random enemy monster (or deal +4 instant damage if already burning).",
       "description": "Tribe (Demons): The first Demon you summon each turn inflicts Burn (6 dmg for 2 turns) on the opposing enemy monster. Sub-Faction: If it is an Archdemon/Overlord, also Burn another random enemy monster (or deal +4 instant damage if already burning)."
     },
@@ -4480,7 +4524,8 @@
         "discard_hand_on_play": true,
         "cov_copy_opp_hand_and_steal_3t": 3
       },
-      "effect_text": "Binding: When activated, discard your entire current hand to your graveyard. Covenant: Immediately copy your opponent's entire hand into yours, and every 3rd round steal 1 random real card from their hand!"
+      "effect_text": "Binding: When activated, discard your entire current hand to your graveyard. Covenant: Immediately copy your opponent's entire hand into yours, and every 3rd round steal 1 random real card from their hand!",
+      "desc": "Restriction: Discard your entire hand immediately upon activation. Covenant: Immediately copy the opponent's entire hand into yours, and at the start of every 3 turns steal a random real card from their hand."
     },
     {
       "id": 129,
@@ -4512,7 +4557,8 @@
         "ban_orig_spells": true,
         "cov_first_summon_phantom_twin_50": true
       },
-      "effect_text": "Binding: You cannot cast original Spells from your deck (only copied or stolen Spells). Covenant: The first monster you summon from hand each turn immediately spawns a phantom twin in an empty slot with 50% ATK/DEF and its full abilities!"
+      "effect_text": "Binding: You cannot cast original Spells from your deck (only copied or stolen Spells). Covenant: The first monster you summon from hand each turn immediately spawns a phantom twin in an empty slot with 50% ATK/DEF and its full abilities!",
+      "desc": "Restriction: You cannot cast Spells from your own original deck (copied/stolen Spells only). Covenant: The first monster you summon from hand each turn immediately spawns a Phantom Twin with 50% ATK/DEF and full abilities."
     },
     {
       "id": 130,
@@ -4544,7 +4590,8 @@
         "require_sac_3_allies_on_play": 3,
         "cov_mirror_opp_board_and_2t_50def": true
       },
-      "effect_text": "Binding: Activation Requirement — you must control 3+ allied monsters and sacrifice all of them on activation! Covenant: Immediately mirror your opponent's entire board onto yours, and every 2nd round mirror the first monster they summon at 50% base DEF!"
+      "effect_text": "Binding: Activation Requirement — you must control 3+ allied monsters and sacrifice all of them on activation! Covenant: Immediately mirror your opponent's entire board onto yours, and every 2nd round mirror the first monster they summon at 50% base DEF!",
+      "desc": "Restriction: Requires 3+ allied monsters on board; sacrifice all of them upon activation. Covenant: Immediately mirror the opponent's entire board onto yours, and every 2 turns copy the opponent's first summoned monster onto your board at 50% base DEF."
     },
     {
       "id": 131,
@@ -4576,7 +4623,8 @@
         "ban_face_attack_lt3_board": 3,
         "cov_adj_pair_first_summon_haste": true
       },
-      "effect_text": "Binding: You cannot attack the enemy Commander directly unless you control 3+ monsters. Covenant: While you control two adjacent monsters, the first monster you summon each turn gains Haste."
+      "effect_text": "Binding: You cannot attack the enemy Commander directly unless you control 3+ monsters. Covenant: While you control two adjacent monsters, the first monster you summon each turn gains Haste.",
+      "desc": "Restriction: You cannot attack the enemy Commander directly unless you control 3+ monsters. Covenant: While you control 2 occupied adjacent slots, the first monster you summon each turn gains Haste."
     },
     {
       "id": 132,
@@ -4608,7 +4656,8 @@
         "self_vuln_50_le2_board": 50,
         "cov_first_t13_summon_clone_once": true
       },
-      "effect_text": "Binding: While you control 2 or fewer monsters, your monsters take +50% bonus damage. Covenant: The first Tier 1-3 monster you summon from hand each turn immediately spawns an identical copy in an empty slot with its full stats and abilities."
+      "effect_text": "Binding: While you control 2 or fewer monsters, your monsters take +50% bonus damage. Covenant: The first Tier 1-3 monster you summon from hand each turn immediately spawns an identical copy in an empty slot with its full stats and abilities.",
+      "desc": "Restriction: While you control 2 or fewer monsters, your monsters take +50% extra damage. Covenant: The first Tier 1-3 monster you summon each turn immediately spawns an identical copy in an empty slot."
     },
     {
       "id": 133,
@@ -4640,7 +4689,8 @@
         "self_hp_eot_lt3_board": 10,
         "cov_4plus_board_aoe_immune": true
       },
-      "effect_text": "Binding: End of your turn, if you control fewer than 3 monsters, your Commander loses 10 HP. Covenant: While you control 4+ monsters, all your monsters are completely immune to AoE damage."
+      "effect_text": "Binding: End of your turn, if you control fewer than 3 monsters, your Commander loses 10 HP. Covenant: While you control 4+ monsters, all your monsters are completely immune to AoE damage.",
+      "desc": "Restriction: At the end of your turn, if you control fewer than 3 monsters, your Commander loses 10 HP. Covenant: While you control 4+ monsters, all your monsters are completely immune to AoE damage."
     },
     {
       "id": 134,
@@ -4673,7 +4723,7 @@
         "cov_4plus_board_ignore_taunt": true
       },
       "effect_text": "Binding: You cannot cast Spells costing 3+ Mana for the rest of the match. Covenant: When one of your monsters attacks an enemy monster, 25% of each adjacent ally's ATK is added to its strike.",
-      "desc": "Binding: You cannot play any Spell costing 3+ Mana for the rest of the match. Covenant: While you control 4+ monsters on board, all your monsters ignore enemy Taunt and Barriers and strike the enemy Commander directly."
+      "desc": "Restriction: You cannot cast Spells costing 3+ Mana for the rest of the match. Covenant: While you control 4+ monsters, all your monsters ignore Taunt and Barriers and may attack the enemy Commander directly."
     },
     {
       "id": 135,
@@ -4705,7 +4755,8 @@
         "ban_summon_tier_ge4": 4,
         "cov_every_3_ally_deaths_spawn_t67": 3
       },
-      "effect_text": "Binding: You cannot summon Tier 4-7 monsters from hand (Tier 1-3 only). Covenant: Every time 3 of your monsters die, immediately summon a random Tier 6 or Tier 7 giant monster with its full stats and abilities!"
+      "effect_text": "Binding: You cannot summon Tier 4-7 monsters from hand (Tier 1-3 only). Covenant: Every time 3 of your monsters die, immediately summon a random Tier 6 or Tier 7 giant monster with its full stats and abilities!",
+      "desc": "Restriction: You cannot summon Tier 4-7 monsters from hand (Tier 1-3 only). Covenant: Every 3 allied monster deaths immediately summon a random Tier 6 or 7 colossus with full stats and abilities."
     },
     {
       "id": 136,
@@ -4737,7 +4788,8 @@
         "skip_draw_if_hand_ge4": 4,
         "cov_empty_hand_eot_draw3_t13_1m": 3
       },
-      "effect_text": "Binding: Start of your turn, if you hold 4+ cards in hand, skip your normal draw. Covenant: End of your turn, if your hand is empty (0 cards), immediately draw 3 cards and reduce any Tier 1-3 monsters drawn to 1 Mana."
+      "effect_text": "Binding: Start of your turn, if you hold 4+ cards in hand, skip your normal draw. Covenant: End of your turn, if your hand is empty (0 cards), immediately draw 3 cards and reduce any Tier 1-3 monsters drawn to 1 Mana.",
+      "desc": "Restriction: At the start of your turn, if you hold 4+ cards, skip your natural draw. Covenant: At end of turn, if your hand is empty (0 cards), immediately draw 3 cards and reduce Tier 1-3 monsters among them to 1 Mana."
     },
     {
       "id": 137,
@@ -4769,7 +4821,8 @@
         "self_def_cap": 20,
         "cov_t12_summon_spawn_t1_tribe_once": true
       },
-      "effect_text": "Binding: Your monsters' maximum DEF is capped at 20. Covenant: The first Tier 1 or Tier 2 monster you summon from hand each turn spawns a random Tier 1 monster of the same Tribe with its full stats and abilities."
+      "effect_text": "Binding: Your monsters' maximum DEF is capped at 20. Covenant: The first Tier 1 or Tier 2 monster you summon from hand each turn spawns a random Tier 1 monster of the same Tribe with its full stats and abilities.",
+      "desc": "Restriction: Your monsters' DEF is capped at 20 maximum. Covenant: The first Tier 1-2 monster you summon from hand each turn spawns a real Tier 1 monster of the same Tribe alongside it."
     },
     {
       "id": 138,
@@ -4806,7 +4859,7 @@
           "v1": 5
         }
       },
-      "desc": "Commander Aura (Abyssals / Abyssal Parasites & Flesh-Winged Fiends — Reaper): Empowers allied Abyssals (75% Tribe aura + 25% Abyssal Parasites & Flesh-Winged Fiends bonus).",
+      "desc": "Tribe (Abyssals): Once per turn when an Abyssal survives a hit, inflict Contagion (4 turns) on the non-Barrier attacker. Sub-Faction: While an Abyssal Parasite is on board, whenever a Poisoned, Bleeding, or Contagion-afflicted enemy dies, Leader deals 5 damage to enemy Commander.",
       "active_skill": "Tribe (Abyssals): Once per turn when an Abyssal survives a hit, inflict Contagion (4 turns) on the non-Barrier attacker. Sub-Faction: While an Abyssal Parasite is on board, whenever a Poisoned, Bleeding, or Contagion-afflicted enemy dies, Leader deals 5 damage to enemy Commander.",
       "description": "Tribe (Abyssals): Once per turn when an Abyssal survives a hit, inflict Contagion (4 turns) on the non-Barrier attacker. Sub-Faction: While an Abyssal Parasite is on board, whenever a Poisoned, Bleeding, or Contagion-afflicted enemy dies, Leader deals 5 damage to enemy Commander."
     },
@@ -4846,7 +4899,7 @@
           "v2": 3
         }
       },
-      "desc": "Commander Aura (Abyssals / Fractured Rift & Mirror Entities — Arcane): Empowers allied Abyssals (75% Tribe aura + 25% Fractured Rift & Mirror Entities bonus).",
+      "desc": "Tribe (Abyssals): Once per turn when opponent casts a Spell while you control an Abyssal, mirror a copy of that Spell into your hand costing 1 less Mana (min 1). Sub-Faction: Once per turn when a Mirror Entity survives a hit, summon a 1/3 Illusion Twin in an empty slot.",
       "active_skill": "Tribe (Abyssals): Once per turn when opponent casts a Spell while you control an Abyssal, mirror a copy of that Spell into your hand costing 1 less Mana (min 1). Sub-Faction: Once per turn when a Mirror Entity survives a hit, summon a 1/3 Illusion Twin in an empty slot.",
       "description": "Tribe (Abyssals): Once per turn when opponent casts a Spell while you control an Abyssal, mirror a copy of that Spell into your hand costing 1 less Mana (min 1). Sub-Faction: Once per turn when a Mirror Entity survives a hit, summon a 1/3 Illusion Twin in an empty slot."
     },
@@ -4880,7 +4933,8 @@
         "self_hp_eot_not_full6": 25,
         "cov_turn_start_fill_t12_and_5atk_2x": true
       },
-      "effect_text": "Binding: End of your turn, if your board is not full (6 monsters), your Commander loses 25 HP. Covenant: Start of your turn, fill all empty slots with random Tier 1-2 monsters (full stats and abilities); if 5+ allies attack in the same turn, your attacks deal 2x damage!"
+      "effect_text": "Binding: End of your turn, if your board is not full (6 monsters), your Commander loses 25 HP. Covenant: Start of your turn, fill all empty slots with random Tier 1-2 monsters (full stats and abilities); if 5+ allies attack in the same turn, your attacks deal 2x damage!",
+      "desc": "Restriction: At the end of your turn, if your board is not full (6 monsters), your Commander loses 25 HP. Covenant: At the start of each turn, fill your empty slots with real Tier 1-2 monsters; if 5+ allies attack in one turn, they deal double damage (x2)."
     },
     {
       "id": 141,
@@ -4912,7 +4966,7 @@
         "self_hp_on_ally_death": 5,
         "cov_first_ally_death_return_hand_disc1": true
       },
-      "desc": "Binding: Whenever any allied monster dies on your board, your Commander loses -5 HP. Covenant: The first allied monster that dies each turn returns a copy from the graveyard to your hand costing -1 Mana (min 1)."
+      "desc": "Restriction: Whenever an allied monster dies, your Commander loses 5 HP. Covenant: The first allied monster that dies each turn returns a copy from your graveyard to your hand costing -1 Mana (min 1)."
     },
     {
       "id": 142,
@@ -4944,7 +4998,7 @@
         "self_hp_eot_if_grave_lt3": 15,
         "cov_every_2_ally_deaths_recover_random_spell": 2
       },
-      "desc": "Binding: At the end of your turn, if your graveyard has fewer than 3 cards, your Commander loses -15 HP. Covenant: Every 2 allied monster deaths, recover a random Spell card from your graveyard to your hand."
+      "desc": "Restriction: At the end of your turn, if your graveyard has fewer than 3 cards, your Commander loses 15 HP. Covenant: Every 2 allied monster deaths recover a random Spell card from your graveyard to your hand."
     },
     {
       "id": 143,
@@ -4982,7 +5036,7 @@
           "v2": 2
         }
       },
-      "desc": "Commander Aura (Undead / Skeletons & Bone Horrors — Bastion): Empowers allied Undead (75% Tribe aura + 25% Skeletons & Bone Horrors bonus).",
+      "desc": "Tribe (Undead): Start of turn with an Undead on board and 2 or fewer monsters, summon a random Tier 1 Undead monster (real stats & art, no abilities) in an empty slot. Sub-Faction: Once per turn when any ally dies while a Skeleton/Bone Horror is on board, your strongest Skeleton gains +2 ATK and +2 DEF permanently.",
       "active_skill": "Tribe (Undead): Start of turn with an Undead on board and 2 or fewer monsters, summon a random Tier 1 Undead monster (real stats & art, no abilities) in an empty slot. Sub-Faction: Once per turn when any ally dies while a Skeleton/Bone Horror is on board, your strongest Skeleton gains +2 ATK and +2 DEF permanently.",
       "description": "Tribe (Undead): Start of turn with an Undead on board and 2 or fewer monsters, summon a random Tier 1 Undead monster (real stats & art, no abilities) in an empty slot. Sub-Faction: Once per turn when any ally dies while a Skeleton/Bone Horror is on board, your strongest Skeleton gains +2 ATK and +2 DEF permanently.",
       "effect_text": "Tribe: Start of turn with an Undead and 2 or fewer allies: summon a random Tier 1-2 Undead with its full stats and abilities. Sub-Faction: Once per turn when any ally dies while a Sub-Faction monster is on board, your strongest Sub-Faction monster gains +2/+2 permanently."
@@ -5017,7 +5071,7 @@
         "self_summon_skill_delay": true,
         "cov_revived_units_gain_haste": true
       },
-      "desc": "Binding: Any monster you summon from hand cannot use its active skill on the turn it is summoned. Covenant: Every monster revived from the graveyard enters with Haste and can attack immediately."
+      "desc": "Restriction: Monsters summoned from your hand cannot use their Active Skills on the turn they enter. Covenant: Every monster revived from your graveyard gains Haste and can attack immediately."
     },
     {
       "id": 145,
@@ -5049,7 +5103,7 @@
         "ban_summon_from_hand_if_board_ge3": 3,
         "cov_first_ally_death_revive_50_once": true
       },
-      "desc": "Binding: You cannot summon monsters from your hand while you control 3+ monsters on board. Covenant: The first allied monster that dies each turn immediately revives at 50% base DEF."
+      "desc": "Restriction: You cannot summon monsters from hand while you control 3+ monsters. Covenant: The first allied monster that dies each turn immediately revives in its same slot with 50% base DEF."
     },
     {
       "id": 146,
@@ -5081,7 +5135,7 @@
         "discard_random_on_turn_start": true,
         "cov_turn_start_revive_random_50def": true
       },
-      "desc": "Binding: At the start of each of your turns, discard 1 random card from your hand to your graveyard. Covenant: At the start of each of your turns, revive 1 random monster from your graveyard at 50% base DEF with full abilities."
+      "desc": "Restriction: At the start of each turn, discard a random card from your hand. Covenant: At the start of each turn, automatically revive a random monster from your graveyard with 50% base DEF and full abilities."
     },
     {
       "id": 147,
@@ -5113,7 +5167,7 @@
         "self_hp_on_revive": 15,
         "cov_first_enemy_death_revive_ally_50": true
       },
-      "desc": "Binding: Whenever a monster is revived onto your board, your Commander loses -15 HP. Covenant: The first enemy monster that dies each turn is immediately revived onto your board at 50% base DEF to fight for you."
+      "desc": "Restriction: Each time a monster is revived onto your board, your Commander loses 15 HP. Covenant: The first enemy monster that dies each turn immediately revives on your side at 50% base DEF."
     },
     {
       "id": 148,
@@ -5150,7 +5204,7 @@
           "v1": 1
         }
       },
-      "desc": "Commander Aura (Undead / Shadowfiends & Nightmare Phantoms — Arcane): Empowers allied Undead (75% Tribe aura + 25% Shadowfiends & Nightmare Phantoms bonus).",
+      "desc": "Tribe (Undead): Start of turn every 2 turns with an Undead on board, add a copy of the last monster in opponent's graveyard to your hand. Sub-Faction: When a Shadowfiend/Phantom attacks a non-Barrier enemy, inflict Blind for 1 turn.",
       "active_skill": "Tribe (Undead): Start of turn every 2 turns with an Undead on board, add a copy of the last monster in opponent's graveyard to your hand. Sub-Faction: When a Shadowfiend/Phantom attacks a non-Barrier enemy, inflict Blind for 1 turn.",
       "description": "Tribe (Undead): Start of turn every 2 turns with an Undead on board, add a copy of the last monster in opponent's graveyard to your hand. Sub-Faction: When a Shadowfiend/Phantom attacks a non-Barrier enemy, inflict Blind for 1 turn."
     },
@@ -5184,7 +5238,7 @@
         "self_hp_cap": 150,
         "cov_lich_king_fill_revive_50pct_boost": true
       },
-      "desc": "Binding: Your Commander's maximum HP is capped at 150 for the rest of the match. Covenant: On activation, fill all empty slots with the strongest monsters from your graveyard with Haste; every monster revived from your graveyard gains +50% permanent ATK and DEF."
+      "desc": "Restriction: Your Commander's Max HP is reduced to 150 for the rest of the match. Covenant: Immediately fill your empty slots with the strongest monsters from your graveyard with Haste, and all revived monsters gain +50% permanent ATK and DEF."
     },
     {
       "id": 150,
@@ -5216,7 +5270,7 @@
         "self_sac_weakest_eot": true,
         "cov_death_revive_strongest_grave_once": true
       },
-      "desc": "Binding: At the end of each of your turns, automatically sacrifice your weakest monster on board. Covenant: The first allied monster that dies or is sacrificed each turn revives the strongest monster from your graveyard with full stats and abilities."
+      "desc": "Restriction: At the end of each turn, automatically sacrifice your weakest allied monster. Covenant: The first allied monster that dies or is sacrificed each turn automatically revives the strongest monster from your graveyard with full stats and abilities."
     },
     {
       "id": 151,
@@ -5248,7 +5302,7 @@
         "self_hp_eot_if_no_skill_turn": 10,
         "cov_first_skill_turn_refund_1m": 1
       },
-      "desc": "Binding: At the end of your turn, if you activated no active skills this turn, your Commander loses -10 HP. Covenant: The first active skill you use each turn immediately refunds +1 Mana."
+      "desc": "Restriction: At end of turn, if you activated no Active Skill this turn, your Commander loses 10 HP. Covenant: The first Active Skill you activate each turn immediately refunds +1 Mana."
     },
     {
       "id": 152,
@@ -5280,7 +5334,7 @@
         "self_hp_on_skill_use": 6,
         "cov_first_skill_silence_immune_1r": true
       },
-      "desc": "Binding: Whenever you activate an active skill, your Commander loses -6 HP. Covenant: The first monster to activate a skill each turn gains immunity to Silence for 1 round."
+      "desc": "Restriction: Each time you activate an Active Skill, your Commander loses 6 HP. Covenant: The first monster to activate an Active Skill each turn gains Silence immunity for 1 round."
     },
     {
       "id": 153,
@@ -5312,7 +5366,7 @@
         "self_skill_user_skip_attack": true,
         "cov_skill_debuffs_plus1_round": true
       },
-      "desc": "Binding: Any monster that uses an active skill cannot perform a normal combat attack that turn. Covenant: All timed debuffs applied by your monsters' active skills last +1 extra round."
+      "desc": "Restriction: Any monster that uses its Active Skill cannot perform a normal attack that same turn. Covenant: Every temporary status/debuff applied by your monsters' Active Skills lasts +1 extra round."
     },
     {
       "id": 154,
@@ -5349,7 +5403,7 @@
           "v1": 2
         }
       },
-      "desc": "Commander Aura (Hybrids / Arachne, Scorpion-Taurs & Insectoid Hybrids — Hive): Empowers allied Hybrids (75% Tribe aura + 25% Arachne, Scorpion-Taurs & Insectoid Hybrids bonus).",
+      "desc": "Tribe (Hybrids): Once per turn when a Hybrid survives an enemy hit, adapt and gain +2 permanent ATK (up to the attacker's ATK). Sub-Faction: When an Insectoid Hybrid attacks an enemy monster, steal 2 permanent DEF from the target.",
       "active_skill": "Tribe (Hybrids): Once per turn when a Hybrid survives an enemy hit, adapt and gain +2 permanent ATK (up to the attacker's ATK). Sub-Faction: When an Insectoid Hybrid attacks an enemy monster, steal 2 permanent DEF from the target.",
       "description": "Tribe (Hybrids): Once per turn when a Hybrid survives an enemy hit, adapt and gain +2 permanent ATK (up to the attacker's ATK). Sub-Faction: When an Insectoid Hybrid attacks an enemy monster, steal 2 permanent DEF from the target."
     },
@@ -5383,7 +5437,7 @@
         "ban_attack_if_no_skill_turn": true,
         "cov_skill_power_plus_50pct": 50
       },
-      "desc": "Binding: Your monsters cannot attack during your turn unless you have activated at least 1 active skill that turn. Covenant: All numeric values of your monsters' active skills (damage, heal, and stat boosts) are increased by +50%."
+      "desc": "Restriction: Your monsters cannot attack until you activate at least 1 Active Skill that turn. Covenant: All numeric values of your monsters' Active Skills (damage, healing, ATK/DEF buffs) increase by +50%."
     },
     {
       "id": 156,
@@ -5415,7 +5469,7 @@
         "self_skill_costs_2_def": 2,
         "cov_every_2_skills_draw1_and_1m": 2
       },
-      "desc": "Binding: Whenever a monster uses an active skill, that monster loses -2 current DEF. Covenant: Every 2 active skills you activate in the same turn, immediately draw 1 card and gain +1 Mana."
+      "desc": "Restriction: Each time a monster uses its Active Skill, it loses 2 current DEF. Covenant: Every 2 Active Skills you activate in the same turn immediately draw 1 card and grant +1 Mana."
     },
     {
       "id": 157,
@@ -5447,7 +5501,7 @@
         "max_1_skill_per_turn": 1,
         "cov_single_skill_free_double_trigger": true
       },
-      "desc": "Binding: You may activate at most 1 active skill per turn across your entire board. Covenant: Your sole active skill each turn costs 0 Mana and triggers twice (x2)!"
+      "desc": "Restriction: You may activate at most 1 Active Skill per turn across your entire board. Covenant: Your single Active Skill each turn is completely free (0 Mana) and triggers twice in a row (x2)."
     },
     {
       "id": 158,
@@ -5485,7 +5539,7 @@
           "v2": 3
         }
       },
-      "desc": "Commander Aura (Hybrids / Apex Tri-Hybrids & Arcane Chimeras — Tactician): Empowers allied Hybrids (75% Tribe aura + 25% Apex Tri-Hybrids & Arcane Chimeras bonus).",
+      "desc": "Tribe (Elves): Once per turn when you activate your second Active Skill in a turn with an allied Elf on board, all allied monsters gain +2 permanent ATK and +2 permanent DEF. Sub-Faction: Sub-Faction monsters with 3+ total abilities (passives + actives) gain an aura of +3 ATK and +3 DEF.",
       "effect_text": "Tribe: Once per turn when you activate your second Active Skill this turn (while controlling a Hybrid), all allied monsters gain +2/+2 permanently. Sub-Faction: Sub-Faction monsters with 3+ total abilities gain +3/+3 aura."
     },
     {
@@ -5518,7 +5572,7 @@
         "self_2nd_skill_user_dies_eot": true,
         "cov_all_skills_usable_twice_turn": true
       },
-      "desc": "Binding: Any monster that activates its active skill twice in the same turn burns out and dies automatically at the end of that turn. Covenant: Every monster on your board may use its active skill twice per turn (paying its cost each time)."
+      "desc": "Restriction: Any monster that activates its Active Skill twice in the same turn burns out and dies at end of turn. Covenant: Every allied monster may activate its Active Skill twice per turn (paying its cost each time)."
     },
     {
       "id": 160,
@@ -5550,7 +5604,7 @@
         "self_combat_atk_halved": 50,
         "cov_all_skills_cost_1_and_12_face": 12
       },
-      "desc": "Binding: Normal combat attack damage of all your monsters is halved (-50%) for the rest of the match. Covenant: All your monsters' active skills cost 1 Mana, and every active skill you activate deals 12 direct damage to the enemy Commander!"
+      "desc": "Restriction: Normal combat attack damage of all your monsters is halved (-50%). Covenant: All your monsters' Active Skills cost 1 Mana, and each skill activation deals 12 direct damage to the enemy Commander."
     },
     {
       "id": 161,
@@ -5582,7 +5636,7 @@
         "eot_discard_monster_if_gt2_in_hand": 2,
         "cov_spell_play_draw1_cap2": 2
       },
-      "desc": "Binding: At the end of your turn, if you hold more than 2 Monster cards in hand, discard 1 random Monster card to your graveyard. Covenant: Whenever you play a Spell, immediately draw 1 card (up to 2 draws per turn)."
+      "desc": "Restriction: At end of turn, if you hold more than 2 monster cards, discard a random monster card. Covenant: Whenever you cast a Spell, immediately draw 1 card (max 2 draws per turn)."
     },
     {
       "id": 162,
@@ -5614,7 +5668,7 @@
         "max_1_summon_on_spell_turn": true,
         "cov_every_2_spells_ping_strongest_6": 6
       },
-      "desc": "Binding: On any turn you play a Spell, you may summon at most 1 monster that turn. Covenant: Every 2 Spells you play in the same turn, deal 6 spell damage to the strongest enemy monster."
+      "desc": "Restriction: On any turn you cast a Spell, you may summon at most 1 monster. Covenant: Every 2 Spells you cast in the same turn automatically deal 6 arcane damage to the strongest enemy monster."
     },
     {
       "id": 163,
@@ -5646,7 +5700,7 @@
         "tax_summon_before_spell_turn": 1,
         "cov_spells_pierce_spell_immune": true
       },
-      "desc": "Binding: If you summon a monster during your turn before playing a Spell, its summon cost increases by +1 Mana. Covenant: All your Spells pierce Spell Immunity and affect even Spell-Immune enemy monsters!"
+      "desc": "Restriction: Summoning a monster before casting a Spell in your turn costs +1 extra Mana. Covenant: All your Spells pierce Spell Immunity and affect even Spell-Immune enemies."
     },
     {
       "id": 164,
@@ -5678,7 +5732,7 @@
         "self_spell_weakens_weakest_ally_1atk": 1,
         "cov_first_spell_turn_disc_1": 1
       },
-      "desc": "Binding: Whenever you play a Spell, your weakest allied monster loses -1 permanent ATK (min 1). Covenant: The first Spell you play each turn costs -1 Mana (min 0)."
+      "desc": "Restriction: Whenever you cast a Spell, your weakest allied monster permanently loses -1 ATK (min 1). Covenant: The first Spell you cast each turn costs -1 Mana (min 0)."
     },
     {
       "id": 165,
@@ -5715,7 +5769,7 @@
           "v1": 2
         }
       },
-      "desc": "Commander Aura (Celestials / Radiant Empresses & Adult Astral Queens — Hive): Empowers allied Celestials (75% Tribe aura + 25% Radiant Empresses & Adult Astral Queens bonus).",
+      "desc": "Tribe (Celestials): End of turn, heal all allied Celestials +3 DEF. Sub-Faction: End of turn, if an Astral Queen ally is at full DEF, it gains +2 permanent ATK.",
       "active_skill": "Tribe (Celestials): End of turn, heal all allied Celestials +3 DEF. Sub-Faction: End of turn, if an Astral Queen ally is at full DEF, it gains +2 permanent ATK.",
       "description": "Tribe (Celestials): End of turn, heal all allied Celestials +3 DEF. Sub-Faction: End of turn, if an Astral Queen ally is at full DEF, it gains +2 permanent ATK."
     },
@@ -5749,7 +5803,7 @@
         "self_board_2_dmg_on_spell": 2,
         "cov_spells_plus50pct_and_aoe4": 4
       },
-      "desc": "Binding: Whenever you play a Spell, all your monsters on board take 2 self spell damage. Covenant: All numeric values of your Spells increase by +50%, and every Spell you play deals 4 AoE damage to all enemy monsters!"
+      "desc": "Restriction: Whenever you cast a Spell, all allied monsters take 2 self-damage. Covenant: All your Spells gain +50% numeric power, and each Spell cast deals 4 AoE damage to all enemy monsters."
     },
     {
       "id": 167,
@@ -5781,7 +5835,7 @@
         "ban_all_hand_summons_forever": true,
         "cov_all_spells_double_cast_and_disc2": 2
       },
-      "desc": "Binding: You cannot summon any new monsters from your hand for the rest of the match. Covenant: Every Spell you play casts twice (x2), and all Spells in your hand cost -2 Mana (min 1)!"
+      "desc": "Restriction: You can never summon monsters from hand for the rest of the match. Covenant: Every Spell you cast triggers twice in a row (x2), and all Spells in your hand cost -2 Mana (min 1)."
     },
     {
       "id": 168,
@@ -5813,7 +5867,7 @@
         "lock_1_mana_next_if_no_spell_turn": 1,
         "cov_spell_debuffs_plus1_round": true
       },
-      "desc": "Binding: If you end your turn without playing any Spell, 1 Mana is locked on your next turn. Covenant: All timed debuffs applied by your Spells last +1 extra round."
+      "desc": "Restriction: If you end your turn without casting a Spell, 1 of your Mana is locked next turn. Covenant: Every temporary effect or debuff applied by your Spells lasts +1 extra round."
     },
     {
       "id": 169,
@@ -5850,7 +5904,7 @@
           "v2": 3
         }
       },
-      "desc": "Commander Aura (Celestials / Fallen Celestials & Eclipse Harbingers — Tactician): Empowers allied Celestials (75% Tribe aura + 25% Fallen Celestials & Eclipse Harbingers bonus).",
+      "desc": "Tribe (Celestials): Once every 2 turns when an allied Celestial dies, deal 30% of its base ATK to the opposing enemy (or enemy Commander if empty) and heal your Commander for the same amount. Sub-Faction: At turn start, if you control a Sub-Faction monster and have 3+ monsters in graveyard, your first Spell this turn costs -1 Mana.",
       "effect_text": "Tribe: Once every 2 turns when a Celestial dies, deal 30% of its base ATK to the opposing enemy (or enemy Commander if empty) and heal your Commander by the same amount. Sub-Faction: Start of turn with a Sub-Faction monster and 3+ monsters in your graveyard: your first Spell this turn costs 1 less Mana."
     },
     {
@@ -5883,7 +5937,7 @@
         "tax_low_monsters_t13_plus1": 1,
         "cov_spell_storm_chain_plus4": 4
       },
-      "desc": "Binding: Your Tier 1-3 monsters cost +1 Mana to summon. Covenant: Each Spell you play increases the power of subsequent Spells this turn by +4 stacking damage/effect!"
+      "desc": "Restriction: Light monsters (Tier 1-3) in your hand cost +1 extra Mana to summon. Covenant: Each Spell you cast increases the damage/power of subsequent Spells this turn by a stacking +4."
     },
     {
       "id": 171,

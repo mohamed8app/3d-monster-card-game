@@ -104,6 +104,7 @@ namespace MonsterCardGame.UI
         public const string MobProfileBanner    = "mob_profile_banner_plate";
         public const string MobBtnPlayHero      = "mob_btn_play_hero";
         public const string MobCardInspectPopup = "mob_card_inspect_popup";
+        public const string MobHandTrayFrame    = "mob_hand_tray_frame";
         public const string TitleCrest          = "ui_title_crest_emblem";
         public const string MenuBtnHero         = "ui_menu_btn_hero";
         public const string MenuBtnHeroWide     = "ui_menu_btn_hero_wide";
