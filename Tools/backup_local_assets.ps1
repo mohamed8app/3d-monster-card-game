@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$SourceRoot = "D:\deck game",
     [string]$DestRoot = ""
 )
@@ -88,7 +88,7 @@ Write-Host "`n[SUCCESS] All local assets restored cleanly into $TargetGame !" -F
 [System.IO.File]::WriteAllText((Join-Path $DestRoot "restore_local_assets.ps1"), $restorePs1, [System.Text.Encoding]::UTF8)
 
 $restoreBat = "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0restore_local_assets.ps1`" %*`r`npause`r`n"
-[System.IO.File]::WriteAllText((Join-Path $DestRoot "استعادة_على_الجهاز_التاني.bat"), $restoreBat, [System.Text.Encoding]::ASCII)
+[System.IO.File]::WriteAllText((Join-Path $DestRoot "Restore_On_PC2.bat"), $restoreBat, [System.Text.Encoding]::ASCII)
 
 Write-Host "======================================================================"
 Write-Host "[SUCCESS] Incremental sync to PC #2 completed cleanly!"

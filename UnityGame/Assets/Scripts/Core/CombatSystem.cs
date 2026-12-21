@@ -1679,16 +1679,6 @@ namespace MonsterCardGame.Core
                      act.Contains("Hell of Annihilation"));
         }
 
-        private bool HasEmptyFlankSlot(PlayerState player)
-        {
-            if (player == null || player.slots == null) return false;
-            foreach (int ws in new[] { 0, 1, 4, 5 })
-            {
-                if (player.slots[ws] != null && !player.slots[ws].IsOccupied) return true;
-            }
-            return false;
-        }
-
         public AbilityReadyState GetAbilityState(PlayerState owner, PlayerState opponent, int slotIndex, out int totalCost, out string reason)
         {
             totalCost = 0;

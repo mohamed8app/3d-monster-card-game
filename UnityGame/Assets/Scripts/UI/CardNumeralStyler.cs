@@ -47,12 +47,14 @@ namespace MonsterCardGame.UI
             int needed = baseCount * 10;
             if (_outVerts.Capacity < needed) _outVerts.Capacity = needed;
 
-            float thick = outlineThickness * (UILayoutProfile.IsMobile ? 1.24f : 1.0f);
+            bool isMob = UILayoutProfile.IsMobile;
+            float thick = outlineThickness * (isMob ? 1.48f : 1.0f);
+            float shadowY = (isMob ? dropShadowOffsetY * 1.30f : dropShadowOffsetY) - thick * 0.45f;
             Color32 outCol32 = outlineColor;
 
             // 1. Deep drop shadow pass
-            Color32 shadowCol32 = new Color32(0, 0, 0, (byte)Mathf.RoundToInt(outlineColor.a * 225f));
-            AppendOffsetPass(_verts, _outVerts, 0f, dropShadowOffsetY - thick * 0.45f, shadowCol32);
+            Color32 shadowCol32 = new Color32(0, 0, 0, (byte)Mathf.RoundToInt(outlineColor.a * (isMob ? 245f : 225f)));
+            AppendOffsetPass(_verts, _outVerts, 0f, shadowY, shadowCol32);
 
             // 2. Smooth 8-direction circular outline passes
             for (int d = 0; d < s_ringDirs.Length; d++)
@@ -74,13 +76,15 @@ namespace MonsterCardGame.UI
                 }
                 float spanY = Mathf.Max(1f, maxY - minY);
 
+                float topBoost = isMob ? 0.34f : 0.24f;
+                float botShade = isMob ? 0.90f : 0.82f;
                 for (int i = 0; i < baseCount; i++)
                 {
                     UIVertex v = _verts[i];
                     float t = Mathf.Clamp01((v.position.y - minY) / spanY); // 0 = bottom, 1 = top
                     Color c = v.color;
-                    Color topC = Color.Lerp(c, Color.white, 0.24f);
-                    Color botC = new Color(c.r * 0.82f, c.g * 0.82f, c.b * 0.85f, c.a);
+                    Color topC = Color.Lerp(c, Color.white, topBoost);
+                    Color botC = new Color(c.r * botShade, c.g * botShade, c.b * Mathf.Min(1f, botShade + 0.03f), c.a);
                     Color finalC = Color.Lerp(botC, topC, t);
                     finalC.a = c.a;
                     v.color = finalC;
@@ -199,15 +203,15 @@ namespace MonsterCardGame.UI
 
             if (kind == SlotKind.CostMedallion)
             {
-                if (len <= 1)      { size = isMob ? 19 : 16; scaleX = 1.00f; }
-                else if (len == 2) { size = isMob ? 17 : 14; scaleX = 0.94f; }
-                else               { size = isMob ? 14 : 12; scaleX = 0.84f; }
+                if (len <= 1)      { size = isMob ? 23 : 16; scaleX = 1.00f; }
+                else if (len == 2) { size = isMob ? 20 : 14; scaleX = 0.94f; }
+                else               { size = isMob ? 16 : 12; scaleX = 0.85f; }
             }
             else // StatSocket (ATK / DEF)
             {
-                if (len <= 1)      { size = isMob ? 21 : 18; scaleX = 1.00f; }
-                else if (len == 2) { size = isMob ? 19 : 16; scaleX = 0.95f; }
-                else               { size = isMob ? 15 : 13; scaleX = 0.84f; } // 3-digit (e.g. 138) stays 100% inside circle!
+                if (len <= 1)      { size = isMob ? 25 : 18; scaleX = 1.00f; }
+                else if (len == 2) { size = isMob ? 22 : 16; scaleX = 0.94f; }
+                else               { size = isMob ? 18 : 13; scaleX = 0.85f; } // Crisp & clearly legible even on phone screens!
             }
 
             txt.fontSize = size;

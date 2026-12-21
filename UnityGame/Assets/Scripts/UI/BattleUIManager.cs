@@ -2941,17 +2941,19 @@ namespace MonsterCardGame.UI
             yield return new WaitForSeconds(0.50f);
         }
 
-        public System.Collections.IEnumerator AnimateEnemyCardPlayRoutine(CardData card, Vector3 targetWorldPos, float duration = 0.50f, float fadeOutAfter = 0.08f, float endScale = 0.98f)
+        public System.Collections.IEnumerator AnimateEnemyCardPlayRoutine(CardData card, Vector3 targetWorldPos, float duration = 0.50f, float fadeOutAfter = 0.08f, float endScale = -1f)
         {
             if (card == null) yield break;
 
             // Auto-display every card the opponent plays in the Left-Wing Card Inspector so the player always sees what hit them!
             ShowCardDetails(card);
 
+            float startSc = (enemyHandContainer != null) ? enemyHandContainer.localScale.x : (UILayoutProfile.IsMobile ? 0.76f : 0.95f);
+            float resolvedEndSc = (endScale > 0f) ? endScale : (UILayoutProfile.IsMobile ? 1.60f : 0.94f);
             Vector3 startPos = ConsumeTopEnemyHandCardPos();
             var visual = CreateFlyingCardVisual(card, true, out GameObject backCover);
             yield return BattleAnimations.AnimateBoardCardFlight(
-                visual, startPos, targetWorldPos, duration, 0.90f, endScale, -32f, backCover, fadeOutAfter, null);
+                visual, startPos, targetWorldPos, duration, startSc, resolvedEndSc, -32f, backCover, fadeOutAfter, null);
         }
 
         public void LaunchPlayerUtilityCardFlight(CardData card, Vector3 startWorldPos)
@@ -3001,9 +3003,10 @@ namespace MonsterCardGame.UI
             if (card.cardType == CardType.Environment && envAltarPanel != null) settleTarget = envAltarPanel.transform;
             else if (card.cardType == CardType.Covenant && playerCovenantSlotButton != null) settleTarget = playerCovenantSlotButton.transform;
 
+            float handSc = (playerHandContainer != null) ? playerHandContainer.localScale.x : (UILayoutProfile.IsMobile ? 1.42f : 0.95f);
             var visual = CreateFlyingCardVisual(card, false, out _);
             StartCoroutine(BattleAnimations.AnimateBoardCardFlight(
-                visual, startWorldPos, targetPos, dur, 1.0f, endScale, 36f, null, fadeAfter, () =>
+                visual, startWorldPos, targetPos, dur, handSc, endScale, 36f, null, fadeAfter, () =>
                 {
                     if (settleTarget != null)
                         StartCoroutine(BattleAnimations.AnimateCardSettle(settleTarget, 0.16f));
@@ -3035,14 +3038,17 @@ namespace MonsterCardGame.UI
                 : null;
             Vector3 targetPos = (slotView != null) ? slotView.transform.position : GetCenterArenaWorldPos();
 
+            float startSc = (playerHandContainer != null) ? playerHandContainer.localScale.x : (UILayoutProfile.IsMobile ? 1.42f : 0.95f);
+            float endSc = (slotView != null) ? slotView.transform.localScale.x : (UILayoutProfile.IsMobile ? 1.60f : 0.94f);
+
             var visual = CreateFlyingCardVisual(card, false, out _);
             yield return BattleAnimations.AnimateBoardCardFlight(
                 visual,
                 startWorldPos,
                 targetPos,
                 duration,
-                0.98f,
-                1.02f,
+                startSc,
+                endSc,
                 32f,
                 null,
                 0f,
@@ -3051,7 +3057,6 @@ namespace MonsterCardGame.UI
                     if (slotView != null)
                     {
                         slotView.SetFlightHidden(false);
-                        StartCoroutine(BattleAnimations.AnimateCardSettle(slotView.transform, 0.16f));
                     }
                 });
         }

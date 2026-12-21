@@ -261,7 +261,7 @@ namespace MonsterCardGame.Core
                             if (slot >= 0 && slot < 6 && aiPlayer.slots[slot] != null && !aiPlayer.slots[slot].IsOccupied)
                             {
                                 if (ui != null && ui.enemySlotViews != null && slot < ui.enemySlotViews.Length && ui.enemySlotViews[slot] != null)
-                                    yield return ui.AnimateEnemyCardPlayRoutine(card, ui.enemySlotViews[slot].transform.position, 0.48f, 0f, 1.02f);
+                                    yield return ui.AnimateEnemyCardPlayRoutine(card, ui.enemySlotViews[slot].transform.position, 0.48f, 0f, ui.enemySlotViews[slot].transform.localScale.x);
 
                                 int effCost = aiPlayer.GetEffectiveCardCost(card);
                                 if (aiPlayer.SummonMonster(card, slot, currentTurn))
@@ -516,7 +516,7 @@ namespace MonsterCardGame.Core
                             if (slot >= 0 && slot < 6 && aiPlayer.slots[slot] != null && !aiPlayer.slots[slot].IsOccupied)
                             {
                                 if (ui != null && ui.enemySlotViews != null && slot < ui.enemySlotViews.Length && ui.enemySlotViews[slot] != null)
-                                    yield return ui.AnimateEnemyCardPlayRoutine(card, ui.enemySlotViews[slot].transform.position, 0.48f, 0f, 1.02f);
+                                    yield return ui.AnimateEnemyCardPlayRoutine(card, ui.enemySlotViews[slot].transform.position, 0.48f, 0f, ui.enemySlotViews[slot].transform.localScale.x);
 
                                 int effCost = aiPlayer.GetEffectiveCardCost(card);
                                 if (aiPlayer.SummonMonster(card, slot, currentTurn))
@@ -1265,7 +1265,7 @@ namespace MonsterCardGame.Core
                     var ui = MonsterCardGame.UI.BattleUIManager.Instance;
                     if (ui != null && ui.enemySlotViews != null && bestSlot < ui.enemySlotViews.Length && ui.enemySlotViews[bestSlot] != null)
                     {
-                        yield return ui.AnimateEnemyCardPlayRoutine(card, ui.enemySlotViews[bestSlot].transform.position, 0.52f, 0f, 1.02f);
+                        yield return ui.AnimateEnemyCardPlayRoutine(card, ui.enemySlotViews[bestSlot].transform.position, 0.52f, 0f, ui.enemySlotViews[bestSlot].transform.localScale.x);
                     }
 
                     if (aiPlayer.SummonMonster(card, bestSlot, currentTurn))

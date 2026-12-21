@@ -442,43 +442,6 @@ namespace MonsterCardGame.Core
             return cachedChampionDecks;
         }
 
-        public List<int> GetArchetypeCardIds(string key)
-        {
-            var c = LoadChampionDecksDatabase();
-            if (c != null && c.archetypes != null && !string.IsNullOrEmpty(key))
-            {
-                ChampionDeckEntry entry = null;
-                switch (key.ToLowerInvariant())
-                {
-                    case "fire_aggro": entry = c.archetypes.fire_aggro ?? c.archetypes.infernal_burn_sacrifice; break;
-                    case "water_control": entry = c.archetypes.water_control ?? c.archetypes.tidal_bubble_stall; break;
-                    case "flank_blitz_rush": entry = c.archetypes.flank_blitz_rush; break;
-                    case "infernal_burn_sacrifice": entry = c.archetypes.infernal_burn_sacrifice; break;
-                    case "venomous_brood_swarm": entry = c.archetypes.venomous_brood_swarm; break;
-                    case "windfury_infiltration": entry = c.archetypes.windfury_infiltration; break;
-                    case "vanguard_phalanx": entry = c.archetypes.vanguard_phalanx; break;
-                    case "runic_forge_ramp": entry = c.archetypes.runic_forge_ramp; break;
-                    case "apex_predator_hunt": entry = c.archetypes.apex_predator_hunt; break;
-                    case "radiant_retribution": entry = c.archetypes.radiant_retribution; break;
-                    case "glacial_lock_freeze": entry = c.archetypes.glacial_lock_freeze; break;
-                    case "tidal_bubble_stall": entry = c.archetypes.tidal_bubble_stall; break;
-                    case "granite_bastion_stalemate": entry = c.archetypes.granite_bastion_stalemate; break;
-                    case "divine_purify_aegis": entry = c.archetypes.divine_purify_aegis; break;
-                    case "shadow_necromancy": entry = c.archetypes.shadow_necromancy; break;
-                    case "arcane_overcharge_spellburst": entry = c.archetypes.arcane_overcharge_spellburst; break;
-                    case "soul_harvest_drain": entry = c.archetypes.soul_harvest_drain; break;
-                    case "metamorphic_cloning": entry = c.archetypes.metamorphic_cloning; break;
-                    case "sandstorm_erosion": entry = c.archetypes.sandstorm_erosion; break;
-                    case "mind_thefts_puppetry": entry = c.archetypes.mind_thefts_puppetry; break;
-                    case "mana_wither_denial": entry = c.archetypes.mana_wither_denial; break;
-                    case "colossal_cataclysm_ramp": entry = c.archetypes.colossal_cataclysm_ramp; break;
-                }
-                if (entry != null && entry.card_ids != null)
-                    return new List<int>(entry.card_ids);
-            }
-            return null;
-        }
-
         public List<int> inMemoryCustomDeckIds = new List<int>();
 
         public void SaveCustomDeck(List<int> ids, string deckName = "Player Custom Deck")
@@ -806,32 +769,6 @@ namespace MonsterCardGame.Core
             Debug.Log("🎲 Random Deck Duel configured: Player Random 40-Card Deck vs Master Fighter V4 Random 40-Card Deck");
         }
 
-        public void CycleOpponentModel41(int delta)
-        {
-            var list = GetRoster41Models();
-            if (list.Count == 0) return;
-            int idx = 0;
-            for (int i = 0; i < list.Count; i++)
-            {
-                if (string.Equals(list[i].model_id, selectedOpponentModelId, StringComparison.OrdinalIgnoreCase))
-                {
-                    idx = i;
-                    break;
-                }
-            }
-            int nextIdx = (idx + delta) % list.Count;
-            if (nextIdx < 0) nextIdx += list.Count;
-            SetOpponentModel41(list[nextIdx].model_id);
-        }
-
-        public void SetPlayerDeckModel41(string modelId)
-        {
-            if (string.IsNullOrEmpty(modelId)) return;
-            selectedPlayerModelDeckId = modelId;
-            selectedPlayerDeck = PlayerDeckSelection.ModelRoster41;
-            Debug.Log($"🎴 Player deck set to 42-Model Settled Deck: {modelId}");
-        }
-
         public string GetOpponentDisplayName()
         {
             if (aiUseRandomDeck)
@@ -894,12 +831,6 @@ namespace MonsterCardGame.Core
             Debug.Log($"🧠 Retaining selected 42-Model Opponent for rematch: {GetOpponentDisplayName()}");
         }
 
-        public void SetPlayerDeck(PlayerDeckSelection sel)
-        {
-            selectedPlayerDeck = sel;
-            Debug.Log($"🎴 Player deck selection set to: {selectedPlayerDeck}");
-        }
-
         public string GetSelectedDeckDisplayName()
         {
             switch (selectedPlayerDeck)
@@ -915,11 +846,6 @@ namespace MonsterCardGame.Core
                 default:
                     return $"🎲 Balanced Draft Deck ({defaultDeckSize} Cards)";
             }
-        }
-
-        public string GetSelectedDeckArabicName()
-        {
-            return GetSelectedDeckDisplayName();
         }
         #endregion
 

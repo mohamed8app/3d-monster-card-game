@@ -347,7 +347,8 @@ namespace MonsterCardGame.UI
                 canvasGroup.alpha = 0.65f;
             }
 
-            transform.localScale = Vector3.one * 0.85f;
+            // Preserve the exact live card scale while dragging (no shrink jump from hand to board!)
+            transform.localScale = (originalParent != null) ? originalParent.localScale : Vector3.one;
 
             if (rootCanvas == null)
             {

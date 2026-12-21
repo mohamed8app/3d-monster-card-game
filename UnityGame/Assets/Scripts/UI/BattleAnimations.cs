@@ -95,22 +95,22 @@ namespace MonsterCardGame.UI
             yield return AnimateCardSettle(target, 0.16f);
         }
 
+        private static readonly Dictionary<Transform, Vector3> activeSettleBaseScales = new Dictionary<Transform, Vector3>();
+        private static readonly Dictionary<Transform, int> activeSettleTokens = new Dictionary<Transform, int>();
+
         public static IEnumerator AnimateCardSettle(Transform target, float duration = 0.16f)
         {
             if (target == null) yield break;
 
-            Vector3 originalScale = Vector3.one;
-            float t = 0f;
-            while (t < duration && target != null)
+            // Keep exact resting scale with zero shrink/pop bounce (preserves 1.60x on Mobile, 0.94x on PC)!
+            if (!activeSettleBaseScales.TryGetValue(target, out Vector3 originalScale))
             {
-                t += Mathf.Min(Time.deltaTime, 0.05f);
-                float p = Mathf.Clamp01(t / duration);
-                // Smooth gentle 1.05 -> 1.00 cushion upon landing (no flash jump)
-                float s = Mathf.Lerp(1.05f, 1.0f, EaseOutQuad(p));
-                target.localScale = originalScale * s;
-                yield return null;
+                originalScale = target.localScale;
             }
-            if (target != null) target.localScale = originalScale;
+            activeSettleTokens.Remove(target);
+            activeSettleBaseScales.Remove(target);
+            target.localScale = originalScale;
+            yield break;
         }
 
         /// <summary>
