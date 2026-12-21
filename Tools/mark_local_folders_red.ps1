@@ -10,14 +10,12 @@ $localOnlyFolders = @(
     "UnityGame\UserSettings",
     "UnityGame\.vs",
     "Builds",
-    "Game_Windows_Exe",
     "Arena_Lab_V2\benchmarks",
     "Arena_Lab_V2\venv",
     "Arena_Lab_V2\logs",
     "Arena_Lab_V2\logs_v3_candidates",
     "Arena_Lab_V2\_backups",
     "Arena_Lab_V2\saved_models_v3_decks",
-    "Tools\_backups",
     ".idea"
 )
 

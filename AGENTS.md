@@ -45,5 +45,10 @@
 * **Mobile / Android Builds Must Be 100% Non-Destructive:** If a mobile/Android build ever requires compressed textures or smaller media, it MUST copy them into an isolated temporary staging folder (deleted after the build) and operate ONLY on those temporary copies — NEVER modify, overwrite, or mutate the master source images or their `.meta` files in place.
 * **GitHub Repository Policy:** Follow [IMAGE_PROTECTION_AND_GIT_POLICY.md](./Docs/IMAGE_PROTECTION_AND_GIT_POLICY.md) for what is tracked on GitHub vs kept local-only in `.gitignore`.
 
+## 8. Workspace Cleanliness & Temporary Scratch Scripts Rule (MANDATORY)
+* **Temporary / One-Off Scripts (`scratch/`):** Whenever an agent needs to write a temporary or one-off Python/PowerShell helper script (e.g., for auditing, bulk migration, data inspection, or testing), it MUST place that script inside a temporary `scratch/` folder (or the conversation artifact `scratch/` directory) and **DELETE it immediately once the task is complete**.
+* **Keep `Tools/`, `Docs/`, and Project Root Clean:** NEVER leave temporary scripts, one-off JSON dumps, or build `.log` files inside `Tools/`, `Docs/`, or the workspace root. `Tools/` is reserved strictly for permanent, reusable utilities and apps (such as `backup_local_assets.ps1`, `mark_local_folders_red.ps1`, and `Card_Balance_Studio/`).
+
+
 
 

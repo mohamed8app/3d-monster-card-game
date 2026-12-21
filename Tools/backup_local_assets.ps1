@@ -32,7 +32,7 @@ if (-not (Test-Path -LiteralPath $DestRoot)) {
     New-Item -ItemType Directory -Path $DestRoot -Force | Out-Null
 }
 
-Write-Host "[1/4] Refreshing RED icons on non-GitHub folders..."
+Write-Host "[1/3] Refreshing RED icons on non-GitHub folders..."
 & (Join-Path $SourceRoot "Tools\mark_local_folders_red.ps1") -ProjectRoot $SourceRoot
 Write-Host ""
 
@@ -54,16 +54,12 @@ function Sync-ToPC2 {
     }
 }
 
-Write-Host "[2/4] Syncing UnityGame\Assets\StreamingAssets (Art, Videos, Audio - 100% lossless)..."
+Write-Host "[2/3] Syncing UnityGame\Assets\StreamingAssets (Art, Videos, Audio - 100% lossless)..."
 Sync-ToPC2 (Join-Path $SourceRoot "UnityGame\Assets\StreamingAssets") (Join-Path $DestRoot "UnityGame\Assets\StreamingAssets")
 Write-Host ""
 
-Write-Host "[3/4] Syncing Arena_Lab_V2\benchmarks (Active AI Brains & Benchmarks)..."
+Write-Host "[3/3] Syncing Arena_Lab_V2\benchmarks (Active AI Brains & Benchmarks)..."
 Sync-ToPC2 (Join-Path $SourceRoot "Arena_Lab_V2\benchmarks") (Join-Path $DestRoot "Arena_Lab_V2\benchmarks") -ExcludeDirs @("backup_pre_v4_upgrade_20261213_193835", "_backup_before_pc2_c282_20261214")
-Write-Host ""
-
-Write-Host "[4/4] Syncing Tools\_backups..."
-Sync-ToPC2 (Join-Path $SourceRoot "Tools\_backups") (Join-Path $DestRoot "Tools\_backups")
 Write-Host ""
 
 # Write one-click Restore script inside PC #2 backup folder
@@ -75,7 +71,7 @@ if (-not (Test-Path -LiteralPath $TargetGame)) {
     Write-Host "[ERROR] Folder '$TargetGame' not found! Clone GitHub repo there first." -ForegroundColor Red
     exit 1
 }
-foreach ($rel in @("UnityGame\Assets\StreamingAssets", "Arena_Lab_V2\benchmarks", "Tools\_backups")) {
+foreach ($rel in @("UnityGame\Assets\StreamingAssets", "Arena_Lab_V2\benchmarks")) {
     $s = Join-Path $BackupDir $rel
     $d = Join-Path $TargetGame $rel
     if (Test-Path -LiteralPath $s) {

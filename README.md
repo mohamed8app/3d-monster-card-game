@@ -1,45 +1,55 @@
-# 🎮 مشروع لعبة كروت الوحوش - Monster Card Game
+# 🎴 Deck of Veils — 3D Monster Card Game
 
-## 🌟 نظرة عامة على هيكل المشروع المنظم
+A dark-fantasy tactical trading card game built in **Unity 6 (C#)** with a dedicated **Python Reinforcement Learning & Simulation Lab (`Arena_Lab_V2`)**.  
+Supports **English (default)** and full **Arabic (`العربية`)** localization across PC (16:9) and Mobile (20:9).
 
-تم تنظيم وهيكلة المشروع ليعمل بأعلى كفاءة، حيث تم فصل الملفات المشغلة باللعبة عن بيئات التدريب والمحاكاة والأرشيف:
+---
+
+## 📁 Project Structure
 
 ```text
 D:\deck game\
-├── Game_Windows_Exe\                     # اللعبة التنفيذية الجاهزة للعب المباشر على ويندوز (.exe)
-│   ├── MonsterCardGame.exe
-│   └── MonsterCardGame_Data\
-│
-├── UnityGame\                            # مشروع محرك Unity الكامل (المشهد، السورس كود، والموارد)
-│   ├── Assets\
-│   ├── Packages\
-│   └── ProjectSettings\
-│
-├── _Project_Archive_And_Offline_Tools\   # مجلد الأرشيف المستقل للأدوات الخارجية ومختبر التدريب
-│   ├── Arena_Lab\                        # مختبر التدريب والـ RL ونقاط التفتيش (runs)
-│   ├── Offline_Tools\                    # بيئة بايثون (venv) وموديلات وسكربتات المحاكاة
-│   ├── Data_And_Reports\                 # التقارير وملف الإكسل الماستر لقاعدة البيانات
-│   ├── Docs_And_Prompts\                 # البرومبتات، وثائق التصميم، والصور التوثيقية
-│   └── Backups_And_Logs\                 # النسخ الاحتياطية وسجلات البناء القديمة
-│
-├── Build_Game.bat                        # سكربت فوري لبناء اللعبة عبر محرك Unity بنقرة واحدة
-├── Play_Game.bat                         # سكربت فوري لتشغيل اللعبة مباشرة
-├── ART_STYLE_GUIDE.md                    # دليل الهوية الفنية البصرية وقوالب توليد صور الكروت
-├── SFX_STYLE_GUIDE.md                    # دليل كتابة برومبتات المؤثرات الصوتية لـ ElevenLabs
-├── AI_LOOKAHEAD_ROADMAP.md               # توثيق خارطة نضج الذكاء ونظام التفكير للأمام (Lookahead) وقت اللعب
-├── AGENTS.md                             # القواعد والإرشادات الهندسية للمشروع
-└── README.md                             # هذا الدليل
+├── UnityGame\                        # Unity 6 project (C# gameplay, UI, scenes, shaders, Resources)
+├── Arena_Lab_V2\                     # Python RL training, battle simulator, analytics & benchmarks
+├── Builds\                           # Local compiled builds (Windows x64 & Android APK — gitignored)
+│   ├── Game_Windows_Exe\             # DeckOfVeils.exe (Windows build)
+│   └── Game_Android_Apk\             # DeckOfVeils.apk (Android build)
+├── Docs\                             # Style guides, architecture docs, roadmaps, Excel masters & Reports\
+│   ├── ART_STYLE_GUIDE.md
+│   ├── UI_STYLE_GUIDE.md
+│   ├── SFX_STYLE_GUIDE.md
+│   ├── COVENANT_VFX_GUIDE.md
+│   ├── IMAGE_PROTECTION_AND_GIT_POLICY.md
+│   ├── PRODUCTION_RELEASE_NOTES.md
+│   ├── Launch_Roadmap_Obsidian\      # Interactive Obsidian roadmap
+│   └── Reports\                      # Historical audit & verification reports
+├── Tools\                            # Permanent utilities & GUI apps
+│   ├── backup_local_assets.ps1       # Incremental lossless LAN backup to PC #2
+│   ├── mark_local_folders_red.ps1    # Marks local-only (non-GitHub) folders with red icons
+│   ├── Card_Balance_Studio\          # Interactive card balance & duplicate analyzer GUI
+│   └── Card_Art_Assistant\           # Card artwork prompt & QA assistant GUI
+├── Build_Game.bat                    # One-click Unity Windows x64 build -> Builds\Game_Windows_Exe\
+├── Play_Game.bat                     # Launch DeckOfVeils.exe (PC 16:9)
+├── Play_Mobile_Preview.bat           # Launch DeckOfVeils.exe in 20:9 mobile preview mode
+├── النسخ الاحتياطي.bat               # One-click incremental LAN backup of non-GitHub assets to PC #2
+├── فتح_شبكة_المهام.bat               # Open the Launch Roadmap task graph
+├── AGENTS.md                         # Engineering, art, VFX, and asset-protection rules
+└── README.md                         # Project overview
 ```
 
 ---
 
-## 🚀 كيفية تشغيل وبناء اللعبة
+## 🚀 Quick Start
 
-1. **لتشغيل اللعبة فوراً:**
-   - شغّل الملف `Play_Game.bat` أو افتح `Game_Windows_Exe\MonsterCardGame.exe`.
+1. **Play the Game (PC):** Run `Play_Game.bat` (launches `Builds\Game_Windows_Exe\DeckOfVeils.exe`).
+2. **Play Mobile Preview (20:9):** Run `Play_Mobile_Preview.bat`.
+3. **Build from Unity:** Run `Build_Game.bat` to compile a fresh Windows x64 build cleanly into `Builds\Game_Windows_Exe\`.
+4. **Sync Local-Only Media to PC #2:** Run `النسخ الاحتياطي.bat` to incrementally copy any new/changed local-only assets (`StreamingAssets`, `benchmarks`, `Tools/_backups`) to PC #2 without modifying source images.
 
-2. **لإعادة بناء اللعبة بعد أي تعديل في Unity:**
-   - شغّل الملف `Build_Game.bat`، وسيتم البناء آلياً خلال ثوانٍ وتحديث `Game_Windows_Exe`.
+---
 
-3. **للوصول لملف الإكسل الماستر أو تقارير التوازن:**
-   - ستجدها منظمة داخل: `_Project_Archive_And_Offline_Tools\Data_And_Reports\`.
+## 🔒 Asset & Git Policy
+
+- Source code, Unity scenes, UI assets, card databases, and docs are tracked in Git (`origin` via SSH).
+- Heavy local media (`UnityGame/Assets/StreamingAssets/**`), build outputs (`Builds/`), Python venvs, and training logs are excluded via `.gitignore` (marked with red folder icons locally) and backed up losslessly to PC #2.
+- See [`Docs/IMAGE_PROTECTION_AND_GIT_POLICY.md`](./Docs/IMAGE_PROTECTION_AND_GIT_POLICY.md) and [`AGENTS.md`](./AGENTS.md) for full rules.

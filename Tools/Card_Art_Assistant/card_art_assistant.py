@@ -53,13 +53,13 @@ from PIL import Image, ImageTk
 DEFAULT_DOCS_DIR = r"d:\deck game"
 DEFAULT_MASTER_EXCEL = r"d:\deck game\All_Missing_Card_Prompts.xlsx"
 DEFAULT_EVOLVING_EXCEL = r"d:\deck game\Evolving_Monster_Prompts.xlsx"
-DEFAULT_SPELL_REDESIGN_EXCEL = r"d:\deck game\Spell_Redesign_300_Prompts.xlsx"
+DEFAULT_SPELL_REDESIGN_EXCEL = r"d:\deck game\Docs\Spell_Redesign_300_Prompts.xlsx"
 DEFAULT_LEADER_REDESIGN_EXCEL = r"d:\deck game\Leader_Redesign_60_Prompts.xlsx"
 DEFAULT_BARRIER_REDESIGN_EXCEL = r"d:\deck game\Barrier_Redesign_200_Prompts.xlsx"
 DEFAULT_SPELL_MISMATCHED_EXCEL = r"d:\deck game\Spell_Mismatched_Redesign_Prompts.xlsx"
 DEFAULT_SPELL_129_UPDATED_EXCEL = r"d:\deck game\Spell_129_Updated_Prompts.xlsx"
 DEFAULT_UNITY_CARDS_ART = r"d:\deck game\UnityGame\Assets\StreamingAssets\CardsArt"
-DEFAULT_EXE_CARDS_ART = r"d:\deck game\Game_Windows_Exe\DeckOfVeils_Data\StreamingAssets\CardsArt"
+DEFAULT_EXE_CARDS_ART = r"d:\deck game\Builds\Game_Windows_Exe\DeckOfVeils_Data\StreamingAssets\CardsArt"
 CARDS_JSON_PATH = r"d:\deck game\UnityGame\Assets\Resources\cards_10000.json"
 DEFAULT_DOWNLOADS_DIR = os.path.join(os.path.expanduser("~"), "Downloads")
 GEMINI_URL = "https://gemini.google.com/app?hl=en"
@@ -321,40 +321,52 @@ _SPELL_BUFF_KINDS = {
     "spawn_tokens", "temp_evolve_hand",
 }
 SPELL_SCROLL_PAPER_RGB = {
-    "attack": (231.0, 202.0, 151.0),
-    "curse": (92.0, 87.0, 86.0),
-    "buff": (224.0, 227.0, 205.0),
-    "utility": (212.0, 221.0, 228.0),
+    "alpha": (216.0, 211.0, 179.0),      # #D8D3B3
+    "sparta": (190.0, 200.0, 202.0),     # #BEC8CA
+    "pyro": (45.0, 44.0, 38.0),          # #2D2C26 (dark)
+    "viper": (163.0, 149.0, 101.0),      # #A39565
+    "bastion": (238.0, 222.0, 188.0),    # #EEDEBC
+    "mirage": (216.0, 217.0, 211.0),     # #D8D9D3
+    "hive": (232.0, 206.0, 154.0),       # #E8CE9A
+    "reaper": (34.0, 39.0, 42.0),        # #22272A (dark)
+    "tactician": (233.0, 211.0, 169.0),  # #E9D3A9
+    "arcane": (194.0, 209.0, 214.0),     # #C2D1D6
 }
-_CACHED_SPELL_CATS: dict[int, str] | None = None
+_DARK_SPELL_CATS = {"pyro", "reaper", "curse"}
 
 
 def get_spell_scroll_category(card_id: int) -> str:
-    global _CACHED_SPELL_CATS
-    if _CACHED_SPELL_CATS is None:
-        _CACHED_SPELL_CATS = {}
-        for cid, meta in load_cards_metadata().items():
-            if str(meta.get("card_type", "")).strip().lower() != "spell":
-                continue
-            try:
-                kind = json.loads(meta.get("v2_ops_json") or "{}").get("kind", "")
-            except Exception:
-                kind = ""
-            if not kind or kind in _SPELL_ATTACK_KINDS:
-                _CACHED_SPELL_CATS[cid] = "attack"
-            elif kind in _SPELL_CURSE_KINDS:
-                _CACHED_SPELL_CATS[cid] = "curse"
-            elif kind in _SPELL_BUFF_KINDS:
-                _CACHED_SPELL_CATS[cid] = "buff"
-            else:
-                _CACHED_SPELL_CATS[cid] = "utility"
-    return _CACHED_SPELL_CATS.get(int(card_id), "attack")
+    cid = int(card_id)
+    if 171 <= cid <= 200:
+        return "alpha"
+    if 201 <= cid <= 230:
+        return "sparta"
+    if 231 <= cid <= 260:
+        return "pyro"
+    if 261 <= cid <= 290:
+        return "viper"
+    if 291 <= cid <= 320:
+        return "bastion"
+    if 321 <= cid <= 350:
+        return "mirage"
+    if 351 <= cid <= 380:
+        return "hive"
+    if 381 <= cid <= 410:
+        return "reaper"
+    if 411 <= cid <= 440:
+        return "tactician"
+    if 441 <= cid <= 470:
+        return "arcane"
+    return "alpha"
 
 
-def process_spell_parchment_png(img: Image.Image, category: str = "attack") -> Image.Image:
+def process_spell_parchment_png(img: Image.Image, category: str = "alpha") -> Image.Image:
     """
-    Matches antique paper tone cleanly to the designated scroll parchment RGB (attack/curse/buff/utility)
-    and applies smooth feathered alpha along all 4 margins at 750x1068 resolution for Unity's Spell frames.
+    True Transparent Background Knockout for Unity's 10-Playstyle Spell Scrolls (750x1068 RGBA):
+    - Samples the flat background color along the outer border of the generated image.
+    - Converts all background pixels smoothly to alpha=0 so ONLY the illustration, runes, and glow
+      remain visible directly on top of the real Unity scroll parchment (ZERO box / ZERO color mismatch!).
+    - Preserves 100% original artwork colors with smooth anti-aliased glow blending and gentle margin feather.
     """
     target_w, target_h = 750, 1068
     rgb = img.convert("RGB")
@@ -375,10 +387,8 @@ def process_spell_parchment_png(img: Image.Image, category: str = "attack") -> I
     resized = rgb.resize((target_w, target_h), Image.Resampling.LANCZOS)
     arr = np.asarray(resized, dtype=np.float32)
 
-    trg_r, trg_g, trg_b = SPELL_SCROLL_PAPER_RGB.get(category, SPELL_SCROLL_PAPER_RGB["attack"])
-
-    # Sample paper pixels in outer 24px border to match the target scroll paper color
-    border = 24
+    # Sample flat background color from the outer 20px border
+    border = 20
     mask_border = np.zeros((target_h, target_w), dtype=bool)
     mask_border[:border, :] = True
     mask_border[-border:, :] = True
@@ -386,45 +396,30 @@ def process_spell_parchment_png(img: Image.Image, category: str = "attack") -> I
     mask_border[:, -border:] = True
 
     b_pixels = arr[mask_border]
-    lum_b = 0.299 * b_pixels[:, 0] + 0.587 * b_pixels[:, 1] + 0.114 * b_pixels[:, 2]
-    if category == "curse":
-        paper_samples = b_pixels[(lum_b > 45.0) & (lum_b < 155.0)]
-    else:
-        paper_samples = b_pixels[lum_b > 130.0]
-    if len(paper_samples) < 50:
-        paper_samples = b_pixels
-
-    med_r, med_g, med_b = np.median(paper_samples, axis=0)
-    scale_r = trg_r / max(45.0, float(med_r))
-    scale_g = trg_g / max(45.0, float(med_g))
-    scale_b = trg_b / max(45.0, float(med_b))
+    med_r, med_g, med_b = np.median(b_pixels, axis=0)
 
     r = arr[:, :, 0]
     g = arr[:, :, 1]
     b = arr[:, :, 2]
-    lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
 
-    # Keep bright glowing ink highlights (and ivory linework on dark Curse scrolls) crisp in center
-    if category == "curse":
-        hi = np.clip((lum - 0.48) / 0.30, 0.0, 1.0) * 0.90
-    else:
-        hi = np.clip((lum - 0.89) / 0.11, 0.0, 1.0) * 0.72
-    out_r = np.clip(r * (scale_r * (1.0 - hi) + hi), 0, 255)
-    out_g = np.clip(g * (scale_g * (1.0 - hi) + hi), 0, 255)
-    out_b = np.clip(b * (scale_b * (1.0 - hi) + hi), 0, 255)
+    # Euclidean RGB distance from the sampled flat background color
+    dist = np.sqrt((r - med_r) ** 2 + (g - med_g) ** 2 + (b - med_b) ** 2)
 
-    # Smooth horizontal (fx=75) and vertical (fy=120) cosine-squared edge feathering
+    # Smooth alpha ramp: flat background -> alpha=0, soft glow/ink edges -> smoothstep, solid art -> alpha=255
+    low_t = 14.0 if category in _DARK_SPELL_CATS else 16.0
+    high_t = 44.0 if category in _DARK_SPELL_CATS else 50.0
+    t = np.clip((dist - low_t) / (high_t - low_t), 0.0, 1.0)
+    fg_alpha = t * t * (3.0 - 2.0 * t)
+
+    # Gentle outer safety feather (36px H, 56px V) so no stray edge pixels touch the scroll rollers
     xs = np.arange(target_w, dtype=np.float32)[None, :]
     ys = np.arange(target_h, dtype=np.float32)[:, None]
+    fx = np.minimum(np.clip(xs / 36.0, 0.0, 1.0), np.clip((target_w - 1.0 - xs) / 36.0, 0.0, 1.0))
+    fy = np.minimum(np.clip(ys / 56.0, 0.0, 1.0), np.clip((target_h - 1.0 - ys) / 56.0, 0.0, 1.0))
+    edge_mask = (fx * fx * (3.0 - 2.0 * fx)) * (fy * fy * (3.0 - 2.0 * fy))
 
-    fx = np.minimum(np.clip(xs / 75.0, 0.0, 1.0), np.clip((target_w - 1.0 - xs) / 75.0, 0.0, 1.0))
-    fy = np.minimum(np.clip(ys / 120.0, 0.0, 1.0), np.clip((target_h - 1.0 - ys) / 120.0, 0.0, 1.0))
-    # Smoothstep curve matching Unity spell feathering (0 at edges -> 255 inside)
-    fx_s = fx * fx * (3.0 - 2.0 * fx)
-    fy_s = fy * fy * (3.0 - 2.0 * fy)
-    alpha = np.clip(255.0 * fx_s * fy_s, 0, 255)
-
-    rgba = np.stack([out_r, out_g, out_b, alpha], axis=-1).astype(np.uint8)
+    alpha = np.clip(255.0 * fg_alpha * edge_mask, 0, 255)
+    rgba = np.stack([r, g, b, alpha], axis=-1).astype(np.uint8)
     return Image.fromarray(rgba, mode="RGBA")
 
 
