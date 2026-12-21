@@ -749,6 +749,67 @@ def _create_balance_canvas(parent: tk.Widget, base_right: int, include_elem_stat
             rx -= (mw + mg)
         my += mh + mg
 
+    # Table 10: Regular A/B Monsters (70 total / 7 per Element) x 10 Playstyles
+    my += 18
+    cv.create_text(right_edge, my, text="\u200fجدول 10: تقاطع وحوش A/B القتالية (70 بطاقة / 7 لكل عنصر) مع الأساليب الـ 10", fill=GOLD, font=("Segoe UI", 10, "bold"), anchor="ne", tags=("box_item",))
+    my += 24
+    pw10 = 96
+    rx = right_edge
+    cv.create_text(rx - tier_col_w // 2, my + 10, text="الفئة", fill="#94A3B8", font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+    rx -= (tier_col_w + mg)
+    for _pk, p_ar in PLAYSTYLES_ORDER:
+        cv.create_text(rx - pw10 // 2, my + 10, text=p_ar, fill="#E2E8F0", font=("Segoe UI", 7, "bold"), anchor="center", tags=("box_item",))
+        rx -= (pw10 + mg)
+    my += 24
+    rx = right_edge
+    cv.create_rectangle(rx - tier_col_w, my, rx, my + mh, fill=BG_PANEL, outline=BORDER_SUBTLE, width=1, tags=("box_item",))
+    cv.create_text(rx - tier_col_w // 2, my + mh // 2, text="وحوش A/B", fill=GOLD, font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
+    rx -= (tier_col_w + mg)
+    for pk, _ in PLAYSTYLES_ORDER:
+        boxes["mat"][f"abps_reg_{pk}"] = draw_m_cell(rx, my, w=pw10)
+        rx -= (pw10 + mg)
+    my += mh + mg
+
+    # Table 11: Barrier A/B Cards (30 total / 3 per Element) x 10 Playstyles
+    my += 18
+    cv.create_text(right_edge, my, text="\u200fجدول 11: تقاطع دروع/حواجز A/B (30 بطاقة / 3 لكل عنصر) مع الأساليب الـ 10", fill=GOLD, font=("Segoe UI", 10, "bold"), anchor="ne", tags=("box_item",))
+    my += 24
+    rx = right_edge
+    cv.create_text(rx - tier_col_w // 2, my + 10, text="الفئة", fill="#94A3B8", font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+    rx -= (tier_col_w + mg)
+    for _pk, p_ar in PLAYSTYLES_ORDER:
+        cv.create_text(rx - pw10 // 2, my + 10, text=p_ar, fill="#E2E8F0", font=("Segoe UI", 7, "bold"), anchor="center", tags=("box_item",))
+        rx -= (pw10 + mg)
+    my += 24
+    rx = right_edge
+    cv.create_rectangle(rx - tier_col_w, my, rx, my + mh, fill=BG_PANEL, outline=BORDER_SUBTLE, width=1, tags=("box_item",))
+    cv.create_text(rx - tier_col_w // 2, my + mh // 2, text="دروع A/B", fill=GOLD, font=("Segoe UI", 8, "bold"), anchor="center", tags=("box_item",))
+    rx -= (tier_col_w + mg)
+    for pk, _ in PLAYSTYLES_ORDER:
+        boxes["mat"][f"abps_bar_{pk}"] = draw_m_cell(rx, my, w=pw10)
+        rx -= (pw10 + mg)
+    my += mh + mg
+
+    # Table 12: Evolving Monsters (80 total / 8 per Element) x 10 Playstyles
+    my += 18
+    cv.create_text(right_edge, my, text="\u200fجدول 12: تقاطع الوحوش المتطورة (80 بطاقة / 8 لكل عنصر) مع الأساليب الـ 10", fill=GOLD, font=("Segoe UI", 10, "bold"), anchor="ne", tags=("box_item",))
+    my += 24
+    rx = right_edge
+    cv.create_text(rx - tier_col_w // 2, my + 10, text="الفئة", fill="#94A3B8", font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+    rx -= (tier_col_w + mg)
+    for _pk, p_ar in PLAYSTYLES_ORDER:
+        cv.create_text(rx - pw10 // 2, my + 10, text=p_ar, fill="#E2E8F0", font=("Segoe UI", 7, "bold"), anchor="center", tags=("box_item",))
+        rx -= (pw10 + mg)
+    my += 24
+    rx = right_edge
+    cv.create_rectangle(rx - tier_col_w, my, rx, my + mh, fill=BG_PANEL, outline=BORDER_SUBTLE, width=1, tags=("box_item",))
+    cv.create_text(rx - tier_col_w // 2, my + mh // 2, text="متطورة", fill=GOLD, font=("Segoe UI", 9, "bold"), anchor="center", tags=("box_item",))
+    rx -= (tier_col_w + mg)
+    for pk, _ in PLAYSTYLES_ORDER:
+        boxes["mat"][f"evps_{pk}"] = draw_m_cell(rx, my, w=pw10)
+        rx -= (pw10 + mg)
+    my += mh + mg
+
     content_h = my + 20
     cv.configure(scrollregion=(0, 0, base_right + 12, content_h))
 
@@ -1631,6 +1692,7 @@ class CardBalanceStudioApp:
             ("monster",     "وحوش عادية"),
             ("barrier",     "دروع/حواجز"),
             ("evolving",    "متطورة"),
+            ("ab_monster",  "بطاقات A/B"),
             ("spell",       "سحر"),
             ("covenant",    "عهود"),
             ("leader",      "قادة"),
@@ -2107,6 +2169,8 @@ class CardBalanceStudioApp:
             if tp == "monster": return ct == "monster" and not ib and not ie
             if tp == "barrier": return ib
             if tp == "evolving": return ie
+            if tp == "ab_monster":
+                return ct == "monster" and any(str(a.get("kind", "")).startswith("arm_stance_") for a in c.get("actives", []))
             return ct == tp
 
         def _frame_color(subset: list[dict]) -> str:
@@ -3750,12 +3814,18 @@ class CardBalanceStudioApp:
         evo_pas_el: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
         evo_skl_el: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
         evo_cnt_el: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        ab_reg_ps_el: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        ab_bar_ps_el: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
+        evo_ps_el: dict[str, Counter] = {e: Counter() for e in ELEMENTS_ORDER}
         std_evo_pas = {1: 3, 2: 2, 3: 3, 4: 1}
         std_evo_skl = {1: 1, 2: 1, 3: 2, 4: 2}
         std_evo_n = {1: 3, 2: 2, 3: 2, 4: 1}
         for c in evos_c:
             el = c.get("element_name", "")
             et = int(c.get("tier", 0) or 0)
+            ps_k = c.get("playstyle_name", "")
+            if el in evo_ps_el and ps_k:
+                evo_ps_el[el][ps_k] += 1
             if el in evo_pat_el and 1 <= et <= 4:
                 pn = int(c.get("p_cnt", 0))
                 an = int(c.get("a_cnt", 0))
@@ -3768,10 +3838,18 @@ class CardBalanceStudioApp:
             el = c.get("element_name", "")
             t = int(c.get("tier", 0) or 0)
             rk = c.get("role_name", "")
+            ps_k = c.get("playstyle_name", "")
             if el in rl_counts and 1 <= t <= 7 and rk:
                 rl_counts[el][(t, rk)] += 1
                 if _is_ab_c(c):
                     abr_counts[el][rk] += 1
+                    if ps_k:
+                        ab_reg_ps_el[el][ps_k] += 1
+        for c in bars_c:
+            el = c.get("element_name", "")
+            ps_k = c.get("playstyle_name", "")
+            if el in ab_bar_ps_el and ps_k and _is_ab_c(c):
+                ab_bar_ps_el[el][ps_k] += 1
 
         self.matrix_snapshots.clear()
         for el in ELEMENTS_ORDER:
@@ -3887,6 +3965,20 @@ class CardBalanceStudioApp:
                     if not ok_c:
                         e_all_ok = False
                     snap_e[f"b_{t}_{ck}"] = (ok_c, str(v), str(std_v))
+            for pk, _ in PLAYSTYLES_ORDER:
+                vr = ab_reg_ps_el[el][pk]
+                vb = ab_bar_ps_el[el][pk]
+                vt_ab = vr + vb
+                ok_abr = (vr <= 1)
+                ok_abb = (vb <= 1)
+                ok_evp = (evo_ps_el[el][pk] <= 1)
+                if not (ok_abr and ok_abb and ok_evp):
+                    e_all_ok = False
+                snap_e[f"abps_reg_{pk}"] = (ok_abr, str(vr), "0-1")
+                snap_e[f"abps_bar_{pk}"] = (ok_abb, str(vb), "0-1")
+                snap_e[f"abps_tot_{pk}"] = (vt_ab == 1, str(vt_ab), "1")
+                vev = evo_ps_el[el][pk]
+                snap_e[f"evps_{pk}"] = (ok_evp, str(vev), "0-1")
             self.matrix_snapshots[el] = snap_e
             self.matrix_ok_map[el] = e_all_ok
 
@@ -3979,6 +4071,15 @@ class CardBalanceStudioApp:
                 snap_all[f"ra_{rk}_c{k_n}"] = (cc_ra[k_n] == st_c_g[k_n], str(cc_ra[k_n]), str(st_c_g[k_n]))
             snap_all[f"ra_{rk}_avg"] = (ok_avg_g, f"{avg_ra:.2f}", f"{st_avg_g:.2f}")
             snap_all[f"ra_{rk}_pct"] = (ok_pct_g, f"{pp_ra}%/{100 - pp_ra}%", "60%/40%")
+        for pk, _ in PLAYSTYLES_ORDER:
+            vr_all = sum(ab_reg_ps_el[e][pk] for e in ELEMENTS_ORDER)
+            vb_all = sum(ab_bar_ps_el[e][pk] for e in ELEMENTS_ORDER)
+            vt_all = vr_all + vb_all
+            snap_all[f"abps_reg_{pk}"] = (vr_all == 7, str(vr_all), "7")
+            snap_all[f"abps_bar_{pk}"] = (vb_all == 3, str(vb_all), "3")
+            snap_all[f"abps_tot_{pk}"] = (vt_all == 10, str(vt_all), "10")
+            vev_all = sum(evo_ps_el[e][pk] for e in ELEMENTS_ORDER)
+            snap_all[f"evps_{pk}"] = (vev_all == 8, str(vev_all), "8")
         self.matrix_snapshots["ALL"] = snap_all
         for el in ELEMENTS_ORDER:
             if el in self.elem_snapshots and el in self.matrix_snapshots:

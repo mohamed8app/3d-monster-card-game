@@ -6859,8 +6859,6 @@ class BattleEngine:
                         p.hand.append(HandCard(card_id=cid, cost_mod=0))
                         p.telemetry.cards_drawn += 1
                         break
-        elif k == "skill_power_aura_1t_4":
-            p.skill_bonus_temp += max(1, int(op.get("v1", 4)))
         elif k == "skill_spark_5_per_skill_ally":
             sk_cnt = sum(1 for au in p.board_units() if au.actives)
             elig_e = [eu for eu in opp.board_units() if not eu.spell_immune and eu.deff > 0]
@@ -6906,8 +6904,6 @@ class BattleEngine:
             sk_allies.sort(key=lambda x: (x.tier, x.atk + x.deff), reverse=True)
             for au in sk_allies[:cnt_fc]:
                 au.double_skill_1t = True
-        elif k == "tactical_battery_skill_refund_cap4":
-            p.skill_mana_refund_rem = max(p.skill_mana_refund_rem, max(1, int(op.get("cap", 4))))
         elif k == "twin_formation_skill_allies_4_2":
             atk_tf = max(1, int(op.get("atk", 4)))
             def_tf = max(1, int(op.get("deff", 2)))
@@ -6944,8 +6940,6 @@ class BattleEngine:
                     au.ability_immune_turns = max(au.ability_immune_turns, dur_ma)
                     au.silenced = 0
                     au.skill_locked_turns = 0
-        elif k == "grand_skill_surge_power_8_1t":
-            p.skill_bonus_temp += max(1, int(op.get("v1", 8)))
         elif k == "twin_battle_tempo_dbl_strike_skill":
             au = self._pick_ally_target(side, slot, non_barrier=True)
             if au is not None and au.actives and not au.is_barrier:
@@ -7288,25 +7282,6 @@ class BattleEngine:
                 if not eu.spell_immune and eu.deff > 0:
                     self._damage_unit(1 - side, eu, dmg_sn, source_side=side, is_aoe=True)
             self._damage_commander(1 - side, dmg_sn, source_side=side)
-        elif k == "time_rewind":
-            for au in p.board_units():
-                au.cleanse()
-                if au.prev_turn_def > au.deff:
-                    p.telemetry.def_healed += au.heal_def(au.prev_turn_def - au.deff)
-            p.heal_hp(int(op.get("hp", 35)))
-            self._add_highlight(side, "Time_Rewind_Miracle")
-        elif k == "polymorph":
-            t = self._pick_enemy_target(side, slot, max_mana=int(op.get("cap", 99)))
-            if t is not None and not t.spell_immune:
-                ts = t.slot
-                sheep = MonsterUnit(
-                    card_id=0, name="Sheep Token", owner=1 - side, slot=ts,
-                    element=-1, tribe=-1, playstyle=-1, role=0, tier=1, mana=1,
-                    atk=1, deff=1, is_token=True, summoned_turn=self.turn,
-                )
-                opp.board[ts] = sheep
-                p.telemetry.disruptions_applied += 2
-                self._add_highlight(side, "Polymorph_Sheep")
         elif k == "stat_flip":
             self._add_highlight(side, "Stat_Flip_Surprise")
             targets: List[MonsterUnit] = []
@@ -7331,15 +7306,6 @@ class BattleEngine:
                 u.max_def = max(u.max_def, u.deff)
             if op.get("hp", 0) > 0:
                 p.heal_hp(int(op["hp"]))
-        elif k == "doppelganger_spell":
-            t = self._best_enemy_unit(side, max_mana=int(op.get("cap", 99)))
-            empties = p.empty_slots()
-            if t and empties and p.board_count() < p.board_limit() and t.card_id > 0:
-                clone = self._summon_monster(side, self.db.get(t.card_id), empties[0], is_clone=True)
-                if clone and op.get("haste") and clone.can_ever_attack():
-                    clone.haste = True
-                    clone.can_attack = True
-                p.telemetry.clones_made += 1
         elif k == "shifting_curse":
             t = self._pick_enemy_target(side, slot)
             if t and not t.spell_immune:
@@ -7347,38 +7313,6 @@ class BattleEngine:
                 t.shifting_curse_enemy_only = bool(op.get("enemy_only", False))
                 p.telemetry.disruptions_applied += 1
                 self._rec_status(side, "shifting_curse", applied=1)
-        elif k == "apply_contagion":
-            t = self._pick_enemy_target(side, slot)
-            if t and not t.spell_immune and not t.is_barrier:
-                self._apply_status(1 - side, t, "contagion", 4, source_side=side)
-                if int(op.get("weaken", 0)) > 0:
-                    self._apply_status(1 - side, t, "weaken", 3, source_side=side)
-        elif k == "spy_plant_spell":
-            spy_sid = int(op.get("spawn_id", 0))
-            spy_fx = str(op.get("fx", "") or ("poison" if op.get("poison") else "none"))
-            if opp.board[slot] is None:
-                self._plant_spy(side, deff=int(op.get("v1", 15)), dmg=int(op.get("v2", 5)),
-                                poison=bool(op.get("poison")), preferred_slot=slot, spawn_id=spy_sid, fx=spy_fx)
-            else:
-                if not self._plant_spy(side, deff=int(op.get("v1", 15)), dmg=int(op.get("v2", 5)),
-                                       poison=bool(op.get("poison")), spawn_id=spy_sid):
-                    t = self._best_enemy_unit(side)
-                    if t:
-                        self._damage_unit(1 - side, t, int(op.get("fallback_dmg", 14)) + sp, source_side=side)
-        elif k == "pull_hook_spell":
-            self._exec_pull_hook(side, slot, burn=int(op.get("burn", 0)), root=bool(op.get("root")), is_spell=True)
-        elif k == "deck_burn_spell":
-            n = int(op.get("v1", 4))
-            for _ in range(n):
-                if opp.deck:
-                    opp.graveyard.append(opp.deck.pop())
-                    p.telemetry.disruptions_applied += 1
-            if op.get("burn", 0) > 0:
-                for eu in opp.board_units():
-                    self._apply_status(1 - side, eu, "burn", int(op["burn"]), source_side=side)
-            if op.get("weaken", 0) > 0:
-                for eu in opp.board_units():
-                    eu.weakened += int(op["weaken"])
         elif k == "hand_discard_spell":
             if opp.hand:
                 opp.graveyard.append(opp.hand.pop(self.rng.randrange(len(opp.hand))).card_id)
@@ -7387,83 +7321,6 @@ class BattleEngine:
                 self._damage_commander(1 - side, int(op["dmg"]) + sp, source_side=side)
 
         # --- Core Spells ---
-        elif k == "mind_control":
-            cnt = int(op.get("cnt", 1))
-            perm = bool(op.get("perm", False))
-            cap = int(op.get("cap", 99))
-            for _ in range(cnt):
-                t = self._pick_enemy_target(side, slot, max_mana=cap)
-                empties = p.empty_slots()
-                if t and not t.spell_immune and empties and p.board_count() < p.board_limit():
-                    opp.board[t.slot] = None
-                    ns = empties[0]
-                    t.owner = side
-                    t.slot = ns
-                    t.temp_mc_orig_owner = -1 if perm else (1 - side)
-                    t.can_attack = t.can_ever_attack()
-                    if op.get("dbl"):
-                        t.double_strike_temp = True
-                    p.board[ns] = t
-                    p.telemetry.disruptions_applied += 2
-                    p.telemetry.clones_made += 2 if perm else 1
-        elif k == "clone_board":
-            cnt = int(op.get("cnt", 1))
-            pct = int(op.get("pct", 100))
-            cap = int(op.get("cap", 99) or 99)
-            if op.get("from_enemy"):
-                src = self._pick_enemy_target(side, slot, max_mana=cap)
-            else:
-                src = self._pick_ally_target(side, slot, max_mana=cap)
-            if src and src.card_id > 0:
-                for _ in range(cnt):
-                    empties = p.empty_slots()
-                    if not empties or p.board_count() >= p.board_limit():
-                        break
-                    cl = self._summon_monster(side, self.db.get(src.card_id), empties[0], is_clone=True, stat_pct=pct)
-                    if cl:
-                        if op.get("haste") and cl.can_ever_attack():
-                            cl.haste = True
-                            cl.can_attack = True
-                        if op.get("stealth"):
-                            cl.stealth = True
-                        p.telemetry.clones_made += 1
-        elif k == "revive_board":
-            self._revive_from_grave(
-                side, cap=int(op.get("cap", 99)), count=int(op.get("cnt", 1)),
-                haste=bool(op.get("haste")), bonus_atk=int(op.get("atk", 0)),
-                from_enemy=bool(op.get("from_enemy")),
-            )
-            if op.get("hp", 0) > 0:
-                p.heal_hp(int(op["hp"]))
-        elif k == "double_skill_1t":
-            cnt = int(op.get("cnt", 1))
-            units = [p.board[slot]] if (cnt == 1 and p.board[slot] is not None) else p.board_units()
-            applied = 0
-            for au in units:
-                if au is not None and not au.is_barrier:
-                    au.double_skill_1t = True
-                    if op.get("dbl_atk"):
-                        au.double_strike_temp = True
-                    applied += 1
-                    if applied >= cnt:
-                        break
-            if op.get("mana", 0) > 0:
-                p.temp_mana += int(op["mana"])
-            if op.get("free"):
-                p.skill_discount_temp += 5
-        elif k == "grant_double_strike":
-            cnt = int(op.get("cnt", 1))
-            units = [p.board[slot]] if (cnt == 1 and p.board[slot] is not None) else p.board_units()
-            applied = 0
-            for au in units:
-                if au is not None and not au.is_barrier:
-                    au.double_strike_temp = True
-                    au.apply_temp_buff(int(op.get("atk", 0)), 0)
-                    applied += 1
-                    if applied >= cnt:
-                        break
-            if op.get("mana", 0) > 0:
-                p.temp_mana += int(op["mana"])
         elif k == "recall_spell":
             cnt = int(op.get("cnt", 1))
             rc_cap = int(op.get("cap", 99) or 99)
@@ -7491,28 +7348,6 @@ class BattleEngine:
             if op.get("spawn") or op.get("spawn_id"):
                 ta, td = op.get("spawn", [3, 4])
                 self._spawn_token(side, int(ta), int(td), name="Recall Token", spawn_id=int(op.get("spawn_id", 0)))
-        elif k == "perm_mana":
-            if op.get("hp_cost", 0) > 0:
-                self._damage_commander(side, int(op["hp_cost"]), source_side=-1)
-            if op.get("sac"):
-                au = self._best_ally_unit(side)
-                if au:
-                    self._destroy_unit(side, au, killer_side=side)
-            p.max_mana = min(p.mana_cap(), p.max_mana + max(1, int(op.get("v1", 1))))
-            p.mana += 1
-            if op.get("hp_heal", 0) > 0:
-                p.heal_hp(int(op["hp_heal"]))
-        elif k == "reduce_enemy_max_mana":
-            opp.max_mana = max(0, opp.max_mana - max(1, int(op.get("v1", 1))))
-            p.telemetry.disruptions_applied += 2
-            if op.get("dmg", 0) > 0:
-                self._damage_commander(1 - side, int(op["dmg"]) + sp, source_side=side)
-            if op.get("silence_all"):
-                for eu in opp.board_units():
-                    self._apply_status(1 - side, eu, "silence", int(op.get("dur", 1)), source_side=side)
-            if op.get("root_all"):
-                for eu in opp.board_units():
-                    self._apply_status(1 - side, eu, "root", int(op.get("dur", 2)), source_side=side)
         elif k == "drain_enemy_mana":
             opp.locked_mana_next = min(4, opp.locked_mana_next + max(1, int(op.get("v1", 2))))
             p.telemetry.disruptions_applied += 2
@@ -7522,159 +7357,6 @@ class BattleEngine:
                 t = self._best_enemy_unit(side)
                 if t:
                     self._apply_status(1 - side, t, "freeze", 1, source_side=side)
-        elif k == "temp_mana":
-            if op.get("hp_cost", 0) > 0:
-                self._damage_commander(side, int(op["hp_cost"]), source_side=-1)
-            raw_tm = int(op.get("v1", 2))
-            p.temp_mana += (raw_tm if raw_tm > 0 else 2)
-            if op.get("sp", 0) > 0:
-                p.spell_power_temp += int(op["sp"])
-        elif k == "spawn_tokens":
-            if op.get("sac"):
-                au = self._best_ally_unit(side)
-                if au:
-                    self._destroy_unit(side, au, killer_side=side)
-            sp_sid = int(op.get("spawn_id", 0))
-            for _ in range(int(op.get("cnt", 1))):
-                tok = self._spawn_token(side, int(op.get("v1", 5)), int(op.get("v2", 5)),
-                                        name="Swarm Token", haste=bool(op.get("haste")), spawn_id=sp_sid)
-                if tok is not None and op.get("taunt"):
-                    tok.taunt = True
-            if op.get("atk", 0) > 0:
-                for au in p.board_units():
-                    au.apply_temp_buff(int(op["atk"]), 0)
-        elif k == "detonate_dots":
-            self._detonate_dots(side, mult=int(op.get("mult", 1)),
-                                extra_dmg=int(op.get("dmg", 0)) + sp, leech=bool(op.get("leech")))
-        elif k == "melt_enemy_def":
-            pct = int(op.get("pct", 50))
-            targets = list(opp.board_units()) if op.get("aoe") else ([self._pick_enemy_target(side, slot)] if self._pick_enemy_target(side, slot) else [])
-            for eu in targets:
-                if eu is None or eu.spell_immune:
-                    continue
-                cut = max(1, pct_of(eu.deff, pct))
-                eu.deff = max(1, eu.deff - cut)
-                eu.max_def = max(1, eu.max_def - cut)
-                if op.get("poison", 0) > 0:
-                    self._apply_status(1 - side, eu, "poison", int(op["poison"]), source_side=side)
-                if op.get("bleed", 0) > 0:
-                    self._apply_status(1 - side, eu, "bleed", int(op["bleed"]), source_side=side)
-                if op.get("silence"):
-                    self._apply_status(1 - side, eu, "silence", int(op.get("dur", 1)), source_side=side)
-                if op.get("dmg", 0) > 0:
-                    self._damage_unit(1 - side, eu, int(op["dmg"]) + sp, source_side=side)
-        elif k == "execute_enemy":
-            if op.get("sac"):
-                au = self._best_ally_unit(side)
-                if au:
-                    self._destroy_unit(side, au, killer_side=side)
-            if op.get("weakest"):
-                eus = sorted([u for u in opp.board_units() if not u.spell_immune], key=lambda x: (x.deff + x.atk))
-                for eu in eus[:int(op.get("cnt", 2))]:
-                    self._destroy_unit(1 - side, eu, killer_side=side)
-            elif op.get("strongest"):
-                eus = sorted(opp.board_units(), key=lambda x: (x.atk + x.deff), reverse=True)
-                for eu in eus:
-                    if op.get("ignore_imm") or not eu.spell_immune:
-                        self._destroy_unit(1 - side, eu, killer_side=side)
-                        break
-            else:
-                t = self._pick_enemy_target(side, slot)
-                if t and (op.get("ignore_imm") or not t.spell_immune):
-                    if t.deff <= int(op.get("cap", 999)):
-                        self._destroy_unit(1 - side, t, killer_side=side)
-                    else:
-                        self._damage_unit(1 - side, t, int(op.get("fallback", 20)) + sp, source_side=side)
-                    if op.get("splash", 0) > 0:
-                        for eu in list(opp.board_units()):
-                            self._damage_unit(1 - side, eu, int(op["splash"]) + sp, source_side=side, is_aoe=True)
-                    if op.get("poison_all", 0) > 0:
-                        for eu in opp.board_units():
-                            self._apply_status(1 - side, eu, "poison", int(op["poison_all"]), source_side=side)
-        elif k == "aoe_enemy":
-            raw_v1 = int(op.get("v1", 12))
-            gm = int(op.get("grave_mult", 0))
-            if gm > 0:
-                mon_g = sum(1 for cid in p.graveyard if self.db.get(cid).type == "monster")
-                dmg = min(int(op.get("cap", 42)), gm * mon_g) + sp
-            else:
-                dmg = (raw_v1 + sp) if raw_v1 > 0 else 0
-            fx = op.get("fx", "")
-            v2 = int(op.get("v2", 3))
-            dur = int(op.get("dur", 1))
-            wk = int(op.get("weaken", 0))
-            bl = int(op.get("bleed", 0))
-            cnt_lim = int(op.get("cnt", 0))
-            targets = [eu for eu in list(opp.board_units()) if not eu.spell_immune]
-            if cnt_lim > 0 and len(targets) > cnt_lim:
-                targets.sort(key=lambda x: (x.atk + x.deff), reverse=True)
-                targets = targets[:cnt_lim]
-            total_dealt = 0
-            for eu in targets:
-                if dmg > 0:
-                    total_dealt += self._damage_unit(1 - side, eu, dmg, source_side=side, is_aoe=True)
-                if fx and eu.deff > 0:
-                    self._apply_status(1 - side, eu, fx, v2 if fx in ("burn", "poison", "bleed", "weaken") else dur, source_side=side)
-                if wk > 0 and eu.deff > 0:
-                    self._apply_status(1 - side, eu, "weaken", wk, source_side=side)
-                if bl > 0 and eu.deff > 0:
-                    self._apply_status(1 - side, eu, "bleed", bl, source_side=side)
-                if op.get("root") and eu.deff > 0:
-                    self._apply_status(1 - side, eu, "root", dur, source_side=side)
-                if op.get("silence") and eu.deff > 0:
-                    self._apply_status(1 - side, eu, "silence", dur, source_side=side)
-            if op.get("face_match") and dmg > 0:
-                self._damage_commander(1 - side, dmg, source_side=side)
-                p.telemetry.direct_face_spells += 1
-            elif op.get("face", 0) > 0:
-                self._damage_commander(1 - side, int(op["face"]) + sp, source_side=side)
-                p.telemetry.direct_face_spells += 1
-            if op.get("leech") and total_dealt > 0:
-                p.heal_hp(total_dealt)
-            if op.get("heal", 0) > 0:
-                p.heal_hp(int(op["heal"]))
-        elif k == "cleave_enemy":
-            t = self._pick_enemy_target(side, slot)
-            if t:
-                raw_v1 = int(op.get("v1", 12))
-                dmg = (raw_v1 + sp) if raw_v1 > 0 else 0
-                fx = op.get("fx", "")
-                v2 = int(op.get("v2", 3))
-                dur = int(op.get("dur", 1))
-                wk = int(op.get("weaken", 0))
-                for sl in (t.slot - 1, t.slot, t.slot + 1):
-                    if 0 <= sl < BOARD_SLOTS and opp.board[sl] is not None and not opp.board[sl].spell_immune:
-                        eu = opp.board[sl]
-                        if dmg > 0:
-                            hd = dmg if sl == t.slot else max(1, dmg // 2)
-                            self._damage_unit(1 - side, eu, hd, source_side=side, is_aoe=True)
-                        if fx and eu.deff > 0:
-                            self._apply_status(1 - side, eu, fx, v2 if fx in ("burn", "poison", "bleed", "weaken") else dur, source_side=side)
-                        if wk > 0 and eu.deff > 0:
-                            self._apply_status(1 - side, eu, "weaken", wk, source_side=side)
-                        if op.get("root") and eu.deff > 0:
-                            self._apply_status(1 - side, eu, "root", dur, source_side=side)
-        elif k == "aoe_ally":
-            if (not op.get("req_skill")) or self._pace_turn_skills > 0:
-                for au in p.board_units():
-                    au.apply_perm_buff(int(op.get("atk", 0)), int(op.get("deff", 0)))
-                    if op.get("full_heal"):
-                        p.telemetry.def_healed += au.heal_def(au.max_def)
-                    elif op.get("heal", 0) > 0:
-                        p.telemetry.def_healed += au.heal_def(int(op["heal"]))
-                    if op.get("cleanse"):
-                        au.cleanse()
-                    if op.get("haste") and au.can_ever_attack():
-                        au.haste = True
-                        au.can_attack = True
-                    if op.get("reflect", 0) > 0:
-                        au.reflect_flat += int(op["reflect"])
-                    if op.get("reflect_pct", 0) > 0:
-                        au.reflect_pct += int(op["reflect_pct"])
-                    if op.get("imm"):
-                        au.status_immune = True
-            if op.get("hp", 0) > 0:
-                p.heal_hp(int(op["hp"]))
         elif k == "dmg_leader":
             bcap = int(op.get("board_atk_cap", 0))
             if bcap > 0:
@@ -7697,181 +7379,6 @@ class BattleEngine:
             if op.get("cleanse"):
                 for au in p.board_units():
                     au.cleanse()
-        elif k == "pure_draw":
-            if op.get("hp", 0) > 0:
-                p.heal_hp(int(op["hp"]))
-            if op.get("mana", 0) > 0:
-                p.temp_mana += int(op["mana"])
-        elif k == "buff_ally":
-            cnt = int(op.get("cnt", 1))
-            units = [p.board[slot]] if (cnt == 1 and p.board[slot] is not None) else p.board_units()
-            applied = 0
-            for au in units:
-                if au is None:
-                    continue
-                au.apply_perm_buff(int(op.get("atk", 0)), int(op.get("deff", 0)))
-                if op.get("temp", 0) > 0:
-                    au.apply_temp_buff(int(op["temp"]), 0)
-                if op.get("full_heal"):
-                    p.telemetry.def_healed += au.heal_def(au.max_def)
-                elif op.get("heal", 0) > 0:
-                    p.telemetry.def_healed += au.heal_def(int(op["heal"]))
-                if op.get("spell_imm"):
-                    au.spell_immune = True
-                if op.get("taunt"):
-                    au.taunt = True
-                if op.get("haste") and au.can_ever_attack():
-                    au.haste = True
-                    au.can_attack = True
-                if op.get("stealth"):
-                    au.stealth = True
-                if op.get("cleanse"):
-                    au.cleanse()
-                if op.get("imm"):
-                    au.status_immune = True
-                if op.get("bypass"):
-                    au.bypass_pct = max(au.bypass_pct, 75)
-                if op.get("reflect", 0) > 0:
-                    au.reflect_flat += int(op["reflect"])
-                if op.get("reflect_pct", 0) > 0:
-                    au.reflect_pct = 50
-                if op.get("ev", 0) > 0:
-                    au.evasion_pct += int(op["ev"])
-                if op.get("leech", 0) > 0:
-                    au.grant_leech(25)
-                applied += 1
-                if applied >= cnt:
-                    break
-        elif k == "grave_to_hand":
-            if op.get("hp_cost", 0) > 0:
-                self._damage_commander(side, int(op["hp_cost"]), source_side=-1)
-            if op.get("fx") == "spell":
-                sp_ids = [cid for cid in p.graveyard if self.db.get(cid).type == "spell"]
-                if sp_ids:
-                    pick = sp_ids[-1]
-                    p.graveyard.remove(pick)
-                    p.add_to_hand(pick, cost_mod=-int(op.get("disc", 0)))
-                    p.telemetry.grave_returns += 1
-            else:
-                self._grave_to_hand(side, count=int(op.get("cnt", 1)), disc=int(op.get("disc", 0)))
-            if op.get("hp", 0) > 0:
-                p.heal_hp(int(op["hp"]))
-        elif k == "copy_enemy_hand":
-            for _ in range(int(op.get("cnt", 1))):
-                if opp.hand:
-                    c_pick = self.rng.choice(opp.hand)
-                    p.add_to_hand(c_pick.card_id, cost_mod=-int(op.get("disc", 1)))
-                    p.telemetry.clones_made += 1
-        elif k == "trigger_lb":
-            au = p.board[slot] if (0 <= slot < BOARD_SLOTS and p.board[slot] is not None) else self._best_ally_unit(side)
-            if au:
-                self._trigger_last_breath(side, au)
-            if op.get("dmg", 0) > 0:
-                self._damage_commander(1 - side, int(op["dmg"]) + sp, source_side=side)
-        elif k == "swap_lanes":
-            au = p.board[slot] if (0 <= slot < BOARD_SLOTS and p.board[slot] is not None) else self._best_ally_unit(side)
-            if au:
-                other = (slot + 3) % BOARD_SLOTS
-                p.board[au.slot], p.board[other] = p.board[other], p.board[au.slot]
-                if p.board[au.slot] is not None:
-                    p.board[au.slot].slot = au.slot
-                au.slot = other
-                au.apply_perm_buff(int(op.get("atk", 4)), int(op.get("deff", 0)))
-                p.telemetry.mf_lane_moves += 1
-        elif k == "boost_skills":
-            p.skill_bonus_temp += int(op.get("v1", 6))
-            p.skill_discount_temp += int(op.get("disc", 0))
-            if op.get("mana", 0) > 0:
-                p.temp_mana += int(op["mana"])
-            if op.get("refresh"):
-                for au in p.board_units():
-                    au.skills_used_this_turn = 0
-                    au.skill_uses_this_turn = [0, 0]
-        elif k == "echo_next_spell":
-            p.echo_next_spell = True
-            p.next_spell_power_bonus += int(op.get("v1", 0))
-        elif k == "random_bolts":
-            bolts = int(op.get("cnt", 4))
-            bdmg = int(op.get("dmg", 8)) + sp
-            for _ in range(bolts):
-                if self.done:
-                    break
-                eus = [u for u in opp.board_units() if not u.spell_immune]
-                if eus and self.rng.random() < 0.7:
-                    self._damage_unit(1 - side, self.rng.choice(eus), bdmg, source_side=side)
-                else:
-                    self._damage_commander(1 - side, bdmg, source_side=side)
-            if op.get("disc_spells_to_1"):
-                for hc in p.hand:
-                    c_h = self.db.get(hc.card_id)
-                    if c_h.type == "spell" and c_h.mana > 1:
-                        hc.cost_mod = min(hc.cost_mod, 1 - c_h.mana)
-        elif k == "solar_sacrifice":
-            au = self._best_ally_unit(side, non_barrier=True)
-            if au:
-                dmg = max(1, pct_of(self._effective_atk(side, au), int(op.get("pct", 150)))) + sp
-                self._destroy_unit(side, au, killer_side=side)
-                t = self._best_enemy_unit(side)
-                if t:
-                    self._damage_unit(1 - side, t, dmg, source_side=side)
-                else:
-                    self._damage_commander(1 - side, dmg, source_side=side)
-        elif k == "def_slam":
-            cap_v = int(op.get("cap", 99))
-            if op.get("center_aoe"):
-                c_sum = sum(p.board[cs].deff for cs in CENTER_SLOTS if p.board[cs] is not None)
-                dmg = min(cap_v, pct_of(c_sum, int(op.get("pct", 50)))) + (sp if c_sum > 0 else 0)
-                if dmg > 0:
-                    for eu in list(opp.board_units()):
-                        if not eu.spell_immune:
-                            self._damage_unit(1 - side, eu, dmg, source_side=side, is_aoe=True)
-                    self._damage_commander(1 - side, dmg, source_side=side)
-                    p.telemetry.direct_face_spells += 1
-            elif op.get("cleave"):
-                au = max(p.board_units(), key=lambda u: u.deff, default=None)
-                t = self._pick_enemy_target(side, slot)
-                if au and t:
-                    dmg = min(cap_v, pct_of(au.deff, int(op.get("pct", 100)))) + sp
-                    for sl in (t.slot - 1, t.slot, t.slot + 1):
-                        if 0 <= sl < BOARD_SLOTS and opp.board[sl] is not None and not opp.board[sl].spell_immune:
-                            hd = dmg if sl == t.slot else max(1, dmg // 2)
-                            self._damage_unit(1 - side, opp.board[sl], hd, source_side=side, is_aoe=True)
-            else:
-                au = max(p.board_units(), key=lambda u: u.deff, default=None)
-                if au:
-                    dmg = min(cap_v, max(1, pct_of(au.deff, int(op.get("pct", 50))))) + sp
-                    t = self._pick_enemy_target(side, slot)
-                    if t and not t.spell_immune:
-                        self._damage_unit(1 - side, t, dmg, source_side=side)
-                    else:
-                        self._damage_commander(1 - side, dmg, source_side=side)
-        elif k == "swap_atk_enemy":
-            au = self._pick_ally_target(side, slot, non_barrier=True)
-            eu = self._best_enemy_unit(side)
-            if au and eu and not eu.is_barrier and not eu.atk_locked and not au.atk_locked and not eu.spell_immune:
-                au.atk, eu.atk = eu.atk, au.atk
-        elif k == "swarm_bite":
-            dmg_each = int(op.get("v1", 4)) + (1 if sp > 0 else 0)
-            for au in p.board_units():
-                if self.done:
-                    break
-                opp_u = opp.board[au.slot]
-                if opp_u is not None and not opp_u.spell_immune:
-                    self._damage_unit(1 - side, opp_u, dmg_each, source_side=side)
-                else:
-                    self._damage_commander(1 - side, dmg_each, source_side=side)
-
-        # --- V4.3 Single-Effect Inventive & Custom Spells ---
-        elif k == "board_wipe":
-            w_dmg = int(op.get("v1", 0))
-            w_cap = int(op.get("cap", 0))
-            for s_idx in (0, 1):
-                for u in list(self.players[s_idx].board_units()):
-                    if w_dmg > 0:
-                        self._damage_unit(s_idx, u, w_dmg + (sp if s_idx != side else 0), source_side=side, is_aoe=True)
-                    elif w_cap <= 0 or u.deff <= w_cap:
-                        self._destroy_unit(s_idx, u, killer_side=side, cause="spell")
-            self._add_highlight(side, "Board_Wipe")
         elif k == "elixir_immortality":
             au = self._pick_ally_target(side, slot, non_barrier=True)
             if au and not au.is_barrier:
@@ -7892,23 +7399,6 @@ class BattleEngine:
                 t.can_attack = False
                 self._rec_status(side, "disarm", applied=1)
                 p.telemetry.disruptions_applied += 1
-        elif k == "mercy_execute":
-            t = self._pick_enemy_target(side, slot)
-            if t and not t.spell_immune:
-                self._destroy_unit(1 - side, t, killer_side=side, cause="spell")
-                for _ in range(int(op.get("draw", 1))):
-                    self._draw_card(1 - side, check_deckout=False)
-                draw_n = 0  # draw belongs to opponent, not caster
-        elif k == "self_oblivion":
-            self._damage_commander(side, int(op.get("self_dmg", 30)), source_side=-1)
-            if p.covenant_active:
-                self._remove_covenant_effects(side, send_to_grave=True)
-        elif k == "barrier_breaker":
-            t = self._pick_enemy_target(side, slot)
-            if t is None or not t.is_barrier:
-                t = next((u for u in opp.board_units() if u.is_barrier), None)
-            if t and t.is_barrier:
-                self._destroy_unit(1 - side, t, killer_side=side, cause="spell")
         elif k == "shared_pain":
             t = self._pick_enemy_target(side, slot)
             eus = [u for u in opp.board_units() if not u.spell_immune]
@@ -7928,71 +7418,10 @@ class BattleEngine:
             au = self._pick_ally_target(side, slot)
             if au:
                 au.spell_reflect_shield = True
-        elif k == "death_prophecy":
-            t = self._pick_enemy_target(side, slot)
-            if t and not t.spell_immune:
-                t.death_prophecy_turns = int(op.get("dur", 2))
-                self._rec_status(side, "death_prophecy", applied=1)
-                p.telemetry.disruptions_applied += 1
-        elif k == "body_swap":
-            au = self._pick_ally_target(side, slot, non_barrier=True)
-            eu = opp.board[au.slot] if (au and 0 <= au.slot < BOARD_SLOTS and opp.board[au.slot] is not None) else self._best_enemy_unit(side)
-            if au and eu and not au.is_barrier and not au.atk_locked and not eu.is_barrier and not eu.atk_locked and not eu.spell_immune:
-                au.atk, eu.atk = eu.atk, au.atk
-                au.deff, eu.deff = max(1, eu.deff), max(1, au.deff)
-                au.max_def = max(au.max_def, au.deff)
-                eu.max_def = max(eu.max_def, eu.deff)
         elif k == "delayed_vengeance":
             au = self._pick_ally_target(side, slot)
             if au:
                 au.vengeance_turns = max(au.vengeance_turns, int(op.get("dur", 1)))
-        elif k == "phase_out":
-            au = self._pick_ally_target(side, slot)
-            if au:
-                au.cocoon_turns = max(au.cocoon_turns, int(op.get("dur", 1)))
-                au.can_attack = False
-        elif k == "plague_spread":
-            t = self._pick_enemy_target(side, slot)
-            if t:
-                for sl in (t.slot - 1, t.slot + 1):
-                    if 0 <= sl < BOARD_SLOTS and opp.board[sl] is not None and not opp.board[sl].spell_immune:
-                        adj = opp.board[sl]
-                        if t.burn > 0:
-                            self._apply_status(1 - side, adj, "burn", t.burn, source_side=side)
-                        if t.poison > 0:
-                            self._apply_status(1 - side, adj, "poison", t.poison, source_side=side)
-                        if t.bleed > 0:
-                            self._apply_status(1 - side, adj, "bleed", t.bleed, source_side=side)
-        elif k == "forced_duel":
-            au = self._pick_ally_target(side, slot, non_barrier=True)
-            eu = opp.board[au.slot] if (au and 0 <= au.slot < BOARD_SLOTS and opp.board[au.slot] is not None) else self._best_enemy_unit(side)
-            if au and eu and not eu.spell_immune:
-                a_dmg = self._effective_atk(side, au)
-                e_dmg = self._effective_atk(1 - side, eu)
-                if a_dmg > 0:
-                    self._damage_unit(1 - side, eu, a_dmg, source_side=side, killer_unit=au)
-                if e_dmg > 0 and au.deff > 0:
-                    self._damage_unit(side, au, e_dmg, source_side=1 - side, killer_unit=eu)
-        elif k == "gravity_shift":
-            center = BOARD_SLOTS // 2
-            # Pull left side right, right side left toward center
-            for sl in range(center - 1, -1, -1):
-                if opp.board[sl] is not None and opp.board[sl + 1] is None and opp.board[sl].rooted <= 0:
-                    opp.board[sl + 1] = opp.board[sl]
-                    opp.board[sl + 1].slot = sl + 1
-                    opp.board[sl] = None
-            for sl in range(center + 1, BOARD_SLOTS):
-                if opp.board[sl] is not None and opp.board[sl - 1] is None and opp.board[sl].rooted <= 0:
-                    opp.board[sl - 1] = opp.board[sl]
-                    opp.board[sl - 1].slot = sl - 1
-                    opp.board[sl] = None
-            p.telemetry.disruptions_applied += 1
-        elif k == "equalize_def":
-            eq = max(1, int(op.get("v1", 20)))
-            for s_idx in (0, 1):
-                for u in self.players[s_idx].board_units():
-                    u.deff = eq
-                    u.max_def = eq
         elif k == "skill_tax":
             opp.skill_tax_turns = max(opp.skill_tax_turns, int(op.get("dur", 1)))
             opp.skill_tax_amt = max(opp.skill_tax_amt, int(op.get("v1", 2)))
@@ -8001,87 +7430,12 @@ class BattleEngine:
             au = self._pick_ally_target(side, slot)
             if au:
                 au.undying_turns = max(au.undying_turns, int(op.get("dur", 1)))
-        elif k == "battle_legacy":
-            au = self._pick_ally_target(side, slot, non_barrier=True)
-            if au:
-                au.legacy_transfer = True
         elif k == "memory_lock":
             t = self._pick_enemy_target(side, slot)
             if t and not t.spell_immune:
                 t.skill_locked_turns = max(t.skill_locked_turns, int(op.get("dur", 2)))
                 self._rec_status(side, "skill_lock", applied=1)
                 p.telemetry.disruptions_applied += 1
-        elif k == "puppet_rebel":
-            t = self._pick_enemy_target(side, slot)
-            if t and not t.spell_immune:
-                adj = next((opp.board[sl] for sl in (t.slot - 1, t.slot + 1) if 0 <= sl < BOARD_SLOTS and opp.board[sl] is not None), None)
-                if adj is None:
-                    adj = next((u for u in opp.board_units() if u is not t), None)
-                if adj is not None:
-                    dmg = self._effective_atk(1 - side, t)
-                    if dmg > 0:
-                        self._damage_unit(1 - side, adj, dmg, source_side=side, killer_unit=t)
-                        p.telemetry.disruptions_applied += 2
-        elif k == "purge_to_mana":
-            au = self._pick_ally_target(side, slot)
-            if au:
-                st_cnt = sum(1 for v in (au.burn, au.poison, au.bleed, au.frozen, au.silenced, au.rooted, au.weakened) if v > 0)
-                au.cleanse()
-                p.temp_mana += max(1, st_cnt)
-        elif k == "vengeful_curse":
-            au = self._pick_ally_target(side, slot)
-            if au:
-                au.revenge_kill = True
-        elif k == "fate_link":
-            au = self._pick_ally_target(side, slot)
-            eu = opp.board[au.slot] if (au and 0 <= au.slot < BOARD_SLOTS and opp.board[au.slot] is not None) else self._best_enemy_unit(side)
-            if au and eu and not eu.spell_immune:
-                au.fate_link_slot = eu.slot
-                eu.fate_link_slot = au.slot
-                self._rec_status(side, "fate_link", applied=1)
-        elif k == "slot_trap":
-            target_sl = slot if (0 <= slot < BOARD_SLOTS and opp.board[slot] is None) else (opp.empty_slots()[0] if opp.empty_slots() else -1)
-            if 0 <= target_sl < BOARD_SLOTS:
-                opp.slot_traps[target_sl] = max(opp.slot_traps[target_sl], int(op.get("v1", 25)) + sp)
-        elif k == "double_punish":
-            opp.overplay_punish_dmg = max(opp.overplay_punish_dmg, int(op.get("v1", 25)) + sp)
-        elif k == "shadow_split":
-            au = self._pick_ally_target(side, slot, non_barrier=True)
-            empties = p.empty_slots()
-            if au and empties and p.board_count() < p.board_limit() and not au.is_barrier:
-                half_a = max(1, au.atk // 2)
-                half_d = max(1, au.deff // 2)
-                au.atk = half_a
-                au.deff = half_d
-                au.max_def = max(1, half_d)
-                self._spawn_token(side, half_a, half_d, name=au.name, slot=empties[0],
-                                  spawn_id=au.card_id, use_card_stats=False)
-                p.telemetry.clones_made += 1
-        elif k == "temp_evolve_hand":
-            au = self._pick_ally_target(side, slot, non_barrier=True)
-            mons = [self.db.get(hc.card_id) for hc in p.hand if self.db.get(hc.card_id).type == "monster" and not self.db.get(hc.card_id).is_barrier]
-            if au and mons and not au.atk_locked:
-                top_m = max(mons, key=lambda c: c.atk + c.deff)
-                au.apply_temp_buff(max(0, top_m.atk - au.atk), max(0, top_m.deff - au.deff))
-        elif k == "halve_enemy_atk":
-            for eu in opp.board_units():
-                if not eu.spell_immune:
-                    eu.atk_halved_turns = max(eu.atk_halved_turns, int(op.get("dur", 1)))
-                    self._rec_status(side, "atk_halved", applied=1)
-            p.telemetry.disruptions_applied += 1
-        elif k == "halve_enemy_atk_single":
-            t = self._pick_enemy_target(side, slot)
-            if t and not t.spell_immune:
-                t.atk_override_1t = int(op.get("v1", 1))
-                self._rec_status(side, "atk_override", applied=1)
-                p.telemetry.disruptions_applied += 1
-        elif k == "refresh_ally":
-            au = self._pick_ally_target(side, slot)
-            if au:
-                au.attacked_this_turn = False
-                au.can_attack = au.can_ever_attack() and au.frozen <= 0 and au.disarm_turns <= 0
-                au.skills_used_this_turn = 0
-                au.skill_uses_this_turn = [0, 0]
         elif k == "purge_enemy_buffs":
             for eu in opp.board_units():
                 if not eu.spell_immune:
@@ -8098,24 +7452,6 @@ class BattleEngine:
                     eu.reflect_pct = 0
                     eu.haste = False
             p.telemetry.disruptions_applied += 2
-        elif k == "hand_tax_dmg":
-            dmg = int(op.get("v1", 8)) * len(opp.hand) + sp
-            if dmg > 0:
-                self._damage_commander(1 - side, dmg, source_side=side)
-                p.telemetry.direct_face_spells += 1
-        elif k == "double_atk_1t":
-            au = self._pick_ally_target(side, slot, non_barrier=True)
-            if au and not au.is_barrier and not au.atk_locked:
-                au.apply_temp_buff(self._effective_atk(side, au), 0)
-        elif k == "mulligan_hand":
-            n_hand = len(p.hand)
-            if n_hand > 0:
-                for hc in p.hand:
-                    p.deck.append(hc.card_id)
-                p.hand.clear()
-                self.rng.shuffle(p.deck)
-                for _ in range(n_hand):
-                    self._draw_card(side, check_deckout=False)
         elif k == "hero_sacrifice":
             au = self._pick_ally_target(side, slot, non_barrier=True)
             if au:
@@ -8127,88 +7463,10 @@ class BattleEngine:
                     if not eu.spell_immune and eu.deff > 0:
                         self._damage_unit(1 - side, eu, dmg, source_side=side, is_aoe=True)
                 self._damage_commander(1 - side, dmg, source_side=side)
-        elif k == "discount_hand":
-            disc = max(1, int(op.get("v1", 1)))
-            for hc in p.hand:
-                hc.cost_mod -= disc
-        elif k == "reset_stats":
-            t = self._pick_enemy_target(side, slot)
-            if t and not t.spell_immune:
-                t.atk = t.base_atk
-                t.max_def = t.base_def
-                t.deff = t.base_def
-                t.perm_atk_buff = 0
-                t.perm_def_buff = 0
-                t.temp_atk_buff = 0
-                t.temp_def_buff = 0
-                t.taunt = False
-                t.status_immune = False
-                t.reflect_flat = 0
-                t.reflect_pct = 0
-                p.telemetry.disruptions_applied += 1
-        elif k == "giant_slayer":
-            t = self._pick_enemy_target(side, slot)
-            if t and not t.spell_immune and self._effective_atk(1 - side, t) >= int(op.get("cap", 30)):
-                self._destroy_unit(1 - side, t, killer_side=side, cause="spell")
-        elif k == "grave_detonate":
-            mon_cnt = sum(1 for cid in opp.graveyard if self.db.get(cid).type == "monster")
-            opp.graveyard.clear()
-            dmg = int(op.get("v1", 3)) * mon_cnt + (sp if mon_cnt > 0 else 0)
-            if dmg > 0:
-                self._damage_commander(1 - side, dmg, source_side=side)
-                p.telemetry.direct_face_spells += 1
-        elif k == "glass_or_iron":
-            au = self._pick_ally_target(side, slot, non_barrier=True)
-            if au:
-                if op.get("atk", 0) > 0:
-                    au.apply_perm_buff(int(op["atk"]), 0)
-                    au.deff = min(au.deff, max(1, int(op.get("v1", 5))))
-                    au.max_def = max(1, int(op.get("v1", 5)))
-                elif op.get("deff", 0) > 0:
-                    au.apply_perm_buff(0, int(op["deff"]))
-                    au.atk_override_1t = 0
         elif k == "mana_burn":
             opp.mana_burn_turns = max(opp.mana_burn_turns, max(1, int(op.get("dur", 2))))
             opp.mana_burn_dmg = max(opp.mana_burn_dmg, max(1, int(op.get("v1", 8))))
             p.telemetry.disruptions_applied += 2
-        elif k == "double_dot":
-            fx = str(op.get("fx", "poison"))
-            for eu in opp.board_units():
-                if not eu.spell_immune:
-                    if fx == "poison" and eu.poison > 0:
-                        eu.poison = min(99, eu.poison * 2)
-                    elif fx == "bleed" and eu.bleed > 0:
-                        eu.bleed = min(99, eu.bleed * 2)
-        elif k == "copy_enemy_grave":
-            mon_ids = [cid for cid in opp.graveyard if self.db.get(cid).type == "monster"]
-            if mon_ids:
-                p.add_to_hand(mon_ids[-1])
-                p.telemetry.clones_made += 1
-        elif k == "tutor_card":
-            fx = str(op.get("fx", "top_monster"))
-            if fx == "top_monster":
-                mon_idxs = [i for i, cid in enumerate(p.deck) if self.db.get(cid).type == "monster"]
-                if mon_idxs:
-                    best_i = max(mon_idxs, key=lambda idx: self.db.get(p.deck[idx]).mana)
-                    p.add_to_hand(p.deck.pop(best_i))
-            elif fx == "spell":
-                sp_idxs = [i for i, cid in enumerate(p.deck) if self.db.get(cid).type == "spell"]
-                if sp_idxs:
-                    pick_i = self.rng.choice(sp_idxs)
-                    p.add_to_hand(p.deck.pop(pick_i))
-            elif fx == "top3_pick2":
-                top = [p.deck.pop() for _ in range(min(3, len(p.deck)))]
-                top.sort(key=lambda cid: self.db.get(cid).mana, reverse=True)
-                for cid in top[:2]:
-                    p.add_to_hand(cid)
-                for cid in top[2:]:
-                    p.deck.insert(0, cid)
-        elif k == "weaken_all_def":
-            cut = max(1, int(op.get("v1", 12)))
-            for eu in opp.board_units():
-                if not eu.spell_immune:
-                    eu.deff = max(1, eu.deff - cut)
-                    eu.max_def = max(1, eu.max_def - cut)
         else:
             # Default single-target damage / pure-status spell
             t = self._pick_enemy_target(side, slot, max_mana=int(op.get("cap", 99)))

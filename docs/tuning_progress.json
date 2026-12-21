@@ -472,14 +472,14 @@
     470
   ],
   "last_tab": "ability_tuning",
-  "last_card_id": 442,
+  "last_card_id": 668,
   "last_filters": {
-    "type": "spell",
-    "playstyle": "Arcane",
+    "type": "ab_monster",
+    "playstyle": "Alpha",
     "tribe": "all",
     "element": "all",
     "role": "all",
-    "tier": "all",
+    "tier": "7",
     "subfaction": "الكل",
     "search": ""
   }

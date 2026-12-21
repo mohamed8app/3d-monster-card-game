@@ -420,7 +420,32 @@ def process_spell_parchment_png(img: Image.Image, category: str = "alpha") -> Im
 
     alpha = np.clip(255.0 * fg_alpha * edge_mask, 0, 255)
     rgba = np.stack([r, g, b, alpha], axis=-1).astype(np.uint8)
-    return Image.fromarray(rgba, mode="RGBA")
+    out_img = Image.fromarray(rgba, mode="RGBA")
+
+    # Auto-trim excess empty transparent margin & scale artwork cleanly to fill ~88% of the scroll
+    # (strictly preserving aspect ratio — ZERO stretching — for crisp PC & Mobile readability!)
+    ys_nz, xs_nz = np.where(alpha > 22.0)
+    if len(xs_nz) > 200 and len(ys_nz) > 200:
+        x0, x1 = int(xs_nz.min()), int(xs_nz.max()) + 1
+        y0, y1 = int(ys_nz.min()), int(ys_nz.max()) + 1
+        bw, bh = x1 - x0, y1 - y0
+        if bw > 40 and bh > 40:
+            cropped = out_img.crop((x0, y0, x1, y1))
+            max_w = int(target_w * 0.90)
+            max_h = int(target_h * 0.88)
+            scale = min(max_w / float(bw), max_h / float(bh))
+            # Only upscale/normalize if artwork was noticeably smaller than the scroll window
+            if scale > 1.03 or scale < 0.97:
+                nw = max(1, int(round(bw * scale)))
+                nh = max(1, int(round(bh * scale)))
+                scaled = cropped.resize((nw, nh), Image.Resampling.LANCZOS)
+                canvas = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
+                ox = (target_w - nw) // 2
+                oy = (target_h - nh) // 2
+                canvas.paste(scaled, (ox, oy), scaled)
+                return canvas
+
+    return out_img
 
 
 def process_leader_medallion_png(img: Image.Image) -> Image.Image:

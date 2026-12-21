@@ -1786,8 +1786,9 @@ namespace MonsterCardGame.UI
             var aiLeader = gm.aiPlayer != null ? gm.aiPlayer.activeLeader : null;
             var aiCov = gm.aiPlayer != null ? gm.aiPlayer.activeCovenant : null;
 
-            bool showHumanLeader = (humanLeader != null) || (humanCov != null && playerCovenantCardArt == null);
-            bool showAiLeader = (aiLeader != null) || (aiCov != null && enemyCovenantCardArt == null);
+            bool isMobileSlots = UILayoutProfile.IsMobile;
+            bool showHumanLeader = isMobileSlots || (humanLeader != null) || (humanCov != null && playerCovenantCardArt == null);
+            bool showAiLeader = isMobileSlots || (aiLeader != null) || (aiCov != null && enemyCovenantCardArt == null);
             if (playerLeaderSlotButton != null && playerLeaderSlotButton.gameObject.activeSelf != showHumanLeader)
                 playerLeaderSlotButton.gameObject.SetActive(showHumanLeader);
             if (enemyLeaderSlotButton != null && enemyLeaderSlotButton.gameObject.activeSelf != showAiLeader)
@@ -1822,10 +1823,12 @@ namespace MonsterCardGame.UI
                 enemyLeaderDescText,
                 enemySpiritController);
 
-            if (playerCovenantSlotButton != null && playerCovenantSlotButton.gameObject.activeSelf != (humanCov != null))
-                playerCovenantSlotButton.gameObject.SetActive(humanCov != null);
-            if (enemyCovenantSlotButton != null && enemyCovenantSlotButton.gameObject.activeSelf != (aiCov != null))
-                enemyCovenantSlotButton.gameObject.SetActive(aiCov != null);
+            bool showHumanCov = isMobileSlots || (humanCov != null);
+            bool showAiCov = isMobileSlots || (aiCov != null);
+            if (playerCovenantSlotButton != null && playerCovenantSlotButton.gameObject.activeSelf != showHumanCov)
+                playerCovenantSlotButton.gameObject.SetActive(showHumanCov);
+            if (enemyCovenantSlotButton != null && enemyCovenantSlotButton.gameObject.activeSelf != showAiCov)
+                enemyCovenantSlotButton.gameObject.SetActive(showAiCov);
 
             bool humanCovMuted = gm.humanPlayer != null && gm.humanPlayer.covenantMutedTurns > 0;
             bool aiCovMuted = gm.aiPlayer != null && gm.aiPlayer.covenantMutedTurns > 0;
@@ -1916,7 +1919,7 @@ namespace MonsterCardGame.UI
                     if (covenant != null)
                         parentImg.color = isMuted ? new Color(0.65f, 0.55f, 0.85f, 0.92f) : Color.white;
                     else
-                        parentImg.color = new Color(0.60f, 0.62f, 0.68f, 0.45f);
+                        parentImg.color = new Color(0.88f, 0.90f, 0.95f, 0.86f);
                 }
                 return;
             }
@@ -2739,6 +2742,8 @@ namespace MonsterCardGame.UI
             Vector3 startPos = GetDeckOriginWorldPos(true);
             deckVaultController?.TriggerDrawBurst(false);
 
+            float playerHandScale = (playerHandContainer != null) ? playerHandContainer.localScale.x : (UILayoutProfile.IsMobile ? 1.42f : 0.95f);
+
             yield return BattleAnimations.AnimateDrawFlight(
                 flyingVisual,
                 startPos,
@@ -2768,7 +2773,8 @@ namespace MonsterCardGame.UI
                             }
                         }
                     }
-                });
+                },
+                playerHandScale);
         }
 
         private void RefreshEnemyHand()
@@ -2876,6 +2882,8 @@ namespace MonsterCardGame.UI
             Vector3 startPos = GetDeckOriginWorldPos(false);
             enemyDeckVaultController?.TriggerDrawBurst(false);
 
+            float enemyHandScale = (enemyHandContainer != null) ? enemyHandContainer.localScale.x : (UILayoutProfile.IsMobile ? 0.76f : 0.95f);
+
             yield return BattleAnimations.AnimateDrawFlight(
                 flyingVisual,
                 startPos,
@@ -2901,7 +2909,8 @@ namespace MonsterCardGame.UI
                             if (cg != null) cg.alpha = 1f;
                         }
                     }
-                });
+                },
+                enemyHandScale);
         }
 
         public System.Collections.IEnumerator AnimateEnemyCardSacrificeRoutine()

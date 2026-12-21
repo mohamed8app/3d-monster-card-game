@@ -124,7 +124,8 @@ namespace MonsterCardGame.UI
             float duration,
             float delay,
             float startTiltDeg,
-            Action onArrived)
+            Action onArrived,
+            float targetScale = 1.0f)
         {
             if (flyingCardVisual == null)
             {
@@ -148,14 +149,15 @@ namespace MonsterCardGame.UI
             flyingCardVisual.SetActive(true);
             Transform tr = flyingCardVisual.transform;
             tr.position = startWorldPos;
-            tr.localScale = Vector3.one * 0.56f;
+            // Launch directly at the hand's true live scale (no tiny shrink-then-grow!)
+            tr.localScale = Vector3.one * targetScale;
             tr.localRotation = Quaternion.Euler(0f, 0f, startTiltDeg);
 
             var cg = flyingCardVisual.GetComponent<CanvasGroup>();
             if (cg == null) cg = flyingCardVisual.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
             cg.interactable = false;
-            cg.alpha = 0.2f;
+            cg.alpha = 0.25f;
 
             Vector3 lastValidTargetPos = (liveTargetHandSlot != null) ? liveTargetHandSlot.position : fallbackTargetPos;
             float liftDir = (startTiltDeg < 0f) ? 1f : -1f; // Player lifts upward out of Deck Vault; Enemy pulls downward
@@ -179,10 +181,9 @@ namespace MonsterCardGame.UI
                 {
                     float u = EaseOutCubic(p / split);
                     tr.position = Vector3.Lerp(startWorldPos, emergePeakPos, u);
-                    float scale = Mathf.Lerp(0.54f, 0.86f, u);
-                    tr.localScale = new Vector3(scale, scale, 1f);
+                    tr.localScale = Vector3.one * targetScale;
                     tr.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(0f, startTiltDeg, u));
-                    cg.alpha = Mathf.Clamp01(u * 2.2f);
+                    cg.alpha = Mathf.Clamp01(0.25f + u * 1.9f);
                 }
                 else
                 {
@@ -190,8 +191,7 @@ namespace MonsterCardGame.UI
                     Vector3 midCtrl = Vector3.Lerp(emergePeakPos, lastValidTargetPos, 0.42f) + new Vector3(0f, liftDir * 44f, 0f);
                     float inv = 1f - u;
                     tr.position = inv * inv * emergePeakPos + 2f * inv * u * midCtrl + u * u * lastValidTargetPos;
-                    float scale = Mathf.Lerp(0.86f, 1.0f, u);
-                    tr.localScale = new Vector3(scale, scale, 1f);
+                    tr.localScale = Vector3.one * targetScale;
                     tr.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(startTiltDeg, 0f, u));
                     cg.alpha = 1f;
                 }

@@ -5652,7 +5652,6 @@ namespace MonsterCardGame.Core
 
             switch (op.kind)
             {
-                case "exorcism":
                 case "counter_exorcism":
                     if (target.activeLeader != null)
                     {
@@ -5665,7 +5664,6 @@ namespace MonsterCardGame.Core
                     BattleUIManager.Instance?.UpdateLeaderSlotsUI();
                     break;
 
-                case "betrayal":
                 case "counter_betrayal":
                     if (op.self_dmg > 0) caster.TakeLeaderDamage(op.self_dmg);
                     if (op.kind == "counter_betrayal")
@@ -5678,14 +5676,12 @@ namespace MonsterCardGame.Core
                     BattleUIManager.Instance?.LogCombatMessage($"⚡ [Betrayal] Shattered [{target.playerName}]'s Covenant & inverted Commander Spirit Aura!", spellCard);
                     break;
 
-                case "oblivion":
                 case "counter_oblivion":
                     RemoveActiveCovenantEffects(target, sendToGraveyard: true);
                     target.covenantDestroyed = false;
                     BattleUIManager.Instance?.LogCombatMessage($"⚡ [Oblivion] Shattered [{target.playerName}]'s Right-Wing Altar Covenant!", spellCard);
                     break;
 
-                case "stand_alone":
                 case "counter_stand_alone":
                 {
                     int muteDur = Mathf.Max(2, op.dur);
@@ -5694,71 +5690,6 @@ namespace MonsterCardGame.Core
                     SyncLeaderDefAura(target);
                     SyncCovenantBoardEffects(target);
                     BattleUIManager.Instance?.LogCombatMessage($"⚡ [Stand Alone] Muted [{target.playerName}]'s Spirit & Covenant for {muteDur} turns!", spellCard);
-                    break;
-                }
-
-                case "melt_enemy_def":
-                {
-                    int meltPct = op.pct > 0 ? op.pct : 50;
-                    int meltDmg = op.dmg > 0 ? op.dmg + spBonus : 0;
-                    if (op.aoe && target.slots != null)
-                    {
-                        foreach (var s in target.slots)
-                        {
-                            if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
-                            var em = s.currentMonster;
-                            if (UnitHasPassiveKind(em, "spell_immune")) continue;
-                            int cut = Mathf.Max(1, StrictRoundPct(em.currentDef, meltPct));
-                            em.currentDef = Mathf.Max(1, em.currentDef - cut);
-                            em.baseDef = Mathf.Max(1, em.baseDef - cut);
-                            if (meltDmg > 0) ApplyTargetDamageWithReduction(target, em, meltDmg);
-                            if (em.IsAlive && !em.statusImmune)
-                            {
-                                if (op.poison > 0 && !IsSelfDotsBanned(caster) && em.HasPassiveSubstr("Immunity to Poison") == null) em.poisonDmg += op.poison;
-                                if (op.bleed > 0 && !IsSelfDotsBanned(caster) && !em.IsBarrier) { em.bleedDmg = 5; em.bleedTurns = Mathf.Max(em.bleedTurns, 3); }
-                                if (op.silence && !IsUnitBarrierSilenceImmune(target, em)) em.silencedTurns = Mathf.Max(1, em.silencedTurns + Mathf.Max(1, op.dur));
-                            }
-                            if (!em.IsAlive) HandleSpellMonsterDeath(target, caster, s);
-                        }
-                    }
-                    else
-                    {
-                        var es = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                        if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive)
-                        {
-                            var em = es.currentMonster;
-                            int cut = Mathf.Max(1, StrictRoundPct(em.currentDef, meltPct));
-                            em.currentDef = Mathf.Max(1, em.currentDef - cut);
-                            em.baseDef = Mathf.Max(1, em.baseDef - cut);
-                            if (meltDmg > 0) ApplyTargetDamageWithReduction(target, em, meltDmg);
-                            if (em.IsAlive && !em.statusImmune)
-                            {
-                                if (op.poison > 0 && !IsSelfDotsBanned(caster) && em.HasPassiveSubstr("Immunity to Poison") == null) em.poisonDmg += op.poison;
-                                if (op.bleed > 0 && !IsSelfDotsBanned(caster) && !em.IsBarrier) { em.bleedDmg = 5; em.bleedTurns = Mathf.Max(em.bleedTurns, 3); }
-                                if (op.silence && !IsUnitBarrierSilenceImmune(target, em)) em.silencedTurns = Mathf.Max(1, em.silencedTurns + Mathf.Max(1, op.dur));
-                            }
-                            if (!em.IsAlive) HandleSpellMonsterDeath(target, caster, es);
-                        }
-                    }
-                    break;
-                }
-
-                case "cleave_enemy":
-                {
-                    var es = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (es != null && es.IsOccupied && es.currentMonster != null && target.slots != null)
-                    {
-                        int baseSl = es.slotIndex;
-                        for (int sl = baseSl - 1; sl <= baseSl + 1; sl++)
-                        {
-                            if (sl < 0 || sl >= target.slots.Length || target.slots[sl] == null || !target.slots[sl].IsOccupied) continue;
-                            var em = target.slots[sl].currentMonster;
-                            if (em == null || !em.IsAlive || UnitHasPassiveKind(em, "spell_immune")) continue;
-                            if (op.v1 > 0) ApplyTargetDamageWithReduction(target, em, v1);
-                            if (em.IsAlive) ApplySpellFxOnUnit(em, op, caster);
-                            if (!em.IsAlive) HandleSpellMonsterDeath(target, caster, target.slots[sl]);
-                        }
-                    }
                     break;
                 }
 
@@ -5798,55 +5729,6 @@ namespace MonsterCardGame.Core
                     break;
                 }
 
-                case "dmg_aoe":
-                case "aoe_enemy":
-                    if (target.slots != null && !IsUnitAoeImmuneByCovenant(target))
-                    {
-                        int aoeDmg = op.v1 > 0 ? v1 : 0;
-                        if (op.grave_mult > 0 && caster.graveyard != null)
-                        {
-                            int mCnt = 0;
-                            foreach (var g in caster.graveyard) if (g != null && g.cardType == CardType.Monster) mCnt++;
-                            aoeDmg = Mathf.Min(op.cap > 0 ? op.cap : 42, op.grave_mult * mCnt) + spBonus;
-                        }
-                        var candidates = new List<BoardSlot>();
-                        foreach (var s in target.slots)
-                            if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive && !UnitHasPassiveKind(s.currentMonster, "spell_immune"))
-                                candidates.Add(s);
-                        if (op.cnt > 1 && op.cnt < candidates.Count)
-                        {
-                            candidates.Sort((a, b) =>
-                            {
-                                if (a.slotIndex == targetSlotIdx && b.slotIndex != targetSlotIdx) return -1;
-                                if (b.slotIndex == targetSlotIdx && a.slotIndex != targetSlotIdx) return 1;
-                                int sa = a.currentMonster.baseAtk + a.currentMonster.currentDef;
-                                int sb = b.currentMonster.baseAtk + b.currentMonster.currentDef;
-                                return sb.CompareTo(sa);
-                            });
-                            candidates.RemoveRange(op.cnt, candidates.Count - op.cnt);
-                        }
-                        int totalDealt = 0;
-                        foreach (var s in candidates)
-                        {
-                            var em = s.currentMonster;
-                            if (em == null || !em.IsAlive) continue;
-                            int preDef = em.currentDef;
-                            if (aoeDmg > 0)
-                            {
-                                ApplyTargetDamageWithReduction(target, em, aoeDmg);
-                                totalDealt += Mathf.Max(0, preDef - Mathf.Max(0, em.currentDef));
-                            }
-                            if (em.IsAlive) ApplySpellFxOnUnit(em, op, caster);
-                            if (!em.IsAlive) HandleSpellMonsterDeath(target, caster, s);
-                        }
-                        if (op.face > 0) ApplySpellLeaderDamage(caster, target, op.face + spBonus);
-                        if (op.face_match && aoeDmg > 0) ApplySpellLeaderDamage(caster, target, aoeDmg);
-                        if (op.leech_bool && totalDealt > 0)
-                            caster.HealLeader(Mathf.Max(1, StrictRoundPct(totalDealt, 50)), target);
-                        if (op.heal > 0) caster.HealLeader(op.heal, target);
-                    }
-                    break;
-
                 case "dmg_leader":
                     if (op.self_dmg > 0) caster.TakeLeaderDamage(op.self_dmg);
                     if (op.board_atk_cap > 0 && caster.slots != null)
@@ -5868,116 +5750,6 @@ namespace MonsterCardGame.Core
                         ApplySpellLeaderDamage(caster, target, op.v1 > 0 ? v1 : Mathf.Max(8, v1));
                     }
                     break;
-
-                case "reduce_enemy_max_mana":
-                    target.power = Mathf.Max(0, target.power - Mathf.Max(1, op.v1));
-                    if (target.slots != null)
-                    {
-                        foreach (var s in target.slots)
-                        {
-                            if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
-                            if (s.currentMonster.statusImmune) continue;
-                            if (op.silence_all && !IsUnitBarrierSilenceImmune(target, s.currentMonster)) s.currentMonster.silencedTurns = Mathf.Max(s.currentMonster.silencedTurns, Mathf.Max(1, op.dur));
-                            if (op.root_all) s.currentMonster.rootedTurns = Mathf.Max(s.currentMonster.rootedTurns, Mathf.Max(2, op.dur));
-                        }
-                    }
-                    break;
-
-                case "def_slam":
-                    if (caster.slots != null)
-                    {
-                        int capV = op.cap > 0 ? op.cap : 99;
-                        if (op.center_aoe)
-                        {
-                            int cSum = 0;
-                            foreach (int ci in new[] { 2, 3 })
-                                if (ci < caster.slots.Length && caster.slots[ci] != null && caster.slots[ci].IsOccupied && caster.slots[ci].currentMonster != null)
-                                    cSum += caster.slots[ci].currentMonster.currentDef;
-                            int slam = Mathf.Min(capV, StrictRoundPct(cSum, op.pct > 0 ? op.pct : 50)) + (cSum > 0 ? spBonus : 0);
-                            if (slam > 0 && target.slots != null)
-                            {
-                                foreach (var s in target.slots)
-                                    if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive && !UnitHasPassiveKind(s.currentMonster, "spell_immune"))
-                                    {
-                                        ApplyTargetDamageWithReduction(target, s.currentMonster, slam);
-                                        if (!s.currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, s);
-                                    }
-                                ApplySpellLeaderDamage(caster, target, slam);
-                            }
-                        }
-                        else
-                        {
-                            int bestDef = 0;
-                            foreach (var s in caster.slots)
-                                if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.currentDef > bestDef)
-                                    bestDef = s.currentMonster.currentDef;
-                            int slam = Mathf.Min(capV, StrictRoundPct(bestDef, op.pct > 0 ? op.pct : 50)) + (bestDef > 0 ? spBonus : 0);
-                            var tSl = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                            if (slam > 0 && tSl != null && target.slots != null)
-                            {
-                                if (op.cleave)
-                                {
-                                    for (int sl = tSl.slotIndex - 1; sl <= tSl.slotIndex + 1; sl++)
-                                    {
-                                        if (sl < 0 || sl >= target.slots.Length || target.slots[sl] == null || !target.slots[sl].IsOccupied) continue;
-                                        if (target.slots[sl].currentMonster == null || UnitHasPassiveKind(target.slots[sl].currentMonster, "spell_immune")) continue;
-                                        ApplyTargetDamageWithReduction(target, target.slots[sl].currentMonster, slam);
-                                        if (!target.slots[sl].currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, target.slots[sl]);
-                                    }
-                                }
-                                else if (tSl.currentMonster != null)
-                                {
-                                    ApplyTargetDamageWithReduction(target, tSl.currentMonster, slam);
-                                    if (!tSl.currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, tSl);
-                                }
-                            }
-                        }
-                    }
-                    break;
-
-                case "random_bolts":
-                {
-                    int bolts = Mathf.Max(1, op.cnt > 0 ? op.cnt : 4);
-                    int bdmg = Mathf.Max(1, (op.dmg > 0 ? op.dmg : 8) + spBonus);
-                    for (int b = 0; b < bolts; b++)
-                    {
-                        var alive = new List<BoardSlot>();
-                        if (target.slots != null)
-                            foreach (var s in target.slots)
-                                if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive && !UnitHasPassiveKind(s.currentMonster, "spell_immune")) alive.Add(s);
-                        if (alive.Count > 0 && (IsFaceSpellBanned(caster) || UnityEngine.Random.value < 0.7f))
-                        {
-                            var pick = alive[UnityEngine.Random.Range(0, alive.Count)];
-                            ApplyTargetDamageWithReduction(target, pick.currentMonster, bdmg);
-                            if (!pick.currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, pick);
-                        }
-                        else
-                        {
-                            ApplySpellLeaderDamage(caster, target, bdmg);
-                        }
-                    }
-                    if (op.disc_spells_to_1 && caster.hand != null)
-                    {
-                        foreach (var hc in caster.hand)
-                            if (hc != null && hc.cardType == CardType.Spell)
-                                caster.exactCardManaCap1.Add(hc);
-                    }
-                    break;
-                }
-
-                case "trigger_lb":
-                {
-                    var lbSlot = PickAllySlot(caster, targetSlotIdx);
-                    if (lbSlot != null && lbSlot.currentMonster != null && lbSlot.currentMonster.IsAlive)
-                    {
-                        if (!TriggerLastBreathDirect(caster, target, lbSlot.slotIndex, lbSlot.currentMonster))
-                        {
-                            caster.HealLeader(10, target);
-                            ApplySpellLeaderDamage(caster, target, 8 + spBonus);
-                        }
-                    }
-                    break;
-                }
 
                 case "heal_leader":
                     caster.HealLeader(Mathf.Max(1, op.v1), target);
@@ -6336,25 +6108,6 @@ namespace MonsterCardGame.Core
                                 if (!s.currentMonster.IsBarrier) s.currentMonster.elixirRevive = true;
                             }
                     }
-                    break;
-
-                case "buff_ally":
-                    foreach (var aslot in PickTargetAllies(caster, targetSlotIdx, op.cnt, strictExplicitTarget))
-                        ApplySpellBuffToAlly(aslot.currentMonster, op);
-                    break;
-
-                case "buff_all_allies":
-                case "aoe_ally":
-                    if (op.req_skill && !caster.usedSkillThisTurn) break;
-                    if (caster.slots != null)
-                    {
-                        foreach (var s in caster.slots)
-                        {
-                            if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive)
-                                ApplySpellBuffToAlly(s.currentMonster, op);
-                        }
-                    }
-                    if (op.hp > 0) caster.HealLeader(op.hp, target);
                     break;
 
                 case "freeze_enemy":
@@ -9550,10 +9303,6 @@ namespace MonsterCardGame.Core
                     }
                     break;
 
-                case "skill_power_aura_1t_4":
-                    caster.freeSkillBonus += Mathf.Max(1, op.v1 > 0 ? op.v1 : 4);
-                    break;
-
                 case "skill_spark_5_per_skill_ally":
                 {
                     int skCnt = 0;
@@ -9673,10 +9422,6 @@ namespace MonsterCardGame.Core
                     }
                     break;
 
-                case "tactical_battery_skill_refund_cap4":
-                    caster.skillManaRefundRem = Mathf.Max(caster.skillManaRefundRem, Mathf.Max(1, op.cap > 0 ? op.cap : 4));
-                    break;
-
                 case "twin_formation_skill_allies_4_2":
                     if (caster.slots != null)
                     {
@@ -9745,10 +9490,6 @@ namespace MonsterCardGame.Core
                                 }
                             }
                     }
-                    break;
-
-                case "grand_skill_surge_power_8_1t":
-                    caster.freeSkillBonus += Mathf.Max(1, op.v1 > 0 ? op.v1 : 8);
                     break;
 
                 case "twin_battle_tempo_dbl_strike_skill":
@@ -10446,77 +10187,6 @@ namespace MonsterCardGame.Core
                     break;
                 }
 
-                case "burn_enemy":
-                    var bs = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (bs != null && bs.IsOccupied && bs.currentMonster != null && !bs.currentMonster.statusImmune && !IsSelfDotsBanned(caster))
-                        bs.currentMonster.burnDmg += Mathf.Max(3, v1);
-                    break;
-
-                case "poison_enemy":
-                    var ps = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (ps != null && ps.IsOccupied && ps.currentMonster != null && !ps.currentMonster.statusImmune &&
-                        !IsSelfDotsBanned(caster) && ps.currentMonster.HasPassiveSubstr("Immunity to Poison") == null)
-                        ps.currentMonster.poisonDmg += Mathf.Max(3, v1);
-                    break;
-
-                case "bleed_enemy":
-                    var bls = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (bls != null && bls.IsOccupied && bls.currentMonster != null && !bls.currentMonster.IsBarrier && !bls.currentMonster.statusImmune && !IsSelfDotsBanned(caster))
-                    {
-                        bls.currentMonster.bleedDmg = 5;
-                        bls.currentMonster.bleedTurns = Mathf.Max(bls.currentMonster.bleedTurns, 3);
-                    }
-                    break;
-
-                case "execute_enemy":
-                {
-                    if (op.sac)
-                    {
-                        var sacSl = PickStrongestAllySlot(caster, -1);
-                        if (sacSl == null) break;
-                        sacSl.currentMonster.currentDef = 0;
-                        HandleSpellMonsterDeath(caster, caster, sacSl);
-                    }
-                    var exs = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (exs != null && exs.IsOccupied && exs.currentMonster != null && exs.currentMonster.IsAlive)
-                    {
-                        int capDef = op.cap > 0 ? op.cap : Mathf.Max(15, op.v1);
-                        int fbDmg = (op.fallback > 0 ? op.fallback : (op.fallback_dmg > 0 ? op.fallback_dmg : Mathf.Max(10, op.v1))) + spBonus;
-                        if (exs.currentMonster.currentDef <= capDef)
-                        {
-                            exs.currentMonster.currentDef = 0;
-                            HandleSpellMonsterDeath(target, caster, exs);
-                        }
-                        else
-                        {
-                            ApplyTargetDamageWithReduction(target, exs.currentMonster, fbDmg);
-                            if (!exs.currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, exs);
-                        }
-                    }
-                    if (op.splash > 0 && target.slots != null)
-                    {
-                        int spDmg = op.splash + spBonus;
-                        foreach (var s in target.slots)
-                        {
-                            if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive)
-                            {
-                                ApplyTargetDamageWithReduction(target, s.currentMonster, spDmg);
-                                if (!s.currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, s);
-                            }
-                        }
-                    }
-                    if (op.poison_all > 0 && !IsSelfDotsBanned(caster) && target.slots != null)
-                    {
-                        foreach (var s in target.slots)
-                        {
-                            if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive &&
-                                !s.currentMonster.statusImmune && s.currentMonster.HasPassiveSubstr("Immunity to Poison") == null)
-                                s.currentMonster.poisonDmg += op.poison_all;
-                        }
-                    }
-                    break;
-                }
-
                 case "stat_flip":
                 {
                     if (op.twin)
@@ -10553,256 +10223,6 @@ namespace MonsterCardGame.Core
                     break;
                 }
 
-                case "mind_control":
-                {
-                    int mcCnt = Mathf.Max(1, op.cnt);
-                    int mcCap = op.cap > 0 ? op.cap : 99;
-                    for (int mi = 0; mi < mcCnt; mi++)
-                    {
-                        var mcs = PickBestEnemySlotByCost(target, mcCap, mi == 0 ? targetSlotIdx : -1, mi == 0 && strictExplicitTarget, skipSpellImmune: true);
-                        var emptyAlly = FindEmptySlotRespectingCap(caster);
-                        if (mcs == null || !mcs.IsOccupied || mcs.currentMonster == null || emptyAlly == null) break;
-                        var stolen = mcs.currentMonster;
-                        int origSlot = mcs.slotIndex;
-                        mcs.ClearSlot();
-                        emptyAlly.PlaceMonster(stolen);
-                        stolen.canAttack = !stolen.IsBarrier;
-                        if (op.dbl && !stolen.IsBarrier) stolen.doubleStrike = true;
-                        if (!op.perm)
-                        {
-                            stolen.tempMindControlReturnOwner = target;
-                            stolen.tempMindControlReturnSlot = origSlot;
-                        }
-                        else
-                        {
-                            stolen.tempMindControlReturnOwner = null;
-                            stolen.tempMindControlReturnSlot = -1;
-                        }
-                    }
-                    break;
-                }
-
-                case "grant_double_strike":
-                {
-                    int count = op.cnt > 0 ? op.cnt : 1;
-                    var targets = count >= 6 ? PickTargetAllies(caster, targetSlotIdx, 6, strictExplicitTarget) : PickTargetAllies(caster, targetSlotIdx, count, strictExplicitTarget);
-                    foreach (var dss in targets)
-                    {
-                        var am = dss.currentMonster;
-                        if (am == null || !am.IsAlive) continue;
-                        if (!am.IsBarrier) am.doubleStrike = true;
-                        if (op.atk > 0) am.ApplyPermBuff(op.atk, 0);
-                    }
-                    if (op.mana > 0) caster.currentMana += op.mana;
-                    break;
-                }
-
-                case "double_skill_1t":
-                {
-                    int count = op.cnt > 0 ? op.cnt : 1;
-                    var targets = count >= 6 ? PickTargetAllies(caster, targetSlotIdx, 6, strictExplicitTarget) : PickTargetAllies(caster, targetSlotIdx, count, strictExplicitTarget);
-                    foreach (var dsk in targets)
-                    {
-                        var am = dsk.currentMonster;
-                        if (am == null || !am.IsAlive) continue;
-                        if (!am.IsBarrier)
-                        {
-                            am.doubleSkillOneTurn = true;
-                            if (op.dbl_atk) am.doubleStrike = true;
-                        }
-                    }
-                    if (op.mana > 0) caster.currentMana += op.mana;
-                    if (op.free) caster.turnSkillCostDiscount = Mathf.Max(caster.turnSkillCostDiscount, 5);
-                    break;
-                }
-
-                case "draw_cards":
-                case "pure_draw":
-                    if (!IsExtraDrawBanned(caster))
-                    {
-                        int dc = Mathf.Max(1, op.draw > 0 ? op.draw : (op.v1 > 0 ? op.v1 : 2));
-                        for (int i = 0; i < dc; i++)
-                        {
-                            var drawn = caster.DrawCardAndReturn();
-                            if (drawn != null && op.disc > 0)
-                            {
-                                caster.exactCardManaDiscounts[drawn] = caster.exactCardManaDiscounts.TryGetValue(drawn, out int prev)
-                                    ? prev + op.disc
-                                    : op.disc;
-                            }
-                        }
-                    }
-                    if (op.hp > 0) caster.HealLeader(op.hp, target);
-                    if (op.mana > 0) caster.currentMana += op.mana;
-                    else if (op.kind == "draw_cards" && v1 > 0) caster.currentMana += v1;
-                    break;
-
-                case "temp_mana":
-                    if (op.hp_cost > 0) caster.TakeLeaderDamage(op.hp_cost);
-                    caster.currentMana += (op.v1 > 0 ? op.v1 : 2);
-                    if (op.sp > 0) caster.tempSpellPowerBonus += op.sp;
-                    break;
-
-                case "perm_mana":
-                    if (op.sac)
-                    {
-                        var sacSl = PickAllySlot(caster, targetSlotIdx);
-                        if (sacSl == null || sacSl.currentMonster == null) break;
-                        sacSl.currentMonster.currentDef = 0;
-                        HandleSpellMonsterDeath(caster, caster, sacSl);
-                    }
-                    if (op.hp_cost > 0) caster.TakeLeaderDamage(op.hp_cost);
-                    caster.power = Mathf.Min(GetPlayerManaCap(caster), caster.power + Mathf.Max(1, op.v1 > 0 ? op.v1 : 1));
-                    caster.currentMana += 1;
-                    if (op.hp_heal > 0) caster.HealLeader(op.hp_heal, target);
-                    break;
-
-                case "revive_board":
-                case "revive_grave":
-                {
-                    if (IsSelfReviveBanned(caster)) break;
-                    int revCnt = Mathf.Max(1, op.cnt);
-                    int revCap = op.cap > 0 ? op.cap : 99;
-                    int revPct = op.pct > 0 ? op.pct : 100;
-                    for (int ri = 0; ri < revCnt; ri++)
-                    {
-                        var revSlot = FindEmptySlotRespectingCap(caster);
-                        if (revSlot == null) break;
-
-                        PlayerState srcOwner = null;
-                        CardData bestDead = null;
-                        if (caster.graveyard != null)
-                        {
-                            for (int gi = caster.graveyard.Count - 1; gi >= 0; gi--)
-                            {
-                                var g = caster.graveyard[gi];
-                                if (g != null && g.cardType == CardType.Monster && g.id < 9000 && g.cost <= revCap &&
-                                    (bestDead == null || g.cost > bestDead.cost))
-                                {
-                                    bestDead = g;
-                                    srcOwner = caster;
-                                }
-                            }
-                        }
-                        if (op.from_enemy && target.graveyard != null)
-                        {
-                            for (int gi = target.graveyard.Count - 1; gi >= 0; gi--)
-                            {
-                                var g = target.graveyard[gi];
-                                if (g != null && g.cardType == CardType.Monster && g.id < 9000 && g.cost <= revCap &&
-                                    (bestDead == null || g.cost > bestDead.cost))
-                                {
-                                    bestDead = g;
-                                    srcOwner = target;
-                                }
-                            }
-                        }
-                        if (bestDead == null || srcOwner == null) break;
-
-                        srcOwner.graveyard.Remove(bestDead);
-                        var inst = new MonsterInstance(bestDead, GameManager.Instance != null ? GameManager.Instance.currentTurn : 1);
-                        if (revPct != 100)
-                        {
-                            inst.baseDef = Mathf.Max(1, StrictRoundPct(inst.baseDef, revPct));
-                            inst.currentDef = inst.baseDef;
-                        }
-                        if (op.atk > 0 && !inst.IsBarrier) inst.bonusAtk += op.atk;
-                        if (op.haste && !inst.IsBarrier) { inst.canAttack = true; inst.hasHaste = true; }
-                        revSlot.PlaceMonster(inst);
-                        ApplyV2OnMonsterSummoned(caster, target, revSlot.slotIndex, inst);
-                        int revDisc = GetCovenantReviveDiscount(caster);
-                        if (revDisc > 0) caster.currentMana += revDisc;
-                    }
-                    if (op.hp > 0) caster.HealLeader(op.hp, target);
-                    break;
-                }
-
-                case "boost_skills":
-                    caster.freeSkillBonus += Mathf.Max(1, op.v1 > 0 ? op.v1 : 6);
-                    if (op.disc >= 2) caster.freeSkillManaZero = true;
-                    else if (op.disc == 1) caster.currentMana += 1;
-                    if (op.mana > 0) caster.currentMana += op.mana;
-                    if (op.refresh && caster.slots != null)
-                    {
-                        foreach (var s in caster.slots)
-                            if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive)
-                                s.currentMonster.ResetActiveSkillsUsage();
-                    }
-                    break;
-
-                case "clone_board":
-                {
-                    int cCnt = Mathf.Max(1, op.cnt);
-                    int cPct = op.pct > 0 ? op.pct : 100;
-                    int cCap = op.cap > 0 ? op.cap : 99;
-                    BoardSlot srcSlot = op.from_enemy
-                        ? PickBestEnemySlotByCost(target, cCap, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true)
-                        : PickBestAllySlotByCost(caster, cCap, targetSlotIdx, strictExplicitTarget);
-                    if (srcSlot != null && srcSlot.currentMonster != null && srcSlot.currentMonster.data != null)
-                    {
-                        AdvanceBoardEvolution(caster, target, "copy_effects_used", 1);
-                        var srcData = srcSlot.currentMonster.data;
-                        for (int ci = 0; ci < cCnt; ci++)
-                        {
-                            var clEmpty = FindEmptySlotRespectingCap(caster);
-                            if (clEmpty == null) break;
-                            var clInst = new MonsterInstance(srcData, GameManager.Instance != null ? GameManager.Instance.currentTurn : 1);
-                            if (cPct != 100)
-                            {
-                                if (!clInst.IsBarrier) clInst.baseAtk = Mathf.Max(0, StrictRoundPct(clInst.baseAtk, cPct));
-                                clInst.baseDef = Mathf.Max(1, StrictRoundPct(clInst.baseDef, cPct));
-                                clInst.currentDef = clInst.baseDef;
-                            }
-                            if (op.haste && !clInst.IsBarrier) { clInst.canAttack = true; clInst.hasHaste = true; }
-                            if (op.stealth) clInst.stealthGranted = true;
-                            clEmpty.PlaceMonster(clInst);
-                            ApplyV2OnMonsterSummoned(caster, target, clEmpty.slotIndex, clInst);
-                        }
-                    }
-                    break;
-                }
-
-                case "deck_burn_spell":
-                {
-                    int burnCnt = Mathf.Max(1, op.v1 > 0 ? op.v1 : 4);
-                    for (int bi = 0; bi < burnCnt && target.deck != null && target.deck.Count > 0; bi++)
-                    {
-                        int last = target.deck.Count - 1;
-                        var milled = target.deck[last];
-                        target.deck.RemoveAt(last);
-                        if (milled != null) target.graveyard.Add(milled);
-                    }
-                    if (target.slots != null)
-                    {
-                        foreach (var s in target.slots)
-                        {
-                            if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive || s.currentMonster.statusImmune) continue;
-                            if (op.burn > 0 && !IsSelfDotsBanned(caster)) s.currentMonster.burnDmg += op.burn;
-                            if (op.weaken > 0) s.currentMonster.weakenedAtkFlat += op.weaken;
-                        }
-                    }
-                    break;
-                }
-
-                case "doppelganger_spell":
-                {
-                    var dSrc = PickBestEnemySlotByCost(target, op.cap > 0 ? op.cap : 99, targetSlotIdx);
-                    var dEmpty = FindEmptySlotRespectingCap(caster);
-                    if (dSrc != null && dSrc.currentMonster != null && dSrc.currentMonster.data != null && dEmpty != null)
-                    {
-                        var dInst = new MonsterInstance(dSrc.currentMonster.data, GameManager.Instance != null ? GameManager.Instance.currentTurn : 1);
-                        if (op.haste && !dInst.IsBarrier) { dInst.canAttack = true; dInst.hasHaste = true; }
-                        dEmpty.PlaceMonster(dInst);
-                        ApplyV2OnMonsterSummoned(caster, target, dEmpty.slotIndex, dInst);
-                    }
-                    break;
-                }
-
-                case "echo_next_spell":
-                    caster.nextSpellRepeats = Mathf.Max(1, caster.nextSpellRepeats + 1);
-                    if (op.v1 > 0) caster.nextSpellBonusPower += op.v1;
-                    break;
-
                 case "hand_discard_spell":
                     if (target.hand != null && target.hand.Count > 0)
                     {
@@ -10813,73 +10233,6 @@ namespace MonsterCardGame.Core
                     }
                     if (op.dmg > 0) ApplySpellLeaderDamage(caster, target, op.dmg + spBonus);
                     break;
-
-                case "polymorph":
-                {
-                    var pSlot = PickBestEnemySlotByCost(target, op.cap > 0 ? op.cap : 99, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (pSlot != null && pSlot.IsOccupied && pSlot.currentMonster != null)
-                    {
-                        var sheepData = new CardData
-                        {
-                            id = 0,
-                            name = "Sheep Token",
-                            cardType = CardType.Monster,
-                            card_type = "monster",
-                            element = "None",
-                            tribe = "None",
-                            cost = 1,
-                            atk = 1,
-                            def = 1
-                        };
-                        pSlot.ClearSlot();
-                        var sheepInst = new MonsterInstance(sheepData, GameManager.Instance != null ? GameManager.Instance.currentTurn : 1)
-                        {
-                            spyArtResource = "Tokens/token_goat"
-                        };
-                        pSlot.PlaceMonster(sheepInst);
-                    }
-                    break;
-                }
-
-                case "pull_hook_spell":
-                {
-                    if (target.slots != null)
-                    {
-                        BoardSlot flankPick = null;
-                        int bestScore = -1;
-                        foreach (int fi in new[] { 0, 1, 4, 5 })
-                        {
-                            if (fi < target.slots.Length && target.slots[fi] != null && target.slots[fi].IsOccupied && target.slots[fi].currentMonster != null && target.slots[fi].currentMonster.IsAlive && !UnitHasPassiveKind(target.slots[fi].currentMonster, "spell_immune"))
-                            {
-                                int sc = target.slots[fi].currentMonster.baseAtk + target.slots[fi].currentMonster.currentDef;
-                                if (sc > bestScore) { bestScore = sc; flankPick = target.slots[fi]; }
-                            }
-                        }
-                        if (flankPick == null)
-                        {
-                            flankPick = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                        }
-                        if (flankPick != null)
-                        {
-                            int destIdx = (targetSlotIdx >= 0 && targetSlotIdx < target.slots.Length) ? targetSlotIdx : 2;
-                            var victim = flankPick.currentMonster;
-                            if (flankPick.slotIndex != destIdx && target.slots[destIdx] != null)
-                            {
-                                var displaced = target.slots[destIdx].currentMonster;
-                                flankPick.ClearSlot();
-                                target.slots[destIdx].ClearSlot();
-                                target.slots[destIdx].PlaceMonster(victim);
-                                if (displaced != null) flankPick.PlaceMonster(displaced);
-                            }
-                            if (!victim.statusImmune)
-                            {
-                                if (op.burn > 0 && !IsSelfDotsBanned(caster)) victim.burnDmg += op.burn;
-                                if (op.root) victim.rootedTurns = Mathf.Max(victim.rootedTurns, 1);
-                            }
-                        }
-                    }
-                    break;
-                }
 
                 case "recall_spell":
                 {
@@ -10920,249 +10273,6 @@ namespace MonsterCardGame.Core
                     break;
                 }
 
-                case "solar_sacrifice":
-                {
-                    BoardSlot bestNonBar = null;
-                    int bestAtk = -1;
-                    if (caster.slots != null)
-                    {
-                        foreach (var s in caster.slots)
-                        {
-                            if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive && !s.currentMonster.IsBarrier)
-                            {
-                                int ea = s.currentMonster.GetEffectiveAtk(GameManager.Instance != null ? GameManager.Instance.activeEnvironment : null, caster);
-                                if (ea > bestAtk) { bestAtk = ea; bestNonBar = s; }
-                            }
-                        }
-                    }
-                    if (bestNonBar != null)
-                    {
-                        int solarDmg = Mathf.Max(1, StrictRoundPct(bestAtk, op.pct > 0 ? op.pct : 150)) + spBonus;
-                        bestNonBar.currentMonster.currentDef = 0;
-                        HandleSpellMonsterDeath(caster, caster, bestNonBar);
-                        var eSl = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                        if (eSl != null && eSl.currentMonster != null)
-                        {
-                            ApplyTargetDamageWithReduction(target, eSl.currentMonster, solarDmg);
-                            if (!eSl.currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, eSl);
-                        }
-                        else
-                        {
-                            ApplySpellLeaderDamage(caster, target, solarDmg);
-                        }
-                    }
-                    break;
-                }
-
-                case "spawn_tokens":
-                {
-                    if (op.sac)
-                    {
-                        var sacSl = PickAllySlot(caster, targetSlotIdx);
-                        if (sacSl != null && sacSl.currentMonster != null)
-                        {
-                            sacSl.currentMonster.currentDef = 0;
-                            HandleSpellMonsterDeath(caster, caster, sacSl);
-                        }
-                    }
-                    int tCnt = Mathf.Max(1, op.cnt);
-                    bool isDecoy = op.taunt && op.v1 <= 0;
-                    int tAtk = isDecoy ? 0 : (op.v1 > 0 ? op.v1 : 5);
-                    int tDef = op.v2 > 0 ? op.v2 : 5;
-                    string tokName = "Swarm Spawn";
-                    string tokTribe = "Insects";
-                    string tokArt = "";
-                    if (isDecoy || (spellCard != null && spellCard.id == 450))
-                    {
-                        tokName = "Shadow Decoy";
-                        tokTribe = "Undead";
-                        tokArt = "Tokens/token_shadow_decoy";
-                    }
-                    else if (spellCard != null && spellCard.id == 199)
-                    {
-                        tokName = "Eden Guardian";
-                        tokTribe = "Celestials";
-                        tokArt = "Tokens/token_eden_guardian";
-                    }
-                    else if (spellCard != null && spellCard.id == 409)
-                    {
-                        tokName = "Rebirth Soldier";
-                        tokTribe = "Warriors";
-                        tokArt = "Tokens/token_rebirth_soldier";
-                    }
-                    for (int ti = 0; ti < tCnt; ti++)
-                    {
-                        var spawned = SpawnRealCatalogMonster(caster, target, op.spawn_id, haste: op.haste,
-                            fallbackAtk: tAtk, fallbackDef: tDef, fallbackName: tokName, fallbackTribe: tokTribe);
-                        if (spawned == null) break;
-                        if (op.taunt) spawned.tauntGranted = true;
-                        if (op.spawn_id <= 0 && !string.IsNullOrEmpty(tokArt)) spawned.spyArtResource = tokArt;
-                    }
-                    if (op.atk > 0 && caster.slots != null)
-                    {
-                        foreach (var s in caster.slots)
-                            if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive && !s.currentMonster.IsBarrier && !s.currentMonster.IsAtkLocked)
-                                s.currentMonster.ApplyPermBuff(op.atk, 0);
-                    }
-                    break;
-                }
-
-                case "spy_plant_spell":
-                {
-                    bool spyPoison = op.poison_bool || op.poison > 0;
-                    string spyFx = !string.IsNullOrEmpty(op.fx) ? op.fx : (spyPoison ? "poison" : "none");
-                    string spyArtRes = (spyPoison || (spellCard != null && spellCard.id == 271)) ? "Tokens/spy_parasite" : "Tokens/spy_saboteur";
-                    int spyDmg = Mathf.Max(2, op.v2);
-                    int spyDef = Mathf.Max(5, op.v1 > 0 ? op.v1 : 15);
-                    bool planted = PlantRealSpyParasite(caster, target, op.spawn_id, spyDef, spyDmg, spyPoison,
-                        targetSlotIdx, strictExplicitTarget, spyFx: spyFx, spyArtResource: spyArtRes);
-                    if (!planted)
-                    {
-                        var fbEs = PickEnemySlot(target, -1, false, skipSpellImmune: true);
-                        int fbDmg = (op.fallback_dmg > 0 ? op.fallback_dmg : 14) + spBonus;
-                        if (fbEs != null && fbEs.currentMonster != null)
-                        {
-                            ApplyTargetDamageWithReduction(target, fbEs.currentMonster, fbDmg);
-                            if (!fbEs.currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, fbEs);
-                        }
-                    }
-                    break;
-                }
-
-                case "swap_atk_enemy":
-                {
-                    var aSwap = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
-                    var eSwap = PickEnemySlot(target, -1, false, skipSpellImmune: true);
-                    if (aSwap != null && eSwap != null && aSwap.currentMonster != null && eSwap.currentMonster != null &&
-                        !aSwap.currentMonster.IsBarrier && !aSwap.currentMonster.IsAtkLocked &&
-                        !eSwap.currentMonster.IsBarrier && !eSwap.currentMonster.IsAtkLocked)
-                    {
-                        int tmpA = aSwap.currentMonster.baseAtk;
-                        aSwap.currentMonster.baseAtk = eSwap.currentMonster.baseAtk;
-                        eSwap.currentMonster.baseAtk = tmpA;
-                    }
-                    break;
-                }
-
-                case "swap_lanes":
-                {
-                    var slSlot = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
-                    if (slSlot != null && slSlot.currentMonster != null && caster.slots != null && caster.slots.Length >= 6)
-                    {
-                        int otherIdx = (slSlot.slotIndex + 3) % 6;
-                        var m1 = slSlot.currentMonster;
-                        var m2 = caster.slots[otherIdx].currentMonster;
-                        slSlot.ClearSlot();
-                        caster.slots[otherIdx].ClearSlot();
-                        caster.slots[otherIdx].PlaceMonster(m1);
-                        if (m2 != null) slSlot.PlaceMonster(m2);
-                        m1.ApplyPermBuff(op.atk > 0 ? op.atk : 4, op.deff);
-                    }
-                    break;
-                }
-
-                case "swarm_bite":
-                {
-                    int biteDmg = Mathf.Max(1, (op.v1 > 0 ? op.v1 : 4) + spBonus);
-                    if (caster.slots != null && target.slots != null)
-                    {
-                        for (int si = 0; si < caster.slots.Length; si++)
-                        {
-                            if (caster.slots[si] == null || !caster.slots[si].IsOccupied || caster.slots[si].currentMonster == null || !caster.slots[si].currentMonster.IsAlive) continue;
-                            if (si < target.slots.Length && target.slots[si] != null && target.slots[si].IsOccupied && target.slots[si].currentMonster != null && target.slots[si].currentMonster.IsAlive && !UnitHasPassiveKind(target.slots[si].currentMonster, "spell_immune"))
-                            {
-                                ApplyTargetDamageWithReduction(target, target.slots[si].currentMonster, biteDmg);
-                                if (!target.slots[si].currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, target.slots[si]);
-                            }
-                            else
-                            {
-                                ApplySpellLeaderDamage(caster, target, biteDmg);
-                            }
-                        }
-                    }
-                    break;
-                }
-
-                case "time_rewind":
-                    if (caster.slots != null)
-                    {
-                        foreach (var s in caster.slots)
-                        {
-                            if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
-                            var m = s.currentMonster;
-                            m.burnDmg = 0;
-                            m.poisonDmg = 0;
-                            m.bleedDmg = 0;
-                m.bleedTurns = 0;
-                m.contagionTurns = 0;
-                            m.frozenTurns = 0;
-                            m.silencedTurns = 0;
-                            m.rootedTurns = 0;
-                            m.weakenedTurns = 0;
-                            m.weakenedAtkFlat = 0;
-                            m.shiftingCurseDmg = 0;
-                            m.contagionTurns = 0;
-                            m.spyParasiteDmg = 0;
-                            m.spyParasitePoison = false;
-                            if (m.prevTurnDef > m.currentDef)
-                                m.HealDefense(m.prevTurnDef - m.currentDef);
-                        }
-                    }
-                    caster.HealLeader(op.hp > 0 ? op.hp : 35, target);
-                    break;
-
-                case "copy_enemy_hand":
-                {
-                    int cCnt = Mathf.Max(1, op.cnt);
-                    if (target.hand != null && target.hand.Count > 0)
-                    {
-                        for (int ci = 0; ci < cCnt; ci++)
-                        {
-                            var srcCard = target.hand[UnityEngine.Random.Range(0, target.hand.Count)];
-                            if (srcCard == null) continue;
-                            CardData clone = (GameManager.Instance != null && srcCard.id > 0)
-                                ? GameManager.Instance.CloneCardById(srcCard.id)
-                                : null;
-                            if (clone == null)
-                            {
-                                clone = JsonUtility.FromJson<CardData>(JsonUtility.ToJson(srcCard));
-                            }
-                            if (clone != null)
-                            {
-                                caster.AddCardToHandWithBurnLimit(clone);
-                                if (op.disc > 0)
-                                    caster.exactCardManaDiscounts[clone] = op.disc;
-                            }
-                        }
-                    }
-                    break;
-                }
-
-                case "detonate_dots":
-                {
-                    int mult = Mathf.Max(1, op.mult);
-                    int totalDetDmg = 0;
-                    if (target.slots != null)
-                    {
-                        foreach (var s in target.slots)
-                        {
-                            if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
-                            var em = s.currentMonster;
-                            if (UnitHasPassiveKind(em, "spell_immune")) continue;
-                            int dotSum = em.burnDmg + em.poisonDmg + em.bleedDmg;
-                            if (dotSum <= 0) continue;
-                            int hit = dotSum * mult;
-                            int preDef = em.currentDef;
-                            ApplyTargetDamageWithReduction(target, em, hit);
-                            totalDetDmg += Mathf.Max(0, preDef - Mathf.Max(0, em.currentDef));
-                            if (!em.IsAlive) HandleSpellMonsterDeath(target, caster, s);
-                        }
-                    }
-                    if (op.leech_bool && totalDetDmg > 0)
-                        caster.HealLeader(totalDetDmg, target);
-                    break;
-                }
-
                 case "drain_enemy_mana":
                 {
                     int lockAmt = Mathf.Max(1, op.v1);
@@ -11182,43 +10292,6 @@ namespace MonsterCardGame.Core
                     break;
                 }
 
-                case "grave_to_hand":
-                {
-                    if (op.hp_cost > 0) caster.TakeLeaderDamage(op.hp_cost);
-                    int gCnt = Mathf.Max(1, op.cnt);
-                    if (caster.graveyard != null)
-                    {
-                        for (int gi = 0; gi < gCnt; gi++)
-                        {
-                            int bestIdx = -1;
-                            int bestCost = -1;
-                            for (int i = caster.graveyard.Count - 1; i >= 0; i--)
-                            {
-                                var g = caster.graveyard[i];
-                                if (g == null || g == spellCard || g.id <= 0 || g.id >= 9000) continue;
-                                if (g.cardType != CardType.Monster && g.cardType != CardType.Spell) continue;
-                                if (g.cost > bestCost)
-                                {
-                                    bestCost = g.cost;
-                                    bestIdx = i;
-                                }
-                            }
-                            if (bestIdx < 0) break;
-                            var picked = caster.graveyard[bestIdx];
-                            caster.graveyard.RemoveAt(bestIdx);
-                            caster.AddCardToHandWithBurnLimit(picked);
-                            if (op.disc > 0)
-                            {
-                                caster.exactCardManaDiscounts[picked] = caster.exactCardManaDiscounts.TryGetValue(picked, out int prev)
-                                    ? prev + op.disc
-                                    : op.disc;
-                            }
-                        }
-                    }
-                    if (op.hp > 0) caster.HealLeader(op.hp, target);
-                    break;
-                }
-
                 case "shifting_curse":
                 {
                     var cs = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
@@ -11228,46 +10301,6 @@ namespace MonsterCardGame.Core
                         int manaDmg = Mathf.Max(1, cs.currentMonster.data != null ? cs.currentMonster.data.cost : 5);
                         cs.currentMonster.shiftingCurseDmg = manaDmg;
                         cs.currentMonster.shiftingCurseEnemyOnly = op.enemy_only;
-                    }
-                    break;
-                }
-                case "apply_contagion":
-                {
-                    var cs = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (cs != null && cs.IsOccupied && cs.currentMonster != null && cs.currentMonster.IsAlive &&
-                        !cs.currentMonster.IsBarrier && !cs.currentMonster.statusImmune && !IsSelfDotsBanned(caster))
-                    {
-                        if (cs.currentMonster.contagionTurns <= 0)
-                            cs.currentMonster.contagionTurns = 4;
-                        if (op.weaken > 0)
-                            cs.currentMonster.weakenedTurns = Mathf.Max(cs.currentMonster.weakenedTurns, 1);
-                    }
-                    break;
-                }
-
-                // --- V4.3 Single-Effect Inventive & Custom Spells ---
-                case "board_wipe":
-                {
-                    int wDmg = op.v1;
-                    int wCap = op.cap;
-                    foreach (var pl in new[] { caster, target })
-                    {
-                        if (pl == null || pl.slots == null) continue;
-                        var other = pl == caster ? target : caster;
-                        foreach (var s in pl.slots)
-                        {
-                            if (s == null || !s.IsOccupied || s.currentMonster == null || !s.currentMonster.IsAlive) continue;
-                            if (wDmg > 0)
-                            {
-                                ApplyTargetDamageWithReduction(pl, s.currentMonster, wDmg + (pl != caster ? spBonus : 0));
-                                if (!s.currentMonster.IsAlive) HandleSpellMonsterDeath(pl, caster, s);
-                            }
-                            else if (wCap <= 0 || s.currentMonster.currentDef <= wCap)
-                            {
-                                s.currentMonster.currentDef = 0;
-                                HandleSpellMonsterDeath(pl, caster, s);
-                            }
-                        }
                     }
                     break;
                 }
@@ -11310,40 +10343,6 @@ namespace MonsterCardGame.Core
                     }
                     break;
                 }
-                case "mercy_execute":
-                {
-                    var eSl = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (eSl != null && eSl.IsOccupied && eSl.currentMonster != null)
-                    {
-                        eSl.currentMonster.currentDef = 0;
-                        HandleSpellMonsterDeath(target, caster, eSl);
-                        for (int di = 0; di < Mathf.Max(1, op.draw); di++) target.DrawCard();
-                    }
-                    return true; // draw belongs to opponent, not caster
-                }
-                case "self_oblivion":
-                {
-                    if (op.self_dmg > 0) caster.TakeLeaderDamage(op.self_dmg);
-                    RemoveActiveCovenantEffects(caster, sendToGraveyard: true);
-                    break;
-                }
-                case "barrier_breaker":
-                {
-                    BoardSlot bSl = PickEnemySlot(target, targetSlotIdx, false, skipSpellImmune: true);
-                    if (bSl == null || !bSl.IsOccupied || bSl.currentMonster == null || !bSl.currentMonster.IsBarrier)
-                    {
-                        bSl = null;
-                        if (target.slots != null)
-                            foreach (var s in target.slots)
-                                if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsBarrier) { bSl = s; break; }
-                    }
-                    if (bSl != null && bSl.IsOccupied && bSl.currentMonster != null)
-                    {
-                        bSl.currentMonster.currentDef = 0;
-                        HandleSpellMonsterDeath(target, caster, bSl);
-                    }
-                    break;
-                }
                 case "shared_pain":
                 {
                     var eSl = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
@@ -11380,115 +10379,11 @@ namespace MonsterCardGame.Core
                         aSl.currentMonster.spellReflectShield = true;
                     break;
                 }
-                case "death_prophecy":
-                {
-                    var eSl = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (eSl != null && eSl.IsOccupied && eSl.currentMonster != null)
-                        eSl.currentMonster.deathProphecyTurns = Mathf.Max(1, op.dur);
-                    break;
-                }
-                case "body_swap":
-                {
-                    var aSl = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
-                    if (aSl != null && aSl.IsOccupied && aSl.currentMonster != null && !aSl.currentMonster.IsBarrier && !aSl.currentMonster.IsAtkLocked)
-                    {
-                        var eSl = (target.slots != null && aSl.slotIndex < target.slots.Length && target.slots[aSl.slotIndex] != null && target.slots[aSl.slotIndex].IsOccupied)
-                            ? target.slots[aSl.slotIndex] : PickEnemySlot(target, -1, false, skipSpellImmune: true);
-                        if (eSl != null && eSl.IsOccupied && eSl.currentMonster != null && !eSl.currentMonster.IsBarrier && !eSl.currentMonster.IsAtkLocked)
-                        {
-                            var am = aSl.currentMonster; var em = eSl.currentMonster;
-                            int aA = am.baseAtk + am.bonusAtk, eA = em.baseAtk + em.bonusAtk;
-                            int aD = am.currentDef, eD = em.currentDef;
-                            am.baseAtk = eA; am.bonusAtk = 0; em.baseAtk = aA; em.bonusAtk = 0;
-                            am.currentDef = Mathf.Max(1, eD); am.baseDef = Mathf.Max(am.baseDef, am.currentDef);
-                            em.currentDef = Mathf.Max(1, aD); em.baseDef = Mathf.Max(em.baseDef, em.currentDef);
-                        }
-                    }
-                    break;
-                }
                 case "delayed_vengeance":
                 {
                     var aSl = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
                     if (aSl != null && aSl.IsOccupied && aSl.currentMonster != null)
                         aSl.currentMonster.vengeanceTurns = Mathf.Max(aSl.currentMonster.vengeanceTurns, Mathf.Max(1, op.dur));
-                    break;
-                }
-                case "phase_out":
-                {
-                    var aSl = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
-                    if (aSl != null && aSl.IsOccupied && aSl.currentMonster != null)
-                    {
-                        aSl.currentMonster.cocoonTurns = Mathf.Max(aSl.currentMonster.cocoonTurns, Mathf.Max(1, op.dur));
-                        aSl.currentMonster.canAttack = false;
-                    }
-                    break;
-                }
-                case "plague_spread":
-                {
-                    var eSl = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (eSl != null && eSl.IsOccupied && eSl.currentMonster != null && target.slots != null)
-                    {
-                        var src = eSl.currentMonster;
-                        int[] adjs = { eSl.slotIndex - 1, eSl.slotIndex + 1 };
-                        foreach (int ai in adjs)
-                        {
-                            if (ai >= 0 && ai < target.slots.Length && target.slots[ai] != null && target.slots[ai].IsOccupied && target.slots[ai].currentMonster != null)
-                            {
-                                var adj = target.slots[ai].currentMonster;
-                                if (!adj.statusImmune)
-                                {
-                                    if (src.burnDmg > 0) adj.burnDmg += src.burnDmg;
-                                    if (src.poisonDmg > 0) adj.poisonDmg += src.poisonDmg;
-                                    if (src.bleedDmg > 0 && !adj.IsBarrier) { adj.bleedDmg = 5; adj.bleedTurns = Mathf.Max(adj.bleedTurns, 3); }
-                                }
-                            }
-                        }
-                    }
-                    break;
-                }
-                case "forced_duel":
-                {
-                    var aSl = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
-                    if (aSl != null && aSl.IsOccupied && aSl.currentMonster != null)
-                    {
-                        var eSl = (target.slots != null && aSl.slotIndex < target.slots.Length && target.slots[aSl.slotIndex] != null && target.slots[aSl.slotIndex].IsOccupied)
-                            ? target.slots[aSl.slotIndex] : PickEnemySlot(target, -1, false, skipSpellImmune: true);
-                        if (eSl != null && eSl.IsOccupied && eSl.currentMonster != null)
-                        {
-                            int aDmg = aSl.currentMonster.GetEffectiveAtk(null, caster);
-                            int eDmg = eSl.currentMonster.GetEffectiveAtk(null, target);
-                            if (aDmg > 0) ApplyTargetDamageWithReduction(target, eSl.currentMonster, aDmg);
-                            if (eDmg > 0) ApplyTargetDamageWithReduction(caster, aSl.currentMonster, eDmg);
-                            if (!eSl.currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, eSl);
-                            if (!aSl.currentMonster.IsAlive) HandleSpellMonsterDeath(caster, target, aSl);
-                        }
-                    }
-                    break;
-                }
-                case "gravity_shift":
-                {
-                    if (target.slots != null && target.slots.Length >= 3)
-                    {
-                        int center = target.slots.Length / 2;
-                        for (int i = center - 1; i >= 0; i--)
-                            if (target.slots[i].IsOccupied && !target.slots[i + 1].IsOccupied && !target.slots[i].currentMonster.IsLocked)
-                            { target.slots[i + 1].PlaceMonster(target.slots[i].currentMonster); target.slots[i].ClearSlot(); }
-                        for (int i = center + 1; i < target.slots.Length; i++)
-                            if (target.slots[i].IsOccupied && !target.slots[i - 1].IsOccupied && !target.slots[i].currentMonster.IsLocked)
-                            { target.slots[i - 1].PlaceMonster(target.slots[i].currentMonster); target.slots[i].ClearSlot(); }
-                    }
-                    break;
-                }
-                case "equalize_def":
-                {
-                    int eq = Mathf.Max(1, op.v1 > 0 ? op.v1 : 20);
-                    foreach (var pl in new[] { caster, target })
-                    {
-                        if (pl == null || pl.slots == null) continue;
-                        foreach (var s in pl.slots)
-                            if (s != null && s.IsOccupied && s.currentMonster != null)
-                            { s.currentMonster.currentDef = eq; s.currentMonster.baseDef = eq; }
-                    }
                     break;
                 }
                 case "skill_tax":
@@ -11504,163 +10399,11 @@ namespace MonsterCardGame.Core
                         aSl.currentMonster.undyingTurns = Mathf.Max(aSl.currentMonster.undyingTurns, Mathf.Max(1, op.dur));
                     break;
                 }
-                case "battle_legacy":
-                {
-                    var aSl = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
-                    if (aSl != null && aSl.IsOccupied && aSl.currentMonster != null && !aSl.currentMonster.IsBarrier)
-                        aSl.currentMonster.legacyTransfer = true;
-                    break;
-                }
                 case "memory_lock":
                 {
                     var eSl = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
                     if (eSl != null && eSl.IsOccupied && eSl.currentMonster != null)
                         eSl.currentMonster.skillLockedTurns = Mathf.Max(eSl.currentMonster.skillLockedTurns, Mathf.Max(1, op.dur));
-                    break;
-                }
-                case "puppet_rebel":
-                {
-                    var eSl = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (eSl != null && eSl.IsOccupied && eSl.currentMonster != null && target.slots != null)
-                    {
-                        BoardSlot adj = null;
-                        int[] adjs = { eSl.slotIndex - 1, eSl.slotIndex + 1 };
-                        foreach (int ai in adjs)
-                            if (ai >= 0 && ai < target.slots.Length && target.slots[ai] != null && target.slots[ai].IsOccupied) { adj = target.slots[ai]; break; }
-                        if (adj == null)
-                            foreach (var s in target.slots)
-                                if (s != null && s != eSl && s.IsOccupied) { adj = s; break; }
-                        if (adj != null && adj.currentMonster != null)
-                        {
-                            int dmg = eSl.currentMonster.GetEffectiveAtk(null, target);
-                            if (dmg > 0)
-                            {
-                                ApplyTargetDamageWithReduction(target, adj.currentMonster, dmg);
-                                if (!adj.currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, adj);
-                            }
-                        }
-                    }
-                    break;
-                }
-                case "purge_to_mana":
-                {
-                    var aSl = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
-                    if (aSl != null && aSl.IsOccupied && aSl.currentMonster != null)
-                    {
-                        var am = aSl.currentMonster;
-                        int cntSt = (am.burnDmg > 0 ? 1 : 0) + (am.poisonDmg > 0 ? 1 : 0) + (am.bleedDmg > 0 ? 1 : 0)
-                            + (am.frozenTurns > 0 ? 1 : 0) + (am.silencedTurns > 0 ? 1 : 0) + (am.rootedTurns > 0 ? 1 : 0);
-                        am.burnDmg = 0; am.poisonDmg = 0; am.bleedDmg = 0;
-                        am.frozenTurns = 0; am.silencedTurns = 0; am.rootedTurns = 0;
-                        caster.currentMana += Mathf.Max(1, cntSt);
-                    }
-                    break;
-                }
-                case "vengeful_curse":
-                {
-                    var aSl = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
-                    if (aSl != null && aSl.IsOccupied && aSl.currentMonster != null)
-                        aSl.currentMonster.revengeKill = true;
-                    break;
-                }
-                case "fate_link":
-                {
-                    var aSl = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
-                    if (aSl != null && aSl.IsOccupied && aSl.currentMonster != null)
-                    {
-                        var eSl = (target.slots != null && aSl.slotIndex < target.slots.Length && target.slots[aSl.slotIndex] != null && target.slots[aSl.slotIndex].IsOccupied)
-                            ? target.slots[aSl.slotIndex] : PickEnemySlot(target, -1, false, skipSpellImmune: true);
-                        if (eSl != null && eSl.IsOccupied && eSl.currentMonster != null)
-                        {
-                            aSl.currentMonster.fateLinkSlot = eSl.slotIndex;
-                            eSl.currentMonster.fateLinkSlot = aSl.slotIndex;
-                        }
-                    }
-                    break;
-                }
-                case "slot_trap":
-                {
-                    int trIdx = (targetSlotIdx >= 0 && target.slots != null && targetSlotIdx < target.slots.Length && target.slots[targetSlotIdx] != null && !target.slots[targetSlotIdx].IsOccupied)
-                        ? targetSlotIdx : -1;
-                    if (trIdx < 0 && target.slots != null)
-                        for (int i = 0; i < target.slots.Length; i++)
-                            if (target.slots[i] != null && !target.slots[i].IsOccupied) { trIdx = i; break; }
-                    if (trIdx >= 0 && target.slotTraps != null && trIdx < target.slotTraps.Length)
-                        target.slotTraps[trIdx] = Mathf.Max(target.slotTraps[trIdx], Mathf.Max(1, op.v1) + spBonus);
-                    break;
-                }
-                case "double_punish":
-                {
-                    target.overplayPunishDmg = Mathf.Max(target.overplayPunishDmg, Mathf.Max(1, op.v1) + spBonus);
-                    break;
-                }
-                case "shadow_split":
-                {
-                    var aSl = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
-                    if (aSl != null && aSl.IsOccupied && aSl.currentMonster != null && !aSl.currentMonster.IsBarrier && caster.slots != null)
-                    {
-                        BoardSlot empty = null;
-                        foreach (var s in caster.slots) if (s != null && !s.IsOccupied) { empty = s; break; }
-                        if (empty != null)
-                        {
-                            var am = aSl.currentMonster;
-                            int ha = Mathf.Max(1, (am.baseAtk + am.bonusAtk) / 2);
-                            int hd = Mathf.Max(1, am.currentDef / 2);
-                            am.baseAtk = ha; am.bonusAtk = 0; am.currentDef = hd; am.baseDef = hd;
-                            var cloneData = GameManager.Instance != null ? GameManager.Instance.CloneCardById(am.data.id) : am.data;
-                            if (cloneData != null)
-                            {
-                                var tok = new MonsterInstance(cloneData, GameManager.Instance != null ? GameManager.Instance.currentTurn : 1);
-                                tok.baseAtk = ha; tok.bonusAtk = 0; tok.baseDef = hd; tok.currentDef = hd;
-                                empty.PlaceMonster(tok);
-                            }
-                        }
-                    }
-                    break;
-                }
-                case "temp_evolve_hand":
-                {
-                    var aSl = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
-                    if (aSl != null && aSl.IsOccupied && aSl.currentMonster != null && !aSl.currentMonster.IsBarrier && !aSl.currentMonster.IsAtkLocked && caster.hand != null)
-                    {
-                        CardData bestM = null;
-                        foreach (var hc in caster.hand)
-                            if (hc != null && hc.cardType == CardType.Monster && !hc.is_barrier)
-                                if (bestM == null || (hc.atk + hc.def > bestM.atk + bestM.def)) bestM = hc;
-                        if (bestM != null)
-                        {
-                            var am = aSl.currentMonster;
-                            am.ApplyPermBuff(Mathf.Max(0, bestM.atk - (am.baseAtk + am.bonusAtk)), 0);
-                            am.AddBonusDef(Mathf.Max(0, bestM.def - am.currentDef));
-                        }
-                    }
-                    break;
-                }
-                case "halve_enemy_atk":
-                {
-                    if (target.slots != null)
-                        foreach (var s in target.slots)
-                            if (s != null && s.IsOccupied && s.currentMonster != null)
-                                s.currentMonster.atkHalvedTurns = Mathf.Max(s.currentMonster.atkHalvedTurns, Mathf.Max(1, op.dur));
-                    break;
-                }
-                case "halve_enemy_atk_single":
-                {
-                    var eSl = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (eSl != null && eSl.IsOccupied && eSl.currentMonster != null)
-                        eSl.currentMonster.atkOverride1t = Mathf.Max(0, op.v1);
-                    break;
-                }
-                case "refresh_ally":
-                {
-                    var aSl = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
-                    if (aSl != null && aSl.IsOccupied && aSl.currentMonster != null)
-                    {
-                        var am = aSl.currentMonster;
-                        am.attackedThisTurn = false;
-                        if (!am.IsBarrier && am.frozenTurns <= 0 && am.disarmTurns <= 0) am.canAttack = true;
-                        am.ResetActiveSkillsUsage();
-                    }
                     break;
                 }
                 case "purge_enemy_buffs":
@@ -11677,31 +10420,6 @@ namespace MonsterCardGame.Core
                                 em.tauntGranted = false; em.statusImmune = false;
                                 em.bonusReflectFlat = 0; em.bonusReflectPct = 0; em.hasHaste = false;
                             }
-                    break;
-                }
-                case "hand_tax_dmg":
-                {
-                    int dmg = Mathf.Max(1, op.v1) * (target.hand != null ? target.hand.Count : 0) + spBonus;
-                    if (dmg > 0) ApplySpellLeaderDamage(caster, target, dmg);
-                    break;
-                }
-                case "double_atk_1t":
-                {
-                    var aSl = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
-                    if (aSl != null && aSl.IsOccupied && aSl.currentMonster != null && !aSl.currentMonster.IsBarrier && !aSl.currentMonster.IsAtkLocked)
-                        aSl.currentMonster.ApplyPermBuff(aSl.currentMonster.GetEffectiveAtk(null, caster), 0);
-                    break;
-                }
-                case "mulligan_hand":
-                {
-                    int nH = caster.hand != null ? caster.hand.Count : 0;
-                    if (nH > 0)
-                    {
-                        caster.deck.AddRange(caster.hand);
-                        caster.hand.Clear();
-                        caster.ShuffleDeck();
-                        for (int di = 0; di < nH; di++) caster.DrawCard();
-                    }
                     break;
                 }
                 case "hero_sacrifice":
@@ -11726,139 +10444,12 @@ namespace MonsterCardGame.Core
                     }
                     break;
                 }
-                case "discount_hand":
-                {
-                    int disc = Mathf.Max(1, op.v1);
-                    if (caster.hand != null)
-                        foreach (var hc in caster.hand)
-                            if (hc != null)
-                                caster.exactCardManaDiscounts[hc] = caster.exactCardManaDiscounts.TryGetValue(hc, out int prev) ? prev + disc : disc;
-                    break;
-                }
-                case "reset_stats":
-                {
-                    var eSl = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (eSl != null && eSl.IsOccupied && eSl.currentMonster != null && eSl.currentMonster.data != null)
-                    {
-                        var em = eSl.currentMonster;
-                        em.baseAtk = em.data.atk; em.bonusAtk = 0; em.tempTurnAtk = 0;
-                        em.baseDef = Mathf.Max(1, em.data.def); em.currentDef = em.baseDef;
-                        em.tauntGranted = false; em.statusImmune = false; em.bonusReflectFlat = 0; em.bonusReflectPct = 0;
-                    }
-                    break;
-                }
-                case "giant_slayer":
-                {
-                    var eSl = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (eSl != null && eSl.IsOccupied && eSl.currentMonster != null && eSl.currentMonster.GetEffectiveAtk(null, target) >= (op.cap > 0 ? op.cap : 30))
-                    {
-                        eSl.currentMonster.currentDef = 0;
-                        HandleSpellMonsterDeath(target, caster, eSl);
-                    }
-                    break;
-                }
-                case "grave_detonate":
-                {
-                    int monCnt = 0;
-                    if (target.graveyard != null)
-                    {
-                        foreach (var g in target.graveyard) if (g != null && g.cardType == CardType.Monster) monCnt++;
-                        target.graveyard.Clear();
-                    }
-                    int dmg = Mathf.Max(1, op.v1) * monCnt + (monCnt > 0 ? spBonus : 0);
-                    if (dmg > 0) ApplySpellLeaderDamage(caster, target, dmg);
-                    break;
-                }
-                case "glass_or_iron":
-                {
-                    var aSl = PickAllySlot(caster, targetSlotIdx, strictExplicitTarget);
-                    if (aSl != null && aSl.IsOccupied && aSl.currentMonster != null)
-                    {
-                        var am = aSl.currentMonster;
-                        if (op.atk > 0)
-                        {
-                            am.ApplyPermBuff(op.atk, 0);
-                            int lowD = Mathf.Max(1, op.v1 > 0 ? op.v1 : 5);
-                            am.currentDef = Mathf.Min(am.currentDef, lowD);
-                            am.baseDef = lowD;
-                        }
-                        else if (op.deff > 0)
-                        {
-                            am.ApplyPermBuff(0, op.deff);
-                            am.atkOverride1t = 0;
-                        }
-                    }
-                    break;
-                }
                 case "mana_burn":
                 {
                     target.manaBurnTurns = Mathf.Max(target.manaBurnTurns, Mathf.Max(1, op.dur > 0 ? op.dur : 2));
                     target.manaBurnDmg = Mathf.Max(target.manaBurnDmg, Mathf.Max(1, op.v1 > 0 ? op.v1 : 8));
                     break;
                 }
-                case "double_dot":
-                {
-                    if (target.slots != null)
-                        foreach (var s in target.slots)
-                            if (s != null && s.IsOccupied && s.currentMonster != null)
-                            {
-                                var em = s.currentMonster;
-                                if (op.fx == "poison" && em.poisonDmg > 0) em.poisonDmg = Mathf.Min(99, em.poisonDmg * 2);
-                                else if (op.fx == "bleed" && em.bleedDmg > 0) em.bleedDmg = Mathf.Min(99, em.bleedDmg * 2);
-                            }
-                    break;
-                }
-                case "copy_enemy_grave":
-                {
-                    if (target.graveyard != null)
-                        for (int i = target.graveyard.Count - 1; i >= 0; i--)
-                            if (target.graveyard[i] != null && target.graveyard[i].cardType == CardType.Monster)
-                            {
-                                var copy = GameManager.Instance != null ? GameManager.Instance.CloneCardById(target.graveyard[i].id) : target.graveyard[i];
-                                if (copy != null) caster.AddCardToHandWithBurnLimit(copy);
-                                break;
-                            }
-                    break;
-                }
-                case "tutor_card":
-                {
-                    if (caster.deck != null && caster.deck.Count > 0)
-                    {
-                        if (op.fx == "top_monster")
-                        {
-                            int bestI = -1;
-                            for (int i = 0; i < caster.deck.Count; i++)
-                                if (caster.deck[i] != null && caster.deck[i].cardType == CardType.Monster)
-                                    if (bestI < 0 || caster.deck[i].cost > caster.deck[bestI].cost) bestI = i;
-                            if (bestI >= 0) { var c = caster.deck[bestI]; caster.deck.RemoveAt(bestI); caster.AddCardToHandWithBurnLimit(c); }
-                        }
-                        else if (op.fx == "spell")
-                        {
-                            var spIdx = new List<int>();
-                            for (int i = 0; i < caster.deck.Count; i++)
-                                if (caster.deck[i] != null && caster.deck[i].cardType == CardType.Spell) spIdx.Add(i);
-                            if (spIdx.Count > 0) { int pi = spIdx[UnityEngine.Random.Range(0, spIdx.Count)]; var c = caster.deck[pi]; caster.deck.RemoveAt(pi); caster.AddCardToHandWithBurnLimit(c); }
-                        }
-                        else
-                        {
-                            for (int di = 0; di < 2; di++) caster.DrawCard();
-                        }
-                    }
-                    break;
-                }
-                case "weaken_all_def":
-                {
-                    int cut = Mathf.Max(1, op.v1 > 0 ? op.v1 : 12);
-                    if (target.slots != null)
-                        foreach (var s in target.slots)
-                            if (s != null && s.IsOccupied && s.currentMonster != null)
-                            {
-                                s.currentMonster.currentDef = Mathf.Max(1, s.currentMonster.currentDef - cut);
-                                s.currentMonster.baseDef = Mathf.Max(1, s.currentMonster.baseDef - cut);
-                            }
-                    break;
-                }
-
                 default:
                     // Fallback general spell effect
                     if (v1 > 0)

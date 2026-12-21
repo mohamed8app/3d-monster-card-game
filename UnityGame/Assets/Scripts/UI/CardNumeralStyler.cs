@@ -203,15 +203,15 @@ namespace MonsterCardGame.UI
 
             if (kind == SlotKind.CostMedallion)
             {
-                if (len <= 1)      { size = isMob ? 23 : 16; scaleX = 1.00f; }
-                else if (len == 2) { size = isMob ? 20 : 14; scaleX = 0.94f; }
-                else               { size = isMob ? 16 : 12; scaleX = 0.85f; }
+                if (len <= 1)      { size = isMob ? 25 : 16; scaleX = 1.00f; }
+                else if (len == 2) { size = isMob ? 22 : 14; scaleX = 0.94f; }
+                else               { size = isMob ? 18 : 12; scaleX = 0.86f; }
             }
             else // StatSocket (ATK / DEF)
             {
-                if (len <= 1)      { size = isMob ? 25 : 18; scaleX = 1.00f; }
-                else if (len == 2) { size = isMob ? 22 : 16; scaleX = 0.94f; }
-                else               { size = isMob ? 18 : 13; scaleX = 0.85f; } // Crisp & clearly legible even on phone screens!
+                if (len <= 1)      { size = isMob ? 27 : 18; scaleX = 1.00f; }
+                else if (len == 2) { size = isMob ? 24 : 16; scaleX = 0.94f; }
+                else               { size = isMob ? 20 : 13; scaleX = 0.87f; } // Extra-crisp & bold on phone screens!
             }
 
             txt.fontSize = size;

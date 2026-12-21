@@ -1054,7 +1054,7 @@ namespace MonsterCardGame.UI
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             scaler.matchWidthOrHeight = 0.5f;
-            scaler.dynamicPixelsPerUnit = 2.5f;
+            scaler.dynamicPixelsPerUnit = 4.0f;
 
             canvasObj.AddComponent<GraphicRaycaster>();
             return canvas;
@@ -1426,7 +1426,7 @@ namespace MonsterCardGame.UI
             // 4.3 Mobile Hidden-by-Default Tap-to-Inspect Popup (65 — mob_card_inspect_popup.png 1432x2185, exact 0.6554 aspect!)
             // Placed cleanly on the left side when tapped so ALL battlefield slots remain visible & tappable on the right!
             var mobInspectOverlay = CreateAnchoredBox(hudRoot, "MobileCardInspectOverlay", Color.clear,
-                new Vector2(0.012f, 0.095f), new Vector2(0.370f, 0.905f), false);
+                new Vector2(0.012f, 0.045f), new Vector2(0.370f, 0.955f), false);
             var mioImg = mobInspectOverlay.GetComponent<Image>();
             if (mioImg != null) mioImg.raycastTarget = false;
             ui.mobileInspectOverlay = mobInspectOverlay;
@@ -1494,7 +1494,9 @@ namespace MonsterCardGame.UI
             ui.detailCostText.resizeTextMinSize = 20;
             ui.detailCostText.resizeTextMaxSize = 38;
             ui.detailCostText.raycastTarget = false;
-            AddTextShadow(ui.detailCostText);
+            var costSh = ui.detailCostText.gameObject.AddComponent<Shadow>();
+            costSh.effectColor = new Color(0f, 0f, 0f, 0.65f);
+            costSh.effectDistance = new Vector2(0.8f, -0.8f);
 
             // Card Name strictly centered inside the upper title bar of 65 (X=[0.245..0.855], Y=[0.848..0.935])
             var nameObj = new GameObject("DetailName");
@@ -1517,7 +1519,9 @@ namespace MonsterCardGame.UI
             ui.detailNameText.resizeTextMinSize = 19;
             ui.detailNameText.resizeTextMaxSize = 32;
             ui.detailNameText.raycastTarget = false;
-            AddTextShadow(ui.detailNameText);
+            var nameSh = ui.detailNameText.gameObject.AddComponent<Shadow>();
+            nameSh.effectColor = new Color(0f, 0f, 0f, 0.55f);
+            nameSh.effectDistance = new Vector2(0.8f, -0.8f);
 
             ui.detailCardArt = null;
             ui.detailAtkText = null;
@@ -1544,7 +1548,6 @@ namespace MonsterCardGame.UI
             ui.detailMetaText.resizeTextMinSize = 16;
             ui.detailMetaText.resizeTextMaxSize = 26;
             ui.detailMetaText.raycastTarget = false;
-            AddTextShadow(ui.detailMetaText);
 
             // Live Status line (Y=[0.692..0.740])
             var stTxtObj = new GameObject("DetailStatus");
@@ -1567,7 +1570,6 @@ namespace MonsterCardGame.UI
             ui.detailStatusText.resizeTextMinSize = 16;
             ui.detailStatusText.resizeTextMaxSize = 25;
             ui.detailStatusText.raycastTarget = false;
-            AddTextShadow(ui.detailStatusText);
             ui.detailStatsText = ui.detailStatusText;
 
             // Main large obsidian reading chamber (Y=[0.072..0.680])
@@ -1591,7 +1593,6 @@ namespace MonsterCardGame.UI
             ui.detailDescText.resizeTextMaxSize = 33;
             ui.detailDescText.lineSpacing = 1.18f;
             ui.detailDescText.raycastTarget = false;
-            AddTextShadow(ui.detailDescText);
 
             // Start completely hidden on Mobile so the battlefield stays 100% open until player taps a card!
             mobInspectOverlay.SetActive(false);
@@ -2227,10 +2228,10 @@ namespace MonsterCardGame.UI
 
             var slotObj = CreateAnchoredBox(parent, panelName, Color.white, aMin, aMax, true);
             var slotImg = slotObj.GetComponent<Image>();
-            if (MarbleUITheme.ApplySprite(slotImg, MarbleUITheme.CovenantSocketRunic, false))
+            if (MarbleUITheme.ApplySprite(slotImg, MarbleUITheme.CovenantSocketRunic, useRunicStone))
             {
                 slotImg.type = Image.Type.Simple;
-                slotImg.preserveAspect = false;
+                slotImg.preserveAspect = useRunicStone;
             }
             else
             {
