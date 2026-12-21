@@ -693,20 +693,29 @@ namespace MonsterCardGame.UI
                     var wordmarkTex = Resources.Load<Texture2D>("UI/deck_of_veils_wordmark");
                     if (wordmarkTex != null)
                     {
-                        var wmObj = new GameObject("LoadingTitleWordmark", typeof(RectTransform), typeof(RawImage));
-                        wmObj.transform.SetParent(bgObj.transform, false);
-                        var wrt = wmObj.GetComponent<RectTransform>();
-                        wrt.anchorMin = new Vector2(0.5f, 0.5f);
-                        wrt.anchorMax = new Vector2(0.5f, 0.5f);
-                        wrt.pivot = new Vector2(0.5f, 0.5f);
                         float wmH = 112f;
                         float wmW = wmH * ((float)wordmarkTex.width / Mathf.Max(1, wordmarkTex.height));
-                        wrt.sizeDelta = new Vector2(wmW, wmH);
-                        wrt.anchoredPosition = new Vector2(0f, marbleCrestTex != null ? 16f : 120f);
+                        var wmBox = new GameObject("LoadingTitleWordmarkBox", typeof(RectTransform));
+                        wmBox.transform.SetParent(bgObj.transform, false);
+                        var boxRt = wmBox.GetComponent<RectTransform>();
+                        boxRt.anchorMin = new Vector2(0.5f, 0.5f);
+                        boxRt.anchorMax = new Vector2(0.5f, 0.5f);
+                        boxRt.pivot = new Vector2(0.5f, 0.5f);
+                        boxRt.sizeDelta = new Vector2(wmW, wmH);
+                        boxRt.anchoredPosition = new Vector2(0f, marbleCrestTex != null ? 16f : 120f);
+
+                        var wmObj = new GameObject("LoadingTitleWordmark", typeof(RectTransform), typeof(RawImage));
+                        wmObj.transform.SetParent(wmBox.transform, false);
+                        var wrt = wmObj.GetComponent<RectTransform>();
+                        wrt.anchorMin = Vector2.zero;
+                        wrt.anchorMax = Vector2.one;
+                        wrt.offsetMin = Vector2.zero;
+                        wrt.offsetMax = Vector2.zero;
                         var wraw = wmObj.GetComponent<RawImage>();
                         wraw.texture = wordmarkTex;
                         wraw.color = Color.white;
                         wraw.raycastTarget = false;
+                        MonsterCardGame.UI.VFX.WordmarkLivingVFX.Attach(wmObj, isMini: false);
                     }
                     else
                     {

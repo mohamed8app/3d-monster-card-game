@@ -103,6 +103,15 @@ namespace MonsterCardGame.Core
             return false;
         }
 
+        public bool HasActiveTaunt()
+        {
+            if (!IsAlive) return false;
+            if (tauntGranted || covTauntApplied) return true;
+            if (silencedTurns <= 0 && (V2CardMechanicsEngine.UnitHasPassiveKind(this, "taunt") || HasPassiveSubstr("Taunt") != null))
+                return true;
+            return false;
+        }
+
         public int GetTotalBloodSiphonPct()
         {
             return HasActiveBloodSiphon() ? FixedBloodSiphonPct : 0;
@@ -211,6 +220,13 @@ namespace MonsterCardGame.Core
         public bool hsAttackedThisOppTurn = false;
         public bool hsTargetedThisOppTurn = false;
         public int hsDmgTakenOppTurn = 0;
+        public int hsCombatHitsOppTurn = 0;
+        public int hsDirectHitsOppTurn = 0;
+        public bool hsDidAttackTurn = false;
+        public int hsTempDmgReduceFlat = 0;
+        public int hsTempHitCap = 0;
+        public bool hsOppStrongerAtkSeen = false;
+        public int hive970DefGained = 0;
         public bool covFirstLethalUsed = false;
         public int barrierDmgTakenTotal = 0;
 
@@ -626,10 +642,30 @@ namespace MonsterCardGame.Core
                 damage += wakeExtra;
                 sleepTurns = 0;
             }
-            // Flat Damage Reduction passive (dmg_reduce): reduces each incoming hit by flatDamageReduction
-            if (silencedTurns <= 0 && flatDamageReduction > 0)
+            // Flat Damage Reduction passive (dmg_reduce) + V5.0 Bastion temp reduction
+            int totalFlatRed = ((silencedTurns <= 0 && flatDamageReduction > 0) ? flatDamageReduction : 0) + Mathf.Max(0, hsTempDmgReduceFlat);
+            if (currentSlot != null && GameManager.Instance != null && CommanderSpiritEffects.TryResolveOwner(this, out PlayerState gOwner, out _, out _))
             {
-                damage = Mathf.Max(0, damage - flatDamageReduction);
+                int myIdx = currentSlot.slotIndex;
+                int curT = GameManager.Instance.currentTurn;
+                if (gOwner?.slots != null)
+                    foreach (int adj in new[] { myIdx - 1, myIdx + 1 })
+                        if (adj >= 0 && adj < gOwner.slots.Length && gOwner.slots[adj]?.currentMonster != null && gOwner.slots[adj].currentMonster.IsBarrier && gOwner.slots[adj].currentMonster.IsAlive && gOwner.slots[adj].currentMonster.silencedTurns <= 0 && gOwner.slots[adj].currentMonster.spellInterceptTurn != curT)
+                        {
+                            var bOps = V2CardMechanicsEngine.GetMonsterOps(gOwner.slots[adj].currentMonster.data);
+                            if (bOps?.passives != null)
+                                foreach (var pa in bOps.passives)
+                                    if (pa.kind == "barrier_bastion_guard_adj_first_hit")
+                                    {
+                                        gOwner.slots[adj].currentMonster.spellInterceptTurn = curT;
+                                        totalFlatRed += Mathf.Max(1, pa.v1 > 0 ? pa.v1 : 4);
+                                        break;
+                                    }
+                        }
+            }
+            if (totalFlatRed > 0)
+            {
+                damage = Mathf.Max(0, damage - totalFlatRed);
                 if (damage <= 0) return;
             }
             // Bastion T5 #313 Law of Granite: 50% damage reduction for 1 full round
@@ -637,10 +673,15 @@ namespace MonsterCardGame.Core
             {
                 damage = Mathf.Max(1, Mathf.RoundToInt(damage * 0.5f));
             }
-            // V4.2 Mythic Evolution Passive: damage_cap_armor caps maximum single-hit damage!
+            // V4.2 Mythic Evolution Passive: damage_cap_armor + V5.0 Bastion #588 temp single-hit cap
             if (silencedTurns <= 0 && damageCapArmor > 0 && damage > damageCapArmor)
             {
                 damage = damageCapArmor;
+            }
+            if (hsTempHitCap > 0)
+            {
+                if (damage > hsTempHitCap) damage = hsTempHitCap;
+                hsTempHitCap = 0;
             }
             damage = V2CardMechanicsEngine.ModifyUnitIncomingDamageCovenant(this, damage);
             // V2 Constitution Rule #20: Bubble Shield & Digital Armor are eliminated; all protection is explicit +DEF
@@ -674,6 +715,8 @@ namespace MonsterCardGame.Core
                 if (!isOwnersTurnD && dOpp != null)
                 {
                     hsDmgTakenOppTurn += actualDealt;
+                    hsDirectHitsOppTurn++;
+                    dOwner.hsTotalOppDmgTurn += actualDealt;
                     V2CardMechanicsEngine.TryTriggerHiddenStances(dOwner, dOpp, "ally_dmg_taken", defenderUnit: this, amount: actualDealt);
                 }
             }

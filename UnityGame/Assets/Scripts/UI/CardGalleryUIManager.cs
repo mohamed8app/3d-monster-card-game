@@ -614,6 +614,7 @@ namespace MonsterCardGame.UI
                 var mlImg = miniLogo.GetComponent<RawImage>();
                 mlImg.texture = wordmarkTex;
                 mlImg.raycastTarget = false;
+                MonsterCardGame.UI.VFX.WordmarkLivingVFX.Attach(miniLogo, isMini: true);
             }
 
             // Center 4 Pillars: HOME | TOURNAMENTS | COLLECTION | STORE (Red dot marks unfinished inner UI!)
@@ -671,6 +672,7 @@ namespace MonsterCardGame.UI
                 var htImg = heroTitle.GetComponent<RawImage>();
                 htImg.texture = wordmarkTex;
                 htImg.raycastTarget = false;
+                MonsterCardGame.UI.VFX.WordmarkLivingVFX.Attach(heroTitle, isMini: false);
             }
 
             // =========================================================================
@@ -969,6 +971,7 @@ namespace MonsterCardGame.UI
                 var wImg = wmObj.GetComponent<RawImage>();
                 wImg.texture = wmTex;
                 wImg.raycastTarget = false;
+                MonsterCardGame.UI.VFX.WordmarkLivingVFX.Attach(wmObj, isMini: false);
             }
 
             // 5. Bottom-Left 4-Tab Thumb Bar (61 — 11.03:1, exact measured dividers [0.2713, 0.4996, 0.7278]!)

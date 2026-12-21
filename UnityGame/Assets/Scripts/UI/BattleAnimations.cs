@@ -331,7 +331,9 @@ namespace MonsterCardGame.UI
         }
 
         /// <summary>
-        /// Lunge Forward, Strike & Spring Back
+        /// Lunge Forward, Strike &amp; Spring Back — dynamically computes true card-to-card edge contact
+        /// in world/screen coordinates so both PC (16:9) and Mobile (20:9, preview or real device)
+        /// pull back proportionally and stop right as the attacking card barely touches its target.
         /// </summary>
         public static IEnumerator AnimateCardAttack(Transform attacker, Vector3 targetPos, Action onImpact)
         {
@@ -342,47 +344,96 @@ namespace MonsterCardGame.UI
             }
 
             Vector3 startPos = attacker.position;
-            Vector3 dir = (targetPos - startPos).normalized;
-            Vector3 strikePos = startPos + dir * 115f;
+            Vector3 delta = targetPos - startPos;
+            float dist = delta.magnitude;
+            if (dist < 0.001f)
+            {
+                onImpact?.Invoke();
+                yield break;
+            }
+
+            Vector3 dir = delta / dist;
+
+            // Measure the attacker's actual rendered size (includes slotScale + canvas.scaleFactor)
+            float cardWorldW = 0f;
+            float cardWorldH = 0f;
+            RectTransform attackerRt = attacker.GetComponent<RectTransform>();
+            if (attackerRt != null)
+            {
+                Vector3[] corners = new Vector3[4];
+                attackerRt.GetWorldCorners(corners);
+                cardWorldW = Vector3.Distance(corners[0], corners[3]);
+                cardWorldH = Vector3.Distance(corners[0], corners[1]);
+            }
+
+            float pullDist;
+            float lungeDist;
+            if (cardWorldW > 0.001f && cardWorldH > 0.001f)
+            {
+                // Exact ray-to-edge half-extent of the axis-aligned card rectangle along dir
+                float halfX = cardWorldW * 0.5f;
+                float halfY = cardWorldH * 0.5f;
+                float tx = Mathf.Abs(dir.x) > 0.0001f ? halfX / Mathf.Abs(dir.x) : float.MaxValue;
+                float ty = Mathf.Abs(dir.y) > 0.0001f ? halfY / Mathf.Abs(dir.y) : float.MaxValue;
+                float cardEdgeExtent = Mathf.Min(tx, ty);
+
+                // Edge-to-edge distance assuming matching slot dimensions + tiny impact kiss
+                float rawTouchDist = dist - (cardEdgeExtent * 2f);
+                float kiss = cardWorldH * 0.03f;
+                float minLunge = cardWorldH * 0.02f;
+                float maxLunge = (dist > cardWorldH * 2.6f) ? (cardWorldH * 0.75f) : (cardWorldH * 1.25f);
+
+                pullDist = cardWorldH * 0.14f;
+                lungeDist = Mathf.Clamp(rawTouchDist + kiss, minLunge, maxLunge);
+            }
+            else
+            {
+                // Fallback if attacker has no RectTransform
+                pullDist = dist * 0.08f;
+                lungeDist = dist * 0.35f;
+            }
+
+            Vector3 pullPos = startPos - dir * pullDist;
+            Vector3 strikePos = startPos + dir * lungeDist;
 
             // 1. Anticipation pullback
-            float t = 0;
+            float t = 0f;
             float pullDuration = 0.12f;
-            while (t < pullDuration)
+            while (t < pullDuration && attacker != null)
             {
-                t += Time.deltaTime;
-                float p = t / pullDuration;
-                attacker.position = Vector3.Lerp(startPos, startPos - dir * 22f, p);
+                t += Mathf.Min(Time.deltaTime, 0.05f);
+                float p = Mathf.Clamp01(t / pullDuration);
+                attacker.position = Vector3.Lerp(startPos, pullPos, p);
                 yield return null;
             }
 
-            // 2. Lunge Forward
-            t = 0;
+            // 2. Lunge Forward cleanly from pullback to edge contact
+            t = 0f;
             float strikeDuration = 0.12f;
-            while (t < strikeDuration)
+            while (t < strikeDuration && attacker != null)
             {
-                t += Time.deltaTime;
-                float p = t / strikeDuration;
-                attacker.position = Vector3.Lerp(startPos - dir * 18f, strikePos, p * p);
+                t += Mathf.Min(Time.deltaTime, 0.05f);
+                float p = Mathf.Clamp01(t / strikeDuration);
+                attacker.position = Vector3.Lerp(pullPos, strikePos, p * p);
                 yield return null;
             }
 
             // 3. Impact!
-            attacker.position = strikePos;
+            if (attacker != null) attacker.position = strikePos;
             onImpact?.Invoke();
             yield return new WaitForSeconds(0.08f);
 
             // 4. Spring Back
-            t = 0;
+            t = 0f;
             float returnDuration = 0.18f;
-            while (t < returnDuration)
+            while (t < returnDuration && attacker != null)
             {
-                t += Time.deltaTime;
-                float p = t / returnDuration;
+                t += Mathf.Min(Time.deltaTime, 0.05f);
+                float p = Mathf.Clamp01(t / returnDuration);
                 attacker.position = Vector3.Lerp(strikePos, startPos, EaseOutQuad(p));
                 yield return null;
             }
-            attacker.position = startPos;
+            if (attacker != null) attacker.position = startPos;
         }
 
         private static readonly Dictionary<Transform, Color> activeShakeBaseColors = new Dictionary<Transform, Color>();

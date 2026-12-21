@@ -15635,8 +15635,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_revive",
-          "cap": 2
+          "kind": "barrier_alpha_turn_leader_heal",
+          "v1": 8
         }
       ],
       "actives": [
@@ -15655,7 +15655,7 @@
           "v2": 18
         }
       ],
-      "desc": "Passive: On death, revive your newest T1-T2 monster from graveyard into first empty slot. | Hidden Stance A (Guardian Fire): Before an enemy attacks another ally while this Barrier is unhit, absorb 50% damage into this Barrier (no overflow) and heal ally +10 DEF. | Hidden Stance B (Purifying Ember): When opponent summons a monster in opposing or adjacent lane, deal 8 fire damage to it and heal Commander +18 HP."
+      "desc": "Passive: At start of your turn, heals your Commander for +8 HP (respects 400 cap & Anti-Heal). | Hidden Stance A (Guardian Fire): Before an enemy attacks another ally while this Barrier is unhit, absorb 50% damage into this Barrier (no overflow) and heal ally +10 DEF. | Hidden Stance B (Purifying Ember): When opponent summons a monster in opposing or adjacent lane, deal 8 fire damage to it and heal Commander +18 HP."
     },
     {
       "id": 526,
@@ -16065,21 +16065,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 3,
+          "stance_id": 175,
           "v1": 8,
-          "v2": 4
+          "v2": 15
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 3,
+          "stance_id": 175,
           "v1": 8,
-          "v2": 4
+          "v2": 15
         }
       ],
       "visual_family_id": 4,
       "visual_family": "Necromancers, Death-Callers & Liches",
-      "visual_family_ar": "النيكرومانسر وسحرة الموت والليتش"
+      "visual_family_ar": "النيكرومانسر وسحرة الموت والليتش",
+      "desc": "Hidden Stance A (Ash Conjure): On opponent's first Spell cast, recover the latest spell from your graveyard at -2 Mana (min 0), deal 8 AoE damage to all enemies, and entomb your highest deck monster. | Hidden Stance B (Phoenix Rite): If opponent casts 0 Spells all turn AND you have a pre-existing T1-T5 monster in graveyard and an open/freed slot, sacrifice weakest other ally (or pay 15 full HP) to revive that pre-existing highest T1-T5 monster with +3/+3 permanently (DEF only on Barriers)."
     },
     {
       "id": 537,
@@ -16158,21 +16159,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 14,
-          "v1": 2,
-          "v2": 6
+          "stance_id": 144,
+          "v1": 8,
+          "v2": 10
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 14,
-          "v1": 2,
-          "v2": 6
+          "stance_id": 144,
+          "v1": 8,
+          "v2": 10
         }
       ],
       "visual_family_id": 7,
       "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
-      "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
+      "visual_family_ar": "مصاصو الدماء وغيلان المقابر",
+      "desc": "Hidden Stance A (Apex Recoil): On opponent's first combat attack against your highest effective-ATK ally, grant that ally +8 permanent DEF before the hit and deal direct recoil equal to 50% of attacker's effective ATK (canceling the attack if attacker dies). | Hidden Stance B (Untouched Apex): If opponent makes 0 combat attacks against your highest-ATK ally all turn, gain +10 permanent DEF and Spell Immunity (1r), and deal 10 damage to opposite enemy slot (or Commander if empty)."
     },
     {
       "id": 539,
@@ -17140,21 +17142,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 17,
-          "v1": 8,
-          "v2": 6
+          "stance_id": 167,
+          "v1": 18,
+          "v2": 30
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 17,
-          "v1": 8,
-          "v2": 6
+          "stance_id": 167,
+          "v1": 18,
+          "v2": 30
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Broodmothers, Great Larvae & Cambrian Apex",
-      "visual_family_ar": "أمّهات الأعشاش واليرقات ومفترسات الكامبري"
+      "visual_family_ar": "أمّهات الأعشاش واليرقات ومفترسات الكامبري",
+      "desc": "Hidden Stance A (Hive Uprising): On the 2nd ally death during opponent's turn, summon your 2 strongest T1-T6 monsters from your deck, deal 18 AoE damage to all enemies, and deal 18 Commander damage. | Hidden Stance B (Swarm Empire): If 0-1 allies die during opponent's turn, summon up to 2 T1-T5 monsters from your deck first, grant all allies +4/+4 permanently (DEF only on Barriers), and deal 5 Commander damage per living ally (counted after summons, max 30)."
     },
     {
       "id": 561,
@@ -17497,8 +17500,9 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_dmg_all",
-          "v1": 18
+          "kind": "barrier_pyro_lb_inferno",
+          "v1": 18,
+          "v2": 4
         }
       ],
       "actives": [
@@ -17517,7 +17521,7 @@
           "v2": 12
         }
       ],
-      "desc": "Passive: On death, deals 18 AoE damage to all enemies. | Hidden Stance A (Core Meltdown): When this Barrier dies during opponent's turn (alongside its 18 AoE passive), deal 30 direct damage to enemy Commander and Burn all surviving enemies for 3 rounds (6 dmg/turn). | Hidden Stance B (Hellfire Pulse): If this Barrier survives opponent's turn, deal 12 damage to all enemies (rising to 27 on each enemy already Burning) and 24 damage to enemy Commander."
+      "desc": "Passive: On death, deals 18 AoE damage to all enemies (+4 bonus damage to each enemy already Burning). | Hidden Stance A (Core Meltdown): When this Barrier dies during opponent's turn (alongside its 18 AoE passive), deal 30 direct damage to enemy Commander and Burn all surviving enemies for 3 rounds (6 dmg/turn). | Hidden Stance B (Hellfire Pulse): If this Barrier survives opponent's turn, deal 12 damage to all enemies (rising to 27 on each enemy already Burning) and 24 damage to enemy Commander."
     },
     {
       "id": 570,
@@ -18247,21 +18251,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 9,
-          "v1": 2,
-          "v2": 4
+          "stance_id": 143,
+          "v1": 8,
+          "v2": 6
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 9,
-          "v1": 2,
-          "v2": 4
+          "stance_id": 143,
+          "v1": 8,
+          "v2": 6
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
-      "visual_family_ar": "أسياد النصل والمبارزون المقنّعون"
+      "visual_family_ar": "أسياد النصل والمبارزون المقنّعون",
+      "desc": "Hidden Stance A (Breach Guard): On opponent's first combat attack against an ally that is neither a Barrier nor has Taunt, cap that triggering combat hit's final damage at 8, gain +5 permanent DEF, and deal 7 counter damage to the attacker. | Hidden Stance B (Line Fortification): If opponent makes 0 combat attacks against non-Barrier/non-Taunt allies all turn, grant all existing Barrier/Taunt allies (or self if none) +6 permanent DEF, then summon a 0/14 Taunt Stone Wall in the first empty slot (if available)."
     },
     {
       "id": 589,
@@ -19567,8 +19572,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_wall_split",
-          "v1": 14
+          "kind": "barrier_sparta_hit_drain_mana",
+          "v1": 1
         }
       ],
       "actives": [
@@ -19587,7 +19592,7 @@
           "v2": 1
         }
       ],
-      "desc": "Passive: Splits heavy incoming hits via Barrier Wall. | Hidden Stance A (Heavy Disarm): On opponent's first attack (unit or Commander) with effective ATK 10+, Disarm that attacker through its next turn (triggering hit completes) and lock 1 Mana next turn. | Hidden Stance B (Timid Siege): If opponent makes 0 attacks with 10+ ATK all turn, tax all enemy Active Skills +1 Mana and lock their first empty slot for their next turn."
+      "desc": "Passive: On first direct damage from opponent each turn, opponent immediately loses 1 available Mana (min 0). | Hidden Stance A (Heavy Disarm): On opponent's first attack (unit or Commander) with effective ATK 10+, Disarm that attacker through its next turn (triggering hit completes) and lock 1 Mana next turn. | Hidden Stance B (Timid Siege): If opponent makes 0 attacks with 10+ ATK all turn, tax all enemy Active Skills +1 Mana and lock their first empty slot for their next turn."
     },
     {
       "id": 622,
@@ -19785,21 +19790,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 5,
-          "v1": 6,
-          "v2": 6
+          "stance_id": 162,
+          "v1": 2,
+          "v2": 3
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 5,
-          "v1": 6,
-          "v2": 6
+          "stance_id": 162,
+          "v1": 2,
+          "v2": 3
         }
       ],
       "visual_family_id": 6,
       "visual_family": "Masked Assassins, Elven Blade-Dancers & Shadow-Archers",
-      "visual_family_ar": "القتلة المقنّعون ومبارزو ورماة الجان (Elves)"
+      "visual_family_ar": "القتلة المقنّعون ومبارزو ورماة الجان (Elves)",
+      "desc": "Hidden Stance A (Storm Rebirth): On opponent's first AoE effect targeting your board, summon the strongest available T1-T2 monster from your deck (draw 1 if unavailable) and grant all surviving allies +3 permanent DEF. | Hidden Stance B (Quiet Swarm): If opponent uses 0 AoE effects all turn, summon a T1 monster from your deck (or grant all allies +2/+1 perm if unavailable) and draw 1 card."
     },
     {
       "id": 628,
@@ -21501,21 +21507,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 5,
-          "v1": 6,
-          "v2": 6
+          "stance_id": 177,
+          "v1": 30,
+          "v2": 20
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 5,
-          "v1": 6,
-          "v2": 6
+          "stance_id": 177,
+          "v1": 30,
+          "v2": 20
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Archdemons & Infernal Overlords",
-      "visual_family_ar": "أسياد وأباطرة الجحيم"
+      "visual_family_ar": "أسياد وأباطرة الجحيم",
+      "desc": "Hidden Stance A (Dark Fate Pact): On opponent's first combat attack against this monster, execute the attacker (normal death, respects Survival Shield; completes even if this monster dies), heal your Commander +30 HP, and revive the highest T1-T6 monster from your graveyard. | Hidden Stance B (Underworld Flood): If this monster is not attacked in combat all turn, pay 20 full HP (requires >20 HP) to revive up to 2 highest T1-T7 monsters from your graveyard and deal 18 Commander damage."
     },
     {
       "id": 668,
@@ -21538,8 +21545,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_heal_leader",
-          "v1": 45
+          "kind": "barrier_viper_lb_plague_wave",
+          "v1": 6
         }
       ],
       "actives": [
@@ -21558,7 +21565,7 @@
           "v2": 22
         }
       ],
-      "desc": "Passive: On death, heals your Commander for +45 HP. | Hidden Stance A (First-Strike Hemotoxin): If opponent's first action among {Combat Attack, Spell, Active Skill} is a Combat Attack (summons excluded), inflict Bleed (3 opp turns, non-barriers) and Vulnerable (+50% your next turn) on all enemies, corrode the attacker's current max DEF by -40% (min 1), and deal 20 Commander damage. | Hidden Stance B (First-Cast Pandemic): If opponent's first action among {Combat Attack, Spell, Active Skill} is a Spell or Active Skill (or 0 of the three all turn), inflict permanent Poison and Contagion (4r, non-barriers) on all enemies, immediately trigger an extra periodic tick (Poison 3 + Contagion 2 + Burn 6, including newly applied; no Bleed tick), deal 22 Commander damage, and inflict Anti-Heal through next turn."
+      "desc": "Passive: On death, inflicts Contagion (4 turns) and -6 permanent max DEF on opponent's 2 strongest non-Barrier enemies. | Hidden Stance A (First-Strike Hemotoxin): If opponent's first action among {Combat Attack, Spell, Active Skill} is a Combat Attack (summons excluded), inflict Bleed (3 opp turns, non-barriers) and Vulnerable (+50% your next turn) on all enemies, corrode the attacker's current max DEF by -40% (min 1), and deal 20 Commander damage. | Hidden Stance B (First-Cast Pandemic): If opponent's first action among {Combat Attack, Spell, Active Skill} is a Spell or Active Skill (or 0 of the three all turn), inflict permanent Poison and Contagion (4r, non-barriers) on all enemies, immediately trigger an extra periodic tick (Poison 3 + Contagion 2 + Burn 6, including newly applied; no Bleed tick), deal 22 Commander damage, and inflict Anti-Heal through next turn."
     },
     {
       "id": 669,
@@ -21625,21 +21632,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 1,
-          "stance_id": 9,
-          "v1": 3,
-          "v2": 10
+          "stance_id": 155,
+          "v1": 1,
+          "v2": 6
         },
         {
           "kind": "arm_stance_b",
           "cost": 1,
-          "stance_id": 9,
-          "v1": 3,
-          "v2": 10
+          "stance_id": 155,
+          "v1": 1,
+          "v2": 6
         }
       ],
       "visual_family_id": 7,
       "visual_family": "Heavy Cavalry, Armored Lancers & War-Riders",
-      "visual_family_ar": "فرسان الخيالة المدرّعون والرمّاحون"
+      "visual_family_ar": "فرسان الخيالة المدرّعون والرمّاحون",
+      "desc": "Hidden Stance A (Surplus Heist): If opponent ends turn with strictly more cards in hand than you, steal 1 real random card from opponent's hand at -1 Mana (priority 1) and copy 1 different random remaining card at original cost (priority 2). | Hidden Stance B (Weapon Swap): If opponent ends turn with equal or fewer cards in hand than you, swap this monster's ATK with the highest-ATK non-barrier enemy (if enemy ATK is higher; else +6 perm ATK) and gain Stealth."
     },
     {
       "id": 671,
@@ -22051,21 +22059,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 1,
+          "stance_id": 142,
           "v1": 3,
-          "v2": 0
+          "v2": 6
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 1,
+          "stance_id": 142,
           "v1": 3,
-          "v2": 0
+          "v2": 6
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Raptors & Mythic Avians",
-      "visual_family_ar": "الطيور الجارحة والمخلوقات المجنّحة"
+      "visual_family_ar": "الطيور الجارحة والمخلوقات المجنّحة",
+      "desc": "Hidden Stance A (Outnumbered Wall): If opponent ends turn with strictly more living units (incl. Barriers/Tokens) than you, grant all allies +3 permanent DEF and this monster 50% Reflect (non-stacking). | Hidden Stance B (Fortify Counter): If opponent ends turn with equal or fewer living units than you, gain +6 permanent DEF first, then deal 25% of this monster's current DEF (min 4, max 12) to highest-ATK enemy (or Commander if empty)."
     },
     {
       "id": 682,
@@ -22127,21 +22136,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 18,
-          "v1": 8,
-          "v2": 1
+          "stance_id": 151,
+          "v1": 1,
+          "v2": 3
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 18,
-          "v1": 8,
-          "v2": 1
+          "stance_id": 151,
+          "v1": 1,
+          "v2": 3
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Tribal/Orc Shamans & Elven Moon/Nature Druids",
-      "visual_family_ar": "الشامان وسحرة القبائل ودرويد الجان (Elves)"
+      "visual_family_ar": "الشامان وسحرة القبائل ودرويد الجان (Elves)",
+      "desc": "Hidden Stance A (Mirror Supply): On opponent's first extra card draw during their turn (outside natural turn-start draw), copy a random card from opponent's deck to your hand at -1 Mana (min 1 Monster / 0 Spell; does not remove from opponent's deck). | Hidden Stance B (Watcher Stealth): If opponent makes 0 extra draws all turn, gain Stealth and +3 permanent ATK, and copy the cheapest card in opponent's hand (random tie-break) at original cost."
     },
     {
       "id": 684,
@@ -22462,21 +22472,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 14,
-          "v1": 5,
-          "v2": 11
+          "stance_id": 164,
+          "v1": 4,
+          "v2": 24
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 14,
-          "v1": 5,
-          "v2": 11
+          "stance_id": 164,
+          "v1": 4,
+          "v2": 24
         }
       ],
       "visual_family_id": 5,
       "visual_family": "Pit Fiends & Infernal Colossi",
-      "visual_family_ar": "جبابرة الجحيم وأسياد الحمم"
+      "visual_family_ar": "جبابرة الجحيم وأسياد الحمم",
+      "desc": "Hidden Stance A (Swarm Surge): If opponent ends turn while you have 4+ living allies (incl. Barriers/Tokens), grant all non-Barrier allies +3 permanent ATK and deal 4 Commander damage per living ally (max 24). | Hidden Stance B (Hive Refill): If opponent ends turn while you have <=3 living allies, summon up to 2 T1-T3 monsters from your deck (drawing 1 card for each unsummoned)."
     },
     {
       "id": 693,
@@ -23627,8 +23638,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_absorb_heal",
-          "v1": 40
+          "kind": "barrier_pyro_turn_burn_pulse",
+          "v1": 4
         }
       ],
       "actives": [
@@ -23647,7 +23658,7 @@
           "v2": 30
         }
       ],
-      "desc": "Passive: Retaliates with Burn on hit. | Hidden Stance A (Ember Thorns): When attacked in combat, deal 8 damage to the attacker, Burn it for 2 rounds (6 dmg/turn), and inflict Vulnerable (+50% damage taken during your next turn). | Hidden Stance B (Fortress Melt): If not attacked in combat all turn, deal 30% of max DEF (min 8, max 18) to the enemy with highest max DEF."
+      "desc": "Passive: At start of your turn, if >=1 enemy is Burning, deals 4 direct fire damage to enemy Commander. | Hidden Stance A (Ember Thorns): When attacked in combat, deal 8 damage to the attacker, Burn it for 2 rounds (6 dmg/turn), and inflict Vulnerable (+50% damage taken during your next turn). | Hidden Stance B (Fortress Melt): If not attacked in combat all turn, deal 30% of max DEF (min 8, max 18) to the enemy with highest max DEF."
     },
     {
       "id": 723,
@@ -24959,8 +24970,7 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "turn_heal_aura",
-          "v1": 13
+          "kind": "barrier_viper_turn_poison_weakest"
         }
       ],
       "actives": [
@@ -24979,7 +24989,7 @@
           "v2": 8
         }
       ],
-      "desc": "Passive: Turn-start heal aura (+13 DEF). | Hidden Stance A (Toxic Gland Rupture): When cumulative actual damage taken by this Barrier during opponent's turn reaches 15+ OR this Barrier dies during opponent's turn (triggers once), inflict permanent Poison on all enemies, -8 permanent max DEF on top 2 enemies, and 12 Commander damage. | Hidden Stance B (Creeping Blight): If this Barrier survives opponent's turn with <15 cumulative damage taken, inflict Bleed (3 opp turns, non-barriers) + Sleep (through next turn) on strongest enemy and Shifting Curse (6 dmg/turn) on 2nd strongest (or same if alone)."
+      "desc": "Passive: At start of your turn, inflicts permanent Poison (3 dmg/turn) on the weakest non-Barrier, unpoisoned enemy. | Hidden Stance A (Toxic Gland Rupture): When cumulative actual damage taken by this Barrier during opponent's turn reaches 15+ OR this Barrier dies during opponent's turn (triggers once), inflict permanent Poison on all enemies, -8 permanent max DEF on top 2 enemies, and 12 Commander damage. | Hidden Stance B (Creeping Blight): If this Barrier survives opponent's turn with <15 cumulative damage taken, inflict Bleed (3 opp turns, non-barriers) + Sleep (through next turn) on strongest enemy and Shifting Curse (6 dmg/turn) on 2nd strongest (or same if alone)."
     },
     {
       "id": 755,
@@ -25620,26 +25630,27 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_wall_split",
-          "v1": 22
+          "kind": "barrier_aegis_turn_def",
+          "v1": 5
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 2,
-          "v1": 6,
-          "v2": 8
+          "stance_id": 150,
+          "v1": 15,
+          "v2": 22
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 2,
-          "v1": 6,
-          "v2": 8
+          "stance_id": 150,
+          "v1": 15,
+          "v2": 22
         }
-      ]
+      ],
+      "desc": "Passive: At start of your turn, grants your weakest other living ally +5 permanent DEF. | Hidden Stance A (Break All-Out): As soon as opponent both makes a combat attack (unit or Commander) AND plays at least 1 accepted card in the same turn (any order), grant all allies +10 permanent DEF and Survival Shield (non-stacking), deal 15 AoE damage to all enemies (25 total to units that attacked this turn), and Disarm strongest non-Barrier enemy through its next turn. | Hidden Stance B (Iron Citadel): If opponent does not do both, summon up to 2 Stone Walls (0/18 Taunt) into empty slots, grant all allies 50% Reflect and Spell Immunity (1r), and deal 22 Commander damage."
     },
     {
       "id": 769,
@@ -27253,21 +27264,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 18,
-          "v1": 8,
-          "v2": 1
+          "stance_id": 163,
+          "v1": 3,
+          "v2": 4
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 18,
-          "v1": 8,
-          "v2": 1
+          "stance_id": 163,
+          "v1": 3,
+          "v2": 4
         }
       ],
       "visual_family_id": 6,
       "visual_family": "Shark-Kin, Crustacean & Deep Hybrids",
-      "visual_family_ar": "هجائن البحار والأعماق والبرمائيات"
+      "visual_family_ar": "هجائن البحار والأعماق والبرمائيات",
+      "desc": "Hidden Stance A (Weakest Avenged): If your weakest ally (snapshotted at start of opponent's turn, lowest DEF, tie-break slot) dies during opponent's turn, summon a T1-T3 monster from your deck and grant all living allies +2/+2 permanently (DEF only on Barriers). | Hidden Stance B (Brood Sacrifice): If that snapshotted ally survives opponent's turn, sacrifice your weakest other ally (normal death) to summon the strongest T2-T4 monster from your deck with Haste (or +4/+4 to self if no other ally)."
     },
     {
       "id": 811,
@@ -27824,8 +27836,7 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_spell_mirror",
-          "v1": 12
+          "kind": "barrier_viper_hit_poison"
         }
       ],
       "actives": [
@@ -27844,7 +27855,7 @@
           "v2": 4
         }
       ],
-      "desc": "Passive: Reflects 12 damage when opponent casts a Spell. | Hidden Stance A (Center Venom Trap): On opponent's first combat attack against an ally in your center slots (3 or 4), inflict Bleed (3 opp turns, non-barriers), permanent Poison, and 6 damage on the attacker. | Hidden Stance B (Flank Contagion): On opponent's first combat attack against an ally in your flank slots (1, 2, 5, 6), inflict Contagion (4r, non-barriers) and -6 permanent max DEF on the attacker, and deal 4 damage to each of the attacker's adjacent neighbors on opponent's board."
+      "desc": "Passive: On first combat attack against this Barrier in opponent's turn, inflicts permanent Poison (3 dmg/turn) on the attacker. | Hidden Stance A (Center Venom Trap): On opponent's first combat attack against an ally in your center slots (3 or 4), inflict Bleed (3 opp turns, non-barriers), permanent Poison, and 6 damage on the attacker. | Hidden Stance B (Flank Contagion): On opponent's first combat attack against an ally in your flank slots (1, 2, 5, 6), inflict Contagion (4r, non-barriers) and -6 permanent max DEF on the attacker, and deal 4 damage to each of the attacker's adjacent neighbors on opponent's board."
     },
     {
       "id": 825,
@@ -28093,21 +28104,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 12,
-          "v1": 60,
-          "v2": 2
+          "stance_id": 145,
+          "v1": 14,
+          "v2": 5
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 12,
-          "v1": 60,
-          "v2": 2
+          "stance_id": 145,
+          "v1": 14,
+          "v2": 5
         }
       ],
       "visual_family_id": 5,
       "visual_family": "Radiant Empresses & Adult Astral Queens",
-      "visual_family_ar": "ملكات وأميرات السماء البالغات"
+      "visual_family_ar": "ملكات وأميرات السماء البالغات",
+      "desc": "Hidden Stance A (Anti-Focus Bastion): When the same ally receives a 2nd combat attack during opponent's turn, grant that ally +14 permanent DEF before the hit, Freeze the 2nd attacker through its next turn (hit completes), and deal 10 counter damage to it. | Hidden Stance B (Unified Wall): If no ally receives 2+ combat attacks all turn, grant all allies +5 permanent DEF and grant your 2 weakest allies (lowest current DEF) a one-time Survival Shield (non-stacking)."
     },
     {
       "id": 832,
@@ -28377,21 +28389,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 5,
-          "v1": 6,
-          "v2": 6
+          "stance_id": 176,
+          "v1": 20,
+          "v2": 16
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 5,
-          "v1": 6,
-          "v2": 6
+          "stance_id": 176,
+          "v1": 20,
+          "v2": 16
         }
       ],
       "visual_family_id": 1,
       "visual_family": "Armored Knights & Paladins",
-      "visual_family_ar": "الفرسان المدرّعون والبلادين"
+      "visual_family_ar": "الفرسان المدرّعون والبلادين",
+      "desc": "Hidden Stance A (Wounded Harvest): If opponent ends turn with any damaged living enemy (DEF < max DEF), execute the weakest damaged enemy (normal death, respects Survival Shield); if it dies, heal your Commander +20 HP (even for tokens) and revive it from opponent's graveyard if real. | Hidden Stance B (Blood Bolt): If 0 enemies are damaged at EOT, pay 15 full HP (requires >15 HP) to revive the highest T1-T6 monster from your graveyard and deal 16 damage to strongest enemy (or Commander)."
     },
     {
       "id": 839,
@@ -29132,26 +29145,27 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 14
+          "kind": "barrier_bastion_guard_adj_first_hit",
+          "v1": 4
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 1,
-          "stance_id": 15,
-          "v1": 14,
-          "v2": 2
+          "stance_id": 149,
+          "v1": 18,
+          "v2": 8
         },
         {
           "kind": "arm_stance_b",
           "cost": 1,
-          "stance_id": 15,
-          "v1": 14,
-          "v2": 2
+          "stance_id": 149,
+          "v1": 18,
+          "v2": 8
         }
-      ]
+      ],
+      "desc": "Passive: Reduces the damage of the first combat attack against an adjacent ally in opponent's turn by 4 (min 0). | Hidden Stance A (Siege Shockwave): On the 2nd direct (non-DoT) damage hit by opponent on this Barrier in the same turn OR if this Barrier dies during opponent's turn (triggers once), restore +18 DEF (if alive), reduce all non-Barrier enemies' ATK by -4 permanently (min 1), and deal 8 AoE damage to all enemies. | Hidden Stance B (Reserve Aegis): If this Barrier survives opponent's turn with 0-1 direct hits, grant your 2 strongest allies +8 permanent DEF and 50% Reflect, and deal 12 damage to strongest enemy."
     },
     {
       "id": 857,
@@ -29701,29 +29715,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "burn",
-          "v1": 5,
-          "v2": 6,
-          "dur": 2
+          "kind": "barrier_mirage_turn_stealth_weakest"
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 4,
-          "v1": 6,
-          "v2": 10
+          "stance_id": 160,
+          "v1": 3,
+          "v2": 2
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 4,
-          "v1": 6,
-          "v2": 10
+          "stance_id": 160,
+          "v1": 3,
+          "v2": 2
         }
-      ]
+      ],
+      "desc": "Passive: At start of your turn, grants Stealth to your weakest non-Barrier ally that does not already have Stealth. | Hidden Stance A (Arsenal Theft): When opponent casts a Spell with base cost 3+ OR activates an Active Skill with cost 3+, steal 1 real random card from opponent's hand (priority 1) and copy that Spell (or the monster card that activated the skill) twice to your hand at 1 Mana. | Hidden Stance B (Grand Labyrinth): If opponent uses 0 3+ Spells/Skills all turn, take permanent board control of opponent's strongest non-barrier enemy into your first empty slot (or steal 2 real cards at -2m if board full) and grant Stealth to all living non-barrier allies."
     },
     {
       "id": 870,
@@ -30024,21 +30035,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 1,
-          "stance_id": 9,
-          "v1": 3,
-          "v2": 10
+          "stance_id": 161,
+          "v1": 2,
+          "v2": 4
         },
         {
           "kind": "arm_stance_b",
           "cost": 1,
-          "stance_id": 9,
-          "v1": 3,
-          "v2": 10
+          "stance_id": 161,
+          "v1": 2,
+          "v2": 4
         }
       ],
       "visual_family_id": 1,
       "visual_family": "Ogres & Ancient Trolls",
-      "visual_family_ar": "الغيلان الضخمة والترولز القدماء"
+      "visual_family_ar": "الغيلان الضخمة والترولز القدماء",
+      "desc": "Hidden Stance A (Isolated Rescue): On opponent's first combat attack against an isolated ally (no living neighbors), summon the strongest available T1-T2 monster from your deck into the lowest-index empty adjacent slot (or first empty slot; draw 1 if unavailable) and grant that ally +3 permanent DEF. | Hidden Stance B (Pack Solidarity): On opponent's first combat attack against an ally with >=1 living neighbor, grant that ally and its living neighbors +2/+2 permanently (DEF only on Barriers) and deal 4 counter damage to the attacker."
     },
     {
       "id": 878,
@@ -30649,21 +30661,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 20,
-          "v1": 10,
-          "v2": 12
+          "stance_id": 173,
+          "v1": 8,
+          "v2": 10
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 20,
-          "v1": 10,
-          "v2": 12
+          "stance_id": 173,
+          "v1": 8,
+          "v2": 10
         }
       ],
       "visual_family_id": 4,
       "visual_family": "Megafauna, Hooved & Armored Brutes",
-      "visual_family_ar": "العمالقة البريّة وذوات الحوافر والقرود الوحشية"
+      "visual_family_ar": "العمالقة البريّة وذوات الحوافر والقرود الوحشية",
+      "desc": "Hidden Stance A (Soul Exchange): When your first other ally dies during opponent's turn, revive the highest T1-T3 monster from your graveyard and deal 8 damage to the killer (or strongest enemy). | Hidden Stance B (Frost Offering): If 0 other allies die during opponent's turn, sacrifice your weakest other ally (normal death; or pay 10 full HP if none) to Freeze opponent's strongest non-Barrier enemy through its next turn and recover your highest monster from graveyard at -2 Mana (min 1)."
     },
     {
       "id": 894,
@@ -31901,21 +31914,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 1,
-          "v1": 3,
-          "v2": 0
+          "stance_id": 156,
+          "v1": 4,
+          "v2": 2
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 1,
-          "v1": 3,
-          "v2": 0
+          "stance_id": 156,
+          "v1": 4,
+          "v2": 2
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Archdemons & Infernal Overlords",
-      "visual_family_ar": "أسياد وأباطرة الجحيم"
+      "visual_family_ar": "أسياد وأباطرة الجحيم",
+      "desc": "Hidden Stance A (Titan Clone): On opponent's first combat attack (unit or Commander) by a T4-T7 monster, summon a clean base copy of that attacker to your first empty slot (or copy to hand at -2 Mana if full; skips copy for tokens) and gain Stealth. | Hidden Stance B (Shadow Heist): If opponent makes 0 attacks with T4-T7 monsters all turn, steal 1 real random card (-1m) + copy 1 different random card (-1m) from opponent's hand and grant Stealth to your 2 strongest non-barrier allies."
     },
     {
       "id": 926,
@@ -31938,28 +31952,27 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_cc",
-          "fx": "freeze",
-          "dur": 1,
-          "v1": 3
+          "kind": "barrier_bastion_hit_fortify",
+          "v1": 4
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 11,
-          "v1": 1,
-          "v2": 1
+          "stance_id": 148,
+          "v1": 6,
+          "v2": 6
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 11,
-          "v1": 1,
-          "v2": 1
+          "stance_id": 148,
+          "v1": 6,
+          "v2": 6
         }
-      ]
+      ],
+      "desc": "Passive: On first combat attack against this Barrier in opponent's turn, gains +4 permanent DEF. | Hidden Stance A (Left Flank Bastion): On opponent's first combat attack against an ally in your left half (slots 1-3), grant all left-half allies +6 permanent DEF, Freeze the attacker through its next turn (hit completes), and deal 6 damage to it. | Hidden Stance B (Right Flank Bastion): On opponent's first combat attack against an ally in your right half (slots 4-6), grant all right-half allies +6 permanent DEF, Disarm the attacker through its next turn (hit completes), and deal 6 damage to it."
     },
     {
       "id": 927,
@@ -33229,29 +33242,27 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "weaken",
-          "v1": 9,
-          "dur": 1
+          "kind": "barrier_retaliate_copy_deck"
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 1,
-          "stance_id": 2,
-          "v1": 4,
-          "v2": 10
+          "stance_id": 159,
+          "v1": 2,
+          "v2": 1
         },
         {
           "kind": "arm_stance_b",
           "cost": 1,
-          "stance_id": 2,
-          "v1": 4,
-          "v2": 10
+          "stance_id": 159,
+          "v1": 2,
+          "v2": 1
         }
       ],
-      "description": "Barrier (0 ATK). Taunt. Reflect 10 damage to attackers. Hidden Stance A/B (1M)."
+      "description": "Barrier (0 ATK). Taunt. Reflect 10 damage to attackers. Hidden Stance A/B (1M).",
+      "desc": "Passive: Once per turn on taking direct damage from opponent, copies a random card from opponent's deck to your hand at original cost. | Hidden Stance A (Phantom Mask): On the first death of any monster on either board during opponent's turn, copy that real monster's base card to your hand at -2 Mana (skip if token) and grant Stealth to your 2 strongest non-barrier allies. | Hidden Stance B (Scale Shift): If 0 monsters die on either board all turn, swap your weakest non-barrier ally's ATK with opponent's strongest non-barrier enemy's ATK (if enemy ATK is higher) and steal 1 real random card from opponent's hand."
     },
     {
       "id": 957,
@@ -33883,26 +33894,28 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "damage_cap_armor",
-          "v1": 10
+          "kind": "barrier_hive_turn_swarm_def",
+          "v1": 2,
+          "cap": 10
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 6,
-          "v1": 2,
-          "v2": 10
+          "stance_id": 170,
+          "v1": 4,
+          "v2": 16
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 6,
-          "v1": 2,
-          "v2": 10
+          "stance_id": 170,
+          "v1": 4,
+          "v2": 16
         }
-      ]
+      ],
+      "desc": "Passive: At start of your turn while you have 3+ living allies, grants all allies +2 permanent DEF (max +10 per ally from this passive). | Hidden Stance A (Counter-Swarm): When opponent plays their 3rd real card in the same turn (Monster/Spell/Special; excludes Active Skills & deck-summons), summon the strongest T1-T6 monster from your deck, grant all allies +4/+4 permanently (DEF only on Barriers), and deal 16 damage to strongest enemy. | Hidden Stance B (Glacial Hive): If opponent plays 0-2 real cards all turn, summon up to 2 T1-T4 monsters from your deck, Freeze opponent's 2 strongest non-Barrier enemies through their next turn, and draw 2 cards at -1 Mana (+1 draw per unsummoned)."
     },
     {
       "id": 971,
@@ -35756,21 +35769,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 3,
-          "v1": 8,
-          "v2": 4
+          "stance_id": 171,
+          "v1": 2,
+          "v2": 1
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 3,
-          "v1": 8,
-          "v2": 4
+          "stance_id": 171,
+          "v1": 2,
+          "v2": 1
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Shadowfiends & Nightmare Phantoms",
-      "visual_family_ar": "مفترسو الظل وأشباح الكوابيس"
+      "visual_family_ar": "مفترسو الظل وأشباح الكوابيس",
+      "desc": "Hidden Stance A (Grave Legacy): When this monster dies during opponent's turn, first recover the latest T1-T2 monster already in your graveyard to hand at -1 Mana (min 1), then entomb the highest monster from your deck into your graveyard. | Hidden Stance B (Bone Call): If this monster survives opponent's turn, revive the latest T1 monster from your graveyard (or if none/board full, entomb your highest deck monster and gain +2 permanent ATK)."
     },
     {
       "id": 1019,
@@ -36115,26 +36129,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 3
+          "kind": "lb_copy_enemy"
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 15,
-          "v1": 6,
+          "stance_id": 158,
+          "v1": 1,
           "v2": 1
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 15,
-          "v1": 6,
+          "stance_id": 158,
+          "v1": 1,
           "v2": 1
         }
-      ]
+      ],
+      "desc": "Passive: On death, copies a random card from opponent's hand to your hand at -1 Mana. | Hidden Stance A (Mirage Swap): On opponent's first combat attack against this Barrier, copy the attacker's base card to your hand at -1 Mana (skip if token), and if this Barrier survives, swap its slot with your strongest non-barrier ally and grant that ally Stealth. | Hidden Stance B (Veil Heist): If opponent makes 0 combat attacks against this Barrier all turn, steal 1 real random card from opponent's hand and grant Stealth to adjacent non-barrier allies."
     },
     {
       "id": 1027,
@@ -36542,21 +36556,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 16,
-          "v1": 10,
-          "v2": 2
+          "stance_id": 147,
+          "v1": 25,
+          "v2": 20
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 16,
-          "v1": 10,
-          "v2": 2
+          "stance_id": 147,
+          "v1": 25,
+          "v2": 20
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Primordial World-Titans",
-      "visual_family_ar": "التيتان أسياد العالم البدائيون"
+      "visual_family_ar": "التيتان أسياد العالم البدائيون",
+      "desc": "Hidden Stance A (Mountain Recoil): When cumulative actual damage dealt by opponent to your units and Commander combined reaches 25+ during their turn, grant all allies +10 permanent DEF and 50% Reflect, deal 20 AoE damage to all enemy units (incl. Barriers), and deal 20 Commander damage. | Hidden Stance B (Fortress Crush): If cumulative actual opponent damage is <25 at end of turn, deal 50% of this monster's current max DEF (min 18, max 30) to all enemy units and gain Taunt, Spell Immunity (1r), and Survival Shield."
     },
     {
       "id": 1038,
@@ -36986,21 +37001,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 20,
-          "v1": 10,
-          "v2": 12
+          "stance_id": 154,
+          "v1": 2,
+          "v2": 1
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 20,
-          "v1": 10,
-          "v2": 12
+          "stance_id": 154,
+          "v1": 2,
+          "v2": 1
         }
       ],
       "visual_family_id": 2,
       "visual_family": "Starlight Monoliths & Living Sanctum-Guards",
-      "visual_family_ar": "حراس المعابد النجمية وتماثيل النور"
+      "visual_family_ar": "حراس المعابد النجمية وتماثيل النور",
+      "desc": "Hidden Stance A (Mirror Swap): On opponent's first combat attack targeting the directly opposite slot (att.slot == def.slot), swap this monster's slot with the attacked ally (preserving all statuses), swap attacker's ATK with this monster's ATK (non-barriers, for subsequent attacks), and gain Stealth. | Hidden Stance B (Cross-Slot Confusion): On opponent's first combat attack targeting a non-opposite slot (att.slot != def.slot), swap attacker's slot with the weakest other enemy, Blind attacker through its next turn (current hit completes), and copy attacker's base card to your hand."
     },
     {
       "id": 1048,
@@ -37295,26 +37311,26 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_dmg_all",
-          "v1": 30
+          "kind": "barrier_lb_summon_deck_t12"
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 1,
-          "stance_id": 4,
-          "v1": 11,
-          "v2": 18
+          "stance_id": 169,
+          "v1": 2,
+          "v2": 3
         },
         {
           "kind": "arm_stance_b",
           "cost": 1,
-          "stance_id": 4,
-          "v1": 11,
-          "v2": 18
+          "stance_id": 169,
+          "v1": 2,
+          "v2": 3
         }
-      ]
+      ],
+      "desc": "Passive: On death, summons the strongest available T1-T2 monster from your deck into your first empty slot. | Hidden Stance A (Summon Race): On opponent's first monster summon during their turn, summon the strongest available T1-T4 monster from your deck (tier <= opp's summoned monster) and grant all living allies +2/+2 permanently (DEF only on Barriers). | Hidden Stance B (Board Flood): If opponent summons 0 monsters all turn, summon up to 2 T1-T3 monsters from your deck (drawing 1 at -1 Mana for each unsummoned)."
     },
     {
       "id": 1055,
@@ -37914,28 +37930,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "poison",
-          "v1": 5,
-          "v2": 3
+          "kind": "barrier_reaper_lb_revive_t15"
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 8,
-          "v1": 6,
-          "v2": 4
+          "stance_id": 180,
+          "v1": 25,
+          "v2": 7
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 8,
-          "v1": 6,
-          "v2": 4
+          "stance_id": 180,
+          "v1": 25,
+          "v2": 7
         }
-      ]
+      ],
+      "desc": "Passive: On death (after freeing its slot), revives the highest T1-T5 monster from your graveyard (hidden_stance_mode = 0). | Hidden Stance A (Underdog Vengeance): If opponent ends turn with strictly more Commander HP than you, deal 25 Commander damage, heal your Commander +25 HP, and revive up to 2 highest T1-T7 monsters from your graveyard. | Hidden Stance B (Dominion Harvest): If opponent ends turn with equal or less Commander HP than you, execute opponent's strongest monster (normal death, respects Survival Shield), then revive the highest T1-T7 monster from opponent's graveyard (including the executed monster if real & died)."
     },
     {
       "id": 1069,
@@ -39644,21 +39658,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 16,
-          "v1": 10,
-          "v2": 2
+          "stance_id": 172,
+          "v1": 8,
+          "v2": 4
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 16,
-          "v1": 10,
-          "v2": 2
+          "stance_id": 172,
+          "v1": 8,
+          "v2": 4
         }
       ],
       "visual_family_id": 7,
       "visual_family": "Winged Gate-Guardians",
-      "visual_family_ar": "حراس البوابات السماوية المجنّحون"
+      "visual_family_ar": "حراس البوابات السماوية المجنّحون",
+      "desc": "Hidden Stance A (Early Grave Theft): If at least 1 real card entered opponent's graveyard during their turn, revive the highest T1-T2 monster from opponent's graveyard (fallback 1: recover latest spell from your graveyard; fallback 2: 8 Commander damage). | Hidden Stance B (Blood Pact): If 0 real cards entered opponent's graveyard, pay 8 full HP (requires >8 HP) to gain +4 permanent ATK, Leech (25%), and entomb your highest deck monster."
     },
     {
       "id": 1113,
@@ -40172,28 +40187,27 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_cc",
-          "fx": "silence",
-          "dur": 1,
-          "v1": 3
+          "kind": "barrier_hive_adj_death_buff",
+          "v1": 2
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 2,
-          "v1": 6,
+          "stance_id": 168,
+          "v1": 4,
           "v2": 8
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 2,
-          "v1": 6,
+          "stance_id": 168,
+          "v1": 4,
           "v2": 8
         }
-      ]
+      ],
+      "desc": "Passive: When an adjacent ally dies during opponent's turn, grants surviving adjacent allies +2/+2 permanently (DEF only on Barriers). | Hidden Stance A (Packed Nest): If opponent ends turn while all existing adjacent slots to this Barrier are occupied by living allies, grant those adjacent allies +4/+4 permanently (DEF only on Barriers) and deal 8 damage to strongest enemy. | Hidden Stance B (Brood Spawn): If >=1 adjacent slot is empty at EOT, summon a T1-T3 monster from your deck strictly into the first empty adjacent slot with +3 permanent DEF (draw 1 if no T1-T3 in deck)."
     },
     {
       "id": 1125,
@@ -41263,21 +41277,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 13,
-          "v1": 6,
-          "v2": 3
+          "stance_id": 166,
+          "v1": 3,
+          "v2": 5
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 13,
-          "v1": 6,
-          "v2": 3
+          "stance_id": 166,
+          "v1": 3,
+          "v2": 5
         }
       ],
       "visual_family_id": 7,
       "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
-      "visual_family_ar": "مصاصو الدماء وغيلان المقابر"
+      "visual_family_ar": "مصاصو الدماء وغيلان المقابر",
+      "desc": "Hidden Stance A (Besieged Swarm): When opponent attacks a 2nd distinct ally in the same turn, summon a T2-T5 monster from your deck, grant all allies +3/+3 permanently (DEF only on Barriers), and deal 10 damage to the 2nd attacker. | Hidden Stance B (Queen's Sacrifice): If opponent attacks <=1 distinct ally all turn, sacrifice your weakest other ally (normal death), grant remaining allies +5/+3 permanently, and grant Double Strike for your next turn to your strongest remaining non-Barrier ally (incl. self; if 0 other allies existed, gain +5/+5 & deck-summon T1-T4)."
     },
     {
       "id": 1152,
@@ -41380,27 +41395,27 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_skill_tax_aura",
-          "v1": 2,
-          "v2": 4
+          "kind": "barrier_reaper_turn_entomb",
+          "v1": 8
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 1,
-          "stance_id": 6,
-          "v1": 4,
-          "v2": 18
+          "stance_id": 179,
+          "v1": 16,
+          "v2": 14
         },
         {
           "kind": "arm_stance_b",
           "cost": 1,
-          "stance_id": 6,
-          "v1": 4,
-          "v2": 18
+          "stance_id": 179,
+          "v1": 16,
+          "v2": 14
         }
-      ]
+      ],
+      "desc": "Passive: At start of each of your even turns, entombs your highest deck monster into your graveyard and heals your Commander +8 HP. | Hidden Stance A (Offering Harvest): When opponent sacrifices a card for Aether during their turn, revive the highest T1-T5 monster from opponent's graveyard (fallback: 16 Commander damage and +16 HP to your Commander). | Hidden Stance B (Silent Price): If opponent makes 0 Aether sacrifices all turn, pay 14 full HP (requires >14 HP) to revive the highest T1-T5 monster from your graveyard first, then grant all allies +3 permanent DEF."
     },
     {
       "id": 1155,
@@ -42104,21 +42119,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 1,
-          "stance_id": 9,
-          "v1": 3,
-          "v2": 10
+          "stance_id": 157,
+          "v1": 1,
+          "v2": 30
         },
         {
           "kind": "arm_stance_b",
           "cost": 1,
-          "stance_id": 9,
-          "v1": 3,
-          "v2": 10
+          "stance_id": 157,
+          "v1": 1,
+          "v2": 30
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Dragons, Wyverns & Prehistoric Behemoths",
-      "visual_family_ar": "التنانين البدائية والديناصورات والبهيموث"
+      "visual_family_ar": "التنانين البدائية والديناصورات والبهيموث",
+      "desc": "Hidden Stance A (Idle Betrayal): If opponent ends turn with at least 1 living non-barrier enemy that did not attack, take permanent board control of the strongest idle non-barrier enemy (if board full, bounce it to opp deck — tokens vanish — and steal 1 hand card at -1m) and copy opponent's highest-cost hand card at 1 Mana. | Hidden Stance B (Mirror Legion): If all living non-barrier enemies attacked (or 0 non-barriers), grant all living non-barrier allies Stealth and +30% Evasion (cap 50%), and summon up to 2 distinct clean copies of opponent's strongest real monsters (or steal up to 2 hand cards at -2m if none summoned)."
     },
     {
       "id": 1171,
@@ -43871,26 +43887,26 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 5
+          "kind": "barrier_lb_recover_spell"
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 4,
-          "v1": 5,
-          "v2": 8
+          "stance_id": 178,
+          "v1": 15,
+          "v2": 1
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 4,
-          "v1": 5,
-          "v2": 8
+          "stance_id": 178,
+          "v1": 15,
+          "v2": 1
         }
-      ]
+      ],
+      "desc": "Passive: On death, recovers the latest Spell from your graveyard to hand at original cost. | Hidden Stance A (Light Tomb): When this Barrier dies during opponent's turn, revive the highest T1-T4 monster from your graveyard (preferring this Barrier's slot) and heal your Commander +15 HP. | Hidden Stance B (Grave Omen): If this Barrier survives opponent's turn, first recover the latest pre-existing monster from your graveyard at -1 Mana (min 1), then entomb your highest deck monster."
     },
     {
       "id": 1216,
@@ -45801,21 +45817,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 12,
-          "v1": 60,
-          "v2": 2
+          "stance_id": 146,
+          "v1": 8,
+          "v2": 10
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 12,
-          "v1": 60,
-          "v2": 2
+          "stance_id": 146,
+          "v1": 8,
+          "v2": 10
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Apex Tri-Hybrids & Arcane Chimeras",
-      "visual_family_ar": "الهجائن العليا والوحوش ثلاثية الدمج"
+      "visual_family_ar": "الهجائن العليا والوحوش ثلاثية الدمج",
+      "desc": "Hidden Stance A (Besieged Citadel): On the first opponent damage during their turn that leaves any ally strictly below 50% of its current max DEF or kills it, grant all living allies +8 permanent DEF and -5 damage reduction for the rest of the turn, and deal 50% of this monster's current DEF (max 22) to strongest enemy. | Hidden Stance B (Unbroken Wall): If no such event occurs all turn, gain +10 permanent DEF and 50% Reflect, and deal 16 damage to strongest enemy and 16 to enemy Commander."
     },
     {
       "id": 1262,
@@ -46443,21 +46460,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 1,
-          "v1": 3,
-          "v2": 0
+          "stance_id": 152,
+          "v1": 6,
+          "v2": 25
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 1,
-          "v1": 3,
-          "v2": 0
+          "stance_id": 152,
+          "v1": 6,
+          "v2": 25
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Ocular Relics & Astral Gaze-Spheres",
-      "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية"
+      "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية",
+      "desc": "Hidden Stance A (Buff Heist): At end of opponent's turn, if any living enemy holds positive permanent ATK/DEF buffs above its base stats, steal up to +6/+6 of those permanent bonuses from the strongest buffed enemy and transfer them permanently to this monster. | Hidden Stance B (Mirage Evade): If 0 living enemies hold positive permanent stat buffs at EOT, gain Stealth, +25% Evasion (cap 50%), and +3 permanent ATK."
     },
     {
       "id": 1277,
@@ -46522,21 +46540,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 19,
-          "v1": 13,
+          "stance_id": 141,
+          "v1": 4,
           "v2": 5
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 19,
-          "v1": 13,
+          "stance_id": 141,
+          "v1": 4,
           "v2": 5
         }
       ],
       "visual_family_id": 7,
       "visual_family": "Abyssal Parasites & Flesh-Winged Fiends",
-      "visual_family_ar": "الطفيليات المظلمة والأجنحة الغشائية"
+      "visual_family_ar": "الطفيليات المظلمة والأجنحة الغشائية",
+      "desc": "Hidden Stance A (Strong-Foe Bulwark): On opponent's first combat attack (unit or Commander) by a monster with effective ATK higher than this monster's effective ATK, this monster gains -4 damage reduction for the rest of opponent's turn (including that hit) and grants your weakest ally (lowest current DEF, tie-break slot) +5 permanent DEF. | Hidden Stance B (Timid Fortress): If opponent makes 0 combat attacks with a stronger-ATK monster all turn, gain +4 permanent DEF and Taunt, and deal 4 damage to strongest enemy (or Commander if empty)."
     },
     {
       "id": 1279,
@@ -47970,21 +47989,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 17,
-          "v1": 6,
-          "v2": 4
+          "stance_id": 174,
+          "v1": 12,
+          "v2": 14
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 17,
-          "v1": 6,
-          "v2": 4
+          "stance_id": 174,
+          "v1": 12,
+          "v2": 14
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Primordial World-Titans",
-      "visual_family_ar": "التيتان أسياد العالم البدائيون"
+      "visual_family_ar": "التيتان أسياد العالم البدائيون",
+      "desc": "Hidden Stance A (Blood Burst): When cumulative actual HP lost by your Commander during opponent's turn reaches 12+, revive the highest T1-T4 monster from your graveyard with Haste, heal your Commander +15 HP, and deal 12 Commander damage. | Hidden Stance B (Storm Altar): If actual HP lost is <12 at EOT, pay 12 full HP (requires >12 HP) to gain +6 permanent ATK and deal 14 damage to strongest enemy; if that hit kills a real enemy, revive it from opponent's graveyard to your board."
     },
     {
       "id": 1316,
@@ -50287,10 +50307,9 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "weaken",
-          "v1": 4,
-          "dur": 1
+          "kind": "barrier_alpha_hit_sustain",
+          "v1": 12,
+          "v2": 6
         }
       ],
       "actives": [
@@ -50309,7 +50328,7 @@
           "v2": 40
         }
       ],
-      "desc": "Passive: Combat attackers suffer -4 ATK for 1 round. | Hidden Stance A (Holy Cyclone): Before a combat attack hits this Barrier, heal Commander +55 HP and bounce the attacker to opponent's hand, canceling the attack (if hand full, Freeze 1r). | Hidden Stance B (Sanctuary Winds): At end of opponent's turn with 0 combat hits on this Barrier, clear Anti-Heal, heal Commander +40 HP, and heal all allies +25 DEF."
+      "desc": "Passive: On first actual direct damage from opponent each turn, heals your Commander +12 HP and grants weakest other ally +6 permanent DEF. | Hidden Stance A (Holy Cyclone): Before a combat attack hits this Barrier, heal Commander +55 HP and bounce the attacker to opponent's hand, canceling the attack (if hand full, Freeze 1r). | Hidden Stance B (Sanctuary Winds): At end of opponent's turn with 0 combat hits on this Barrier, clear Anti-Heal, heal Commander +40 HP, and heal all allies +25 DEF."
     },
     {
       "id": 1371,
@@ -50450,21 +50469,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 13,
-          "v1": 6,
-          "v2": 3
+          "stance_id": 153,
+          "v1": 3,
+          "v2": 4
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 13,
-          "v1": 6,
-          "v2": 3
+          "stance_id": 153,
+          "v1": 3,
+          "v2": 4
         }
       ],
       "visual_family_id": 4,
       "visual_family": "Ancient Treants & Living Monoliths",
-      "visual_family_ar": "عمالقة الأشجار والأعمدة الحية"
+      "visual_family_ar": "عمالقة الأشجار والأعمدة الحية",
+      "desc": "Hidden Stance A (Light Mirror): When opponent summons a T1-T3 monster, summon a clean base copy to your first empty slot (or copy to hand at -1 Mana if board full) and gain Stealth. | Hidden Stance B (Titan Inversion): When opponent summons a T4-T7 monster, swap that monster's ATK and DEF (non-barriers, min 1) and copy its clean base card to your hand at -1 Mana (min 1)."
     },
     {
       "id": 1375,
@@ -51823,21 +51843,22 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 16,
-          "v1": 10,
+          "stance_id": 165,
+          "v1": 4,
           "v2": 2
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 16,
-          "v1": 10,
+          "stance_id": 165,
+          "v1": 4,
           "v2": 2
         }
       ],
       "visual_family_id": 4,
       "visual_family": "Megafauna, Hooved & Armored Brutes",
-      "visual_family_ar": "العمالقة البريّة وذوات الحوافر والقرود الوحشية"
+      "visual_family_ar": "العمالقة البريّة وذوات الحوافر والقرود الوحشية",
+      "desc": "Hidden Stance A (Tribe Call): If opponent ends turn while >=2 living allies share a Tribe (largest count, deterministic tie-break), grant all allies of that Tribe +4/+4 permanently and summon a T1-T4 monster from your deck (preferring that Tribe). | Hidden Stance B (Hybrid Supply): If no 2 living allies share a Tribe at EOT, summon the strongest T1-T4 monster from your deck first, then tutor 2 remaining monsters from your deck to hand at -1 Mana (min 1)."
     },
     {
       "id": 1411,
@@ -53691,8 +53712,8 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "aura_adj_atk",
-          "v1": 10
+          "kind": "barrier_alpha_adj_cleanse_heal",
+          "v1": 8
         }
       ],
       "actives": [
@@ -53711,7 +53732,7 @@
           "v2": 30
         }
       ],
-      "desc": "Passive: Adjacent allies gain +10 ATK aura. | Hidden Stance A (Healing Squall): Before an enemy attacks an adjacent ally, heal that neighbor +18 DEF and Blind the attacker until the end of its next turn (triggering attack keeps its original target; any additional attacks in the same turn are also affected by Blind). | Hidden Stance B (Mirage Fortress): When opponent activates an Active Skill, heal Commander +30 HP and restore +20 DEF to this Barrier."
+      "desc": "Passive: At start of your turn, cleanses debuffs from adjacent allies and restores +8 current DEF to each. | Hidden Stance A (Healing Squall): Before an enemy attacks an adjacent ally, heal that neighbor +18 DEF and Blind the attacker until the end of its next turn (triggering attack keeps its original target; any additional attacks in the same turn are also affected by Blind). | Hidden Stance B (Mirage Fortress): When opponent activates an Active Skill, heal Commander +30 HP and restore +20 DEF to this Barrier."
     },
     {
       "id": 1455,

@@ -70,9 +70,40 @@ namespace MonsterCardGame.Core
         public int hsOppAttacksTurn = 0;
         public int hsOppFirstInit = 0;
         public bool hsAllyDmgTakenOppTurn = false;
+        public bool hsOppAttackedUnprotectedTurn = false;
+        public bool hsOppAttackedTopAtkTurn = false;
+        public bool hsOppFocusFiredTurn = false;
+        public bool hsOppBroke50PctTurn = false;
+        public int hsTotalOppDmgTurn = 0;
+        public bool hsOppPlayedCardTurn = false;
+        public bool hsOppExtraDrawTurn = false;
+        public bool hsOppHeavyTierAtkTurn = false;
+        public bool hsAnyDeathOppTurn = false;
+        public bool hsOpp3PlusSsTurn = false;
+        public bool hsOppAoeDmgTurn = false;
+        [NonSerialized] public MonsterInstance hsWeakestAllyStartRef = null;
+        public bool hsWeakestAllyDiedTurn = false;
+        [NonSerialized] public HashSet<MonsterInstance> hsAttackedAlliesSet = new HashSet<MonsterInstance>();
+        public int hsAllyDeathsOppTurn = 0;
+        public bool hsOppSummonedTurn = false;
+        public int hsOppCardsPlayedTurn = 0;
+        public int hsOppGraveStartLen = 0;
+        public bool hsOppSacOrDiscardTurn = false;
 
         public bool IsSlotLocked(int idx)
             => laneLockedTurns != null && idx >= 0 && idx < laneLockedTurns.Length && laneLockedTurns[idx] > 0;
+
+        public int GetOccupiedSlotCount()
+        {
+            int cnt = 0;
+            if (slots != null)
+            {
+                for (int i = 0; i < slots.Length; i++)
+                    if (slots[i] != null && slots[i].IsOccupied && slots[i].currentMonster != null && slots[i].currentMonster.IsAlive)
+                        cnt++;
+            }
+            return cnt;
+        }
         [NonSerialized] public readonly Dictionary<CardData, int> handDrawnTurn = new Dictionary<CardData, int>();
 
         public bool WasCardDrawnThisTurn(CardData card, int currentTurn)
@@ -1269,6 +1300,7 @@ namespace MonsterCardGame.Core
                     if (!isDefendersOwnTurn)
                     {
                         hsFaceDmgTakenTurn += damage;
+                        hsTotalOppDmgTurn += damage;
                         var attackerP = (this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer;
                         V2CardMechanicsEngine.TryTriggerHiddenStances(this, attackerP, "face_dmg_taken", amount: damage);
                     }

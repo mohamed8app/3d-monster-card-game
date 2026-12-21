@@ -244,5 +244,7 @@ namespace MonsterCardGame.Data
                 default: return TacticalRole.Attacker;
             }
         }
+
+        public CardData Clone() => (CardData)MemberwiseClone();
     }
 }
