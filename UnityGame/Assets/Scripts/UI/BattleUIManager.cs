@@ -1908,18 +1908,36 @@ namespace MonsterCardGame.UI
         {
             if (covArtImg == null) return;
 
-            // Mobile: keep compact octagonal Runic Covenant Stone visible on the board; tapping opens full card + conditions on the left!
+            // Mobile: show compact carved obsidian Runic Stone inlay inside frame 67 (zero chains/padlocks); tap opens full card popup!
             if (UILayoutProfile.Current.useRunicCovenantStone)
             {
                 HideCovenantFrameLayers(covArtImg);
-                covArtImg.gameObject.SetActive(false);
                 var parentImg = covArtImg.transform.parent != null ? covArtImg.transform.parent.GetComponent<Image>() : null;
-                if (parentImg != null)
+                if (covenant != null)
                 {
-                    if (covenant != null)
-                        parentImg.color = isMuted ? new Color(0.65f, 0.55f, 0.85f, 0.92f) : Color.white;
+                    if (parentImg != null)
+                        parentImg.color = isMuted ? new Color(0.72f, 0.68f, 0.80f, 0.88f) : Color.white;
+
+                    Sprite runeSp = MarbleUITheme.GetCovenantRuneSprite(covenant.id);
+                    if (runeSp != null)
+                    {
+                        covArtImg.sprite = runeSp;
+                        covArtImg.preserveAspect = true;
+                        covArtImg.color = isMuted ? new Color(0.55f, 0.52f, 0.62f, 0.72f) : Color.white;
+                        covArtImg.gameObject.SetActive(true);
+                    }
                     else
+                    {
+                        covArtImg.sprite = null;
+                        covArtImg.gameObject.SetActive(false);
+                    }
+                }
+                else
+                {
+                    if (parentImg != null)
                         parentImg.color = new Color(0.88f, 0.90f, 0.95f, 0.86f);
+                    covArtImg.sprite = null;
+                    covArtImg.gameObject.SetActive(false);
                 }
                 return;
             }

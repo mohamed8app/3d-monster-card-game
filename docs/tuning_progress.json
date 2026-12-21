@@ -515,10 +515,10 @@
     1470
   ],
   "last_tab": "ability_tuning",
-  "last_card_id": 1377,
+  "last_card_id": 1261,
   "last_filters": {
-    "type": "ab_monster",
-    "playstyle": "Pyro",
+    "type": "barrier",
+    "playstyle": "all",
     "tribe": "all",
     "element": "all",
     "role": "all",

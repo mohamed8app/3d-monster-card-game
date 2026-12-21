@@ -10100,6 +10100,9 @@ class BattleEngine:
                         self.players[owner_side].temp_mana += max(1, int(pa.get("v1", 1)))
                         if int(pa.get("v2", 0)) > 0:
                             self._heal_commander_with_hooks(owner_side, int(pa["v2"]))
+                    elif pk == "barrier_mana_tax_on_hit" and u.spell_intercept_turn != self.turn and source_side in (0, 1) and source_side != owner_side:
+                        u.spell_intercept_turn = self.turn
+                        self.players[source_side].locked_mana_next += max(1, int(pa.get("v1", 1)))
                     elif pk == "barrier_wall_split" and u.deff > 0 and u.hydra_split_turn < 0:
                         bp = self.players[owner_side]
                         empties = bp.empty_slots()
@@ -10788,6 +10791,20 @@ class BattleEngine:
                 self._damage_commander(1 - side, d_both, source_side=side)
                 if not self.done:
                     self._damage_commander(side, d_both, source_side=-1)
+            elif k == "barrier_lb_discard_lock":
+                lock_m = max(1, v1)
+                disc_n = max(1, v2)
+                opp.locked_mana_next += lock_m
+                for _ in range(disc_n):
+                    if opp.hand:
+                        dc = opp.hand.pop(self.rng.randrange(len(opp.hand)))
+                        opp.graveyard.append(dc.card_id)
+            elif k == "barrier_lb_burn_leader":
+                self._damage_commander(1 - side, max(1, v1), source_side=side)
+                cand_b = [eu for eu in opp.board_units() if not eu.is_spy and eu.deff > 0]
+                if cand_b:
+                    top_b = max(cand_b, key=lambda x: (x.tier, x.atk, -x.slot))
+                    self._apply_status(1 - side, top_b, "burn", max(1, int(pa.get("dur", 2))), source_side=side)
 
     def _trigger_ascend(self, side: int, u: MonsterUnit, pa: Dict[str, Any]) -> None:
         u.ascended = True

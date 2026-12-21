@@ -1959,6 +1959,12 @@ def _explain_op_human_ar(cat: str, op: dict[str, Any], mana_override: int = 0) -
         return "عند الموت: يعود فوراً إلى يد صاحبه بدلاً من المقبرة ليمكن استدعاؤه من جديد"
     if kind == "barrier_retaliate_dot":
         return f"ردّ الحاجز: يصيب أي مهاجم بضرر مستمر ({v1} ضرر){fx_tail}"
+    if kind == "barrier_mana_tax_on_hit":
+        return f"ضريبة اصطدام الحاجز: عند تعرض هذا الدرع لضرر من الخصم (مرة/دور) يُجمّد {v1 or 1} مانا من دوره القادم"
+    if kind == "barrier_lb_discard_lock":
+        return f"موت الحصار: عند موت هذا الدرع يُلقي الخصم {v2 or 1} بطاقة عشوائية من يده ويُجمّد {v1 or 2} مانا من دوره القادم"
+    if kind == "barrier_lb_burn_leader":
+        return f"انفجار الجمرة عند الموت: يُلحق {v1 or 14} ضرر مباشر بقائد الخصم ويُشعل أقوى عدو بحرق (6 ضرر/دور) لمدة {dur or 2} جولات"
     if kind == "blood_siphon":
         return f"امتصاص دم (متطور): يستعيد {pct or v1}% من ضرره كدفاع"
     if kind == "lb_heal_leader":

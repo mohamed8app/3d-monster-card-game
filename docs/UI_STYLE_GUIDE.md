@@ -67,14 +67,14 @@
     * **Engraving Style:** **Deep sunken intaglio chiseled groove** carved DOWN INTO the black marble (NOT raised badges or pasted stickers), rendered with **rich ornate dark-fantasy filigree detail** depicting each Covenant's **exact effect meaning** so players memorize it over time.
     * **Illumination:** Playstyle's signature luminous color + bright pale core glowing **from deep inside the recessed carved grooves** and faintly kissing nearby micro-cracks.
     * **Sheet Format:** `2:1` horizontal (`2816×1408` style), **EXACTLY `4×2`** evenly spaced octagons on pure flat solid **`#000000`** black background, ZERO metal frames, ZERO grid lines, ZERO text/letters/numbers.
-* **Approved Playstyle Sheet Tracker (`1/10` Done — Colors Synced with `ART_STYLE_GUIDE.md`, ZERO Purple):**
-  1. **`Alpha` (الشفاء — IDs `71, 72, 74, 75, 76, 77, 78, 79`):** Emerald-Jade `#38F296` + Pale Mint `#E8FFDA` — ✅ **Completed (`68.jpeg`)**
-  2. **`Sparta` (حصار الموارد — IDs `81, 82, 83, 84, 85, 88, 89, 90`):** Steel-Blue `#5CA8E6` + Cold Silver `#E2F0FA` — *Next (`69`)*
-  3. **`Pyro` (الحرق المباشر):** Crimson-Red `#F03838` + Ember-Yellow `#FFCC5C` — *Pending*
-  4. **`Viper` (السم والنزيف):** Venom-Green `#6BD43A` + Blood-Crimson `#C92A3E` — *Pending*
-  5. **`Bastion` (الدفاع والحصن):** Bronze-Gold `#E0AE56` + Sapphire-Blue `#4E9CFF` — *Pending*
-  6. **`Mirage` (النسخ والسرقة):** Moon-Silver `#C8D4E3` + Pearl-White `#F4F8FF` — *Pending*
-  7. **`Hive` (القطيع والتكاثر):** Honey-Amber `#F2B43A` + Warm Copper `#D9783E` — *Pending*
-  8. **`Reaper` (المقبرة والبعث):** Spectral-Teal `#3AD8C8` + Bone-White `#EEF5F2` — *Pending*
-  9. **`Tactician` (دعم المهارات):** War-Gold `#F0C446` + Deep Royal-Blue `#3D6EC9` — *Pending*
-  10. **`Arcane` (مطر السحر):** Electric Sky-Blue `#4AC8FF` + Frost-Silver `#E8F7FF` — *Pending*
+* **Approved Playstyle Sheet Tracker (`10/10` COMPLETED — All 80 Runic Stones Sliced & Wired, ZERO Purple):**
+  1. **`Alpha` (الشفاء — IDs `71, 72, 74, 75, 76, 77, 78, 79`):** Emerald-Jade `#38F296` + Pale Mint `#E8FFDA` — ✅ **Done (`68.jpeg`)**
+  2. **`Sparta` (حصار الموارد — IDs `81, 82, 83, 84, 85, 88, 89, 90`):** Steel-Blue `#5CA8E6` + Cold Silver `#E2F0FA` — ✅ **Done (`69.jpeg`)**
+  3. **`Pyro` (الحرق المباشر — IDs `91, 92, 93, 96, 97, 98, 99, 100`):** Crimson-Red `#F03838` + Ember-Yellow `#FFCC5C` — ✅ **Done (`70.jpeg`)**
+  4. **`Viper` (السم والنزيف — IDs `101, 102, 104, 105, 106, 107, 108, 110`):** Venom-Green `#6BD43A` + Blood-Crimson `#C92A3E` — ✅ **Done (`71.jpeg`)**
+  5. **`Bastion` (الدفاع والحصن — IDs `111, 112, 113, 114, 115, 117, 118, 120`):** Bronze-Gold `#E0AE56` + Sapphire-Blue `#4E9CFF` — ✅ **Done (`72.jpeg`)**
+  6. **`Mirage` (النسخ والسرقة — IDs `121, 122, 123, 125, 126, 128, 129, 130`):** Moon-Silver `#C8D4E3` + Pearl-White `#F4F8FF` — ✅ **Done (`73.jpeg`)**
+  7. **`Hive` (القطيع والتكاثر — IDs `131, 132, 133, 134, 135, 136, 137, 140`):** Honey-Amber `#F2B43A` + Warm Copper `#D9783E` — ✅ **Done (`74.jpeg`)**
+  8. **`Reaper` (المقبرة والبعث — IDs `141, 142, 144, 145, 146, 147, 149, 150`):** Spectral-Teal `#3AD8C8` + Bone-White `#EEF5F2` — ✅ **Done (`75.jpeg`)**
+  9. **`Tactician` (دعم المهارات — IDs `151, 152, 153, 155, 156, 157, 159, 160`):** War-Gold `#F0C446` + Deep Royal-Blue `#3D6EC9` — ✅ **Done (`76.jpeg`)**
+  10. **`Arcane` (مطر السحر — IDs `161, 162, 163, 164, 166, 167, 168, 170`):** Electric Sky-Blue `#4AC8FF` + Frost-Silver `#E8F7FF` — ✅ **Done (`77.jpeg`)**

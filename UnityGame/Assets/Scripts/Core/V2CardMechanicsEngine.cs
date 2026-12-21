@@ -2828,6 +2828,33 @@ namespace MonsterCardGame.Core
                         owner.TakeLeaderDamage(d);
                     BattleUIManager.Instance?.LogCombatMessage($"🔥 [{deadM.data.name}] Cataclysm Last Breath dealt {d} damage to BOTH Commanders!", deadM.data);
                 }
+                else if (p.kind == "barrier_lb_discard_lock" && killerOwner != null)
+                {
+                    int lockM = Mathf.Max(1, p.v1);
+                    int discN = Mathf.Max(1, p.v2);
+                    killerOwner.lockedManaNextTurn += lockM;
+                    for (int di = 0; di < discN && killerOwner.hand.Count > 0; di++)
+                    {
+                        int rIdx = UnityEngine.Random.Range(0, killerOwner.hand.Count);
+                        var dc = killerOwner.hand[rIdx];
+                        killerOwner.hand.RemoveAt(rIdx);
+                        killerOwner.graveyard.Add(dc);
+                    }
+                    BattleUIManager.Instance?.LogCombatMessage($"🔒 [{deadM.data.name}] Last Breath discarded {discN} card & locked {lockM} Mana!", deadM.data);
+                }
+                else if (p.kind == "barrier_lb_burn_leader" && killerOwner != null)
+                {
+                    killerOwner.TakeLeaderDamage(Mathf.Max(1, p.v1));
+                    MonsterInstance topB = null;
+                    if (killerOwner.slots != null)
+                        foreach (var es in killerOwner.slots)
+                            if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsSpy)
+                                if (topB == null || es.currentMonster.data.tier > topB.data.tier || (es.currentMonster.data.tier == topB.data.tier && es.currentMonster.GetEffectiveAtk(null) > topB.GetEffectiveAtk(null)))
+                                    topB = es.currentMonster;
+                    if (topB != null && !topB.statusImmune && topB.HasPassiveSubstr("Immunity to Fire") == null)
+                    { topB.burnDmg = 6; topB.burnTurns = Mathf.Max(topB.burnTurns, Mathf.Max(1, p.dur > 0 ? p.dur : 2)); }
+                    BattleUIManager.Instance?.LogCombatMessage($"🔥 [{deadM.data.name}] Last Breath dealt {p.v1} face dmg & Burned strongest enemy!", deadM.data);
+                }
                 else if (p.kind == "lb_token")
                 {
                     int lCnt = Mathf.Max(1, p.count > 0 ? p.count : 1);
@@ -5102,6 +5129,11 @@ namespace MonsterCardGame.Core
                     else if (p.fx == "poison" && attacker.HasPassiveSubstr("Immunity to Poison") == null) attacker.poisonDmg = 3;
                     else if (p.fx == "bleed" && !attacker.IsBarrier) { attacker.bleedDmg = 5; attacker.bleedTurns = Mathf.Max(attacker.bleedTurns, 3); }
                     else if (p.fx == "weaken") { attacker.weakenedAtkFlat += sv; attacker.weakenedTurns = 1; }
+                }
+                else if (p.kind == "barrier_mana_tax_on_hit" && opp != null && barrier.spellInterceptTurn != curTurn)
+                {
+                    barrier.spellInterceptTurn = curTurn;
+                    opp.lockedManaNextTurn += Mathf.Max(1, p.v1);
                 }
             }
         }

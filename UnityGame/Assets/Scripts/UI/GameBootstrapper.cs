@@ -2228,7 +2228,8 @@ namespace MonsterCardGame.UI
 
             var slotObj = CreateAnchoredBox(parent, panelName, Color.white, aMin, aMax, true);
             var slotImg = slotObj.GetComponent<Image>();
-            if (MarbleUITheme.ApplySprite(slotImg, MarbleUITheme.CovenantSocketRunic, useRunicStone))
+            string socketSpriteKey = useRunicStone ? MarbleUITheme.MobCovenantStoneFrame : MarbleUITheme.CovenantSocketRunic;
+            if (MarbleUITheme.ApplySprite(slotImg, socketSpriteKey, useRunicStone))
             {
                 slotImg.type = Image.Type.Simple;
                 slotImg.preserveAspect = useRunicStone;
@@ -2241,19 +2242,46 @@ namespace MonsterCardGame.UI
             var btn = slotObj.AddComponent<Button>();
             btn.targetGraphic = slotImg;
 
-            // Active Covenant card scaled to compensate for card_frame_covenant.png's 4.6% horizontal transparent padding
-            // so all 8 octagonal edges weld 100% flush right inside the double moon-silver socket rim!
+            // Active Covenant visual:
+            // - Mobile (useRunicStone): 1:1 intaglio carved stone inlay nestled flush inside frame 67 (0% stretch, zero chains!)
+            // - PC: octagonal full Covenant card welded inside CovenantSocketRunic
             var artObj = new GameObject("CovenantCardArt");
             artObj.transform.SetParent(slotObj.transform, false);
             var artRt = artObj.AddComponent<RectTransform>();
-            artRt.anchorMin = new Vector2(-0.018f, 0.020f);
-            artRt.anchorMax = new Vector2(1.015f, 0.980f);
+            if (useRunicStone)
+            {
+                artRt.anchorMin = new Vector2(0.105f, 0.105f);
+                artRt.anchorMax = new Vector2(0.895f, 0.895f);
+            }
+            else
+            {
+                artRt.anchorMin = new Vector2(-0.018f, 0.020f);
+                artRt.anchorMax = new Vector2(1.015f, 0.980f);
+            }
             artRt.offsetMin = Vector2.zero;
             artRt.offsetMax = Vector2.zero;
             var artImg = artObj.AddComponent<Image>();
-            artImg.preserveAspect = false;
+            artImg.preserveAspect = useRunicStone;
             artImg.raycastTarget = false;
             artObj.SetActive(false);
+
+            if (useRunicStone)
+            {
+                // Mobile uses clean runic stone inlays with ZERO forged chains / padlocks!
+                if (isPlayerSide)
+                {
+                    ui.playerCovenantSlotButton = btn;
+                    ui.playerCovenantCardArt = artImg;
+                    ui.playerCovenantVfx = null;
+                }
+                else
+                {
+                    ui.enemyCovenantSlotButton = btn;
+                    ui.enemyCovenantCardArt = artImg;
+                    ui.enemyCovenantVfx = null;
+                }
+                return;
+            }
 
             // Crisscrossing Forged-Iron Chains (+22° & -22°) + Center Padlock & Exact Split Halves for Octagonal Covenant!
             Image MakeChainImg(string objName, float rotZ, bool isRightOrigin, float fillAmt)

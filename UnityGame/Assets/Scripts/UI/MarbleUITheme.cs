@@ -105,6 +105,7 @@ namespace MonsterCardGame.UI
         public const string MobBtnPlayHero      = "mob_btn_play_hero";
         public const string MobCardInspectPopup = "mob_card_inspect_popup";
         public const string MobHandTrayFrame    = "mob_hand_tray_frame";
+        public const string MobCovenantStoneFrame = "mob_covenant_stone_frame";
         public const string TitleCrest          = "ui_title_crest_emblem";
         public const string MenuBtnHero         = "ui_menu_btn_hero";
         public const string MenuBtnHeroWide     = "ui_menu_btn_hero_wide";
@@ -170,6 +171,12 @@ namespace MonsterCardGame.UI
             }
             if (sp != null) _cache[key] = sp;
             return sp;
+        }
+
+        public static Sprite GetCovenantRuneSprite(int cardId)
+        {
+            if (cardId <= 0) return null;
+            return GetSprite($"CovenantRunes/mob_cov_rune_{cardId}");
         }
 
         public static bool ApplySprite(Image img, string key, bool preserveAspectIfNotSliced = true, float ppuMult = 1f)
