@@ -1842,11 +1842,16 @@ class CardBalanceStudioApp:
             tk.Label(hdr_bar, text=f"\u200f{title}", bg="#1E293B", fg=GOLD, font=("Segoe UI", 9, "bold"), anchor="e", padx=10, pady=5).pack(side=tk.RIGHT)
             badge = tk.Label(hdr_bar, text="", bg="#1E293B", fg="#94A3B8", font=("Segoe UI", 8, "bold"), anchor="w", padx=10, pady=5)
             badge.pack(side=tk.LEFT)
+            txt_wrap = tk.Frame(box, bg=BG_DARK)
+            txt_wrap.pack(fill=tk.BOTH, expand=True)
             txt = tk.Text(
-                box, bg=BG_DARK, fg="#F8FAFC", font=("Segoe UI", 11, "bold"),
+                txt_wrap, bg=BG_DARK, fg="#F8FAFC", font=("Segoe UI", 11, "bold"),
                 wrap=tk.WORD, relief=tk.FLAT, padx=14, pady=12, bd=0, highlightthickness=0,
                 spacing1=3, spacing3=6, state=tk.DISABLED,
             )
+            vsb = tk.Scrollbar(txt_wrap, orient="vertical", command=txt.yview)
+            txt.configure(yscrollcommand=vsb.set)
+            vsb.pack(side=tk.LEFT, fill=tk.Y)
             txt.tag_configure("rtl_align", justify="right")
             txt.tag_configure("rtl", justify="right", foreground="#F8FAFC")
             txt.tag_configure("p1",  justify="right", foreground="#34D399", font=("Segoe UI", 11, "bold"))
@@ -1854,7 +1859,7 @@ class CardBalanceStudioApp:
             txt.tag_configure("s1",  justify="right", foreground="#FBBF24", font=("Segoe UI", 11, "bold"))
             txt.tag_configure("s2",  justify="right", foreground="#FB7185", font=("Segoe UI", 11, "bold"))
             txt.tag_configure("st",  justify="right", foreground="#FDE68A", font=("Segoe UI", 12, "bold"))
-            txt.pack(fill=tk.BOTH, expand=True)
+            txt.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
             return txt, badge
 
         self.tuning_insp_act,   self.tuning_insp_act_badge   = _mk_insp_col(insp_row, 0, "⚡ السكيلز النشطة")
@@ -2095,7 +2100,8 @@ class CardBalanceStudioApp:
                     txt_w.insert(tk.END, f"\u200f{b}", "st")
                 elif label_prefix and "لا يوجد" not in b:
                     tag_k = ("p1" if i == 1 else "p2") if label_prefix == "باسف" else ("s1" if i == 1 else "s2")
-                    txt_w.insert(tk.END, f"\u200f▪ {label_prefix} {i}\n", tag_k)
+                    hdr_lbl = ("خيار A" if i == 1 else "خيار B") if label_prefix == "خيار" else f"{label_prefix} {i}"
+                    txt_w.insert(tk.END, f"\u200f▪ {hdr_lbl}\n", tag_k)
                     txt_w.insert(tk.END, f"\u200f{b}", "rtl")
                 else:
                     txt_w.insert(tk.END, f"\u200f{b}", "rtl")
@@ -2109,9 +2115,10 @@ class CardBalanceStudioApp:
             fg = FAIL_FG if any("🔴" in s for s in statuses) else ("#FDE68A" if any("🟡" in s for s in statuses) else (OK_FG if any("🟢" in s for s in statuses) else "#94A3B8"))
             badge_w.config(text=f"\u200f{stat_txt}", fg=fg)
 
+        is_ab_card = any(str(a.get("kind", "")).startswith("arm_stance_") for a in c.get("actives", []))
         _fill_insp_box(self.tuning_insp_stats, self.tuning_insp_stats_badge, [res["stats"]], is_stats=True)
         _fill_insp_box(self.tuning_insp_pass,  self.tuning_insp_pass_badge,  res["passives"], label_prefix="باسف", badge_prefix="ب")
-        _fill_insp_box(self.tuning_insp_act,   self.tuning_insp_act_badge,   res["actives"],  label_prefix="سكيل", badge_prefix="س")
+        _fill_insp_box(self.tuning_insp_act,   self.tuning_insp_act_badge,   res["actives"],  label_prefix=("خيار" if is_ab_card else "سكيل"), badge_prefix=("خ" if is_ab_card else "س"))
 
     def _format_passives_str(self, passives: list) -> str:
         if not passives:
@@ -3005,7 +3012,7 @@ class CardBalanceStudioApp:
             if changed_files:
                 for p in changed_files:
                     py_compile.compile(p, doraise=True)
-                launcher = os.path.join(DOCS_DIR, "Card_Balance_Studio.pyw")
+                launcher = os.path.join(os.path.dirname(self._code_path), "Card_Balance_Studio.pyw")
                 target = launcher if os.path.isfile(launcher) else self._code_path
                 subprocess.Popen([
                     sys.executable, target,

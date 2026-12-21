@@ -54,3 +54,27 @@
 * **NEVER stretch any UI image, logo, wordmark, button, panel, or icon horizontally OR vertically (`0%` distortion).**
 * Every `Image` MUST use `preserveAspect = true` (or its `RectTransform` must mathematically match the exact native aspect ratio of the sprite), and every `RawImage` MUST attach an `AspectRatioFitter` (`FitInParent` for logos/icons/panels, `EnvelopeParent` for full-bleed backgrounds) set to `(float)tex.width / tex.height`.
 * **If an existing asset's native aspect ratio does not match the target UI slot:** **STOP — DO NOT stretch it.** Always ask the user for a new standalone prompt generated at the exact target aspect ratio instead.
+
+---
+
+## 9. Mobile Covenant Runic Stone Inlay Standard (LOCKED — Sheet `68` Style)
+* **Host Frame (`67`):** `mob_covenant_stone_frame.png` (`1:1`, balanced `11–12%` beveled moon-silver octagon bezel with faint etched arcane rings inside dark obsidian marble).
+* **Inner Carved Stone Inlays (`80` total = `10` Playstyles × `8` Covenants per `2:1` `4×2` sprite sheet):**
+  * **Storage & Naming:** `UnityGame/Assets/Resources/UI/Marble/CovenantRunes/mob_cov_rune_<card_id>.png` (`1:1` transparent RGBA, zero silver border).
+  * **Locked Visual DNA (MANDATORY for all 10 Playstyles):**
+    * **Stone Material:** Very dark near-black **antique obsidian marble (`#0E1012` – `#181B1F`)** matching the bezel `67` — **matte**, **NOT** shiny new plastic, **NOT** light grey slate.
+    * **Cracks:** ONLY **ultra-fine spiderweb hairline micro-cracks** clustering gently around the carved glyph edges (**NO** large broken splits or wide gaps).
+    * **Engraving Style:** **Deep sunken intaglio chiseled groove** carved DOWN INTO the black marble (NOT raised badges or pasted stickers), rendered with **rich ornate dark-fantasy filigree detail** depicting each Covenant's **exact effect meaning** so players memorize it over time.
+    * **Illumination:** Playstyle's signature luminous color + bright pale core glowing **from deep inside the recessed carved grooves** and faintly kissing nearby micro-cracks.
+    * **Sheet Format:** `2:1` horizontal (`2816×1408` style), **EXACTLY `4×2`** evenly spaced octagons on pure flat solid **`#000000`** black background, ZERO metal frames, ZERO grid lines, ZERO text/letters/numbers.
+* **Approved Playstyle Sheet Tracker (`1/10` Done — Colors Synced with `ART_STYLE_GUIDE.md`, ZERO Purple):**
+  1. **`Alpha` (الشفاء — IDs `71, 72, 74, 75, 76, 77, 78, 79`):** Emerald-Jade `#38F296` + Pale Mint `#E8FFDA` — ✅ **Completed (`68.jpeg`)**
+  2. **`Sparta` (حصار الموارد — IDs `81, 82, 83, 84, 85, 88, 89, 90`):** Steel-Blue `#5CA8E6` + Cold Silver `#E2F0FA` — *Next (`69`)*
+  3. **`Pyro` (الحرق المباشر):** Crimson-Red `#F03838` + Ember-Yellow `#FFCC5C` — *Pending*
+  4. **`Viper` (السم والنزيف):** Venom-Green `#6BD43A` + Blood-Crimson `#C92A3E` — *Pending*
+  5. **`Bastion` (الدفاع والحصن):** Bronze-Gold `#E0AE56` + Sapphire-Blue `#4E9CFF` — *Pending*
+  6. **`Mirage` (النسخ والسرقة):** Moon-Silver `#C8D4E3` + Pearl-White `#F4F8FF` — *Pending*
+  7. **`Hive` (القطيع والتكاثر):** Honey-Amber `#F2B43A` + Warm Copper `#D9783E` — *Pending*
+  8. **`Reaper` (المقبرة والبعث):** Spectral-Teal `#3AD8C8` + Bone-White `#EEF5F2` — *Pending*
+  9. **`Tactician` (دعم المهارات):** War-Gold `#F0C446` + Deep Royal-Blue `#3D6EC9` — *Pending*
+  10. **`Arcane` (مطر السحر):** Electric Sky-Blue `#4AC8FF` + Frost-Silver `#E8F7FF` — *Pending*

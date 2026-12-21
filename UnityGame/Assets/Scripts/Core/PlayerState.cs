@@ -58,6 +58,17 @@ namespace MonsterCardGame.Core
         public int noSacTurns = 0;
         public int ignoreOppRefEvRound = -1;
         public int overplayPunishDmg = 0;
+        public bool hsOppAttackedUnitTurn = false;
+        public bool hsOppAttackedFaceTurn = false;
+        public bool hsOppUsedSkillTurn = false;
+        public bool hsOppPlayed4PlusMsTurn = false;
+        public bool hsOppHeavyAtk10Turn = false;
+        public bool hsOppAnyAttackTurn = false;
+        public bool hsOppHealedTurn = false;
+        public bool hsOppEnemyDiedTurn = false;
+        public int hsOppAttacksTurn = 0;
+        public int hsOppFirstInit = 0;
+        public bool hsAllyDmgTakenOppTurn = false;
 
         public bool IsSlotLocked(int idx)
             => laneLockedTurns != null && idx >= 0 && idx < laneLockedTurns.Length && laneLockedTurns[idx] > 0;

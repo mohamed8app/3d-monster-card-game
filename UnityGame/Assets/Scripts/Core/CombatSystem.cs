@@ -736,7 +736,7 @@ namespace MonsterCardGame.Core
             if (slot >= 0 && slot < 6 && owner.slots[slot] != null && owner.slots[slot].currentMonster == deadM)
             {
                 // V4.2 HS-20A: Fire self_died_hs BEFORE ClearSlot so deadM.currentSlot is preserved for lane-lock!
-                if (deadM.hiddenStanceMode == 1 && deadM.hiddenStanceId == 20 && killerOwner != null && killerOwner != owner)
+                if (deadM.hiddenStanceMode == 1 && (deadM.hiddenStanceId == 20 || deadM.hiddenStanceId == 103 || deadM.hiddenStanceId == 105 || deadM.hiddenStanceId == 130) && killerOwner != null && killerOwner != owner)
                 {
                     V2CardMechanicsEngine.TryTriggerHiddenStances(owner, killerOwner, "self_died_hs", deadUnit: deadM);
                 }
@@ -775,7 +775,7 @@ namespace MonsterCardGame.Core
                 if (!isOwnersTurn && oppDeath != null)
                 {
                     owner.hsAllyDiedOppTurn = true;
-                    V2CardMechanicsEngine.TryTriggerHiddenStances(owner, oppDeath, "ally_died", deadUnit: deadM);
+                    V2CardMechanicsEngine.TryTriggerHiddenStances(owner, oppDeath, "ally_died", deadUnit: deadM, attackerUnit: killerM);
                 }
                 else if (isOwnersTurn && oppDeath != null)
                 {

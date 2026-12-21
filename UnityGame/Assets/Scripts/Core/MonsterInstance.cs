@@ -208,6 +208,9 @@ namespace MonsterCardGame.Core
         public int atkOverride1t = -1;
         public bool spellImmuneGranted = false;
         public int spellImmuneTempTurns = 0;
+        public bool hsAttackedThisOppTurn = false;
+        public bool hsTargetedThisOppTurn = false;
+        public int hsDmgTakenOppTurn = 0;
         public bool covFirstLethalUsed = false;
         public int barrierDmgTakenTotal = 0;
 
@@ -662,6 +665,17 @@ namespace MonsterCardGame.Core
                 CommanderSpiritEffects.TryResolveOwner(this, out PlayerState bOwner, out PlayerState bOpp, out _))
             {
                 V2CardMechanicsEngine.OnBarrierDamaged(bOwner, bOpp, this, actualDealt);
+            }
+            if (actualDealt > 0 && GameManager.Instance != null &&
+                CommanderSpiritEffects.TryResolveOwner(this, out PlayerState dOwner, out PlayerState dOpp, out _))
+            {
+                bool isOwnersTurnD = (dOwner == GameManager.Instance.humanPlayer && GameManager.Instance.isPlayerTurn) ||
+                                     (dOwner == GameManager.Instance.aiPlayer && !GameManager.Instance.isPlayerTurn);
+                if (!isOwnersTurnD && dOpp != null)
+                {
+                    hsDmgTakenOppTurn += actualDealt;
+                    V2CardMechanicsEngine.TryTriggerHiddenStances(dOwner, dOpp, "ally_dmg_taken", defenderUnit: this, amount: actualDealt);
+                }
             }
             Debug.Log($"[{DisplayName}] took {damage} damage. Remaining DEF: {currentDef}");
             if (currentDef > 0)

@@ -58,12 +58,17 @@ namespace MonsterCardGame.Audio
         private readonly Dictionary<string, AudioClip> bgmClips = new Dictionary<string, AudioClip>();
         private readonly Dictionary<string, float> lastPlayTimes = new Dictionary<string, float>();
         private Coroutine bgmFadeCoroutine;
+        private Coroutine bgmDelayCoroutine;
         private string activeBgmKey = "";
+        private string lastBattleBgmKey = "";
+        private string lastClimaxBgmKey = "";
+        private bool hasPlayedInitialMenuBgm = false;
         private bool bgmStopping = false;
         private bool bgmTransitioning = false;
 
         // Adaptive Battle BGM state & mixing
         private const float BattleBgmVolumeScale = 0.68f;
+        private const float MainMenuInitialDelaySeconds = 2.5f;
         private const int BattleClimaxHpAbsolute = 120;
         private bool isBattleBgmActive = false;
         private bool isBattleClimaxActive = false;
@@ -595,18 +600,83 @@ namespace MonsterCardGame.Audio
             }
         }
 
+        private void CancelPendingBgmDelay()
+        {
+            if (bgmDelayCoroutine != null)
+            {
+                StopCoroutine(bgmDelayCoroutine);
+                bgmDelayCoroutine = null;
+            }
+        }
+
+        private IEnumerator PlayMainMenuBgmDelayedRoutine(float delaySeconds, float fadeInDuration)
+        {
+            float elapsed = 0f;
+            while (elapsed < delaySeconds)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            bgmDelayCoroutine = null;
+            if (!isBattleBgmActive)
+            {
+                PlayBGM("bgm_main_menu", fadeInDuration);
+            }
+        }
+
+        private string PickRandomBattleBgmKey(bool isClimax)
+        {
+            var pool = new List<string>();
+            foreach (var kv in bgmClips)
+            {
+                if (kv.Value == null) continue;
+                string k = kv.Key;
+                if (isClimax)
+                {
+                    if (k.StartsWith("bgm_battle_climax")) pool.Add(k);
+                }
+                else
+                {
+                    if (k.StartsWith("bgm_battle") && !k.StartsWith("bgm_battle_climax")) pool.Add(k);
+                }
+            }
+
+            if (pool.Count == 0) return isClimax ? "bgm_battle_climax" : "bgm_battle_main";
+            if (pool.Count == 1) return pool[0];
+
+            string lastKey = isClimax ? lastClimaxBgmKey : lastBattleBgmKey;
+            var filtered = pool.FindAll(k => k != lastKey);
+            if (filtered.Count == 0) filtered = pool;
+
+            string chosen = filtered[Random.Range(0, filtered.Count)];
+            if (isClimax) lastClimaxBgmKey = chosen;
+            else lastBattleBgmKey = chosen;
+            return chosen;
+        }
+
         public void PlayMainMenuBgm(float fadeInDuration = 1.6f)
         {
+            CancelPendingBgmDelay();
             isBattleBgmActive = false;
             isBattleClimaxActive = false;
+
+            if (!hasPlayedInitialMenuBgm)
+            {
+                hasPlayedInitialMenuBgm = true;
+                bgmDelayCoroutine = StartCoroutine(PlayMainMenuBgmDelayedRoutine(MainMenuInitialDelaySeconds, fadeInDuration));
+                return;
+            }
+
             PlayBGM("bgm_main_menu", fadeInDuration);
         }
 
         public void StartBattleBgm(float fadeInDuration = 1.6f)
         {
+            CancelPendingBgmDelay();
             isBattleBgmActive = true;
             isBattleClimaxActive = false;
-            PlayBGM("bgm_battle_main", fadeInDuration);
+            string chosenKey = PickRandomBattleBgmKey(isClimax: false);
+            PlayBGM(chosenKey, fadeInDuration);
         }
 
         public void UpdateBattleBgmIntensity(int humanHp, int humanMaxHp, int aiHp, int aiMaxHp, int currentTurn)
@@ -616,13 +686,15 @@ namespace MonsterCardGame.Audio
             if (humanHp <= BattleClimaxHpAbsolute || aiHp <= BattleClimaxHpAbsolute)
             {
                 isBattleClimaxActive = true;
-                Debug.Log($"🔥 [SoundManager] Battle Climax triggered at <= {BattleClimaxHpAbsolute} HP! (You: {humanHp}/{humanMaxHp}, Enemy: {aiHp}/{aiMaxHp}, Turn: {currentTurn})");
-                TransitionToBGM("bgm_battle_climax", fadeOutDuration: 1.6f, fadeInDuration: 1.8f, breathPause: 0.15f);
+                string chosenClimax = PickRandomBattleBgmKey(isClimax: true);
+                Debug.Log($"🔥 [SoundManager] Battle Climax triggered at <= {BattleClimaxHpAbsolute} HP -> '{chosenClimax}' (You: {humanHp}/{humanMaxHp}, Enemy: {aiHp}/{aiMaxHp}, Turn: {currentTurn})");
+                TransitionToBGM(chosenClimax, fadeOutDuration: 1.6f, fadeInDuration: 1.8f, breathPause: 0.15f);
             }
         }
 
         public void StopBattleBgm(float fadeOutDuration = 0.6f)
         {
+            CancelPendingBgmDelay();
             isBattleBgmActive = false;
             isBattleClimaxActive = false;
             StopBGM(fadeOutDuration);

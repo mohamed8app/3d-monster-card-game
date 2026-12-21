@@ -277,7 +277,7 @@ class MonsterUnit:
         # V4.2 Hidden Dual-Stance (A/B) & Mythic Evolution Passive state
         "has_hidden_stance", "hidden_stance_mode", "hidden_stance_id",
         "hidden_stance_v1", "hidden_stance_v2", "hidden_stance_armed_once",
-        "hidden_stance_last_mode",
+        "hidden_stance_last_mode", "hs_attacked_this_opp_turn", "hs_targeted_this_opp_turn", "hs_dmg_taken_opp_turn",
         "corrode_max_def", "damage_cap_armor", "overheal_shield_v1", "overheal_ping_v2",
         "savior_sacrifice_hp", "unspent_mana_atk", "unspent_mana_def",
         "burn_escalate_v", "kill_chain_dmg", "full_def_double_atk",
@@ -536,6 +536,9 @@ class MonsterUnit:
         self.hidden_stance_v2: int = int(self.actives[0].get("v2", 0)) if self.has_hidden_stance else 0
         self.hidden_stance_armed_once: bool = False
         self.hidden_stance_last_mode: int = 0
+        self.hs_attacked_this_opp_turn: bool = False
+        self.hs_targeted_this_opp_turn: bool = False
+        self.hs_dmg_taken_opp_turn: int = 0
         self.corrode_max_def: int = 0
         self.damage_cap_armor: int = 0
         self.overheal_shield_v1: int = 0
@@ -975,6 +978,10 @@ class PlayerState:
         "skill_discount_temp", "no_draw_turns", "deck_out_lost", "cards_played_turn",
         "summons_turn", "mana_spent_this_turn", "telemetry", "cov_perm_hp_lost", "lane_locked_turns",
         "savior_used_match", "hs_ally_died_opp_turn", "hs_special_played_turn", "hs_face_dmg_taken_turn",
+        "hs_opp_attacked_unit_turn", "hs_opp_attacked_face_turn", "hs_opp_used_skill_turn",
+        "hs_opp_played_4plus_ms_turn", "hs_opp_heavy_atk10_turn", "hs_opp_any_attack_turn",
+        "hs_opp_healed_turn", "hs_opp_enemy_died_turn",
+        "hs_opp_attacks_turn", "hs_opp_first_init", "hs_ally_dmg_taken_opp_turn",
         "copy_disc_used_turn",
         # V4.3 Single-Effect Spell PlayerState & World Covenant / Tribal Leader state
         "slot_traps", "skill_tax_turns", "skill_tax_amt", "spell_tax_turns", "spell_tax_amt", "monster_tax_turns", "monster_tax_amt", "mana_burn_turns", "mana_burn_dmg", "death_mana_turn_rem", "next_skill_disc_1t", "turn_skill_disc_1t", "free_skills_1t", "skill_mana_refund_rem", "no_sac_turns", "ignore_opp_ref_ev_turn", "overplay_punish_dmg", "opp_ref", "last_spell_played_id", "recalled_discounted_ids",
@@ -1135,6 +1142,17 @@ class PlayerState:
         self.hs_ally_died_opp_turn: bool = False
         self.hs_special_played_turn: bool = False
         self.hs_face_dmg_taken_turn: int = 0
+        self.hs_opp_attacked_unit_turn: bool = False
+        self.hs_opp_attacked_face_turn: bool = False
+        self.hs_opp_used_skill_turn: bool = False
+        self.hs_opp_played_4plus_ms_turn: bool = False
+        self.hs_opp_heavy_atk10_turn: bool = False
+        self.hs_opp_any_attack_turn: bool = False
+        self.hs_opp_healed_turn: bool = False
+        self.hs_opp_enemy_died_turn: bool = False
+        self.hs_opp_attacks_turn: int = 0
+        self.hs_opp_first_init: int = 0
+        self.hs_ally_dmg_taken_opp_turn: bool = False
         self.copy_disc_used_turn: bool = False
         self.slot_traps: List[int] = [0] * BOARD_SLOTS
         self.skill_tax_turns: int = 0

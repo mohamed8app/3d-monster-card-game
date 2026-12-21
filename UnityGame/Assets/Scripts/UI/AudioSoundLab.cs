@@ -30,7 +30,11 @@ namespace MonsterCardGame.UI
         {
             ("1. MENU & UI", new SoundEntry[]
             {
-                new SoundEntry { key = "bgm_main_menu", folder = "BGM/", triggerDesc = "Main Menu background operatic loop (fades out on battle start)" },
+                new SoundEntry { key = "bgm_main_menu",       folder = "BGM/", triggerDesc = "Main Menu signature vocal & war-drums theme (2.5s delayed intro)" },
+                new SoundEntry { key = "bgm_battle_1",        folder = "BGM/", triggerDesc = "Battle Random Pool #1 (War Drums & Ancient Choir)" },
+                new SoundEntry { key = "bgm_battle_2",        folder = "BGM/", triggerDesc = "Battle Random Pool #2 (Nordic War Drums & Monastic Choir)" },
+                new SoundEntry { key = "bgm_battle_climax_1", folder = "BGM/", triggerDesc = "Battle Climax Pool #1 (Triggers <= 120 HP)" },
+                new SoundEntry { key = "bgm_battle_climax_2", folder = "BGM/", triggerDesc = "Battle Climax Pool #2 (Triggers <= 120 HP)" },
                 new SoundEntry { key = "ui_hover",      folder = "SFX/", triggerDesc = "Mouse hover over Main Menu & Collection buttons" },
                 new SoundEntry { key = "ui_click",      folder = "SFX/", triggerDesc = "Click on any primary UI or filter button" },
                 new SoundEntry { key = "ui_back",       folder = "SFX/", triggerDesc = "Back / Close modal / Quit buttons" },
