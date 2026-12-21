@@ -1179,9 +1179,9 @@ namespace MonsterCardGame.UI
             bool isMobileSlots = UILayoutProfile.Current.isMobileLayout;
             if (isMobileSlots)
             {
-                // Mobile (20:9): Edge-to-edge tight arena filling almost 100% between Hand Trays & Side Wings!
-                slotsRt.anchorMin = new Vector2(0.080f, 0.280f);
-                slotsRt.anchorMax = new Vector2(0.744f, 0.844f);
+                // Mobile (20:9, true 2400x1080 Expand canvas): Tight edge-to-edge 6x2 grid with huge cards!
+                slotsRt.anchorMin = new Vector2(0.088f, 0.282f);
+                slotsRt.anchorMax = new Vector2(0.736f, 0.846f);
             }
             else
             {
@@ -3240,7 +3240,7 @@ namespace MonsterCardGame.UI
                 ui.aetherDrawButtonText = dcTxt;
                 ui.playerDeckCountText = null;
 
-                // 2. Hand Tray: PC uses 45 (5.25:1) untouched | Mobile uses MAXIMIZED slim 66 (4.8093:1) edge-to-edge!
+                // 2. Hand Tray: PC uses 45 (5.25:1) untouched | Mobile uses MAXIMIZED slim 66 (4.8093:1 = 1440x299px on 2400x1080!)
                 bool isMobileHand = UILayoutProfile.Current.isMobileLayout;
                 var dock = CreateAnchoredBox(parent, "HandPanel", Color.clear,
                     isMobileHand ? new Vector2(0.298f, 0.004f) : new Vector2(0.324f, 0.008f),
@@ -3269,9 +3269,9 @@ namespace MonsterCardGame.UI
                 rectCC.anchorMin = new Vector2(0.5f, 0.5f);
                 rectCC.anchorMax = new Vector2(0.5f, 0.5f);
                 rectCC.pivot = new Vector2(0.5f, 0.5f);
-                rectCC.sizeDelta = isMobileHand ? new Vector2(1060f, 204f) : new Vector2(960f, 184f);
+                rectCC.sizeDelta = isMobileHand ? new Vector2(970f, 196f) : new Vector2(960f, 184f);
                 rectCC.anchoredPosition = Vector2.zero;
-                rectCC.localScale = Vector3.one * (isMobileHand ? 1.24f : 0.95f);
+                rectCC.localScale = Vector3.one * (isMobileHand ? 1.42f : 0.95f);
 
                 var layout = cardsContainer.AddComponent<HorizontalLayoutGroup>();
                 layout.padding = new RectOffset(0, 0, 0, 0);
@@ -3397,8 +3397,8 @@ namespace MonsterCardGame.UI
                 // 2. Enemy Hand Tray: PC uses 45 (5.25:1) untouched | Mobile uses compact slim 66 (4.8093:1) to maximize arena height!
                 bool isMobileEnemyHand = UILayoutProfile.Current.isMobileLayout;
                 var dock = CreateAnchoredBox(parent, "TopHeaderZone", Color.clear,
-                    isMobileEnemyHand ? new Vector2(0.422f, 0.842f) : new Vector2(0.324f, 0.802f),
-                    isMobileEnemyHand ? new Vector2(0.754f, 0.994f) : new Vector2(0.836f, 0.992f), false);
+                    isMobileEnemyHand ? new Vector2(0.422f, 0.846f) : new Vector2(0.324f, 0.802f),
+                    isMobileEnemyHand ? new Vector2(0.746f, 0.996f) : new Vector2(0.836f, 0.992f), false);
 
                 if (MarbleUITheme.IsAvailable)
                 {
@@ -3426,7 +3426,7 @@ namespace MonsterCardGame.UI
                 rectCC.pivot = new Vector2(0.5f, 0.5f);
                 rectCC.sizeDelta = isMobileEnemyHand ? new Vector2(960f, 184f) : new Vector2(960f, 184f);
                 rectCC.anchoredPosition = Vector2.zero;
-                rectCC.localScale = Vector3.one * (isMobileEnemyHand ? 0.72f : 0.95f);
+                rectCC.localScale = Vector3.one * (isMobileEnemyHand ? 0.76f : 0.95f);
 
                 var layout = cardsContainer.AddComponent<HorizontalLayoutGroup>();
                 layout.padding = new RectOffset(4, 4, 0, 0);
@@ -3465,9 +3465,9 @@ namespace MonsterCardGame.UI
         {
             bool isMobile = UILayoutProfile.Current.isMobileLayout;
             float anchorY = isMobile
-                ? (isPlayerSide ? 0.252f : 0.748f)
+                ? (isPlayerSide ? 0.251f : 0.749f)
                 : (isPlayerSide ? 0.255f : 0.745f);
-            float slotScale = isMobile ? 1.39f : 0.94f;
+            float slotScale = isMobile ? 1.60f : 0.94f;
 
             for (int i = 0; i < 6; i++)
             {

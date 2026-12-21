@@ -2587,13 +2587,13 @@ namespace MonsterCardGame.UI
 
                 var parentRt = handContainer.parent as RectTransform;
                 bool isMobile = UILayoutProfile.IsMobile;
-                float outerTrayW = (parentRt != null && parentRt.rect.width > 120f) ? parentRt.rect.width : (isMobile ? 1288f : 995f);
+                float outerTrayW = (parentRt != null && parentRt.rect.width > 120f) ? parentRt.rect.width : (isMobile ? 1440f : 995f);
                 // Reserve ~46px (PC) / ~48px (Mobile slim frame) total for left & right chamfered moon-silver bevel rims!
                 float innerTrayW = Mathf.Max(400f, outerTrayW - (isMobile ? 48f : 46f));
 
                 if (isPlayer)
                 {
-                    float maxScale = isMobile ? 1.24f : 0.95f;
+                    float maxScale = isMobile ? 1.42f : 0.95f;
                     if (n >= 7)
                     {
                         // 7+ cards: 0px spacing + exact auto-fit scale so all 7 cards stay 100% inside the marble tray!
@@ -2614,7 +2614,7 @@ namespace MonsterCardGame.UI
                 }
                 else
                 {
-                    float enemyMaxScale = isMobile ? 0.72f : 0.95f;
+                    float enemyMaxScale = isMobile ? 0.76f : 0.95f;
                     if (n >= 7)
                     {
                         layout.spacing = 0f;
@@ -3220,35 +3220,29 @@ namespace MonsterCardGame.UI
                 // Top-Center Summon Cost Number (Inscribed inside top medallion socket; shows discounted cost in green)
                 var gmHand = GameManager.Instance;
                 int effHandCost = (gmHand != null && gmHand.humanPlayer != null) ? gmHand.humanPlayer.GetEffectiveCardCost(card) : card.cost;
-                Color costNumCol = effHandCost < card.cost ? new Color(0.45f, 1f, 0.55f) : new Color(0.92f, 0.95f, 1f);
-                var txtCost = GameBootstrapper.CreateText(cardObj.transform, "CostText", effHandCost.ToString(), 14,
-                    costNumCol, TextAnchor.MiddleCenter, new Vector2(0, -11f), new Vector2(28, 22));
+                Color costNumCol = effHandCost < card.cost ? new Color(0.45f, 1f, 0.55f) : new Color(0.95f, 0.97f, 1f);
+                var txtCost = GameBootstrapper.CreateText(cardObj.transform, "CostText", effHandCost.ToString(), 16,
+                    costNumCol, TextAnchor.MiddleCenter, new Vector2(0, -11f), new Vector2(34, 26));
                 txtCost.rectTransform.anchorMin = new Vector2(0.5f, 1f);
                 txtCost.rectTransform.anchorMax = new Vector2(0.5f, 1f);
                 txtCost.rectTransform.anchoredPosition = new Vector2(0, -11f);
-                txtCost.fontStyle = FontStyle.Bold;
-                txtCost.raycastTarget = false;
-                GameBootstrapper.AddTextShadow(txtCost);
+                CardNumeralStyler.StyleCardNumeral(txtCost, CardNumeralStyler.SlotKind.CostMedallion);
 
                 // Bottom-Left ATK Number (Inscribed inside bottom-left socket)
-                var txtAtk = GameBootstrapper.CreateText(cardObj.transform, "AtkText", card.atk.ToString(), 15,
-                    Color.white, TextAnchor.MiddleCenter, new Vector2(17.5f, 20.5f), new Vector2(26, 22));
+                var txtAtk = GameBootstrapper.CreateText(cardObj.transform, "AtkText", card.atk.ToString(), 18,
+                    Color.white, TextAnchor.MiddleCenter, new Vector2(17.5f, 20.5f), new Vector2(36, 26));
                 txtAtk.rectTransform.anchorMin = new Vector2(0f, 0f);
                 txtAtk.rectTransform.anchorMax = new Vector2(0f, 0f);
                 txtAtk.rectTransform.anchoredPosition = new Vector2(17.5f, 20.5f);
-                txtAtk.fontStyle = FontStyle.Bold;
-                txtAtk.raycastTarget = false;
-                GameBootstrapper.AddTextShadow(txtAtk);
+                CardNumeralStyler.StyleCardNumeral(txtAtk, CardNumeralStyler.SlotKind.StatSocket);
 
                 // Bottom-Right DEF Number (Inscribed inside bottom-right socket)
-                var txtDef = GameBootstrapper.CreateText(cardObj.transform, "DefText", card.def.ToString(), 15,
-                    Color.white, TextAnchor.MiddleCenter, new Vector2(-17.5f, 20.5f), new Vector2(26, 22));
+                var txtDef = GameBootstrapper.CreateText(cardObj.transform, "DefText", card.def.ToString(), 18,
+                    Color.white, TextAnchor.MiddleCenter, new Vector2(-17.5f, 20.5f), new Vector2(36, 26));
                 txtDef.rectTransform.anchorMin = new Vector2(1f, 0f);
                 txtDef.rectTransform.anchorMax = new Vector2(1f, 0f);
                 txtDef.rectTransform.anchoredPosition = new Vector2(-17.5f, 20.5f);
-                txtDef.fontStyle = FontStyle.Bold;
-                txtDef.raycastTarget = false;
-                GameBootstrapper.AddTextShadow(txtDef);
+                CardNumeralStyler.StyleCardNumeral(txtDef, CardNumeralStyler.SlotKind.StatSocket);
             }
             else if (card.cardType == CardType.Spell)
             {
@@ -3268,14 +3262,12 @@ namespace MonsterCardGame.UI
                     outline.enabled = false;
 
                     // Top-Center Cost Number inside the Sapphire Scroll Medallion (Accurately Centered)
-                    var txtCost = GameBootstrapper.CreateText(cardObj.transform, "CostText", card.cost.ToString(), 14,
-                        new Color(0.92f, 0.95f, 1f), TextAnchor.MiddleCenter, new Vector2(0f, -14f), new Vector2(28f, 22f));
+                    var txtCost = GameBootstrapper.CreateText(cardObj.transform, "CostText", card.cost.ToString(), 16,
+                        new Color(0.95f, 0.97f, 1f), TextAnchor.MiddleCenter, new Vector2(0f, -14f), new Vector2(34f, 26f));
                     txtCost.rectTransform.anchorMin = new Vector2(0.5f, 1f);
                     txtCost.rectTransform.anchorMax = new Vector2(0.5f, 1f);
                     txtCost.rectTransform.anchoredPosition = new Vector2(0f, -14f);
-                    txtCost.fontStyle = FontStyle.Bold;
-                    txtCost.raycastTarget = false;
-                    GameBootstrapper.AddTextShadow(txtCost);
+                    CardNumeralStyler.StyleCardNumeral(txtCost, CardNumeralStyler.SlotKind.CostMedallion);
 
                     // Full-parchment antique grimoire spell manuscript filling the open scroll interior cleanly
                     if (customArt != null)
@@ -3440,15 +3432,13 @@ namespace MonsterCardGame.UI
                 // Top-Center Summon Cost Number (Inscribed inside top medallion socket; shows discounted cost in green)
                 var gmHand = GameManager.Instance;
                 int effHandCost = (gmHand != null && gmHand.humanPlayer != null) ? gmHand.humanPlayer.GetEffectiveCardCost(card) : card.cost;
-                Color costNumCol = effHandCost < card.cost ? new Color(0.45f, 1f, 0.55f) : new Color(0.92f, 0.95f, 1f);
-                var txtCost = GameBootstrapper.CreateText(cardObj.transform, "CostText", effHandCost.ToString(), 14,
-                    costNumCol, TextAnchor.MiddleCenter, new Vector2(0, -11f), new Vector2(28, 22));
+                Color costNumCol = effHandCost < card.cost ? new Color(0.45f, 1f, 0.55f) : new Color(0.95f, 0.97f, 1f);
+                var txtCost = GameBootstrapper.CreateText(cardObj.transform, "CostText", effHandCost.ToString(), 16,
+                    costNumCol, TextAnchor.MiddleCenter, new Vector2(0, -11f), new Vector2(34, 26));
                 txtCost.rectTransform.anchorMin = new Vector2(0.5f, 1f);
                 txtCost.rectTransform.anchorMax = new Vector2(0.5f, 1f);
                 txtCost.rectTransform.anchoredPosition = new Vector2(0, -11f);
-                txtCost.fontStyle = FontStyle.Bold;
-                txtCost.raycastTarget = false;
-                GameBootstrapper.AddTextShadow(txtCost);
+                CardNumeralStyler.StyleCardNumeral(txtCost, CardNumeralStyler.SlotKind.CostMedallion);
 
                 // Center Fallback icon only if artwork is missing (100% clean pre-framed card with no bottom ∞ badges)
                 if (envArt == null)
@@ -3672,14 +3662,12 @@ namespace MonsterCardGame.UI
                     txtDesc.raycastTarget = false;
 
                     // 3. Bottom Red Runic Circle (Exact center at y = 14.5f from bottom): Summon Cost Number
-                    var txtCost = GameBootstrapper.CreateText(cardObj.transform, "CostText", card.cost.ToString(), 15,
-                        new Color(1f, 0.95f, 0.85f), TextAnchor.MiddleCenter, new Vector2(0f, 14.5f), new Vector2(28f, 24f));
+                    var txtCost = GameBootstrapper.CreateText(cardObj.transform, "CostText", card.cost.ToString(), 16,
+                        new Color(1f, 0.96f, 0.88f), TextAnchor.MiddleCenter, new Vector2(0f, 14.5f), new Vector2(34f, 26f));
                     txtCost.rectTransform.anchorMin = new Vector2(0.5f, 0f);
                     txtCost.rectTransform.anchorMax = new Vector2(0.5f, 0f);
                     txtCost.rectTransform.anchoredPosition = new Vector2(0f, 14.5f);
-                    txtCost.fontStyle = FontStyle.Bold;
-                    txtCost.raycastTarget = false;
-                    GameBootstrapper.AddTextShadow(txtCost);
+                    CardNumeralStyler.StyleCardNumeral(txtCost, CardNumeralStyler.SlotKind.CostMedallion);
                 }
                 else
                 {
