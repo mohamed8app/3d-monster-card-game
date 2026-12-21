@@ -428,6 +428,11 @@ namespace MonsterCardGame.Audio
 
             if (clip != null)
             {
+                // Monumental BGM ducking for apex Tier 7 Ultimate Spells (1 per Playstyle = 10 Ultimates)
+                if (spellCard.tier_num >= 7 || spellCard.cost >= 7)
+                {
+                    DuckBgm(Mathf.Max(2.2f, clip.length), 0.28f);
+                }
                 PlayClip(clip, signatureSfxSource, signatureSfxVolume, 0f, 0.05f, idKey);
             }
         }

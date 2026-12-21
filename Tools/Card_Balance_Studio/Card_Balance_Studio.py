@@ -1700,6 +1700,15 @@ class CardBalanceStudioApp:
         ]:
             self.tuning_type_btns[tp_key] = _mk_framed_btn(r_tp, tp_lbl, lambda k=tp_key: self._set_tuning_filter("type", k), padx=7, pady=2)
 
+        self._tuning_hide_approved_var = tk.BooleanVar(value=False)
+        tk.Checkbutton(
+            r_tp, text="إخفاء الموافق عليه", variable=self._tuning_hide_approved_var,
+            command=self._render_tuning_table,
+            bg=BG_DARK, fg="#FDE68A", selectcolor="#1E293B",
+            activebackground=BG_DARK, activeforeground="#FDE68A",
+            font=("Segoe UI", 8, "bold"), cursor="hand2",
+        ).pack(side=tk.LEFT, padx=(0, 8))
+
         tk.Button(
             r_tp, text="↺ تصفير الفلاتر", command=self._reset_tuning_filters,
             bg="#7F1D1D", fg="#FECACA", font=("Segoe UI", 8, "bold"), relief=tk.FLAT, cursor="hand2", padx=10, pady=3,
@@ -2250,7 +2259,10 @@ class CardBalanceStudioApp:
         tr_ar_map = dict(TRIBES_ORDER)
         rl_ar_map = dict(ROLE_DEFS)
 
+        hide_approved = bool(getattr(self, "_tuning_hide_approved_var", None) and self._tuning_hide_approved_var.get())
         for c in pool_sf:
+            if hide_approved and int(c["id"]) in app_ids:
+                continue
             passives_str = self._format_passives_str(c.get("passives", []))
             actives_str = self._format_actives_str(c.get("actives", []))
             if q:

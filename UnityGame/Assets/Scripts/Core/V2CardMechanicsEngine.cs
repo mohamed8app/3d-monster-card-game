@@ -2832,7 +2832,7 @@ namespace MonsterCardGame.Core
                 {
                     int lockM = Mathf.Max(1, p.v1);
                     int discN = Mathf.Max(1, p.v2);
-                    killerOwner.lockedManaNextTurn += lockM;
+                    killerOwner.lockedManaNext += lockM;
                     for (int di = 0; di < discN && killerOwner.hand.Count > 0; di++)
                     {
                         int rIdx = UnityEngine.Random.Range(0, killerOwner.hand.Count);
@@ -2849,7 +2849,7 @@ namespace MonsterCardGame.Core
                     if (killerOwner.slots != null)
                         foreach (var es in killerOwner.slots)
                             if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsSpy)
-                                if (topB == null || es.currentMonster.data.tier > topB.data.tier || (es.currentMonster.data.tier == topB.data.tier && es.currentMonster.GetEffectiveAtk(null) > topB.GetEffectiveAtk(null)))
+                                if (topB == null || es.currentMonster.data.tier_num > topB.data.tier_num || (es.currentMonster.data.tier_num == topB.data.tier_num && es.currentMonster.GetEffectiveAtk(null) > topB.GetEffectiveAtk(null)))
                                     topB = es.currentMonster;
                     if (topB != null && !topB.statusImmune && topB.HasPassiveSubstr("Immunity to Fire") == null)
                     { topB.burnDmg = 6; topB.burnTurns = Mathf.Max(topB.burnTurns, Mathf.Max(1, p.dur > 0 ? p.dur : 2)); }
@@ -5133,7 +5133,7 @@ namespace MonsterCardGame.Core
                 else if (p.kind == "barrier_mana_tax_on_hit" && opp != null && barrier.spellInterceptTurn != curTurn)
                 {
                     barrier.spellInterceptTurn = curTurn;
-                    opp.lockedManaNextTurn += Mathf.Max(1, p.v1);
+                    opp.lockedManaNext += Mathf.Max(1, p.v1);
                 }
             }
         }
@@ -13050,7 +13050,7 @@ namespace MonsterCardGame.Core
                                 if (defender.slots != null)
                                     foreach (var s in defender.slots)
                                         if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster != u && s.currentMonster.IsAlive)
-                                        { s.currentMonster.CleanseAll(); s.currentMonster.HealDef(10); }
+                                        { s.currentMonster.CleanseAllDebuffs(); s.currentMonster.HealDef(10); }
                                 revealText = "🌿 VENGEFUL NECTAR ALL +10 DEF & CLEANSE!";
                             }
                             else if (mode == 2 && eventKind == "opp_end_turn" && u.IsAlive)
@@ -13069,7 +13069,7 @@ namespace MonsterCardGame.Core
                                 if (defender.slots != null)
                                     foreach (var s in defender.slots)
                                         if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive)
-                                            s.currentMonster.CleanseAll();
+                                            s.currentMonster.CleanseAllDebuffs();
                                 defender.HealLeader(28, attacker);
                                 revealText = "🌊 CLEANSING TIDE +28 HP & CLEANSE!";
                             }
@@ -13110,7 +13110,7 @@ namespace MonsterCardGame.Core
                             else if (mode == 1 && eventKind == "self_died_hs" && deadUnit == u)
                             {
                                 u.hiddenStanceMode = 0; fired = true;
-                                defender.HealLeader(Mathf.Min(35, Mathf.Max(0, u.maxDef)), attacker);
+                                defender.HealLeader(Mathf.Min(35, Mathf.Max(0, u.baseDef)), attacker);
                                 revealText = "☀️ MARTYR PACT HEAL!";
                             }
                             else if (mode == 1 && eventKind == "opp_end_turn" && u.hsTargetedThisOppTurn)
@@ -13121,8 +13121,8 @@ namespace MonsterCardGame.Core
                             else if (mode == 2 && eventKind == "opp_end_turn" && !u.hsTargetedThisOppTurn && u.IsAlive)
                             {
                                 u.hiddenStanceMode = 0; fired = true;
-                                u.HealDef(Mathf.Max(0, u.maxDef - u.currentDef));
-                                u.doubleStrikeThisTurn = true;
+                                u.HealDef(Mathf.Max(0, u.baseDef - u.currentDef));
+                                u.tempMcDoubleStrike = true;
                                 revealText = "✨ SILENT RADIANCE FULL DEF & 2x STRIKE!";
                             }
                             break;
@@ -13145,8 +13145,8 @@ namespace MonsterCardGame.Core
                                 u.hiddenStanceMode = 0; fired = true;
                                 if (defender.slots != null)
                                     foreach (var s in defender.slots)
-                                        if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive && s.currentMonster.maxDef > s.currentMonster.currentDef)
-                                            s.currentMonster.HealDef(StrictRoundPct(s.currentMonster.maxDef - s.currentMonster.currentDef, 50));
+                                        if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive && s.currentMonster.baseDef > s.currentMonster.currentDef)
+                                            s.currentMonster.HealDef(StrictRoundPct(s.currentMonster.baseDef - s.currentMonster.currentDef, 50));
                                 u.spellImmuneTempTurns = Mathf.Max(u.spellImmuneTempTurns, 1);
                                 revealText = "🐾 PREDATOR RISE +50% DEF & SPELL IMMUNE!";
                             }
@@ -13174,7 +13174,7 @@ namespace MonsterCardGame.Core
                                 if (defender.slots != null)
                                     foreach (var s in defender.slots)
                                         if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive)
-                                            s.currentMonster.CleanseAll();
+                                            s.currentMonster.CleanseAllDebuffs();
                                 revealText = "❄️ ABSOLUTE ICE SANCTUARY FREEZE +45 HP & CLEANSE!";
                             }
                             else if (mode == 2 && eventKind == "opp_end_turn" && attacker.spellsPlayedThisTurn == 0 && !defender.hsOppUsedSkillTurn)
@@ -13184,8 +13184,8 @@ namespace MonsterCardGame.Core
                                     foreach (var s in defender.slots)
                                         if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive)
                                         {
-                                            s.currentMonster.HealDef(Mathf.Max(0, s.currentMonster.maxDef - s.currentMonster.currentDef));
-                                            s.currentMonster.immortalityShield = true;
+                                            s.currentMonster.HealDef(Mathf.Max(0, s.currentMonster.baseDef - s.currentMonster.currentDef));
+                                            s.currentMonster.undyingTurns = Mathf.Max(s.currentMonster.undyingTurns, 1);
                                         }
                                 revealText = "💎 STASIS PENALTY FULL DEF & SURVIVAL SHIELD!";
                             }
@@ -13458,7 +13458,7 @@ namespace MonsterCardGame.Core
                                     var te = eList[ti];
                                     if (!te.statusImmune) te.frozenTurns = Mathf.Max(te.frozenTurns, 2);
                                     if (te.bonusAtk > 0) te.bonusAtk = 0;
-                                    if (te.maxDef > te.baseDef) { te.maxDef = te.baseDef; te.currentDef = Mathf.Min(te.currentDef, te.maxDef); }
+                                    if (te.baseDef > te.baseDef) { te.baseDef = te.baseDef; te.currentDef = Mathf.Min(te.currentDef, te.baseDef); }
                                 }
                                 revealText = "❄️ MONSTER-ONLY FREEZE TOP 2 & STRIP BUFFS!";
                             }
@@ -13565,7 +13565,7 @@ namespace MonsterCardGame.Core
                                 if (topE != null)
                                 {
                                     if (topE.bonusAtk > 0) topE.bonusAtk = 0;
-                                    if (topE.maxDef > topE.baseDef) { topE.maxDef = topE.baseDef; topE.currentDef = Mathf.Min(topE.currentDef, topE.maxDef); }
+                                    if (topE.baseDef > topE.baseDef) { topE.baseDef = topE.baseDef; topE.currentDef = Mathf.Min(topE.currentDef, topE.baseDef); }
                                 }
                                 revealText = "🔥 SPELL TAX +2 & STRIP TOP ENEMY BUFFS!";
                             }
@@ -13890,8 +13890,8 @@ namespace MonsterCardGame.Core
                                     foreach (var es in attacker.slots)
                                         if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsSpy)
                                         {
-                                            int dn = es.currentMonster.maxDef;
-                                            int doOld = topD != null ? topD.maxDef : -1;
+                                            int dn = es.currentMonster.baseDef;
+                                            int doOld = topD != null ? topD.baseDef : -1;
                                             int cn = es.currentMonster.data != null ? es.currentMonster.data.cost : 0;
                                             int co = topD != null && topD.data != null ? topD.data.cost : -1;
                                             if (topD == null || dn > doOld || (dn == doOld && (cn > co || (cn == co && es.slotIndex < topSl))))
@@ -13899,7 +13899,7 @@ namespace MonsterCardGame.Core
                                         }
                                 if (topD != null)
                                 {
-                                    int dmgD = Mathf.Clamp(StrictRoundPct(topD.maxDef, 30), 8, 18);
+                                    int dmgD = Mathf.Clamp(StrictRoundPct(topD.baseDef, 30), 8, 18);
                                     ApplyTargetDamageWithReduction(attacker, topD, dmgD);
                                     if (!topD.IsAlive && topD.currentSlot != null) HandleSpellMonsterDeath(attacker, defender, topD.currentSlot);
                                 }
@@ -13985,12 +13985,12 @@ namespace MonsterCardGame.Core
                                 if (attacker.slots != null)
                                     foreach (var es in attacker.slots)
                                         if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsSpy)
-                                            if (top131 == null || es.currentMonster.data.tier > top131.data.tier || (es.currentMonster.data.tier == top131.data.tier && es.currentMonster.GetEffectiveAtk(null) > top131.GetEffectiveAtk(null)))
+                                            if (top131 == null || es.currentMonster.data.tier_num > top131.data.tier_num || (es.currentMonster.data.tier_num == top131.data.tier_num && es.currentMonster.GetEffectiveAtk(null) > top131.GetEffectiveAtk(null)))
                                                 top131 = es.currentMonster;
                                 if (top131 != null)
                                 {
                                     if (!top131.statusImmune && top131.HasPassiveSubstr("Immunity to Poison") == null) top131.poisonDmg = 3;
-                                    ApplyTargetDamageWithReduction(attacker, top131, 3, isDot: true);
+                                    ApplyTargetDamageWithReduction(attacker, top131, 3, isSpell: false);
                                     if (!top131.IsAlive && top131.currentSlot != null) HandleSpellMonsterDeath(attacker, defender, top131.currentSlot);
                                 }
                                 else attacker.TakeLeaderDamage(4);
@@ -14047,7 +14047,7 @@ namespace MonsterCardGame.Core
                                     MonsterInstance top132 = null;
                                     foreach (var es in attacker.slots)
                                         if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsSpy)
-                                            if (top132 == null || es.currentMonster.data.tier > top132.data.tier || (es.currentMonster.data.tier == top132.data.tier && es.currentMonster.GetEffectiveAtk(null) > top132.GetEffectiveAtk(null)))
+                                            if (top132 == null || es.currentMonster.data.tier_num > top132.data.tier_num || (es.currentMonster.data.tier_num == top132.data.tier_num && es.currentMonster.GetEffectiveAtk(null) > top132.GetEffectiveAtk(null)))
                                                 top132 = es.currentMonster;
                                     if (top132 != null)
                                     {
@@ -14140,12 +14140,12 @@ namespace MonsterCardGame.Core
                                     {
                                         int distCnt = (eu.poisonDmg > 0 ? 1 : 0) + (eu.bleedDmg > 0 ? 1 : 0) + (eu.contagionTurns > 0 ? 1 : 0) + (eu.burnTurns > 0 ? 1 : 0);
                                         int tickD = (eu.poisonDmg > 0 ? 3 : 0) + (eu.contagionTurns > 0 ? 2 : 0) + (eu.burnTurns > 0 ? 6 : 0);
-                                        if (tickD > 0 && eu.IsAlive) ApplyTargetDamageWithReduction(attacker, eu, tickD, isDot: true);
+                                        if (tickD > 0 && eu.IsAlive) ApplyTargetDamageWithReduction(attacker, eu, tickD, isSpell: false);
                                         if (distCnt >= 2 && eu.IsAlive)
                                         {
                                             eu.baseDef = Mathf.Max(1, eu.baseDef - 6);
                                             eu.currentDef = Mathf.Min(eu.currentDef, eu.baseDef);
-                                            ApplyTargetDamageWithReduction(attacker, eu, 8, isDot: true);
+                                            ApplyTargetDamageWithReduction(attacker, eu, 8, isSpell: false);
                                         }
                                         if (!eu.IsAlive && eu.currentSlot != null) HandleSpellMonsterDeath(attacker, defender, eu.currentSlot);
                                     }
@@ -14166,7 +14166,7 @@ namespace MonsterCardGame.Core
                                 if (!anyAff)
                                 {
                                     u.hiddenStanceMode = 0; fired = true;
-                                    list135.Sort((a, b) => b.data.tier != a.data.tier ? b.data.tier.CompareTo(a.data.tier) : b.GetEffectiveAtk(null).CompareTo(a.GetEffectiveAtk(null)));
+                                    list135.Sort((a, b) => b.data.tier_num != a.data.tier_num ? b.data.tier_num.CompareTo(a.data.tier_num) : b.GetEffectiveAtk(null).CompareTo(a.GetEffectiveAtk(null)));
                                     if (list135.Count > 0)
                                     {
                                         var t1 = list135[0];
@@ -14191,7 +14191,7 @@ namespace MonsterCardGame.Core
                                         if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsSpy)
                                         {
                                             if (!es.currentMonster.statusImmune && es.currentMonster.HasPassiveSubstr("Immunity to Poison") == null) es.currentMonster.poisonDmg = 3;
-                                            if (top136 == null || es.currentMonster.data.tier > top136.data.tier || (es.currentMonster.data.tier == top136.data.tier && es.currentMonster.GetEffectiveAtk(null) > top136.GetEffectiveAtk(null)))
+                                            if (top136 == null || es.currentMonster.data.tier_num > top136.data.tier_num || (es.currentMonster.data.tier_num == top136.data.tier_num && es.currentMonster.GetEffectiveAtk(null) > top136.GetEffectiveAtk(null)))
                                                 top136 = es.currentMonster;
                                         }
                                 attacker.leaderAntiHealTurns = Mathf.Max(attacker.leaderAntiHealTurns, 2);
@@ -14211,7 +14211,7 @@ namespace MonsterCardGame.Core
                                 if (attacker.slots != null)
                                     foreach (var es in attacker.slots)
                                         if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster != unit && es.currentMonster.IsAlive && !es.currentMonster.IsSpy)
-                                            if (partner136 == null || es.currentMonster.data.tier > partner136.data.tier || (es.currentMonster.data.tier == partner136.data.tier && es.currentMonster.GetEffectiveAtk(null) > partner136.GetEffectiveAtk(null)))
+                                            if (partner136 == null || es.currentMonster.data.tier_num > partner136.data.tier_num || (es.currentMonster.data.tier_num == partner136.data.tier_num && es.currentMonster.GetEffectiveAtk(null) > partner136.GetEffectiveAtk(null)))
                                                 partner136 = es.currentMonster;
                                 if (partner136 != null)
                                 {
@@ -14259,7 +14259,7 @@ namespace MonsterCardGame.Core
                                             var eu = es.currentMonster;
                                             all137.Add(eu);
                                             if (eu.poisonDmg > 0 || eu.bleedDmg > 0 || eu.contagionTurns > 0 || eu.burnTurns > 0)
-                                                if (affTop == null || eu.data.tier > affTop.data.tier || (eu.data.tier == affTop.data.tier && eu.GetEffectiveAtk(null) > affTop.GetEffectiveAtk(null)))
+                                                if (affTop == null || eu.data.tier_num > affTop.data.tier_num || (eu.data.tier_num == affTop.data.tier_num && eu.GetEffectiveAtk(null) > affTop.GetEffectiveAtk(null)))
                                                     affTop = eu;
                                         }
                                 if (affTop != null)
@@ -14269,7 +14269,7 @@ namespace MonsterCardGame.Core
                                 }
                                 else
                                 {
-                                    all137.Sort((a, b) => b.data.tier != a.data.tier ? b.data.tier.CompareTo(a.data.tier) : b.GetEffectiveAtk(null).CompareTo(a.GetEffectiveAtk(null)));
+                                    all137.Sort((a, b) => b.data.tier_num != a.data.tier_num ? b.data.tier_num.CompareTo(a.data.tier_num) : b.GetEffectiveAtk(null).CompareTo(a.GetEffectiveAtk(null)));
                                     for (int i = 0; i < Mathf.Min(2, all137.Count); i++)
                                     {
                                         var eu = all137[i];
@@ -14333,7 +14333,7 @@ namespace MonsterCardGame.Core
                                             if (!es.currentMonster.statusImmune && es.currentMonster.HasPassiveSubstr("Immunity to Poison") == null) es.currentMonster.poisonDmg = 3;
                                             list139.Add(es.currentMonster);
                                         }
-                                list139.Sort((a, b) => b.data.tier != a.data.tier ? b.data.tier.CompareTo(a.data.tier) : b.GetEffectiveAtk(null).CompareTo(a.GetEffectiveAtk(null)));
+                                list139.Sort((a, b) => b.data.tier_num != a.data.tier_num ? b.data.tier_num.CompareTo(a.data.tier_num) : b.GetEffectiveAtk(null).CompareTo(a.GetEffectiveAtk(null)));
                                 for (int i = 0; i < Mathf.Min(2, list139.Count); i++)
                                 {
                                     list139[i].baseDef = Mathf.Max(1, list139[i].baseDef - 8);
@@ -14350,7 +14350,7 @@ namespace MonsterCardGame.Core
                                     foreach (var es in attacker.slots)
                                         if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsSpy)
                                             list139.Add(es.currentMonster);
-                                list139.Sort((a, b) => b.data.tier != a.data.tier ? b.data.tier.CompareTo(a.data.tier) : b.GetEffectiveAtk(null).CompareTo(a.GetEffectiveAtk(null)));
+                                list139.Sort((a, b) => b.data.tier_num != a.data.tier_num ? b.data.tier_num.CompareTo(a.data.tier_num) : b.GetEffectiveAtk(null).CompareTo(a.GetEffectiveAtk(null)));
                                 if (list139.Count > 0)
                                 {
                                     var t1 = list139[0];
@@ -14401,7 +14401,7 @@ namespace MonsterCardGame.Core
                                             int td = (eu.poisonDmg > 0 ? 3 : 0) + (eu.contagionTurns > 0 ? 2 : 0) + (eu.burnTurns > 0 ? 6 : 0);
                                             if (td > 0)
                                             {
-                                                ApplyTargetDamageWithReduction(attacker, eu, td, isDot: true);
+                                                ApplyTargetDamageWithReduction(attacker, eu, td, isSpell: false);
                                                 if (!eu.IsAlive) HandleSpellMonsterDeath(attacker, defender, es);
                                             }
                                         }

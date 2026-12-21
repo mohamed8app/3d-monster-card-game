@@ -27,6 +27,7 @@ namespace MonsterCardGame.Core
 
         [Header("Tactical Status Effects")]
         public int denyDrawSacTurns = 0;
+        public int noDrawTurns = 0;
         public int teamImmuneTurns = 0;
         public int freeSkillBonus = 0;
         public bool freeSkillManaZero = false;
@@ -404,6 +405,7 @@ namespace MonsterCardGame.Core
             monstersSummonedTotal = 0;
             hasSacrificedThisTurn = false;
             denyDrawSacTurns = 0;
+            noDrawTurns = 0;
             teamImmuneTurns = 0;
             freeSkillBonus = 0;
             freeSkillManaZero = false;
@@ -552,6 +554,11 @@ namespace MonsterCardGame.Core
                 denyDrawSacTurns--;
                 hasSacrificedThisTurn = true;
                 Debug.Log($"🌑 [{playerName}] is under Total Eclipse—cannot draw or sacrifice this turn!");
+            }
+            else if (noDrawTurns > 0)
+            {
+                noDrawTurns--;
+                Debug.Log($"🚫 [{playerName}] natural draw denied this turn!");
             }
             else if (!skipDraw && V2CardMechanicsEngine.IsCovenantActiveForPlayer(this))
             {

@@ -16823,8 +16823,8 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_revive",
-          "cap": 7
+          "kind": "barrier_mana_tax_on_hit",
+          "v1": 1
         }
       ],
       "actives": [
@@ -16843,7 +16843,7 @@
           "v2": 2
         }
       ],
-      "desc": "Passive: On death, revives a fallen monster (up to T7). | Hidden Stance A (Skill Lockout): On opponent's first accepted Active Skill, lock all of that monster's Active Skills through its next turn, deal 15 Commander damage, and lock 2 Mana next turn. | Hidden Stance B (Scroll Tax): If opponent activates 0 Active Skills all turn, tax all enemy Spells +2 Mana next turn and strip positive permanent ATK/DEF stat buffs from strongest enemy."
+      "desc": "Passive: On taking damage from opponent (once/turn), locks 1 of opponent's Mana next turn. | Hidden Stance A (Skill Lockout): On opponent's first accepted Active Skill, lock all of that monster's Active Skills through its next turn, deal 15 Commander damage, and lock 2 Mana next turn. | Hidden Stance B (Scroll Tax): If opponent activates 0 Active Skills all turn, tax all enemy Spells +2 Mana next turn and strip positive permanent ATK/DEF stat buffs from strongest enemy."
     },
     {
       "id": 554,
@@ -20824,8 +20824,9 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_wall_split",
-          "v1": 36
+          "kind": "barrier_lb_burn_leader",
+          "v1": 14,
+          "dur": 2
         }
       ],
       "actives": [
@@ -20844,7 +20845,7 @@
           "v2": 10
         }
       ],
-      "desc": "Passive: On death, deals AoE damage to enemies. | Hidden Stance A (Edge Snare): When opponent summons a monster in outer edge slots (1 or 6), deal 14 damage to it and 12 damage to enemy Commander. | Hidden Stance B (Interior Inferno): When opponent summons a monster in interior slots (2-5), deal 10 damage to it, 8 damage to each of its adjacent neighbors, and Burn all of them for 2 rounds (6 dmg/turn)."
+      "desc": "Passive: On death, deals 14 direct damage to enemy Commander and Burns strongest enemy for 2 rounds (6 dmg/turn). | Hidden Stance A (Edge Snare): When opponent summons a monster in outer edge slots (1 or 6), deal 14 damage to it and 12 damage to enemy Commander. | Hidden Stance B (Interior Inferno): When opponent summons a monster in interior slots (2-5), deal 10 damage to it, 8 damage to each of its adjacent neighbors, and Burn all of them for 2 rounds (6 dmg/turn)."
     },
     {
       "id": 653,
@@ -54400,8 +54401,9 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_revive",
-          "cap": 4
+          "kind": "barrier_lb_discard_lock",
+          "v1": 2,
+          "v2": 1
         }
       ],
       "actives": [
@@ -54420,7 +54422,7 @@
           "v2": 2
         }
       ],
-      "desc": "Passive: On death, revives a fallen monster (up to T4). | Hidden Stance A (Invader Expulsion): Before opponent's first combat attack (unit or Commander), bounce the attacker to hand canceling the attack (no extra per-card tax; Freeze through next turn if full, tokens vanish) and tax all enemy hand Monsters +2 Mana next turn. | Hidden Stance B (Total Embargo): If opponent makes 0 combat attacks all turn, shatter their active Covenant (or -1 permanent Max Aether if none), lock 2 Mana next turn, and deny their natural draw next turn."
+      "desc": "Passive: On death, opponent discards 1 random card and locks 2 Mana next turn. | Hidden Stance A (Invader Expulsion): Before opponent's first combat attack (unit or Commander), bounce the attacker to hand canceling the attack (no extra per-card tax; Freeze through next turn if full, tokens vanish) and tax all enemy hand Monsters +2 Mana next turn. | Hidden Stance B (Total Embargo): If opponent makes 0 combat attacks all turn, shatter their active Covenant (or -1 permanent Max Aether if none), lock 2 Mana next turn, and deny their natural draw next turn."
     },
     {
       "id": 1471,
