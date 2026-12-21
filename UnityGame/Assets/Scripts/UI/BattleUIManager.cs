@@ -2587,13 +2587,13 @@ namespace MonsterCardGame.UI
 
                 var parentRt = handContainer.parent as RectTransform;
                 bool isMobile = UILayoutProfile.IsMobile;
-                float outerTrayW = (parentRt != null && parentRt.rect.width > 120f) ? parentRt.rect.width : (isMobile ? 1188f : 995f);
-                // Reserve ~46px (PC) / ~50px (Mobile slim frame) total for left & right chamfered moon-silver bevel rims!
-                float innerTrayW = Mathf.Max(400f, outerTrayW - (isMobile ? 50f : 46f));
+                float outerTrayW = (parentRt != null && parentRt.rect.width > 120f) ? parentRt.rect.width : (isMobile ? 1288f : 995f);
+                // Reserve ~46px (PC) / ~48px (Mobile slim frame) total for left & right chamfered moon-silver bevel rims!
+                float innerTrayW = Mathf.Max(400f, outerTrayW - (isMobile ? 48f : 46f));
 
                 if (isPlayer)
                 {
-                    float maxScale = isMobile ? 1.14f : 0.95f;
+                    float maxScale = isMobile ? 1.24f : 0.95f;
                     if (n >= 7)
                     {
                         // 7+ cards: 0px spacing + exact auto-fit scale so all 7 cards stay 100% inside the marble tray!
@@ -2607,14 +2607,14 @@ namespace MonsterCardGame.UI
                         handContainer.localScale = Vector3.one * targetScale;
                         float availLocalW = innerTrayW / targetScale;
                         float fitSpacing = n > 1 ? (availLocalW - n * 138f) / (n - 1) : 8f;
-                        layout.spacing = Mathf.Clamp(fitSpacing, 0f, isMobile ? 10f : 8f);
+                        layout.spacing = Mathf.Clamp(fitSpacing, 0f, isMobile ? 8f : 8f);
                     }
                     var hcRt = handContainer as RectTransform;
                     if (hcRt != null) hcRt.anchoredPosition = Vector2.zero;
                 }
                 else
                 {
-                    float enemyMaxScale = isMobile ? 0.80f : 0.95f;
+                    float enemyMaxScale = isMobile ? 0.72f : 0.95f;
                     if (n >= 7)
                     {
                         layout.spacing = 0f;

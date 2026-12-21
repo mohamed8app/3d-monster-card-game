@@ -1179,9 +1179,9 @@ namespace MonsterCardGame.UI
             bool isMobileSlots = UILayoutProfile.Current.isMobileLayout;
             if (isMobileSlots)
             {
-                // Mobile (20:9): Expands across freed left area (inspector is popup-only!) for MUCH bigger monster cards!
-                slotsRt.anchorMin = new Vector2(0.108f, 0.264f);
-                slotsRt.anchorMax = new Vector2(0.760f, 0.818f);
+                // Mobile (20:9): Edge-to-edge tight arena filling almost 100% between Hand Trays & Side Wings!
+                slotsRt.anchorMin = new Vector2(0.080f, 0.280f);
+                slotsRt.anchorMax = new Vector2(0.744f, 0.844f);
             }
             else
             {
@@ -1394,10 +1394,10 @@ namespace MonsterCardGame.UI
             else
             {
             // Dedicated Mobile (20:9) HUD Corner Seals + Hidden-by-Default Tap-to-Inspect Popup (65 — 0% Stretch!)
-            // 4.1 Chronicle Log Octagonal Marble Seal (cleanly below Enemy HUD, zero overlap!)
+            // 4.1 Chronicle Log Octagonal Marble Seal (stacked neatly along far-left edge on Mobile to free full board width!)
             var chronicleBtnObj = CreateAnchoredBox(hudRoot, "LeftChronicleIconBtn", new Color(1f, 1f, 1f, 0f),
-                isMobInsp ? new Vector2(0.012f, 0.720f) : (useMarbleUI ? new Vector2(0.010f, 0.726f) : new Vector2(0.0155f, 0.7236f)),
-                isMobInsp ? new Vector2(0.056f, 0.792f) : (useMarbleUI ? new Vector2(0.068f, 0.788f) : new Vector2(0.1058f, 0.7667f)), true);
+                isMobInsp ? new Vector2(0.012f, 0.728f) : (useMarbleUI ? new Vector2(0.010f, 0.726f) : new Vector2(0.0155f, 0.7236f)),
+                isMobInsp ? new Vector2(0.058f, 0.798f) : (useMarbleUI ? new Vector2(0.068f, 0.788f) : new Vector2(0.1058f, 0.7667f)), true);
             if (useMarbleUI) MarbleUITheme.ApplySprite(chronicleBtnObj.GetComponent<Image>(), MarbleUITheme.SealChronicle, true);
             var chronicleBtn = chronicleBtnObj.AddComponent<Button>();
             chronicleBtn.targetGraphic = chronicleBtnObj.GetComponent<Image>();
@@ -1405,8 +1405,8 @@ namespace MonsterCardGame.UI
 
             // 4.2 Settings Octagonal Marble Seal (uses new 64 Gear Icon!)
             var gearBtnObj = CreateAnchoredBox(hudRoot, "LeftMenuGearIconBtn", new Color(1f, 0.88f, 0.52f, 0.004f),
-                isMobInsp ? new Vector2(0.062f, 0.720f) : (useMarbleUI ? new Vector2(0.074f, 0.726f) : new Vector2(0.1162f, 0.7236f)),
-                isMobInsp ? new Vector2(0.106f, 0.792f) : (useMarbleUI ? new Vector2(0.132f, 0.788f) : new Vector2(0.2064f, 0.7667f)), true);
+                isMobInsp ? new Vector2(0.012f, 0.648f) : (useMarbleUI ? new Vector2(0.074f, 0.726f) : new Vector2(0.1162f, 0.7236f)),
+                isMobInsp ? new Vector2(0.058f, 0.718f) : (useMarbleUI ? new Vector2(0.132f, 0.788f) : new Vector2(0.2064f, 0.7667f)), true);
             if (useMarbleUI) MarbleUITheme.ApplySprite(gearBtnObj.GetComponent<Image>(), MarbleUITheme.SealSettings, true);
             var gearBtn = gearBtnObj.AddComponent<Button>();
             gearBtn.targetGraphic = gearBtnObj.GetComponent<Image>();
@@ -2068,12 +2068,12 @@ namespace MonsterCardGame.UI
             bool useMarble = MarbleUITheme.IsAvailable;
             bool isMobileLeader = UILayoutProfile.Current.isMobileLayout;
             Vector2 aMin = (useMarble && isMobileLeader)
-                ? (isPlayerSide ? new Vector2(0.776f, 0.270f) : new Vector2(0.776f, 0.608f))
+                ? (isPlayerSide ? new Vector2(0.776f, 0.286f) : new Vector2(0.776f, 0.608f))
                 : (useMarble
                     ? (isPlayerSide ? new Vector2(0.782f, 0.225f) : new Vector2(0.782f, 0.605f))
                     : (isPlayerSide ? new Vector2(0.7910f, 0.2215f) : new Vector2(0.7910f, 0.7646f)));
             Vector2 aMax = (useMarble && isMobileLeader)
-                ? (isPlayerSide ? new Vector2(0.878f, 0.416f) : new Vector2(0.878f, 0.754f))
+                ? (isPlayerSide ? new Vector2(0.878f, 0.416f) : new Vector2(0.878f, 0.738f))
                 : (useMarble
                     ? (isPlayerSide ? new Vector2(0.890f, 0.420f) : new Vector2(0.890f, 0.800f))
                     : (isPlayerSide ? new Vector2(0.8805f, 0.3896f) : new Vector2(0.8805f, 0.9326f)));
@@ -2219,10 +2219,10 @@ namespace MonsterCardGame.UI
             // Far-Right Covenants pushed to Top-Right (Enemy: 0.755..0.960) & Bottom-Right (Player: 0.065..0.270)
             // Breaks the rigid 3-row grid and opens generous showcase room for the larger center Environment card!
             Vector2 aMin = useRunicStone
-                ? (isPlayerSide ? new Vector2(0.896f, 0.230f) : new Vector2(0.896f, 0.765f))
+                ? (isPlayerSide ? new Vector2(0.902f, 0.220f) : new Vector2(0.902f, 0.765f))
                 : (isPlayerSide ? new Vector2(0.902f, 0.065f) : new Vector2(0.902f, 0.755f));
             Vector2 aMax = useRunicStone
-                ? (isPlayerSide ? new Vector2(0.990f, 0.385f) : new Vector2(0.990f, 0.920f))
+                ? (isPlayerSide ? new Vector2(0.992f, 0.375f) : new Vector2(0.992f, 0.920f))
                 : (isPlayerSide ? new Vector2(0.988f, 0.270f) : new Vector2(0.988f, 0.960f));
 
             var slotObj = CreateAnchoredBox(parent, panelName, Color.white, aMin, aMax, true);
@@ -3162,15 +3162,18 @@ namespace MonsterCardGame.UI
                 // 1. Unified Interactive Marble Deck Vault & Aether Draw Pedestal
                 //    Acts as BOTH the card-draw origin AND the clickable Draw Card button (saving HUD space!)
                 //    First place the luminous sapphire underglow pool BEHIND the Deck Vault so light shines out from underneath!
+                bool isMobileDeck = UILayoutProfile.Current.isMobileLayout;
                 var readyAuraObj = CreateAnchoredBox(parent, "DeckReadyUnderglow", new Color(1f, 1f, 1f, 0f),
-                    new Vector2(0.214f, -0.028f), new Vector2(0.358f, 0.228f), false);
+                    isMobileDeck ? new Vector2(0.208f, -0.022f) : new Vector2(0.214f, -0.028f),
+                    isMobileDeck ? new Vector2(0.336f, 0.228f) : new Vector2(0.358f, 0.228f), false);
                 var readyAuraImg = readyAuraObj.GetComponent<Image>();
                 MarbleUITheme.ApplySprite(readyAuraImg, MarbleUITheme.DeckReadyFrameGlow, true);
                 readyAuraImg.color = new Color(1f, 1f, 1f, 0f);
                 readyAuraImg.enabled = false;
 
                 var deckDock = CreateAnchoredBox(parent, "PlayerDrawDeckDock", new Color(1f, 1f, 1f, 1f),
-                    new Vector2(0.250f, 0.008f), new Vector2(0.314f, 0.192f), true);
+                    isMobileDeck ? new Vector2(0.241f, 0.008f) : new Vector2(0.250f, 0.008f),
+                    isMobileDeck ? new Vector2(0.299f, 0.196f) : new Vector2(0.314f, 0.192f), true);
                 var deckImg = deckDock.GetComponent<Image>();
                 MarbleUITheme.ApplySprite(deckImg, MarbleUITheme.DeckPedestal, true);
                 deckImg.type = Image.Type.Simple;
@@ -3237,11 +3240,11 @@ namespace MonsterCardGame.UI
                 ui.aetherDrawButtonText = dcTxt;
                 ui.playerDeckCountText = null;
 
-                // 2. Hand Tray: PC uses 45 (5.25:1) untouched | Mobile uses dedicated slim 66 (4.8093:1) taller for larger cards!
+                // 2. Hand Tray: PC uses 45 (5.25:1) untouched | Mobile uses MAXIMIZED slim 66 (4.8093:1) edge-to-edge!
                 bool isMobileHand = UILayoutProfile.Current.isMobileLayout;
                 var dock = CreateAnchoredBox(parent, "HandPanel", Color.clear,
-                    isMobileHand ? new Vector2(0.312f, 0.008f) : new Vector2(0.324f, 0.008f),
-                    isMobileHand ? new Vector2(0.865f, 0.264f) : new Vector2(0.836f, 0.198f), false);
+                    isMobileHand ? new Vector2(0.298f, 0.004f) : new Vector2(0.324f, 0.008f),
+                    isMobileHand ? new Vector2(0.898f, 0.282f) : new Vector2(0.836f, 0.198f), false);
                 if (MarbleUITheme.IsAvailable)
                 {
                     var railObj = CreateAnchoredBox(dock.transform, "MarbleHandDockRail", Color.white,
@@ -3266,9 +3269,9 @@ namespace MonsterCardGame.UI
                 rectCC.anchorMin = new Vector2(0.5f, 0.5f);
                 rectCC.anchorMax = new Vector2(0.5f, 0.5f);
                 rectCC.pivot = new Vector2(0.5f, 0.5f);
-                rectCC.sizeDelta = isMobileHand ? new Vector2(1020f, 198f) : new Vector2(960f, 184f);
+                rectCC.sizeDelta = isMobileHand ? new Vector2(1060f, 204f) : new Vector2(960f, 184f);
                 rectCC.anchoredPosition = Vector2.zero;
-                rectCC.localScale = Vector3.one * (isMobileHand ? 1.14f : 0.95f);
+                rectCC.localScale = Vector3.one * (isMobileHand ? 1.24f : 0.95f);
 
                 var layout = cardsContainer.AddComponent<HorizontalLayoutGroup>();
                 layout.padding = new RectOffset(0, 0, 0, 0);
@@ -3283,8 +3286,8 @@ namespace MonsterCardGame.UI
                 // 3. Marble Sacrifice / Card Burn Altar tucked cleanly beside Player Hand Tray (PC untouched | Mobile nudged right cleanly!)
                 bool isMobileAltar = UILayoutProfile.Current.isMobileLayout;
                 var graveDock = CreateAnchoredBox(parent, "PlayerSacrificeGraveyardDropZone", new Color(1f, 0.44f, 0.12f, 0f),
-                    isMobileAltar ? new Vector2(0.869f, 0.072f) : new Vector2(0.839f, 0.068f),
-                    isMobileAltar ? new Vector2(0.929f, 0.184f) : new Vector2(0.899f, 0.176f), true);
+                    isMobileAltar ? new Vector2(0.902f, 0.062f) : new Vector2(0.839f, 0.068f),
+                    isMobileAltar ? new Vector2(0.968f, 0.192f) : new Vector2(0.899f, 0.176f), true);
                 var graveImg = graveDock.GetComponent<Image>();
                 MarbleUITheme.ApplySprite(graveImg, MarbleUITheme.SacrificeBurnAltar, true);
                 var graveOut = graveDock.AddComponent<Outline>();
@@ -3391,11 +3394,11 @@ namespace MonsterCardGame.UI
                 edcTxt.raycastTarget = false;
                 AddTextShadow(edcTxt);
 
-                // 2. Enemy Hand Tray: PC uses 45 (5.25:1) untouched | Mobile uses compact slim 66 (4.8093:1) to free arena height!
+                // 2. Enemy Hand Tray: PC uses 45 (5.25:1) untouched | Mobile uses compact slim 66 (4.8093:1) to maximize arena height!
                 bool isMobileEnemyHand = UILayoutProfile.Current.isMobileLayout;
                 var dock = CreateAnchoredBox(parent, "TopHeaderZone", Color.clear,
-                    isMobileEnemyHand ? new Vector2(0.400f, 0.818f) : new Vector2(0.324f, 0.802f),
-                    isMobileEnemyHand ? new Vector2(0.776f, 0.992f) : new Vector2(0.836f, 0.992f), false);
+                    isMobileEnemyHand ? new Vector2(0.422f, 0.842f) : new Vector2(0.324f, 0.802f),
+                    isMobileEnemyHand ? new Vector2(0.754f, 0.994f) : new Vector2(0.836f, 0.992f), false);
 
                 if (MarbleUITheme.IsAvailable)
                 {
@@ -3423,7 +3426,7 @@ namespace MonsterCardGame.UI
                 rectCC.pivot = new Vector2(0.5f, 0.5f);
                 rectCC.sizeDelta = isMobileEnemyHand ? new Vector2(960f, 184f) : new Vector2(960f, 184f);
                 rectCC.anchoredPosition = Vector2.zero;
-                rectCC.localScale = Vector3.one * (isMobileEnemyHand ? 0.80f : 0.95f);
+                rectCC.localScale = Vector3.one * (isMobileEnemyHand ? 0.72f : 0.95f);
 
                 var layout = cardsContainer.AddComponent<HorizontalLayoutGroup>();
                 layout.padding = new RectOffset(4, 4, 0, 0);
@@ -3462,9 +3465,9 @@ namespace MonsterCardGame.UI
         {
             bool isMobile = UILayoutProfile.Current.isMobileLayout;
             float anchorY = isMobile
-                ? (isPlayerSide ? 0.245f : 0.755f)
+                ? (isPlayerSide ? 0.252f : 0.748f)
                 : (isPlayerSide ? 0.255f : 0.745f);
-            float slotScale = isMobile ? 1.24f : 0.94f;
+            float slotScale = isMobile ? 1.39f : 0.94f;
 
             for (int i = 0; i < 6; i++)
             {
