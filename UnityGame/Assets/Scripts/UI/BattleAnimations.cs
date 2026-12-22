@@ -509,10 +509,290 @@ namespace MonsterCardGame.UI
 
         private static Texture2D s_combatNumSparkTex;
         private static Texture2D s_combatNumBloomTex;
+        private static Texture2D s_skillEnergyTetherTex;
+        private static Texture2D s_mistSmokeAtlasTex;
 
         /// <summary>
         /// AAA Weight-Scaled Floating Damage Number (3 tiers of intensity + painted impact spark/starburst, zero "HP!" clutter).
         /// </summary>
+        /// <summary>
+        /// Fluid flowing braided ethereal mist veil ribbon (~0.44s) that visibly travels from the casting Monster
+        /// (Skill 1 Blue, Skill 2 Red, Stance A Amethyst, Stance B Amber) into each affected target.
+        /// For damage hits (spawnImpactSmoke = true), leaves a light curling smoke wisp puff rising off the hit target!
+        /// </summary>
+        public static IEnumerator AnimateSkillEnergyTether(Transform canvasTransform, Vector3 startWorldPos, Vector3 targetWorldPos, Color beamColor, bool spawnImpactSmoke = false)
+        {
+            if (canvasTransform == null) yield break;
+
+            if (s_skillEnergyTetherTex == null)
+                s_skillEnergyTetherTex = Resources.Load<Texture2D>("StatusVFX/vfx_skill_energy_tether");
+            if (s_combatNumBloomTex == null)
+                s_combatNumBloomTex = Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_bloom");
+            if (spawnImpactSmoke && s_mistSmokeAtlasTex == null)
+                s_mistSmokeAtlasTex = Resources.Load<Texture2D>("StatusVFX/vfx_status_particle_atlas");
+            if (s_skillEnergyTetherTex == null) yield break;
+
+            Transform host = ResolveBattleOverlayParent(canvasTransform);
+            var hostRt = host as RectTransform;
+            if (hostRt == null) yield break;
+
+            // Convert world positions into host local space so length & angle stay 100% accurate on PC 16:9 & Mobile 20:9!
+            Vector2 p0 = hostRt.InverseTransformPoint(startWorldPos);
+            Vector2 p1 = hostRt.InverseTransformPoint(targetWorldPos);
+            Vector2 delta = p1 - p0;
+            float dist = delta.magnitude;
+            if (dist < 14f) yield break;
+            float angleDeg = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
+
+            Material addMat = MonsterCardGame.UI.VFX.CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+            var rootObj = new GameObject("SkillMistVeilTetherVFX", typeof(RectTransform), typeof(CanvasGroup));
+            rootObj.transform.SetParent(host, false);
+            rootObj.transform.SetAsLastSibling();
+            var rootRt = rootObj.GetComponent<RectTransform>();
+            rootRt.anchorMin = new Vector2(0.5f, 0.5f);
+            rootRt.anchorMax = new Vector2(0.5f, 0.5f);
+            rootRt.pivot = new Vector2(0f, 0.5f);
+            rootRt.anchoredPosition = p0;
+            rootRt.localRotation = Quaternion.Euler(0f, 0f, angleDeg);
+            rootRt.sizeDelta = new Vector2(dist, 54f);
+            var rootCg = rootObj.GetComponent<CanvasGroup>();
+            rootCg.blocksRaycasts = false;
+            rootCg.interactable = false;
+
+            const float mistHeight = 44f;
+            const float wispHeight = 26f;
+
+            // 1. Primary braided ethereal mist ribbon flowing from caster to target
+            var outerObj = new GameObject("BraidedMistRibbon", typeof(RectTransform), typeof(RawImage));
+            outerObj.transform.SetParent(rootObj.transform, false);
+            var outerRt = outerObj.GetComponent<RectTransform>();
+            outerRt.anchorMin = new Vector2(0f, 0.5f);
+            outerRt.anchorMax = new Vector2(0f, 0.5f);
+            outerRt.pivot = new Vector2(0f, 0.5f);
+            outerRt.anchoredPosition = Vector2.zero;
+            outerRt.sizeDelta = new Vector2(0f, mistHeight);
+            var outerImg = outerObj.GetComponent<RawImage>();
+            outerImg.texture = s_skillEnergyTetherTex;
+            outerImg.color = new Color(beamColor.r, beamColor.g, beamColor.b, 0.88f);
+            outerImg.raycastTarget = false;
+            if (addMat != null) outerImg.material = addMat;
+
+            // 2. Secondary counter-drifting mist silk wisp (gives organic undulating fog motion, zero laser rigidity!)
+            var coreObj = new GameObject("DriftingMistWisp", typeof(RectTransform), typeof(RawImage));
+            coreObj.transform.SetParent(rootObj.transform, false);
+            var coreRt = coreObj.GetComponent<RectTransform>();
+            coreRt.anchorMin = new Vector2(0f, 0.5f);
+            coreRt.anchorMax = new Vector2(0f, 0.5f);
+            coreRt.pivot = new Vector2(0f, 0.5f);
+            coreRt.anchoredPosition = Vector2.zero;
+            coreRt.sizeDelta = new Vector2(0f, wispHeight);
+            var coreImg = coreObj.GetComponent<RawImage>();
+            coreImg.texture = s_skillEnergyTetherTex;
+            coreImg.color = Color.Lerp(beamColor, Color.white, 0.42f) * new Color(1f, 1f, 1f, 0.52f);
+            coreImg.raycastTarget = false;
+            if (addMat != null) coreImg.material = addMat;
+
+            // 3. Soft ethereal mist bloom on target arrival
+            RectTransform bloomRt = null;
+            RawImage bloomImg = null;
+            if (s_combatNumBloomTex != null)
+            {
+                var bObj = new GameObject("TargetMistBloom", typeof(RectTransform), typeof(RawImage));
+                bObj.transform.SetParent(rootObj.transform, false);
+                bloomRt = bObj.GetComponent<RectTransform>();
+                bloomRt.anchorMin = new Vector2(0f, 0.5f);
+                bloomRt.anchorMax = new Vector2(0f, 0.5f);
+                bloomRt.pivot = new Vector2(0.5f, 0.5f);
+                bloomRt.anchoredPosition = new Vector2(dist, 0f);
+                bloomRt.sizeDelta = new Vector2(74f, 74f);
+                bloomRt.localScale = Vector3.zero;
+                bloomImg = bObj.GetComponent<RawImage>();
+                bloomImg.texture = s_combatNumBloomTex;
+                bloomImg.color = Color.Lerp(beamColor, Color.white, 0.25f) * new Color(1f, 1f, 1f, 0.78f);
+                bloomImg.raycastTarget = false;
+                if (addMat != null) bloomImg.material = addMat;
+            }
+
+            // 4. Optional light curling smoke puffs (Damage skills ONLY) — upright in host space so smoke rises naturally!
+            GameObject smokeRoot = null;
+            RectTransform[] smokeRts = null;
+            RawImage[] smokeImgs = null;
+            Vector2[] smokeStartPos = null;
+            Vector2[] smokeDrift = null;
+            float[] smokeRotSpeed = null;
+            float[] smokeStartRot = null;
+            float[] smokeBaseSize = null;
+            float[] smokeDelay = null;
+            Color smokeTint = Color.Lerp(new Color(0.58f, 0.62f, 0.68f, 1f), beamColor, 0.26f);
+
+            if (spawnImpactSmoke && s_mistSmokeAtlasTex != null)
+            {
+                smokeRoot = new GameObject("SkillHitMistSmokeVFX", typeof(RectTransform), typeof(CanvasGroup));
+                smokeRoot.transform.SetParent(host, false);
+                smokeRoot.transform.SetAsLastSibling();
+                var sRt = smokeRoot.GetComponent<RectTransform>();
+                sRt.anchorMin = new Vector2(0.5f, 0.5f);
+                sRt.anchorMax = new Vector2(0.5f, 0.5f);
+                sRt.pivot = new Vector2(0.5f, 0.5f);
+                sRt.anchoredPosition = p1;
+                sRt.sizeDelta = new Vector2(140f, 140f);
+                var sCg = smokeRoot.GetComponent<CanvasGroup>();
+                sCg.blocksRaycasts = false;
+                sCg.interactable = false;
+
+                // Tile 9 in 4x3 vfx_status_particle_atlas.png = soft painted billowing mist/smoke cloud
+                Rect smokeUv = new Rect(0.258f, 0.006f, 0.234f, 0.321f);
+                const int puffCount = 4;
+                smokeRts = new RectTransform[puffCount];
+                smokeImgs = new RawImage[puffCount];
+                smokeStartPos = new Vector2[puffCount];
+                smokeDrift = new Vector2[puffCount];
+                smokeRotSpeed = new float[puffCount];
+                smokeStartRot = new float[puffCount];
+                smokeBaseSize = new float[puffCount];
+                smokeDelay = new float[puffCount];
+
+                for (int i = 0; i < puffCount; i++)
+                {
+                    var pObj = new GameObject($"SmokeWisp_{i}", typeof(RectTransform), typeof(RawImage));
+                    pObj.transform.SetParent(smokeRoot.transform, false);
+                    var prt = pObj.GetComponent<RectTransform>();
+                    prt.anchorMin = new Vector2(0.5f, 0.5f);
+                    prt.anchorMax = new Vector2(0.5f, 0.5f);
+                    prt.pivot = new Vector2(0.5f, 0.5f);
+                    smokeStartPos[i] = new Vector2(UnityEngine.Random.Range(-22f, 22f), UnityEngine.Random.Range(-10f, 12f));
+                    smokeDrift[i] = new Vector2(UnityEngine.Random.Range(-18f, 18f), UnityEngine.Random.Range(26f, 48f));
+                    smokeStartRot[i] = UnityEngine.Random.Range(0f, 360f);
+                    smokeRotSpeed[i] = UnityEngine.Random.Range(-52f, 52f);
+                    smokeBaseSize[i] = UnityEngine.Random.Range(34f, 46f);
+                    smokeDelay[i] = i * 0.045f;
+                    prt.anchoredPosition = smokeStartPos[i];
+                    prt.sizeDelta = new Vector2(smokeBaseSize[i], smokeBaseSize[i]);
+                    prt.localRotation = Quaternion.Euler(0f, 0f, smokeStartRot[i]);
+
+                    var pimg = pObj.GetComponent<RawImage>();
+                    pimg.texture = s_mistSmokeAtlasTex;
+                    pimg.uvRect = smokeUv;
+                    pimg.color = new Color(smokeTint.r, smokeTint.g, smokeTint.b, 0f);
+                    pimg.raycastTarget = false;
+                    // Standard UI alpha-blend (material = null) so smoke reads as soft translucent curling mist/smoke!
+                    smokeRts[i] = prt;
+                    smokeImgs[i] = pimg;
+                }
+            }
+
+            // Unified fluid journey timeline:
+            // - 0.00s -> 0.22s: Mist head glides smoothly from caster (0) to target (dist)
+            // - 0.10s -> 0.44s: Mist tail detaches from caster and flows smoothly into target (true traveling mist!)
+            // - 0.18s -> 0.44s: Soft arrival bloom expands and dissipates on target
+            // - 0.20s -> 0.72s: (Damage only) Light curling smoke rises softly off the hit monster & fades out
+            const float headTravelDur = 0.22f;
+            const float tailStartTime = 0.10f;
+            const float ribbonEndTime = 0.44f;
+            const float smokeStartTime = 0.20f;
+            const float smokeLifeDur = 0.48f;
+            float totalDur = (smokeRoot != null) ? (smokeStartTime + smokeLifeDur + 0.14f) : ribbonEndTime;
+
+            float elapsed = 0f;
+            float phaseSeed = UnityEngine.Random.Range(0f, 6.28f);
+            while (elapsed < totalDur)
+            {
+                if (rootObj == null && smokeRoot == null) yield break;
+                elapsed += Time.unscaledDeltaTime;
+
+                // Animate traveling braided mist ribbon (0.00s -> 0.44s)
+                if (rootObj != null)
+                {
+                    if (elapsed <= ribbonEndTime)
+                    {
+                        float headU = Mathf.Clamp01(elapsed / headTravelDur);
+                        float headEase = 1f - Mathf.Pow(1f - headU, 2.3f); // Fluid fast launch, graceful arrival
+                        float headX = dist * headEase;
+
+                        float tailU = Mathf.Clamp01((elapsed - tailStartTime) / (ribbonEndTime - tailStartTime));
+                        float tailEase = tailU * tailU * (3f - 2f * tailU); // SmoothStep catch-up flow
+                        float tailX = dist * tailEase;
+
+                        float segLen = Mathf.Max(0f, headX - tailX);
+
+                        // Gentle organic mist undulation & breathing thickness
+                        float sway1 = Mathf.Sin(elapsed * 22f + phaseSeed) * 3.2f;
+                        float sway2 = Mathf.Cos(elapsed * 18f + phaseSeed + 1.4f) * 2.4f;
+                        float swell = Mathf.Lerp(0.92f, 1.32f, tailU);
+
+                        float ribbonAlpha = 1f;
+                        if (elapsed < 0.05f) ribbonAlpha = elapsed / 0.05f;
+                        else if (tailU > 0.55f)
+                        {
+                            float f = (tailU - 0.55f) / 0.45f;
+                            ribbonAlpha = (1f - f) * (1f - f);
+                        }
+
+                        outerRt.anchoredPosition = new Vector2(tailX, sway1);
+                        outerRt.sizeDelta = new Vector2(segLen, mistHeight * swell);
+                        outerImg.color = new Color(beamColor.r, beamColor.g, beamColor.b, 0.88f * ribbonAlpha);
+
+                        float wispTail = Mathf.Min(headX, tailX + segLen * 0.08f);
+                        float wispLen = Mathf.Max(0f, headX - wispTail);
+                        coreRt.anchoredPosition = new Vector2(wispTail, sway2);
+                        coreRt.sizeDelta = new Vector2(wispLen, wispHeight * (swell * 0.96f));
+                        Color coreCol = Color.Lerp(beamColor, Color.white, 0.42f);
+                        coreImg.color = new Color(coreCol.r, coreCol.g, coreCol.b, 0.52f * ribbonAlpha);
+
+                        // Soft target mist bloom on arrival (0.18s -> 0.44s)
+                        if (bloomRt != null && bloomImg != null)
+                        {
+                            float bU = Mathf.Clamp01((elapsed - 0.18f) / (ribbonEndTime - 0.18f));
+                            if (bU > 0f)
+                            {
+                                float bs = Mathf.Lerp(0.30f, 1.42f, EaseOutQuad(bU));
+                                bloomRt.localScale = new Vector3(bs, bs, 1f);
+                                float ba = Mathf.Sin(bU * Mathf.PI) * 0.78f;
+                                Color bc = Color.Lerp(beamColor, Color.white, 0.25f);
+                                bloomImg.color = new Color(bc.r, bc.g, bc.b, ba);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        GameObject.Destroy(rootObj);
+                        rootObj = null;
+                    }
+                }
+
+                // Animate light curling impact smoke on hit target (Damage only!)
+                if (smokeRoot != null && elapsed >= smokeStartTime)
+                {
+                    float sElapsed = elapsed - smokeStartTime;
+                    for (int i = 0; i < smokeRts.Length; i++)
+                    {
+                        float pu = Mathf.Clamp01((sElapsed - smokeDelay[i]) / smokeLifeDur);
+                        if (pu <= 0f || pu >= 1f)
+                        {
+                            smokeImgs[i].color = new Color(smokeTint.r, smokeTint.g, smokeTint.b, 0f);
+                            continue;
+                        }
+                        float ease = EaseOutQuad(pu);
+                        float curlX = Mathf.Sin(pu * 5.2f + i * 1.7f) * 6.5f;
+                        smokeRts[i].anchoredPosition = smokeStartPos[i] + smokeDrift[i] * ease + new Vector2(curlX, 0f);
+                        float curSize = smokeBaseSize[i] * Mathf.Lerp(0.72f, 1.85f, ease);
+                        smokeRts[i].sizeDelta = new Vector2(curSize, curSize);
+                        smokeRts[i].localRotation = Quaternion.Euler(0f, 0f, smokeStartRot[i] + smokeRotSpeed[i] * pu);
+
+                        // Smooth fade in quickly, then linger and dissolve gently like real light smoke
+                        float alphaEnv = pu < 0.22f ? (pu / 0.22f) : Mathf.Pow(1f - (pu - 0.22f) / 0.78f, 1.4f);
+                        smokeImgs[i].color = new Color(smokeTint.r, smokeTint.g, smokeTint.b, 0.42f * alphaEnv);
+                    }
+                }
+
+                yield return null;
+            }
+
+            if (rootObj != null) GameObject.Destroy(rootObj);
+            if (smokeRoot != null) GameObject.Destroy(smokeRoot);
+        }
+
         public static IEnumerator AnimateFloatingDamage(Transform canvasTransform, Vector3 worldPos, int damage, bool isLeaderHit, bool moveDownward = false)
         {
             if (canvasTransform == null || damage <= 0) yield break;

@@ -247,6 +247,21 @@ namespace MonsterCardGame.Core
         public int berserkRecoil = 3;
         public int surviveHealTurn = -1;
 
+        // V5.2 Evolving Monsters Refactor runtime fields
+        public int evoDmgImmuneTurns = 0;
+        public int evoTempEvasion = 0;
+        public int evoTempDmgRed = 0;
+        public int evoTempDmgRedDur = 0;
+        public int evoAtkDamp1t = 0;
+        public int evoTauntDur = 0;
+        public bool evoUndyingUsed = false;
+        public int evoLbTriggeredTurn = -1;
+        public int evoHpFreezeTurn = -1;
+        public int evoDiscTurn = -1;
+        public int evoBurstDoneTurn = -1;
+        public int evoFirstArmorTurn = -1;
+        public int evoFirstEvadeTurn = -1;
+
         public bool CleanseAllDebuffs()
         {
             bool had = burnDmg > 0 || poisonDmg > 0 || bleedDmg > 0 || contagionTurns > 0
@@ -281,6 +296,8 @@ namespace MonsterCardGame.Core
                 return 0;
             int healed = Mathf.Min(amount, baseDef - currentDef);
             currentDef += healed;
+            if (healed > 0 && GameManager.Instance != null && CommanderSpiritEffects.TryResolveOwner(this, out PlayerState ehOwner, out PlayerState ehOpp, out _))
+                EvoMechanicsEngine.OnActualHeal(ehOwner, ehOpp, this, healed);
             return healed;
         }
 
@@ -624,6 +641,7 @@ namespace MonsterCardGame.Core
             {
                 totalAtk += V2CardMechanicsEngine.GetUnitAuraAndCovenantAtkDelta(this, owner);
             }
+            if (evoAtkDamp1t > 0) totalAtk = Mathf.Max(0, totalAtk - evoAtkDamp1t);
             if (atkOverride1t >= 0) return Mathf.Max(0, atkOverride1t);
             if (atkHalvedTurns > 0) totalAtk = Mathf.Max(0, totalAtk / 2);
             return Mathf.Max(0, totalAtk);
@@ -638,7 +656,7 @@ namespace MonsterCardGame.Core
         public void TakeDamage(int damage)
         {
             if (damage <= 0) return;
-            if (cocoonTurns > 0) return;
+            if (cocoonTurns > 0 || evoDmgImmuneTurns > 0) return;
             // V4.4 Sleep: first hit wakes the monster immediately and deals +40% wake-up bonus damage
             if (sleepTurns > 0)
             {
@@ -672,6 +690,18 @@ namespace MonsterCardGame.Core
                 damage = Mathf.Max(0, damage - totalFlatRed);
                 if (damage <= 0) return;
             }
+            int evoRedAmt = 0;
+            if (GameManager.Instance != null && CommanderSpiritEffects.TryResolveOwner(this, out PlayerState erOwner, out _, out _))
+            {
+                int er = EvoMechanicsEngine.GetExtraDamageReduction(erOwner, this, null, false);
+                if (er > 0)
+                {
+                    int preEr = damage;
+                    damage = Mathf.Max(0, damage - er);
+                    evoRedAmt = Mathf.Max(0, preEr - damage);
+                    if (damage <= 0) return;
+                }
+            }
             // Bastion T5 #313 Law of Granite: 50% damage reduction for 1 full round
             if (halfDmgTurns > 0 && damage > 0)
             {
@@ -681,6 +711,16 @@ namespace MonsterCardGame.Core
             if (silencedTurns <= 0 && damageCapArmor > 0 && damage > damageCapArmor)
             {
                 damage = damageCapArmor;
+            }
+            if (silencedTurns <= 0)
+            {
+                var capPs = EvoMechanicsEngine.GetPassives(this);
+                if (capPs != null)
+                {
+                    foreach (var cp in capPs)
+                        if (cp != null && cp.kind == "evo_combat_dmg_cap" && cp.v1 > 0 && damage > cp.v1)
+                            { damage = cp.v1; break; }
+                }
             }
             if (hsTempHitCap > 0)
             {
@@ -699,6 +739,12 @@ namespace MonsterCardGame.Core
             {
                 currentDef = 1;
                 covFirstLethalUsed = true;
+            }
+            else if (damage >= currentDef && GameManager.Instance != null &&
+                     CommanderSpiritEffects.TryResolveOwner(this, out PlayerState euOwner, out _, out _) &&
+                     EvoMechanicsEngine.CheckUndyingSave(euOwner, this))
+            {
+                currentDef = 1;
             }
             else
             {
@@ -727,6 +773,11 @@ namespace MonsterCardGame.Core
             Debug.Log($"[{DisplayName}] took {damage} damage. Remaining DEF: {currentDef}");
             if (currentDef > 0)
             {
+                if (actualDealt > 0 && GameManager.Instance != null &&
+                    CommanderSpiritEffects.TryResolveOwner(this, out PlayerState edOwner, out PlayerState edOpp, out _))
+                {
+                    EvoMechanicsEngine.OnDamageTaken(edOwner, edOpp, this, null, actualDealt, evoRedAmt, isCombat: false);
+                }
                 // V4.3 World Covenants: Execution Threshold & Pain to Fury
                 if (damage > 0)
                 {
@@ -779,6 +830,20 @@ namespace MonsterCardGame.Core
             if (healed > 0) currentDef += healed;
             if (healed > 0 || excess > 0)
                 V2CardMechanicsEngine.OnUnitHealedCovenant(this, healed, excess);
+        }
+
+        /// <summary>
+        /// Blood Siphon (50%): restores missing DEF first, then raises permanent DEF up to the universal +100% cap (OrigBaseDef * 2).
+        /// </summary>
+        public void ApplyBloodSiphonDef(int siphonAmount)
+        {
+            if (antiHealTurns > 0 || siphonAmount <= 0 || !IsAlive) return;
+            if ((poisonDmg > 0 || bleedDmg > 0) && V2CardMechanicsEngine.IsUnitHealBlockedByEnemyCovenant(this)) return;
+            int missing = Mathf.Max(0, baseDef - currentDef);
+            int healPart = Mathf.Min(siphonAmount, missing);
+            if (healPart > 0) HealDefense(healPart);
+            int overPart = Mathf.Max(0, siphonAmount - healPart);
+            if (overPart > 0) ApplyPermBuff(0, overPart);
         }
 
         // V4.4 Unified +100% (2x original base) permanent ATK/DEF cap helpers

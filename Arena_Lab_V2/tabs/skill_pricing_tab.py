@@ -360,29 +360,22 @@ def recommend_card_surgical_pricing(
     if pl < 25 or wr is None:
         if pl == 0 and dr >= 20:
             # Genuinely drafted into decks >=20 times yet NEVER played once!
-            # LOCKED CARD MANA RULE: NEVER change Monster/Barrier summon mana (Tier 1-7 quota is fixed)!
+            # LOCKED CARD MANA + IMMUTABLE BASE STATS RULE:
+            # NEVER change Summon/Play Mana (Tier 1-7 quota is fixed) or Base ATK/DEF!
             if card.type == "monster":
                 return (
-                    "🟣 قوّي الجسد/القدرات (مهجورة — مانا ثابتة)",
+                    "🟣 قوّ الباسف/السكيل أو خفّض سعر السكيل (مهجورة)",
                     "buff",
-                    "إحصائيات/قدرات (مانا ثابتة)",
+                    "قدرات/سعر السكيل (الجسد والمانا ثابتان)",
                     cur_cost,
-                    f"وحش دخل الديكات {dr:,} مرة ولم يُلعب ولا مرة — ممنوع تعديل مانا الاستدعاء ({cur_cost}) حفاظاً على حصص التايرات؛ ارفع ATK/DEF أو قوِّ الباسف/المهارة.",
-                )
-            if cur_cost >= 2:
-                return (
-                    "🔵 خفّض -1 مانا (مهجورة باليد)",
-                    "drop",
-                    "مانا الاستدعاء",
-                    cur_cost - 1,
-                    f"بطاقة دخلت الديكات {dr:,} مرة لكن لم تُلعب ولا مرة (0 لعب) — خفّض تكلفتها من {cur_cost} ← {cur_cost - 1} مانا.",
+                    f"وحش دخل الديكات {dr:,} مرة ولم يُلعب ولا مرة — الجسد ({card.atk}/{card.deff}) ومانا الاستدعاء ({cur_cost}) ثابتان؛ قوِّ قيمة الباسف/السكيل أو خفّض سعر مانا السكيل.",
                 )
             return (
-                "🟣 قوّي الأثر (مهجورة باليد)",
+                "🟣 قوّ الأثر (مهجورة باليد — المانا ثابتة)",
                 "buff",
-                "قوة الأثر",
+                "قوة الأثر (المانا ثابتة)",
                 cur_cost,
-                f"بطاقة دخلت الديكات {dr:,} مرة وسعرها {cur_cost} مانا ولم تُلعب أبداً — قوِّ تأثيرها بـ +25%.",
+                f"بطاقة دخلت الديكات {dr:,} مرة ولم تُلعب أبداً — مانا اللعب ({cur_cost}) ثابتة؛ قوِّ قيمة تأثيرها أو خفّض قيدها بـ +25%.",
             )
         if pl >= 10 and wr is not None:
             hint_dir = "يميل للقوة" if wr >= 55.0 else ("يميل للضعف" if wr <= 45.0 else "قريب من التوازن")
@@ -441,35 +434,35 @@ def recommend_card_surgical_pricing(
         if stat_sig_high:
             if s2_c > 0 and s2_pct >= 65.0:
                 return (
-                    "🔴 صعّب شرط التطور / S2-S3",
+                    "🔴 صعّب شرط التطور / قلّص القدرات (الجسد ثابت)",
                     "raise2" if wr >= 57.5 else "raise1",
-                    "شرط التطور",
+                    "شرط التطور/القدرات",
                     cur_cost,
-                    f"وحش متطور مسيطر (فوز {wr:.1f}%{lift_txt}{evo_info}) ويتطور بسهولة مفرطة — صعّب شرط تطوره أو قلّص زيادة المرحلة 2/3 مع إبقاء مانا الاستدعاء ({cur_cost}).",
+                    f"وحش متطور مسيطر (فوز {wr:.1f}%{lift_txt}{evo_info}) ويتطور بسهولة مفرطة — الجسد والمانا ({cur_cost}) ثابتان؛ صعّب شرط التطور أو قلّص قيمة الباسف/السكيل أو ارفع سعر السكيل.",
                 )
-            # LOCKED CARD MANA RULE: NEVER change Evolving Monster summon mana — tune S1/S2/S3 stats or evolution condition!
+            # LOCKED BASE STATS + MANA RULE: tune Passives / Active Skills / Active Mana Cost / Evolution condition ONLY!
             return (
-                "🔴 قلّص إحصائيات/تطور المتطور (مانا ثابتة)",
+                "🔴 قلّص الباسف/السكيل أو ارفع سعر السكيل (الجسد ثابت)",
                 "raise2" if wr >= 57.5 else "raise1",
-                "إحصائيات S1/S2/S3 (مانا ثابتة)",
+                "قدرات المتطور (الجسد والمانا ثابتان)",
                 cur_cost,
-                f"وحش متطور فائق القوة (فوز {wr:.1f}%{lift_txt}{evo_info}) عبر {pl:,} لعب — ممنوع تعديل مانا الاستدعاء ({cur_cost})؛ قلّص هجوم/دفاع المراحل 1–3 أو أثر مهاراته بـ 15–20%.",
+                f"وحش متطور فائق القوة (فوز {wr:.1f}%{lift_txt}{evo_info}) عبر {pl:,} لعب — الجسد والمانا ({cur_cost}) ثابتان؛ قلّص قيمة الباسف/السكيل بـ 15–20% أو ارفع سعر مانا السكيل أو صعّب شرط التطور.",
             )
         elif stat_sig_low:
             if pl >= 30 and s2_pct < 20.0:
                 return (
-                    "🟣 سهّل شرط التطور (مانا ثابتة)",
+                    "🟣 سهّل شرط التطور / قوّ القدرات (الجسد ثابت)",
                     "buff",
-                    "شرط التطور (مانا ثابتة)",
+                    "شرط التطور/القدرات",
                     cur_cost,
-                    f"وحش متطور ضعيف (فوز {wr:.1f}%{lift_txt}{evo_info}) ونادراً ما يصل للمرحلة 2 — سهّل شرط التطور أو زِد دفاع المرحلة 1 (+3) مع ثبات مانا الاستدعاء ({cur_cost}).",
+                    f"وحش متطور ضعيف (فوز {wr:.1f}%{lift_txt}{evo_info}) ونادراً ما يصل للمرحلة 2 — الجسد والمانا ({cur_cost}) ثابتان؛ سهّل شرط التطور أو قوِّ الباسف/السكيل أو خفّض سعر السكيل.",
                 )
             return (
-                "🟣 قوّ S1/S2 للمتطور (مانا ثابتة)",
+                "🟣 قوّ الباسف/السكيل أو خفّض سعر السكيل (الجسد ثابت)",
                 "buff",
-                "إحصائيات/قدرات S1-S2 (مانا ثابتة)",
+                "قدرات المتطور (الجسد والمانا ثابتان)",
                 cur_cost,
-                f"وحش متطور أضعف من المتوسط (فوز {wr:.1f}%{lift_txt}{evo_info}) — ممنوع تعديل مانا الاستدعاء ({cur_cost})؛ ارفع دفاع/هجوم المرحلة 1 أو قوِّ قدراته.",
+                f"وحش متطور أضعف من المتوسط (فوز {wr:.1f}%{lift_txt}{evo_info}) — الجسد والمانا ({cur_cost}) ثابتان؛ قوِّ قيمة الباسف/السكيل أو خفّض سعر مانا السكيل.",
             )
         return (
             "🟢 متطور متوازن",
@@ -592,48 +585,25 @@ def recommend_card_surgical_pricing(
                     f"الباسف [{p_nm}] متفوق عالمياً ({p_wr:.1f}% عبر بطاقاته) ويقود فوز هذا الوحش ({wr:.1f}%{lift_txt}) {diag_vec} — قلّص قيمة الباسف بـ -{pct_cut}% وأبقِ مانا الاستدعاء {cur_cost}.",
                 )
 
-            # Lever 4: ATK is specifically oversized vs (mana, role) baseline
-            if (not card.is_barrier) and atk_z >= def_z + 0.35 and atk_z >= 0.25:
-                cut_a = max(2, min(6, int(round(diff_w * 0.42 + max(0.0, atk_z) * 1.1))))
-                new_a = max(1, card.atk - cut_a)
-                return (
-                    f"🔴 خفّض الهجوم ({card.atk}←{new_a})",
-                    sev_tag,
-                    "هجوم الوحش (ATK)",
-                    cur_cost,
-                    f"هجوم الوحش ({card.atk}) أعلى من متوسط دوره عند {cur_cost} مانا ({mu_atk:.0f}) بينما دفاعه طبيعي ({card.deff}/{mu_def:.0f}) (فوز {wr:.1f}%{lift_txt}) {diag_vec} — خفّض الهجوم فقط إلى {new_a}.",
-                )
-
-            # Lever 5: DEF is specifically oversized (or Barrier!)
-            if card.is_barrier or (def_z >= atk_z + 0.35 and def_z >= 0.25):
-                cut_d = max(3, min(14, int(round(diff_w * 0.80 + max(0.0, def_z) * 2.2))))
-                new_d = max(4, card.deff - cut_d)
-                return (
-                    f"🔴 خفّض الدفاع ({card.deff}←{new_d})",
-                    sev_tag,
-                    "دفاع الوحش (DEF)",
-                    cur_cost,
-                    f"دفاع الوحش ({card.deff}) مرتفع جداً مقارنة بمتوسط دوره عند {cur_cost} مانا ({mu_def:.0f}) (فوز {wr:.1f}%{lift_txt}) {diag_vec} — خفّض الدفاع إلى {new_d} وأبقِ المانا عند {cur_cost}.",
-                )
-
-            # Lever 6: Joint Stat Trim (Summon Mana is ALWAYS locked — NEVER suggest changing Monster summon cost!)
-            if cur_cost >= 7 and has_active and best_act_hi[2] < 8 and act_z_hi >= 0.45:
+            # IMMUTABLE BASE STATS POLICY:
+            # Base ATK, Base DEF, and Summon Mana (Tier) are LOCKED by Model B.
+            # Individual card nerfs strictly tune Active Skill Mana (up to 8), Active Power/Duration/Targets, or Passive Power/Conditions.
+            if has_active and best_act_hi[2] < 8:
                 sug_a = best_act_hi[2] + 1
                 return (
-                    f"🟠 ارفع مانا المهارة ({best_act_hi[2]}←{sug_a}) [مانا الوحش ثابتة]",
+                    f"🟠 ارفع مانا المهارة ({best_act_hi[2]}←{sug_a}) [الجسد والمانا ثابتان]",
                     sev_tag,
-                    "مانا المهارة (الوحش ثابت)",
+                    "مانا المهارة (الجسد ثابت)",
                     sug_a,
-                    f"فوز الوحش مرتفع ({wr:.1f}%{lift_txt}) {diag_vec} — مانا الاستدعاء ثابتة ({cur_cost})؛ ارفع تكلفة مهارته [{best_act_hi[1]}] إلى {sug_a} مانا.",
+                    f"فوز الوحش مرتفع ({wr:.1f}%{lift_txt}) {diag_vec} — الجسد ({card.atk}/{card.deff}) ومانا الاستدعاء ({cur_cost}) مقفولان بسياسة ثبات القاعدة؛ ارفع تكلفة مهارته [{best_act_hi[1]}] إلى {sug_a} مانا أو قلّص نطاق/مدة تأثيرها.",
                 )
-            cut_a = 0 if card.is_barrier else max(2, min(6, int(round(diff_w * 0.35 + max(0.0, atk_z) * 0.6))))
-            cut_d = max(3, min(12, int(round(diff_w * 0.65 + max(0.0, def_z) * 1.2))))
+            pct_cut = min(25, max(12, int(round(diff_w * 1.8))))
             return (
-                f"🔴 خفّض الجسد (-{cut_a} هـ / -{cut_d} د) [مانا ثابتة]",
+                f"🟣 قلّص الباسف/السكيل (-{pct_cut}%) [الجسد ثابت]",
                 sev_tag,
-                "هجوم/دفاع (مانا ثابتة)",
+                "قدرات الوحش (الجسد ثابت)",
                 cur_cost,
-                f"الوحش متفوق ككل ({wr:.1f}%{lift_txt}) {diag_vec} — ممنوع تعديل مانا الاستدعاء ({cur_cost})؛ خفّض إحصائياته إلى {max(0, card.atk - cut_a)}/{max(3, card.deff - cut_d)} أو قلّص قدراته.",
+                f"الوحش متفوق ({wr:.1f}%{lift_txt}) {diag_vec} — الهجوم/الدفاع الأساسيان ومانا الاستدعاء ({cur_cost}) ثابتان؛ قلّص قيمة الباسف/السكيل بـ -{pct_cut}% أو شدّد شرط التفعيل (إن كان الدور كله مرتفعاً فافحص تاب 24 استثناء #4).",
             )
 
         # Case B: Underperforming Monster (statistically confirmed WR <= 46.0%)
@@ -676,37 +646,25 @@ def recommend_card_surgical_pricing(
                     f"الباسف [{p_nm}] ضعيف عبر الكتالوج ({p_wr:.1f}%) ويُسقط فوز هذا الوحش ({wr:.1f}%{lift_txt}) {diag_vec} — قوِّ قيمة الباسف بـ +25%.",
                 )
 
-            # Lever 4: DEF is the weaker stat (or Barrier!)
-            if card.is_barrier or def_z < atk_z - 0.35:
-                add_d = max(3, min(10, int(round(diff_l * 0.65))))
+            # IMMUTABLE BASE STATS POLICY:
+            # Base ATK, Base DEF, and Summon Mana (Tier) are LOCKED by Model B.
+            # Individual card buffs strictly tune Active Skill Mana, Active Power/Duration/Targets, or Passive Power/Conditions.
+            if has_active and best_act_lo[2] >= 2:
+                sug_a = best_act_lo[2] - 1
                 return (
-                    f"🟣 ارفع الدفاع ({card.deff}←{card.deff + add_d})",
-                    "buff",
-                    "دفاع الوحش (DEF)",
-                    cur_cost,
-                    f"دفاع الوحش ({card.deff}) أقل من متوسط دوره عند {cur_cost} مانا ({mu_def:.0f}) ويموت قبل أن يؤثر (فوز {wr:.1f}%{lift_txt}) {diag_vec} — ارفع دفاعه +{add_d}.",
+                    f"🔵 خفّض مانا المهارة ({best_act_lo[2]}←{sug_a}) [الجسد ثابت]",
+                    "drop",
+                    "مانا المهارة (الجسد ثابت)",
+                    sug_a,
+                    f"أداء الوحش ضعيف ({wr:.1f}%{lift_txt}) {diag_vec} — الجسد ({card.atk}/{card.deff}) ومانا الاستدعاء ({cur_cost}) ثابتان؛ خفّض تكلفة مهارته [{best_act_lo[1]}] إلى {sug_a} مانا أو قوّ أثرها.",
                 )
-
-            # Lever 5: ATK is the weaker stat
-            if (not card.is_barrier) and (atk_z <= def_z - 0.35 or card.role_name in ("Attacker", "Assassin")):
-                add_a = max(2, min(5, int(round(diff_l * 0.38))))
-                return (
-                    f"🟣 ارفع الهجوم ({card.atk}←{card.atk + add_a})",
-                    "buff",
-                    "هجوم الوحش (ATK)",
-                    cur_cost,
-                    f"هجوم الوحش ({card.atk}) أضعف من متوسط دوره عند {cur_cost} مانا ({mu_atk:.0f}) (فوز {wr:.1f}%{lift_txt}) {diag_vec} — ارفع هجومه +{add_a}.",
-                )
-
-            # Lever 6: Joint Stat Buff (keeps mana curve intact — ideal for Cost 1-2 under-statted cards!)
-            add_a = 0 if card.is_barrier else max(2, min(4, int(round(diff_l * 0.30))))
-            add_d = max(3, min(8, int(round(diff_l * 0.55))))
+            pct_add = min(30, max(15, int(round(diff_l * 2.0))))
             return (
-                f"🟣 قوّ الجسد (+{add_a} هـ / +{add_d} د)",
+                f"🟣 قوّ الباسف/السكيل (+{pct_add}%) [الجسد ثابت]",
                 "buff",
-                "هجوم/دفاع الوحش",
+                "قدرات الوحش (الجسد ثابت)",
                 cur_cost,
-                f"الوحش أضعف من مستوى {cur_cost} مانا (فوز {wr:.1f}%{lift_txt}) {diag_vec} — قوّ جسده إلى {card.atk + add_a}/{card.deff + add_d} مع إبقائه عند {cur_cost} مانا.",
+                f"الوحش أضعف من مستوى {cur_cost} مانا ({wr:.1f}%{lift_txt}) {diag_vec} — الهجوم/الدفاع الأساسيان ثابتان؛ قوّ قيمة الباسف/السكيل بـ +{pct_add}% أو سهّل شرط التفعيل (إن كان الدور كله ضعيفاً فافحص تاب 24 استثناء #4).",
             )
 
         # Case C: Balanced

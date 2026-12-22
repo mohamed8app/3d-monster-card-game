@@ -64,6 +64,7 @@ from synergy_proof_tab import SynergyIdentityProofTab
 from candidate_analytics_tab import CandidateAnalyticsTab
 from deep_mechanics_tab import DeepMechanicsTab
 from status_effects_tab import StatusEffectsTab
+from equation_audit_tab import EquationAuditTab
 
 BG_DARK = "#12151C"
 BG_PANEL = "#1B202B"
@@ -552,6 +553,13 @@ class ArenaAnalyticsApp:
             bg=BG_SUB, fg="#F59E0B", selectcolor=BG_INPUT, activebackground=BG_SUB, activeforeground="#F59E0B",
             font=(FONT_UI, 8, "bold"), cursor="hand2",
         ).pack(side="right", padx=4)
+        tk.Radiobutton(
+            layer_box, text=rtl("🔴 كاسرو الميتا (10)"),
+            variable=self.layer_var, value="meta_breaker",
+            command=lambda: self._apply_data_source(silent=True),
+            bg=BG_SUB, fg="#EF4444", selectcolor=BG_INPUT, activebackground=BG_SUB, activeforeground="#EF4444",
+            font=(FONT_UI, 8, "bold"), cursor="hand2",
+        ).pack(side="right", padx=4)
         tk.Button(
             layer_box, text=rtl("🧬 المرشحون والتعلّم (Tab 22)"),
             command=lambda: self.nb.select(len(self._all_tabs) - 1),
@@ -598,6 +606,7 @@ class ArenaAnalyticsApp:
         self._build_tab_candidate_analytics()
         self._build_tab_deep_mechanics()
         self._build_tab_status_effects()
+        self._build_tab_equation_audit()
 
         self._all_tabs = [
             self.pace_tab,
@@ -623,6 +632,7 @@ class ArenaAnalyticsApp:
             self.candidate_analytics_tab,
             self.deep_mechanics_tab,
             self.status_effects_tab,
+            self.equation_audit_tab,
         ]
         # Build the 2-row stacked tab bar from all registered Notebook tabs
         self._build_two_row_tab_bar()
@@ -829,7 +839,12 @@ class ArenaAnalyticsApp:
     def _apply_data_source(self, silent: bool = False) -> None:
         mode = self.mode_var.get()
         layer = self.layer_var.get()
-        if layer == "open_meta":
+        if layer == "meta_breaker":
+            layer_folder = "logs_meta_breaker_10"
+            models_folder = "saved_models_meta_breaker_10"
+            layer_badge = "🔴 Meta-Breaker 10 (logs_meta_breaker_10)"
+            badge_color = "#EF4444"
+        elif layer == "open_meta":
             layer_folder = "logs_open_meta"
             models_folder = "saved_models_open_meta"
             layer_badge = "🌐 Open Meta 20 (logs_open_meta)"
@@ -1125,6 +1140,11 @@ class ArenaAnalyticsApp:
         tab = tk.Frame(self.nb, bg=BG_DARK)
         self.nb.add(tab, text=rtl("23. التأثيرات السلبية ⚠️"))
         self.status_effects_tab = StatusEffectsTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
+
+    def _build_tab_equation_audit(self) -> None:
+        tab = tk.Frame(self.nb, bg=BG_DARK)
+        self.nb.add(tab, text=rtl("24. تدقيق المعادلة 📐"))
+        self.equation_audit_tab = EquationAuditTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def refresh_all(self, force_all: bool = False) -> None:
         self.store.reload()

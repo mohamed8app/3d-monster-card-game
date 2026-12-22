@@ -40,6 +40,50 @@ namespace MonsterCardGame.UI
         private readonly List<DimGraphicEntry> dimGraphics = new List<DimGraphicEntry>();
         private float currentDimFactor = 1.0f;
 
+        // Burn-Risk Warning Glow (shown ONLY on the far-left card hand[0] when hand is full 7/7!)
+        private bool isBurnRiskWarning = false;
+        private RawImage burnRiskGlowImg;
+        private static Texture2D s_burnRiskEdgeTex;
+
+        public void SetBurnRiskWarning(bool active)
+        {
+            isBurnRiskWarning = active;
+            if (active)
+            {
+                EnsureBurnRiskGlowCreated();
+                if (burnRiskGlowImg != null && !burnRiskGlowImg.gameObject.activeSelf)
+                    burnRiskGlowImg.gameObject.SetActive(true);
+            }
+            else if (burnRiskGlowImg != null && burnRiskGlowImg.gameObject.activeSelf)
+            {
+                burnRiskGlowImg.gameObject.SetActive(false);
+            }
+        }
+
+        private void EnsureBurnRiskGlowCreated()
+        {
+            if (burnRiskGlowImg != null) return;
+            Transform host = visualRoot != null ? visualRoot : transform;
+            if (s_burnRiskEdgeTex == null)
+                s_burnRiskEdgeTex = Resources.Load<Texture2D>("StatusVFX/vfx_evo_edge_wrap");
+            if (s_burnRiskEdgeTex == null) return;
+
+            var go = new GameObject("HandBurnRiskEdgeGlow", typeof(RectTransform), typeof(RawImage));
+            go.transform.SetParent(host, false);
+            go.transform.SetAsLastSibling();
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(-4f, -4f);
+            rt.offsetMax = new Vector2(4f, 4f);
+            burnRiskGlowImg = go.GetComponent<RawImage>();
+            burnRiskGlowImg.texture = s_burnRiskEdgeTex;
+            burnRiskGlowImg.color = new Color(1.0f, 0.32f, 0.08f, 0.72f);
+            burnRiskGlowImg.raycastTarget = false;
+            var addMat = MonsterCardGame.UI.VFX.CardStatusParticleVFX.GetAdditiveUIMaterial();
+            if (addMat != null) burnRiskGlowImg.material = addMat;
+        }
+
         public void Setup(CardData data, Canvas canvas)
         {
             cardData = data;
@@ -157,6 +201,12 @@ namespace MonsterCardGame.UI
         private void Update()
         {
             UpdateManaDim(false);
+            if (isBurnRiskWarning && burnRiskGlowImg != null && burnRiskGlowImg.gameObject.activeSelf)
+            {
+                float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3.6f);
+                Color c = Color.Lerp(new Color(1.00f, 0.22f, 0.06f, 0.44f), new Color(1.00f, 0.58f, 0.14f, 0.88f), p);
+                burnRiskGlowImg.color = c;
+            }
             if (isDragging || visualRoot == null || visualRoot == rectTransform) return;
 
             if (isSelected)
@@ -524,8 +574,8 @@ namespace MonsterCardGame.UI
                 }
             }
 
-            // 3. Proximity snap distance for monster drops near player slots (skip if player already dropped directly on a slot that refused)
-            if (!handled && !triedDirectSlot && cardData.cardType == CardType.Monster && BattleUIManager.Instance != null)
+            // 3. Proximity snap distance for monster drops near player slots (ONLY when dragged above hand dock so horizontal hand-reordering never misfires!)
+            if (!handled && !triedDirectSlot && eventData.position.y > arenaDropMinY && cardData.cardType == CardType.Monster && BattleUIManager.Instance != null)
             {
                 for (int i = 0; i < BattleUIManager.Instance.playerSlotViews.Length; i++)
                 {
@@ -558,8 +608,36 @@ namespace MonsterCardGame.UI
 
                 if (canReturn)
                 {
+                    // Hand Drag-to-Reorder: if released horizontally inside the hand tray, place at exact target slot & sync PlayerState.hand!
+                    int targetSiblingIdx = Mathf.Clamp(originalSiblingIndex, 0, originalParent.childCount);
+                    bool reordered = false;
+                    float handReorderMaxY = Screen.height * 0.28f;
+                    if (eventData.position.y <= handReorderMaxY && originalParent.childCount > 0)
+                    {
+                        int insertIdx = 0;
+                        for (int ci = 0; ci < originalParent.childCount; ci++)
+                        {
+                            var sib = originalParent.GetChild(ci);
+                            if (sib != null && eventData.position.x > sib.position.x)
+                            {
+                                insertIdx = ci + 1;
+                            }
+                        }
+                        targetSiblingIdx = Mathf.Clamp(insertIdx, 0, originalParent.childCount);
+                        reordered = (targetSiblingIdx != originalSiblingIndex);
+                    }
+
                     transform.SetParent(originalParent, false);
-                    transform.SetSiblingIndex(Mathf.Clamp(originalSiblingIndex, 0, originalParent.childCount));
+                    transform.SetSiblingIndex(targetSiblingIdx);
+                    if (reordered)
+                    {
+                        ui.ReorderPlayerHandCard(cardData, targetSiblingIdx);
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardSelect();
+                    }
+                    else
+                    {
+                        ui.RefreshHandBurnRiskVisuals();
+                    }
                     LayoutRebuilder.ForceRebuildLayoutImmediate(originalParent as RectTransform);
                     UpdateVisualState();
                     gm.EvaluateAutoEndTurn();

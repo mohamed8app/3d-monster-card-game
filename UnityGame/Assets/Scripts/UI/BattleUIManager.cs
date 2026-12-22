@@ -205,6 +205,50 @@ namespace MonsterCardGame.UI
             HighlightSacrificeDropZone(card != null);
         }
 
+        /// <summary>
+        /// Reorders a card inside the human player's live hand list (synced with Drag-to-Reorder).
+        /// Visual hand is Right-Aligned Conveyor Belt: Leftmost = newest (hand[Count-1]), Rightmost = oldest (hand[0], burn slot!).
+        /// </summary>
+        public void ReorderPlayerHandCard(CardData card, int newVisualIndex)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || gm.humanPlayer == null || gm.humanPlayer.hand == null || card == null) return;
+            int curIdx = gm.humanPlayer.hand.IndexOf(card);
+            if (curIdx < 0) return;
+
+            int total = gm.humanPlayer.hand.Count;
+            int clampedVisual = Mathf.Clamp(newVisualIndex, 0, total - 1);
+            int targetHandIdx = (total - 1) - clampedVisual;
+            if (curIdx != targetHandIdx)
+            {
+                gm.humanPlayer.hand.RemoveAt(curIdx);
+                gm.humanPlayer.hand.Insert(Mathf.Clamp(targetHandIdx, 0, gm.humanPlayer.hand.Count), card);
+            }
+            RefreshHandBurnRiskVisuals();
+        }
+
+        /// <summary>
+        /// Highlights ONLY the far-right card (oldest card = hand[0], right beside the Sacrifice Altar)
+        /// with a pulsing ember rim glow when hand is full (7/7), showing which card will burn on overflow draw.
+        /// </summary>
+        public void RefreshHandBurnRiskVisuals()
+        {
+            if (playerHandContainer == null) return;
+            var gm = GameManager.Instance;
+            bool isFull = gm != null && gm.humanPlayer != null && gm.humanPlayer.hand != null
+                && gm.humanPlayer.hand.Count >= (gm.humanPlayer.maxHandSize > 0 ? gm.humanPlayer.maxHandSize : PlayerState.DefaultMaxHandSize);
+
+            int lastIdx = playerHandContainer.childCount - 1;
+            for (int i = 0; i < playerHandContainer.childCount; i++)
+            {
+                var drag = playerHandContainer.GetChild(i)?.GetComponent<DraggableCard>();
+                if (drag != null)
+                {
+                    drag.SetBurnRiskWarning(isFull && i == lastIdx);
+                }
+            }
+        }
+
         public void HighlightSacrificeDropZone(bool isDraggingCard, bool isPointerOver = false)
         {
             var gm = GameManager.Instance;
@@ -2376,8 +2420,8 @@ namespace MonsterCardGame.UI
             if (isPlayerSide)
             {
                 burnWorldPos = playerHandContainer != null
-                    ? playerHandContainer.TransformPoint(new Vector3(-474f, 0f, 0f))
-                    : GetCenterArenaWorldPos() + new Vector3(-474f, -380f, 0f);
+                    ? playerHandContainer.TransformPoint(new Vector3(474f, 0f, 0f))
+                    : GetCenterArenaWorldPos() + new Vector3(474f, -380f, 0f);
 
                 if (activeDraggingCard != null && activeDraggingCard.cardData == burnedCard)
                 {
@@ -2399,7 +2443,7 @@ namespace MonsterCardGame.UI
                     }
                     if (!matched)
                     {
-                        burnWorldPos = playerHandContainer.GetChild(0).position;
+                        burnWorldPos = playerHandContainer.GetChild(playerHandContainer.childCount - 1).position;
                     }
                 }
             }
@@ -2653,7 +2697,8 @@ namespace MonsterCardGame.UI
                         layout.spacing = Mathf.Clamp(fitSpacing, 0f, 8f);
                     }
                 }
-                layout.childAlignment = TextAnchor.MiddleCenter;
+                // Player hand stacks cleanly to the RIGHT (Conveyor Belt: Deck on Left -> Newest Left -> Oldest Far-Right beside Altar!)
+                layout.childAlignment = isPlayer ? TextAnchor.MiddleRight : TextAnchor.MiddleCenter;
                 layout.childControlWidth = false;
                 layout.childControlHeight = false;
                 layout.childForceExpandWidth = false;
@@ -2691,8 +2736,11 @@ namespace MonsterCardGame.UI
             var createdItems = new List<GameObject>();
             var createdCards = new List<CardData>();
 
-            foreach (var card in gm.humanPlayer.hand)
+            // Display Right-to-Left Conveyor Belt: Newest card (hand[Count-1]) enters on FAR LEFT beside Deck Vault,
+            // pushing older cards toward FAR RIGHT where oldest card (hand[0]) sits beside the Sacrifice Altar & burns on 7/7 overflow!
+            for (int hi = gm.humanPlayer.hand.Count - 1; hi >= 0; hi--)
             {
+                var card = gm.humanPlayer.hand[hi];
                 var cardObj = CreateDynamicCardUI(playerHandContainer, card);
                 var cg = EnsureCanvasGroup(cardObj);
                 if (!gm.isCoachReplayMode && inFlightPlayerDrawCards.Contains(card))
@@ -2721,6 +2769,7 @@ namespace MonsterCardGame.UI
             }
 
             ConfigureHandLayout(playerHandContainer);
+            RefreshHandBurnRiskVisuals();
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(playerHandContainer as RectTransform);
 
@@ -6128,6 +6177,195 @@ namespace MonsterCardGame.UI
         [NonSerialized] private int lastTrackedEnemyHp = -1;
         [NonSerialized] private float lastExplicitPlayerLeaderDmgTime = -10f;
         [NonSerialized] private float lastExplicitEnemyLeaderDmgTime = -10f;
+
+        public struct BoardDiffSnapshot
+        {
+            public bool valid;
+            public int humanHp;
+            public int aiHp;
+            public int[] humanSlotSig;
+            public int[] aiSlotSig;
+            public int[] humanSlotDef;
+            public int[] aiSlotDef;
+        }
+
+        private static int ComputeMonsterStateSig(MonsterInstance m)
+        {
+            if (m == null || !m.IsAlive) return -999999;
+            unchecked
+            {
+                int h = m.currentDef * 31 + (m.baseAtk + m.bonusAtk) * 17;
+                h = h * 13 + m.burnDmg + m.poisonDmg * 3 + m.bleedDmg * 5 + m.contagionTurns * 7;
+                h = h * 13 + m.frozenTurns * 11 + m.silencedTurns * 13 + m.rootedTurns * 17 + m.weakenedTurns * 19;
+                h = h * 13 + m.vulnerableTurns * 23 + m.disarmTurns * 29 + m.skillLockedTurns * 31;
+                h = h * 13 + m.blindTurns * 37 + m.sleepTurns * 41 + m.antiHealTurns * 43 + m.berserkTurns * 47;
+                h = h * 13 + (m.tauntGranted ? 53 : 0) + (m.spellImmuneGranted ? 59 : 0) + (m.doubleStrike ? 61 : 0)
+                           + (m.doubleSkillOneTurn ? 67 : 0) + (m.spellReflectShield ? 71 : 0) + (m.stealthGranted ? 73 : 0)
+                           + (m.undyingTurns * 79) + (m.deathProphecyTurns * 83) + (m.sharedPainTurns * 89)
+                           + (m.elixirRevive ? 97 : 0) + (m.cocoonTurns * 101) + (m.bonusEvasionPct * 103)
+                           + (m.bonusReflectFlat * 107) + (m.bonusLeechPct * 109) + (m.bonusBloodSiphonPct * 113);
+                return h;
+            }
+        }
+
+        public BoardDiffSnapshot CaptureBoardDiffSnapshot()
+        {
+            var snap = new BoardDiffSnapshot();
+            var gm = GameManager.Instance;
+            if (!IsBattleScreenVisible || gm == null || gm.humanPlayer == null || gm.aiPlayer == null) return snap;
+
+            snap.valid = true;
+            snap.humanHp = gm.humanPlayer.currentHp;
+            snap.aiHp = gm.aiPlayer.currentHp;
+            snap.humanSlotSig = new int[6];
+            snap.aiSlotSig = new int[6];
+            snap.humanSlotDef = new int[6];
+            snap.aiSlotDef = new int[6];
+            for (int i = 0; i < 6; i++)
+            {
+                var hs = (gm.humanPlayer.slots != null && i < gm.humanPlayer.slots.Length) ? gm.humanPlayer.slots[i] : null;
+                var es = (gm.aiPlayer.slots != null && i < gm.aiPlayer.slots.Length) ? gm.aiPlayer.slots[i] : null;
+                snap.humanSlotSig[i] = (hs != null && hs.IsOccupied) ? ComputeMonsterStateSig(hs.currentMonster) : -999999;
+                snap.aiSlotSig[i]    = (es != null && es.IsOccupied) ? ComputeMonsterStateSig(es.currentMonster) : -999999;
+                snap.humanSlotDef[i] = (hs != null && hs.IsOccupied && hs.currentMonster != null && hs.currentMonster.IsAlive) ? hs.currentMonster.currentDef : 0;
+                snap.aiSlotDef[i]    = (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive) ? es.currentMonster.currentDef : 0;
+            }
+            return snap;
+        }
+
+        /// <summary>
+        /// Fires braided ethereal mist tethers (0.30s) from the casting Monster to every affected target,
+        /// AND triggers tactile micro-feedback: Damage = subtle caster recoil + target hit shake; Buff/Heal = smooth harmonic swell!
+        /// </summary>
+        public void FireSkillTethersFromDiff(
+            int casterSlotIdx,
+            bool casterIsHuman,
+            BoardDiffSnapshot before,
+            Color beamColor,
+            int explicitTargetSlot = -1,
+            bool explicitTargetIsHuman = false)
+        {
+            if (!IsBattleScreenVisible || !before.valid || !gameObject.activeInHierarchy) return;
+            var gm = GameManager.Instance;
+            var canvas = GetComponentInParent<Canvas>();
+            if (gm == null || canvas == null || gm.humanPlayer == null || gm.aiPlayer == null) return;
+
+            var casterSv = GetSlotView(casterSlotIdx, casterIsHuman);
+            if (casterSv == null) return;
+            Vector3 startPos = casterSv.transform.position;
+
+            var targetEntries = new List<(Vector3 pos, bool isDamage)>(8);
+            bool explicitAdded = false;
+            bool dealtOffensiveHit = false;
+            bool appliedBuffOrHeal = false;
+
+            // 1. Check all 6 Human slots & all 6 AI slots for any state change
+            for (int i = 0; i < 6; i++)
+            {
+                var hs = (gm.humanPlayer.slots != null && i < gm.humanPlayer.slots.Length) ? gm.humanPlayer.slots[i] : null;
+                int curHSig = (hs != null && hs.IsOccupied) ? ComputeMonsterStateSig(hs.currentMonster) : -999999;
+                int curHDef = (hs != null && hs.IsOccupied && hs.currentMonster != null && hs.currentMonster.IsAlive) ? hs.currentMonster.currentDef : 0;
+                if (curHSig != before.humanSlotSig[i])
+                {
+                    var sv = GetSlotView(i, true);
+                    bool isAllyTarget = casterIsHuman;
+                    bool tookDmg = !isAllyTarget && (curHDef < before.humanSlotDef[i]);
+                    if (!isAllyTarget)
+                    {
+                        dealtOffensiveHit = true;
+                        if (tookDmg && sv != null)
+                            sv.PlayHitFlashAndShake(new Color(1f, 0.35f, 0.25f), 7f);
+                    }
+                    else
+                    {
+                        appliedBuffOrHeal = true;
+                        if (sv != null && i != casterSlotIdx) sv.PlayBuffSwellFeedback(beamColor);
+                    }
+                    if (!(casterIsHuman && i == casterSlotIdx) && sv != null)
+                    {
+                        targetEntries.Add((sv.transform.position, tookDmg));
+                        if (explicitTargetSlot == i && explicitTargetIsHuman) explicitAdded = true;
+                    }
+                }
+
+                var es = (gm.aiPlayer.slots != null && i < gm.aiPlayer.slots.Length) ? gm.aiPlayer.slots[i] : null;
+                int curESig = (es != null && es.IsOccupied) ? ComputeMonsterStateSig(es.currentMonster) : -999999;
+                int curEDef = (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive) ? es.currentMonster.currentDef : 0;
+                if (curESig != before.aiSlotSig[i])
+                {
+                    var sv = GetSlotView(i, false);
+                    bool isAllyTarget = !casterIsHuman;
+                    bool tookDmg = !isAllyTarget && (curEDef < before.aiSlotDef[i]);
+                    if (!isAllyTarget)
+                    {
+                        dealtOffensiveHit = true;
+                        if (tookDmg && sv != null)
+                            sv.PlayHitFlashAndShake(new Color(1f, 0.35f, 0.25f), 7f);
+                    }
+                    else
+                    {
+                        appliedBuffOrHeal = true;
+                        if (sv != null && i != casterSlotIdx) sv.PlayBuffSwellFeedback(beamColor);
+                    }
+                    if (!(!casterIsHuman && i == casterSlotIdx) && sv != null)
+                    {
+                        targetEntries.Add((sv.transform.position, tookDmg));
+                        if (explicitTargetSlot == i && !explicitTargetIsHuman) explicitAdded = true;
+                    }
+                }
+            }
+
+            // 2. Include explicit target slot if it wasn't already captured
+            if (explicitTargetSlot >= 0 && !explicitAdded && !(explicitTargetIsHuman == casterIsHuman && explicitTargetSlot == casterSlotIdx))
+            {
+                var expSv = GetSlotView(explicitTargetSlot, explicitTargetIsHuman);
+                if (expSv != null)
+                {
+                    bool isEnemyExplicit = explicitTargetIsHuman != casterIsHuman;
+                    targetEntries.Add((expSv.transform.position, isEnemyExplicit));
+                    if (!isEnemyExplicit)
+                    {
+                        appliedBuffOrHeal = true;
+                        expSv.PlayBuffSwellFeedback(beamColor);
+                    }
+                    else
+                    {
+                        dealtOffensiveHit = true;
+                    }
+                }
+            }
+
+            // 3. Check Player & Enemy Commander HP changes (damage or heal!)
+            if (gm.humanPlayer.currentHp != before.humanHp)
+            {
+                var ldr = GetLeaderTransform(true);
+                bool dmgLdr = !casterIsHuman && gm.humanPlayer.currentHp < before.humanHp;
+                if (ldr != null) targetEntries.Add((ldr.position, dmgLdr));
+                if (dmgLdr) dealtOffensiveHit = true;
+                else if (casterIsHuman && gm.humanPlayer.currentHp > before.humanHp) appliedBuffOrHeal = true;
+            }
+            if (gm.aiPlayer.currentHp != before.aiHp)
+            {
+                var ldr = GetLeaderTransform(false);
+                bool dmgLdr = casterIsHuman && gm.aiPlayer.currentHp < before.aiHp;
+                if (ldr != null) targetEntries.Add((ldr.position, dmgLdr));
+                if (dmgLdr) dealtOffensiveHit = true;
+                else if (!casterIsHuman && gm.aiPlayer.currentHp > before.aiHp) appliedBuffOrHeal = true;
+            }
+
+            // 4. Caster tactile micro-feedback: Damage/Debuff = subtle recoil tremor; Buff/Heal = smooth harmonic swell!
+            if (dealtOffensiveHit)
+                casterSv.PlaySkillCastRecoil();
+            else if (appliedBuffOrHeal)
+                casterSv.PlayBuffSwellFeedback(beamColor);
+
+            // 5. Fire simultaneous flowing braided mist ribbons (~0.44s) — with light curling smoke on damage hits only!
+            for (int t = 0; t < targetEntries.Count; t++)
+            {
+                StartCoroutine(BattleAnimations.AnimateSkillEnergyTether(
+                    canvas.transform, startPos, targetEntries[t].pos, beamColor, targetEntries[t].isDamage));
+            }
+        }
 
         public void SpawnStatDeltaNumber(Vector3 worldPos, int delta, BattleAnimations.CombatNumKind kind, bool moveDownward = false)
         {

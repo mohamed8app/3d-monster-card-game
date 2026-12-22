@@ -50,10 +50,11 @@ CATEGORY_TO_IDX: Dict[str, int] = {
     "Free": 4,
     "Anomaly": 5,
     "Blitz": 6,
+    "Breaker": 7,
 }
 NUM_CATEGORIES = 8
-# Preserve stable V4 checkpoint embedding indices even after removing free_01..free_10 (31..40 reserved):
-# style_* = 1..10, env_* = 11..20, tribe_* = 21..30, anomaly_glitch = 41, blitz_42 = 42!
+# Preserve stable V4 checkpoint embedding indices (zero-drift compatible, NUM_SPECS = 46):
+# style_* = 1..10, env_* = 11..20, tribe_* = 21..30, breaker_* = 31..42 (isolated in Meta-Breaker 10)!
 _STABLE_LEGACY_IDX: Dict[str, int] = {
     **{f"style_{st.lower()}": i + 1 for i, st in enumerate(PLAYSTYLES)},
     **{f"env_{el.lower()}": 11 + i for i, el in enumerate(ELEMENTS)},
@@ -61,10 +62,19 @@ _STABLE_LEGACY_IDX: Dict[str, int] = {
     **{f"free_{i + 1:02d}": 31 + i for i in range(10)},
     "anomaly_glitch": 41,
     "blitz_42": 42,
+    "breaker_anomaly": 41,
+    "breaker_blitz": 42,
+    "breaker_shock40": 31,
+    "breaker_face": 32,
+    "breaker_manacheat": 33,
+    "breaker_covenant": 34,
+    "breaker_zerg": 35,
+    "breaker_greed": 36,
+    "breaker_ab": 37,
+    "breaker_antimeta": 38,
 }
 SPEC_ID_TO_IDX: Dict[str, int] = {
-    spec.model_id: _STABLE_LEGACY_IDX.get(spec.model_id, idx + 1)
-    for idx, spec in enumerate(ROSTER_40)
+    mid: idx for mid, idx in _STABLE_LEGACY_IDX.items()
 }
 NUM_SPECS = 46  # Frozen V4 checkpoint spec embedding table size (zero-drift compatible!)
 

@@ -89,6 +89,70 @@ namespace MonsterCardGame.UI
         private bool isFlightHidden = false;
         private CanvasGroup tokenCanvasGroup;
         private Coroutine hitFlashCoroutine;
+        private Coroutine skillFeedbackCo;
+
+        /// <summary>
+        /// Subtle authoritative micro-tremor on the caster card when firing a damage/debuff skill (zero cartoon hop!).
+        /// </summary>
+        public void PlaySkillCastRecoil()
+        {
+            if (fieldCardToken == null || !fieldCardToken.activeSelf || !gameObject.activeInHierarchy) return;
+            if (skillFeedbackCo != null) StopCoroutine(skillFeedbackCo);
+            skillFeedbackCo = StartCoroutine(SkillCastRecoilRoutine());
+        }
+
+        private System.Collections.IEnumerator SkillCastRecoilRoutine()
+        {
+            float dur = 0.17f;
+            float t = 0f;
+            while (t < dur && fieldCardToken != null && fieldCardToken.activeSelf)
+            {
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                float env = 1f - p;
+                float ox = Mathf.Sin(t * 72f) * 4.5f * env;
+                float oy = Mathf.Cos(t * 54f) * 2.2f * env;
+                fieldCardToken.transform.localPosition = new Vector3(ox, oy, 0f);
+                yield return null;
+            }
+            if (fieldCardToken != null) fieldCardToken.transform.localPosition = Vector3.zero;
+            skillFeedbackCo = null;
+        }
+
+        /// <summary>
+        /// Noble harmonic swell + gentle lift (no shake!) for Buff / Heal skills on caster & buffed allies.
+        /// </summary>
+        public void PlayBuffSwellFeedback(Color tintColor)
+        {
+            if (fieldCardToken == null || !fieldCardToken.activeSelf || !gameObject.activeInHierarchy) return;
+            if (skillFeedbackCo != null) StopCoroutine(skillFeedbackCo);
+            skillFeedbackCo = StartCoroutine(BuffSwellFeedbackRoutine(tintColor));
+        }
+
+        private System.Collections.IEnumerator BuffSwellFeedbackRoutine(Color tintColor)
+        {
+            float dur = 0.28f;
+            float t = 0f;
+            while (t < dur && fieldCardToken != null && fieldCardToken.activeSelf)
+            {
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                float wave = Mathf.Sin(p * Mathf.PI); // 0 -> 1 -> 0 smooth harmonic arc
+                float sc = 1.0f + 0.075f * wave;
+                fieldCardToken.transform.localScale = new Vector3(sc, sc, 1f);
+                fieldCardToken.transform.localPosition = new Vector3(0f, 4.5f * wave, 0f);
+                if (tokenFrameImage != null)
+                    tokenFrameImage.color = Color.Lerp(Color.white, Color.Lerp(Color.white, tintColor, 0.55f), wave);
+                yield return null;
+            }
+            if (fieldCardToken != null)
+            {
+                fieldCardToken.transform.localScale = Vector3.one;
+                fieldCardToken.transform.localPosition = Vector3.zero;
+            }
+            if (tokenFrameImage != null) tokenFrameImage.color = Color.white;
+            skillFeedbackCo = null;
+        }
         [NonSerialized] private MonsterInstance lastMorphInstance;
         [NonSerialized] private int lastMorphStage = 0;
         [NonSerialized] private bool isMorphAnimating = false;
@@ -5418,6 +5482,17 @@ namespace MonsterCardGame.UI
             {
                 StopCoroutine(hitFlashCoroutine);
                 hitFlashCoroutine = null;
+            }
+            if (skillFeedbackCo != null)
+            {
+                StopCoroutine(skillFeedbackCo);
+                skillFeedbackCo = null;
+                if (fieldCardToken != null)
+                {
+                    fieldCardToken.transform.localScale = Vector3.one;
+                    fieldCardToken.transform.localPosition = Vector3.zero;
+                }
+                if (tokenFrameImage != null) tokenFrameImage.color = Color.white;
             }
             if (evoMorphCoroutine != null)
             {

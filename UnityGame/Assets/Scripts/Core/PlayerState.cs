@@ -107,6 +107,17 @@ namespace MonsterCardGame.Core
         public bool hsNextEchoSpell = false;
         public int firstSpellDisc1t = 0;
 
+        // V5.2 Evolving Monsters Refactor PlayerState fields
+        public int evoSkillsExecutedTurn = 0;
+        public int evoNextTurnMana = 0;
+        public bool evoEchoTribePrimed = false;
+        public int evoNextSkillDisc = 0;
+        public int evoFirstMageDisc = 0;
+        [NonSerialized] public readonly Dictionary<string, int> evoTribeSummonsTurn = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        [NonSerialized] public readonly Dictionary<string, int> evoNextTribeSkillDisc = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        [NonSerialized] public readonly List<EvoMechanicsEngine.PhasedOutEntry> evoPhasedOut = new List<EvoMechanicsEngine.PhasedOutEntry>();
+        [NonSerialized] public readonly Dictionary<CardData, (int taxAmt, int expireTurn)> evoTaxedHandCards = new Dictionary<CardData, (int taxAmt, int expireTurn)>();
+
         public bool IsSlotLocked(int idx)
             => laneLockedTurns != null && idx >= 0 && idx < laneLockedTurns.Length && laneLockedTurns[idx] > 0;
 
@@ -1087,6 +1098,8 @@ namespace MonsterCardGame.Core
             }
             if (card.cardType == CardType.Spell && firstSpellDisc1t > 0 && spellsPlayedThisTurn == 0)
                 res = Mathf.Max(0, res - firstSpellDisc1t);
+            if (card.cardType == CardType.Spell && evoFirstMageDisc > 0 && spellsPlayedThisTurn == 0)
+                res = Mathf.Max(0, res - evoFirstMageDisc);
             return res;
         }
 
@@ -1274,6 +1287,11 @@ namespace MonsterCardGame.Core
 
             if (damage > 0)
             {
+                if (!EvoMechanicsEngine.InEvoHpPay && GameManager.Instance != null && this == GameManager.Instance.ActivePlayer)
+                {
+                    var oppHp = (this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer;
+                    EvoMechanicsEngine.OnHpPaid(this, oppHp, damage);
+                }
                 // V4.2 Mythic Evolution Passive: savior_sacrifice (once per match saves Commander from lethal!)
                 if (currentHp - damage <= 0 && !saviorSacrificeUsedMatch && slots != null)
                 {

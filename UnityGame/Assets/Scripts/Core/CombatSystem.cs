@@ -982,6 +982,7 @@ namespace MonsterCardGame.Core
                 V2CardMechanicsEngine.AdvanceBoardEvolution(owner, killerOwner, "ally_deaths", 1, exclude: deadM);
                 if (killerOwner != null && killerOwner != owner)
                     V2CardMechanicsEngine.AdvanceBoardEvolution(killerOwner, owner, "enemy_deaths", 1);
+                EvoMechanicsEngine.OnUnitDeath(owner, killerOwner, deadM, killerM);
             }
             return true;
         }
@@ -1366,6 +1367,7 @@ namespace MonsterCardGame.Core
         public static AbilityTargetMode GetV2OpTargetMode(V2CardMechanicsEngine.V2OpItem op)
         {
             if (op == null || string.IsNullOrEmpty(op.kind)) return AbilityTargetMode.None;
+            if (op.kind.StartsWith("evo_")) return EvoMechanicsEngine.GetEvoActiveTargetMode(op.kind);
             switch (op.kind)
             {
                 case "buff_ally":
@@ -1545,6 +1547,8 @@ namespace MonsterCardGame.Core
         public static bool V2OpRequiresEnemyMonster(V2CardMechanicsEngine.V2OpItem op)
         {
             if (op == null || string.IsNullOrEmpty(op.kind)) return false;
+            if (op.kind.StartsWith("evo_"))
+                return EvoMechanicsEngine.GetEvoActiveTargetMode(op.kind) == AbilityTargetMode.SingleEnemy;
             switch (op.kind)
             {
                 case "cleave_enemy":
@@ -1644,6 +1648,15 @@ namespace MonsterCardGame.Core
                 + CommanderSpiritEffects.GetSkillManaDiscount(player, myM)
                 + covDisc
                 + ((myM != null && myM.HasPassiveSubstr("Runic Conduit") != null) ? 1 : 0);
+            if (player != null)
+            {
+                discount += player.evoNextSkillDisc;
+                if (myM != null && myM.data != null && !string.IsNullOrEmpty(myM.data.tribe) &&
+                    player.evoNextTribeSkillDisc.TryGetValue(myM.data.tribe, out int trDisc))
+                    discount += trDisc;
+                if (myM != null && EvoMechanicsEngine.IsMage(myM))
+                    discount += player.evoFirstMageDisc;
+            }
             return Mathf.Max(0, baseSkillCost + extraCost - discount);
         }
 
@@ -2457,6 +2470,11 @@ namespace MonsterCardGame.Core
             player.freeSkillBonus = 0;
             player.freeSkillManaZero = false;
             player.nextSkillDisc1t = 0;
+            player.evoNextSkillDisc = 0;
+            if (m != null && m.data != null && !string.IsNullOrEmpty(m.data.tribe))
+                player.evoNextTribeSkillDisc.Remove(m.data.tribe);
+            if (m != null && EvoMechanicsEngine.IsMage(m))
+                player.evoFirstMageDisc = 0;
             if (m != null) m.nextSkillCost1 = false;
             if (player.skillManaRefundRem > 0)
             {
@@ -2501,10 +2519,22 @@ namespace MonsterCardGame.Core
                 return true;
             }
 
+            var tetherSnap = BattleUIManager.Instance != null
+                ? BattleUIManager.Instance.CaptureBoardDiffSnapshot()
+                : default;
+
             int repeats = (m.HasPassiveSubstr("Spell Multiplier") != null && UnityEngine.Random.value < 0.50f) ? 2 : 1;
             for (int r = 0; r < repeats; r++)
             {
                 ResolveSingleActive(act, slotIndex, m, player, opponent, bonusEff, showVfx: true, explicitTargetSlot: targetSlotIndex, skillIndex: skillIndex);
+            }
+
+            // Fire slim 0.26s pure-energy tether(s) in Skill 1 Blue or Skill 2 Red toward every affected Monster / Commander!
+            if (BattleUIManager.Instance != null)
+            {
+                Color tetherCol = skillIndex == 0 ? SlotView.Skill1BlueColor : SlotView.Skill2RedColor;
+                bool explicitIsHuman = (targetMode == AbilityTargetMode.SingleAlly) ? !isEnemy : isEnemy;
+                BattleUIManager.Instance.FireSkillTethersFromDiff(slotIndex, !isEnemy, tetherSnap, tetherCol, targetSlotIndex, explicitIsHuman);
             }
 
             // V2.6 Trigger allied board on-ability synergy ping passives (same Element / same Tribe)
@@ -3126,6 +3156,8 @@ namespace MonsterCardGame.Core
             int explicitTargetSlot)
         {
             if (op == null || string.IsNullOrEmpty(op.kind)) return false;
+            if (op.kind.StartsWith("evo_"))
+                return EvoMechanicsEngine.ExecuteEvoActive(player, opponent, slot, m, op, explicitTargetSlot);
 
             var enemies = GetAliveSlots(opponent);
             var allies = GetAliveSlots(player);
@@ -5115,6 +5147,12 @@ namespace MonsterCardGame.Core
                 }
                 if (sk == "reposition_ally" || sk == "swap_ally_lanes")
                     V2CardMechanicsEngine.AdvanceBoardEvolution(player, opponent, "self_relocate_used", 1);
+                EvoMechanicsEngine.OnSkillActivated(player, opponent, m, v2op, isManual: true);
+                if (player != null && player.evoEchoTribePrimed && EvoMechanicsEngine.IsMage(m) && sk != "evo_prime_tribe_skill_echo" && m != null && m.IsAlive && opponent != null && opponent.IsAlive)
+                {
+                    player.evoEchoTribePrimed = false;
+                    TryResolveV2ActiveSkill(v2op, slot, m, player, opponent, bonusEff, showVfx, explicitTargetSlot);
+                }
                 return;
             }
 
@@ -6607,11 +6645,12 @@ namespace MonsterCardGame.Core
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 COVENANT EVADE!", new Color(0.75f, 0.92f, 1f));
                         return;
                     }
-                    int effBonusEv = Mathf.Max(enemyMonster.bonusEvasionPct, enemyMonster.evasionTurns > 0 ? 50 : 0);
+                    int effBonusEv = Mathf.Min(65, Mathf.Max(enemyMonster.bonusEvasionPct, enemyMonster.evasionTurns > 0 ? 50 : 0) + EvoMechanicsEngine.GetExtraEvasion(defender, enemyMonster));
                     if (effBonusEv > 0 && UnityEngine.Random.value < Mathf.Clamp01(effBonusEv / 100f))
                     {
                         MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 EVADE!", new Color(0.75f, 0.92f, 1f));
+                        EvoMechanicsEngine.OnEvade(defender, attacker, enemyMonster, attackerMonster);
                         return;
                     }
                 }
@@ -6662,7 +6701,12 @@ namespace MonsterCardGame.Core
                     enemyMonster.TakeDamage(atkPower);
                     return;
                 }
+                int evoAtkBonus = EvoMechanicsEngine.GetAttackBonusDamage(attacker, defender, attackerMonster, enemyMonster);
+                if (evoAtkBonus > 0) atkPower += evoAtkBonus;
                 enemyMonster.TakeDamage(atkPower);
+                EvoMechanicsEngine.OnAttackAfter(attacker, defender, attackerMonster, enemyMonster, enemyWasWounded);
+                if (enemyMonster.IsAlive && dealtM > 0)
+                    EvoMechanicsEngine.OnDamageTaken(defender, attacker, enemyMonster, attackerMonster, dealtM, 0, isCombat: true);
                 bool combatIsSingleTarget = !attackerMonster.IsAllAttack && !attackerMonster.IsAllBoardAndCommander;
                 if (combatIsSingleTarget && dealtM > 0 && enemyMonster.IsAlive)
                     TriggerSharedPainSingleTarget(defender, attacker, enemyMonster, dealtM, attackerMonster);
@@ -6702,7 +6746,7 @@ namespace MonsterCardGame.Core
                 if (siphonPct > 0 && dealtM > 0 && attackerMonster.currentDef > 0)
                 {
                     int siphonHeal = Mathf.Max(1, Mathf.RoundToInt(dealtM * siphonPct / 100f));
-                    attackerMonster.HealDefense(siphonHeal);
+                    attackerMonster.ApplyBloodSiphonDef(siphonHeal);
                 }
                 else if (attackerMonster.HasActiveLeech() && dealtM > 0)
                 {
@@ -6981,7 +7025,7 @@ namespace MonsterCardGame.Core
                     if (siphonFacePct > 0 && dealtDirect > 0 && attackerMonster.currentDef > 0)
                     {
                         int siphonFaceHeal = Mathf.Max(1, Mathf.RoundToInt(dealtDirect * siphonFacePct / 100f));
-                        attackerMonster.HealDefense(siphonFaceHeal);
+                        attackerMonster.ApplyBloodSiphonDef(siphonFaceHeal);
                     }
                     else if (attackerMonster.HasActiveLeech())
                     {

@@ -223,13 +223,15 @@ def get_card_db(json_path: str = DEFAULT_CARDS_JSON) -> CardDB:
 
 
 class HandCard:
-    __slots__ = ("card_id", "cost_mod", "drawn_turn", "is_copied")
+    __slots__ = ("card_id", "cost_mod", "drawn_turn", "is_copied", "_evo_tax_amt", "_evo_tax_turn")
 
     def __init__(self, card_id: int, cost_mod: int = 0, drawn_turn: int = 0, is_copied: bool = False) -> None:
         self.card_id: int = int(card_id)
         self.cost_mod: int = int(cost_mod)
         self.drawn_turn: int = int(drawn_turn)
         self.is_copied: bool = bool(is_copied)
+        self._evo_tax_amt: int = 0
+        self._evo_tax_turn: int = -1
 
 
 class MonsterUnit:
@@ -294,6 +296,11 @@ class MonsterUnit:
         "sleep_turns", "sleep_wake_bonus_pct", "anti_heal_turns", "blind_turns",
         "berserk_turns", "berserk_atk_pct", "berserk_recoil",
         "visual_family_id", "survive_heal_turn",
+        # V5.2 Evolving Refactor runtime fields
+        "_evo_atk_damp_1t", "_evo_burst_done_turn", "_evo_disc_turn", "_evo_dmg_immune_turns",
+        "_evo_hp_freeze_turn", "_evo_lb_triggered_turn", "_evo_taunt_dur",
+        "_evo_temp_dmg_red", "_evo_temp_dmg_red_dur", "_evo_temp_evasion", "_evo_undying_used",
+        "_evo_first_armor_turn", "_evo_first_evade_turn",
     )
 
     def __init__(
@@ -456,6 +463,19 @@ class MonsterUnit:
         self.berserk_turns: int = 0
         self.berserk_atk_pct: int = 45
         self.berserk_recoil: int = 3
+        self._evo_atk_damp_1t: int = 0
+        self._evo_burst_done_turn: int = -1
+        self._evo_disc_turn: int = -1
+        self._evo_dmg_immune_turns: int = 0
+        self._evo_hp_freeze_turn: int = -1
+        self._evo_lb_triggered_turn: int = -1
+        self._evo_taunt_dur: int = 0
+        self._evo_temp_dmg_red: int = 0
+        self._evo_temp_dmg_red_dur: int = 0
+        self._evo_temp_evasion: int = 0
+        self._evo_undying_used: bool = False
+        self._evo_first_armor_turn: int = -1
+        self._evo_first_evade_turn: int = -1
 
         self.passives: List[Dict[str, Any]] = list(passives) if passives else []
         if self.is_spy:
@@ -1044,6 +1064,10 @@ class PlayerState:
         "cov_death_return_turn", "cov_first_death_revive_turn", "cov_enemy_death_revive_turn",
         "leader_spell_skill_immune_turns", "leader_face_recoil_turns",
         "attacks_made_turn",
+        # V5.2 Evolving Refactor PlayerState fields
+        "_evo_echo_tribe_primed", "_evo_first_mage_disc", "_evo_next_skill_disc",
+        "_evo_next_tribe_skill_disc", "_evo_next_turn_mana", "_evo_phased_out",
+        "_evo_skills_executed_turn", "_evo_tribe_summons_turn",
     )
 
     def __init__(self, side: int, deck_ids: List[int]) -> None:
@@ -1066,6 +1090,14 @@ class PlayerState:
         self.leader_card_id: int = 0
         self.leader_active: bool = False
         self.leader_muted_turns: int = 0
+        self._evo_echo_tribe_primed: bool = False
+        self._evo_first_mage_disc: int = 0
+        self._evo_next_skill_disc: int = 0
+        self._evo_next_tribe_skill_disc: Dict[int, int] = {}
+        self._evo_next_turn_mana: int = 0
+        self._evo_phased_out: List[Tuple[Any, int, int]] = []
+        self._evo_skills_executed_turn: int = 0
+        self._evo_tribe_summons_turn: Dict[int, int] = {}
         self.leader_exorcised: bool = False
         self.leader_ops: Optional[Dict[str, Any]] = None
         self.anti_heal_turns: int = 0

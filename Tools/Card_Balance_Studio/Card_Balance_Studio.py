@@ -15,7 +15,7 @@ import subprocess
 import sys
 import tkinter as tk
 from tkinter import ttk, font as tkfont
-from collections import Counter
+from collections import Counter, defaultdict
 from engine_duplicates_analyzer import (
     ENV_AURA_AR,
     analyze_engine_duplicates,
@@ -23,7 +23,6 @@ from engine_duplicates_analyzer import (
     check_card_uniqueness,
     inspect_single_card_duplicates,
 )
-from identity_matrix_module import IdentityMatrixPanel
 
 ROOT = r"d:\deck game"
 DOCS_DIR = os.path.join(ROOT, "Docs")
@@ -98,18 +97,20 @@ PLAYSTYLES_ORDER = [
 ]
 
 MAIN_TABS = [
-    ("overview",       "الكتالوج العام"),
+    ("overview",       "الكتالوج"),
     ("elements",       "العناصر"),
     ("tribes",         "العشائر"),
     ("spells",         "السحر"),
     ("covenants",      "العهود"),
     ("leaders",        "القادة"),
     ("environments",   "البيئات"),
-    ("el_vs_tr",       "ميكانزم التوزيع الرئيسي"),
-    ("rules",          "قوانين اللعبة"),
-    ("identity_matrix","مصفوفة الهويات والعقائد"),
-    ("duplicates",     "تكرار المهارات والباسف والسحر"),
-    ("ability_tuning", "ضبط القدرات"),
+    ("el_vs_tr",       "التوزيع"),
+    ("rules",          "القوانين"),
+    ("win_paths",      "الفوز"),
+    ("stats_eval",     "تقييم الدفاع والهجوم"),
+    ("evolving",       "المتطورة"),
+    ("duplicates",     "التكرار"),
+    ("ability_tuning", "القدرات"),
 ]
 
 ROLE_DEFS = [
@@ -160,8 +161,15 @@ def load_unity_cards() -> list[dict]:
         actives = ops.get("actives") if isinstance(ops.get("actives"), list) else []
         vf_en = str(c.get("visualFamily") or c.get("visual_family") or "").strip()
         vf_ar = str(c.get("visualFamilyAr") or c.get("visual_family_ar") or vf_en).strip()
+        evo_raw = c.get("evo_stages_json") or '{"stages": []}'
+        try:
+            evo_obj = json.loads(evo_raw) if isinstance(evo_raw, str) else (evo_raw or {})
+            evo_stages = evo_obj.get("stages", []) if isinstance(evo_obj, dict) else (evo_obj if isinstance(evo_obj, list) else [])
+        except Exception:
+            evo_stages = []
         out.append({
             "id": int(c.get("id", 0)),
+            "name": str(c.get("name") or "").strip(),
             "type": str(c.get("card_type") or "").strip().lower(),
             "element_name": str(c.get("element") or "").strip(),
             "tribe_name": str(c.get("tribe") or "").strip(),
@@ -169,8 +177,16 @@ def load_unity_cards() -> list[dict]:
             "role_name": str(c.get("role") or "").strip(),
             "tier": int(c.get("tier_num", 0) or 0),
             "mana": int(c.get("cost", 0) or 0),
+            "atk": int(c.get("atk", 0) or 0),
+            "def": int(c.get("def", 0) or 0),
             "is_barrier": bool(c.get("is_barrier", False)),
             "is_evolving": bool(c.get("is_evolving", False)),
+            "evo_cond": str(c.get("evo_cond") or "").strip(),
+            "evo_target_s2": int(c.get("evo_target_s2", 0) or 0),
+            "evo_target_s3": int(c.get("evo_target_s3", 0) or 0),
+            "evo_desc": str(c.get("evo_desc") or "").strip(),
+            "desc": str(c.get("desc") or c.get("description") or "").strip(),
+            "evo_stages": evo_stages,
             "passives": passives,
             "actives": actives,
             "p_cnt": len(passives),
@@ -178,6 +194,7 @@ def load_unity_cards() -> list[dict]:
             "visual_family_id": int(c.get("visualFamilyId", 0) or 0),
             "visual_family": vf_en,
             "visual_family_ar": vf_ar,
+            "win_path": str(c.get("win_path") or "").strip(),
             "ops": ops,
         })
     return out
@@ -304,6 +321,7 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
             "31- قانون تقريب النسب المئوية: أي عملية حسابية داخل اللعبة تعتمد على نسبة مئوية (%) تُقرَّب دائماً إلى أقرب رقم صحيح (لا توجد كسور أبداً في الهجوم أو الدفاع أو الضرر أو الشفاء).",
             "32- قانون ترقية العهد (بدون ضريبة دم): بمجرد تفعيل عهد لا يمكنك استبداله بعهد من نفس التاير أو تاير أقل، لكن يمكنك دائماً ترقية عهدك النشط بوضع عهد جديد من تاير أعلى فقط (تاير الجديد > تاير القديم) بدون أي ضريبة دم؛ فينكسر العهد القديم ويدخل المقبرة ويثبت العهد الأعلى مكانه (وبذلك تظل عهود تاير 7 نهائية لا يمكن الهروب من قيودها، ولا يُفتح المذبح لتاير أقل إلا إذا كسر الخصم عهدك).",
             "33- قانون العمى العشوائي الشامل: الوحش المصاب بالعمى لا يضرب الخانة المقابلة له، بل تذهب ضربته القتالية بشكل عشوائي تماماً إلى أي هدف متاح في الميدان كله (وحش عدو ظاهر، أو وحش حليف آخر، أو قائد الخصم، أو قائده هو شخصياً!).",
+            "34- قانون تطور الوحوش المتطورة (الاحتفاظ بالجروح والإضعافات): عند تطور الوحش المتطور من S1 إلى S2 (+50%) أو من S2 إلى S3 (+100%) يحتفظ الوحش بجروحه (الضرر السابق) وإضعافاته كما هي، ويكسب فقط زيادة الهجوم والدفاع الجديدة لحظة التطور دون استعادة صحة مجانية أو مسح للإضعافات.",
         ])),
         ("6. البيئات العشر (1 مانا — مستويات 1 و 2 و 3)", "\n".join(
             f"{i}- {ELEM_AR_MAP[el]}: {ENV_AURA_AR[el].replace(' (Lv1/2/3)', '').replace(' (مستوى 1/2/3)', '')}" for i, el in enumerate(ELEMENTS_ORDER, 1)
@@ -906,7 +924,7 @@ class CardBalanceStudioApp:
         self.tribe_ok_map: dict[str, bool] = {t[0]: True for t in TRIBES_ORDER}
         self.spell_ps_ok_map: dict[str, bool] = {p[0]: True for p in PLAYSTYLES_ORDER}
         self.cov_ps_ok_map: dict[str, bool] = {p[0]: True for p in PLAYSTYLES_ORDER}
-        self.other_ok_map: dict[str, bool] = {"overview": True, "spells": True, "covenants": True, "leaders": True, "environments": True}
+        self.other_ok_map: dict[str, bool] = {"overview": True, "spells": True, "covenants": True, "leaders": True, "environments": True, "win_paths": True, "stats_eval": True, "evolving": True}
         self.matrix_ok_map: dict[str, bool] = {e: True for e in ELEMENTS_ORDER}
         self.matrix_snapshots: dict[str, dict] = {}
         self.elem_snapshots: dict[str, dict] = {}
@@ -963,14 +981,14 @@ class CardBalanceStudioApp:
                 fg="#E2E8F0",
                 activebackground="#1E293B",
                 activeforeground="#FFFFFF",
-                font=("Segoe UI", 10, "bold"),
+                font=("Segoe UI", 9, "bold"),
                 relief=tk.FLAT,
                 bd=0,
-                padx=12,
-                pady=8,
+                padx=7,
+                pady=7,
                 cursor="hand2",
             )
-            btn.pack(side=tk.RIGHT, padx=3)
+            btn.pack(side=tk.RIGHT, padx=2)
             self.main_tab_buttons[m_key] = btn
 
         self.body_container = tk.Frame(self.root, bg=BG_DARK)
@@ -1664,6 +1682,7 @@ class CardBalanceStudioApp:
         self._tuning_element = "all"
         self._tuning_role = "all"
         self._tuning_tier = "all"
+        self._tuning_win_path = "all"
         self._tuning_search_var = tk.StringVar(value="")
         self._tuning_sf_var = tk.StringVar(value="الكل")
         self._tuning_displayed_cards: list[dict] = []
@@ -1758,6 +1777,12 @@ class CardBalanceStudioApp:
         for t_key, t_lbl in [("all", "كل التاير")] + [(str(t), f"T{t}") for t in range(1, 8)]:
             self.tuning_tier_btns[t_key] = _mk_framed_btn(r_dt, t_lbl, lambda k=t_key: self._set_tuning_filter("tier", k), padx=4, pady=1)
 
+        # Row 6: مسار الفوز (Win Path — dedicated visible row!)
+        r_wp = _mk_flt_row(fr_tuning, "مسار الفوز")
+        self.tuning_wp_btns: dict[str, tuple[tk.Frame, tk.Button]] = {}
+        for wp_k, wp_lbl in [("all", "كل المسارات"), ("Playstyle", "أسلوب (560)"), ("Element", "عنصر (470)"), ("Tribe", "عشيرة (470)")]:
+            self.tuning_wp_btns[wp_k] = _mk_framed_btn(r_wp, wp_lbl, lambda k=wp_k: self._set_tuning_filter("win_path", k), padx=10, pady=2)
+
         # KPI Summary Strip
         self.tuning_kpi_lbl = tk.Label(
             fr_tuning, text="", bg=BG_PANEL, fg=GOLD,
@@ -1781,7 +1806,7 @@ class CardBalanceStudioApp:
         )
         style.map("Tuning.Treeview", background=[("selected", "#2563EB")], foreground=[("selected", "#FFFFFF")])
 
-        cols_t = ("dup_chk", "quota", "tier", "role", "playstyle", "subfaction", "tribe", "elem", "id", "approved")
+        cols_t = ("dup_chk", "quota", "tier", "role", "win_path", "playstyle", "subfaction", "tribe", "elem", "id", "approved")
         self.tuning_tree = ttk.Treeview(t_tbl_wrap, columns=cols_t, show="headings", style="Tuning.Treeview", height=4)
         self.tuning_tree.heading("approved",   text="موافق؟")
         self.tuning_tree.heading("id",         text="#ID")
@@ -1789,6 +1814,7 @@ class CardBalanceStudioApp:
         self.tuning_tree.heading("tribe",      text="العشيرة")
         self.tuning_tree.heading("subfaction", text="الطائفة / الفصيلة")
         self.tuning_tree.heading("playstyle",  text="الأسلوب")
+        self.tuning_tree.heading("win_path",   text="مسار الفوز")
         self.tuning_tree.heading("role",       text="الدور")
         self.tuning_tree.heading("tier",       text="التاير")
         self.tuning_tree.heading("quota",      text="المفترض (باسف/سكيل)")
@@ -1798,12 +1824,13 @@ class CardBalanceStudioApp:
         self.tuning_tree.column("id",         width=54,  anchor=tk.CENTER, stretch=False)
         self.tuning_tree.column("elem",       width=74,  anchor=tk.CENTER, stretch=False)
         self.tuning_tree.column("tribe",      width=92,  anchor=tk.CENTER, stretch=False)
-        self.tuning_tree.column("subfaction", width=220, anchor=tk.E,      stretch=False)
-        self.tuning_tree.column("playstyle",  width=115, anchor=tk.CENTER, stretch=False)
+        self.tuning_tree.column("subfaction", width=200, anchor=tk.E,      stretch=False)
+        self.tuning_tree.column("playstyle",  width=105, anchor=tk.CENTER, stretch=False)
+        self.tuning_tree.column("win_path",   width=76,  anchor=tk.CENTER, stretch=False)
         self.tuning_tree.column("role",       width=72,  anchor=tk.CENTER, stretch=False)
         self.tuning_tree.column("tier",       width=52,  anchor=tk.CENTER, stretch=False)
-        self.tuning_tree.column("quota",      width=155, anchor=tk.CENTER, stretch=False)
-        self.tuning_tree.column("dup_chk",    width=225, anchor=tk.E,      stretch=True)
+        self.tuning_tree.column("quota",      width=150, anchor=tk.CENTER, stretch=False)
+        self.tuning_tree.column("dup_chk",    width=210, anchor=tk.E,      stretch=True)
 
         self.tuning_tree.tag_configure("approved_row", background="#064E3B", foreground="#6EE7B7")
         self.tuning_tree.tag_configure("uniq",         background="#0B2E22", foreground="#6EE7B7")
@@ -1879,11 +1906,542 @@ class CardBalanceStudioApp:
 
         self.main_tab_frames["ability_tuning"] = fr_tuning
 
-        # Identity & Combat Matrix Tab (V3 Doctrines + Live Read-Only 1,500-Card Catalog Audit)
-        self.identity_matrix_panel = IdentityMatrixPanel(
-            self.body_container, BG_DARK, BG_PANEL, BORDER_SUBTLE, GOLD
+        # Win Paths Tab — Clean scrollable container + Table 1: Card Types per Playstyle (10 Playstyles)
+        fr_win_paths = tk.Frame(self.body_container, bg=BG_DARK)
+        wp_wrap = tk.Frame(fr_win_paths, bg=BG_DARK)
+        wp_wrap.pack(fill=tk.BOTH, expand=True, padx=14, pady=(8, 12))
+        self.win_paths_canvas = tk.Canvas(wp_wrap, bg=BG_DARK, highlightthickness=0, bd=0)
+        wp_vsb = ttk.Scrollbar(wp_wrap, orient="vertical", command=self.win_paths_canvas.yview)
+        self.win_paths_canvas.configure(yscrollcommand=wp_vsb.set)
+        wp_vsb.pack(side=tk.RIGHT, fill=tk.Y)
+        self.win_paths_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        self.win_paths_inner = tk.Frame(self.win_paths_canvas, bg=BG_DARK)
+        self._wp_canvas_win = self.win_paths_canvas.create_window((0, 0), window=self.win_paths_inner, anchor="nw")
+        self.win_paths_inner.bind(
+            "<Configure>",
+            lambda _e: self.win_paths_canvas.configure(scrollregion=self.win_paths_canvas.bbox("all")),
         )
-        self.main_tab_frames["identity_matrix"] = self.identity_matrix_panel.frame
+        self.win_paths_canvas.bind(
+            "<Configure>",
+            lambda e: self.win_paths_canvas.itemconfig(self._wp_canvas_win, width=e.width),
+        )
+
+        # Top Summary KPI Strip across the 3 Win Paths (560 + 470 + 470 = 1,500)
+        self.wp_summary_lbl = tk.Label(
+            self.win_paths_inner, text="",
+            bg="#0B3B2E", fg="#FDE68A", font=("Segoe UI", 11, "bold"),
+            anchor="center", padx=14, pady=8,
+            highlightbackground=BORDER_SUBTLE, highlightthickness=1,
+        )
+        self.wp_summary_lbl.pack(fill=tk.X, padx=4, pady=(2, 10))
+
+        # Helper: build a bordered panel box with a live OK/FAIL badge in its title bar
+        self.wp_table_hdrs: dict[str, tuple[tk.Frame, tk.Frame, tk.Label, tk.Label]] = {}
+
+        def _make_wp_box(key: str, title_text: str, pady_bottom: int = 12, is_watchdog: bool = True) -> tk.Frame:
+            box = tk.Frame(self.win_paths_inner, bg=BG_PANEL, highlightbackground=BORDER_SUBTLE, highlightthickness=1)
+            box.pack(fill=tk.X, padx=4, pady=(2, pady_bottom))
+            hdr = tk.Frame(box, bg="#1E293B")
+            hdr.pack(fill=tk.X)
+            badge = None
+            if is_watchdog:
+                badge = tk.Label(
+                    hdr, text="OK",
+                    bg=BADGE_OK_BG, fg=OK_FG, font=("Segoe UI", 10, "bold"),
+                    padx=12, pady=4,
+                )
+                badge.pack(side=tk.LEFT, padx=(10, 6), pady=5)
+            title_lbl = tk.Label(
+                hdr, text=f"\u200f{title_text}",
+                bg="#1E293B", fg=GOLD, font=("Segoe UI", 11, "bold"), anchor="e", padx=14, pady=8,
+            )
+            title_lbl.pack(side=tk.RIGHT, fill=tk.X, expand=True)
+            if is_watchdog and badge is not None:
+                self.wp_table_hdrs[key] = (box, hdr, badge, title_lbl)
+            return box
+
+        def _style_wp_tree(tree: ttk.Treeview) -> None:
+            tree.tag_configure("even", background="#0F172A", foreground="#F1F5F9")
+            tree.tag_configure("odd",  background="#142033", foreground="#F1F5F9")
+            tree.tag_configure("total", background="#0B3B2E", foreground="#FDE68A")
+            tree.tag_configure("fail", background="#450A0A", foreground="#FCA5A5")
+            tree.tag_configure("total_fail", background="#7F1D1D", foreground="#FECACA")
+
+        wp_style = ttk.Style()
+        try:
+            wp_style.theme_use("clam")
+        except Exception:
+            pass
+        wp_style.configure(
+            "WinPath.Treeview",
+            background="#0F172A", foreground="#F1F5F9", fieldbackground="#0F172A",
+            rowheight=30, font=("Segoe UI", 9, "bold"), bordercolor=BORDER_SUBTLE,
+        )
+        wp_style.configure(
+            "WinPath.Treeview.Heading",
+            background="#1E293B", foreground=GOLD, font=("Segoe UI", 9, "bold"), relief="flat", padding=(4, 6),
+        )
+        wp_style.map("WinPath.Treeview", background=[("selected", "#1D4ED8")], foreground=[("selected", "#FFFFFF")])
+
+        # Watchdog Table 1: Playstyles (560)
+        wp_t1_box = _make_wp_box("ps", "1. أسلوب الفوز بالأساليب الـ 10 (560 بطاقة = 56/أسلوب: 30 سحر + 8 عهود + 8 قادة + 7 وحوش A/B + 3 دروع A/B)")
+        wp_cols = [
+            ("st",     "الحالة",       64),
+            ("tot",    "الإجمالي",     85),
+            ("ab_bar", "دروع A/B",     85),
+            ("ab_mon", "وحوش A/B",     85),
+            ("ldr",    "القادة",       85),
+            ("cov",    "العهود",       85),
+            ("spell",  "السحر",        85),
+            ("ps",     "الأسلوب",     160),
+        ]
+        self.wp_ps_tree = ttk.Treeview(
+            wp_t1_box, columns=[c[0] for c in wp_cols], show="headings", style="WinPath.Treeview", height=11,
+        )
+        for cid, htxt, cw in wp_cols:
+            self.wp_ps_tree.heading(cid, text=f"\u200f{htxt}")
+            self.wp_ps_tree.column(cid, width=cw, minwidth=44, anchor=tk.CENTER, stretch=True)
+        _style_wp_tree(self.wp_ps_tree)
+        self.wp_ps_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        # Watchdog Table 2: Element Win Path (470) — including P, A, c1..c4!
+        wp_t2_box = _make_wp_box("el", "2. أسلوب الفوز بالعناصر (470 = 47/عنصر) — التايرات + الأدوار + الباسف (35–40) + السكيلات (22–27) + هرم القدرات c1..c4")
+        wp_el_cols = [
+            ("st",    "الحالة", 48),
+            ("c4",    "c4",     32),
+            ("c3",    "c3",     32),
+            ("c2",    "c2",     34),
+            ("c1",    "c1",     34),
+            ("ac",    "نشط",    38),
+            ("pc",    "باسف",   40),
+            ("r_dis", "معطّل",  44),
+            ("r_sup", "دعم",    38),
+            ("r_ass", "مغتال",  44),
+            ("r_def", "مدافع",  44),
+            ("r_att", "مهاجم",  44),
+            ("t7",    "T7",     30),
+            ("t6",    "T6",     30),
+            ("t5",    "T5",     30),
+            ("t4",    "T4",     30),
+            ("t3",    "T3",     30),
+            ("t2",    "T2",     30),
+            ("t1",    "T1",     30),
+            ("env",   "بيئة",   36),
+            ("bar",   "دروع",   38),
+            ("evo",   "متطور",  42),
+            ("mon",   "عادي",   42),
+            ("tot",   "الكل",   42),
+            ("el",    "العنصر", 74),
+        ]
+        self.wp_el_tree = ttk.Treeview(
+            wp_t2_box, columns=[c[0] for c in wp_el_cols], show="headings", style="WinPath.Treeview", height=11,
+        )
+        for cid, htxt, cw in wp_el_cols:
+            self.wp_el_tree.heading(cid, text=f"\u200f{htxt}")
+            self.wp_el_tree.column(cid, width=cw, minwidth=26, anchor=tk.CENTER, stretch=True)
+        _style_wp_tree(self.wp_el_tree)
+        self.wp_el_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        # Watchdog Table 3: Tribe Win Path (470) — including P, A, c1..c4!
+        wp_t3_box = _make_wp_box("tr", "3. أسلوب الفوز بالعشيرة (470 = 47/عشيرة) — التايرات + الأدوار + الباسف (51–56) + السكيلات (33–38) + هرم القدرات c1..c4")
+        wp_tr_cols = [
+            ("st",    "الحالة", 48),
+            ("c4",    "c4",     32),
+            ("c3",    "c3",     34),
+            ("c2",    "c2",     34),
+            ("c1",    "c1",     34),
+            ("ac",    "نشط",    38),
+            ("pc",    "باسف",   40),
+            ("r_dis", "معطّل",  44),
+            ("r_sup", "دعم",    38),
+            ("r_ass", "مغتال",  44),
+            ("r_def", "مدافع",  44),
+            ("r_att", "مهاجم",  44),
+            ("t7",    "T7",     30),
+            ("t6",    "T6",     30),
+            ("t5",    "T5",     30),
+            ("t4",    "T4",     30),
+            ("t3",    "T3",     30),
+            ("t2",    "T2",     30),
+            ("t1",    "T1",     30),
+            ("bar",   "دروع",   36),
+            ("evo",   "متطور",  42),
+            ("mon",   "عادي",   42),
+            ("tot",   "الكل",   42),
+            ("tr",    "العشيرة", 92),
+        ]
+        self.wp_tr_tree = ttk.Treeview(
+            wp_t3_box, columns=[c[0] for c in wp_tr_cols], show="headings", style="WinPath.Treeview", height=11,
+        )
+        for cid, htxt, cw in wp_tr_cols:
+            self.wp_tr_tree.heading(cid, text=f"\u200f{htxt}")
+            self.wp_tr_tree.column(cid, width=cw, minwidth=26, anchor=tk.CENTER, stretch=True)
+        _style_wp_tree(self.wp_tr_tree)
+        self.wp_tr_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        # Watchdog Table 4: 10x10 Element x Tribe Cross-Matrix (Regular 730: Element / Tribe)
+        wp_t6_box = _make_wp_box("10x10", "4. مصفوفة تقاطع العناصر × العشائر (10×10 — الوحوش العادية الـ 730: عنصر [2–4] / عشيرة [>=2])")
+        self.wp_10x10_sub_lbl = tk.Label(
+            wp_t6_box, text="",
+            bg="#0F172A", fg="#6EE7B7", font=("Segoe UI", 9, "bold"), anchor="e", padx=14, pady=5,
+        )
+        self.wp_10x10_sub_lbl.pack(fill=tk.X)
+
+        wp_10x10_cols = [("st", "الحالة", 56), ("tot", "الإجمالي", 72)] + [
+            (f"tr_{tk_}", t_ar, 72) for tk_, t_ar in reversed(TRIBES_ORDER)
+        ] + [("el", "العنصر", 86)]
+        self.wp_10x10_tree = ttk.Treeview(
+            wp_t6_box, columns=[c[0] for c in wp_10x10_cols], show="headings", style="WinPath.Treeview", height=11,
+        )
+        for cid, htxt, cw in wp_10x10_cols:
+            self.wp_10x10_tree.heading(cid, text=f"\u200f{htxt}")
+            self.wp_10x10_tree.column(cid, width=cw, minwidth=46, anchor=tk.CENTER, stretch=True)
+        _style_wp_tree(self.wp_10x10_tree)
+        self.wp_10x10_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        # Watchdog Table 5: Combat Role x Tier — Element Win Path (300 Regular + 40 Evolving)
+        wp_t7_box = _make_wp_box("el_rt", "5. المصفوفة المشتركة: الدور القتالي × التاير — مسار العنصر (300 عادي + 40 متطورة — صفر خلايا فارغة)")
+        self.wp_el_rt_sub_lbl = tk.Label(
+            wp_t7_box, text="",
+            bg="#0F172A", fg="#93C5FD", font=("Segoe UI", 9, "bold"), anchor="e", padx=14, pady=5,
+        )
+        self.wp_el_rt_sub_lbl.pack(fill=tk.X)
+
+        wp_rt_cols = [
+            ("st",   "الحالة", 62),
+            ("tot",  "الإجمالي", 76),
+            ("t7",   "T7",       90),
+            ("t6",   "T6",       90),
+            ("t5",   "T5",       90),
+            ("t4",   "T4",       90),
+            ("t3",   "T3",       90),
+            ("t2",   "T2",       90),
+            ("t1",   "T1",       90),
+            ("role", "الدور القتالي", 122),
+        ]
+        self.wp_el_rt_tree = ttk.Treeview(
+            wp_t7_box, columns=[c[0] for c in wp_rt_cols], show="headings", style="WinPath.Treeview", height=6,
+        )
+        for cid, htxt, cw in wp_rt_cols:
+            self.wp_el_rt_tree.heading(cid, text=f"\u200f{htxt}")
+            self.wp_el_rt_tree.column(cid, width=cw, minwidth=56, anchor=tk.CENTER, stretch=True)
+        _style_wp_tree(self.wp_el_rt_tree)
+        self.wp_el_rt_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        # Watchdog Table 6: Combat Role x Tier — Tribe Win Path (430 Regular + 40 Evolving)
+        wp_t8_box = _make_wp_box("tr_rt", "6. المصفوفة المشتركة: الدور القتالي × التاير — مسار العشيرة (430 عادي + 40 متطورة — صفر خلايا فارغة)")
+        self.wp_tr_rt_sub_lbl = tk.Label(
+            wp_t8_box, text="",
+            bg="#0F172A", fg="#93C5FD", font=("Segoe UI", 9, "bold"), anchor="e", padx=14, pady=5,
+        )
+        self.wp_tr_rt_sub_lbl.pack(fill=tk.X)
+
+        self.wp_tr_rt_tree = ttk.Treeview(
+            wp_t8_box, columns=[c[0] for c in wp_rt_cols], show="headings", style="WinPath.Treeview", height=6,
+        )
+        for cid, htxt, cw in wp_rt_cols:
+            self.wp_tr_rt_tree.heading(cid, text=f"\u200f{htxt}")
+            self.wp_tr_rt_tree.column(cid, width=cw, minwidth=56, anchor=tk.CENTER, stretch=True)
+        _style_wp_tree(self.wp_tr_rt_tree)
+        self.wp_tr_rt_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        # Watchdog Table 7: 80 Sub-Factions Coverage (10 Tribes x 8 Sub-Factions — Element [2-5], Tribe [4-7])
+        wp_vf_box = _make_wp_box("vf", "7. مراقبة عدالة الفصائل الفرعية الـ 80 (كل فصيلة: عشيرة [4–7] • عنصر [2–5] • تغطية 8/8 بكل عشيرة)")
+        self.wp_vf_sub_lbl = tk.Label(
+            wp_vf_box, text="",
+            bg="#0F172A", fg="#6EE7B7", font=("Segoe UI", 9, "bold"), anchor="e", padx=14, pady=5,
+        )
+        self.wp_vf_sub_lbl.pack(fill=tk.X)
+
+        wp_vf_cols = [
+            ("st",      "الحالة",                      62),
+            ("e_rng",   "نطاق العنصر (2–5)",          120),
+            ("t_rng",   "نطاق العشيرة (4–7)",         120),
+            ("detail",  "توزيع الفصائل الـ8 (عنصر/عشيرة)", 520),
+            ("cov",     "المغطّاة",                    72),
+            ("tr",      "العشيرة",                    115),
+        ]
+        self.wp_vf_tree = ttk.Treeview(
+            wp_vf_box, columns=[c[0] for c in wp_vf_cols], show="headings", style="WinPath.Treeview", height=11,
+        )
+        for cid, htxt, cw in wp_vf_cols:
+            self.wp_vf_tree.heading(cid, text=f"\u200f{htxt}")
+            self.wp_vf_tree.column(cid, width=cw, minwidth=56, anchor=tk.CENTER, stretch=True)
+        _style_wp_tree(self.wp_vf_tree)
+        self.wp_vf_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        # Reference Table 8: How Each of the 10 Elements Wins (V3 Doctrine)
+        wp_t4_box = _make_wp_box("el_doc", "عقيدة الفوز لكل عنصر (الـ 10 عناصر — المرجع التصميمي V3)", is_watchdog=False)
+        wp_el_doc_cols = [
+            ("counter", "نقطة الضعف / المواجهة",             215, tk.E),
+            ("forbid",  "ممنوع التداخل مع",                  215, tk.E),
+            ("mech",    "الآليات الأساسية التي يعتمد عليها",  350, tk.E),
+            ("win",     "طريقة الفوز",                        170, tk.CENTER),
+            ("el",      "العنصر",                              85, tk.CENTER),
+        ]
+        self.wp_el_doc_tree = ttk.Treeview(
+            wp_t4_box, columns=[c[0] for c in wp_el_doc_cols], show="headings", style="WinPath.Treeview", height=10,
+        )
+        for cid, htxt, cw, anch in wp_el_doc_cols:
+            self.wp_el_doc_tree.heading(cid, text=f"\u200f{htxt}")
+            self.wp_el_doc_tree.column(cid, width=cw, anchor=anch, stretch=True)
+        _style_wp_tree(self.wp_el_doc_tree)
+
+        el_win_rows = [
+            ("النار",    "التدمير والتصعيد",          "تحطيم الحواجز والدفاعات • انفجار الاشتباك/الموت • تصعيد الضغط والحرق الموضعي",  "صفقات الشياطين / استنساخ Pyro",      "التجميد، الشفاء المستمر، كسر الزخم المبكر"),
+            ("الماء",    "التكيّف وامتصاص الصدمات",    "إعادة الوحدات لليد (Bounce) • تخفيف الصدمات • استعادة الموارد والتوازن",        "ابتلاع الأعماق / ثبات الأرض",         "الضرر الدوري (DoT) والضربة الضخمة الواحدة"),
+            ("الأرض",    "التحصين والثبات المكاني",    "حماية الجيران والدروع • الاستفزاز • عكس الضرر الموضعي • تحويل الدفاع لضرر",    "مرونة الماء / كتلة العمالقة المنفردة", "تآكل الدفاع، تجاوز الحواجز، الصمت"),
+            ("الهواء",   "الحركة والمبادرة",           "تبديل الخانات والتنقل • المبادرة والهجوم السريع • تجاوز الحواجز • مراوغة بسقف",  "تآكل الرمل / مراوغة بلا سقف",        "السحر والمهارات المباشرة، AoE، التقييد"),
+            ("الكهرباء", "الشحن والانفجار المتسلسل",   "تراكم الشحنات • سلاسل الضرر المتشعبة • الضربات المتتابعة وتفريغ الطاقة",         "استدعاءات مجانية 0 مانا بلا سقف",     "تقليل الضرر المسطح، ضرائب اللعب، نفاد اليد"),
+            ("الجليد",   "السيطرة وتجميد الإيقاع",     "التجميد (Freeze) • خفض الهجوم • تعطيل المبادرة وعقاب هجوم الخصم",               "عكس الضرر (للأرض) / جذور الطبيعة",   "التطهير، الحصانة، السحر المباشر"),
+            ("الطبيعة",  "النمو والتجدد المشروط",      "نمو الوحدات بشروط وسقف واضح • التجدد المستمر • جذور حامية للنمو الطويل",        "احتكار السموم (Viper) / نمو بلا سقف", "الإعدام، إزالة التعزيزات، الضغط المبكر"),
+            ("الضوء",    "الحماية والتطهير والإنقاذ",   "التطهير (Cleanse) • الحماية من الموت (Undying) • إنقاذ الوحدات قبل السقوط",     "إحياء الموتى بعد الموت / ATK-DEF خام","منع الشفاء، الصمت قبل الإنقاذ، التفكيك"),
+            ("الظلام",   "الامتصاص واللعنات والألم",   "امتصاص الدفاع والحياة • اللعنات والإضعاف • تحويل خسائر الألم لمكاسب فورية",      "بعث الموتى / صفقات الشياطين الإرادية","التطهير ضد اللعنات، الحواجز، التجميد"),
+            ("الرمل",    "التآكل التدريجي والحرمان",   "تآكل الدفاع الأقصى (Corrode) • إفساد الدقة (Blind) • قفل الخانات وحرمان المزايا","مراوغة الهواء / دفاع الأرض الخام",   "التطهير، الضغط السريع على القائد"),
+        ]
+        for idx, (el_ar, win_t, mech_t, forb_t, cnt_t) in enumerate(el_win_rows):
+            self.wp_el_doc_tree.insert("", tk.END, values=(cnt_t, forb_t, mech_t, win_t, el_ar), tags=("even" if idx % 2 == 0 else "odd",))
+        self.wp_el_doc_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        # Reference Table 9: How Each of the 10 Tribes Wins & Cooperates (V3 Doctrine)
+        wp_t5_box = _make_wp_box("tr_doc", "عقيدة الفوز والتعاون لكل عشيرة (الـ 10 عشائر — المرجع التصميمي V3)", pady_bottom=18, is_watchdog=False)
+        wp_tr_doc_cols = [
+            ("counter", "نقطة الضعف / المواجهة",             215, tk.E),
+            ("forbid",  "ممنوع التداخل مع",                  215, tk.E),
+            ("mech",    "آليات التعاون التي تعتمد عليها",     350, tk.E),
+            ("win",     "طريقة الفوز والترابط",               170, tk.CENTER),
+            ("tr",      "العشيرة",                            105, tk.CENTER),
+        ]
+        self.wp_tr_doc_tree = ttk.Treeview(
+            wp_t5_box, columns=[c[0] for c in wp_tr_doc_cols], show="headings", style="WinPath.Treeview", height=10,
+        )
+        for cid, htxt, cw, anch in wp_tr_doc_cols:
+            self.wp_tr_doc_tree.heading(cid, text=f"\u200f{htxt}")
+            self.wp_tr_doc_tree.column(cid, width=cw, anchor=anch, stretch=True)
+        _style_wp_tree(self.wp_tr_doc_tree)
+
+        tr_win_rows = [
+            ("المحاربون",     "التشكيل والانضباط القتالي",  "الهجمات المنسّقة • الحماية المتبادلة • مكافآت التشكيل والردود المضادة المنظمة",   "التكاثر (حشرات) / تعقب الفريسة (وحوش)", "تفكيك التشكيل، الإبعاد، تعطيل الرابط"),
+            ("السحرة",        "التفاعل المتسلسل للقدرات",   "تهيئة الأهداف بوسم/شحنة يستغلها ساحر آخر • تضخيم وتحويل أثر المهارات المتتابعة",  "حصرهم بالمانا (Arcane) / ضعف بدني إجباري","الصمت، قفل المهارات، قتل الساحر المهيّئ"),
+            ("الشياطين",      "الصفقات والثمن الإرادي",     "دفع صحة القائد أو التضحية بحليف عن قصد • قبول قيد مؤقت مقابل قوة فوق التاير",     "لعنات الظلام / تدمير النار بلا ثمن",     "استغلال هبوط صحة القائد وإنهاؤه بمرتدة"),
+            ("الموتى الأحياء", "الاستمرار بعد السقوط",       "تأثيرات اللحظات الأخيرة (Last Breath) • بعث مشروط/مؤقت • قوة متزايدة من المقبرة", "امتصاص الظلام / إنقاذ الضوء قبل الموت", "الإبعاد (Bounce/Banish)، الصمت قبل الموت"),
+            ("السماويون",     "التناغم الجماعي والارتقاء",  "هالات مترابطة بين السماويين • فتح طور ارتقاء أعلى عند وجود 2+/3+ سماويين أحياء",  "اختزالها في الشفاء والتطهير (الضوء)",   "إسقاط حلقة التناغم بالإزالة السريعة"),
+            ("العمالقة",      "الكتلة والهيمنة الساحقة",    "الثبات ضد الإزاحة (Anchor) • سحق الحواجز • تحويل الكتلة/الدفاع لدعم العمالقة",    "الدفاع السلبي فقط / منع عملاق سريع",    "الانتشار المبكر، الإعدام، تآكل الدفاع"),
+            ("الحشرات",       "تكامل وظائف المستعمرة",      "توزيع أدوار (كشّاف/جندي/ملكة) بين الجيران • استدعاء محكوم بسقف الخانات الست",     "التشكيل المنظم (محاربون) / كسر الخانات","الضرر الجماعي (AoE)، قفل الخانات"),
+            ("الوحوش البرية", "الغريزة والافتراس",          "تعقّب الأهداف المصابة والمكشوفة • التركيز لإنهاء فريسة واحدة • انتقام عند الموت", "التشكيل القتالي المنظم (محاربون)",      "الحواجز والاستفزاز، شفاء المصاب، التجميد"),
+            ("كائنات الأعماق", "التشويه والابتلاع المحدد",   "ابتلاع مؤقت (إخراج لدور واحد وعودة مشروطة) • تشويه وقلب خصائص/حالات الوحدات",    "صندوق لكل غريب / Bounce الماء / Mirage","الحصانة من الحالات، إنهاء مصدر الابتلاع"),
+            ("الهجناء",       "التآزر المُشغَّل بالتنوّع",   "تآزر داخلي بين الهجناء يُفعَّل بوجود 2+ عناصر أو أدوار مختلفة • تبديل وضع قتالي", "تفوّق على المتخصص / خليط بلا تآزر",    "إسقاط وحدة التنوّع، فرض إيقاع أحادي"),
+        ]
+        for idx, (tr_ar, win_t, mech_t, forb_t, cnt_t) in enumerate(tr_win_rows):
+            self.wp_tr_doc_tree.insert("", tk.END, values=(cnt_t, forb_t, mech_t, win_t, tr_ar), tags=("even" if idx % 2 == 0 else "odd",))
+        self.wp_tr_doc_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        self.main_tab_frames["win_paths"] = fr_win_paths
+
+        # Stats Evaluation Tab ("تقييم" — تقييم نقاط الهجوم والدفاع)
+        fr_stats_eval = tk.Frame(self.body_container, bg=BG_DARK)
+        se_wrap = tk.Frame(fr_stats_eval, bg=BG_DARK)
+        se_wrap.pack(fill=tk.BOTH, expand=True, padx=14, pady=(8, 12))
+        self.stats_eval_canvas = tk.Canvas(se_wrap, bg=BG_DARK, highlightthickness=0, bd=0)
+        se_vsb = ttk.Scrollbar(se_wrap, orient="vertical", command=self.stats_eval_canvas.yview)
+        self.stats_eval_canvas.configure(yscrollcommand=se_vsb.set)
+        se_vsb.pack(side=tk.RIGHT, fill=tk.Y)
+        self.stats_eval_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        self.stats_eval_inner = tk.Frame(self.stats_eval_canvas, bg=BG_DARK)
+        self._se_canvas_win = self.stats_eval_canvas.create_window((0, 0), window=self.stats_eval_inner, anchor="nw")
+        self.stats_eval_inner.bind(
+            "<Configure>",
+            lambda _e: self.stats_eval_canvas.configure(scrollregion=self.stats_eval_canvas.bbox("all")),
+        )
+        self.stats_eval_canvas.bind(
+            "<Configure>",
+            lambda e: self.stats_eval_canvas.itemconfig(self._se_canvas_win, width=e.width),
+        )
+
+        # Master Status Banner (Model B Locked Stat Architecture — 6 Live OK/FAIL Watchdogs)
+        self.se_summary_lbl = tk.Label(
+            self.stats_eval_inner, text="",
+            bg="#0B3B2E", fg="#FDE68A", font=("Segoe UI", 11, "bold"),
+            anchor="center", padx=14, pady=8,
+            highlightbackground="#065F46", highlightthickness=1,
+        )
+        self.se_summary_lbl.pack(fill=tk.X, padx=4, pady=(2, 8))
+
+        # Row 1: 3 KPI Cards (RTL: Total Combat Stats | Both ATK+DEF | DEF Only)
+        se_kpi_row = tk.Frame(self.stats_eval_inner, bg=BG_DARK)
+        se_kpi_row.pack(fill=tk.X, padx=4, pady=(2, 10))
+        self.se_kpi_cards: dict[str, dict[str, tk.Widget]] = {}
+
+        def _make_se_kpi(key: str, title_txt: str, std_txt: str) -> None:
+            card = tk.Frame(se_kpi_row, bg=OK_BG, highlightbackground=OK_FG, highlightthickness=1, width=280, height=118)
+            card.pack(side=tk.RIGHT, padx=(8, 0), pady=4)
+            card.pack_propagate(False)
+            top = tk.Frame(card, bg=OK_BG)
+            top.pack(fill=tk.X, padx=10, pady=(6, 0))
+            std_l = tk.Label(top, text=std_txt, bg=OK_BG, fg=GOLD, font=("Segoe UI", 8, "bold"))
+            std_l.pack(side=tk.LEFT)
+            bdg = tk.Label(top, text="OK", bg=BADGE_OK_BG, fg=OK_FG, font=("Segoe UI", 8, "bold"), padx=8, pady=1)
+            bdg.pack(side=tk.RIGHT)
+            ttl = tk.Label(card, text=f"\u200f{title_txt}", bg=OK_BG, fg="#E2E8F0", font=("Segoe UI", 10, "bold"))
+            ttl.pack(pady=(4, 0))
+            cnt = tk.Label(card, text="0", bg=OK_BG, fg=OK_FG, font=("Segoe UI", 20, "bold"))
+            cnt.pack(pady=(0, 0))
+            sub = tk.Label(card, text="", bg=OK_BG, fg="#CBD5E1", font=("Segoe UI", 8, "bold"))
+            sub.pack(pady=(0, 6))
+            self.se_kpi_cards[key] = {"card": card, "top": top, "std": std_l, "bdg": bdg, "ttl": ttl, "cnt": cnt, "sub": sub}
+
+        _make_se_kpi("total_stats", "إجمالي بطاقات القتال (هجوم / دفاع)", "1030")
+        _make_se_kpi("atk_and_def", "بطاقات لها هجوم ودفاع (ATK + DEF)", "880")
+        _make_se_kpi("def_only",    "بطاقات لها دفاع فقط (DEF فقط)", "150")
+
+        # Locked Formula Reference Banner
+        tk.Label(
+            self.stats_eval_inner,
+            text="\u200f★ المعادلة المقفولة (Model B):  B = B0(Role) × [1 + 0.25(T−1)] × F_slots × F_AB   |   P_ATK = (A0/B0) + E(±3.0%)   |   العشيرة = 0%   |   التكرار: 0 في (عنصر×تاير) و(عشيرة×تاير) وسقف عالمي ≤ 4   |   انحراف الميزانية ≤ ±1",
+            bg="#0F172A", fg="#93C5FD", font=("Segoe UI", 9, "bold"), anchor="e", padx=14, pady=7,
+            highlightbackground=BORDER_SUBTLE, highlightthickness=1,
+        ).pack(fill=tk.X, padx=4, pady=(0, 10))
+
+        self.se_table_hdrs: dict[str, tuple[tk.Frame, tk.Frame, tk.Label, tk.Label]] = {}
+
+        def _make_se_box(key: str, title_text: str) -> tk.Frame:
+            box = tk.Frame(self.stats_eval_inner, bg=BG_PANEL, highlightbackground="#065F46", highlightthickness=1)
+            box.pack(fill=tk.X, padx=4, pady=(2, 12))
+            hdr = tk.Frame(box, bg="#1E293B")
+            hdr.pack(fill=tk.X)
+            badge = tk.Label(hdr, text="OK", bg=BADGE_OK_BG, fg=OK_FG, font=("Segoe UI", 10, "bold"), padx=12, pady=4)
+            badge.pack(side=tk.LEFT, padx=(10, 6), pady=5)
+            title_lbl = tk.Label(
+                hdr, text=f"\u200f{title_text}",
+                bg="#1E293B", fg=GOLD, font=("Segoe UI", 11, "bold"), anchor="e", padx=14, pady=8,
+            )
+            title_lbl.pack(side=tk.RIGHT, fill=tk.X, expand=True)
+            self.se_table_hdrs[key] = (box, hdr, badge, title_lbl)
+            return box
+
+        # Watchdog 1: Roles + Evolving (Live ATK% Identity + T1..T7 averages)
+        se_b1 = _make_se_box("roles", "1. مراقبة هوية الأدوار الـ 5 + المتطور (المستهدف مقابل الفعلي + متوسطات T1..T7)")
+        se_c1 = [
+            ("st",   "الحالة",        54),
+            ("mxd",  "أكبر انحراف",   76),
+            ("mnd",  "متوسط انحراف",  80),
+            ("t7",   "T7",            76),
+            ("t6",   "T6",            76),
+            ("t5",   "T5",            76),
+            ("t4",   "T4",            76),
+            ("t3",   "T3",            76),
+            ("t2",   "T2",            76),
+            ("t1",   "T1",            76),
+            ("act",  "الفعلي%",       72),
+            ("trg",  "المستهدف%",     76),
+            ("b0",   "مرجع T1",       72),
+            ("role", "الدور",        100),
+        ]
+        self.se_role_tree = ttk.Treeview(se_b1, columns=[c[0] for c in se_c1], show="headings", style="WinPath.Treeview", height=7)
+        for cid, htxt, cw in se_c1:
+            self.se_role_tree.heading(cid, text=f"\u200f{htxt}")
+            self.se_role_tree.column(cid, width=cw, minwidth=46, anchor=tk.CENTER, stretch=True)
+        _style_wp_tree(self.se_role_tree)
+        self.se_role_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        # Watchdog 2: 10 Elements Fairness + ±3.0% Zero-Sum Tilt + 0 Duplicates in (Element x Tier)
+        se_b2 = _make_se_box("elems", "2. مراقبة عدالة العناصر الـ 10 وبصمة ±3.0% الصفرية (0% فرق ميزانية + 0 تكرار في العنصر×التاير)")
+        se_c2 = [
+            ("st",   "الحالة",         58),
+            ("dups", "تكرار عنصر×تاير", 104),
+            ("mxd",  "أكبر انحراف",    86),
+            ("mnd",  "متوسط انحراف",   88),
+            ("tot",  "متوسط المجموع",  96),
+            ("df",   "متوسط الدفاع",   92),
+            ("atk",  "متوسط الهجوم",   92),
+            ("tilt", "بصمة العنصر E",  96),
+            ("el",   "العنصر",        104),
+        ]
+        self.se_elem_tree = ttk.Treeview(se_b2, columns=[c[0] for c in se_c2], show="headings", style="WinPath.Treeview", height=11)
+        for cid, htxt, cw in se_c2:
+            self.se_elem_tree.heading(cid, text=f"\u200f{htxt}")
+            self.se_elem_tree.column(cid, width=cw, minwidth=50, anchor=tk.CENTER, stretch=True)
+        _style_wp_tree(self.se_elem_tree)
+        self.se_elem_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        # Watchdog 3: 10 Tribes Fairness (0% Neutrality + 0 Duplicates in Tribe x Tier)
+        se_b3 = _make_se_box("tribes", "3. مراقبة عدالة العشائر الـ 10 (حياد 0% تام + 0 تكرار في العشيرة×التاير)")
+        se_c3 = [
+            ("st",   "الحالة",          58),
+            ("dups", "تكرار عشيرة×تاير", 110),
+            ("mxd",  "أكبر انحراف",     88),
+            ("mnd",  "متوسط انحراف",    90),
+            ("tot",  "متوسط المجموع",   98),
+            ("df",   "متوسط الدفاع",    94),
+            ("atk",  "متوسط الهجوم",    94),
+            ("tr",   "العشيرة",        120),
+        ]
+        self.se_tribe_tree = ttk.Treeview(se_b3, columns=[c[0] for c in se_c3], show="headings", style="WinPath.Treeview", height=11)
+        for cid, htxt, cw in se_c3:
+            self.se_tribe_tree.heading(cid, text=f"\u200f{htxt}")
+            self.se_tribe_tree.column(cid, width=cw, minwidth=50, anchor=tk.CENTER, stretch=True)
+        _style_wp_tree(self.se_tribe_tree)
+        self.se_tribe_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        # Watchdog 4: 150 Barriers (T1..T7, ATK=0, +25% Linear Scaling, 0 Element x Tier Dups)
+        se_b4 = _make_se_box("bars", "4. مراقبة الدروع الـ 150 (ATK=0 + تصاعد +25% خطي 32..80 + صفر تكرار داخل العنصر×التاير)")
+        se_c4 = [
+            ("st",     "الحالة",         58),
+            ("dups",   "تكرار عنصر×تاير", 104),
+            ("ab_def", "دفاع A/B",       96),
+            ("rg_def", "دفاع عادي",     110),
+            ("avg_d",  "متوسط الدفاع",   92),
+            ("base_d", "الأساس النظري",  96),
+            ("atk0",   "هجوم=0؟",        72),
+            ("cnt",    "العدد",          64),
+            ("tier",   "التاير",         84),
+        ]
+        self.se_bar_tree = ttk.Treeview(se_b4, columns=[c[0] for c in se_c4], show="headings", style="WinPath.Treeview", height=8)
+        for cid, htxt, cw in se_c4:
+            self.se_bar_tree.heading(cid, text=f"\u200f{htxt}")
+            self.se_bar_tree.column(cid, width=cw, minwidth=48, anchor=tk.CENTER, stretch=True)
+        _style_wp_tree(self.se_bar_tree)
+        self.se_bar_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        # Watchdog 5: 80 Evolving Monsters (S1 100% / S2 150% / S3 200% across T1..T4)
+        se_b5 = _make_se_box("evos", "5. مراقبة الوحوش المتطورة الـ 80 (S1=100%  •  S2=150%  •  S3=200% — تصاعد صارم T1 < T2 < T3 < T4)")
+        se_c5 = [
+            ("st",   "الحالة",               62),
+            ("mono", "تصاعد S1<S2<S3",      116),
+            ("s3",   "S3 النهائي (200%)",   155),
+            ("s2",   "S2 التطور 1 (150%)",  155),
+            ("s1",   "S1 الأساس (100%)",    155),
+            ("cnt",  "العدد",                70),
+            ("tier", "التاير",               90),
+        ]
+        self.se_evo_tree = ttk.Treeview(se_b5, columns=[c[0] for c in se_c5], show="headings", style="WinPath.Treeview", height=5)
+        for cid, htxt, cw in se_c5:
+            self.se_evo_tree.heading(cid, text=f"\u200f{htxt}")
+            self.se_evo_tree.column(cid, width=cw, minwidth=50, anchor=tk.CENTER, stretch=True)
+        _style_wp_tree(self.se_evo_tree)
+        self.se_evo_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        # Watchdog 6: Hard Laws & Global Repeat Cap (<= 4) + Budget Accuracy (<= ±1)
+        se_b6 = _make_se_box("laws", "6. مراقبة القوانين الرياضية الحاكمة للمعادلة (سقف التكرار ≤ 4 • دقة الميزانية ≤ ±1 • دقة الهوية)")
+        se_c6 = [
+            ("st",   "الحالة",         70),
+            ("std",  "المعيار المقفول", 180),
+            ("act",  "القيمة الفعلية",  280),
+            ("law",  "القانون المعماري", 360),
+        ]
+        self.se_laws_tree = ttk.Treeview(se_b6, columns=[c[0] for c in se_c6], show="headings", style="WinPath.Treeview", height=6)
+        for cid, htxt, cw in se_c6:
+            self.se_laws_tree.heading(cid, text=f"\u200f{htxt}")
+            self.se_laws_tree.column(cid, width=cw, minwidth=60, anchor=tk.CENTER, stretch=True)
+        _style_wp_tree(self.se_laws_tree)
+        self.se_laws_tree.pack(fill=tk.X, padx=10, pady=8)
+
+        self.main_tab_frames["stats_eval"] = fr_stats_eval
+
+        # 12. Evolving Monsters Full Inspector Tab (80/80 — S1 / S2 / S3)
+        self._build_evolving_tab()
 
         def on_mousewheel(evt) -> None:
             cv_map = {
@@ -1895,7 +2453,8 @@ class CardBalanceStudioApp:
                 "leaders": self.leaders_canvas,
                 "environments": self.envs_canvas,
                 "el_vs_tr": self.evt_canvas,
-                "identity_matrix": self.identity_matrix_panel.scroll_canvas,
+                "win_paths": self.win_paths_canvas,
+                "stats_eval": self.stats_eval_canvas,
             }
             active_cv = cv_map.get(self.active_main_tab)
             if active_cv is not None:
@@ -1926,11 +2485,14 @@ class CardBalanceStudioApp:
             "covenants": self.other_ok_map["covenants"],
             "leaders": self.other_ok_map["leaders"],
             "environments": self.other_ok_map["environments"],
+            "win_paths": self.other_ok_map.get("win_paths", True),
+            "stats_eval": self.other_ok_map.get("stats_eval", True),
+            "evolving": self.other_ok_map.get("evolving", True),
         }
         for m_key, m_ar in MAIN_TABS:
             is_sel = (m_key == self.active_main_tab)
             btn = self.main_tab_buttons[m_key]
-            if m_key in ("rules", "identity_matrix", "duplicates", "el_vs_tr", "ability_tuning"):
+            if m_key in ("rules", "duplicates", "el_vs_tr", "ability_tuning"):
                 bg = "#1E293B" if is_sel else BG_PANEL
                 fg = GOLD if is_sel else "#CBD5E1"
                 lbl = m_ar
@@ -2034,8 +2596,8 @@ class CardBalanceStudioApp:
         if region != "cell":
             return
         col = self.tuning_tree.identify_column(evt.x)
-        # 'approved' is the 10th column (#10) in cols_t
-        if col == "#10":
+        # 'approved' is the 11th column (#11) in cols_t
+        if col == "#11":
             row_id = self.tuning_tree.identify_row(evt.y)
             if row_id != "":
                 idx = int(row_id)
@@ -2058,6 +2620,8 @@ class CardBalanceStudioApp:
             self._tuning_role = val
         elif axis == "tier":
             self._tuning_tier = val
+        elif axis == "win_path":
+            self._tuning_win_path = val
         self._save_tuning_progress()
         self._render_tuning_table()
 
@@ -2068,6 +2632,7 @@ class CardBalanceStudioApp:
         self._tuning_element = "all"
         self._tuning_role = "all"
         self._tuning_tier = "all"
+        self._tuning_win_path = "all"
         self._tuning_sf_var.set("الكل")
         self._tuning_search_var.set("")
         self._save_tuning_progress()
@@ -2236,7 +2801,11 @@ class CardBalanceStudioApp:
 
         _style_framed_group(self.tuning_tier_btns, self._tuning_tier, "#3B2809", GOLD,
                             lambda k: base_frame_pool if k == "all" else ([c for c in base_frame_pool if str(c.get("tier", "")) == k] or [c for c in cards if str(c.get("tier", "")) == k]))
-        pool_ti = pool_rl if self._tuning_tier == "all" else [c for c in pool_rl if str(c.get("tier", "")) == self._tuning_tier]
+        pool_ti_raw = pool_rl if self._tuning_tier == "all" else [c for c in pool_rl if str(c.get("tier", "")) == self._tuning_tier]
+
+        _style_framed_group(self.tuning_wp_btns, self._tuning_win_path, "#0E4A3D", "#6EE7B7",
+                            lambda k: base_frame_pool if k == "all" else ([c for c in base_frame_pool if c.get("win_path") == k] or [c for c in cards if c.get("win_path") == k]))
+        pool_ti = pool_ti_raw if self._tuning_win_path == "all" else [c for c in pool_ti_raw if c.get("win_path") == self._tuning_win_path]
 
         # Populate Sub-Faction Combobox with ✅ / 🔴 status prefixes + green/red outer frame
         if self._tuning_tribe != "all" and self._tuning_tribe in self.subfactions_map:
@@ -2328,9 +2897,11 @@ class CardBalanceStudioApp:
             row_tag = "approved_row" if is_app else d_tag
             has_prop = cid in self._tuning_proposals
             app_lbl = "✅ موافق" if is_app else ("📝 مقترح" if has_prop else "⬜ باقي")
+            wp_ar_map = {"Playstyle": "أسلوب", "Element": "عنصر", "Tribe": "عشيرة"}
+            wp_ar = wp_ar_map.get(str(c.get("win_path") or ""), "—")
             self.tuning_tree.insert(
                 "", tk.END, iid=str(idx),
-                values=(f"\u200f{d_txt}", f"\u200f{quota_s}", t_lbl, rl_ar, ps_ar, f"\u200f{sf_ar}", tr_ar, el_ar, f"#{cid}", app_lbl),
+                values=(f"\u200f{d_txt}", f"\u200f{quota_s}", t_lbl, rl_ar, wp_ar, ps_ar, f"\u200f{sf_ar}", tr_ar, el_ar, f"#{cid}", app_lbl),
                 tags=(row_tag,),
             )
 
@@ -4350,9 +4921,1089 @@ class CardBalanceStudioApp:
 
         self._style_elem_tab_buttons()
         self._style_tribe_tab_buttons()
-        if hasattr(self, "identity_matrix_panel"):
-            self.identity_matrix_panel.refresh(cards)
+        self._refresh_win_paths_tables(cards)
+        self._refresh_stats_eval_tab(cards)
+        self._refresh_evolving_tab(cards)
         self._style_main_tab_buttons()
+
+    def _refresh_stats_eval_tab(self, cards: list[dict]) -> None:
+        if not hasattr(self, "se_kpi_cards"):
+            return
+
+        role_t1 = {
+            "Assassin":  (10, 10),
+            "Attacker":  (8,  13),
+            "Evolving":  (6,  12),
+            "Disruptor": (6,  14),
+            "Support":   (5,  15),
+            "Defender":  (4,  18),
+        }
+        role_ar_map = {
+            "Assassin":  "مغتال",
+            "Attacker":  "مهاجم",
+            "Evolving":  "متطور (S1)",
+            "Disruptor": "معطّل",
+            "Support":   "داعم",
+            "Defender":  "مدافع",
+        }
+        f_slots_mon = {0: 1.00, 1: 1.06, 2: 1.00, 3: 0.95, 4: 0.90}
+        f_slots_bar = {1: 1.00, 2: 0.95}
+        elem_tilt = {
+            "Fire": +0.030, "Electric": +0.024, "Dark": +0.016, "Air": +0.008, "Sand": +0.003,
+            "Light": -0.003, "Nature": -0.008, "Water": -0.016, "Ice": -0.024, "Earth": -0.030,
+        }
+
+        def _set_se_box_status(key: str, ok_flag: bool) -> None:
+            if key not in self.se_table_hdrs:
+                return
+            box, hdr, badge, title_lbl = self.se_table_hdrs[key]
+            if ok_flag:
+                box.config(highlightbackground="#065F46", highlightthickness=1)
+                hdr.config(bg="#1E293B")
+                title_lbl.config(bg="#1E293B", fg=GOLD)
+                badge.config(text="OK", bg=BADGE_OK_BG, fg=OK_FG)
+            else:
+                box.config(highlightbackground="#EF4444", highlightthickness=2)
+                hdr.config(bg="#450A0A")
+                title_lbl.config(bg="#450A0A", fg="#FECACA")
+                badge.config(text="FAIL", bg=BADGE_FAIL_BG, fg="#FECACA")
+
+        atk_def_cnt = def_only_cnt = reg_cnt = evo_cnt = ab_mon_cnt = bar_reg_cnt = bar_ab_cnt = 0
+        bar_bad_atk = 0
+        evo_bad_tier = 0
+
+        mons_eval: list[dict] = []
+        bars_eval: list[dict] = []
+        evos_eval: list[dict] = []
+        et_pairs: dict[tuple[str, int], Counter] = defaultdict(Counter)
+        trt_pairs: dict[tuple[str, int], Counter] = defaultdict(Counter)
+        g_pairs: Counter = Counter()
+        bar_et_defs: dict[tuple[str, int], Counter] = defaultdict(Counter)
+
+        for c in cards:
+            ct = str(c.get("type") or "").lower()
+            if ct != "monster":
+                continue
+            atk_v = int(c.get("atk", 0) or 0)
+            def_v = int(c.get("def", 0) or 0)
+            t_num = int(c.get("tier", 0) or 0)
+            el = str(c.get("element_name") or "")
+            tr = str(c.get("tribe_name") or "")
+            is_bar = bool(c.get("is_barrier")) or str(c.get("role_name") or "") == "Barrier"
+            is_evo = bool(c.get("is_evolving"))
+            ps = c.get("passives") or []
+            acts = c.get("actives") or []
+            ab_acts = [a for a in acts if isinstance(a, dict) and str(a.get("kind", "")).startswith("arm_stance_")]
+            non_ab = [a for a in acts if not (isinstance(a, dict) and str(a.get("kind", "")).startswith("arm_stance_"))]
+            is_ab = len(ab_acts) > 0
+            n_slots = len(ps) + len(non_ab)
+            m_mult = 1.0 + 0.25 * (t_num - 1)
+            f_ab = 0.95 if is_ab else 1.00
+
+            if is_bar:
+                if atk_v != 0:
+                    bar_bad_atk += 1
+                if def_v > 0 and atk_v == 0:
+                    def_only_cnt += 1
+                    if is_ab: bar_ab_cnt += 1
+                    else: bar_reg_cnt += 1
+                b_ex = 32.0 * m_mult * f_slots_bar.get(n_slots, 1.00) * f_ab
+                bars_eval.append({"el": el, "t": t_num, "is_ab": is_ab, "atk": atk_v, "def": def_v, "b_ex": b_ex})
+                bar_et_defs[(el, t_num)][def_v] += 1
+            else:
+                if atk_v > 0 and def_v > 0:
+                    atk_def_cnt += 1
+                    if is_evo: evo_cnt += 1
+                    elif is_ab: ab_mon_cnt += 1
+                    else: reg_cnt += 1
+                role = "Evolving" if is_evo else str(c.get("role_name") or "Attacker")
+                a0, d0 = role_t1.get(role, (8, 13))
+                b0 = a0 + d0
+                b_ex = b0 * m_mult * f_slots_mon.get(n_slots, 1.00) * f_ab
+                r_trg = (a0 / b0) + elem_tilt.get(el, 0.0)
+                tot_v = atk_v + def_v
+                r_act = (atk_v / tot_v) if tot_v > 0 else 0.0
+                r_dev = abs(r_act - r_trg) * 100.0
+                b_dev = abs(tot_v - round(b_ex))
+                rec = {
+                    "id": c.get("id", 0), "el": el, "tr": tr, "role": role, "t": t_num,
+                    "is_evo": is_evo, "is_ab": is_ab, "atk": atk_v, "def": def_v, "tot": tot_v,
+                    "b_ex": b_ex, "b_dev": b_dev, "r_trg": r_trg * 100.0, "r_act": r_act * 100.0, "r_dev": r_dev,
+                }
+                mons_eval.append(rec)
+                et_pairs[(el, t_num)][(atk_v, def_v)] += 1
+                trt_pairs[(tr, t_num)][(atk_v, def_v)] += 1
+                g_pairs[(atk_v, def_v)] += 1
+                if is_evo:
+                    if not (1 <= t_num <= 4):
+                        evo_bad_tier += 1
+                    st_map = {int(s.get("stage", 0)): (int(s.get("atk", 0) or 0), int(s.get("def", 0) or 0)) for s in (c.get("evo_stages") or []) if isinstance(s, dict)}
+                    s2 = st_map.get(2, (0, 0))
+                    s3 = st_map.get(3, (0, 0))
+                    evos_eval.append({"t": t_num, "s1": (atk_v, def_v), "s2": s2, "s3": s3})
+
+        tot_stats_cnt = atk_def_cnt + def_only_cnt
+
+        def _set_kpi(key: str, ok_flag: bool, val: int, sub_txt: str) -> None:
+            w = self.se_kpi_cards[key]
+            bg = OK_BG if ok_flag else FAIL_BG
+            fg = OK_FG if ok_flag else FAIL_FG
+            bdg_bg = BADGE_OK_BG if ok_flag else BADGE_FAIL_BG
+            w["card"].config(bg=bg, highlightbackground=fg)
+            w["top"].config(bg=bg)
+            w["std"].config(bg=bg, fg=GOLD if ok_flag else FAIL_FG)
+            w["bdg"].config(bg=bdg_bg, fg=fg, text="OK" if ok_flag else "FAIL")
+            w["ttl"].config(bg=bg)
+            w["cnt"].config(bg=bg, fg=fg, text=f"{val:,}")
+            w["sub"].config(bg=bg, text=f"\u200f{sub_txt}")
+
+        ok_tot = (tot_stats_cnt == 1030)
+        ok_ad = (atk_def_cnt == 880)
+        ok_do = (def_only_cnt == 150)
+        _set_kpi("total_stats", ok_tot, tot_stats_cnt, f"{atk_def_cnt} وحش  +  {def_only_cnt} درع")
+        _set_kpi("atk_and_def", ok_ad,  atk_def_cnt,   f"{reg_cnt} عادي  +  {ab_mon_cnt} A/B  +  {evo_cnt} متطور")
+        _set_kpi("def_only",    ok_do,  def_only_cnt,  f"{bar_reg_cnt} درع عادي  +  {bar_ab_cnt} درع A/B")
+
+        # --- Watchdog 1: Roles + Evolving ---
+        self.se_role_tree.delete(*self.se_role_tree.get_children())
+        role_order = ["Assassin", "Attacker", "Evolving", "Disruptor", "Support", "Defender"]
+        w1_ok = True
+        prev_act = 999.0
+        for idx, rk in enumerate(role_order):
+            sub = [m for m in mons_eval if m["role"] == rk]
+            a0, d0 = role_t1[rk]
+            trg_p = a0 / (a0 + d0) * 100.0
+            act_p = (sum(m["r_act"] for m in sub) / len(sub)) if sub else 0.0
+            mn_d = (sum(m["r_dev"] for m in sub) / len(sub)) if sub else 99.0
+            mx_d = max((m["r_dev"] for m in sub), default=99.0)
+            t_cells = []
+            for t in range(7, 0, -1):
+                tsub = [m for m in sub if m["t"] == t]
+                if tsub:
+                    t_cells.append(f"{sum(m['atk'] for m in tsub)/len(tsub):.1f}/{sum(m['def'] for m in tsub)/len(tsub):.1f}")
+                else:
+                    t_cells.append("—")
+            r_ok = (len(sub) > 0 and act_p < prev_act and mn_d <= 2.5 and mx_d <= 8.5)
+            prev_act = act_p
+            if not r_ok:
+                w1_ok = False
+            tag = ("even" if idx % 2 == 0 else "odd") if r_ok else "fail"
+            self.se_role_tree.insert("", tk.END, values=(
+                "OK" if r_ok else "FAIL", f"{mx_d:.2f}%", f"{mn_d:.2f}%",
+                *t_cells, f"{act_p:.1f}%", f"{trg_p:.1f}%", f"{a0}/{d0}", role_ar_map[rk],
+            ), tags=(tag,))
+        _set_se_box_status("roles", w1_ok)
+
+        # --- Watchdog 2: 10 Elements Fairness + ±3.0% Tilt ---
+        self.se_elem_tree.delete(*self.se_elem_tree.get_children())
+        el_reg_tots: list[float] = []
+        el_rows_tmp = []
+        w2_ok = True
+        tot_et_dups = 0
+        for el in sorted(elem_tilt.keys(), key=lambda x: -elem_tilt[x]):
+            sub_all = [m for m in mons_eval if m["el"] == el]
+            sub_reg = [m for m in sub_all if not m["is_evo"] and not m["is_ab"]]
+            dups = sum(max(0, cnt - 1) for t in range(1, 8) for cnt in et_pairs[(el, t)].values())
+            tot_et_dups += dups
+            avg_a = sum(m["atk"] for m in sub_reg) / len(sub_reg) if sub_reg else 0.0
+            avg_d = sum(m["def"] for m in sub_reg) / len(sub_reg) if sub_reg else 0.0
+            avg_t = avg_a + avg_d
+            el_reg_tots.append(avg_t)
+            mn_d = sum(m["r_dev"] for m in sub_all) / len(sub_all) if sub_all else 99.0
+            mx_d = max((m["r_dev"] for m in sub_all), default=99.0)
+            el_rows_tmp.append((el, dups, avg_a, avg_d, avg_t, mn_d, mx_d))
+        el_spread = (max(el_reg_tots) - min(el_reg_tots)) if el_reg_tots else 99.0
+        for idx, (el, dups, avg_a, avg_d, avg_t, mn_d, mx_d) in enumerate(el_rows_tmp):
+            r_ok = (dups == 0 and mn_d <= 2.0 and mx_d <= 8.5 and el_spread <= 0.60)
+            if not r_ok:
+                w2_ok = False
+            tag = ("even" if idx % 2 == 0 else "odd") if r_ok else "fail"
+            self.se_elem_tree.insert("", tk.END, values=(
+                "OK" if r_ok else "FAIL", dups, f"{mx_d:.2f}%", f"{mn_d:.2f}%",
+                f"{avg_t:.2f}", f"{avg_d:.2f}", f"{avg_a:.2f}", f"{elem_tilt[el]*100:+.1f}%", ELEM_AR_MAP.get(el, el),
+            ), tags=(tag,))
+        self.se_elem_tree.insert("", tk.END, values=(
+            "OK" if w2_ok else "FAIL", tot_et_dups, f"فرق={el_spread:.2f}", "≤ 2.0%",
+            f"{sum(el_reg_tots)/len(el_reg_tots):.2f}" if el_reg_tots else "0", "متوازن", "متوازن", "صفر (0.0%)", "الإجمالي",
+        ), tags=("total" if w2_ok else "total_fail",))
+        _set_se_box_status("elems", w2_ok)
+
+        # --- Watchdog 3: 10 Tribes Fairness (0% Neutrality) ---
+        self.se_tribe_tree.delete(*self.se_tribe_tree.get_children())
+        tr_reg_tots: list[float] = []
+        tr_rows_tmp = []
+        w3_ok = True
+        tot_trt_dups = 0
+        for tk_, t_ar in TRIBES_ORDER:
+            sub_all = [m for m in mons_eval if m["tr"] == tk_]
+            sub_reg = [m for m in sub_all if not m["is_evo"] and not m["is_ab"]]
+            dups = sum(max(0, cnt - 1) for t in range(1, 8) for cnt in trt_pairs[(tk_, t)].values())
+            tot_trt_dups += dups
+            avg_a = sum(m["atk"] for m in sub_reg) / len(sub_reg) if sub_reg else 0.0
+            avg_d = sum(m["def"] for m in sub_reg) / len(sub_reg) if sub_reg else 0.0
+            avg_t = avg_a + avg_d
+            tr_reg_tots.append(avg_t)
+            mn_d = sum(m["r_dev"] for m in sub_all) / len(sub_all) if sub_all else 99.0
+            mx_d = max((m["r_dev"] for m in sub_all), default=99.0)
+            tr_rows_tmp.append((t_ar, dups, avg_a, avg_d, avg_t, mn_d, mx_d))
+        tr_spread = (max(tr_reg_tots) - min(tr_reg_tots)) if tr_reg_tots else 99.0
+        for idx, (t_ar, dups, avg_a, avg_d, avg_t, mn_d, mx_d) in enumerate(tr_rows_tmp):
+            r_ok = (dups == 0 and mn_d <= 2.0 and mx_d <= 8.5 and tr_spread <= 0.60)
+            if not r_ok:
+                w3_ok = False
+            tag = ("even" if idx % 2 == 0 else "odd") if r_ok else "fail"
+            self.se_tribe_tree.insert("", tk.END, values=(
+                "OK" if r_ok else "FAIL", dups, f"{mx_d:.2f}%", f"{mn_d:.2f}%",
+                f"{avg_t:.2f}", f"{avg_d:.2f}", f"{avg_a:.2f}", t_ar,
+            ), tags=(tag,))
+        self.se_tribe_tree.insert("", tk.END, values=(
+            "OK" if w3_ok else "FAIL", tot_trt_dups, f"فرق={tr_spread:.2f}", "≤ 2.0%",
+            f"{sum(tr_reg_tots)/len(tr_reg_tots):.2f}" if tr_reg_tots else "0", "حياد 0%", "حياد 0%", "الإجمالي",
+        ), tags=("total" if w3_ok else "total_fail",))
+        _set_se_box_status("tribes", w3_ok)
+
+        # --- Watchdog 4: 150 Barriers ---
+        self.se_bar_tree.delete(*self.se_bar_tree.get_children())
+        w4_ok = (len(bars_eval) == 150 and bar_bad_atk == 0)
+        prev_bar_avg = -1.0
+        tot_bar_dups = 0
+        for idx, t in enumerate(range(1, 8)):
+            sub = [b for b in bars_eval if b["t"] == t]
+            rg = [b["def"] for b in sub if not b["is_ab"]]
+            ab = [b["def"] for b in sub if b["is_ab"]]
+            avg_d = sum(b["def"] for b in sub) / len(sub) if sub else 0.0
+            base_d = int(round(32 * (1.0 + 0.25 * (t - 1))))
+            dups = sum(max(0, cnt - 1) for el in ELEMENTS_ORDER for cnt in bar_et_defs[(el, t)].values())
+            tot_bar_dups += dups
+            atk0_ok = all(b["atk"] == 0 for b in sub)
+            r_ok = (len(sub) > 0 and atk0_ok and dups == 0 and avg_d > prev_bar_avg)
+            prev_bar_avg = avg_d
+            if not r_ok:
+                w4_ok = False
+            rg_s = f"{min(rg)}–{max(rg)}" if rg else "—"
+            ab_s = f"{min(ab)}–{max(ab)}" if (ab and min(ab) != max(ab)) else (str(ab[0]) if ab else "—")
+            tag = ("even" if idx % 2 == 0 else "odd") if r_ok else "fail"
+            self.se_bar_tree.insert("", tk.END, values=(
+                "OK" if r_ok else "FAIL", dups, ab_s, rg_s, f"{avg_d:.1f}", str(base_d), "نعم" if atk0_ok else "لا", len(sub), f"T{t}",
+            ), tags=(tag,))
+        self.se_bar_tree.insert("", tk.END, values=(
+            "OK" if w4_ok else "FAIL", tot_bar_dups, "30 A/B", "120 عادي", "تصاعد صارم", "32 → 80", "نعم" if bar_bad_atk == 0 else "لا", len(bars_eval), "الإجمالي",
+        ), tags=("total" if w4_ok else "total_fail",))
+        _set_se_box_status("bars", w4_ok)
+
+        # --- Watchdog 5: 80 Evolving Monsters (S1 / S2 / S3) ---
+        self.se_evo_tree.delete(*self.se_evo_tree.get_children())
+        w5_ok = (len(evos_eval) == 80 and evo_bad_tier == 0)
+        prev_s = [0.0, 0.0, 0.0]
+        for idx, t in enumerate(range(1, 5)):
+            sub = [e for e in evos_eval if e["t"] == t]
+            s1_a = sum(e["s1"][0] for e in sub) / len(sub) if sub else 0.0
+            s1_d = sum(e["s1"][1] for e in sub) / len(sub) if sub else 0.0
+            s2_a = sum(e["s2"][0] for e in sub) / len(sub) if sub else 0.0
+            s2_d = sum(e["s2"][1] for e in sub) / len(sub) if sub else 0.0
+            s3_a = sum(e["s3"][0] for e in sub) / len(sub) if sub else 0.0
+            s3_d = sum(e["s3"][1] for e in sub) / len(sub) if sub else 0.0
+            t1, t2, t3 = s1_a + s1_d, s2_a + s2_d, s3_a + s3_d
+            mono_ok = (t1 < t2 < t3) and (t1 > prev_s[0] and t2 > prev_s[1] and t3 > prev_s[2])
+            prev_s = [t1, t2, t3]
+            r_ok = (len(sub) > 0 and mono_ok)
+            if not r_ok:
+                w5_ok = False
+            tag = ("even" if idx % 2 == 0 else "odd") if r_ok else "fail"
+            self.se_evo_tree.insert("", tk.END, values=(
+                "OK" if r_ok else "FAIL", "نعم" if mono_ok else "لا",
+                f"{s3_a:.1f}/{s3_d:.1f} ({t3:.1f})",
+                f"{s2_a:.1f}/{s2_d:.1f} ({t2:.1f})",
+                f"{s1_a:.1f}/{s1_d:.1f} ({t1:.1f})",
+                len(sub), f"T{t}",
+            ), tags=(tag,))
+        self.se_evo_tree.insert("", tk.END, values=(
+            "OK" if w5_ok else "FAIL", "T1 < T2 < T3 < T4", "200% من الأساس", "150% من الأساس", "100% الأساس", len(evos_eval), "الإجمالي",
+        ), tags=("total" if w5_ok else "total_fail",))
+        _set_se_box_status("evos", w5_ok)
+
+        # --- Watchdog 6: Hard Laws Summary ---
+        self.se_laws_tree.delete(*self.se_laws_tree.get_children())
+        over4_cnt = sum(max(0, c - 4) for c in g_pairs.values())
+        max_rep = max(g_pairs.values(), default=0)
+        bdev_over1 = sum(1 for m in mons_eval if m["b_dev"] > 1)
+        bdev_zero = sum(1 for m in mons_eval if m["b_dev"] == 0)
+        mean_rdev = sum(m["r_dev"] for m in mons_eval) / len(mons_eval) if mons_eval else 99.0
+        max_rdev = max((m["r_dev"] for m in mons_eval), default=99.0)
+        laws_rows = [
+            ("1. صفر تكرار داخل (العنصر × التاير)",        f"{tot_et_dups} مخالفة",                                      "0",          tot_et_dups == 0),
+            ("2. صفر تكرار داخل (العشيرة × التاير)",       f"{tot_trt_dups} مخالفة",                                     "0",          tot_trt_dups == 0),
+            ("3. سقف التكرار العالمي (≤ 4 مرات)",          f"أعلى تكرار={max_rep}  •  أزواج فريدة={len(g_pairs)}",       "≤ 4 (0 فوق)", over4_cnt == 0 and max_rep <= 4),
+            ("4. دقة الميزانية المستهدفة (≤ ±1 نقطة)",     f"0-انحراف={bdev_zero}  •  فوق ±1={bdev_over1}",              "0 فوق ±1",   bdev_over1 == 0),
+            ("5. دقة هوية الدور (Role Ratio Deviation)",   f"المتوسط={mean_rdev:.2f}%  •  الأقصى={max_rdev:.2f}%",       "متوسط ≤ 2%", mean_rdev <= 2.0 and max_rdev <= 8.5),
+            ("6. سلامة الدروع (ATK=0) والمتطورة (T1–T4)",  f"دروع مخالفة={bar_bad_atk}  •  متطورة مخالفة={evo_bad_tier}", "0",         bar_bad_atk == 0 and evo_bad_tier == 0),
+        ]
+        w6_ok = all(r[3] for r in laws_rows)
+        for idx, (lw, act_s, std_s, ok_f) in enumerate(laws_rows):
+            tag = ("even" if idx % 2 == 0 else "odd") if ok_f else "fail"
+            self.se_laws_tree.insert("", tk.END, values=("OK" if ok_f else "FAIL", std_s, act_s, lw), tags=(tag,))
+        _set_se_box_status("laws", w6_ok)
+
+        all_se_ok = all([ok_tot, ok_ad, ok_do, w1_ok, w2_ok, w3_ok, w4_ok, w5_ok, w6_ok])
+        self.other_ok_map["stats_eval"] = all_se_ok
+        fail_cnt = sum(1 for x in (w1_ok, w2_ok, w3_ok, w4_ok, w5_ok, w6_ok) if not x)
+        if all_se_ok:
+            self.se_summary_lbl.config(
+                bg="#0B3B2E", fg="#FDE68A", highlightbackground="#065F46",
+                text=f"\u200f✅ OK (6/6 جداول معمارية سليمة)  |  Model B (±3.0%)  |  {len(g_pairs)} زوج فريد (≤4)  |  متوسط انحراف الهوية {mean_rdev:.2f}%  |  0 مخالفات ميزانية",
+            )
+        else:
+            self.se_summary_lbl.config(
+                bg="#7F1D1D", fg="#FECACA", highlightbackground="#EF4444",
+                text=f"\u200f❌ FAIL ({fail_cnt}/6 جداول بها مخالفة — راجع الصفوف الحمراء بالأسفل)  |  تقييم الدفاع والهجوم",
+            )
+        self.stats_eval_inner.update_idletasks()
+        self.stats_eval_canvas.configure(scrollregion=self.stats_eval_canvas.bbox("all"))
+
+    def _refresh_win_paths_tables(self, cards: list[dict]) -> None:
+        if not hasattr(self, "wp_ps_tree"):
+            return
+
+        def _set_wp_box_status(key: str, ok_flag: bool) -> None:
+            if key not in self.wp_table_hdrs:
+                return
+            box, hdr, badge, title_lbl = self.wp_table_hdrs[key]
+            if ok_flag:
+                box.config(highlightbackground="#065F46", highlightthickness=1)
+                hdr.config(bg="#1E293B")
+                title_lbl.config(bg="#1E293B", fg=GOLD)
+                badge.config(text="OK", bg=BADGE_OK_BG, fg=OK_FG)
+            else:
+                box.config(highlightbackground="#EF4444", highlightthickness=2)
+                hdr.config(bg="#450A0A")
+                title_lbl.config(bg="#450A0A", fg="#FECACA")
+                badge.config(text="FAIL", bg=BADGE_FAIL_BG, fg="#FECACA")
+
+        ps_cnt: dict[str, Counter] = {pk: Counter() for pk, _ in PLAYSTYLES_ORDER}
+        el_cnt: dict[str, Counter] = {el: Counter() for el in ELEMENTS_ORDER}
+        tr_cnt: dict[str, Counter] = {tk_: Counter() for tk_, _ in TRIBES_ORDER}
+        cell_e: dict[tuple[str, str], int] = Counter()
+        cell_t: dict[tuple[str, str], int] = Counter()
+        el_rt: dict[tuple[str, str, int], int] = Counter()
+        tr_rt: dict[tuple[str, str, int], int] = Counter()
+        evo_e_t: dict[str, Counter] = {el: Counter() for el in ELEMENTS_ORDER}
+        evo_t_t: dict[str, Counter] = {tk_: Counter() for tk_, _ in TRIBES_ORDER}
+        vf_e_by_tr: dict[str, Counter] = {tk_: Counter() for tk_, _ in TRIBES_ORDER}
+        vf_t_by_tr: dict[str, Counter] = {tk_: Counter() for tk_, _ in TRIBES_ORDER}
+        vf_all_by_tr: dict[str, set[str]] = {tk_: set() for tk_, _ in TRIBES_ORDER}
+
+        for c in cards:
+            ct = str(c.get("type") or c.get("card_type") or "").lower()
+            wp = str(c.get("win_path") or "")
+            pk = str(c.get("playstyle_name") or c.get("playstyle") or "")
+            el = str(c.get("element_name") or c.get("element") or "")
+            tr = str(c.get("tribe_name") or c.get("tribe") or "")
+            t_num = int(c.get("tier") or 0)
+            role = str(c.get("role_name") or c.get("role") or "")
+            is_bar = bool(c.get("is_barrier")) or role == "Barrier"
+            is_evo = bool(c.get("is_evolving"))
+            acts = c.get("actives") or []
+            p_cnt = int(c.get("p_cnt", len(c.get("passives") or [])))
+            a_cnt = int(c.get("a_cnt", len(acts)))
+            cap_k = min(4, max(1, p_cnt + a_cnt))
+            vf_en = str(c.get("visual_family") or "").strip()
+            is_ab = any(isinstance(a, dict) and str(a.get("kind", "")).startswith("arm_stance_") for a in acts)
+
+            if wp == "Playstyle" and pk in ps_cnt:
+                if ct == "spell": ps_cnt[pk]["spell"] += 1
+                elif ct == "covenant": ps_cnt[pk]["cov"] += 1
+                elif ct == "leader": ps_cnt[pk]["ldr"] += 1
+                elif ct == "monster" and is_ab:
+                    ps_cnt[pk]["ab_bar" if is_bar else "ab_mon"] += 1
+            elif wp == "Element" and el in el_cnt:
+                el_cnt[el]["tot"] += 1
+                if ct == "environment":
+                    el_cnt[el]["env"] += 1
+                elif ct == "monster":
+                    if is_bar: el_cnt[el]["bar"] += 1
+                    elif is_evo:
+                        el_cnt[el]["evo"] += 1
+                        if 1 <= t_num <= 4: evo_e_t[el][t_num] += 1
+                    else:
+                        el_cnt[el]["mon"] += 1
+                        el_cnt[el]["pc"] += p_cnt
+                        el_cnt[el]["ac"] += a_cnt
+                        el_cnt[el][f"c{cap_k}"] += 1
+                        cell_e[(el, tr)] += 1
+                        if 1 <= t_num <= 7: el_rt[(el, role, t_num)] += 1
+                        if tr in vf_all_by_tr and vf_en:
+                            vf_all_by_tr[tr].add(vf_en)
+                            vf_e_by_tr[tr][vf_en] += 1
+                    if 1 <= t_num <= 7: el_cnt[el][f"t{t_num}"] += 1
+                    if not is_bar and not is_evo:
+                        if role == "Attacker": el_cnt[el]["r_att"] += 1
+                        elif role == "Defender": el_cnt[el]["r_def"] += 1
+                        elif role == "Assassin": el_cnt[el]["r_ass"] += 1
+                        elif role == "Support": el_cnt[el]["r_sup"] += 1
+                        elif role == "Disruptor": el_cnt[el]["r_dis"] += 1
+            elif wp == "Tribe" and tr in tr_cnt:
+                tr_cnt[tr]["tot"] += 1
+                if ct == "monster":
+                    if is_bar: tr_cnt[tr]["bar"] += 1
+                    elif is_evo:
+                        tr_cnt[tr]["evo"] += 1
+                        if 1 <= t_num <= 4: evo_t_t[tr][t_num] += 1
+                    else:
+                        tr_cnt[tr]["mon"] += 1
+                        tr_cnt[tr]["pc"] += p_cnt
+                        tr_cnt[tr]["ac"] += a_cnt
+                        tr_cnt[tr][f"c{cap_k}"] += 1
+                        cell_t[(el, tr)] += 1
+                        if 1 <= t_num <= 7: tr_rt[(tr, role, t_num)] += 1
+                        if tr in vf_all_by_tr and vf_en:
+                            vf_all_by_tr[tr].add(vf_en)
+                            vf_t_by_tr[tr][vf_en] += 1
+                    if 1 <= t_num <= 7: tr_cnt[tr][f"t{t_num}"] += 1
+                    if not is_bar and not is_evo:
+                        if role == "Attacker": tr_cnt[tr]["r_att"] += 1
+                        elif role == "Defender": tr_cnt[tr]["r_def"] += 1
+                        elif role == "Assassin": tr_cnt[tr]["r_ass"] += 1
+                        elif role == "Support": tr_cnt[tr]["r_sup"] += 1
+                        elif role == "Disruptor": tr_cnt[tr]["r_dis"] += 1
+
+        # --- Watchdog 1: Playstyles (560) ---
+        self.wp_ps_tree.delete(*self.wp_ps_tree.get_children())
+        totals = Counter()
+        ps_ok_all = True
+        for idx, (pk, p_ar) in enumerate(PLAYSTYLES_ORDER):
+            d = ps_cnt[pk]
+            row_tot = sum(d.values())
+            for k, v in d.items(): totals[k] += v
+            totals["tot"] += row_tot
+            row_ok = (d["spell"] == 30 and d["cov"] == 8 and d["ldr"] == 8 and d["ab_mon"] == 7 and d["ab_bar"] == 3 and row_tot == 56)
+            if not row_ok: ps_ok_all = False
+            tag = ("even" if idx % 2 == 0 else "odd") if row_ok else "fail"
+            self.wp_ps_tree.insert("", tk.END, values=("OK" if row_ok else "FAIL", row_tot, d["ab_bar"], d["ab_mon"], d["ldr"], d["cov"], d["spell"], p_ar), tags=(tag,))
+        ps_tot_ok = ps_ok_all and (totals["tot"] == 560)
+        self.wp_ps_tree.insert("", tk.END, values=("OK" if ps_tot_ok else "FAIL", totals["tot"], totals["ab_bar"], totals["ab_mon"], totals["ldr"], totals["cov"], totals["spell"], "الإجمالي"), tags=("total" if ps_tot_ok else "total_fail",))
+        _set_wp_box_status("ps", ps_tot_ok)
+
+        # --- Watchdog 2: Elements (470) ---
+        self.wp_el_tree.delete(*self.wp_el_tree.get_children())
+        el_tot = Counter()
+        el_ok_all = True
+        std_el_t = (10, 10, 10, 7, 4, 3, 2)
+        for idx, el in enumerate(ELEMENTS_ORDER):
+            d = el_cnt[el]
+            for k, v in d.items(): el_tot[k] += v
+            row_ok = (
+                d["tot"] == 47 and d["mon"] == 30 and d["evo"] == 4 and d["bar"] == 12 and d["env"] == 1
+                and tuple(d[f"t{t}"] for t in range(1, 8)) == std_el_t
+                and (d["r_att"], d["r_def"], d["r_ass"], d["r_sup"], d["r_dis"]) == (8, 7, 5, 5, 5)
+                and 35 <= d["pc"] <= 40 and 22 <= d["ac"] <= 27
+                and 8 <= d["c1"] <= 12 and 8 <= d["c2"] <= 12 and 6 <= d["c3"] <= 10 and 1 <= d["c4"] <= 3
+            )
+            if not row_ok: el_ok_all = False
+            tag = ("even" if idx % 2 == 0 else "odd") if row_ok else "fail"
+            self.wp_el_tree.insert("", tk.END, values=(
+                "OK" if row_ok else "FAIL",
+                d["c4"], d["c3"], d["c2"], d["c1"], d["ac"], d["pc"],
+                d["r_dis"], d["r_sup"], d["r_ass"], d["r_def"], d["r_att"],
+                d["t7"], d["t6"], d["t5"], d["t4"], d["t3"], d["t2"], d["t1"],
+                d["env"], d["bar"], d["evo"], d["mon"], d["tot"], ELEM_AR_MAP.get(el, el),
+            ), tags=(tag,))
+        el_tot_ok = el_ok_all and (el_tot["tot"] == 470)
+        self.wp_el_tree.insert("", tk.END, values=(
+            "OK" if el_tot_ok else "FAIL",
+            el_tot["c4"], el_tot["c3"], el_tot["c2"], el_tot["c1"], el_tot["ac"], el_tot["pc"],
+            el_tot["r_dis"], el_tot["r_sup"], el_tot["r_ass"], el_tot["r_def"], el_tot["r_att"],
+            el_tot["t7"], el_tot["t6"], el_tot["t5"], el_tot["t4"], el_tot["t3"], el_tot["t2"], el_tot["t1"],
+            el_tot["env"], el_tot["bar"], el_tot["evo"], el_tot["mon"], el_tot["tot"], "الإجمالي",
+        ), tags=("total" if el_tot_ok else "total_fail",))
+        _set_wp_box_status("el", el_tot_ok)
+
+        # --- Watchdog 3: Tribes (470) ---
+        self.wp_tr_tree.delete(*self.wp_tr_tree.get_children())
+        tr_tot = Counter()
+        tr_ok_all = True
+        std_tr_t = (8, 11, 10, 8, 5, 3, 2)
+        for idx, (tk_, t_ar) in enumerate(TRIBES_ORDER):
+            d = tr_cnt[tk_]
+            for k, v in d.items(): tr_tot[k] += v
+            row_ok = (
+                d["tot"] == 47 and d["mon"] == 43 and d["evo"] == 4 and d["bar"] == 0
+                and tuple(d[f"t{t}"] for t in range(1, 8)) == std_tr_t
+                and (d["r_att"], d["r_def"], d["r_ass"], d["r_sup"], d["r_dis"]) == (12, 11, 6, 7, 7)
+                and 51 <= d["pc"] <= 56 and 33 <= d["ac"] <= 38
+                and 12 <= d["c1"] <= 16 and 13 <= d["c2"] <= 17 and 9 <= d["c3"] <= 13 and 2 <= d["c4"] <= 4
+            )
+            if not row_ok: tr_ok_all = False
+            tag = ("even" if idx % 2 == 0 else "odd") if row_ok else "fail"
+            self.wp_tr_tree.insert("", tk.END, values=(
+                "OK" if row_ok else "FAIL",
+                d["c4"], d["c3"], d["c2"], d["c1"], d["ac"], d["pc"],
+                d["r_dis"], d["r_sup"], d["r_ass"], d["r_def"], d["r_att"],
+                d["t7"], d["t6"], d["t5"], d["t4"], d["t3"], d["t2"], d["t1"],
+                d["bar"], d["evo"], d["mon"], d["tot"], t_ar,
+            ), tags=(tag,))
+        tr_tot_ok = tr_ok_all and (tr_tot["tot"] == 470)
+        self.wp_tr_tree.insert("", tk.END, values=(
+            "OK" if tr_tot_ok else "FAIL",
+            tr_tot["c4"], tr_tot["c3"], tr_tot["c2"], tr_tot["c1"], tr_tot["ac"], tr_tot["pc"],
+            tr_tot["r_dis"], tr_tot["r_sup"], tr_tot["r_ass"], tr_tot["r_def"], tr_tot["r_att"],
+            tr_tot["t7"], tr_tot["t6"], tr_tot["t5"], tr_tot["t4"], tr_tot["t3"], tr_tot["t2"], tr_tot["t1"],
+            tr_tot["bar"], tr_tot["evo"], tr_tot["mon"], tr_tot["tot"], "الإجمالي",
+        ), tags=("total" if tr_tot_ok else "total_fail",))
+        _set_wp_box_status("tr", tr_tot_ok)
+
+        # --- Watchdog 4: 10x10 Cross-Matrix (Regular 730) ---
+        self.wp_10x10_tree.delete(*self.wp_10x10_tree.get_children())
+        e_dist = Counter()
+        t_dist = Counter()
+        ok_10x10_all = True
+        for idx, el in enumerate(ELEMENTS_ORDER):
+            row_e = 0
+            row_t = 0
+            row_ok = True
+            tr_cells = []
+            for tk_, _ in reversed(TRIBES_ORDER):
+                ev = cell_e[(el, tk_)]
+                tv = cell_t[(el, tk_)]
+                row_e += ev
+                row_t += tv
+                e_dist[ev] += 1
+                t_dist[tv] += 1
+                if not (2 <= ev <= 4 and tv >= 2):
+                    row_ok = False
+                tr_cells.append(f"{ev}/{tv}")
+            if row_e != 30 or row_t != 43:
+                row_ok = False
+            if not row_ok: ok_10x10_all = False
+            tag = ("even" if idx % 2 == 0 else "odd") if row_ok else "fail"
+            self.wp_10x10_tree.insert("", tk.END, values=("OK" if row_ok else "FAIL", f"{row_e}/{row_t}", *tr_cells, ELEM_AR_MAP.get(el, el)), tags=(tag,))
+
+        col_tots = []
+        grand_e = 0
+        grand_t = 0
+        for tk_, _ in reversed(TRIBES_ORDER):
+            ce_c = sum(cell_e[(el, tk_)] for el in ELEMENTS_ORDER)
+            ct_c = sum(cell_t[(el, tk_)] for el in ELEMENTS_ORDER)
+            grand_e += ce_c
+            grand_t += ct_c
+            if ce_c != 30 or ct_c != 43:
+                ok_10x10_all = False
+            col_tots.append(f"{ce_c}/{ct_c}")
+        ok_10x10_all = ok_10x10_all and (grand_e == 300 and grand_t == 430)
+        self.wp_10x10_tree.insert("", tk.END, values=("OK" if ok_10x10_all else "FAIL", f"{grand_e}/{grand_t}", *col_tots, "الإجمالي"), tags=("total" if ok_10x10_all else "total_fail",))
+        e_dist_s = "  •  ".join(f"{cnt} خلية ({val})" for val, cnt in sorted(e_dist.items()))
+        t_dist_s = "  •  ".join(f"{cnt} خلية ({val})" for val, cnt in sorted(t_dist.items()))
+        self.wp_10x10_sub_lbl.config(
+            text=f"\u200f{'✅' if ok_10x10_all else '❌'} مسار العنصر: {e_dist_s}   |   مسار العشيرة: {t_dist_s}",
+            fg="#6EE7B7" if ok_10x10_all else "#FCA5A5",
+        )
+        _set_wp_box_status("10x10", ok_10x10_all)
+
+        # --- Watchdog 5: Element Role x Tier (300 + Evo40) ---
+        self.wp_el_rt_tree.delete(*self.wp_el_rt_tree.get_children())
+        el_col_tot = Counter()
+        std_el_r = {"Attacker": 80, "Defender": 70, "Assassin": 50, "Support": 50, "Disruptor": 50}
+        el_rt_ok = True
+        for idx, (rk, r_ar) in enumerate(ROLE_DEFS):
+            cells_t = []
+            r_sum = 0
+            row_ok = True
+            for t in range(7, 0, -1):
+                vals = [el_rt[(el, rk, t)] for el in ELEMENTS_ORDER]
+                s_v = sum(vals)
+                r_sum += s_v
+                el_col_tot[t] += s_v
+                if s_v < 1: row_ok = False
+                cells_t.append(f"{s_v} ({min(vals)}–{max(vals)})")
+            if r_sum != std_el_r[rk]: row_ok = False
+            if not row_ok: el_rt_ok = False
+            tag = ("even" if idx % 2 == 0 else "odd") if row_ok else "fail"
+            self.wp_el_rt_tree.insert("", tk.END, values=("OK" if row_ok else "FAIL", r_sum, *cells_t, r_ar), tags=(tag,))
+        evo_e_pat = Counter(tuple(evo_e_t[el][t] for t in range(1, 5)) for el in ELEMENTS_ORDER)
+        evo_e_ok = (evo_e_pat == Counter({(2, 1, 1, 0): 5, (1, 1, 1, 1): 5}))
+        el_rt_ok = el_rt_ok and evo_e_ok and (sum(el_col_tot.values()) == 300)
+        self.wp_el_rt_tree.insert(
+            "", tk.END,
+            values=("OK" if el_rt_ok else "FAIL", sum(el_col_tot.values()), *[el_col_tot[t] for t in range(7, 0, -1)], "الإجمالي"),
+            tags=("total" if el_rt_ok else "total_fail",),
+        )
+        evo_e_s = "  +  ".join(f"{cnt} عناصر ({'/'.join(str(x) for x in pat)})" for pat, cnt in sorted(evo_e_pat.items(), reverse=True))
+        self.wp_el_rt_sub_lbl.config(
+            text=f"\u200f{'✅' if evo_e_ok else '❌'} الوحوش المتطورة (40 عنصر — T1/T2/T3/T4):   {evo_e_s}",
+            fg="#93C5FD" if evo_e_ok else "#FCA5A5",
+        )
+        _set_wp_box_status("el_rt", el_rt_ok)
+
+        # --- Watchdog 6: Tribe Role x Tier (430 + Evo40) ---
+        self.wp_tr_rt_tree.delete(*self.wp_tr_rt_tree.get_children())
+        tr_col_tot = Counter()
+        std_tr_r = {"Attacker": 120, "Defender": 110, "Assassin": 60, "Support": 70, "Disruptor": 70}
+        tr_rt_ok = True
+        for idx, (rk, r_ar) in enumerate(ROLE_DEFS):
+            cells_t = []
+            r_sum = 0
+            row_ok = True
+            for t in range(7, 0, -1):
+                vals = [tr_rt[(tk_, rk, t)] for tk_, _ in TRIBES_ORDER]
+                s_v = sum(vals)
+                r_sum += s_v
+                tr_col_tot[t] += s_v
+                if s_v < 1: row_ok = False
+                cells_t.append(f"{s_v} ({min(vals)}–{max(vals)})")
+            if r_sum != std_tr_r[rk]: row_ok = False
+            if not row_ok: tr_rt_ok = False
+            tag = ("even" if idx % 2 == 0 else "odd") if row_ok else "fail"
+            self.wp_tr_rt_tree.insert("", tk.END, values=("OK" if row_ok else "FAIL", r_sum, *cells_t, r_ar), tags=(tag,))
+        evo_t_pat = Counter(tuple(evo_t_t[tk_][t] for t in range(1, 5)) for tk_, _ in TRIBES_ORDER)
+        evo_t_ok = (evo_t_pat == Counter({(2, 1, 1, 0): 5, (1, 1, 1, 1): 5}))
+        tr_rt_ok = tr_rt_ok and evo_t_ok and (sum(tr_col_tot.values()) == 430)
+        self.wp_tr_rt_tree.insert(
+            "", tk.END,
+            values=("OK" if tr_rt_ok else "FAIL", sum(tr_col_tot.values()), *[tr_col_tot[t] for t in range(7, 0, -1)], "الإجمالي"),
+            tags=("total" if tr_rt_ok else "total_fail",),
+        )
+        evo_t_s = "  +  ".join(f"{cnt} عشائر ({'/'.join(str(x) for x in pat)})" for pat, cnt in sorted(evo_t_pat.items(), reverse=True))
+        self.wp_tr_rt_sub_lbl.config(
+            text=f"\u200f{'✅' if evo_t_ok else '❌'} الوحوش المتطورة (40 عشيرة — T1/T2/T3/T4):   {evo_t_s}",
+            fg="#93C5FD" if evo_t_ok else "#FCA5A5",
+        )
+        _set_wp_box_status("tr_rt", tr_rt_ok)
+
+        # --- Watchdog 7: 80 Sub-Factions Coverage (10 Tribes x 8 Sub-Factions) ---
+        self.wp_vf_tree.delete(*self.wp_vf_tree.get_children())
+        vf_ok_all = True
+        all_e_vals: list[int] = []
+        all_t_vals: list[int] = []
+        tot_vfs = 0
+        for idx, (tk_, t_ar) in enumerate(TRIBES_ORDER):
+            vfs = sorted(vf_all_by_tr[tk_])
+            tot_vfs += len(vfs)
+            e_vs = [vf_e_by_tr[tk_][v] for v in vfs]
+            t_vs = [vf_t_by_tr[tk_][v] for v in vfs]
+            all_e_vals.extend(e_vs)
+            all_t_vals.extend(t_vs)
+            e_mn, e_mx = (min(e_vs), max(e_vs)) if e_vs else (0, 0)
+            t_mn, t_mx = (min(t_vs), max(t_vs)) if t_vs else (0, 0)
+            row_ok = (len(vfs) == 8 and e_mn >= 2 and e_mx <= 5 and t_mn >= 4 and t_mx <= 7)
+            if not row_ok: vf_ok_all = False
+            det_s = "  |  ".join(f"{vf_e_by_tr[tk_][v]}/{vf_t_by_tr[tk_][v]}" for v in vfs)
+            tag = ("even" if idx % 2 == 0 else "odd") if row_ok else "fail"
+            self.wp_vf_tree.insert("", tk.END, values=(
+                "OK" if row_ok else "FAIL", f"{e_mn}–{e_mx}", f"{t_mn}–{t_mx}", det_s, f"{len(vfs)}/8", t_ar,
+            ), tags=(tag,))
+        vf_ok_all = vf_ok_all and (tot_vfs == 80)
+        ge_mn, ge_mx = (min(all_e_vals), max(all_e_vals)) if all_e_vals else (0, 0)
+        gt_mn, gt_mx = (min(all_t_vals), max(all_t_vals)) if all_t_vals else (0, 0)
+        self.wp_vf_tree.insert("", tk.END, values=(
+            "OK" if vf_ok_all else "FAIL", f"{ge_mn}–{ge_mx}", f"{gt_mn}–{gt_mx}",
+            "كل الـ 80 فصيلة فرعية ضمن النطاق المعتمد" if vf_ok_all else "توجد فصيلة فرعية خارج النطاق المعتمد!",
+            f"{tot_vfs}/80", "الإجمالي",
+        ), tags=("total" if vf_ok_all else "total_fail",))
+        self.wp_vf_sub_lbl.config(
+            text=f"\u200f{'✅' if vf_ok_all else '❌'} إجمالي الفصائل المغطّاة: {tot_vfs}/80   |   مدى مسار العنصر: {ge_mn}–{ge_mx} (المعيار 2–5)   |   مدى مسار العشيرة: {gt_mn}–{gt_mx} (المعيار 4–7)",
+            fg="#6EE7B7" if vf_ok_all else "#FCA5A5",
+        )
+        _set_wp_box_status("vf", vf_ok_all)
+
+        # --- Master Win-Paths Tab OK / FAIL Rollup ---
+        grand = totals["tot"] + el_tot["tot"] + tr_tot["tot"]
+        watchdogs = [ps_tot_ok, el_tot_ok, tr_tot_ok, ok_10x10_all, el_rt_ok, tr_rt_ok, vf_ok_all]
+        all_wp_ok = all(watchdogs) and (grand == 1500)
+        self.other_ok_map["win_paths"] = all_wp_ok
+        fail_cnt = sum(1 for w in watchdogs if not w)
+        if all_wp_ok:
+            self.wp_summary_lbl.config(
+                bg="#0B3B2E", fg="#FDE68A", highlightbackground="#065F46",
+                text=f"\u200f✅ OK (7/7 جداول مراقبة سليمة)  |  الأساليب = {totals['tot']} (37.33%)  |  العناصر = {el_tot['tot']} (31.33%)  |  العشائر = {tr_tot['tot']} (31.33%)  |  الإجمالي = {grand}",
+            )
+        else:
+            self.wp_summary_lbl.config(
+                bg="#7F1D1D", fg="#FECACA", highlightbackground="#EF4444",
+                text=f"\u200f❌ FAIL ({fail_cnt}/7 جداول بها مخالفة — راجع الصفوف الحمراء بالأسفل)  |  الأساليب = {totals['tot']}  |  العناصر = {el_tot['tot']}  |  العشائر = {tr_tot['tot']}  |  الإجمالي = {grand}",
+            )
+        self.win_paths_inner.update_idletasks()
+        self.win_paths_canvas.configure(scrollregion=self.win_paths_canvas.bbox("all"))
+
+    # =========================================================================
+    # DEDICATED 80 EVOLVING MONSTERS INSPECTOR TAB (S1 -> S2 -> S3)
+    # =========================================================================
+    _EVO_COND_AR = {
+        "self_attacks_survive": "الهجوم والنجاة",
+        "self_dmg_taken": "تلقّي الضرر والصمود",
+        "self_kills": "قتل أعداء في القتال",
+        "self_hits_commander": "ضرب قائد الخصم",
+        "attack_wounded_enemy": "مهاجمة عدو مصاب",
+        "ally_summons": "استدعاء حلفاء",
+        "ally_abilities_used": "تفعيل مهارات حلفاء",
+        "ally_spells_cast": "لعب تعويذات سحرية",
+        "ally_deaths": "موت حلفاء",
+        "enemy_deaths": "موت أعداء",
+        "self_ability_used": "تفعيل مهارة هذا الوحش",
+        "self_relocate_used": "الانتقال بين الخانات",
+        "commander_hp_lost": "دفع/خسارة دم القائد",
+        "tribe_ally_summons": "استدعاء حلفاء من نفس العشيرة",
+        "tribe_turn_summon_burst": "استدعاء 2+ من العشيرة في دور واحد",
+        "tribe_abilities_used": "تفعيل مهارات حلفاء من نفس العشيرة",
+        "tribe_attacks": "هجوم حلفاء من نفس العشيرة",
+        "tribe_attack_wounded": "هجوم العشيرة على أعداء مصابين",
+        "tribe_kills": "قتل أعداء بواسطة حلفاء العشيرة",
+        "tribe_ally_deaths": "موت حلفاء من نفس العشيرة",
+        "tribe_wide_board_4_eot": "إنهاء الدور بـ 4+ حلفاء من العشيرة",
+        "tribe_wide_board_3_eot": "إنهاء الدور بـ 3+ حلفاء من العشيرة",
+        "tribe_pair_eot": "إنهاء الدور بـ 2+ حلفاء من العشيرة",
+        "tribe_adj_eot": "إنهاء الدور بجوار حليف من العشيرة",
+        "tribe_hybrid_2elems_eot": "إنهاء الدور بـ 2+ عناصر مختلفة بالملعب",
+        "tribe_hybrid_3elems_eot": "إنهاء الدور بـ 3+ عناصر مختلفة بالملعب",
+    }
+
+    def _build_evolving_tab(self) -> None:
+        fr = tk.Frame(self.body_container, bg=BG_DARK)
+        self.main_tab_frames["evolving"] = fr
+        self._evo_all_cards: list[dict] = []
+        self._evo_filtered_cards: list[dict] = []
+        self._evo_card_by_id: dict[int, dict] = {}
+        self._evo_sort_state: dict[str, bool] = {}
+
+        # 1. Top Watchdog Banner
+        self.evo_summary_lbl = tk.Label(
+            fr, text="", bg="#0B3B2E", fg="#FDE68A",
+            font=("Segoe UI", 10, "bold"), anchor="e", padx=12, pady=7,
+            highlightbackground="#065F46", highlightthickness=1,
+        )
+        self.evo_summary_lbl.pack(fill=tk.X, padx=12, pady=(4, 6))
+
+        # 2. Interactive Filter Bar
+        fbar = tk.Frame(fr, bg=BG_PANEL, highlightbackground=BORDER_SUBTLE, highlightthickness=1)
+        fbar.pack(fill=tk.X, padx=12, pady=(0, 6))
+
+        self.evo_f_wp = tk.StringVar(value="الكل")
+        self.evo_f_tier = tk.StringVar(value="الكل")
+        self.evo_f_elem = tk.StringVar(value="الكل")
+        self.evo_f_tribe = tk.StringVar(value="الكل")
+        self.evo_f_slots = tk.StringVar(value="الكل")
+        self.evo_f_search = tk.StringVar(value="")
+
+        def _add_combo(parent, lbl_txt, var, vals, w=11):
+            box = tk.Frame(parent, bg=BG_PANEL)
+            box.pack(side=tk.RIGHT, padx=5, pady=5)
+            tk.Label(box, text=lbl_txt, bg=BG_PANEL, fg="#94A3B8", font=("Segoe UI", 8, "bold")).pack(side=tk.RIGHT, padx=(0, 4))
+            cb = ttk.Combobox(box, textvariable=var, values=vals, width=w, state="readonly", justify="right")
+            cb.pack(side=tk.RIGHT)
+            cb.bind("<<ComboboxSelected>>", lambda _e: self._apply_evolving_filters())
+            return cb
+
+        _add_combo(fbar, "المسار:", self.evo_f_wp, ["الكل", "عنصر (Element)", "عشيرة (Tribe)"], w=14)
+        _add_combo(fbar, "التاير:", self.evo_f_tier, ["الكل", "T1", "T2", "T3", "T4"], w=6)
+        _add_combo(fbar, "العنصر:", self.evo_f_elem, ["الكل"] + [ELEM_AR_MAP[e] for e in ELEMENTS_ORDER], w=10)
+        _add_combo(fbar, "العشيرة:", self.evo_f_tribe, ["الكل"] + [t_ar for _, t_ar in TRIBES_ORDER], w=12)
+        _add_combo(fbar, "الخانات:", self.evo_f_slots, ["الكل", "P1 / A0", "P2 / A0", "P1 / A1", "P2 / A1", "P2 / A2", "P1 / A2"], w=8)
+
+        sbox = tk.Frame(fbar, bg=BG_PANEL)
+        sbox.pack(side=tk.RIGHT, padx=6, pady=5)
+        tk.Label(sbox, text="بحث:", bg=BG_PANEL, fg="#94A3B8", font=("Segoe UI", 8, "bold")).pack(side=tk.RIGHT, padx=(0, 4))
+        se = tk.Entry(sbox, textvariable=self.evo_f_search, bg="#0F172A", fg="#F8FAFC", insertbackground="white",
+                      relief=tk.FLAT, font=("Segoe UI", 9), width=18, justify="right")
+        se.pack(side=tk.RIGHT, ipady=2)
+        self.evo_f_search.trace_add("write", lambda *_: self._apply_evolving_filters())
+
+        def _reset_evo_filters():
+            self.evo_f_wp.set("الكل")
+            self.evo_f_tier.set("الكل")
+            self.evo_f_elem.set("الكل")
+            self.evo_f_tribe.set("الكل")
+            self.evo_f_slots.set("الكل")
+            self.evo_f_search.set("")
+            self._apply_evolving_filters()
+
+        tk.Button(
+            fbar, text="إعادة ضبط", command=_reset_evo_filters,
+            bg="#334155", fg="#F8FAFC", font=("Segoe UI", 8, "bold"), relief=tk.FLAT, padx=10, pady=4, cursor="hand2",
+        ).pack(side=tk.LEFT, padx=8, pady=5)
+
+        self.evo_count_lbl = tk.Label(fbar, text="", bg=BG_PANEL, fg=GOLD, font=("Segoe UI", 9, "bold"))
+        self.evo_count_lbl.pack(side=tk.LEFT, padx=8)
+
+        # 3. Vertical PanedWindow: Top = 80 Monsters Table | Bottom = Full 3-Stage Inspector
+        pw = tk.PanedWindow(fr, orient=tk.VERTICAL, bg=BG_DARK, sashwidth=6, sashrelief=tk.FLAT)
+        pw.pack(fill=tk.BOTH, expand=True, padx=12, pady=(0, 10))
+
+        # --- Top Pane: Sortable Treeview ---
+        top_fr = tk.Frame(pw, bg=BG_DARK)
+        pw.add(top_fr, minsize=220, height=330)
+
+        cols = [
+            ("desc",   "ملخص القدرات (S1→S2→S3)", 310, tk.E),
+            ("cond",   "شرط التطور (S2/S3)",      175, tk.E),
+            ("s3",     "S3",                       68, tk.CENTER),
+            ("s2",     "S2",                       68, tk.CENTER),
+            ("s1",     "S1",                       68, tk.CENTER),
+            ("slots",  "خانات",                    58, tk.CENTER),
+            ("vf",     "الفصيلة الفرعية",         150, tk.E),
+            ("tribe",  "العشيرة",                  90, tk.CENTER),
+            ("elem",   "العنصر",                   75, tk.CENTER),
+            ("tier",   "تاير",                     46, tk.CENTER),
+            ("wp",     "المسار",                   64, tk.CENTER),
+            ("name",   "الاسم",                   160, tk.E),
+            ("id",     "#ID",                      52, tk.CENTER),
+        ]
+        self.evo_tree = ttk.Treeview(top_fr, columns=[c[0] for c in cols], show="headings", style="WinPath.Treeview")
+        for cid, htxt, cw, anc in cols:
+            self.evo_tree.heading(cid, text=f"\u200f{htxt}", command=lambda k=cid: self._sort_evolving_tree(k))
+            self.evo_tree.column(cid, width=cw, minwidth=40, anchor=anc, stretch=(cid in ("desc", "name", "vf")))
+        self.evo_tree.tag_configure("even", background="#111827", foreground="#E2E8F0")
+        self.evo_tree.tag_configure("odd", background="#0F172A", foreground="#E2E8F0")
+        self.evo_tree.tag_configure("fail", background="#450A0A", foreground="#FCA5A5")
+        vsb = ttk.Scrollbar(top_fr, orient="vertical", command=self.evo_tree.yview)
+        self.evo_tree.configure(yscrollcommand=vsb.set)
+        self.evo_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        vsb.pack(side=tk.RIGHT, fill=tk.Y)
+        self.evo_tree.bind("<<TreeviewSelect>>", self._on_evo_tree_select)
+
+        # --- Bottom Pane: Full 3-Stage Inspector (S1 | S2 | S3 side-by-side) ---
+        bot_fr = tk.Frame(pw, bg=BG_PANEL, highlightbackground=BORDER_SUBTLE, highlightthickness=1)
+        pw.add(bot_fr, minsize=230)
+
+        self.evo_det_hdr = tk.Label(
+            bot_fr, text="\u200fاختر أي وحش متطور من الجدول بالأعلى لعرض كافة تفاصيله ومراحل تطوره (S1 → S2 → S3)",
+            bg="#1E293B", fg=GOLD, font=("Segoe UI", 10, "bold"), anchor="e", padx=12, pady=6,
+        )
+        self.evo_det_hdr.pack(fill=tk.X)
+
+        self.evo_det_meta = tk.Label(
+            bot_fr, text="", bg="#0F172A", fg="#93C5FD",
+            font=("Segoe UI", 9, "bold"), anchor="e", justify="right", padx=12, pady=5, wraplength=1250,
+        )
+        self.evo_det_meta.pack(fill=tk.X)
+
+        stages_row = tk.Frame(bot_fr, bg=BG_PANEL)
+        stages_row.pack(fill=tk.BOTH, expand=True, padx=8, pady=6)
+
+        self.evo_stage_boxes: dict[int, tuple[tk.Label, tk.Text]] = {}
+        stage_styles = [
+            (3, "★ المرحلة 3 — الذروة (200%)",   "#422006", "#FDE047", "#B45309"),
+            (2, "⚡ المرحلة 2 — المتطور (150%)", "#1E1B4B", "#C4B5FD", "#6366F1"),
+            (1, "● المرحلة 1 — الأساسي (100%)",  "#0F172A", "#7DD3FC", "#334155"),
+        ]
+        for st_num, st_title, h_bg, h_fg, bd_col in stage_styles:
+            card = tk.Frame(stages_row, bg="#0B1120", highlightbackground=bd_col, highlightthickness=2)
+            card.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=4)
+            hlbl = tk.Label(card, text=f"\u200f{st_title}", bg=h_bg, fg=h_fg, font=("Segoe UI", 9, "bold"), anchor="e", padx=8, pady=5)
+            hlbl.pack(fill=tk.X)
+            txt = tk.Text(
+                card, bg="#0B1120", fg="#E2E8F0", font=("Consolas", 9),
+                relief=tk.FLAT, wrap=tk.WORD, padx=8, pady=6, state=tk.DISABLED,
+            )
+            txt.tag_configure("stat", foreground="#FDE047", font=("Segoe UI", 10, "bold"))
+            txt.tag_configure("sec_p", foreground="#34D399", font=("Segoe UI", 9, "bold"))
+            txt.tag_configure("sec_a", foreground="#38BDF8", font=("Segoe UI", 9, "bold"))
+            txt.tag_configure("code", foreground="#F8FAFC", font=("Consolas", 9))
+            txt.tag_configure("dim", foreground="#94A3B8", font=("Segoe UI", 8))
+            txt.pack(fill=tk.BOTH, expand=True)
+            self.evo_stage_boxes[st_num] = (hlbl, txt)
+
+    def _format_evo_op(self, op: dict, is_active: bool) -> str:
+        k = str(op.get("kind", "") or "")
+        cost_s = f"[{op.get('cost', 1)} Mana] " if is_active else ""
+        params = [f"{pk}={pv}" for pk, pv in op.items() if pk not in ("kind", "cost")]
+        p_str = f"  ({', '.join(params)})" if params else ""
+        return f"{cost_s}{k}{p_str}"
+
+    def _refresh_evolving_tab(self, cards: list[dict]) -> None:
+        evos = [c for c in cards if c.get("type") == "monster" and c.get("is_evolving")]
+        evos.sort(key=lambda c: (c.get("win_path", ""), c.get("tier", 0), c.get("element_name", ""), c.get("id", 0)))
+        self._evo_all_cards = evos
+        self._evo_card_by_id = {int(c["id"]): c for c in evos}
+
+        el_cnt = sum(1 for c in evos if c.get("win_path") == "Element")
+        tr_cnt = sum(1 for c in evos if c.get("win_path") == "Tribe")
+        t_cnts = Counter(c.get("tier", 0) for c in evos)
+        slot_mismatches = 0
+        for c in evos:
+            p1, a1 = len(c.get("passives", [])), len(c.get("actives", []))
+            for st in c.get("evo_stages", []):
+                if len(st.get("passives", [])) != p1 or len(st.get("actives", [])) != a1:
+                    slot_mismatches += 1
+                    break
+
+        ok_all = (
+            len(evos) == 80 and el_cnt == 40 and tr_cnt == 40
+            and slot_mismatches == 0
+            and t_cnts[1] == 30 and t_cnts[2] == 20 and t_cnts[3] == 20 and t_cnts[4] == 10
+        )
+        self.other_ok_map["evolving"] = ok_all
+        if ok_all:
+            self.evo_summary_lbl.config(
+                bg="#0B3B2E", fg="#FDE68A", highlightbackground="#065F46",
+                text=f"\u200f✅ OK  |  إجمالي المتطورة: {len(evos)}/80  |  عنصر: {el_cnt}/40  •  عشيرة: {tr_cnt}/40  |  التايرات: T1={t_cnts[1]}  T2={t_cnts[2]}  T3={t_cnts[3]}  T4={t_cnts[4]}  |  ثبات الخانات (S1=S2=S3): OK (0 مخالفات)",
+            )
+        else:
+            self.evo_summary_lbl.config(
+                bg="#7F1D1D", fg="#FECACA", highlightbackground="#EF4444",
+                text=f"\u200f❌ FAIL  |  إجمالي: {len(evos)}/80  |  عنصر: {el_cnt}/40  •  عشيرة: {tr_cnt}/40  |  مخالفات ثبات الخانات: {slot_mismatches}",
+            )
+        self._apply_evolving_filters()
+
+    def _apply_evolving_filters(self) -> None:
+        wp_f = self.evo_f_wp.get()
+        t_f = self.evo_f_tier.get()
+        el_f = self.evo_f_elem.get()
+        tr_f = self.evo_f_tribe.get()
+        sl_f = self.evo_f_slots.get()
+        q = self.evo_f_search.get().strip().lower()
+
+        tribe_ar_map = {k: ar for k, ar in TRIBES_ORDER}
+        filtered: list[dict] = []
+        for c in self._evo_all_cards:
+            wp = c.get("win_path", "")
+            if wp_f.startswith("عنصر") and wp != "Element":
+                continue
+            if wp_f.startswith("عشيرة") and wp != "Tribe":
+                continue
+            if t_f != "الكل" and f"T{c.get('tier', 0)}" != t_f:
+                continue
+            el_ar = ELEM_AR_MAP.get(c.get("element_name", ""), c.get("element_name", ""))
+            if el_f != "الكل" and el_ar != el_f:
+                continue
+            tr_ar = tribe_ar_map.get(c.get("tribe_name", ""), c.get("tribe_name", ""))
+            if tr_f != "الكل" and tr_ar != tr_f:
+                continue
+            sl_str = f"P{c.get('p_cnt', 0)} / A{c.get('a_cnt', 0)}"
+            if sl_f != "الكل" and sl_str != sl_f:
+                continue
+            if q:
+                blob = " ".join([
+                    str(c.get("id", "")),
+                    c.get("name", ""),
+                    c.get("element_name", ""), el_ar,
+                    c.get("tribe_name", ""), tr_ar,
+                    c.get("visual_family", ""), c.get("visual_family_ar", ""),
+                    c.get("evo_cond", ""), c.get("evo_desc", ""), c.get("desc", ""),
+                    " ".join(str(p.get("kind", "")) for p in c.get("passives", [])),
+                    " ".join(str(a.get("kind", "")) for a in c.get("actives", [])),
+                ]).lower()
+                if q not in blob:
+                    continue
+            filtered.append(c)
+
+        self._evo_filtered_cards = filtered
+        self.evo_count_lbl.config(text=f"\u200fالمعروض: {len(filtered)} / {len(self._evo_all_cards)}")
+        self._render_evolving_tree(filtered)
+
+    def _render_evolving_tree(self, rows: list[dict]) -> None:
+        self.evo_tree.delete(*self.evo_tree.get_children())
+        tribe_ar_map = {k: ar for k, ar in TRIBES_ORDER}
+        first_iid = None
+        for idx, c in enumerate(rows):
+            cid = int(c["id"])
+            st_map = {int(s.get("stage", 0)): s for s in c.get("evo_stages", [])}
+            s2 = st_map.get(2, {})
+            s3 = st_map.get(3, {})
+            s1_s = f"{c['atk']}/{c['def']}"
+            s2_s = f"{s2.get('atk', '?')}/{s2.get('def', '?')}"
+            s3_s = f"{s3.get('atk', '?')}/{s3.get('def', '?')}"
+            p1, a1 = c.get("p_cnt", 0), c.get("a_cnt", 0)
+            ok_sl = (len(s2.get("passives", [])) == p1 and len(s2.get("actives", [])) == a1
+                     and len(s3.get("passives", [])) == p1 and len(s3.get("actives", [])) == a1)
+            cond_ar = self._EVO_COND_AR.get(c.get("evo_cond", ""), c.get("evo_cond", ""))
+            cond_s = f"{cond_ar} ({c.get('evo_target_s2', 0)}/{c.get('evo_target_s3', 0)})"
+            wp_ar = "عنصر" if c.get("win_path") == "Element" else "عشيرة"
+            el_ar = ELEM_AR_MAP.get(c.get("element_name", ""), c.get("element_name", ""))
+            tr_ar = tribe_ar_map.get(c.get("tribe_name", ""), c.get("tribe_name", ""))
+            desc_short = c.get("desc", "").replace("\n", " ")
+            if len(desc_short) > 72:
+                desc_short = desc_short[:70] + "…"
+            tag = ("even" if idx % 2 == 0 else "odd") if ok_sl else "fail"
+            iid = str(cid)
+            self.evo_tree.insert("", tk.END, iid=iid, values=(
+                desc_short, cond_s, s3_s, s2_s, s1_s, f"P{p1}/A{a1}",
+                c.get("visual_family_ar") or c.get("visual_family", ""),
+                tr_ar, el_ar, f"T{c.get('tier', 0)}", wp_ar, c.get("name", ""), f"#{cid}",
+            ), tags=(tag,))
+            if first_iid is None:
+                first_iid = iid
+        if first_iid is not None:
+            self.evo_tree.selection_set(first_iid)
+            self._show_evolving_detail(int(first_iid))
+
+    def _sort_evolving_tree(self, col_key: str) -> None:
+        rev = not self._evo_sort_state.get(col_key, False)
+        self._evo_sort_state[col_key] = rev
+        key_fn_map = {
+            "id": lambda c: int(c["id"]),
+            "name": lambda c: c.get("name", ""),
+            "wp": lambda c: c.get("win_path", ""),
+            "tier": lambda c: int(c.get("tier", 0)),
+            "elem": lambda c: c.get("element_name", ""),
+            "tribe": lambda c: c.get("tribe_name", ""),
+            "vf": lambda c: c.get("visual_family_ar", ""),
+            "slots": lambda c: (c.get("p_cnt", 0) + c.get("a_cnt", 0), c.get("a_cnt", 0)),
+            "s1": lambda c: (c.get("atk", 0) + c.get("def", 0)),
+            "s2": lambda c: (c.get("atk", 0) + c.get("def", 0)),
+            "s3": lambda c: (c.get("atk", 0) + c.get("def", 0)),
+            "cond": lambda c: c.get("evo_cond", ""),
+            "desc": lambda c: c.get("desc", ""),
+        }
+        fn = key_fn_map.get(col_key, lambda c: int(c["id"]))
+        self._evo_filtered_cards.sort(key=fn, reverse=rev)
+        self._render_evolving_tree(self._evo_filtered_cards)
+
+    def _on_evo_tree_select(self, _evt=None) -> None:
+        sel = self.evo_tree.selection()
+        if not sel:
+            return
+        try:
+            self._show_evolving_detail(int(sel[0]))
+        except Exception:
+            pass
+
+    def _show_evolving_detail(self, card_id: int) -> None:
+        c = self._evo_card_by_id.get(card_id)
+        if not c:
+            return
+        tribe_ar_map = {k: ar for k, ar in TRIBES_ORDER}
+        el_ar = ELEM_AR_MAP.get(c.get("element_name", ""), c.get("element_name", ""))
+        tr_ar = tribe_ar_map.get(c.get("tribe_name", ""), c.get("tribe_name", ""))
+        wp_ar = "مسار العنصر (Element)" if c.get("win_path") == "Element" else "مسار العشيرة (Tribe)"
+        vf_s = c.get("visual_family_ar") or c.get("visual_family", "")
+        cond_ar = self._EVO_COND_AR.get(c.get("evo_cond", ""), c.get("evo_cond", ""))
+
+        self.evo_det_hdr.config(
+            text=f"\u200f#{c['id']} — {c.get('name', '')}   |   {wp_ar}   |   T{c['tier']} ({c['mana']} Mana)   |   {el_ar} • {tr_ar} • {vf_s}",
+        )
+        self.evo_det_meta.config(
+            text=f"\u200fشرط التطور: {cond_ar}  [{c.get('evo_cond', '')}]  (هدف S2: {c.get('evo_target_s2', 0)}  ←  هدف S3: +{c.get('evo_target_s3', 0)})\n"
+                 f"الوصف الكامل: {c.get('desc', '')}",
+        )
+
+        st_map = {int(s.get("stage", 0)): s for s in c.get("evo_stages", [])}
+        stages_data = {
+            1: {"name": c.get("name", ""), "atk": c["atk"], "def": c["def"], "passives": c.get("passives", []), "actives": c.get("actives", [])},
+            2: st_map.get(2, {}),
+            3: st_map.get(3, {}),
+        }
+        titles = {1: "● المرحلة 1 — الأساسي (100%)", 2: "⚡ المرحلة 2 — المتطور (150%)", 3: "★ المرحلة 3 — الذروة (200%)"}
+        for st_num in (1, 2, 3):
+            sd = stages_data[st_num]
+            hlbl, txt = self.evo_stage_boxes[st_num]
+            hlbl.config(text=f"\u200f{titles[st_num]}  —  {sd.get('name', '')}")
+            txt.config(state=tk.NORMAL)
+            txt.delete("1.0", tk.END)
+            atk_v, def_v = sd.get("atk", 0), sd.get("def", 0)
+            txt.insert(tk.END, f"ATK: {atk_v}   |   DEF: {def_v}   (Total: {atk_v + def_v})\n", "stat")
+            ps = sd.get("passives", [])
+            acs = sd.get("actives", [])
+            txt.insert(tk.END, f"\n◆ الباسفز ({len(ps)}):\n", "sec_p")
+            if ps:
+                for i, p in enumerate(ps, 1):
+                    txt.insert(tk.END, f"  {i}. {self._format_evo_op(p, False)}\n", "code")
+            else:
+                txt.insert(tk.END, "  (لا يوجد)\n", "dim")
+            txt.insert(tk.END, f"\n◆ المهارات النشطة ({len(acs)}):\n", "sec_a")
+            if acs:
+                for i, a in enumerate(acs, 1):
+                    txt.insert(tk.END, f"  {i}. {self._format_evo_op(a, True)}\n", "code")
+            else:
+                txt.insert(tk.END, "  (لا يوجد)\n", "dim")
+            txt.config(state=tk.DISABLED)
 
 
 def main() -> None:

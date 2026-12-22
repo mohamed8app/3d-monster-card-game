@@ -34,6 +34,7 @@ from .card_model import (
     pct_of,
     ri,
 )
+from . import evo_mechanics as _evo
 
 # === Fixed RL Interface Dimensions ===
 AETHER_DRAW_COST = 2
@@ -144,6 +145,7 @@ ACTIVE_TARGET_SIDE: Dict[str, str] = {
     "phantom_boss_clone": "none",
     "suicide_phoenix_revive": "none",
 }
+ACTIVE_TARGET_SIDE.update(_evo.EVO_ACTIVE_TARGET_SIDE)
 
 
 def get_active_target_side(kind: str) -> str:
@@ -403,6 +405,7 @@ class BattleEngine:
         p.next_spell_power_bonus = 0
         p.skill_bonus_temp = 0
         p.skill_discount_temp = 0
+        _evo.evo_on_turn_start(self, side)
 
         # Shared environment is permanent until countered/downgraded to Neutral by an opposing element card.
         if self.env_id >= 0:
@@ -1009,7 +1012,7 @@ class BattleEngine:
             return 1
         if u.atk_locked:
             # All-Attack units can NEVER gain ATK from ANY source; only weakened reduces them
-            return max(0, int(u.base_atk - u.weakened))
+            return max(0, int(u.base_atk - u.weakened - int(getattr(u, "_evo_atk_damp_1t", 0))))
 
         p = self.players[side]
         opp = self.players[1 - side]
@@ -1136,7 +1139,7 @@ class BattleEngine:
             atk -= int(opp.leader_ops.get("aura_weaken_opp", 0))
 
         # Weakened debuff & V4.3/V4.4 spell ATK modifiers (including Berserk +45% ATK)
-        atk -= int(u.weakened)
+        atk -= int(u.weakened) + int(getattr(u, "_evo_atk_damp_1t", 0))
         if u.berserk_turns > 0 and atk > 0:
             atk += max(1, pct_of(atk, u.berserk_atk_pct))
         if u.atk_override_1t >= 0:
@@ -1226,6 +1229,7 @@ class BattleEngine:
         cov_ev = self.players[side].active_covenant_ops()
         if cov_ev:
             ev += int(cov_ev.get("rew_evasion", 0))
+        ev += _evo.evo_extra_evasion(self, side, u)
         return min(65, max(0, int(ev)))
 
     def _effective_reflect(self, side: int, u: MonsterUnit) -> Tuple[int, int]:
@@ -1355,6 +1359,8 @@ class BattleEngine:
                     cost += int(cov["tax_summon_before_spell_turn"])
         if c.type == "spell" and p.first_spell_disc_1t > 0 and p.spells_played_turn == 0:
             cost = max(0, cost - p.first_spell_disc_1t)
+        if c.type == "spell" and int(getattr(p, "_evo_first_mage_disc", 0)) > 0 and p.spells_played_turn == 0:
+            cost = max(0, cost - int(p._evo_first_mage_disc))
         return max(0, int(cost))
 
     def _effective_skill_cost(self, side: int, u: MonsterUnit, op: Dict[str, Any]) -> int:
@@ -1400,6 +1406,14 @@ class BattleEngine:
             _otp_sk = opp_sk.leader_ops.get("tribe_passive") or {}
             if _otp_sk.get("kind") == "aura_opp_skill_tax" and self._has_matching_tribe_ally(1 - side):
                 cost += int(_otp_sk.get("v1", 1))
+        # V5.2 Evolving skill cost discounts (#1025, #1491, #1479)
+        if int(getattr(p, "_evo_next_skill_disc", 0)) > 0:
+            cost -= int(p._evo_next_skill_disc)
+        _td_map = getattr(p, "_evo_next_tribe_skill_disc", None)
+        if _td_map and u is not None and int(_td_map.get(u.tribe, 0)) > 0:
+            cost -= int(_td_map[u.tribe])
+        if int(getattr(p, "_evo_first_mage_disc", 0)) > 0 and u is not None and u.tribe == 1:
+            cost -= int(p._evo_first_mage_disc)
         return max(0, int(cost))
 
     def _effective_skill_power_bonus(self, side: int, u: Optional[MonsterUnit] = None) -> int:
@@ -1839,6 +1853,9 @@ class BattleEngine:
                     elif ak == "suicide_phoenix_revive":
                         if (cov and cov.get("ban_self_revive")) or p.board_count() >= p.board_limit() or not self._has_eligible_grave_card(p.graveyard, int(op.get("cap", 6) or 6), allow_spells=False):
                             continue
+                    elif ak.startswith("evo_"):
+                        if not _evo.evo_can_use_active(self, s, u, op):
+                            continue
                     mask[50 + slot * 2 + k] = True
 
         # 62: Aether Well Draw — Spend 2 Mana to draw +1 extra card (1x/turn, flat 2 Mana, every turn, hand < limit)
@@ -1922,6 +1939,21 @@ class BattleEngine:
                     eu = opp.board[ts]
                     if eu is not None and not eu.stealth and not eu.is_spy and not eu.is_ability_immune() and eu.card_id > 0:
                         slots.append(ts)
+            elif ak == "evo_swap_enemy_stats":
+                for ts in range(BOARD_SLOTS):
+                    eu = opp.board[ts]
+                    if eu is not None and not eu.is_barrier and not eu.is_spy and not eu.atk_locked and not eu.is_ability_immune() and not eu.stealth:
+                        slots.append(ts)
+            elif ak == "evo_bounce_enemy_tax_1t":
+                for ts in range(BOARD_SLOTS):
+                    eu = opp.board[ts]
+                    if eu is not None and not eu.stealth and not eu.is_spy and not eu.is_ability_immune() and eu.rooted <= 0:
+                        slots.append(ts)
+            elif ak.startswith("evo_"):
+                for ts in range(BOARD_SLOTS):
+                    eu = opp.board[ts]
+                    if eu is not None and not eu.stealth and not eu.is_spy and not eu.is_ability_immune():
+                        slots.append(ts)
             else:
                 # dmg_single: target any visible non-ability-immune enemy unit, OR t=0 fallback to strike enemy commander face
                 for ts in range(BOARD_SLOTS):
@@ -1968,6 +2000,22 @@ class BattleEngine:
                 au = p.board[ts]
                 if au is not None and not au.is_spy and au.card_id > 0:
                     slots.append(ts)
+        elif ak == "evo_swap_ally_pos_buff":
+            for ts in range(BOARD_SLOTS):
+                au = p.board[ts]
+                if au is not None and au is not u and not au.is_spy and au.rooted <= 0:
+                    slots.append(ts)
+        elif ak == "evo_protect_ally_1t":
+            for ts in range(BOARD_SLOTS):
+                au = p.board[ts]
+                if au is not None and au is not u and not au.is_spy:
+                    slots.append(ts)
+        elif ak == "evo_trigger_tribe_lb_multi":
+            for ts in range(BOARD_SLOTS):
+                au = p.board[ts]
+                if au is not None and au is not u and not au.is_spy and au.tribe == u.tribe and not au.is_silenced():
+                    if any(str(pa.get("kind", "")).startswith(("lb_", "evo_lb_")) for pa in au.passives):
+                        slots.append(ts)
         else:
             # buff_ally: any occupied ally slot (including self)
             for ts in range(BOARD_SLOTS):
@@ -3372,6 +3420,7 @@ class BattleEngine:
                         p.copy_disc_used_turn = True
                         break
             self._advance_board_evo(side, "ally_summons", 1, exclude=u)
+            _evo.evo_on_summon(self, side, u)
             self._trigger_hidden_stances(1 - side, "summon_unit", unit=u, slot=slot)
         return u
 
@@ -3856,6 +3905,8 @@ class BattleEngine:
             or not self._has_eligible_grave_card(p.graveyard, int(op.get("cap", 6) or 6), allow_spells=False)
         ):
             return
+        if k.startswith("evo_") and not _evo.evo_can_use_active(self, side, u, op):
+            return
 
         self._spend_mana(side, cost)
         # V4.2 Fast path for Secret Dual-Stance arming (never triggers enemy active-skill traps!)
@@ -3958,6 +4009,11 @@ class BattleEngine:
             u.skills_used_total += 1
             u.next_skill_cost1 = False
             p.next_skill_disc_1t = 0
+            p._evo_next_skill_disc = 0
+            if getattr(p, "_evo_next_tribe_skill_disc", None) and u.tribe in p._evo_next_tribe_skill_disc:
+                p._evo_next_tribe_skill_disc[u.tribe] = 0
+            if u.tribe == 1 and int(getattr(p, "_evo_first_mage_disc", 0)) > 0:
+                p._evo_first_mage_disc = 0
             p.leader_all_skills_turn += 1
             if p.skill_mana_refund_rem > 0:
                 p.skill_mana_refund_rem -= 1
@@ -4491,6 +4547,7 @@ class BattleEngine:
                 u.slot = dst
                 p.board[dst] = u
                 p.telemetry.mf_lane_moves += 1
+                _evo.evo_on_relocate(self, side, u)
         elif k == "reposition_ally":
             p.telemetry.mf_new15_uses += 1
             empties = p.empty_slots()
@@ -4948,6 +5005,8 @@ class BattleEngine:
                 self._damage_unit(1 - side, t, dmg_ml, source_side=side, killer_unit=u)
             else:
                 self._damage_commander(1 - side, dmg_ml, source_side=side)
+        elif k.startswith("evo_"):
+            _evo.evo_execute_active(self, side, u, op, target_slot)
         else:
             # Single-target damage / status active (respects ability_immune)
             t = self._pick_ability_enemy(side, target_slot)
@@ -5012,6 +5071,7 @@ class BattleEngine:
                 for _au in list(p.board_units()):
                     if _au.is_evolving and _au.evo_cond == "self_relocate_used":
                         self._advance_evo(side, _au, "self_relocate_used", 1)
+            _evo.evo_on_skill_activated(self, side, u, op, is_manual=not _is_free_repeat)
         _d_ut = max(0, (
             p.telemetry.cards_drawn + p.telemetry.tokens_spawned
             + p.telemetry.clones_made + p.telemetry.revives_done + p.telemetry.grave_returns
@@ -5038,6 +5098,10 @@ class BattleEngine:
             _srec[6] += _d_ds
             _srec[7] += _d_ut
         if not _is_free_repeat and _self_sk_cov and _self_sk_cov.get("cov_single_skill_free_double_trigger") and not self.done and u.deff > 0:
+            self._use_active_skill(side, slot, skill_idx, target_slot=target_slot, _is_free_repeat=True)
+        # V5.2 #1479 Echo Repeat: primed next Mage skill repeats once for free (cannot re-prime or re-trigger manual passives)
+        if not _is_free_repeat and getattr(p, "_evo_echo_tribe_primed", False) and u.tribe == 1 and k != "evo_prime_tribe_skill_echo" and not self.done and u.deff > 0:
+            p._evo_echo_tribe_primed = False
             self._use_active_skill(side, slot, skill_idx, target_slot=target_slot, _is_free_repeat=True)
 
     # ------------------------------------------------------------------
@@ -7607,6 +7671,9 @@ class BattleEngine:
             self._draw_card(side, check_deckout=True)
             if draw_disc > 0 and p.hand and (len(p.hand) > pre_len or len(p.hand) == p.hand_limit()):
                 p.hand[-1].cost_mod = max(-4, p.hand[-1].cost_mod - draw_disc)
+        if int(getattr(p, "_evo_first_mage_disc", 0)) > 0:
+            p._evo_first_mage_disc = 0
+        _evo.evo_on_spell_cast(self, side)
 
     # ------------------------------------------------------------------
     # Combat Phase & End of Turn
@@ -8110,6 +8177,8 @@ class BattleEngine:
             self._trigger_hidden_stances(1 - side, "opp_end_turn", unspent_mana=p.mana + p.temp_mana)
 
         # 4. Roll up turn-level Excitement & Anomaly telemetry (zero overhead!)
+        if not self.done:
+            _evo.evo_on_turn_end(self, side)
         self._record_turn_excitement(side)
 
         if self.done:
@@ -8185,10 +8254,13 @@ class BattleEngine:
 
         # Evasion check
         ev = self._effective_evasion(opp_side, defender)
+        if getattr(defender, "_evo_first_evade_turn", -1) != self.turn and any(pa.get("kind") == "evo_air_first_evade_pct" for pa in defender.passives):
+            defender._evo_first_evade_turn = self.turn
         if ev > 0 and self.rng.random() * 100.0 < ev:
             opp.telemetry.evasions_triggered += 1
             opp.telemetry.mp_passive_triggers += 1
             pt.cq_whiff_strikes += 1
+            _evo.evo_on_evade(self, opp_side, defender, side, attacker)
             return
 
         # Strip buffs bonus passive & Leader Anti-Barrier/Taunt continuous blessing
@@ -8233,10 +8305,12 @@ class BattleEngine:
         pre_diff = p.hp - opp.hp
 
         self._dmg_cause = "attack"
+        dmg += _evo.evo_attack_bonus_dmg(self, side, attacker, defender)
         dealt = self._damage_unit(opp_side, defender, dmg, source_side=side, killer_unit=attacker, is_aoe=is_aoe)
         attacker.dmg_dealt_total += dealt
         if dealt > 0 and def_was_wounded and attacker.deff > 0 and attacker.is_evolving:
             self._advance_evo(side, attacker, "attack_wounded_enemy", 1)
+        _evo.evo_on_attack_after(self, side, attacker, defender, def_was_wounded)
         if dealt <= 0:
             pt.cq_whiff_strikes += 1
         def_died = (defender.deff <= 0)
@@ -8261,7 +8335,11 @@ class BattleEngine:
             _l_leech_m = int(_lops.get("aura_leech", 0)) if _lops else 0
             if attacker.has_active_blood_siphon() and attacker.deff > 0:
                 siphon_amt = max(1, pct_of(dealt, 50))
-                p.telemetry.def_healed += attacker.heal_def(siphon_amt)
+                if attacker.anti_heal_turns <= 0:
+                    healed_s = attacker.heal_def(siphon_amt)
+                    over_s = max(0, siphon_amt - healed_s)
+                    _, added_s = attacker.apply_perm_buff(0, over_s) if over_s > 0 else (0, 0)
+                    p.telemetry.def_healed += healed_s + added_s
                 pt.mp_passive_triggers += 1
             elif attacker.has_active_leech(_l_leech_m):
                 p.heal_hp(max(1, pct_of(dealt, 25)))
@@ -8454,7 +8532,11 @@ class BattleEngine:
         _l_leech = int(p.leader_ops.get("aura_leech", 0)) if (self._unit_matches_leader(side, attacker) and p.leader_ops) else 0
         if dmg > 0 and attacker.has_active_blood_siphon() and attacker.deff > 0:
             siphon_face = max(1, pct_of(dmg, 50))
-            p.telemetry.def_healed += attacker.heal_def(siphon_face)
+            if attacker.anti_heal_turns <= 0:
+                healed_sf = attacker.heal_def(siphon_face)
+                over_sf = max(0, siphon_face - healed_sf)
+                _, added_sf = attacker.apply_perm_buff(0, over_sf) if over_sf > 0 else (0, 0)
+                p.telemetry.def_healed += healed_sf + added_sf
             p.telemetry.mp_passive_triggers += 1
         elif dmg > 0 and attacker.has_active_leech(_l_leech):
             p.heal_hp(max(1, pct_of(dmg, 25)))
@@ -8528,7 +8610,10 @@ class BattleEngine:
         cov = p.active_covenant_ops()
         if cov and (cov.get("ban_self_heal") or cov.get("both_no_heal")):
             return 0
-        return u.heal_def(max(0, int(amount)))
+        healed = u.heal_def(max(0, int(amount)))
+        if healed > 0:
+            _evo.evo_on_actual_heal(self, side, u, healed)
+        return healed
 
     def _draw_one(self, side: int) -> None:
         p = self.players[side]
@@ -9454,7 +9539,7 @@ class BattleEngine:
                     if mode == 1 and event == "enemy_heal":
                         u.hidden_stance_mode = 0
                         fired = True
-                        ap.leader_anti_heal_turns = max(ap.leader_anti_heal_turns, 2)
+                        ap.anti_heal_turns = max(ap.anti_heal_turns, 2)
                         self._damage_commander(1 - defender_side, 12, source_side=defender_side)
                     elif mode == 2 and event == "opp_end_turn" and not dp.hs_opp_healed_turn:
                         u.hidden_stance_mode = 0
@@ -9795,7 +9880,7 @@ class BattleEngine:
                         for eu in list(ap.board_units()):
                             if not eu.is_spy and eu.deff > 0:
                                 self._apply_status(1 - defender_side, eu, "poison", 1, source_side=defender_side)
-                        ap.leader_anti_heal_turns = max(ap.leader_anti_heal_turns, 2)
+                        ap.anti_heal_turns = max(ap.anti_heal_turns, 2)
                         cand = [eu for eu in ap.board_units() if not eu.is_spy and eu.deff > 0]
                         if cand:
                             tgt = max(cand, key=lambda x: (x.tier, x.atk, -x.slot))
@@ -9848,7 +9933,7 @@ class BattleEngine:
                                     self._apply_status(1 - defender_side, eu, "bleed", 4, source_side=defender_side)
                                 self._apply_status(1 - defender_side, eu, "sleep", 2, source_side=defender_side)
                         self._damage_commander(1 - defender_side, 18, source_side=defender_side)
-                        ap.leader_anti_heal_turns = max(ap.leader_anti_heal_turns, 2)
+                        ap.anti_heal_turns = max(ap.anti_heal_turns, 2)
 
                 elif sid == 138:
                     # #824 (T3 Bar) A: Attack ally in center (2,3) -> Bleed 3r, Poison, 6 dmg | B: Attack ally in flanks (0,1,4,5) -> Contagion 4r, -6 max DEF, 4 dmg to attacker's neighbors
@@ -9935,7 +10020,7 @@ class BattleEngine:
                                 if td > 0:
                                     self._damage_unit(1 - defender_side, eu, td, source_side=defender_side, is_dot=True)
                         self._damage_commander(1 - defender_side, 22, source_side=defender_side)
-                        ap.leader_anti_heal_turns = max(ap.leader_anti_heal_turns, 2)
+                        ap.anti_heal_turns = max(ap.anti_heal_turns, 2)
 
                 # ===== V5.0 BASTION A/B STANCES (141..150) =====
                 elif sid == 141:
@@ -10690,7 +10775,7 @@ class BattleEngine:
                             nb_rem = [a for a in rem if not a.is_barrier]
                             if nb_rem:
                                 top_nb = max(nb_rem, key=lambda x: (x.tier, x.atk, -x.slot))
-                                top_nb.double_strike_this_turn = True
+                                top_nb.double_strike_temp = True
                         else:
                             u.apply_perm_buff(5, 5)
                             self._hs_summon_from_deck(defender_side, 1, 4)
@@ -11297,7 +11382,7 @@ class BattleEngine:
                     elif mode == 2 and event == "opp_end_turn" and not dp.hs_opp_pre_atk_spell_turn:
                         u.hidden_stance_mode = 0
                         fired = True
-                        if not self._hs_recover_from_grave(defender_side, 1, 7, want_spell=True, latest=True, cost_mod=-1):
+                        if not self._hs_recover_from_grave(defender_side, "spell", 1, 7, latest=True, cost_mod=-1):
                             self._hs_tutor_spell(defender_side, 1, 7, cheapest=False, cost_mod=-1)
                         u.apply_perm_buff(3, 4)
 
@@ -11606,6 +11691,8 @@ class BattleEngine:
             return
         if source_side in (0, 1) and source_side != target_side and amt > 0:
             self._trigger_hidden_stances(target_side, "face_dmg_taken")
+        elif source_side == target_side and amt > 0 and not getattr(self, "_in_evo_hp_pay", False):
+            _evo.evo_on_hp_paid(self, target_side, amt)
 
     def _damage_unit(
         self,
@@ -11620,6 +11707,8 @@ class BattleEngine:
         if u.deff <= 0 or self.done:
             return 0
         if u.cocoon_turns > 0:
+            return 0
+        if int(getattr(u, "_evo_dmg_immune_turns", 0)) > 0:
             return 0
         raw_amt = int(amount)
         if raw_amt <= 0:
@@ -11669,12 +11758,26 @@ class BattleEngine:
             _cov_dr = self.players[owner_side].active_covenant_ops()
             if _cov_dr and int(_cov_dr.get("rew_dmg_reduce", 0)) > 0:
                 amt = max(1, amt - int(_cov_dr["rew_dmg_reduce"]))
+        _evo_red_amt = 0
+        if not _ign_red and amt > 0:
+            _er = _evo.evo_extra_dmg_reduce(self, owner_side, u, killer_unit, is_dot)
+            if _er > 0:
+                _pre_er = amt
+                amt = max(0, amt - _er)
+                _evo_red_amt = max(0, _pre_er - amt)
         # Bastion T5 #313 Law of Granite: 50% damage reduction for 1 full round
         if not is_dot and u.half_dmg_turns > 0 and amt > 0:
             amt = max(1, pct_of(amt, 50))
         # V4.2 damage_cap_armor: caps any single non-DoT hit to u.damage_cap_armor!
         if not is_dot and not u.is_silenced() and u.damage_cap_armor > 0 and amt > u.damage_cap_armor:
             amt = u.damage_cap_armor
+        if self._dmg_cause == "attack" and not u.is_silenced():
+            for _pa_cap in u.passives:
+                if _pa_cap.get("kind") == "evo_combat_dmg_cap":
+                    _cap_v = int(_pa_cap.get("v1", 14))
+                    if _cap_v > 0 and amt > _cap_v:
+                        amt = _cap_v
+                    break
         if self._dmg_cause == "attack" and u.hs_temp_hit_cap > 0:
             if amt > u.hs_temp_hit_cap:
                 amt = u.hs_temp_hit_cap
@@ -11744,6 +11847,10 @@ class BattleEngine:
             u.deff = 1
             u.cov_first_lethal_used = True
             self._add_highlight(owner_side, "Covenant_1DEF_Save")
+        elif amt >= u.deff and _evo.evo_check_undying_save(self, owner_side, u):
+            dealt = max(0, u.deff - 1)
+            u.deff = 1
+            self._add_highlight(owner_side, "Evo_Undying_1DEF_Save")
         else:
             dealt = min(u.deff, amt)
             overkill = max(0, amt - pre_def)
@@ -11932,6 +12039,11 @@ class BattleEngine:
             self._trigger_hidden_stances(owner_side, "ally_nonlethal_dmg", unit=u, dmg=dealt)
         if dealt > 0 and u.deff > 0 and u.is_evolving:
             self._advance_evo(owner_side, u, "self_dmg_taken", 1)
+        if dealt > 0 and u.deff > 0:
+            _evo.evo_on_damage_taken(
+                self, owner_side, u, source_side, killer_unit, dealt, _evo_red_amt,
+                is_combat=(self._dmg_cause == "attack"),
+            )
         if dealt > 0 and self._unit_matches_leader(owner_side, u) and self.players[owner_side].leader_ops:
             l_surv = int(self.players[owner_side].leader_ops.get("aura_survive_atk", 0))
             if l_surv > 0 and not u.atk_locked:
@@ -12158,6 +12270,10 @@ class BattleEngine:
                 for adj in (u.slot - 1, u.slot + 1):
                     if 0 <= adj < BOARD_SLOTS and p.board[adj] is not None and not self.done:
                         self._damage_unit(owner_side, p.board[adj], kc_d, source_side=killer_side)
+
+        # V5.2 Evolving unit death hooks (tribe_ally_deaths, tribe_kills, Banshee/Revenant/Shadow/Blood passives)
+        if not self.done:
+            _evo.evo_on_unit_death(self, owner_side, u, killer_side, killer_unit)
 
         # V4.2 Hidden Stance death hooks: HS-20A (self_died_hs), HS-06A/10A (ally_died), HS-10B (enemy_died)
         if not self.done:
@@ -13220,7 +13336,7 @@ class BattleEngine:
             u.berserk_turns = max(u.berserk_turns, v)
             self._rec_status(source_side, "berserk", applied=1)
         # V5.0 Tactician #1339: notify hidden stances when opponent applies CC to an ally
-        if fx in ("freeze", "silence", "root", "blind", "sleep") and source_side == 1 - owner_side and self.active_side == source_side and not self.done and u.deff > 0:
+        if fx in ("freeze", "silence", "root", "blind", "sleep") and source_side == 1 - owner_side and self.active == source_side and not self.done and u.deff > 0:
             self._trigger_hidden_stances(owner_side, "ally_cc", unit=u)
         # V4.3 World Covenant: Dual-Status Detonation (2+ distinct ailments -> burst dmg & consume)
         if not self.done and u.deff > 0:
@@ -13251,6 +13367,7 @@ class BattleEngine:
             p.add_to_hand(u.card_id, cost_mod=0)
         if source_side != owner_side and source_side in (0, 1):
             self.players[source_side].telemetry.disruptions_applied += 1
+            _evo.evo_on_enemy_bounced(self, source_side)
         return True
 
     def _has_eligible_grave_card(self, graveyard: List[int], cap: int = 99, allow_spells: bool = False) -> bool:

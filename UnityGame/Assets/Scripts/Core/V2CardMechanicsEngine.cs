@@ -118,6 +118,13 @@ namespace MonsterCardGame.Core
             // V4.2 Hidden Dual-Stance & Mythic Evolution fields
             public int stance_id = 0;
             public string dot_k = "";
+            // V5.2 Evolving Monsters Refactor fields
+            public int def_pct = 0;
+            public int leader = 0;
+            public bool permanent = false;
+            public string scope = "";
+            public int self_hp = 0;
+            public int tax = 0;
             public int dot_v = 0;
             // V4.3 Single-Effect Spell fields
             public bool spell_imm = false;
@@ -888,6 +895,11 @@ namespace MonsterCardGame.Core
 
         public static void OnSpellCastWorldCovenant(PlayerState caster, PlayerState target)
         {
+            if (caster != null)
+            {
+                caster.evoFirstMageDisc = 0;
+                EvoMechanicsEngine.OnSpellCast(caster, target);
+            }
             if (target == null || !IsCovenantActiveForPlayer(target)) return;
             var ocov = GetCovenantOps(target.activeCovenant);
             if (ocov != null && ocov.opp_spell_heal_you > 0)
@@ -1930,6 +1942,7 @@ namespace MonsterCardGame.Core
                 }
             }
             // V4.2 copy_discount_aura: first ally summoned each turn gains +v1/+v2 & +1 temp mana (100% parity with Python!)
+            EvoMechanicsEngine.OnSummon(player, opponent, instance);
             if (!player.copyDiscUsedTurn && instance.spyParasiteDmg <= 0 && player.slots != null)
             {
                 foreach (var sCd in player.slots)
@@ -10949,6 +10962,7 @@ namespace MonsterCardGame.Core
         public static void ApplyCovenantStartOfTurn(PlayerState activePlayer, PlayerState otherPlayer, int currentTurn)
         {
             if (activePlayer == null) return;
+            EvoMechanicsEngine.OnTurnStart(activePlayer, otherPlayer, currentTurn);
             SyncCovenantBoardEffects(activePlayer);
             int fullRound = GetCurrentFullRound(currentTurn);
 
@@ -11269,6 +11283,7 @@ namespace MonsterCardGame.Core
         {
             if (activePlayer != null)
             {
+                EvoMechanicsEngine.OnTurnEnd(activePlayer, otherPlayer, currentTurn);
                 // Covenant end-of-turn self-restrictions & rewards
                 if (IsCovenantActiveForPlayer(activePlayer))
                 {
@@ -12869,6 +12884,9 @@ namespace MonsterCardGame.Core
                     int triggerSlotIdx = u.currentSlot != null ? u.currentSlot.slotIndex : -1;
                     bool fired = false;
                     string revealText = "";
+                    var hsSnap = BattleUIManager.Instance != null
+                        ? BattleUIManager.Instance.CaptureBoardDiffSnapshot()
+                        : default;
 
                     switch (sid)
                     {
@@ -16671,6 +16689,9 @@ namespace MonsterCardGame.Core
                             var sv = BattleUIManager.Instance?.GetSlotView(vfxSlot, defIsHuman);
                             if (sv != null)
                                 SpellVFXSystem.EnsureOnBattleCanvas()?.PlayHiddenStanceTrigger(sv.transform as RectTransform, sLetter, revealText);
+                            // Fire slim 0.26s pure-energy tether in Stance A Amethyst or Stance B Amber!
+                            Color stCol = mode == 1 ? new Color(0.76f, 0.36f, 1.00f, 1f) : new Color(1.00f, 0.68f, 0.16f, 1f);
+                            BattleUIManager.Instance?.FireSkillTethersFromDiff(vfxSlot, defIsHuman, hsSnap, stCol);
                         }
                         if (cancelled) break;
                     }

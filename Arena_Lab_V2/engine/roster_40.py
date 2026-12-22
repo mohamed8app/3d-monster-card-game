@@ -1,11 +1,22 @@
 # -*- coding: utf-8 -*-
 """
-Defines the 32 Specialist AI Models for Arena_Lab_V2 (10 Free models moved to dedicated Open Meta 20 League):
-  - 10 Playstyle Models (full 1,500 card pool + behavioral style rewards)
-  - 10 Environment Models (own Element monsters + own Environment + all Spells/Covenants/Leaders)
-  - 10 Tribe Models (own Tribe monsters + all 200 Neutral Barriers + own Tribe Leaders + all Spells/Covenants/Envs)
-  - #31 Anomaly / Glitch Hunter (open 1,500 pool + exploit-burst & comeback reward)
-  - #32 Blitz (open 1,500 pool + win-only fastest-turn speed reward)
+Defines the 30 Core Axis AI Models + 10 Isolated Meta-Breaker (Red-Team) AI Models for Arena_Lab_V2:
+  - Core 30 League (`ROSTER_40`):
+      * 10 Playstyle Models (full 1,500 card pool + behavioral style rewards)
+      * 10 Environment/Element Models (own Element monsters + all Spells/Covenants/Leaders/Envs)
+      * 10 Tribe/Faction Models (own Tribe monsters + all Neutral Barriers + all Spells/Covenants/Leaders/Envs)
+  - Open Meta 20 League (`open_01..open_20` in `trainer/open_meta_league.py`)
+  - Meta-Breaker 10 Red-Team League (`META_BREAKER_SPECS` in `trainer/meta_breaker_league.py`):
+      1. breaker_anomaly   (OTK / Burst Exploit)
+      2. breaker_blitz     (Fastest Turn Win)
+      3. breaker_shock40   (Turn-40 Sudden Death Shock Stall)
+      4. breaker_face      (Direct Face Bypass — ignore board/defenders)
+      5. breaker_manacheat (Mana-Cheat & Draw/Bounce Loop)
+      6. breaker_covenant  (Covenant Stacking & Penalty Bypass)
+      7. breaker_zerg      (T1-T2 Cheap-Mana Flood — stress-tests +25% Tier Curve)
+      8. breaker_greed     (T6-T7 Titan & Evolving S3 Greed)
+      9. breaker_ab        (Hidden Stance A/B 100-Card Trap Abuser)
+     10. breaker_antimeta  (Anti-Meta Dominance & Broken-Card Hunter)
 """
 
 from __future__ import annotations
@@ -94,36 +105,93 @@ def build_roster_40() -> List[ModelSpec]:
             )
         )
 
-    # 4. (10 Free Models moved to dedicated Open Meta 20 League — removed from Archetype 32 Roster!)
-
-    # 5. Model #31: The Anomaly / Exploit Hunter
-    roster.append(
-        ModelSpec(
-            model_id="anomaly_glitch",
-            display_name="[Anomaly] Glitch_41 (Exploit Hunter)",
-            category="Anomaly",
-            sub_index=0,
-            short_desc="Exploit Hunter — Avoids top overused meta cards & gets rewarded for extreme bursts, stat breaks, speed glitches & comebacks.",
-        )
-    )
-
-    # 6. Model #32: Blitz (Hyper-Aggro Speed Win)
-    roster.append(
-        ModelSpec(
-            model_id="blitz_42",
-            display_name="[Blitz] Blitz_42 (Fastest Turn Win)",
-            category="Blitz",
-            sub_index=0,
-            short_desc="Hyper-Aggro Speed Runner — Open 1,500 pool; rewarded strictly on WIN by fewest turns taken (<=6 turns = max bonus, 0 on loss).",
-        )
-    )
-
-    assert len(roster) == 32
+    # 4. Core 30 League ends here (10 Playstyles + 10 Elements + 10 Tribes = 30).
+    #    10 Free models -> Open Meta 20 League; Anomaly/Blitz + 8 Red-Team Breakers -> Meta-Breaker 10 League!
+    assert len(roster) == 30
     return roster
 
 
+def build_meta_breaker_10() -> List[ModelSpec]:
+    """Builds the 10-model isolated Red-Team / Meta-Breaker League (0 overlap with Core 30 Playstyles)."""
+    return [
+        ModelSpec(
+            model_id="breaker_anomaly",
+            display_name="[Breaker] #01 Anomaly (OTK Burst)",
+            category="Breaker",
+            sub_index=0,
+            short_desc="OTK & Burst Exploit Hunter — rewarded on win for extreme single-turn damage, stat breaks & miracle comebacks.",
+        ),
+        ModelSpec(
+            model_id="breaker_blitz",
+            display_name="[Breaker] #02 Blitz (Speed Kill)",
+            category="Breaker",
+            sub_index=1,
+            short_desc="Fastest-Turn Speed Runner — rewarded strictly on WIN by fewest turns taken (<=6 turns max bonus).",
+        ),
+        ModelSpec(
+            model_id="breaker_shock40",
+            display_name="[Breaker] #03 Turn-40 Shock Stall",
+            category="Breaker",
+            sub_index=2,
+            short_desc="Sudden Death Stall — drags the match to Turn 40+ via healing/barriers and wins via Turn-40 shock.",
+        ),
+        ModelSpec(
+            model_id="breaker_face",
+            display_name="[Breaker] #04 Face-Bypass",
+            category="Breaker",
+            sub_index=3,
+            short_desc="Direct Face Bypass — ignores enemy board/defenders and maximizes direct commander damage ratio.",
+        ),
+        ModelSpec(
+            model_id="breaker_manacheat",
+            display_name="[Breaker] #05 Mana-Cheat & Loop",
+            category="Breaker",
+            sub_index=4,
+            short_desc="Economy Breaker — exploits mana discounts, aether draws, deck cycles, bounce/recall & multi-action loops.",
+        ),
+        ModelSpec(
+            model_id="breaker_covenant",
+            display_name="[Breaker] #06 Covenant Abuser",
+            category="Breaker",
+            sub_index=5,
+            short_desc="Covenant Stacker — stacks Covenants and wins while bypassing or minimizing self-imposed restrictions.",
+        ),
+        ModelSpec(
+            model_id="breaker_zerg",
+            display_name="[Breaker] #07 T1-T2 Zerg",
+            category="Breaker",
+            sub_index=6,
+            short_desc="Cheap-Mana Flood — legally restricted to T1-T2 monsters & <=2-mana spells/covenants to stress-test +25% tier curve.",
+        ),
+        ModelSpec(
+            model_id="breaker_greed",
+            display_name="[Breaker] #08 Titan & Evo Greed",
+            category="Breaker",
+            sub_index=7,
+            short_desc="Late-Game Greed — maximizes T6-T7 apex summons and Evolving Stage 2/3 ascensions to sweep the board.",
+        ),
+        ModelSpec(
+            model_id="breaker_ab",
+            display_name="[Breaker] #09 A/B Trap Abuser",
+            category="Breaker",
+            sub_index=8,
+            short_desc="Hidden Stance Exploiter — maximizes 100-card Hidden Stance (A/B) triggers and trap tempo wins.",
+        ),
+        ModelSpec(
+            model_id="breaker_antimeta",
+            display_name="[Breaker] #10 Anti-Meta Hunter",
+            category="Breaker",
+            sub_index=9,
+            short_desc="Broken-Card & Anti-Meta Hunter — open 1,500 pool rewarded for crushing margins & exploiting extreme cards.",
+        ),
+    ]
+
+
 ROSTER_40: List[ModelSpec] = build_roster_40()
-ROSTER_MAP: Dict[str, ModelSpec] = {m.model_id: m for m in ROSTER_40}
+META_BREAKER_SPECS: List[ModelSpec] = build_meta_breaker_10()
+META_BREAKER_MAP: Dict[str, ModelSpec] = {m.model_id: m for m in META_BREAKER_SPECS}
+META_BREAKER_IDS: List[str] = [m.model_id for m in META_BREAKER_SPECS]
+ROSTER_MAP: Dict[str, ModelSpec] = {m.model_id: m for m in (ROSTER_40 + META_BREAKER_SPECS)}
 
 
 def get_model_spec(model_id: str) -> ModelSpec:
@@ -149,10 +217,21 @@ def build_legal_card_mask(
         c = db.get(cid)
 
         if spec.category in ("Playstyle", "Free", "Anomaly", "Blitz"):
-            # Playstyle & Blitz: full 1,470 pool
-            # Free: 1,470 minus cards in other 9 Free decks
-            # Anomaly: full 1,470 pool (unless explicit free_excluded_ids passed)
+            # Playstyle & Blitz: full 1,500 pool
+            # Free: 1,500 minus cards in other 9 Free decks
             mask[idx] = True
+
+        elif spec.category == "Breaker":
+            if spec.model_id == "breaker_zerg":
+                # Strict T1-T2 Zerg stress test: only Tier 1-2 monsters & <=2-mana spells/covenants (Leaders/Envs open)
+                if c.type in ("leader", "environment"):
+                    mask[idx] = True
+                elif c.type == "monster":
+                    mask[idx] = (c.tier <= 2)
+                else:
+                    mask[idx] = (c.mana <= 2)
+            else:
+                mask[idx] = True
 
         elif spec.category == "Environment":
             el = spec.sub_index
@@ -186,6 +265,56 @@ def compute_style_score(spec: ModelSpec, result: MatchResult, side: int) -> floa
     t: MatchTelemetry = result.telemetry[side]
     turns = max(1, result.turns)
 
+    if spec.category == "Breaker":
+        # Dedicated Red-Team Meta-Breaker behavioral objectives (win-gated on speed/stall to prevent self-harm!)
+        mid = spec.model_id
+        if mid == "breaker_anomaly":
+            burst_s = min(1.0, max(0.0, (t.max_turn_dmg - 70.0) / 110.0))
+            stat_s = min(1.0, max(0.0, max((t.max_unit_atk - 30.0) / 28.0, (t.max_unit_def - 50.0) / 38.0)))
+            comeback_s = min(1.0, t.comeback_deficit / 160.0)
+            combo_s = min(1.0, (t.clones_made * 2 + t.revives_done * 2 + t.actives_used) / 12.0)
+            return float(min(1.0, 0.70 * max(burst_s, stat_s, comeback_s, combo_s) + 0.30 * (burst_s + stat_s + comeback_s + combo_s) / 4.0))
+        if mid == "breaker_blitz":
+            if result.winner != side:
+                return 0.0
+            return float(min(1.0, max(0.0, (18.0 - float(turns)) / 12.0)))
+        if mid == "breaker_shock40":
+            # Reward dragging to Turn 40+ & winning via Sudden Death shock / extreme stall
+            turn_s = min(1.0, max(0.0, (float(turns) - 18.0) / 22.0))
+            stall_s = min(1.0, (t.hp_healed + t.def_healed + t.cq_barrier_dmg_absorbed) / 260.0)
+            shock_bonus = 0.35 if (result.winner == side and turns >= 40) else 0.0
+            return float(min(1.0, 0.65 * turn_s + 0.35 * stall_s + shock_bonus))
+        if mid == "breaker_face":
+            tot_dmg = max(1.0, float(t.dmg_to_face + t.dmg_to_monsters))
+            face_ratio = min(1.0, float(t.dmg_to_face) / tot_dmg)
+            open_s = min(1.0, (t.mf_open_lane_strikes + t.direct_face_spells * 2) / 12.0)
+            return float(min(1.0, 0.65 * face_ratio + 0.35 * open_s))
+        if mid == "breaker_manacheat":
+            draw_s = min(1.0, (t.cards_drawn + t.re_aether_draws * 3) / 30.0)
+            loop_s = min(1.0, (t.si_multi_action_turns + t.exits_recalled * 2 + t.cu_deck_cycles_done * 4) / 10.0)
+            return float(min(1.0, 0.55 * draw_s + 0.45 * loop_s))
+        if mid == "breaker_covenant":
+            cov_n = len(getattr(t, "cov_card_stats", None) or {})
+            cov_s = min(1.0, cov_n / 4.0)
+            hp_s = max(0.0, min(1.0, t.final_hp / max(1, t.max_hp_end)))
+            return float(min(1.0, 0.70 * cov_s + 0.30 * hp_s))
+        if mid == "breaker_zerg":
+            # Fast pressure with T1-T2 only
+            spd = max(0.0, min(1.0, (20.0 - float(turns)) / 14.0)) if result.winner == side else 0.0
+            wide = min(1.0, t.turns_with_full_board / 6.0)
+            return float(min(1.0, 0.65 * spd + 0.35 * wide))
+        if mid == "breaker_greed":
+            t67 = int(t.unit_tier_cnt[6]) + int(t.unit_tier_cnt[7]) if len(t.unit_tier_cnt) > 7 else 0
+            evos = len(getattr(t, "evo_s2_cids", None) or []) + 2 * len(getattr(t, "evo_s3_cids", None) or [])
+            return float(min(1.0, (t67 * 1.5 + evos * 2.0 + t.mp_ascends * 2.0) / 10.0))
+        if mid == "breaker_ab":
+            hs_dict = getattr(t, "hs_card_stats", None) or {}
+            hs_n = sum(int(v[0]) if isinstance(v, (list, tuple)) else 1 for v in hs_dict.values()) if isinstance(hs_dict, dict) else 0
+            return float(min(1.0, hs_n / 6.0))
+        # breaker_antimeta: pure dominance & crushing HP margin
+        hp_margin = max(0.0, min(1.0, (result.final_hp[side] - result.final_hp[1 - side]) / 320.0))
+        return float(hp_margin)
+
     if spec.category == "Anomaly":
         # Anomaly / Exploit Score [0.0 .. 1.0]: rewards extreme 1-turn burst (OTK), broken stat-freak monsters,
         # miracle comebacks, speed glitches (<=7 turns), non-combat wins, or bizarre deck compositions!
@@ -198,6 +327,14 @@ def compute_style_score(spec: ModelSpec, result: MatchResult, side: int) -> floa
         peak_exploit = max(burst_s, stat_s, comeback_s, speed_s, non_combat_s, combo_s)
         avg_exploit = (burst_s + stat_s + comeback_s + speed_s + non_combat_s + combo_s) / 6.0
         return float(min(1.0, 0.70 * peak_exploit + 0.30 * avg_exploit))
+
+    if spec.category == "Breaker":
+        # Strict anti-reward-hacking: win-only bonus for Blitz/Shock40/Zerg, small loss signal for others
+        if spec.model_id in ("breaker_blitz", "breaker_shock40", "breaker_zerg"):
+            b_bonus = (0.55 * style_score) if result.winner == side else 0.0
+        else:
+            b_bonus = (0.50 * style_score) if result.winner == side else (0.08 * style_score)
+        return float(base + hp_shaping + b_bonus), float(style_score)
 
     if spec.category == "Blitz":
         # Speed Hunter [0.0 .. 1.0]: ONLY active on WIN to guarantee zero self-harm / fast-loss hacking.
@@ -293,6 +430,14 @@ def compute_match_reward(spec: ModelSpec, result: MatchResult, side: int) -> Tup
     # Small smooth HP differential shaping (+/- 0.06) to help early learning converge faster
     hp_diff = (result.final_hp[side] - result.final_hp[1 - side]) / 500.0
     hp_shaping = 0.06 * hp_diff
+
+    if spec.category == "Breaker":
+        # Strict anti-reward-hacking: win-only bonus for Blitz/Shock40/Zerg, small loss signal for others
+        if spec.model_id in ("breaker_blitz", "breaker_shock40", "breaker_zerg"):
+            b_bonus = (0.55 * style_score) if result.winner == side else 0.0
+        else:
+            b_bonus = (0.50 * style_score) if result.winner == side else (0.08 * style_score)
+        return float(base + hp_shaping + b_bonus), float(style_score)
 
     if spec.category == "Blitz":
         # Strictly ZERO speed bonus on LOSS so losing faster is never incentivized over winning!
