@@ -23,6 +23,7 @@ from engine_duplicates_analyzer import (
     check_card_uniqueness,
     inspect_single_card_duplicates,
 )
+from identity_matrix_module import IdentityMatrixPanel
 
 ROOT = r"d:\deck game"
 DOCS_DIR = os.path.join(ROOT, "Docs")
@@ -106,6 +107,7 @@ MAIN_TABS = [
     ("environments",   "البيئات"),
     ("el_vs_tr",       "ميكانزم التوزيع الرئيسي"),
     ("rules",          "قوانين اللعبة"),
+    ("identity_matrix","مصفوفة الهويات والعقائد"),
     ("duplicates",     "تكرار المهارات والباسف والسحر"),
     ("ability_tuning", "ضبط القدرات"),
 ]
@@ -1877,6 +1879,12 @@ class CardBalanceStudioApp:
 
         self.main_tab_frames["ability_tuning"] = fr_tuning
 
+        # Identity & Combat Matrix Tab (V3 Doctrines + Live Read-Only 1,500-Card Catalog Audit)
+        self.identity_matrix_panel = IdentityMatrixPanel(
+            self.body_container, BG_DARK, BG_PANEL, BORDER_SUBTLE, GOLD
+        )
+        self.main_tab_frames["identity_matrix"] = self.identity_matrix_panel.frame
+
         def on_mousewheel(evt) -> None:
             cv_map = {
                 "overview": self.overview_canvas,
@@ -1887,6 +1895,7 @@ class CardBalanceStudioApp:
                 "leaders": self.leaders_canvas,
                 "environments": self.envs_canvas,
                 "el_vs_tr": self.evt_canvas,
+                "identity_matrix": self.identity_matrix_panel.scroll_canvas,
             }
             active_cv = cv_map.get(self.active_main_tab)
             if active_cv is not None:
@@ -1921,7 +1930,7 @@ class CardBalanceStudioApp:
         for m_key, m_ar in MAIN_TABS:
             is_sel = (m_key == self.active_main_tab)
             btn = self.main_tab_buttons[m_key]
-            if m_key in ("rules", "duplicates", "el_vs_tr", "ability_tuning"):
+            if m_key in ("rules", "identity_matrix", "duplicates", "el_vs_tr", "ability_tuning"):
                 bg = "#1E293B" if is_sel else BG_PANEL
                 fg = GOLD if is_sel else "#CBD5E1"
                 lbl = m_ar
@@ -4341,6 +4350,8 @@ class CardBalanceStudioApp:
 
         self._style_elem_tab_buttons()
         self._style_tribe_tab_buttons()
+        if hasattr(self, "identity_matrix_panel"):
+            self.identity_matrix_panel.refresh(cards)
         self._style_main_tab_buttons()
 
 

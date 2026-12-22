@@ -143,7 +143,21 @@ namespace MonsterCardGame.Editor
             buildPlayerOptions.scenes = scenes;
             buildPlayerOptions.locationPathName = exePath;
             buildPlayerOptions.target = BuildTarget.StandaloneWindows64;
-            buildPlayerOptions.options = BuildOptions.None;
+            buildPlayerOptions.options = BuildOptions.CleanBuildCache;
+
+            // Remove stale serialized level/asset files before building to prevent Unity 6 incremental corruption ("level0 is corrupted! Position out of bounds!")
+            string dataDir = Path.Combine(buildFolder, "DeckOfVeils_Data");
+            if (Directory.Exists(dataDir))
+            {
+                string[] stalePatterns = new string[] { "level*", "sharedassets*", "globalgamemanagers*", "resources.*" };
+                foreach (string pattern in stalePatterns)
+                {
+                    foreach (string staleFile in Directory.GetFiles(dataDir, pattern))
+                    {
+                        try { File.Delete(staleFile); } catch { }
+                    }
+                }
+            }
 
             BuildReport report = BuildPipeline.BuildPlayer(buildPlayerOptions);
             BuildSummary summary = report.summary;

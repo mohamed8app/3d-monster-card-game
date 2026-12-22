@@ -6031,7 +6031,7 @@ class BattleEngine:
                         self._damage_unit(1 - side, eu, aoe_f, source_side=side, is_aoe=True)
                 self._damage_commander(1 - side, aoe_f, source_side=side)
         elif k == "copy_enemy_deck_card":
-            if opp.deck and len(p.hand) < 10:
+            if opp.deck and len(p.hand) < p.hand_limit():
                 cid_cp = self.rng.choice(opp.deck)
                 p.hand.append(HandCard(card_id=cid_cp, cost_mod=0))
                 p.telemetry.cards_drawn += 1
@@ -6072,7 +6072,7 @@ class BattleEngine:
                         p.telemetry.disruptions_applied += 1
         elif k == "thief_recall_ally_disc1":
             au = self._pick_ally_target(side, slot)
-            if au is not None and not au.is_token and au.card_id > 0 and len(p.hand) < 10:
+            if au is not None and not au.is_token and au.card_id > 0 and len(p.hand) < p.hand_limit():
                 p.board[au.slot] = None
                 base_c = self.db.get(au.card_id)
                 disc_m = 0
@@ -6081,7 +6081,7 @@ class BattleEngine:
                     disc_m = -1
                 p.hand.append(HandCard(card_id=au.card_id, cost_mod=disc_m))
         elif k == "copy_last_enemy_spell":
-            if len(p.hand) < 10:
+            if len(p.hand) < p.hand_limit():
                 cid_sp = opp.last_spell_played_id
                 if cid_sp <= 0:
                     sp_deck = [cid for cid in opp.deck if self.db.get(cid).type == "spell"]
@@ -6132,7 +6132,7 @@ class BattleEngine:
                 t.deff = max(1, old_a)
                 t.max_def = max(t.max_def, t.deff)
         elif k == "copy_strongest_enemy_grave":
-            if len(p.hand) < 10 and opp.graveyard:
+            if len(p.hand) < p.hand_limit() and opp.graveyard:
                 g_mons = [cid for cid in opp.graveyard if self.db.get(cid).type == "monster"]
                 if g_mons:
                     best_cid = max(g_mons, key=lambda cid: (self.db.get(cid).tier, self.db.get(cid).atk + self.db.get(cid).deff))
@@ -6166,7 +6166,7 @@ class BattleEngine:
                 p.board[ns] = t
                 p.telemetry.disruptions_applied += 2
         elif k == "steal_highest_tier_enemy_deck":
-            if opp.deck and len(p.hand) < 10:
+            if opp.deck and len(p.hand) < p.hand_limit():
                 best_idx = max(range(len(opp.deck)), key=lambda i: self.db.get(opp.deck[i]).tier)
                 stolen_cid = opp.deck.pop(best_idx)
                 p.hand.append(HandCard(card_id=stolen_cid, cost_mod=0))
@@ -6381,7 +6381,7 @@ class BattleEngine:
                 p.temp_mana += max(1, int(op.get("v1", 2)))
         elif k == "tutor_deck_monster_t1":
             t_req = int(op.get("v1", 1))
-            if len(p.hand) < 10 and p.deck:
+            if len(p.hand) < p.hand_limit() and p.deck:
                 for i, cid in enumerate(p.deck):
                     cd = self.db.get(cid)
                     if cd.type == "monster" and cd.tier == t_req:
@@ -6394,7 +6394,7 @@ class BattleEngine:
             if au is not None:
                 self._destroy_unit(side, au, killer_side=side, cause="spell")
                 for _ in range(max(1, int(op.get("draw", 2)))):
-                    if len(p.hand) < 10:
+                    if len(p.hand) < p.hand_limit():
                         self._draw_one(side)
         elif k == "burst_spawn_clone_ally_t2":
             au = self._pick_ally_target(side, slot, non_barrier=True)
@@ -6498,7 +6498,7 @@ class BattleEngine:
             cap_sr = int(op.get("cap", 3))
             n_draw = min(cap_sr, len(p.empty_slots()))
             for _ in range(n_draw):
-                if len(p.hand) < 10:
+                if len(p.hand) < p.hand_limit():
                     self._draw_one(side)
         elif k == "feed_the_queen_sac_transfer":
             au = self._pick_ally_target(side, slot)
@@ -6576,7 +6576,7 @@ class BattleEngine:
             cnt_os = int(op.get("cnt", 3))
             drawn_os = 0
             i = 0
-            while i < len(p.deck) and drawn_os < cnt_os and len(p.hand) < 10:
+            while i < len(p.deck) and drawn_os < cnt_os and len(p.hand) < p.hand_limit():
                 cid = p.deck[i]
                 cd = self.db.get(cid)
                 if cd.type == "monster":
@@ -6602,7 +6602,7 @@ class BattleEngine:
                 dmg_fs = min(int(op.get("cap", 55)), tot_atk) + sp
                 self._damage_commander(1 - side, dmg_fs, source_side=side)
         elif k == "arcane_salvage_last_spell":
-            if len(p.hand) < 10 and p.graveyard:
+            if len(p.hand) < p.hand_limit() and p.graveyard:
                 for gi in range(len(p.graveyard) - 1, -1, -1):
                     gcid = p.graveyard[gi]
                     if gcid != 381 and self.db.get(gcid).type == "spell":
@@ -6612,7 +6612,7 @@ class BattleEngine:
                         break
         elif k == "monster_extraction_grave_t3":
             cap_me = int(op.get("cap", 3))
-            if len(p.hand) < 10 and p.graveyard:
+            if len(p.hand) < p.hand_limit() and p.graveyard:
                 for gi in range(len(p.graveyard) - 1, -1, -1):
                     gcid = p.graveyard[gi]
                     cd = self.db.get(gcid)
@@ -6704,7 +6704,7 @@ class BattleEngine:
                             wu.ephemeral_die_eot = True
                         break
         elif k == "call_fallen_top_grave_to_hand":
-            if len(p.hand) < 10 and p.graveyard:
+            if len(p.hand) < p.hand_limit() and p.graveyard:
                 g_idxs = [gi for gi, gcid in enumerate(p.graveyard) if self.db.get(gcid).type == "monster"]
                 if g_idxs:
                     best_gi = max(g_idxs, key=lambda gi: (self.db.get(p.graveyard[gi]).tier, self.db.get(p.graveyard[gi]).atk + self.db.get(p.graveyard[gi]).deff))
@@ -6941,7 +6941,7 @@ class BattleEngine:
             if au is not None and au.actives and not au.is_barrier:
                 au.double_skill_1t = True
         elif k == "tutor_active_skill_monster":
-            if len(p.hand) < 10 and p.deck:
+            if len(p.hand) < p.hand_limit() and p.deck:
                 for i, cid in enumerate(p.deck):
                     cd = self.db.get(cid)
                     if cd.type == "monster" and cd.actives:
@@ -7130,7 +7130,7 @@ class BattleEngine:
             if max(0, p.spells_played_turn - 1) >= 1:
                 p.temp_mana += max(1, int(op.get("v1", 2)))
         elif k == "tutor_first_spell_deck":
-            if len(p.hand) < 10 and p.deck:
+            if len(p.hand) < p.hand_limit() and p.deck:
                 for i, cid in enumerate(p.deck):
                     if self.db.get(cid).type == "spell":
                         p.hand.append(HandCard(card_id=p.deck.pop(i), cost_mod=0))
@@ -7159,7 +7159,7 @@ class BattleEngine:
                 disc_hc = p.hand.pop(top_i)
                 p.graveyard.append(disc_hc.card_id)
                 for _ in range(max(1, int(op.get("draw", 2)))):
-                    if len(p.hand) < 10:
+                    if len(p.hand) < p.hand_limit():
                         self._draw_one(side)
         elif k == "mana_recycler_buff_1_per_spell":
             au = self._pick_ally_target(side, slot)
@@ -7175,7 +7175,7 @@ class BattleEngine:
                 p.hand.clear()
                 self.rng.shuffle(p.deck)
                 for _ in range(n_m):
-                    if len(p.hand) < 10:
+                    if len(p.hand) < p.hand_limit():
                         self._draw_one(side)
         elif k == "tutor_two_spells_deck":
             cnt_ts = int(op.get("cnt", 2))
@@ -7192,7 +7192,9 @@ class BattleEngine:
                 p.hand.append(HandCard(card_id=p.deck.pop(found_i), cost_mod=0))
                 p.telemetry.cards_drawn += 1
         elif k == "aether_spring_perm_mana_1":
-            p.max_mana = min(p.mana_cap(), p.max_mana + max(1, int(op.get("v1", 1))))
+            _cov_as = p.active_covenant_ops()
+            if not (_cov_as and _cov_as.get("freeze_max_mana_ramp")):
+                p.max_mana = min(p.mana_cap(), p.max_mana + max(1, int(op.get("v1", 1))))
         elif k == "arcane_bolt_3x5_random":
             cnt_ab = int(op.get("cnt", 3))
             dmg_ab = max(1, int(op.get("v1", 5))) + sp
@@ -7211,7 +7213,7 @@ class BattleEngine:
                     hc.cost_mod -= 1
         elif k == "copy_cheapest_hand_spell_t3":
             cap_ch = int(op.get("cap", 3))
-            if len(p.hand) < 10:
+            if len(p.hand) < p.hand_limit():
                 sp_h = [hc for hc in p.hand if self.db.get(hc.card_id).type == "spell" and self.db.get(hc.card_id).tier <= cap_ch]
                 if sp_h:
                     cheapest = min(sp_h, key=lambda hc: self.db.get(hc.card_id).tier)
@@ -7230,7 +7232,7 @@ class BattleEngine:
                     self._damage_unit(1 - side, eu, dmg_st, source_side=side, is_aoe=True)
         elif k == "deep_insight_draw_3":
             for _ in range(max(1, int(op.get("draw", 3)))):
-                if len(p.hand) < 10:
+                if len(p.hand) < p.hand_limit():
                     self._draw_one(side)
         elif k == "mind_storm_6_per_hand_spell":
             sp_cnt = sum(1 for hc in p.hand if self.db.get(hc.card_id).type == "spell")
@@ -7238,11 +7240,13 @@ class BattleEngine:
                 dmg_ms = min(int(op.get("cap", 30)), sp_cnt * max(1, int(op.get("v1", 6)))) + sp
                 self._damage_commander(1 - side, dmg_ms, source_side=side)
         elif k == "power_battery_perm1_temp2":
-            p.max_mana = min(p.mana_cap(), p.max_mana + max(1, int(op.get("v1", 1))))
+            _cov_pb = p.active_covenant_ops()
+            if not (_cov_pb and _cov_pb.get("freeze_max_mana_ramp")):
+                p.max_mana = min(p.mana_cap(), p.max_mana + max(1, int(op.get("v1", 1))))
             p.temp_mana += max(1, int(op.get("v2", 2)))
         elif k == "arcane_echo_copy_last_own_spell_1m":
             cap_ae = int(op.get("cap", 4))
-            if len(p.hand) < 10 and p.graveyard:
+            if len(p.hand) < p.hand_limit() and p.graveyard:
                 for gi in range(len(p.graveyard) - 1, -1, -1):
                     gcid = p.graveyard[gi]
                     cd = self.db.get(gcid)
@@ -7261,7 +7265,9 @@ class BattleEngine:
                     if 0 <= asl < BOARD_SLOTS and opp.board[asl] is not None and not opp.board[asl].spell_immune and opp.board[asl].deff > 0:
                         self._damage_unit(1 - side, opp.board[asl], d_adj, source_side=side, is_aoe=True)
         elif k == "ancient_mana_flood_perm_2":
-            p.max_mana = min(p.mana_cap(), p.max_mana + max(1, int(op.get("v1", 2))))
+            _cov_amf = p.active_covenant_ops()
+            if not (_cov_amf and _cov_amf.get("freeze_max_mana_ramp")):
+                p.max_mana = min(p.mana_cap(), p.max_mana + max(1, int(op.get("v1", 2))))
         elif k == "magic_torrent_discount_all_hand_2_draw1":
             disc_mt = max(1, int(op.get("v1", 2)))
             for hc in p.hand:
@@ -7269,7 +7275,7 @@ class BattleEngine:
                 if cur_c > 1 and hc.card_id not in p.recalled_discounted_ids:
                     p.recalled_discounted_ids.add(hc.card_id)
                     hc.cost_mod -= min(disc_mt, cur_c - 1)
-            if len(p.hand) < 10:
+            if len(p.hand) < p.hand_limit():
                 self._draw_one(side)
         elif k == "archive_wisdom_bounce_deck_t5_tutor":
             cap_aw = int(op.get("cap", 5))
@@ -7280,7 +7286,7 @@ class BattleEngine:
                 if not top_e.is_token and top_e.card_id > 0:
                     opp.deck.append(top_e.card_id)
                 p.telemetry.disruptions_applied += 2
-            if len(p.hand) < 10 and p.deck:
+            if len(p.hand) < p.hand_limit() and p.deck:
                 for i, cid in enumerate(p.deck):
                     if self.db.get(cid).type == "spell":
                         p.hand.append(HandCard(card_id=p.deck.pop(i), cost_mod=0))
@@ -7312,23 +7318,25 @@ class BattleEngine:
             cap_ge = int(op.get("cap", 5))
             copies_ge = max(1, int(op.get("cnt", 2)))
             disc_ge = max(1, int(op.get("v1", 2)))
-            if len(p.hand) < 10 and p.graveyard:
+            if len(p.hand) < p.hand_limit() and p.graveyard:
                 for gi in range(len(p.graveyard) - 1, -1, -1):
                     gcid = p.graveyard[gi]
                     cd = self.db.get(gcid)
                     if gcid != 465 and cd.type == "spell" and cd.tier <= cap_ge:
                         mod_ge = -min(disc_ge, max(0, cd.mana - 1))
                         for _ in range(copies_ge):
-                            if len(p.hand) < 10:
+                            if len(p.hand) < p.hand_limit():
                                 p.hand.append(HandCard(card_id=gcid, cost_mod=mod_ge))
                                 p.telemetry.cards_drawn += 1
                         break
         elif k == "overwhelming_aether_max7_tutor2_temp2":
-            p.max_mana = p.mana_cap()
+            _cov_oa = p.active_covenant_ops()
+            if not (_cov_oa and _cov_oa.get("freeze_max_mana_ramp")):
+                p.max_mana = max(p.max_mana, min(7, p.mana_cap()))
             p.temp_mana += max(1, int(op.get("v1", 2)))
             want_oa = max(1, int(op.get("cnt", 2)))
             got_oa = 0
-            while got_oa < want_oa and len(p.hand) < 10 and p.deck:
+            while got_oa < want_oa and len(p.hand) < p.hand_limit() and p.deck:
                 found_idx = -1
                 for i, cid in enumerate(p.deck):
                     if self.db.get(cid).type == "spell":
@@ -7348,7 +7356,7 @@ class BattleEngine:
                     if eu.deff <= 0:
                         kills_at += 1
             for _ in range(min(int(op.get("cap", 3)), kills_at)):
-                if len(p.hand) < 10:
+                if len(p.hand) < p.hand_limit():
                     self._draw_one(side)
         elif k == "grand_polymorph_all_enemies_sheep":
             poly_cnt = 0

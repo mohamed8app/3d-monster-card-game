@@ -6056,7 +6056,7 @@ namespace MonsterCardGame.Core
                     caster.HealLeader(Mathf.Max(1, op.v1), target);
                     if (op.max_hp > 0)
                     {
-                        caster.maxHp += op.max_hp;
+                        caster.maxHp = Mathf.Min(700, caster.maxHp + op.max_hp);
                         caster.HealLeader(op.max_hp, target);
                     }
                     if (op.cleanse && caster.slots != null)
@@ -10088,7 +10088,8 @@ namespace MonsterCardGame.Core
                     break;
 
                 case "aether_spring_perm_mana_1":
-                    caster.power = Mathf.Min(GetPlayerManaCap(caster), caster.power + Mathf.Max(1, op.v1 > 0 ? op.v1 : 1));
+                    if (!HasFreezeMaxManaRamp(caster))
+                        caster.power = Mathf.Min(GetPlayerManaCap(caster), caster.power + Mathf.Max(1, op.v1 > 0 ? op.v1 : 1));
                     break;
 
                 case "arcane_bolt_3x5_random":
@@ -10183,7 +10184,8 @@ namespace MonsterCardGame.Core
                 }
 
                 case "power_battery_perm1_temp2":
-                    caster.power = Mathf.Min(GetPlayerManaCap(caster), caster.power + Mathf.Max(1, op.v1 > 0 ? op.v1 : 1));
+                    if (!HasFreezeMaxManaRamp(caster))
+                        caster.power = Mathf.Min(GetPlayerManaCap(caster), caster.power + Mathf.Max(1, op.v1 > 0 ? op.v1 : 1));
                     caster.currentMana += Mathf.Max(1, op.v2 > 0 ? op.v2 : 2);
                     break;
 
@@ -10231,7 +10233,8 @@ namespace MonsterCardGame.Core
                 }
 
                 case "ancient_mana_flood_perm_2":
-                    caster.power = Mathf.Min(GetPlayerManaCap(caster), caster.power + Mathf.Max(1, op.v1 > 0 ? op.v1 : 2));
+                    if (!HasFreezeMaxManaRamp(caster))
+                        caster.power = Mathf.Min(GetPlayerManaCap(caster), caster.power + Mathf.Max(1, op.v1 > 0 ? op.v1 : 2));
                     break;
 
                 case "magic_torrent_discount_all_hand_2_draw1":
@@ -10364,7 +10367,8 @@ namespace MonsterCardGame.Core
 
                 case "overwhelming_aether_max7_tutor2_temp2":
                 {
-                    caster.power = GetPlayerManaCap(caster);
+                    if (!HasFreezeMaxManaRamp(caster))
+                        caster.power = Mathf.Max(caster.power, Mathf.Min(7, GetPlayerManaCap(caster)));
                     caster.currentMana += Mathf.Max(1, op.v1 > 0 ? op.v1 : 2);
                     int wantOa = Mathf.Max(1, op.cnt > 0 ? op.cnt : 2);
                     int gotOa = 0;

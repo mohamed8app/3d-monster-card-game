@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
 Card Identity & Combat Matrix Module (Read-Only Audit Mode) — V3 Constitution
-Permanent helper for Card_Balance_Studio.py:
-  1. Elemental Doctrines (10 Elements × 5 mandatory fields + Arena Guardrails)
-  2. Tribal Doctrines (10 Tribes × 5 mandatory fields)
-  3. Combat Role Profiles & Tier×Role Power Budget (ATK/DEF Min/Med/Avg/Max)
-  4. Live 1,500-Card Catalog Identity Audit (Elements / Tribes / Statistical & Identity Outliers)
+Clean dark-themed structured tables for Card_Balance_Studio.py:
+  1. Elemental Doctrines (10 Elements — concise table + 6 structured detail cards)
+  2. Tribal Doctrines (10 Tribes — concise table + 5 structured detail cards)
+  3. Combat Role Profiles & Tier×Role Power Budget (separate Min/Med/Avg/Max columns + role filter)
+  4. Live 1,500-Card Catalog Identity Audit (separate columns per metric + live filter)
 Strictly Read-Only: inspects engine cards without mutating any JSON or card data.
 """
 from __future__ import annotations
@@ -46,11 +46,14 @@ ROLES_ORDER = [
 ROLE_AR = dict(ROLES_ORDER)
 
 # ==============================================================================
-# 1. ELEMENTAL DOCTRINES V3 (10 Elements × 5 Mandatory Fields + Arena Guardrail)
+# 1. ELEMENTAL DOCTRINES V3 (short table tags + full 5-field detail cards)
 # ==============================================================================
 ELEMENTAL_DOCTRINES: list[dict[str, str]] = [
     {
         "key": "Fire", "ar": "النار", "title": "التدمير والتصعيد",
+        "sig_short": "كسر الحواجز • انفجار الاشتباك • تصعيد الضغط",
+        "forbid_short": "ممنوع: صفقات الشياطين / استنساخ Pyro",
+        "arena_short": "مستقر (+ATK متصاعد)",
         "core": "التحطيم القتالي والتصعيد السريع لكسر دفاعات الخصم وحواجزه قبل استقراره.",
         "sig": "تحطيم الحواجز والدفاعات، انفجارات الضرر عند الاشتباك أو الموت، تصعيد الضغط القتالي والحرق الموضعي.",
         "syn": "استمرار الهجوم، تحطيم حاجز أو إلحاق ضرر متتالٍ في نفس الدور، وجود وحدات نارية متصاعدة.",
@@ -60,15 +63,21 @@ ELEMENTAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Ice", "ar": "الجليد", "title": "السيطرة وتجميد الإيقاع",
+        "sig_short": "تجميد • خفض الهجوم • تعطيل المبادرة",
+        "forbid_short": "ممنوع: عكس الضرر (للأرض) / جذور الطبيعة",
+        "arena_short": "يحتاج مراجعة (إزالة عكس الضرر)",
         "core": "إبطاء الخصم وكسر توقيت قراراته وحرمانه من تنفيذ خطته كما يريد.",
         "sig": "التجميد (Freeze)، خفض الهجوم (Weaken)، تعطيل المبادرة، وفرض عقوبات عند هجوم الخصم.",
         "syn": "استهداف وحدات مجمّدة أو مضعّفة، صمود وحدات الجليد دون فقدان التشكيل.",
         "forbid": "لا يستخدم عكس الضرر كهوية رئيسية (للأرض)، ولا ينافس الطبيعة في جذور النمو.",
         "counter": "التطهير (Cleanse)، الحصانة من الحالات، والضغط بالسحر المباشر الذي لا يعتمد على الهجوم القتالي.",
-        "arena": "الواقع: عكس ضرر +4/+8/+12% + تبطيء | القيد: فصل عكس الضرر عن هوية الجليد ومراجعة البيئة نحو الإبطاء.",
+        "arena": "الواقع: عكس ضرر +4/+8/+12% + تبطيء | القيد: فصل عكس الضرر عن هوية الجليد وتوجيه البيئة نحو الإبطاء.",
     },
     {
         "key": "Water", "ar": "الماء", "title": "التكيّف وامتصاص الصدمات",
+        "sig_short": "إعادة لليد (Bounce) • امتصاص • استعادة موارد",
+        "forbid_short": "ممنوع: ابتلاع الأعماق / ثبات الأرض",
+        "arena_short": "مراقبة (-4/-8/-12 ضد الضربات المتعددة)",
         "core": "امتصاص اندفاع الخصم وتشتيت تشكيلته بإعادة الوحدات وتحويل هجماته لتفوق في الموارد.",
         "sig": "إعادة الوحدات والبطاقات لليد (Bounce)، امتصاص وتخفيف الصدمات، استعادة التوازن والموارد/الحياة.",
         "syn": "تلقّي صدمات دون موت، تنفيذ إعادة لليد، تدوير البطاقات والموارد.",
@@ -78,6 +87,9 @@ ELEMENTAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Earth", "ar": "الأرض", "title": "التحصين والثبات المكاني",
+        "sig_short": "حماية الجيران • استفزاز • عكس ضرر • دفاع->ضرر",
+        "forbid_short": "ممنوع: مرونة الماء / كتلة العمالقة المنفردة",
+        "arena_short": "مستقر (عكس +6–18% + دفاع)",
         "core": "بناء خط دفاع راسخ يحمي الجيران ويسيطر على مناطق الملعب ويحوّل الصمود لقوة.",
         "sig": "الدروع وحماية الوحدات المجاورة، الاستفزاز (Taunt)، عكس الضرر الموضعي، وتحويل الدفاع إلى ضرر قتالي.",
         "syn": "وجود وحدات أرضية متجاورة أو حواجز صامدة، الحفاظ على مواقع ثابتة دون حركة.",
@@ -87,6 +99,9 @@ ELEMENTAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Air", "ar": "الهواء", "title": "الحركة والمبادرة",
+        "sig_short": "تبديل الخانات • سرعة/مبادرة • تجاوز حواجز • مراوغة",
+        "forbid_short": "ممنوع: تآكل الرمل / مراوغة بلا سقف",
+        "arena_short": "سقف مراوغة مقترح (<= 50%)",
         "core": "أصعب عنصر يمكن الإمساك بوحداته — المبادرة السريعة وتغيير المواقع وتجاوز الخطوط.",
         "sig": "التنقل وتبديل الخانات (Swap)، المبادرة والهجوم السريع (Haste/Double Strike)، تجاوز الحواجز، مراوغة بسقف.",
         "syn": "تبديل الخانة، المبادرة بالهجوم أولاً، استغلال الخانات الفارغة والمكشوفة.",
@@ -96,6 +111,9 @@ ELEMENTAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Electric", "ar": "الكهرباء", "title": "الشحن والانفجار المتسلسل",
+        "sig_short": "سلاسل ضرر • تراكم شحنات • ضربات متتابعة",
+        "forbid_short": "ممنوع: استدعاءات مجانية 0 مانا بلا سقف",
+        "arena_short": "⚠️ يحتاج سقف (حد أدنى 1 مانا / وحشان)",
         "core": "مراكمة الشحنات عبر أفعال متتابعة ثم تفريغ طاقة متسلسلة في لحظة حاسمة.",
         "sig": "سلاسل الضرر (Chain/Splash)، تراكم الشحنات، الضربات المتتابعة السريعة، وتفريغ الطاقة المجمّعة.",
         "syn": "تنفيذ عدة أفعال/ضربات في نفس الدور، وجود وحدات كهربائية مشحونة معاً.",
@@ -105,6 +123,9 @@ ELEMENTAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Nature", "ar": "الطبيعة", "title": "النمو والتجدد المشروط",
+        "sig_short": "نمو بسقف • تجدد • جذور حامية • صمود طويل",
+        "forbid_short": "ممنوع: احتكار السموم (Viper) / نمو بلا سقف",
+        "arena_short": "⚠️ يحتاج سقف (+12/+24/+36 لكل وحدة)",
         "core": "البقاء والتكيّف مع طول المعركة عبر نمو مشروط بسقف وتجدد مستمر وجذور تحمي النمو.",
         "sig": "نمو الوحدات بشروط وسقف واضح، التجدد (Regenerate)، الجذور الدفاعية المرتبطة بالنمو، والتصاعد المتدرج.",
         "syn": "بقاء الوحدة حية عبر الأدوار، تحقق شروط النمو (تجدد، حماية، طول المعركة).",
@@ -114,6 +135,9 @@ ELEMENTAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Sand", "ar": "الرمل", "title": "التآكل التدريجي وحرمان الخصم",
+        "sig_short": "تآكل الدفاع الأقصى • إعماء • قفل خانات",
+        "forbid_short": "ممنوع: مراوغة الهواء / دفاع الأرض الخام",
+        "arena_short": "مراجعة (توجيه البيئة نحو التآكل)",
         "core": "استنزاف بطيء لا يرحم — كلما طالت المواجهة يفقد الخصم دفاعه الأقصى ودقته ومزاياه وسيطرته.",
         "sig": "تآكل الدفاع الأقصى (Corrode)، إفساد الدقة (Blind)، قفل/تضييق الخانات، وتجريد الخصم من مزاياه تدريجياً.",
         "syn": "استمرار المعركة عبر جولات متتالية، وجود أهداف متآكلة الدفاع أو خانات مغلقة.",
@@ -123,6 +147,9 @@ ELEMENTAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Light", "ar": "الضوء", "title": "الحماية والتطهير والإنقاذ",
+        "sig_short": "تطهير • حماية من الموت • إنقاذ قبل السقوط",
+        "forbid_short": "ممنوع: إحياء الموتى بعد الموت / ATK-DEF خام",
+        "arena_short": "مستقر (+4/+8/+12 هجوم ودفاع)",
         "core": "منع انهيار المجموعة وإعادة الوحدات من حافة السقوط قبل موتها وتنقيتها من الفساد.",
         "sig": "التطهير (Cleanse)، الحماية من الموت (Undying)، الإنقاذ قبل السقوط، والتجديد الوقائي.",
         "syn": "إنقاذ وحدة من ضرر قاتل، تطهير حالات سلبية، الحفاظ على سلامة الحلفاء.",
@@ -132,6 +159,9 @@ ELEMENTAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Dark", "ar": "الظلام", "title": "الامتصاص واللعنات واستثمار الألم",
+        "sig_short": "امتصاص حياة/دفاع • لعنات • تحويل الألم لمكسب",
+        "forbid_short": "ممنوع: بعث الموتى / صفقات الشياطين الإرادية",
+        "arena_short": "مستقر (+5/+10/+15 دفاع عند الهجوم)",
         "core": "استنزاف الخصم عبر اللعنات وامتصاص القوة وتحويل الخسائر والألم إلى مكاسب فورية.",
         "sig": "امتصاص الدفاع/الحياة (Drain/Siphon)، اللعنات (Curse/Weaken/Silence)، وتحويل ضرر الحليف أو الخصم لمكسب.",
         "syn": "وجود أعداء ملعونين أو مصابين، تلقّي ألم/ضرر وتحويله لاستنزاف مضاد.",
@@ -142,11 +172,14 @@ ELEMENTAL_DOCTRINES: list[dict[str, str]] = [
 ]
 
 # ==============================================================================
-# 2. TRIBAL DOCTRINES V3 (10 Tribes × 5 Mandatory Fields)
+# 2. TRIBAL DOCTRINES V3 (short table tags + full 5-field detail cards)
 # ==============================================================================
 TRIBAL_DOCTRINES: list[dict[str, str]] = [
     {
         "key": "Warriors", "ar": "المحاربون", "title": "التشكيل والانضباط القتالي",
+        "sig_short": "هجمات منسقة • حماية متبادلة • مكافآت التشكيل",
+        "forbid_short": "ممنوع: التكاثر (حشرات) / تعقب الفريسة (وحوش)",
+        "counter_short": "تفكيك التشكيل والإبعاد",
         "core": "قوة التنظيم والتشكيل والانضباط القتالي في الصف الأمامي.",
         "sig": "الهجمات المنسّقة، الحماية المتبادلة، مكافآت التشكيل والمواقع المتجاورة، والردود المضادة المنظمة.",
         "syn": "وجود محاربين آخرين في مواقع تشكيل متساندة (تلاصق، منتصف/أطراف، تغطية متبادلة).",
@@ -155,6 +188,9 @@ TRIBAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Mages", "ar": "السحرة", "title": "التفاعل المتسلسل للقدرات",
+        "sig_short": "تهيئة ووسم هدف • تضخيم مهارة تالية • تحويل أثر",
+        "forbid_short": "ممنوع: حصرهم في المانا (Arcane) / ضعف بدني إجباري",
+        "counter_short": "الصمت وقفل المهارات",
         "core": "كل ساحر يهيّئ ويكبّر ويحوّل أثر قدرات السحرة الآخرين في سلسلة تكتيكية.",
         "sig": "تهيئة الأهداف بوسوم/شحنات يستغلها ساحر آخر، تقوية المهارات المتتابعة، وتحويل طبيعة أثر مهارة تالية.",
         "syn": "تفعيل مهارة ساحر آخر في نفس الدور، وجود هدف موسوم/مهيّأ، أو وجود 2+ سحرة.",
@@ -163,6 +199,9 @@ TRIBAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Demons", "ar": "الشياطين", "title": "الصفقات والثمن الإرادي",
+        "sig_short": "دفع صحة قائد • تضحية بحليف • تحويل قيد لقوة",
+        "forbid_short": "ممنوع: لعنات الظلام / تدمير النار بلا ثمن",
+        "counter_short": "إنهاء القائد بعد الصفقة",
         "core": "اختيار دفع ثمن مؤلم عن قصد مقابل طفرة قوة استثنائية أو كسر قواعد التاير.",
         "sig": "التضحية الإرادية بحليف شيطاني، دفع صحة القائد، قبول قيد مؤقت مقابل قوة هائلة، وتحويل القيود لمكاسب.",
         "syn": "تنفيذ تضحية أو دفع صحة/قيد في الدور، وجود شياطين تستفيد من الصفقات المدفوعة.",
@@ -171,6 +210,9 @@ TRIBAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Undead", "ar": "الموتى الأحياء", "title": "استمرار الوجود بعد السقوط",
+        "sig_short": "نَفَس أخير • بعث مشروط/مؤقت • قوة المقبرة",
+        "forbid_short": "ممنوع: امتصاص الظلام / إنقاذ الضوء قبل الموت",
+        "counter_short": "الإبعاد والصمت قبل الموت",
         "core": "الموت ليس نهاية الوحدة بل بداية مرحلة جديدة من استغلالها عبر المقبرة والبعث المشروط.",
         "sig": "تأثيرات اللحظات الأخيرة (Last Breath)، بعث مشروط (إحصائيات مخفضة أو عمر مؤقت أو شرط)، وقوة من المقبرة.",
         "syn": "موت حلفاء موتى أحياء، تراكم وحدات العشيرة في المقبرة، تتابع تأثيرات الموت.",
@@ -179,6 +221,9 @@ TRIBAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Celestials", "ar": "السماويون", "title": "التناغم الجماعي والارتقاء",
+        "sig_short": "هالات مترابطة • فتح طور ارتقاء (2+/3+) • سلاسل",
+        "forbid_short": "ممنوع: اختزالها في الشفاء والتطهير (الضوء/Alpha)",
+        "counter_short": "كسر حلقة التناغم بإزالة سريعة",
         "core": "جيش متناغم يرتقي لمستويات أعلى كلما اجتمع أفراده وترابطت هالاتهم معاً.",
         "sig": "هالات مرتبطة بوجود السماويين، فتح طور ارتقاء أعلى عند وجود 2+ أو 3+ سماويين، ورفع قدرات بعضهم البعض.",
         "syn": "تواجد عدة سماويين أحياء معاً للحفاظ على سلسلة التناغم (سقوط أحدهم يكسر الطور الأعلى).",
@@ -187,6 +232,9 @@ TRIBAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Giants", "ar": "العمالقة", "title": "الكتلة والهيمنة الساحقة",
+        "sig_short": "ثبات ضد الإزاحة • سحق الحواجز • دعم العمالقة",
+        "forbid_short": "ممنوع: الدفاع السلبي فقط / منع عملاق سريع",
+        "counter_short": "الإعدام وتآكل الدفاع والسرعة",
         "core": "حضور ثقيل ومهيب يفرض سيطرته على الملعب ويسحق الدفاعات ويدعم بقية العمالقة.",
         "sig": "الثبات ومقاومة الإزاحة (Anchor)، سحق الحواجز، تحويل الحجم/الدفاع لقوة، ومكافآت وجود عمالقة آخرين.",
         "syn": "وجود عملاق آخر أو وحدة ثقيلة، صدام مباشر مع الحواجز أو تحمل ضربات ضخمة.",
@@ -195,6 +243,9 @@ TRIBAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Insects", "ar": "الحشرات", "title": "تكامل وظائف المستعمرة",
+        "sig_short": "توزيع أدوار المستعمرة • جيران متكاملون • سرب بسقف",
+        "forbid_short": "ممنوع: التشكيل القتالي (محاربون) / كسر الخانات الست",
+        "counter_short": "الضرر الجماعي وقفل الخانات",
         "core": "مستعمرة متكاملة الوظائف يتوزع فيها الكشّاف والجندي والملكة ليكمّل كل دور الآخر ضمن سقف الخانات الست.",
         "sig": "مكافآت تكامل الأدوار بين الحشرات، تعزيز الجيران بناءً على وظائفهم، استدعاء محكوم بسقف، والاستفادة من سقوط المستعمرة.",
         "syn": "وجود حشرات بأدوار مكملة أو تجمع مستعمرة (مع احترام سقف الخانات الـ6 ومنع التكاثر اللانهائي).",
@@ -203,6 +254,9 @@ TRIBAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Beasts", "ar": "الوحوش البرية", "title": "الغريزة والافتراس",
+        "sig_short": "تعقب المصاب • إنهاء فريسة واحدة • انتقام غريزي",
+        "forbid_short": "ممنوع: التشكيل المنظم (محاربون)",
+        "counter_short": "الحواجز والشفاء والتجميد",
         "core": "صيد غريزي يركّز على الفريسة المصابة والمكشوفة وينهيها ثم ينتقم لسقوط أفراد القطيع.",
         "sig": "تعقّب الأهداف المصابة، التركيز على فريسة واحدة لإنهائها، مكافآت الافتراس عند القتل، والانتقام الغريزي.",
         "syn": "وجود عدو مصاب أو مكشوف بلا حماية، قتل هدف، أو سقوط وحش حليف.",
@@ -211,6 +265,9 @@ TRIBAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Abyssals", "ar": "كائنات الأعماق", "title": "التشويه والابتلاع المحدد",
+        "sig_short": "ابتلاع مؤقت (دور واحد) • تشويه خصائص وحالات",
+        "forbid_short": "ممنوع: صندوق لكل غريب / Bounce الماء / سرقة Mirage",
+        "counter_short": "الحصانة وإنهاء مصدر الابتلاع",
         "core": "محور محدّد من آليتين فقط: الابتلاع المؤقت (Phase-Out/Swallow) والتشويه (Distortion).",
         "sig": "1) الابتلاع المؤقت: إخراج وحدة لدور واحد بلا استهداف/ضرر وعودتها لأول خانة فارغة وإلا لليد بأثر مشروط بلا حلقات. 2) التشويه: قلب خصائص أو تحويل حالة.",
         "syn": "وجود وحدة مبتلَعة/مشوّهة أو عودتها للملعب، تآزر وحدات الأعماق عند حدوث تشويه.",
@@ -219,6 +276,9 @@ TRIBAL_DOCTRINES: list[dict[str, str]] = [
     },
     {
         "key": "Hybrids", "ar": "الهجناء", "title": "التآزر المُشغَّل بالتنوّع",
+        "sig_short": "تآزر الهجناء عند 2+ عناصر/أدوار • تبديل وضع",
+        "forbid_short": "ممنوع: تفوّق على المتخصص / خليط عشوائي بلا تآزر",
+        "counter_short": "إسقاط وحدة التنوّع وإيقاع أحادي",
         "core": "منظومة هجينة متماسكة يتقوّى أفرادها ببعضهم البعض كلما تحقّق تنوّع في العناصر أو الأدوار بساحتك.",
         "sig": "مكافآت تآزر بين الهجناء تُفعَّل عند وجود 2+ عناصر أو أدوار مختلفة في الساحة، وتبديل وضع قتالي حسب حالة المعركة.",
         "syn": "وجود هجناء آخرين + تنوّع عنصري أو وظيفي (التنوّع هو المفتاح، والهجناء هم المستفيدون).",
@@ -239,7 +299,6 @@ COMBAT_ROLE_PROFILES: list[dict[str, str]] = [
     {"key": "Barrier",   "ar": "حاجز",   "atk": "0 (ثابت)",   "def": "مرتفع جداً",  "skill": "باسف فريد + ردع/حماية",   "rule": "لا يهاجم أبداً ولا يكسب هجوماً ولا تخفياً"},
 ]
 
-# V3 Element-Identity Overlap Audit Rules (Read-Only Warning Scanner)
 _V3_OVERLAP_CHECKS = [
     ("تجميد (الجليد)", ("freeze", "frozen"), {"Ice"}),
     ("عكس ضرر (الأرض)", ("reflect",), {"Earth", "Nature", "Light"}),
@@ -249,30 +308,27 @@ _V3_OVERLAP_CHECKS = [
 ]
 
 
-def _fmt_dist(vals: list[int]) -> str:
-    if not vals:
-        return "—"
-    mn = min(vals)
-    md = int(round(statistics.median(vals)))
-    av = sum(vals) / len(vals)
-    mx = max(vals)
-    return f"{mn} / {md} / {av:.1f} / {mx}"
-
-
 def _extract_ops_text(c: dict[str, Any]) -> str:
-    parts = [str(c.get("desc") or c.get("description") or "")]
+    """Inspect real engine ops (not negated text like 'Immune to Freeze') to avoid false positives."""
+    parts: list[str] = []
+    if c.get("v2_ops_json"):
+        try:
+            v2o = json.loads(str(c["v2_ops_json"]))
+            for p in (v2o.get("passives") or []):
+                if isinstance(p, dict) and not str(p.get("kind", "")).startswith("immune"):
+                    parts.append(str(p.get("kind", "")) + " " + str(p.get("fx", "")))
+            for a in (v2o.get("actives") or []):
+                if isinstance(a, dict):
+                    parts.append(str(a.get("kind", "")) + " " + str(a.get("fx", "")))
+            return " ".join(parts).lower()
+        except Exception:
+            pass
     for p in (c.get("passives") or []):
-        if isinstance(p, dict):
+        if isinstance(p, dict) and not str(p.get("kind", "")).startswith("immune"):
             parts.append(str(p.get("kind", "")) + " " + str(p.get("fx", "")))
-        else:
-            parts.append(str(p))
     for a in (c.get("actives") or []):
         if isinstance(a, dict):
             parts.append(str(a.get("kind", "")) + " " + str(a.get("fx", "")))
-        else:
-            parts.append(str(a))
-    if c.get("v2_ops_json"):
-        parts.append(str(c.get("v2_ops_json")))
     return " ".join(parts).lower()
 
 
@@ -280,8 +336,7 @@ def _is_ab_card(c: dict[str, Any]) -> bool:
     for a in (c.get("actives") or []):
         if isinstance(a, dict) and str(a.get("kind", "")).startswith("arm_stance_"):
             return True
-    v2 = str(c.get("v2_ops_json") or "")
-    return "arm_stance_" in v2
+    return "arm_stance_" in str(c.get("v2_ops_json") or "")
 
 
 def _is_evolving(c: dict[str, Any]) -> bool:
@@ -301,7 +356,6 @@ def compute_catalog_identity_audit(cards: list[dict[str, Any]]) -> dict[str, Any
 
     axis_counts = Counter()
     outliers: list[dict[str, Any]] = []
-
     mons_by_el: dict[str, list[dict[str, Any]]] = defaultdict(list)
     mons_by_tr: dict[str, list[dict[str, Any]]] = defaultdict(list)
 
@@ -310,7 +364,13 @@ def compute_catalog_identity_audit(cards: list[dict[str, Any]]) -> dict[str, Any
         el = str(c.get("element_name") or c.get("element") or "")
         tr = str(c.get("tribe_name") or c.get("tribe") or "")
         role = str(c.get("role_name") or c.get("role") or "")
-        tier = int(c.get("tier") or c.get("tier_num") or 0)
+        raw_t = c.get("tier_num")
+        if raw_t is None:
+            raw_t = c.get("tier")
+        try:
+            tier = int(raw_t or 0)
+        except (ValueError, TypeError):
+            tier = 0
         is_bar = bool(c.get("is_barrier")) or role == "Barrier"
         if is_bar:
             role = "Barrier"
@@ -346,7 +406,6 @@ def compute_catalog_identity_audit(cards: list[dict[str, Any]]) -> dict[str, Any
                 role_tier_defs[(role, tier)].append(deff)
                 role_tier_cards[(role, tier)].append(c)
 
-            # Check V3 element overlap warnings on non-A/B monsters/barriers
             if el in ELEM_AR and not _is_ab_card(c):
                 low = _extract_ops_text(c)
                 for eff_lbl, kws, allowed in _V3_OVERLAP_CHECKS:
@@ -359,11 +418,10 @@ def compute_catalog_identity_audit(cards: list[dict[str, Any]]) -> dict[str, Any
                             "tr": TRIBE_AR.get(tr, "حاجز" if is_bar else tr),
                             "role": ROLE_AR.get(role, role),
                             "tier": f"T{tier}",
-                            "stats": f"{int(c.get('atk') or 0)}/{int(c.get('def') or 0)}",
+                            "stats": f"{int(c.get('atk') or 0)} / {int(c.get('def') or 0)}",
                             "note": f"تستخدم «{eff_lbl}» رغم أن عنصرها [{ELEM_AR[el]}]",
                         })
 
-    # Per-Element summary
     for el in ELEMENTS_ORDER:
         lst = mons_by_el[el]
         non_bar = [c for c in lst if not (bool(c.get("is_barrier")) or str(c.get("role_name") or c.get("role") or "") == "Barrier")]
@@ -375,18 +433,16 @@ def compute_catalog_identity_audit(cards: list[dict[str, Any]]) -> dict[str, Any
         defs = [int(c.get("def") or 0) for c in non_bar]
         el_ov = sum(1 for o in outliers if o["kind"] == "تداخل عنصري" and o["el"] == ELEM_AR[el])
         elem_stats[el] = {
-            "total": len(lst),
-            "reg": len(non_bar) - len(evos),
-            "evo": len(evos),
-            "bar": len(bars),
-            "ab": len(abs_c),
-            "roles": f"م:{rcnt['Attacker']} د:{rcnt['Defender']} غ:{rcnt['Assassin']} ع:{rcnt['Support']} ط:{rcnt['Disruptor']}",
-            "atk_dist": _fmt_dist(atks),
-            "def_dist": _fmt_dist(defs),
+            "total": len(lst), "reg": len(non_bar) - len(evos), "evo": len(evos), "bar": len(bars), "ab": len(abs_c),
+            "r_att": rcnt["Attacker"], "r_def": rcnt["Defender"], "r_ass": rcnt["Assassin"],
+            "r_sup": rcnt["Support"], "r_dis": rcnt["Disruptor"],
+            "atk_avg": f"{sum(atks)/len(atks):.1f}" if atks else "—",
+            "atk_range": f"{min(atks)}–{max(atks)}" if atks else "—",
+            "def_avg": f"{sum(defs)/len(defs):.1f}" if defs else "—",
+            "def_range": f"{min(defs)}–{max(defs)}" if defs else "—",
             "overlaps": el_ov,
         }
 
-    # Per-Tribe summary
     for tr, _ in TRIBES_ORDER:
         lst = mons_by_tr[tr]
         mons = [c for c in lst if str(c.get("type") or c.get("card_type") or "").lower() == "monster"]
@@ -396,20 +452,17 @@ def compute_catalog_identity_audit(cards: list[dict[str, Any]]) -> dict[str, Any
         rcnt = Counter(str(c.get("role_name") or c.get("role") or "") for c in mons)
         atks = [int(c.get("atk") or 0) for c in mons]
         defs = [int(c.get("def") or 0) for c in mons]
-        vfs = len({str(c.get("visual_family") or "") for c in ldrs if c.get("visual_family")})
+        vfs = len({str(c.get("visual_family") or "") for c in ldrs if c.get("visual_family")}) or len(ldrs)
         tribe_stats[tr] = {
-            "total": len(mons),
-            "reg": len(mons) - len(evos),
-            "evo": len(evos),
-            "ldr": len(ldrs),
-            "vfs": vfs,
-            "ab": len(abs_c),
-            "roles": f"م:{rcnt['Attacker']} د:{rcnt['Defender']} غ:{rcnt['Assassin']} ع:{rcnt['Support']} ط:{rcnt['Disruptor']}",
-            "atk_dist": _fmt_dist(atks),
-            "def_dist": _fmt_dist(defs),
+            "total": len(mons), "reg": len(mons) - len(evos), "evo": len(evos), "ldr": len(ldrs), "vfs": vfs, "ab": len(abs_c),
+            "r_att": rcnt["Attacker"], "r_def": rcnt["Defender"], "r_ass": rcnt["Assassin"],
+            "r_sup": rcnt["Support"], "r_dis": rcnt["Disruptor"],
+            "atk_avg": f"{sum(atks)/len(atks):.1f}" if atks else "—",
+            "atk_range": f"{min(atks)}–{max(atks)}" if atks else "—",
+            "def_avg": f"{sum(defs)/len(defs):.1f}" if defs else "—",
+            "def_range": f"{min(defs)}–{max(defs)}" if defs else "—",
         }
 
-    # Per-Role × Tier power budget + statistical outlier detection (> ±45% from Role-Tier median total)
     role_tier_rows: list[dict[str, Any]] = []
     for rk, rar in ROLES_ORDER:
         for t in range(1, 8):
@@ -417,9 +470,9 @@ def compute_catalog_identity_audit(cards: list[dict[str, Any]]) -> dict[str, Any
             defs = role_tier_defs[(rk, t)]
             if not atks and not defs:
                 continue
-            med_a = statistics.median(atks) if atks else 0
-            med_d = statistics.median(defs) if defs else 0
-            med_sum = max(1.0, med_a + med_d)
+            med_a = int(round(statistics.median(atks))) if atks else 0
+            med_d = int(round(statistics.median(defs))) if defs else 0
+            med_sum = max(1.0, float(med_a + med_d))
             out_cnt = 0
             for c in role_tier_cards[(rk, t)]:
                 ca = int(c.get("atk") or 0)
@@ -437,14 +490,14 @@ def compute_catalog_identity_audit(cards: list[dict[str, Any]]) -> dict[str, Any
                         "tr": TRIBE_AR.get(tr, "حاجز" if rk == "Barrier" else tr),
                         "role": rar,
                         "tier": f"T{t}",
-                        "stats": f"{ca}/{cd}",
+                        "stats": f"{ca} / {cd}",
                         "note": f"المجموع {ca+cd} مقابل وسيط الدور/التاير {int(round(med_sum))} ({int(round(ratio*100))}%)",
                     })
             role_tier_rows.append({
                 "role_en": rk, "role_ar": rar, "tier": t,
                 "count": len(role_tier_cards[(rk, t)]),
-                "atk_dist": _fmt_dist(atks),
-                "def_dist": _fmt_dist(defs),
+                "atk_min": min(atks), "atk_med": med_a, "atk_avg": f"{sum(atks)/len(atks):.1f}", "atk_max": max(atks),
+                "def_min": min(defs), "def_med": med_d, "def_avg": f"{sum(defs)/len(defs):.1f}", "def_max": max(defs),
                 "budget_med": int(round(med_a + med_d)),
                 "outliers": out_cnt,
             })
@@ -460,10 +513,10 @@ def compute_catalog_identity_audit(cards: list[dict[str, Any]]) -> dict[str, Any
 
 
 # ==============================================================================
-# 4. TKINTER UI BUILDER (4 INTERCONNECTED READ-ONLY AUDIT SUB-TABS)
+# 4. CLEAN DARK-THEMED ORGANIZED TKINTER TABLES & DETAIL CARDS
 # ==============================================================================
 class IdentityMatrixPanel:
-    """Self-contained Read-Only Audit tab controller for Card_Balance_Studio."""
+    """Self-contained Read-Only Audit tab with clean dark-theme tables & structured detail cards."""
 
     def __init__(self, parent: tk.Widget, bg_dark: str, bg_panel: str, border_subtle: str, gold: str) -> None:
         self.bg_dark = bg_dark
@@ -472,44 +525,100 @@ class IdentityMatrixPanel:
         self.gold = gold
         self.audit: dict[str, Any] = {}
         self.active_sub = "elements"
+        self.active_role_filter = "ALL"
+        self.active_outlier_filter = "ALL"
+
+        # Configure unified Dark-Theme Treeview style matching Card_Balance_Studio
+        style = ttk.Style()
+        try:
+            style.theme_use("clam")
+        except Exception:
+            pass
+        style.configure(
+            "Matrix.Treeview",
+            background="#0F172A",
+            foreground="#F1F5F9",
+            fieldbackground="#0F172A",
+            rowheight=32,
+            font=("Segoe UI", 10),
+            bordercolor=border_subtle,
+            borderwidth=1,
+        )
+        style.configure(
+            "Matrix.Treeview.Heading",
+            background="#1E293B",
+            foreground=gold,
+            font=("Segoe UI", 10, "bold"),
+            relief="flat",
+            padding=(6, 7),
+        )
+        style.map(
+            "Matrix.Treeview",
+            background=[("selected", "#1D4ED8")],
+            foreground=[("selected", "#FFFFFF")],
+        )
 
         self.frame = tk.Frame(parent, bg=bg_dark)
 
-        # Top Read-Only Banner + Axis Summary Strip
-        banner = tk.Frame(self.frame, bg="#0F172A", highlightbackground=border_subtle, highlightthickness=1)
-        banner.pack(fill=tk.X, padx=12, pady=(4, 6))
-        tk.Label(
-            banner,
-            text="\u200f🔒 وضع التحليل والتدقيق فقط (Read-Only Audit) — دستور العقائد V3 | لا يوجد أي تعديل تلقائي على البطاقات",
-            bg="#0F172A", fg=gold, font=("Segoe UI", 10, "bold"), anchor="e", padx=12, pady=6,
-        ).pack(side=tk.RIGHT)
-        self.summary_lbl = tk.Label(
-            banner, text="", bg="#0F172A", fg="#93C5FD", font=("Segoe UI", 9, "bold"), anchor="w", padx=12, pady=6,
+        # Outer Vertical Scrollable Canvas so the entire tab scrolls smoothly down!
+        scroll_wrap = tk.Frame(self.frame, bg=bg_dark)
+        scroll_wrap.pack(fill=tk.BOTH, expand=True)
+        self.scroll_canvas = tk.Canvas(scroll_wrap, bg=bg_dark, highlightthickness=0, bd=0)
+        main_vsb = ttk.Scrollbar(scroll_wrap, orient="vertical", command=self.scroll_canvas.yview)
+        self.scroll_canvas.configure(yscrollcommand=main_vsb.set)
+        main_vsb.pack(side=tk.RIGHT, fill=tk.Y)
+        self.scroll_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        self.inner_frame = tk.Frame(self.scroll_canvas, bg=bg_dark)
+        self._canvas_win = self.scroll_canvas.create_window((0, 0), window=self.inner_frame, anchor="nw")
+        self.inner_frame.bind(
+            "<Configure>",
+            lambda _e: self.scroll_canvas.configure(scrollregion=self.scroll_canvas.bbox("all")),
         )
-        self.summary_lbl.pack(side=tk.LEFT)
+        self.scroll_canvas.bind(
+            "<Configure>",
+            lambda e: self.scroll_canvas.itemconfig(self._canvas_win, width=e.width),
+        )
+
+        # Top KPI Summary Strip (4 clean KPI boxes)
+        kpi_bar = tk.Frame(self.inner_frame, bg=bg_dark)
+        kpi_bar.pack(fill=tk.X, padx=12, pady=(4, 6))
+        self.kpi_cards: dict[str, tk.Label] = {}
+        for k_id, k_title, k_bg, k_fg in [
+            ("mode",  "وضع التاب",               "#1E293B", gold),
+            ("ps",    "محور الأساليب (مكتمل)",   "#064E3B", "#6EE7B7"),
+            ("et",    "محور العناصر والعشائر",   "#1E3A8A", "#93C5FD"),
+            ("flags", "ملاحظات التدقيق اليدوي",  "#450A0A", "#FCA5A5"),
+        ]:
+            box = tk.Frame(kpi_bar, bg=k_bg, highlightbackground=border_subtle, highlightthickness=1)
+            box.pack(side=tk.RIGHT, fill=tk.X, expand=True, padx=3)
+            tk.Label(box, text=f"\u200f{k_title}", bg=k_bg, fg="#CBD5E1", font=("Segoe UI", 8, "bold"), anchor="e").pack(fill=tk.X, padx=10, pady=(4, 0))
+            val = tk.Label(box, text="—", bg=k_bg, fg=k_fg, font=("Segoe UI", 10, "bold"), anchor="e")
+            val.pack(fill=tk.X, padx=10, pady=(0, 5))
+            self.kpi_cards[k_id] = val
+        self.kpi_cards["mode"].config(text="\u200f🔒 قراءة وتدقيق فقط — دستور V3")
 
         # 4 Sub-Tab Buttons (RTL)
-        sub_bar = tk.Frame(self.frame, bg=bg_dark)
+        sub_bar = tk.Frame(self.inner_frame, bg=bg_dark)
         sub_bar.pack(fill=tk.X, padx=12, pady=(0, 6))
         self.sub_btns: dict[str, tk.Button] = {}
         self.sub_frames: dict[str, tk.Frame] = {}
-        sub_defs = [
-            ("elements", "1. عقائد العناصر (10)"),
-            ("tribes",   "2. عقائد العشائر (10)"),
-            ("roles",    "3. الأدوار وميزانية القوة (6 × T1–T7)"),
-            ("audit",    "4. تدقيق هوية الكتالوج (1,500 بطاقة)"),
-        ]
-        for sk, slbl in sub_defs:
+        for sk, slbl in [
+            ("elements", "1. جدول عقائد العناصر (10)"),
+            ("tribes",   "2. جدول عقائد العشائر (10)"),
+            ("roles",    "3. جدول الأدوار وميزانية القوة"),
+            ("audit",    "4. جداول تدقيق الـ1,500 بطاقة"),
+        ]:
             b = tk.Button(
                 sub_bar, text=f"\u200f{slbl}", command=lambda k=sk: self.select_sub(k),
                 bg=bg_panel, fg="#E2E8F0", font=("Segoe UI", 10, "bold"),
-                relief=tk.FLAT, bd=0, padx=14, pady=7, cursor="hand2",
+                relief=tk.FLAT, bd=0, padx=16, pady=8, cursor="hand2",
             )
             b.pack(side=tk.RIGHT, padx=3)
             self.sub_btns[sk] = b
 
-        self.sub_container = tk.Frame(self.frame, bg=bg_dark)
-        self.sub_container.pack(fill=tk.BOTH, expand=True, padx=12, pady=(0, 10))
+        self.sub_container = tk.Frame(self.inner_frame, bg=bg_dark)
+        self.sub_container.pack(fill=tk.BOTH, expand=True, padx=12, pady=(0, 14))
 
         self._build_elements_sub()
         self._build_tribes_sub()
@@ -517,54 +626,70 @@ class IdentityMatrixPanel:
         self._build_audit_sub()
         self.select_sub("elements")
 
-    def _mk_tree(self, parent: tk.Widget, cols: list[tuple[str, str, int, str]], height: int = 11) -> ttk.Treeview:
+    def _mk_tree(self, parent: tk.Widget, cols: list[tuple[str, str, int, str, bool]], height: int = 10) -> ttk.Treeview:
         wrap = tk.Frame(parent, bg=self.bg_dark, highlightbackground=self.border, highlightthickness=1)
         wrap.pack(fill=tk.BOTH, expand=True)
         col_ids = [c[0] for c in cols]
-        tree = ttk.Treeview(wrap, columns=col_ids, show="headings", height=height)
-        for cid, heading, w, anch in cols:
+        tree = ttk.Treeview(wrap, columns=col_ids, show="headings", style="Matrix.Treeview", height=height)
+        for cid, heading, w, anch, st in cols:
             tree.heading(cid, text=f"\u200f{heading}")
-            tree.column(cid, width=w, anchor=anch, stretch=True)
+            tree.column(cid, width=w, minwidth=max(45, w - 20), anchor=anch, stretch=st)
+        tree.tag_configure("even", background="#0F172A", foreground="#F1F5F9")
+        tree.tag_configure("odd",  background="#142033", foreground="#F1F5F9")
+        tree.tag_configure("warn", background="#3B1219", foreground="#FECACA")
+        tree.tag_configure("ok",   background="#0B2E26", foreground="#A7F3D0")
         vsb = ttk.Scrollbar(wrap, orient="vertical", command=tree.yview)
         tree.configure(yscrollcommand=vsb.set)
         vsb.pack(side=tk.LEFT, fill=tk.Y)
         tree.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
         return tree
 
-    def _mk_detail_box(self, parent: tk.Widget, title: str, height: int = 9) -> tk.Text:
-        box = tk.Frame(parent, bg=self.bg_panel, highlightbackground=self.border, highlightthickness=1)
-        box.pack(fill=tk.X, pady=(8, 0))
-        tk.Label(box, text=f"\u200f{title}", bg="#1E293B", fg=self.gold, font=("Segoe UI", 9, "bold"), anchor="e", padx=10, pady=4).pack(fill=tk.X)
-        tw = tk.Frame(box, bg=self.bg_dark)
-        tw.pack(fill=tk.BOTH, expand=True)
-        txt = tk.Text(
-            tw, height=height, bg=self.bg_dark, fg="#F8FAFC", font=("Segoe UI", 10),
-            wrap=tk.WORD, relief=tk.FLAT, padx=14, pady=8, state=tk.DISABLED,
-        )
-        vsb = tk.Scrollbar(tw, orient="vertical", command=txt.yview)
-        txt.configure(yscrollcommand=vsb.set)
-        vsb.pack(side=tk.LEFT, fill=tk.Y)
-        txt.tag_configure("hdr", justify="right", foreground=self.gold, font=("Segoe UI", 11, "bold"))
-        txt.tag_configure("k", justify="right", foreground="#38BDF8", font=("Segoe UI", 10, "bold"))
-        txt.tag_configure("warn", justify="right", foreground="#FB7185", font=("Segoe UI", 10, "bold"))
-        txt.tag_configure("ok", justify="right", foreground="#34D399", font=("Segoe UI", 10, "bold"))
-        txt.tag_configure("v", justify="right", foreground="#F8FAFC", font=("Segoe UI", 10))
-        txt.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
-        return txt
+    def _mk_structured_cards(self, parent: tk.Widget, fields: list[tuple[str, str, str]]) -> tuple[tk.Label, dict[str, tk.Label]]:
+        """Creates a clean 2-row × 3-column grid of structured RTL cards (no cramped wall of text!)."""
+        outer = tk.Frame(parent, bg=self.bg_panel, highlightbackground=self.gold, highlightthickness=1)
+        outer.pack(fill=tk.X, pady=(8, 0))
+        hdr = tk.Label(outer, text="", bg="#1E293B", fg=self.gold, font=("Segoe UI", 11, "bold"), anchor="e", padx=14, pady=6)
+        hdr.pack(fill=tk.X)
+        grid = tk.Frame(outer, bg=self.bg_panel)
+        grid.pack(fill=tk.X, padx=8, pady=8)
+        n_cols = 3
+        for c_i in range(n_cols):
+            grid.columnconfigure(c_i, weight=1, uniform="cardcol")
+        lbls: dict[str, tk.Label] = {}
+        for idx, (fkey, ftitle, accent) in enumerate(fields):
+            r = idx // n_cols
+            c = (n_cols - 1) - (idx % n_cols)  # RTL column placement
+            card = tk.Frame(grid, bg="#0B1220", highlightbackground=self.border, highlightthickness=1)
+            card.grid(row=r, column=c, sticky="nsew", padx=4, pady=4)
+            tk.Label(card, text=f"\u200f{ftitle}", bg="#172033", fg=accent, font=("Segoe UI", 9, "bold"), anchor="e", padx=10, pady=4).pack(fill=tk.X)
+            v = tk.Label(card, text="", bg="#0B1220", fg="#F1F5F9", font=("Segoe UI", 9), anchor="ne", justify=tk.RIGHT, wraplength=390, padx=10, pady=6)
+            v.pack(fill=tk.BOTH, expand=True)
+            lbls[fkey] = v
+        return hdr, lbls
 
+    # --- SUB-TAB 1: ELEMENTAL DOCTRINES ---
     def _build_elements_sub(self) -> None:
         fr = tk.Frame(self.sub_container, bg=self.bg_dark)
         cols = [
-            ("arena",   "حالة البيئة والقيد الهندسي", 290, "e"),
-            ("forbid",  "التداخل الممنوع (Forbidden Overlap)", 240, "e"),
-            ("sig",     "الآليات المميزة", 250, "e"),
-            ("title",   "العقيدة القتالية", 150, "e"),
-            ("ar",      "العنصر", 85, "center"),
+            ("arena",  "حالة البيئة والقيد", 220, "e", True),
+            ("forbid", "التداخل الممنوع", 250, "e", True),
+            ("sig",    "الآليات المميزة (مختصر)", 290, "e", True),
+            ("title",  "العقيدة القتالية", 170, "center", False),
+            ("ar",     "العنصر", 90, "center", False),
         ]
         self.el_tree = self._mk_tree(fr, cols, height=10)
         for idx, d in enumerate(ELEMENTAL_DOCTRINES):
-            self.el_tree.insert("", tk.END, iid=str(idx), values=(d["arena"], d["forbid"], d["sig"], d["title"], d["ar"]))
-        self.el_detail = self._mk_detail_box(fr, "📜 بطاقة عقيدة العنصر الكاملة (اضغط على أي عنصر لعرض الحقول الخمسة + قيد البيئة)", height=8)
+            tag = "warn" if "⚠️" in d["arena_short"] else ("even" if idx % 2 == 0 else "odd")
+            self.el_tree.insert("", tk.END, iid=str(idx), values=(d["arena_short"], d["forbid_short"], d["sig_short"], d["title"], d["ar"]), tags=(tag,))
+
+        self.el_hdr, self.el_cards = self._mk_structured_cards(fr, [
+            ("core",    "1. الهوية الأساسية (Core Identity)", "#38BDF8"),
+            ("sig",     "2. الآليات المميزة (Signature Mechanics)", "#FBBF24"),
+            ("syn",     "3. شروط التآزر (Synergy Conditions)", "#34D399"),
+            ("forbid",  "4. التداخل الممنوع (Forbidden Overlap)", "#FB7185"),
+            ("counter", "5. طرق المواجهة (Counterplay)", "#C084FC"),
+            ("arena",   "6. البيئة والقيد الهندسي (Arena Guardrail)", "#FDBA74"),
+        ])
         self.el_tree.bind("<<TreeviewSelect>>", self._on_el_select)
         self.el_tree.selection_set("0")
         self._show_el_detail(0)
@@ -577,31 +702,33 @@ class IdentityMatrixPanel:
 
     def _show_el_detail(self, idx: int) -> None:
         d = ELEMENTAL_DOCTRINES[idx]
-        t = self.el_detail
-        t.configure(state=tk.NORMAL)
-        t.delete("1.0", tk.END)
-        t.insert(tk.END, f"\u200fعنصر {d['ar']} ({d['key']}) — {d['title']}\n", "hdr")
-        t.insert(tk.END, f"\u200f• الهوية الأساسية (Core Identity): ", "k"); t.insert(tk.END, f"\u200f{d['core']}\n", "v")
-        t.insert(tk.END, f"\u200f• الآليات المميزة (Signature Mechanics): ", "k"); t.insert(tk.END, f"\u200f{d['sig']}\n", "v")
-        t.insert(tk.END, f"\u200f• شروط التآزر (Synergy Conditions): ", "ok"); t.insert(tk.END, f"\u200f{d['syn']}\n", "v")
-        t.insert(tk.END, f"\u200f• التداخل الممنوع (Forbidden Overlap): ", "warn"); t.insert(tk.END, f"\u200f{d['forbid']}\n", "v")
-        t.insert(tk.END, f"\u200f• طرق المواجهة (Counterplay): ", "k"); t.insert(tk.END, f"\u200f{d['counter']}\n", "v")
-        t.insert(tk.END, f"\u200f• البيئة والقيد الهندسي المقترح: ", "warn"); t.insert(tk.END, f"\u200f{d['arena']}\n", "v")
-        t.configure(state=tk.DISABLED)
+        self.el_hdr.config(text=f"\u200fعنصر {d['ar']} ({d['key']}) — {d['title']}")
+        for k, lbl in self.el_cards.items():
+            lbl.config(text=f"\u200f{d[k]}")
 
+    # --- SUB-TAB 2: TRIBAL DOCTRINES ---
     def _build_tribes_sub(self) -> None:
         fr = tk.Frame(self.sub_container, bg=self.bg_dark)
         cols = [
-            ("counter", "طرق المواجهة (Counterplay)", 230, "e"),
-            ("forbid",  "التداخل الممنوع (Forbidden Overlap)", 240, "e"),
-            ("sig",     "الآليات الجماعية المميزة", 280, "e"),
-            ("title",   "فلسفة الترابط", 155, "e"),
-            ("ar",      "العشيرة", 105, "center"),
+            ("counter", "طريقة المواجهة", 200, "e", True),
+            ("forbid",  "التداخل الممنوع", 260, "e", True),
+            ("sig",     "الآليات الجماعية (مختصر)", 300, "e", True),
+            ("title",   "فلسفة الترابط", 175, "center", False),
+            ("ar",      "العشيرة", 115, "center", False),
         ]
         self.tr_tree = self._mk_tree(fr, cols, height=10)
         for idx, d in enumerate(TRIBAL_DOCTRINES):
-            self.tr_tree.insert("", tk.END, iid=str(idx), values=(d["counter"], d["forbid"], d["sig"], d["title"], d["ar"]))
-        self.tr_detail = self._mk_detail_box(fr, "📜 بطاقة عقيدة العشيرة الكاملة (اضغط على أي عشيرة لعرض الحقول الخمسة)", height=8)
+            tag = "even" if idx % 2 == 0 else "odd"
+            self.tr_tree.insert("", tk.END, iid=str(idx), values=(d["counter_short"], d["forbid_short"], d["sig_short"], d["title"], d["ar"]), tags=(tag,))
+
+        self.tr_hdr, self.tr_cards = self._mk_structured_cards(fr, [
+            ("core",    "1. الهوية الأساسية (Core Identity)", "#38BDF8"),
+            ("sig",     "2. الآليات الجماعية (Signature Mechanics)", "#FBBF24"),
+            ("syn",     "3. شروط التآزر (Synergy Conditions)", "#34D399"),
+            ("forbid",  "4. التداخل الممنوع (Forbidden Overlap)", "#FB7185"),
+            ("counter", "5. طرق المواجهة (Counterplay)", "#C084FC"),
+            ("note",    "6. قاعدة الإحصائيات", "#94A3B8"),
+        ])
         self.tr_tree.bind("<<TreeviewSelect>>", self._on_tr_select)
         self.tr_tree.selection_set("0")
         self._show_tr_detail(0)
@@ -614,70 +741,108 @@ class IdentityMatrixPanel:
 
     def _show_tr_detail(self, idx: int) -> None:
         d = TRIBAL_DOCTRINES[idx]
-        t = self.tr_detail
-        t.configure(state=tk.NORMAL)
-        t.delete("1.0", tk.END)
-        t.insert(tk.END, f"\u200fعشيرة {d['ar']} ({d['key']}) — {d['title']}\n", "hdr")
-        t.insert(tk.END, f"\u200f• الهوية الأساسية (Core Identity): ", "k"); t.insert(tk.END, f"\u200f{d['core']}\n", "v")
-        t.insert(tk.END, f"\u200f• الآليات الجماعية المميزة (Signature Mechanics): ", "k"); t.insert(tk.END, f"\u200f{d['sig']}\n", "v")
-        t.insert(tk.END, f"\u200f• شروط التآزر (Synergy Conditions): ", "ok"); t.insert(tk.END, f"\u200f{d['syn']}\n", "v")
-        t.insert(tk.END, f"\u200f• التداخل الممنوع (Forbidden Overlap): ", "warn"); t.insert(tk.END, f"\u200f{d['forbid']}\n", "v")
-        t.insert(tk.END, f"\u200f• طرق المواجهة (Counterplay): ", "k"); t.insert(tk.END, f"\u200f{d['counter']}\n", "v")
-        t.configure(state=tk.DISABLED)
+        self.tr_hdr.config(text=f"\u200fعشيرة {d['ar']} ({d['key']}) — {d['title']}")
+        for k, lbl in self.tr_cards.items():
+            if k == "note":
+                lbl.config(text="\u200fالإحصائيات (ATK/DEF) لا تتبع العشيرة؛ يحددها الدور القتالي والتاير فقط (يُسمح بساحر قتالي أو محارب داعم أو عملاق سريع).")
+            else:
+                lbl.config(text=f"\u200f{d[k]}")
 
+    # --- SUB-TAB 3: COMBAT ROLES & POWER BUDGET ---
     def _build_roles_sub(self) -> None:
         fr = tk.Frame(self.sub_container, bg=self.bg_dark)
         tk.Label(
-            fr, text="\u200fملفات الأدوار القتالية الستة (الإحصائيات مرتبطة بالدور والتاير فقط — وليس بالعشيرة)",
+            fr, text="\u200fالجدول (أ): ملفات الأدوار القتالية الستة وميزانية القوة",
             bg=self.bg_dark, fg=self.gold, font=("Segoe UI", 10, "bold"), anchor="e",
         ).pack(fill=tk.X, pady=(0, 4))
         top_box = tk.Frame(fr, bg=self.bg_dark)
         top_box.pack(fill=tk.X)
-        r_cols = [
-            ("rule",  "القاعدة الحاكمة لميزانية القوة", 310, "e"),
-            ("skill", "ميزانية المهارة", 180, "center"),
-            ("def",   "ملف الدفاع", 110, "center"),
-            ("atk",   "ملف الهجوم", 110, "center"),
-            ("ar",    "الدور القتالي", 110, "center"),
-        ]
-        self.role_prof_tree = self._mk_tree(top_box, r_cols, height=6)
-        for p in COMBAT_ROLE_PROFILES:
-            self.role_prof_tree.insert("", tk.END, values=(p["rule"], p["skill"], p["def"], p["atk"], p["ar"]))
+        self.role_prof_tree = self._mk_tree(top_box, [
+            ("rule",  "القاعدة الحاكمة لميزانية القوة", 340, "e", True),
+            ("skill", "ميزانية المهارة", 190, "center", False),
+            ("def",   "ملف DEF", 115, "center", False),
+            ("atk",   "ملف ATK", 115, "center", False),
+            ("ar",    "الدور القتالي", 110, "center", False),
+        ], height=6)
+        for idx, p in enumerate(COMBAT_ROLE_PROFILES):
+            self.role_prof_tree.insert("", tk.END, values=(p["rule"], p["skill"], p["def"], p["atk"], p["ar"]), tags=("even" if idx % 2 == 0 else "odd",))
 
-        tk.Label(
-            fr, text="\u200fالتوزيع الإحصائي الفعلي من المحرك لكل (دور × تاير) — الصيغة: الأدنى / الوسيط / المتوسط / الأعلى",
-            bg=self.bg_dark, fg="#93C5FD", font=("Segoe UI", 10, "bold"), anchor="e",
-        ).pack(fill=tk.X, pady=(10, 4))
+        # Filter bar for Role × Tier live table
+        flt = tk.Frame(fr, bg=self.bg_dark)
+        flt.pack(fill=tk.X, pady=(10, 4))
+        tk.Label(flt, text="\u200fالجدول (ب): توزيع المحرك الفعلي (دور × تاير) — فلتر الدور:", bg=self.bg_dark, fg="#93C5FD", font=("Segoe UI", 10, "bold")).pack(side=tk.RIGHT, padx=(0, 8))
+        self.role_flt_btns: dict[str, tk.Button] = {}
+        for rk, rlbl in [("ALL", "الكل")] + list(ROLES_ORDER):
+            b = tk.Button(
+                flt, text=f"\u200f{rlbl}", command=lambda k=rk: self._set_role_filter(k),
+                bg=self.bg_panel, fg="#CBD5E1", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=3, cursor="hand2",
+            )
+            b.pack(side=tk.RIGHT, padx=2)
+            self.role_flt_btns[rk] = b
+
         bot_box = tk.Frame(fr, bg=self.bg_dark)
         bot_box.pack(fill=tk.BOTH, expand=True)
-        rt_cols = [
-            ("out",    "شذوذ إحصائي (>±45%)", 130, "center"),
-            ("bmed",   "وسيط المجموع (ATK+DEF)", 140, "center"),
-            ("defd",   "توزيع DEF (Min/Med/Avg/Max)", 210, "center"),
-            ("atkd",   "توزيع ATK (Min/Med/Avg/Max)", 210, "center"),
-            ("cnt",    "عدد البطاقات", 90, "center"),
-            ("tier",   "التاير", 65, "center"),
-            ("role",   "الدور", 95, "center"),
-        ]
-        self.role_tier_tree = self._mk_tree(bot_box, rt_cols, height=13)
+        self.role_tier_tree = self._mk_tree(bot_box, [
+            ("out",   "شذوذ",    75, "center", False),
+            ("bmed",  "وسيط المجموع", 95, "center", False),
+            ("dmax",  "أعلى DEF", 78, "center", False),
+            ("davg",  "متوسط DEF", 82, "center", False),
+            ("dmed",  "وسيط DEF", 78, "center", False),
+            ("dmin",  "أدنى DEF", 78, "center", False),
+            ("amax",  "أعلى ATK", 78, "center", False),
+            ("aavg",  "متوسط ATK", 82, "center", False),
+            ("amed",  "وسيط ATK", 78, "center", False),
+            ("amin",  "أدنى ATK", 78, "center", False),
+            ("cnt",   "العدد",    65, "center", False),
+            ("tier",  "التاير",   60, "center", False),
+            ("role",  "الدور",    90, "center", True),
+        ], height=11)
+        self._style_role_flt()
         self.sub_frames["roles"] = fr
 
+    def _set_role_filter(self, rk: str) -> None:
+        self.active_role_filter = rk
+        self._style_role_flt()
+        self._render_role_tier_rows()
+
+    def _style_role_flt(self) -> None:
+        for k, b in self.role_flt_btns.items():
+            sel = (k == self.active_role_filter)
+            b.config(bg="#2563EB" if sel else self.bg_panel, fg="#FFFFFF" if sel else "#CBD5E1")
+
+    def _render_role_tier_rows(self) -> None:
+        self.role_tier_tree.delete(*self.role_tier_tree.get_children())
+        rows = self.audit.get("role_tier_rows") or []
+        idx = 0
+        for r in rows:
+            if self.active_role_filter != "ALL" and r["role_en"] != self.active_role_filter:
+                continue
+            tag = "warn" if r["outliers"] > 0 else ("even" if idx % 2 == 0 else "odd")
+            self.role_tier_tree.insert("", tk.END, values=(
+                f"{r['outliers']} ⚠️" if r["outliers"] > 0 else "0 ✅",
+                r["budget_med"],
+                r["def_max"], r["def_avg"], r["def_med"], r["def_min"],
+                r["atk_max"], r["atk_avg"], r["atk_med"], r["atk_min"],
+                r["count"], f"T{r['tier']}", r["role_ar"],
+            ), tags=(tag,))
+            idx += 1
+
+    # --- SUB-TAB 4: 1,500-CARD CATALOG AUDIT ---
     def _build_audit_sub(self) -> None:
         fr = tk.Frame(self.sub_container, bg=self.bg_dark)
-        # Sub-view switch inside Audit tab
         sw = tk.Frame(fr, bg=self.bg_dark)
         sw.pack(fill=tk.X, pady=(0, 6))
         self.audit_view_btns: dict[str, tk.Button] = {}
         self.audit_view_frames: dict[str, tk.Frame] = {}
         for vk, vlbl in [
-            ("by_elem", "تدقيق العناصر (10)"),
-            ("by_tribe", "تدقيق العشائر (10)"),
-            ("outliers", "التعارضات والشذوذ الإحصائي"),
+            ("by_elem",  "جدول العناصر (10)"),
+            ("by_tribe", "جدول العشائر (10)"),
+            ("outliers", "جدول الرصد اليدوي (شذوذ وتداخل)"),
         ]:
             b = tk.Button(
                 sw, text=f"\u200f{vlbl}", command=lambda k=vk: self._select_audit_view(k),
-                bg=self.bg_panel, fg="#CBD5E1", font=("Segoe UI", 9, "bold"),
-                relief=tk.FLAT, padx=12, pady=5, cursor="hand2",
+                bg=self.bg_panel, fg="#CBD5E1", font=("Segoe UI", 10, "bold"),
+                relief=tk.FLAT, padx=14, pady=6, cursor="hand2",
             )
             b.pack(side=tk.RIGHT, padx=3)
             self.audit_view_btns[vk] = b
@@ -685,53 +850,100 @@ class IdentityMatrixPanel:
         self.audit_body = tk.Frame(fr, bg=self.bg_dark)
         self.audit_body.pack(fill=tk.BOTH, expand=True)
 
-        # View A: By Element
+        # Table A: Elements (10) — Clean individual columns!
         fe = tk.Frame(self.audit_body, bg=self.bg_dark)
         self.aud_el_tree = self._mk_tree(fe, [
-            ("ov",    "تداخل عنصري", 95, "center"),
-            ("defd",  "DEF (Min/Med/Avg/Max)", 195, "center"),
-            ("atkd",  "ATK (Min/Med/Avg/Max)", 195, "center"),
-            ("roles", "توزيع الأدوار (م/د/غ/ع/ط)", 200, "center"),
-            ("ab",    "A/B", 55, "center"),
-            ("bar",   "حواجز", 60, "center"),
-            ("evo",   "متطورة", 65, "center"),
-            ("reg",   "عادية", 60, "center"),
-            ("el",    "العنصر", 85, "center"),
+            ("ov",    "تداخل عنصري", 95, "center", False),
+            ("drng",  "نطاق DEF",    85, "center", False),
+            ("davg",  "متوسط DEF",   85, "center", False),
+            ("arng",  "نطاق ATK",    85, "center", False),
+            ("aavg",  "متوسط ATK",   85, "center", False),
+            ("r_dis", "معطّل",       55, "center", False),
+            ("r_sup", "دعم",         55, "center", False),
+            ("r_ass", "مغتال",       55, "center", False),
+            ("r_def", "مدافع",       55, "center", False),
+            ("r_att", "مهاجم",       55, "center", False),
+            ("ab",    "A/B",         50, "center", False),
+            ("bar",   "حواجز",       55, "center", False),
+            ("evo",   "متطورة",      60, "center", False),
+            ("reg",   "عادية",       55, "center", False),
+            ("el",    "العنصر",      85, "center", True),
         ], height=12)
         self.audit_view_frames["by_elem"] = fe
 
-        # View B: By Tribe
+        # Table B: Tribes (10) — Clean individual columns!
         ft = tk.Frame(self.audit_body, bg=self.bg_dark)
         self.aud_tr_tree = self._mk_tree(ft, [
-            ("defd",  "DEF (Min/Med/Avg/Max)", 195, "center"),
-            ("atkd",  "ATK (Min/Med/Avg/Max)", 195, "center"),
-            ("roles", "توزيع الأدوار (م/د/غ/ع/ط)", 210, "center"),
-            ("vfs",   "فصائل بصرية", 85, "center"),
-            ("ldr",   "قادة", 55, "center"),
-            ("ab",    "A/B", 55, "center"),
-            ("evo",   "متطورة", 65, "center"),
-            ("reg",   "عادية", 60, "center"),
-            ("tr",    "العشيرة", 110, "center"),
+            ("drng",  "نطاق DEF",    85, "center", False),
+            ("davg",  "متوسط DEF",   85, "center", False),
+            ("arng",  "نطاق ATK",    85, "center", False),
+            ("aavg",  "متوسط ATK",   85, "center", False),
+            ("r_dis", "معطّل",       55, "center", False),
+            ("r_sup", "دعم",         55, "center", False),
+            ("r_ass", "مغتال",       55, "center", False),
+            ("r_def", "مدافع",       55, "center", False),
+            ("r_att", "مهاجم",       55, "center", False),
+            ("vfs",   "فصائل",       55, "center", False),
+            ("ldr",   "قادة",        50, "center", False),
+            ("ab",    "A/B",         50, "center", False),
+            ("evo",   "متطورة",      60, "center", False),
+            ("reg",   "عادية",       55, "center", False),
+            ("tr",    "العشيرة",     110, "center", True),
         ], height=12)
         self.audit_view_frames["by_tribe"] = ft
 
-        # View C: Outliers & Identity Overlaps
+        # Table C: Outliers & Identity Overlaps (with live kind filter)
         fo = tk.Frame(self.audit_body, bg=self.bg_dark)
+        of_bar = tk.Frame(fo, bg=self.bg_dark)
+        of_bar.pack(fill=tk.X, pady=(0, 5))
+        tk.Label(of_bar, text="\u200fتصفية الرصد:", bg=self.bg_dark, fg="#94A3B8", font=("Segoe UI", 9, "bold")).pack(side=tk.RIGHT, padx=(0, 8))
+        self.out_flt_btns: dict[str, tk.Button] = {}
+        for ok_k, ok_lbl in [("ALL", "الكل"), ("شذوذ إحصائي", "شذوذ إحصائي فقط"), ("تداخل عنصري", "تداخل عنصري فقط")]:
+            b = tk.Button(
+                of_bar, text=f"\u200f{ok_lbl}", command=lambda k=ok_k: self._set_outlier_filter(k),
+                bg=self.bg_panel, fg="#CBD5E1", font=("Segoe UI", 9, "bold"), relief=tk.FLAT, padx=10, pady=3, cursor="hand2",
+            )
+            b.pack(side=tk.RIGHT, padx=2)
+            self.out_flt_btns[ok_k] = b
+
         self.aud_out_tree = self._mk_tree(fo, [
-            ("note",  "سبب الملاحظة (للمراجعة اليدوية)", 340, "e"),
-            ("stats", "ATK/DEF", 85, "center"),
-            ("tier",  "التاير", 55, "center"),
-            ("role",  "الدور", 80, "center"),
-            ("tr",    "العشيرة", 95, "center"),
-            ("el",    "العنصر", 75, "center"),
-            ("kind",  "نوع الرصد", 105, "center"),
-            ("name",  "البطاقة", 180, "e"),
-            ("id",    "ID", 55, "center"),
-        ], height=16)
+            ("note",  "سبب الملاحظة (للمراجعة اليدوية)", 360, "e", True),
+            ("stats", "ATK / DEF", 90, "center", False),
+            ("tier",  "التاير",    60, "center", False),
+            ("role",  "الدور",     75, "center", False),
+            ("tr",    "العشيرة",   100, "center", False),
+            ("el",    "العنصر",    75, "center", False),
+            ("kind",  "نوع الرصد", 110, "center", False),
+            ("name",  "البطاقة",   185, "e", False),
+            ("id",    "ID",        60, "center", False),
+        ], height=15)
+        self._style_out_flt()
         self.audit_view_frames["outliers"] = fo
 
         self._select_audit_view("by_elem")
         self.sub_frames["audit"] = fr
+
+    def _set_outlier_filter(self, kind: str) -> None:
+        self.active_outlier_filter = kind
+        self._style_out_flt()
+        self._render_outliers()
+
+    def _style_out_flt(self) -> None:
+        for k, b in self.out_flt_btns.items():
+            sel = (k == self.active_outlier_filter)
+            b.config(bg="#2563EB" if sel else self.bg_panel, fg="#FFFFFF" if sel else "#CBD5E1")
+
+    def _render_outliers(self) -> None:
+        self.aud_out_tree.delete(*self.aud_out_tree.get_children())
+        idx = 0
+        for o in (self.audit.get("outliers") or []):
+            if self.active_outlier_filter != "ALL" and o["kind"] != self.active_outlier_filter:
+                continue
+            tag = "warn" if o["kind"] == "شذوذ إحصائي" else ("even" if idx % 2 == 0 else "odd")
+            self.aud_out_tree.insert("", tk.END, values=(
+                o["note"], o["stats"], o["tier"], o["role"], o["tr"], o["el"], o["kind"], o["name"], f"#{o['id']}",
+            ), tags=(tag,))
+            idx += 1
 
     def select_sub(self, key: str) -> None:
         self.active_sub = key
@@ -746,6 +958,9 @@ class IdentityMatrixPanel:
                 highlightthickness=2 if sel else 1,
                 highlightbackground=self.gold if sel else self.border,
             )
+        self.scroll_canvas.yview_moveto(0.0)
+        self.inner_frame.update_idletasks()
+        self.scroll_canvas.configure(scrollregion=self.scroll_canvas.bbox("all"))
 
     def _select_audit_view(self, key: str) -> None:
         for fr in self.audit_view_frames.values():
@@ -760,44 +975,34 @@ class IdentityMatrixPanel:
         ac = self.audit["axis_counts"]
         ps_tot = ac["playstyle_spells"] + ac["playstyle_covenants"] + ac["playstyle_ab"] + ac["leaders"]
         et_tot = ac["pending_evolving"] + ac["pending_regular"] + ac["pending_barriers"]
-        n_out = len(self.audit["outliers"])
-        self.summary_lbl.config(
-            text=(
-                f"\u200fمحور الأساليب المكتمل: {ps_tot} (300 سحر + 80 عهد + 100 A/B + 80 قائد)  |  "
-                f"محور العناصر/العشائر القادم: {et_tot} (80 متطورة + 730 عادية + 120 حاجز)  |  "
-                f"ملاحظات الرصد: {n_out}"
-            )
-        )
+        n_stat = sum(1 for o in self.audit["outliers"] if o["kind"] == "شذوذ إحصائي")
+        n_ov = sum(1 for o in self.audit["outliers"] if o["kind"] == "تداخل عنصري")
 
-        # Refresh Role × Tier table
-        self.role_tier_tree.delete(*self.role_tier_tree.get_children())
-        for r in self.audit["role_tier_rows"]:
-            self.role_tier_tree.insert("", tk.END, values=(
-                f"{r['outliers']} ⚠️" if r["outliers"] > 0 else "0 ✅",
-                r["budget_med"], r["def_dist"], r["atk_dist"], r["count"], f"T{r['tier']}", r["role_ar"],
-            ))
+        self.kpi_cards["ps"].config(text=f"\u200f{ps_tot} بطاقة (300 سحر + 80 عهد + 100 A/B + 80 قائد)")
+        self.kpi_cards["et"].config(text=f"\u200f{et_tot} بطاقة (80 متطورة + 730 عادية + 120 حاجز)")
+        self.kpi_cards["flags"].config(text=f"\u200f{n_stat} شذوذ إحصائي  |  {n_ov} تداخل عنصري")
 
-        # Refresh Element audit table
+        self._render_role_tier_rows()
+
         self.aud_el_tree.delete(*self.aud_el_tree.get_children())
-        for el in ELEMENTS_ORDER:
+        for idx, el in enumerate(ELEMENTS_ORDER):
             s = self.audit["elem_stats"][el]
+            tag = "warn" if s["overlaps"] >= 15 else ("even" if idx % 2 == 0 else "odd")
             self.aud_el_tree.insert("", tk.END, values=(
                 f"{s['overlaps']} ⚠️" if s["overlaps"] > 0 else "0 ✅",
-                s["def_dist"], s["atk_dist"], s["roles"], s["ab"], s["bar"], s["evo"], s["reg"], ELEM_AR[el],
-            ))
+                s["def_range"], s["def_avg"], s["atk_range"], s["atk_avg"],
+                s["r_dis"], s["r_sup"], s["r_ass"], s["r_def"], s["r_att"],
+                s["ab"], s["bar"], s["evo"], s["reg"], ELEM_AR[el],
+            ), tags=(tag,))
 
-        # Refresh Tribe audit table
         self.aud_tr_tree.delete(*self.aud_tr_tree.get_children())
-        for tr, tar in TRIBES_ORDER:
+        for idx, (tr, tar) in enumerate(TRIBES_ORDER):
             s = self.audit["tribe_stats"][tr]
             self.aud_tr_tree.insert("", tk.END, values=(
-                s["def_dist"], s["atk_dist"], s["roles"], s["vfs"], s["ldr"], s["ab"], s["evo"], s["reg"], tar,
-            ))
+                s["def_range"], s["def_avg"], s["atk_range"], s["atk_avg"],
+                s["r_dis"], s["r_sup"], s["r_ass"], s["r_def"], s["r_att"],
+                s["vfs"], s["ldr"], s["ab"], s["evo"], s["reg"], tar,
+            ), tags=("even" if idx % 2 == 0 else "odd",))
 
-        # Refresh Outliers table
-        self.aud_out_tree.delete(*self.aud_out_tree.get_children())
-        for o in self.audit["outliers"]:
-            self.aud_out_tree.insert("", tk.END, values=(
-                o["note"], o["stats"], o["tier"], o["role"], o["tr"], o["el"], o["kind"], o["name"], f"#{o['id']}",
-            ))
-        self.audit_view_btns["outliers"].config(text=f"\u200fالتعارضات والشذوذ الإحصائي ({n_out})")
+        self._render_outliers()
+        self.audit_view_btns["outliers"].config(text=f"\u200fجدول الرصد اليدوي ({n_stat + n_ov})")
