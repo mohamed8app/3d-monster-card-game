@@ -89,6 +89,23 @@ namespace MonsterCardGame.Core
         public int hsOppCardsPlayedTurn = 0;
         public int hsOppGraveStartLen = 0;
         public bool hsOppSacOrDiscardTurn = false;
+        public bool hsOppAttackedSkillAllyTurn = false;
+        public bool hsOppSkillAttackerTurn = false;
+        public bool hsOppSummonedSkillTurn = false;
+        public bool hsOppCcAllyTurn = false;
+        public int hsOppSkillsTurn = 0;
+        public int hsNextSkillBonus = 0;
+        public int hsNextSkillDisc = 0;
+        public bool hsNextSkillCap1 = false;
+        public bool hsOppDmgSpellTurn = false;
+        public bool hsOppNonDmgSpellTurn = false;
+        public bool hsOppSingleAllySpellTurn = false;
+        public bool hsOppPreAtkSpellTurn = false;
+        public bool hsOppAoeOrFaceSpellTurn = false;
+        public bool hsOppHeavySpellTurn = false;
+        public int hsNextSpellPower = 0;
+        public bool hsNextEchoSpell = false;
+        public int firstSpellDisc1t = 0;
 
         public bool IsSlotLocked(int idx)
             => laneLockedTurns != null && idx >= 0 && idx < laneLockedTurns.Length && laneLockedTurns[idx] > 0;
@@ -1068,6 +1085,8 @@ namespace MonsterCardGame.Core
                     }
                 }
             }
+            if (card.cardType == CardType.Spell && firstSpellDisc1t > 0 && spellsPlayedThisTurn == 0)
+                res = Mathf.Max(0, res - firstSpellDisc1t);
             return res;
         }
 

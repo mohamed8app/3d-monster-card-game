@@ -227,6 +227,10 @@ namespace MonsterCardGame.Core
         public int hsTempHitCap = 0;
         public bool hsOppStrongerAtkSeen = false;
         public int hive970DefGained = 0;
+        public int tact1251DefGained = 0;
+        public bool hsNextDoubleSkill = false;
+        public int statusImmuneTurns = 0;
+        public bool hsSpellDmgOppTurn = false;
         public bool covFirstLethalUsed = false;
         public int barrierDmgTakenTotal = 0;
 

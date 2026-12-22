@@ -865,6 +865,19 @@ class BattleEngine:
                         if self.turn % 2 == 0:
                             self._hs_entomb_top_from_deck(side)
                             self._heal_commander_with_hooks(side, max(1, int(pa_ts.get("v1", 8))))
+                    elif pk_ts == "barrier_tactician_turn_skill_disc":
+                        p.next_skill_disc_1t = max(p.next_skill_disc_1t, max(1, int(pa_ts.get("v1", 1))))
+                    elif pk_ts == "barrier_tactician_turn_skill_ally_def":
+                        cands_t = [a for a in p.board_units() if a.deff > 0 and self._hs_unit_has_active_skill(a) and a.tact1251_def_gained < 15]
+                        if cands_t:
+                            wk_t = min(cands_t, key=lambda x: (x.deff, x.slot))
+                            add_t = min(max(1, int(pa_ts.get("v1", 5))), 15 - wk_t.tact1251_def_gained)
+                            wk_t.apply_perm_buff(0, add_t)
+                            wk_t.tact1251_def_gained += add_t
+                    elif pk_ts == "barrier_arcane_turn_spell_power":
+                        p.spell_power_temp += max(1, int(pa_ts.get("v1", 2)))
+                    elif pk_ts == "barrier_arcane_turn_spell_disc":
+                        p.first_spell_disc_1t = max(p.first_spell_disc_1t, max(1, int(pa_ts.get("v1", 1))))
 
         b_cnt = p.board_count()
         if b_cnt > p.telemetry.max_board_units:
@@ -882,6 +895,27 @@ class BattleEngine:
         # V5.0 Reaper #1112: snapshot active player's graveyard length at start of their turn
         opp_sn.hs_opp_grave_start_len = len(p.graveyard)
         opp_sn.hs_opp_sac_or_discard_turn = False
+        # V5.0 Tactician: apply pending next-turn skill buffs/discounts/double-skill cleanly for active player p
+        if p.hs_next_skill_bonus > 0:
+            p.skill_bonus_temp += p.hs_next_skill_bonus
+            p.hs_next_skill_bonus = 0
+        if p.hs_next_skill_disc > 0:
+            p.turn_skill_disc_1t = max(p.turn_skill_disc_1t, p.hs_next_skill_disc)
+            p.hs_next_skill_disc = 0
+        if p.hs_next_skill_cap1:
+            p.turn_skill_disc_1t = max(p.turn_skill_disc_1t, 7)
+            p.hs_next_skill_cap1 = False
+        for au_ds in p.board_units():
+            if au_ds.hs_next_double_skill:
+                au_ds.hs_next_double_skill = False
+                au_ds.double_skill_1t = True
+        # V5.0 Arcane: apply pending next-turn Spell Power & non-stacking Echo cleanly
+        if p.hs_next_spell_power > 0:
+            p.spell_power_temp += p.hs_next_spell_power
+            p.hs_next_spell_power = 0
+        if p.hs_next_echo_spell:
+            p.echo_next_spell = True
+            p.hs_next_echo_spell = False
         if b_cnt >= 5:
             p.telemetry.turns_with_full_board += 1
 
@@ -1319,6 +1353,8 @@ class BattleEngine:
                     cost += int(cov["tax_low_monsters_t13_plus1"])
                 if int(cov.get("tax_summon_before_spell_turn", 0)) > 0 and p.spells_played_turn == 0:
                     cost += int(cov["tax_summon_before_spell_turn"])
+        if c.type == "spell" and p.first_spell_disc_1t > 0 and p.spells_played_turn == 0:
+            cost = max(0, cost - p.first_spell_disc_1t)
         return max(0, int(cost))
 
     def _effective_skill_cost(self, side: int, u: MonsterUnit, op: Dict[str, Any]) -> int:
@@ -7886,6 +7922,8 @@ class BattleEngine:
                 u.blind_turns -= 1
             if u.berserk_turns > 0:
                 u.berserk_turns -= 1
+            if u.status_immune_turns > 0:
+                u.status_immune_turns -= 1
             u.atk_override_1t = -1
 
             # Return temporary mind-controlled unit at end of turn
@@ -7991,6 +8029,7 @@ class BattleEngine:
         p.death_mana_turn_rem = 0
         p.next_skill_disc_1t = 0
         p.turn_skill_disc_1t = 0
+        p.first_spell_disc_1t = 0
         p.free_skills_1t = False
         p.skill_mana_refund_rem = 0
         for _u_sc1 in p.board_units():
@@ -8548,6 +8587,8 @@ class BattleEngine:
                     _att_tr.hs_did_attack_turn = True
                     if int(_att_tr.tier) >= 4:
                         dp.hs_opp_heavy_tier_atk_turn = True
+                    if self._hs_unit_has_active_skill(_att_tr):
+                        dp.hs_opp_skill_attacker_turn = True
                 _atk_v = int(ctx.get("atk", 0))
                 if _atk_v >= 10:
                     dp.hs_opp_heavy_atk10_turn = True
@@ -8559,6 +8600,8 @@ class BattleEngine:
                     _du_tr.hs_attacked_this_opp_turn = True
                     _du_tr.hs_targeted_this_opp_turn = True
                     dp.hs_attacked_allies_set.add(id(_du_tr))
+                    if self._hs_unit_has_active_skill(_du_tr):
+                        dp.hs_opp_attacked_skill_ally_turn = True
                     _du_tr.hs_combat_hits_opp_turn += 1
                     if _du_tr.hs_combat_hits_opp_turn >= 2:
                         dp.hs_opp_focus_fired_turn = True
@@ -8580,6 +8623,8 @@ class BattleEngine:
                     _att_tr.hs_did_attack_turn = True
                     if int(_att_tr.tier) >= 4:
                         dp.hs_opp_heavy_tier_atk_turn = True
+                    if self._hs_unit_has_active_skill(_att_tr):
+                        dp.hs_opp_skill_attacker_turn = True
                 _atk_v = int(ctx.get("dmg", 0))
                 if _atk_v >= 10:
                     dp.hs_opp_heavy_atk10_turn = True
@@ -8593,24 +8638,39 @@ class BattleEngine:
                 _su_tr = ctx.get("unit")
                 if _su_tr is not None and int(_su_tr.mana) >= 4:
                     dp.hs_opp_played_4plus_ms_turn = True
+                if _su_tr is not None and self._hs_unit_has_active_skill(_su_tr):
+                    dp.hs_opp_summoned_skill_turn = True
             elif event == "spell_cast":
                 dp.hs_opp_played_card_turn = True
                 dp.hs_opp_cards_played_turn += 1
                 if dp.hs_opp_first_init == 0:
                     dp.hs_opp_first_init = 2
                 _sc_tr = ctx.get("spell_card")
+                _sk_tr = str(ctx.get("spell_kind", "") or "")
                 if _sc_tr is not None and int(_sc_tr.mana) >= 4:
                     dp.hs_opp_played_4plus_ms_turn = True
+                    dp.hs_opp_heavy_spell_turn = True
                 if _sc_tr is not None and int(_sc_tr.mana) >= 3:
                     dp.hs_opp_3plus_ss_turn = True
+                if self._hs_spell_is_damage(_sk_tr):
+                    dp.hs_opp_dmg_spell_turn = True
+                else:
+                    dp.hs_opp_non_dmg_spell_turn = True
+                if self._hs_spell_is_aoe_or_face(_sk_tr):
+                    dp.hs_opp_aoe_or_face_spell_turn = True
+                if not dp.hs_opp_any_attack_turn:
+                    dp.hs_opp_pre_atk_spell_turn = True
                 _tu_tr = ctx.get("target_unit")
                 if _tu_tr is not None:
                     _tu_tr.hs_targeted_this_opp_turn = True
+                    if not self._hs_spell_is_aoe_or_face(_sk_tr):
+                        dp.hs_opp_single_ally_spell_turn = True
             elif event == "special_card":
                 dp.hs_opp_played_card_turn = True
                 dp.hs_opp_cards_played_turn += 1
             elif event == "active_skill":
                 dp.hs_opp_used_skill_turn = True
+                dp.hs_opp_skills_turn += 1
                 if dp.hs_opp_first_init == 0:
                     dp.hs_opp_first_init = 2
                 if int(ctx.get("cost", 0)) >= 3:
@@ -8618,6 +8678,8 @@ class BattleEngine:
                 _tu_tr = ctx.get("target_unit")
                 if _tu_tr is not None:
                     _tu_tr.hs_targeted_this_opp_turn = True
+            elif event == "ally_cc":
+                dp.hs_opp_cc_ally_turn = True
             elif event == "aether_sac":
                 dp.hs_opp_sac_or_discard_turn = True
             elif event == "extra_draw":
@@ -10645,6 +10707,7 @@ class BattleEngine:
                         for a in dp.board_units():
                             if a.deff > 0:
                                 a.apply_perm_buff(0 if a.is_barrier else 4, 4)
+
                         self._damage_commander(1 - defender_side, min(30, dp.board_count() * 5), source_side=defender_side)
 
                 elif sid == 168:
@@ -10704,6 +10767,7 @@ class BattleEngine:
                         for a in dp.board_units():
                             if a.deff > 0:
                                 a.apply_perm_buff(0 if a.is_barrier else 4, 4)
+
                         cand = [eu for eu in ap.board_units() if not eu.is_spy and eu.deff > 0]
                         if cand:
                             tgt = max(cand, key=lambda x: (x.tier, x.atk, -x.slot))
@@ -10941,6 +11005,468 @@ class BattleEngine:
                             self._damage_unit(1 - defender_side, tgt, max(tgt.deff, tgt.max_def, 999), source_side=defender_side)
                         self._hs_revive_from_grave(defender_side, 1 - defender_side, 1, 7, latest=False)
 
+                # ===== V5.0 TACTICIAN A/B STANCES (181..190) =====
+                elif sid == 181:
+                    # #528 (T1) A: Opp attacks active-skill ally -> ally +4 perm DEF & status-immune until end of your next turn + 4 dmg attacker
+                    # B: 0 attacks on active-skill allies at EOT -> strongest active-skill ally (or self) +3 perm ATK & first skill next turn -1 Mana
+                    if mode == 1 and event == "attack_unit":
+                        du = ctx.get("defender")
+                        att = ctx.get("attacker")
+                        if du is not None and self._hs_unit_has_active_skill(du):
+                            u.hidden_stance_mode = 0
+                            fired = True
+                            du.apply_perm_buff(0, 4)
+                            du.status_immune_turns = max(getattr(du, "status_immune_turns", 0), 1)
+                            if att is not None and att.deff > 0:
+                                self._damage_unit(1 - defender_side, att, 4, source_side=defender_side)
+                    elif mode == 2 and event == "opp_end_turn" and not dp.hs_opp_attacked_skill_ally_turn:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        sk_a = [a for a in dp.board_units() if a.deff > 0 and self._hs_unit_has_active_skill(a)]
+                        tgt_a = max(sk_a, key=lambda x: (x.tier, x.atk, -x.slot)) if sk_a else u
+                        if tgt_a is not None and tgt_a.deff > 0 and not tgt_a.is_barrier:
+                            tgt_a.apply_perm_buff(3, 0)
+                        dp.next_skill_disc_1t = max(dp.next_skill_disc_1t, 1)
+
+                elif sid == 182:
+                    # #1177 (T2) A: First opp Active Skill -> lock that unit's skills through next turn (dur=2, current skill completes), 6 dmg to it & +1 temp Mana next turn
+                    # B: 0 opp Active Skills at EOT -> tutor first active-skill monster from deck (or regular draw) & self +3/+3 perm
+                    if mode == 1 and event == "active_skill":
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        cs_u = ctx.get("caster")
+                        if cs_u is not None and cs_u.deff > 0:
+                            if not (cs_u.status_immune or cs_u.status_immune_turns > 0):
+                                cs_u.skill_locked_turns = max(cs_u.skill_locked_turns, 2)
+                            self._damage_unit(1 - defender_side, cs_u, 6, source_side=defender_side)
+                        dp.cov_mana_bank_next = min(7, dp.cov_mana_bank_next + 1)
+                    elif mode == 2 and event == "opp_end_turn" and not dp.hs_opp_used_skill_turn:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        if not self._hs_tutor_skill_monster(defender_side, 1, 7, cost_mod=0):
+                            self._draw_card(defender_side, check_deckout=False)
+                        u.apply_perm_buff(3, 3)
+
+                elif sid == 183:
+                    # #1157 (T3) A: Opp attacks with active-skill monster -> Silence attacker (dur=2, hit completes), 8 dmg & strongest active-skill ally (or self) +3/+3 perm
+                    # B: 0 attacks by opp active-skill monsters at EOT -> all active-skill allies +2/+2 perm (or self +4/+2) & 6 dmg strongest enemy (or face)
+                    if mode == 1 and event in ("attack_unit", "attack_face"):
+                        att = ctx.get("attacker")
+                        if att is not None and self._hs_unit_has_active_skill(att):
+                            u.hidden_stance_mode = 0
+                            fired = True
+                            self._apply_status(1 - defender_side, att, "silence", 2, source_side=defender_side)
+                            self._damage_unit(1 - defender_side, att, 8, source_side=defender_side)
+                            sk_a = [a for a in dp.board_units() if a.deff > 0 and self._hs_unit_has_active_skill(a)]
+                            tgt_a = max(sk_a, key=lambda x: (x.tier, x.atk, -x.slot)) if sk_a else u
+                            if tgt_a is not None and tgt_a.deff > 0:
+                                tgt_a.apply_perm_buff(0 if tgt_a.is_barrier else 3, 3)
+                    elif mode == 2 and event == "opp_end_turn" and not dp.hs_opp_skill_attacker_turn:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        sk_a = [a for a in dp.board_units() if a.deff > 0 and self._hs_unit_has_active_skill(a)]
+                        if sk_a:
+                            for a in sk_a:
+                                a.apply_perm_buff(0 if a.is_barrier else 2, 2)
+                        else:
+                            u.apply_perm_buff(4, 2)
+                        cand = [eu for eu in ap.board_units() if not eu.is_spy and eu.deff > 0]
+                        if cand:
+                            tgt = max(cand, key=lambda x: (x.tier, x.atk, -x.slot))
+                            self._damage_unit(1 - defender_side, tgt, 6, source_side=defender_side)
+                        else:
+                            self._damage_commander(1 - defender_side, 6, source_side=defender_side)
+
+                elif sid == 184:
+                    # #914 (T4) A: EOT enemy in outer slots (0 or 5) -> 10 dmg & Freeze (dur=2) each + own center allies (2,3) +3/+3 perm (DEF only on barriers)
+                    # B: EOT outer slots (0 & 5) empty -> lock slot 0 (pref) for next turn (dur=2) & 8 dmg to each interior enemy (1..4)
+                    if mode == 1 and event == "opp_end_turn":
+                        outer_e = [ap.board[s] for s in (0, 5) if ap.board[s] is not None and not ap.board[s].is_spy and ap.board[s].deff > 0]
+                        if outer_e:
+                            u.hidden_stance_mode = 0
+                            fired = True
+                            for eu in outer_e:
+                                self._damage_unit(1 - defender_side, eu, 10, source_side=defender_side, is_aoe=True)
+                                if eu.deff > 0:
+                                    self._apply_status(1 - defender_side, eu, "freeze", 2, source_side=defender_side)
+                            for s_c in (2, 3):
+                                ca = dp.board[s_c]
+                                if ca is not None and ca.deff > 0:
+                                    ca.apply_perm_buff(0 if ca.is_barrier else 3, 3)
+                    elif mode == 2 and event == "opp_end_turn":
+                        outer_e = [ap.board[s] for s in (0, 5) if ap.board[s] is not None and not ap.board[s].is_spy and ap.board[s].deff > 0]
+                        if not outer_e:
+                            u.hidden_stance_mode = 0
+                            fired = True
+                            ap.lane_locked_turns[0] = max(ap.lane_locked_turns[0], 2)
+                            for s_i in (1, 2, 3, 4):
+                                eu = ap.board[s_i]
+                                if eu is not None and not eu.is_spy and eu.deff > 0:
+                                    self._damage_unit(1 - defender_side, eu, 8, source_side=defender_side, is_aoe=True)
+
+                elif sid == 185:
+                    # #1036 (T5) A: Opp spends >=4 Mana in turn -> next turn your active skills +4 power & -1 cost (min 1 on >=2 cost) + 10 dmg strongest enemy
+                    # B: Opp spends <=3 Mana at EOT -> strongest active-skill ally gets double-skill next turn (cap 2 total) & all active-skill allies +4/+2 perm
+                    if mode == 1 and event in ("summon_unit", "spell_cast", "active_skill", "special_card") and ap.mana_spent_this_turn >= 4:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        dp.hs_next_skill_bonus += 4
+                        dp.hs_next_skill_disc = max(dp.hs_next_skill_disc, 1)
+                        cand = [eu for eu in ap.board_units() if not eu.is_spy and eu.deff > 0]
+                        if cand:
+                            tgt = max(cand, key=lambda x: (x.tier, x.atk, -x.slot))
+                            self._damage_unit(1 - defender_side, tgt, 10, source_side=defender_side)
+                    elif mode == 2 and event == "opp_end_turn" and ap.mana_spent_this_turn <= 3:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        sk_a = [a for a in dp.board_units() if a.deff > 0 and self._hs_unit_has_active_skill(a)]
+                        if sk_a:
+                            top_sk = max(sk_a, key=lambda x: (x.tier, x.atk, -x.slot))
+                            top_sk.hs_next_double_skill = True
+                            for a in sk_a:
+                                a.apply_perm_buff(0 if a.is_barrier else 4, 2)
+                        else:
+                            u.apply_perm_buff(4, 2)
+
+                elif sid == 186:
+                    # #1339 (T6) A: First opp CC on any ally -> Cleanse all allies, all allies +3/+3 perm (DEF only on barriers) & 12 dmg strongest enemy
+                    # B: 0 opp CC on allies at EOT -> all active-skill allies +4/+4 perm (or self +4/+4) & +2 temp Mana next turn
+                    if mode == 1 and event == "ally_cc":
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        for a in dp.board_units():
+                            if a.deff > 0:
+                                a.cleanse()
+                                a.apply_perm_buff(0 if a.is_barrier else 3, 3)
+                        cand = [eu for eu in ap.board_units() if not eu.is_spy and eu.deff > 0]
+                        if cand:
+                            tgt = max(cand, key=lambda x: (x.tier, x.atk, -x.slot))
+                            self._damage_unit(1 - defender_side, tgt, 12, source_side=defender_side)
+                    elif mode == 2 and event == "opp_end_turn" and not dp.hs_opp_cc_ally_turn:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        sk_a = [a for a in dp.board_units() if a.deff > 0 and self._hs_unit_has_active_skill(a)]
+                        if sk_a:
+                            for a in sk_a:
+                                a.apply_perm_buff(0 if a.is_barrier else 4, 4)
+                        else:
+                            u.apply_perm_buff(4, 4)
+                        dp.cov_mana_bank_next = min(7, dp.cov_mana_bank_next + 2)
+
+                elif sid == 187:
+                    # #769 (T7) A: Opp attacks + active skills >= 2 -> Silence top 2 non-barrier enemies (dur=2), 14 AoE enemies & +2 temp Mana next turn
+                    # B: EOT attacks + active skills <= 1 -> all active-skill allies +6/+6 perm & double-skill next turn (max 2 total) + 18 face dmg
+                    if mode == 1 and event in ("attack_unit", "attack_face", "active_skill") and (dp.hs_opp_attacks_turn + dp.hs_opp_skills_turn) >= 2:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        top2_nb = sorted([eu for eu in ap.board_units() if not eu.is_spy and not eu.is_barrier and eu.deff > 0], key=lambda x: (x.tier, x.atk, -x.slot), reverse=True)[:2]
+                        for eu in top2_nb:
+                            self._apply_status(1 - defender_side, eu, "silence", 2, source_side=defender_side)
+                        for eu in list(ap.board_units()):
+                            if not eu.is_spy and eu.deff > 0:
+                                self._damage_unit(1 - defender_side, eu, 14, source_side=defender_side, is_aoe=True)
+                        dp.cov_mana_bank_next = min(7, dp.cov_mana_bank_next + 2)
+                    elif mode == 2 and event == "opp_end_turn" and (dp.hs_opp_attacks_turn + dp.hs_opp_skills_turn) <= 1:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        for a in dp.board_units():
+                            if a.deff > 0 and self._hs_unit_has_active_skill(a):
+                                a.apply_perm_buff(0 if a.is_barrier else 6, 6)
+                                a.hs_next_double_skill = True
+                        self._damage_commander(1 - defender_side, 18, source_side=defender_side)
+
+                elif sid == 188:
+                    # #1326 (T3 Bar) A: Opp summons active-skill monster -> lock its skills through next turn (dur=2), 8 dmg to it & draw 1
+                    # B: 0 active-skill summons at EOT -> tutor strongest T1-T4 active-skill monster from deck at -1 Mana (fallback: regular draw)
+                    if mode == 1 and event == "summon_unit":
+                        su = ctx.get("unit")
+                        if su is not None and su.deff > 0 and self._hs_unit_has_active_skill(su):
+                            u.hidden_stance_mode = 0
+                            fired = True
+                            if not (su.status_immune or su.status_immune_turns > 0):
+                                su.skill_locked_turns = max(su.skill_locked_turns, 2)
+                            self._damage_unit(1 - defender_side, su, 8, source_side=defender_side)
+                            self._draw_card(defender_side, check_deckout=False)
+                    elif mode == 2 and event == "opp_end_turn" and not dp.hs_opp_summoned_skill_turn:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        if not self._hs_tutor_skill_monster(defender_side, 1, 4, cost_mod=-1):
+                            self._draw_card(defender_side, check_deckout=False)
+
+                elif sid == 189:
+                    # #1251 (T5 Bar) A: EOT >=2 living active-skill allies -> 4 dmg per active-skill ally (max 20) to all enemies & YOUR active-skill allies +3/+3 perm (DEF only on barriers)
+                    # B: EOT <=1 active-skill ally -> deck-summon strongest T1-T4 active-skill monster (fallback: tutor at -2m or draw 1)
+                    if mode == 1 and event == "opp_end_turn":
+                        sk_a = [a for a in dp.board_units() if a.deff > 0 and self._hs_unit_has_active_skill(a)]
+                        if len(sk_a) >= 2:
+                            u.hidden_stance_mode = 0
+                            fired = True
+                            aoe_d = min(20, len(sk_a) * 4)
+                            for eu in list(ap.board_units()):
+                                if not eu.is_spy and eu.deff > 0:
+                                    self._damage_unit(1 - defender_side, eu, aoe_d, source_side=defender_side, is_aoe=True)
+                            for a in sk_a:
+                                a.apply_perm_buff(0 if a.is_barrier else 3, 3)
+                    elif mode == 2 and event == "opp_end_turn":
+                        sk_a = [a for a in dp.board_units() if a.deff > 0 and self._hs_unit_has_active_skill(a)]
+                        if len(sk_a) <= 1:
+                            u.hidden_stance_mode = 0
+                            fired = True
+                            if self._hs_summon_skill_from_deck(defender_side, 1, 4) is None:
+                                if not self._hs_tutor_skill_monster(defender_side, 1, 4, cost_mod=-2):
+                                    self._draw_card(defender_side, check_deckout=False)
+
+                elif sid == 190:
+                    # #1168 (T7 Bar) A: Opp combines BOTH a Spell AND an Active Skill in same turn (any order) -> Silence all enemies (dur=2), cap your skill costs <= 1 next turn & 18 face dmg
+                    # B: EOT without both -> deck-summon up to 2 strongest T1-T4 active-skill monsters (tutor at -2m for any unsummoned) & all allies +4/+4 perm (DEF only on barriers)
+                    if mode == 1 and event in ("spell_cast", "active_skill") and ap.spells_played_turn > 0 and dp.hs_opp_used_skill_turn:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        for eu in list(ap.board_units()):
+                            if not eu.is_spy and eu.deff > 0:
+                                self._apply_status(1 - defender_side, eu, "silence", 2, source_side=defender_side)
+                        dp.hs_next_skill_cap1 = True
+                        self._damage_commander(1 - defender_side, 18, source_side=defender_side)
+                    elif mode == 2 and event == "opp_end_turn" and not (ap.spells_played_turn > 0 and dp.hs_opp_used_skill_turn):
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        for _ in range(2):
+                            if self._hs_summon_skill_from_deck(defender_side, 1, 4) is None:
+                                self._hs_tutor_skill_monster(defender_side, 1, 4, cost_mod=-2)
+                        for a in dp.board_units():
+                            if a.deff > 0:
+                                a.apply_perm_buff(0 if a.is_barrier else 4, 4)
+
+                # ===== V5.0 ARCANE A/B STANCES (191..200) =====
+                elif sid == 191:
+                    # #1118 (T1) A: First opp Damage Spell -> 5 face dmg & +2 Spell Power next turn
+                    # B: 0 opp Damage Spells at EOT -> tutor cheapest Spell (fallback: regular draw) & self +2/+2 perm
+                    _sk91 = str(ctx.get("spell_kind", "") or "")
+                    if mode == 1 and event == "spell_cast" and self._hs_spell_is_damage(_sk91):
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        self._damage_commander(1 - defender_side, 5, source_side=defender_side)
+                        dp.hs_next_spell_power += 2
+                    elif mode == 2 and event == "opp_end_turn" and not dp.hs_opp_dmg_spell_turn:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        if not self._hs_tutor_spell(defender_side, 1, 7, cheapest=True, cost_mod=0):
+                            self._draw_card(defender_side, check_deckout=False)
+                        u.apply_perm_buff(2, 2)
+
+                elif sid == 192:
+                    # #978 (T2) A: Opp single-target Spell targeting an ally -> CANCEL spell & target ally +4 perm DEF
+                    # B: 0 single-target Spells on allies at EOT -> +3 Spell Power next turn & tutor strongest T1-T3 Spell (fallback: draw 1)
+                    _sk92 = str(ctx.get("spell_kind", "") or "")
+                    _tu92 = ctx.get("target_unit")
+                    if mode == 1 and event == "spell_cast" and _tu92 is not None and not self._hs_spell_is_aoe_or_face(_sk92):
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        cancelled = True
+                        if _tu92.deff > 0:
+                            _tu92.apply_perm_buff(0, 4)
+                    elif mode == 2 and event == "opp_end_turn" and not dp.hs_opp_single_ally_spell_turn:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        dp.hs_next_spell_power += 3
+                        if not self._hs_tutor_spell(defender_side, 1, 3, cheapest=False, cost_mod=0):
+                            self._draw_card(defender_side, check_deckout=False)
+
+                elif sid == 193:
+                    # #517 (T3) A: Opp casts Spell BEFORE any combat attack -> +1 Spell Tax through opp's next turn (dur=2) & 8 dmg strongest enemy (or face)
+                    # B: 0 pre-attack Spells at EOT -> recover latest Spell from grave at -1 Mana (fallback: tutor strongest Spell at -1 Mana) & self +3/+4 perm
+                    if mode == 1 and event == "spell_cast" and not dp.hs_opp_any_attack_turn:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        ap.spell_tax_turns = max(ap.spell_tax_turns, 2)
+                        ap.spell_tax_amt = max(ap.spell_tax_amt, 1)
+                        cand = [eu for eu in ap.board_units() if not eu.is_spy and eu.deff > 0]
+                        if cand:
+                            tgt = max(cand, key=lambda x: (x.tier, x.atk, -x.slot))
+                            self._damage_unit(1 - defender_side, tgt, 8, source_side=defender_side)
+                        else:
+                            self._damage_commander(1 - defender_side, 8, source_side=defender_side)
+                    elif mode == 2 and event == "opp_end_turn" and not dp.hs_opp_pre_atk_spell_turn:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        if not self._hs_recover_from_grave(defender_side, 1, 7, want_spell=True, latest=True, cost_mod=-1):
+                            self._hs_tutor_spell(defender_side, 1, 7, cheapest=False, cost_mod=-1)
+                        u.apply_perm_buff(3, 4)
+
+                elif sid == 194:
+                    # #1244 (T4) A: Opp's 2nd Spell in same turn -> CANCEL it, 10 AoE enemies & copy that Spell to your hand at -1 Mana (min 0)
+                    # B: <=1 opp Spell at EOT -> Echo next turn (non-stacking) & +3 Spell Power next turn
+                    if mode == 1 and event == "spell_cast" and ap.spells_played_turn >= 2:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        cancelled = True
+                        for eu in list(ap.board_units()):
+                            if not eu.is_spy and eu.deff > 0:
+                                self._damage_unit(1 - defender_side, eu, 10, source_side=defender_side, is_aoe=True)
+                        _sc94 = ctx.get("spell_card")
+                        if _sc94 is not None and len(dp.hand) < dp.hand_limit():
+                            dp.add_to_hand(_sc94.id, cost_mod=-1, is_copied=True)
+                    elif mode == 2 and event == "opp_end_turn" and ap.spells_played_turn <= 1:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        dp.hs_next_echo_spell = True
+                        dp.hs_next_spell_power += 3
+
+                elif sid == 195:
+                    # #947 (T5) A: First opp Non-Damage Spell -> Freeze top non-barrier enemy (dur=2) & 12 dmg to it (fallback: face) + self & top other ally +4/+4 perm (DEF only on barriers)
+                    # B: 0 opp Non-Damage Spells at EOT -> self & top 2 other allies Spell Immune (dur=2) + self +4/+6 perm
+                    _sk95 = str(ctx.get("spell_kind", "") or "")
+                    if mode == 1 and event == "spell_cast" and not self._hs_spell_is_damage(_sk95):
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        nb_e = [eu for eu in ap.board_units() if not eu.is_spy and not eu.is_barrier and eu.deff > 0]
+                        if nb_e:
+                            tgt = max(nb_e, key=lambda x: (x.tier, x.atk, -x.slot))
+                            self._apply_status(1 - defender_side, tgt, "freeze", 2, source_side=defender_side)
+                            self._damage_unit(1 - defender_side, tgt, 12, source_side=defender_side)
+                        else:
+                            self._damage_commander(1 - defender_side, 12, source_side=defender_side)
+                        u.apply_perm_buff(4, 4)
+                        oth_a = [a for a in dp.board_units() if a is not u and a.deff > 0]
+                        if oth_a:
+                            top_o = max(oth_a, key=lambda x: (x.tier, x.atk, -x.slot))
+                            top_o.apply_perm_buff(0 if top_o.is_barrier else 4, 4)
+                    elif mode == 2 and event == "opp_end_turn" and not dp.hs_opp_non_dmg_spell_turn:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        u.spell_immune_temp_turns = max(u.spell_immune_temp_turns, 2)
+                        u.apply_perm_buff(4, 6)
+                        oth2 = sorted([a for a in dp.board_units() if a is not u and a.deff > 0], key=lambda x: (x.tier, x.atk, -x.slot), reverse=True)[:2]
+                        for a in oth2:
+                            a.spell_immune_temp_turns = max(a.spell_immune_temp_turns, 2)
+
+                elif sid == 196:
+                    # #1467 (T6) A: Opp AoE or Direct-Face Spell -> CANCEL it, heal leader +15, 12 AoE enemies & self gains Spell Reflect Shield
+                    # B: 0 AoE/Face Spells at EOT -> tutor top 2 Spells at -1 Mana (fallback: regular draw per missing) & +4 Spell Power next turn
+                    _sk96 = str(ctx.get("spell_kind", "") or "")
+                    if mode == 1 and event == "spell_cast" and self._hs_spell_is_aoe_or_face(_sk96):
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        cancelled = True
+                        self._heal_commander_with_hooks(defender_side, 15)
+                        for eu in list(ap.board_units()):
+                            if not eu.is_spy and eu.deff > 0:
+                                self._damage_unit(1 - defender_side, eu, 12, source_side=defender_side, is_aoe=True)
+                        u.spell_reflect_shield = True
+                    elif mode == 2 and event == "opp_end_turn" and not dp.hs_opp_aoe_or_face_spell_turn:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        for _ in range(2):
+                            if not self._hs_tutor_spell(defender_side, 1, 7, cheapest=False, cost_mod=-1):
+                                self._draw_card(defender_side, check_deckout=False)
+                        dp.hs_next_spell_power += 4
+
+                elif sid == 197:
+                    # #862 (T7) A: Opp's 1st Spell -> CANCEL it, add 0-Mana copy to your hand, +2 Spell Tax (dur=2) & top 3 allies Spell Immune (dur=2)
+                    # B: 0 opp Spells at EOT -> Echo next turn, +5 Spell Power next turn & recover strongest Spell from grave (fallback: tutor strongest Spell)
+                    if mode == 1 and event == "spell_cast":
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        cancelled = True
+                        _sc97 = ctx.get("spell_card")
+                        if _sc97 is not None and len(dp.hand) < dp.hand_limit():
+                            dp.add_to_hand(_sc97.id, cost_mod=-int(_sc97.mana), is_copied=True)
+                        ap.spell_tax_turns = max(ap.spell_tax_turns, 2)
+                        ap.spell_tax_amt = max(ap.spell_tax_amt, 2)
+                        top3_a = sorted([a for a in dp.board_units() if a.deff > 0], key=lambda x: (x.tier, x.atk, -x.slot), reverse=True)[:3]
+                        for a in top3_a:
+                            a.spell_immune_temp_turns = max(a.spell_immune_temp_turns, 2)
+                    elif mode == 2 and event == "opp_end_turn" and ap.spells_played_turn == 0:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        dp.hs_next_echo_spell = True
+                        dp.hs_next_spell_power += 5
+                        if not self._hs_recover_from_grave(defender_side, 1, 7, want_spell=True, latest=False, cost_mod=0):
+                            self._hs_tutor_spell(defender_side, 1, 7, cheapest=False, cost_mod=0)
+
+                elif sid == 198:
+                    # #1424 (T3 Bar) A: Direct spell damage to this Barrier or its neighbors -> Barrier heals +12 DEF, leader +10 HP & tutor strongest Spell (fallback: draw 1)
+                    # B: 0 direct spell damage to Barrier/neighbors at EOT -> strongest non-barrier ally gains Spell Reflect Shield & +2 Spell Power next turn
+                    if mode == 1 and event == "ally_spell_dmg":
+                        vu = ctx.get("unit")
+                        if vu is not None and (vu is u or abs(vu.slot - u.slot) == 1):
+                            u.hidden_stance_mode = 0
+                            fired = True
+                            if u.deff > 0:
+                                u.heal_def(12)
+                            self._heal_commander_with_hooks(defender_side, 10)
+                            if not self._hs_tutor_spell(defender_side, 1, 7, cheapest=False, cost_mod=0):
+                                self._draw_card(defender_side, check_deckout=False)
+                    elif mode == 2 and event == "opp_end_turn":
+                        # Check if neither barrier nor neighbors took direct spell dmg (tracked via hs_dmg_taken_opp_turn? Use dedicated flag on unit: hs_spell_dmg_opp_turn)
+                        _hit_sp = any(
+                            dp.board[s] is not None and getattr(dp.board[s], "hs_spell_dmg_opp_turn", False)
+                            for s in (u.slot - 1, u.slot, u.slot + 1) if 0 <= s < BOARD_SLOTS
+                        )
+                        if not _hit_sp:
+                            u.hidden_stance_mode = 0
+                            fired = True
+                            nb_a = [a for a in dp.board_units() if a.deff > 0 and not a.is_barrier]
+                            if nb_a:
+                                max(nb_a, key=lambda x: (x.tier, x.atk, -x.slot)).spell_reflect_shield = True
+                            dp.hs_next_spell_power += 2
+
+                elif sid == 199:
+                    # #1357 (T5 Bar) A: EOT >=2 Spells in your hand -> 4 AoE dmg per Spell in hand (cap 20) to enemies & Echo next turn
+                    # B: EOT <=1 Spell in your hand -> tutor up to 2 Spells (fallback: regular draw per missing) & Barrier heals +16 DEF
+                    if mode == 1 and event == "opp_end_turn":
+                        sp_in_hand = sum(1 for hc in dp.hand if self.db.get(hc.card_id) is not None and self.db.get(hc.card_id).type == "spell")
+                        if sp_in_hand >= 2:
+                            u.hidden_stance_mode = 0
+                            fired = True
+                            aoe_d = min(20, sp_in_hand * 4)
+                            for eu in list(ap.board_units()):
+                                if not eu.is_spy and eu.deff > 0:
+                                    self._damage_unit(1 - defender_side, eu, aoe_d, source_side=defender_side, is_aoe=True)
+                            dp.hs_next_echo_spell = True
+                    elif mode == 2 and event == "opp_end_turn":
+                        sp_in_hand = sum(1 for hc in dp.hand if self.db.get(hc.card_id) is not None and self.db.get(hc.card_id).type == "spell")
+                        if sp_in_hand <= 1:
+                            u.hidden_stance_mode = 0
+                            fired = True
+                            for _ in range(2):
+                                if len(dp.hand) < dp.hand_limit():
+                                    if not self._hs_tutor_spell(defender_side, 1, 7, cheapest=False, cost_mod=0):
+                                        self._draw_card(defender_side, check_deckout=False)
+                            if u.deff > 0:
+                                u.heal_def(16)
+
+                elif sid == 200:
+                    # #1270 (T7 Bar) A: Opp casts 4+ Mana Spell OR 2nd Spell in same turn (single trigger) -> CANCEL it, return to opp hand at +2 Mana (if opp hand full, stays in opp grave & you get -2 Mana copy), 15 face dmg & Cleanse all allies
+                    # B: EOT without 4+ Mana Spell and <=1 Spell -> all allies Spell Immune (dur=2), +4 Spell Power next turn, Echo next turn (non-stacking) & recover strongest Spell from grave at -2 Mana (fallback: tutor at -2 Mana)
+                    _sc200 = ctx.get("spell_card")
+                    if mode == 1 and event == "spell_cast" and ((_sc200 is not None and int(_sc200.mana) >= 4) or ap.spells_played_turn >= 2):
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        cancelled = True
+                        if _sc200 is not None:
+                            if len(ap.hand) < ap.hand_limit():
+                                # Remove from opp grave if already placed, return to opp hand with +2 cost tax
+                                if ap.graveyard and ap.graveyard[-1] == _sc200.id:
+                                    ap.graveyard.pop()
+                                ap.add_to_hand(_sc200.id, cost_mod=2)
+                            elif len(dp.hand) < dp.hand_limit():
+                                dp.add_to_hand(_sc200.id, cost_mod=-2, is_copied=True)
+                        self._damage_commander(1 - defender_side, 15, source_side=defender_side)
+                        for a in dp.board_units():
+                            if a.deff > 0:
+                                a.cleanse()
+                    elif mode == 2 and event == "opp_end_turn" and not dp.hs_opp_heavy_spell_turn and ap.spells_played_turn <= 1:
+                        u.hidden_stance_mode = 0
+                        fired = True
+                        for a in dp.board_units():
+                            if a.deff > 0:
+                                a.spell_immune_temp_turns = max(a.spell_immune_temp_turns, 2)
+                        dp.hs_next_spell_power += 4
+                        dp.hs_next_echo_spell = True
+                        if not self._hs_recover_from_grave(defender_side, 1, 7, want_spell=True, latest=False, cost_mod=-2):
+                            self._hs_tutor_spell(defender_side, 1, 7, cheapest=False, cost_mod=-2)
+
                 if fired:
                     _hs_tr = dp.telemetry.hs_card_stats.get(u.card_id)
                     if _hs_tr is None:
@@ -10984,6 +11510,19 @@ class BattleEngine:
                 dp.hs_ally_deaths_opp_turn = 0
                 dp.hs_opp_summoned_turn = False
                 dp.hs_opp_cards_played_turn = 0
+                dp.hs_opp_skills_turn = 0
+                dp.hs_opp_dmg_spell_turn = False
+                dp.hs_opp_non_dmg_spell_turn = False
+                dp.hs_opp_single_ally_spell_turn = False
+                dp.hs_opp_pre_atk_spell_turn = False
+                dp.hs_opp_aoe_or_face_spell_turn = False
+                dp.hs_opp_heavy_spell_turn = False
+                for _au_sp in dp.board_units():
+                    _au_sp.hs_spell_dmg_opp_turn = False
+                dp.hs_opp_cc_ally_turn = False
+                dp.hs_opp_attacked_skill_ally_turn = False
+                dp.hs_opp_skill_attacker_turn = False
+                dp.hs_opp_summoned_skill_turn = False
                 for _ru in dp.board_units():
                     _ru.hs_attacked_this_opp_turn = False
                     _ru.hs_targeted_this_opp_turn = False
@@ -11375,6 +11914,9 @@ class BattleEngine:
                 u.hs_direct_hits_opp_turn += 1
             if is_aoe:
                 self._trigger_hidden_stances(owner_side, "ally_aoe_dmg", unit=u, dmg=dealt)
+            if not is_dot and self._dmg_cause == "spell":
+                u.hs_spell_dmg_opp_turn = True
+                self._trigger_hidden_stances(owner_side, "ally_spell_dmg", unit=u, dmg=dealt)
             self.players[owner_side].hs_total_opp_dmg_turn += dealt
             self._trigger_hidden_stances(owner_side, "ally_dmg_taken", unit=u, dmg=dealt)
         # Survived hit -> Leader Battle-Hardened aura + Enrage activation, HS-19B & Hydra Split check
@@ -12031,6 +12573,13 @@ class BattleEngine:
                     eu.deff = min(eu.deff, eu.max_def)
             elif k == "barrier_reaper_lb_revive_t15":
                 self._hs_revive_from_grave(side, side, 1, 5, latest=False, slot_pref=u.slot)
+            elif k == "barrier_tactician_lb_tutor_skill_monster":
+                if not self._hs_tutor_skill_monster(side, 1, 7, cost_mod=-2):
+                    p.cov_mana_bank_next = min(7, p.cov_mana_bank_next + 1)
+            elif k == "barrier_arcane_lb_echo_recover_spell":
+                if not self._hs_recover_from_grave(side, 1, 7, want_spell=True, latest=False, cost_mod=-1):
+                    self._hs_tutor_spell(side, 1, 7, cheapest=False, cost_mod=-1)
+                p.hs_next_echo_spell = True
 
     def _trigger_ascend(self, side: int, u: MonsterUnit, pa: Dict[str, Any]) -> None:
         u.ascended = True
@@ -12556,7 +13105,7 @@ class BattleEngine:
                     att_p.leader_dot_heal_turn = self.turn
 
     def _apply_status(self, owner_side: int, u: MonsterUnit, fx: str, val: int, source_side: int) -> None:
-        if u.deff <= 0 or (u.status_immune and not u.is_silenced()):
+        if u.deff <= 0 or ((u.status_immune or u.status_immune_turns > 0) and not u.is_silenced()):
             return
         if fx == "silence" and u.is_barrier:
             _oc_bi = self.players[owner_side].active_covenant_ops()
@@ -12662,6 +13211,9 @@ class BattleEngine:
         elif fx == "berserk":
             u.berserk_turns = max(u.berserk_turns, v)
             self._rec_status(source_side, "berserk", applied=1)
+        # V5.0 Tactician #1339: notify hidden stances when opponent applies CC to an ally
+        if fx in ("freeze", "silence", "root", "blind", "sleep") and source_side == 1 - owner_side and self.active_side == source_side and not self.done and u.deff > 0:
+            self._trigger_hidden_stances(owner_side, "ally_cc", unit=u)
         # V4.3 World Covenant: Dual-Status Detonation (2+ distinct ailments -> burst dmg & consume)
         if not self.done and u.deff > 0:
             _boom = self._world_cov_sum("both_dual_status_boom")
@@ -12977,6 +13529,113 @@ class BattleEngine:
         if su is not None:
             su.hidden_stance_mode = 0
         return su
+
+    def _hs_spell_is_damage(self, kind: str) -> bool:
+        k = (kind or "").lower()
+        if not k:
+            return False
+        if any(x in k for x in ("half_dmg", "damage_cap", "aoe_ally", "aoe_burn_all", "aoe_bleed_all", "aoe_contagion_all", "swarm_spark", "summon_spark", "tactical_edge", "tempest_strike", "twin_battle_tempo")):
+            return False
+        return any(w in k for w in ("dmg", "aoe", "bolt", "cleave", "blast", "strike", "slam", "volley", "nova", "storm", "meteor", "firestorm", "inferno", "cataclysm", "apocalypse", "detonate", "pyroclasm", "scorch", "splash", "snipe", "cannon", "blaze", "spark", "exec", "kill", "punish", "retribution", "vengeful", "necro_siphon", "corpse_explosion", "divine_power_burst", "bounty_strike", "flank_crush", "final_stampede", "hp_lead_strike", "altar_of_souls"))
+
+    def _hs_spell_is_aoe_or_face(self, kind: str) -> bool:
+        k = (kind or "").lower()
+        if not k or "aoe_ally" in k:
+            return False
+        return any(w in k for w in ("aoe", "face", "dmg_leader", "all_enemies", "firestorm", "tempest", "nova", "starstorm", "starfall", "starfire", "cataclysm", "apocalypse", "volley", "meteor", "mind_storm", "barrier_sum", "swarm_detonation", "total_board_def", "chain_spark", "arcane_bolt", "divine_power_burst", "random_bolts", "triple_blaze", "flank_crush", "dmg_enemy_center", "ember_splash", "arcane_cleave", "def_slam_cleave", "pyroclasm", "final_stampede", "hp_lead_strike_leader", "altar_of_souls"))
+
+    def _hs_tutor_spell(self, side: int, min_t: int, max_t: int, cheapest: bool = False, cost_mod: int = 0) -> bool:
+        p = self.players[side]
+        if len(p.hand) >= p.hand_limit():
+            return False
+        cands = []
+        for idx, cid in enumerate(p.deck):
+            cd = self.db.get(cid)
+            if cd is not None and cd.type == "spell" and min_t <= int(cd.tier) <= max_t:
+                key = (-int(cd.mana), -int(cid)) if cheapest else (int(cd.mana), -int(cid))
+                cands.append((key, idx, cid))
+        if not cands:
+            return False
+        cands.sort(reverse=True)
+        _, pick_idx, pick_cid = cands[0]
+        p.deck.pop(pick_idx)
+        p.add_to_hand(pick_cid, cost_mod=cost_mod)
+        return True
+
+    def _hs_unit_has_active_skill(self, u: MonsterUnit) -> bool:
+        return bool(u is not None and any(not str(a.get("kind", "")).startswith("arm_stance_") for a in (u.actives or [])))
+
+    def _hs_card_has_active_skill(self, cd: CardDef) -> bool:
+        return bool(cd is not None and cd.type == "monster" and any(not str(a.get("kind", "")).startswith("arm_stance_") for a in (cd.actives or [])))
+
+    def _hs_tutor_skill_monster(self, side: int, min_t: int, max_t: int, cost_mod: int = 0) -> bool:
+        p = self.players[side]
+        if len(p.hand) >= p.hand_limit():
+            return False
+        cands = []
+        for idx, cid in enumerate(p.deck):
+            cd = self.db.get(cid)
+            if self._hs_card_has_active_skill(cd) and min_t <= int(cd.tier) <= max_t:
+                cands.append((int(cd.tier), int(cd.atk), -int(cid), idx, cid))
+        if not cands:
+            return False
+        cands.sort(reverse=True)
+        _, _, _, pick_idx, pick_cid = cands[0]
+        p.deck.pop(pick_idx)
+        p.add_to_hand(pick_cid, cost_mod=cost_mod)
+        return True
+
+    def _hs_summon_skill_from_deck(self, side: int, min_t: int, max_t: int) -> Optional[MonsterUnit]:
+        p = self.players[side]
+        empties = p.empty_slots()
+        if not empties or p.board_count() >= p.board_limit():
+            return None
+        cands = []
+        for idx, cid in enumerate(p.deck):
+            cd = self.db.get(cid)
+            if self._hs_card_has_active_skill(cd) and min_t <= int(cd.tier) <= max_t:
+                cands.append((int(cd.tier), int(cd.atk), -int(cid), idx, cd))
+        if not cands:
+            return None
+        cands.sort(reverse=True)
+        _, _, _, pick_idx, pick_cd = cands[0]
+        p.deck.pop(pick_idx)
+        su = self._summon_monster(side, pick_cd, empties[0], is_clone=False)
+        if su is not None:
+            su.hidden_stance_mode = 0
+        return su
+
+    def _hs_spell_is_damage(self, kind: str) -> bool:
+        k = (kind or "").lower()
+        if not k:
+            return False
+        if any(x in k for x in ("half_dmg", "damage_cap", "aoe_ally", "aoe_burn_all", "aoe_bleed_all", "aoe_contagion_all", "swarm_spark", "summon_spark", "tactical_edge", "tempest_strike", "twin_battle_tempo")):
+            return False
+        return any(w in k for w in ("dmg", "aoe", "bolt", "cleave", "blast", "strike", "slam", "volley", "nova", "storm", "meteor", "firestorm", "inferno", "cataclysm", "apocalypse", "detonate", "pyroclasm", "scorch", "splash", "snipe", "cannon", "blaze", "spark", "exec", "kill", "punish", "retribution", "vengeful", "necro_siphon", "corpse_explosion", "divine_power_burst", "bounty_strike", "flank_crush", "final_stampede", "hp_lead_strike", "altar_of_souls"))
+
+    def _hs_spell_is_aoe_or_face(self, kind: str) -> bool:
+        k = (kind or "").lower()
+        if not k or "aoe_ally" in k:
+            return False
+        return any(w in k for w in ("aoe", "face", "dmg_leader", "all_enemies", "firestorm", "tempest", "nova", "starstorm", "starfall", "starfire", "cataclysm", "apocalypse", "volley", "meteor", "mind_storm", "barrier_sum", "swarm_detonation", "total_board_def", "chain_spark", "arcane_bolt", "divine_power_burst", "random_bolts", "triple_blaze", "flank_crush", "dmg_enemy_center", "ember_splash", "arcane_cleave", "def_slam_cleave", "pyroclasm", "final_stampede", "hp_lead_strike_leader", "altar_of_souls"))
+
+    def _hs_tutor_spell(self, side: int, min_t: int, max_t: int, cheapest: bool = False, cost_mod: int = 0) -> bool:
+        p = self.players[side]
+        if len(p.hand) >= p.hand_limit():
+            return False
+        cands = []
+        for idx, cid in enumerate(p.deck):
+            cd = self.db.get(cid)
+            if cd is not None and cd.type == "spell" and min_t <= int(cd.tier) <= max_t:
+                key = (-int(cd.mana), -int(cid)) if cheapest else (int(cd.mana), -int(cid))
+                cands.append((key, idx, cid))
+        if not cands:
+            return False
+        cands.sort(reverse=True)
+        _, pick_idx, pick_cid = cands[0]
+        p.deck.pop(pick_idx)
+        p.add_to_hand(pick_cid, cost_mod=cost_mod)
+        return True
 
     def _draw_card(self, side: int, check_deckout: bool = True) -> None:
         p = self.players[side]

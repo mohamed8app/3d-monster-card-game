@@ -279,7 +279,7 @@ class MonsterUnit:
         "hidden_stance_v1", "hidden_stance_v2", "hidden_stance_armed_once",
         "hidden_stance_last_mode", "hs_attacked_this_opp_turn", "hs_targeted_this_opp_turn", "hs_dmg_taken_opp_turn",
         "hs_combat_hits_opp_turn", "hs_direct_hits_opp_turn", "hs_did_attack_turn",
-        "hs_temp_dmg_reduce_flat", "hs_temp_hit_cap", "hs_opp_stronger_atk_seen", "hive970_def_gained",
+        "hs_temp_dmg_reduce_flat", "hs_temp_hit_cap", "hs_opp_stronger_atk_seen", "hive970_def_gained", "tact1251_def_gained", "hs_next_double_skill", "status_immune_turns", "hs_spell_dmg_opp_turn",
         "corrode_max_def", "damage_cap_armor", "overheal_shield_v1", "overheal_ping_v2",
         "savior_sacrifice_hp", "unspent_mana_atk", "unspent_mana_def",
         "burn_escalate_v", "kill_chain_dmg", "full_def_double_atk",
@@ -548,6 +548,10 @@ class MonsterUnit:
         self.hs_temp_hit_cap: int = 0
         self.hs_opp_stronger_atk_seen: bool = False
         self.hive970_def_gained: int = 0
+        self.tact1251_def_gained: int = 0
+        self.hs_next_double_skill: bool = False
+        self.status_immune_turns: int = 0
+        self.hs_spell_dmg_opp_turn: bool = False
         self.corrode_max_def: int = 0
         self.damage_cap_armor: int = 0
         self.overheal_shield_v1: int = 0
@@ -998,6 +1002,12 @@ class PlayerState:
         "hs_opp_aoe_dmg_turn", "hs_weakest_ally_start_ref", "hs_weakest_ally_died_turn",
         "hs_attacked_allies_set", "hs_ally_deaths_opp_turn", "hs_opp_summoned_turn", "hs_opp_cards_played_turn",
         "hs_opp_grave_start_len", "hs_opp_sac_or_discard_turn",
+        "hs_opp_skills_turn", "hs_opp_cc_ally_turn", "hs_opp_attacked_skill_ally_turn",
+        "hs_opp_skill_attacker_turn", "hs_opp_summoned_skill_turn",
+        "hs_next_skill_bonus", "hs_next_skill_disc", "hs_next_skill_cap1",
+        "hs_opp_dmg_spell_turn", "hs_opp_non_dmg_spell_turn", "hs_opp_single_ally_spell_turn",
+        "hs_opp_pre_atk_spell_turn", "hs_opp_aoe_or_face_spell_turn", "hs_opp_heavy_spell_turn",
+        "hs_next_spell_power", "hs_next_echo_spell", "first_spell_disc_1t",
         "copy_disc_used_turn",
         # V4.3 Single-Effect Spell PlayerState & World Covenant / Tribal Leader state
         "slot_traps", "skill_tax_turns", "skill_tax_amt", "spell_tax_turns", "spell_tax_amt", "monster_tax_turns", "monster_tax_amt", "mana_burn_turns", "mana_burn_dmg", "death_mana_turn_rem", "next_skill_disc_1t", "turn_skill_disc_1t", "free_skills_1t", "skill_mana_refund_rem", "no_sac_turns", "ignore_opp_ref_ev_turn", "overplay_punish_dmg", "opp_ref", "last_spell_played_id", "recalled_discounted_ids",
@@ -1188,6 +1198,23 @@ class PlayerState:
         self.hs_opp_cards_played_turn: int = 0
         self.hs_opp_grave_start_len: int = 0
         self.hs_opp_sac_or_discard_turn: bool = False
+        self.hs_opp_skills_turn: int = 0
+        self.hs_opp_cc_ally_turn: bool = False
+        self.hs_opp_attacked_skill_ally_turn: bool = False
+        self.hs_opp_skill_attacker_turn: bool = False
+        self.hs_opp_summoned_skill_turn: bool = False
+        self.hs_next_skill_bonus: int = 0
+        self.hs_next_skill_disc: int = 0
+        self.hs_next_skill_cap1: bool = False
+        self.hs_opp_dmg_spell_turn: bool = False
+        self.hs_opp_non_dmg_spell_turn: bool = False
+        self.hs_opp_single_ally_spell_turn: bool = False
+        self.hs_opp_pre_atk_spell_turn: bool = False
+        self.hs_opp_aoe_or_face_spell_turn: bool = False
+        self.hs_opp_heavy_spell_turn: bool = False
+        self.hs_next_spell_power: int = 0
+        self.hs_next_echo_spell: bool = False
+        self.first_spell_disc_1t: int = 0
         self.copy_disc_used_turn: bool = False
         self.slot_traps: List[int] = [0] * BOARD_SLOTS
         self.skill_tax_turns: int = 0

@@ -1276,15 +1276,17 @@ namespace MonsterCardGame.UI
             if (lastTrackedEnemyHp >= 0 && enemyHpText != null)
             {
                 int eHpDiff = gm.aiPlayer.currentHp - lastTrackedEnemyHp;
+                bool mobEnemyDown = UILayoutProfile.IsMobile;
+                Vector3 eOff = mobEnemyDown ? new Vector3(28f, -12f, 0f) : new Vector3(28f, 8f, 0f);
                 if (eHpDiff > 0)
                 {
-                    SpawnStatDeltaNumber(enemyHpText.transform.position + new Vector3(28f, 8f, 0f),
-                        eHpDiff, BattleAnimations.CombatNumKind.Heal);
+                    SpawnStatDeltaNumber(enemyHpText.transform.position + eOff,
+                        eHpDiff, BattleAnimations.CombatNumKind.Heal, mobEnemyDown);
                 }
                 else if (eHpDiff < 0 && (Time.unscaledTime - lastExplicitEnemyLeaderDmgTime) > 0.18f)
                 {
-                    SpawnStatDeltaNumber(enemyHpText.transform.position + new Vector3(28f, 8f, 0f),
-                        eHpDiff, BattleAnimations.CombatNumKind.LeaderDamage);
+                    SpawnStatDeltaNumber(enemyHpText.transform.position + eOff,
+                        eHpDiff, BattleAnimations.CombatNumKind.LeaderDamage, mobEnemyDown);
                 }
             }
             lastTrackedEnemyHp = gm.aiPlayer.currentHp;
@@ -6127,13 +6129,13 @@ namespace MonsterCardGame.UI
         [NonSerialized] private float lastExplicitPlayerLeaderDmgTime = -10f;
         [NonSerialized] private float lastExplicitEnemyLeaderDmgTime = -10f;
 
-        public void SpawnStatDeltaNumber(Vector3 worldPos, int delta, BattleAnimations.CombatNumKind kind)
+        public void SpawnStatDeltaNumber(Vector3 worldPos, int delta, BattleAnimations.CombatNumKind kind, bool moveDownward = false)
         {
             if (!IsBattleScreenVisible || delta == 0) return;
             var canvas = GetComponentInParent<Canvas>();
             if (canvas != null)
             {
-                StartCoroutine(BattleAnimations.AnimateFloatingStatDelta(canvas.transform, worldPos, delta, kind));
+                StartCoroutine(BattleAnimations.AnimateFloatingStatDelta(canvas.transform, worldPos, delta, kind, moveDownward));
             }
         }
 
@@ -6141,6 +6143,7 @@ namespace MonsterCardGame.UI
         {
             if (!IsBattleScreenVisible || damage <= 0) return;
             Vector3 spawnPos = worldPos;
+            bool moveDownward = false;
             if (!isLeaderHit)
             {
                 // Snap monster damage cleanly right above the target monster's DEF circle!
@@ -6152,27 +6155,33 @@ namespace MonsterCardGame.UI
             }
             else
             {
-                // Keep Commander damage cleanly readable beside HP bar (shifted slightly inward for PC + Mobile 20:9!)
-                spawnPos = worldPos + new Vector3(28f, 8f, 0f);
+                bool isEnemyLeaderHit = false;
                 // Record explicit leader damage timestamp so UpdateUI delta tracker never spawns a duplicate -HP!
                 if (playerHpText != null && enemyHpText != null)
                 {
                     float dPlayer = (worldPos - playerHpText.transform.position).sqrMagnitude;
                     float dEnemy  = (worldPos - enemyHpText.transform.position).sqrMagnitude;
                     if (dPlayer <= dEnemy) lastExplicitPlayerLeaderDmgTime = Time.unscaledTime;
-                    else lastExplicitEnemyLeaderDmgTime = Time.unscaledTime;
+                    else
+                    {
+                        lastExplicitEnemyLeaderDmgTime = Time.unscaledTime;
+                        isEnemyLeaderHit = true;
+                    }
                 }
                 else
                 {
                     lastExplicitPlayerLeaderDmgTime = Time.unscaledTime;
                     lastExplicitEnemyLeaderDmgTime = Time.unscaledTime;
                 }
+                // On Mobile (20:9), Enemy Commander HP sits near the top edge — float downward so it never clips off-screen!
+                moveDownward = isEnemyLeaderHit && UILayoutProfile.IsMobile;
+                spawnPos = worldPos + new Vector3(28f, moveDownward ? -12f : 8f, 0f);
             }
 
             var canvas = GetComponentInParent<Canvas>();
             if (canvas != null)
             {
-                StartCoroutine(BattleAnimations.AnimateFloatingDamage(canvas.transform, spawnPos, damage, isLeaderHit));
+                StartCoroutine(BattleAnimations.AnimateFloatingDamage(canvas.transform, spawnPos, damage, isLeaderHit, moveDownward));
             }
             if (BattlefieldAtmosphereEngine.Instance != null)
             {

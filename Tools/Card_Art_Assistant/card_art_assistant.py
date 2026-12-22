@@ -54,7 +54,7 @@ DEFAULT_DOCS_DIR = r"d:\deck game"
 DEFAULT_MASTER_EXCEL = r"d:\deck game\All_Missing_Card_Prompts.xlsx"
 DEFAULT_EVOLVING_EXCEL = r"d:\deck game\Evolving_Monster_Prompts.xlsx"
 DEFAULT_SPELL_REDESIGN_EXCEL = r"d:\deck game\Docs\Spell_Redesign_300_Prompts.xlsx"
-DEFAULT_LEADER_REDESIGN_EXCEL = r"d:\deck game\Leader_Redesign_60_Prompts.xlsx"
+DEFAULT_LEADER_REDESIGN_EXCEL = r"d:\deck game\Docs\Leaders_Redesign_80_Prompts.xlsx"
 DEFAULT_BARRIER_REDESIGN_EXCEL = r"d:\deck game\Barrier_Redesign_200_Prompts.xlsx"
 DEFAULT_SPELL_MISMATCHED_EXCEL = r"d:\deck game\Spell_Mismatched_Redesign_Prompts.xlsx"
 DEFAULT_SPELL_129_UPDATED_EXCEL = r"d:\deck game\Spell_129_Updated_Prompts.xlsx"
@@ -551,7 +551,24 @@ def process_leader_medallion_png(img: Image.Image) -> Image.Image:
 
     arr[:, :, 3] = np.clip(alpha, 0, 255).astype(np.uint8)
     arr[arr[:, :, 3] == 0, :3] = 0
-    return Image.fromarray(arr, mode="RGBA")
+    out = Image.fromarray(arr, mode="RGBA")
+    # Uniform Medallion Diameter Normalization: center-scale the circular medallion to EXACT 922x922 inside 1024x1024
+    bbox = out.getbbox()
+    if bbox:
+        cropped = out.crop(bbox)
+        cw, ch = cropped.size
+        if cw > 64 and ch > 64:
+            med_diam = 922
+            scale = med_diam / float(max(cw, ch))
+            nw = max(1, int(round(cw * scale)))
+            nh = max(1, int(round(ch * scale)))
+            resized = cropped.resize((nw, nh), Image.Resampling.LANCZOS)
+            canvas = Image.new("RGBA", (target_size, target_size), (0, 0, 0, 0))
+            ox = (target_size - nw) // 2
+            oy = (target_size - nh) // 2
+            canvas.paste(resized, (ox, oy), resized)
+            return canvas
+    return out
 
 
 def copy_image_to_clipboard_win32(img_path: str) -> None:
@@ -756,7 +773,7 @@ class CardArtAssistantApp:
         ).pack(side=tk.RIGHT, padx=(0, 8))
         tk.Button(
             top_bar,
-            text="Load 60 Leaders Redesign",
+            text="Load 80 Leaders Redesign",
             command=lambda: self._switch_preset_excel(DEFAULT_LEADER_REDESIGN_EXCEL, force_overwrite=False),
             bg="#0284C7",
             fg="white",

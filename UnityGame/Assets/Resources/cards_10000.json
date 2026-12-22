@@ -18557,18 +18557,18 @@
       "def": 22,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] When enemy enters Center (lanes 3-4) -> Deal 8 dmg & Freeze 1t.  ||  [Hidden Stance B] When enemy enters Flank (1,2,5,6) -> Hook enemy & strip -5 DEF.",
+      "passives_text": "",
+      "active_skill": "[0 Mana] Secret Stance A [Preemptive Dispel]: When opp casts a Spell before any combat attack -> apply +1 Spell Tax through opp's next turn and deal 8 dmg to strongest enemy (or face). | [0 Mana] Secret Stance B [Delayed Resonance]: If opp casts 0 pre-attack Spells by EOT -> recover latest Spell from your grave at -1 Mana (fallback: tutor strongest Spell at -1 Mana) and this gains +3/+4 perm.",
       "passives": [],
       "active_skills": [
-        "[Hidden Stance A] When enemy enters Center (lanes 3-4) -> Deal 8 dmg & Freeze 1t.",
-        "[Hidden Stance B] When enemy enters Flank (1,2,5,6) -> Hook enemy & strip -5 DEF."
+        "[0 Mana] Secret Stance A [Preemptive Dispel]: When opp casts a Spell before any combat attack -> apply +1 Spell Tax through opp's next turn and deal 8 dmg to strongest enemy (or face).",
+        "[0 Mana] Secret Stance B [Delayed Resonance]: If opp casts 0 pre-attack Spells by EOT -> recover latest Spell from your grave at -1 Mana (fallback: tutor strongest Spell at -1 Mana) and this gains +3/+4 perm."
       ],
-      "description": "[Hidden Stance A] When enemy enters Center (lanes 3-4) -> Deal 8 dmg & Freeze 1t. | [Hidden Stance B] When enemy enters Flank (1,2,5,6) -> Hook enemy & strip -5 DEF.",
+      "description": "Secret Stance A [Preemptive Dispel]: When opp casts a Spell before any combat attack -> apply +1 Spell Tax through opp's next turn and deal 8 dmg to strongest enemy (or face). / Secret Stance B [Delayed Resonance]: If opp casts 0 pre-attack Spells by EOT -> recover latest Spell from your grave at -1 Mana (fallback: tutor strongest Spell at -1 Mana) and this gains +3/+4 perm.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 15,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 17, \"v1\": 6, \"v2\": 4}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 17, \"v1\": 6, \"v2\": 4}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 193}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 193}]}",
       "p_score": 2.5,
       "a_score": 3.0,
       "win_rate": 50.0,
@@ -18984,18 +18984,18 @@
       "def": 18,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] When an ally dies on enemy turn -> Return copy to hand (-1 Mana) & summon 5/10 Spirit.  ||  [Hidden Stance B] When an enemy dies on their turn -> Explode corpse for 10 dmg to enemy Commander.",
+      "passives_text": "",
+      "active_skill": "[0 Mana] Secret Stance A [Tactical Guard]: When opp attacks an ally with an Active Skill -> that ally gains +4 perm DEF and status immunity until end of your next turn, and deal 4 dmg to the attacker. | [0 Mana] Secret Stance B [Open Command]: If opp makes 0 attacks on your Active-Skill allies by EOT -> strongest Active-Skill ally (or self) gains +3 perm ATK and your first Active Skill next turn costs -1 Mana.",
       "passives": [],
       "active_skills": [
-        "[Hidden Stance A] When an ally dies on enemy turn -> Return copy to hand (-1 Mana) & summon 5/10 Spirit.",
-        "[Hidden Stance B] When an enemy dies on their turn -> Explode corpse for 10 dmg to enemy Commander."
+        "[0 Mana] Secret Stance A [Tactical Guard]: When opp attacks an ally with an Active Skill -> that ally gains +4 perm DEF and status immunity until end of your next turn, and deal 4 dmg to the attacker.",
+        "[0 Mana] Secret Stance B [Open Command]: If opp makes 0 attacks on your Active-Skill allies by EOT -> strongest Active-Skill ally (or self) gains +3 perm ATK and your first Active Skill next turn costs -1 Mana."
       ],
-      "description": "[Hidden Stance A] When an ally dies on enemy turn -> Return copy to hand (-1 Mana) & summon 5/10 Spirit. | [Hidden Stance B] When an enemy dies on their turn -> Explode corpse for 10 dmg to enemy Commander.",
+      "description": "Secret Stance A [Tactical Guard]: When opp attacks an ally with an Active Skill -> that ally gains +4 perm DEF and status immunity until end of your next turn, and deal 4 dmg to the attacker. / Secret Stance B [Open Command]: If opp makes 0 attacks on your Active-Skill allies by EOT -> strongest Active-Skill ally (or self) gains +3 perm ATK and your first Active Skill next turn costs -1 Mana.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 4,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 10, \"v1\": 4, \"v2\": 8}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 10, \"v1\": 4, \"v2\": 8}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 181}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 181}]}",
       "p_score": 0.0,
       "a_score": 3.0,
       "win_rate": 50.0,
@@ -28450,18 +28450,18 @@
       "def": 36,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] When this unit is attacked -> Reflect 75% dmg & weaken attacker -3 ATK.  ||  [Hidden Stance B] When another ally or Commander is attacked -> Intercept hit at -45% damage.",
+      "passives_text": "",
+      "active_skill": "[0 Mana] Secret Stance A [Grand Intercept]: When opp reaches 2+ total attacks and Active Skills in one turn -> Silence top 2 non-Barrier enemies through next turn, deal 14 AoE to enemies, and bank +2 temp Mana next turn. | [0 Mana] Secret Stance B [Full Command]: At EOT if opp made <=1 total attack/Active Skill -> all Active-Skill allies gain +6/+6 perm and Double Skill next turn (max 2), and deal 18 dmg to opp Commander.",
       "passives": [],
       "active_skills": [
-        "[Hidden Stance A] When this unit is attacked -> Reflect 75% dmg & weaken attacker -3 ATK.",
-        "[Hidden Stance B] When another ally or Commander is attacked -> Intercept hit at -45% damage."
+        "[0 Mana] Secret Stance A [Grand Intercept]: When opp reaches 2+ total attacks and Active Skills in one turn -> Silence top 2 non-Barrier enemies through next turn, deal 14 AoE to enemies, and bank +2 temp Mana next turn.",
+        "[0 Mana] Secret Stance B [Full Command]: At EOT if opp made <=1 total attack/Active Skill -> all Active-Skill allies gain +6/+6 perm and Double Skill next turn (max 2), and deal 18 dmg to opp Commander."
       ],
-      "description": "[Hidden Stance A] When this unit is attacked -> Reflect 75% dmg & weaken attacker -3 ATK. | [Hidden Stance B] When another ally or Commander is attacked -> Intercept hit at -45% damage.",
+      "description": "Secret Stance A [Grand Intercept]: When opp reaches 2+ total attacks and Active Skills in one turn -> Silence top 2 non-Barrier enemies through next turn, deal 14 AoE to enemies, and bank +2 temp Mana next turn. / Secret Stance B [Full Command]: At EOT if opp made <=1 total attack/Active Skill -> all Active-Skill allies gain +6/+6 perm and Double Skill next turn (max 2), and deal 18 dmg to opp Commander.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 14,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 12, \"v1\": 60, \"v2\": 2}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 12, \"v1\": 60, \"v2\": 2}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 187}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 187}]}",
       "p_score": 2.5,
       "a_score": 6.0,
       "win_rate": 50.0,
@@ -32093,18 +32093,18 @@
       "def": 69,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] When this unit is attacked -> Reflect 75% dmg & weaken attacker -3 ATK.  ||  [Hidden Stance B] When another ally or Commander is attacked -> Intercept hit at -45% damage.",
+      "passives_text": "",
+      "active_skill": "[0 Mana] Secret Stance A [Arcane Sovereignty]: On opp's 1st Spell -> CANCEL it, add a 0-Mana copy to your hand, apply +2 Spell Tax through opp's next turn, and grant top 3 allies Spell Immunity through opp's next turn. | [0 Mana] Secret Stance B [Grand Echo Dominion]: If opp casts 0 Spells by EOT -> gain Echo next turn (non-stacking), +5 temp Spell Power next turn, and recover strongest Spell from your grave (fallback: tutor strongest Spell).",
       "passives": [],
       "active_skills": [
-        "[Hidden Stance A] When this unit is attacked -> Reflect 75% dmg & weaken attacker -3 ATK.",
-        "[Hidden Stance B] When another ally or Commander is attacked -> Intercept hit at -45% damage."
+        "[0 Mana] Secret Stance A [Arcane Sovereignty]: On opp's 1st Spell -> CANCEL it, add a 0-Mana copy to your hand, apply +2 Spell Tax through opp's next turn, and grant top 3 allies Spell Immunity through opp's next turn.",
+        "[0 Mana] Secret Stance B [Grand Echo Dominion]: If opp casts 0 Spells by EOT -> gain Echo next turn (non-stacking), +5 temp Spell Power next turn, and recover strongest Spell from your grave (fallback: tutor strongest Spell)."
       ],
-      "description": "[Hidden Stance A] When this unit is attacked -> Reflect 75% dmg & weaken attacker -3 ATK. | [Hidden Stance B] When another ally or Commander is attacked -> Intercept hit at -45% damage.",
+      "description": "Secret Stance A [Arcane Sovereignty]: On opp's 1st Spell -> CANCEL it, add a 0-Mana copy to your hand, apply +2 Spell Tax through opp's next turn, and grant top 3 allies Spell Immunity through opp's next turn. / Secret Stance B [Grand Echo Dominion]: If opp casts 0 Spells by EOT -> gain Echo next turn (non-stacking), +5 temp Spell Power next turn, and recover strongest Spell from your grave (fallback: tutor strongest Spell).",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 32,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 12, \"v1\": 60, \"v2\": 2}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 12, \"v1\": 60, \"v2\": 2}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 197}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 197}]}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0,
@@ -34114,18 +34114,18 @@
       "def": 23,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] When enemy casts a Spell -> Blast enemy Commander for 10 damage.  ||  [Hidden Stance B] When an enemy monster attacks -> Freeze attacker 1t & gain +5 DEF.",
+      "passives_text": "",
+      "active_skill": "[0 Mana] Secret Stance A [Flank Lockdown]: At EOT if opp has an enemy in outer slot 1 or 6 -> deal 10 dmg and Freeze each through its next turn, and your center allies (slots 3-4) gain +3/+3 perm (DEF only on Barriers). | [0 Mana] Secret Stance B [Interior Barrage]: At EOT if both opp outer slots (1 & 6) are empty -> lock opp's slot 1 through next turn and deal 8 dmg to each interior enemy (slots 2-5).",
       "passives": [],
       "active_skills": [
-        "[Hidden Stance A] When enemy casts a Spell -> Blast enemy Commander for 10 damage.",
-        "[Hidden Stance B] When an enemy monster attacks -> Freeze attacker 1t & gain +5 DEF."
+        "[0 Mana] Secret Stance A [Flank Lockdown]: At EOT if opp has an enemy in outer slot 1 or 6 -> deal 10 dmg and Freeze each through its next turn, and your center allies (slots 3-4) gain +3/+3 perm (DEF only on Barriers).",
+        "[0 Mana] Secret Stance B [Interior Barrage]: At EOT if both opp outer slots (1 & 6) are empty -> lock opp's slot 1 through next turn and deal 8 dmg to each interior enemy (slots 2-5)."
       ],
-      "description": "[Hidden Stance A] When enemy casts a Spell -> Blast enemy Commander for 10 damage. | [Hidden Stance B] When an enemy monster attacks -> Freeze attacker 1t & gain +5 DEF.",
+      "description": "Secret Stance A [Flank Lockdown]: At EOT if opp has an enemy in outer slot 1 or 6 -> deal 10 dmg and Freeze each through its next turn, and your center allies (slots 3-4) gain +3/+3 perm (DEF only on Barriers). / Secret Stance B [Interior Barrage]: At EOT if both opp outer slots (1 & 6) are empty -> lock opp's slot 1 through next turn and deal 8 dmg to each interior enemy (slots 2-5).",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 16,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 3, \"v1\": 8, \"v2\": 4}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 3, \"v1\": 8, \"v2\": 4}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 184}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 184}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0,
@@ -35411,18 +35411,18 @@
       "def": 27,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] If enemy ends turn with 5+ cards in hand -> Burn highest-cost enemy card & deal 10 face dmg.  ||  [Hidden Stance B] If enemy ends turn with <=2 cards -> Deny enemy draw/sac 1t & draw 1 card.",
+      "passives_text": "",
+      "active_skill": "[0 Mana] Secret Stance A [Spell Inversion]: On opp's first Non-Damage Spell -> Freeze strongest non-Barrier enemy through next turn, deal 12 dmg to it (fallback: face), and this + strongest other ally gain +4/+4 perm (DEF only on Barriers). | [0 Mana] Secret Stance B [Frost Spellward]: If opp casts 0 Non-Damage Spells by EOT -> this and top 2 other allies gain Spell Immunity through opp's next turn and this gains +4/+6 perm.",
       "passives": [],
       "active_skills": [
-        "[Hidden Stance A] If enemy ends turn with 5+ cards in hand -> Burn highest-cost enemy card & deal 10 face dmg.",
-        "[Hidden Stance B] If enemy ends turn with <=2 cards -> Deny enemy draw/sac 1t & draw 1 card."
+        "[0 Mana] Secret Stance A [Spell Inversion]: On opp's first Non-Damage Spell -> Freeze strongest non-Barrier enemy through next turn, deal 12 dmg to it (fallback: face), and this + strongest other ally gain +4/+4 perm (DEF only on Barriers).",
+        "[0 Mana] Secret Stance B [Frost Spellward]: If opp casts 0 Non-Damage Spells by EOT -> this and top 2 other allies gain Spell Immunity through opp's next turn and this gains +4/+6 perm."
       ],
-      "description": "[Hidden Stance A] If enemy ends turn with 5+ cards in hand -> Burn highest-cost enemy card & deal 10 face dmg. | [Hidden Stance B] If enemy ends turn with <=2 cards -> Deny enemy draw/sac 1t & draw 1 card.",
+      "description": "Secret Stance A [Spell Inversion]: On opp's first Non-Damage Spell -> Freeze strongest non-Barrier enemy through next turn, deal 12 dmg to it (fallback: face), and this + strongest other ally gain +4/+4 perm (DEF only on Barriers). / Secret Stance B [Frost Spellward]: If opp casts 0 Non-Damage Spells by EOT -> this and top 2 other allies gain Spell Immunity through opp's next turn and this gains +4/+6 perm.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 10,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 18, \"v1\": 8, \"v2\": 1}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 18, \"v1\": 8, \"v2\": 1}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 195}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 195}]}",
       "p_score": 0.0,
       "a_score": 6.0,
       "win_rate": 50.0,
@@ -36643,18 +36643,18 @@
       "def": 14,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] If enemy spends 4+ Mana -> Lock 1 enemy Mana next turn & deal 8 face dmg.  ||  [Hidden Stance B] If enemy ends turn with 2+ unspent Mana -> Gain +1 Aether & draw 1 card.",
+      "passives_text": "",
+      "active_skill": "[0 Mana] Secret Stance A [Nullify Target]: When opp targets an ally with a single-target Spell -> CANCEL that Spell (consumed to opp grave) and that ally gains +4 perm DEF. | [0 Mana] Secret Stance B [Arcane Conduit]: If opp casts 0 single-target Spells on allies by EOT -> gain +3 temp Spell Power next turn and tutor strongest T1-T3 Spell from deck (fallback: draw 1).",
       "passives": [],
       "active_skills": [
-        "[Hidden Stance A] If enemy spends 4+ Mana -> Lock 1 enemy Mana next turn & deal 8 face dmg.",
-        "[Hidden Stance B] If enemy ends turn with 2+ unspent Mana -> Gain +1 Aether & draw 1 card."
+        "[0 Mana] Secret Stance A [Nullify Target]: When opp targets an ally with a single-target Spell -> CANCEL that Spell (consumed to opp grave) and that ally gains +4 perm DEF.",
+        "[0 Mana] Secret Stance B [Arcane Conduit]: If opp casts 0 single-target Spells on allies by EOT -> gain +3 temp Spell Power next turn and tutor strongest T1-T3 Spell from deck (fallback: draw 1)."
       ],
-      "description": "[Hidden Stance A] If enemy spends 4+ Mana -> Lock 1 enemy Mana next turn & deal 8 face dmg. | [Hidden Stance B] If enemy ends turn with 2+ unspent Mana -> Gain +1 Aether & draw 1 card.",
+      "description": "Secret Stance A [Nullify Target]: When opp targets an ally with a single-target Spell -> CANCEL that Spell (consumed to opp grave) and that ally gains +4 perm DEF. / Secret Stance B [Arcane Conduit]: If opp casts 0 single-target Spells on allies by EOT -> gain +3 temp Spell Power next turn and tutor strongest T1-T3 Spell from deck (fallback: draw 1).",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 5,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 13, \"v1\": 6, \"v2\": 3}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 13, \"v1\": 6, \"v2\": 3}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 192}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 192}]}",
       "p_score": 2.5,
       "a_score": 3.0,
       "win_rate": 50.0,
@@ -38900,18 +38900,18 @@
       "def": 23,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] If enemy ends turn with 5+ cards in hand -> Burn highest-cost enemy card & deal 10 face dmg.  ||  [Hidden Stance B] If enemy ends turn with <=2 cards -> Deny enemy draw/sac 1t & draw 1 card.",
+      "passives_text": "",
+      "active_skill": "[0 Mana] Secret Stance A [Overload Counter]: When opp spends 4+ Mana in the turn -> next turn your Active Skills gain +4 power and -1 cost (min 1 on 2+ cost) and deal 10 dmg to strongest enemy. | [0 Mana] Secret Stance B [Double Command]: At EOT if opp spent <=3 Mana -> strongest Active-Skill ally can use its Active Skill twice next turn (max 2) and all Active-Skill allies gain +4/+2 perm.",
       "passives": [],
       "active_skills": [
-        "[Hidden Stance A] If enemy ends turn with 5+ cards in hand -> Burn highest-cost enemy card & deal 10 face dmg.",
-        "[Hidden Stance B] If enemy ends turn with <=2 cards -> Deny enemy draw/sac 1t & draw 1 card."
+        "[0 Mana] Secret Stance A [Overload Counter]: When opp spends 4+ Mana in the turn -> next turn your Active Skills gain +4 power and -1 cost (min 1 on 2+ cost) and deal 10 dmg to strongest enemy.",
+        "[0 Mana] Secret Stance B [Double Command]: At EOT if opp spent <=3 Mana -> strongest Active-Skill ally can use its Active Skill twice next turn (max 2) and all Active-Skill allies gain +4/+2 perm."
       ],
-      "description": "[Hidden Stance A] If enemy ends turn with 5+ cards in hand -> Burn highest-cost enemy card & deal 10 face dmg. | [Hidden Stance B] If enemy ends turn with <=2 cards -> Deny enemy draw/sac 1t & draw 1 card.",
+      "description": "Secret Stance A [Overload Counter]: When opp spends 4+ Mana in the turn -> next turn your Active Skills gain +4 power and -1 cost (min 1 on 2+ cost) and deal 10 dmg to strongest enemy. / Secret Stance B [Double Command]: At EOT if opp spent <=3 Mana -> strongest Active-Skill ally can use its Active Skill twice next turn (max 2) and all Active-Skill allies gain +4/+2 perm.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 16,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 18, \"v1\": 8, \"v2\": 1}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 18, \"v1\": 8, \"v2\": 1}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 185}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 185}]}",
       "p_score": 0.0,
       "a_score": 3.0,
       "win_rate": 50.0,
@@ -42107,18 +42107,18 @@
       "def": 18,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] When attacked in combat -> Relocate to empty lane, dodge 100% & gain +3 ATK.  ||  [Hidden Stance B] When targeted by Spell/Skill -> Negate & blast strongest enemy for 15 dmg.",
+      "passives_text": "",
+      "active_skill": "[0 Mana] Secret Stance A [Spell Rebound]: When opp casts their first Damage Spell (after it resolves) -> deal 5 dmg to opp Commander and gain +2 temp Spell Power next turn. | [0 Mana] Secret Stance B [Scroll Harvest]: If opp casts 0 Damage Spells by EOT -> tutor the cheapest Spell from your deck (fallback: draw 1) and this gains +2/+2 perm.",
       "passives": [],
       "active_skills": [
-        "[Hidden Stance A] When attacked in combat -> Relocate to empty lane, dodge 100% & gain +3 ATK.",
-        "[Hidden Stance B] When targeted by Spell/Skill -> Negate & blast strongest enemy for 15 dmg."
+        "[0 Mana] Secret Stance A [Spell Rebound]: When opp casts their first Damage Spell (after it resolves) -> deal 5 dmg to opp Commander and gain +2 temp Spell Power next turn.",
+        "[0 Mana] Secret Stance B [Scroll Harvest]: If opp casts 0 Damage Spells by EOT -> tutor the cheapest Spell from your deck (fallback: draw 1) and this gains +2/+2 perm."
       ],
-      "description": "[Hidden Stance A] When attacked in combat -> Relocate to empty lane, dodge 100% & gain +3 ATK. | [Hidden Stance B] When targeted by Spell/Skill -> Negate & blast strongest enemy for 15 dmg.",
+      "description": "Secret Stance A [Spell Rebound]: When opp casts their first Damage Spell (after it resolves) -> deal 5 dmg to opp Commander and gain +2 temp Spell Power next turn. / Secret Stance B [Scroll Harvest]: If opp casts 0 Damage Spells by EOT -> tutor the cheapest Spell from your deck (fallback: draw 1) and this gains +2/+2 perm.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 8,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 7, \"v1\": 2, \"v2\": 12}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 7, \"v1\": 2, \"v2\": 12}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 191}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 191}]}",
       "p_score": 0.0,
       "a_score": 3.0,
       "win_rate": 50.0,
@@ -43651,18 +43651,18 @@
       "def": 21,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] When enemy heals Commander or ally -> Reverse heal into direct damage (max 12).  ||  [Hidden Stance B] When enemy buffs a monster -> Steal +3 ATK/DEF onto your strongest ally.",
+      "passives_text": "",
+      "active_skill": "[0 Mana] Secret Stance A [Skill Ambush]: When opp attacks with an Active-Skill monster -> Silence attacker through its next turn (hit completes), deal 8 dmg to it, and strongest Active-Skill ally (or self) gains +3/+3 perm. | [0 Mana] Secret Stance B [Tactical Rally]: If opp makes 0 attacks with Active-Skill monsters by EOT -> all Active-Skill allies gain +2/+2 perm (or self +4/+2) and deal 6 dmg to strongest enemy (or face).",
       "passives": [],
       "active_skills": [
-        "[Hidden Stance A] When enemy heals Commander or ally -> Reverse heal into direct damage (max 12).",
-        "[Hidden Stance B] When enemy buffs a monster -> Steal +3 ATK/DEF onto your strongest ally."
+        "[0 Mana] Secret Stance A [Skill Ambush]: When opp attacks with an Active-Skill monster -> Silence attacker through its next turn (hit completes), deal 8 dmg to it, and strongest Active-Skill ally (or self) gains +3/+3 perm.",
+        "[0 Mana] Secret Stance B [Tactical Rally]: If opp makes 0 attacks with Active-Skill monsters by EOT -> all Active-Skill allies gain +2/+2 perm (or self +4/+2) and deal 6 dmg to strongest enemy (or face)."
       ],
-      "description": "[Hidden Stance A] When enemy heals Commander or ally -> Reverse heal into direct damage (max 12). | [Hidden Stance B] When enemy buffs a monster -> Steal +3 ATK/DEF onto your strongest ally.",
+      "description": "Secret Stance A [Skill Ambush]: When opp attacks with an Active-Skill monster -> Silence attacker through its next turn (hit completes), deal 8 dmg to it, and strongest Active-Skill ally (or self) gains +3/+3 perm. / Secret Stance B [Tactical Rally]: If opp makes 0 attacks with Active-Skill monsters by EOT -> all Active-Skill allies gain +2/+2 perm (or self +4/+2) and deal 6 dmg to strongest enemy (or face).",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 8,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 16, \"v1\": 10, \"v2\": 2}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 16, \"v1\": 10, \"v2\": 2}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 183}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 183}]}",
       "p_score": 0.0,
       "a_score": 6.0,
       "win_rate": 50.0,
@@ -44093,20 +44093,20 @@
       "def": 126,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Purifying Shrine (Aura): Start of turn, cleanses negative statuses from adjacent allies and heals them +7 DEF.",
-      "active_skill": "[Hidden Stance A] When enemy casts a Spell -> Copy that Spell to your hand (-1 Mana).  ||  [Hidden Stance B] When enemy summons a 3+ Mana monster -> Copy it to hand (-1 Mana) & gain +2 ATK.",
+      "passives_text": "Commander's Will (Last Breath): On death, tutor the strongest Active-Skill monster from your deck at -2 Mana (fallback: +1 temp Mana next turn).",
+      "active_skill": "[0 Mana] Secret Stance A [Supreme Lock]: When opp plays BOTH a Spell AND an Active Skill in the same turn -> Silence all enemies through next turn, cap your Active Skill costs at 1 Mana next turn, and deal 18 dmg to opp Commander. | [0 Mana] Secret Stance B [Grand Mobilization]: At EOT without opp combining Spell + Active Skill -> summon up to 2 strongest T1-T4 Active-Skill monsters from deck (tutor at -2 Mana for any unsummoned) and all allies gain +4/+4 perm.",
       "passives": [
-        "Purifying Shrine (Aura): Start of turn, cleanses negative statuses from adjacent allies and heals them +7 DEF."
+        "Commander's Will (Last Breath): On death, tutor the strongest Active-Skill monster from your deck at -2 Mana (fallback: +1 temp Mana next turn)."
       ],
       "active_skills": [
-        "[Hidden Stance A] When enemy casts a Spell -> Copy that Spell to your hand (-1 Mana).",
-        "[Hidden Stance B] When enemy summons a 3+ Mana monster -> Copy it to hand (-1 Mana) & gain +2 ATK."
+        "[0 Mana] Secret Stance A [Supreme Lock]: When opp plays BOTH a Spell AND an Active Skill in the same turn -> Silence all enemies through next turn, cap your Active Skill costs at 1 Mana next turn, and deal 18 dmg to opp Commander.",
+        "[0 Mana] Secret Stance B [Grand Mobilization]: At EOT without opp combining Spell + Active Skill -> summon up to 2 strongest T1-T4 Active-Skill monsters from deck (tutor at -2 Mana for any unsummoned) and all allies gain +4/+4 perm."
       ],
-      "description": "[Hidden Stance A] When enemy casts a Spell -> Copy that Spell to your hand (-1 Mana). | [Hidden Stance B] When enemy summons a 3+ Mana monster -> Copy it to hand (-1 Mana) & gain +2 ATK.",
+      "description": "Passive: Commander's Will (Last Breath): On death, tutor the strongest Active-Skill monster from your deck at -2 Mana (fallback: +1 temp Mana next turn). | Secret Stance A [Supreme Lock]: When opp plays BOTH a Spell AND an Active Skill in the same turn -> Silence all enemies through next turn, cap your Active Skill costs at 1 Mana next turn, and deal 18 dmg to opp Commander. / Secret Stance B [Grand Mobilization]: At EOT without opp combining Spell + Active Skill -> summon up to 2 strongest T1-T4 Active-Skill monsters from deck (tutor at -2 Mana for any unsummoned) and all allies gain +4/+4 perm.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"cleanse_heal_aura\", \"v1\": 7}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 11, \"v1\": 1, \"v2\": 2}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 11, \"v1\": 1, \"v2\": 2}]}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_tactician_lb_tutor_skill_monster\"}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 190}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 190}]}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -44442,18 +44442,18 @@
       "def": 30,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] When this unit is killed on enemy turn -> Explode for 13 AoE & freeze opposing lane 1t.  ||  [Hidden Stance B] If enemy ends turn without killing this unit -> Deal 15 face dmg & gain +4 ATK/DEF.",
+      "passives_text": "",
+      "active_skill": "[0 Mana] Secret Stance A [Skill Counter]: On opp's first Active Skill -> lock that unit's Active Skills through opp's next turn (current skill completes), deal 6 dmg to it, and bank +1 temp Mana next turn. | [0 Mana] Secret Stance B [Silent Prep]: If opp uses 0 Active Skills by EOT -> tutor the strongest Active-Skill monster from your deck (fallback: draw 1) and this gains +3/+3 perm.",
       "passives": [],
       "active_skills": [
-        "[Hidden Stance A] When this unit is killed on enemy turn -> Explode for 13 AoE & freeze opposing lane 1t.",
-        "[Hidden Stance B] If enemy ends turn without killing this unit -> Deal 15 face dmg & gain +4 ATK/DEF."
+        "[0 Mana] Secret Stance A [Skill Counter]: On opp's first Active Skill -> lock that unit's Active Skills through opp's next turn (current skill completes), deal 6 dmg to it, and bank +1 temp Mana next turn.",
+        "[0 Mana] Secret Stance B [Silent Prep]: If opp uses 0 Active Skills by EOT -> tutor the strongest Active-Skill monster from your deck (fallback: draw 1) and this gains +3/+3 perm."
       ],
-      "description": "[Hidden Stance A] When this unit is killed on enemy turn -> Explode for 13 AoE & freeze opposing lane 1t. | [Hidden Stance B] If enemy ends turn without killing this unit -> Deal 15 face dmg & gain +4 ATK/DEF.",
+      "description": "Secret Stance A [Skill Counter]: On opp's first Active Skill -> lock that unit's Active Skills through opp's next turn (current skill completes), deal 6 dmg to it, and bank +1 temp Mana next turn. / Secret Stance B [Silent Prep]: If opp uses 0 Active Skills by EOT -> tutor the strongest Active-Skill monster from your deck (fallback: draw 1) and this gains +3/+3 perm.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 8,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 20, \"v1\": 10, \"v2\": 12}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 20, \"v1\": 10, \"v2\": 12}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 182}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 182}]}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0,
@@ -47056,18 +47056,18 @@
       "def": 23,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] When an ally dies on enemy turn -> Return copy to hand (-1 Mana) & summon 4/8 Spirit.  ||  [Hidden Stance B] When an enemy dies on their turn -> Explode corpse for 8 dmg to enemy Commander.",
+      "passives_text": "",
+      "active_skill": "[0 Mana] Secret Stance A [Stormbreaker]: On opp's 2nd Spell in the same turn -> CANCEL it, deal 10 AoE dmg to enemies, and add a copy of that Spell to your hand at -1 Mana (min 0). | [0 Mana] Secret Stance B [Arcane Surge]: If opp casts <=1 Spell by EOT -> gain Echo next turn (first Spell casts twice, non-stacking) and +3 temp Spell Power next turn.",
       "passives": [],
       "active_skills": [
-        "[Hidden Stance A] When an ally dies on enemy turn -> Return copy to hand (-1 Mana) & summon 4/8 Spirit.",
-        "[Hidden Stance B] When an enemy dies on their turn -> Explode corpse for 8 dmg to enemy Commander."
+        "[0 Mana] Secret Stance A [Stormbreaker]: On opp's 2nd Spell in the same turn -> CANCEL it, deal 10 AoE dmg to enemies, and add a copy of that Spell to your hand at -1 Mana (min 0).",
+        "[0 Mana] Secret Stance B [Arcane Surge]: If opp casts <=1 Spell by EOT -> gain Echo next turn (first Spell casts twice, non-stacking) and +3 temp Spell Power next turn."
       ],
-      "description": "[Hidden Stance A] When an ally dies on enemy turn -> Return copy to hand (-1 Mana) & summon 4/8 Spirit. | [Hidden Stance B] When an enemy dies on their turn -> Explode corpse for 8 dmg to enemy Commander.",
+      "description": "Secret Stance A [Stormbreaker]: On opp's 2nd Spell in the same turn -> CANCEL it, deal 10 AoE dmg to enemies, and add a copy of that Spell to your hand at -1 Mana (min 0). / Secret Stance B [Arcane Surge]: If opp casts <=1 Spell by EOT -> gain Echo next turn (first Spell casts twice, non-stacking) and +3 temp Spell Power next turn.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 16,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 10, \"v1\": 3, \"v2\": 6}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 10, \"v1\": 3, \"v2\": 6}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 194}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 194}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0,
@@ -47331,20 +47331,20 @@
       "def": 82,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Sanctuary Ruin (Last Breath): When destroyed, restores +40 HP to your Commander.",
-      "active_skill": "[Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 14 dmg.  ||  [Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 9 AoE dmg to all enemies.",
+      "passives_text": "Skill Fortify: At the start of your turn, your weakest Active-Skill ally (under +15 cap) gains +5 perm DEF.",
+      "active_skill": "[1 Mana] Secret Stance A [Tactical Volley]: At EOT with 2+ living Active-Skill allies -> deal 4 AoE dmg per Active-Skill ally (max 20) to enemies and your Active-Skill allies gain +3/+3 perm (DEF only on Barriers). | [1 Mana] Secret Stance B [Reinforce Squad]: At EOT with <=1 living Active-Skill ally -> summon strongest T1-T4 Active-Skill monster from your deck (fallback: tutor at -2 Mana or draw 1).",
       "passives": [
-        "Sanctuary Ruin (Last Breath): When destroyed, restores +40 HP to your Commander."
+        "Skill Fortify: At the start of your turn, your weakest Active-Skill ally (under +15 cap) gains +5 perm DEF."
       ],
       "active_skills": [
-        "[Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 14 dmg.",
-        "[Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 9 AoE dmg to all enemies."
+        "[1 Mana] Secret Stance A [Tactical Volley]: At EOT with 2+ living Active-Skill allies -> deal 4 AoE dmg per Active-Skill ally (max 20) to enemies and your Active-Skill allies gain +3/+3 perm (DEF only on Barriers).",
+        "[1 Mana] Secret Stance B [Reinforce Squad]: At EOT with <=1 living Active-Skill ally -> summon strongest T1-T4 Active-Skill monster from your deck (fallback: tutor at -2 Mana or draw 1)."
       ],
-      "description": "Passives: Sanctuary Ruin (Last Breath): When destroyed, restores +40 HP to your Commander. | [Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 14 dmg. | [Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 9 AoE dmg to all enemies.",
+      "description": "Passive: Skill Fortify: At the start of your turn, your weakest Active-Skill ally (under +15 cap) gains +5 perm DEF. | Secret Stance A [Tactical Volley]: At EOT with 2+ living Active-Skill allies -> deal 4 AoE dmg per Active-Skill ally (max 20) to enemies and your Active-Skill allies gain +3/+3 perm (DEF only on Barriers). / Secret Stance B [Reinforce Squad]: At EOT with <=1 living Active-Skill ally -> summon strongest T1-T4 Active-Skill monster from your deck (fallback: tutor at -2 Mana or draw 1).",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"lb_heal_leader\", \"v1\": 40}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 1, \"stance_id\": 8, \"v1\": 11, \"v2\": 7}, {\"kind\": \"arm_stance_b\", \"cost\": 1, \"stance_id\": 8, \"v1\": 11, \"v2\": 7}]}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_tactician_turn_skill_ally_def\", \"v1\": 5, \"cap\": 15}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 1, \"stance_id\": 189}, {\"kind\": \"arm_stance_b\", \"cost\": 1, \"stance_id\": 189}]}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -48092,20 +48092,20 @@
       "def": 130,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Barrier Retaliate Dot",
-      "active_skill": "[Hidden Stance A] When enemy plays Env/Leader/Covenant -> Mute it 2t & deal 10 face dmg.  ||  [Hidden Stance B] If enemy plays no Env/Leader/Covenant -> All allies gain +2/+2 perm.",
+      "passives_text": "Grand Grimoire Will (Last Breath): On death, recover strongest Spell from your grave at -1 Mana (fallback: tutor strongest Spell at -1 Mana) and arm Echo next turn (non-stacking).",
+      "active_skill": "[0 Mana] Secret Stance A [Grand Spell Null]: When opp casts a 4+ Mana Spell OR their 2nd Spell in the same turn (single trigger) -> CANCEL it, bounce it to opp's hand at +2 Mana (if opp hand full, stays in grave & you get a -2 Mana copy), deal 15 dmg to opp Commander, and Cleanse all allies. | [0 Mana] Secret Stance B [Sanctum of Echoes]: At EOT without opp casting a 4+ Mana Spell or 2+ Spells -> all allies gain Spell Immunity through opp's next turn, gain +4 temp Spell Power & Echo next turn (non-stacking), and recover strongest Spell from grave at -2 Mana (fallback: tutor at -2 Mana).",
       "passives": [
-        "Barrier Retaliate Dot"
+        "Grand Grimoire Will (Last Breath): On death, recover strongest Spell from your grave at -1 Mana (fallback: tutor strongest Spell at -1 Mana) and arm Echo next turn (non-stacking)."
       ],
       "active_skills": [
-        "[Hidden Stance A] When enemy plays Env/Leader/Covenant -> Mute it 2t & deal 10 face dmg.",
-        "[Hidden Stance B] If enemy plays no Env/Leader/Covenant -> All allies gain +2/+2 perm."
+        "[0 Mana] Secret Stance A [Grand Spell Null]: When opp casts a 4+ Mana Spell OR their 2nd Spell in the same turn (single trigger) -> CANCEL it, bounce it to opp's hand at +2 Mana (if opp hand full, stays in grave & you get a -2 Mana copy), deal 15 dmg to opp Commander, and Cleanse all allies.",
+        "[0 Mana] Secret Stance B [Sanctum of Echoes]: At EOT without opp casting a 4+ Mana Spell or 2+ Spells -> all allies gain Spell Immunity through opp's next turn, gain +4 temp Spell Power & Echo next turn (non-stacking), and recover strongest Spell from grave at -2 Mana (fallback: tutor at -2 Mana)."
       ],
-      "description": "[Hidden Stance A] When enemy plays Env/Leader/Covenant -> Mute it 2t & deal 10 face dmg. | [Hidden Stance B] If enemy plays no Env/Leader/Covenant -> All allies gain +2/+2 perm.",
+      "description": "Passive: Grand Grimoire Will (Last Breath): On death, recover strongest Spell from your grave at -1 Mana (fallback: tutor strongest Spell at -1 Mana) and arm Echo next turn (non-stacking). | Secret Stance A [Grand Spell Null]: When opp casts a 4+ Mana Spell OR their 2nd Spell in the same turn (single trigger) -> CANCEL it, bounce it to opp's hand at +2 Mana (if opp hand full, stays in grave & you get a -2 Mana copy), deal 15 dmg to opp Commander, and Cleanse all allies. / Secret Stance B [Sanctum of Echoes]: At EOT without opp casting a 4+ Mana Spell or 2+ Spells -> all allies gain Spell Immunity through opp's next turn, gain +4 temp Spell Power & Echo next turn (non-stacking), and recover strongest Spell from grave at -2 Mana (fallback: tutor at -2 Mana).",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_retaliate_dot\", \"fx\": \"bleed\", \"v1\": 5, \"v2\": 5, \"dur\": 3}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 15, \"v1\": 8, \"v2\": 2}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 15, \"v1\": 8, \"v2\": 2}]}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_arcane_lb_echo_recover_spell\"}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 200}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 200}]}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -50285,20 +50285,20 @@
       "def": 56,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Archive Tower (Self): Whenever this Barrier absorbs 15+ cumulative damage, draw 1 card.",
-      "active_skill": "[Hidden Stance A] When any ally dies on enemy turn -> Strongest ally gains +2 ATK / +4 DEF.  ||  [Hidden Stance B] If enemy ends turn without killing an ally -> Heal Commander +10 HP.",
+      "passives_text": "Tactical Prep: At the start of your turn, your first Active Skill this turn costs -1 Mana.",
+      "active_skill": "[0 Mana] Secret Stance A [Skill Seal]: When opp summons an Active-Skill monster -> lock its Active Skills through opp's next turn, deal 8 dmg to it, and draw 1 card. | [0 Mana] Secret Stance B [Tactical Recruit]: If opp summons 0 Active-Skill monsters by EOT -> tutor the strongest T1-T4 Active-Skill monster from your deck at -1 Mana (fallback: draw 1).",
       "passives": [
-        "Archive Tower (Self): Whenever this Barrier absorbs 15+ cumulative damage, draw 1 card."
+        "Tactical Prep: At the start of your turn, your first Active Skill this turn costs -1 Mana."
       ],
       "active_skills": [
-        "[Hidden Stance A] When any ally dies on enemy turn -> Strongest ally gains +2 ATK / +4 DEF.",
-        "[Hidden Stance B] If enemy ends turn without killing an ally -> Heal Commander +10 HP."
+        "[0 Mana] Secret Stance A [Skill Seal]: When opp summons an Active-Skill monster -> lock its Active Skills through opp's next turn, deal 8 dmg to it, and draw 1 card.",
+        "[0 Mana] Secret Stance B [Tactical Recruit]: If opp summons 0 Active-Skill monsters by EOT -> tutor the strongest T1-T4 Active-Skill monster from your deck at -1 Mana (fallback: draw 1)."
       ],
-      "description": "[Hidden Stance A] When any ally dies on enemy turn -> Strongest ally gains +2 ATK / +4 DEF. | [Hidden Stance B] If enemy ends turn without killing an ally -> Heal Commander +10 HP.",
+      "description": "Passive: Tactical Prep: At the start of your turn, your first Active Skill this turn costs -1 Mana. | Secret Stance A [Skill Seal]: When opp summons an Active-Skill monster -> lock its Active Skills through opp's next turn, deal 8 dmg to it, and draw 1 card. / Secret Stance B [Tactical Recruit]: If opp summons 0 Active-Skill monsters by EOT -> tutor the strongest T1-T4 Active-Skill monster from your deck at -1 Mana (fallback: draw 1).",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_survive_draw\", \"v1\": 15}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 6, \"v1\": 2, \"v2\": 8}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 6, \"v1\": 2, \"v2\": 8}]}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_tactician_turn_skill_disc\", \"v1\": 1}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 188}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 188}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -50790,18 +50790,18 @@
       "def": 36,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] When your Commander takes 12+ dmg on enemy turn -> Blast enemy face for 16 & Burn 3.  ||  [Hidden Stance B] When an ally takes non-lethal dmg -> Chain lightning hits 3 enemies for 6 dmg each.",
+      "passives_text": "",
+      "active_skill": "[0 Mana] Secret Stance A [Purge Counter]: On opp's first CC debuff on any ally -> Cleanse all allies, all allies gain +3/+3 perm (DEF only on Barriers), and deal 12 dmg to strongest enemy. | [0 Mana] Secret Stance B [Unbroken Focus]: If opp applies 0 CC debuffs to allies by EOT -> all Active-Skill allies gain +4/+4 perm (or self +4/+4) and bank +2 temp Mana next turn.",
       "passives": [],
       "active_skills": [
-        "[Hidden Stance A] When your Commander takes 12+ dmg on enemy turn -> Blast enemy face for 16 & Burn 3.",
-        "[Hidden Stance B] When an ally takes non-lethal dmg -> Chain lightning hits 3 enemies for 6 dmg each."
+        "[0 Mana] Secret Stance A [Purge Counter]: On opp's first CC debuff on any ally -> Cleanse all allies, all allies gain +3/+3 perm (DEF only on Barriers), and deal 12 dmg to strongest enemy.",
+        "[0 Mana] Secret Stance B [Unbroken Focus]: If opp applies 0 CC debuffs to allies by EOT -> all Active-Skill allies gain +4/+4 perm (or self +4/+4) and bank +2 temp Mana next turn."
       ],
-      "description": "[Hidden Stance A] When your Commander takes 12+ dmg on enemy turn -> Blast enemy face for 16 & Burn 3. | [Hidden Stance B] When an ally takes non-lethal dmg -> Chain lightning hits 3 enemies for 6 dmg each.",
+      "description": "Secret Stance A [Purge Counter]: On opp's first CC debuff on any ally -> Cleanse all allies, all allies gain +3/+3 perm (DEF only on Barriers), and deal 12 dmg to strongest enemy. / Secret Stance B [Unbroken Focus]: If opp applies 0 CC debuffs to allies by EOT -> all Active-Skill allies gain +4/+4 perm (or self +4/+4) and bank +2 temp Mana next turn.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 16,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 19, \"v1\": 13, \"v2\": 5}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 19, \"v1\": 13, \"v2\": 5}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 186}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 186}]}",
       "p_score": 5.0,
       "a_score": 0.0,
       "win_rate": 50.0,
@@ -51504,20 +51504,20 @@
       "def": 103,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Sanctuary Ruin (Last Breath): When destroyed, restores +75 HP to your Leader.",
-      "active_skill": "[Hidden Stance A] When enemy casts a Spell -> Copy that Spell to your hand (-1 Mana).  ||  [Hidden Stance B] When enemy summons a 3+ Mana monster -> Copy it to hand (-1 Mana) & gain +3 ATK.",
+      "passives_text": "Scroll Shorthand: At the start of your turn, your first Spell this turn costs -1 Mana (min 0).",
+      "active_skill": "[1 Mana] Secret Stance A [Spell Reservoir]: At EOT if you hold 2+ Spells in hand -> deal 4 AoE dmg per Spell in hand (cap 20) to enemies and gain Echo next turn (non-stacking). | [1 Mana] Secret Stance B [Scroll Refill]: At EOT if you hold <=1 Spell in hand -> tutor up to 2 Spells from deck (fallback: draw 1 per missing while hand has room) and this Barrier heals +16 DEF.",
       "passives": [
-        "Sanctuary Ruin (Last Breath): When destroyed, restores +75 HP to your Leader."
+        "Scroll Shorthand: At the start of your turn, your first Spell this turn costs -1 Mana (min 0)."
       ],
       "active_skills": [
-        "[Hidden Stance A] When enemy casts a Spell -> Copy that Spell to your hand (-1 Mana).",
-        "[Hidden Stance B] When enemy summons a 3+ Mana monster -> Copy it to hand (-1 Mana) & gain +3 ATK."
+        "[1 Mana] Secret Stance A [Spell Reservoir]: At EOT if you hold 2+ Spells in hand -> deal 4 AoE dmg per Spell in hand (cap 20) to enemies and gain Echo next turn (non-stacking).",
+        "[1 Mana] Secret Stance B [Scroll Refill]: At EOT if you hold <=1 Spell in hand -> tutor up to 2 Spells from deck (fallback: draw 1 per missing while hand has room) and this Barrier heals +16 DEF."
       ],
-      "description": "[Hidden Stance A] When enemy casts a Spell -> Copy that Spell to your hand (-1 Mana). | [Hidden Stance B] When enemy summons a 3+ Mana monster -> Copy it to hand (-1 Mana) & gain +3 ATK.",
+      "description": "Passive: Scroll Shorthand: At the start of your turn, your first Spell this turn costs -1 Mana (min 0). | Secret Stance A [Spell Reservoir]: At EOT if you hold 2+ Spells in hand -> deal 4 AoE dmg per Spell in hand (cap 20) to enemies and gain Echo next turn (non-stacking). / Secret Stance B [Scroll Refill]: At EOT if you hold <=1 Spell in hand -> tutor up to 2 Spells from deck (fallback: draw 1 per missing while hand has room) and this Barrier heals +16 DEF.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"lb_heal_leader\", \"v1\": 75}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 1, \"stance_id\": 11, \"v1\": 1, \"v2\": 2}, {\"kind\": \"arm_stance_b\", \"cost\": 1, \"stance_id\": 11, \"v1\": 1, \"v2\": 2}]}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_arcane_turn_spell_disc\", \"v1\": 1}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 1, \"stance_id\": 199}, {\"kind\": \"arm_stance_b\", \"cost\": 1, \"stance_id\": 199}]}",
       "p_score": 0.0,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -54114,20 +54114,20 @@
       "def": 57,
       "is_barrier": true,
       "is_all_attack": false,
-      "passives_text": "Scorching Sandwall (Self): Any enemy monster that attacks this Barrier suffers 3 Burn.",
-      "active_skill": "[Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 6 dmg.  ||  [Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 4 AoE dmg to all enemies.",
+      "passives_text": "Arcane Channel: At the start of your turn, gain +2 temp Spell Power for this turn only.",
+      "active_skill": "[0 Mana] Secret Stance A [Runic Absorb]: When this Barrier or an adjacent ally takes direct Spell damage -> this Barrier heals +12 DEF, heal your Commander +10 HP, and tutor strongest Spell from deck (fallback: draw 1). | [0 Mana] Secret Stance B [Leyline Charge]: If this Barrier and its neighbors take 0 direct Spell damage by EOT -> strongest non-Barrier ally gains Spell Reflect Shield and gain +2 temp Spell Power next turn.",
       "passives": [
-        "Scorching Sandwall (Self): Any enemy monster that attacks this Barrier suffers 3 Burn."
+        "Arcane Channel: At the start of your turn, gain +2 temp Spell Power for this turn only."
       ],
       "active_skills": [
-        "[Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 6 dmg.",
-        "[Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 4 AoE dmg to all enemies."
+        "[0 Mana] Secret Stance A [Runic Absorb]: When this Barrier or an adjacent ally takes direct Spell damage -> this Barrier heals +12 DEF, heal your Commander +10 HP, and tutor strongest Spell from deck (fallback: draw 1).",
+        "[0 Mana] Secret Stance B [Leyline Charge]: If this Barrier and its neighbors take 0 direct Spell damage by EOT -> strongest non-Barrier ally gains Spell Reflect Shield and gain +2 temp Spell Power next turn."
       ],
-      "description": "Passives: Scorching Sandwall (Self): Any enemy monster that attacks this Barrier suffers 3 Burn. | [Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 6 dmg. | [Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 4 AoE dmg to all enemies.",
+      "description": "Passive: Arcane Channel: At the start of your turn, gain +2 temp Spell Power for this turn only. | Secret Stance A [Runic Absorb]: When this Barrier or an adjacent ally takes direct Spell damage -> this Barrier heals +12 DEF, heal your Commander +10 HP, and tutor strongest Spell from deck (fallback: draw 1). / Secret Stance B [Leyline Charge]: If this Barrier and its neighbors take 0 direct Spell damage by EOT -> strongest non-Barrier ally gains Spell Reflect Shield and gain +2 temp Spell Power next turn.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,
-      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_retaliate_dot\", \"fx\": \"burn\", \"v1\": 3, \"v2\": 3, \"dur\": 2}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 8, \"v1\": 5, \"v2\": 3}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 8, \"v1\": 5, \"v2\": 3}]}",
+      "v2_ops_json": "{\"is_barrier\": true, \"is_all_attack\": false, \"passives\": [{\"kind\": \"barrier_arcane_turn_spell_power\", \"v1\": 2}], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 198}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 198}]}",
       "p_score": 2.5,
       "a_score": 0.0,
       "win_rate": 50.0
@@ -55812,18 +55812,18 @@
       "def": 30,
       "is_barrier": false,
       "is_all_attack": false,
-      "passives_text": "None",
-      "active_skill": "[Hidden Stance A] When attacked in combat -> Relocate to empty lane, dodge 100% & gain +3 ATK.  ||  [Hidden Stance B] When targeted by Spell/Skill -> Negate & blast strongest enemy for 12 dmg.",
+      "passives_text": "",
+      "active_skill": "[0 Mana] Secret Stance A [Maelstrom Reversal]: When opp casts an AoE or direct-face Spell -> CANCEL it, heal your Commander +15 HP, deal 12 AoE dmg to enemies, and this gains Spell Reflect Shield. | [0 Mana] Secret Stance B [Grimoire Overdrive]: If opp casts 0 AoE/direct-face Spells by EOT -> tutor top 2 Spells from deck at -1 Mana each (fallback: draw 1 per missing) and gain +4 temp Spell Power next turn.",
       "passives": [],
       "active_skills": [
-        "[Hidden Stance A] When attacked in combat -> Relocate to empty lane, dodge 100% & gain +3 ATK.",
-        "[Hidden Stance B] When targeted by Spell/Skill -> Negate & blast strongest enemy for 12 dmg."
+        "[0 Mana] Secret Stance A [Maelstrom Reversal]: When opp casts an AoE or direct-face Spell -> CANCEL it, heal your Commander +15 HP, deal 12 AoE dmg to enemies, and this gains Spell Reflect Shield.",
+        "[0 Mana] Secret Stance B [Grimoire Overdrive]: If opp casts 0 AoE/direct-face Spells by EOT -> tutor top 2 Spells from deck at -1 Mana each (fallback: draw 1 per missing) and gain +4 temp Spell Power next turn."
       ],
-      "description": "[Hidden Stance A] When attacked in combat -> Relocate to empty lane, dodge 100% & gain +3 ATK. | [Hidden Stance B] When targeted by Spell/Skill -> Negate & blast strongest enemy for 12 dmg.",
+      "description": "Secret Stance A [Maelstrom Reversal]: When opp casts an AoE or direct-face Spell -> CANCEL it, heal your Commander +15 HP, deal 12 AoE dmg to enemies, and this gains Spell Reflect Shield. / Secret Stance B [Grimoire Overdrive]: If opp casts 0 AoE/direct-face Spells by EOT -> tutor top 2 Spells from deck at -1 Mana each (fallback: draw 1 per missing) and gain +4 temp Spell Power next turn.",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 10,
-      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 7, \"v1\": 2, \"v2\": 10}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 7, \"v1\": 2, \"v2\": 10}]}",
+      "v2_ops_json": "{\"is_barrier\": false, \"is_all_attack\": false, \"passives\": [], \"actives\": [{\"kind\": \"arm_stance_a\", \"cost\": 0, \"stance_id\": 196}, {\"kind\": \"arm_stance_b\", \"cost\": 0, \"stance_id\": 196}]}",
       "p_score": 5.0,
       "a_score": 3.0,
       "win_rate": 50.0,

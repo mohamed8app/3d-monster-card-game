@@ -15285,21 +15285,18 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 17,
-          "v1": 6,
-          "v2": 4
+          "stance_id": 193
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 17,
-          "v1": 6,
-          "v2": 4
+          "stance_id": 193
         }
       ],
       "visual_family_id": 7,
       "visual_family": "Chronomancers & Portal Weavers",
-      "visual_family_ar": "سحرة البوابات والزمن والأوهام"
+      "visual_family_ar": "سحرة البوابات والزمن والأوهام",
+      "desc": "Secret Stance A [Preemptive Dispel]: When opp casts a Spell before any combat attack -> apply +1 Spell Tax through opp's next turn and deal 8 dmg to strongest enemy (or face). / Secret Stance B [Delayed Resonance]: If opp casts 0 pre-attack Spells by EOT -> recover latest Spell from your grave at -1 Mana (fallback: tutor strongest Spell at -1 Mana) and this gains +3/+4 perm."
     },
     {
       "id": 518,
@@ -15735,21 +15732,18 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 10,
-          "v1": 4,
-          "v2": 8
+          "stance_id": 181
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 10,
-          "v1": 4,
-          "v2": 8
+          "stance_id": 181
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Naga, Serpent-Kin & Reptilian Hybrids",
-      "visual_family_ar": "الناغا وهجائن الزواحف والأفاعي"
+      "visual_family_ar": "الناغا وهجائن الزواحف والأفاعي",
+      "desc": "Secret Stance A [Tactical Guard]: When opp attacks an ally with an Active Skill -> that ally gains +4 perm DEF and status immunity until end of your next turn, and deal 4 dmg to the attacker. / Secret Stance B [Open Command]: If opp makes 0 attacks on your Active-Skill allies by EOT -> strongest Active-Skill ally (or self) gains +3 perm ATK and your first Active Skill next turn costs -1 Mana."
     },
     {
       "id": 529,
@@ -25669,28 +25663,25 @@
       "atk": 17,
       "def": 36,
       "is_barrier": false,
-      "p_cnt": 1,
+      "p_cnt": 0,
       "a_cnt": 2,
       "passives": [],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 12,
-          "v1": 60,
-          "v2": 2
+          "stance_id": 187
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 12,
-          "v1": 60,
-          "v2": 2
+          "stance_id": 187
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
-      "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش"
+      "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش",
+      "desc": "Secret Stance A [Grand Intercept]: When opp reaches 2+ total attacks and Active Skills in one turn -> Silence top 2 non-Barrier enemies through next turn, deal 14 AoE to enemies, and bank +2 temp Mana next turn. / Secret Stance B [Full Command]: At EOT if opp made <=1 total attack/Active Skill -> all Active-Skill allies gain +6/+6 perm and Double Skill next turn (max 2), and deal 18 dmg to opp Commander."
     },
     {
       "id": 770,
@@ -29438,28 +29429,25 @@
       "atk": 14,
       "def": 69,
       "is_barrier": false,
-      "p_cnt": 1,
+      "p_cnt": 0,
       "a_cnt": 0,
       "passives": [],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 12,
-          "v1": 60,
-          "v2": 2
+          "stance_id": 197
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 12,
-          "v1": 60,
-          "v2": 2
+          "stance_id": 197
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Apex Tri-Hybrids & Arcane Chimeras",
-      "visual_family_ar": "الهجائن العليا والوحوش ثلاثية الدمج"
+      "visual_family_ar": "الهجائن العليا والوحوش ثلاثية الدمج",
+      "desc": "Secret Stance A [Arcane Sovereignty]: On opp's 1st Spell -> CANCEL it, add a 0-Mana copy to your hand, apply +2 Spell Tax through opp's next turn, and grant top 3 allies Spell Immunity through opp's next turn. / Secret Stance B [Grand Echo Dominion]: If opp casts 0 Spells by EOT -> gain Echo next turn (non-stacking), +5 temp Spell Power next turn, and recover strongest Spell from your grave (fallback: tutor strongest Spell)."
     },
     {
       "id": 863,
@@ -31505,21 +31493,18 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 3,
-          "v1": 8,
-          "v2": 4
+          "stance_id": 184
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 3,
-          "v1": 8,
-          "v2": 4
+          "stance_id": 184
         }
       ],
       "visual_family_id": 1,
       "visual_family": "Arcane & Astral Sorcerers",
-      "visual_family_ar": "سحرة الأبراج والأجرام السماوية"
+      "visual_family_ar": "سحرة الأبراج والأجرام السماوية",
+      "desc": "Secret Stance A [Flank Lockdown]: At EOT if opp has an enemy in outer slot 1 or 6 -> deal 10 dmg and Freeze each through its next turn, and your center allies (slots 3-4) gain +3/+3 perm (DEF only on Barriers). / Secret Stance B [Interior Barrage]: At EOT if both opp outer slots (1 & 6) are empty -> lock opp's slot 1 through next turn and deal 8 dmg to each interior enemy (slots 2-5)."
     },
     {
       "id": 915,
@@ -32873,21 +32858,18 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 18,
-          "v1": 8,
-          "v2": 1
+          "stance_id": 195
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 18,
-          "v1": 8,
-          "v2": 1
+          "stance_id": 195
         }
       ],
       "visual_family_id": 6,
       "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
-      "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية"
+      "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية",
+      "desc": "Secret Stance A [Spell Inversion]: On opp's first Non-Damage Spell -> Freeze strongest non-Barrier enemy through next turn, deal 12 dmg to it (fallback: face), and this + strongest other ally gain +4/+4 perm (DEF only on Barriers). / Secret Stance B [Frost Spellward]: If opp casts 0 Non-Damage Spells by EOT -> this and top 2 other allies gain Spell Immunity through opp's next turn and this gains +4/+6 perm."
     },
     {
       "id": 948,
@@ -34190,21 +34172,18 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 13,
-          "v1": 6,
-          "v2": 3
+          "stance_id": 192
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 13,
-          "v1": 6,
-          "v2": 3
+          "stance_id": 192
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Hellknights & Chain-Bound Executioners",
-      "visual_family_ar": "فرسان الجحيم وجلّادو السلاسل"
+      "visual_family_ar": "فرسان الجحيم وجلّادو السلاسل",
+      "desc": "Secret Stance A [Nullify Target]: When opp targets an ally with a single-target Spell -> CANCEL that Spell (consumed to opp grave) and that ally gains +4 perm DEF. / Secret Stance B [Arcane Conduit]: If opp casts 0 single-target Spells on allies by EOT -> gain +3 temp Spell Power next turn and tutor strongest T1-T3 Spell from deck (fallback: draw 1)."
     },
     {
       "id": 979,
@@ -36516,21 +36495,18 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 18,
-          "v1": 8,
-          "v2": 1
+          "stance_id": 185
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 18,
-          "v1": 8,
-          "v2": 1
+          "stance_id": 185
         }
       ],
       "visual_family_id": 2,
       "visual_family": "Tentacled Deep Horrors & Kraken-Kin",
-      "visual_family_ar": "وحوش المجسّات والأخطبوطات الكونية"
+      "visual_family_ar": "وحوش المجسّات والأخطبوطات الكونية",
+      "desc": "Secret Stance A [Overload Counter]: When opp spends 4+ Mana in the turn -> next turn your Active Skills gain +4 power and -1 cost (min 1 on 2+ cost) and deal 10 dmg to strongest enemy. / Secret Stance B [Double Command]: At EOT if opp spent <=3 Mana -> strongest Active-Skill ally can use its Active Skill twice next turn (max 2) and all Active-Skill allies gain +4/+2 perm."
     },
     {
       "id": 1037,
@@ -39885,21 +39861,18 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 7,
-          "v1": 2,
-          "v2": 12
+          "stance_id": 191
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 7,
-          "v1": 2,
-          "v2": 12
+          "stance_id": 191
         }
       ],
       "visual_family_id": 6,
       "visual_family": "Fallen Celestials & Eclipse Harbingers",
-      "visual_family_ar": "الملائكة الساقطون وحراس الكسوف"
+      "visual_family_ar": "الملائكة الساقطون وحراس الكسوف",
+      "desc": "Secret Stance A [Spell Rebound]: When opp casts their first Damage Spell (after it resolves) -> deal 5 dmg to opp Commander and gain +2 temp Spell Power next turn. / Secret Stance B [Scroll Harvest]: If opp casts 0 Damage Spells by EOT -> tutor the cheapest Spell from your deck (fallback: draw 1) and this gains +2/+2 perm."
     },
     {
       "id": 1119,
@@ -41569,21 +41542,18 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 16,
-          "v1": 10,
-          "v2": 2
+          "stance_id": 183
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 16,
-          "v1": 10,
-          "v2": 2
+          "stance_id": 183
         }
       ],
       "visual_family_id": 6,
       "visual_family": "Infernal Warlocks & Adult Demon-Queens",
-      "visual_family_ar": "سحرة الجحيم وملكات اللعنات"
+      "visual_family_ar": "سحرة الجحيم وملكات اللعنات",
+      "desc": "Secret Stance A [Skill Ambush]: When opp attacks with an Active-Skill monster -> Silence attacker through its next turn (hit completes), deal 8 dmg to it, and strongest Active-Skill ally (or self) gains +3/+3 perm. / Secret Stance B [Tactical Rally]: If opp makes 0 attacks with Active-Skill monsters by EOT -> all Active-Skill allies gain +2/+2 perm (or self +4/+2) and deal 6 dmg to strongest enemy (or face)."
     },
     {
       "id": 1158,
@@ -42032,30 +42002,26 @@
       "atk": 0,
       "def": 126,
       "is_barrier": true,
-      "p_cnt": 2,
+      "p_cnt": 1,
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 7
+          "kind": "barrier_tactician_lb_tutor_skill_monster"
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 11,
-          "v1": 1,
-          "v2": 2
+          "stance_id": 190
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 11,
-          "v1": 1,
-          "v2": 2
+          "stance_id": 190
         }
-      ]
+      ],
+      "desc": "Passive: Commander's Will (Last Breath): On death, tutor the strongest Active-Skill monster from your deck at -2 Mana (fallback: +1 temp Mana next turn). | Secret Stance A [Supreme Lock]: When opp plays BOTH a Spell AND an Active Skill in the same turn -> Silence all enemies through next turn, cap your Active Skill costs at 1 Mana next turn, and deal 18 dmg to opp Commander. / Secret Stance B [Grand Mobilization]: At EOT without opp combining Spell + Active Skill -> summon up to 2 strongest T1-T4 Active-Skill monsters from deck (tutor at -2 Mana for any unsummoned) and all allies gain +4/+4 perm."
     },
     {
       "id": 1169,
@@ -42369,21 +42335,18 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 20,
-          "v1": 10,
-          "v2": 12
+          "stance_id": 182
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 20,
-          "v1": 10,
-          "v2": 12
+          "stance_id": 182
         }
       ],
       "visual_family_id": 5,
       "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
-      "visual_family_ar": "الرفات المكفّنة والموتى القدامى"
+      "visual_family_ar": "الرفات المكفّنة والموتى القدامى",
+      "desc": "Secret Stance A [Skill Counter]: On opp's first Active Skill -> lock that unit's Active Skills through opp's next turn (current skill completes), deal 6 dmg to it, and bank +1 temp Mana next turn. / Secret Stance B [Silent Prep]: If opp uses 0 Active Skills by EOT -> tutor the strongest Active-Skill monster from your deck (fallback: draw 1) and this gains +3/+3 perm."
     },
     {
       "id": 1178,
@@ -45073,21 +45036,18 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 10,
-          "v1": 3,
-          "v2": 6
+          "stance_id": 194
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 10,
-          "v1": 3,
-          "v2": 6
+          "stance_id": 194
         }
       ],
       "visual_family_id": 2,
       "visual_family": "Arachnids, Web-Weavers & Solifugae",
-      "visual_family_ar": "العناكب والنسّاجون وعناكب الجمل"
+      "visual_family_ar": "العناكب والنسّاجون وعناكب الجمل",
+      "desc": "Secret Stance A [Stormbreaker]: On opp's 2nd Spell in the same turn -> CANCEL it, deal 10 AoE dmg to enemies, and add a copy of that Spell to your hand at -1 Mana (min 0). / Secret Stance B [Arcane Surge]: If opp casts <=1 Spell by EOT -> gain Echo next turn (first Spell casts twice, non-stacking) and +3 temp Spell Power next turn."
     },
     {
       "id": 1245,
@@ -45340,26 +45300,24 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_heal_leader",
-          "v1": 40
+          "kind": "barrier_tactician_turn_skill_ally_def",
+          "v1": 5,
+          "cap": 15
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 1,
-          "stance_id": 8,
-          "v1": 11,
-          "v2": 7
+          "stance_id": 189
         },
         {
           "kind": "arm_stance_b",
           "cost": 1,
-          "stance_id": 8,
-          "v1": 11,
-          "v2": 7
+          "stance_id": 189
         }
-      ]
+      ],
+      "desc": "Passive: Skill Fortify: At the start of your turn, your weakest Active-Skill ally (under +15 cap) gains +5 perm DEF. | Secret Stance A [Tactical Volley]: At EOT with 2+ living Active-Skill allies -> deal 4 AoE dmg per Active-Skill ally (max 20) to enemies and your Active-Skill allies gain +3/+3 perm (DEF only on Barriers). / Secret Stance B [Reinforce Squad]: At EOT with <=1 living Active-Skill ally -> summon strongest T1-T4 Active-Skill monster from your deck (fallback: tutor at -2 Mana or draw 1)."
     },
     {
       "id": 1252,
@@ -46201,33 +46159,26 @@
       "atk": 0,
       "def": 130,
       "is_barrier": true,
-      "p_cnt": 2,
+      "p_cnt": 1,
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "bleed",
-          "v1": 5,
-          "v2": 5,
-          "dur": 3
+          "kind": "barrier_arcane_lb_echo_recover_spell"
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 15,
-          "v1": 8,
-          "v2": 2
+          "stance_id": 200
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 15,
-          "v1": 8,
-          "v2": 2
+          "stance_id": 200
         }
-      ]
+      ],
+      "desc": "Passive: Grand Grimoire Will (Last Breath): On death, recover strongest Spell from your grave at -1 Mana (fallback: tutor strongest Spell at -1 Mana) and arm Echo next turn (non-stacking). | Secret Stance A [Grand Spell Null]: When opp casts a 4+ Mana Spell OR their 2nd Spell in the same turn (single trigger) -> CANCEL it, bounce it to opp's hand at +2 Mana (if opp hand full, stays in grave & you get a -2 Mana copy), deal 15 dmg to opp Commander, and Cleanse all allies. / Secret Stance B [Sanctum of Echoes]: At EOT without opp casting a 4+ Mana Spell or 2+ Spells -> all allies gain Spell Immunity through opp's next turn, gain +4 temp Spell Power & Echo next turn (non-stacking), and recover strongest Spell from grave at -2 Mana (fallback: tutor at -2 Mana)."
     },
     {
       "id": 1271,
@@ -48482,26 +48433,23 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_survive_draw",
-          "v1": 15
+          "kind": "barrier_tactician_turn_skill_disc",
+          "v1": 1
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 6,
-          "v1": 2,
-          "v2": 8
+          "stance_id": 188
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 6,
-          "v1": 2,
-          "v2": 8
+          "stance_id": 188
         }
-      ]
+      ],
+      "desc": "Passive: Tactical Prep: At the start of your turn, your first Active Skill this turn costs -1 Mana. | Secret Stance A [Skill Seal]: When opp summons an Active-Skill monster -> lock its Active Skills through opp's next turn, deal 8 dmg to it, and draw 1 card. / Secret Stance B [Tactical Recruit]: If opp summons 0 Active-Skill monsters by EOT -> tutor the strongest T1-T4 Active-Skill monster from your deck at -1 Mana (fallback: draw 1)."
     },
     {
       "id": 1327,
@@ -48973,21 +48921,18 @@
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 19,
-          "v1": 13,
-          "v2": 5
+          "stance_id": 186
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 19,
-          "v1": 13,
-          "v2": 5
+          "stance_id": 186
         }
       ],
       "visual_family_id": 4,
       "visual_family": "Hornets, Wasps & Hive Queens",
-      "visual_family_ar": "الدبابير والزنابير وملكات الخلايا"
+      "visual_family_ar": "الدبابير والزنابير وملكات الخلايا",
+      "desc": "Secret Stance A [Purge Counter]: On opp's first CC debuff on any ally -> Cleanse all allies, all allies gain +3/+3 perm (DEF only on Barriers), and deal 12 dmg to strongest enemy. / Secret Stance B [Unbroken Focus]: If opp applies 0 CC debuffs to allies by EOT -> all Active-Skill allies gain +4/+4 perm (or self +4/+4) and bank +2 temp Mana next turn."
     },
     {
       "id": 1340,
@@ -49756,26 +49701,23 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_heal_leader",
-          "v1": 75
+          "kind": "barrier_arcane_turn_spell_disc",
+          "v1": 1
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 1,
-          "stance_id": 11,
-          "v1": 1,
-          "v2": 2
+          "stance_id": 199
         },
         {
           "kind": "arm_stance_b",
           "cost": 1,
-          "stance_id": 11,
-          "v1": 1,
-          "v2": 2
+          "stance_id": 199
         }
-      ]
+      ],
+      "desc": "Passive: Scroll Shorthand: At the start of your turn, your first Spell this turn costs -1 Mana (min 0). | Secret Stance A [Spell Reservoir]: At EOT if you hold 2+ Spells in hand -> deal 4 AoE dmg per Spell in hand (cap 20) to enemies and gain Echo next turn (non-stacking). / Secret Stance B [Scroll Refill]: At EOT if you hold <=1 Spell in hand -> tutor up to 2 Spells from deck (fallback: draw 1 per missing while hand has room) and this Barrier heals +16 DEF."
     },
     {
       "id": 1358,
@@ -52469,30 +52411,24 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "burn",
-          "v1": 3,
-          "v2": 3,
-          "dur": 2
+          "kind": "barrier_arcane_turn_spell_power",
+          "v1": 2
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 8,
-          "v1": 5,
-          "v2": 3
+          "stance_id": 198
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 8,
-          "v1": 5,
-          "v2": 3
+          "stance_id": 198
         }
       ],
-      "description": null
+      "description": null,
+      "desc": "Passive: Arcane Channel: At the start of your turn, gain +2 temp Spell Power for this turn only. | Secret Stance A [Runic Absorb]: When this Barrier or an adjacent ally takes direct Spell damage -> this Barrier heals +12 DEF, heal your Commander +10 HP, and tutor strongest Spell from deck (fallback: draw 1). / Secret Stance B [Leyline Charge]: If this Barrier and its neighbors take 0 direct Spell damage by EOT -> strongest non-Barrier ally gains Spell Reflect Shield and gain +2 temp Spell Power next turn."
     },
     {
       "id": 1425,
@@ -54288,28 +54224,25 @@
       "atk": 8,
       "def": 30,
       "is_barrier": false,
-      "p_cnt": 2,
+      "p_cnt": 0,
       "a_cnt": 1,
       "passives": [],
       "actives": [
         {
           "kind": "arm_stance_a",
           "cost": 0,
-          "stance_id": 7,
-          "v1": 2,
-          "v2": 10
+          "stance_id": 196
         },
         {
           "kind": "arm_stance_b",
           "cost": 0,
-          "stance_id": 7,
-          "v1": 2,
-          "v2": 10
+          "stance_id": 196
         }
       ],
       "visual_family_id": 1,
       "visual_family": "Abyssal Dragons & Deep Leviathans",
-      "visual_family_ar": "تنانين الهاوية والليفاياثان السحيق"
+      "visual_family_ar": "تنانين الهاوية والليفاياثان السحيق",
+      "desc": "Secret Stance A [Maelstrom Reversal]: When opp casts an AoE or direct-face Spell -> CANCEL it, heal your Commander +15 HP, deal 12 AoE dmg to enemies, and this gains Spell Reflect Shield. / Secret Stance B [Grimoire Overdrive]: If opp casts 0 AoE/direct-face Spells by EOT -> tutor top 2 Spells from deck at -1 Mana each (fallback: draw 1 per missing) and gain +4 temp Spell Power next turn."
     },
     {
       "id": 1468,

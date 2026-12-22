@@ -377,10 +377,10 @@ namespace MonsterCardGame.UI
                 float ty = Mathf.Abs(dir.y) > 0.0001f ? halfY / Mathf.Abs(dir.y) : float.MaxValue;
                 float cardEdgeExtent = Mathf.Min(tx, ty);
 
-                // Edge-to-edge distance assuming matching slot dimensions + tiny impact kiss
+                // Edge-to-edge distance assuming matching slot dimensions + crisp impact overlap
                 float rawTouchDist = dist - (cardEdgeExtent * 2f);
-                float kiss = cardWorldH * 0.03f;
-                float minLunge = cardWorldH * 0.02f;
+                float kiss = cardWorldH * 0.10f;
+                float minLunge = cardWorldH * 0.08f;
                 float maxLunge = (dist > cardWorldH * 2.6f) ? (cardWorldH * 0.75f) : (cardWorldH * 1.25f);
 
                 pullDist = cardWorldH * 0.14f;
@@ -513,20 +513,20 @@ namespace MonsterCardGame.UI
         /// <summary>
         /// AAA Weight-Scaled Floating Damage Number (3 tiers of intensity + painted impact spark/starburst, zero "HP!" clutter).
         /// </summary>
-        public static IEnumerator AnimateFloatingDamage(Transform canvasTransform, Vector3 worldPos, int damage, bool isLeaderHit)
+        public static IEnumerator AnimateFloatingDamage(Transform canvasTransform, Vector3 worldPos, int damage, bool isLeaderHit, bool moveDownward = false)
         {
             if (canvasTransform == null || damage <= 0) yield break;
             CombatNumKind kind = isLeaderHit
                 ? CombatNumKind.LeaderDamage
                 : (damage >= 25 ? CombatNumKind.HeavyDamage : CombatNumKind.Damage);
-            yield return AnimateFloatingStatDelta(canvasTransform, worldPos, -damage, kind);
+            yield return AnimateFloatingStatDelta(canvasTransform, worldPos, -damage, kind, moveDownward);
         }
 
         /// <summary>
         /// Unified AAA Floating Combat Number for Damage (-DEF / -Leader), Heal (+DEF / +Leader), and ATK Buff/Debuff (+ATK / -ATK).
         /// Uses painted spark/starburst/bloom PNGs + weight-scaled Pop-Scale + micro hit-stop on heavy hits + clean Pop &amp; Fade.
         /// </summary>
-        public static IEnumerator AnimateFloatingStatDelta(Transform canvasTransform, Vector3 worldPos, int delta, CombatNumKind kind)
+        public static IEnumerator AnimateFloatingStatDelta(Transform canvasTransform, Vector3 worldPos, int delta, CombatNumKind kind, bool moveDownward = false)
         {
             if (canvasTransform == null || delta == 0) yield break;
 
@@ -628,7 +628,7 @@ namespace MonsterCardGame.UI
             var host = ResolveBattleOverlayParent(canvasTransform);
             var obj = new GameObject($"CombatNum_{kind}");
             obj.transform.SetParent(host, false);
-            Vector3 startP = worldPos + new Vector3(UnityEngine.Random.Range(-5f, 5f), 10f, 0f);
+            Vector3 startP = worldPos + new Vector3(UnityEngine.Random.Range(-5f, 5f), moveDownward ? -10f : 10f, 0f);
             obj.transform.position = startP;
 
             var rect = obj.AddComponent<RectTransform>();
@@ -722,8 +722,8 @@ namespace MonsterCardGame.UI
                 float sc = Mathf.Lerp(peakScale, 1.0f, EaseOutQuad(settleP));
                 obj.transform.localScale = Vector3.one * sc;
 
-                // Smooth upward vertical rise for ALL combat numbers (never dips downward!)
-                float yOff = riseY * EaseOutQuad(p);
+                // Smooth vertical travel (upward everywhere, downward ONLY for Enemy Commander on Mobile so it never clips off top!)
+                float yOff = (moveDownward ? -riseY : riseY) * EaseOutQuad(p);
                 float xOff = arcX * EaseOutQuad(p);
                 obj.transform.position = startP + new Vector3(xOff, yOff, 0f);
 
