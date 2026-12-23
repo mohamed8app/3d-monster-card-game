@@ -9232,7 +9232,7 @@ class BattleEngine:
                         u.hidden_stance_mode = 0
                         fired = True
                         dp.telemetry.def_healed += u.heal_def(max(0, u.max_def - u.deff))
-                        u.double_strike_1t = True
+                        u.double_strike_temp = True
 
                 # HS-106 (#1069 T6): A=opp attacks face -> leader +40 HP & 18 dmg to attacker | B=end turn opp attacked units & 0 face -> all allies heal 50% missing DEF & self spell immune 1r
                 elif sid == 106:
@@ -9616,7 +9616,7 @@ class BattleEngine:
                             for eu in e_all:
                                 eu.reflect_pct = 0
                                 eu.reflect_flat = 0
-                                eu.evasion = 0
+                                eu.evasion_pct = 0
 
                 # HS-126 (#558 T6): A=face_dmg_taken (enemy source) -> 12 AoE enemies & 18 face dmg | B=opp_end_turn 0 face dmg taken -> self +9 perm ATK (within +100% cap) & 3 random 8-dmg fire bolts (repeatable, incl Commander)
                 elif sid == 126:
@@ -11474,7 +11474,7 @@ class BattleEngine:
                         fired = True
                         dp.hs_next_echo_spell = True
                         dp.hs_next_spell_power += 5
-                        if not self._hs_recover_from_grave(defender_side, 1, 7, want_spell=True, latest=False, cost_mod=0):
+                        if not self._hs_recover_from_grave(defender_side, "spell", 1, 7, latest=False, cost_mod=0):
                             self._hs_tutor_spell(defender_side, 1, 7, cheapest=False, cost_mod=0)
 
                 elif sid == 198:
@@ -11557,7 +11557,7 @@ class BattleEngine:
                                 a.spell_immune_temp_turns = max(a.spell_immune_temp_turns, 2)
                         dp.hs_next_spell_power += 4
                         dp.hs_next_echo_spell = True
-                        if not self._hs_recover_from_grave(defender_side, 1, 7, want_spell=True, latest=False, cost_mod=-2):
+                        if not self._hs_recover_from_grave(defender_side, "spell", 1, 7, latest=False, cost_mod=-2):
                             self._hs_tutor_spell(defender_side, 1, 7, cheapest=False, cost_mod=-2)
 
                 if fired:
@@ -11765,6 +11765,14 @@ class BattleEngine:
                 _pre_er = amt
                 amt = max(0, amt - _er)
                 _evo_red_amt = max(0, _pre_er - amt)
+        # Law #35 Arrival Ward (30%): newly summoned non-Barrier, non-Haste monsters in Summoning Sickness
+        # take 30% reduced incoming combat damage until their owner's next turn (spells & active skills bypass it!)
+        if (
+            not is_dot and not _ign_red and self._dmg_cause == "attack" and amt > 0
+            and not u.is_barrier and not u.is_spy and not u.haste
+            and u.own_turns_survived == 0 and u.attacks_made == 0
+        ):
+            amt = max(1, amt - pct_of(amt, 30))
         # Bastion T5 #313 Law of Granite: 50% damage reduction for 1 full round
         if not is_dot and u.half_dmg_turns > 0 and amt > 0:
             amt = max(1, pct_of(amt, 50))
@@ -11828,7 +11836,7 @@ class BattleEngine:
                 amt -= half_b
                 best_b.deff = max(0, best_b.deff - half_b)
                 if best_b.deff <= 0:
-                    self._handle_death(owner_side, best_b, killer_side=source_side)
+                    self._destroy_unit(owner_side, best_b, killer_side=source_side)
 
         # Undying 1 DEF once-per-game save or V4.3 Martyr's Shield (undying_turns)
         pre_def = u.deff

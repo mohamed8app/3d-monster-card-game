@@ -1941,6 +1941,8 @@ namespace MonsterCardGame.Core
                     return;
                 }
             }
+            // Law #35 Arrival Ward (30%): newly summoned non-Barrier, non-Haste monsters gain 1-turn combat ward
+            instance.arrivalWardActive = (!instance.IsBarrier && !instance.IsSpy && !instance.hasHaste);
             // V4.2 copy_discount_aura: first ally summoned each turn gains +v1/+v2 & +1 temp mana (100% parity with Python!)
             EvoMechanicsEngine.OnSummon(player, opponent, instance);
             if (!player.copyDiscUsedTurn && instance.spyParasiteDmg <= 0 && player.slots != null)

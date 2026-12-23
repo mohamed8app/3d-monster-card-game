@@ -403,6 +403,21 @@ namespace MonsterCardGame.UI
         [NonSerialized] private bool isDoubleStrikeActive = false;
         [NonSerialized] private Coroutine doubleStrikeCo;
 
+        // Law #35 Arrival Ward (30% Entry Shield): True 3D-tilted Orbiting Arcane Ward Ring wrapping AROUND the card
+        // (Back Arc strictly behind fieldCardToken + Front Arc sweeping across front of card + 8-shard painted break burst!)
+        [NonSerialized] private GameObject arrivalWardBackRoot;
+        [NonSerialized] private RectTransform arrivalWardBackRect;
+        [NonSerialized] private RawImage arrivalWardBackImg;
+        [NonSerialized] private GameObject arrivalWardFrontRoot;
+        [NonSerialized] private RectTransform arrivalWardFrontRect;
+        [NonSerialized] private RawImage arrivalWardFrontImg;
+        [NonSerialized] private bool isArrivalWardVisualActive = false;
+        [NonSerialized] private Coroutine arrivalWardBreakCo;
+        private static Texture2D s_entryShieldRingTex;
+        private static Texture2D s_entryShieldBloomTex;
+        private static Material s_entryShieldBackMat;
+        private static Material s_entryShieldFrontMat;
+
         [NonSerialized] private GameObject doubleSkillRoot;
         [NonSerialized] private CanvasGroup doubleSkillCg;
         [NonSerialized] private Image doubleSkillImg;
@@ -890,6 +905,8 @@ namespace MonsterCardGame.UI
                 if (currentMonsterInstance != null && currentCardData != null)
                 {
                     UpdateAbilityAuraAndSigil(currentMonsterInstance, MonsterArtLoader.GetElementColor(currentCardData.element));
+                    UpdateEvolutionStageCrest(currentMonsterInstance, false);
+                    UpdateArrivalWardRing(currentMonsterInstance, false);
                     UpdateStatusOrbs(currentMonsterInstance);
                     UpdateTraitBadges(currentMonsterInstance);
                     UpdateHiddenStanceCrest(currentMonsterInstance);
@@ -1490,6 +1507,33 @@ namespace MonsterCardGame.UI
                         }
                     }
                 }
+                if (isArrivalWardVisualActive && arrivalWardBackRoot != null && arrivalWardBackRoot.activeSelf)
+                {
+                    // Keep Back Arc strictly behind fieldCardToken while Front Arc ALWAYS sweeps ON TOP of Reflect Thorns & all card VFX!
+                    if (fieldCardToken != null)
+                    {
+                        int tokIdx = fieldCardToken.transform.GetSiblingIndex();
+                        if (arrivalWardBackRoot.transform.GetSiblingIndex() >= tokIdx)
+                            arrivalWardBackRoot.transform.SetSiblingIndex(Mathf.Max(0, tokIdx));
+
+                        var tokRt = fieldCardToken.transform as RectTransform;
+                        if (tokRt != null && arrivalWardBackRect != null)
+                        {
+                            arrivalWardBackRect.anchoredPosition = tokRt.anchoredPosition + new Vector2(0f, -4f);
+                            arrivalWardBackRect.localScale = tokRt.localScale;
+                        }
+                    }
+                    if (arrivalWardFrontRoot != null && arrivalWardFrontRoot.activeSelf)
+                    {
+                        arrivalWardFrontRoot.transform.SetAsLastSibling();
+                    }
+
+                    float nowAw = Time.unscaledTime + slotIndex * 0.73f;
+                    float pulseAw = 0.86f + 0.14f * Mathf.Sin(nowAw * 2.6f);
+                    Color awCol = new Color(1.00f, 0.96f, 0.86f, pulseAw);
+                    if (arrivalWardBackImg != null) arrivalWardBackImg.color = awCol;
+                    if (arrivalWardFrontImg != null) arrivalWardFrontImg.color = awCol;
+                }
                 if (isTauntBarrierActive && tauntBarrierRoot != null && tauntBarrierRoot.activeSelf)
                 {
                     float nowTb = Time.unscaledTime + slotIndex * 0.51f;
@@ -2029,6 +2073,7 @@ namespace MonsterCardGame.UI
                 tokenNameText.color = elemColor;
             }
             UpdateEvolutionStageCrest(instance, lastStatusVfxUnit == instance);
+            UpdateArrivalWardRing(instance, lastStatusVfxUnit == instance);
 
             // 3. Top-Center Summon Cost Circle
             if (tokenCostText != null)
@@ -2382,6 +2427,11 @@ namespace MonsterCardGame.UI
             if (tauntBarrierCo != null) { StopCoroutine(tauntBarrierCo); tauntBarrierCo = null; }
             isTauntBarrierActive = false;
             if (tauntBarrierRoot != null) tauntBarrierRoot.SetActive(false);
+
+            if (arrivalWardBreakCo != null) { StopCoroutine(arrivalWardBreakCo); arrivalWardBreakCo = null; }
+            isArrivalWardVisualActive = false;
+            if (arrivalWardBackRoot != null) arrivalWardBackRoot.SetActive(false);
+            if (arrivalWardFrontRoot != null) arrivalWardFrontRoot.SetActive(false);
 
             if (tauntMonsterCo != null) { StopCoroutine(tauntMonsterCo); tauntMonsterCo = null; }
             isTauntMonsterActive = false;
@@ -3261,6 +3311,269 @@ namespace MonsterCardGame.UI
                 if (!evoCrestRoot.activeSelf) evoCrestRoot.SetActive(true);
                 evoCrestRoot.transform.SetAsFirstSibling();
             }
+        }
+
+        private static void EnsureEntryShieldMaterialsCreated()
+        {
+            if (s_entryShieldRingTex == null)
+                s_entryShieldRingTex = Resources.Load<Texture2D>("StatusVFX/vfx_entry_shield_ring");
+            if (s_entryShieldBloomTex == null)
+                s_entryShieldBloomTex = Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_bloom");
+
+            if (s_entryShieldBackMat == null || s_entryShieldFrontMat == null)
+            {
+                Shader sh = Resources.Load<Shader>("Shaders/EntryShieldOrbitRingUI") ?? Shader.Find("UI/EntryShieldOrbitRing");
+                if (sh != null)
+                {
+                    s_entryShieldBackMat = new Material(sh);
+                    s_entryShieldBackMat.hideFlags = HideFlags.HideAndDontSave;
+                    s_entryShieldBackMat.SetFloat("_HalfMode", 0f);
+                    s_entryShieldBackMat.SetFloat("_TiltRad", -0.26f);
+                    s_entryShieldBackMat.SetFloat("_SquashY", 0.44f);
+                    s_entryShieldBackMat.SetFloat("_SpinSpeed", 1.35f);
+
+                    s_entryShieldFrontMat = new Material(sh);
+                    s_entryShieldFrontMat.hideFlags = HideFlags.HideAndDontSave;
+                    s_entryShieldFrontMat.SetFloat("_HalfMode", 1f);
+                    s_entryShieldFrontMat.SetFloat("_TiltRad", -0.26f);
+                    s_entryShieldFrontMat.SetFloat("_SquashY", 0.44f);
+                    s_entryShieldFrontMat.SetFloat("_SpinSpeed", 1.35f);
+                }
+            }
+        }
+
+        private void EnsureArrivalWardRingCreated()
+        {
+            EnsureEntryShieldMaterialsCreated();
+            if (s_entryShieldRingTex == null) return;
+
+            const float ringSize = 296f;
+
+            // Back Arc (strictly BEHIND fieldCardToken so the upper arc wraps behind the monster!)
+            if (arrivalWardBackRoot == null)
+            {
+                arrivalWardBackRoot = new GameObject("ArrivalWardBackArcVFX", typeof(RectTransform), typeof(RawImage));
+                arrivalWardBackRoot.transform.SetParent(transform, false);
+                if (fieldCardToken != null)
+                    arrivalWardBackRoot.transform.SetSiblingIndex(Mathf.Max(0, fieldCardToken.transform.GetSiblingIndex()));
+                else
+                    arrivalWardBackRoot.transform.SetAsFirstSibling();
+
+                arrivalWardBackRect = arrivalWardBackRoot.GetComponent<RectTransform>();
+                arrivalWardBackRect.anchorMin = new Vector2(0.5f, 0.5f);
+                arrivalWardBackRect.anchorMax = new Vector2(0.5f, 0.5f);
+                arrivalWardBackRect.pivot = new Vector2(0.5f, 0.5f);
+                arrivalWardBackRect.anchoredPosition = new Vector2(0f, -4f);
+                arrivalWardBackRect.sizeDelta = new Vector2(ringSize, ringSize);
+
+                arrivalWardBackImg = arrivalWardBackRoot.GetComponent<RawImage>();
+                arrivalWardBackImg.texture = s_entryShieldRingTex;
+                arrivalWardBackImg.color = new Color(1.00f, 0.96f, 0.86f, 0.94f);
+                arrivalWardBackImg.raycastTarget = false;
+                if (s_entryShieldBackMat != null) arrivalWardBackImg.material = s_entryShieldBackMat;
+                arrivalWardBackRoot.SetActive(false);
+            }
+
+            // Front Arc (inside fieldCardToken, always SetAsLastSibling so the lower arc sweeps cleanly OVER Reflect Thorns & all card VFX!)
+            if (arrivalWardFrontRoot == null && fieldCardToken != null)
+            {
+                arrivalWardFrontRoot = new GameObject("ArrivalWardFrontArcVFX", typeof(RectTransform), typeof(RawImage));
+                arrivalWardFrontRoot.transform.SetParent(fieldCardToken.transform, false);
+                arrivalWardFrontRoot.transform.SetAsLastSibling();
+
+                arrivalWardFrontRect = arrivalWardFrontRoot.GetComponent<RectTransform>();
+                arrivalWardFrontRect.anchorMin = new Vector2(0.5f, 0.5f);
+                arrivalWardFrontRect.anchorMax = new Vector2(0.5f, 0.5f);
+                arrivalWardFrontRect.pivot = new Vector2(0.5f, 0.5f);
+                arrivalWardFrontRect.anchoredPosition = new Vector2(0f, -4f);
+                arrivalWardFrontRect.sizeDelta = new Vector2(ringSize, ringSize);
+
+                arrivalWardFrontImg = arrivalWardFrontRoot.GetComponent<RawImage>();
+                arrivalWardFrontImg.texture = s_entryShieldRingTex;
+                arrivalWardFrontImg.color = new Color(1.00f, 0.96f, 0.86f, 0.94f);
+                arrivalWardFrontImg.raycastTarget = false;
+                if (s_entryShieldFrontMat != null) arrivalWardFrontImg.material = s_entryShieldFrontMat;
+                arrivalWardFrontRoot.SetActive(false);
+            }
+        }
+
+        private void UpdateArrivalWardRing(MonsterInstance instance, bool animateChanges)
+        {
+            // Law #35 Arrival Ward: strictly for newly summoned non-Barrier, non-Haste, non-Spy monsters (both Player & Enemy!)
+            bool isExcluded = instance == null
+                || instance.IsBarrier
+                || (instance.data != null && instance.data.is_barrier)
+                || instance.IsSpy
+                || instance.hasHaste
+                || instance.HasPassiveSubstr("Haste") != null;
+            bool showWard = !isExcluded && instance.IsAlive && instance.HasArrivalWard && !isFlightHidden;
+            bool wasActive = isArrivalWardVisualActive;
+            isArrivalWardVisualActive = showWard;
+
+            if (showWard)
+            {
+                EnsureArrivalWardRingCreated();
+                if (arrivalWardBackRoot != null && !arrivalWardBackRoot.activeSelf) arrivalWardBackRoot.SetActive(true);
+                if (arrivalWardFrontRoot != null)
+                {
+                    if (!arrivalWardFrontRoot.activeSelf) arrivalWardFrontRoot.SetActive(true);
+                    arrivalWardFrontRoot.transform.SetAsLastSibling();
+                }
+                if (arrivalWardBackRoot != null && fieldCardToken != null)
+                {
+                    int tokIdx = fieldCardToken.transform.GetSiblingIndex();
+                    if (arrivalWardBackRoot.transform.GetSiblingIndex() >= tokIdx)
+                        arrivalWardBackRoot.transform.SetSiblingIndex(Mathf.Max(0, tokIdx));
+                }
+            }
+            else
+            {
+                if (arrivalWardBackRoot != null) arrivalWardBackRoot.SetActive(false);
+                if (arrivalWardFrontRoot != null) arrivalWardFrontRoot.SetActive(false);
+
+                // When Arrival Ward breaks/expires on the same unit, burst into glowing painted orbital shards!
+                if (wasActive && animateChanges && gameObject.activeInHierarchy)
+                {
+                    if (arrivalWardBreakCo != null) StopCoroutine(arrivalWardBreakCo);
+                    arrivalWardBreakCo = StartCoroutine(PlayArrivalWardBreakRoutine());
+                }
+            }
+        }
+
+        private System.Collections.IEnumerator PlayArrivalWardBreakRoutine()
+        {
+            EnsureEntryShieldMaterialsCreated();
+            if (s_entryShieldRingTex == null) { arrivalWardBreakCo = null; yield break; }
+
+            Transform parentTf = fieldCardToken != null ? fieldCardToken.transform : transform;
+            var burstRoot = new GameObject("ArrivalWardBreakBurstVFX", typeof(RectTransform), typeof(CanvasGroup));
+            burstRoot.transform.SetParent(parentTf, false);
+            burstRoot.transform.SetAsLastSibling();
+            var rootRt = burstRoot.GetComponent<RectTransform>();
+            rootRt.anchorMin = new Vector2(0.5f, 0.5f);
+            rootRt.anchorMax = new Vector2(0.5f, 0.5f);
+            rootRt.pivot = new Vector2(0.5f, 0.5f);
+            rootRt.anchoredPosition = new Vector2(0f, -4f);
+            rootRt.sizeDelta = new Vector2(296f, 296f);
+            var rootCg = burstRoot.GetComponent<CanvasGroup>();
+            rootCg.blocksRaycasts = false;
+            rootCg.interactable = false;
+
+            Material addMat = GetOrCreateSlotAdditiveMat();
+
+            // 1. Soft golden-silver fracture flash bloom
+            RectTransform flashRt = null;
+            RawImage flashImg = null;
+            if (s_entryShieldBloomTex != null)
+            {
+                var fObj = new GameObject("WardBreakFlash", typeof(RectTransform), typeof(RawImage));
+                fObj.transform.SetParent(burstRoot.transform, false);
+                flashRt = fObj.GetComponent<RectTransform>();
+                flashRt.anchorMin = new Vector2(0.5f, 0.5f);
+                flashRt.anchorMax = new Vector2(0.5f, 0.5f);
+                flashRt.sizeDelta = new Vector2(165f, 92f);
+                flashRt.localRotation = Quaternion.Euler(0f, 0f, -15f);
+                flashImg = fObj.GetComponent<RawImage>();
+                flashImg.texture = s_entryShieldBloomTex;
+                flashImg.color = new Color(1.0f, 0.94f, 0.74f, 0.85f);
+                flashImg.raycastTarget = false;
+                if (addMat != null) flashImg.material = addMat;
+            }
+
+            // 2. 8 Real painted ring-arc shards sampled directly from vfx_entry_shield_ring.png exploding along the tilted orbit!
+            const int shardCount = 8;
+            var shardRts = new RectTransform[shardCount];
+            var shardImgs = new RawImage[shardCount];
+            var shardStart = new Vector2[shardCount];
+            var shardVel = new Vector2[shardCount];
+            var shardRot0 = new float[shardCount];
+            var shardRotVel = new float[shardCount];
+
+            // 8 distinct painted rim crops around the circular ward ring
+            Rect[] rimUvs = new Rect[]
+            {
+                new Rect(0.36f, 0.76f, 0.28f, 0.22f),
+                new Rect(0.68f, 0.66f, 0.24f, 0.24f),
+                new Rect(0.76f, 0.36f, 0.22f, 0.28f),
+                new Rect(0.66f, 0.08f, 0.24f, 0.24f),
+                new Rect(0.36f, 0.02f, 0.28f, 0.22f),
+                new Rect(0.08f, 0.08f, 0.24f, 0.24f),
+                new Rect(0.02f, 0.36f, 0.22f, 0.28f),
+                new Rect(0.08f, 0.66f, 0.24f, 0.24f)
+            };
+
+            const float tilt = -0.26f;
+            float cosT = Mathf.Cos(tilt);
+            float sinT = Mathf.Sin(tilt);
+
+            for (int i = 0; i < shardCount; i++)
+            {
+                float ang = (i / (float)shardCount) * Mathf.PI * 2f + UnityEngine.Random.Range(-0.18f, 0.18f);
+                float ex = Mathf.Cos(ang) * 116f;
+                float ey = Mathf.Sin(ang) * 116f * 0.44f;
+                Vector2 orbitPos = new Vector2(ex * cosT - ey * sinT, ex * sinT + ey * cosT);
+
+                var sObj = new GameObject($"WardArcShard_{i}", typeof(RectTransform), typeof(RawImage));
+                sObj.transform.SetParent(burstRoot.transform, false);
+                var rt = sObj.GetComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0.5f, 0.5f);
+                rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = orbitPos;
+                float sw = UnityEngine.Random.Range(34f, 48f);
+                float sh = UnityEngine.Random.Range(24f, 36f);
+                rt.sizeDelta = new Vector2(sw, sh);
+
+                shardStart[i] = orbitPos;
+                Vector2 dir = orbitPos.sqrMagnitude > 1f ? orbitPos.normalized : Vector2.up;
+                shardVel[i] = dir * UnityEngine.Random.Range(36f, 68f) + new Vector2(0f, UnityEngine.Random.Range(-10f, 18f));
+                shardRot0[i] = Mathf.Rad2Deg * ang + UnityEngine.Random.Range(-25f, 25f);
+                shardRotVel[i] = UnityEngine.Random.Range(-190f, 190f);
+                rt.localRotation = Quaternion.Euler(0f, 0f, shardRot0[i]);
+
+                var img = sObj.GetComponent<RawImage>();
+                img.texture = s_entryShieldRingTex;
+                img.uvRect = rimUvs[i % rimUvs.Length];
+                img.color = new Color(1.0f, 0.95f, 0.80f, 1f);
+                img.raycastTarget = false;
+                if (addMat != null) img.material = addMat;
+
+                shardRts[i] = rt;
+                shardImgs[i] = img;
+            }
+
+            float t = 0f;
+            const float dur = 0.42f;
+            while (t < dur && burstRoot != null)
+            {
+                t += Time.unscaledDeltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float ease = 1f - (1f - u) * (1f - u);
+
+                if (flashRt != null && flashImg != null)
+                {
+                    float fu = Mathf.Clamp01(u / 0.45f);
+                    float fsc = Mathf.Lerp(0.70f, 1.48f, fu);
+                    flashRt.localScale = new Vector3(fsc, fsc, 1f);
+                    flashImg.color = new Color(1.0f, 0.95f, 0.78f, (1f - fu) * (1f - fu) * 0.85f);
+                }
+
+                float inv = 1f - u;
+                for (int i = 0; i < shardCount; i++)
+                {
+                    if (shardRts[i] == null) continue;
+                    shardRts[i].anchoredPosition = shardStart[i] + shardVel[i] * ease;
+                    shardRts[i].localRotation = Quaternion.Euler(0f, 0f, shardRot0[i] + shardRotVel[i] * u);
+                    float sc = Mathf.Lerp(1.05f, 0.35f, u);
+                    shardRts[i].localScale = new Vector3(sc, sc, 1f);
+                    shardImgs[i].color = new Color(1.0f, 0.95f, 0.80f, inv * inv);
+                }
+
+                yield return null;
+            }
+
+            if (burstRoot != null) GameObject.Destroy(burstRoot);
+            arrivalWardBreakCo = null;
         }
 
         private void EnsureAllAttackArcsCreated()
@@ -4914,9 +5227,15 @@ namespace MonsterCardGame.UI
             if (auraRoot != null && fieldCardToken != null)
             {
                 if (evoCrestRoot != null) evoCrestRoot.transform.SetAsFirstSibling();
-                int auraIdx = evoCrestRoot != null ? 1 : 0;
-                auraRoot.transform.SetSiblingIndex(auraIdx);
-                fieldCardToken.transform.SetSiblingIndex(auraIdx + 1);
+                int nextIdx = evoCrestRoot != null ? 1 : 0;
+                auraRoot.transform.SetSiblingIndex(nextIdx);
+                nextIdx++;
+                if (arrivalWardBackRoot != null)
+                {
+                    arrivalWardBackRoot.transform.SetSiblingIndex(nextIdx);
+                    nextIdx++;
+                }
+                fieldCardToken.transform.SetSiblingIndex(nextIdx);
             }
             if (fieldCardToken != null)
             {
@@ -5191,14 +5510,14 @@ namespace MonsterCardGame.UI
             }
             frameImg.raycastTarget = false;
 
-            // 2.5. Top-Left Clan / Tribe Emblem Badge (enlarged & inset cleanly away from frame edges)
+            // 2.5. Top-Left Clan / Tribe Emblem Badge (mounted flush inside the new slim frame's circular Top-Left socket)
             var clanBadgeObj = new GameObject("ClanEmblemBadge");
             clanBadgeObj.transform.SetParent(fieldCardToken.transform, false);
             var rectClan = clanBadgeObj.AddComponent<RectTransform>();
             rectClan.anchorMin = new Vector2(0f, 1f);
             rectClan.anchorMax = new Vector2(0f, 1f);
-            rectClan.sizeDelta = new Vector2(37f, 37f);
-            rectClan.anchoredPosition = new Vector2(22.5f, -22.5f);
+            rectClan.sizeDelta = new Vector2(29.0f, 29.0f);
+            rectClan.anchoredPosition = new Vector2(18.8f, -19.0f);
             tokenClanEmblemImage = clanBadgeObj.AddComponent<Image>();
             tokenClanEmblemImage.color = Color.white;
             tokenClanEmblemImage.preserveAspect = true;
@@ -5207,26 +5526,26 @@ namespace MonsterCardGame.UI
 
             // 3. Top-Center Summon Cost Number (Inscribed inside the top medallion socket)
             tokenCostText = GameBootstrapper.CreateText(fieldCardToken.transform, "CostText", "", 16,
-                new Color(0.95f, 0.97f, 1f), TextAnchor.MiddleCenter, new Vector2(0, -11f), new Vector2(34, 26));
+                new Color(0.95f, 0.97f, 1f), TextAnchor.MiddleCenter, new Vector2(0f, -13.0f), new Vector2(34, 26));
             tokenCostText.rectTransform.anchorMin = new Vector2(0.5f, 1f);
             tokenCostText.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            tokenCostText.rectTransform.anchoredPosition = new Vector2(0, -11f);
+            tokenCostText.rectTransform.anchoredPosition = new Vector2(0f, -13.0f);
             CardNumeralStyler.StyleCardNumeral(tokenCostText, CardNumeralStyler.SlotKind.CostMedallion);
 
             // 4. Bottom-Left ATK Number (Inscribed inside the bottom-left riveted socket)
-            tokenAtkText = GameBootstrapper.CreateText(fieldCardToken.transform, "AtkText", "0", 18,
-                Color.white, TextAnchor.MiddleCenter, new Vector2(17.5f, 20.5f), new Vector2(36, 26));
+            tokenAtkText = GameBootstrapper.CreateText(fieldCardToken.transform, "AtkText", "0", 17,
+                Color.white, TextAnchor.MiddleCenter, new Vector2(13.2f, 13.3f), new Vector2(32, 24));
             tokenAtkText.rectTransform.anchorMin = new Vector2(0f, 0f);
             tokenAtkText.rectTransform.anchorMax = new Vector2(0f, 0f);
-            tokenAtkText.rectTransform.anchoredPosition = new Vector2(17.5f, 20.5f);
+            tokenAtkText.rectTransform.anchoredPosition = new Vector2(13.2f, 13.3f);
             CardNumeralStyler.StyleCardNumeral(tokenAtkText, CardNumeralStyler.SlotKind.StatSocket);
 
             // 5. Bottom-Right DEF Number (Inscribed inside the bottom-right riveted socket)
-            tokenDefText = GameBootstrapper.CreateText(fieldCardToken.transform, "DefText", "0", 18,
-                Color.white, TextAnchor.MiddleCenter, new Vector2(-17.5f, 20.5f), new Vector2(36, 26));
+            tokenDefText = GameBootstrapper.CreateText(fieldCardToken.transform, "DefText", "0", 17,
+                Color.white, TextAnchor.MiddleCenter, new Vector2(-13.3f, 13.3f), new Vector2(32, 24));
             tokenDefText.rectTransform.anchorMin = new Vector2(1f, 0f);
             tokenDefText.rectTransform.anchorMax = new Vector2(1f, 0f);
-            tokenDefText.rectTransform.anchoredPosition = new Vector2(-17.5f, 20.5f);
+            tokenDefText.rectTransform.anchoredPosition = new Vector2(-13.3f, 13.3f);
             CardNumeralStyler.StyleCardNumeral(tokenDefText, CardNumeralStyler.SlotKind.StatSocket);
 
             // Ensure all child graphics inside fieldCardToken never block or split pointer raycasts on the slot

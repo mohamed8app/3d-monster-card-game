@@ -1249,6 +1249,13 @@ namespace MonsterCardGame.Core
                 }
             }
 
+            // Law #35 Arrival Ward (30%): newly summoned non-Barrier, non-Haste monsters in Summoning Sickness
+            // take 30% reduced incoming combat damage until their owner's next turn (spells & active skills bypass it!)
+            if (isCombat && !covIgnoreRed && targetM.HasArrivalWard && dmg > 0)
+            {
+                dmg = Mathf.Max(1, dmg - V2CardMechanicsEngine.StrictRoundPct(dmg, 30));
+            }
+
             // Pure-Positive Environment Damage Reduction:
             // Water Arena: -2 / -4 / -7 incoming non-DoT damage reduction for Water monsters ONLY (min 1; applies to combat, spells, and active skills!)
             if (!covIgnoreRed && activeEnv != null && IsEnvElement(activeEnv, "Water") &&

@@ -261,6 +261,12 @@ namespace MonsterCardGame.Core
         public int evoBurstDoneTurn = -1;
         public int evoFirstArmorTurn = -1;
         public int evoFirstEvadeTurn = -1;
+        /// <summary>
+        /// Law #35 Arrival Ward (30%): active on newly summoned non-Barrier, non-Haste monsters
+        /// until their owner's next turn (read HasArrivalWard for VFX/UI shield binding).
+        /// </summary>
+        public bool arrivalWardActive = false;
+        public bool HasArrivalWard => IsAlive && arrivalWardActive && !IsBarrier && !IsSpy && !hasHaste && HasPassiveSubstr("Haste") == null;
 
         public bool CleanseAllDebuffs()
         {
@@ -503,6 +509,9 @@ namespace MonsterCardGame.Core
                 activeUsedThisTurn.Add(false);
                 activeUseCountsThisTurn.Add(0);
             }
+
+            // Law #35 Arrival Ward (30%): immediately active on every newly summoned non-Barrier, non-Haste monster (both Player & Enemy!)
+            arrivalWardActive = (!IsBarrier && !IsSpy && !hasHaste && HasPassiveSubstr("Haste") == null);
         }
 
         public string HasPassiveSubstr(string substr)
@@ -895,6 +904,7 @@ namespace MonsterCardGame.Core
             {
                 prevTurnDef = currentDef;
                 attackedThisTurn = false;
+                arrivalWardActive = false; // Law #35: Arrival Ward expires at start of owner's next turn
                 ResetActiveSkillsUsage();
                 doubleSkillOneTurn = false; // V2 Constitution Rule #36: Double Skill lasts 1 turn only!
                 tempTurnAtk = 0;

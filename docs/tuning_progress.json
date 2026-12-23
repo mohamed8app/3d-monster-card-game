@@ -641,6 +641,7 @@
     1489,
     1490,
     1491,
+    1492,
     1493,
     1494,
     1495,
@@ -650,10 +651,10 @@
     1499,
     1500
   ],
-  "last_tab": "duplicates",
-  "last_card_id": 823,
+  "last_tab": "ability_tuning",
+  "last_card_id": 1492,
   "last_filters": {
-    "type": "evolving",
+    "type": "barrier",
     "playstyle": "all",
     "tribe": "all",
     "element": "all",

@@ -3282,7 +3282,7 @@ namespace MonsterCardGame.UI
                 }
                 frameImg.raycastTarget = false;
 
-                // Top-Left Clan / Tribe Emblem Badge (enlarged & inset cleanly away from frame edges)
+                // Top-Left Clan / Tribe Emblem Badge (mounted flush inside the new slim frame's circular Top-Left socket)
                 Sprite clanSprite = MonsterArtLoader.GetClanEmblemSprite(card.tribe);
                 if (clanSprite != null)
                 {
@@ -3291,8 +3291,8 @@ namespace MonsterCardGame.UI
                     var rectClan = clanObj.AddComponent<RectTransform>();
                     rectClan.anchorMin = new Vector2(0f, 1f);
                     rectClan.anchorMax = new Vector2(0f, 1f);
-                    rectClan.sizeDelta = new Vector2(35f, 35f);
-                    rectClan.anchoredPosition = new Vector2(21.5f, -21.5f);
+                    rectClan.sizeDelta = new Vector2(27.5f, 27.5f);
+                    rectClan.anchoredPosition = new Vector2(17.5f, -18.8f);
                     var clanImg = clanObj.AddComponent<Image>();
                     clanImg.sprite = clanSprite;
                     clanImg.color = Color.white;
@@ -3305,26 +3305,26 @@ namespace MonsterCardGame.UI
                 int effHandCost = (gmHand != null && gmHand.humanPlayer != null) ? gmHand.humanPlayer.GetEffectiveCardCost(card) : card.cost;
                 Color costNumCol = effHandCost < card.cost ? new Color(0.45f, 1f, 0.55f) : new Color(0.95f, 0.97f, 1f);
                 var txtCost = GameBootstrapper.CreateText(cardObj.transform, "CostText", effHandCost.ToString(), 16,
-                    costNumCol, TextAnchor.MiddleCenter, new Vector2(0, -11f), new Vector2(34, 26));
+                    costNumCol, TextAnchor.MiddleCenter, new Vector2(0f, -12.9f), new Vector2(34, 26));
                 txtCost.rectTransform.anchorMin = new Vector2(0.5f, 1f);
                 txtCost.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-                txtCost.rectTransform.anchoredPosition = new Vector2(0, -11f);
+                txtCost.rectTransform.anchoredPosition = new Vector2(0f, -12.9f);
                 CardNumeralStyler.StyleCardNumeral(txtCost, CardNumeralStyler.SlotKind.CostMedallion);
 
                 // Bottom-Left ATK Number (Inscribed inside bottom-left socket)
-                var txtAtk = GameBootstrapper.CreateText(cardObj.transform, "AtkText", card.atk.ToString(), 18,
-                    Color.white, TextAnchor.MiddleCenter, new Vector2(17.5f, 20.5f), new Vector2(36, 26));
+                var txtAtk = GameBootstrapper.CreateText(cardObj.transform, "AtkText", card.atk.ToString(), 17,
+                    Color.white, TextAnchor.MiddleCenter, new Vector2(12.3f, 13.2f), new Vector2(32, 24));
                 txtAtk.rectTransform.anchorMin = new Vector2(0f, 0f);
                 txtAtk.rectTransform.anchorMax = new Vector2(0f, 0f);
-                txtAtk.rectTransform.anchoredPosition = new Vector2(17.5f, 20.5f);
+                txtAtk.rectTransform.anchoredPosition = new Vector2(12.3f, 13.2f);
                 CardNumeralStyler.StyleCardNumeral(txtAtk, CardNumeralStyler.SlotKind.StatSocket);
 
                 // Bottom-Right DEF Number (Inscribed inside bottom-right socket)
-                var txtDef = GameBootstrapper.CreateText(cardObj.transform, "DefText", card.def.ToString(), 18,
-                    Color.white, TextAnchor.MiddleCenter, new Vector2(-17.5f, 20.5f), new Vector2(36, 26));
+                var txtDef = GameBootstrapper.CreateText(cardObj.transform, "DefText", card.def.ToString(), 17,
+                    Color.white, TextAnchor.MiddleCenter, new Vector2(-12.4f, 13.2f), new Vector2(32, 24));
                 txtDef.rectTransform.anchorMin = new Vector2(1f, 0f);
                 txtDef.rectTransform.anchorMax = new Vector2(1f, 0f);
-                txtDef.rectTransform.anchoredPosition = new Vector2(-17.5f, 20.5f);
+                txtDef.rectTransform.anchoredPosition = new Vector2(-12.4f, 13.2f);
                 CardNumeralStyler.StyleCardNumeral(txtDef, CardNumeralStyler.SlotKind.StatSocket);
             }
             else if (card.cardType == CardType.Spell)
@@ -6144,7 +6144,7 @@ namespace MonsterCardGame.UI
                 layer,
                 sv.transform.position,
                 elemColor,
-                1.25f,
+                1.15f,
                 () =>
                 {
                     if (visual != null) activeFlightVisuals.Remove(visual);
