@@ -812,6 +812,7 @@ namespace MonsterCardGame.Core
                 case "blood_mind_control_t3_perm":
                 case "perm_mind_control_t5":
                 case "doppelganger_enemy_t5_haste":
+                case "capture_enemy_to_hand_any":
                 case "perm_mind_control_any":
                 case "necro_siphon_dmg9_kill_heal15":
                 case "tomb_curse_sac_weakest_exec_t3":

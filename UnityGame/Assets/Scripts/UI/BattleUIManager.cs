@@ -360,6 +360,8 @@ namespace MonsterCardGame.UI
         [NonSerialized] private int pendingAbilitySourceSlot = -1;
         [NonSerialized] private int pendingAbilitySkillIndex = 0;
         [NonSerialized] private CombatSystem.AbilityTargetMode pendingAbilityTargetMode = CombatSystem.AbilityTargetMode.None;
+        [NonSerialized] private int pendingAbilityPrimarySlot = -1;
+        [NonSerialized] private bool pendingAbilityPrimarySelected = false;
         public bool IsSelectingAbilityTarget => pendingAbilitySourceSlot >= 0 && pendingAbilityTargetMode != CombatSystem.AbilityTargetMode.None;
 
         [NonSerialized] private CardData pendingSpellCard = null;
@@ -376,6 +378,8 @@ namespace MonsterCardGame.UI
             pendingAbilitySourceSlot = -1;
             pendingAbilitySkillIndex = 0;
             pendingAbilityTargetMode = CombatSystem.AbilityTargetMode.None;
+            pendingAbilityPrimarySlot = -1;
+            pendingAbilityPrimarySelected = false;
             RefreshAbilityTargetHighlights();
             if (wasTargeting && !silent)
             {
@@ -438,7 +442,8 @@ namespace MonsterCardGame.UI
                     actText = srcMonster.actives[pendingAbilitySkillIndex];
                 }
 
-                if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.SingleEnemy && CombatSystem.Instance != null)
+                if ((pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.SingleEnemy ||
+                     pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.TwoEnemies) && CombatSystem.Instance != null)
                 {
                     bool canHitStealth = CombatSystem.Instance.SkillTargetsCanHitStealth(actText);
 
@@ -447,13 +452,17 @@ namespace MonsterCardGame.UI
                         for (int i = 0; i < enemySlotViews.Length && i < gm.aiPlayer.slots.Length; i++)
                         {
                             var es = gm.aiPlayer.slots[i];
-                            bool valid = es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive &&
+                            bool alreadyPicked = pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.TwoEnemies
+                                && pendingAbilityPrimarySelected && i == pendingAbilityPrimarySlot;
+                            bool valid = !alreadyPicked && es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive &&
                                          (canHitStealth || es.currentMonster.HasPassiveSubstr("Night Stealth") == null);
                             if (enemySlotViews[i] != null) enemySlotViews[i].SetAbilityTargetHighlight(valid, true);
                         }
                     }
                 }
-                else if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.SingleAlly)
+                else if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.SingleAlly ||
+                         pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.TwoAllies ||
+                         (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.AllyToEmptySlot && !pendingAbilityPrimarySelected))
                 {
                     var v2op = V2CardMechanicsEngine.GetV2ActiveOp(srcMonster, pendingAbilitySkillIndex);
                     bool isSac = CombatSystem.Instance != null && CombatSystem.Instance.IsSacrificeAllySkill(srcMonster, pendingAbilitySkillIndex, actText);
@@ -468,10 +477,28 @@ namespace MonsterCardGame.UI
                         {
                             var ps = gm.humanPlayer.slots[i];
                             var cand = (ps != null && ps.IsOccupied) ? ps.currentMonster : null;
-                            bool valid = CombatSystem.Instance != null && srcMonster != null
+                            bool alreadyPicked = pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.TwoAllies
+                                && pendingAbilityPrimarySelected && i == pendingAbilityPrimarySlot;
+                            bool valid = !alreadyPicked && (CombatSystem.Instance != null && srcMonster != null
                                 ? CombatSystem.Instance.IsValidAllySkillTarget(srcMonster, pendingAbilitySourceSlot, pendingAbilitySkillIndex, actText, cand, i)
-                                : (cand != null && cand.IsAlive);
+                                : (cand != null && cand.IsAlive));
                             if (playerSlotViews[i] != null) playerSlotViews[i].SetAbilityTargetHighlight(valid, false, customLabel);
+                        }
+                    }
+                }
+                else if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.EmptySlot ||
+                         (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.AllyToEmptySlot && pendingAbilityPrimarySelected))
+                {
+                    if (playerSlotViews != null && gm.humanPlayer != null && gm.humanPlayer.slots != null)
+                    {
+                        for (int i = 0; i < playerSlotViews.Length && i < gm.humanPlayer.slots.Length; i++)
+                        {
+                            var ps = gm.humanPlayer.slots[i];
+                            bool isEmpty = ps != null && !ps.IsOccupied;
+                            if (playerSlotViews[i] != null)
+                            {
+                                playerSlotViews[i].SetEmptySlotTargetHighlight(isEmpty, "📍 MOVE HERE");
+                            }
                         }
                     }
                 }
@@ -480,21 +507,27 @@ namespace MonsterCardGame.UI
 
             if (IsSelectingSpellTarget)
             {
-                if (pendingSpellTargetMode == SpellTargetMode.Enemy || pendingSpellTargetMode == SpellTargetMode.Any)
+                if (pendingSpellTargetMode == SpellTargetMode.Enemy ||
+                    pendingSpellTargetMode == SpellTargetMode.TwoEnemies ||
+                    pendingSpellTargetMode == SpellTargetMode.Any)
                 {
                     if (enemySlotViews != null && gm.aiPlayer != null && gm.aiPlayer.slots != null)
                     {
                         for (int i = 0; i < enemySlotViews.Length && i < gm.aiPlayer.slots.Length; i++)
                         {
                             var es = gm.aiPlayer.slots[i];
-                            bool valid = es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive &&
+                            bool alreadyPicked = pendingSpellTargetMode == SpellTargetMode.TwoEnemies
+                                && pendingSpellPrimarySelected && i == pendingSpellPrimarySlot;
+                            bool valid = !alreadyPicked && es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive &&
                                          es.currentMonster.HasPassiveSubstr("Night Stealth") == null;
                             if (enemySlotViews[i] != null) enemySlotViews[i].SetAbilityTargetHighlight(valid, true);
                         }
                     }
                 }
 
-                if (pendingSpellTargetMode == SpellTargetMode.Ally || pendingSpellTargetMode == SpellTargetMode.Any ||
+                if (pendingSpellTargetMode == SpellTargetMode.Ally ||
+                    pendingSpellTargetMode == SpellTargetMode.TwoAllies ||
+                    pendingSpellTargetMode == SpellTargetMode.Any ||
                     (pendingSpellTargetMode == SpellTargetMode.AllyToEmptySlot && !pendingSpellPrimarySelected))
                 {
                     if (playerSlotViews != null && gm.humanPlayer != null && gm.humanPlayer.slots != null)
@@ -502,7 +535,9 @@ namespace MonsterCardGame.UI
                         for (int i = 0; i < playerSlotViews.Length && i < gm.humanPlayer.slots.Length; i++)
                         {
                             var ps = gm.humanPlayer.slots[i];
-                            bool valid = ps != null && ps.IsOccupied && ps.currentMonster != null && ps.currentMonster.IsAlive;
+                            bool alreadyPicked = pendingSpellTargetMode == SpellTargetMode.TwoAllies
+                                && pendingSpellPrimarySelected && i == pendingSpellPrimarySlot;
+                            bool valid = !alreadyPicked && ps != null && ps.IsOccupied && ps.currentMonster != null && ps.currentMonster.IsAlive;
                             if (playerSlotViews[i] != null) playerSlotViews[i].SetAbilityTargetHighlight(valid, false);
                         }
                     }
@@ -3183,6 +3218,7 @@ namespace MonsterCardGame.UI
                 CardType.Environment => new Color(0.06f, 0.12f, 0.16f, 0.98f),
                 CardType.Leader => new Color(0f, 0f, 0f, 0f),
                 CardType.Covenant => new Color(0f, 0f, 0f, 0f),
+                CardType.Monster => new Color(0f, 0f, 0f, 0f),
                 _ => new Color(0.09f, 0.10f, 0.15f, 0.98f)
             };
 
@@ -3212,10 +3248,11 @@ namespace MonsterCardGame.UI
                 var artObj = new GameObject("CardArt");
                 artObj.transform.SetParent(cardObj.transform, false);
                 var rectArt = artObj.AddComponent<RectTransform>();
-                rectArt.anchorMin = Vector2.zero;
-                rectArt.anchorMax = Vector2.one;
-                rectArt.sizeDelta = Vector2.zero;
-                rectArt.anchoredPosition = Vector2.zero;
+                // Inset cleanly behind the slim 4.19%/3.39% rounded frame rails so sharp corners never poke outside
+                rectArt.anchorMin = new Vector2(0.036f, 0.029f);
+                rectArt.anchorMax = new Vector2(0.964f, 0.971f);
+                rectArt.offsetMin = Vector2.zero;
+                rectArt.offsetMax = Vector2.zero;
                 var artImg = artObj.AddComponent<Image>();
                 if (customArt != null)
                 {
@@ -4742,12 +4779,18 @@ namespace MonsterCardGame.UI
                     txt.text = pendingSpellTargetMode switch
                     {
                         SpellTargetMode.Enemy => "🎯 Click Enemy Target (Cancel)",
+                        SpellTargetMode.TwoEnemies => pendingSpellPrimarySelected
+                            ? "🎯 Step 2/2: Click 2nd Enemy (Cancel)"
+                            : "🎯 Step 1/2: Click 1st Enemy (Cancel)",
                         SpellTargetMode.Ally => "✨ Click Ally Target (Cancel)",
+                        SpellTargetMode.TwoAllies => pendingSpellPrimarySelected
+                            ? "✨ Step 2/2: Click 2nd Ally (Cancel)"
+                            : "✨ Step 1/2: Click 1st Ally (Cancel)",
                         SpellTargetMode.Any => "🔄 Click Any Monster (Cancel)",
                         SpellTargetMode.EmptySlot => "💀 Click Empty Slot (Cancel)",
                         SpellTargetMode.AllyToEmptySlot => pendingSpellPrimarySelected
-                            ? "📍 Click Empty Slot (Cancel)"
-                            : "🔄 Click Ally to Move (Cancel)",
+                            ? "📍 Step 2/2: Click Empty Slot (Cancel)"
+                            : "🔄 Step 1/2: Click Ally to Move (Cancel)",
                         _ => "Cancel Targeting"
                     };
                 }
@@ -4762,6 +4805,28 @@ namespace MonsterCardGame.UI
                     if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.SingleEnemy)
                     {
                         txt.text = "🎯 Click Enemy Target (Cancel)";
+                    }
+                    else if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.TwoEnemies)
+                    {
+                        txt.text = pendingAbilityPrimarySelected
+                            ? "🎯 Step 2/2: Click 2nd Enemy (Cancel)"
+                            : "🎯 Step 1/2: Click 1st Enemy (Cancel)";
+                    }
+                    else if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.EmptySlot)
+                    {
+                        txt.text = "📍 Click Empty Slot to Move (Cancel)";
+                    }
+                    else if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.AllyToEmptySlot)
+                    {
+                        txt.text = pendingAbilityPrimarySelected
+                            ? "📍 Step 2/2: Click Empty Slot (Cancel)"
+                            : "🔄 Step 1/2: Click Ally to Move (Cancel)";
+                    }
+                    else if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.TwoAllies)
+                    {
+                        txt.text = pendingAbilityPrimarySelected
+                            ? "✨ Step 2/2: Click 2nd Ally (Cancel)"
+                            : "✨ Step 1/2: Click 1st Ally (Cancel)";
                     }
                     else
                     {
@@ -4901,10 +4966,11 @@ namespace MonsterCardGame.UI
                 return;
             }
 
-            // 0B. If currently in Ability Target Selection Mode, clicking a valid monster slot fires the ability on that slot!
+            // 0B. If currently in Ability Target Selection Mode, handle 1-step AND 2-step multi-target selection cleanly!
             if (IsSelectingAbilityTarget)
             {
-                if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.SingleEnemy)
+                if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.SingleEnemy ||
+                    pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.TwoEnemies)
                 {
                     if (!isPlayerSide && slot != null && slot.IsOccupied && slot.currentMonster != null && slot.currentMonster.IsAlive)
                     {
@@ -4923,6 +4989,31 @@ namespace MonsterCardGame.UI
                             LogCombatMessage("🌑 That enemy monster is hidden in Night Stealth and cannot be targeted by this skill!");
                             return;
                         }
+                        if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.TwoEnemies)
+                        {
+                            if (!pendingAbilityPrimarySelected)
+                            {
+                                pendingAbilityPrimarySlot = slotIndex;
+                                pendingAbilityPrimarySelected = true;
+                                RefreshAbilityTargetHighlights(); // Removes bracket from 1st target, keeps remaining enemies highlighted!
+                                UpdatePlayCardButtonState();
+                                LogCombatMessage($"🎯 Step 2/2: [{slot.currentMonster.data?.name}] locked! Now click the 2nd highlighted ENEMY monster.");
+                                return;
+                            }
+                            if (slotIndex == pendingAbilityPrimarySlot)
+                            {
+                                MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                                LogCombatMessage("🎯 That enemy is already selected! Click a different highlighted ENEMY monster.");
+                                return;
+                            }
+                            int srcSlotIdx2 = pendingAbilitySourceSlot;
+                            int sIdx2 = pendingAbilitySkillIndex;
+                            int firstSlot2 = pendingAbilityPrimarySlot;
+                            CancelPendingAbilityTargeting();
+                            TryActivateBoardAbility(srcSlotIdx2, sIdx2, firstSlot2, slotIndex);
+                            return;
+                        }
+
                         int srcSlotIdx = pendingAbilitySourceSlot;
                         int sIdx = pendingAbilitySkillIndex;
                         CancelPendingAbilityTargeting();
@@ -4932,11 +5023,12 @@ namespace MonsterCardGame.UI
                     else
                     {
                         MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
-                        LogCombatMessage("🎯 Please click a highlighted ENEMY monster slot to hit with your ability, or right-click / press Cancel.");
+                        LogCombatMessage("🎯 Please click a highlighted ENEMY monster slot, or right-click / press Cancel.");
                         return;
                     }
                 }
-                else if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.SingleAlly)
+                else if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.SingleAlly ||
+                         pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.TwoAllies)
                 {
                     if (isPlayerSide && slot != null && slot.IsOccupied && slot.currentMonster != null && slot.currentMonster.IsAlive)
                     {
@@ -4953,6 +5045,30 @@ namespace MonsterCardGame.UI
                             LogCombatMessage($"⚠️ {rejectMsg} (Right-click / press Cancel to abort.)");
                             return;
                         }
+                        if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.TwoAllies)
+                        {
+                            if (!pendingAbilityPrimarySelected)
+                            {
+                                pendingAbilityPrimarySlot = slotIndex;
+                                pendingAbilityPrimarySelected = true;
+                                RefreshAbilityTargetHighlights(); // Removes bracket from 1st ally, keeps remaining allies highlighted!
+                                UpdatePlayCardButtonState();
+                                LogCombatMessage($"✨ Step 2/2: [{slot.currentMonster.data?.name}] locked! Now click the 2nd highlighted ALLIED monster.");
+                                return;
+                            }
+                            if (slotIndex == pendingAbilityPrimarySlot)
+                            {
+                                MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                                LogCombatMessage("✨ That ally is already selected! Click a different highlighted ALLIED monster.");
+                                return;
+                            }
+                            int srcSlotIdx2 = pendingAbilitySourceSlot;
+                            int sIdx2 = pendingAbilitySkillIndex;
+                            int firstSlot2 = pendingAbilityPrimarySlot;
+                            CancelPendingAbilityTargeting();
+                            TryActivateBoardAbility(srcSlotIdx2, sIdx2, firstSlot2, slotIndex);
+                            return;
+                        }
 
                         int srcSlotIdx = pendingAbilitySourceSlot;
                         int sIdx = pendingAbilitySkillIndex;
@@ -4964,6 +5080,65 @@ namespace MonsterCardGame.UI
                     {
                         MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
                         LogCombatMessage("✨ Please click one of the highlighted ALLIED monster slots on the board, or right-click / press Cancel.");
+                        return;
+                    }
+                }
+                else if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.EmptySlot)
+                {
+                    if (isPlayerSide && slot != null && !slot.IsOccupied)
+                    {
+                        int srcSlotIdx = pendingAbilitySourceSlot;
+                        int sIdx = pendingAbilitySkillIndex;
+                        CancelPendingAbilityTargeting();
+                        TryActivateBoardAbility(srcSlotIdx, sIdx, slotIndex);
+                        return;
+                    }
+                    MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                    LogCombatMessage("📍 Please click a highlighted EMPTY allied slot to relocate into (or right-click to cancel).");
+                    return;
+                }
+                else if (pendingAbilityTargetMode == CombatSystem.AbilityTargetMode.AllyToEmptySlot)
+                {
+                    if (!pendingAbilityPrimarySelected)
+                    {
+                        if (isPlayerSide && slot != null && slot.IsOccupied && slot.currentMonster != null && slot.currentMonster.IsAlive)
+                        {
+                            var srcSlot = (pendingAbilitySourceSlot >= 0 && gm.humanPlayer.slots != null && pendingAbilitySourceSlot < gm.humanPlayer.slots.Length)
+                                ? gm.humanPlayer.slots[pendingAbilitySourceSlot] : null;
+                            var srcM = (srcSlot != null && srcSlot.IsOccupied) ? srcSlot.currentMonster : null;
+                            string actText = (srcM != null && pendingAbilitySkillIndex >= 0 && pendingAbilitySkillIndex < srcM.actives.Count)
+                                ? srcM.actives[pendingAbilitySkillIndex] : "";
+                            if (CombatSystem.Instance != null && srcM != null &&
+                                !CombatSystem.Instance.IsValidAllySkillTarget(srcM, pendingAbilitySourceSlot, pendingAbilitySkillIndex, actText, slot.currentMonster, slotIndex, out string rejectMsg))
+                            {
+                                MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                                LogCombatMessage($"⚠️ {rejectMsg}");
+                                return;
+                            }
+                            pendingAbilityPrimarySlot = slotIndex;
+                            pendingAbilityPrimarySelected = true;
+                            RefreshAbilityTargetHighlights();
+                            UpdatePlayCardButtonState();
+                            LogCombatMessage($"📍 Step 2/2: Click any highlighted EMPTY allied slot to move [{slot.currentMonster.data?.name}] there!");
+                            return;
+                        }
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                        LogCombatMessage("🔄 Step 1/2: Click a highlighted ALLIED monster to reposition.");
+                        return;
+                    }
+                    else
+                    {
+                        if (isPlayerSide && slot != null && !slot.IsOccupied)
+                        {
+                            int srcSlotIdx = pendingAbilitySourceSlot;
+                            int sIdx = pendingAbilitySkillIndex;
+                            int firstSlot = pendingAbilityPrimarySlot;
+                            CancelPendingAbilityTargeting();
+                            TryActivateBoardAbility(srcSlotIdx, sIdx, firstSlot, slotIndex);
+                            return;
+                        }
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                        LogCombatMessage("📍 Step 2/2: Click a highlighted EMPTY allied slot to complete move (or right-click to cancel).");
                         return;
                     }
                 }
@@ -5150,7 +5325,7 @@ namespace MonsterCardGame.UI
             ShowMonsterDetails(monster.data, monster, isPlayerSide);
         }
 
-        public void TryActivateBoardAbility(int slotIndex, int skillIndex = 0, int explicitTargetSlot = -1)
+        public void TryActivateBoardAbility(int slotIndex, int skillIndex = 0, int explicitTargetSlot = -1, int explicitSecondarySlot = -1)
         {
             var gm = GameManager.Instance;
             if (gm == null || CombatSystem.Instance == null) return;
@@ -5186,11 +5361,17 @@ namespace MonsterCardGame.UI
                 int soleValidSlot = -1;
                 bool isSacrificeAlly = false;
 
-                if (targetMode == CombatSystem.AbilityTargetMode.SingleEnemy)
+                if (targetMode == CombatSystem.AbilityTargetMode.SingleEnemy || targetMode == CombatSystem.AbilityTargetMode.TwoEnemies)
                 {
                     var validList = CombatSystem.Instance.GetTargetableEnemySlots(gm.aiPlayer, actText);
                     validTargetCount = validList.Count;
                     if (validTargetCount == 1) soleValidSlot = validList[0].slotIndex;
+                }
+                else if (targetMode == CombatSystem.AbilityTargetMode.EmptySlot)
+                {
+                    var emptyList = GetEmptySlotIndices(gm.humanPlayer);
+                    validTargetCount = emptyList.Count;
+                    if (validTargetCount == 1) soleValidSlot = emptyList[0];
                 }
                 else
                 {
@@ -5210,20 +5391,24 @@ namespace MonsterCardGame.UI
                     }
                 }
 
+                bool isTwoStepMode = targetMode == CombatSystem.AbilityTargetMode.TwoEnemies
+                    || targetMode == CombatSystem.AbilityTargetMode.TwoAllies
+                    || targetMode == CombatSystem.AbilityTargetMode.AllyToEmptySlot;
+
                 if (validTargetCount == 0)
                 {
                     MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
-                    string sideWord = targetMode == CombatSystem.AbilityTargetMode.SingleEnemy
+                    string sideWord = (targetMode == CombatSystem.AbilityTargetMode.SingleEnemy || targetMode == CombatSystem.AbilityTargetMode.TwoEnemies)
                         ? "targetable enemy (Night Stealth blocks targeting)"
-                        : "valid allied";
-                    LogCombatMessage($"🎯 No {sideWord} monster on the board for [{shortSkillName}]!");
+                        : (targetMode == CombatSystem.AbilityTargetMode.EmptySlot ? "empty allied slot" : "valid allied");
+                    LogCombatMessage($"🎯 No {sideWord} on the board for [{shortSkillName}]!");
                     ShowMonsterDetails(monster.data, monster, true);
                     UpdatePlayCardButtonState();
                     return;
                 }
-                else if (validTargetCount == 1 && !isSacrificeAlly)
+                else if (validTargetCount == 1 && !isSacrificeAlly && !isTwoStepMode)
                 {
-                    // Auto-target only for non-sacrifice skills when a single valid target exists
+                    // Auto-target only for non-sacrifice 1-target skills when a single valid target exists
                     explicitTargetSlot = soleValidSlot;
                 }
                 else
@@ -5231,22 +5416,26 @@ namespace MonsterCardGame.UI
                     pendingAbilitySourceSlot = slotIndex;
                     pendingAbilitySkillIndex = skillIndex;
                     pendingAbilityTargetMode = targetMode;
+                    pendingAbilityPrimarySlot = -1;
+                    pendingAbilityPrimarySelected = false;
                     RefreshAbilityTargetHighlights();
                     ShowMonsterDetails(monster.data, monster, true);
                     UpdatePlayCardButtonState();
 
-                    if (targetMode == CombatSystem.AbilityTargetMode.SingleEnemy)
-                    {
+                    if (targetMode == CombatSystem.AbilityTargetMode.TwoEnemies)
+                        LogCombatMessage($"🎯 {colorBadge} [{shortSkillName}] Step 1/2: Click the 1st highlighted ENEMY monster (Right-click/Esc to cancel).", monster.data);
+                    else if (targetMode == CombatSystem.AbilityTargetMode.TwoAllies)
+                        LogCombatMessage($"✨ {colorBadge} [{shortSkillName}] Step 1/2: Click the 1st highlighted ALLIED monster (Right-click/Esc to cancel).", monster.data);
+                    else if (targetMode == CombatSystem.AbilityTargetMode.EmptySlot)
+                        LogCombatMessage($"📍 {colorBadge} [{shortSkillName}] Armed! Click a highlighted EMPTY allied slot to relocate there.", monster.data);
+                    else if (targetMode == CombatSystem.AbilityTargetMode.AllyToEmptySlot)
+                        LogCombatMessage($"🔄 {colorBadge} [{shortSkillName}] Step 1/2: Click the ALLIED monster you want to move.", monster.data);
+                    else if (targetMode == CombatSystem.AbilityTargetMode.SingleEnemy)
                         LogCombatMessage($"🎯 {colorBadge} [{shortSkillName}] Armed! Click any highlighted ENEMY monster on the board to strike it (Right-click/Esc to cancel).", monster.data);
-                    }
                     else if (isSacrificeAlly)
-                    {
                         LogCombatMessage($"💀 {colorBadge} [{shortSkillName}] Armed! Click which highlighted ALLIED monster to SACRIFICE (Right-click/Esc to cancel).", monster.data);
-                    }
                     else
-                    {
                         LogCombatMessage($"✨ {colorBadge} [{shortSkillName}] Armed! Click any highlighted ALLIED monster on the board (Right-click/Esc to cancel).", monster.data);
-                    }
                     return;
                 }
             }
@@ -5259,8 +5448,8 @@ namespace MonsterCardGame.UI
                 return;
             }
 
-            // 4. Execute the ability on the chosen target (or immediately for AOE/Global skills)
-            if (!CombatSystem.Instance.ActivateMonsterAbility(gm.humanPlayer, gm.aiPlayer, slotIndex, skillIndex, explicitTargetSlot, out string msg))
+            // 4. Execute the ability on the chosen target(s) (or immediately for AOE/Global skills)
+            if (!CombatSystem.Instance.ActivateMonsterAbility(gm.humanPlayer, gm.aiPlayer, slotIndex, skillIndex, explicitTargetSlot, out string msg, explicitSecondarySlot))
             {
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
                 LogCombatMessage(msg);
@@ -5382,7 +5571,39 @@ namespace MonsterCardGame.UI
                 {
                     return ExecuteSpellAndFinalize(spellCard, startPos, -1, -1, false);
                 }
-                if (tmode == SpellTargetMode.Enemy)
+                if (tmode == SpellTargetMode.TwoEnemies)
+            {
+                if (validEnemies.Count <= 1)
+                    return ExecuteSpellAndFinalize(spellCard, startPos, validEnemies.Count == 1 ? validEnemies[0].slotIndex : -1, -1, false);
+
+                pendingSpellCard = spellCard;
+                pendingSpellTargetMode = tmode;
+                pendingSpellPrimarySlot = -1;
+                pendingSpellPrimarySelected = false;
+                pendingSpellStartPos = startPos;
+                RefreshAbilityTargetHighlights();
+                UpdatePlayCardButtonState();
+                LogCombatMessage($"🎯 [{spellCard.name}] Step 1/2: Click the 1st highlighted ENEMY monster (Right-click/Esc to cancel).", spellCard);
+                return false;
+            }
+
+            if (tmode == SpellTargetMode.TwoAllies)
+            {
+                if (aliveAllies.Count <= 1)
+                    return ExecuteSpellAndFinalize(spellCard, startPos, aliveAllies.Count == 1 ? aliveAllies[0] : -1, -1, true);
+
+                pendingSpellCard = spellCard;
+                pendingSpellTargetMode = tmode;
+                pendingSpellPrimarySlot = -1;
+                pendingSpellPrimarySelected = false;
+                pendingSpellStartPos = startPos;
+                RefreshAbilityTargetHighlights();
+                UpdatePlayCardButtonState();
+                LogCombatMessage($"✨ [{spellCard.name}] Step 1/2: Click the 1st highlighted ALLIED monster (Right-click/Esc to cancel).", spellCard);
+                return false;
+            }
+
+            if (tmode == SpellTargetMode.Enemy)
                 {
                     if (!explicitIsAlly && validEnemies.Exists(e => e.slotIndex == explicitSlot))
                         return ExecuteSpellAndFinalize(spellCard, startPos, explicitSlot, -1, false);
@@ -5443,6 +5664,38 @@ namespace MonsterCardGame.UI
             if (tmode == SpellTargetMode.Global)
             {
                 return ExecuteSpellAndFinalize(spellCard, startPos, -1, -1, false);
+            }
+
+            if (tmode == SpellTargetMode.TwoEnemies)
+            {
+                if (validEnemies.Count <= 1)
+                    return ExecuteSpellAndFinalize(spellCard, startPos, validEnemies.Count == 1 ? validEnemies[0].slotIndex : -1, -1, false);
+
+                pendingSpellCard = spellCard;
+                pendingSpellTargetMode = tmode;
+                pendingSpellPrimarySlot = -1;
+                pendingSpellPrimarySelected = false;
+                pendingSpellStartPos = startPos;
+                RefreshAbilityTargetHighlights();
+                UpdatePlayCardButtonState();
+                LogCombatMessage($"🎯 [{spellCard.name}] Step 1/2: Click the 1st highlighted ENEMY monster (Right-click/Esc to cancel).", spellCard);
+                return false;
+            }
+
+            if (tmode == SpellTargetMode.TwoAllies)
+            {
+                if (aliveAllies.Count <= 1)
+                    return ExecuteSpellAndFinalize(spellCard, startPos, aliveAllies.Count == 1 ? aliveAllies[0] : -1, -1, true);
+
+                pendingSpellCard = spellCard;
+                pendingSpellTargetMode = tmode;
+                pendingSpellPrimarySlot = -1;
+                pendingSpellPrimarySelected = false;
+                pendingSpellStartPos = startPos;
+                RefreshAbilityTargetHighlights();
+                UpdatePlayCardButtonState();
+                LogCombatMessage($"✨ [{spellCard.name}] Step 1/2: Click the 1st highlighted ALLIED monster (Right-click/Esc to cancel).", spellCard);
+                return false;
             }
 
             if (tmode == SpellTargetMode.Enemy)
@@ -5553,6 +5806,66 @@ namespace MonsterCardGame.UI
             var card = pendingSpellCard;
             var mode = pendingSpellTargetMode;
             Vector3 startPos = pendingSpellStartPos != Vector3.zero ? pendingSpellStartPos : GetPlayerHandCardWorldPos(card);
+
+            if (mode == SpellTargetMode.TwoEnemies)
+            {
+                if (!isPlayerSide && slot != null && slot.IsOccupied && slot.currentMonster != null && slot.currentMonster.IsAlive)
+                {
+                    if (slot.currentMonster.HasPassiveSubstr("Night Stealth") != null)
+                    {
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                        LogCombatMessage("🌑 That enemy monster is hidden in Night Stealth and cannot be targeted!");
+                        return;
+                    }
+                    if (!pendingSpellPrimarySelected)
+                    {
+                        pendingSpellPrimarySlot = slotIndex;
+                        pendingSpellPrimarySelected = true;
+                        RefreshAbilityTargetHighlights(); // Turns off bracket on 1st enemy; remaining enemies stay highlighted!
+                        UpdatePlayCardButtonState();
+                        LogCombatMessage($"🎯 [{card.name}] Step 2/2: [{slot.currentMonster.data?.name}] locked! Now click the 2nd highlighted ENEMY monster.");
+                        return;
+                    }
+                    if (slotIndex == pendingSpellPrimarySlot)
+                    {
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                        LogCombatMessage("🎯 That enemy is already selected! Click a different highlighted ENEMY monster.");
+                        return;
+                    }
+                    ExecuteSpellAndFinalize(card, startPos, pendingSpellPrimarySlot, slotIndex, false);
+                    return;
+                }
+                MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                LogCombatMessage("🎯 Please click a highlighted ENEMY monster (or right-click / press Cancel).");
+                return;
+            }
+
+            if (mode == SpellTargetMode.TwoAllies)
+            {
+                if (isPlayerSide && slot != null && slot.IsOccupied && slot.currentMonster != null && slot.currentMonster.IsAlive)
+                {
+                    if (!pendingSpellPrimarySelected)
+                    {
+                        pendingSpellPrimarySlot = slotIndex;
+                        pendingSpellPrimarySelected = true;
+                        RefreshAbilityTargetHighlights(); // Turns off bracket on 1st ally; remaining allies stay highlighted!
+                        UpdatePlayCardButtonState();
+                        LogCombatMessage($"✨ [{card.name}] Step 2/2: [{slot.currentMonster.data?.name}] locked! Now click the 2nd highlighted ALLIED monster.");
+                        return;
+                    }
+                    if (slotIndex == pendingSpellPrimarySlot)
+                    {
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                        LogCombatMessage("✨ That ally is already selected! Click a different highlighted ALLIED monster.");
+                        return;
+                    }
+                    ExecuteSpellAndFinalize(card, startPos, pendingSpellPrimarySlot, slotIndex, true);
+                    return;
+                }
+                MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                LogCombatMessage("✨ Please click a highlighted ALLIED monster (or right-click / press Cancel).");
+                return;
+            }
 
             if (mode == SpellTargetMode.Enemy)
             {
@@ -6144,7 +6457,7 @@ namespace MonsterCardGame.UI
                 layer,
                 sv.transform.position,
                 elemColor,
-                1.15f,
+                1.05f,
                 () =>
                 {
                     if (visual != null) activeFlightVisuals.Remove(visual);

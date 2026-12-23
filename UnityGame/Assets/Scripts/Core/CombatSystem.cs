@@ -1004,7 +1004,11 @@ namespace MonsterCardGame.Core
         {
             None,
             SingleEnemy,
-            SingleAlly
+            SingleAlly,
+            TwoEnemies,
+            TwoAllies,
+            EmptySlot,
+            AllyToEmptySlot
         }
 
         private static readonly Dictionary<string, string> ElemImmunityMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -1383,7 +1387,6 @@ namespace MonsterCardGame.Core
                 case "recall_ally":
                 case "sac_ally_draw2":
                 case "sac_ally_aether":
-                case "reposition_ally":
                 case "ally_atk_to_def":
                 case "swap_ally_lanes":
                 case "grant_ability_ward":
@@ -1391,6 +1394,12 @@ namespace MonsterCardGame.Core
                 case "heal_to_damage":
                 case "copy_ally_to_hand":
                     return AbilityTargetMode.SingleAlly;
+                case "reposition_ally":
+                    return AbilityTargetMode.AllyToEmptySlot;
+                case "relocate_self":
+                    return AbilityTargetMode.EmptySlot;
+                case "push_swap_enemies":
+                    return AbilityTargetMode.TwoEnemies;
                 case "dmg_single":
                 case "cleave_enemy":
                 case "recall_enemy":
@@ -2389,7 +2398,7 @@ namespace MonsterCardGame.Core
             return ActivateMonsterAbility(player, opponent, slotIndex, chosenSkillIndex, -1, out message);
         }
 
-        public bool ActivateMonsterAbility(PlayerState player, PlayerState opponent, int slotIndex, int skillIndex, int targetSlotIndex, out string message)
+        public bool ActivateMonsterAbility(PlayerState player, PlayerState opponent, int slotIndex, int skillIndex, int targetSlotIndex, out string message, int secondaryTargetSlotIndex = -1)
         {
             var state = GetAbilityState(player, opponent, slotIndex, skillIndex, out int totalCost, out string reason);
             if (state != AbilityReadyState.Ready)
@@ -2518,7 +2527,7 @@ namespace MonsterCardGame.Core
             bool isEnemy = (GameManager.Instance != null && player == GameManager.Instance.aiPlayer);
             if (isStanceArm)
             {
-                ResolveSingleActive(act, slotIndex, m, player, opponent, bonusEff, showVfx: true, explicitTargetSlot: targetSlotIndex, skillIndex: skillIndex);
+                ResolveSingleActive(act, slotIndex, m, player, opponent, bonusEff, showVfx: true, explicitTargetSlot: targetSlotIndex, skillIndex: skillIndex, explicitSecondarySlot: secondaryTargetSlotIndex);
                 string colorB = skillIndex == 0 ? "🔵" : "🔴";
                 message = isEnemy
                     ? $"❓ Enemy Monster [{m.DisplayName}] armed a Secret Stance!"
@@ -2533,14 +2542,14 @@ namespace MonsterCardGame.Core
             int repeats = (m.HasPassiveSubstr("Spell Multiplier") != null && UnityEngine.Random.value < 0.50f) ? 2 : 1;
             for (int r = 0; r < repeats; r++)
             {
-                ResolveSingleActive(act, slotIndex, m, player, opponent, bonusEff, showVfx: true, explicitTargetSlot: targetSlotIndex, skillIndex: skillIndex);
+                ResolveSingleActive(act, slotIndex, m, player, opponent, bonusEff, showVfx: true, explicitTargetSlot: targetSlotIndex, skillIndex: skillIndex, explicitSecondarySlot: secondaryTargetSlotIndex);
             }
 
             // Fire slim 0.26s pure-energy tether(s) in Skill 1 Blue or Skill 2 Red toward every affected Monster / Commander!
             if (BattleUIManager.Instance != null)
             {
                 Color tetherCol = skillIndex == 0 ? SlotView.Skill1BlueColor : SlotView.Skill2RedColor;
-                bool explicitIsHuman = (targetMode == AbilityTargetMode.SingleAlly) ? !isEnemy : isEnemy;
+                bool explicitIsHuman = (targetMode == AbilityTargetMode.SingleAlly || targetMode == AbilityTargetMode.TwoAllies || targetMode == AbilityTargetMode.AllyToEmptySlot || targetMode == AbilityTargetMode.EmptySlot) ? !isEnemy : isEnemy;
                 BattleUIManager.Instance.FireSkillTethersFromDiff(slotIndex, !isEnemy, tetherSnap, tetherCol, targetSlotIndex, explicitIsHuman);
             }
 
@@ -3160,7 +3169,8 @@ namespace MonsterCardGame.Core
             PlayerState opponent,
             int bonusEff,
             bool showVfx,
-            int explicitTargetSlot)
+            int explicitTargetSlot,
+            int explicitSecondarySlot = -1)
         {
             if (op == null || string.IsNullOrEmpty(op.kind)) return false;
             if (op.kind.StartsWith("evo_"))
@@ -3458,13 +3468,25 @@ namespace MonsterCardGame.Core
 
                 case "detonate_dots":
                 {
+                    // Option A Locked Detonate DoTs: Burn=12, Bleed=10, Poison=9, Contagion=6 (consumes detonated DoTs)
                     foreach (var es in new List<BoardSlot>(enemies))
                     {
                         var em = es.currentMonster;
                         if (em == null || !em.IsAlive) continue;
-                        int dotSum = em.burnDmg + em.poisonDmg + em.bleedDmg;
+                        int dotSum =
+                            (em.burnDmg > 0 ? 12 : 0) +
+                            (em.bleedDmg > 0 ? 10 : 0) +
+                            (em.poisonDmg > 0 ? 9 : 0) +
+                            (em.contagionTurns > 0 ? 6 : 0);
                         if (dotSum > 0 || v1 > 0)
                         {
+                            if (dotSum > 0)
+                            {
+                                em.burnDmg = 0; em.burnTurns = 0;
+                                em.bleedDmg = 0; em.bleedTurns = 0;
+                                em.poisonDmg = 0;
+                                em.contagionTurns = 0;
+                            }
                             int burst = dotSum + Mathf.Max(0, v1 + bonus);
                             if (showVfx) SpawnSlotStatusVfx(oppIsHuman, es.slotIndex, $"💥 DETONATE -{burst}", new Color(1f, 0.40f, 0.15f));
                             DealSpellOrSkillDamage(es.slotIndex, em, burst, m, opponent, player, true, showVfx);
@@ -4003,24 +4025,33 @@ namespace MonsterCardGame.Core
                 {
                     if (!m.IsLocked && player.slots != null)
                     {
-                        int openLane = -1;
-                        int blockLane = -1;
-                        int bestBlkAtk = -1;
-                        int anyEmpty = -1;
-                        for (int s = 0; s < 6; s++)
+                        int dst = -1;
+                        if (explicitTargetSlot >= 0 && explicitTargetSlot < 6 && explicitTargetSlot != slot &&
+                            player.slots[explicitTargetSlot] != null && !player.slots[explicitTargetSlot].IsOccupied)
                         {
-                            if (player.slots[s] == null || player.slots[s].IsOccupied) continue;
-                            if (anyEmpty < 0) anyEmpty = s;
-                            bool oppEmpty = (opponent.slots[s] == null || !opponent.slots[s].IsOccupied);
-                            if (oppEmpty && openLane < 0) openLane = s;
-                            if (!oppEmpty && opponent.slots[s].currentMonster != null && !opponent.slots[s].currentMonster.IsBarrier)
-                            {
-                                int ea = opponent.slots[s].currentMonster.GetEffectiveAtk(activeEnv, opponent);
-                                if (ea > bestBlkAtk) { bestBlkAtk = ea; blockLane = s; }
-                            }
+                            dst = explicitTargetSlot;
                         }
-                        int myAtk = m.GetEffectiveAtk(activeEnv, player);
-                        int dst = (myAtk >= m.currentDef && openLane >= 0) ? openLane : (blockLane >= 0 ? blockLane : anyEmpty);
+                        if (dst < 0)
+                        {
+                            int openLane = -1;
+                            int blockLane = -1;
+                            int bestBlkAtk = -1;
+                            int anyEmpty = -1;
+                            for (int s = 0; s < 6; s++)
+                            {
+                                if (player.slots[s] == null || player.slots[s].IsOccupied) continue;
+                                if (anyEmpty < 0) anyEmpty = s;
+                                bool oppEmpty = (opponent.slots[s] == null || !opponent.slots[s].IsOccupied);
+                                if (oppEmpty && openLane < 0) openLane = s;
+                                if (!oppEmpty && opponent.slots[s].currentMonster != null && !opponent.slots[s].currentMonster.IsBarrier)
+                                {
+                                    int ea = opponent.slots[s].currentMonster.GetEffectiveAtk(activeEnv, opponent);
+                                    if (ea > bestBlkAtk) { bestBlkAtk = ea; blockLane = s; }
+                                }
+                            }
+                            int myAtk = m.GetEffectiveAtk(activeEnv, player);
+                            dst = (myAtk >= m.currentDef && openLane >= 0) ? openLane : (blockLane >= 0 ? blockLane : anyEmpty);
+                        }
                         if (dst >= 0 && dst != slot)
                         {
                             player.slots[slot].ClearSlot();
@@ -4055,20 +4086,29 @@ namespace MonsterCardGame.Core
                         }
                         if (allySlot != null && allySlot.currentMonster != null)
                         {
-                            int oppLane = -1;
-                            int bestEnemyScore = -1;
-                            int anyEmpty = -1;
-                            for (int s = 0; s < 6; s++)
+                            int dst = -1;
+                            if (explicitSecondarySlot >= 0 && explicitSecondarySlot < 6 && explicitSecondarySlot != allySlot.slotIndex &&
+                                player.slots[explicitSecondarySlot] != null && !player.slots[explicitSecondarySlot].IsOccupied)
                             {
-                                if (player.slots[s] == null || player.slots[s].IsOccupied) continue;
-                                if (anyEmpty < 0) anyEmpty = s;
-                                if (opponent.slots[s] != null && opponent.slots[s].IsOccupied && opponent.slots[s].currentMonster != null)
-                                {
-                                    int es = opponent.slots[s].currentMonster.GetEffectiveAtk(activeEnv, opponent) * 2 + opponent.slots[s].currentMonster.currentDef;
-                                    if (es > bestEnemyScore) { bestEnemyScore = es; oppLane = s; }
-                                }
+                                dst = explicitSecondarySlot;
                             }
-                            int dst = oppLane >= 0 ? oppLane : anyEmpty;
+                            if (dst < 0)
+                            {
+                                int oppLane = -1;
+                                int bestEnemyScore = -1;
+                                int anyEmpty = -1;
+                                for (int s = 0; s < 6; s++)
+                                {
+                                    if (player.slots[s] == null || player.slots[s].IsOccupied) continue;
+                                    if (anyEmpty < 0) anyEmpty = s;
+                                    if (opponent.slots[s] != null && opponent.slots[s].IsOccupied && opponent.slots[s].currentMonster != null)
+                                    {
+                                        int es = opponent.slots[s].currentMonster.GetEffectiveAtk(activeEnv, opponent) * 2 + opponent.slots[s].currentMonster.currentDef;
+                                        if (es > bestEnemyScore) { bestEnemyScore = es; oppLane = s; }
+                                    }
+                                }
+                                dst = oppLane >= 0 ? oppLane : anyEmpty;
+                            }
                             if (dst >= 0 && dst != allySlot.slotIndex)
                             {
                                 var moved = allySlot.currentMonster;
@@ -4603,8 +4643,22 @@ namespace MonsterCardGame.Core
                         if (es.currentMonster != null && es.currentMonster.IsAlive && es.currentMonster.spyParasiteDmg <= 0) validE.Add(es);
                     if (validE.Count >= 2)
                     {
-                        var s1 = validE[0];
-                        var s2 = validE[validE.Count - 1];
+                        BoardSlot s1 = null, s2 = null;
+                        if (explicitTargetSlot >= 0 && explicitSecondarySlot >= 0 && explicitTargetSlot != explicitSecondarySlot && opponent.slots != null)
+                        {
+                            var c1 = explicitTargetSlot < opponent.slots.Length ? opponent.slots[explicitTargetSlot] : null;
+                            var c2 = explicitSecondarySlot < opponent.slots.Length ? opponent.slots[explicitSecondarySlot] : null;
+                            if (c1 != null && c1.IsOccupied && c1.currentMonster != null && c1.currentMonster.IsAlive &&
+                                c2 != null && c2.IsOccupied && c2.currentMonster != null && c2.currentMonster.IsAlive)
+                            {
+                                s1 = c1; s2 = c2;
+                            }
+                        }
+                        if (s1 == null || s2 == null)
+                        {
+                            s1 = validE[0];
+                            s2 = validE[validE.Count - 1];
+                        }
                         var e1 = s1.currentMonster;
                         var e2 = s2.currentMonster;
                         s1.ClearSlot();
@@ -5081,7 +5135,7 @@ namespace MonsterCardGame.Core
             return false;
         }
 
-        private void ResolveSingleActive(string act, int slot, MonsterInstance m, PlayerState player, PlayerState opponent, int bonusEff, bool showVfx = true, int explicitTargetSlot = -1, int skillIndex = -1)
+        private void ResolveSingleActive(string act, int slot, MonsterInstance m, PlayerState player, PlayerState opponent, int bonusEff, bool showVfx = true, int explicitTargetSlot = -1, int skillIndex = -1, int explicitSecondarySlot = -1)
         {
             // PRIORITY 1: Execute exact Arena_Lab_V2 structured active skill (all 25+ V2 mechanics!)
             int resolvedIdx = skillIndex;
@@ -5117,7 +5171,7 @@ namespace MonsterCardGame.Core
                 }
             }
             int preOppHp = opponent != null ? opponent.currentHp : 0;
-            if (v2op != null && TryResolveV2ActiveSkill(v2op, slot, m, player, opponent, bonusEff, showVfx, explicitTargetSlot))
+            if (v2op != null && TryResolveV2ActiveSkill(v2op, slot, m, player, opponent, bonusEff, showVfx, explicitTargetSlot, explicitSecondarySlot))
             {
                 V2CardMechanicsEngine.OnMonsterActiveSkillUsed(player, opponent, m, resolvedIdx);
                 if (V2CardMechanicsEngine.IsCovenantActiveForPlayer(player))

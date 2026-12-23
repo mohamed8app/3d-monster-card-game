@@ -1915,7 +1915,7 @@ namespace MonsterCardGame.Core
                 bool strictTarget = primaryTargetSlot >= 0;
                 for (int r = 0; r < v2Repeats; r++)
                 {
-                    if (V2CardMechanicsEngine.TryExecuteV2Spell(caster, target, spellCard, primaryTargetSlot, strictTarget))
+                    if (V2CardMechanicsEngine.TryExecuteV2Spell(caster, target, spellCard, primaryTargetSlot, strictTarget, secondaryTargetSlot))
                         anyV2Executed = true;
                 }
                 foreach (var mSi in strippedSi)

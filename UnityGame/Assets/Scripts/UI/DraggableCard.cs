@@ -40,10 +40,11 @@ namespace MonsterCardGame.UI
         private readonly List<DimGraphicEntry> dimGraphics = new List<DimGraphicEntry>();
         private float currentDimFactor = 1.0f;
 
-        // Burn-Risk Warning Glow (shown ONLY on the far-left card hand[0] when hand is full 7/7!)
+        // Burn-Risk Warning VFX (shown ONLY on the far-right oldest card hand[0] when hand is full 7/7!)
+        // Uses the real hand-painted burning ember frame (vfx_card_burn_char_frame.png) cropped tightly to the exact card border (zero oversized red box!)
         private bool isBurnRiskWarning = false;
         private RawImage burnRiskGlowImg;
-        private static Texture2D s_burnRiskEdgeTex;
+        private static Texture2D s_burnRiskFrameTex;
 
         public void SetBurnRiskWarning(bool active)
         {
@@ -64,24 +65,25 @@ namespace MonsterCardGame.UI
         {
             if (burnRiskGlowImg != null) return;
             Transform host = visualRoot != null ? visualRoot : transform;
-            if (s_burnRiskEdgeTex == null)
-                s_burnRiskEdgeTex = Resources.Load<Texture2D>("StatusVFX/vfx_evo_edge_wrap");
-            if (s_burnRiskEdgeTex == null) return;
+            if (s_burnRiskFrameTex == null)
+                s_burnRiskFrameTex = Resources.Load<Texture2D>("StatusVFX/vfx_card_burn_char_frame");
+            if (s_burnRiskFrameTex == null) return;
 
-            var go = new GameObject("HandBurnRiskEdgeGlow", typeof(RectTransform), typeof(RawImage));
+            var go = new GameObject("HandBurnRiskEmberFrame", typeof(RectTransform), typeof(RawImage));
             go.transform.SetParent(host, false);
             go.transform.SetAsLastSibling();
             var rt = go.GetComponent<RectTransform>();
+            // Strictly flush with the exact card dimensions — NEVER larger than the card!
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
-            rt.offsetMin = new Vector2(-4f, -4f);
-            rt.offsetMax = new Vector2(4f, 4f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
             burnRiskGlowImg = go.GetComponent<RawImage>();
-            burnRiskGlowImg.texture = s_burnRiskEdgeTex;
-            burnRiskGlowImg.color = new Color(1.0f, 0.32f, 0.08f, 0.72f);
+            burnRiskGlowImg.texture = s_burnRiskFrameTex;
+            // Crop outer transparent margin of vfx_card_burn_char_frame so the painted smoldering rim hugs the exact card edges
+            burnRiskGlowImg.uvRect = new Rect(0.08f, 0.06f, 0.84f, 0.88f);
+            burnRiskGlowImg.color = new Color(1.0f, 0.94f, 0.88f, 0.86f);
             burnRiskGlowImg.raycastTarget = false;
-            var addMat = MonsterCardGame.UI.VFX.CardStatusParticleVFX.GetAdditiveUIMaterial();
-            if (addMat != null) burnRiskGlowImg.material = addMat;
         }
 
         public void Setup(CardData data, Canvas canvas)
@@ -203,9 +205,11 @@ namespace MonsterCardGame.UI
             UpdateManaDim(false);
             if (isBurnRiskWarning && burnRiskGlowImg != null && burnRiskGlowImg.gameObject.activeSelf)
             {
-                float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3.6f);
-                Color c = Color.Lerp(new Color(1.00f, 0.22f, 0.06f, 0.44f), new Color(1.00f, 0.58f, 0.14f, 0.88f), p);
-                burnRiskGlowImg.color = c;
+                float t = Time.unscaledTime;
+                float flicker = 0.5f + 0.5f * Mathf.Sin(t * 4.2f) * 0.72f + 0.28f * Mathf.Sin(t * 11.5f);
+                float a = Mathf.Lerp(0.62f, 0.96f, Mathf.Clamp01(flicker));
+                float warm = Mathf.Lerp(0.86f, 1.0f, Mathf.Clamp01(flicker));
+                burnRiskGlowImg.color = new Color(1.0f, warm, warm * 0.90f, a);
             }
             if (isDragging || visualRoot == null || visualRoot == rectTransform) return;
 

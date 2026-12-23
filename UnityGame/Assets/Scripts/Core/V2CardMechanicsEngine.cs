@@ -1945,6 +1945,35 @@ namespace MonsterCardGame.Core
             instance.arrivalWardActive = (!instance.IsBarrier && !instance.IsSpy && !instance.hasHaste);
             // V4.2 copy_discount_aura: first ally summoned each turn gains +v1/+v2 & +1 temp mana (100% parity with Python!)
             EvoMechanicsEngine.OnSummon(player, opponent, instance);
+            // Gravity Pull (On Enemy Summon): once/turn, opponent unit with `gravity_pull_enemy_summon`
+            // pulls newly summoned enemy into its empty opposite lane (respects Root & lane lock)
+            if (instance.IsAlive && instance.rootedTurns <= 0 && !instance.IsSpy && opponent != null && opponent.slots != null && player.slots != null)
+            {
+                int curT = GameManager.Instance != null ? GameManager.Instance.currentTurn : 1;
+                MonsterInstance bestPuller = null;
+                int bestPullSlot = -1;
+                int bestDist = 999;
+                for (int oi = 0; oi < opponent.slots.Length; oi++)
+                {
+                    var osl = opponent.slots[oi];
+                    if (osl == null || !osl.IsOccupied || osl.currentMonster == null) continue;
+                    var om = osl.currentMonster;
+                    if (!om.IsAlive || om.silencedTurns > 0 || om.gravityPullTurn == curT) continue;
+                    if (oi == slotIdx || oi >= player.slots.Length) continue;
+                    if (player.slots[oi] == null || player.slots[oi].IsOccupied || player.IsSlotLocked(oi)) continue;
+                    if (!UnitHasPassiveKind(om, "gravity_pull_enemy_summon")) continue;
+                    int d = Mathf.Abs(oi - slotIdx);
+                    if (d < bestDist) { bestDist = d; bestPuller = om; bestPullSlot = oi; }
+                }
+                if (bestPuller != null && bestPullSlot >= 0 && slotIdx >= 0 && slotIdx < player.slots.Length)
+                {
+                    bestPuller.gravityPullTurn = curT;
+                    player.slots[slotIdx].currentMonster = null;
+                    player.slots[bestPullSlot].currentMonster = instance;
+                    instance.currentSlot = player.slots[bestPullSlot];
+                    slotIdx = bestPullSlot;
+                }
+            }
             if (!player.copyDiscUsedTurn && instance.spyParasiteDmg <= 0 && player.slots != null)
             {
                 foreach (var sCd in player.slots)
@@ -2269,9 +2298,10 @@ namespace MonsterCardGame.Core
                             if (oSl != null && oSl.IsOccupied && oSl.currentMonster != null && oSl.currentMonster.IsAlive && !oSl.currentMonster.IsSpy)
                             {
                                 var om = oSl.currentMonster;
-                                int cutC = lops.sf_passive.v1 > 0 ? lops.sf_passive.v1 : 3;
-                                om.baseDef = Mathf.Max(1, om.baseDef - cutC);
-                                om.currentDef = Mathf.Min(om.currentDef, om.baseDef);
+                                int dmgC = lops.sf_passive.v1 > 0 ? lops.sf_passive.v1 : 4;
+                                om.TakeDamage(dmgC);
+                                if (om.IsAlive && !om.statusImmune) om.antiHealTurns = Mathf.Max(om.antiHealTurns, 1);
+                                if (!om.IsAlive) CombatSystem.Instance?.HandleMonsterDeath(opponent, player, slIdx, om, instance);
                             }
                         }
                     }
@@ -5864,7 +5894,7 @@ namespace MonsterCardGame.Core
             return true;
         }
 
-        public static bool TryExecuteV2Spell(PlayerState caster, PlayerState target, CardData spellCard, int targetSlotIdx, bool strictExplicitTarget = false)
+        public static bool TryExecuteV2Spell(PlayerState caster, PlayerState target, CardData spellCard, int targetSlotIdx, bool strictExplicitTarget = false, int secondaryTargetSlotIdx = -1)
         {
             if (caster == null || target == null || spellCard == null) return false;
             var op = GetSpellOps(spellCard);
@@ -7117,9 +7147,11 @@ namespace MonsterCardGame.Core
                     var cs = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
                     if (cs != null && cs.IsOccupied && cs.currentMonster != null && cs.currentMonster.IsAlive)
                     {
-                        int cutD = Mathf.Max(1, op.v1 > 0 ? op.v1 : 6);
-                        cs.currentMonster.baseDef = Mathf.Max(1, cs.currentMonster.baseDef - cutD);
-                        cs.currentMonster.currentDef = Mathf.Min(cs.currentMonster.currentDef, cs.currentMonster.baseDef);
+                        var em = cs.currentMonster;
+                        int dmgD = Mathf.Max(1, op.v1 > 0 ? op.v1 : 6) + spBonus;
+                        ApplyTargetDamageWithReduction(target, em, dmgD);
+                        if (em.IsAlive && !em.statusImmune) em.antiHealTurns = Mathf.Max(em.antiHealTurns, 2);
+                        if (!em.IsAlive) HandleSpellMonsterDeath(target, caster, cs);
                     }
                     break;
                 }
@@ -7254,9 +7286,11 @@ namespace MonsterCardGame.Core
                     var amSl = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
                     if (amSl != null && amSl.IsOccupied && amSl.currentMonster != null && amSl.currentMonster.IsAlive)
                     {
-                        int cutAm = Mathf.Max(1, StrictRoundPct(amSl.currentMonster.baseDef, Mathf.Max(1, op.pct > 0 ? op.pct : 40)));
-                        amSl.currentMonster.baseDef = Mathf.Max(1, amSl.currentMonster.baseDef - cutAm);
-                        amSl.currentMonster.currentDef = Mathf.Min(amSl.currentMonster.currentDef, amSl.currentMonster.baseDef);
+                        var em = amSl.currentMonster;
+                        int dmgAm = Mathf.Max(6, StrictRoundPct(em.currentDef, Mathf.Max(1, op.pct > 0 ? op.pct : 40))) + spBonus;
+                        ApplyTargetDamageWithReduction(target, em, dmgAm);
+                        if (em.IsAlive && !em.statusImmune) em.vulnerableTurns = Mathf.Max(em.vulnerableTurns, 2);
+                        if (!em.IsAlive) HandleSpellMonsterDeath(target, caster, amSl);
                     }
                     break;
                 }
@@ -7415,9 +7449,11 @@ namespace MonsterCardGame.Core
                         foreach (var es in target.slots)
                             if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.spellImmuneGranted)
                             {
-                                int cutCa = Mathf.Max(1, StrictRoundPct(es.currentMonster.baseDef, pctCa));
-                                es.currentMonster.baseDef = Mathf.Max(1, es.currentMonster.baseDef - cutCa);
-                                es.currentMonster.currentDef = Mathf.Min(es.currentMonster.currentDef, es.currentMonster.baseDef);
+                                var em = es.currentMonster;
+                                int dmgCa = Mathf.Max(4, StrictRoundPct(em.currentDef, pctCa)) + spBonus;
+                                ApplyTargetDamageWithReduction(target, em, dmgCa, isAoe: true);
+                                if (em.IsAlive && !em.statusImmune) em.antiHealTurns = Mathf.Max(em.antiHealTurns, 2);
+                                if (!em.IsAlive) HandleSpellMonsterDeath(target, caster, es);
                             }
                     }
                     break;
@@ -8338,18 +8374,22 @@ namespace MonsterCardGame.Core
                     break;
                 }
 
+                case "capture_enemy_to_hand_any":
                 case "perm_mind_control_any":
                 {
                     var paEs = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    var emptyAlly = FindEmptySlotRespectingCap(caster);
-                    if (paEs != null && paEs.IsOccupied && paEs.currentMonster != null && emptyAlly != null)
+                    if (paEs != null && paEs.IsOccupied && paEs.currentMonster != null)
                     {
                         var stolen = paEs.currentMonster;
                         paEs.ClearSlot();
-                        emptyAlly.PlaceMonster(stolen);
-                        stolen.canAttack = false;
-                        stolen.tempMindControlReturnOwner = null;
-                        stolen.tempMindControlReturnSlot = -1;
+                        if (!stolen.isToken && stolen.data != null && stolen.data.id > 0 && stolen.data.id < 9000
+                            && caster.hand != null && caster.hand.Count < caster.maxHandSize)
+                        {
+                            var cp = stolen.data.Clone();
+                            cp.cost = Mathf.Max(1, cp.cost - 2);
+                            caster.AddCardToHandWithBurnLimit(cp);
+                            caster.copiedHandCards.Add(cp);
+                        }
                     }
                     break;
                 }
@@ -10634,13 +10674,28 @@ namespace MonsterCardGame.Core
                     {
                         int d = Mathf.Max(1, op.dur);
                         eSl.currentMonster.sharedPainTurns = Mathf.Max(eSl.currentMonster.sharedPainTurns, d);
-                        foreach (var s in target.slots)
+
+                        BoardSlot secondSl = null;
+                        if (secondaryTargetSlotIdx >= 0 && secondaryTargetSlotIdx < target.slots.Length && secondaryTargetSlotIdx != eSl.slotIndex)
                         {
-                            if (s != null && s != eSl && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive)
+                            var cand = target.slots[secondaryTargetSlotIdx];
+                            if (cand != null && cand.IsOccupied && cand.currentMonster != null && cand.currentMonster.IsAlive && !cand.currentMonster.IsSpellImmune)
+                                secondSl = cand;
+                        }
+                        if (secondSl == null)
+                        {
+                            foreach (var s in target.slots)
                             {
-                                s.currentMonster.sharedPainTurns = Mathf.Max(s.currentMonster.sharedPainTurns, d);
-                                break;
+                                if (s != null && s != eSl && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive && !s.currentMonster.IsSpellImmune)
+                                {
+                                    secondSl = s;
+                                    break;
+                                }
                             }
+                        }
+                        if (secondSl != null && secondSl.currentMonster != null)
+                        {
+                            secondSl.currentMonster.sharedPainTurns = Mathf.Max(secondSl.currentMonster.sharedPainTurns, d);
                         }
                     }
                     break;
@@ -15372,9 +15427,10 @@ namespace MonsterCardGame.Core
                         case 157:
                             if (mode == 1 && eventKind == "opp_end_turn" && attacker.slots != null)
                             {
+                                int curT157 = GameManager.Instance != null ? GameManager.Instance.currentTurn : 1;
                                 MonsterInstance idleT = null;
                                 foreach (var es in attacker.slots)
-                                    if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsSpy && !es.currentMonster.IsBarrier && !es.currentMonster.hsDidAttackTurn)
+                                    if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsSpy && !es.currentMonster.IsBarrier && !es.currentMonster.hsDidAttackTurn && es.currentMonster.summonedTurn < curT157)
                                         if (idleT == null || es.currentMonster.data.tier_num > idleT.data.tier_num || (es.currentMonster.data.tier_num == idleT.data.tier_num && es.currentMonster.GetEffectiveAtk(null) > idleT.GetEffectiveAtk(null)))
                                             idleT = es.currentMonster;
                                 if (idleT != null)

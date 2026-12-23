@@ -1298,23 +1298,25 @@ namespace MonsterCardGame.UI
 
         private static Shader s_cardVeilDissolveShader;
         private static Texture2D s_deathVeilSmokeTex;
+        private static Texture2D s_deathAshFlakeTex;
 
         /// <summary>
-        /// Monster Death Effect — Veil Mist & Ash Dissolve (#57, 0% programmatic shapes, 0% glassy box!):
-        /// 1) Edge-Inward Ash Dissolve (0.10-0.88s): Card art & frame organically erode from the 4 outer edges inward
-        ///    via CardVeilDissolveUI shader into dark ash with a glowing pale-gold/silver veil rim while drifting upward.
-        /// 2) Swirling Bespoke Veil Smoke & Spectral Motes (0.04-1.15s): 10 layered painterly S-curve veil smoke ribbons
-        ///    (vfx_death_veil_smoke.png) swirl upward alongside 18 delicate rising pale-gold/silver spirit motes.
+        /// Monster Death Effect — High-Detail Veil Ash & Ember Disintegration (#83, 0% programmatic shapes, 0% white artifacts!):
+        /// 1) 4-Octave Fractal Ash Erosion (0.06-0.78s): Card art & frame crumble organically from edges + bottom-up into
+        ///    dark obsidian ash with a razor-fine antique-gold/elemental ember hairline (zero blurry blob, zero white glow).
+        /// 2) 32 Tumbling Painted Ash & Ember Flakes: Spawn progressively along the eroding card body and drift upward on wind.
+        /// 3) 6 Sculpted Alpha-Blended Veil Smoke Ribbons (vfx_death_veil_smoke.png): Deep shadow-slate & cool silver-ash plumes.
+        /// 4) 14 Delicate Rising Spirit Motes: Tiny luminous pale-gold/elemental soul sparks ascending cleanly as the card vanishes.
         /// </summary>
         public static IEnumerator AnimateMonsterDeath(
             GameObject deathCardVisual,
             Transform vfxParent,
             Vector3 worldPos,
             Color elemColor,
-            float duration = 1.15f,
+            float duration = 1.05f,
             Action onCleanup = null)
         {
-            duration = Mathf.Clamp(duration, 0.85f, 1.35f);
+            duration = Mathf.Clamp(duration, 0.85f, 1.25f);
             Transform layer = (deathCardVisual != null && deathCardVisual.transform.parent != null)
                 ? deathCardVisual.transform.parent
                 : vfxParent;
@@ -1329,17 +1331,18 @@ namespace MonsterCardGame.UI
                 s_cardVeilDissolveShader = Resources.Load<Shader>("Shaders/CardVeilDissolveUI") ?? Shader.Find("UI/CardVeilDissolve");
             if (s_deathVeilSmokeTex == null)
                 s_deathVeilSmokeTex = Resources.Load<Texture2D>("StatusVFX/vfx_death_veil_smoke");
+            if (s_deathAshFlakeTex == null)
+                s_deathAshFlakeTex = Resources.Load<Texture2D>("StatusVFX/vfx_card_burn_char_frame");
             if (s_mistSmokeAtlasTex == null)
                 s_mistSmokeAtlasTex = Resources.Load<Texture2D>("StatusVFX/vfx_status_particle_atlas");
 
-            // Force zero raycasts on detached ghost & bind organic Veil Dissolve material to card art/frame ONLY (no glassy backing box!)
             Material dissolveMat = null;
             var textGraphics = new List<Text>();
             var textBaseAlpha = new List<float>();
 
-            // Luminous pale-silver / warm pale-gold veil rim matching Prompt #2
-            Color veilRimColor = Color.Lerp(new Color(0.95f, 0.92f, 0.82f, 1f), elemColor, 0.22f);
-            Color soulMoteColor = Color.Lerp(new Color(1.00f, 0.93f, 0.72f, 1f), elemColor, 0.25f);
+            // Warm antique-gold / cool silver-elemental ember rim (controlled brightness, never white blowout!)
+            Color emberRimColor = Color.Lerp(new Color(0.94f, 0.78f, 0.50f, 1f), elemColor, 0.30f);
+            Color soulMoteColor = Color.Lerp(new Color(0.98f, 0.88f, 0.62f, 1f), elemColor, 0.32f);
 
             if (deathCardVisual != null)
             {
@@ -1350,9 +1353,17 @@ namespace MonsterCardGame.UI
                 cgGhost.interactable = false;
                 cgGhost.alpha = 1f;
 
-                // Strip root backing panel / glassy box & Outline borders so ONLY the card artwork & frame dissolve cleanly!
+                // Strip root backing panel, VisualRoot backing panel, & all Outlines so ZERO extra box ever renders!
                 var rootBgImg = deathCardVisual.GetComponent<Image>();
                 if (rootBgImg != null) rootBgImg.enabled = false;
+                Transform visTr = deathCardVisual.transform.Find("VisualRoot");
+                if (visTr != null)
+                {
+                    var visBg = visTr.GetComponent<Image>();
+                    if (visBg != null) visBg.enabled = false;
+                    var visRt = visTr as RectTransform;
+                    if (visRt != null) visRt.sizeDelta = new Vector2(148f, 184f);
+                }
                 foreach (var ol in deathCardVisual.GetComponentsInChildren<Outline>(true))
                 {
                     if (ol != null) ol.enabled = false;
@@ -1363,14 +1374,14 @@ namespace MonsterCardGame.UI
                     dissolveMat = new Material(s_cardVeilDissolveShader);
                     dissolveMat.hideFlags = HideFlags.HideAndDontSave;
                     dissolveMat.SetFloat("_Dissolve", 0f);
-                    dissolveMat.SetColor("_EdgeColor", veilRimColor);
-                    dissolveMat.SetColor("_AshColor", new Color(0.08f, 0.09f, 0.14f, 1f));
+                    dissolveMat.SetColor("_EdgeColor", emberRimColor);
+                    dissolveMat.SetColor("_AshColor", new Color(0.06f, 0.07f, 0.10f, 1f));
                     dissolveMat.SetFloat("_Seed", UnityEngine.Random.Range(0f, 40f));
                 }
 
                 foreach (var g in deathCardVisual.GetComponentsInChildren<Graphic>(true))
                 {
-                    if (g == null) continue;
+                    if (g == null || !g.enabled) continue;
                     g.raycastTarget = false;
                     if (g is Text txt)
                     {
@@ -1379,13 +1390,14 @@ namespace MonsterCardGame.UI
                     }
                     else if (dissolveMat != null && (g is Image || g is RawImage))
                     {
-                        g.material = dissolveMat;
+                        // Only apply dissolve to visible card art / frame / emblem layers
+                        if (g.color.a > 0.02f) g.material = dissolveMat;
                     }
                 }
             }
 
-            // Root container for swirling painted veil smoke ribbons & rising spectral soul motes
-            var fxRoot = new GameObject("DeathVeilMistVFX", typeof(RectTransform), typeof(CanvasGroup));
+            // Root VFX container strictly ON TOP of the disintegrating card
+            var fxRoot = new GameObject("DeathVeilDisintegrationVFX", typeof(RectTransform), typeof(CanvasGroup));
             fxRoot.transform.SetParent(layer, false);
             fxRoot.transform.position = worldPos;
             fxRoot.transform.SetAsLastSibling();
@@ -1395,10 +1407,8 @@ namespace MonsterCardGame.UI
 
             Material addMat = MonsterCardGame.UI.VFX.CardStatusParticleVFX.GetAdditiveUIMaterial();
 
-            // 1. Swirling Veil Smoke Ribbons (10 layered bespoke plumes from vfx_death_veil_smoke.png):
-            //    - 4 deep charcoal-indigo shadow-veil plumes creeping inward from the 4 edges (alpha-blend)
-            //    - 6 luminous translucent grey-silver swirling smoke ribbons rising cleanly upward (additive + soft alpha!)
-            const int smokeCount = 10;
+            // 1. Sculpted Alpha-Blended Veil Smoke Ribbons (6 plumes from vfx_death_veil_smoke.png — ZERO white additive wash!)
+            const int smokeCount = 6;
             var smokeRts = new RectTransform[smokeCount];
             var smokeImgs = new RawImage[smokeCount];
             var smokeStart = new Vector2[smokeCount];
@@ -1408,7 +1418,7 @@ namespace MonsterCardGame.UI
             var smokeRotVel = new float[smokeCount];
             var smokeDelay = new float[smokeCount];
             var smokeCols = new Color[smokeCount];
-            var smokeIsDark = new bool[smokeCount];
+            var smokePeakAlpha = new float[smokeCount];
             Texture2D veilSmokeTex = s_deathVeilSmokeTex != null ? s_deathVeilSmokeTex : s_mistSmokeAtlasTex;
             Rect smokeUv = s_deathVeilSmokeTex != null
                 ? new Rect(0f, 0f, 1f, 1f)
@@ -1425,38 +1435,28 @@ namespace MonsterCardGame.UI
                     rt.anchorMax = new Vector2(0.5f, 0.5f);
                     rt.pivot = new Vector2(0.5f, 0.5f);
 
-                    bool isDarkVeil = (i < 4);
-                    smokeIsDark[i] = isDarkVeil;
+                    bool isDarkShadow = (i % 2 == 0);
+                    float sideX = (i < 4)
+                        ? ((i % 2 == 0 ? -1f : 1f) * UnityEngine.Random.Range(26f, 52f))
+                        : UnityEngine.Random.Range(-18f, 18f);
+                    float startY = Mathf.Lerp(-58f, 14f, i / (float)(smokeCount - 1)) + UnityEngine.Random.Range(-10f, 10f);
 
-                    float sx, sy;
-                    if (isDarkVeil)
-                    {
-                        // 4 dark charcoal-indigo plumes creeping from left, right, bottom-left, bottom-right borders
-                        sx = (i % 2 == 0 ? -1f : 1f) * UnityEngine.Random.Range(34f, 58f);
-                        sy = UnityEngine.Random.Range(-56f, 34f);
-                        smokeDrift[i] = new Vector2(-sx * 0.35f, UnityEngine.Random.Range(52f, 92f));
-                        smokeBaseSz[i] = UnityEngine.Random.Range(118f, 148f);
-                        smokeDelay[i] = i * 0.035f;
-                        smokeCols[i] = new Color(0.08f, 0.10f, 0.18f, 1f);
-                    }
-                    else
-                    {
-                        // 6 luminous translucent grey-silver swirling smoke ribbons rising from the disintegrating card
-                        int k = i - 4;
-                        sx = Mathf.Lerp(-44f, 44f, k / 5f) + UnityEngine.Random.Range(-10f, 10f);
-                        sy = UnityEngine.Random.Range(-54f, 22f);
-                        smokeDrift[i] = new Vector2(UnityEngine.Random.Range(-18f, 18f), UnityEngine.Random.Range(88f, 152f));
-                        smokeBaseSz[i] = UnityEngine.Random.Range(96f, 134f);
-                        smokeDelay[i] = 0.10f + k * 0.048f;
-                        smokeCols[i] = Color.Lerp(new Color(0.78f, 0.83f, 0.90f, 1f), veilRimColor, (k % 2 == 0) ? 0.35f : 0.15f);
-                    }
+                    smokeStart[i] = new Vector2(sideX, startY);
+                    smokeDrift[i] = new Vector2(
+                        -sideX * 0.16f + UnityEngine.Random.Range(-16f, 22f),
+                        UnityEngine.Random.Range(72f, 128f));
+                    smokeBaseSz[i] = isDarkShadow ? UnityEngine.Random.Range(86f, 114f) : UnityEngine.Random.Range(68f, 92f);
+                    smokeStartRot[i] = UnityEngine.Random.Range(-14f, 14f);
+                    smokeRotVel[i] = UnityEngine.Random.Range(-16f, 16f);
+                    smokeDelay[i] = 0.04f + i * 0.055f;
 
-                    smokeStart[i] = new Vector2(sx, sy);
-                    smokeStartRot[i] = UnityEngine.Random.Range(-16f, 16f);
-                    smokeRotVel[i] = UnityEngine.Random.Range(-18f, 18f);
+                    smokeCols[i] = isDarkShadow
+                        ? Color.Lerp(new Color(0.08f, 0.09f, 0.14f, 1f), elemColor, 0.08f)
+                        : Color.Lerp(new Color(0.52f, 0.56f, 0.64f, 1f), elemColor, 0.16f);
+                    smokePeakAlpha[i] = isDarkShadow ? 0.68f : 0.44f;
 
                     rt.anchoredPosition = smokeStart[i];
-                    rt.sizeDelta = new Vector2(smokeBaseSz[i], smokeBaseSz[i] * 1.18f);
+                    rt.sizeDelta = new Vector2(smokeBaseSz[i], smokeBaseSz[i] * 1.15f);
                     rt.localRotation = Quaternion.Euler(0f, 0f, smokeStartRot[i]);
                     rt.localScale = new Vector3((i % 2 == 0) ? 1f : -1f, 1f, 1f);
 
@@ -1465,15 +1465,93 @@ namespace MonsterCardGame.UI
                     img.uvRect = smokeUv;
                     img.color = new Color(smokeCols[i].r, smokeCols[i].g, smokeCols[i].b, 0f);
                     img.raycastTarget = false;
-                    // Silver-grey rising veil ribbons use soft additive glow on half of them for ethereal visibility over dark arenas!
-                    if (!isDarkVeil && (i % 2 == 1) && addMat != null) img.material = addMat;
+                    // Strictly standard alpha-blend (no additive) so smoke looks dark & atmospheric, NEVER white!
                     smokeRts[i] = rt;
                     smokeImgs[i] = img;
                 }
             }
 
-            // 2. Delicate Rising Spectral Soul Motes (18 painted glowing pale-gold & silver motes, Tile 6, additive blend)
-            const int moteCount = 18;
+            // 2. 32 Tumbling Painted Ash & Ember Flakes detaching progressively from the eroding card body!
+            const int flakeCount = 32;
+            var flakeRts = new RectTransform[flakeCount];
+            var flakeImgs = new RawImage[flakeCount];
+            var flakeStart = new Vector2[flakeCount];
+            var flakeVel = new Vector2[flakeCount];
+            var flakeSize = new Vector2[flakeCount];
+            var flakeRot0 = new float[flakeCount];
+            var flakeRotVel = new float[flakeCount];
+            var flakeDelay = new float[flakeCount];
+            var flakeLife = new float[flakeCount];
+            var flakeIsEmber = new bool[flakeCount];
+            var flakeCols = new Color[flakeCount];
+
+            // Painted jagged charred-flake crops from vfx_card_burn_char_frame.png (fallback: mist atlas)
+            Texture2D flakeTex = s_deathAshFlakeTex != null ? s_deathAshFlakeTex : s_mistSmokeAtlasTex;
+            Rect[] flakeUvs = s_deathAshFlakeTex != null
+                ? new Rect[]
+                {
+                    new Rect(0.11f, 0.42f, 0.08f, 0.08f),
+                    new Rect(0.81f, 0.36f, 0.08f, 0.09f),
+                    new Rect(0.32f, 0.85f, 0.09f, 0.07f),
+                    new Rect(0.54f, 0.08f, 0.09f, 0.07f),
+                    new Rect(0.13f, 0.22f, 0.07f, 0.09f),
+                    new Rect(0.82f, 0.62f, 0.08f, 0.08f)
+                }
+                : new Rect[] { new Rect(0.258f, 0.006f, 0.234f, 0.321f) };
+
+            if (flakeTex != null)
+            {
+                for (int i = 0; i < flakeCount; i++)
+                {
+                    var fObj = new GameObject($"DeathAshFlake_{i}", typeof(RectTransform), typeof(RawImage));
+                    fObj.transform.SetParent(fxRoot.transform, false);
+                    var rt = fObj.GetComponent<RectTransform>();
+                    rt.anchorMin = new Vector2(0.5f, 0.5f);
+                    rt.anchorMax = new Vector2(0.5f, 0.5f);
+                    rt.pivot = new Vector2(0.5f, 0.5f);
+
+                    // Progressive spawn from bottom/edges inward matching the shader's erosion wave!
+                    float waveFrac = i / (float)flakeCount;
+                    float fx = UnityEngine.Random.Range(-64f, 64f);
+                    float fy = Mathf.Lerp(-82f, 76f, waveFrac) + UnityEngine.Random.Range(-14f, 14f);
+                    flakeStart[i] = new Vector2(fx, fy);
+
+                    // Wind-swept upward-right gentle drift + varied lift speed
+                    flakeVel[i] = new Vector2(
+                        UnityEngine.Random.Range(-22f, 42f),
+                        UnityEngine.Random.Range(68f, 154f));
+
+                    bool isEmber = (i % 3 == 0);
+                    flakeIsEmber[i] = isEmber;
+                    float w = isEmber ? UnityEngine.Random.Range(6f, 11f) : UnityEngine.Random.Range(8f, 16f);
+                    float h = w * UnityEngine.Random.Range(0.55f, 1.35f);
+                    flakeSize[i] = new Vector2(w, h);
+                    flakeRot0[i] = UnityEngine.Random.Range(0f, 360f);
+                    flakeRotVel[i] = UnityEngine.Random.Range(-240f, 240f);
+                    flakeDelay[i] = 0.08f + waveFrac * 0.48f + UnityEngine.Random.Range(0f, 0.05f);
+                    flakeLife[i] = UnityEngine.Random.Range(0.42f, 0.66f);
+
+                    flakeCols[i] = isEmber
+                        ? Color.Lerp(emberRimColor, new Color(1.0f, 0.62f, 0.24f, 1f), 0.35f)
+                        : new Color(0.11f, 0.12f, 0.16f, 1f);
+
+                    rt.anchoredPosition = flakeStart[i];
+                    rt.sizeDelta = flakeSize[i];
+                    rt.localRotation = Quaternion.Euler(0f, 0f, flakeRot0[i]);
+
+                    var img = fObj.GetComponent<RawImage>();
+                    img.texture = flakeTex;
+                    img.uvRect = flakeUvs[i % flakeUvs.Length];
+                    img.color = new Color(flakeCols[i].r, flakeCols[i].g, flakeCols[i].b, 0f);
+                    img.raycastTarget = false;
+                    if (isEmber && addMat != null) img.material = addMat;
+                    flakeRts[i] = rt;
+                    flakeImgs[i] = img;
+                }
+            }
+
+            // 3. 14 Delicate Rising Spectral Spirit Motes (tiny crisp embers/soul sparks, Tile 6)
+            const int moteCount = 14;
             var moteRts = new RectTransform[moteCount];
             var moteImgs = new RawImage[moteCount];
             var moteStart = new Vector2[moteCount];
@@ -1494,12 +1572,12 @@ namespace MonsterCardGame.UI
                     rt.anchorMax = new Vector2(0.5f, 0.5f);
                     rt.pivot = new Vector2(0.5f, 0.5f);
 
-                    moteStart[i] = new Vector2(UnityEngine.Random.Range(-62f, 62f), UnityEngine.Random.Range(-74f, 52f));
-                    moteDrift[i] = new Vector2(UnityEngine.Random.Range(-24f, 24f), UnityEngine.Random.Range(85f, 175f));
-                    moteBaseSz[i] = UnityEngine.Random.Range(9f, 18f);
-                    moteDelay[i] = 0.08f + i * 0.026f;
+                    moteStart[i] = new Vector2(UnityEngine.Random.Range(-58f, 58f), UnityEngine.Random.Range(-74f, 48f));
+                    moteDrift[i] = new Vector2(UnityEngine.Random.Range(-18f, 34f), UnityEngine.Random.Range(95f, 185f));
+                    moteBaseSz[i] = UnityEngine.Random.Range(6f, 13f);
+                    moteDelay[i] = 0.10f + i * 0.032f;
                     moteCols[i] = (i % 3 == 0)
-                        ? Color.Lerp(veilRimColor, Color.white, 0.45f)
+                        ? Color.Lerp(emberRimColor, Color.white, 0.25f)
                         : soulMoteColor;
 
                     rt.anchoredPosition = moteStart[i];
@@ -1518,22 +1596,22 @@ namespace MonsterCardGame.UI
 
             CanvasGroup cardCg = deathCardVisual != null ? deathCardVisual.GetComponent<CanvasGroup>() : null;
             float t = 0f;
-            float dissolveStart = 0.14f;
-            float dissolveEnd = duration * 0.78f;
+            float dissolveStart = 0.06f;
+            float dissolveEnd = duration * 0.74f;
 
             while (t < duration)
             {
                 t += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
 
-                // Dying Card Ghost: Edge veil grip -> organic edge-inward glowing ash erosion + upward drift into the Veil
+                // Dying Card Ghost: Brief impact tremor -> crisp fractal ash disintegration + gentle upward pull
                 if (deathCardVisual != null)
                 {
                     float dp = Mathf.Clamp01((t - dissolveStart) / Mathf.Max(0.18f, dissolveEnd - dissolveStart));
                     float dEase = dp * dp * (3f - 2f * dp);
 
-                    float shakeX = (t < 0.16f) ? Mathf.Sin(t * 64f) * 3.0f * (1f - t / 0.16f) : 0f;
-                    deathCardVisual.transform.position = worldPos + new Vector3(shakeX, dEase * 28f, 0f);
-                    float sc = Mathf.Lerp(1.00f, 0.94f, dEase);
+                    float shakeX = (t < 0.12f) ? Mathf.Sin(t * 74f) * 3.8f * (1f - t / 0.12f) : 0f;
+                    deathCardVisual.transform.position = worldPos + new Vector3(shakeX, dEase * 20f, 0f);
+                    float sc = Mathf.Lerp(1.00f, 0.95f, dEase);
                     deathCardVisual.transform.localScale = new Vector3(sc, sc, 1f);
 
                     if (dissolveMat != null)
@@ -1545,8 +1623,8 @@ namespace MonsterCardGame.UI
                         cardCg.alpha = Mathf.Pow(1f - dEase, 1.3f);
                     }
 
-                    // Fade card numerals smoothly as ash creeps inward
-                    float textFade = Mathf.Clamp01(1f - dp * 1.55f);
+                    // Fade card numerals quickly as the ash creeps inward
+                    float textFade = Mathf.Clamp01(1f - dp * 1.85f);
                     for (int i = 0; i < textGraphics.Count; i++)
                     {
                         if (textGraphics[i] != null)
@@ -1563,7 +1641,7 @@ namespace MonsterCardGame.UI
                     }
                 }
 
-                // Bespoke painterly S-curve veil smoke ribbons
+                // 1. Alpha-blended veil smoke ribbons
                 if (veilSmokeTex != null)
                 {
                     float smokeLife = duration * 0.78f;
@@ -1577,23 +1655,49 @@ namespace MonsterCardGame.UI
                             continue;
                         }
                         float ease = EaseOutQuad(sp);
-                        float curlX = Mathf.Sin(sp * 5.2f + i * 1.35f) * 12f;
+                        float curlX = Mathf.Sin(sp * 5.0f + i * 1.4f) * 10f;
                         smokeRts[i].anchoredPosition = smokeStart[i] + smokeDrift[i] * ease + new Vector2(curlX, 0f);
-                        float szW = smokeBaseSz[i] * Mathf.Lerp(0.72f, 1.48f, ease);
-                        float szH = szW * Mathf.Lerp(1.10f, 1.45f, ease);
+                        float szW = smokeBaseSz[i] * Mathf.Lerp(0.68f, 1.38f, ease);
+                        float szH = szW * Mathf.Lerp(1.08f, 1.38f, ease);
                         smokeRts[i].sizeDelta = new Vector2(szW, szH);
                         smokeRts[i].localRotation = Quaternion.Euler(0f, 0f, smokeStartRot[i] + smokeRotVel[i] * sp);
 
-                        float peakA = smokeIsDark[i] ? 0.82f : ((i % 2 == 1) ? 0.62f : 0.76f);
-                        float aEnv = sp < 0.22f ? (sp / 0.22f) : Mathf.Pow(1f - (sp - 0.22f) / 0.78f, 1.30f);
-                        smokeImgs[i].color = new Color(smokeCols[i].r, smokeCols[i].g, smokeCols[i].b, peakA * aEnv);
+                        float aEnv = sp < 0.22f ? (sp / 0.22f) : Mathf.Pow(1f - (sp - 0.22f) / 0.78f, 1.35f);
+                        smokeImgs[i].color = new Color(smokeCols[i].r, smokeCols[i].g, smokeCols[i].b, smokePeakAlpha[i] * aEnv);
                     }
                 }
 
-                // Delicate rising spectral soul motes
+                // 2. Tumbling painted ash & ember flakes detaching along the dissolve wave
+                if (flakeTex != null)
+                {
+                    for (int i = 0; i < flakeCount; i++)
+                    {
+                        if (flakeRts[i] == null) continue;
+                        float fp = Mathf.Clamp01((t - flakeDelay[i]) / flakeLife[i]);
+                        if (fp <= 0f || fp >= 1f)
+                        {
+                            flakeImgs[i].color = new Color(flakeCols[i].r, flakeCols[i].g, flakeCols[i].b, 0f);
+                            continue;
+                        }
+                        float ease = EaseOutQuad(fp);
+                        float flutterX = Mathf.Sin(fp * 9.5f + i * 1.9f) * 9.0f;
+                        flakeRts[i].anchoredPosition = flakeStart[i] + flakeVel[i] * ease + new Vector2(flutterX, 0f);
+                        flakeRts[i].localRotation = Quaternion.Euler(0f, 0f, flakeRot0[i] + flakeRotVel[i] * fp);
+                        // Flakes tumble (slight 3D perspective flip on scaleX) & shrink gently into dust
+                        float tumbleX = Mathf.Cos(fp * 7.2f + i) * 0.55f + 0.45f;
+                        float sc = Mathf.Lerp(1.05f, 0.25f, fp);
+                        flakeRts[i].localScale = new Vector3(sc * Mathf.Max(0.28f, tumbleX), sc, 1f);
+
+                        float aEnv = fp < 0.14f ? (fp / 0.14f) : Mathf.Pow(1f - (fp - 0.14f) / 0.86f, 1.35f);
+                        float peakA = flakeIsEmber[i] ? 0.92f : 0.88f;
+                        flakeImgs[i].color = new Color(flakeCols[i].r, flakeCols[i].g, flakeCols[i].b, peakA * aEnv);
+                    }
+                }
+
+                // 3. Delicate rising spirit motes
                 if (s_mistSmokeAtlasTex != null)
                 {
-                    float moteLife = duration * 0.72f;
+                    float moteLife = duration * 0.70f;
                     for (int i = 0; i < moteCount; i++)
                     {
                         if (moteRts[i] == null) continue;
@@ -1604,12 +1708,12 @@ namespace MonsterCardGame.UI
                             continue;
                         }
                         float ease = EaseOutQuad(mp);
-                        float sway = Mathf.Sin(mp * 7.8f + i * 1.7f) * 11f;
+                        float sway = Mathf.Sin(mp * 8.0f + i * 1.6f) * 10f;
                         moteRts[i].anchoredPosition = moteStart[i] + moteDrift[i] * ease + new Vector2(sway, 0f);
-                        float sc = Mathf.Lerp(0.85f, 0.20f, mp);
+                        float sc = Mathf.Lerp(0.85f, 0.18f, mp);
                         moteRts[i].localScale = new Vector3(sc, sc, 1f);
                         float aEnv = mp < 0.16f ? (mp / 0.16f) : Mathf.Pow(1f - (mp - 0.16f) / 0.84f, 1.25f);
-                        moteImgs[i].color = new Color(moteCols[i].r, moteCols[i].g, moteCols[i].b, 0.94f * aEnv);
+                        moteImgs[i].color = new Color(moteCols[i].r, moteCols[i].g, moteCols[i].b, 0.88f * aEnv);
                     }
                 }
 

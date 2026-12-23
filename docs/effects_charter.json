@@ -1,0 +1,2976 @@
+{
+  "sections": [
+    {
+      "key": "instant",
+      "label": "⚡ 1. الأفعال اللحظية",
+      "title": "⚡ 1. الأفعال اللحظية (10 تصنيفات رئيسية تحتها 38 تفريعاً بنبذة مختصرة)",
+      "subtitle": "كل تصنيف رئيسي باللون الذهبي وتحته تفريعاته المباشرة مع عدّاد حي لعدد البطاقات",
+      "headers": [
+        "#",
+        "المسمّى",
+        "التأثير والشرح المختصر",
+        "القيمة",
+        "أين يعمل؟",
+        "حالة الجرافيك",
+        "عدد البطاقات"
+      ],
+      "items": [
+        {
+          "num": "◆",
+          "term": "Damage",
+          "desc": "1. الضرر المباشر (6 تفريعات)",
+          "value": "6 تفريعات",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": [
+            "dmg_single",
+            "evo_fire_strike",
+            "evo_electric_strike",
+            "evo_def_to_earth_strike",
+            "evo_wounded_hunter_strike",
+            "evo_relocate_strike",
+            "evo_abyssal_crush_weaken",
+            "evo_sand_blast_strongest_antiheal",
+            "def_crush_strike",
+            "siphon_stat_strike",
+            "pierce_column_shot",
+            "mirror_aether_strike",
+            "mana_spent_lance",
+            "molt_venom_strike",
+            "wounded_hunter_leap",
+            "swarm_bite_strike",
+            "aoe_enemy",
+            "evo_aoe_",
+            "evo_max_tribe_def_ice_aoe",
+            "evo_lb_aoe_dark_dmg",
+            "evo_sandstorm_aoe_blind",
+            "evo_hybrid_elems_sand_burst_2",
+            "solar_arena_burst",
+            "corpse_explosion",
+            "cleave_enemy",
+            "electric_splash",
+            "kill_splash_fire",
+            "evo_electric_strike_chain",
+            "split_damage_enemies",
+            "dmg_leader",
+            "dmg_face_aether",
+            "ping_leader",
+            "zap_leader",
+            "lb_dmg_opp",
+            "face_dmg",
+            "blood_pact",
+            "self_hp",
+            "hp_pay"
+          ]
+        },
+        {
+          "num": "1",
+          "term": "Single Strike",
+          "desc": "↳ ضرر مباشر لوحش عدو واحد",
+          "value": "متحرك حسب البطاقة",
+          "where": "سحر • مهارة • باسف • مواقف",
+          "vfx": "✅ رقم عائم وخيط",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "dmg_single",
+          "match_keys": [
+            "dmg_single",
+            "evo_fire_strike",
+            "evo_electric_strike",
+            "evo_def_to_earth_strike",
+            "evo_wounded_hunter_strike",
+            "evo_relocate_strike",
+            "evo_abyssal_crush_weaken",
+            "evo_sand_blast_strongest_antiheal",
+            "def_crush_strike",
+            "siphon_stat_strike",
+            "pierce_column_shot",
+            "mirror_aether_strike",
+            "mana_spent_lance",
+            "molt_venom_strike",
+            "wounded_hunter_leap",
+            "swarm_bite_strike"
+          ]
+        },
+        {
+          "num": "2",
+          "term": "AoE Damage",
+          "desc": "↳ ضرر جماعي لكل وحوش الخصم",
+          "value": "متحرك حسب البطاقة",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "✅ أرقام واهتزاز",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "aoe_enemy",
+          "match_keys": [
+            "aoe_enemy",
+            "evo_aoe_",
+            "evo_max_tribe_def_ice_aoe",
+            "evo_lb_aoe_dark_dmg",
+            "evo_sandstorm_aoe_blind",
+            "evo_hybrid_elems_sand_burst_2",
+            "solar_arena_burst",
+            "corpse_explosion"
+          ]
+        },
+        {
+          "num": "3",
+          "term": "Cleave Damage",
+          "desc": "↳ ضرب هدف مع الخانتين المجاورتين",
+          "value": "متحرك حسب الهدف",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "✅ أرقام واهتزاز",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "cleave_enemy",
+          "match_keys": [
+            "cleave_enemy",
+            "electric_splash",
+            "kill_splash_fire",
+            "evo_electric_strike_chain"
+          ]
+        },
+        {
+          "num": "4",
+          "term": "Split Damage",
+          "desc": "↳ طلقات تتوزع أو تتركز بالوحيد",
+          "value": "متحرك حسب الطلقات",
+          "where": "سحر • مهارة",
+          "vfx": "⏳ ناقص جرافيك خاص",
+          "decision": "warn",
+          "is_group": false,
+          "engine_code": "split_damage_enemies",
+          "match_keys": [
+            "split_damage_enemies"
+          ]
+        },
+        {
+          "num": "5",
+          "term": "Leader Strike",
+          "desc": "↳ ضرر مباشر لحياة قائد الخصم",
+          "value": "متحرك حسب البطاقة",
+          "where": "سحر • مهارة • باسف • مواقف",
+          "vfx": "✅ رقم عائم للقائد",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "dmg_leader",
+          "match_keys": [
+            "dmg_leader",
+            "dmg_face_aether",
+            "ping_leader",
+            "zap_leader",
+            "lb_dmg_opp",
+            "face_dmg"
+          ]
+        },
+        {
+          "num": "6",
+          "term": "Blood Pact",
+          "desc": "↳ دفع دم قائدك مقابل ضرر",
+          "value": "متحرك حياة وضرر",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "✅ رقم عائم وشرط",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "blood_pact",
+          "match_keys": [
+            "blood_pact",
+            "self_hp",
+            "hp_pay"
+          ]
+        },
+        {
+          "num": "◆",
+          "term": "Buff & Heal",
+          "desc": "2. التقوية والشفاء (3 تفريعات)",
+          "value": "3 تفريعات",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": [
+            "buff_ally",
+            "aoe_ally",
+            "buff_center",
+            "elem_surge_buff",
+            "tribe_rally_buff",
+            "adj_buff",
+            "self_and_adj_def",
+            "aoe_tribe_buff",
+            "perm_atk",
+            "perm_def",
+            "heal_ally",
+            "heal_all_allies",
+            "evo_heal_",
+            "fortress_heal_self",
+            "turn_heal_aura",
+            "eot_regen",
+            "swamp_mend",
+            "heal_leader",
+            "lb_heal_leader",
+            "heal_hp",
+            "self_heal_leader"
+          ]
+        },
+        {
+          "num": "7",
+          "term": "Permanent Buff",
+          "desc": "↳ رفع هجوم أو دفاع دائم",
+          "value": "متحرك بسقف ضعف الأساس",
+          "where": "سحر • مهارة • باسف • مواقف",
+          "vfx": "✅ نبضة ورقم أخضر",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "apply_perm_buff",
+          "match_keys": [
+            "buff_ally",
+            "aoe_ally",
+            "buff_center",
+            "elem_surge_buff",
+            "tribe_rally_buff",
+            "adj_buff",
+            "self_and_adj_def",
+            "aoe_tribe_buff",
+            "perm_atk",
+            "perm_def"
+          ]
+        },
+        {
+          "num": "8",
+          "term": "Heal Unit",
+          "desc": "↳ استعادة الدفاع المفقود للوحش",
+          "value": "متحرك حتى أقصى دفاع",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "✅ رقم شفاء أخضر",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "heal_ally",
+          "match_keys": [
+            "heal_ally",
+            "heal_all_allies",
+            "evo_heal_",
+            "fortress_heal_self",
+            "turn_heal_aura",
+            "eot_regen",
+            "swamp_mend"
+          ]
+        },
+        {
+          "num": "9",
+          "term": "Heal Leader",
+          "desc": "↳ استعادة نقاط حياة قائدك",
+          "value": "متحرك حسب البطاقة",
+          "where": "سحر • مهارة • باسف • مواقف",
+          "vfx": "✅ رقم شفاء للقائد",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "heal_leader",
+          "match_keys": [
+            "heal_leader",
+            "lb_heal_leader",
+            "heal_hp",
+            "self_heal_leader"
+          ]
+        },
+        {
+          "num": "◆",
+          "term": "Dispel",
+          "desc": "3. الإزالة والتنقية (تفريعان)",
+          "value": "2 تفريعات",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": [
+            "cleanse",
+            "strip_buffs",
+            "steal_buffs",
+            "dispel_single_buffs",
+            "purge_to_mana"
+          ]
+        },
+        {
+          "num": "10",
+          "term": "Cleanse",
+          "desc": "↳ مسح الحالات السلبية عن حليف",
+          "value": "ثابت حالات سلبية فقط",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "⏳ بلا جرافيك (يُوحّد)",
+          "decision": "warn",
+          "is_group": false,
+          "engine_code": "cleanse",
+          "match_keys": [
+            "cleanse"
+          ]
+        },
+        {
+          "num": "11",
+          "term": "Strip Buffs",
+          "desc": "↳ مسح تقويات العدو (+ مانا)",
+          "value": "ثابت مع مانا مؤقتة",
+          "where": "سحر • مهارة",
+          "vfx": "⏳ بلا جرافيك (يُوحّد)",
+          "decision": "warn",
+          "is_group": false,
+          "engine_code": "strip_buffs",
+          "match_keys": [
+            "strip_buffs",
+            "steal_buffs",
+            "dispel_single_buffs",
+            "purge_to_mana"
+          ]
+        },
+        {
+          "num": "◆",
+          "term": "Kill & Sacrifice",
+          "desc": "4. الإعدام والتضحية والتفجير (3 تفريعات)",
+          "value": "3 تفريعات",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": [
+            "execute_",
+            "evo_execute_",
+            "devour_3",
+            "exec_below",
+            "sac_ally_",
+            "tactical_harvest",
+            "feed_the_queen",
+            "soul_bargain",
+            "fission_sac",
+            "detonate_dots"
+          ]
+        },
+        {
+          "num": "12",
+          "term": "Execute",
+          "desc": "↳ قتل فوري تحت نسبة دفاع",
+          "value": "متحرك نسبة أو مانا",
+          "where": "سحر • مهارة",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "execute / devour",
+          "match_keys": [
+            "execute_",
+            "evo_execute_",
+            "devour_3",
+            "exec_below"
+          ]
+        },
+        {
+          "num": "13",
+          "term": "Sacrifice",
+          "desc": "↳ تضحية بحليف مقابل مورد",
+          "value": "ثابت إنهاء حليف",
+          "where": "سحر • مهارة",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "sac_ally",
+          "match_keys": [
+            "sac_ally_",
+            "tactical_harvest",
+            "feed_the_queen",
+            "soul_bargain",
+            "fission_sac"
+          ]
+        },
+        {
+          "num": "14",
+          "term": "Detonate DoTs",
+          "desc": "↳ تفجير الحالات المستمرة ومسحها",
+          "value": "ثابت 12 / 10 / 9 / 6",
+          "where": "سحر • مهارة",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "detonate_dots",
+          "match_keys": [
+            "detonate_dots"
+          ]
+        },
+        {
+          "num": "◆",
+          "term": "Lane Move",
+          "desc": "5. التحكم بالخانات والإرجاع (4 تفريعات)",
+          "value": "4 تفريعات",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": [
+            "relocate_self",
+            "reposition_ally",
+            "swap_ally_lanes",
+            "push_swap_enemies",
+            "evo_swap_ally_",
+            "pull_hook",
+            "evo_pull_",
+            "recall_enemy",
+            "recall_ally",
+            "recall_spell",
+            "evo_bounce_",
+            "evo_recall_"
+          ]
+        },
+        {
+          "num": "15",
+          "term": "Relocate",
+          "desc": "↳ نقل وحش لخانة فارغة",
+          "value": "ثابت يحترم التجذير",
+          "where": "سحر • مهارة",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "relocate_self",
+          "match_keys": [
+            "relocate_self",
+            "reposition_ally"
+          ]
+        },
+        {
+          "num": "16",
+          "term": "Lane Swap",
+          "desc": "↳ تبادل موقع وحشين بالملعب",
+          "value": "ثابت يحترم التجذير",
+          "where": "سحر • مهارة",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "swap_ally_lanes",
+          "match_keys": [
+            "swap_ally_lanes",
+            "push_swap_enemies",
+            "evo_swap_ally_"
+          ]
+        },
+        {
+          "num": "17",
+          "term": "Pull / Push",
+          "desc": "↳ سحب أو دفع عدو لخانة",
+          "value": "ثابت يحترم التجذير",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "pull_hook / tidal_push",
+          "match_keys": [
+            "pull_hook",
+            "evo_pull_"
+          ]
+        },
+        {
+          "num": "18",
+          "term": "Bounce",
+          "desc": "↳ إرجاع وحش من الملعب لليد",
+          "value": "ثابت مع ضريبة أو خصم",
+          "where": "سحر • مهارة • مواقف",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "recall_enemy / recall_ally",
+          "match_keys": [
+            "recall_enemy",
+            "recall_ally",
+            "recall_spell",
+            "evo_bounce_",
+            "evo_recall_"
+          ]
+        },
+        {
+          "num": "◆",
+          "term": "Card Economy",
+          "desc": "6. اقتصاد اليد والمجموعة (6 تفريعات)",
+          "value": "6 تفريعات",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": [
+            "pure_draw",
+            "draw_card",
+            "sac_ally_draw2",
+            "recycle_hand_draw",
+            "gain_temp_mana_draw",
+            "copy_enemy_hand",
+            "copy_ally_to_hand",
+            "copy_enemy_to_hand",
+            "mirror_enemy_exact",
+            "copy_deck",
+            "steal_enemy_hand",
+            "hand_steal",
+            "copy_opp_hand_and_steal",
+            "discard_hand_",
+            "hand_discard",
+            "lb_discard",
+            "deck_burn"
+          ]
+        },
+        {
+          "num": "19",
+          "term": "Draw",
+          "desc": "↳ سحب أوراق من مجموعتك",
+          "value": "متحرك ورقة إلى اثنتين",
+          "where": "سحر • مهارة • باسف • مواقف",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "pure_draw",
+          "match_keys": [
+            "pure_draw",
+            "draw_card",
+            "sac_ally_draw2",
+            "recycle_hand_draw",
+            "gain_temp_mana_draw"
+          ]
+        },
+        {
+          "num": "20",
+          "term": "Copy Card",
+          "desc": "↳ إنشاء نسخة من بطاقة موجودة",
+          "value": "متحرك نسخة مستقلة",
+          "where": "سحر • مهارة • مواقف",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "copy_card",
+          "match_keys": [
+            "copy_enemy_hand",
+            "copy_ally_to_hand",
+            "copy_enemy_to_hand",
+            "mirror_enemy_exact",
+            "copy_deck"
+          ]
+        },
+        {
+          "num": "21",
+          "term": "Steal Card",
+          "desc": "↳ نقل بطاقة خصم إلى يدك",
+          "value": "متحرك نقل ملكية",
+          "where": "سحر • عهد • قائد",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "steal_enemy_hand",
+          "match_keys": [
+            "steal_enemy_hand",
+            "hand_steal",
+            "copy_opp_hand_and_steal"
+          ]
+        },
+        {
+          "num": "22",
+          "term": "Discard",
+          "desc": "↳ إلقاء ورقة من اليد",
+          "value": "متحرك ذاتي أو خصم",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "discard_hand",
+          "match_keys": [
+            "discard_hand_",
+            "hand_discard",
+            "lb_discard"
+          ]
+        },
+        {
+          "num": "23",
+          "term": "Recycle Hand",
+          "desc": "↳ إلقاء أوراق وسحب بدائل",
+          "value": "متحرك إلقاء ثم سحب",
+          "where": "سحر • مهارة",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "recycle_hand_draw",
+          "match_keys": [
+            "recycle_hand_draw"
+          ]
+        },
+        {
+          "num": "24",
+          "term": "Deck Mill",
+          "desc": "↳ حرق أوراق من مجموعة الخصم",
+          "value": "متحرك ورقة إلى ثلاث",
+          "where": "سحر • باسف",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "deck_burn",
+          "match_keys": [
+            "deck_burn"
+          ]
+        },
+        {
+          "num": "◆",
+          "term": "Aether Control",
+          "desc": "7. التلاعب بالأثير الدائم (3 تفريعات)",
+          "value": "3 تفريعات",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": [
+            "sac_ally_aether",
+            "discard_hand_2aether",
+            "gain_aether",
+            "shatter_enemy_aether",
+            "burn_enemy_aether_face",
+            "steal_aether_face",
+            "steal_enemy_aether"
+          ]
+        },
+        {
+          "num": "25",
+          "term": "Aether Gain",
+          "desc": "↳ زيادة أثيرك الدائم",
+          "value": "متحرك زيادة أثير",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "✅ شريط المانا والأثير",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "gain_aether",
+          "match_keys": [
+            "sac_ally_aether",
+            "discard_hand_2aether",
+            "gain_aether"
+          ]
+        },
+        {
+          "num": "26",
+          "term": "Aether Burn",
+          "desc": "↳ تدمير أثير الخصم الدائم",
+          "value": "متحرك تدمير أثير",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "✅ شريط المانا والأثير",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "burn_aether",
+          "match_keys": [
+            "shatter_enemy_aether",
+            "burn_enemy_aether_face"
+          ]
+        },
+        {
+          "num": "27",
+          "term": "Aether Steal",
+          "desc": "↳ سلب أثير الخصم وإضافته لك",
+          "value": "متحرك سلب وإضافة",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "✅ شريط المانا والأثير",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "steal_aether",
+          "match_keys": [
+            "steal_aether_face",
+            "steal_enemy_aether"
+          ]
+        },
+        {
+          "num": "◆",
+          "term": "Summon & Revive",
+          "desc": "8. الاستدعاء والبعث (3 تفريعات)",
+          "value": "3 تفريعات",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": [
+            "spawn_token",
+            "summon_token",
+            "lb_token",
+            "warrior_call",
+            "clone_ally",
+            "phantom_",
+            "evo_spawn_",
+            "evo_lb_spawn_",
+            "revive_board",
+            "grave_to_hand",
+            "phoenix_revive",
+            "evo_revive_"
+          ]
+        },
+        {
+          "num": "28",
+          "term": "Spawn / Clone",
+          "desc": "↳ إنزال توكن أو نسخة جديدة",
+          "value": "متحرك حسب المولّد",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "spawn_token / clone",
+          "match_keys": [
+            "spawn_token",
+            "summon_token",
+            "lb_token",
+            "warrior_call",
+            "clone_ally",
+            "phantom_",
+            "evo_spawn_",
+            "evo_lb_spawn_"
+          ]
+        },
+        {
+          "num": "29",
+          "term": "Revive to Board",
+          "desc": "↳ إحياء وحش من المقبرة للملعب",
+          "value": "يحتاج خانة فارغة",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "revive_board",
+          "match_keys": [
+            "revive_board",
+            "phoenix_revive",
+            "evo_revive_",
+            "corpse_theft_revive_enemy_t5",
+            "titan_reanimation_any_grave",
+            "mass_unearth_two_best_t4"
+          ]
+        },
+        {
+          "num": "30",
+          "term": "Recover to Hand",
+          "desc": "↳ استعادة وحش من المقبرة لليد",
+          "value": "يحتاج مكان باليد",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "grave_to_hand",
+          "match_keys": [
+            "grave_to_hand"
+          ]
+        },
+        {
+          "num": "◆",
+          "term": "Stat Shift",
+          "desc": "9. تعديل الإحصائيات (تفريعان)",
+          "value": "2 تفريعات",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": [
+            "flip_enemy_stats",
+            "evo_swap_enemy_stats",
+            "stat_flip",
+            "swap_atk_with_enemy",
+            "swap_ally_atk_with_strongest"
+          ]
+        },
+        {
+          "num": "31",
+          "term": "Stat Flip",
+          "desc": "↳ قلب هجوم ودفاع نفس الوحش",
+          "value": "ثابت ممنوع على الحواجز",
+          "where": "سحر • مهارة",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "flip_enemy_stats",
+          "match_keys": [
+            "flip_enemy_stats",
+            "evo_swap_enemy_stats",
+            "stat_flip"
+          ]
+        },
+        {
+          "num": "32",
+          "term": "ATK Swap",
+          "desc": "↳ تبادل الهجوم بين وحشين",
+          "value": "ثابت ممنوع على الحواجز",
+          "where": "سحر • مهارة",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "swap_atk_with_enemy",
+          "match_keys": [
+            "swap_atk_with_enemy",
+            "swap_ally_atk_with_strongest"
+          ]
+        },
+        {
+          "num": "◆",
+          "term": "Special Actions",
+          "desc": "10. تدخلات تكتيكية خاصة (6 تفريعات)",
+          "value": "6 تفريعات",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": [
+            "trigger_ally_lb",
+            "evo_trigger_tribe_lb_multi",
+            "spy",
+            "parasite",
+            "forced_duel",
+            "betray_commander",
+            "arm_stance_a",
+            "spell_intercept",
+            "mind_control_temp",
+            "capture_enemy_to_hand_any"
+          ]
+        },
+        {
+          "num": "33",
+          "term": "Echo Last Breath",
+          "desc": "↳ تشغيل وصية موت بلا موت",
+          "value": "ثابت مرة بالدور",
+          "where": "مهارة نشطة",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "trigger_ally_lb",
+          "match_keys": [
+            "trigger_ally_lb",
+            "evo_trigger_tribe_lb_multi"
+          ]
+        },
+        {
+          "num": "34",
+          "term": "Spy Plant",
+          "desc": "↳ زرع جاسوس في خانة الخصم",
+          "value": "متحرك كيان ضعيف",
+          "where": "سحر • مهارة",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "spy_plant",
+          "match_keys": [
+            "spy",
+            "parasite"
+          ]
+        },
+        {
+          "num": "35",
+          "term": "Forced Duel",
+          "desc": "↳ قتال فوري بقواعد المعركة",
+          "value": "ثابت قتال كامل",
+          "where": "مهارة (جاهز بالمحرك)",
+          "vfx": "⏳ جاهز — اصطدام",
+          "decision": "warn",
+          "is_group": false,
+          "engine_code": "forced_duel",
+          "match_keys": [
+            "forced_duel"
+          ]
+        },
+        {
+          "num": "36",
+          "term": "Betrayal",
+          "desc": "↳ ضرب العدو لقائده بهجومه",
+          "value": "ثابت بهجوم العدو",
+          "where": "مهارة (جاهز بالمحرك)",
+          "vfx": "⏳ جاهز — سهم خيانة",
+          "decision": "warn",
+          "is_group": false,
+          "engine_code": "betray_commander",
+          "match_keys": [
+            "betray_commander"
+          ]
+        },
+        {
+          "num": "37",
+          "term": "Mind Control",
+          "desc": "↳ استيلاء مؤقت لدور واحد",
+          "value": "ثابت لدور واحد",
+          "where": "سحر • مهارة عليا",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "mind_control_temp",
+          "match_keys": [
+            "mind_control_temp"
+          ]
+        },
+        {
+          "num": "38",
+          "term": "Capture to Hand",
+          "desc": "↳ خطف وحش من الملعب ليدك",
+          "value": "سحر فقط (خصم -2 مانا)",
+          "where": "سحر",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "capture_enemy_to_hand_any",
+          "match_keys": [
+            "capture_enemy_to_hand_any"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "negative",
+      "label": "🔥 2. الحالات السلبية",
+      "title": "🔥 2. الحالات السلبية على الوحوش (تبقى على وحش الخصم وتحتاج جرافيك واضح)",
+      "subtitle": "كل حالة مستمرة تُلصق على بطاقة العدو — مع عدّاد حي لاستخدامها في البطاقات",
+      "headers": [
+        "#",
+        "المسمّى",
+        "التأثير والشرح المختصر",
+        "القيمة",
+        "أين يعمل؟",
+        "حالة الجرافيك",
+        "عدد البطاقات"
+      ],
+      "items": [
+        {
+          "num": "1",
+          "desc": "الحرق: ضرر ناري مستمر في نهاية كل دور بقيمة ثابتة ست نقاط لمدة دورين",
+          "value": "ثابت ست نقاط لدورين",
+          "where": "سحر • مهارة • باسف • مواقف خفية",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "burn",
+          "match_keys": [
+            "burn"
+          ],
+          "term": "Burn"
+        },
+        {
+          "num": "2",
+          "desc": "التسمم: ضرر سمّي دائم بقيمة ثابتة ثلاث نقاط كل دور حتى الموت أو التنقية (لا يصيب الحواجز)",
+          "value": "ثابت ثلاث نقاط دائم",
+          "where": "سحر • مهارة • باسف • مواقف خفية",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "poison",
+          "match_keys": [
+            "poison"
+          ],
+          "term": "Poison"
+        },
+        {
+          "num": "3",
+          "desc": "النزيف: ضرر ثابت خمس نقاط يصيب الوحش في كل مرة يهاجم فيها لمدة ثلاثة أدوار (لا يصيب الحواجز)",
+          "value": "ثابت خمس نقاط عند الهجوم",
+          "where": "سحر • مهارة • باسف • مواقف خفية",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "bleed",
+          "match_keys": [
+            "bleed"
+          ],
+          "term": "Bleed"
+        },
+        {
+          "num": "4",
+          "desc": "العدوى: وباء حيوي يضر الوحش نقطتين كل دور وينتقل تلقائياً للوحوش المجاورة له",
+          "value": "ثابت نقطتان وينتشر للجيران",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "contagion",
+          "match_keys": [
+            "contagion"
+          ],
+          "term": "Contagion"
+        },
+        {
+          "num": "5",
+          "desc": "التجميد: شلل كامل يمنع الوحش من الهجوم ومن تفعيل مهاراته النشطة لمدة محددة",
+          "value": "ثابت منع هجوم ومهارات",
+          "where": "سحر • مهارة • باسف • مواقف خفية",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "freeze",
+          "match_keys": [
+            "freeze",
+            "frozen"
+          ],
+          "term": "Freeze"
+        },
+        {
+          "num": "6",
+          "desc": "الصمت: تعطيل جميع الباسفز ومنع تفعيل المهارات النشطة للوحش لمدة محددة",
+          "value": "ثابت تعطيل الباسف والمهارات",
+          "where": "سحر • مهارة • باسف • مواقف خفية",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "silence",
+          "match_keys": [
+            "silence"
+          ],
+          "term": "Silence"
+        },
+        {
+          "num": "7",
+          "desc": "التجذير: تثبيت الوحش في خانته فلا يُرجع لليد ولا يُبدّل مكانه لمدة محددة",
+          "value": "ثابت منع الإرجاع والتحريك",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "root",
+          "match_keys": [
+            "root"
+          ],
+          "term": "Root"
+        },
+        {
+          "num": "8",
+          "desc": "نزع السلاح: منع الوحش من الهجوم القتالي فقط مع بقاء مهاراته النشطة متاحة",
+          "value": "ثابت منع الهجوم فقط",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "disarm",
+          "match_keys": [
+            "disarm"
+          ],
+          "term": "Disarm"
+        },
+        {
+          "num": "9",
+          "desc": "قفل المهارات: إغلاق أزرار المهارات النشطة فقط مع بقاء الوحش قادراً على الهجوم",
+          "value": "ثابت منع المهارات فقط",
+          "where": "سحر • مهارة • مواقف خفية",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "skill_lock",
+          "match_keys": [
+            "skill_lock"
+          ],
+          "term": "Skill Lock"
+        },
+        {
+          "num": "10",
+          "desc": "الإضعاف: خفض قيمة هجوم الوحش بشكل دائم أو مؤقت حتى حد أدنى صفر",
+          "value": "متحرك حسب قيمة الخفض",
+          "where": "سحر • مهارة • باسف • مواقف خفية",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "weaken",
+          "match_keys": [
+            "weaken",
+            "atk_damp"
+          ],
+          "term": "Weaken"
+        },
+        {
+          "num": "11",
+          "desc": "الهشاشة: جعل الوحش يتلقى ضرراً إضافياً بنسبة خمسين بالمئة من الضربات المباشرة",
+          "value": "ثابت زيادة خمسين بالمئة ضرر",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "vulnerable / fragile",
+          "match_keys": [
+            "vuln",
+            "fragile"
+          ],
+          "term": "Vulnerable"
+        },
+        {
+          "num": "12",
+          "desc": "العمى: حرف هجوم الوحش إلى خانة عدو عشوائية بدل هدفه المقصود",
+          "value": "ثابت توجيه هجوم عشوائي",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "⏳ ناقص جرافيك (أولوية)",
+          "decision": "warn",
+          "engine_code": "blind",
+          "match_keys": [
+            "blind"
+          ],
+          "term": "Blind"
+        },
+        {
+          "num": "13",
+          "desc": "منع العلاج: منع الوحش المصاب من استعادة أي دفاع ومنع سحب الدم",
+          "value": "ثابت منع الشفاء لدور أو أكثر",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "⏳ ناقص جرافيك (أولوية)",
+          "decision": "warn",
+          "engine_code": "anti_heal",
+          "match_keys": [
+            "anti_heal",
+            "antiheal"
+          ],
+          "term": "Anti-Heal"
+        },
+        {
+          "num": "14",
+          "desc": "السُّبات والنوم: شلّ الوحش حتى يتلقى أول ضربة فتوقظه فوراً بضرر إضافي أربعين بالمئة",
+          "value": "ثابت نائم وضرر استيقاظ إضافي",
+          "where": "سحر • مهارة",
+          "vfx": "⏳ ناقص جرافيك (أولوية)",
+          "decision": "warn",
+          "engine_code": "sleep",
+          "match_keys": [
+            "sleep"
+          ],
+          "term": "Sleep"
+        },
+        {
+          "num": "15",
+          "desc": "المسخ المؤقت: تحويل وحش الخصم مؤقتاً إلى مخلوق ضعيف بلا قدرات لدور واحد",
+          "value": "ثابت تحويل مؤقت لدور",
+          "where": "سحر • مهارة",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "engine_code": "polymorph",
+          "match_keys": [
+            "polymorph"
+          ],
+          "term": "Polymorph"
+        },
+        {
+          "num": "16",
+          "desc": "السيطرة الذهنية المستمرة: خضوع وحش الخصم لصفك مؤقتاً لدور واحد ثم عودته",
+          "value": "ثابت سيطرة لدور واحد",
+          "where": "سحر • مهارة (تايرات عليا)",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "engine_code": "mind_control_temp",
+          "match_keys": [
+            "mind_control_temp"
+          ],
+          "term": "Mind Controlled"
+        },
+        {
+          "num": "17",
+          "desc": "نبوءة الموت: عدّ تنازلي فوق الوحش يقتله تلقائياً عند انتهاء الأدوار ما لم يتطهر",
+          "value": "ثابت موت مؤقت بعد أدوار",
+          "where": "سحر • مهارة",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "engine_code": "death_prophecy",
+          "match_keys": [
+            "death_prophecy"
+          ],
+          "term": "Death Prophecy"
+        },
+        {
+          "num": "18",
+          "desc": "الصقيع والتبريد: خفض ضرر الهجوم القادم للعدو للنصف لدور واحد (بديل أعدل من التجميد الكامل)",
+          "value": "ثابت نصف ضرر الهجوم القادم",
+          "where": "مهارة • باسف • حواجز الجليد",
+          "vfx": "🆕 مقترح — طبقة صقيع خفيفة",
+          "decision": "new",
+          "engine_code": "chill (new)",
+          "match_keys": [
+            "__ZERO__"
+          ],
+          "term": "Chill"
+        },
+        {
+          "num": "19",
+          "desc": "وسم الفريسة: العدو الموسوم يتلقى أربع نقاط ضرر إضافية من كل هجوم حليف حتى نهاية الدور",
+          "value": "ثابت أربع نقاط لكل هجوم",
+          "where": "مهارة • باسف (وحوش برية وضوء)",
+          "vfx": "🆕 مقترح — علامة تصويب",
+          "decision": "new",
+          "engine_code": "hunters_mark (new)",
+          "match_keys": [
+            "__ZERO__"
+          ],
+          "term": "Hunter's Mark"
+        },
+        {
+          "num": "20",
+          "desc": "تحطيم الدرع المؤقت: تعطيل تقليص الضرر والدروع المخفضة على العدو لدور واحد",
+          "value": "ثابت إلغاء تقليص الضرر لدور",
+          "where": "مهارة • باسف (أرض ورمل وعمالقة)",
+          "vfx": "🆕 مقترح — درع متصدّع",
+          "decision": "new",
+          "engine_code": "sunder (new)",
+          "match_keys": [
+            "__ZERO__"
+          ],
+          "term": "Sunder"
+        },
+        {
+          "num": "21",
+          "desc": "الألم المشترك: ربط وحشين لتقاسم الضرر — نادر جداً وتكلفته البصرية عالية",
+          "value": "مقترح حذفه أو دمجه",
+          "where": "سحر قديم",
+          "vfx": "❌ مقترح حذفه",
+          "decision": "del",
+          "engine_code": "shared_pain",
+          "match_keys": [
+            "shared_pain"
+          ],
+          "term": "Shared Pain"
+        },
+        {
+          "num": "22",
+          "desc": "ربط المصير: موت وحش يقتل المرتبط به — نادر ومربك عند تبديل الخانات",
+          "value": "مقترح حذفه أو دمجه",
+          "where": "سحر قديم",
+          "vfx": "❌ مقترح حذفه",
+          "decision": "del",
+          "engine_code": "fate_link",
+          "match_keys": [
+            "fate_link"
+          ],
+          "term": "Fate Link"
+        },
+        {
+          "num": "23",
+          "desc": "لعنة الانتقام واللعنة المتنقلة: تتداخلان مع العدوى ووصية الموت ونبوءة الموت",
+          "value": "مقترح دمجهما تدريجياً",
+          "where": "سحر ومهارات قديمة",
+          "vfx": "❌ مقترح حذفهما أو دمجهما",
+          "decision": "del",
+          "engine_code": "vengeful_curse / shifting_curse",
+          "match_keys": [
+            "vengeful_curse",
+            "shifting_curse"
+          ],
+          "term": "Vengeful / Shifting"
+        }
+      ]
+    },
+    {
+      "key": "positive",
+      "label": "🛡️ 3. الحالات الإيجابية",
+      "title": "🛡️ 3. الحالات الإيجابية والصفات القتالية على الوحوش (حماية ومناعة وهجوم)",
+      "subtitle": "كل صفات الدفاع والمناعة وأنواع الهجوم القتالي العادي — مع عدّاد حي للاستخدام",
+      "headers": [
+        "#",
+        "المسمّى",
+        "التأثير والشرح المختصر",
+        "القيمة",
+        "أين يعمل؟",
+        "حالة الجرافيك",
+        "عدد البطاقات"
+      ],
+      "items": [
+        {
+          "num": "1",
+          "desc": "درع الدخول (قانون خمسة وثلاثين): تقليل الضرر القتالي ثلاثين بالمئة لأي وحش جديد دون تسرّع حتى دوره القادم",
+          "value": "ثابت تقليل ثلاثين بالمئة قتالي",
+          "where": "تلقائي لكل الوحوش الجديدة عدا الحواجز",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "HasArrivalWard",
+          "match_keys": [
+            "__ALL_NEW_MON__"
+          ],
+          "term": "Arrival Ward"
+        },
+        {
+          "num": "2",
+          "desc": "الاستفزاز: إجبار جميع هجمات الخصم القتالية على التوجه لهذا الوحش قبل غيره",
+          "value": "ثابت جذب كل الهجمات",
+          "where": "سحر • مهارة • باسف • حواجز",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "taunt",
+          "match_keys": [
+            "taunt"
+          ],
+          "term": "Taunt"
+        },
+        {
+          "num": "3",
+          "desc": "التخفّي: منع استهداف الوحش بالهجمات والمهارات الفردية مع تأثره بالضرر الجماعي",
+          "value": "ثابت حماية من الاستهداف الفردي",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "stealth",
+          "match_keys": [
+            "stealth"
+          ],
+          "term": "Stealth"
+        },
+        {
+          "num": "4",
+          "desc": "التفادي: فرصة لتفادي الهجوم القتالي بالكامل دون تلقّي أي ضرر بسقف خمسة وستين بالمئة",
+          "value": "متحرك بسقف خمسة وستين بالمئة",
+          "where": "سحر • مهارة • باسف • هواء",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "evasion",
+          "match_keys": [
+            "evasion",
+            "evade"
+          ],
+          "term": "Evasion"
+        },
+        {
+          "num": "5",
+          "desc": "عكس الضرر: رد ضرر على المهاجم القتالي إما بقيمة مسطحة أو بنسبة ثابتة خمسين بالمئة",
+          "value": "ثابت خمسون بالمئة أو قيمة مسطحة",
+          "where": "سحر • مهارة • باسف • حواجز",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "reflect",
+          "match_keys": [
+            "reflect"
+          ],
+          "term": "Reflect"
+        },
+        {
+          "num": "6",
+          "desc": "تقليص الضرر وسقف الضربة: خصم قيمة من كل ضربة مستلمة أو تحديد سقف لأكبر ضربة",
+          "value": "متحرك حسب قيمة الدرع أو السقف",
+          "where": "سحر • باسف • حواجز",
+          "vfx": "⏳ ناقص جرافيك (أولوية)",
+          "decision": "warn",
+          "engine_code": "dmg_reduce / damage_cap",
+          "match_keys": [
+            "dmg_reduce",
+            "damage_cap",
+            "half_dmg",
+            "first_hit_armor",
+            "combat_dmg_cap"
+          ],
+          "term": "Armor / Cap"
+        },
+        {
+          "num": "7",
+          "desc": "مناعة السحر: حماية الوحش بالكامل من تأثيرات تعويذات الخصم السحرية",
+          "value": "ثابت مناعة من التعويذات",
+          "where": "سحر • باسف",
+          "vfx": "⏳ ناقص جرافيك (أولوية)",
+          "decision": "warn",
+          "engine_code": "spell_immune",
+          "match_keys": [
+            "spell_immune"
+          ],
+          "term": "Spell Immune"
+        },
+        {
+          "num": "8",
+          "desc": "مناعة الحالات: حماية الوحش من جميع الحالات السلبية مثل الحرق والسم والتجميد",
+          "value": "ثابت مناعة من الحالات السلبية",
+          "where": "سحر • باسف",
+          "vfx": "⏳ ناقص جرافيك (أولوية)",
+          "decision": "warn",
+          "engine_code": "status_immune",
+          "match_keys": [
+            "status_immune"
+          ],
+          "term": "Status Immune"
+        },
+        {
+          "num": "9",
+          "desc": "مناعة المهارات: منع استهداف الوحش بمهارات وحوش الخصم النشطة",
+          "value": "ثابت مناعة من المهارات",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "⏳ ناقص جرافيك (أولوية)",
+          "decision": "warn",
+          "engine_code": "ability_immune",
+          "match_keys": [
+            "ability_immune",
+            "ability_ward"
+          ],
+          "term": "Ability Immune"
+        },
+        {
+          "num": "10",
+          "desc": "الخلود عند نقطة دفاع: نجاة الوحش بنقطة دفاع واحدة عند تلقّي ضربة قاتلة",
+          "value": "ثابت نجاة بنقطة واحدة",
+          "where": "سحر • باسف • متطورة",
+          "vfx": "⏳ ناقص جرافيك (أولوية)",
+          "decision": "warn",
+          "engine_code": "undying",
+          "match_keys": [
+            "undying"
+          ],
+          "term": "Undying"
+        },
+        {
+          "num": "11",
+          "desc": "اعتراض وانعكاس السحر: امتصاص تعويذة الخصم بدل هدفها أو عكسها عليه مرة واحدة",
+          "value": "ثابت امتصاص أو عكس تعويذة",
+          "where": "سحر • باسف • حواجز",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "engine_code": "spell_intercept / spell_reflect",
+          "match_keys": [
+            "spell_intercept",
+            "spell_reflect"
+          ],
+          "term": "Spell Intercept"
+        },
+        {
+          "num": "12",
+          "desc": "التسرّع: السماح للوحش بالهجوم في نفس دور نزوله دون انتظار (ولا يأخذ درع الدخول)",
+          "value": "ثابت هجوم فوري عند النزول",
+          "where": "سحر • باسف • بعث",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "haste",
+          "match_keys": [
+            "haste"
+          ],
+          "term": "Haste"
+        },
+        {
+          "num": "13",
+          "desc": "الضربة المزدوجة والمهارة المزدوجة: الهجوم مرتين أو تفعيل مهارة نشطة مرتين لدور واحد",
+          "value": "ثابت مرتان في نفس الدور",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "double_strike / double_skill",
+          "match_keys": [
+            "double_strike",
+            "double_skill"
+          ],
+          "term": "Double Strike / Skill"
+        },
+        {
+          "num": "14",
+          "desc": "الهجوم المتشعب: هجوم الوحش العادي يصيب أيضاً الخانتين المجاورتين لهدفه",
+          "value": "متحرك نسبة للمجاورين",
+          "where": "سحر • باسف",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "cleave",
+          "match_keys": [
+            "\"cleave\"",
+            "temp_cleave"
+          ],
+          "term": "Cleave"
+        },
+        {
+          "num": "15",
+          "desc": "الهجوم الشامل: يضرب جميع وحوش الخصم دفعة واحدة وهجومه الأساسي مقفول لا يزيد",
+          "value": "ثابت هجوم شامل مقفول",
+          "where": "باسف وحوش محددة",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "is_all_attack",
+          "match_keys": [
+            "__ALL_ATTACK__"
+          ],
+          "term": "All-Attack"
+        },
+        {
+          "num": "16",
+          "desc": "ضرب الخانة والقائد معاً: هجوم الوحش العادي يصيب العدو المقابل وقائد الخصم في نفس الضربة",
+          "value": "ثابت خانة وقائد معاً",
+          "where": "باسف وحوش محددة",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "strike_lane_and_commander",
+          "match_keys": [
+            "strike_lane_and_commander"
+          ],
+          "term": "Lane & Leader"
+        },
+        {
+          "num": "17",
+          "desc": "الهجوم الشامل على الملعب والقائد معاً: يصيب كل وحوش الخصم وقائدهم دفعة واحدة",
+          "value": "ثابت شامل للملعب والقائد",
+          "where": "باسف وحوش أسطورية",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "all_board_and_commander",
+          "match_keys": [
+            "all_board_and_commander"
+          ],
+          "term": "Board & Leader"
+        },
+        {
+          "num": "18",
+          "desc": "اختراق الحواجز للقائد: عبور نسبة من هجوم الوحش عبر الحاجز لإصابة قائد الخصم مباشرة",
+          "value": "متحرك نسبة عبور للقائد",
+          "where": "سحر • باسف",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "engine_code": "bypass",
+          "match_keys": [
+            "bypass"
+          ],
+          "term": "Bypass"
+        },
+        {
+          "num": "19",
+          "desc": "نقل الضرر الفائض: انتقال الضرر الزائد عن قتل الوحش مباشرة إلى قائد الخصم",
+          "value": "متحرك نسبة الفائض للقائد",
+          "where": "سحر • عهد • باسف",
+          "vfx": "✅ رقم عائم للقائد",
+          "decision": "ok",
+          "engine_code": "overkill",
+          "match_keys": [
+            "overkill"
+          ],
+          "term": "Overkill"
+        },
+        {
+          "num": "20",
+          "desc": "سرقة الحياة للقائد: شفاء قائدك بنسبة ثابتة خمسة وعشرين بالمئة من ضرر الهجوم",
+          "value": "ثابت ربع الضرر لحياة القائد",
+          "where": "سحر • باسف • قائد",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "life_leech",
+          "match_keys": [
+            "life_leech",
+            "grant_leech"
+          ],
+          "term": "Life Leech"
+        },
+        {
+          "num": "21",
+          "desc": "سحب الدم للوحش: شفاء دفاع الوحش ورفع دفاعه الدائم حتى سقف ضعف الأساس بنسبة نصف الضرر",
+          "value": "ثابت نصف الضرر حتى ضعف الدفاع",
+          "where": "سحر • باسف • قائد",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "blood_siphon",
+          "match_keys": [
+            "blood_siphon"
+          ],
+          "term": "Blood Siphon"
+        },
+        {
+          "num": "22",
+          "desc": "الهيجان الأعمى: رفع هجوم الوحش خمسة وأربعين بالمئة مع منع مهاراته وإصابته بارتداد ثلاث نقاط",
+          "value": "ثابت زيادة هجوم ومنع مهارات",
+          "where": "سحر • باسف",
+          "vfx": "⏳ ناقص جرافيك (أولوية)",
+          "decision": "warn",
+          "engine_code": "berserk",
+          "match_keys": [
+            "berserk"
+          ],
+          "term": "Berserk"
+        },
+        {
+          "num": "23",
+          "desc": "الحرباء: احتساب الوحش ضمن جميع العشائر في تآزرات القادة والباسفز",
+          "value": "ثابت ينتمي لكل العشائر",
+          "where": "باسف وحوش الهجائن",
+          "vfx": "⏳ شارة صغيرة",
+          "decision": "ok",
+          "engine_code": "chameleon",
+          "match_keys": [
+            "chameleon"
+          ],
+          "term": "Chameleon"
+        },
+        {
+          "num": "24",
+          "desc": "إكسير البعث والانشطار: عودة الوحش للحياة مرة عند موته أو انشطاره لنسخة عند تلقّي ضربة",
+          "value": "ثابت بعث مرة أو انشطار للنصف",
+          "where": "سحر • باسف",
+          "vfx": "⏳ ناقص جرافيك",
+          "decision": "ok",
+          "engine_code": "elixir / rebirth / hydra_split",
+          "match_keys": [
+            "elixir_immortality",
+            "full_rebirth",
+            "hydra_split"
+          ],
+          "term": "Rebirth / Split"
+        },
+        {
+          "num": "25",
+          "desc": "الوضعية الخفية المزدوجة: نظام التجهيز الخفي بين موقفين لتنفيذ فخ تكتيكي تلقائي",
+          "value": "نظام بطاقات مقفول",
+          "where": "مئة بطاقة مواقف خفية",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "hidden_stance",
+          "match_keys": [
+            "__AB_100__"
+          ],
+          "term": "Hidden Stance"
+        },
+        {
+          "num": "26",
+          "desc": "مراحل التطور الثلاث: ترقية الوحش داخل المعركة مع احتفاظه بجروحه ولعناته (قانون أربعة وثلاثين)",
+          "value": "نظام بطاقات مقفول",
+          "where": "ثمانون وحشاً متطوراً",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "is_evolving",
+          "match_keys": [
+            "__EVO_80__"
+          ],
+          "term": "Evolving"
+        },
+        {
+          "num": "27",
+          "desc": "الألم يتحول لغضب: تحوّل نسبة من الضرر المستلم إلى هجوم دائم للوحش",
+          "value": "متحرك نسبة ضرر لهجوم دائم",
+          "where": "باسف وحش (جاهز بالمحرك)",
+          "vfx": "⏳ جاهز — نبضة هجوم",
+          "decision": "warn",
+          "engine_code": "pain_to_atk",
+          "match_keys": [
+            "pain_to_atk"
+          ],
+          "term": "Pain to ATK"
+        },
+        {
+          "num": "28",
+          "desc": "إرث المعركة: انتقال جزء من قوة الوحش عند موته إلى أقرب حليف له",
+          "value": "متحرك هجوم ودفاع عند الموت",
+          "where": "باسف موت (جاهز بالمحرك)",
+          "vfx": "⏳ جاهز — خيط طاقة",
+          "decision": "warn",
+          "engine_code": "legacy_transfer / death_legacy",
+          "match_keys": [
+            "legacy_transfer",
+            "death_legacy"
+          ],
+          "term": "Battle Legacy"
+        },
+        {
+          "num": "29",
+          "desc": "تشكيل متراص: اكتساب تقليص ضرر إضافي طالما يوجد حليف مجاور على اليمين أو اليسار",
+          "value": "متحرك بوجود حليف مجاور",
+          "where": "باسف (المحاربون والحشرات)",
+          "vfx": "🆕 مقترح — توهج جانبي",
+          "decision": "new",
+          "engine_code": "phalanx (new)",
+          "match_keys": [
+            "__ZERO__"
+          ],
+          "term": "Phalanx"
+        },
+        {
+          "num": "30",
+          "desc": "اختراق الاستفزاز: تجاوز وحوش الاستفزاز وضرب الخانة المقابلة مباشرة",
+          "value": "ثابت يتجاهل الاستفزاز",
+          "where": "باسف (الهواء والمغتالون)",
+          "vfx": "🆕 مقترح — أثر ريح",
+          "decision": "new",
+          "engine_code": "taunt_pierce (new)",
+          "match_keys": [
+            "__ZERO__"
+          ],
+          "term": "Taunt Pierce"
+        },
+        {
+          "num": "31",
+          "desc": "هالة الأشواك المجاورة: منح الحلفاء المجاورين للحاجز عكس ضرر قتالي طالما الحاجز حي",
+          "value": "متحرك عكس ضرر للجيران",
+          "where": "باسف حواجز (الطبيعة والأرض)",
+          "vfx": "🆕 مقترح — نفس جرافيك العكس",
+          "decision": "new",
+          "engine_code": "adj_thorns_aura (new)",
+          "match_keys": [
+            "__ZERO__"
+          ],
+          "term": "Thorns Aura"
+        },
+        {
+          "num": "32",
+          "desc": "الفقاعة الرقمية والشرنقة وربط الحماية وشحن الانتقام: بقايا قديمة أو نادرة ومكررة",
+          "value": "مقترح حذفها نهائياً",
+          "where": "بقايا وسحر قديم",
+          "vfx": "❌ مقترح حذفها",
+          "decision": "del",
+          "engine_code": "bubble / cocoon / guard_link / vengeance",
+          "match_keys": [
+            "cocoon",
+            "guard_link",
+            "vengeance"
+          ],
+          "term": "Legacy Shields"
+        }
+      ]
+    },
+    {
+      "key": "board",
+      "label": "🌍 4. تأثيرات الملعب",
+      "title": "🌍 4. تأثيرات على الملعب والخانات الفارغة (ليست على وحش محدد)",
+      "subtitle": "كل التأثيرات الواقعة على ساحة المعركة أو على الخانات الست — مع عدّاد حي",
+      "headers": [
+        "#",
+        "المسمّى",
+        "التأثير والشرح المختصر",
+        "القيمة",
+        "أين يعمل؟",
+        "حالة الجرافيك",
+        "عدد البطاقات"
+      ],
+      "items": [
+        {
+          "num": "1",
+          "desc": "البيئات المشتركة العشر: تغيير ساحة المعركة ومنح تعزيز إيجابي خالص لوحوش نفس العنصر بثلاثة مستويات",
+          "value": "متحرك ثلاثة مستويات للعنصر",
+          "where": "عشر بطاقات بيئة وباسفز الاستدعاء",
+          "vfx": "✅ مُنجز ومُعتمد (فيديو)",
+          "decision": "ok",
+          "engine_code": "env_id / env_summon",
+          "match_keys": [
+            "__ENV_10__",
+            "env_summon"
+          ],
+          "term": "Environment"
+        },
+        {
+          "num": "2",
+          "desc": "قفل الخانة الفارغة: إغلاق خانة فارغة عند الخصم لمنع الاستدعاء فيها مؤقتاً",
+          "value": "متحرك دور أو دورين",
+          "where": "سحر • مهارة • باسف",
+          "vfx": "✅ مُنجز ومُعتمد",
+          "decision": "ok",
+          "engine_code": "lane_lock",
+          "match_keys": [
+            "lane_lock"
+          ],
+          "term": "Frozen Lane"
+        },
+        {
+          "num": "3",
+          "desc": "تضييق الميدان: إغلاق خانتي الأطراف مؤقتاً لتركيز القتال في الخانات الأربع الوسطى",
+          "value": "ثابت أربع خانات وسط فقط",
+          "where": "حاجز تاير عالٍ (جاهز بالمحرك)",
+          "vfx": "✅ موجود (نفس قفل الخانة)",
+          "decision": "warn",
+          "engine_code": "both_narrow_lanes",
+          "match_keys": [
+            "narrow_lanes"
+          ],
+          "term": "Narrow Lanes"
+        },
+        {
+          "num": "4",
+          "desc": "أرض ملعونة مرئية: تأثير ظاهر على خانة خصم يخصم دفاعاً من أي وحش ينزل أو يبدأ فيها",
+          "value": "متحرك ضرر لدورين",
+          "where": "سحر • مهارة • حواجز",
+          "vfx": "🆕 مقترح — توهج أرضي",
+          "decision": "new",
+          "engine_code": "lane_hazard (new)",
+          "match_keys": [
+            "__ZERO__"
+          ],
+          "term": "Lane Hazard"
+        },
+        {
+          "num": "5",
+          "desc": "فخ الخانة المخفي: فخ غير مرئي على خانة فارغة (مخالف لمبدأ الشفافية)",
+          "value": "مقترح حذفه واستبداله بالمرئي",
+          "where": "سحر قديم",
+          "vfx": "❌ مقترح حذفه نهائياً",
+          "decision": "del",
+          "engine_code": "slot_trap",
+          "match_keys": [
+            "slot_trap"
+          ],
+          "term": "Slot Trap"
+        }
+      ]
+    },
+    {
+      "key": "commander",
+      "label": "👑 5. حالات القائد",
+      "title": "👑 5. حالات على القائد والموارد (إيجابية وسلبية)",
+      "subtitle": "كل الحالات المؤثرة على القائد أو المانا أو اليد أو الموارد العامة",
+      "headers": [
+        "#",
+        "المسمّى",
+        "التأثير والشرح المختصر",
+        "القيمة",
+        "أين يعمل؟",
+        "حالة الجرافيك",
+        "عدد البطاقات"
+      ],
+      "items": [
+        {
+          "num": "1",
+          "desc": "[إيجابي] مناعة القائد المؤقتة: حماية القائد من الضرر أو من التعويذات والمهارات لدور واحد",
+          "value": "ثابت حماية لدور واحد",
+          "where": "سحر • قائد",
+          "vfx": "⏳ شريط القائد",
+          "decision": "ok",
+          "engine_code": "leader_sanctuary / teamImmune",
+          "match_keys": [
+            "leader_sanctuary",
+            "sanctuary_all",
+            "spell_skill_immune"
+          ],
+          "term": "Leader Sanctuary"
+        },
+        {
+          "num": "2",
+          "desc": "[إيجابي] تعزيز قوة السحر: رفع ضرر أو شفاء التعويذة القادمة أو تعويذات الدور",
+          "value": "متحرك زيادة قوة السحر",
+          "where": "سحر • باسف • قائد • عهد",
+          "vfx": "⏳ شريط القائد",
+          "decision": "ok",
+          "engine_code": "spell_power",
+          "match_keys": [
+            "spell_power"
+          ],
+          "term": "Spell Power"
+        },
+        {
+          "num": "3",
+          "desc": "[إيجابي] تعزيز وخصم المهارات: زيادة قوة المهارة النشطة أو خفض تكلفتها من المانا",
+          "value": "متحرك زيادة قوة أو خصم مانا",
+          "where": "سحر • باسف • مهارة • مواقف خفية",
+          "vfx": "⏳ شريط القائد",
+          "decision": "ok",
+          "engine_code": "skill_bonus / skill_disc",
+          "match_keys": [
+            "skill_disc",
+            "skill_conduit",
+            "next_skill_disc",
+            "first_mage_disc"
+          ],
+          "term": "Skill Boost"
+        },
+        {
+          "num": "4",
+          "desc": "[إيجابي] مانا مؤقتة وبنك مانا: منح مانا إضافية في نفس الدور أو بداية الدور القادم",
+          "value": "متحرك من مانا إلى ثلاث",
+          "where": "سحر • مهارة • باسف • عهد",
+          "vfx": "✅ شريط المانا",
+          "decision": "ok",
+          "engine_code": "temp_mana / mana_bank",
+          "match_keys": [
+            "gain_temp_mana",
+            "mana_bank",
+            "hit_next_mana",
+            "death_mana"
+          ],
+          "term": "Temp / Bank Mana"
+        },
+        {
+          "num": "5",
+          "desc": "[إيجابي] صدى المهارة أو السحر: تنفيذ المهارة أو التعويذة القادمة مرتين مجاناً بحد أقصى مرة",
+          "value": "ثابت تكرار مجاني مرة واحدة",
+          "where": "مهارة نشطة • مواقف خفية",
+          "vfx": "⏳ شريط القائد",
+          "decision": "ok",
+          "engine_code": "echo_skill / echo_spell",
+          "match_keys": [
+            "echo_spell",
+            "prime_tribe_skill_echo"
+          ],
+          "term": "Echo"
+        },
+        {
+          "num": "6",
+          "desc": "[إيجابي] درع القائد الموضعي: امتصاص أول قدر محدد من الضرر الموجّه لقائدك في الدور القادم",
+          "value": "متحرك امتصاص ضرر لدور واحد",
+          "where": "حواجز • باسف (الضوء والسماويون)",
+          "vfx": "🆕 مقترح — هالة حول القائد",
+          "decision": "new",
+          "engine_code": "leader_ward_hp (new)",
+          "match_keys": [
+            "__ZERO__"
+          ],
+          "term": "Sanctuary Guard"
+        },
+        {
+          "num": "7",
+          "desc": "[إيجابي] شحنة البرق: أول مهارة أو تعويذة تستخدمها هذا الدور تضيف ضرر صاعقة لهدفها",
+          "value": "متحرك ضرر صاعقة إضافي",
+          "where": "باسف • مهارة (الكهرباء والسحرة)",
+          "vfx": "🆕 مقترح — شرارة واجهة",
+          "decision": "new",
+          "engine_code": "overcharge (new)",
+          "match_keys": [
+            "__ZERO__"
+          ],
+          "term": "Overcharge"
+        },
+        {
+          "num": "8",
+          "desc": "[إيجابي] ارتداد ضرب القائد: ارتداد ضرر فوري على أي وحش خصم يضرب قائدك مباشرة",
+          "value": "متحرك ضرر مرتد للمهاجم",
+          "where": "حواجز (جاهز بالمحرك)",
+          "vfx": "⏳ جاهز — خيط ارتداد",
+          "decision": "warn",
+          "engine_code": "face_recoil",
+          "match_keys": [
+            "face_recoil"
+          ],
+          "term": "Face Recoil"
+        },
+        {
+          "num": "9",
+          "desc": "[سلبي] قفل المانا: تجميد جزء من مانا الخصم في بداية دوره القادم",
+          "value": "متحرك قفل مانا إلى ثلاث",
+          "where": "سحر • مهارة • باسف • عهد",
+          "vfx": "✅ شريط المانا",
+          "decision": "ok",
+          "engine_code": "locked_mana_next / drain_enemy_mana",
+          "match_keys": [
+            "drain_enemy_mana",
+            "mana_tax",
+            "mana_lock",
+            "steal_enemy_mana"
+          ],
+          "term": "Mana Lock"
+        },
+        {
+          "num": "10",
+          "desc": "[سلبي] ضرائب التكلفة: رفع تكلفة تعويذات أو مهارات أو وحوش الخصم مؤقتاً",
+          "value": "متحرك زيادة مانا إلى اثنتين",
+          "where": "سحر • مهارة • عهد • قائد",
+          "vfx": "⏳ شريط القائد",
+          "decision": "ok",
+          "engine_code": "spell_tax / skill_tax / monster_tax",
+          "match_keys": [
+            "tax_enemy_hand",
+            "spell_tax",
+            "skill_tax",
+            "monster_tax"
+          ],
+          "term": "Cost Tax"
+        },
+        {
+          "num": "11",
+          "desc": "[سلبي] حرق المانا: معاقبة الخصم بضرر مباشر لقائده عند إنهاء دوره بمانا فائضة",
+          "value": "متحرك ضرر عن المانا الفائضة",
+          "where": "سحر",
+          "vfx": "⏳ شريط القائد",
+          "decision": "ok",
+          "engine_code": "mana_burn",
+          "match_keys": [
+            "mana_burn",
+            "unspent_mana_dmg"
+          ],
+          "term": "Mana Burn"
+        },
+        {
+          "num": "12",
+          "desc": "[سلبي] منع السحب أو منع التضحية: حرمان الخصم من السحب الإضافي أو التضحية بالأثير لدور",
+          "value": "ثابت منع لدور واحد",
+          "where": "سحر • عهد",
+          "vfx": "⏳ شريط القائد",
+          "decision": "ok",
+          "engine_code": "no_draw / no_sac",
+          "match_keys": [
+            "deny_enemy_draw",
+            "ban_self_extra_draw",
+            "no_sac"
+          ],
+          "term": "No Draw / Sac"
+        },
+        {
+          "num": "13",
+          "desc": "[سلبي] منع شفاء القائد: حرمان قائد الخصم من استعادة أي نقاط حياة مؤقتاً",
+          "value": "ثابت منع شفاء لدورين",
+          "where": "سحر • مواقف خفية",
+          "vfx": "⏳ شريط القائد",
+          "decision": "ok",
+          "engine_code": "leader_anti_heal",
+          "match_keys": [
+            "anti_heal"
+          ],
+          "term": "Leader Anti-Heal"
+        },
+        {
+          "num": "14",
+          "desc": "[سلبي] كتم روح القائد أو العهد: تعطيل هالة القائد أو العهد مؤقتاً",
+          "value": "ثابت كتم لدورين",
+          "where": "سحر مضاد نادر",
+          "vfx": "⏳ أيقونة كتم",
+          "decision": "ok",
+          "engine_code": "leader_mute / covenant_mute",
+          "match_keys": [
+            "counter_stand_alone",
+            "counter_betrayal"
+          ],
+          "term": "Leader / Cov Mute"
+        },
+        {
+          "num": "15",
+          "desc": "[سلبي] عقوبة الخمول: إلحاق ضرر بقائد الخصم إذا أنهى دوره دون لعب أي بطاقة",
+          "value": "متحرك ضرر عند الخمول",
+          "where": "باسف وحش (جاهز بالمحرك)",
+          "vfx": "⏳ جاهز — رقم عائم",
+          "decision": "warn",
+          "engine_code": "both_idle_dmg",
+          "match_keys": [
+            "idle_dmg"
+          ],
+          "term": "Idle Penalty"
+        },
+        {
+          "num": "16",
+          "desc": "[سلبي] قيود مؤجلة ممتدة ومربكة: قيود قديمة غير واضحة بصرياً للاعب",
+          "value": "مقترح حذفها نهائياً",
+          "where": "سحر قديم مُلغى",
+          "vfx": "❌ مقترح حذفها نهائياً",
+          "decision": "del",
+          "engine_code": "memory_lock",
+          "match_keys": [
+            "memory_lock"
+          ],
+          "term": "Memory Lock"
+        }
+      ]
+    },
+    {
+      "key": "triggers",
+      "label": "🎯 6. محفّزات الباسفز",
+      "title": "🎯 6. محفّزات الباسفز والتوقيتات (الباسف الذي ينتظر حدثاً ليعمل)",
+      "subtitle": "القائمة الكاملة للمحفّزات والتوقيتات التي تُشغّل الباسفز — بضمان منع الحلقات اللانهائية",
+      "headers": [
+        "#",
+        "المسمّى",
+        "التأثير والشرح المختصر",
+        "القيمة",
+        "أين يعمل؟",
+        "حالة الجرافيك",
+        "عدد البطاقات"
+      ],
+      "items": [
+        {
+          "num": "1",
+          "desc": "عند النزول للملعب: يتفعل الباسف مرة واحدة لحظة استدعاء نفس الوحش",
+          "value": "ثابت مرة واحدة عند النزول",
+          "where": "وحوش • حواجز • متطورة",
+          "vfx": "✅ لحظي واضح",
+          "decision": "ok",
+          "engine_code": "on_self_summon",
+          "match_keys": [
+            "summon_freeze",
+            "summon_token",
+            "summon_recall",
+            "summon_steal",
+            "summon_tax",
+            "adj_buff_summon",
+            "env_summon"
+          ],
+          "term": "On Summon"
+        },
+        {
+          "num": "2",
+          "desc": "عند استدعاء حليف: يتفعل عند نزول حليف أو حليف من نفس العشيرة أو العنصر",
+          "value": "متحرك مع استثناء النفس",
+          "where": "وحوش • متطورة • قادة",
+          "vfx": "✅ نبضة عند النزول",
+          "decision": "ok",
+          "engine_code": "on_ally_summon",
+          "match_keys": [
+            "on_summon_",
+            "on_tribe_summon_",
+            "on_elem_summon_",
+            "evo_summon_tribe_",
+            "tribe_ally_summons"
+          ],
+          "term": "On Ally Summon"
+        },
+        {
+          "num": "3",
+          "term": "On Enemy Summon",
+          "desc": "عند استدعاء الخصم: يتفعل مرة واحدة بالدور عند نزول وحش خصم (مثل سحب العدو للخانة المقابلة الفارغة)",
+          "value": "ثابت مرة بالدور",
+          "where": "وحوش • حواجز • أعماق • عمالقة",
+          "vfx": "✅ مطبّق بالكود (بانتظار بطاقات)",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "gravity_pull_enemy_summon",
+          "match_keys": [
+            "gravity_pull_enemy_summon"
+          ]
+        },
+        {
+          "num": "4",
+          "desc": "بداية دورك: يتفعل مرة واحدة مع بداية دور صاحب الوحش ما لم يكن صامتاً",
+          "value": "ثابت مرة كل دور",
+          "where": "وحوش • حواجز • متطورة",
+          "vfx": "✅ بداية الدور",
+          "decision": "ok",
+          "engine_code": "turn_start",
+          "match_keys": [
+            "turn_start",
+            "evo_turn_",
+            "turn_heal_aura"
+          ],
+          "term": "Turn Start"
+        },
+        {
+          "num": "5",
+          "desc": "نهاية دورك: يتفعل بعد القتال في نهاية دور صاحب الوحش",
+          "value": "ثابت مرة كل دور",
+          "where": "وحوش • حواجز • متطورة",
+          "vfx": "✅ نهاية الدور",
+          "decision": "ok",
+          "engine_code": "turn_end",
+          "match_keys": [
+            "_eot",
+            "eot_"
+          ],
+          "term": "Turn End"
+        },
+        {
+          "num": "6",
+          "desc": "نهاية الدور بمانا غير مستخدمة: يتفعل عند إنهاء الدور مع بقاء مانا فائضة",
+          "value": "متحرك حسب شرط المانا",
+          "where": "وحوش • متطورة",
+          "vfx": "✅ واضح بالمانا",
+          "decision": "ok",
+          "engine_code": "unspent_mana_eot",
+          "match_keys": [
+            "unspent_mana"
+          ],
+          "term": "Unspent Mana EOT"
+        },
+        {
+          "num": "7",
+          "desc": "نهاية الدور بشرط ملعب: يتفعل عند تحقق شرط مرئي مثل دفاع كامل أو عدد حلفاء أو تجاور أو تنوع عناصر",
+          "value": "ثابت شرط مرئي بالملعب",
+          "where": "متطورة • وحوش عشائر",
+          "vfx": "✅ مرئي بالملعب",
+          "decision": "ok",
+          "engine_code": "board_cond_eot",
+          "match_keys": [
+            "full_def_eot",
+            "tribe_wide_board",
+            "tribe_pair_eot",
+            "tribe_adj_eot",
+            "tribe_hybrid_"
+          ],
+          "term": "Board Check EOT"
+        },
+        {
+          "num": "8",
+          "desc": "عند الهجوم القتالي: يتفعل مرة لكل هجوم قتالي فعلي ولا يعمل إذا تفادى الخصم",
+          "value": "ثابت مرة لكل هجوم",
+          "where": "وحوش • متطورة",
+          "vfx": "✅ لحظة الضربة",
+          "decision": "ok",
+          "engine_code": "on_attack",
+          "match_keys": [
+            "on_hit_",
+            "evo_hit_corrode",
+            "evo_attack_",
+            "evo_tribe_attack_"
+          ],
+          "term": "On Attack"
+        },
+        {
+          "num": "9",
+          "desc": "عند مهاجمة عدو مصاب أو ملعون: يتفعل إذا كان الهدف جريحاً أو عليه حالة سلبية",
+          "value": "ثابت بشرط حالة الهدف",
+          "where": "وحوش برية • ظلام • أعماق",
+          "vfx": "✅ واضح بحالة الهدف",
+          "decision": "ok",
+          "engine_code": "on_attack_wounded_cursed",
+          "match_keys": [
+            "wounded_bonus",
+            "curse_bonus",
+            "attack_wounded",
+            "fragile_siphon"
+          ],
+          "term": "Vs Wounded / Cursed"
+        },
+        {
+          "num": "10",
+          "desc": "عند ضرب قائد الخصم: يتفعل عند إلحاق ضرر فعلي مباشر بقائد الخصم",
+          "value": "ثابت عند ضرر فعلي للقائد",
+          "where": "مغتالون • هواء • نار",
+          "vfx": "✅ لحظة ضرب القائد",
+          "decision": "ok",
+          "engine_code": "on_hit_commander",
+          "match_keys": [
+            "self_hits_commander",
+            "steal_aether_face",
+            "burn_enemy_aether_face"
+          ],
+          "term": "On Hit Leader"
+        },
+        {
+          "num": "11",
+          "desc": "عند تلقّي ضرر غير قاتل والصمود: يتفعل فقط عند تلقّي ضرر فعلي مع بقاء الوحش حياً",
+          "value": "ثابت بشرط الصمود",
+          "where": "حواجز • أرض • عمالقة • متطورة",
+          "vfx": "✅ اهتزاز ونبضة",
+          "decision": "ok",
+          "engine_code": "on_survive_dmg",
+          "match_keys": [
+            "self_dmg_taken",
+            "evo_hit_gain_def",
+            "evo_hit_adj_def",
+            "evo_hit_next_mana",
+            "barrier_survive_"
+          ],
+          "term": "On Survive Hit"
+        },
+        {
+          "num": "12",
+          "desc": "عند تلقّي ضربة قتالية (ردع): يرد على المهاجم القتالي فقط ولا يرد على السحر",
+          "value": "ثابت رد على الهجوم القتالي",
+          "where": "حواجز • أرض • جليد • نار",
+          "vfx": "✅ خيط رد فوري",
+          "decision": "ok",
+          "engine_code": "on_combat_hit_retaliate",
+          "match_keys": [
+            "barrier_retaliate_",
+            "barrier_viper_hit",
+            "barrier_bastion_hit",
+            "evo_hit_freeze",
+            "evo_hit_burn",
+            "evo_hit_blind",
+            "evo_hit_poison",
+            "evo_hit_reflect"
+          ],
+          "term": "On Combat Retaliate"
+        },
+        {
+          "num": "13",
+          "desc": "عند التفادي: يتفعل فقط عندما ينجح الوحش فعلياً في تفادي هجوم قتالي",
+          "value": "ثابت عند نجاح التفادي",
+          "where": "هواء • مغتالون • متطورة",
+          "vfx": "✅ إشارة تفادي ورد",
+          "decision": "ok",
+          "engine_code": "on_evade",
+          "match_keys": [
+            "evo_evade_"
+          ],
+          "term": "On Evade"
+        },
+        {
+          "num": "14",
+          "desc": "عند القتل: يتفعل مرة واحدة لكل عدو يُقتل فعلياً بواسطة الوحش أو عشيرته",
+          "value": "ثابت مرة لكل قتل فعلي",
+          "where": "وحوش برية • ظلام • نار",
+          "vfx": "✅ لحظة الموت",
+          "decision": "ok",
+          "engine_code": "on_kill",
+          "match_keys": [
+            "self_kills",
+            "tribe_kills",
+            "kill_chain",
+            "kill_splash",
+            "cursed_kill",
+            "tribe_kill_"
+          ],
+          "term": "On Kill"
+        },
+        {
+          "num": "15",
+          "desc": "وصية الموت: يتفعل لحظة موت نفس الوحش ما لم يكن صامتاً دون تسلسل لا نهائي",
+          "value": "ثابت مرة عند الموت",
+          "where": "موتى أحياء • حواجز • حشرات",
+          "vfx": "⏳ يحتاج أيقونة وصية",
+          "decision": "ok",
+          "engine_code": "last_breath",
+          "match_keys": [
+            "\"lb_",
+            "\"evo_lb_"
+          ],
+          "term": "Last Breath"
+        },
+        {
+          "num": "16",
+          "desc": "عند موت حليف أو عدو: يتفعل عند موت وحدة بالملعب باستثناء الجواسيس",
+          "value": "ثابت عند موت حقيقي",
+          "where": "موتى أحياء • شياطين",
+          "vfx": "✅ لحظة الموت",
+          "decision": "ok",
+          "engine_code": "on_other_death",
+          "match_keys": [
+            "on_death_",
+            "ally_deaths",
+            "enemy_deaths",
+            "tribe_ally_death"
+          ],
+          "term": "On Unit Death"
+        },
+        {
+          "num": "17",
+          "desc": "عند لعب تعويذة سحرية: يتفعل بعد اكتمال تنفيذ التعويذة دون إبطالها",
+          "value": "ثابت بعد اكتمال التعويذة",
+          "where": "سحرة • كهرباء",
+          "vfx": "✅ بعد التعويذة",
+          "decision": "ok",
+          "engine_code": "on_spell_cast",
+          "match_keys": [
+            "on_spell_",
+            "spell_ping",
+            "evo_spell_"
+          ],
+          "term": "On Spell Cast"
+        },
+        {
+          "num": "18",
+          "desc": "عند تفعيل مهارة نشطة يدوية: يتفعل على المهارات اليدوية فقط ولا يتفعل على نسخ الصدى المجانية",
+          "value": "ثابت يدوي فقط لمنع الحلقات",
+          "where": "سحرة • كهرباء • تكتيك",
+          "vfx": "✅ بعد المهارة",
+          "decision": "ok",
+          "engine_code": "on_manual_skill",
+          "match_keys": [
+            "on_skill_",
+            "on_elem_ability",
+            "on_tribe_ability",
+            "evo_tribe_skill_",
+            "evo_skill_"
+          ],
+          "term": "On Manual Skill"
+        },
+        {
+          "num": "19",
+          "desc": "عند الشفاء الفعلي: يتفعل فقط عند استعادة نقاط فعلية أكبر من صفر",
+          "value": "ثابت عند شفاء فعلي",
+          "where": "طبيعة • ضوء",
+          "vfx": "✅ رقم شفاء ونبضة",
+          "decision": "ok",
+          "engine_code": "on_actual_heal",
+          "match_keys": [
+            "evo_on_actual_heal",
+            "overheal_"
+          ],
+          "term": "On Actual Heal"
+        },
+        {
+          "num": "20",
+          "desc": "عند الانتقال أو تبديل الخانة: يتفعل عند تغيير خانة الوحش بنجاح",
+          "value": "ثابت عند نجاح الانتقال",
+          "where": "هواء • مغتالون",
+          "vfx": "✅ حركة الانتقال",
+          "decision": "ok",
+          "engine_code": "on_relocate",
+          "match_keys": [
+            "self_relocate_used",
+            "evo_relocate_"
+          ],
+          "term": "On Relocate"
+        },
+        {
+          "num": "21",
+          "desc": "عند إرجاع عدو لليد: يتفعل عند نجاح إعادة وحش خصم ليده",
+          "value": "ثابت عند نجاح الإرجاع",
+          "where": "ماء • أعماق",
+          "vfx": "✅ لحظة الإرجاع",
+          "decision": "ok",
+          "engine_code": "on_enemy_bounced",
+          "match_keys": [
+            "evo_on_enemy_bounce"
+          ],
+          "term": "On Enemy Bounce"
+        },
+        {
+          "num": "22",
+          "desc": "عند دفع دم القائد: يتفعل عند دفع أو خسارة حياة القائد بحد أقصى مرة بالدور للتعطيل",
+          "value": "ثابت بحد مرة بالدور للتعطيل",
+          "where": "شياطين • نار • ظلام",
+          "vfx": "✅ رقم دم القائد",
+          "decision": "ok",
+          "engine_code": "on_hp_paid",
+          "match_keys": [
+            "commander_hp_lost",
+            "evo_hp_pay_"
+          ],
+          "term": "On HP Paid"
+        },
+        {
+          "num": "23",
+          "desc": "عند النسخ أو السحب الإضافي: يتفعل عند نسخ بطاقة أو سحب إضافي مرة بالدور",
+          "value": "ثابت مرة بالدور",
+          "where": "سحرة • قادة",
+          "vfx": "✅ لحظة النسخ والسحب",
+          "decision": "ok",
+          "engine_code": "on_copy_or_draw",
+          "match_keys": [
+            "copy_effects_used",
+            "copy_discount"
+          ],
+          "term": "On Copy / Draw"
+        },
+        {
+          "num": "24",
+          "desc": "هالة الجيران المستمرة: تعمل تلقائياً حسب الخانتين المجاورتين وتختفي برحيل الجار أو الصمت",
+          "value": "متحرك حسب الجيران",
+          "where": "محاربون • حواجز • حشرات",
+          "vfx": "✅ مرئي بالتجاور",
+          "decision": "ok",
+          "engine_code": "adj_aura",
+          "match_keys": [
+            "aura_adj_",
+            "barrier_guard_adj",
+            "evo_adj_dmg_absorb",
+            "barrier_bastion_guard_adj"
+          ],
+          "term": "Adjacent Aura"
+        },
+        {
+          "num": "25",
+          "desc": "هالة العشيرة أو العنصر أو التنوع: تعمل تلقائياً حسب تكوين الملعب",
+          "value": "متحرك حسب التشكيلة",
+          "where": "كل العشائر والعناصر",
+          "vfx": "✅ مرئي بالملعب",
+          "decision": "ok",
+          "engine_code": "tribe_elem_aura",
+          "match_keys": [
+            "aura_tribe_",
+            "aura_elem_",
+            "evo_aura_tribe_",
+            "pack_"
+          ],
+          "term": "Tribe / Elem Aura"
+        },
+        {
+          "num": "26",
+          "desc": "هالة التموضع بالملعب: تعتمد على موقع الخانة مثل الوسط أو الأطراف أو خانة مفتوحة أو وحيد",
+          "value": "متحرك حسب موقع الخانة",
+          "where": "محاربون • مغتالون • وحوش",
+          "vfx": "✅ مرئي بالموقع",
+          "decision": "ok",
+          "engine_code": "position_aura",
+          "match_keys": [
+            "flank_atk",
+            "open_lane_atk",
+            "lone_wolf",
+            "center_"
+          ],
+          "term": "Position Aura"
+        },
+        {
+          "num": "27",
+          "desc": "هالة الغضب أو نقص اليد أو المقبرة: تتفعل تلقائياً عند الجرح أو قلة اليد أو امتلاء المقبرة",
+          "value": "متحرك حسب حالة المعركة",
+          "where": "شياطين • وحوش • موتى أحياء",
+          "vfx": "✅ مرئي بالواجهة",
+          "decision": "ok",
+          "engine_code": "state_scaling_aura",
+          "match_keys": [
+            "enrage",
+            "low_hand",
+            "grave_scale",
+            "full_def_double"
+          ],
+          "term": "State Scaling Aura"
+        },
+        {
+          "num": "28",
+          "desc": "هالة البيئة المشتركة: تمنح تعزيزاً إيجابياً خالصاً لوحوش نفس عنصر البيئة النشطة",
+          "value": "متحرك حسب مستوى البيئة",
+          "where": "كل العناصر العشرة",
+          "vfx": "✅ خلفية البيئة",
+          "decision": "ok",
+          "engine_code": "env_aura",
+          "match_keys": [
+            "__ENV_10__"
+          ],
+          "term": "Environment Aura"
+        },
+        {
+          "num": "29",
+          "desc": "محفّزات الموقف الخفي: نظام ردود فعل تلقائية مقفول وحصري لمئة بطاقة فقط",
+          "value": "نظام مقفول",
+          "where": "مئة بطاقة مواقف خفية فقط",
+          "vfx": "✅ عين الموقف الخفي",
+          "decision": "ok",
+          "engine_code": "hidden_stance_triggers",
+          "match_keys": [
+            "__AB_100__"
+          ],
+          "term": "Hidden Stance Trigger"
+        }
+      ]
+    },
+    {
+      "key": "rules",
+      "label": "⚖️ 7. قوانين التأثيرات",
+      "title": "⚖️ 7. القوانين الخاصة بالتأثيرات والحالات والمحفّزات (35 قانوناً حاكماً)",
+      "subtitle": "كل قواعد فضّ التعارض، النسب الثابتة، ترتيب الضرر، حصانات الدروع، ومنع الحلقات اللانهائية (مفصولة عن القوانين العامة للعبة)",
+      "headers": [
+        "#",
+        "المسمّى",
+        "القانون الخاص بالتأثيرات",
+        "النوع",
+        "النطاق",
+        "ملاحظة",
+        "—"
+      ],
+      "items": [
+        {
+          "num": "◆",
+          "term": "Conflict & Priority",
+          "desc": "1. فضّ التعارض بين الحالات والتأثيرات",
+          "value": "9 قوانين",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "1",
+          "term": "Silence vs Last Breath",
+          "desc": "↳ الإسكات يعطّل الباسف والمهارة النشطة ويعطّل وصية الموت تماماً إذا مات الوحش وهو صامت",
+          "value": "قانون صارم",
+          "where": "تاب 2 و6",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "2",
+          "term": "Freeze / Sleep",
+          "desc": "↳ التجميد يمنع الهجوم والمهارات؛ النوم يمنعها أيضاً لكن أول ضربة توقظه فوراً بضرر إضافي أربعين بالمئة",
+          "value": "قانون صارم",
+          "where": "تاب 2",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "3",
+          "term": "Disarm / Skill Lock",
+          "desc": "↳ نزع السلاح يمنع الهجوم العادي فقط؛ وقفل المهارات يمنع المهارة النشطة فقط",
+          "value": "قانون صارم",
+          "where": "تاب 2",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "4",
+          "term": "Cleanse vs Strip",
+          "desc": "↳ التطهير يزيل الحالات السلبية فقط؛ والتجريد يزيل التقويات المكتسبة فقط دون مساس بالباسف الأصلي",
+          "value": "قانون صارم",
+          "where": "تاب 1 و2",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "5",
+          "term": "Taunt vs Stealth",
+          "desc": "↳ الاستفزاز يجبر الأعداء على مهاجمته أولاً إلا إذا كان متخفياً؛ وممنوع اجتماعهما على نفس الوحش",
+          "value": "قانون صارم",
+          "where": "تاب 3",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "6",
+          "term": "Root Lock",
+          "desc": "↳ التجذير يمنع النقل بين الخانات أو التبديل أو السحب أو الإرجاع إلى اليد طوال مدته",
+          "value": "قانون صارم",
+          "where": "تاب 1 و2",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "7",
+          "term": "Blind Targeting",
+          "desc": "↳ العمى يوجّه الهجوم القتالي بشكل عشوائي تماماً إلى أي هدف متاح بالملعب",
+          "value": "قانون صارم",
+          "where": "تاب 2",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "8",
+          "term": "Anti-Heal Scope",
+          "desc": "↳ منع العلاج يوقف كل أنواع الشفاء وسرقة الحياة وسحب الدم على الوحش أو القائد المصاب",
+          "value": "قانون صارم",
+          "where": "تاب 1 و2 و5",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "9",
+          "term": "Berserk Rule",
+          "desc": "↳ الهيجان الأعمى يمنح زيادة خمسة وأربعين بالمئة هجوم ويقفل المهارات ويلحق ثلاث نقاط ضرر ذاتي عند الهجوم",
+          "value": "قانون صارم",
+          "where": "تاب 3",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "◆",
+          "term": "Fixed Ratios & Caps",
+          "desc": "2. النسب الثابتة وسقوف التقويات والضرر المستمر",
+          "value": "7 قوانين",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "10",
+          "term": "Fixed DoT Values",
+          "desc": "↳ الحرق ثابت ست نقاط لدورين، والسم ثلاث نقاط دائم، والنزيف خمس نقاط عند الهجوم، والعدوى نقطتان وتنتشر للجيران — ولا تتكدّس",
+          "value": "أرقام ثابتة",
+          "where": "تاب 2",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "11",
+          "term": "Detonate DoTs Law",
+          "desc": "↳ تفجير الحالات المستمرة يضرب بقيم ثابتة (حرق 12 • نزيف 10 • سم 9 • عدوى 6) ويمسح الحالات المفجَّرة فوراً",
+          "value": "خيار معتمد",
+          "where": "تاب 1 و2",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "12",
+          "term": "Perm Buff Cap +100%",
+          "desc": "↳ ممنوع البفات المؤقتة للهجوم والدفاع؛ كل زيادة دائمة بسقف أقصى مئة بالمئة من القيمة الأساسية",
+          "value": "سقف مقفول",
+          "where": "تاب 1 و3",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "13",
+          "term": "Fixed Combat Ratios",
+          "desc": "↳ سحب الدم الذاتي ثابت خمسون بالمئة (يعالج ثم يرفع الدفاع حتى سقف مئة بالمئة)، وسرقة الحياة للقائد خمسة وعشرون بالمئة، وعكس الضرر المئوي خمسون بالمئة — ولا تتكدّس",
+          "value": "نسب ثابتة",
+          "where": "تاب 3",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "14",
+          "term": "Exclusive Pairs",
+          "desc": "↳ ممنوع الجمع على نفس الوحش بين سرقة الحياة وسحب الدم، أو بين الاستفزاز والتخفي، أو بين الهجوم الشامل والضربة المزدوجة",
+          "value": "حظر تام",
+          "where": "تاب 3",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "15",
+          "term": "Evasion Cap 65%",
+          "desc": "↳ أقصى نسبة تفادي ممكنة لأي وحش بعد كل الهالات والبيئات هي خمسة وستون بالمئة",
+          "value": "سقف مقفول",
+          "where": "تاب 3",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "16",
+          "term": "Arrival Ward 30%",
+          "desc": "↳ قانون درع النزول: أي وحش جديد غير حاجز ودون تسرّع يقل ضرره القتالي ثلاثين بالمئة حتى بداية دوره القادم (لا يحمي من السحر والمهارات)",
+          "value": "قانون #35",
+          "where": "تاب 3",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "◆",
+          "term": "Damage Pipeline",
+          "desc": "3. ترتيب حساب الضرر خطوة بخطوة",
+          "value": "4 قوانين",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "17",
+          "term": "Step 1-2: Immune & Evade",
+          "desc": "↳ أولاً فحص المناعة (صفر ضرر)، ثم فحص التفادي والمراوغة (تفادي كامل للضربة)",
+          "value": "ترتيب ثابت",
+          "where": "تاب 3",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "18",
+          "term": "Step 3-4: Amp & Reduce",
+          "desc": "↳ ثالثاً مضاعفات الاستيقاظ (+40%) والهشاشة (+50%)، ثم درع الدخول وتقليص الضرر الثابت وبيئة الماء",
+          "value": "ترتيب ثابت",
+          "where": "تاب 2 و3",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "19",
+          "term": "Step 5-6: Cap & Undying",
+          "desc": "↳ خامساً سقف الضربة الأقصى وحماية الحاجز المجاور، ثم الخلود (يبقى عند نقطة دفاع واحدة بدل الموت)",
+          "value": "ترتيب ثابت",
+          "where": "تاب 3",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "20",
+          "term": "Step 7-8: Reflect & LB",
+          "desc": "↳ سابعاً عكس الضرر وسرقة الحياة وسحب الدم، وأخيراً تفعيل وصية الموت إذا مات الوحش دون إسكات",
+          "value": "ترتيب ثابت",
+          "where": "تاب 3 و6",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "◆",
+          "term": "Unit Restrictions",
+          "desc": "4. حصانات الدروع وقيود منع الحلقات اللانهائية",
+          "value": "6 قوانين",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "21",
+          "term": "Barrier Immunities",
+          "desc": "↳ الحواجز هجومها صفر دائماً، وممنوع عليها قلب الإحصائيات والسم والنزيف والعدوى ونزع السلاح والعمى والهيجان وسرقة الحياة وسحب الدم؛ وتقبل الحرق والتجميد والنوم والإسكات والهشاشة ومنع العلاج",
+          "value": "قانون حواجز",
+          "where": "تاب 1 و2 و3",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "22",
+          "term": "All-Attack Lock",
+          "desc": "↳ وحوش الهجوم الشامل هجومها الأساسي ثابت لا يزيد بالتقويات وينقص بالإضعاف فقط",
+          "value": "قانون صارم",
+          "where": "تاب 3",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "23",
+          "term": "Echo Last Breath Cap",
+          "desc": "↳ صدى وصية الموت لا يقتل الحليف ولا يدخله المقبرة ويُسمح به مرة واحدة بالدور لكل وحدة ولا يشغّل باسفز الموت الحقيقي",
+          "value": "منع الحلقات",
+          "where": "تاب 1 و6",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "24",
+          "term": "Manual Skill Triggers",
+          "desc": "↳ الباسفز التي تنتظر تفعيل مهارة تعمل على المهارات اليدوية فقط ولا تتفعل على نسخ الصدى المجانية",
+          "value": "منع الحلقات",
+          "where": "تاب 5 و6",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "25",
+          "term": "Duration Tick Rule",
+          "desc": "↳ لعنات الخصم تنقص في نهاية دور المصاب؛ والحمايات الذاتية تنتهي في بداية دور صاحبها القادم",
+          "value": "زمن التأثير",
+          "where": "تاب 2 و3",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "26",
+          "term": "Removed Mechanics",
+          "desc": "↳ محظور استخدام الآليات المحذوفة في أي بطاقة جديدة: تآكل السقف، الاختفاء المؤقت، الفقاعة الرقمية، فخ الخانة المخفي، نفي المقبرة",
+          "value": "حظر تصميمي",
+          "where": "كل التابات",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "◆",
+          "term": "Elemental Exclusivity",
+          "desc": "5. خريطة حصرية الحالات للعناصر (قانون تصميم)",
+          "value": "4 قوانين",
+          "where": "—",
+          "vfx": "—",
+          "decision": "group",
+          "is_group": true,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "27",
+          "term": "Ice Only: Freeze",
+          "desc": "↳ التجميد حصري لعنصر الجليد فقط وممنوع على باقي العناصر التسعة",
+          "value": "هوية عنصر",
+          "where": "تاب 2",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "28",
+          "term": "Fire/Light/Elec: Burn",
+          "desc": "↳ الحرق مسموح للنار والضوء والكهرباء فقط وممنوع على باقي العناصر",
+          "value": "هوية عنصر",
+          "where": "تاب 2",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "29",
+          "term": "Nat/Dark/Sand/Wat: Poison",
+          "desc": "↳ السم مسموح للطبيعة والظلام والرمل والماء فقط",
+          "value": "هوية عنصر",
+          "where": "تاب 2",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "30",
+          "term": "Bleed Universal",
+          "desc": "↳ النزيف متاح لجميع العناصر القتالية (عدا الحواجز)",
+          "value": "هوية عنصر",
+          "where": "تاب 2",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "31",
+          "term": "No T7 Board Steal",
+          "desc": "↳ ممنوع سرقة وحش T7 للملعب بسحر (يُخطف لليد فقط بـ Capture)",
+          "value": "قانون توازن",
+          "where": "تاب 1",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "32",
+          "term": "Capture to Hand Rules",
+          "desc": "↳ خطف الوحش لليد يخصم -2 مانا من تكلفته (حد أدنى 1) ويمسح تعزيزاته وحالاته، والتوكن يتلاشى بلا وصية موت",
+          "value": "قانون توازن",
+          "where": "تاب 1",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "33",
+          "term": "Purge to Mana Exact",
+          "desc": "↳ مكافأة +1 مانا مؤقتة تُمنح عن كل نوع تعزيز منفصل تم مسحه فقط (لا مانا إذا لم يُمسح شيء)",
+          "value": "قانون دقة",
+          "where": "تاب 1",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "34",
+          "term": "Cleave Unified Rule",
+          "desc": "↳ السمة القتالية Cleave وفعل Cleave Damage يلتزمان بنفس النمط (الهدف + الخانتين المجاورتين دون تكرار)",
+          "value": "قانون ربط",
+          "where": "تاب 1 و 3",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        },
+        {
+          "num": "35",
+          "term": "Mind Control Link",
+          "desc": "↳ فعل السيطرة المؤقتة بالتاب 1 ويُوثّق كحالة سلبية لمدة دور على وحش الخصم بالتاب 2",
+          "value": "قانون ربط",
+          "where": "تاب 1 و 2",
+          "vfx": "—",
+          "decision": "ok",
+          "is_group": false,
+          "engine_code": "",
+          "match_keys": []
+        }
+      ]
+    }
+  ]
+}

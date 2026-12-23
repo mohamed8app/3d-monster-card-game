@@ -1,5 +1,6 @@
-// Organic edge-inward Veil Mist & Ash Dissolve shader for Monster Death VFX (#57).
-// Erodes the dying card from all 4 outer edges inward into dark charred ash with a delicate pale-silver/veil glow rim.
+// High-Detail 4-Octave Fractal Ash & Veil Disintegration shader for Monster Death VFX (#83).
+// Erodes the card organically from all 4 outer edges + bottom-up wind pull into crisp crumbling dark ash
+// with a razor-fine antique-gold/silver ember hairline (zero blurry blob, zero white blowout!).
 Shader "UI/CardVeilDissolve"
 {
     Properties
@@ -8,8 +9,8 @@ Shader "UI/CardVeilDissolve"
         _Color ("Tint", Color) = (1,1,1,1)
 
         _Dissolve ("Dissolve", Range(0, 1)) = 0
-        _EdgeColor ("Veil Rim Color", Color) = (0.86, 0.90, 0.96, 1)
-        _AshColor ("Ash Color", Color) = (0.10, 0.11, 0.15, 1)
+        _EdgeColor ("Ember Rim Color", Color) = (0.92, 0.80, 0.56, 1)
+        _AshColor ("Charred Ash Color", Color) = (0.07, 0.08, 0.11, 1)
         _Seed ("Seed", Float) = 0
 
         _StencilComp ("Stencil Comparison", Float) = 8
@@ -55,7 +56,7 @@ Shader "UI/CardVeilDissolve"
         CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma target 2.0
+            #pragma target 3.0
 
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
@@ -93,8 +94,8 @@ Shader "UI/CardVeilDissolve"
 
             float hash21(float2 p)
             {
-                p = frac(p * float2(123.34, 456.21));
-                p += dot(p, p + 45.32);
+                p = frac(p * float2(127.1, 311.7));
+                p += dot(p, p + 34.23);
                 return frac(p.x * p.y);
             }
 
@@ -110,11 +111,15 @@ Shader "UI/CardVeilDissolve"
                 return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
             }
 
-            float fbm2(float2 p)
+            // 4-octave detailed fractal noise for crisp flaking ash & torn veil tendrils
+            float fbm4(float2 p)
             {
                 float v = 0.0;
-                v += 0.65 * vnoise(p);
-                v += 0.35 * vnoise(p * 2.13 + float2(11.7, 5.3));
+                float amp = 0.50;
+                v += amp * vnoise(p); p = p * 2.07 + float2(7.3, 13.1); amp *= 0.5;
+                v += amp * vnoise(p); p = p * 2.09 + float2(19.7, 5.9); amp *= 0.5;
+                v += amp * vnoise(p); p = p * 2.05 + float2(3.1, 27.4); amp *= 0.5;
+                v += amp * vnoise(p);
                 return v;
             }
 
@@ -133,36 +138,47 @@ Shader "UI/CardVeilDissolve"
             fixed4 frag(v2f IN) : SV_Target
             {
                 half4 col = (tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd) * IN.color;
+                // Strictly preserve fully transparent pixels (zero glow on frame holes!)
+                if (col.a <= 0.005) return fixed4(0, 0, 0, 0);
 
-                // Edge-inward distance (0 at all 4 card borders, 1 at center) + subtle bottom-to-top pull
                 float2 uv = saturate(IN.texcoord);
-                float edgeDist = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)) * 2.0;
 
-                // Upward-curling smoky organic noise so erosion licks upward like rising veil mist
-                float2 noiseUv = uv * float2(4.6, 5.8) + float2(_Seed, -_Dissolve * 2.2);
-                float n = fbm2(noiseUv);
-                float nFine = vnoise(uv * float2(11.0, 14.0) + float2(_Seed * 1.7, -_Dissolve * 3.4));
-                float smokeNoise = n * 0.72 + nFine * 0.28;
+                // Asymmetric organic erosion: creeps inward from all 4 borders + rises bottom-to-top like wind-swept ash!
+                float edgeX = min(uv.x, 1.0 - uv.x) * 2.0;
+                float edgeY = min(uv.y, 1.0 - uv.y) * 2.0;
+                float borderDist = min(edgeX, edgeY);
+                float verticalBias = uv.y * 0.34; // Bottom crumbles slightly ahead of top
 
-                // Strong edge-inward creep (all 4 borders erode first) with organic smoky tendrils
-                float mask = edgeDist * 0.56 + smokeNoise * 0.44;
-                float threshold = _Dissolve * 1.24 - 0.10;
+                // High-detail curling ash noise + fine grain speckles
+                float2 flowUv = uv * float2(5.5, 7.2) + float2(_Seed, -_Dissolve * 1.45);
+                float coarse = fbm4(flowUv);
+                float fineGrain = vnoise(uv * float2(26.0, 34.0) + float2(_Seed * 2.1, -_Dissolve * 3.0));
+                float detailNoise = coarse * 0.78 + fineGrain * 0.22;
+
+                float mask = borderDist * 0.34 + verticalBias + detailNoise * 0.46;
+                float threshold = _Dissolve * 1.32 - 0.06;
                 float diff = mask - threshold;
 
-                // Soft smoky feathered dissolution edge
-                float alphaMask = smoothstep(-0.055, 0.030, diff);
+                // Crisp torn-ash cutout (tight anti-aliased edge, zero muddy blur!)
+                float alphaMask = smoothstep(-0.014, 0.014, diff);
+                if (alphaMask <= 0.002) return fixed4(0, 0, 0, 0);
 
-                // Desaturate & cool-darken the card toward charcoal-ash as the Veil claims it
+                // Desaturate and cool-darken card art gradually into somber ash as dissolve advances
                 float luma = dot(col.rgb, float3(0.299, 0.587, 0.114));
-                col.rgb = lerp(col.rgb, float3(luma * 0.82, luma * 0.85, luma * 0.96), saturate(_Dissolve * 0.88));
+                float ashFade = saturate(_Dissolve * 1.05);
+                col.rgb = lerp(col.rgb, float3(luma * 0.62, luma * 0.64, luma * 0.72), ashFade * 0.85);
 
-                // Wide dark charred-ash band creeping inward ahead of the disappearing edge
-                float ashBand = 1.0 - smoothstep(0.0, 0.24, diff);
-                col.rgb = lerp(col.rgb, _AshColor.rgb, saturate(ashBand * 0.92 * saturate(_Dissolve * 3.5)));
+                // Charred obsidian-ash band immediately behind the crumbling edge
+                float charBand = 1.0 - smoothstep(0.0, 0.13, diff);
+                col.rgb = lerp(col.rgb, _AshColor.rgb, saturate(charBand * 0.94 * saturate(_Dissolve * 4.0)));
 
-                // Vivid luminous pale-gold / silver-white glowing ash rim along the eroding frontier
-                float rimGlow = smoothstep(0.085, 0.0, abs(diff - 0.015)) * saturate(_Dissolve * 5.0) * (1.0 - smoothstep(0.86, 1.0, _Dissolve));
-                col.rgb += _EdgeColor.rgb * (rimGlow * 2.15);
+                // Razor-thin antique-gold / silver ember hairline strictly along the crumbling edge (never bright white!)
+                float emberLine = smoothstep(0.032, 0.0, abs(diff - 0.012))
+                                * saturate(_Dissolve * 5.0)
+                                * (1.0 - smoothstep(0.90, 1.0, _Dissolve));
+                // Subtle noise breakup along the ember hairline so it flickers like real dying embers!
+                float emberSpark = 0.65 + 0.55 * fineGrain;
+                col.rgb = lerp(col.rgb, _EdgeColor.rgb * (1.10 * emberSpark), saturate(emberLine * 0.92));
 
                 col.a *= alphaMask;
 

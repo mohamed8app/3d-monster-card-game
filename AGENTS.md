@@ -49,6 +49,12 @@
 * **Temporary / One-Off Scripts (`scratch/`):** Whenever an agent needs to write a temporary or one-off Python/PowerShell helper script (e.g., for auditing, bulk migration, data inspection, or testing), it MUST place that script inside a temporary `scratch/` folder (or the conversation artifact `scratch/` directory) and **DELETE it immediately once the task is complete**.
 * **Keep `Tools/`, `Docs/`, and Project Root Clean:** NEVER leave temporary scripts, one-off JSON dumps, or build `.log` files inside `Tools/`, `Docs/`, or the workspace root. `Tools/` is reserved strictly for permanent, reusable utilities and apps (such as `backup_local_assets.ps1`, `mark_local_folders_red.ps1`, and `Card_Balance_Studio/`).
 
+## 9. Multi-Agent Coordination Hub & Progress Tracking (MANDATORY)
+* **Single Shared Command Hub:** [PROJECT_COMMAND_HUB.md](./Docs/PROJECT_COMMAND_HUB.md) is the central coordination board shared across the user and all specialist conversations (`01`–`14`).
+* **Before Starting Major Work:** Read your role's section and the `Handoff & Activity Log` in [PROJECT_COMMAND_HUB.md](./Docs/PROJECT_COMMAND_HUB.md) to stay aligned with real project progress and avoid duplicating or conflicting with other conversations.
+* **After Completing Any Milestone:** Check off (`[x]`) completed tasks in your role's section, add a concise entry to the `Handoff & Activity Log` if another specialist depends on your output, and (when files/assets/code milestones change) run `python "d:\deck game\Docs\Launch_Roadmap_Obsidian\مراقب_تطور_المشروع.py"` to refresh the disk-verified metrics and Obsidian launch canvas automatically.
+
+
 
 
 

@@ -300,7 +300,7 @@ class MonsterUnit:
         "_evo_atk_damp_1t", "_evo_burst_done_turn", "_evo_disc_turn", "_evo_dmg_immune_turns",
         "_evo_hp_freeze_turn", "_evo_lb_triggered_turn", "_evo_taunt_dur",
         "_evo_temp_dmg_red", "_evo_temp_dmg_red_dur", "_evo_temp_evasion", "_evo_undying_used",
-        "_evo_first_armor_turn", "_evo_first_evade_turn",
+        "_evo_first_armor_turn", "_evo_first_evade_turn", "gravity_pull_turn",
     )
 
     def __init__(
@@ -476,6 +476,7 @@ class MonsterUnit:
         self._evo_undying_used: bool = False
         self._evo_first_armor_turn: int = -1
         self._evo_first_evade_turn: int = -1
+        self.gravity_pull_turn: int = -1
 
         self.passives: List[Dict[str, Any]] = list(passives) if passives else []
         if self.is_spy:

@@ -191,7 +191,7 @@ def get_spell_target_side(spell_ops: Optional[Dict[str, Any]]) -> str:
         "steal_atk_3_to_weakest_ally", "mirage_lane_swap_enemy",
         "buff_heist_50", "flip_enemy_atk_def", "doppelganger_enemy_t3", "brief_hijack_t2_1t",
         "polymorph_enemy_t5", "blood_mind_control_t3_perm",
-        "perm_mind_control_t5", "doppelganger_enemy_t5_haste", "perm_mind_control_any",
+        "perm_mind_control_t5", "doppelganger_enemy_t5_haste", "perm_mind_control_any", "capture_enemy_to_hand_any",
         "necro_siphon_dmg9_kill_heal15", "tomb_curse_sac_weakest_exec_t3", "death_prophecy_t4_2r",
         "execute_damaged_enemy_t4",
         "pull_hook_center_vuln_1t",
@@ -2765,9 +2765,10 @@ class BattleEngine:
                         opp_s = self.players[1 - side]
                         if 0 <= slot < BOARD_SLOTS and opp_s.board[slot] is not None and not opp_s.board[slot].is_spy:
                             eu_c = opp_s.board[slot]
-                            cut_c = int(_sp_sum.get("v1", 3))
-                            eu_c.max_def = max(1, eu_c.max_def - cut_c)
-                            eu_c.deff = min(eu_c.deff, eu_c.max_def)
+                            dmg_c = max(1, int(_sp_sum.get("v1", 4)))
+                            self._damage_unit(1 - side, eu_c, dmg_c, source_side=side)
+                            if eu_c.deff > 0:
+                                self._apply_status(1 - side, eu_c, "anti_heal", 1, source_side=side)
                 if not self.done:
                     _ms_cov_o = self.players[1 - side].active_covenant_ops()
                     if _ms_cov_o:
@@ -3421,6 +3422,24 @@ class BattleEngine:
                         break
             self._advance_board_evo(side, "ally_summons", 1, exclude=u)
             _evo.evo_on_summon(self, side, u)
+            # Gravity Pull (On Enemy Summon): once/turn, opponent unit with `gravity_pull_enemy_summon`
+            # pulls newly summoned enemy into its empty opposite lane (respects Root & lane lock)
+            if u.deff > 0 and u.rooted <= 0 and not u.is_spy and 0 <= u.slot < BOARD_SLOTS:
+                opp_gp = self.players[1 - side]
+                gp_cands = [
+                    eu for eu in opp_gp.board_units()
+                    if eu.deff > 0 and not eu.is_silenced() and eu.gravity_pull_turn != self.turn
+                    and eu.slot != u.slot and p.board[eu.slot] is None and p.lane_locked_turns[eu.slot] <= 0
+                    and any(pa.get("kind") == "gravity_pull_enemy_summon" for pa in eu.passives)
+                ]
+                if gp_cands:
+                    gp_cands.sort(key=lambda eu: abs(eu.slot - u.slot))
+                    puller = gp_cands[0]
+                    puller.gravity_pull_turn = self.turn
+                    p.board[u.slot] = None
+                    u.slot = puller.slot
+                    p.board[puller.slot] = u
+                    p.telemetry.mf_lane_moves += 1
             self._trigger_hidden_stances(1 - side, "summon_unit", unit=u, slot=slot)
         return u
 
@@ -5767,9 +5786,10 @@ class BattleEngine:
         elif k == "corrode_enemy_max_def_6":
             t = self._pick_enemy_target(side, slot)
             if t is not None and not t.spell_immune:
-                cut_d = max(1, int(op.get("v1", 6)))
-                t.max_def = max(1, t.max_def - cut_d)
-                t.deff = min(t.deff, t.max_def)
+                dmg_d = max(1, int(op.get("v1", 6))) + sp
+                self._damage_unit(1 - side, t, dmg_d, source_side=side)
+                if t.deff > 0:
+                    self._apply_status(1 - side, t, "anti_heal", 2, source_side=side)
                 p.telemetry.disruptions_applied += 1
         elif k == "apply_vulnerable_1r":
             t = self._pick_enemy_target(side, slot)
@@ -5826,9 +5846,10 @@ class BattleEngine:
             t = self._pick_enemy_target(side, slot)
             if t is not None and not t.spell_immune:
                 pct_am = max(1, int(op.get("pct", 40)))
-                cut_am = max(1, pct_of(t.max_def, pct_am))
-                t.max_def = max(1, t.max_def - cut_am)
-                t.deff = min(t.deff, t.max_def)
+                dmg_am = max(6, pct_of(t.deff, pct_am)) + sp
+                self._damage_unit(1 - side, t, dmg_am, source_side=side)
+                if t.deff > 0 and not t.status_immune:
+                    t.vulnerable_turns = max(t.vulnerable_turns, 2)
                 p.telemetry.disruptions_applied += 2
         elif k == "mercy_kill_dot_below_50":
             t = self._pick_enemy_target(side, slot)
@@ -5900,9 +5921,10 @@ class BattleEngine:
             pct_ca = max(1, int(op.get("pct", 30)))
             for eu_ca in list(opp.board_units()):
                 if not eu_ca.spell_immune and eu_ca.deff > 0:
-                    cut_ca = max(1, pct_of(eu_ca.max_def, pct_ca))
-                    eu_ca.max_def = max(1, eu_ca.max_def - cut_ca)
-                    eu_ca.deff = min(eu_ca.deff, eu_ca.max_def)
+                    dmg_ca = max(4, pct_of(eu_ca.deff, pct_ca)) + sp
+                    self._damage_unit(1 - side, eu_ca, dmg_ca, source_side=side, is_aoe=True)
+                    if eu_ca.deff > 0:
+                        self._apply_status(1 - side, eu_ca, "anti_heal", 2, source_side=side)
             p.telemetry.disruptions_applied += 2
         elif k == "mass_sleep_and_blind_2r":
             dur_sl = max(1, int(op.get("dur", 2)))
@@ -6359,18 +6381,13 @@ class BattleEngine:
                     cl.is_token = True
                     cl.can_attack = cl.can_ever_attack()
                     p.telemetry.clones_made += 1
-        elif k == "perm_mind_control_any":
+        elif k in ("capture_enemy_to_hand_any", "perm_mind_control_any"):
             t = self._pick_enemy_target(side, slot)
-            empties = p.empty_slots()
-            if t is not None and not t.spell_immune and empties and p.board_count() < p.board_limit():
+            if t is not None and not t.spell_immune:
                 opp.board[t.slot] = None
-                ns = empties[0]
-                t.owner = side
-                t.slot = ns
-                t.temp_mc_orig_owner = -1
-                t.can_attack = False
-                p.board[ns] = t
-                p.telemetry.disruptions_applied += 4
+                if not t.is_token and t.card_id > 0 and len(p.hand) < p.hand_limit():
+                    p.add_to_hand(t.card_id, cost_mod=-2, is_copied=True)
+                p.telemetry.disruptions_applied += 3
         elif k == "destiny_theft_two_haste_dbl":
             cnt_dt = int(op.get("cnt", 2))
             cands_dt = [eu for eu in opp.board_units() if not eu.spell_immune]
@@ -10481,7 +10498,7 @@ class BattleEngine:
                     # #1170 (T7) A: EOT >=1 living non-barrier enemy did not attack -> Control-Steal strongest idle non-barrier enemy (or bounce to deck/vanish token + steal 1 hand card if board full) + copy highest-tier opp hand card at 1 Mana
                     # B: EOT all living non-barrier enemies attacked (or 0 non-barriers) -> all non-barrier allies Stealth & +30% Evasion (cap 50%), summon up to 2 distinct copies of strongest enemies (or steal up to 2 hand cards -2m)
                     if mode == 1 and event == "opp_end_turn":
-                        idle_nb = [eu for eu in ap.board_units() if not eu.is_spy and not eu.is_barrier and eu.deff > 0 and not eu.hs_did_attack_turn]
+                        idle_nb = [eu for eu in ap.board_units() if not eu.is_spy and not eu.is_barrier and eu.deff > 0 and not eu.hs_did_attack_turn and eu.summoned_turn < self.turn]
                         if idle_nb:
                             u.hidden_stance_mode = 0
                             fired = True
@@ -13480,12 +13497,26 @@ class BattleEngine:
         return got
 
     def _detonate_dots(self, side: int, mult: int = 1, extra_dmg: int = 0, leech: bool = False) -> None:
+        """Option A Locked Detonate DoTs: Burn=12, Bleed=10, Poison=9, Contagion=6 (consumes detonated DoTs)."""
         p = self.players[side]
         opp = self.players[1 - side]
         total = 0
         for eu in list(opp.board_units()):
-            dot = (eu.burn + eu.poison + eu.bleed) * max(1, mult) + extra_dmg
-            if dot > 0:
+            burst = (
+                (12 if eu.burn > 0 else 0)
+                + (10 if eu.bleed > 0 else 0)
+                + (9 if eu.poison > 0 else 0)
+                + (6 if eu.contagion_turns > 0 else 0)
+            )
+            if burst > 0 or extra_dmg > 0:
+                if burst > 0:
+                    eu.burn = 0
+                    eu.burn_turns = 0
+                    eu.bleed = 0
+                    eu.bleed_turns = 0
+                    eu.poison = 0
+                    eu.contagion_turns = 0
+                dot = burst * max(1, mult) + extra_dmg
                 total += self._damage_unit(1 - side, eu, dot, source_side=side, is_dot=True)
         if leech and total > 0:
             p.heal_hp(pct_of(total, 50))

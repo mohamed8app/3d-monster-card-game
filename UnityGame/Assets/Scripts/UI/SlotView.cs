@@ -5454,8 +5454,8 @@ namespace MonsterCardGame.UI
         {
             if (fieldCardToken != null) return;
 
-            // Astral Masters Style Full-Art Field Token (148x184)
-            fieldCardToken = GameBootstrapper.CreatePanel(transform, "FieldCardToken", new Color(0.04f, 0.05f, 0.08f, 1f),
+            // Astral Masters Style Full-Art Field Token (148x184) — transparent root so rounded card frame corners stay crisp
+            fieldCardToken = GameBootstrapper.CreatePanel(transform, "FieldCardToken", Color.clear,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(148, 184));
             tokenCanvasGroup = fieldCardToken.AddComponent<CanvasGroup>();
 
@@ -5470,10 +5470,11 @@ namespace MonsterCardGame.UI
             var artObj = new GameObject("MonsterArt");
             artObj.transform.SetParent(fieldCardToken.transform, false);
             var rectArt = artObj.AddComponent<RectTransform>();
-            rectArt.anchorMin = Vector2.zero;
-            rectArt.anchorMax = Vector2.one;
-            rectArt.sizeDelta = Vector2.zero;
-            rectArt.anchoredPosition = Vector2.zero;
+            // Inset cleanly behind the slim 4.19%/3.39% rounded frame rails so sharp corners never poke outside
+            rectArt.anchorMin = new Vector2(0.036f, 0.029f);
+            rectArt.anchorMax = new Vector2(0.964f, 0.971f);
+            rectArt.offsetMin = Vector2.zero;
+            rectArt.offsetMax = Vector2.zero;
             tokenArtImage = artObj.AddComponent<Image>();
             tokenArtImage.color = new Color(0.08f, 0.10f, 0.16f, 0.96f);
             tokenArtImage.raycastTarget = false;

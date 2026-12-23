@@ -14,10 +14,13 @@ EVO_ACTIVE_TARGET_SIDE: Dict[str, str] = {
     # SingleEnemy (target = enemy slot 0..5)
     "evo_weaken_atk": "enemy",
     "evo_corrode_strongest": "none",
+    "evo_sand_blast_strongest_antiheal": "none",
     "evo_def_crush_electric": "none",
     "evo_def_crush_earth": "none",
     "evo_swarm_count_strike": "enemy",
     "evo_swallow_corrode": "enemy",
+    "evo_swallow_crush": "enemy",
+    "evo_abyssal_crush_weaken": "enemy",
     "evo_blood_pact_ice_enemy": "enemy",
     "evo_wounded_exec_electric": "enemy",
     "evo_swap_atk_def_multi": "enemy",
@@ -52,6 +55,7 @@ EVO_ACTIVE_TARGET_SIDE: Dict[str, str] = {
     "evo_recall_ally_disc": "none",
     "evo_heal_all_tribe": "none",
     "evo_hybrid_elems_corrode_2": "none",
+    "evo_hybrid_elems_sand_burst_2": "none",
     "evo_tribe_next_skill_disc": "none",
     "evo_revive_strongest_tribe": "none",
     "evo_tribe_count_fire_opp": "none",
@@ -68,6 +72,7 @@ EVO_ACTIVE_TARGET_SIDE: Dict[str, str] = {
     "evo_poison_multi": "none",
     "evo_prime_tribe_skill_echo": "none",
     "evo_corrode_all_enemies": "none",
+    "evo_sandstorm_aoe_blind": "none",
     "evo_light_tribe_cleanse_shield": "none",
 }
 
@@ -168,7 +173,8 @@ def _check_phase_out_returns(eng: Any, side: int) -> None:
     for rec in pending:
         if eng.turn >= rec["return_turn"]:
             cid = rec["card_id"]
-            corrode_amt = rec["corrode"]
+            corrode_amt = rec.get("corrode", 0)
+            crush_amt = rec.get("crush_dmg", 0)
             empties = p.empty_slots()
             if empties and p.board_count() < p.board_limit():
                 cd = eng.db.get(cid)
@@ -176,6 +182,8 @@ def _check_phase_out_returns(eng: Any, side: int) -> None:
                     nu = eng._summon_monster(side, cd, empties[0])
                     if nu is not None and corrode_amt > 0:
                         _corrode_unit(nu, corrode_amt)
+                    if nu is not None and crush_amt > 0:
+                        eng._damage_unit(side, nu, crush_amt, source_side=1 - side)
             elif len(p.hand) < p.hand_limit():
                 p.hand.append(HandCard(card_id=cid))
         else:
@@ -287,6 +295,10 @@ def evo_on_turn_start(eng: Any, side: int) -> None:
                 eu = opp.board[u.slot] if 0 <= u.slot < BOARD_SLOTS else None
                 if eu is not None and eu.deff > 0:
                     _corrode_unit(eu, v1)
+            elif pk == "evo_turn_sand_scour_opp":
+                eu = opp.board[u.slot] if 0 <= u.slot < BOARD_SLOTS else None
+                if eu is not None and eu.deff > 0:
+                    eng._damage_unit(opp_side, eu, v1, source_side=side, killer_unit=u)
             elif pk == "evo_turn_cleanse_scope":
                 sc = str(pa.get("scope", "self"))
                 if sc == "self":
@@ -332,6 +344,11 @@ def evo_on_turn_end(eng: Any, side: int) -> None:
                     st_e = _strongest_unit(_living_enemies(eng, opp_side))
                     if st_e is not None and t_cnt > 0:
                         _corrode_unit(st_e, t_cnt * v1)
+                elif pk == "evo_eot_tribe_sand_strike_strongest":
+                    t_cnt = sum(1 for au in p.board_units() if au.deff > 0 and au.tribe == u.tribe)
+                    st_e = _strongest_unit(_living_enemies(eng, opp_side))
+                    if st_e is not None and t_cnt > 0:
+                        eng._damage_unit(opp_side, st_e, t_cnt * v1, source_side=side, killer_unit=u)
                 elif pk == "evo_eot_parasite_steal_def":
                     eu = opp.board[u.slot] if 0 <= u.slot < BOARD_SLOTS else None
                     if eu is not None and eu.deff > 0:
@@ -592,6 +609,8 @@ def evo_attack_bonus_dmg(eng: Any, side: int, attacker: MonsterUnit, defender: M
                 bonus += v1
             elif pk == "evo_corroded_bonus_dmg" and defender.max_def < defender.base_def:
                 bonus += v1
+            elif pk == "evo_wounded_sand_bonus_dmg" and defender.deff < defender.max_def:
+                bonus += v1
     for au in eng.players[side].board_units():
         if au.deff <= 0 or au.is_silenced():
             continue
@@ -619,6 +638,8 @@ def evo_on_attack_after(eng: Any, side: int, attacker: MonsterUnit, defender: Mo
             v1 = int(pa.get("v1", 0))
             if pk == "evo_hit_corrode" and defender is not None and defender.deff > 0:
                 _corrode_unit(defender, v1)
+            elif pk == "evo_hit_anti_heal" and defender is not None and defender.deff > 0:
+                defender.anti_heal_turns = max(defender.anti_heal_turns, max(1, int(pa.get("dur", 1))))
             elif pk == "evo_fragile_siphon_def" and defender is not None and defender.deff > 0 and defender.vulnerable_turns > 0:
                 _corrode_unit(defender, v1)
                 attacker.apply_perm_buff(0, v1)
@@ -824,13 +845,13 @@ def evo_can_use_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any]) 
     enemies = _living_enemies(eng, opp_side, include_stealth=False)
     all_enemies = _living_enemies(eng, opp_side, include_stealth=True)
 
-    if k in ("evo_burn_multi", "evo_weaken_atk", "evo_corrode_strongest", "evo_swarm_count_strike",
-             "evo_swallow_corrode", "evo_fragile_multi", "evo_chain_lightning_2", "evo_freeze_multi",
+    if k in ("evo_burn_multi", "evo_weaken_atk", "evo_corrode_strongest", "evo_sand_blast_strongest_antiheal", "evo_swarm_count_strike",
+             "evo_swallow_corrode", "evo_swallow_crush", "evo_abyssal_crush_weaken", "evo_fragile_multi", "evo_chain_lightning_2", "evo_freeze_multi",
              "evo_blind_multi", "evo_silence_multi", "evo_skill_lock_multi", "evo_disarm_multi",
-             "evo_root_multi", "evo_swap_atk_def_multi", "evo_hybrid_elems_corrode_2",
+             "evo_root_multi", "evo_swap_atk_def_multi", "evo_hybrid_elems_corrode_2", "evo_hybrid_elems_sand_burst_2",
              "evo_aoe_skills_used_electric", "evo_all_enemies_atk_damp_1t", "evo_each_tribe_freeze_opp",
              "evo_max_tribe_def_ice_aoe", "evo_pull_weakest_to_strongest_tribe", "evo_poison_multi",
-             "evo_corrode_all_enemies", "evo_grave_tribe_fire_strongest", "evo_steal_buffs_multi",
+             "evo_corrode_all_enemies", "evo_sandstorm_aoe_blind", "evo_grave_tribe_fire_strongest", "evo_steal_buffs_multi",
              "evo_bounce_enemy_tax_1t", "evo_execute_pct"):
         if not all_enemies:
             return False
@@ -910,6 +931,12 @@ def evo_execute_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any], 
         eu = _strongest_unit(_living_enemies(eng, opp_side))
         if eu is not None:
             _corrode_unit(eu, v1)
+    elif k == "evo_sand_blast_strongest_antiheal":
+        eu = _strongest_unit(_living_enemies(eng, opp_side))
+        if eu is not None:
+            eng._damage_unit(opp_side, eu, v1, source_side=side, killer_unit=u)
+            if eu.deff > 0:
+                eu.anti_heal_turns = max(eu.anti_heal_turns, dur)
     elif k == "evo_blood_pact_leader":
         hp_c = int(op.get("self_hp", 10))
         if p.hp > hp_c:
@@ -947,6 +974,22 @@ def evo_execute_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any], 
                 pend = []
                 opp._evo_phased_out = pend
             pend.append({"card_id": eu.card_id, "return_turn": eng.turn + max(1, dur), "corrode": v1})
+    elif k == "evo_swallow_crush":
+        eu = pick_enemy()
+        if eu is not None and eu.rooted <= 0:
+            eslot = eu.slot
+            opp.board[eslot] = None
+            pend = getattr(opp, "_evo_phased_out", None)
+            if pend is None:
+                pend = []
+                opp._evo_phased_out = pend
+            pend.append({"card_id": eu.card_id, "return_turn": eng.turn + max(1, dur), "crush_dmg": v1})
+    elif k == "evo_abyssal_crush_weaken":
+        eu = pick_enemy()
+        if eu is not None:
+            eng._damage_unit(opp_side, eu, v1, source_side=side, killer_unit=u)
+            if eu.deff > 0 and v2 > 0:
+                _weaken_unit_atk(eu, v2)
     elif k == "evo_fragile_multi":
         cands = _living_enemies(eng, opp_side)
         eng.rng.shuffle(cands)
@@ -1078,6 +1121,13 @@ def evo_execute_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any], 
             eng.rng.shuffle(cands)
             for eu in cands[:2]:
                 _corrode_unit(eu, el_cnt * v1)
+    elif k == "evo_hybrid_elems_sand_burst_2":
+        el_cnt = _hybrid_distinct_elems(eng, side, u.tribe)
+        if el_cnt > 0:
+            cands = _living_enemies(eng, opp_side)
+            eng.rng.shuffle(cands)
+            for eu in cands[:2]:
+                eng._damage_unit(opp_side, eu, el_cnt * v1, source_side=side, killer_unit=u, is_aoe=True)
     elif k == "evo_tribe_next_skill_disc":
         dmap = getattr(p, "_evo_next_tribe_skill_disc", None)
         if dmap is None:
@@ -1236,6 +1286,12 @@ def evo_execute_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any], 
     elif k == "evo_corrode_all_enemies":
         for eu in _living_enemies(eng, opp_side):
             _corrode_unit(eu, v1)
+    elif k == "evo_sandstorm_aoe_blind":
+        for eu in _living_enemies(eng, opp_side):
+            eng._damage_unit(opp_side, eu, v1, source_side=side, killer_unit=u, is_aoe=True)
+        wk = _weakest_unit(_living_enemies(eng, opp_side))
+        if wk is not None:
+            eng._apply_status(opp_side, wk, "blind", dur, source_side=side)
     elif k == "evo_light_tribe_cleanse_shield":
         for au in p.board_units():
             if au.deff > 0 and au.tribe == u.tribe:

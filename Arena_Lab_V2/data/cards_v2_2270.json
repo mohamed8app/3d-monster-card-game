@@ -3169,10 +3169,10 @@
         },
         "sf_passive": {
           "kind": "sf_summon_corrode_opp_max_def",
-          "v1": 3
+          "v1": 4
         }
       },
-      "desc": "Tribe (Insects): End of turn with an Insect on board, Leader deals 3 damage to every Poisoned or Bleeding enemy. Sub-Faction: On summoning a Hornet/Wasp/Hive Queen, reduce the opposing enemy's Max DEF by -3 (min 1).",
+      "desc": "Tribe (Insects): End of turn with an Insect on board, Leader deals 3 damage to every Poisoned or Bleeding enemy. Sub-Faction: On summoning a Hornet/Wasp/Hive Queen, deal 4 direct damage and apply Anti-Heal (1 turn) to the opposing enemy.",
       "active_skill": "Tribe (Insects): End of turn with an Insect on board, Leader deals 3 damage to every Poisoned or Bleeding enemy. Sub-Faction: On summoning a Hornet/Wasp/Hive Queen, reduce the opposing enemy's Max DEF by -3 (min 1).",
       "description": "Tribe (Insects): End of turn with an Insect on board, Leader deals 3 damage to every Poisoned or Bleeding enemy. Sub-Faction: On summoning a Hornet/Wasp/Hive Queen, reduce the opposing enemy's Max DEF by -3 (min 1).",
       "win_path": "Playstyle"
@@ -8567,7 +8567,7 @@
         "kind": "corrode_enemy_max_def_6",
         "v1": 6
       },
-      "desc": "Permanently corrode a target enemy monster's maximum DEF by -6 (cannot be healed back, min 1).",
+      "desc": "Deal 6 direct damage and apply Anti-Heal (2 turns) to a target enemy monster.",
       "win_path": "Playstyle"
     },
     {
@@ -8854,7 +8854,7 @@
         "kind": "acid_melt_halve_max_def",
         "pct": 40
       },
-      "desc": "Permanently corrode a target enemy monster's maximum DEF by -40% (cannot be healed, min 1).",
+      "desc": "Deal direct damage equal to 40% of a target enemy monster's current DEF (min 6) and apply Vulnerable (+50% damage taken) for 2 turns.",
       "win_path": "Playstyle"
     },
     {
@@ -9217,7 +9217,7 @@
         "kind": "corrode_all_enemies_30pct",
         "pct": 30
       },
-      "desc": "Permanently corrode the maximum DEF of all enemy monsters on board by -30% (min 1).",
+      "desc": "Deal direct damage equal to 30% of each enemy monster's current DEF (min 4) and apply Anti-Heal (2 turns) to all enemies.",
       "win_path": "Playstyle"
     },
     {
@@ -10718,9 +10718,9 @@
       "p_cnt": 0,
       "a_cnt": 0,
       "spell_ops": {
-        "kind": "perm_mind_control_any"
+        "kind": "capture_enemy_to_hand_any"
       },
-      "desc": "Permanently seize control of any enemy monster with no Tier cap (even T7) and move it to an empty slot on your board (attacks starting next turn).",
+      "desc": "Abduct any enemy monster from the board (no Tier cap, even T7) and add it to your hand costing -2 Mana (min 1; tokens vanish).",
       "win_path": "Playstyle"
     },
     {
@@ -21283,9 +21283,9 @@
       "actives": [
         {
           "cost": 2,
-          "kind": "evo_swallow_corrode",
-          "dur": 1,
-          "v1": 3
+          "kind": "evo_abyssal_crush_weaken",
+          "v1": 5,
+          "v2": 2
         }
       ],
       "is_evolving": true,
@@ -21305,9 +21305,9 @@
           "actives": [
             {
               "cost": 2,
-              "kind": "evo_swallow_corrode",
-              "dur": 1,
-              "v1": 7
+              "kind": "evo_abyssal_crush_weaken",
+              "v1": 11,
+              "v2": 4
             }
           ]
         },
@@ -21320,9 +21320,9 @@
           "actives": [
             {
               "cost": 2,
-              "kind": "evo_swallow_corrode",
-              "dur": 1,
-              "v1": 13
+              "kind": "evo_abyssal_crush_weaken",
+              "v1": 19,
+              "v2": 7
             }
           ]
         }
@@ -21331,7 +21331,7 @@
       "visual_family": "Void Whisperers & Psychic Wraiths",
       "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول",
       "win_path": "Tribe",
-      "desc": "Active (2M): Abyssal Trench — pull target enemy into a deep-sea trench (Phase-Out 1 turn); upon returning, ocean pressure corrodes its max DEF by -3, min 1 (S2: -7 | S3: -13)."
+      "desc": "Active (2M): Abyssal Pressure — deal 5 water damage to target enemy and permanently reduce its ATK by -2 (S2: 11 dmg, -4 ATK | S3: 19 dmg, -7 ATK)."
     },
     {
       "id": 654,
@@ -42276,7 +42276,7 @@
       "visual_family_id": 8,
       "visual_family": "Dragons, Wyverns & Prehistoric Behemoths",
       "visual_family_ar": "التنانين البدائية والديناصورات والبهيموث",
-      "desc": "Hidden Stance A (Idle Betrayal): If opponent ends turn with at least 1 living non-barrier enemy that did not attack, take permanent board control of the strongest idle non-barrier enemy (if board full, bounce it to opp deck — tokens vanish — and steal 1 hand card at -1m) and copy opponent's highest-cost hand card at 1 Mana. | Hidden Stance B (Mirror Legion): If all living non-barrier enemies attacked (or 0 non-barriers), grant all living non-barrier allies Stealth and +30% Evasion (cap 50%), and summon up to 2 distinct clean copies of opponent's strongest real monsters (or steal up to 2 hand cards at -2m if none summoned).",
+      "desc": "Hidden Stance A (Idle Betrayal): If opponent ends turn with at least 1 living non-barrier enemy that did not attack (excluding monsters summoned this turn), take permanent board control of the strongest idle non-barrier enemy (if board full, bounce it to opp deck — tokens vanish — and steal 1 hand card at -1m) and copy opponent's highest-cost hand card at 1 Mana. | Hidden Stance B (Mirror Legion): If all living non-barrier enemies attacked (or 0 non-barriers), grant all living non-barrier allies Stealth and +30% Evasion (cap 50%), and summon up to 2 distinct clean copies of opponent's strongest real monsters (or steal up to 2 hand cards at -2m if none summoned).",
       "win_path": "Playstyle"
     },
     {
@@ -51534,7 +51534,7 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "evo_eot_tribe_corrode_strongest",
+          "kind": "evo_eot_tribe_sand_strike_strongest",
           "v1": 2
         }
       ],
@@ -51554,7 +51554,7 @@
           "def": 24,
           "passives": [
             {
-              "kind": "evo_eot_tribe_corrode_strongest",
+              "kind": "evo_eot_tribe_sand_strike_strongest",
               "v1": 4
             }
           ],
@@ -51567,7 +51567,7 @@
           "def": 32,
           "passives": [
             {
-              "kind": "evo_eot_tribe_corrode_strongest",
+              "kind": "evo_eot_tribe_sand_strike_strongest",
               "v1": 6
             }
           ],
@@ -51578,7 +51578,7 @@
       "visual_family": "Astral Archons & Supreme Celestial Lords",
       "visual_family_ar": "أسياد السماء والعروش العظام",
       "win_path": "Tribe",
-      "desc": "Passive: Celestial Sand Throne — at end of your turn, permanently Corrode the strongest enemy's max DEF by (allied Celestials × 2), min 1 (S2: ×4 | S3: ×6)."
+      "desc": "Passive: Celestial Sand Throne — at end of your turn, deal sandstorm damage to the strongest enemy equal to (allied Celestials × 2) (S2: ×4 | S3: ×6)."
     },
     {
       "id": 1402,
@@ -52413,7 +52413,7 @@
       "actives": [
         {
           "cost": 2,
-          "kind": "evo_hybrid_elems_corrode_2",
+          "kind": "evo_hybrid_elems_sand_burst_2",
           "v1": 2
         }
       ],
@@ -52439,7 +52439,7 @@
           "actives": [
             {
               "cost": 2,
-              "kind": "evo_hybrid_elems_corrode_2",
+              "kind": "evo_hybrid_elems_sand_burst_2",
               "v1": 4
             }
           ]
@@ -52458,7 +52458,7 @@
           "actives": [
             {
               "cost": 2,
-              "kind": "evo_hybrid_elems_corrode_2",
+              "kind": "evo_hybrid_elems_sand_burst_2",
               "v1": 6
             }
           ]
@@ -52468,7 +52468,7 @@
       "visual_family": "Apex Tri-Hybrids & Arcane Chimeras",
       "visual_family_ar": "الهجائن العليا والوحوش ثلاثية الدمج",
       "win_path": "Tribe",
-      "desc": "Passive: Sandstorm Fusion — at start of your turn, if living allied Hybrids have 2+ distinct elements, grant all allied Hybrids +2 permanent ATK (S2: +4 | S3: +7). Active (2M): Corrode max DEF of 2 enemies by (distinct elements among living allied Hybrids × 2), min 1 (S2: ×4 | S3: ×6)."
+      "desc": "Passive: Sandstorm Fusion — at start of your turn, if living allied Hybrids have 2+ distinct elements, grant all allied Hybrids +2 permanent ATK (S2: +4 | S3: +7). Active (2M): Deal sandstorm damage to 2 enemies equal to (distinct elements among living allied Hybrids × 2) (S2: ×4 | S3: ×6)."
     },
     {
       "id": 1424,
@@ -53233,8 +53233,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "evo_hit_corrode",
-          "v1": 2
+          "kind": "evo_hit_anti_heal",
+          "dur": 1
         },
         {
           "kind": "evo_hit_blind",
@@ -53258,8 +53258,8 @@
           "def": 18,
           "passives": [
             {
-              "kind": "evo_hit_corrode",
-              "v1": 4
+              "kind": "evo_hit_anti_heal",
+              "dur": 2
             },
             {
               "kind": "evo_hit_blind",
@@ -53276,8 +53276,8 @@
           "def": 24,
           "passives": [
             {
-              "kind": "evo_hit_corrode",
-              "v1": 7
+              "kind": "evo_hit_anti_heal",
+              "dur": 3
             },
             {
               "kind": "evo_hit_blind",
@@ -53292,7 +53292,7 @@
       "visual_family": "Broodmothers, Great Larvae & Cambrian Apex",
       "visual_family_ar": "أمّهات الأعشاش واليرقات ومفترسات الكامبري",
       "win_path": "Element",
-      "desc": "Passive 1: Attacks permanently Corrode target's max DEF by -2 (S2: -4 | S3: -7). Passive 2: Enemies that attack this unit are Blinded for 1 turn (S2: 2 turns | S3: 2 turns to attacker + adjacent enemy)."
+      "desc": "Passive 1: Attacks inflict Anti-Heal for 1 turn (S2: 2 turns | S3: 3 turns). Passive 2: Enemies that attack this unit are Blinded for 1 turn (S2: 2 turns | S3: 2 turns to attacker + adjacent enemy)."
     },
     {
       "id": 1444,
@@ -53815,8 +53815,9 @@
       "actives": [
         {
           "cost": 2,
-          "kind": "evo_corrode_strongest",
-          "v1": 4
+          "kind": "evo_sand_blast_strongest_antiheal",
+          "v1": 5,
+          "dur": 1
         }
       ],
       "is_evolving": true,
@@ -53836,8 +53837,9 @@
           "actives": [
             {
               "cost": 2,
-              "kind": "evo_corrode_strongest",
-              "v1": 8
+              "kind": "evo_sand_blast_strongest_antiheal",
+              "v1": 10,
+              "dur": 2
             }
           ]
         },
@@ -53850,8 +53852,9 @@
           "actives": [
             {
               "cost": 2,
-              "kind": "evo_corrode_strongest",
-              "v1": 14
+              "kind": "evo_sand_blast_strongest_antiheal",
+              "v1": 17,
+              "dur": 2
             }
           ]
         }
@@ -53860,7 +53863,7 @@
       "visual_family": "Shadowfiends & Nightmare Phantoms",
       "visual_family_ar": "مفترسو الظل وأشباح الكوابيس",
       "win_path": "Element",
-      "desc": "Active (2M): Permanently Corrode strongest enemy's max DEF by -4, min 1 (S2: -8 | S3: -14)."
+      "desc": "Active (2M): Sandstorm Scourge — deal 5 sand damage to the strongest enemy and inflict Anti-Heal for 1 turn (S2: 10 dmg, 2 turns | S3: 17 dmg, 2 turns)."
     },
     {
       "id": 1457,
@@ -55149,11 +55152,11 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "evo_turn_corrode_opp",
+          "kind": "evo_turn_sand_scour_opp",
           "v1": 3
         },
         {
-          "kind": "evo_corroded_bonus_dmg",
+          "kind": "evo_wounded_sand_bonus_dmg",
           "v1": 4
         }
       ],
@@ -55173,11 +55176,11 @@
           "def": 25,
           "passives": [
             {
-              "kind": "evo_turn_corrode_opp",
+              "kind": "evo_turn_sand_scour_opp",
               "v1": 6
             },
             {
-              "kind": "evo_corroded_bonus_dmg",
+              "kind": "evo_wounded_sand_bonus_dmg",
               "v1": 9
             }
           ],
@@ -55197,11 +55200,11 @@
           "def": 34,
           "passives": [
             {
-              "kind": "evo_turn_corrode_opp",
+              "kind": "evo_turn_sand_scour_opp",
               "v1": 11
             },
             {
-              "kind": "evo_corroded_bonus_dmg",
+              "kind": "evo_wounded_sand_bonus_dmg",
               "v1": 16
             }
           ],
@@ -55219,7 +55222,7 @@
       "visual_family": "Cyclops & One-Eyed Colossi",
       "visual_family_ar": "السايكلوبس ذوو العين الواحدة",
       "win_path": "Element",
-      "desc": "Passive 1: At start of your turn, permanently Corrode opposite enemy's max DEF by -3, min 1 (S2: -6 | S3: -11). Passive 2: Combat attacks deal +4 bonus sand damage against enemies below their base DEF (S2: +9 | S3: +16). Active (2M): Lock 1 empty enemy lane for 2 turns (S2: 2 lanes | S3: 3 lanes)."
+      "desc": "Passive 1: At start of your turn, deal 3 sand damage to the opposite enemy (S2: 6 | S3: 11). Passive 2: Combat attacks deal +4 bonus sand damage against wounded enemies (S2: +9 | S3: +16). Active (2M): Lock 1 empty enemy lane for 2 turns (S2: 2 lanes | S3: 3 lanes)."
     },
     {
       "id": 1479,
@@ -55260,8 +55263,9 @@
         },
         {
           "cost": 2,
-          "kind": "evo_corrode_all_enemies",
-          "v1": 3
+          "kind": "evo_sandstorm_aoe_blind",
+          "v1": 4,
+          "dur": 1
         }
       ],
       "evo_stages": [
@@ -55283,8 +55287,9 @@
             },
             {
               "cost": 2,
-              "kind": "evo_corrode_all_enemies",
-              "v1": 6
+              "kind": "evo_sandstorm_aoe_blind",
+              "v1": 8,
+              "dur": 1
             }
           ]
         },
@@ -55306,8 +55311,9 @@
             },
             {
               "cost": 2,
-              "kind": "evo_corrode_all_enemies",
-              "v1": 10
+              "kind": "evo_sandstorm_aoe_blind",
+              "v1": 14,
+              "dur": 1
             }
           ]
         }
@@ -55316,7 +55322,7 @@
       "visual_family": "Arcane & Astral Sorcerers",
       "visual_family_ar": "سحرة الأبراج والأجرام السماوية",
       "win_path": "Tribe",
-      "desc": "Passive: Sands of Time — at start of your turn, reduce the cost of the first spell or allied Mage skill this turn by -1 mana, min 0 (S2: -2 | S3: -3). Active 1: Prime 1 Echo charge so the next allied Mage skill this turn automatically repeats on another valid target (max 1 Echo active; cannot echo Echo; S1: 3M | S2: 2M | S3: 1M). Active 2 (2M): Permanently and cumulatively Corrode all enemies' max DEF by -3, min 1 (S2: -6 | S3: -10)."
+      "desc": "Passive: Sands of Time — at start of your turn, reduce the cost of the first spell or allied Mage skill this turn by -1 mana, min 0 (S2: -2 | S3: -3). Active 1: Prime 1 Echo charge so the next allied Mage skill this turn automatically repeats (max 1 Echo active; S1: 3M | S2: 2M | S3: 1M). Active 2 (2M): Astral Sandstorm — deal 4 sand damage to all enemies and Blind the weakest enemy for 1 turn (S2: 8 dmg | S3: 14 dmg)."
     },
     {
       "id": 1480,

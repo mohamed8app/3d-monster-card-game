@@ -261,6 +261,7 @@ namespace MonsterCardGame.Core
         public int evoBurstDoneTurn = -1;
         public int evoFirstArmorTurn = -1;
         public int evoFirstEvadeTurn = -1;
+        public int gravityPullTurn = -1;
         /// <summary>
         /// Law #35 Arrival Ward (30%): active on newly summoned non-Barrier, non-Haste monsters
         /// until their owner's next turn (read HasArrivalWard for VFX/UI shield binding).

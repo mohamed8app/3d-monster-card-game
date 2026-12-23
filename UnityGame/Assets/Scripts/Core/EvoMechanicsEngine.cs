@@ -24,6 +24,7 @@ namespace MonsterCardGame.Core
             public int bonusAtk;
             public int permBonusDef;
             public int returnTurn;
+            public int crushDmg;
         }
 
         public static bool InEvoHpPay = false;
@@ -220,6 +221,8 @@ namespace MonsterCardGame.Core
                 case "evo_execute_or_dmg":
                 case "evo_bounce_enemy_tax_1t":
                 case "evo_poison_single_spread":
+                case "evo_swallow_crush":
+                case "evo_abyssal_crush_weaken":
                     return CombatSystem.AbilityTargetMode.SingleEnemy;
 
                 default:
@@ -288,6 +291,8 @@ namespace MonsterCardGame.Core
                                 nu.evoProgress = entry.evoProgress;
                                 if (entry.bonusAtk > 0 || entry.permBonusDef > 0)
                                     nu.ApplyPermBuff(entry.bonusAtk, entry.permBonusDef);
+                                if (entry.crushDmg > 0)
+                                    DealDamageToUnit(p, opp, nu, entry.crushDmg, null);
                             }
                         }
                     }
@@ -415,6 +420,15 @@ namespace MonsterCardGame.Core
                         int healed = u.HealDef(v1);
                         if (healed > 0) OnActualHeal(p, opp, u, healed);
                     }
+                    else if (pk == "evo_turn_sand_scour_opp")
+                    {
+                        int sl = GetSlotIndex(p, u);
+                        if (sl >= 0 && opp != null && opp.slots != null && sl < opp.slots.Length)
+                        {
+                            var eu = opp.slots[sl].currentMonster;
+                            if (eu != null && eu.IsAlive) DealDamageToUnit(opp, p, eu, Mathf.Max(1, v1), u);
+                        }
+                    }
                 }
             }
         }
@@ -507,6 +521,13 @@ namespace MonsterCardGame.Core
                     else if (pk == "evo_unspent_mana_ward")
                     {
                         if (p.currentMana > 0) u.ApplyPermBuff(0, v1);
+                    }
+                    else if (pk == "evo_eot_tribe_sand_strike_strongest")
+                    {
+                        int cnt = 0;
+                        foreach (var au in LivingUnits(p)) if (SameTribe(au, u)) cnt++;
+                        var st = Strongest(oppUnits);
+                        if (st != null && cnt > 0) DealDamageToUnit(opp, p, st, cnt * Mathf.Max(1, v1), u);
                     }
                 }
             }
@@ -832,6 +853,7 @@ namespace MonsterCardGame.Core
                     if (pa == null) continue;
                     if (pa.kind == "evo_curse_bonus_dmg" && IsCursedOrWeakened(defender)) bonus += pa.v1;
                     else if (pa.kind == "evo_wounded_bonus_dmg" && defender.currentDef < defender.baseDef) bonus += pa.v1;
+                    else if (pa.kind == "evo_wounded_sand_bonus_dmg" && defender.currentDef < defender.baseDef) bonus += pa.v1;
                     else if (pa.kind == "evo_barrier_bonus_dmg" && (defender.IsBarrier || defender.HasActiveTaunt())) bonus += pa.v1;
                 }
             }
@@ -860,6 +882,8 @@ namespace MonsterCardGame.Core
                     if (pa == null) continue;
                     if (pa.kind == "evo_hit_corrode" && defender != null && defender.IsAlive)
                         CorrodeUnit(defender, pa.v1);
+                    else if (pa.kind == "evo_hit_anti_heal" && defender != null && defender.IsAlive)
+                        defender.antiHealTurns = Mathf.Max(defender.antiHealTurns, Mathf.Max(1, pa.dur));
                     else if (pa.kind == "evo_fragile_siphon_def" && defender != null && defender.IsAlive && defender.vulnerableTurns > 0)
                     {
                         CorrodeUnit(defender, pa.v1);
@@ -1097,6 +1121,11 @@ namespace MonsterCardGame.Core
                 case "evo_root_multi":
                 case "evo_lane_lock_multi":
                 case "evo_hybrid_elems_corrode_2":
+                case "evo_hybrid_elems_sand_burst_2":
+                case "evo_sand_blast_strongest_antiheal":
+                case "evo_sandstorm_aoe_blind":
+                case "evo_swallow_crush":
+                case "evo_abyssal_crush_weaken":
                 case "evo_each_tribe_freeze_opp":
                     return enemies.Count > 0;
                 case "evo_swap_enemy_stats":
@@ -1721,6 +1750,63 @@ namespace MonsterCardGame.Core
                         if (!SameTribe(au, u)) continue;
                         au.CleanseAllDebuffs();
                         au.ApplyPermBuff(0, Mathf.Max(1, v1));
+                    }
+                    return true;
+                }
+                case "evo_swallow_crush":
+                {
+                    var t = PickEnemy();
+                    if (t != null && t.rootedTurns <= 0 && t.data != null && opp != null)
+                    {
+                        int tSl = GetSlotIndex(opp, t);
+                        opp.evoPhasedOut.Add(new PhasedOutEntry
+                        {
+                            card = t.data,
+                            evoStage = t.evoStage,
+                            evoProgress = t.evoProgress,
+                            bonusAtk = 0,
+                            permBonusDef = 0,
+                            returnTurn = CurrentTurn + Mathf.Max(1, dur),
+                            crushDmg = Mathf.Max(1, v1 + bonus)
+                        });
+                        if (tSl >= 0) opp.slots[tSl].ClearSlot();
+                    }
+                    return true;
+                }
+                case "evo_hybrid_elems_sand_burst_2":
+                {
+                    var elems = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var au in allies) if (SameTribe(au, u) && au.data != null && !string.IsNullOrEmpty(au.data.element)) elems.Add(au.data.element);
+                    int dmg = Mathf.Max(1, elems.Count * Mathf.Max(1, v1) + bonus);
+                    int n = 0;
+                    foreach (var eu in enemies) { if (n >= 2) break; DealDamageToUnit(opp, p, eu, dmg, u, isAoe: true); n++; }
+                    return true;
+                }
+                case "evo_sand_blast_strongest_antiheal":
+                {
+                    var st = Strongest(enemies);
+                    if (st != null)
+                    {
+                        DealDamageToUnit(opp, p, st, Mathf.Max(1, v1 + bonus), u);
+                        if (st.IsAlive) st.antiHealTurns = Mathf.Max(st.antiHealTurns, dur);
+                    }
+                    return true;
+                }
+                case "evo_sandstorm_aoe_blind":
+                {
+                    int dmg = Mathf.Max(1, v1 + bonus);
+                    foreach (var eu in enemies) DealDamageToUnit(opp, p, eu, dmg, u, isAoe: true);
+                    var wk = Weakest(LivingUnits(opp));
+                    if (wk != null) ApplyStatusSimple(wk, "blind", 1, dur);
+                    return true;
+                }
+                case "evo_abyssal_crush_weaken":
+                {
+                    var t = PickEnemy();
+                    if (t != null)
+                    {
+                        DealDamageToUnit(opp, p, t, Mathf.Max(1, v1 + bonus), u);
+                        if (t.IsAlive && v2 > 0) WeakenUnitAtk(t, v2);
                     }
                     return true;
                 }

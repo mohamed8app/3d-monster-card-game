@@ -17,6 +17,7 @@ ROOT = os.path.abspath(os.path.join(DIR, "..", ".."))
 CANVAS_PATH = os.path.join(DIR, "شبكة_الإنتاج_والإطلاق.canvas")
 EXTERNAL_PATH = os.path.join(DIR, "فحص_خارجي.json")
 REPORT_PATH = os.path.join(DIR, "تقرير_المراقبة_التلقائي.md")
+HUB_PATH = os.path.join(ROOT, "Docs", "PROJECT_COMMAND_HUB.md")
 
 
 def count_real_files(folder: str, exts=None, recursive=False) -> int:
@@ -637,6 +638,34 @@ def write_audit_report(s, total_done, total_all, overall_pct, track_summary):
 """
     with open(REPORT_PATH, "w", encoding="utf-8") as f:
         f.write(report)
+
+    # مزامنة لقطة التقدم الحقيقي تلقائياً داخل Docs/PROJECT_COMMAND_HUB.md
+    if os.path.exists(HUB_PATH):
+        try:
+            with open(HUB_PATH, "r", encoding="utf-8") as hf:
+                hub_txt = hf.read()
+            ui_done = sum(1 for k in ("has_collection_ui", "has_deck_builder_ui", "has_profile_ui", "has_tutorial", "has_campaign", "has_store_ui") if s.get(k))
+            ops_done = sum(1 for k in ("has_network_pvp", "has_cloud_auth", "has_account_delete", "win_il2cpp", "asset_encryption", "android_aab_exists") if s.get(k))
+            block = (
+                "<!--AUTO_METRICS_START-->\n"
+                f"> **آخر فحص فعلي:** `{now_str}` | **جاهزية الإطلاق الشاملة:** **`{overall_pct}%`** (`{total_done}` من `{total_all}` مهمة في شبكة Obsidian)\n\n"
+                "| المؤشر الفعلي على القرص | القيمة الحالية | الهدف |\n"
+                "|---|---:|---:|\n"
+                f"| مراجعة البطاقات اليدوية (`tuning_progress.json`) | **`{s['approved_cards']}`** | `1,500` |\n"
+                f"| أخطاء قانون `Tier == Mana` | **`{s['tier_mismatches']}`** | `0` |\n"
+                f"| صور الوحوش / السحر / العهود / القادة | **`{s['monsters_art']}` / `{s['spells_art']}` / `{s['covenants_art']}` / `{s['leaders_art']}`** | `1,030 / 300 / 80 / 80` |\n"
+                f"| صور التطور `S2+S3` للـ 80 وحشاً متطوراً | **`{s['evo_s2_s3_art']}`** | `160` |\n"
+                f"| فيديوهات البيئات / فيديوهات العهود في Unity | **`{s['envs_vid']}` / `{s['covenant_vfx_vid']}`** | `30 / 20+` |\n"
+                f"| أصوات البيئات / ملفات `BGM` / مؤثرات `SFX` | **`{s['env_audio_files']}` / `{s['bgm_files']}` / `{s['sfx_files']}`** | `30 / 0 (أو معتمد) / موسّع` |\n"
+                f"| الشاشات التجارية (`Collection / DeckBuilder / Profile / Tutorial / Campaign / Store`) | **`{ui_done} / 6`** | `6 / 6` |\n"
+                f"| الأونلاين والأمان (`Online PvP / Cloud Auth / Account Delete / IL2CPP Win / Asset Crypto / .aab`) | **`{ops_done} / 6`** | `6 / 6` |\n"
+                "<!--AUTO_METRICS_END-->"
+            )
+            new_hub = re.sub(r"<!--AUTO_METRICS_START-->.*?<!--AUTO_METRICS_END-->", block, hub_txt, flags=re.S)
+            with open(HUB_PATH, "w", encoding="utf-8") as hf:
+                hf.write(new_hub)
+        except Exception:
+            pass
 
 
 def sync_and_open_in_obsidian(open_now: bool):

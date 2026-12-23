@@ -109,6 +109,7 @@ MAIN_TABS = [
     ("win_paths",      "الفوز"),
     ("stats_eval",     "تقييم الدفاع والهجوم"),
     ("evolving",       "المتطورة"),
+    ("effects_charter","التأثيرات"),
     ("duplicates",     "التكرار"),
     ("ability_tuning", "القدرات"),
 ]
@@ -262,85 +263,26 @@ def load_unity_engine_rules_text(cards: list[dict]) -> list[tuple[str, str]]:
             f"8- الموقف المخفي: {len(ab_mons)} وحش عادي (1 لكل تاير) و {len(ab_bars)} درع (تاير 3 و 5 و 7).",
             "9- القاعدة المقفولة: التاير يساوي سعر المانا دائماً (ممنوع تغيير المانا عند التوازن).",
         ])),
-        ("3. فضّ التعارض بين التأثيرات", "\n".join([
-            "1- التجميد: يمنع الهجوم والمهارات حتى تنتهي مدته.",
-            "2- النوم: يمنع الهجوم والمهارات، لكن أول ضربة توقظ الوحش فوراً بضرر +40% إضافي.",
-            "3- الإسكات: يعطّل الباسف والمهارة النشطة ويترك الهجوم العادي.",
-            "4- نزع السلاح: يمنع الهجوم العادي ويترك الباسف والمهارة النشطة.",
-            "5- قفل المهارات: يمنع المهارة النشطة فقط.",
-            "6- الهيجان الأعمى: يمنح +45% هجوم، ويقفل المهارات، ويلحق 3 ضرر ذاتي عند كل هجمة.",
-            "7- منع العلاج: يوقف كل أنواع الشفاء وامتصاص الحياة والدم على الوحش أو القائد.",
-            "8- العمى: يوجّه الهجوم العادي لهدف عشوائي بدل الخانة المقابلة.",
-            "9- التجذير: يمنع النقل بين الخانات أو الإرجاع إلى اليد.",
-            "10- الاستفزاز: يجبر الأعداء على مهاجمته أولاً إلا لو كان متخفياً.",
-            "11- التخفي: يمنع استهداف الوحش حتى يهاجم.",
-            "12- التطهير: يزيل كل اللعنات وحالات التعطيل دفعة واحدة.",
-            "13- تبديد البفات: يزيل الزيادات والحمايات المكتسبة أثناء القتال فقط، ولا يمسّ الباسف الأصلي للبطاقة (تعطيل الباسف من اختصاص الإسكات فقط).",
+        ("3. القوانين العامة للعب والمجموعة والقادة والعهود والمقبرة", "\n".join([
+            "1- ألوان الأرقام على البطاقة: أبيض (طبيعي مساوي للأساسي)، أحمر (متضرر أو مضَعَّف)، أخضر (واخد تقوية فوق الطبيعي وقابل للزيادة)، أزرق (وصل للحد الأقصى +100%).",
+            "2- منع الإهدار الذكي: تُقفل المهارة تلقائياً لحماية اللاعب إذا لم تُحدث أي أثر (مثل: زيادة لوحش وصل +100%، شفاء مكتمل، استدعاء والساحة ممتلئة، تطهير بلا لعنات، سحب واليد ممتلئة).",
+            "3- قانون الوسط الذهبي للقادة: القائد يدعم جيشك ومواردك (75% عشيرة + 25% فصيلة)، وأي تأثير عقابي على الخصم يرتبط بوجود وحوش عشيرتك في الساحة ولا يعمل بدونها.",
+            "4- قاعدة عدم تضاعف ميزة القائد: التأثير التفاعلي أو العقابي ينفّذه القائد نفسه مرة واحدة عند تحقق الشرط، ولا يتضاعف بعدد وحوش الفصيلة.",
+            "5- الحد الأقصى لقدرات الوحش (4 قدرات): مجموع الباسف والسكيل النشط لأي وحش لا يتجاوز 4 قدرات في كل المراحل، وممنوع تكرار نفس القدرة مرتين على نفس الوحش.",
+            "6- قواعد الموقف المخفي (A/B): يُسلَّح أحد الخيارين سراً في دورك ويُقفل الزران لبقية نفس الدور؛ لو لم يتحقق الشرط يظل متسلّحاً للجولات القادمة مجاناً، ويمكن تبديله في جولة جديدة؛ وعند تحقق الشرط في دور الخصم ينكشف ويتفعّل مرة واحدة ثم يُستهلك.",
+            "7- قانون منع نفي بطاقات المقبرة: ممنوع تماماً نفي أو حذف أي بطاقة من المقبرة؛ المقبرة سجل دائم طول المعركة.",
+            "8- قانون شروط الاستدعاء والاسترجاع من المقبرة: أي بعث أو استرجاع من المقبرة يكون عبر الأنماط المعتمدة فقط (عشوائي، نوع محدد، أقوى وحش، أقوى وحش من العشيرة، أو من الفصيلة).",
+            "9- قانون تكرار بعث الوحش من المقبرة: يجوز بعث نفس الوحش أكثر من مرة بشكل طبيعي طالما عاد للمقبرة مجدداً.",
+            "10- قانون الدور والجولة: «الدور» هو دور لاعب واحد، أما «الجولة» فهي دورك + دور الخصم معاً (دوران).",
+            "11- قانون العهد والقيد (1 قيد × 1 قانون): كل بطاقة عهد تفرض قيداً صريحاً مقابل قانون يكسر قواعد اللعبة لصالح أسلوبها، وتتدرج من تاير 1 حتى تاير 7 الحاسم.",
+            "12- قانون ترقية العهد (بدون ضريبة دم): لا يمكنك استبدال عهدك النشط بعهد من نفس التاير أو أقل، لكن يمكنك دائماً ترقيته بوضع عهد من تاير أعلى فيدخل القديم المقبرة بدون ضريبة دم.",
+            "13- قانون تقريب النسب المئوية: أي عملية حسابية تعتمد على نسبة مئوية (%) تُقرَّب دائماً إلى أقرب رقم صحيح (لا توجد كسور أبداً).",
+            "14- قانون تطور الوحوش المتطورة (الاحتفاظ بالجروح والإضعافات): عند تطور الوحش من S1 إلى S2 (+50%) أو من S2 إلى S3 (+100%) يحتفظ بجروحه وإضعافاته كما هي ويكسب زيادة الهجوم والدفاع الجديدة فقط.",
+            "15- ملاحظة: جميع القوانين الخاصة بالتأثيرات والحالات والنسب القتالية وترتيب حساب الضرر وحصانات الدروع وخريطة العناصر نُقلت بالكامل إلى تاب (التأثيرات ← ⚖️ 7. قوانين التأثيرات).",
         ])),
-        ("4. ترتيب حساب الضرر (خطوة بخطوة)", "\n".join([
-            "1- المناعة والشرنقة (صفر ضرر).",
-            "2- المراوغة (تفادي كامل للضربة).",
-            "3- زيادة ضرر إيقاظ النوم (+40%) والهشاشة (+50%).",
-            "4- تقليل الضرر الثابت (بيئة الماء والدروع الثابتة).",
-            "5- سقف الضرر الأقصى وحماية الحاجز المجاور.",
-            "6- الخلود (يبقى الوحش عند 1 دفاع بدل الموت).",
-            "7- عكس الضرر وامتصاص الحياة والدم.",
-            "8- تفعيل النفس الأخير عند موت الوحش.",
-        ])),
-        ("5. ممنوعات وحدود ثابتة وألوان الأرقام", "\n".join([
-            "1- الدروع لا تهاجم: هجومها صفر دائماً ولا تحمل مهارة نشطة عادية.",
-            "2- حصانة الدروع: لا تقبل السم أو النزيف أو العدوى أو نزع السلاح أو العمى أو الهيجان الأعمى ولا الليتش ولا سحب الدم الذاتي؛ وتقبل الحرق والتجميد والنوم والإسكات والهشاشة ومنع العلاج.",
-            "3- وحوش الهجوم الشامل: هجومها ثابت لا يزيد بالبفات وينقص بالإضعاف فقط.",
-            "4- وحدات الجواسيس: تُزرع في ملعب الخصم بهجوم ثابت 1 بلا مهارات وتؤذي المجاورين لها نهاية الدور.",
-            "5- الحرق لا يتكدّس: ضرر ثابت 6 كل دور (عدد الجولات يتحدد حسب السكيل أو السحر، والافتراضي دورين).",
-            "6- السم لا يتكدّس: ضرر ثابت 3 كل دور (يستمر حتى التطهير أو حسب جولات السكيل/السحر).",
-            "7- النزيف لا يتكدّس: ضرر ثابت 5 عند الهجوم (عدد الجولات يتحدد حسب السكيل أو السحر، والافتراضي 3 أدوار).",
-            "8- العدوى لا تتكدّس: ضرر ثابت 2 كل دور وتنتشر للمجاورين (عدد الجولات يتحدد حسب السكيل أو السحر، والافتراضي 4 أدوار).",
-            "9- ممنوع تكرار نفس نوع الباسف أو السكيل مرتين على نفس الوحش.",
-            "10- ممنوع الجمع بين سرقة الحياة للقائد وامتصاص الدم أو الشفاء الذاتي على نفس الوحش.",
-            "11- ممنوع الجمع بين الاستفزاز والتخفي على نفس الوحش.",
-            "12- ممنوع الجمع بين الهجوم الشامل والضربة المزدوجة على نفس الوحش.",
-            "13- سقف البفات الدائمة: أقصى زيادة دائمة للهجوم والدفاع هي +100% من الرقم الأساسي.",
-            "14- ممنوع البفات المؤقتة للهجوم والدفاع: لا يوجد هجوم مؤقت ولا دفاع مؤقت في اللعبة؛ أي زيادة هجوم أو دفاع يحصل عليها الوحش تكون دائمة (حتى سقف +100%).",
-            "15- النسب القتالية الثابتة: سحب الدم الذاتي للوحش ثابت دائماً عند 50% كدفاع، والليتش (امتصاص الحياة للقائد) ثابت دائماً عند 25%، وعكس الضرر المئوي (سواء باسف أو بف أو عهد) ثابت دائماً عند 50% من الضرر — ممنوع النسب المتأرجحة وممنوع تكديسها.",
-            "16- اللون الأبيض للرقم: طبيعي (مساوي للأساسي).",
-            "17- اللون الأحمر للرقم: أقل من الطبيعي (متضرر أو مضَعَّف).",
-            "18- اللون الأخضر للرقم: واخد بف فوق الطبيعي وقابل للزيادة.",
-            "19- اللون الأزرق للرقم: وصل للحد الأقصى (+100%) ومعدش هيزيد.",
-            "20- لعنات الخصم تنقص نهاية دورك؛ والحمايات الذاتية تنتهي بداية دورك التالي.",
-            "21- منع الإهدار الذكي: تُقفل المهارة تلقائياً لحماية اللاعب إذا لم تُحدث أي أثر (مثل: زيادة هجوم/دفاع لوحش وصل +100%، شفاء قائد/وحش مكتمل أو ممنوع من العلاج، إحياء أو استدعاء والساحة ممتلئة، تطهير بلا لعنات، سحب واليد ممتلئة، أو منح ضربة مزدوجة بلا هدف).",
-            "22- قانون الوسط الذهبي للقادة: الأصل أن القائد يدعم جيشك ومواردك (75% عشيرة + 25% فصيلة)، ويُسمح بتأثير خفيف على الخصم بشرط حديدي ألا يعمل تلقائياً بدون وحوش — بل يرتبط بوجود وحوش عشيرتك في الساحة أو بحدث قتالي (استدعاء / هجوم / قتل)؛ فإذا ماتت وحوش العشيرة تطفي التميمة فوراً.",
-            "23- قاعدة عدم تضاعف ميزة القائد: التأثير التفاعلي أو العقابي ينفّذه القائد نفسه «مرة واحدة» عند تحقق الشرط (وجود وحش من العشيرة أو الفصيلة)، ولا يتضاعف بعدد وحوش الفصيلة في الساحة لمنع الكسر.",
-            "24- الحد الأقصى لقدرات الوحش (4 قدرات): ممنوع منعاً باتاً وجود أي وحش في اللعبة يمتلك أكثر من 4 قدرات إجمالاً (مجموع الباسف + السكيل النشط ≤ 4 في كل المراحل).",
-            "25- قواعد الموقف المخفي (A/B): يُسلَّح أحد الخيارين سراً في دورك ويُقفل الزران لبقية نفس الدور؛ لو لم يتحقق الشرط يظل متسلّحاً ومخفياً للجولات القادمة مجاناً، ويمكنك في أي جولة جديدة تبديله للخيار الآخر؛ وعند تحقق الشرط في دور الخصم ينكشف ويتفعّل مرة واحدة فقط ثم يُستهلك.",
-            "26- قانون منع نفي بطاقات المقبرة: ممنوع تماماً نفي أو حذف أي بطاقة من المقبرة (سواء مقبرتك أو مقبرة الخصم) بأي قائد أو مهارة أو سحر؛ المقبرة سجل دائم طول المعركة لا يُمحى منه شيء.",
-            "27- قانون شروط الاستدعاء والاسترجاع من المقبرة: أي بعث أو استرجاع من المقبرة يجب أن يكون مشروطاً بواحد من الأنماط المعتمدة فقط: (أ) بطاقة عشوائية بالكامل من أي نوع، أو (ب) نوع محدد عشوائياً (وحش / سحر / عهد / قائد)، أو (ج) أميز/أقوى وحش عشوائي، أو (د) أميز وحش من العشيرة، أو (هـ) أميز وحش من الفصيلة.",
-            "28- قانون تكرار بعث الوحش من المقبرة: أي وحش مات في معركة أو تم التضحية به وتُسجّل في المقبرة يجوز بعثه واستدعاؤه أكثر من مرة بشكل طبيعي تماماً طالما عاد للمقبرة مجدداً (لا يوجد قيد يمنع بعث نفس الوحش أكثر من مرة).",
-            "29- قانون الدور والجولة وزمن التأثيرات: «الدور» هو دور لاعب واحد فقط، أما «الجولة» فهي دورك + دور الخصم معاً (دوران). أي تأثير مؤقت لمدة «جولة واحدة» يبدأ من لحظة التفعيل ويستمر طوال دورين كاملين، ولا ينقص عدّاده إلا في نهاية دور صاحب الوحدة المصابة (أو بداية دورك القادم للحصانات الذاتية) حتى لا يضيع التأثير أبداً قبل أن يُنفَّذ أثره الفعلي.",
-            "30- قانون العهد والقيد (1 قيد × 1 قانون مجنون): كل بطاقة عهد تفرض قيداً واحداً صريحاً أو ضريبة واحدة واضحة مقابل قانون واحد صافي يكسر قواعد اللعبة لصالح أسلوبها (بدون بفات عادية +X/+Y تشبه القادة)، وتتدرج قوتها بوضوح من تاير 1 اللطيف حتى تاير 7 الحاسم.",
-            "31- قانون تقريب النسب المئوية: أي عملية حسابية داخل اللعبة تعتمد على نسبة مئوية (%) تُقرَّب دائماً إلى أقرب رقم صحيح (لا توجد كسور أبداً في الهجوم أو الدفاع أو الضرر أو الشفاء).",
-            "32- قانون ترقية العهد (بدون ضريبة دم): بمجرد تفعيل عهد لا يمكنك استبداله بعهد من نفس التاير أو تاير أقل، لكن يمكنك دائماً ترقية عهدك النشط بوضع عهد جديد من تاير أعلى فقط (تاير الجديد > تاير القديم) بدون أي ضريبة دم؛ فينكسر العهد القديم ويدخل المقبرة ويثبت العهد الأعلى مكانه (وبذلك تظل عهود تاير 7 نهائية لا يمكن الهروب من قيودها، ولا يُفتح المذبح لتاير أقل إلا إذا كسر الخصم عهدك).",
-            "33- قانون العمى العشوائي الشامل: الوحش المصاب بالعمى لا يضرب الخانة المقابلة له، بل تذهب ضربته القتالية بشكل عشوائي تماماً إلى أي هدف متاح في الميدان كله (وحش عدو ظاهر، أو وحش حليف آخر، أو قائد الخصم، أو قائده هو شخصياً!).",
-            "34- قانون تطور الوحوش المتطورة (الاحتفاظ بالجروح والإضعافات): عند تطور الوحش المتطور من S1 إلى S2 (+50%) أو من S2 إلى S3 (+100%) يحتفظ الوحش بجروحه (الضرر السابق) وإضعافاته كما هي، ويكسب فقط زيادة الهجوم والدفاع الجديدة لحظة التطور دون استعادة صحة مجانية أو مسح للإضعافات.",
-            "35- قانون درع النزول (Arrival Ward 30%): أي وحش غير حاجز ولا يمتلك Haste ينزل للملعب يحصل تلقائياً على درع نزول يقلل الضرر القتالي المستلم منه بنسبة 30% حتى بداية دور صاحبه القادم (لا يحمي من التعويذات ولا المهارات، ويختفي فور انتهاء حالة انتظار النزول).",
-        ])),
-        ("6. البيئات العشر (1 مانا — مستويات 1 و 2 و 3)", "\n".join(
+        ("4. البيئات العشر (1 مانا — مستويات 1 و 2 و 3)", "\n".join(
             f"{i}- {ELEM_AR_MAP[el]}: {ENV_AURA_AR[el].replace(' (Lv1/2/3)', '').replace(' (مستوى 1/2/3)', '')}" for i, el in enumerate(ELEMENTS_ORDER, 1)
         )),
-        ("7. خريطة هوية العناصر (قانون تصميم فقط — لا يمنع السحر أثناء اللعب)", "\n".join([
-            "1- التجميد: حصري لعنصر الجليد فقط (ممنوع على باقي الـ 9 عناصر).",
-            "2- الحرق: النار، النور، الكهرباء (ممنوع على الماء والجليد والطبيعة والأرض والهواء والرمال).",
-            "3- السم: الطبيعة، الظلام، الرمال، الماء (ممنوع على النور والجليد والكهرباء والنار والهواء).",
-            "4- النزيف: متاح لجميع العناصر (عدا الدروع).",
-            "5- التثبيت: الأرض، الطبيعة، الرمال، الجليد (ممنوع على النار والهواء والكهرباء).",
-            "6- العمى: الرمال، النور، الظلام، الهواء (ممنوع على الأرض والطبيعة والجليد).",
-            "7- النوم: الطبيعة، الظلام، الماء (ممنوع على النار والكهرباء والأرض).",
-            "8- منع العلاج: الظلام، النار، الرمال (ممنوع على النور والطبيعة والماء).",
-            "9- الهيجان الأعمى: النار، الكهرباء، الظلام (ممنوع على النور والماء والجليد).",
-            "10- التخفي: الظلام، الهواء، الرمال، الماء (ممنوع على النار والنور والأرض).",
-            "11- المراوغة: الهواء، الرمال، الكهرباء، الظلام (ممنوع على الأرض والجليد).",
-            "12- عكس الضرر: الأرض، الجليد، الكهرباء، الطبيعة، النور (ممنوع على الهواء).",
-        ])),
     ]
     return sections
 
@@ -2444,6 +2386,9 @@ class CardBalanceStudioApp:
         # 12. Evolving Monsters Full Inspector Tab (80/80 — S1 / S2 / S3)
         self._build_evolving_tab()
 
+        # 13. Effects Charter 5-Section Tab (Docs/effects_charter.json)
+        self._build_effects_charter_tab()
+
         def on_mousewheel(evt) -> None:
             cv_map = {
                 "overview": self.overview_canvas,
@@ -2493,7 +2438,7 @@ class CardBalanceStudioApp:
         for m_key, m_ar in MAIN_TABS:
             is_sel = (m_key == self.active_main_tab)
             btn = self.main_tab_buttons[m_key]
-            if m_key in ("rules", "duplicates", "el_vs_tr", "ability_tuning"):
+            if m_key in ("rules", "duplicates", "el_vs_tr", "ability_tuning", "effects_charter"):
                 bg = "#1E293B" if is_sel else BG_PANEL
                 fg = GOLD if is_sel else "#CBD5E1"
                 lbl = m_ar
@@ -4925,6 +4870,7 @@ class CardBalanceStudioApp:
         self._refresh_win_paths_tables(cards)
         self._refresh_stats_eval_tab(cards)
         self._refresh_evolving_tab(cards)
+        self._refresh_effects_charter_tab()
         self._style_main_tab_buttons()
 
     def _refresh_stats_eval_tab(self, cards: list[dict]) -> None:
@@ -6005,6 +5951,288 @@ class CardBalanceStudioApp:
             else:
                 txt.insert(tk.END, "  (لا يوجد)\n", "dim")
             txt.config(state=tk.DISABLED)
+
+    # =========================================================================
+    # DEDICATED 5-SECTION EFFECTS CHARTER TAB (Docs/effects_charter.json)
+    # =========================================================================
+    def _build_effects_charter_tab(self) -> None:
+        fr = tk.Frame(self.body_container, bg=BG_DARK)
+        self.main_tab_frames["effects_charter"] = fr
+        self._eff_sections: list[dict] = []
+        self._eff_sec_by_key: dict[str, dict] = {}
+        self._eff_active_key: str = "instant"
+        self._eff_sub_btns: dict[str, tk.Button] = {}
+        self._eff_current_rows: list[list[str]] = []
+
+        # 1. Top 5-Section Sub-Tab Bar
+        sub_bar = tk.Frame(fr, bg=BG_DARK)
+        sub_bar.pack(fill=tk.X, padx=12, pady=(4, 5))
+        for skey, slbl in [
+            ("instant",   "⚡ 1. الأفعال اللحظية"),
+            ("negative",  "🔥 2. الحالات السلبية"),
+            ("positive",  "🛡️ 3. الحالات الإيجابية"),
+            ("board",     "🌍 4. تأثيرات الملعب"),
+            ("commander", "👑 5. حالات القائد"),
+            ("triggers",  "🎯 6. محفّزات الباسفز"),
+            ("rules",     "⚖️ 7. قوانين التأثيرات"),
+        ]:
+            b = tk.Button(
+                sub_bar, text=slbl,
+                command=lambda k=skey: self._select_effects_section(k),
+                bg=BG_PANEL, fg="#E2E8F0", activebackground="#1E293B", activeforeground="#FFFFFF",
+                font=("Segoe UI", 9, "bold"), relief=tk.FLAT, bd=0, padx=10, pady=7, cursor="hand2",
+            )
+            b.pack(side=tk.RIGHT, fill=tk.X, expand=True, padx=2)
+            self._eff_sub_btns[skey] = b
+
+        # 2. Section Title & Subtitle Banner
+        self.eff_banner_lbl = tk.Label(
+            fr, text="", bg="#0F172A", fg=GOLD, font=("Segoe UI", 10, "bold"),
+            anchor="e", padx=12, pady=6, highlightbackground=BORDER_SUBTLE, highlightthickness=1,
+        )
+        self.eff_banner_lbl.pack(fill=tk.X, padx=12, pady=(0, 5))
+
+        # 3. Filter Bar (Decision Filter + Search + Count)
+        fbar = tk.Frame(fr, bg=BG_PANEL, highlightbackground=BORDER_SUBTLE, highlightthickness=1)
+        fbar.pack(fill=tk.X, padx=12, pady=(0, 6))
+
+        self.eff_f_dec = tk.StringVar(value="الكل")
+        self.eff_f_search = tk.StringVar(value="")
+
+        dbox = tk.Frame(fbar, bg=BG_PANEL)
+        dbox.pack(side=tk.RIGHT, padx=6, pady=5)
+        tk.Label(dbox, text="القرار:", bg=BG_PANEL, fg="#94A3B8", font=("Segoe UI", 8, "bold")).pack(side=tk.RIGHT, padx=(0, 4))
+        dcb = ttk.Combobox(
+            dbox, textvariable=self.eff_f_dec,
+            values=["الكل", "✅ مُنجز / معتمد", "⏳ ناقص / جاهز", "🆕 مقترح جديد", "❌ مقترح حذفه"],
+            width=18, state="readonly", justify="right",
+        )
+        dcb.pack(side=tk.RIGHT)
+        dcb.bind("<<ComboboxSelected>>", lambda _e: self._render_effects_section())
+
+        sbox = tk.Frame(fbar, bg=BG_PANEL)
+        sbox.pack(side=tk.RIGHT, padx=6, pady=5)
+        tk.Label(sbox, text="بحث:", bg=BG_PANEL, fg="#94A3B8", font=("Segoe UI", 8, "bold")).pack(side=tk.RIGHT, padx=(0, 4))
+        se = tk.Entry(
+            sbox, textvariable=self.eff_f_search, bg="#0F172A", fg="#F8FAFC",
+            insertbackground="white", relief=tk.FLAT, font=("Segoe UI", 9), width=24, justify="right",
+        )
+        se.pack(side=tk.RIGHT, ipady=2)
+        self.eff_f_search.trace_add("write", lambda *_: self._render_effects_section())
+
+        def _reset_eff():
+            self.eff_f_dec.set("الكل")
+            self.eff_f_search.set("")
+            self._render_effects_section()
+
+        tk.Button(
+            fbar, text="إعادة ضبط", command=_reset_eff,
+            bg="#334155", fg="#F8FAFC", font=("Segoe UI", 8, "bold"), relief=tk.FLAT, padx=10, pady=4, cursor="hand2",
+        ).pack(side=tk.LEFT, padx=8, pady=5)
+
+        self.eff_count_lbl = tk.Label(fbar, text="", bg=BG_PANEL, fg=GOLD, font=("Segoe UI", 9, "bold"))
+        self.eff_count_lbl.pack(side=tk.LEFT, padx=8)
+
+        # 4. Table Container (rebuilt cleanly per section since Tab 5 has 9 cols and Tabs 1-4 have 8 cols)
+        self.eff_table_host = tk.Frame(fr, bg=BG_DARK)
+        self.eff_table_host.pack(fill=tk.BOTH, expand=True, padx=12, pady=(0, 6))
+        self.eff_tree: ttk.Treeview | None = None
+
+        # 5. Bottom Full-Text Detail Strip for Selected Row
+        det_box = tk.Frame(fr, bg="#0F172A", highlightbackground=BORDER_SUBTLE, highlightthickness=1)
+        det_box.pack(fill=tk.X, padx=12, pady=(0, 10))
+        self.eff_det_lbl = tk.Label(
+            det_box, text="\u200fاضغط على أي صف في الجدول لعرض كامل التفاصيل هنا بوضوح",
+            bg="#0F172A", fg="#E2E8F0", font=("Segoe UI", 9), anchor="e", justify="right",
+            padx=12, pady=8, wraplength=1280,
+        )
+        self.eff_det_lbl.pack(fill=tk.X)
+
+    def _count_cards_for_match_keys(self, raw_cards: list[dict], match_keys: list[str]) -> str:
+        if not match_keys:
+            return "0"
+        if "__ZERO__" in match_keys:
+            return "0"
+        if "__ALL_NEW_MON__" in match_keys:
+            cnt = sum(1 for c in raw_cards if (c.get("card_type") or "").lower() == "monster" and not c.get("is_barrier"))
+            return f"{cnt} (تلقائي)"
+        matched = 0
+        for c in raw_cards:
+            hit = False
+            ct = (c.get("card_type") or "").lower()
+            blob = (str(c.get("v2_ops_json") or "") + " " + str(c.get("evo_stages_json") or "") + " " + str(c.get("evo_cond") or "")).lower()
+            for mk in match_keys:
+                if mk == "__EVO_80__":
+                    if c.get("is_evolving"):
+                        hit = True; break
+                elif mk == "__AB_100__":
+                    if "arm_stance_a" in blob:
+                        hit = True; break
+                elif mk == "__ENV_10__":
+                    if ct == "environment":
+                        hit = True; break
+                elif mk == "__ALL_ATTACK__":
+                    if c.get("is_all_attack"):
+                        hit = True; break
+                else:
+                    if mk.lower() in blob:
+                        hit = True; break
+            if hit:
+                matched += 1
+        return str(matched)
+
+    def _refresh_effects_charter_tab(self) -> None:
+        json_path = os.path.join(DOCS_DIR, "effects_charter.json")
+        if not os.path.isfile(json_path):
+            self._eff_sections = []
+            self._eff_sec_by_key = {}
+            self.eff_banner_lbl.config(text="\u200fملف التوثيق غير موجود")
+            return
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                obj = json.load(f)
+            with open(UNITY_CARDS_JSON, "r", encoding="utf-8") as cf:
+                raw_obj = json.load(cf)
+            raw_cards = raw_obj["cards"] if isinstance(raw_obj, dict) and "cards" in raw_obj else raw_obj
+            self._eff_sections = obj.get("sections", [])
+            for s in self._eff_sections:
+                items = s.get("items", [])
+                is_rules_sec = (s.get("key") == "rules")
+                for it in items:
+                    it["live_count"] = "—" if is_rules_sec else self._count_cards_for_match_keys(raw_cards, it.get("match_keys", []))
+            self._eff_sec_by_key = {s["key"]: s for s in self._eff_sections}
+        except Exception as ex:
+            self.eff_banner_lbl.config(text=f"خطأ في قراءة ملف التأثيرات: {ex}")
+            return
+        for s in self._eff_sections:
+            btn = self._eff_sub_btns.get(s["key"])
+            if btn is not None:
+                real_cnt = sum(1 for x in s.get("items", []) if not x.get("is_group"))
+                btn.config(text=f"{s['label']} ({real_cnt})")
+        self._select_effects_section(self._eff_active_key)
+
+    def _select_effects_section(self, key: str) -> None:
+        if key not in self._eff_sec_by_key and self._eff_sections:
+            key = self._eff_sections[0]["key"]
+        self._eff_active_key = key
+        for k, btn in self._eff_sub_btns.items():
+            is_sel = (k == key)
+            btn.config(
+                bg="#1E293B" if is_sel else BG_PANEL,
+                fg=GOLD if is_sel else "#CBD5E1",
+                highlightthickness=2 if is_sel else 1,
+                highlightbackground=GOLD if is_sel else BORDER_SUBTLE,
+            )
+        self._render_effects_section()
+
+    def _render_effects_section(self) -> None:
+        sec = self._eff_sec_by_key.get(self._eff_active_key)
+        if not sec:
+            return
+        self.eff_banner_lbl.config(text=f"\u200f{sec.get('title', '')}   —   {sec.get('subtitle', '')}")
+
+        headers = sec.get("headers", ["#", "المسمّى", "التأثير والشرح المختصر", "القيمة", "أين يعمل؟", "حالة الجرافيك", "عدد البطاقات"])
+        all_items = sec.get("items", [])
+        dec_f = self.eff_f_dec.get()
+        q = self.eff_f_search.get().strip().lower()
+
+        filtered: list[dict] = []
+        for it in all_items:
+            if it.get("is_group"):
+                if dec_f == "الكل" and not q:
+                    filtered.append(it)
+                continue
+            dec = str(it.get("decision", "ok"))
+            vfx = str(it.get("vfx", ""))
+            if dec_f == "✅ مُنجز / معتمد" and (dec != "ok" or "❌" in vfx or "🆕" in vfx):
+                continue
+            elif dec_f == "⏳ ناقص / جاهز" and ("⏳" not in vfx and dec != "warn"):
+                continue
+            elif dec_f == "🆕 مقترح جديد" and dec != "new":
+                continue
+            elif dec_f == "❌ مقترح حذفه" and dec != "del":
+                continue
+            if q:
+                visible_blob = " ".join([
+                    str(it.get("num", "")), str(it.get("term", "")), str(it.get("desc", "")), str(it.get("value", "")),
+                    str(it.get("where", "")), str(it.get("vfx", "")), str(it.get("live_count", "")),
+                ]).lower()
+                if q not in visible_blob:
+                    continue
+            filtered.append(it)
+
+        self._eff_current_rows = filtered
+        real_f = sum(1 for x in filtered if not x.get("is_group"))
+        real_a = sum(1 for x in all_items if not x.get("is_group"))
+        self.eff_count_lbl.config(text=f"\u200fالمعروض: {real_f} / {real_a}")
+
+        for w in self.eff_table_host.winfo_children():
+            w.destroy()
+
+        # RTL display order: far-right is '#' (0), then 'المسمّى' (1), 'التأثير والشرح المختصر' (2), ..., far-left is 'عدد البطاقات' (6)
+        ncols = len(headers)
+        rev_indices = list(range(ncols - 1, -1, -1))
+        col_ids = [f"c{i}" for i in rev_indices]
+        tree = ttk.Treeview(self.eff_table_host, columns=col_ids, show="headings", style="WinPath.Treeview")
+        col_widths = [40, 145, 410, 185, 180, 165, 95]
+        for cid, orig_i in zip(col_ids, rev_indices):
+            h_txt = headers[orig_i]
+            cw = col_widths[orig_i] if orig_i < len(col_widths) else 140
+            anc = tk.CENTER if orig_i in (0, 1, 6) else tk.E
+            st = (orig_i in (2, 3, 4))
+            tree.heading(cid, text=f"\u200f{h_txt}")
+            tree.column(cid, width=cw, minwidth=40, anchor=anc, stretch=st)
+
+        tree.tag_configure("group_row", background="#1E3A8A", foreground="#FDE047", font=("Segoe UI", 10, "bold"))
+        tree.tag_configure("ok_even",   background="#0F172A", foreground="#E2E8F0")
+        tree.tag_configure("ok_odd",    background="#131D33", foreground="#E2E8F0")
+        tree.tag_configure("new_row",   background="#172554", foreground="#BFDBFE")
+        tree.tag_configure("del_row",   background="#450A0A", foreground="#FECACA")
+
+        for idx, it in enumerate(filtered):
+            dec = str(it.get("decision", "ok"))
+            if it.get("is_group") or dec == "group":
+                tag = "group_row"
+            elif dec == "del":
+                tag = "del_row"
+            elif dec == "new":
+                tag = "new_row"
+            else:
+                tag = "ok_even" if idx % 2 == 0 else "ok_odd"
+            row_vals = [
+                it.get("num", ""),
+                it.get("term", ""),
+                it.get("desc", ""),
+                it.get("value", ""),
+                it.get("where", ""),
+                it.get("vfx", ""),
+                it.get("live_count", "0"),
+            ]
+            vals = [row_vals[i] for i in rev_indices]
+            tree.insert("", tk.END, iid=str(idx), values=vals, tags=(tag,))
+
+        vsb = ttk.Scrollbar(self.eff_table_host, orient="vertical", command=tree.yview)
+        tree.configure(yscrollcommand=vsb.set)
+        tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        vsb.pack(side=tk.RIGHT, fill=tk.Y)
+        self.eff_tree = tree
+
+        def _on_sel(_evt=None):
+            sel = tree.selection()
+            if not sel:
+                return
+            try:
+                it = self._eff_current_rows[int(sel[0])]
+                self.eff_det_lbl.config(
+                    text=f"\u200f#{it.get('num','')}  [{it.get('term','')}]  |  {it.get('desc','')}   |   القيمة: {it.get('value','')}   |   أين يعمل: {it.get('where','')}   |   الجرافيك: {it.get('vfx','')}   |   عدد البطاقات: {it.get('live_count','0')}",
+                )
+            except Exception:
+                pass
+
+        tree.bind("<<TreeviewSelect>>", _on_sel)
+        if filtered:
+            tree.selection_set("0")
+            _on_sel()
 
 
 def main() -> None:

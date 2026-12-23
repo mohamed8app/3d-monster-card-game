@@ -85,8 +85,6 @@ namespace MonsterCardGame.UI
         private Vector2 baseGroundPos = Vector2.zero;
         private Vector2 baseBoardPos = new Vector2(0f, 58f);
         private float shakeIntensity = 0f;
-        private float iceShiverTimer = 0f;
-        private float waterVortexTimer = 0f;
 
         [NonSerialized] public float ambientVolume = 0.75f;
         [NonSerialized] public float loopSilenceDuration = 3.0f;
@@ -604,14 +602,6 @@ namespace MonsterCardGame.UI
 
             if (changed)
             {
-                if (string.Equals(elem, "Ice", StringComparison.OrdinalIgnoreCase) && lvl == 3)
-                {
-                    iceShiverTimer = 0f;
-                }
-                else if (string.Equals(elem, "Water", StringComparison.OrdinalIgnoreCase) && lvl == 3)
-                {
-                    waterVortexTimer = 0f;
-                }
                 StartGroundCrossfade(elem);
             }
         }
@@ -1688,24 +1678,14 @@ namespace MonsterCardGame.UI
             // 1. Zero-Bleed Cinematic Dual-Channel Video & Ground Crossfade
             UpdateVideoAndGroundTransitions(dt);
 
-            // 2. Level 3 Cataclysm Continuous Screen Tremor / Ice Shiver / Water Vortex
-            if (currentLevel == 3)
+            // 2. Unified Level 3 Cataclysm Battlefield-Only Micro-Tremor (Fire Lvl 3 tremor applied identically to ALL 10 Elements at Level 3)
+            if (currentLevel >= 3)
             {
                 shakeIntensity = Mathf.MoveTowards(shakeIntensity, 1f, dt * 2.2f);
-                if (string.Equals(currentElement, "Ice", StringComparison.OrdinalIgnoreCase))
-                {
-                    iceShiverTimer += dt;
-                }
-                else if (string.Equals(currentElement, "Water", StringComparison.OrdinalIgnoreCase))
-                {
-                    waterVortexTimer += dt;
-                }
             }
             else
             {
                 shakeIntensity = Mathf.MoveTowards(shakeIntensity, 0f, dt * 3.5f);
-                iceShiverTimer = 0f;
-                waterVortexTimer = 0f;
             }
 
             float groundShakeX = 0f;
@@ -1714,73 +1694,15 @@ namespace MonsterCardGame.UI
             if (shakeIntensity > 0.001f)
             {
                 float t = Time.time;
-                float shakeOffsetX = 0f;
-                float shakeOffsetY = 0f;
 
-                if (string.Equals(currentElement, "Ice", StringComparison.OrdinalIgnoreCase))
-                {
-                    // === ICE CATACLYSM: 3s Subtle Shiver / 5s Calm Rest Cadence ===
-                    const float ShiverDuration = 3.0f;
-                    const float RestDuration = 5.0f;
-                    const float CycleDuration = ShiverDuration + RestDuration; // 3s shiver + 5s calm = 8s
-                    float cyclePos = iceShiverTimer % CycleDuration;
+                // Unified Level 3 Cataclysm Micro-Tremor (same crisp Fire Lvl 3 rumble across all 10 Elements!)
+                float rumbleX = (Mathf.Sin(t * 26f) * 0.55f + Mathf.Sin(t * 13.5f) * 0.45f);
+                float rumbleY = (Mathf.Cos(t * 22f) * 0.55f + Mathf.Cos(t * 11.2f) * 0.45f);
+                float perlinX = (Mathf.PerlinNoise(t * 18f, 0f) - 0.5f) * 2f;
+                float perlinY = (Mathf.PerlinNoise(0f, t * 18f) - 0.5f) * 2f;
 
-                    if (cyclePos < ShiverDuration)
-                    {
-                        float envelope;
-                        if (cyclePos < 0.3f)
-                            envelope = cyclePos / 0.3f;
-                        else if (cyclePos > (ShiverDuration - 0.3f))
-                            envelope = (ShiverDuration - cyclePos) / 0.3f;
-                        else
-                            envelope = 1.0f;
-
-                        float spasmPulse = 0.80f + 0.20f * Mathf.Abs(Mathf.Sin(iceShiverTimer * 10f));
-                        float shiverJitterX = Mathf.Sin(t * 58f) * 0.70f + Mathf.Sin(t * 41f) * 0.30f;
-                        float shiverJitterY = Mathf.Cos(t * 64f) * 0.70f + Mathf.Cos(t * 47f) * 0.30f;
-                        float microNoiseX = (Mathf.PerlinNoise(t * 50f, 0f) - 0.5f) * 2f;
-                        float microNoiseY = (Mathf.PerlinNoise(0f, t * 50f) - 0.5f) * 2f;
-
-                        float totalPower = envelope * spasmPulse * shakeIntensity;
-                        shakeOffsetX = (shiverJitterX * 0.85f + microNoiseX * 0.55f) * totalPower;
-                        shakeOffsetY = (shiverJitterY * 0.70f + microNoiseY * 0.45f) * totalPower;
-                    }
-                }
-                else if (string.Equals(currentElement, "Water", StringComparison.OrdinalIgnoreCase))
-                {
-                    // === WATER CATACLYSM: Gentle Ground Orbital Sway + Periodic Tidal Pulse ===
-                    float orbitSpeed = 1.8f;
-                    float orbitX = Mathf.Cos(waterVortexTimer * orbitSpeed) * 1.6f;
-                    float orbitY = Mathf.Sin(waterVortexTimer * orbitSpeed) * 1.2f;
-
-                    const float SurgeCadence = 5.0f;
-                    const float SurgeDuration = 1.2f;
-                    float surgeCycle = waterVortexTimer % SurgeCadence;
-
-                    float surgePower = 0f;
-                    if (surgeCycle < SurgeDuration)
-                    {
-                        float surgeNorm = surgeCycle / SurgeDuration;
-                        surgePower = Mathf.Sin(surgeNorm * Mathf.PI);
-                    }
-
-                    float tidalRumbleX = (Mathf.Sin(t * 14f) * 0.7f + Mathf.Sin(t * 8f) * 0.3f) * 1.8f;
-                    float tidalRumbleY = (Mathf.Cos(t * 12f) * 0.7f + Mathf.Cos(t * 7f) * 0.3f) * 1.6f;
-
-                    shakeOffsetX = (orbitX + tidalRumbleX * surgePower) * shakeIntensity;
-                    shakeOffsetY = (orbitY + tidalRumbleY * surgePower) * shakeIntensity;
-                }
-                else
-                {
-                    // === FIRE / LIGHT / SHADOW / EARTH CATACLYSMS: Subtle Battlefield-Only Micro-Tremor ===
-                    float rumbleX = (Mathf.Sin(t * 26f) * 0.55f + Mathf.Sin(t * 13.5f) * 0.45f);
-                    float rumbleY = (Mathf.Cos(t * 22f) * 0.55f + Mathf.Cos(t * 11.2f) * 0.45f);
-                    float perlinX = (Mathf.PerlinNoise(t * 18f, 0f) - 0.5f) * 2f;
-                    float perlinY = (Mathf.PerlinNoise(0f, t * 18f) - 0.5f) * 2f;
-
-                    shakeOffsetX = (rumbleX * 1.9f + perlinX * 1.4f) * shakeIntensity;
-                    shakeOffsetY = (rumbleY * 1.6f + perlinY * 1.2f) * shakeIntensity;
-                }
+                float shakeOffsetX = (rumbleX * 1.9f + perlinX * 1.4f) * shakeIntensity;
+                float shakeOffsetY = (rumbleY * 1.6f + perlinY * 1.2f) * shakeIntensity;
 
                 // Restrict Level 3 tremor purely to the battlefield ground floor (never shake HUD/frame/cards)
                 groundShakeX = shakeOffsetX * 0.30f;

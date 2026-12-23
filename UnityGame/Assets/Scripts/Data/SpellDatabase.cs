@@ -61,7 +61,13 @@ namespace MonsterCardGame.Data
         public static SpellTargetMode GetResolvedTargetMode(CardData spell)
         {
             if (spell == null) return SpellTargetMode.Global;
-            if (!string.IsNullOrEmpty(spell.v2_ops_json)) return spell.spellTargetMode;
+            if (!string.IsNullOrEmpty(spell.v2_ops_json))
+            {
+                string ops = spell.v2_ops_json;
+                if (ops.IndexOf("\"shared_pain\"", StringComparison.OrdinalIgnoreCase) >= 0)
+                    return SpellTargetMode.TwoEnemies;
+                return spell.spellTargetMode;
+            }
             if (spell.id >= 241 && spell.id <= 440) return GetTargetMode(spell.id);
             return spell.spellTargetMode;
         }

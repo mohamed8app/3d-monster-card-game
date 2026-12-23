@@ -130,7 +130,9 @@ namespace MonsterCardGame.Data
         Ally = 2,
         Any = 3,
         EmptySlot = 4,
-        AllyToEmptySlot = 5
+        AllyToEmptySlot = 5,
+        TwoEnemies = 6,
+        TwoAllies = 7
     }
 
     [Serializable]
