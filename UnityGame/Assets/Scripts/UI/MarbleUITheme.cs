@@ -54,9 +54,9 @@ namespace MonsterCardGame.UI
         public const string HandTrayFrame       = "ui_hand_tray_frame";
         public const string SummonFloorRing     = "ui_summon_floor_ring";
 
-        // Stat Gems & Utility Seals (Swapped per user direction: Cyan/Teal gem -> Mana, Purple gem -> Aether)
-        public const string BadgeMana           = "ui_badge_aether";
-        public const string BadgeAether         = "ui_badge_mana";
+        // Stat Gems & Utility Seals
+        public const string BadgeMana           = "ui_badge_mana";
+        public const string BadgeAether         = "ui_badge_aether";
         public const string BadgeAtk            = "ui_badge_atk";
         public const string BadgeDef            = "ui_badge_def";
         public const string SealChronicle           = "ui_seal_chronicle";
@@ -78,14 +78,14 @@ namespace MonsterCardGame.UI
         public const string PcInspectorPanel    = "pc_card_inspector_panel";
         public const string PcChronicleTablet   = "pc_chronicle_tablet";
         public const string PcCovenantFrame     = "pc_active_covenant_frame";
-        public const string PcCommanderHudPlate = "pc_commander_hud_plate";
+        public const string PcCommanderHudPlate = "pc_commander_hud_plate_v2";
         public const string CommanderAvatarPlayer = "commander_avatar_player";
         public const string CommanderAvatarEnemy  = "commander_avatar_enemy";
 
         // Mobile-Specific (20:9)
         public const string MobCovenantStone    = "mob_covenant_runic_stone";
         public const string MobLeftCondPanel    = "mob_left_condition_panel";
-        public const string MobCommanderHudPlate = "mob_commander_hud_plate";
+        public const string MobCommanderHudPlate = "mob_commander_hud_plate_v2";
 
         // Phase 3 — Main Menu, Audio, Modals, Victory/Defeat & Collection Vault
         public const string MainMenuBgWide      = "ui_main_menu_bg_wide";

@@ -5644,28 +5644,28 @@ namespace MonsterCardGame.UI
             tokenClanEmblemImage.raycastTarget = false;
             clanBadgeObj.SetActive(false);
 
-            // 3. Top-Center Summon Cost Number (Inscribed inside the top medallion socket)
+            // 3. Top-Center Summon Cost Number (Exact normalized socket center on all 11 NEW 1790x2240 element frames)
             tokenCostText = GameBootstrapper.CreateText(fieldCardToken.transform, "CostText", "", 16,
-                new Color(0.95f, 0.97f, 1f), TextAnchor.MiddleCenter, new Vector2(0f, -13.0f), new Vector2(34, 26));
-            tokenCostText.rectTransform.anchorMin = new Vector2(0.5f, 1f);
-            tokenCostText.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            tokenCostText.rectTransform.anchoredPosition = new Vector2(0f, -13.0f);
+                new Color(0.95f, 0.97f, 1f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(34, 26));
+            tokenCostText.rectTransform.anchorMin = new Vector2(0.500f, 0.929f);
+            tokenCostText.rectTransform.anchorMax = new Vector2(0.500f, 0.929f);
+            tokenCostText.rectTransform.anchoredPosition = Vector2.zero;
             CardNumeralStyler.StyleCardNumeral(tokenCostText, CardNumeralStyler.SlotKind.CostMedallion);
 
-            // 4. Bottom-Left ATK Number (Inscribed inside the bottom-left riveted socket)
+            // 4. Bottom-Left ATK Number (Exact measured circular socket center on NEW 1790x2240 frames: x=0.089, y=0.072)
             tokenAtkText = GameBootstrapper.CreateText(fieldCardToken.transform, "AtkText", "0", 17,
-                Color.white, TextAnchor.MiddleCenter, new Vector2(13.2f, 13.3f), new Vector2(32, 24));
-            tokenAtkText.rectTransform.anchorMin = new Vector2(0f, 0f);
-            tokenAtkText.rectTransform.anchorMax = new Vector2(0f, 0f);
-            tokenAtkText.rectTransform.anchoredPosition = new Vector2(13.2f, 13.3f);
+                Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(32, 24));
+            tokenAtkText.rectTransform.anchorMin = new Vector2(0.089f, 0.072f);
+            tokenAtkText.rectTransform.anchorMax = new Vector2(0.089f, 0.072f);
+            tokenAtkText.rectTransform.anchoredPosition = Vector2.zero;
             CardNumeralStyler.StyleCardNumeral(tokenAtkText, CardNumeralStyler.SlotKind.StatSocket);
 
-            // 5. Bottom-Right DEF Number (Inscribed inside the bottom-right riveted socket)
+            // 5. Bottom-Right DEF Number (Exact measured circular socket center on NEW 1790x2240 frames: x=0.911, y=0.072)
             tokenDefText = GameBootstrapper.CreateText(fieldCardToken.transform, "DefText", "0", 17,
-                Color.white, TextAnchor.MiddleCenter, new Vector2(-13.3f, 13.3f), new Vector2(32, 24));
-            tokenDefText.rectTransform.anchorMin = new Vector2(1f, 0f);
-            tokenDefText.rectTransform.anchorMax = new Vector2(1f, 0f);
-            tokenDefText.rectTransform.anchoredPosition = new Vector2(-13.3f, 13.3f);
+                Color.white, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(32, 24));
+            tokenDefText.rectTransform.anchorMin = new Vector2(0.911f, 0.072f);
+            tokenDefText.rectTransform.anchorMax = new Vector2(0.911f, 0.072f);
+            tokenDefText.rectTransform.anchoredPosition = Vector2.zero;
             CardNumeralStyler.StyleCardNumeral(tokenDefText, CardNumeralStyler.SlotKind.StatSocket);
 
             // Ensure all child graphics inside fieldCardToken never block or split pointer raycasts on the slot

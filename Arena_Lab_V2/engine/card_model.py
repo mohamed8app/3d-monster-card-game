@@ -309,6 +309,15 @@ class MonsterUnit:
         "_mon_658_soul_used", "_mon_694_reflect_pct", "_mon_726_cocoon_pending",
         "_mon_719_bloom_used", "_mon_990_cocoon_pending", "_mon_temp_dr",
         "_mon_temp_cap", "_mon_survived_opp_turn", "_mon_1058_temp_def",
+        "_mon_937_cocoon_pending", "_mon_was_impaired_death",
+        "_mon_911_atk_drained", "_mon_911_locked",
+        "_mon_946_atk_drained", "_mon_946_locked", "_mon_967_buffed",
+        "_mon_798_cocoon_pending", "_mon_839_buffed", "_mon_860_buffed",
+        "_mon_868_locked", "_mon_816_pierce_turn",
+        "_mon_855_procs_turn", "_mon_855_proc_t",
+        "_mon_870_procs_turn", "_mon_870_proc_t",
+        "_mon_1130_cocoon_pending", "_mon_1099_buffed", "_mon_1137_buffed",
+        "_mon_was_dark_cursed_death", "_mon_pre_vuln",
     )
 
     def __init__(
@@ -1023,6 +1032,7 @@ class PlayerState:
         "skill_discount_temp", "no_draw_turns", "deck_out_lost", "cards_played_turn",
         "summons_turn", "mana_spent_this_turn", "telemetry", "cov_perm_hp_lost", "lane_locked_turns",
         "_mon_658_soul_done", "_mon_739_grave_done",
+        "_mon_manual_skills_turn", "_mon_774_disc_used",
         "savior_used_match", "hs_ally_died_opp_turn", "hs_special_played_turn", "hs_face_dmg_taken_turn",
         "hs_opp_attacked_unit_turn", "hs_opp_attacked_face_turn", "hs_opp_used_skill_turn",
         "hs_opp_played_4plus_ms_turn", "hs_opp_heavy_atk10_turn", "hs_opp_any_attack_turn",

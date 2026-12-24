@@ -953,7 +953,7 @@ namespace MonsterCardGame.Core
                     V2CardMechanicsEngine.AdvanceBoardEvolution(killerOwner, owner, "enemy_deaths", 1);
                 EvoMechanicsEngine.OnUnitDeath(owner, killerOwner, deadM, killerM);
             BarrierMechanicsEngine.OnUnitDeath(owner, killerOwner ?? (GameManager.Instance != null ? (owner == GameManager.Instance.humanPlayer ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer) : null), deadM, killerOwner);
-            MonsterMechanicsEngine.OnUnitDeath(owner, killerOwner ?? (GameManager.Instance != null ? (owner == GameManager.Instance.humanPlayer ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer) : null), deadM);
+            MonsterMechanicsEngine.OnUnitDeath(owner, killerOwner ?? (GameManager.Instance != null ? (owner == GameManager.Instance.humanPlayer ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer) : null), deadM, killerM);
             }
             return true;
         }
@@ -1617,6 +1617,8 @@ namespace MonsterCardGame.Core
             if (baseSkillCost <= 0) return 0;
             if (player != null && player.nextSkillDisc1t > 0 && baseSkillCost > 1)
                 baseSkillCost = Mathf.Max(1, baseSkillCost - player.nextSkillDisc1t);
+            if (myM != null && myM.data != null && string.Equals(myM.data.element, "Electric", StringComparison.OrdinalIgnoreCase) && player != null && !player.mon774DiscUsed && baseSkillCost > 1 && MonsterMechanicsEngine.Has774Discount(player))
+                baseSkillCost = Mathf.Max(1, baseSkillCost - 1);
             if (myM != null && myM.nextSkillCost1 && baseSkillCost > 1)
                 baseSkillCost = 1;
 
@@ -5153,6 +5155,7 @@ namespace MonsterCardGame.Core
                 }
             }
             int preOppHp = opponent != null ? opponent.currentHp : 0;
+            if (v2op != null) MonsterMechanicsEngine.OnManualSkillPre(player, opponent, m);
             if (v2op != null && TryResolveV2ActiveSkill(v2op, slot, m, player, opponent, bonusEff, showVfx, explicitTargetSlot, explicitSecondarySlot))
             {
                 V2CardMechanicsEngine.OnMonsterActiveSkillUsed(player, opponent, m, resolvedIdx);
@@ -6750,6 +6753,9 @@ namespace MonsterCardGame.Core
                 bool defWasBurningM = enemyMonster.burnTurns > 0;
                 bool defWasPoisonedM = enemyMonster.poisonDmg > 0;
                 bool defWasRootedM = enemyMonster.rootedTurns > 0;
+                bool defWasImpairedM = enemyMonster.frozenTurns > 0 || enemyMonster.disarmTurns > 0 || enemyMonster.sleepTurns > 0 || enemyMonster.skillLockedTurns > 0;
+                bool defWasWeakenedM = enemyMonster.weakenedTurns > 0 || enemyMonster.GetEffectiveAtk(null) < enemyMonster.baseAtk;
+                if (defWasImpairedM) enemyMonster.monWasImpairedDeath = true;
                 int evoAtkBonus = EvoMechanicsEngine.GetAttackBonusDamage(attacker, defender, attackerMonster, enemyMonster) + BarrierMechanicsEngine.GetAtkMod(attacker, defender, attackerMonster) + MonsterMechanicsEngine.GetAttackBonusDamage(attacker, defender, attackerMonster, enemyMonster);
                 if (evoAtkBonus != 0) atkPower = Mathf.Max(0, atkPower + evoAtkBonus);
                 int monCondDr = MonsterMechanicsEngine.GetCombatDmgReduce(defender, enemyMonster, attackerMonster);
@@ -6761,7 +6767,8 @@ namespace MonsterCardGame.Core
                 enemyMonster.TakeDamage(atkPower);
                 int actualDealtM = Mathf.Max(0, preTakeDef - enemyMonster.currentDef);
                 EvoMechanicsEngine.OnAttackAfter(attacker, defender, attackerMonster, enemyMonster, enemyWasWounded);
-                MonsterMechanicsEngine.OnAttackAfter(attacker, defender, attackerMonster, enemyMonster, atkPower, actualDealtM, defPreDefM, defWasBurningM, defWasPoisonedM, defWasRootedM);
+                MonsterMechanicsEngine.OnAttackAfter(attacker, defender, attackerMonster, enemyMonster, atkPower, actualDealtM, defPreDefM, defWasBurningM, defWasPoisonedM, defWasRootedM, defWasImpairedM, defWasWeakenedM);
+                if (enemyMonster.IsAlive) enemyMonster.monWasImpairedDeath = false;
                 if (enemyMonster.IsAlive && dealtM > 0)
                     EvoMechanicsEngine.OnDamageTaken(defender, attacker, enemyMonster, attackerMonster, dealtM, 0, isCombat: true);
                 BarrierMechanicsEngine.OnCombatRetaliate(defender, enemyMonster, attacker, attackerMonster);

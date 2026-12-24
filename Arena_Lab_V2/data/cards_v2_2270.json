@@ -26217,24 +26217,25 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "root_lock",
-          "dur": 2,
-          "v1": 3,
-          "silence": false
+          "kind": "mon_el_773_voltaic_revenant_rebirth",
+          "dur": 1
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "discard_hand_2aether",
-          "v1": 2,
-          "v2": 1
+          "cost": 3,
+          "kind": "mon_el_773_tomb_capacitor_discharge",
+          "dr": 3,
+          "v1": 6,
+          "v2": 6,
+          "v3": 9
         }
       ],
       "visual_family_id": 5,
       "visual_family": "Shrouded Revenants & Tomb-Bound Dead",
       "visual_family_ar": "الرفات المكفّنة والموتى القدامى",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Voltaic Revenant Rebirth (Once/match, non-Execute): On first non-Execute death if original slot is valid, revive on board at 50% base stats (5 ATK / 20 DEF) without triggering On Summon, and inflict Skill Lock (1 turn) on the 2 strongest non-Status Immune enemies. || Active: [3 Mana] Tomb-Capacitor Discharge: Gain Damage Reduction 3 until start of your next turn, restore +6 missing DEF to self, and deal 6 electric damage to the 2 strongest enemies (9 each instead if this is your 2nd+ manual Active Skill this turn)."
     },
     {
       "id": 774,
@@ -26257,19 +26258,21 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "aura_elem_atk_pct",
-          "pct": 20
+          "kind": "mon_el_774_astral_conduit",
+          "v1": 3,
+          "hp": 2
         },
         {
-          "kind": "lb_dmg_opp",
-          "v1": 8
+          "kind": "mon_el_774_star_spark_discount",
+          "v1": 1
         }
       ],
       "actives": [],
       "visual_family_id": 1,
       "visual_family": "Arcane & Astral Sorcerers",
       "visual_family_ar": "سحرة الأبراج والأجرام السماوية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Astral Conduit (On Allied Manual Active Skill, Once/turn per copy): Grant the weakest other ally +3 temporary DEF until end of opponent's next turn and heal your Commander +2 HP. | Star-Spark Discount (Aura, Non-stacking): Your first allied Electric manual Active Skill each turn costs -1 Mana (min 1)."
     },
     {
       "id": 775,
@@ -26330,31 +26333,31 @@
       "atk": 5,
       "def": 21,
       "is_barrier": false,
-      "p_cnt": 1,
-      "a_cnt": 0,
+      "p_cnt": 2,
+      "a_cnt": 1,
       "passives": [
         {
-          "kind": "lb_burn_boom",
-          "v1": 6,
-          "dur": 2
+          "kind": "dmg_reduce",
+          "v1": 2
         },
         {
-          "kind": "aura_weaken_opp",
+          "kind": "mon_el_776_rift_capacitor",
+          "atk": 2,
           "v1": 3
         }
       ],
       "actives": [
         {
-          "kind": "split_damage_enemies",
           "cost": 1,
-          "cnt": 3,
-          "v1": 2
+          "kind": "mon_el_776_phase_arc_guard",
+          "v1": 4
         }
       ],
       "visual_family_id": 6,
       "visual_family": "Void Stalkers & Rift Walkers",
       "visual_family_ar": "ممسوخو الصدع وصيادو الفراغ",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Damage Reduction 2 (Self): Reduces all incoming combat damage by 2 (min 1). | Rift-Capacitor (On Survive Combat Hit, Once/turn): Grant your strongest other Electric ally (fallback: strongest other ally) +2 temporary ATK (1 turn) and deal 3 direct electric damage to the weakest enemy. || Active: [1 Mana] Phase-Arc Guard: Gain +4 temporary DEF until end of opponent's next turn and Taunt until start of your next turn."
     },
     {
       "id": 777,
@@ -26377,15 +26380,17 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "evasion",
-          "v1": 25
+          "kind": "mon_el_777_storm_pack_relay",
+          "atk": 3,
+          "v1": 4
         }
       ],
       "actives": [],
       "visual_family_id": 1,
       "visual_family": "Canines, Felines & Nocturnal Predators",
       "visual_family_ar": "الضواري والذئاب والسنوريات والخفافيش",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Storm-Pack Relay (On 2nd+ Allied Manual Active Skill, Once/turn): On your 2nd or subsequent manual Active Skill this turn, grant the caster +3 temporary ATK (1 turn) and deal 4 direct electric damage to the strongest enemy."
     },
     {
       "id": 778,
@@ -26490,14 +26495,17 @@
       "actives": [
         {
           "cost": 1,
-          "kind": "def_to_atk",
-          "v1": 3
+          "kind": "mon_el_780_eclipse_static_seal",
+          "v1": 3,
+          "face": 3,
+          "dur": 1
         }
       ],
       "visual_family_id": 6,
       "visual_family": "Fallen Celestials & Eclipse Harbingers",
       "visual_family_ar": "الملائكة الساقطون وحراس الكسوف",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [1 Mana] Eclipse Static Seal: Deal 3 electric damage to the strongest enemy that has an Active Skill (fallback: strongest enemy) and inflict Skill Lock (1 turn) if not Status Immune; if the target had an Active Skill, also deal 3 direct electric damage to enemy Commander."
     },
     {
       "id": 781,
@@ -26520,21 +26528,25 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "spell_ping",
-          "v1": 4
+          "kind": "mon_el_781_thunder_hoof_momentum",
+          "v1": 4,
+          "v2": 3
         }
       ],
       "actives": [
         {
-          "kind": "mirror_aether_strike",
           "cost": 2,
-          "v1": 2
+          "kind": "mon_el_781_centaur_fork_charge",
+          "v1": 6,
+          "splash": 4,
+          "face": 3
         }
       ],
       "visual_family_id": 4,
       "visual_family": "Minotaurs, Centaurs & Horned Hybrids",
       "visual_family_ar": "المينوتور والسنتور وهجائن الحوافر",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Thunder-Hoof Momentum (On Attack, Once/turn): If this monster activated its own Active Skill this turn, gain +4 bonus combat damage and +3 temporary DEF until end of opponent's next turn. || Active: [2 Mana] Centaur Fork-Charge: Deal 6 electric damage to the opposite enemy (fallback: strongest enemy), then chain 4 electric damage to 1 adjacent enemy (Slot ± 1, leftmost first; if none, deal 3 direct electric damage to enemy Commander)."
     },
     {
       "id": 782,
@@ -26553,24 +26565,24 @@
       "atk": 9,
       "def": 11,
       "is_barrier": false,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "flank_bonus",
-          "v1": 3
+          "kind": "mon_el_782_thunder_club_surge",
+          "v1": 4
         },
         {
-          "kind": "on_hit_contagion",
-          "v1": 2,
-          "dur": 4
+          "kind": "mon_el_782_static_troll_hide",
+          "v1": 3
         }
       ],
       "actives": [],
       "visual_family_id": 1,
       "visual_family": "Ogres & Ancient Trolls",
       "visual_family_ar": "الغيلان الضخمة والترولز القدماء",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Thunder-Club Surge (On Attack, Once/turn): If you activated at least 1 manual Active Skill this turn before this attack, gain +4 bonus combat damage for this attack. | Static Troll Hide (End of Turn, Once/turn): If you activated at least 1 manual Active Skill this turn, restore +3 missing DEF to self (up to Max DEF)."
     },
     {
       "id": 783,
@@ -26854,27 +26866,24 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "haste",
-          "v1": 1,
-          "v2": 0,
-          "tok_atk": 1
+          "kind": "taunt",
+          "v1": 0
         }
       ],
       "actives": [
         {
           "cost": 2,
-          "kind": "spawn_token",
-          "v1": 12,
-          "v2": 11,
-          "count": 1,
-          "haste": false,
-          "spawn_id": 820
+          "kind": "mon_el_790_naga_bio_shock",
+          "v1": 5,
+          "v2": 4,
+          "dur": 1
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Naga, Serpent-Kin & Reptilian Hybrids",
       "visual_family_ar": "الناغا وهجائن الزواحف والأفاعي",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Taunt (Self): Enemies must attack this monster before other non-Taunt allies. || Active: [2 Mana] Naga Bio-Shock: Deal 5 electric damage to the opposite enemy (fallback: strongest enemy), inflict Silence (1 turn) if not Status Immune, and restore +4 missing DEF to self."
     },
     {
       "id": 791,
@@ -26977,16 +26986,18 @@
       "passives": [],
       "actives": [
         {
-          "kind": "tribe_rally_buff",
           "cost": 1,
-          "v1": 1,
-          "v2": 2
+          "kind": "mon_el_793_hellspark_pounce",
+          "v1": 4,
+          "v2": 8,
+          "atk": 3
         }
       ],
       "visual_family_id": 7,
       "visual_family": "Hellhounds, Cerberus-Kin & Demonic Steeds",
       "visual_family_ar": "الكلاب الشيطانية ومطايا الجحيم الممسوخة",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [1 Mana] Hellspark Pounce: Deal 4 electric damage to the weakest enemy; if this is your 2nd or subsequent manual Active Skill this turn, deal 8 damage instead and grant self +3 temporary ATK (1 turn)."
     },
     {
       "id": 794,
@@ -27038,19 +27049,22 @@
       "def": 27,
       "is_barrier": false,
       "p_cnt": 0,
-      "a_cnt": 2,
+      "a_cnt": 1,
       "passives": [],
       "actives": [
         {
-          "kind": "heal_to_damage",
-          "cost": 1,
-          "v1": 4
+          "cost": 2,
+          "kind": "mon_el_795_astral_storm_aegis",
+          "dr": 3,
+          "v1": 5,
+          "v2": 4
         }
       ],
       "visual_family_id": 4,
       "visual_family": "Astral Dragons & Celestial Steeds",
       "visual_family_ar": "التنانين النجمية والمخلوقات السماوية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [2 Mana] Astral Storm-Aegis: Gain Damage Reduction 3 until start of your next turn, restore +5 missing DEF to self, and deal 4 electric damage to the 2 strongest enemies; if this is your 2nd+ manual Active Skill this turn, also gain Taunt until start of your next turn."
     },
     {
       "id": 796,
@@ -27073,22 +27087,23 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "reflect",
-          "v1": 9,
-          "dot_k": "",
-          "dot_v": 0
+          "kind": "mon_el_796_multi_arm_static_lock",
+          "splash": 4,
+          "dur": 1
         },
         {
-          "kind": "skill_conduit",
-          "v1": 1,
-          "v2": 9
+          "kind": "mon_el_796_deep_core_capacitor",
+          "v1": 4,
+          "v2": 3,
+          "cap": 3
         }
       ],
       "actives": [],
       "visual_family_id": 6,
       "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
       "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Multi-Arm Static Lock (On Attack, Once/turn): Inflict Skill Lock (1 turn) on the combat target (if not Status Immune) and chain 4 direct electric damage to 1 adjacent enemy (Slot ± 1, leftmost first). | Deep-Core Capacitor (Start of Turn, Once/turn): Deal 4 direct electric damage to up to 3 strongest enemies currently Silenced or Skill-Locked; if at least 1 enemy was hit, gain +3 temporary DEF."
     },
     {
       "id": 797,
@@ -27111,21 +27126,18 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "haste",
-          "v1": 0,
-          "v2": 0,
-          "tok_atk": 0,
-          "rider": {
-            "r": "evasion",
-            "v": 11
-          }
+          "kind": "mon_el_797_cyclops_storm_beam",
+          "v1": 5,
+          "face": 4,
+          "empty_dmg": 6
         }
       ],
       "actives": [],
       "visual_family_id": 2,
       "visual_family": "Cyclops & One-Eyed Colossi",
       "visual_family_ar": "السايكلوبس ذوو العين الواحدة",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Cyclops Storm-Beam (On Combat Kill, Once/turn): When this monster kills an enemy in combat, deal 5 direct electric damage to the weakest remaining enemy and 4 direct electric damage to enemy Commander (if no other enemy remains, deal 6 direct electric damage to enemy Commander)."
     },
     {
       "id": 798,
@@ -27149,20 +27161,23 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "double_skill_1t",
-          "v1": 3
+          "cost": 2,
+          "kind": "mon_el_798_volt_mandible_snap",
+          "v1": 8,
+          "v2": 12
         },
         {
-          "cost": 1,
-          "kind": "sac_ally_draw2",
-          "v1": 2
+          "cost": 2,
+          "kind": "mon_el_798_static_chitin_cocoon",
+          "v1": 8,
+          "v2": 6
         }
       ],
       "visual_family_id": 7,
       "visual_family": "Army Ants, Termites & Giant Centipedes",
       "visual_family_ar": "النمل الحربي والترمايت والحريشات البدائية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [2 Mana] Volt-Mandible Snap: Deal 8 electric damage to 1 enemy (12 instead, non-stacking, if target is Silenced/Skill-Locked before hit OR this is your 2nd+ manual Active Skill this turn). | [2 Mana] Static-Chitin Cocoon (Once/match, Insect): Enter Cocoon for 1 turn (cannot take damage or attack). Upon emerging, restore +8 missing DEF and deal 6 electric damage to the 2 weakest enemies."
     },
     {
       "id": 799,
@@ -27185,16 +27200,16 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "on_spell_grow",
-          "v1": 1,
-          "v2": 1
+          "kind": "mon_el_799_storm_raider_rush",
+          "v1": 3
         }
       ],
       "actives": [],
       "visual_family_id": 2,
       "visual_family": "Orc Warlords & Goblin Raiders",
       "visual_family_ar": "الأوركس والغوبلن المقاتلون",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Storm-Raider's Rush (Self): Haste (can attack immediately on summon). On Attack (Once/turn): If target is Silenced or Skill-Locked before hit, gain +3 bonus combat damage."
     },
     {
       "id": 800,
@@ -27217,28 +27232,27 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "on_hit_burn",
-          "v1": 6,
-          "dur": 2
+          "kind": "mon_el_800_oracle_static_veil"
         },
         {
-          "kind": "bonus_stats_summon",
-          "v1": 2,
-          "v2": 6
+          "kind": "mon_el_800_circuit_overload",
+          "mana": 1
         }
       ],
       "actives": [
         {
-          "kind": "blood_pact_strike",
-          "cost": 1,
-          "v1": 8,
-          "v2": 6
+          "cost": 2,
+          "kind": "mon_el_800_rite_split_bolt",
+          "v1": 7,
+          "v2": 5,
+          "v3": 10
         }
       ],
       "visual_family_id": 6,
       "visual_family": "Masked Oracles & Element Priests",
       "visual_family_ar": "كهنة المعابد والعرّافون المقنّعون",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Oracle's Static Veil (On Summon): Enters with Stealth until end of your next turn or until it attacks. | Circuit Overload (On Combat Kill, Once/turn): When this monster kills an enemy in combat (if you activated at least 1 manual Active Skill this turn), gain +1 temporary Mana this turn and Extra Draw 1. || Active: [2 Mana] Rite of the Split Bolt: Deal 7 electric damage to the weakest enemy and 5 electric damage to the strongest enemy (if only 1 enemy exists, deal 10 electric damage to it)."
     },
     {
       "id": 801,
@@ -27415,27 +27429,30 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "adj_buff_summon",
-          "v1": 3,
-          "v2": 7
+          "kind": "mon_el_805_hive_spark_disruption",
+          "dur": 1
         },
         {
-          "kind": "on_tribe_ability_ping_leader",
-          "v1": 5
+          "kind": "evasion",
+          "pct": 25,
+          "v1": 0
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "recall_ally",
-          "v1": 6,
-          "mana": 1
+          "cost": 2,
+          "kind": "mon_el_805_neuro_volt_sting",
+          "v1": 5,
+          "v2": 9,
+          "face": 4,
+          "dur": 1
         }
       ],
       "visual_family_id": 4,
       "visual_family": "Hornets, Wasps & Hive Queens",
       "visual_family_ar": "الدبابير والزنابير وملكات الخلايا",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Hive-Spark Disruption (On Summon): Inflict Skill Lock (1 turn) on the strongest non-Status Immune enemy that has an Active Skill (fallback: strongest non-Status Immune enemy). | Evasion 25% (Self): 25% chance to dodge incoming combat attacks. || Active: [2 Mana] Neuro-Volt Sting: Deal 5 electric damage to 1 enemy and inflict Silence (1 turn) if not Status Immune; if target already had Skill Lock before hit, deal 9 damage instead and 4 direct electric damage to enemy Commander."
     },
     {
       "id": 806,
@@ -27532,20 +27549,17 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "summon_draw",
-          "v1": 1,
-          "v2": 3,
-          "rider": {
-            "r": "burn",
-            "v": 1
-          }
+          "kind": "mon_el_808_runic_arc_bolt",
+          "v1": 3,
+          "face": 2
         }
       ],
       "actives": [],
       "visual_family_id": 5,
       "visual_family": "Alchemists, Dwarven Runesmiths & Gnome Gem-Mages",
       "visual_family_ar": "الخيميائيون وصاغة الرونز (أقزام وغنوم سحرة)",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Runic Arc-Bolt (On Attack, Once/turn): After attacking a monster, deal 3 direct electric damage to the weakest other living enemy (if no other enemy exists, deal 2 direct electric damage to enemy Commander)."
     },
     {
       "id": 809,
@@ -27652,20 +27666,22 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "aura_weaken_opp",
-          "v1": 3
+          "kind": "mon_el_811_phantom_short_circuit",
+          "v1": 4,
+          "dur": 1
         },
         {
-          "kind": "summon_freeze",
-          "v1": 2,
-          "v2": 5
+          "kind": "evasion",
+          "pct": 25,
+          "v1": 0
         }
       ],
       "actives": [],
       "visual_family_id": 8,
       "visual_family": "Shadowfiends & Nightmare Phantoms",
       "visual_family_ar": "مفترسو الظل وأشباح الكوابيس",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Phantom Short-Circuit (On Summon): Inflict Silence (1 turn) on the strongest non-Status Immune enemy; if that enemy has an Active Skill, also deal 4 direct electric damage to it. | Evasion 25% (Self): 25% chance to dodge incoming combat attacks."
     },
     {
       "id": 812,
@@ -27730,29 +27746,27 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "lb_token",
-          "v1": 12,
-          "v2": 11,
-          "count": 1,
-          "spawn_id": 820
+          "kind": "spell_immune"
         },
         {
-          "kind": "on_hit_burn",
-          "v1": 6,
-          "dur": 2
+          "kind": "mon_el_813_cursed_static_drain",
+          "v1": 3,
+          "face": 3,
+          "dur": 1
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "discard_hand_mana",
-          "v1": 3
+          "cost": 2,
+          "kind": "mon_el_813_thunder_wing_disrupt",
+          "v1": 6
         }
       ],
       "visual_family_id": 2,
       "visual_family": "Demonic Gargoyles & Winged Fiends",
       "visual_family_ar": "الغارغويل الشيطانية المجنّحة",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Spell Immune (Self): Cannot be targeted by direct enemy spells. | Cursed Static Drain (On 2nd+ Allied Manual Active Skill, Once/turn): Inflict Weaken (-3 ATK for 1 turn) on the strongest non-Status Immune enemy and deal 3 direct electric damage to enemy Commander. || Active: [2 Mana] Thunder-Wing Disrupt: Deal 6 electric damage to the 2 strongest enemies and strip 1 positive buff from the strongest target (if any)."
     },
     {
       "id": 814,
@@ -27849,20 +27863,24 @@
       "def": 33,
       "is_barrier": false,
       "p_cnt": 0,
-      "a_cnt": 2,
+      "a_cnt": 1,
       "passives": [],
       "actives": [
         {
-          "kind": "elem_surge_buff",
-          "cost": 1,
-          "v1": 1,
-          "v2": 2
+          "cost": 5,
+          "kind": "mon_el_816_abyssal_volt_maelstrom",
+          "v1": 10,
+          "v2": 3,
+          "cap": 3,
+          "atk": 5,
+          "dur": 1
         }
       ],
       "visual_family_id": 5,
       "visual_family": "Organic Sea Beasts, Armored Sharks & Giant Mollusks",
       "visual_family_ar": "وحوش البحار العضوية والقشريات والأسماك المدرّعة",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [5 Mana] Abyssal Volt-Maelstrom: Deal 10 AoE electric damage to all enemies + 3 bonus damage per manual Active Skill activated this turn (including this one, max 3 skills = up to 19 AoE). Strip 1 positive buff from all surviving enemies and inflict Silence (1 turn) on the strongest surviving non-Status Immune enemy. Grant self +5 temporary ATK and Pierce for this turn."
     },
     {
       "id": 817,
@@ -28026,22 +28044,25 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "on_elem_summon_ping_leader",
-          "v1": 5
+          "kind": "cleave",
+          "pct": 40,
+          "v1": 0
         }
       ],
       "actives": [
         {
           "cost": 2,
-          "kind": "recall_enemy",
-          "v1": 0,
-          "cap": 99
+          "kind": "mon_el_821_static_silk_snare",
+          "v1": 7,
+          "splash": 4,
+          "dur": 1
         }
       ],
       "visual_family_id": 2,
       "visual_family": "Arachnids, Web-Weavers & Solifugae",
       "visual_family_ar": "العناكب والنسّاجون وعناكب الجمل",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Cleave 40% (Self): Combat attacks also deal 40% damage to enemies adjacent to the target. || Active: [2 Mana] Static-Silk Snare: Deal 7 electric damage to the opposite enemy (fallback: strongest enemy) and inflict Root (1 turn) if not Status Immune; if this is your 2nd+ manual Active Skill this turn, also chain 4 electric damage to its adjacent neighbors (Slot ± 1)."
     },
     {
       "id": 822,
@@ -28715,18 +28736,18 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_token",
-          "v1": 12,
-          "v2": 11,
-          "count": 1,
-          "spawn_id": 820
+          "kind": "mon_el_837_thunder_cavalry_bulwark",
+          "v1": 4,
+          "atk": 3,
+          "v2": 5
         }
       ],
       "actives": [],
       "visual_family_id": 7,
       "visual_family": "Heavy Cavalry, Armored Lancers & War-Riders",
       "visual_family_ar": "فرسان الخيالة المدرّعون والرمّاحون",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Thunder-Cavalry Bulwark (Self): Taunt. On Survive Combat Hit (Once/turn): Restore +4 missing DEF to self and grant your strongest other Electric ally (fallback: strongest other ally) +3 temporary ATK (1 turn); if Electric Arena is active, also deal 5 electric damage back to the attacker."
     },
     {
       "id": 838,
@@ -28791,16 +28812,18 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "rooted_immune_regen",
-          "v1": 4,
-          "v2": 0
+          "kind": "mon_el_839_phalanx_surge_vanguard",
+          "v1": 2,
+          "cap": 6,
+          "hp": 4
         }
       ],
       "actives": [],
       "visual_family_id": 5,
       "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
       "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Phalanx Surge-Vanguard (End of Turn, Once/turn): If you activated at least 2 manual Active Skills this turn, grant your 2 strongest other Electric allies (fallback: strongest other allies) +2/+2 permanently (max +6/+6 per ally from this card) and heal your Commander +4 HP."
     },
     {
       "id": 840,
@@ -29148,24 +29171,23 @@
       "passives": [],
       "actives": [
         {
-          "kind": "push_swap_enemies",
           "cost": 2,
-          "v1": 2
+          "kind": "mon_el_848_sanctum_overcharge",
+          "hp": 7,
+          "atk": 4
         },
         {
-          "cost": 2,
-          "kind": "cleave_enemy",
-          "v1": 8,
-          "fx": "",
-          "v2": 2,
-          "heal_hp": 0,
-          "self_def": 0
+          "cost": 3,
+          "kind": "mon_el_848_monolith_conduit_pulse",
+          "v1": 6,
+          "mana": 1
         }
       ],
       "visual_family_id": 2,
       "visual_family": "Starlight Monoliths & Living Sanctum-Guards",
       "visual_family_ar": "حراس المعابد النجمية وتماثيل النور",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [2 Mana] Sanctum Overcharge: Heal your Commander +7 HP, Cleanse 1 negative status from your strongest afflicted ally, and grant your strongest other Electric ally (fallback: strongest other ally) +4 temporary ATK (1 turn). | [3 Mana] Monolith Conduit Pulse: Deal 6 AoE electric damage to all enemies; if Electric Arena is active, also gain +1 temporary Mana this turn and Extra Draw 1."
     },
     {
       "id": 849,
@@ -29467,25 +29489,21 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "summon_token",
-          "v1": 12,
-          "v2": 11,
-          "count": 1,
-          "spawn_id": 820
+          "kind": "mon_el_855_overlord_voltage_surge",
+          "atk": 3,
+          "v1": 3,
+          "cap": 3
         },
         {
-          "kind": "lb_token",
-          "v1": 12,
-          "v2": 11,
-          "count": 1,
-          "spawn_id": 820
+          "kind": "mon_el_855_archdemon_dual_arc"
         }
       ],
       "actives": [],
       "visual_family_id": 8,
       "visual_family": "Archdemons & Infernal Overlords",
       "visual_family_ar": "أسياد وأباطرة الجحيم",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Overlord's Voltage Surge (On Allied Manual Active Skill, up to 3/turn): Each time an ally activates a manual Active Skill this turn (max 3/turn), gain +3 temporary ATK (max +9) and deal 3 direct electric damage to the strongest enemy. | Archdemon's Dual-Arc (Passive): Once you have activated 2 or more manual Active Skills this turn, this monster gains Double Strike for this turn (non-stacking)."
     },
     {
       "id": 856,
@@ -29652,32 +29670,29 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "spell_power_aura",
-          "v1": 4
+          "kind": "mon_el_859_electric_domain_herald"
         },
         {
-          "kind": "all_attack",
-          "v1": 5,
-          "cleanse": true,
-          "spell_imm": false,
-          "rider": {
-            "r": "cleanse_def",
-            "v": 5
-          }
+          "kind": "mon_el_859_ocular_arc_ward",
+          "pct": 30,
+          "face": 3,
+          "face_f": 5
         }
       ],
       "actives": [
         {
-          "kind": "elem_surge_buff",
-          "cost": 2,
-          "v1": 2,
-          "v2": 2
+          "cost": 3,
+          "kind": "mon_el_859_astral_eye_beam",
+          "v1": 8,
+          "v2": 6,
+          "dur": 1
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Ocular Relics & Astral Gaze-Spheres",
       "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Electric Domain Herald (On Summon): If Electric Arena is inactive, activate Electric Arena Lv1 (replacing opposing arena); else if < Lv3, upgrade +1 Lv; else if opposing arena exists, lower it by -1 Lv. | Ocular Arc-Ward (On Survive Combat Hit, Once/turn): Reflect 30% of actual received combat damage back to the attacker and deal 3 direct electric damage to enemy Commander (5 if Electric Arena is active). || Active: [3 Mana] Astral Eye Beam: Deal 8 electric damage and inflict Silence (1 turn) on the strongest non-Status Immune enemy (fallback: strongest enemy); if Electric Arena is active, restore +6 missing DEF to self."
     },
     {
       "id": 860,
@@ -29700,34 +29715,37 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_token",
-          "v1": 12,
-          "v2": 11,
-          "count": 1,
-          "spawn_id": 820
+          "kind": "mon_el_860_storm_titan_authority",
+          "v1": 2,
+          "cap": 6,
+          "face": 4
         },
         {
-          "kind": "summon_freeze",
-          "v1": 1,
-          "v2": 3
+          "kind": "dmg_reduce",
+          "v1": 3
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "discard_hand_mana",
-          "v1": 3
+          "cost": 3,
+          "kind": "mon_el_860_awaken_storm_sky",
+          "mana": 1
         },
         {
-          "cost": 2,
-          "kind": "betray_commander"
+          "cost": 5,
+          "kind": "mon_el_860_primordial_chain_cataclysm",
+          "v1": 9,
+          "v2": 7,
+          "v3": 5,
+          "face": 8
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Primordial World-Titans",
       "visual_family_ar": "التيتان أسياد العالم البدائيون",
       "description": null,
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Storm-Titan's Authority (Start of Turn, Once/turn): While Electric Arena is active, grant your 2 strongest other Electric allies (fallback: strongest other allies) +2/+2 permanently (max +6/+6 per ally from this card) and deal 4 direct electric damage to enemy Commander. | Damage Reduction 3 (Self): Reduces all incoming combat damage by 3 (min 1). || Active: [3 Mana] Awaken the Storm-Sky: Activate Electric Arena Lv1 if inactive, or upgrade +1 Lv (max 3); if already Lv3, Extra Draw 1 and gain +1 temporary Mana this turn. | [5 Mana] Primordial Chain-Cataclysm: Chain lightning across up to 3 distinct enemies in order: 9 damage to strongest, 7 to next strongest remaining, 5 to third strongest remaining (no repeat hits); if this is your 2nd+ manual Active Skill this turn, also deal 8 direct electric damage to enemy Commander."
     },
     {
       "id": 861,
@@ -29822,21 +29840,24 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "on_elem_ability_ping_leader",
-          "v1": 5
+          "kind": "ability_immune"
         }
       ],
       "actives": [
         {
-          "kind": "steal_buffs_enemy",
-          "cost": 2,
-          "v1": 3
+          "cost": 3,
+          "kind": "mon_el_863_sovereign_volt_exec",
+          "v1": 11,
+          "th_f": 15,
+          "th_i": 13,
+          "face": 5
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Archmages & Adult Sorceress Queens",
       "visual_family_ar": "ملكات السحر وأسياد المحفل الأعظم",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Ability Immune (Self): Cannot be targeted by enemy monster Active Abilities. || Active: [3 Mana] Sovereign Volt-Execution: Checked before damage, if target is Silenced/Skill-Locked with current DEF <= 15 OR this is your 2nd+ manual Active Skill this turn with target DEF <= 13, Execute it (bypassing Undying) and deal 5 direct electric damage to enemy Commander; otherwise deal 11 electric damage."
     },
     {
       "id": 864,
@@ -30019,27 +30040,32 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "all_board_and_commander"
+          "kind": "mon_el_868_leviathan_static_citadel",
+          "v1": 14
         }
       ],
       "actives": [
         {
-          "kind": "trigger_ally_lb",
-          "cost": 2,
-          "v1": 5
+          "cost": 4,
+          "kind": "mon_el_868_abyssal_arc_detention",
+          "v1": 9,
+          "v2": 8,
+          "dur": 1
         },
         {
-          "cost": 2,
-          "kind": "dmg_leader",
-          "v1": 26,
-          "heal": 0,
-          "double_burn": false
+          "cost": 6,
+          "kind": "mon_el_868_sovereign_storm_singularity",
+          "v1": 6,
+          "face": 4,
+          "cap": 3,
+          "hp": 8
         }
       ],
       "visual_family_id": 1,
       "visual_family": "Abyssal Dragons & Deep Leviathans",
       "visual_family_ar": "تنانين الهاوية والليفاياثان السحيق",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Leviathan's Static Citadel (Self): Spell Immune + Combat Damage Cap 14 (takes at most 14 damage from any single combat hit). || Active: [4 Mana] Abyssal Arc-Detention: Deal 9 electric damage to the 2 strongest enemies and inflict Skill Lock (1 turn) on non-Status Immune targets (once per target per match from this card, consumed only on successful apply), then restore +8 missing DEF to self. | [6 Mana] Sovereign Storm-Singularity: For each manual Active Skill activated this turn (including this one, max 3 counted), deal 6 AoE electric damage to all enemies (up to 18 AoE) and 4 direct electric damage to enemy Commander (up to 12 face), then heal your Commander +8 HP."
     },
     {
       "id": 869,
@@ -30105,43 +30131,40 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "summon_draw",
-          "v1": 1,
-          "v2": 11
+          "kind": "mon_el_870_twin_blade_resonance",
+          "atk": 1,
+          "hp": 2,
+          "cap": 3
         },
         {
-          "kind": "rooted_immune_regen",
-          "v1": 4,
-          "v2": 0
+          "kind": "evasion",
+          "pct": 25,
+          "v1": 0
         }
       ],
       "actives": [
         {
-          "cost": 3,
-          "kind": "aoe_ally",
-          "atk": 5,
-          "deff": 0,
-          "cleanse": false,
-          "haste": true,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 0,
-          "imm": false,
-          "hp": 0
+          "cost": 2,
+          "kind": "mon_el_870_spark_step_tempo",
+          "v1": 6,
+          "v2": 4,
+          "mana": 1
         },
         {
-          "cost": 2,
-          "kind": "dmg_leader",
-          "v1": 18,
-          "heal": 0,
-          "double_burn": false
+          "cost": 4,
+          "kind": "mon_el_870_tempest_blade_chain",
+          "v1": 5,
+          "v2": 2,
+          "cap": 3,
+          "atk": 4
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
       "visual_family_ar": "أسياد النصل والمبارزون المقنّعون",
       "description": null,
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Twin-Blade Resonance (On Allied Manual Active Skill, up to 3/turn, including self): Grant all other Electric allies +1 temporary ATK (max +3) and heal your Commander +2 HP (max +6/turn). | Evasion 25% (Self): 25% chance to dodge incoming combat attacks. || Active: [2 Mana] Spark-Step Tempo: Deal 6 electric damage to the weakest enemy, gain +4 temporary DEF, and gain +1 temporary Mana this turn if this is your 2nd+ manual Active Skill this turn. | [4 Mana] Tempest Blade-Chain: Deal 5 AoE electric damage to all enemies + 2 bonus damage per manual Active Skill activated this turn (including this one, max 3 skills = up to 11 AoE), and grant your strongest other ally +4 temporary ATK (1 turn)."
     },
     {
       "id": 871,
@@ -30195,25 +30218,20 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "rooted_immune_regen",
-          "v1": 7,
-          "v2": 0
+          "kind": "mon_i_872_shatter_spear",
+          "v1": 5
         },
         {
-          "kind": "lb_grave_return",
-          "v1": 0,
-          "v2": 3,
-          "rider": {
-            "r": "def_bonus",
-            "v": 7
-          }
+          "kind": "haste",
+          "v1": 0
         }
       ],
       "actives": [],
       "visual_family_id": 1,
       "visual_family": "Seraphim & Astral Vanguard",
       "visual_family_ar": "الملائكة المحاربون وحملة الرماح",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Shatter-Spear (On Attack, Once/turn): Deal +5 bonus combat damage if target is Frozen or Disarmed before hit (max +5). | Haste (Self): Can attack immediately on the turn it is summoned."
     },
     {
       "id": 873,
@@ -30237,22 +30255,25 @@
       "passives": [],
       "actives": [
         {
-          "kind": "split_damage_enemies",
           "cost": 2,
-          "cnt": 3,
-          "v1": 2
+          "kind": "mon_i_873_abyssal_rime_breath",
+          "v1": 7,
+          "v2": 2,
+          "dur": 1
         },
         {
-          "cost": 1,
-          "kind": "gain_temp_mana",
-          "v1": 2,
-          "v2": 2
+          "cost": 3,
+          "kind": "mon_i_873_leviathan_shatter",
+          "v1": 10,
+          "v2": 16,
+          "splash": 5
         }
       ],
       "visual_family_id": 1,
       "visual_family": "Abyssal Dragons & Deep Leviathans",
       "visual_family_ar": "تنانين الهاوية والليفاياثان السحيق",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [2 Mana] Abyssal Rime Breath: Deal 7 ice damage to the 3 strongest enemies and apply Weaken (-2 ATK for 1 turn) to non-Status Immune targets. | [3 Mana] Leviathan Shatter: Deal 10 ice damage to the strongest enemy; if target was Frozen before hit, Shatter Freeze (remove Frozen), deal 16 damage instead, and deal 5 AoE ice damage to all other enemies."
     },
     {
       "id": 874,
@@ -30275,15 +30296,18 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "open_lane",
-          "v1": 4
+          "kind": "mon_i_874_frostbite_skewer",
+          "v1": 2,
+          "v2": 3,
+          "dur": 1
         }
       ],
       "actives": [],
       "visual_family_id": 5,
       "visual_family": "Bulwark Shield-Wardens & Great-Spearmen",
       "visual_family_ar": "حملة التروس العظمى والرمّاحون المدرّعون",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Frostbite Skewer (On Attack, Once/turn): Apply Weaken (-2 ATK for 1 turn); if target already had ATK < Base ATK or was Weakened before hit, deal +3 bonus combat damage."
     },
     {
       "id": 875,
@@ -30657,22 +30681,23 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "turn_heal_aura",
-          "v1": 5,
-          "v2": 3
+          "kind": "mon_i_884_borealis_ward",
+          "v1": 4,
+          "hp": 3
         }
       ],
       "actives": [
         {
-          "kind": "grant_ability_ward",
-          "cost": 1,
-          "v1": 2
+          "cost": 2,
+          "kind": "mon_i_884_glacial_starlight",
+          "atk": 3
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Constellation Wardens & Star-Forged Avatars",
       "visual_family_ar": "حراس الأبراج والكواكب النجمية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Borealis Ward (End of Turn, Once/turn): If any enemy is Frozen, Disarmed, or Asleep, grant the weakest other ally +4 temporary DEF until end of opponent's next turn and heal your Commander +3 HP. || Active: [2 Mana] Glacial Starlight: Cleanse 1 negative status from an afflicted ally and grant your strongest ally +3 temporary ATK (1 turn); if no ally has a negative status, Extra Draw 1 instead of cleansing + grant +3 temporary ATK."
     },
     {
       "id": 885,
@@ -30763,21 +30788,21 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_dmg_opp",
-          "v1": 10
+          "kind": "mon_i_887_hibernation_chill",
+          "dur": 1
         },
         {
-          "kind": "haste",
-          "v1": 0,
-          "v2": 0,
-          "tok_atk": 0
+          "kind": "evasion",
+          "pct": 20,
+          "v1": 0
         }
       ],
       "actives": [],
       "visual_family_id": 8,
       "visual_family": "Shadowfiends & Nightmare Phantoms",
       "visual_family_ar": "مفترسو الظل وأشباح الكوابيس",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Hibernation Chill (On Summon): Inflict Sleep (1 turn) on the weakest non-Status Immune enemy (wakes immediately on any actual damage). | Evasion 20% (Self): 20% chance to dodge incoming combat attacks."
     },
     {
       "id": 888,
@@ -30800,19 +30825,21 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "chameleon",
-          "v1": 5
+          "kind": "mon_i_888_cryo_stinger",
+          "v1": 2,
+          "dur": 1
         },
         {
-          "kind": "on_elem_summon_ping_leader",
-          "v1": 4
+          "kind": "dmg_reduce",
+          "v1": 2
         }
       ],
       "actives": [],
       "visual_family_id": 1,
       "visual_family": "Scorpions & Prehistoric Sea Scorpions",
       "visual_family_ar": "العقارب والعقارب البحرية البدائية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Cryo-Stinger (On Attack, Once/turn): Checked before hit, if target has ATK < Base ATK, deal +2 bonus combat damage and apply Skill Lock (1 turn) if not Status Immune. | Damage Reduction 2 (Self): Reduces all incoming combat damage by 2 (min 1)."
     },
     {
       "id": 889,
@@ -31224,15 +31251,16 @@
       "actives": [
         {
           "cost": 1,
-          "kind": "gain_temp_mana",
-          "v1": 1,
-          "v2": 1
+          "kind": "mon_i_899_gelid_carapace",
+          "v1": 4,
+          "dur": 1
         }
       ],
       "visual_family_id": 5,
       "visual_family": "Shapeshifters & Predatory Ooze-Beasts",
       "visual_family_ar": "المتحوّلون والهلاميات المفترسة",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [1 Mana] Gelid Carapace: Gain +4 temporary DEF until end of opponent's next turn and inflict Disarm (1 turn) on the opposite enemy; if opposite slot is empty, restore +4 missing DEF (up to Max DEF)."
     },
     {
       "id": 900,
@@ -31487,22 +31515,25 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 5,
-          "summon": false
+          "kind": "mon_i_906_mind_frost_lullaby",
+          "v1": 3,
+          "dur": 1
         }
       ],
       "actives": [
         {
-          "kind": "def_crush_strike",
           "cost": 2,
-          "pct": 40
+          "kind": "mon_i_906_psychic_frost_echo",
+          "v1": 5,
+          "v2": 5,
+          "dur": 1
         }
       ],
       "visual_family_id": 4,
       "visual_family": "Void Whisperers & Psychic Wraiths",
       "visual_family_ar": "كهنة الهمس السحيق وملتهمو العقول",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Mind-Frost Lullaby (On Survive Combat Hit, Once/turn): Inflict Sleep (1 turn) on the attacker (if not Status Immune) and restore +3 missing DEF to self. || Active: [2 Mana] Psychic Frost-Echo: Deal 5 ice damage to up to 3 strongest enemies that are Asleep, Skill-Locked, or Disarmed; if none qualify, inflict Skill Lock (1 turn) on the strongest non-Status Immune enemy and gain +5 temporary DEF."
     },
     {
       "id": 907,
@@ -31526,15 +31557,18 @@
       "passives": [],
       "actives": [
         {
-          "kind": "freeze_lane_lock",
-          "cost": 2,
-          "v1": 3
+          "cost": 1,
+          "kind": "mon_i_907_frost_tip_volley",
+          "v1": 4,
+          "v2": 7,
+          "atk": 2
         }
       ],
       "visual_family_id": 6,
       "visual_family": "Masked Assassins, Elven Blade-Dancers & Shadow-Archers",
       "visual_family_ar": "القتلة المقنّعون ومبارزو ورماة الجان (Elves)",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [1 Mana] Frost-Tip Volley: Deal 4 ice damage to 1 enemy (7 instead if target is Frozen, Disarmed, or Asleep before hit) and grant +2 temporary ATK (1 turn) to your strongest other Ice ally (fallback: strongest other ally)."
     },
     {
       "id": 908,
@@ -31557,30 +31591,24 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "spell_immune",
-          "v1": 7,
-          "v2": 0
+          "kind": "ability_immune"
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "aoe_ally",
-          "atk": 0,
-          "deff": 6,
-          "cleanse": false,
-          "haste": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 0,
-          "imm": false,
-          "hp": 0
+          "cost": 3,
+          "kind": "mon_i_908_valkyrie_shatter_execute",
+          "v1": 11,
+          "th_f": 16,
+          "th_i": 13,
+          "face": 5
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Winged War-Maidens, Adult War-Queens & Apex Warlords",
       "visual_family_ar": "أميرات الحرب والمقاتلات المجنّحات وقادة الجيوش",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Ability Immune (Self): Cannot be targeted by enemy monster Active Abilities. || Active: [3 Mana] Valkyrie Shatter-Execute: Deal 11 ice damage to 1 enemy; checked before hit, if target is Frozen with current DEF <= 16 (Shatters Freeze) OR Disarmed/Asleep/Skill-Locked with current DEF <= 13, Execute it (bypassing Undying) and deal 5 direct damage to enemy Commander."
     },
     {
       "id": 909,
@@ -31689,22 +31717,22 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "rooted_immune_regen",
-          "v1": 5,
-          "v2": 0
+          "kind": "mon_i_911_frost_queen_curse",
+          "v1": 2,
+          "cap": 6,
+          "dur": 1
         },
         {
-          "kind": "reflect",
-          "v1": 9,
-          "dot_k": "",
-          "dot_v": 0
+          "kind": "mon_i_911_mirror_frost_reflect",
+          "pct": 30
         }
       ],
       "actives": [],
       "visual_family_id": 6,
       "visual_family": "Infernal Warlocks & Adult Demon-Queens",
       "visual_family_ar": "سحرة الجحيم وملكات اللعنات",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Frost-Queen's Curse (Start of Turn, Once/turn): Permanently reduce the strongest non-Status Immune enemy's ATK by -2 (min 1, cumulative cap -6 ATK per target from this card); apply Skill Lock (1 turn) ONCE on the first time that target drops below Base ATK. | Mirror-Frost Reflect (Self): Reflect 30% of actual received combat damage back to the attacker."
     },
     {
       "id": 912,
@@ -31760,36 +31788,26 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "lb_grave_return",
-          "v1": 0,
-          "v2": 1,
-          "rider": {
-            "r": "def_bonus",
-            "v": 3
-          }
+          "kind": "mon_i_913_frostfire_ravager",
+          "v1": 3,
+          "cap": 9,
+          "face": 4
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "buff_ally",
-          "atk": 2,
-          "deff": 0,
-          "cleanse": false,
-          "haste": false,
-          "taunt": false,
-          "stealth": false,
-          "imm": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 0,
-          "self_dmg": 0
+          "cost": 2,
+          "kind": "mon_i_913_glacial_shatter",
+          "v1": 7,
+          "v2": 13,
+          "splash": 3
         }
       ],
       "visual_family_id": 5,
       "visual_family": "Pit Fiends & Infernal Colossi",
       "visual_family_ar": "جبابرة الجحيم وأسياد الحمم",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Frostfire Ravager (On Combat Kill, Once/turn): When this monster kills a Frozen, Disarmed, or Weakened enemy in combat, gain +3 permanent ATK (max +9 total) and deal 4 direct damage to enemy Commander. || Active: [2 Mana] Glacial Shatter: Deal 7 ice damage to 1 enemy; if target was Frozen before hit, Shatter Freeze (remove Frozen), deal 13 damage instead, and deal 3 splash damage to its adjacent neighbors (Slot ± 1)."
     },
     {
       "id": 914,
@@ -31882,16 +31900,17 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "contagion_shot",
-          "v1": 2,
-          "dur": 4
+          "cost": 2,
+          "kind": "mon_i_916_rime_mantis_cleave",
+          "v1": 6,
+          "v2": 3
         }
       ],
       "visual_family_id": 5,
       "visual_family": "Mantises, Locusts & Thorn-Bugs",
       "visual_family_ar": "السرعوف القاتل والجراد وحشرات الأشواك",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [2 Mana] Rime-Mantis Cleave: Snapshot statuses before damage, then deal 6 ice damage to enemies in opposite & adjacent slots (Slot ± 1, even if opposite is empty); each target that was Frozen, Disarmed, or Asleep takes +3 bonus damage (9 total)."
     },
     {
       "id": 917,
@@ -31914,17 +31933,18 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "on_death_grow",
-          "v1": 1,
-          "v2": 1,
-          "dmg": 2
+          "kind": "mon_i_917_frosthound_bulwark",
+          "v1": 3,
+          "v2": 3,
+          "dur": 1
         }
       ],
       "actives": [],
       "visual_family_id": 7,
       "visual_family": "Hellhounds, Cerberus-Kin & Demonic Steeds",
       "visual_family_ar": "الكلاب الشيطانية ومطايا الجحيم الممسوخة",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Frosthound Bulwark (Self): Taunt. On Survive Combat Hit (Once/turn): Inflict Weaken (-3 ATK for 1 turn) and deal 3 ice damage back to the attacker."
     },
     {
       "id": 918,
@@ -31948,23 +31968,18 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "dmg_single",
-          "v1": 6,
-          "fx": "",
-          "v2": 2,
-          "dur": 1,
-          "exec_below": 0,
-          "leech": 5,
-          "heal_hp": 0,
-          "self_def": 0,
-          "spawn_tok": null
+          "cost": 2,
+          "kind": "mon_i_918_glacial_sonic_dive",
+          "v1": 8,
+          "v2": 12,
+          "v3": 4
         }
       ],
       "visual_family_id": 6,
       "visual_family": "Giant Bats, Cave-Stalkers & Nocturnal Beasts",
       "visual_family_ar": "الخفافيش العملاقة ومفترسات الكهوف الليلية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [2 Mana] Glacial Sonic Dive: Deal 8 ice damage to 1 enemy; checked before hit, if target has ATK < Base ATK or is Frozen, Disarmed, Asleep, or Skill-Locked, deal 12 damage instead and restore +4 missing DEF to self."
     },
     {
       "id": 919,
@@ -32020,31 +32035,32 @@
       "atk": 11,
       "def": 19,
       "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 2,
+      "p_cnt": 2,
+      "a_cnt": 1,
       "passives": [
         {
-          "kind": "rooted_immune_regen",
-          "v1": 8,
-          "v2": 0
+          "kind": "cleave",
+          "pct": 40,
+          "v1": 0
         },
         {
-          "kind": "spell_immune",
-          "v1": 15,
-          "v2": 0
+          "kind": "mon_i_920_chilled_soul_harvest",
+          "face": 4
         }
       ],
       "actives": [
         {
-          "kind": "freeze_lane_lock",
           "cost": 2,
-          "v1": 7
+          "kind": "mon_i_920_rime_reap",
+          "v1": 7,
+          "v2": 5
         }
       ],
       "visual_family_id": 1,
       "visual_family": "Hooded Wraiths & Soul Reapers",
       "visual_family_ar": "الأطياف والريث المقنّعون",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Cleave 40% (Self): Combat attacks also deal 40% damage to enemies adjacent to the target. | Chilled Soul Harvest (On Combat Kill, Once/turn): When this monster kills an Impaired (Frozen/Disarmed/Asleep/Skill-Locked) or Weakened enemy in combat, Extra Draw 1 and deal 4 direct damage to enemy Commander. || Active: [2 Mana] Rime Reap: Deal 7 ice damage to the 2 weakest enemies; any target that was Frozen before hit is Shattered (removes Frozen) for +5 bonus damage (12 total)."
     },
     {
       "id": 921,
@@ -32098,29 +32114,27 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 26,
+          "kind": "taunt",
           "v1": 0
         },
         {
-          "kind": "haste",
-          "v1": 7,
-          "v2": 0,
-          "tok_atk": 0
+          "kind": "dmg_reduce",
+          "v1": 2
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "grave_to_hand",
-          "cap": 4,
-          "v1": 7
+          "cost": 2,
+          "kind": "mon_i_922_cryo_shell_bash",
+          "v1": 6,
+          "dur": 1
         }
       ],
       "visual_family_id": 5,
       "visual_family": "Organic Sea Beasts, Armored Sharks & Giant Mollusks",
       "visual_family_ar": "وحوش البحار العضوية والقشريات والأسماك المدرّعة",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Taunt (Self): Enemies must attack this monster before other non-Taunt allies. | Damage Reduction 2 (Self): Reduces all incoming combat damage by 2 (min 1). || Active: [2 Mana] Cryo-Shell Bash: Deal 6 ice damage to the opposite enemy (fallback: strongest enemy) and inflict Disarm (1 turn), or Freeze (1 turn) instead if the target already had ATK < Base ATK / Weakened before hit."
     },
     {
       "id": 923,
@@ -32143,20 +32157,16 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 20,
-          "v1": 0,
-          "rider": {
-            "r": "evasion",
-            "v": 20
-          }
+          "kind": "mon_i_923_frost_axe_lock",
+          "dur": 1
         }
       ],
       "actives": [],
       "visual_family_id": 4,
       "visual_family": "Feral Berserkers, Great-Axers & Dwarven Ironbreakers",
       "visual_family_ar": "محاربو الوحشية والفؤوس والأقزام الرونيون",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Frost-Axe Lock (On Summon): Inflict Freeze (1 turn) on the opposite enemy; if opposite slot is empty or target is Status Immune, inflict Disarm (1 turn) on the strongest valid non-Status Immune enemy."
     },
     {
       "id": 924,
@@ -32740,29 +32750,24 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "on_tribe_summon_ping_opp",
-          "v1": 5
+          "kind": "mon_i_937_frost_carapace_ambush",
+          "v1": 6
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "dmg_single",
-          "v1": 6,
-          "fx": "freeze",
-          "v2": 2,
-          "dur": 1,
-          "exec_below": 0,
-          "leech": 0,
-          "heal_hp": 0,
-          "self_def": 0,
-          "spawn_tok": null
+          "cost": 2,
+          "kind": "mon_i_937_cryo_chitin_cocoon",
+          "v1": 8,
+          "v2": 7,
+          "dur": 1
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Armored Beetles & Prehistoric Trilobites",
       "visual_family_ar": "الخنافس المدرّعة وثلاثيات الفصوص البدائية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Frost-Carapace Ambush (On Summon): Enters with Stealth until end of your next turn or until it attacks. Its first Stealth combat strike (Once/match) deals +6 bonus damage against an Impaired or Weakened target. || Active: [2 Mana] Cryo-Chitin Cocoon (Once/match, Insect): Enter Cocoon for 1 turn (cannot take damage or attack; enemies may bypass to Commander). Upon emerging, restore +8 missing DEF, deal 7 ice damage to the weakest enemy, and inflict Disarm (1 turn)."
     },
     {
       "id": 938,
@@ -32785,28 +32790,27 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "summon_draw",
-          "v1": 1,
-          "v2": 7
+          "kind": "mon_i_938_ice_domain_herald"
         },
         {
-          "kind": "cleave",
-          "pct": 35,
-          "v1": 0
+          "kind": "spell_immune"
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "buff_center",
-          "v1": 5,
-          "v2": 6
+          "cost": 2,
+          "kind": "mon_i_938_glacial_decree",
+          "v1": 3,
+          "v2": 6,
+          "v3": 4,
+          "dur": 1
         }
       ],
       "visual_family_id": 6,
       "visual_family": "Masked Oracles & Element Priests",
       "visual_family_ar": "كهنة المعابد والعرّافون المقنّعون",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Ice Domain Herald (On Summon): If Ice Arena is inactive, activate Ice Arena Lv1 (replacing opposing arena); else if Ice Arena < Lv3, upgrade +1 Lv; else if an opposing arena exists, lower it by -1 Lv. | Spell Immune (Self): Cannot be targeted by direct enemy spells. || Active: [2 Mana] Glacial Decree: Inflict Weaken (-3 ATK for 1 turn) on the 2 strongest non-Status Immune enemies; if Ice Arena is active, also restore +6 missing DEF to self and deal 4 ice damage to both targets."
     },
     {
       "id": 939,
@@ -33108,16 +33112,17 @@
       "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "discount_hand_spells",
-          "v1": 1,
-          "v2": 6
+          "cost": 4,
+          "kind": "mon_i_945_cryo_brood_awakening",
+          "v1": 2,
+          "atk": 3
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Broodmothers, Great Larvae & Cambrian Apex",
       "visual_family_ar": "أمّهات الأعشاش واليرقات ومفترسات الكامبري",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [4 Mana] Cryo-Brood Awakening: Summon up to 2 Cryo-Larva Tokens (7/10, Ice, Insect) in leftmost empty allied slots. Then for each allied unit on board (including tokens & self, max 5, excluding Commander), heal your Commander +2 HP (max +10) and deal 2 direct damage to the strongest enemy (max 10). If any enemy is Impaired, grant all Ice & Insect allies +3 temporary ATK (1 turn)."
     },
     {
       "id": 946,
@@ -33137,20 +33142,25 @@
       "def": 38,
       "is_barrier": false,
       "p_cnt": 0,
-      "a_cnt": 2,
+      "a_cnt": 1,
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "taunt_shield",
-          "v1": 6,
-          "v2": 0
+          "cost": 5,
+          "kind": "mon_i_946_crimson_frost_eclipse",
+          "v1": 10,
+          "v2": 4,
+          "drain": 2,
+          "cap": 4,
+          "hp": 8,
+          "dur": 1
         }
       ],
       "visual_family_id": 7,
       "visual_family": "Vampire Lords, Night-Stalkers & Crypt Ghouls",
       "visual_family_ar": "مصاصو الدماء وغيلان المقابر",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [5 Mana] Crimson-Frost Eclipse: Snapshot statuses before damage, then deal 10 AoE ice damage to all enemies (+4 once per Impaired enemy = 14 total, Shattering Freeze and waking Sleep). Then from surviving non-Status Immune enemies, choose the 2 strongest: permanently drain -2 ATK (min 1, cumulative cap -4 ATK per target from this card) and inflict Skill Lock (1 turn, once per target per match from this card). Heal your Commander +8 HP and restore +8 missing DEF to self."
     },
     {
       "id": 947,
@@ -33211,26 +33221,27 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 32,
-          "v1": 0
+          "kind": "mon_i_948_sanctum_frost_aura"
         },
         {
-          "kind": "reflect",
-          "v1": 4,
-          "v2": 0
+          "kind": "mon_i_948_shatterlight_blessing",
+          "v1": 2,
+          "cap": 6
         }
       ],
       "actives": [
         {
-          "kind": "swap_atk_with_enemy",
-          "cost": 2
+          "cost": 2,
+          "kind": "mon_i_948_starfrost_mend",
+          "hp": 7,
+          "atk": 3
         }
       ],
       "visual_family_id": 2,
       "visual_family": "Starlight Monoliths & Living Sanctum-Guards",
       "visual_family_ar": "حراس المعابد النجمية وتماثيل النور",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Sanctum Frost-Aura (Adjacent Allies): While alive, adjacent allies (Slot ± 1) gain Status Immune against new negative status effects (does not cleanse existing ones). | Shatterlight Blessing (Once/turn): Whenever Freeze is Shattered OR an Impaired enemy dies, grant your strongest other Ice ally (fallback: strongest other ally) +2/+2 permanently (max +6/+6 total from this card). || Active: [2 Mana] Starfrost Mend: Heal your Commander +7 HP and grant your 2 strongest Ice allies (fallback: strongest allies) +3 temporary ATK (1 turn)."
     },
     {
       "id": 949,
@@ -33253,27 +33264,29 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "on_death_grow",
-          "v1": 2,
-          "v2": 3,
-          "dmg": 5
+          "kind": "mon_i_949_banshee_wail",
+          "dur": 1
         },
         {
-          "kind": "on_tribe_summon_ping_leader",
-          "v1": 5
+          "kind": "mon_i_949_cold_hearted_harvest",
+          "v1": 2,
+          "cap": 8,
+          "face": 4
         }
       ],
       "actives": [
         {
-          "kind": "grave_empower_self",
-          "cost": 2,
-          "v1": 2
+          "cost": 3,
+          "kind": "mon_i_949_banshee_shatter_scream",
+          "v1": 6,
+          "v2": 4
         }
       ],
       "visual_family_id": 2,
       "visual_family": "Banshees & Spectral Queens",
       "visual_family_ar": "البانشي وملكات الأرواح البالغات",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Frost-Banshee Wail (On Summon): Inflict Sleep (1 turn) on the 2 weakest non-Status Immune enemies. | Cold-Hearted Harvest (End of Turn, Once/turn): If 2 or more enemies are Impaired or have ATK < Base ATK, gain +2 permanent ATK (max +8 total) and deal 4 direct damage to enemy Commander. || Active: [3 Mana] Banshee Shatter-Scream: Snapshot statuses before damage, then deal 6 AoE ice damage to all enemies; targets that were Asleep or Frozen take +4 bonus damage (10 total, waking Sleep and Shattering Freeze)."
     },
     {
       "id": 950,
@@ -33296,34 +33309,36 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "on_elem_ability_ping_leader",
-          "v1": 4
+          "kind": "ability_immune"
         },
         {
-          "kind": "evasion",
-          "pct": 20,
-          "v1": 0,
-          "rider": {
-            "r": "evasion",
-            "v": 20
-          }
+          "kind": "mon_i_950_absolute_zero_executioner",
+          "face": 8
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "flip_enemy_stats"
+          "cost": 4,
+          "kind": "mon_i_950_chimera_rime_sting",
+          "v1": 12,
+          "v2": 4,
+          "dur": 1
         },
         {
-          "kind": "freeze_lane_lock",
-          "cost": 2,
-          "v1": 3
+          "cost": 6,
+          "kind": "mon_i_950_sovereign_shatter_fang",
+          "v1": 16,
+          "th_f": 24,
+          "th_i": 18,
+          "face_f": 10,
+          "face_i": 6
         }
       ],
       "visual_family_id": 2,
       "visual_family": "Chimeras, Manticores & Fused Beasts",
       "visual_family_ar": "الكيميرا والمانتيكور والوحوش المركّبة",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Ability Immune (Self): Cannot be targeted by enemy monster Active Abilities. | Absolute-Zero Executioner (On Kill, Once/turn): Whenever this monster kills an enemy (combat or Active) that was Impaired or had ATK < Base ATK before dying, deal 8 direct damage to enemy Commander and Extra Draw 1. || Active: [4 Mana] Chimera's Rime-Sting: Deal 12 ice damage to the strongest enemy and inflict Disarm (1 turn) + Weaken (-4 ATK for 1 turn) if not Status Immune. | [6 Mana] Sovereign Shatter-Fang: Deal 16 ice damage to 1 enemy; checked before hit, if Frozen with current DEF <= 24 (Shatters Freeze), Execute it (bypassing Undying) and deal 10 direct damage to enemy Commander; else if Disarmed/Asleep/Skill-Locked with current DEF <= 18, Execute it and deal 6 direct damage to enemy Commander."
     },
     {
       "id": 951,
@@ -33346,26 +33361,24 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_grave_return",
-          "v1": 0,
-          "v2": 2,
-          "rider": {
-            "r": "def_bonus",
-            "v": 6
-          }
+          "kind": "mon_i_951_lich_permafrost_seal",
+          "v1": 2,
+          "v2": 3,
+          "dur": 1
         },
         {
-          "kind": "haste",
-          "v1": 5,
-          "v2": 0,
-          "tok_atk": 0
+          "kind": "mon_i_951_phylactery_of_winter",
+          "v1": 3,
+          "v2": 2,
+          "cap": 3
         }
       ],
       "actives": [],
       "visual_family_id": 4,
       "visual_family": "Necromancers, Death-Callers & Liches",
       "visual_family_ar": "النيكرومانسر وسحرة الموت والليتش",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Lich's Permafrost Seal (On Summon): Inflict Mana Lock 2 (1 turn, max 3 total locked) on opponent and Weaken (-3 ATK for 1 turn) on the 2 strongest non-Status Immune enemies. | Phylactery of Winter (End of Turn, Once/turn): Count Impaired enemies (Frozen/Disarmed/Asleep/Skill-Locked, each counted once, max 3); deal 3 direct damage to enemy Commander (max 9) and restore +2 missing DEF to self (max +6, up to Max DEF) per counted enemy."
     },
     {
       "id": 952,
@@ -33388,28 +33401,28 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "on_death_grow",
-          "v1": 3,
-          "v2": 3,
-          "dmg": 6
+          "kind": "mon_i_952_siege_pierce"
         },
         {
-          "kind": "open_lane",
-          "v1": 5
+          "kind": "mon_i_952_avalanche_charge",
+          "v1": 6
         }
       ],
       "actives": [
         {
-          "kind": "tribe_rally_buff",
-          "cost": 2,
-          "v1": 2,
-          "v2": 2
+          "cost": 3,
+          "kind": "mon_i_952_fortress_shatter",
+          "v1": 11,
+          "v2": 17,
+          "face": 6,
+          "dur": 1
         }
       ],
       "visual_family_id": 7,
       "visual_family": "Siege Behemoths & Fortress-Bearers",
       "visual_family_ar": "عمالقة القلاع والحصار",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Siege-Ice Piercer (Passive): Pierce — excess lethal combat damage overflows directly to the enemy Commander. | Glacier Avalanche Charge (On Attack, Once/turn): If target is Frozen, Disarmed, Asleep, or has ATK < Base ATK before hit, gain +6 bonus combat damage for this attack and strip 1 positive buff from the target. || Active: [3 Mana] Fortress-Cracking Shatter: Deal 11 ice damage to 1 enemy; if target was Frozen before hit, Shatter Freeze (remove Frozen), deal 17 damage instead + 6 direct damage to enemy Commander; otherwise inflict Disarm (1 turn)."
     },
     {
       "id": 953,
@@ -33695,37 +33708,38 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "cost_discount",
-          "v1": 2
+          "kind": "double_strike",
+          "v1": 0
         },
         {
-          "kind": "double_strike",
-          "v1": 7,
-          "v2": 0
+          "kind": "mon_i_959_permafrost_apex",
+          "v1": 5,
+          "v2": 4,
+          "v3": 3,
+          "dur": 1
         }
       ],
       "actives": [
         {
-          "kind": "blood_pact_strike",
-          "cost": 1,
-          "v1": 10,
-          "v2": 8
+          "cost": 3,
+          "kind": "mon_i_959_deep_freeze_gale",
+          "v1": 7,
+          "splash": 4,
+          "dur": 1
         },
         {
-          "cost": 2,
-          "kind": "cleave_enemy",
-          "v1": 11,
-          "fx": "weaken",
-          "v2": 8,
-          "heal_hp": 0,
-          "self_def": 0,
-          "dur": 1
+          "cost": 5,
+          "kind": "mon_i_959_cataclysmic_shatter_breath",
+          "v1": 9,
+          "v2": 7,
+          "v3": 4
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Dragons, Wyverns & Prehistoric Behemoths",
       "visual_family_ar": "التنانين البدائية والديناصورات والبهيموث",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Double Strike (Self): Attacks twice during combat. | Permafrost Apex (On First Attack, Once/turn): If target is Impaired (Frozen/Disarmed/Asleep/Skill-Locked) before hit, gain +5 bonus combat damage and restore +4 missing DEF to self; otherwise inflict Weaken (-3 ATK for 1 turn) if not Status Immune. || Active: [3 Mana] Deep-Freeze Gale: Inflict Freeze (1 turn) on the strongest non-Status Immune enemy, deal 7 ice damage to it, and deal 4 splash damage to its adjacent neighbors (Slot ± 1). | [5 Mana] Cataclysmic Shatter-Breath: Snapshot statuses before damage, then deal 9 AoE ice damage to all enemies; each enemy gains at most one bonus: pre-Frozen targets are Shattered (remove Frozen) for +7 bonus (16 total), else pre-Disarmed/Asleep/Skill-Locked targets take +4 bonus (13 total, waking Sleep)."
     },
     {
       "id": 960,
@@ -33785,27 +33799,28 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "rooted_immune_regen",
-          "v1": 5,
-          "v2": 0
+          "kind": "dmg_reduce",
+          "v1": 3
         },
         {
-          "kind": "evasion",
-          "pct": 25,
-          "v1": 0
+          "kind": "mon_i_961_numbing_fang",
+          "v1": 3,
+          "dur": 1
         }
       ],
       "actives": [
         {
-          "kind": "fortress_heal_self",
-          "cost": 1,
-          "v1": 5
+          "cost": 3,
+          "kind": "mon_i_961_permafrost_coil",
+          "v1": 6,
+          "dur": 1
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Naga, Serpent-Kin & Reptilian Hybrids",
       "visual_family_ar": "الناغا وهجائن الزواحف والأفاعي",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Damage Reduction 3 (Self): Reduces all incoming combat damage by 3 (min 1). | Numbing Fang (On Attacked, Once/turn): Inflict Disarm (1 turn) on the attacker (if not Status Immune) and restore +3 missing DEF to self. || Active: [3 Mana] Permafrost Coil: Deal 6 ice damage and inflict Freeze (1 turn) on the strongest non-Status Immune enemy, and independently lock the leftmost empty unlocked enemy lane (Frozen Lane, 1 turn)."
     },
     {
       "id": 962,
@@ -34060,37 +34075,36 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "all_board_and_commander"
+          "kind": "mon_i_967_world_frost_resonance",
+          "v1": 2,
+          "cap": 6,
+          "hp": 4
         },
         {
-          "kind": "env_summon",
-          "v1": 4
+          "kind": "dmg_reduce",
+          "v1": 3
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "double_skill_1t",
+          "cost": 3,
+          "kind": "mon_i_967_awaken_glacier",
           "v1": 6
         },
         {
-          "cost": 3,
-          "kind": "aoe_ally",
-          "atk": 8,
-          "deff": 9,
-          "cleanse": false,
-          "haste": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 0,
-          "imm": true,
-          "hp": 0
+          "cost": 4,
+          "kind": "mon_i_967_titans_frost_wave",
+          "v1": 7,
+          "v2": 3,
+          "atk": 5,
+          "dur": 1
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Primordial World-Titans",
       "visual_family_ar": "التيتان أسياد العالم البدائيون",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: World-Frost Resonance (Start of Turn, Once/turn): While Ice Arena is active, grant your 2 strongest other Ice allies (fallback: strongest other allies) +2/+2 permanently (cumulative cap +6/+6 per ally from this card) and heal your Commander +4 HP. | Damage Reduction 3 (Self): Reduces all incoming combat damage by 3 (min 1). || Active: [3 Mana] Awaken the Glacier: Activate Ice Arena Lv1 if inactive, or upgrade +1 Lv (max 3); if already Lv3, Extra Draw 1 and restore +6 missing DEF to all Ice allies. | [4 Mana] Titan's Frost-Wave: Deal 7 AoE ice damage and apply Weaken (-3 ATK for 1 turn) to all non-Status Immune enemies; if Ice Arena is active, also grant your strongest other ally +5 temporary ATK (1 turn)."
     },
     {
       "id": 968,
@@ -38397,21 +38411,25 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "aura_weaken_opp",
-          "v1": 4
+          "kind": "mon_d_1074_fallen_lance_leech",
+          "v1": 4,
+          "v2": 4
         }
       ],
       "actives": [
         {
-          "kind": "push_swap_enemies",
-          "cost": 1,
-          "v1": 2
+          "cost": 2,
+          "kind": "mon_d_1074_searing_eclipse_thrust",
+          "v1": 8,
+          "v2": 13,
+          "hp": 5
         }
       ],
       "visual_family_id": 1,
       "visual_family": "Seraphim & Astral Vanguard",
       "visual_family_ar": "الملائكة المحاربون وحملة الرماح",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Fallen Lance-Leech (On Attack, Once/turn): Checked before hit, if target holds a Dark Curse, gain +4 bonus combat damage and restore +4 missing DEF to self. || Active: [2 Mana] Searing Eclipse Thrust: Deal 8 dark damage to 1 enemy; if target held 2+ distinct Dark Curses before hit, deal 13 dark damage instead and heal your Commander +5 HP."
     },
     {
       "id": 1075,
@@ -38698,15 +38716,19 @@
       "passives": [],
       "actives": [
         {
-          "kind": "corpse_explosion",
-          "cost": 2,
-          "v1": 4
+          "cost": 1,
+          "kind": "mon_d_1082_blight_root_ambush",
+          "hp_cost": 2,
+          "v1": 5,
+          "v2": 9,
+          "v3": 11
         }
       ],
       "visual_family_id": 4,
       "visual_family": "Ancient Treants & Living Monoliths",
       "visual_family_ar": "عمالقة الأشجار والأعمدة الحية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [1 Mana] Blight-Root Ambush: If Commander HP > 2, pay 2 HP (On HP Paid) to deal 9 dark damage to 1 enemy (11 instead if target has a Dark Curse before hit); otherwise deal 5 dark damage without paying HP."
     },
     {
       "id": 1083,
@@ -38729,15 +38751,17 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "spell_power_aura",
-          "v1": 2
+          "kind": "mon_d_1083_moon_shaman_totem",
+          "v1": 3,
+          "hp": 2
         }
       ],
       "actives": [],
       "visual_family_id": 3,
       "visual_family": "Tribal/Orc Shamans & Elven Moon/Nature Druids",
       "visual_family_ar": "الشامان وسحرة القبائل ودرويد الجان (Elves)",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Moon-Shaman's Hex-Totem (Self): Taunt. End of Turn (Once/turn): If any enemy holds a Dark Curse, restore +3 missing DEF to self and heal your Commander +2 HP."
     },
     {
       "id": 1084,
@@ -38760,15 +38784,17 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "on_summon_ping_leader",
-          "v1": 3
+          "kind": "mon_d_1084_hex_imp_mischief",
+          "dur": 2,
+          "v1": 1
         }
       ],
       "actives": [],
       "visual_family_id": 1,
       "visual_family": "Imps, Gremlins & Fiendish Tricksters",
       "visual_family_ar": "العفاريت الصغار ومخلوقات الفوضى",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Hex-Imp Mischief (On Summon): Inflict Anti-Heal (2 turns) on the strongest non-Status Immune enemy and Deck Mill 1 (burn top 1 card of opponent's deck)."
     },
     {
       "id": 1085,
@@ -38791,19 +38817,21 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "summon_steal_atk",
-          "v1": 3
+          "kind": "mon_d_1085_wail_of_frailty",
+          "dur": 1
         },
         {
-          "kind": "flank_bonus",
-          "v1": 3
+          "kind": "evasion",
+          "pct": 20,
+          "v1": 0
         }
       ],
       "actives": [],
       "visual_family_id": 2,
       "visual_family": "Banshees & Spectral Queens",
       "visual_family_ar": "البانشي وملكات الأرواح البالغات",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Wail of Frailty (On Survive Combat Hit, Once/turn): Inflict Vulnerable (+50% damage taken, 1 turn) on the attacker if not Status Immune. | Evasion 20% (Self): 20% chance to dodge incoming combat attacks."
     },
     {
       "id": 1086,
@@ -38935,31 +38963,26 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "summon_clone_self",
-          "pct": 70
+          "kind": "mon_d_1089_baleful_gaze",
+          "face": 3,
+          "dur": 1
         }
       ],
       "actives": [
         {
           "cost": 2,
-          "kind": "buff_ally",
-          "atk": 3,
-          "deff": 0,
-          "cleanse": false,
-          "haste": false,
-          "taunt": false,
-          "stealth": true,
-          "imm": false,
-          "reflect": 0,
-          "ev": 29,
-          "leech": 0,
-          "self_dmg": 0
+          "kind": "mon_d_1089_blood_eye_beam",
+          "hp_cost": 3,
+          "v1": 6,
+          "v2": 10,
+          "dur": 2
         }
       ],
       "visual_family_id": 2,
       "visual_family": "Cyclops & One-Eyed Colossi",
       "visual_family_ar": "السايكلوبس ذوو العين الواحدة",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Baleful Gaze (On Attack, Once/turn): Checked before hit, if target already had Vulnerable, deal 3 direct dark damage to enemy Commander; otherwise if target survives, inflict Vulnerable (1 turn) if not Status Immune. || Active: [2 Mana] Blood-Eye Beam: If Commander HP > 3, pay 3 HP (On HP Paid) to deal 10 dark damage to 1 enemy and inflict Anti-Heal (2 turns); otherwise deal 6 dark damage + Anti-Heal (2 turns) without paying HP."
     },
     {
       "id": 1090,
@@ -38984,18 +39007,18 @@
       "actives": [
         {
           "cost": 1,
-          "kind": "cleave_enemy",
-          "v1": 5,
-          "fx": "",
+          "kind": "mon_d_1090_eclipse_ward_siphon",
+          "v1": 4,
           "v2": 2,
-          "heal_hp": 0,
-          "self_def": 0
+          "hp": 4,
+          "dur": 1
         }
       ],
       "visual_family_id": 1,
       "visual_family": "Arcane & Astral Sorcerers",
       "visual_family_ar": "سحرة الأبراج والأجرام السماوية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Active: [1 Mana] Eclipse Ward-Siphon: Gain +4 temporary DEF until end of opponent's next turn and inflict Weaken (-2 ATK for 1 turn) on the opposite enemy (fallback: strongest non-Status Immune enemy); if target already had a Dark Curse before cast, heal your Commander +4 HP."
     },
     {
       "id": 1091,
@@ -39018,31 +39041,25 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "lb_dmg_leader",
-          "v1": 10
+          "kind": "mon_d_1091_venom_shadow_stinger",
+          "dur": 3
         }
       ],
       "actives": [
         {
           "cost": 2,
-          "kind": "buff_ally",
-          "atk": 3,
-          "deff": 0,
-          "cleanse": false,
-          "haste": false,
-          "taunt": false,
-          "stealth": true,
-          "imm": false,
-          "reflect": 0,
-          "ev": 29,
-          "leech": 0,
-          "self_dmg": 0
+          "kind": "mon_d_1091_abyssal_pincer_curse",
+          "v1": 6,
+          "v2": 9,
+          "v3": 3,
+          "dur": 1
         }
       ],
       "visual_family_id": 1,
       "visual_family": "Scorpions & Prehistoric Sea Scorpions",
       "visual_family_ar": "العقارب والعقارب البحرية البدائية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Venom-Shadow Stinger (On Attack, Once/turn): Inflict Contagion (3 turns) on the combat target if non-Barrier and not Status Immune. || Active: [2 Mana] Abyssal Pincer-Curse: Deal 6 dark damage to the opposite enemy (fallback: strongest enemy) and inflict Weaken (-3 ATK for 1 turn); if target held 2+ distinct Dark Curses before hit, deal 9 damage instead and Deck Mill 2."
     },
     {
       "id": 1092,
@@ -39065,29 +39082,24 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "strip_buffs_hit",
-          "v1": 7
+          "kind": "spell_immune"
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "dmg_single",
-          "v1": 6,
-          "fx": "",
-          "v2": 2,
-          "dur": 1,
-          "exec_below": 0,
-          "leech": 5,
-          "heal_hp": 0,
-          "self_def": 0,
-          "spawn_tok": null
+          "cost": 2,
+          "kind": "mon_d_1092_blood_ink_seal",
+          "hp_cost": 3,
+          "v1": 4,
+          "v2": 6,
+          "dur": 1
         }
       ],
       "visual_family_id": 2,
       "visual_family": "Grimoire & Rune-Scribe Mages",
       "visual_family_ar": "سحرة الكتب المحرّمة والمخطوطات",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Spell Immune (Self): Cannot be targeted by direct enemy spells. || Active: [2 Mana] Blood-Ink Seal: If Commander HP > 3, pay 3 HP (On HP Paid), deal 6 dark damage to the strongest enemy, apply Vulnerable (1 turn) + Silence (1 turn) if not Status Immune, and Extra Draw 1; otherwise deal 4 dark damage + Vulnerable (1 turn)."
     },
     {
       "id": 1093,
@@ -39106,13 +39118,13 @@
       "atk": 6,
       "def": 16,
       "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 1,
+      "p_cnt": 1,
+      "a_cnt": 0,
       "passives": [
         {
-          "kind": "spell_immune",
-          "v1": 3,
-          "v2": 0
+          "kind": "mon_d_1093_nightmare_blood_tithe",
+          "atk": 3,
+          "v1": 2
         }
       ],
       "actives": [],
@@ -39120,7 +39132,8 @@
       "visual_family": "Shadowfiends & Nightmare Phantoms",
       "visual_family_ar": "مفترسو الظل وأشباح الكوابيس",
       "description": "Spell Immune. Taunt.",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Nightmare Blood-Tithe (On HP Paid, Once/turn): Whenever you intentionally pay Commander HP as a cost, grant your strongest other Dark ally (fallback: strongest other ally) +3 temporary ATK (1 turn) and restore +2 missing DEF to your ally with the lowest DEF/MaxDEF ratio (including self)."
     },
     {
       "id": 1094,
@@ -39341,16 +39354,18 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "summon_tax_mana",
+          "kind": "mon_d_1099_obsidian_blood_vessel",
           "v1": 4,
-          "v2": 7
+          "v2": 2,
+          "cap": 6
         }
       ],
       "actives": [],
       "visual_family_id": 3,
       "visual_family": "Elemental Golems & Rune-Forged Constructs",
       "visual_family_ar": "الغولم والكيانات الصخرية والبلورية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Obsidian Blood-Vessel (On HP Paid, Once/turn): Whenever you intentionally pay Commander HP as a cost, restore +4 missing DEF to your ally with the lowest DEF/MaxDEF ratio (including self) and grant your strongest other Dark ally (fallback: strongest other ally) +2/+2 permanently (max +6/+6 per ally from this card)."
     },
     {
       "id": 1100,
@@ -39631,20 +39646,21 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "aura_weaken_opp",
-          "v1": 3
+          "kind": "haste",
+          "v1": 0
         },
         {
-          "kind": "summon_silence",
-          "dur": 1,
-          "v1": 5
+          "kind": "mon_d_1107_curse_feeder_fang",
+          "v1": 3,
+          "hp": 3
         }
       ],
       "actives": [],
       "visual_family_id": 7,
       "visual_family": "Abyssal Parasites & Flesh-Winged Fiends",
       "visual_family_ar": "الطفيليات المظلمة والأجنحة الغشائية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Haste (Self): Can attack immediately on the turn it is summoned. | Curse-Feeder Fang (On Attack, Once/turn): Checked before hit, if target holds a Dark Curse, gain +3 bonus combat damage and heal your Commander +3 HP."
     },
     {
       "id": 1108,
@@ -39667,21 +39683,21 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "spell_power_aura",
-          "v1": 2
+          "kind": "mon_d_1108_shadow_dancer_cloak"
         },
         {
-          "kind": "haste",
-          "v1": 2,
-          "v2": 0,
-          "tok_atk": 0
+          "kind": "mon_d_1108_marked_for_execution",
+          "v1": 3,
+          "cap": 9,
+          "face": 4
         }
       ],
       "actives": [],
       "visual_family_id": 6,
       "visual_family": "Masked Assassins, Elven Blade-Dancers & Shadow-Archers",
       "visual_family_ar": "القتلة المقنّعون ومبارزو ورماة الجان (Elves)",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Shadow-Dancer's Cloak (On Summon): Enters with Stealth until end of your next turn or until it attacks. | Marked for Execution (On Combat Kill, Once/turn): When this monster kills a Dark-Cursed enemy in combat, gain +3 permanent ATK (max +9 total) and deal 4 direct dark damage to enemy Commander."
     },
     {
       "id": 1109,
@@ -39745,33 +39761,32 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "all_attack",
-          "v1": 6,
-          "cleanse": true,
-          "spell_imm": false,
-          "rider": {
-            "r": "cleanse_def",
-            "v": 6
-          }
+          "kind": "mon_d_1110_fallen_monolith_pact",
+          "hp": 8,
+          "face": 8
         }
       ],
       "actives": [
         {
-          "kind": "heal_to_damage",
-          "cost": 2,
-          "v1": 10
+          "cost": 4,
+          "kind": "mon_d_1110_blood_star_sacrifice",
+          "hp_cost": 5,
+          "v1": 4,
+          "v2": 6
         },
         {
-          "cost": 2,
-          "kind": "discount_hand_spells",
-          "v1": 1,
-          "v2": 10
+          "cost": 6,
+          "kind": "mon_d_1110_judgement_fallen_sanctum",
+          "v1": 16,
+          "th_f": 24,
+          "face": 10
         }
       ],
       "visual_family_id": 2,
       "visual_family": "Starlight Monoliths & Living Sanctum-Guards",
       "visual_family_ar": "حراس المعابد النجمية وتماثيل النور",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Fallen Monolith's Pact (On Kill, Once/turn): Whenever this monster kills a Dark-Cursed enemy (combat or Active), heal your Commander +8 HP and deal 8 direct dark damage to enemy Commander. || Active: [4 Mana] Blood-Star Sacrifice: If Commander HP > 5, pay 5 HP (On HP Paid) to grant self +6 temporary ATK (1 turn), Double Strike for this turn, and Extra Draw 1; otherwise grant self +4 temporary ATK (1 turn) without paying HP. | [6 Mana] Judgement of the Fallen Sanctum: Checked before damage, if target holds 2+ distinct Dark Curses with current DEF <= 24, Execute it directly (bypassing Undying & Rebirth) and deal 10 direct dark damage to enemy Commander; otherwise deal 16 dark damage."
     },
     {
       "id": 1111,
@@ -39870,19 +39885,18 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "spy_plant",
-          "v1": 12,
-          "v2": 3,
-          "poison": false,
-          "spawn_id": 1135,
-          "fx": "freeze"
+          "kind": "mon_d_1113_hive_blood_nectar",
+          "hp": 5,
+          "v1": 4,
+          "dur": 3
         }
       ],
       "actives": [],
       "visual_family_id": 4,
       "visual_family": "Hornets, Wasps & Hive Queens",
       "visual_family_ar": "الدبابير والزنابير وملكات الخلايا",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Hive-Queen's Blood-Nectar (Start of Turn, Once/turn): If you control 2 or more Dark allies (including self), heal your Commander +5 HP and inflict Contagion (3 turns) on the strongest non-Barrier, non-Status Immune enemy without Contagion (fallback: deal 4 dark damage to strongest enemy)."
     },
     {
       "id": 1114,
@@ -40018,27 +40032,30 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "pack_aura",
-          "v1": 1,
-          "v2": 1
+          "kind": "cleave",
+          "pct": 40,
+          "v1": 0
         },
         {
-          "kind": "summon_freeze",
+          "kind": "mon_d_1117_pain_fueled_might",
           "v1": 2,
-          "v2": 5
+          "cap": 6
         }
       ],
       "actives": [
         {
-          "kind": "grave_empower_self",
           "cost": 2,
-          "v1": 2
+          "kind": "mon_d_1117_blood_quake_sweep",
+          "hp_cost": 3,
+          "v1": 4,
+          "v2": 6
         }
       ],
       "visual_family_id": 6,
       "visual_family": "Multi-Armed Colossi & Deep-Earth Giants",
       "visual_family_ar": "العمالقة متعددو الأذرع وعمالقة الأعماق الصخرية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Cleave 40% (Self): Combat attacks also deal 40% damage to enemies adjacent to the target. | Pain-Fueled Might (On HP Paid, Once/turn): Whenever you intentionally pay Commander HP as a cost, gain +2 permanent ATK (max +6 total from this card). || Active: [2 Mana] Blood-Quake Sweep: If Commander HP > 3, pay 3 HP (On HP Paid) to deal 6 dark damage to enemies in opposite & adjacent slots (Slot ± 1, even if opposite is empty); otherwise deal 4 dark damage to them without paying HP."
     },
     {
       "id": 1118,
@@ -40458,15 +40475,18 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "arena_upgrade_once",
-          "v1": 2
+          "kind": "mon_d_1127_ocular_curse_siphon",
+          "v1": 2,
+          "hp": 1,
+          "cap": 3
         }
       ],
       "actives": [],
       "visual_family_id": 3,
       "visual_family": "Ocular Relics & Astral Gaze-Spheres",
       "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Ocular Curse-Siphon (End of Turn, Once/turn): For each enemy holding a Dark Curse (each counted once, max 3), deal 2 direct dark damage to enemy Commander (max 6) and heal your Commander +1 HP (max +3 HP)."
     },
     {
       "id": 1128,
@@ -40532,32 +40552,31 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "lb_grave_return",
-          "v1": 0,
-          "v2": 1,
-          "rider": {
-            "r": "def_bonus",
-            "v": 4
-          }
+          "kind": "double_strike",
+          "v1": 0
         },
         {
-          "kind": "turn_heal_aura",
-          "v1": 7,
-          "v2": 4
+          "kind": "mon_d_1129_blood_blade_siphon",
+          "hp": 6,
+          "v1": 2,
+          "cap": 8
         }
       ],
       "actives": [
         {
-          "kind": "siphon_stat_strike",
-          "cost": 2,
-          "v1": 2,
-          "v2": 2
+          "cost": 3,
+          "kind": "mon_d_1129_crimson_curse_flurry",
+          "hp_cost": 4,
+          "v1": 6,
+          "v2": 9,
+          "dur": 1
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Masked Blade Masters & Twin-Blade Duelists",
       "visual_family_ar": "أسياد النصل والمبارزون المقنّعون",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Double Strike (Self): Attacks twice during combat. | Blood-Blade Siphon (On Combat Kill, Once/turn): When this monster kills a Dark-Cursed enemy in combat, heal your Commander +6 HP and gain +2 permanent ATK (max +8 total from this card). || Active: [3 Mana] Crimson-Curse Flurry: If Commander HP > 4, pay 4 HP (On HP Paid) to deal 9 dark damage to the 2 strongest enemies and inflict Vulnerable (1 turn) on the strongest surviving non-Status Immune target; otherwise deal 6 dark damage to the 2 strongest enemies without paying HP."
     },
     {
       "id": 1130,
@@ -40580,30 +40599,31 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "spell_intercept",
-          "v1": 10
+          "kind": "dmg_reduce",
+          "v1": 3
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "sac_ally_aether",
-          "v1": 1
+          "cost": 2,
+          "kind": "mon_d_1130_abyssal_shell_taunt",
+          "v1": 6,
+          "v2": 3,
+          "dur": 1
         },
         {
-          "cost": 2,
-          "kind": "aoe_enemy",
-          "v1": 6,
-          "fx": "",
-          "v2": 4,
-          "leech": 0,
-          "cleanse": false
+          "cost": 3,
+          "kind": "mon_d_1130_shadow_carapace_cocoon",
+          "v1": 10,
+          "v2": 5,
+          "dur": 1
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Armored Beetles & Prehistoric Trilobites",
       "visual_family_ar": "الخنافس المدرّعة وثلاثيات الفصوص البدائية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Damage Reduction 3 (Self): Reduces all incoming combat damage by 3 (min 1). || Active: [2 Mana] Abyssal Shell-Taunt: Gain Taunt until start of your next turn, restore +6 missing DEF to self, and inflict Weaken (-3 ATK for 1 turn) on the opposite enemy (fallback: strongest non-Status Immune enemy). | [3 Mana] Shadow-Carapace Cocoon (Once/match, Insect): Enter Cocoon for 1 turn (cannot take damage or attack). Upon emerging, restore +10 missing DEF, deal 5 dark damage to the 2 strongest enemies, and inflict Vulnerable (1 turn) on surviving non-Status Immune targets."
     },
     {
       "id": 1131,
@@ -40656,26 +40676,29 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "env_summon",
-          "v1": 6
+          "kind": "evasion",
+          "pct": 25,
+          "v1": 0
         },
         {
-          "kind": "taunt",
-          "v1": 7
+          "kind": "mon_d_1132_carrion_curse_feast",
+          "atk": 3
         }
       ],
       "actives": [
         {
-          "kind": "siphon_stat_strike",
           "cost": 2,
-          "v1": 2,
-          "v2": 4
+          "kind": "mon_d_1132_talon_of_wither",
+          "v1": 3,
+          "hp": 4,
+          "dur": 2
         }
       ],
       "visual_family_id": 5,
       "visual_family": "Avian Hybrids & Winged Talon-Kin",
       "visual_family_ar": "هجائن الطيور والكواسر المجنّحة",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Evasion 25% (Self): 25% chance to dodge incoming combat attacks. | Carrion Curse-Feast (On Cursed Enemy Death, Once/turn): When a Dark-Cursed enemy dies, grant your strongest other Dark ally (fallback: strongest other ally) +3 temporary ATK (1 turn) and Extra Draw 1. || Active: [2 Mana] Talon of Wither: Inflict Anti-Heal (2 turns) and Weaken (-3 ATK for 1 turn) on the 2 strongest non-Status Immune enemies and heal your Commander +4 HP."
     },
     {
       "id": 1133,
@@ -40698,15 +40721,17 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "on_summon_ping_leader",
-          "v1": 4
+          "kind": "mon_d_1133_abyssal_shell_agony",
+          "hp": 4,
+          "dur": 1
         }
       ],
       "actives": [],
       "visual_family_id": 5,
       "visual_family": "Organic Sea Beasts, Armored Sharks & Giant Mollusks",
       "visual_family_ar": "وحوش البحار العضوية والقشريات والأسماك المدرّعة",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Abyssal Shell of Agony (Self): Taunt. On Survive Combat Hit (Once/turn): Inflict Vulnerable (1 turn) and Anti-Heal (2 turns) on the attacker (if not Status Immune) and heal your Commander +4 HP."
     },
     {
       "id": 1134,
@@ -40831,19 +40856,22 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "mana_lock_summon",
-          "v1": 1
+          "kind": "mon_d_1137_dark_hide_vanguard",
+          "dr": 2
         },
         {
-          "kind": "strip_buffs_hit",
-          "v1": 7
+          "kind": "mon_d_1137_blight_horn_rally",
+          "v1": 2,
+          "cap": 6,
+          "face": 4
         }
       ],
       "actives": [],
       "visual_family_id": 4,
       "visual_family": "Megafauna, Hooved & Armored Brutes",
       "visual_family_ar": "العمالقة البريّة وذوات الحوافر والقرود الوحشية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Dark-Hide Vanguard (Adjacent Allies): While alive, adjacent allies (Slot ± 1) gain non-stacking Damage Reduction 2 against combat hits (min 1). | Blight-Horn Rally (End of Turn, Once/turn): If any enemy holds 2+ distinct Dark Curses, grant your 2 strongest Dark allies (fallback: strongest allies, including self) +2/+2 permanently (max +6/+6 per ally from this card) and deal 4 direct dark damage to enemy Commander."
     },
     {
       "id": 1138,
@@ -41133,35 +41161,33 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_poison",
+          "kind": "mon_d_1144_serpent_hex_amplifier",
           "v1": 3,
-          "v2": 6
+          "cap": 3
         }
       ],
       "actives": [
         {
           "cost": 3,
-          "kind": "aoe_ally",
-          "atk": 5,
-          "deff": 0,
-          "cleanse": false,
-          "haste": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 0,
-          "imm": false,
-          "hp": 0
+          "kind": "mon_d_1144_venom_shadow_coil",
+          "v1": 6,
+          "v2": 3,
+          "dur": 3
         },
         {
-          "cost": 2,
-          "kind": "detonate_dots",
-          "v1": 6
+          "cost": 4,
+          "kind": "mon_d_1144_blood_coil_siphon",
+          "hp_cost": 4,
+          "v1": 8,
+          "v2": 12,
+          "hp": 8
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Naga, Serpent-Kin & Reptilian Hybrids",
       "visual_family_ar": "الناغا وهجائن الزواحف والأفاعي",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Serpent-Hex Amplifier (On Attack, Once/turn): Gain +3 bonus combat damage per distinct Dark Curse on the target before hit (max 3 curses = +9). || Active: [3 Mana] Venom-Shadow Coil: Deal 6 dark damage to the 2 strongest enemies and inflict Contagion (3 turns, non-Barrier) + Weaken (-3 ATK for 1 turn) on surviving non-Status Immune targets. | [4 Mana] Blood-Coil Siphon: If Commander HP > 4, pay 4 HP (On HP Paid) to deal 12 dark damage to 1 enemy and heal your Commander +8 HP if target held 2+ distinct Dark Curses before hit; otherwise deal 8 dark damage without paying HP."
     },
     {
       "id": 1145,
@@ -41184,33 +41210,26 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "on_death_grow",
-          "v1": 2,
-          "v2": 3,
-          "dmg": 5
+          "kind": "mon_d_1145_dark_domain_herald"
         },
         {
-          "kind": "haste",
-          "v1": 9,
-          "v2": 0,
-          "tok_atk": 0
+          "kind": "mon_d_1145_void_star_momentum",
+          "v1": 4
         }
       ],
       "actives": [
         {
           "cost": 2,
-          "kind": "aoe_enemy",
+          "kind": "mon_d_1145_eclipse_flare",
           "v1": 6,
-          "fx": "",
-          "v2": 4,
-          "leech": 0,
-          "cleanse": false
+          "dur": 1
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Constellation Wardens & Star-Forged Avatars",
       "visual_family_ar": "حراس الأبراج والكواكب النجمية",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Dark Domain Herald (On Summon): If Dark Arena is inactive, activate Dark Arena Lv1 (replacing opposing arena); else if < Lv3, upgrade +1 Lv; else if opposing arena exists, lower it by -1 Lv. | Void-Star Momentum (On Attack, Once/turn): While Dark Arena is active, gain +4 bonus combat damage against any enemy holding a Dark Curse before hit. || Active: [2 Mana] Eclipse Flare: Deal 6 dark damage to the 2 strongest enemies; if Dark Arena is active, then inflict Vulnerable (1 turn) on the strongest surviving non-Status Immune enemy."
     },
     {
       "id": 1146,
@@ -41363,27 +41382,29 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 26,
-          "v1": 7
+          "kind": "mon_d_1149_nightmare_terror",
+          "v1": 3,
+          "v2": 2
         },
         {
-          "kind": "pack_aura",
-          "v1": 1,
-          "v2": 1
+          "kind": "mon_d_1149_shadow_hex_echo",
+          "face": 4,
+          "v1": 1
         }
       ],
       "actives": [
         {
-          "kind": "push_swap_enemies",
-          "cost": 1,
-          "v1": 2
+          "cost": 2,
+          "kind": "mon_d_1149_dread_spread_pulse",
+          "v1": 5,
+          "dur": 3
         }
       ],
       "visual_family_id": 4,
       "visual_family": "Nightmare Fiends & Shadow Stalkers",
       "visual_family_ar": "شياطين الكوابيس والظلال المشوّهة",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Nightmare Terror (On Summon): Inflict Weaken (-3 ATK for 1 turn) on the 2 strongest non-Status Immune enemies and Deck Mill 2. | Shadow-Hex Echo (End of Turn, Once/turn): If 2 or more enemies hold a Dark Curse, deal 4 direct dark damage to enemy Commander and Deck Mill 1. || Active: [2 Mana] Dread-Spread Pulse: Deal 5 dark damage to all enemies holding a Dark Curse; if none hold a Dark Curse, deal 5 dark damage to the strongest non-Barrier enemy (fallback: strongest enemy) and inflict Contagion (3 turns) if non-Barrier."
     },
     {
       "id": 1150,
@@ -41406,20 +41427,24 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "summon_clone_self",
-          "pct": 60
+          "kind": "mon_d_1150_shadow_raptor_swoop",
+          "dur": 2
         }
       ],
       "actives": [
         {
           "cost": 2,
-          "kind": "mirror_enemy_exact"
+          "kind": "mon_d_1150_carrion_dive_hex",
+          "v1": 7,
+          "hp": 6,
+          "dur": 1
         }
       ],
       "visual_family_id": 3,
       "visual_family": "Raptors & Mythic Avians",
       "visual_family_ar": "الطيور الجارحة والمخلوقات المجنّحة",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Shadow-Raptor Swoop (On Attack, Once/turn): Strip 1 positive buff from the combat target and inflict Anti-Heal (2 turns) if not Status Immune. || Active: [2 Mana] Carrion Dive-Hex: Deal 7 dark damage to the weakest enemy and inflict Vulnerable (1 turn); if this kills the target, heal your Commander +6 HP and inflict Vulnerable (1 turn) on the strongest remaining non-Status Immune enemy."
     },
     {
       "id": 1151,
@@ -41790,41 +41815,39 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 38,
-          "v1": 16
+          "kind": "spell_immune"
         },
         {
-          "kind": "pack_aura",
-          "v1": 1,
-          "v2": 1
+          "kind": "mon_d_1159_throne_paid_blood",
+          "face": 6,
+          "v1": 3,
+          "cap": 9
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "dmg_single",
-          "v1": 15,
-          "fx": "weaken",
-          "v2": 8,
-          "dur": 1,
-          "exec_below": 0,
-          "leech": 0,
-          "heal_hp": 0,
-          "self_def": 12,
-          "spawn_tok": null
+          "cost": 4,
+          "kind": "mon_d_1159_decree_total_wither",
+          "v1": 8,
+          "v2": 3,
+          "dur": 1
         },
         {
-          "cost": 2,
-          "kind": "revive_board",
-          "cap": 6,
-          "v1": 7
+          "cost": 6,
+          "kind": "mon_d_1159_sovereign_blood_eclipse",
+          "hp_cost": 5,
+          "v1": 14,
+          "v2": 4,
+          "v3": 10,
+          "face": 3,
+          "cap": 3
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Astral Archons & Supreme Celestial Lords",
       "visual_family_ar": "أسياد السماء والعروش العظام",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Spell Immune (Self): Cannot be targeted by direct enemy spells. | Throne of Paid Blood (On HP Paid, Once/turn): Whenever you intentionally pay Commander HP as a cost, deal 6 direct dark damage to enemy Commander and gain +3 permanent ATK (max +9 total from this card). || Active: [4 Mana] Decree of Total Wither: Deal 8 dark damage to the 3 strongest enemies first, then inflict Vulnerable (1 turn) and Anti-Heal (2 turns) on surviving non-Status Immune targets, and Deck Mill 3. | [6 Mana] Sovereign Blood-Eclipse: If Commander HP > 5, pay 5 HP (On HP Paid) to deal 14 AoE dark damage (+4 once per Dark-Cursed enemy = 18) and for each pre-cursed enemy (max 3), drain 3 HP from enemy Commander (up to 9 face + 9 HP heal); otherwise deal 10 AoE dark damage (+3 once per Dark-Cursed enemy) without HP pay or drain."
     },
     {
       "id": 1160,
@@ -41879,25 +41902,25 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "haste",
-          "v1": 3,
-          "v2": 0,
-          "tok_atk": 0
+          "kind": "mon_d_1161_immortal_horned_bulwark",
+          "pct": 30
         }
       ],
       "actives": [
         {
-          "kind": "poison_spread",
-          "cost": 2,
-          "v1": 2,
-          "fx": "poison",
-          "v2": 2
+          "cost": 4,
+          "kind": "mon_d_1161_blood_labyrinth_trample",
+          "hp_cost": 4,
+          "v1": 5,
+          "v2": 8,
+          "dur": 1
         }
       ],
       "visual_family_id": 4,
       "visual_family": "Minotaurs, Centaurs & Horned Hybrids",
       "visual_family_ar": "المينوتور والسنتور وهجائن الحوافر",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Immortal Horned Bulwark (Self): Undying (Once/match, survive lethal damage at 1 DEF). On Survive Combat Hit (Once/turn): Reflect 30% of actual received combat damage back to the attacker. || Active: [4 Mana] Blood-Labyrinth Trample: If Commander HP > 4, pay 4 HP (On HP Paid) to deal 8 AoE dark damage to all enemies, inflict Vulnerable (1 turn) on the 2 strongest surviving non-Status Immune enemies, and restore +8 missing DEF to self; otherwise deal 5 AoE dark damage and restore +5 missing DEF."
     },
     {
       "id": 1162,
@@ -42133,38 +42156,34 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "mana_lock_summon",
-          "v1": 2
+          "kind": "mon_d_1167_dark_domain_chimera",
+          "v1": 3,
+          "cap": 3,
+          "hp": 4
         },
         {
-          "kind": "undying_1def",
-          "v1": 2
+          "kind": "ability_immune"
         }
       ],
       "actives": [
         {
-          "kind": "grave_empower_self",
-          "cost": 2,
-          "v1": 2
+          "cost": 3,
+          "kind": "mon_d_1167_awaken_abyssal_sky",
+          "dur": 1
         },
         {
-          "cost": 3,
-          "kind": "dmg_single",
-          "v1": 6,
-          "fx": "silence",
-          "v2": 8,
-          "dur": 2,
-          "exec_below": 0,
-          "leech": 0,
-          "heal_hp": 0,
-          "self_def": 0,
-          "spawn_tok": null
+          "cost": 5,
+          "kind": "mon_d_1167_chimera_curse_cataclysm",
+          "v1": 7,
+          "v2": 3,
+          "cap": 3
         }
       ],
       "visual_family_id": 8,
       "visual_family": "Apex Tri-Hybrids & Arcane Chimeras",
       "visual_family_ar": "الهجائن العليا والوحوش ثلاثية الدمج",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Dark-Domain Chimera (Start of Turn, Once/turn): While Dark Arena is active, deal 3 direct dark damage to up to 3 strongest Dark-Cursed enemies and Deck Mill 1 once; if at least 1 enemy was hit, heal your Commander +4 HP. | Ability Immune (Self): Cannot be targeted by enemy monster Active Abilities. || Active: [3 Mana] Awaken the Abyssal Sky: Activate Dark Arena Lv1 if inactive, or upgrade +1 Lv (max 3); if already Lv3, Extra Draw 1 and inflict Vulnerable (1 turn) on the strongest non-Status Immune enemy. | [5 Mana] Chimera's Curse-Cataclysm: Snapshot distinct Dark Curses before damage: deal 7 + 3 * min(C, 3) base AoE dark damage to each enemy (up to 16 base before standard damage modifiers such as Vulnerable), then strip 1 positive buff from all surviving enemies."
     },
     {
       "id": 1168,
@@ -42226,23 +42245,24 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "lb_freeze",
-          "v1": 9,
-          "dur": 1
+          "kind": "mon_d_1169_dread_lancer_pierce"
         }
       ],
       "actives": [
         {
-          "kind": "siphon_stat_strike",
-          "cost": 2,
-          "v1": 2,
-          "v2": 4
+          "cost": 3,
+          "kind": "mon_d_1169_curse_reaper_coup",
+          "v1": 11,
+          "th_f": 18,
+          "th_i": 14,
+          "face": 6
         }
       ],
       "visual_family_id": 7,
       "visual_family": "Heavy Cavalry, Armored Lancers & War-Riders",
       "visual_family_ar": "فرسان الخيالة المدرّعون والرمّاحون",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Passives: Dread-Lancer's Charge (Passive): Pierce — excess lethal combat damage overflows directly to the enemy Commander. || Active: [3 Mana] Curse-Reaper's Coup: Checked before damage, if target holds 2+ distinct Dark Curses with current DEF <= 18 OR 1 Dark Curse with current DEF <= 14, Execute it directly (bypassing Undying & Rebirth) and deal 6 direct dark damage to enemy Commander; otherwise deal 11 dark damage."
     },
     {
       "id": 1170,

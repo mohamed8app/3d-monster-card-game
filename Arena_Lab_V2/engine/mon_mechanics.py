@@ -189,6 +189,265 @@ def _is_weakened(u: Optional[MonsterUnit]) -> bool:
     return u is not None and (u.weakened > 0 or u.atk < u.base_atk)
 
 
+def _is_impaired(u: Optional[MonsterUnit]) -> bool:
+    return u is not None and (
+        u.frozen > 0 or u.disarm_turns > 0 or u.sleep_turns > 0 or u.skill_locked_turns > 0
+    )
+
+
+def _is_ice_trigger_impaired(u: Optional[MonsterUnit]) -> bool:
+    return u is not None and (
+        u.frozen > 0 or u.disarm_turns > 0 or u.sleep_turns > 0
+    )
+
+
+def _has_active_skill(u: Optional[MonsterUnit]) -> bool:
+    return u is not None and bool(u.actives)
+
+
+def _is_silenced_or_locked(u: Optional[MonsterUnit]) -> bool:
+    return u is not None and (u.silenced > 0 or u.skill_locked_turns > 0)
+
+
+def _dark_curse_count(u: Optional[MonsterUnit]) -> int:
+    """Locked 5-status Dark Curse Registry: Vulnerable, Anti-Heal, Contagion, Weaken, Silence (distinct count 0..5)."""
+    if u is None:
+        return 0
+    return (
+        (1 if u.vulnerable_turns > 0 else 0)
+        + (1 if u.anti_heal_turns > 0 else 0)
+        + (1 if u.contagion_turns > 0 else 0)
+        + (1 if u.weakened > 0 else 0)
+        + (1 if u.silenced > 0 else 0)
+    )
+
+
+def _has_dark_curse(u: Optional[MonsterUnit]) -> bool:
+    return _dark_curse_count(u) > 0
+
+
+def _apply_vulnerable(eng: Any, target_side: int, target: Optional[MonsterUnit], dur: int = 1) -> None:
+    if target is None or target.deff <= 0:
+        return
+    if target.status_immune or target.status_immune_turns > 0 or mon_has_adj_status_immune(eng, target_side, target):
+        return
+    target.vulnerable_turns = max(target.vulnerable_turns, dur)
+
+
+def _deck_mill(eng: Any, target_side: int, cnt: int = 1) -> int:
+    opp = eng.players[target_side]
+    milled = 0
+    for _ in range(max(1, cnt)):
+        if opp.deck:
+            opp.graveyard.append(opp.deck.pop())
+            milled += 1
+    return milled
+
+
+def _lowest_def_ratio_ally(units: List[MonsterUnit]) -> Optional[MonsterUnit]:
+    if not units:
+        return None
+    return min(units, key=lambda x: (x.deff / max(1, x.max_def), x.deff, x.slot))
+
+
+def mon_on_hp_paid(eng: Any, side: int, amt: int) -> None:
+    """Unified Blood Pact listener (fires ONCE per deliberate Commander HP payment)."""
+    if eng.done or amt <= 0:
+        return
+    opp_side = 1 - side
+    for au in list(_living(eng, side)):
+        if au.is_silenced() or eng.done:
+            continue
+        for pa in au.passives:
+            k = str(pa.get("kind", ""))
+            # #1093 P1: Nightmare Blood-Tithe (1/T -> strongest other Dark/any ally +3 temp ATK + lowest DEF ratio ally +2 DEF)
+            if k == "mon_d_1093_nightmare_blood_tithe":
+                if _once_turn(au, "1093_tithe", eng.turn):
+                    others = [x for x in _living(eng, side) if x is not au]
+                    dk_o = [x for x in others if x.element == 6]
+                    tgt = _strongest(dk_o) if dk_o else _strongest(others)
+                    if tgt is not None:
+                        tgt.temp_atk_buff += int(pa.get("atk", 3))
+                    low = _lowest_def_ratio_ally(_living(eng, side))
+                    if low is not None:
+                        _restore_def(eng, side, low, int(pa.get("v1", 2)))
+
+            # #1117 P2: Pain-Fueled Might (1/T -> +2 perm ATK self, cap +6)
+            elif k == "mon_d_1117_pain_fueled_might":
+                if _once_turn(au, "1117_pain", eng.turn):
+                    used = getattr(au, "_mon_total_buff", 0)
+                    cap = int(pa.get("cap", 6))
+                    add = min(int(pa.get("v1", 2)), max(0, cap - used))
+                    if add > 0:
+                        au.atk += add
+                        au.perm_atk_buff += add
+                        au._mon_total_buff = used + add
+
+            # #1099 P1: Obsidian Blood-Vessel (1/T -> lowest ratio ally +4 DEF + strongest other Dark/any +2/+2 perm cap +6/ally)
+            elif k == "mon_d_1099_obsidian_blood_vessel":
+                if _once_turn(au, "1099_vessel", eng.turn):
+                    low = _lowest_def_ratio_ally(_living(eng, side))
+                    if low is not None:
+                        _restore_def(eng, side, low, int(pa.get("v1", 4)))
+                    others = [x for x in _living(eng, side) if x is not au]
+                    dk_o = [x for x in others if x.element == 6]
+                    tgt = _strongest(dk_o) if dk_o else _strongest(others)
+                    if tgt is not None:
+                        used = getattr(tgt, "_mon_1099_buffed", 0)
+                        cap = int(pa.get("cap", 6))
+                        add = min(int(pa.get("v2", 2)), max(0, cap - used))
+                        if add > 0:
+                            tgt.atk += add; tgt.perm_atk_buff += add
+                            tgt.max_def += add; tgt.deff += add; tgt.perm_def_buff += add
+                            tgt._mon_1099_buffed = used + add
+
+            # #1159 P2: Throne of Paid Blood (1/T -> 6 face + +3 perm ATK self cap +9)
+            elif k == "mon_d_1159_throne_paid_blood":
+                if _once_turn(au, "1159_throne", eng.turn):
+                    eng._damage_commander(opp_side, int(pa.get("face", 6)), source_side=side)
+                    used = getattr(au, "_mon_total_buff", 0)
+                    cap = int(pa.get("cap", 9))
+                    add = min(int(pa.get("v1", 3)), max(0, cap - used))
+                    if add > 0:
+                        au.atk += add
+                        au.perm_atk_buff += add
+                        au._mon_total_buff = used + add
+
+
+def _pay_commander_hp(eng: Any, side: int, amt: int) -> bool:
+    """Deliberate Blood Pact HP payment: only succeeds if Commander HP > amt. Fires BOTH Barrier & Monster listeners ONCE."""
+    p = eng.players[side]
+    if amt <= 0 or p.hp <= amt or eng.done:
+        return False
+    p.hp -= amt
+    from . import bar_mechanics as _bar
+    _bar.bar_on_hp_paid(eng, side, amt)
+    mon_on_hp_paid(eng, side, amt)
+    return True
+
+
+def mon_on_manual_skill_pre(eng: Any, side: int, caster: Optional[MonsterUnit]) -> None:
+    """Called ONCE per manual monster Active Skill BEFORE executing its body."""
+    if eng.done:
+        return
+    p = eng.players[side]
+    opp_side = 1 - side
+    p._mon_manual_skills_turn = getattr(p, "_mon_manual_skills_turn", 0) + 1
+    if caster is not None and caster.element == 3:
+        p._mon_774_disc_used = True
+    cnt = p._mon_manual_skills_turn
+
+    for au in list(_living(eng, side)):
+        if au.is_silenced() or eng.done:
+            continue
+        for pa in au.passives:
+            k = str(pa.get("kind", ""))
+            # #774 P1: Astral Conduit (1/T per copy -> weakest other ally +3 temp DEF & +2 HP)
+            if k == "mon_el_774_astral_conduit":
+                if _once_turn(au, "774_conduit", eng.turn):
+                    wk = _weakest([x for x in _living(eng, side) if x is not au])
+                    if wk is not None:
+                        _apply_temp_def(wk, int(pa.get("v1", 3)))
+                    eng._heal_commander_with_hooks(side, int(pa.get("hp", 2)))
+
+            # #777 P1: Storm-Pack Relay (On 2nd+ manual Active Skill 1/T -> caster +3 temp ATK + 4 dmg strongest enemy)
+            elif k == "mon_el_777_storm_pack_relay":
+                if cnt >= 2 and _once_turn(au, "777_relay", eng.turn):
+                    if caster is not None and caster.deff > 0:
+                        caster.temp_atk_buff += int(pa.get("atk", 3))
+                    st = _strongest(_living(eng, opp_side))
+                    if st is not None:
+                        eng._damage_unit(opp_side, st, int(pa.get("v1", 4)), source_side=side, killer_unit=au)
+
+            # #813 P2: Cursed Static Drain (On 2nd+ manual Active Skill 1/T -> Weaken -3 strongest + 3 face)
+            elif k == "mon_el_813_cursed_static_drain":
+                if cnt >= 2 and _once_turn(au, "813_drain", eng.turn):
+                    valid = [eu for eu in _living(eng, opp_side) if not eu.status_immune]
+                    st = _strongest(valid)
+                    if st is not None:
+                        eng._apply_status(opp_side, st, "weaken", int(pa.get("v1", 3)), source_side=side)
+                    eng._damage_commander(opp_side, int(pa.get("face", 3)), source_side=side)
+
+            # #855 P1: Overlord's Voltage Surge (up to 3/T -> +3 temp ATK self + 3 dmg strongest enemy)
+            elif k == "mon_el_855_overlord_voltage_surge":
+                if getattr(au, "_mon_855_proc_t", -1) != eng.turn:
+                    au._mon_855_proc_t = eng.turn
+                    au._mon_855_procs_turn = 0
+                if getattr(au, "_mon_855_procs_turn", 0) < int(pa.get("cap", 3)):
+                    au._mon_855_procs_turn = getattr(au, "_mon_855_procs_turn", 0) + 1
+                    au.temp_atk_buff += int(pa.get("atk", 3))
+                    st = _strongest(_living(eng, opp_side))
+                    if st is not None:
+                        eng._damage_unit(opp_side, st, int(pa.get("v1", 3)), source_side=side, killer_unit=au)
+
+            # #855 P2: Archdemon's Dual-Arc (>=2 manual skills this turn -> Double Strike for this turn)
+            elif k == "mon_el_855_archdemon_dual_arc":
+                if cnt >= 2:
+                    au.double_strike_temp = True
+
+            # #870 P1: Twin-Blade Resonance (up to 3/T including self -> other Electric allies +1 temp ATK + 2 HP)
+            elif k == "mon_el_870_twin_blade_resonance":
+                if getattr(au, "_mon_870_proc_t", -1) != eng.turn:
+                    au._mon_870_proc_t = eng.turn
+                    au._mon_870_procs_turn = 0
+                if getattr(au, "_mon_870_procs_turn", 0) < int(pa.get("cap", 3)):
+                    au._mon_870_procs_turn = getattr(au, "_mon_870_procs_turn", 0) + 1
+                    for ally in _living(eng, side):
+                        if ally is not au and ally.element == 3:
+                            ally.temp_atk_buff += int(pa.get("atk", 1))
+                    eng._heal_commander_with_hooks(side, int(pa.get("hp", 2)))
+
+
+def _spawn_ice_token(eng: Any, side: int, name: str = "Cryo-Larva", atk: int = 7, deff: int = 10) -> Optional[MonsterUnit]:
+    p = eng.players[side]
+    for sl in range(BOARD_SLOTS):
+        if p.board[sl] is None and p.lane_locked_turns[sl] <= 0:
+            tok = MonsterUnit(
+                card_id=0, name=name, owner=side, slot=sl,
+                element=4, tribe=9, playstyle=0, role=0,
+                tier=1, mana=1, atk=atk, deff=deff, is_token=True,
+            )
+            tok.summoned_turn = eng.turn
+            p.board[sl] = tok
+            return tok
+    return None
+
+
+def _mon_on_freeze_shatter(eng: Any, side: int) -> None:
+    """Fires #948 P2 Shatterlight Blessing (Once/turn) when Freeze is Shattered."""
+    if eng.done:
+        return
+    for au in list(_living(eng, side)):
+        if au.is_silenced():
+            continue
+        for pa in au.passives:
+            if pa.get("kind") == "mon_i_948_shatterlight_blessing":
+                if _once_turn(au, "948_shatterlight", eng.turn):
+                    used = getattr(au, "_mon_total_buff", 0)
+                    cap = int(pa.get("cap", 6))
+                    add = min(int(pa.get("v1", 2)), cap - used)
+                    if add > 0:
+                        others = [x for x in _living(eng, side) if x is not au]
+                        ice_others = [x for x in others if x.element == 4]
+                        tgt = _strongest(ice_others) if ice_others else _strongest(others)
+                        if tgt is not None:
+                            tgt.atk += add
+                            tgt.perm_atk_buff += add
+                            tgt.max_def += add
+                            tgt.deff += add
+                            tgt.perm_def_buff += add
+                            au._mon_total_buff = used + add
+
+
+def _shatter_freeze(eng: Any, side: int, tgt: Optional[MonsterUnit]) -> bool:
+    if tgt is not None and tgt.frozen > 0:
+        tgt.frozen = 0
+        tgt._mon_was_impaired_death = True
+        _mon_on_freeze_shatter(eng, side)
+        return True
+    return False
+
+
 def _has_frozen_lane(eng: Any, side: int) -> bool:
     return any(t > 0 for t in eng.players[side].lane_locked_turns)
 
@@ -519,6 +778,104 @@ def mon_on_summon(eng: Any, side: int, u: MonsterUnit) -> None:
         elif k == "mon_e_1050_world_burrower":
             u.spell_immune = True
 
+        # === ICE ELEMENT-PATH ON-SUMMON ===
+        # #887 P1: Hibernation Chill (Sleep 1T weakest non-Status Immune enemy)
+        elif k == "mon_i_887_hibernation_chill":
+            valid = [eu for eu in _living(eng, opp_side) if not eu.status_immune]
+            wk = _weakest(valid)
+            if wk is not None:
+                eng._apply_status(opp_side, wk, "sleep", int(pa.get("dur", 1)), source_side=side)
+
+        # #917 P1: Frosthound Bulwark (Taunt)
+        elif k == "mon_i_917_frosthound_bulwark":
+            u.taunt = True
+
+        # #923 P1: Frost-Axe Lock (Freeze 1T opposite; fallback Disarm 1T strongest valid)
+        elif k == "mon_i_923_frost_axe_lock":
+            dur = int(pa.get("dur", 1))
+            opp_u = _opp_unit(eng, opp_side, u.slot)
+            if opp_u is not None and not opp_u.status_immune:
+                eng._apply_status(opp_side, opp_u, "freeze", dur, source_side=side)
+            else:
+                valid = [eu for eu in _living(eng, opp_side) if not eu.status_immune]
+                st = _strongest(valid)
+                if st is not None:
+                    eng._apply_status(opp_side, st, "disarm", dur, source_side=side)
+
+        # #937 P1: Frost-Carapace Ambush (Stealth until end of next turn / attack)
+        elif k == "mon_i_937_frost_carapace_ambush":
+            u.stealth = True
+            u.stealth_turns = max(u.stealth_turns, 2)
+            u._mon_stealth_ambush_ready = True
+
+        # #938 P1: Ice Domain Herald (shared-arena priority for Ice=4)
+        elif k == "mon_i_938_ice_domain_herald":
+            _escalate_element_arena(eng, side, 4)
+
+        # #949 P1: Frost-Banshee Wail (Sleep 1T 2 weakest non-Status Immune enemies)
+        elif k == "mon_i_949_banshee_wail":
+            valid = sorted([eu for eu in _living(eng, opp_side) if not eu.status_immune], key=lambda x: (x.atk, x.deff, x.slot))
+            for wk in valid[:2]:
+                eng._apply_status(opp_side, wk, "sleep", int(pa.get("dur", 1)), source_side=side)
+
+        # #951 P1: Lich's Permafrost Seal (Mana Lock 2 1T cap 3 + Weaken -3 ATK 1T top 2 enemies)
+        elif k == "mon_i_951_lich_permafrost_seal":
+            eng.players[opp_side].locked_mana_next = min(3, eng.players[opp_side].locked_mana_next + int(pa.get("v1", 2)))
+            valid = _sort_strongest([eu for eu in _living(eng, opp_side) if not eu.status_immune])
+            for st in valid[:2]:
+                eng._apply_status(opp_side, st, "weaken", int(pa.get("v2", 3)), source_side=side)
+
+        # === ELECTRIC ELEMENT-PATH ON-SUMMON ===
+        elif k == "mon_el_799_storm_raider_rush":
+            u.haste = True
+            u.can_attack = True
+        elif k == "mon_el_811_phantom_short_circuit":
+            valid = [eu for eu in _living(eng, opp_side) if not eu.status_immune]
+            st = _strongest(valid)
+            if st is not None:
+                eng._apply_status(opp_side, st, "silence", int(pa.get("dur", 1)), source_side=side)
+                if _has_active_skill(st) and not eng.done:
+                    eng._damage_unit(opp_side, st, int(pa.get("v1", 4)), source_side=side, killer_unit=u)
+        elif k == "mon_el_800_oracle_static_veil":
+            u.stealth = True
+            u.stealth_turns = max(u.stealth_turns, 2)
+        elif k == "mon_el_805_hive_spark_disruption":
+            valid = [eu for eu in _living(eng, opp_side) if not eu.status_immune]
+            with_sk = [eu for eu in valid if _has_active_skill(eu)]
+            st = _strongest(with_sk) if with_sk else _strongest(valid)
+            if st is not None:
+                eng._apply_status(opp_side, st, "skill_lock", int(pa.get("dur", 1)), source_side=side)
+        elif k == "mon_el_859_electric_domain_herald":
+            _escalate_element_arena(eng, side, 3)
+        elif k == "mon_el_837_thunder_cavalry_bulwark":
+            u.taunt = True
+        elif k == "mon_el_868_leviathan_static_citadel":
+            u.spell_immune = True
+
+        # === DARK ELEMENT-PATH ON-SUMMON ===
+        elif k == "mon_d_1084_hex_imp_mischief":
+            valid = [eu for eu in _living(eng, opp_side) if not eu.status_immune]
+            st = _strongest(valid)
+            if st is not None:
+                eng._apply_status(opp_side, st, "anti_heal", int(pa.get("dur", 2)), source_side=side)
+            _deck_mill(eng, opp_side, int(pa.get("v1", 1)))
+        elif k == "mon_d_1083_moon_shaman_totem":
+            u.taunt = True
+        elif k == "mon_d_1108_shadow_dancer_cloak":
+            u.stealth = True
+            u.stealth_turns = max(u.stealth_turns, 2)
+        elif k == "mon_d_1145_dark_domain_herald":
+            _escalate_element_arena(eng, side, 6)
+        elif k == "mon_d_1149_nightmare_terror":
+            valid = _sort_strongest([eu for eu in _living(eng, opp_side) if not eu.status_immune])
+            for st in valid[:2]:
+                eng._apply_status(opp_side, st, "weaken", int(pa.get("v1", 3)), source_side=side)
+            _deck_mill(eng, opp_side, int(pa.get("v2", 2)))
+        elif k == "mon_d_1133_abyssal_shell_agony":
+            u.taunt = True
+        elif k == "mon_d_1161_immortal_horned_bulwark":
+            u.undying_ready = True
+
 
 # =====================================================================
 # 2. TURN START & TURN END HOOKS
@@ -526,6 +883,8 @@ def mon_on_summon(eng: Any, side: int, u: MonsterUnit) -> None:
 def mon_on_turn_start(eng: Any, side: int) -> None:
     p = eng.players[side]
     opp_side = 1 - side
+    p._mon_manual_skills_turn = 0
+    p._mon_774_disc_used = False
 
     # Expire temporary DEF & temporary Taunt granted until start of owner's next turn
     for u in list(_living_incl_cocoon(eng, side)):
@@ -571,6 +930,32 @@ def mon_on_turn_start(eng: Any, side: int) -> None:
             u._mon_990_cocoon_pending = False
             _restore_def(eng, side, u, 8)
             u.temp_atk_buff += 4
+        # #937 Cryo-Chitin Cocoon emergence (+8 DEF restore, 7 dmg weakest enemy + Disarm 1T)
+        if getattr(u, "_mon_937_cocoon_pending", False) and u.cocoon_turns <= 0 and u.deff > 0:
+            u._mon_937_cocoon_pending = False
+            _restore_def(eng, side, u, 8)
+            wk = _weakest(_living(eng, opp_side))
+            if wk is not None and not eng.done:
+                eng._damage_unit(opp_side, wk, 7, source_side=side, killer_unit=u)
+                if wk.deff > 0 and not wk.status_immune:
+                    eng._apply_status(opp_side, wk, "disarm", 1, source_side=side)
+        # #798 Static-Chitin Cocoon emergence (+8 DEF restore + 6 dmg 2 weakest enemies)
+        if getattr(u, "_mon_798_cocoon_pending", False) and u.cocoon_turns <= 0 and u.deff > 0:
+            u._mon_798_cocoon_pending = False
+            _restore_def(eng, side, u, 8)
+            wks = sorted(_living(eng, opp_side), key=lambda x: (x.atk, x.deff, x.slot))[:2]
+            for wk in wks:
+                if wk.deff > 0 and not eng.done:
+                    eng._damage_unit(opp_side, wk, 6, source_side=side, killer_unit=u, is_aoe=True)
+        # #1130 Shadow-Carapace Cocoon emergence (+10 DEF restore + 5 dmg & Vulnerable 1T top 2 enemies)
+        if getattr(u, "_mon_1130_cocoon_pending", False) and u.cocoon_turns <= 0 and u.deff > 0:
+            u._mon_1130_cocoon_pending = False
+            _restore_def(eng, side, u, 10)
+            for eu in _sort_strongest(_living(eng, opp_side))[:2]:
+                if eu.deff > 0 and not eng.done:
+                    eng._damage_unit(opp_side, eu, 5, source_side=side, killer_unit=u, is_aoe=True)
+                    if eu.deff > 0:
+                        _apply_vulnerable(eng, opp_side, eu, 1)
         # #726 Colony Cocoon emergence trigger
         if getattr(u, "_mon_726_cocoon_pending", False) and u.cocoon_turns <= 0 and u.deff > 0:
             u._mon_726_cocoon_pending = False
@@ -676,6 +1061,105 @@ def mon_on_turn_start(eng: Any, side: int) -> None:
                         st = _strongest(_living(eng, opp_side))
                         if st is not None and not st.status_immune:
                             eng._apply_status(opp_side, st, "weaken", int(pa.get("v1", 3)), source_side=side)
+
+            # === ICE ELEMENT-PATH TURN-START ===
+            # #911 P1: Frost-Queen's Curse (-2 perm ATK min 1, cap -6 per target; 1x Skill Lock on first drop below base)
+            elif k == "mon_i_911_frost_queen_curse":
+                if _once_turn(u, "911_curse", eng.turn):
+                    valid = [eu for eu in _living(eng, opp_side) if not eu.status_immune]
+                    st = _strongest(valid)
+                    if st is not None:
+                        drained = getattr(st, "_mon_911_atk_drained", 0)
+                        cap = int(pa.get("cap", 6))
+                        red = min(int(pa.get("v1", 2)), max(0, cap - drained))
+                        if red > 0:
+                            actual = max(0, st.atk - max(1, st.atk - red))
+                            st.atk = max(1, st.atk - red)
+                            st._mon_911_atk_drained = drained + actual
+                        if st.atk < st.base_atk and not getattr(st, "_mon_911_locked", False):
+                            st._mon_911_locked = True
+                            eng._apply_status(opp_side, st, "skill_lock", int(pa.get("dur", 1)), source_side=side)
+
+            # #967 P1: World-Frost Resonance (if Ice Arena active -> top 2 other Ice/any allies +2/+2 perm cap +6/+6 per ally + 4 HP)
+            elif k == "mon_i_967_world_frost_resonance":
+                if getattr(eng, "env_id", -1) == 4 and _once_turn(u, "967_res", eng.turn):
+                    others = [au for au in _living(eng, side) if au is not u]
+                    ice_others = _sort_strongest([au for au in others if au.element == 4])
+                    picks = ice_others[:2] if len(ice_others) >= 2 else (ice_others + [x for x in _sort_strongest(others) if x not in ice_others])[:2]
+                    cap = int(pa.get("cap", 6))
+                    inc = int(pa.get("v1", 2))
+                    for tgt in picks:
+                        used = getattr(tgt, "_mon_967_buffed", 0)
+                        add = min(inc, max(0, cap - used))
+                        if add > 0:
+                            tgt.atk += add
+                            tgt.perm_atk_buff += add
+                            tgt.max_def += add
+                            tgt.deff += add
+                            tgt.perm_def_buff += add
+                            tgt._mon_967_buffed = used + add
+                    eng._heal_commander_with_hooks(side, int(pa.get("hp", 4)))
+
+            # === ELECTRIC ELEMENT-PATH TURN-START ===
+            # #796 P2: Deep-Core Capacitor (4 dmg up to 3 strongest Silenced/Skill-Locked; if >=1 hit -> +3 temp DEF)
+            elif k == "mon_el_796_deep_core_capacitor":
+                if _once_turn(u, "796_cap", eng.turn):
+                    qual = _sort_strongest([eu for eu in _living(eng, opp_side) if _is_silenced_or_locked(eu)])[: int(pa.get("cap", 3))]
+                    hit_any = False
+                    for eu in qual:
+                        if eu.deff > 0 and not eng.done:
+                            eng._damage_unit(opp_side, eu, int(pa.get("v1", 4)), source_side=side, killer_unit=u, is_aoe=True)
+                            hit_any = True
+                    if hit_any and u.deff > 0:
+                        _apply_temp_def(u, int(pa.get("v2", 3)))
+
+            # #860 P1: Storm-Titan's Authority (while Electric Arena active -> top 2 other Electric/any +2/+2 perm cap +6/ally + 4 face)
+            elif k == "mon_el_860_storm_titan_authority":
+                if getattr(eng, "env_id", -1) == 3 and _once_turn(u, "860_auth", eng.turn):
+                    others = [au for au in _living(eng, side) if au is not u]
+                    el_o = _sort_strongest([au for au in others if au.element == 3])
+                    picks = el_o[:2] if len(el_o) >= 2 else (el_o + [x for x in _sort_strongest(others) if x not in el_o])[:2]
+                    cap = int(pa.get("cap", 6))
+                    inc = int(pa.get("v1", 2))
+                    for tgt in picks:
+                        used = getattr(tgt, "_mon_860_buffed", 0)
+                        add = min(inc, max(0, cap - used))
+                        if add > 0:
+                            tgt.atk += add; tgt.perm_atk_buff += add
+                            tgt.max_def += add; tgt.deff += add; tgt.perm_def_buff += add
+                            tgt._mon_860_buffed = used + add
+                    eng._damage_commander(opp_side, int(pa.get("face", 4)), source_side=side)
+
+            # === DARK ELEMENT-PATH TURN-START ===
+            # #1113 P1: Hive-Queen's Blood-Nectar (>=2 Dark allies -> +5 HP + Contagion 3T strongest non-Barrier without it, else 4 dmg)
+            elif k == "mon_d_1113_hive_blood_nectar":
+                dk_cnt = sum(1 for au in _living(eng, side) if au.element == 6)
+                if dk_cnt >= 2 and _once_turn(u, "1113_nectar", eng.turn):
+                    eng._heal_commander_with_hooks(side, int(pa.get("hp", 5)))
+                    elig = [eu for eu in _living(eng, opp_side) if not eu.is_barrier and not eu.status_immune and eu.contagion_turns <= 0]
+                    st = _strongest(elig)
+                    if st is not None:
+                        _apply_contagion(eng, opp_side, st, int(pa.get("dur", 3)), side)
+                    else:
+                        st_any = _strongest(_living(eng, opp_side))
+                        if st_any is not None and not eng.done:
+                            eng._damage_unit(opp_side, st_any, int(pa.get("v1", 4)), source_side=side, killer_unit=u)
+
+            # #1167 P1: Dark-Domain Chimera (while Dark Arena active -> 3 dmg top 3 cursed + Deck Mill 1 ONCE + +4 HP if >=1 hit)
+            elif k == "mon_d_1167_dark_domain_chimera":
+                if getattr(eng, "env_id", -1) == 6 and _once_turn(u, "1167_chimera", eng.turn):
+                    cursed = _sort_strongest([eu for eu in _living(eng, opp_side) if _has_dark_curse(eu)])[: int(pa.get("cap", 3))]
+                    hit_any = False
+                    for eu in cursed:
+                        if eu.deff > 0 and not eng.done:
+                            eu._mon_was_dark_cursed_death = True
+                            eng._damage_unit(opp_side, eu, int(pa.get("v1", 3)), source_side=side, killer_unit=u, is_aoe=True)
+                            if eu.deff > 0:
+                                eu._mon_was_dark_cursed_death = False
+                            hit_any = True
+                    _deck_mill(eng, opp_side, 1)
+                    if hit_any and not eng.done:
+                        eng._heal_commander_with_hooks(side, int(pa.get("hp", 4)))
 
 
 def mon_on_turn_end_pre_burn(eng: Any, side: int) -> None:
@@ -849,6 +1333,103 @@ def mon_on_turn_end_pre_burn(eng: Any, side: int) -> None:
         u._mon_survived_opp_turn = False
         u._mon_1058_temp_def = 0
 
+    # === ICE ELEMENT-PATH TURN-END ===
+    for u in list(_living(eng, side)):
+        if u.is_silenced() or eng.done:
+            continue
+        for pa in u.passives:
+            k = str(pa.get("kind", ""))
+
+            # #884 P1: Borealis Ward (if any enemy Frozen/Disarmed/Asleep -> weakest other ally +4 temp DEF & +3 HP)
+            if k == "mon_i_884_borealis_ward":
+                if any(_is_ice_trigger_impaired(eu) for eu in _living(eng, opp_side)):
+                    if _once_turn(u, "884_ward", eng.turn):
+                        wk = _weakest([au for au in _living(eng, side) if au is not u])
+                        if wk is not None:
+                            _apply_temp_def(wk, int(pa.get("v1", 4)))
+                        eng._heal_commander_with_hooks(side, int(pa.get("hp", 3)))
+
+            # #949 P2: Cold-Hearted Harvest (if >=2 enemies Impaired or ATK < Base -> +2 perm ATK cap +8 + 4 face)
+            elif k == "mon_i_949_cold_hearted_harvest":
+                cnt = sum(1 for eu in _living(eng, opp_side) if _is_impaired(eu) or _is_weakened(eu))
+                if cnt >= 2 and _once_turn(u, "949_harvest", eng.turn):
+                    used = getattr(u, "_mon_total_buff", 0)
+                    cap = int(pa.get("cap", 8))
+                    add = min(int(pa.get("v1", 2)), max(0, cap - used))
+                    if add > 0:
+                        u.atk += add
+                        u.perm_atk_buff += add
+                        u._mon_total_buff = used + add
+                    eng._damage_commander(opp_side, int(pa.get("face", 4)), source_side=side)
+
+            # #951 P2: Phylactery of Winter (per Impaired enemy max 3 -> 3 face dmg max 9 + 2 missing DEF self max 6)
+            elif k == "mon_i_951_phylactery_of_winter":
+                cnt = min(int(pa.get("cap", 3)), sum(1 for eu in _living(eng, opp_side) if _is_impaired(eu)))
+                if cnt > 0 and _once_turn(u, "951_phyl", eng.turn):
+                    eng._damage_commander(opp_side, cnt * int(pa.get("v1", 3)), source_side=side)
+                    _restore_def(eng, side, u, cnt * int(pa.get("v2", 2)))
+
+            # === ELECTRIC ELEMENT-PATH TURN-END ===
+            # #782 P2: Static Troll Hide (if >=1 manual skill this turn -> restore +3 missing DEF self)
+            elif k == "mon_el_782_static_troll_hide":
+                if getattr(eng.players[side], "_mon_manual_skills_turn", 0) >= 1 and _once_turn(u, "782_hide", eng.turn):
+                    _restore_def(eng, side, u, int(pa.get("v1", 3)))
+
+            # #839 P1: Phalanx Surge-Vanguard (if >=2 manual skills this turn -> top 2 other Electric/any +2/+2 perm cap +6/ally + 4 HP)
+            elif k == "mon_el_839_phalanx_surge_vanguard":
+                if getattr(eng.players[side], "_mon_manual_skills_turn", 0) >= 2 and _once_turn(u, "839_phalanx", eng.turn):
+                    others = [au for au in _living(eng, side) if au is not u]
+                    el_o = _sort_strongest([au for au in others if au.element == 3])
+                    picks = el_o[:2] if len(el_o) >= 2 else (el_o + [x for x in _sort_strongest(others) if x not in el_o])[:2]
+                    cap = int(pa.get("cap", 6))
+                    inc = int(pa.get("v1", 2))
+                    for tgt in picks:
+                        used = getattr(tgt, "_mon_839_buffed", 0)
+                        add = min(inc, max(0, cap - used))
+                        if add > 0:
+                            tgt.atk += add; tgt.perm_atk_buff += add
+                            tgt.max_def += add; tgt.deff += add; tgt.perm_def_buff += add
+                            tgt._mon_839_buffed = used + add
+                    eng._heal_commander_with_hooks(side, int(pa.get("hp", 4)))
+
+            # === DARK ELEMENT-PATH TURN-END ===
+            # #1083 P1: Moon-Shaman's Hex-Totem (if any Dark-Cursed enemy -> +3 missing DEF self & +2 HP)
+            elif k == "mon_d_1083_moon_shaman_totem":
+                if any(_has_dark_curse(eu) for eu in _living(eng, opp_side)) and _once_turn(u, "1083_totem", eng.turn):
+                    _restore_def(eng, side, u, int(pa.get("v1", 3)))
+                    eng._heal_commander_with_hooks(side, int(pa.get("hp", 2)))
+
+            # #1127 P1: Ocular Curse-Siphon (per Dark-Cursed enemy max 3 -> 2 face max 6 + 1 HP max 3)
+            elif k == "mon_d_1127_ocular_curse_siphon":
+                cnt = min(int(pa.get("cap", 3)), sum(1 for eu in _living(eng, opp_side) if _has_dark_curse(eu)))
+                if cnt > 0 and _once_turn(u, "1127_siphon", eng.turn):
+                    eng._damage_commander(opp_side, cnt * int(pa.get("v1", 2)), source_side=side)
+                    eng._heal_commander_with_hooks(side, cnt * int(pa.get("hp", 1)))
+
+            # #1149 P2: Shadow-Hex Echo (if >=2 Dark-Cursed enemies -> 4 face + Deck Mill 1)
+            elif k == "mon_d_1149_shadow_hex_echo":
+                cnt = sum(1 for eu in _living(eng, opp_side) if _has_dark_curse(eu))
+                if cnt >= 2 and _once_turn(u, "1149_echo", eng.turn):
+                    eng._damage_commander(opp_side, int(pa.get("face", 4)), source_side=side)
+                    _deck_mill(eng, opp_side, int(pa.get("v1", 1)))
+
+            # #1137 P2: Blight-Horn Rally (if any enemy has >=2 distinct Dark Curses -> top 2 Dark/any allies incl self +2/+2 perm cap +6/ally + 4 face)
+            elif k == "mon_d_1137_blight_horn_rally":
+                if any(_dark_curse_count(eu) >= 2 for eu in _living(eng, opp_side)) and _once_turn(u, "1137_rally", eng.turn):
+                    all_a = _living(eng, side)
+                    dk_a = _sort_strongest([au for au in all_a if au.element == 6])
+                    picks = dk_a[:2] if len(dk_a) >= 2 else (dk_a + [x for x in _sort_strongest(all_a) if x not in dk_a])[:2]
+                    cap = int(pa.get("cap", 6))
+                    inc = int(pa.get("v1", 2))
+                    for tgt in picks:
+                        used = getattr(tgt, "_mon_1137_buffed", 0)
+                        add = min(inc, max(0, cap - used))
+                        if add > 0:
+                            tgt.atk += add; tgt.perm_atk_buff += add
+                            tgt.max_def += add; tgt.deff += add; tgt.perm_def_buff += add
+                            tgt._mon_1137_buffed = used + add
+                    eng._damage_commander(opp_side, int(pa.get("face", 4)), source_side=side)
+
 
 # =====================================================================
 # 3. BURN TICK HOOKS (#484 Oracle +2 non-stacking, #548 Phantom Ember)
@@ -999,6 +1580,73 @@ def mon_attack_bonus_dmg(eng: Any, side: int, attacker: MonsterUnit, defender: M
         elif k == "mon_e_1051_rift_step" and defender is not None:
             if (_has_frozen_lane(eng, opp_side) or _is_weakened(defender)) and _once_turn(attacker, "1051_step", eng.turn):
                 bonus += int(pa.get("v1", 5))
+
+        # === ICE ELEMENT-PATH ATTACK BONUS ===
+        # #872 P1: Shatter-Spear (+5 vs Frozen or Disarmed before hit, 1/T)
+        elif k == "mon_i_872_shatter_spear" and defender is not None:
+            if (defender.frozen > 0 or defender.disarm_turns > 0) and _once_turn(attacker, "872_spear", eng.turn):
+                bonus += int(pa.get("v1", 5))
+
+        # #874 P1: Frostbite Skewer (+3 if already Weakened/ATK < Base before hit, 1/T)
+        elif k == "mon_i_874_frostbite_skewer" and defender is not None:
+            if _is_weakened(defender) and _once_turn(attacker, "874_bonus", eng.turn):
+                bonus += int(pa.get("v2", 3))
+
+        # #888 P1: Cryo-Stinger (+2 if ATK < Base before hit, 1/T)
+        elif k == "mon_i_888_cryo_stinger" and defender is not None:
+            if defender.atk < defender.base_atk and _once_turn(attacker, "888_bonus", eng.turn):
+                bonus += int(pa.get("v1", 2))
+
+        # #937 P1: Frost-Carapace Ambush (first Stealth strike 1/Match -> +6 vs Impaired or Weakened)
+        elif k == "mon_i_937_frost_carapace_ambush" and defender is not None:
+            if attacker.stealth and getattr(attacker, "_mon_stealth_ambush_ready", False):
+                if (_is_impaired(defender) or _is_weakened(defender)) and _once_match(attacker, "937_ambush"):
+                    bonus += int(pa.get("v1", 6))
+                attacker._mon_stealth_ambush_ready = False
+
+        # #952 P2: Glacier Avalanche Charge (+6 vs Frozen/Disarmed/Asleep/ATK<Base, 1/T)
+        elif k == "mon_i_952_avalanche_charge" and defender is not None:
+            if (_is_ice_trigger_impaired(defender) or defender.atk < defender.base_atk) and _once_turn(attacker, "952_avalanche", eng.turn):
+                bonus += int(pa.get("v1", 6))
+                _strip_one_positive_buff(defender)
+
+        # #959 P2: Permafrost Apex (first attack 1/T: if Impaired before hit -> +5 bonus dmg + restore 4 DEF)
+        elif k == "mon_i_959_permafrost_apex" and defender is not None:
+            if _is_impaired(defender) and _once_turn(attacker, "959_apex", eng.turn):
+                bonus += int(pa.get("v1", 5))
+                _restore_def(eng, side, attacker, int(pa.get("v2", 4)))
+
+        # === ELECTRIC ELEMENT-PATH ATTACK BONUS ===
+        elif k == "mon_el_782_thunder_club_surge" and defender is not None:
+            if getattr(eng.players[side], "_mon_manual_skills_turn", 0) >= 1 and _once_turn(attacker, "782_surge", eng.turn):
+                bonus += int(pa.get("v1", 4))
+        elif k == "mon_el_799_storm_raider_rush" and defender is not None:
+            if _is_silenced_or_locked(defender) and _once_turn(attacker, "799_rush", eng.turn):
+                bonus += int(pa.get("v1", 3))
+        elif k == "mon_el_781_thunder_hoof_momentum" and defender is not None:
+            if attacker.skills_used_this_turn >= 1 and _once_turn(attacker, "781_hoof", eng.turn):
+                bonus += int(pa.get("v1", 4))
+                _apply_temp_def(attacker, int(pa.get("v2", 3)))
+
+        # === DARK ELEMENT-PATH ATTACK BONUS ===
+        elif k == "mon_d_1107_curse_feeder_fang" and defender is not None:
+            if _has_dark_curse(defender) and _once_turn(attacker, "1107_fang", eng.turn):
+                bonus += int(pa.get("v1", 3))
+                eng._heal_commander_with_hooks(side, int(pa.get("hp", 3)))
+        elif k == "mon_d_1074_fallen_lance_leech" and defender is not None:
+            if _has_dark_curse(defender) and _once_turn(attacker, "1074_lance", eng.turn):
+                bonus += int(pa.get("v1", 4))
+                _restore_def(eng, side, attacker, int(pa.get("v2", 4)))
+        elif k == "mon_d_1145_void_star_momentum" and defender is not None:
+            if getattr(eng, "env_id", -1) == 6 and _has_dark_curse(defender) and _once_turn(attacker, "1145_void", eng.turn):
+                bonus += int(pa.get("v1", 4))
+        elif k == "mon_d_1144_serpent_hex_amplifier" and defender is not None:
+            c_cnt = min(int(pa.get("cap", 3)), _dark_curse_count(defender))
+            if c_cnt > 0 and _once_turn(attacker, "1144_hex", eng.turn):
+                bonus += c_cnt * int(pa.get("v1", 3))
+    if defender is not None:
+        defender._mon_pre_vuln = (defender.vulnerable_turns > 0)
+        defender._mon_was_dark_cursed_death = _has_dark_curse(defender)
     return bonus
 
 
@@ -1013,6 +1661,8 @@ def mon_on_attack_after(
     def_was_burning: bool,
     def_was_poisoned: bool = False,
     def_was_rooted: bool = False,
+    def_was_impaired: bool = False,
+    def_was_weakened: bool = False,
 ) -> None:
     if attacker is None or eng.done:
         return
@@ -1220,6 +1870,130 @@ def mon_on_attack_after(
                 _lock_leftmost_empty_lane(eng, opp_side, int(pa.get("dur", 1)))
                 eng._damage_commander(opp_side, int(pa.get("face", 5)), source_side=side)
 
+        # === ICE ELEMENT-PATH ON-ATTACK-AFTER ===
+        # #874 P1: Frostbite Skewer (Weaken -2 ATK 1T, 1/T)
+        elif k == "mon_i_874_frostbite_skewer" and defender is not None and defender.deff > 0 and not defender.status_immune:
+            if _once_turn(attacker, "874_wk", eng.turn):
+                eng._apply_status(opp_side, defender, "weaken", int(pa.get("v1", 2)), source_side=side)
+
+        # #888 P1: Cryo-Stinger (if ATK < Base before hit -> Skill Lock 1T, 1/T)
+        elif k == "mon_i_888_cryo_stinger" and defender is not None and defender.deff > 0 and not defender.status_immune:
+            if def_was_weakened and defender.atk < defender.base_atk and _once_turn(attacker, "888_lock", eng.turn):
+                eng._apply_status(opp_side, defender, "skill_lock", int(pa.get("dur", 1)), source_side=side)
+
+        # #913 P1: Frostfire Ravager (On Combat Kill 1/T of Frozen/Disarmed/Weakened -> +3 perm ATK cap +9 + 4 face)
+        elif k == "mon_i_913_frostfire_ravager" and defender is not None and defender.deff <= 0 and not eng.done:
+            if (def_was_impaired or def_was_weakened) and _once_turn(attacker, "913_kill", eng.turn):
+                used = getattr(attacker, "_mon_total_buff", 0)
+                cap = int(pa.get("cap", 9))
+                add = min(int(pa.get("v1", 3)), max(0, cap - used))
+                if add > 0:
+                    attacker.atk += add
+                    attacker.perm_atk_buff += add
+                    attacker._mon_total_buff = used + add
+                eng._damage_commander(opp_side, int(pa.get("face", 4)), source_side=side)
+
+        # #920 P2: Chilled Soul Harvest (On Combat Kill 1/T of Impaired/Weakened -> Extra Draw 1 + 4 face)
+        elif k == "mon_i_920_chilled_soul_harvest" and defender is not None and defender.deff <= 0 and not eng.done:
+            if (def_was_impaired or def_was_weakened) and _once_turn(attacker, "920_kill", eng.turn):
+                eng._draw_card(side, check_deckout=False)
+                eng._damage_commander(opp_side, int(pa.get("face", 4)), source_side=side)
+
+        # #952 P1: Siege-Ice Piercer (Pierce: excess lethal combat damage overflows to enemy Commander)
+        elif k == "mon_i_952_siege_pierce" and defender is not None and defender.deff <= 0 and not eng.done:
+            overflow = max(0, dmg - def_pre_def)
+            if overflow > 0:
+                eng._damage_commander(opp_side, overflow, source_side=side)
+
+        # #959 P2: Permafrost Apex (if NOT Impaired before hit on first attack 1/T -> Weaken -3 ATK 1T)
+        elif k == "mon_i_959_permafrost_apex" and defender is not None and defender.deff > 0 and not defender.status_immune:
+            if not def_was_impaired and _once_turn(attacker, "959_apex", eng.turn):
+                eng._apply_status(opp_side, defender, "weaken", int(pa.get("v3", 3)), source_side=side)
+
+        # === ELECTRIC ELEMENT-PATH ON-ATTACK-AFTER ===
+        elif k == "mon_el_808_runic_arc_bolt" and defender is not None and not eng.done:
+            if _once_turn(attacker, "808_arc", eng.turn):
+                others = [eu for eu in _living(eng, opp_side) if eu is not defender]
+                wk = _weakest(others)
+                if wk is not None:
+                    eng._damage_unit(opp_side, wk, int(pa.get("v1", 3)), source_side=side, killer_unit=attacker)
+                else:
+                    eng._damage_commander(opp_side, int(pa.get("face", 2)), source_side=side)
+        elif k == "mon_el_797_cyclops_storm_beam" and defender is not None and defender.deff <= 0 and not eng.done:
+            if _once_turn(attacker, "797_beam", eng.turn):
+                rem = _living(eng, opp_side)
+                if rem:
+                    wk = _weakest(rem)
+                    if wk is not None:
+                        eng._damage_unit(opp_side, wk, int(pa.get("v1", 5)), source_side=side, killer_unit=attacker)
+                    if not eng.done:
+                        eng._damage_commander(opp_side, int(pa.get("face", 4)), source_side=side)
+                else:
+                    eng._damage_commander(opp_side, int(pa.get("empty_dmg", 6)), source_side=side)
+        elif k == "mon_el_800_circuit_overload" and defender is not None and defender.deff <= 0 and not eng.done:
+            if getattr(eng.players[side], "_mon_manual_skills_turn", 0) >= 1 and _once_turn(attacker, "800_over", eng.turn):
+                eng.players[side].temp_mana += int(pa.get("mana", 1))
+                eng._draw_card(side, check_deckout=False)
+        elif k == "mon_el_796_multi_arm_static_lock" and defender is not None and not eng.done:
+            if _once_turn(attacker, "796_lock", eng.turn):
+                if defender.deff > 0 and not defender.status_immune:
+                    eng._apply_status(opp_side, defender, "skill_lock", int(pa.get("dur", 1)), source_side=side)
+                for asl in (defender.slot - 1, defender.slot + 1):
+                    ae = _opp_unit(eng, opp_side, asl)
+                    if ae is not None and not eng.done:
+                        eng._damage_unit(opp_side, ae, int(pa.get("splash", 4)), source_side=side, killer_unit=attacker, is_aoe=True)
+                        break
+
+    # #816 A1 temporary Pierce for this turn
+    if getattr(attacker, "_mon_816_pierce_turn", -1) == eng.turn and defender is not None and defender.deff <= 0 and not eng.done:
+        ov = max(0, dmg - def_pre_def)
+        if ov > 0:
+            eng._damage_commander(opp_side, ov, source_side=side)
+
+    # === DARK ELEMENT-PATH ON-ATTACK-AFTER ===
+    if not attacker.is_silenced() and not eng.done:
+        pre_dc = getattr(defender, "_mon_was_dark_cursed_death", False) if defender is not None else False
+        pre_v = getattr(defender, "_mon_pre_vuln", False) if defender is not None else False
+        for pa in attacker.passives:
+            k = str(pa.get("kind", ""))
+            if k == "mon_d_1089_baleful_gaze" and defender is not None:
+                if _once_turn(attacker, "1089_gaze", eng.turn):
+                    if pre_v:
+                        eng._damage_commander(opp_side, int(pa.get("face", 3)), source_side=side)
+                    elif defender.deff > 0:
+                        _apply_vulnerable(eng, opp_side, defender, int(pa.get("dur", 1)))
+            elif k == "mon_d_1091_venom_shadow_stinger" and defender is not None and defender.deff > 0 and not defender.is_barrier:
+                if _once_turn(attacker, "1091_sting", eng.turn):
+                    _apply_contagion(eng, opp_side, defender, int(pa.get("dur", 3)), side)
+            elif k == "mon_d_1108_marked_for_execution" and defender is not None and defender.deff <= 0 and pre_dc:
+                if _once_turn(attacker, "1108_mark", eng.turn):
+                    used = getattr(attacker, "_mon_total_buff", 0)
+                    cap = int(pa.get("cap", 9))
+                    add = min(int(pa.get("v1", 3)), max(0, cap - used))
+                    if add > 0:
+                        attacker.atk += add; attacker.perm_atk_buff += add; attacker._mon_total_buff = used + add
+                    eng._damage_commander(opp_side, int(pa.get("face", 4)), source_side=side)
+            elif k == "mon_d_1150_shadow_raptor_swoop" and defender is not None and defender.deff > 0:
+                if _once_turn(attacker, "1150_swoop", eng.turn):
+                    _strip_one_positive_buff(defender)
+                    if not defender.status_immune:
+                        eng._apply_status(opp_side, defender, "anti_heal", int(pa.get("dur", 2)), source_side=side)
+            elif k == "mon_d_1129_blood_blade_siphon" and defender is not None and defender.deff <= 0 and pre_dc:
+                if _once_turn(attacker, "1129_siphon", eng.turn):
+                    eng._heal_commander_with_hooks(side, int(pa.get("hp", 6)))
+                    used = getattr(attacker, "_mon_total_buff", 0)
+                    cap = int(pa.get("cap", 8))
+                    add = min(int(pa.get("v1", 2)), max(0, cap - used))
+                    if add > 0:
+                        attacker.atk += add; attacker.perm_atk_buff += add; attacker._mon_total_buff = used + add
+            elif k == "mon_d_1169_dread_lancer_pierce" and defender is not None and defender.deff <= 0:
+                ov = max(0, dmg - def_pre_def)
+                if ov > 0:
+                    eng._damage_commander(opp_side, ov, source_side=side)
+    if defender is not None and defender.deff > 0:
+        defender._mon_was_dark_cursed_death = False
+        defender._mon_pre_vuln = False
+
 
 def mon_get_combat_dmg_reduce(eng: Any, def_side: int, defender: MonsterUnit, attacker: Optional[MonsterUnit]) -> int:
     """Combat damage reduction from monster passives (#486 conditional DR 5, #543 non-stacking adj DR 3)."""
@@ -1264,7 +2038,7 @@ def mon_get_combat_dmg_reduce(eng: Any, def_side: int, defender: MonsterUnit, at
         if not has_650 and any(pa.get("kind") == "mon_w_650_brood_shell" for pa in adj.passives):
             red += 3
             has_650 = True
-        if not has_1040 and any(pa.get("kind") == "mon_e_1040_stone_hide" for pa in adj.passives):
+        if not has_1040 and any(pa.get("kind") in ("mon_e_1040_stone_hide", "mon_d_1137_dark_hide_vanguard") for pa in adj.passives):
             red += 2
             has_1040 = True
     return red
@@ -1275,7 +2049,7 @@ def mon_has_adj_status_immune(eng: Any, side: int, u: MonsterUnit) -> bool:
     if u is None:
         return False
     for adj in _adj_units(eng, side, u.slot):
-        if not adj.is_silenced() and any(pa.get("kind") == "mon_w_650_brood_shell" for pa in adj.passives):
+        if not adj.is_silenced() and any(pa.get("kind") in ("mon_w_650_brood_shell", "mon_i_948_sanctum_frost_aura") for pa in adj.passives):
             return True
     return False
 
@@ -1287,7 +2061,7 @@ def mon_get_combat_dmg_cap(defender: MonsterUnit) -> int:
     cap = getattr(defender, "_mon_temp_cap", 0)
     if not defender.is_silenced():
         for pa in defender.passives:
-            if pa.get("kind") in ("mon_f_504_prism_cap", "mon_e_1038_granite_cap"):
+            if pa.get("kind") in ("mon_f_504_prism_cap", "mon_e_1038_granite_cap", "mon_el_868_leviathan_static_citadel"):
                 v = int(pa.get("v1", 14))
                 cap = v if cap <= 0 else min(cap, v)
     return cap
@@ -1432,11 +2206,88 @@ def mon_on_combat_defended(eng: Any, def_side: int, defender: MonsterUnit, atk_s
         eng._dmg_cause = "counter"
         eng._damage_unit(atk_side, attacker, refl, source_side=def_side, killer_unit=defender)
 
+    # === ICE ELEMENT-PATH ON-COMBAT-DEFENDED ===
+    if not defender.is_silenced() and not eng.done:
+        for pa in defender.passives:
+            k = str(pa.get("kind", ""))
+            # #917 P1: Frosthound Bulwark (On Survive Hit 1/T: Weaken -3 ATK 1T + 3 dmg to attacker)
+            if k == "mon_i_917_frosthound_bulwark" and defender.deff > 0 and attacker.deff > 0:
+                if _once_turn(defender, "917_bulwark", eng.turn):
+                    if not attacker.status_immune:
+                        eng._apply_status(atk_side, attacker, "weaken", int(pa.get("v1", 3)), source_side=def_side)
+                    eng._damage_unit(atk_side, attacker, int(pa.get("v2", 3)), source_side=def_side, killer_unit=defender)
+
+            # #906 P1: Mind-Frost Lullaby (On Survive Hit 1/T: Sleep 1T attacker + restore +3 DEF)
+            elif k == "mon_i_906_mind_frost_lullaby" and defender.deff > 0:
+                if _once_turn(defender, "906_lullaby", eng.turn):
+                    if attacker.deff > 0 and not attacker.status_immune:
+                        eng._apply_status(atk_side, attacker, "sleep", int(pa.get("dur", 1)), source_side=def_side)
+                    _restore_def(eng, def_side, defender, int(pa.get("v1", 3)))
+
+            # #911 P2: Mirror-Frost Reflect (30% of actual received combat damage)
+            elif k == "mon_i_911_mirror_frost_reflect" and actual_dealt > 0 and attacker.deff > 0:
+                refl_i = max(1, (actual_dealt * int(pa.get("pct", 30))) // 100)
+                eng._damage_unit(atk_side, attacker, refl_i, source_side=def_side, killer_unit=defender)
+
+            # #961 P2: Numbing Fang (On Attacked 1/T: Disarm 1T attacker + restore +3 DEF)
+            elif k == "mon_i_961_numbing_fang":
+                if _once_turn(defender, "961_fang", eng.turn):
+                    if attacker.deff > 0 and not attacker.status_immune:
+                        eng._apply_status(atk_side, attacker, "disarm", int(pa.get("dur", 1)), source_side=def_side)
+                    if defender.deff > 0:
+                        _restore_def(eng, def_side, defender, int(pa.get("v1", 3)))
+
+            # === ELECTRIC ELEMENT-PATH ON-COMBAT-DEFENDED ===
+            elif k == "mon_el_776_rift_capacitor" and defender.deff > 0:
+                if _once_turn(defender, "776_cap", eng.turn):
+                    others = [au for au in _living(eng, def_side) if au is not defender]
+                    el_o = [au for au in others if au.element == 3]
+                    ally = _strongest(el_o) if el_o else _strongest(others)
+                    if ally is not None:
+                        ally.temp_atk_buff += int(pa.get("atk", 2))
+                    wk = _weakest(_living(eng, atk_side))
+                    if wk is not None and not eng.done:
+                        eng._damage_unit(atk_side, wk, int(pa.get("v1", 3)), source_side=def_side, killer_unit=defender)
+            elif k == "mon_el_859_ocular_arc_ward" and defender.deff > 0 and actual_dealt > 0:
+                if _once_turn(defender, "859_ward", eng.turn):
+                    if attacker.deff > 0:
+                        refl_e = max(1, (actual_dealt * int(pa.get("pct", 30))) // 100)
+                        eng._damage_unit(atk_side, attacker, refl_e, source_side=def_side, killer_unit=defender)
+                    if not eng.done:
+                        face_e = int(pa.get("face_f", 5)) if getattr(eng, "env_id", -1) == 3 else int(pa.get("face", 3))
+                        eng._damage_commander(atk_side, face_e, source_side=def_side)
+            elif k == "mon_el_837_thunder_cavalry_bulwark" and defender.deff > 0:
+                if _once_turn(defender, "837_bulwark", eng.turn):
+                    _restore_def(eng, def_side, defender, int(pa.get("v1", 4)))
+                    others = [au for au in _living(eng, def_side) if au is not defender]
+                    el_o = [au for au in others if au.element == 3]
+                    ally = _strongest(el_o) if el_o else _strongest(others)
+                    if ally is not None:
+                        ally.temp_atk_buff += int(pa.get("atk", 3))
+                    if getattr(eng, "env_id", -1) == 3 and attacker.deff > 0 and not eng.done:
+                        eng._damage_unit(atk_side, attacker, int(pa.get("v2", 5)), source_side=def_side, killer_unit=defender)
+
+            # === DARK ELEMENT-PATH ON-COMBAT-DEFENDED ===
+            elif k == "mon_d_1085_wail_of_frailty" and defender.deff > 0 and attacker.deff > 0:
+                if _once_turn(defender, "1085_wail", eng.turn):
+                    _apply_vulnerable(eng, atk_side, attacker, int(pa.get("dur", 1)))
+            elif k == "mon_d_1133_abyssal_shell_agony" and defender.deff > 0:
+                if _once_turn(defender, "1133_agony", eng.turn):
+                    if attacker.deff > 0:
+                        _apply_vulnerable(eng, atk_side, attacker, int(pa.get("dur", 1)))
+                        if not attacker.status_immune:
+                            eng._apply_status(atk_side, attacker, "anti_heal", 2, source_side=def_side)
+                    eng._heal_commander_with_hooks(def_side, int(pa.get("hp", 4)))
+            elif k == "mon_d_1161_immortal_horned_bulwark" and defender.deff > 0 and actual_dealt > 0 and attacker.deff > 0:
+                if _once_turn(defender, "1161_refl", eng.turn):
+                    refl_d = max(1, (actual_dealt * int(pa.get("pct", 30))) // 100)
+                    eng._damage_unit(atk_side, attacker, refl_d, source_side=def_side, killer_unit=defender)
+
 
 # =====================================================================
 # 5. LAST BREATH / DEATH / REBIRTH HOOKS
 # =====================================================================
-def mon_on_unit_death(eng: Any, owner_side: int, u: MonsterUnit, killer_side: int) -> None:
+def mon_on_unit_death(eng: Any, owner_side: int, u: MonsterUnit, killer_side: int, killer_unit: Optional[MonsterUnit] = None) -> None:
     if eng.done:
         return
     opp_side = 1 - owner_side
@@ -1557,6 +2408,24 @@ def mon_on_unit_death(eng: Any, owner_side: int, u: MonsterUnit, killer_side: in
                     p.board[u.slot] = rev
                 _lock_leftmost_empty_lane(eng, opp_side, int(pa.get("dur", 1)))
 
+            # #773 P1: Voltaic Revenant Rebirth (Once/match, non-Execute, valid original slot -> 5 ATK / 20 DEF + Skill Lock top 2)
+            elif k == "mon_el_773_voltaic_revenant_rebirth" and not u.is_resurrected:
+                p = eng.players[owner_side]
+                if 0 <= u.slot < BOARD_SLOTS and p.board[u.slot] is None and p.lane_locked_turns[u.slot] <= 0:
+                    if _once_match(u, "773_rebirth"):
+                        rev = MonsterUnit(
+                            card_id=u.card_id, name=u.name, owner=owner_side, slot=u.slot,
+                            element=u.element, tribe=u.tribe, playstyle=u.playstyle, role=u.role,
+                            tier=u.tier, mana=u.mana, atk=5, deff=20,
+                            is_resurrected=True, passives=list(u.passives), actives=list(u.actives),
+                            summoned_turn=eng.turn,
+                        )
+                        rev._mon_match = {"773_rebirth"}
+                        p.board[u.slot] = rev
+                        valid = _sort_strongest([eu for eu in _living(eng, opp_side) if not eu.status_immune])
+                        for eu in valid[:2]:
+                            eng._apply_status(opp_side, eu, "skill_lock", int(pa.get("dur", 1)), source_side=owner_side)
+
     # A2. Allied Death observers on owner_side (#614 Drowned Lantern, #726 Colony Sustenance, #767 Queen of the Overgrowth)
     for au in list(_living(eng, owner_side)):
         if eng.done or au is u or au.deff <= 0 or au.is_silenced():
@@ -1609,6 +2478,43 @@ def mon_on_unit_death(eng: Any, owner_side: int, u: MonsterUnit, killer_side: in
                             eng._apply_status(owner_side, eu, "weaken", int(pa.get("v1", 3)), source_side=opp_side)
                     eng._draw_card(opp_side)
 
+    # === ICE ELEMENT-PATH ON-UNIT-DEATH ===
+    # #948 P2: Shatterlight Blessing (when an Impaired enemy dies, 1/T)
+    was_imp_dead = _is_impaired(u) or getattr(u, "_mon_was_impaired_death", False)
+    if was_imp_dead and not eng.done:
+        _mon_on_freeze_shatter(eng, opp_side)
+
+    # #950 P2: Absolute-Zero Executioner (On Kill 1/T by #950 — combat or Active — of Impaired or ATK < Base enemy -> 8 face + Extra Draw 1)
+    if killer_unit is not None and killer_unit.deff > 0 and killer_unit.owner == opp_side and not killer_unit.is_silenced() and not eng.done:
+        if was_imp_dead or _is_weakened(u):
+            for pa in killer_unit.passives:
+                if pa.get("kind") == "mon_i_950_absolute_zero_executioner":
+                    if _once_turn(killer_unit, "950_exec", eng.turn):
+                        eng._damage_commander(owner_side, int(pa.get("face", 8)), source_side=opp_side)
+                        eng._draw_card(opp_side, check_deckout=False)
+
+    # === DARK ELEMENT-PATH ON-UNIT-DEATH ===
+    was_dc_dead = _has_dark_curse(u) or getattr(u, "_mon_was_dark_cursed_death", False)
+    if was_dc_dead and not eng.done:
+        # #1132 P2: Carrion Curse-Feast (1/T -> strongest other Dark/any ally +3 temp ATK + Extra Draw 1)
+        for au in list(_living(eng, opp_side)):
+            if au.is_silenced() or eng.done:
+                continue
+            for pa in au.passives:
+                if pa.get("kind") == "mon_d_1132_carrion_curse_feast" and _once_turn(au, "1132_feast", eng.turn):
+                    others = [x for x in _living(eng, opp_side) if x is not au]
+                    dk_o = [x for x in others if x.element == 6]
+                    tgt = _strongest(dk_o) if dk_o else _strongest(others)
+                    if tgt is not None:
+                        tgt.temp_atk_buff += int(pa.get("atk", 3))
+                    eng._draw_card(opp_side, check_deckout=False)
+        # #1110 P1: Fallen Monolith's Pact (On Kill by #1110 of Dark-Cursed enemy, 1/T -> +8 HP + 8 face)
+        if killer_unit is not None and killer_unit.deff > 0 and killer_unit.owner == opp_side and not killer_unit.is_silenced():
+            for pa in killer_unit.passives:
+                if pa.get("kind") == "mon_d_1110_fallen_monolith_pact" and _once_turn(killer_unit, "1110_pact", eng.turn):
+                    eng._heal_commander_with_hooks(opp_side, int(pa.get("hp", 8)))
+                    eng._damage_commander(owner_side, int(pa.get("face", 8)), source_side=opp_side)
+
 
 # =====================================================================
 # 6. ACTIVE SKILL VALIDATION & EXECUTION (`mon_*`)
@@ -1624,6 +2530,12 @@ def mon_can_use_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any]) 
         return "726_cocoon" not in getattr(u, "_mon_match", set())
     if k == "mon_e_990_stone_cocoon":
         return "990_cocoon" not in getattr(u, "_mon_match", set())
+    if k == "mon_i_937_cryo_chitin_cocoon":
+        return "937_cocoon" not in getattr(u, "_mon_match", set())
+    if k == "mon_el_798_static_chitin_cocoon":
+        return "798_cocoon" not in getattr(u, "_mon_match", set())
+    if k == "mon_d_1130_shadow_carapace_cocoon":
+        return "1130_cocoon" not in getattr(u, "_mon_match", set())
     if k == "mon_f_564_ashen_link":
         return len(_living(eng, opp_side)) >= 2
     if k == "mon_f_564_formation_breaker":
@@ -2801,6 +3713,8 @@ def mon_execute_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any], 
                 if tgt.deff > 0 and not tgt.status_immune:
                     eng._apply_status(opp_side, tgt, "weaken", int(op.get("v1", 3)), source_side=side)
 
+    # =====================================================================
+
     # #1030 A1: Tectonic Plate Collapse (lock up to 2 lanes -> L = total locked -> min(16, 8+3L) AoE + min(12, 4L) face + Disarm 1T strongest)
     elif k == "mon_e_1030_plate_collapse":
         _lock_leftmost_empty_lane(eng, opp_side, int(op.get("dur", 1)))
@@ -2838,3 +3752,1103 @@ def mon_execute_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any], 
                     eng._damage_unit(opp_side, tgt, dmg, source_side=side, killer_unit=u, is_aoe=True)
                 if tgt.deff > 0 and not tgt.status_immune:
                     eng._apply_status(opp_side, tgt, "weaken", int(op.get("v1", 3)), source_side=side)
+
+    # =====================================================================
+    # ICE ELEMENT-PATH ACTIVE SKILLS (20 ACTIVES — STAGES 1, 2, 3)
+    # =====================================================================
+
+    # #899 A1: Gelid Carapace (+4 temp DEF + Disarm 1T opposite; if opp empty restore +4 missing DEF)
+    elif k == "mon_i_899_gelid_carapace":
+        _apply_temp_def(u, int(op.get("v1", 4)))
+        opp_u = _opp_unit(eng, opp_side, u.slot)
+        if opp_u is not None:
+            if not opp_u.status_immune:
+                eng._apply_status(opp_side, opp_u, "disarm", int(op.get("dur", 1)), source_side=side)
+        else:
+            _restore_def(eng, side, u, int(op.get("v1", 4)))
+
+    # #907 A1: Frost-Tip Volley (4 dmg or 7 if Frozen/Disarmed/Asleep + +2 temp ATK strongest other Ice/any ally)
+    elif k == "mon_i_907_frost_tip_volley":
+        t = pick_enemy()
+        if t is not None:
+            dmg = int(op.get("v2", 7)) if _is_ice_trigger_impaired(t) else int(op.get("v1", 4))
+            eng._damage_unit(opp_side, t, dmg, source_side=side, killer_unit=u)
+        others = [au for au in _living(eng, side) if au is not u]
+        ice_o = [au for au in others if au.element == 4]
+        ally = _strongest(ice_o) if ice_o else _strongest(others)
+        if ally is not None:
+            ally.temp_atk_buff += int(op.get("atk", 2))
+
+    # #884 A1: Glacial Starlight (Cleanse 1 afflicted ally + +3 temp ATK strongest ally; else Extra Draw 1 + +3 temp ATK)
+    elif k == "mon_i_884_glacial_starlight":
+        cleansed = False
+        for au in _sort_strongest(_living(eng, side)):
+            if _cleanse_one_negative(au):
+                cleansed = True
+                break
+        if not cleansed:
+            eng._draw_card(side, check_deckout=False)
+        st_a = _strongest(_living(eng, side))
+        if st_a is not None:
+            st_a.temp_atk_buff += int(op.get("atk", 3))
+
+    # #913 A1: Glacial Shatter (7 dmg; if pre-Frozen -> Shatter Freeze, 13 dmg + 3 splash to Slot +- 1)
+    elif k == "mon_i_913_glacial_shatter":
+        t = pick_enemy()
+        if t is not None:
+            tslot = t.slot
+            if t.frozen > 0:
+                _shatter_freeze(eng, side, t)
+                eng._damage_unit(opp_side, t, int(op.get("v2", 13)), source_side=side, killer_unit=u)
+                for adj_sl in (tslot - 1, tslot + 1):
+                    adj_e = _opp_unit(eng, opp_side, adj_sl)
+                    if adj_e is not None and not eng.done:
+                        eng._damage_unit(opp_side, adj_e, int(op.get("splash", 3)), source_side=side, killer_unit=u, is_aoe=True)
+            else:
+                eng._damage_unit(opp_side, t, int(op.get("v1", 7)), source_side=side, killer_unit=u)
+
+    # #916 A1: Rime-Mantis Cleave (snapshot -> 6 dmg opp & Slot +- 1, +3 = 9 to pre-Frozen/Disarmed/Asleep)
+    elif k == "mon_i_916_rime_mantis_cleave":
+        base_d = int(op.get("v1", 6))
+        bon_d = int(op.get("v2", 3))
+        snaps = []
+        for sl in (u.slot - 1, u.slot, u.slot + 1):
+            eu = _opp_unit(eng, opp_side, sl)
+            if eu is not None:
+                snaps.append((eu, _is_ice_trigger_impaired(eu)))
+        for eu, is_imp in snaps:
+            if eu.deff > 0 and not eng.done:
+                if is_imp:
+                    eu._mon_was_impaired_death = True
+                eng._damage_unit(opp_side, eu, base_d + (bon_d if is_imp else 0), source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0:
+                    eu._mon_was_impaired_death = False
+
+    # #906 A1: Psychic Frost-Echo (5 dmg up to 3 strongest Asleep/Skill-Locked/Disarmed; else Skill Lock 1T strongest + +5 temp DEF)
+    elif k == "mon_i_906_psychic_frost_echo":
+        qual = _sort_strongest([eu for eu in _living(eng, opp_side) if eu.sleep_turns > 0 or eu.skill_locked_turns > 0 or eu.disarm_turns > 0])
+        if qual:
+            for eu in qual[:3]:
+                if eu.deff > 0 and not eng.done:
+                    eu._mon_was_impaired_death = True
+                    eng._damage_unit(opp_side, eu, int(op.get("v1", 5)), source_side=side, killer_unit=u, is_aoe=True)
+                    if eu.deff > 0:
+                        eu._mon_was_impaired_death = False
+        else:
+            valid = [eu for eu in _living(eng, opp_side) if not eu.status_immune]
+            st = _strongest(valid)
+            if st is not None:
+                eng._apply_status(opp_side, st, "skill_lock", int(op.get("dur", 1)), source_side=side)
+            _apply_temp_def(u, int(op.get("v2", 5)))
+
+    # #918 A1: Glacial Sonic Dive (8 dmg; if ATK < Base or Impaired before hit -> 12 dmg + restore +4 DEF self)
+    elif k == "mon_i_918_glacial_sonic_dive":
+        t = pick_enemy()
+        if t is not None:
+            cond = _is_weakened(t) or _is_impaired(t)
+            if cond:
+                t._mon_was_impaired_death = _is_impaired(t)
+            eng._damage_unit(opp_side, t, int(op.get("v2", 12)) if cond else int(op.get("v1", 8)), source_side=side, killer_unit=u)
+            if t.deff > 0:
+                t._mon_was_impaired_death = False
+            if cond:
+                _restore_def(eng, side, u, int(op.get("v3", 4)))
+
+    # #920 A1: Rime Reap (7 dmg 2 weakest; pre-Frozen Shattered for +5 = 12)
+    elif k == "mon_i_920_rime_reap":
+        wks = sorted(_living(eng, opp_side), key=lambda x: (x.atk, x.deff, x.slot))[:2]
+        snaps = [(eu, eu.frozen > 0) for eu in wks]
+        for eu, was_f in snaps:
+            if eu.deff > 0 and not eng.done:
+                if was_f:
+                    _shatter_freeze(eng, side, eu)
+                eng._damage_unit(opp_side, eu, int(op.get("v1", 7)) + (int(op.get("v2", 5)) if was_f else 0), source_side=side, killer_unit=u, is_aoe=True)
+
+    # #922 A1: Cryo-Shell Bash (6 dmg opp/strongest + Disarm 1T or Freeze 1T if pre-Weakened)
+    elif k == "mon_i_922_cryo_shell_bash":
+        t = _opp_unit(eng, opp_side, u.slot) or _strongest(_living(eng, opp_side))
+        if t is not None:
+            was_wk = _is_weakened(t)
+            eng._damage_unit(opp_side, t, int(op.get("v1", 6)), source_side=side, killer_unit=u)
+            if t.deff > 0 and not t.status_immune:
+                eng._apply_status(opp_side, t, "freeze" if was_wk else "disarm", int(op.get("dur", 1)), source_side=side)
+
+    # #937 A1: Cryo-Chitin Cocoon (Insect Only, 1/Match, Law #38)
+    elif k == "mon_i_937_cryo_chitin_cocoon":
+        if _once_match(u, "937_cocoon"):
+            u.cocoon_turns = max(u.cocoon_turns, 1)
+            u._mon_937_cocoon_pending = True
+
+    # #938 A1: Glacial Decree (Weaken -3 ATK 1T top 2; if Ice Arena active restore +6 DEF self + 4 dmg both)
+    elif k == "mon_i_938_glacial_decree":
+        top2 = _sort_strongest(_living(eng, opp_side))[:2]
+        ice_on = (getattr(eng, "env_id", -1) == 4)
+        for eu in top2:
+            if eu.deff > 0 and not eu.status_immune:
+                eng._apply_status(opp_side, eu, "weaken", int(op.get("v1", 3)), source_side=side)
+            if ice_on and eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, int(op.get("v3", 4)), source_side=side, killer_unit=u, is_aoe=True)
+        if ice_on:
+            _restore_def(eng, side, u, int(op.get("v2", 6)))
+
+    # #948 A1: Starfrost Mend (+7 HP + top 2 Ice/any allies +3 temp ATK)
+    elif k == "mon_i_948_starfrost_mend":
+        eng._heal_commander_with_hooks(side, int(op.get("hp", 7)))
+        all_a = _living(eng, side)
+        ice_a = _sort_strongest([au for au in all_a if au.element == 4])
+        picks = ice_a[:2] if len(ice_a) >= 2 else (ice_a + [x for x in _sort_strongest(all_a) if x not in ice_a])[:2]
+        for au in picks:
+            au.temp_atk_buff += int(op.get("atk", 3))
+
+    # #873 A1: Abyssal Rime Breath (7 dmg top 3 + Weaken -2 ATK 1T)
+    elif k == "mon_i_873_abyssal_rime_breath":
+        for eu in _sort_strongest(_living(eng, opp_side))[:3]:
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, int(op.get("v1", 7)), source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0 and not eu.status_immune:
+                    eng._apply_status(opp_side, eu, "weaken", int(op.get("v2", 2)), source_side=side)
+
+    # #873 A2: Leviathan Shatter (10 dmg strongest; if pre-Frozen -> Shatter Freeze, 16 dmg + 5 AoE all other enemies)
+    elif k == "mon_i_873_leviathan_shatter":
+        st = _strongest(_living(eng, opp_side))
+        if st is not None:
+            if st.frozen > 0:
+                _shatter_freeze(eng, side, st)
+                others = [eu for eu in _living(eng, opp_side) if eu is not st]
+                eng._damage_unit(opp_side, st, int(op.get("v2", 16)), source_side=side, killer_unit=u)
+                for eu in others:
+                    if eu.deff > 0 and not eng.done:
+                        eng._damage_unit(opp_side, eu, int(op.get("splash", 5)), source_side=side, killer_unit=u, is_aoe=True)
+            else:
+                eng._damage_unit(opp_side, st, int(op.get("v1", 10)), source_side=side, killer_unit=u)
+
+    # #908 A1: Valkyrie Shatter-Execute (11 dmg; pre-Frozen & DEF<=16 OR Disarmed/Asleep/Skill-Locked & DEF<=13 -> Execute + 5 face)
+    elif k == "mon_i_908_valkyrie_shatter_execute":
+        t = pick_enemy()
+        if t is not None:
+            pre_f = (t.frozen > 0)
+            pre_other = (t.disarm_turns > 0 or t.sleep_turns > 0 or t.skill_locked_turns > 0)
+            if (pre_f and t.deff <= int(op.get("th_f", 16))) or (pre_other and t.deff <= int(op.get("th_i", 13))):
+                if pre_f:
+                    _shatter_freeze(eng, side, t)
+                else:
+                    t._mon_was_impaired_death = True
+                eng._destroy_unit(opp_side, t, killer_side=side, killer_unit=u, cause="ability")
+                if not eng.done:
+                    eng._damage_commander(opp_side, int(op.get("face", 5)), source_side=side)
+            else:
+                eng._damage_unit(opp_side, t, int(op.get("v1", 11)), source_side=side, killer_unit=u)
+
+    # #949 A1: Banshee Shatter-Scream (snapshot -> 6 AoE; pre-Asleep/Frozen take +4 = 10, waking Sleep & Shattering Freeze)
+    elif k == "mon_i_949_banshee_shatter_scream":
+        snaps = [(eu, eu.frozen > 0, eu.sleep_turns > 0) for eu in _living(eng, opp_side)]
+        base_d = int(op.get("v1", 6))
+        bon_d = int(op.get("v2", 4))
+        for eu, was_f, was_s in snaps:
+            if eu.deff > 0 and not eng.done:
+                if was_f:
+                    _shatter_freeze(eng, side, eu)
+                elif was_s:
+                    eu._mon_was_impaired_death = True
+                eng._damage_unit(opp_side, eu, base_d + (bon_d if (was_f or was_s) else 0), source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0:
+                    eu._mon_was_impaired_death = False
+
+    # #961 A1: Permafrost Coil (6 dmg + Freeze 1T strongest non-Status Immune + independently lock leftmost empty enemy lane 1T)
+    elif k == "mon_i_961_permafrost_coil":
+        valid = [eu for eu in _living(eng, opp_side) if not eu.status_immune]
+        st = _strongest(valid)
+        if st is not None:
+            eng._damage_unit(opp_side, st, int(op.get("v1", 6)), source_side=side, killer_unit=u)
+            if st.deff > 0 and not st.status_immune:
+                eng._apply_status(opp_side, st, "freeze", int(op.get("dur", 1)), source_side=side)
+        _lock_leftmost_empty_lane(eng, opp_side, int(op.get("dur", 1)))
+
+    # #952 A1: Fortress-Cracking Shatter (11 dmg; if pre-Frozen -> Shatter Freeze, 17 dmg + 6 face; else Disarm 1T)
+    elif k == "mon_i_952_fortress_shatter":
+        t = pick_enemy()
+        if t is not None:
+            if t.frozen > 0:
+                _shatter_freeze(eng, side, t)
+                eng._damage_unit(opp_side, t, int(op.get("v2", 17)), source_side=side, killer_unit=u)
+                if not eng.done:
+                    eng._damage_commander(opp_side, int(op.get("face", 6)), source_side=side)
+            else:
+                eng._damage_unit(opp_side, t, int(op.get("v1", 11)), source_side=side, killer_unit=u)
+                if t.deff > 0 and not t.status_immune:
+                    eng._apply_status(opp_side, t, "disarm", int(op.get("dur", 1)), source_side=side)
+
+    # #967 A1: Awaken the Glacier (activate/upgrade Ice Arena; if Lv3 -> Extra Draw 1 + restore +6 DEF all Ice allies)
+    elif k == "mon_i_967_awaken_glacier":
+        if getattr(eng, "env_id", -1) == 4 and getattr(eng, "env_level", 0) >= 3:
+            eng._draw_card(side, check_deckout=False)
+            for au in list(_living(eng, side)):
+                if au.element == 4:
+                    _restore_def(eng, side, au, int(op.get("v1", 6)))
+        else:
+            _escalate_element_arena(eng, side, 4)
+
+    # #967 A2: Titan's Frost-Wave (7 AoE + Weaken -3 1T; if Ice Arena active -> strongest other ally +5 temp ATK)
+    elif k == "mon_i_967_titans_frost_wave":
+        for eu in list(_living(eng, opp_side)):
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, int(op.get("v1", 7)), source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0 and not eu.status_immune:
+                    eng._apply_status(opp_side, eu, "weaken", int(op.get("v2", 3)), source_side=side)
+        if getattr(eng, "env_id", -1) == 4:
+            st_a = _strongest([au for au in _living(eng, side) if au is not u])
+            if st_a is not None:
+                st_a.temp_atk_buff += int(op.get("atk", 5))
+
+    # #945 A1: Cryo-Brood Awakening (spawn up to 2 Cryo-Larva 7/10; per allied unit max 5 -> +2 HP & 2 dmg strongest; if any enemy Impaired -> Ice/Insect allies +3 temp ATK)
+    elif k == "mon_i_945_cryo_brood_awakening":
+        for _ in range(2):
+            _spawn_ice_token(eng, side, "Cryo-Larva", 7, 10)
+        cnt = min(5, len(_living(eng, side)))
+        if cnt > 0:
+            eng._heal_commander_with_hooks(side, cnt * int(op.get("v1", 2)))
+            st_e = _strongest(_living(eng, opp_side))
+            if st_e is not None and not eng.done:
+                eng._damage_unit(opp_side, st_e, cnt * int(op.get("v1", 2)), source_side=side, killer_unit=u)
+        if any(_is_impaired(eu) for eu in _living(eng, opp_side)):
+            for au in _living(eng, side):
+                if au.element == 4 or au.tribe == 9:
+                    au.temp_atk_buff += int(op.get("atk", 3))
+
+    # #959 A1: Deep-Freeze Gale (Freeze 1T strongest non-Status Immune + 7 dmg + 4 splash Slot +- 1)
+    elif k == "mon_i_959_deep_freeze_gale":
+        valid = [eu for eu in _living(eng, opp_side) if not eu.status_immune]
+        st = _strongest(valid) or _strongest(_living(eng, opp_side))
+        if st is not None:
+            tslot = st.slot
+            if not st.status_immune:
+                eng._apply_status(opp_side, st, "freeze", int(op.get("dur", 1)), source_side=side)
+            eng._damage_unit(opp_side, st, int(op.get("v1", 7)), source_side=side, killer_unit=u)
+            for adj_sl in (tslot - 1, tslot + 1):
+                adj_e = _opp_unit(eng, opp_side, adj_sl)
+                if adj_e is not None and not eng.done:
+                    eng._damage_unit(opp_side, adj_e, int(op.get("splash", 4)), source_side=side, killer_unit=u, is_aoe=True)
+
+    # #959 A2: Cataclysmic Shatter-Breath (snapshot -> 9 AoE; max 1 bonus per enemy: pre-Frozen Shatter +7=16 priority, else pre-Disarmed/Asleep/Skill-Locked +4=13)
+    elif k == "mon_i_959_cataclysmic_shatter_breath":
+        snaps = [(eu, eu.frozen > 0, (eu.disarm_turns > 0 or eu.sleep_turns > 0 or eu.skill_locked_turns > 0)) for eu in _living(eng, opp_side)]
+        base_d = int(op.get("v1", 9))
+        bon_f = int(op.get("v2", 7))
+        bon_o = int(op.get("v3", 4))
+        for eu, was_f, was_o in snaps:
+            if eu.deff > 0 and not eng.done:
+                if was_f:
+                    _shatter_freeze(eng, side, eu)
+                    d = base_d + bon_f
+                elif was_o:
+                    eu._mon_was_impaired_death = True
+                    d = base_d + bon_o
+                else:
+                    d = base_d
+                eng._damage_unit(opp_side, eu, d, source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0:
+                    eu._mon_was_impaired_death = False
+
+    # #946 A1: Crimson-Frost Eclipse (snapshot -> 10 AoE +4 once per Impaired; top 2 surviving non-Status Immune: -2 perm ATK cap -4/target & 1x Skill Lock/target/match; +8 HP & +8 DEF self)
+    elif k == "mon_i_946_crimson_frost_eclipse":
+        snaps = [(eu, eu.frozen > 0, _is_impaired(eu)) for eu in _living(eng, opp_side)]
+        base_d = int(op.get("v1", 10))
+        bon_d = int(op.get("v2", 4))
+        for eu, was_f, was_imp in snaps:
+            if eu.deff > 0 and not eng.done:
+                if was_f:
+                    _shatter_freeze(eng, side, eu)
+                elif was_imp:
+                    eu._mon_was_impaired_death = True
+                eng._damage_unit(opp_side, eu, base_d + (bon_d if was_imp else 0), source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0:
+                    eu._mon_was_impaired_death = False
+        surv = _sort_strongest([eu for eu in _living(eng, opp_side) if not eu.status_immune])
+        drain_amt = int(op.get("drain", 2))
+        drain_cap = int(op.get("cap", 4))
+        for eu in surv[:2]:
+            drained = getattr(eu, "_mon_946_atk_drained", 0)
+            red = min(drain_amt, max(0, drain_cap - drained))
+            if red > 0:
+                actual = max(0, eu.atk - max(1, eu.atk - red))
+                eu.atk = max(1, eu.atk - red)
+                eu._mon_946_atk_drained = drained + actual
+            if not getattr(eu, "_mon_946_locked", False):
+                eu._mon_946_locked = True
+                eng._apply_status(opp_side, eu, "skill_lock", int(op.get("dur", 1)), source_side=side)
+        eng._heal_commander_with_hooks(side, int(op.get("hp", 8)))
+
+    # =====================================================================
+    # DARK ELEMENT-PATH ACTIVE SKILLS (22 ACTIVES — STAGES 1, 2, 3)
+    # =====================================================================
+    elif k == "mon_d_1082_blight_root_ambush":
+        t = pick_enemy()
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 2)))
+        if t is not None and not eng.done:
+            d = (int(op.get("v3", 11)) if _has_dark_curse(t) else int(op.get("v2", 9))) if paid else int(op.get("v1", 5))
+            eng._damage_unit(opp_side, t, d, source_side=side, killer_unit=u)
+
+    elif k == "mon_d_1090_eclipse_ward_siphon":
+        _apply_temp_def(u, int(op.get("v1", 4)))
+        t = _opp_unit(eng, opp_side, u.slot) or _strongest([eu for eu in _living(eng, opp_side) if not eu.status_immune]) or _strongest(_living(eng, opp_side))
+        if t is not None:
+            had_dc = _has_dark_curse(t)
+            if not t.status_immune:
+                eng._apply_status(opp_side, t, "weaken", int(op.get("v2", 2)), source_side=side)
+            if had_dc:
+                eng._heal_commander_with_hooks(side, int(op.get("hp", 4)))
+
+    elif k == "mon_d_1089_blood_eye_beam":
+        t = pick_enemy()
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 3)))
+        if t is not None and not eng.done:
+            eng._damage_unit(opp_side, t, int(op.get("v2", 10)) if paid else int(op.get("v1", 6)), source_side=side, killer_unit=u)
+            if t.deff > 0 and not t.status_immune:
+                eng._apply_status(opp_side, t, "anti_heal", int(op.get("dur", 2)), source_side=side)
+
+    elif k == "mon_d_1091_abyssal_pincer_curse":
+        t = _opp_unit(eng, opp_side, u.slot) or _strongest(_living(eng, opp_side))
+        if t is not None:
+            had2 = _dark_curse_count(t) >= 2
+            eng._damage_unit(opp_side, t, int(op.get("v2", 9)) if had2 else int(op.get("v1", 6)), source_side=side, killer_unit=u)
+            if t.deff > 0 and not t.status_immune:
+                eng._apply_status(opp_side, t, "weaken", int(op.get("v3", 3)), source_side=side)
+            if had2:
+                _deck_mill(eng, opp_side, 2)
+
+    elif k == "mon_d_1117_blood_quake_sweep":
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 3)))
+        d = int(op.get("v2", 6)) if paid else int(op.get("v1", 4))
+        for sl in (u.slot - 1, u.slot, u.slot + 1):
+            eu = _opp_unit(eng, opp_side, sl)
+            if eu is not None and not eng.done:
+                eng._damage_unit(opp_side, eu, d, source_side=side, killer_unit=u, is_aoe=True)
+
+    elif k == "mon_d_1074_searing_eclipse_thrust":
+        t = pick_enemy()
+        if t is not None:
+            had2 = _dark_curse_count(t) >= 2
+            eng._damage_unit(opp_side, t, int(op.get("v2", 13)) if had2 else int(op.get("v1", 8)), source_side=side, killer_unit=u)
+            if had2 and not eng.done:
+                eng._heal_commander_with_hooks(side, int(op.get("hp", 5)))
+
+    elif k == "mon_d_1092_blood_ink_seal":
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 3)))
+        st = _strongest(_living(eng, opp_side))
+        if st is not None and not eng.done:
+            eng._damage_unit(opp_side, st, int(op.get("v2", 6)) if paid else int(op.get("v1", 4)), source_side=side, killer_unit=u)
+            if st.deff > 0:
+                _apply_vulnerable(eng, opp_side, st, int(op.get("dur", 1)))
+                if paid and not st.status_immune:
+                    eng._apply_status(opp_side, st, "silence", int(op.get("dur", 1)), source_side=side)
+        if paid and not eng.done:
+            eng._draw_card(side, check_deckout=False)
+
+    elif k == "mon_d_1132_talon_of_wither":
+        for eu in _sort_strongest([x for x in _living(eng, opp_side) if not x.status_immune])[:2]:
+            eng._apply_status(opp_side, eu, "anti_heal", int(op.get("dur", 2)), source_side=side)
+            eng._apply_status(opp_side, eu, "weaken", int(op.get("v1", 3)), source_side=side)
+        eng._heal_commander_with_hooks(side, int(op.get("hp", 4)))
+
+    elif k == "mon_d_1145_eclipse_flare":
+        for eu in _sort_strongest(_living(eng, opp_side))[:2]:
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, int(op.get("v1", 6)), source_side=side, killer_unit=u, is_aoe=True)
+        if getattr(eng, "env_id", -1) == 6 and not eng.done:
+            st = _strongest([eu for eu in _living(eng, opp_side) if not eu.status_immune])
+            if st is not None:
+                _apply_vulnerable(eng, opp_side, st, int(op.get("dur", 1)))
+
+    elif k == "mon_d_1149_dread_spread_pulse":
+        cursed = [eu for eu in _living(eng, opp_side) if _has_dark_curse(eu)]
+        if cursed:
+            for eu in cursed:
+                if eu.deff > 0 and not eng.done:
+                    eu._mon_was_dark_cursed_death = True
+                    eng._damage_unit(opp_side, eu, int(op.get("v1", 5)), source_side=side, killer_unit=u, is_aoe=True)
+                    if eu.deff > 0:
+                        eu._mon_was_dark_cursed_death = False
+        else:
+            non_b = [eu for eu in _living(eng, opp_side) if not eu.is_barrier]
+            st = _strongest(non_b) or _strongest(_living(eng, opp_side))
+            if st is not None:
+                eng._damage_unit(opp_side, st, int(op.get("v1", 5)), source_side=side, killer_unit=u)
+                if st.deff > 0 and not st.is_barrier:
+                    _apply_contagion(eng, opp_side, st, int(op.get("dur", 3)), side)
+
+    elif k == "mon_d_1150_carrion_dive_hex":
+        wk = _weakest(_living(eng, opp_side))
+        if wk is not None:
+            eng._damage_unit(opp_side, wk, int(op.get("v1", 7)), source_side=side, killer_unit=u)
+            if wk.deff > 0:
+                _apply_vulnerable(eng, opp_side, wk, int(op.get("dur", 1)))
+            elif not eng.done:
+                eng._heal_commander_with_hooks(side, int(op.get("hp", 6)))
+                st = _strongest([eu for eu in _living(eng, opp_side) if not eu.status_immune])
+                if st is not None:
+                    _apply_vulnerable(eng, opp_side, st, int(op.get("dur", 1)))
+
+    elif k == "mon_d_1129_crimson_curse_flurry":
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 4)))
+        d = int(op.get("v2", 9)) if paid else int(op.get("v1", 6))
+        top2 = _sort_strongest(_living(eng, opp_side))[:2]
+        for eu in top2:
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, d, source_side=side, killer_unit=u, is_aoe=True)
+        if paid and not eng.done:
+            surv = _strongest([eu for eu in top2 if eu.deff > 0 and not eu.status_immune])
+            if surv is not None:
+                _apply_vulnerable(eng, opp_side, surv, int(op.get("dur", 1)))
+
+    elif k == "mon_d_1130_abyssal_shell_taunt":
+        u.taunt = True
+        u._mon_temp_taunt = True
+        _restore_def(eng, side, u, int(op.get("v1", 6)))
+        t = _opp_unit(eng, opp_side, u.slot) or _strongest([eu for eu in _living(eng, opp_side) if not eu.status_immune])
+        if t is not None and not t.status_immune:
+            eng._apply_status(opp_side, t, "weaken", int(op.get("v2", 3)), source_side=side)
+
+    elif k == "mon_d_1130_shadow_carapace_cocoon":
+        if _once_match(u, "1130_cocoon"):
+            u.cocoon_turns = max(u.cocoon_turns, 1)
+            u._mon_1130_cocoon_pending = True
+
+    elif k == "mon_d_1144_venom_shadow_coil":
+        for eu in _sort_strongest(_living(eng, opp_side))[:2]:
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, int(op.get("v1", 6)), source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0 and not eu.status_immune:
+                    if not eu.is_barrier:
+                        _apply_contagion(eng, opp_side, eu, int(op.get("dur", 3)), side)
+                    eng._apply_status(opp_side, eu, "weaken", int(op.get("v2", 3)), source_side=side)
+
+    elif k == "mon_d_1144_blood_coil_siphon":
+        t = pick_enemy()
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 4)))
+        if t is not None and not eng.done:
+            had2 = _dark_curse_count(t) >= 2
+            eng._damage_unit(opp_side, t, int(op.get("v2", 12)) if paid else int(op.get("v1", 8)), source_side=side, killer_unit=u)
+            if paid and had2 and not eng.done:
+                eng._heal_commander_with_hooks(side, int(op.get("hp", 8)))
+
+    elif k == "mon_d_1169_curse_reaper_coup":
+        t = pick_enemy()
+        if t is not None:
+            dc = _dark_curse_count(t)
+            if (dc >= 2 and t.deff <= int(op.get("th_f", 18))) or (dc == 1 and t.deff <= int(op.get("th_i", 14))):
+                t._mon_was_dark_cursed_death = True
+                t._mon_match = set(getattr(t, "_mon_match", set())) | {"773_rebirth"}
+                eng._destroy_unit(opp_side, t, killer_side=side, killer_unit=u, cause="ability")
+                if not eng.done:
+                    eng._damage_commander(opp_side, int(op.get("face", 6)), source_side=side)
+            else:
+                eng._damage_unit(opp_side, t, int(op.get("v1", 11)), source_side=side, killer_unit=u)
+
+    elif k == "mon_d_1161_blood_labyrinth_trample":
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 4)))
+        d = int(op.get("v2", 8)) if paid else int(op.get("v1", 5))
+        for eu in list(_living(eng, opp_side)):
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, d, source_side=side, killer_unit=u, is_aoe=True)
+        if paid and not eng.done:
+            for eu in _sort_strongest([x for x in _living(eng, opp_side) if not x.status_immune])[:2]:
+                _apply_vulnerable(eng, opp_side, eu, int(op.get("dur", 1)))
+        _restore_def(eng, side, u, d)
+
+    elif k == "mon_d_1167_awaken_abyssal_sky":
+        if getattr(eng, "env_id", -1) == 6 and getattr(eng, "env_level", 0) >= 3:
+            eng._draw_card(side, check_deckout=False)
+            st = _strongest([eu for eu in _living(eng, opp_side) if not eu.status_immune])
+            if st is not None:
+                _apply_vulnerable(eng, opp_side, st, int(op.get("dur", 1)))
+        else:
+            _escalate_element_arena(eng, side, 6)
+
+    elif k == "mon_d_1167_chimera_curse_cataclysm":
+        snaps = [(eu, min(int(op.get("cap", 3)), _dark_curse_count(eu))) for eu in _living(eng, opp_side)]
+        b_d = int(op.get("v1", 7))
+        per_c = int(op.get("v2", 3))
+        for eu, c_cnt in snaps:
+            if eu.deff > 0 and not eng.done:
+                if c_cnt > 0:
+                    eu._mon_was_dark_cursed_death = True
+                eng._damage_unit(opp_side, eu, b_d + c_cnt * per_c, source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0:
+                    eu._mon_was_dark_cursed_death = False
+        for eu in _living(eng, opp_side):
+            _strip_one_positive_buff(eu)
+
+    elif k == "mon_d_1110_blood_star_sacrifice":
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 5)))
+        if paid:
+            u.temp_atk_buff += int(op.get("v2", 6))
+            u.double_strike_temp = True
+            eng._draw_card(side, check_deckout=False)
+        else:
+            u.temp_atk_buff += int(op.get("v1", 4))
+
+    elif k == "mon_d_1110_judgement_fallen_sanctum":
+        t = pick_enemy()
+        if t is not None:
+            if _dark_curse_count(t) >= 2 and t.deff <= int(op.get("th_f", 24)):
+                t._mon_was_dark_cursed_death = True
+                t._mon_match = set(getattr(t, "_mon_match", set())) | {"773_rebirth"}
+                eng._destroy_unit(opp_side, t, killer_side=side, killer_unit=u, cause="ability")
+                if not eng.done:
+                    eng._damage_commander(opp_side, int(op.get("face", 10)), source_side=side)
+            else:
+                if _has_dark_curse(t):
+                    t._mon_was_dark_cursed_death = True
+                eng._damage_unit(opp_side, t, int(op.get("v1", 16)), source_side=side, killer_unit=u)
+                if t.deff > 0:
+                    t._mon_was_dark_cursed_death = False
+
+    elif k == "mon_d_1159_decree_total_wither":
+        top3 = _sort_strongest(_living(eng, opp_side))[:3]
+        for eu in top3:
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, int(op.get("v1", 8)), source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0:
+                    _apply_vulnerable(eng, opp_side, eu, int(op.get("dur", 1)))
+                    if not eu.status_immune:
+                        eng._apply_status(opp_side, eu, "anti_heal", 2, source_side=side)
+        _deck_mill(eng, opp_side, int(op.get("v2", 3)))
+
+    elif k == "mon_d_1159_sovereign_blood_eclipse":
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 5)))
+        snaps = [(eu, _has_dark_curse(eu)) for eu in _living(eng, opp_side)]
+        cursed_cnt = min(int(op.get("cap", 3)), sum(1 for _, c in snaps if c))
+        base_d = int(op.get("v1", 14)) if paid else int(op.get("v3", 10))
+        bon_d = int(op.get("v2", 4)) if paid else 3
+        for eu, is_c in snaps:
+            if eu.deff > 0 and not eng.done:
+                if is_c:
+                    eu._mon_was_dark_cursed_death = True
+                eng._damage_unit(opp_side, eu, base_d + (bon_d if is_c else 0), source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0:
+                    eu._mon_was_dark_cursed_death = False
+        if paid and cursed_cnt > 0 and not eng.done:
+            drain_amt = cursed_cnt * int(op.get("face", 3))
+            eng._damage_commander(opp_side, drain_amt, source_side=side)
+            eng._heal_commander_with_hooks(side, drain_amt)
+        _restore_def(eng, side, u, int(op.get("hp", 8)))
+
+    # #950 A1: Chimera's Rime-Sting (12 dmg strongest + Disarm 1T + Weaken -4 ATK 1T)
+    elif k == "mon_i_950_chimera_rime_sting":
+        st = _strongest(_living(eng, opp_side))
+        if st is not None:
+            eng._damage_unit(opp_side, st, int(op.get("v1", 12)), source_side=side, killer_unit=u)
+            if st.deff > 0 and not st.status_immune:
+                eng._apply_status(opp_side, st, "disarm", int(op.get("dur", 1)), source_side=side)
+                eng._apply_status(opp_side, st, "weaken", int(op.get("v2", 4)), source_side=side)
+
+    # #950 A2: Sovereign Shatter-Fang (16 dmg; pre-Frozen & DEF<=24 -> Shatter + Execute + 10 face; else pre-Other-Impaired & DEF<=18 -> Execute + 6 face)
+    elif k == "mon_i_950_sovereign_shatter_fang":
+        t = pick_enemy()
+        if t is not None:
+            pre_f = (t.frozen > 0)
+            pre_other = (t.disarm_turns > 0 or t.sleep_turns > 0 or t.skill_locked_turns > 0)
+            if pre_f and t.deff <= int(op.get("th_f", 24)):
+                _shatter_freeze(eng, side, t)
+                eng._destroy_unit(opp_side, t, killer_side=side, killer_unit=u, cause="ability")
+                if not eng.done:
+                    eng._damage_commander(opp_side, int(op.get("face_f", 10)), source_side=side)
+            elif pre_other and t.deff <= int(op.get("th_i", 18)):
+                t._mon_was_impaired_death = True
+                eng._destroy_unit(opp_side, t, killer_side=side, killer_unit=u, cause="ability")
+                if not eng.done:
+                    eng._damage_commander(opp_side, int(op.get("face_i", 6)), source_side=side)
+            else:
+                eng._damage_unit(opp_side, t, int(op.get("v1", 16)), source_side=side, killer_unit=u)
+
+    # =====================================================================
+    # ELECTRIC ELEMENT-PATH ACTIVE SKILLS (22 ACTIVES — STAGES 1, 2, 3)
+    # =====================================================================
+    elif k == "mon_el_780_eclipse_static_seal":
+        all_e = _living(eng, opp_side)
+        with_sk = [eu for eu in all_e if _has_active_skill(eu)]
+        t = _strongest(with_sk) if with_sk else _strongest(all_e)
+        if t is not None:
+            had_sk = _has_active_skill(t)
+            eng._damage_unit(opp_side, t, int(op.get("v1", 3)), source_side=side, killer_unit=u)
+            if t.deff > 0 and not t.status_immune:
+                eng._apply_status(opp_side, t, "skill_lock", int(op.get("dur", 1)), source_side=side)
+            if had_sk and not eng.done:
+                eng._damage_commander(opp_side, int(op.get("face", 3)), source_side=side)
+
+    elif k == "mon_el_793_hellspark_pounce":
+        wk = _weakest(_living(eng, opp_side))
+        is2 = getattr(eng.players[side], "_mon_manual_skills_turn", 0) >= 2
+        if wk is not None:
+            eng._damage_unit(opp_side, wk, int(op.get("v2", 8)) if is2 else int(op.get("v1", 4)), source_side=side, killer_unit=u)
+        if is2:
+            u.temp_atk_buff += int(op.get("atk", 3))
+
+    elif k == "mon_el_776_phase_arc_guard":
+        _apply_temp_def(u, int(op.get("v1", 4)))
+        u.taunt = True
+        u._mon_temp_taunt = True
+
+    elif k == "mon_el_781_centaur_fork_charge":
+        t = _opp_unit(eng, opp_side, u.slot) or _strongest(_living(eng, opp_side))
+        if t is not None:
+            tslot = t.slot
+            eng._damage_unit(opp_side, t, int(op.get("v1", 6)), source_side=side, killer_unit=u)
+            chained = False
+            for asl in (tslot - 1, tslot + 1):
+                ae = _opp_unit(eng, opp_side, asl)
+                if ae is not None and not eng.done:
+                    eng._damage_unit(opp_side, ae, int(op.get("splash", 4)), source_side=side, killer_unit=u, is_aoe=True)
+                    chained = True
+                    break
+            if not chained and not eng.done:
+                eng._damage_commander(opp_side, int(op.get("face", 3)), source_side=side)
+
+    elif k == "mon_el_790_naga_bio_shock":
+        t = _opp_unit(eng, opp_side, u.slot) or _strongest(_living(eng, opp_side))
+        if t is not None:
+            eng._damage_unit(opp_side, t, int(op.get("v1", 5)), source_side=side, killer_unit=u)
+            if t.deff > 0 and not t.status_immune:
+                eng._apply_status(opp_side, t, "silence", int(op.get("dur", 1)), source_side=side)
+        _restore_def(eng, side, u, int(op.get("v2", 4)))
+
+    elif k == "mon_el_795_astral_storm_aegis":
+        u._mon_temp_dr = max(getattr(u, "_mon_temp_dr", 0), int(op.get("dr", 3)))
+        _restore_def(eng, side, u, int(op.get("v1", 5)))
+        for eu in _sort_strongest(_living(eng, opp_side))[:2]:
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, int(op.get("v2", 4)), source_side=side, killer_unit=u, is_aoe=True)
+        if getattr(eng.players[side], "_mon_manual_skills_turn", 0) >= 2:
+            u.taunt = True
+            u._mon_temp_taunt = True
+
+    elif k == "mon_el_798_volt_mandible_snap":
+        t = pick_enemy()
+        if t is not None:
+            cond = _is_silenced_or_locked(t) or getattr(eng.players[side], "_mon_manual_skills_turn", 0) >= 2
+            eng._damage_unit(opp_side, t, int(op.get("v2", 12)) if cond else int(op.get("v1", 8)), source_side=side, killer_unit=u)
+
+    elif k == "mon_el_798_static_chitin_cocoon":
+        if _once_match(u, "798_cocoon"):
+            u.cocoon_turns = max(u.cocoon_turns, 1)
+            u._mon_798_cocoon_pending = True
+
+    elif k == "mon_el_800_rite_split_bolt":
+        all_e = _living(eng, opp_side)
+        if len(all_e) == 1:
+            eng._damage_unit(opp_side, all_e[0], int(op.get("v3", 10)), source_side=side, killer_unit=u)
+        elif len(all_e) >= 2:
+            wk = _weakest(all_e)
+            st = _strongest(all_e)
+            if wk is not None:
+                eng._damage_unit(opp_side, wk, int(op.get("v1", 7)), source_side=side, killer_unit=u, is_aoe=True)
+            if st is not None and st is not wk and st.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, st, int(op.get("v2", 5)), source_side=side, killer_unit=u, is_aoe=True)
+
+    elif k == "mon_el_805_neuro_volt_sting":
+        t = pick_enemy()
+        if t is not None:
+            was_lk = (t.skill_locked_turns > 0)
+            eng._damage_unit(opp_side, t, int(op.get("v2", 9)) if was_lk else int(op.get("v1", 5)), source_side=side, killer_unit=u)
+            if t.deff > 0 and not t.status_immune:
+                eng._apply_status(opp_side, t, "silence", int(op.get("dur", 1)), source_side=side)
+            if was_lk and not eng.done:
+                eng._damage_commander(opp_side, int(op.get("face", 4)), source_side=side)
+
+    elif k == "mon_el_813_thunder_wing_disrupt":
+        top2 = _sort_strongest(_living(eng, opp_side))[:2]
+        for idx, eu in enumerate(top2):
+            if idx == 0:
+                _strip_one_positive_buff(eu)
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, int(op.get("v1", 6)), source_side=side, killer_unit=u, is_aoe=True)
+
+    elif k == "mon_el_821_static_silk_snare":
+        t = _opp_unit(eng, opp_side, u.slot) or _strongest(_living(eng, opp_side))
+        if t is not None:
+            tslot = t.slot
+            eng._damage_unit(opp_side, t, int(op.get("v1", 7)), source_side=side, killer_unit=u)
+            if t.deff > 0 and not t.status_immune:
+                eng._apply_status(opp_side, t, "root", int(op.get("dur", 1)), source_side=side)
+            if getattr(eng.players[side], "_mon_manual_skills_turn", 0) >= 2:
+                for asl in (tslot - 1, tslot + 1):
+                    ae = _opp_unit(eng, opp_side, asl)
+                    if ae is not None and not eng.done:
+                        eng._damage_unit(opp_side, ae, int(op.get("splash", 4)), source_side=side, killer_unit=u, is_aoe=True)
+
+    elif k == "mon_el_848_sanctum_overcharge":
+        eng._heal_commander_with_hooks(side, int(op.get("hp", 7)))
+        for au in _sort_strongest(_living(eng, side)):
+            if _cleanse_one_negative(au):
+                break
+        others = [au for au in _living(eng, side) if au is not u]
+        el_o = [au for au in others if au.element == 3]
+        ally = _strongest(el_o) if el_o else _strongest(others)
+        if ally is not None:
+            ally.temp_atk_buff += int(op.get("atk", 4))
+
+    elif k == "mon_el_848_monolith_conduit_pulse":
+        for eu in list(_living(eng, opp_side)):
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, int(op.get("v1", 6)), source_side=side, killer_unit=u, is_aoe=True)
+        if getattr(eng, "env_id", -1) == 3 and not eng.done:
+            eng.players[side].temp_mana += int(op.get("mana", 1))
+            eng._draw_card(side, check_deckout=False)
+
+    elif k == "mon_el_859_astral_eye_beam":
+        valid = [eu for eu in _living(eng, opp_side) if not eu.status_immune]
+        t = _strongest(valid) or _strongest(_living(eng, opp_side))
+        if t is not None:
+            eng._damage_unit(opp_side, t, int(op.get("v1", 8)), source_side=side, killer_unit=u)
+            if t.deff > 0 and not t.status_immune:
+                eng._apply_status(opp_side, t, "silence", int(op.get("dur", 1)), source_side=side)
+        if getattr(eng, "env_id", -1) == 3:
+            _restore_def(eng, side, u, int(op.get("v2", 6)))
+
+    elif k == "mon_el_863_sovereign_volt_exec":
+        t = pick_enemy()
+        if t is not None:
+            is2 = getattr(eng.players[side], "_mon_manual_skills_turn", 0) >= 2
+            exec_cond = (_is_silenced_or_locked(t) and t.deff <= int(op.get("th_f", 15))) or (is2 and t.deff <= int(op.get("th_i", 13)))
+            if exec_cond:
+                t._mon_match = set(getattr(t, "_mon_match", set())) | {"773_rebirth"}
+                eng._destroy_unit(opp_side, t, killer_side=side, killer_unit=u, cause="ability")
+                if not eng.done:
+                    eng._damage_commander(opp_side, int(op.get("face", 5)), source_side=side)
+            else:
+                eng._damage_unit(opp_side, t, int(op.get("v1", 11)), source_side=side, killer_unit=u)
+
+    elif k == "mon_el_870_spark_step_tempo":
+        wk = _weakest(_living(eng, opp_side))
+        if wk is not None:
+            eng._damage_unit(opp_side, wk, int(op.get("v1", 6)), source_side=side, killer_unit=u)
+        _apply_temp_def(u, int(op.get("v2", 4)))
+        if getattr(eng.players[side], "_mon_manual_skills_turn", 0) >= 2:
+            eng.players[side].temp_mana += int(op.get("mana", 1))
+
+    elif k == "mon_el_870_tempest_blade_chain":
+        sk_cnt = min(int(op.get("cap", 3)), max(1, getattr(eng.players[side], "_mon_manual_skills_turn", 1)))
+        aoe_d = int(op.get("v1", 5)) + sk_cnt * int(op.get("v2", 2))
+        for eu in list(_living(eng, opp_side)):
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, aoe_d, source_side=side, killer_unit=u, is_aoe=True)
+        st_a = _strongest([au for au in _living(eng, side) if au is not u])
+        if st_a is not None:
+            st_a.temp_atk_buff += int(op.get("atk", 4))
+
+    elif k == "mon_el_773_tomb_capacitor_discharge":
+        u._mon_temp_dr = max(getattr(u, "_mon_temp_dr", 0), int(op.get("dr", 3)))
+        _restore_def(eng, side, u, int(op.get("v1", 6)))
+        d = int(op.get("v3", 9)) if getattr(eng.players[side], "_mon_manual_skills_turn", 0) >= 2 else int(op.get("v2", 6))
+        for eu in _sort_strongest(_living(eng, opp_side))[:2]:
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, d, source_side=side, killer_unit=u, is_aoe=True)
+
+    elif k == "mon_el_860_awaken_storm_sky":
+        if getattr(eng, "env_id", -1) == 3 and getattr(eng, "env_level", 0) >= 3:
+            eng._draw_card(side, check_deckout=False)
+            eng.players[side].temp_mana += int(op.get("mana", 1))
+        else:
+            _escalate_element_arena(eng, side, 3)
+
+    elif k == "mon_el_860_primordial_chain_cataclysm":
+        seen = set()
+        for hop_d in (int(op.get("v1", 9)), int(op.get("v2", 7)), int(op.get("v3", 5))):
+            rem = [eu for eu in _living(eng, opp_side) if id(eu) not in seen]
+            tgt = _strongest(rem)
+            if tgt is None or eng.done:
+                break
+            seen.add(id(tgt))
+            eng._damage_unit(opp_side, tgt, hop_d, source_side=side, killer_unit=u, is_aoe=True)
+        if getattr(eng.players[side], "_mon_manual_skills_turn", 0) >= 2 and not eng.done:
+            eng._damage_commander(opp_side, int(op.get("face", 8)), source_side=side)
+
+    elif k == "mon_el_816_abyssal_volt_maelstrom":
+        sk_cnt = min(int(op.get("cap", 3)), max(1, getattr(eng.players[side], "_mon_manual_skills_turn", 1)))
+        aoe_d = int(op.get("v1", 10)) + sk_cnt * int(op.get("v2", 3))
+        for eu in list(_living(eng, opp_side)):
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, aoe_d, source_side=side, killer_unit=u, is_aoe=True)
+        surv = _living(eng, opp_side)
+        for eu in surv:
+            _strip_one_positive_buff(eu)
+        st_v = _strongest([eu for eu in surv if not eu.status_immune])
+        if st_v is not None and not eng.done:
+            eng._apply_status(opp_side, st_v, "silence", int(op.get("dur", 1)), source_side=side)
+        u.temp_atk_buff += int(op.get("atk", 5))
+        u._mon_816_pierce_turn = eng.turn
+
+    elif k == "mon_el_868_abyssal_arc_detention":
+        for eu in _sort_strongest(_living(eng, opp_side))[:2]:
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, int(op.get("v1", 9)), source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0 and not eu.status_immune and not mon_has_adj_status_immune(eng, opp_side, eu) and not getattr(eu, "_mon_868_locked", False):
+                    pre_lk = eu.skill_locked_turns
+                    eng._apply_status(opp_side, eu, "skill_lock", int(op.get("dur", 1)), source_side=side)
+                    if eu.skill_locked_turns > pre_lk:
+                        eu._mon_868_locked = True
+        _restore_def(eng, side, u, int(op.get("v2", 8)))
+
+    elif k == "mon_el_868_sovereign_storm_singularity":
+        sk_cnt = min(int(op.get("cap", 3)), max(1, getattr(eng.players[side], "_mon_manual_skills_turn", 1)))
+        aoe_d = sk_cnt * int(op.get("v1", 6))
+        for eu in list(_living(eng, opp_side)):
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, aoe_d, source_side=side, killer_unit=u, is_aoe=True)
+        if not eng.done:
+            eng._damage_commander(opp_side, sk_cnt * int(op.get("face", 4)), source_side=side)
+        eng._heal_commander_with_hooks(side, int(op.get("hp", 8)))
+
+    # =====================================================================
+    # DARK ELEMENT-PATH ACTIVE SKILLS (22 ACTIVES — STAGES 1, 2, 3)
+    # =====================================================================
+    elif k == "mon_d_1082_blight_root_ambush":
+        t = pick_enemy()
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 2)))
+        if t is not None and not eng.done:
+            d = (int(op.get("v3", 11)) if _has_dark_curse(t) else int(op.get("v2", 9))) if paid else int(op.get("v1", 5))
+            eng._damage_unit(opp_side, t, d, source_side=side, killer_unit=u)
+
+    elif k == "mon_d_1090_eclipse_ward_siphon":
+        _apply_temp_def(u, int(op.get("v1", 4)))
+        t = _opp_unit(eng, opp_side, u.slot) or _strongest([eu for eu in _living(eng, opp_side) if not eu.status_immune]) or _strongest(_living(eng, opp_side))
+        if t is not None:
+            had_dc = _has_dark_curse(t)
+            if not t.status_immune:
+                eng._apply_status(opp_side, t, "weaken", int(op.get("v2", 2)), source_side=side)
+            if had_dc:
+                eng._heal_commander_with_hooks(side, int(op.get("hp", 4)))
+
+    elif k == "mon_d_1089_blood_eye_beam":
+        t = pick_enemy()
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 3)))
+        if t is not None and not eng.done:
+            eng._damage_unit(opp_side, t, int(op.get("v2", 10)) if paid else int(op.get("v1", 6)), source_side=side, killer_unit=u)
+            if t.deff > 0 and not t.status_immune:
+                eng._apply_status(opp_side, t, "anti_heal", int(op.get("dur", 2)), source_side=side)
+
+    elif k == "mon_d_1091_abyssal_pincer_curse":
+        t = _opp_unit(eng, opp_side, u.slot) or _strongest(_living(eng, opp_side))
+        if t is not None:
+            had2 = _dark_curse_count(t) >= 2
+            eng._damage_unit(opp_side, t, int(op.get("v2", 9)) if had2 else int(op.get("v1", 6)), source_side=side, killer_unit=u)
+            if t.deff > 0 and not t.status_immune:
+                eng._apply_status(opp_side, t, "weaken", int(op.get("v3", 3)), source_side=side)
+            if had2:
+                _deck_mill(eng, opp_side, 2)
+
+    elif k == "mon_d_1117_blood_quake_sweep":
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 3)))
+        d = int(op.get("v2", 6)) if paid else int(op.get("v1", 4))
+        for sl in (u.slot - 1, u.slot, u.slot + 1):
+            eu = _opp_unit(eng, opp_side, sl)
+            if eu is not None and not eng.done:
+                eng._damage_unit(opp_side, eu, d, source_side=side, killer_unit=u, is_aoe=True)
+
+    elif k == "mon_d_1074_searing_eclipse_thrust":
+        t = pick_enemy()
+        if t is not None:
+            had2 = _dark_curse_count(t) >= 2
+            eng._damage_unit(opp_side, t, int(op.get("v2", 13)) if had2 else int(op.get("v1", 8)), source_side=side, killer_unit=u)
+            if had2 and not eng.done:
+                eng._heal_commander_with_hooks(side, int(op.get("hp", 5)))
+
+    elif k == "mon_d_1092_blood_ink_seal":
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 3)))
+        st = _strongest(_living(eng, opp_side))
+        if st is not None and not eng.done:
+            eng._damage_unit(opp_side, st, int(op.get("v2", 6)) if paid else int(op.get("v1", 4)), source_side=side, killer_unit=u)
+            if st.deff > 0:
+                _apply_vulnerable(eng, opp_side, st, int(op.get("dur", 1)))
+                if paid and not st.status_immune:
+                    eng._apply_status(opp_side, st, "silence", int(op.get("dur", 1)), source_side=side)
+        if paid and not eng.done:
+            eng._draw_card(side, check_deckout=False)
+
+    elif k == "mon_d_1132_talon_of_wither":
+        for eu in _sort_strongest([x for x in _living(eng, opp_side) if not x.status_immune])[:2]:
+            eng._apply_status(opp_side, eu, "anti_heal", int(op.get("dur", 2)), source_side=side)
+            eng._apply_status(opp_side, eu, "weaken", int(op.get("v1", 3)), source_side=side)
+        eng._heal_commander_with_hooks(side, int(op.get("hp", 4)))
+
+    elif k == "mon_d_1145_eclipse_flare":
+        for eu in _sort_strongest(_living(eng, opp_side))[:2]:
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, int(op.get("v1", 6)), source_side=side, killer_unit=u, is_aoe=True)
+        if getattr(eng, "env_id", -1) == 6 and not eng.done:
+            st = _strongest([eu for eu in _living(eng, opp_side) if not eu.status_immune])
+            if st is not None:
+                _apply_vulnerable(eng, opp_side, st, int(op.get("dur", 1)))
+
+    elif k == "mon_d_1149_dread_spread_pulse":
+        cursed = [eu for eu in _living(eng, opp_side) if _has_dark_curse(eu)]
+        if cursed:
+            for eu in cursed:
+                if eu.deff > 0 and not eng.done:
+                    eu._mon_was_dark_cursed_death = True
+                    eng._damage_unit(opp_side, eu, int(op.get("v1", 5)), source_side=side, killer_unit=u, is_aoe=True)
+                    if eu.deff > 0:
+                        eu._mon_was_dark_cursed_death = False
+        else:
+            non_b = [eu for eu in _living(eng, opp_side) if not eu.is_barrier]
+            st = _strongest(non_b) or _strongest(_living(eng, opp_side))
+            if st is not None:
+                eng._damage_unit(opp_side, st, int(op.get("v1", 5)), source_side=side, killer_unit=u)
+                if st.deff > 0 and not st.is_barrier:
+                    _apply_contagion(eng, opp_side, st, int(op.get("dur", 3)), side)
+
+    elif k == "mon_d_1150_carrion_dive_hex":
+        wk = _weakest(_living(eng, opp_side))
+        if wk is not None:
+            eng._damage_unit(opp_side, wk, int(op.get("v1", 7)), source_side=side, killer_unit=u)
+            if wk.deff > 0:
+                _apply_vulnerable(eng, opp_side, wk, int(op.get("dur", 1)))
+            elif not eng.done:
+                eng._heal_commander_with_hooks(side, int(op.get("hp", 6)))
+                st = _strongest([eu for eu in _living(eng, opp_side) if not eu.status_immune])
+                if st is not None:
+                    _apply_vulnerable(eng, opp_side, st, int(op.get("dur", 1)))
+
+    elif k == "mon_d_1129_crimson_curse_flurry":
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 4)))
+        d = int(op.get("v2", 9)) if paid else int(op.get("v1", 6))
+        top2 = _sort_strongest(_living(eng, opp_side))[:2]
+        for eu in top2:
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, d, source_side=side, killer_unit=u, is_aoe=True)
+        if paid and not eng.done:
+            surv = _strongest([eu for eu in top2 if eu.deff > 0 and not eu.status_immune])
+            if surv is not None:
+                _apply_vulnerable(eng, opp_side, surv, int(op.get("dur", 1)))
+
+    elif k == "mon_d_1130_abyssal_shell_taunt":
+        u.taunt = True
+        u._mon_temp_taunt = True
+        _restore_def(eng, side, u, int(op.get("v1", 6)))
+        t = _opp_unit(eng, opp_side, u.slot) or _strongest([eu for eu in _living(eng, opp_side) if not eu.status_immune])
+        if t is not None and not t.status_immune:
+            eng._apply_status(opp_side, t, "weaken", int(op.get("v2", 3)), source_side=side)
+
+    elif k == "mon_d_1130_shadow_carapace_cocoon":
+        if _once_match(u, "1130_cocoon"):
+            u.cocoon_turns = max(u.cocoon_turns, 1)
+            u._mon_1130_cocoon_pending = True
+
+    elif k == "mon_d_1144_venom_shadow_coil":
+        for eu in _sort_strongest(_living(eng, opp_side))[:2]:
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, int(op.get("v1", 6)), source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0 and not eu.status_immune:
+                    if not eu.is_barrier:
+                        _apply_contagion(eng, opp_side, eu, int(op.get("dur", 3)), side)
+                    eng._apply_status(opp_side, eu, "weaken", int(op.get("v2", 3)), source_side=side)
+
+    elif k == "mon_d_1144_blood_coil_siphon":
+        t = pick_enemy()
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 4)))
+        if t is not None and not eng.done:
+            had2 = _dark_curse_count(t) >= 2
+            eng._damage_unit(opp_side, t, int(op.get("v2", 12)) if paid else int(op.get("v1", 8)), source_side=side, killer_unit=u)
+            if paid and had2 and not eng.done:
+                eng._heal_commander_with_hooks(side, int(op.get("hp", 8)))
+
+    elif k == "mon_d_1169_curse_reaper_coup":
+        t = pick_enemy()
+        if t is not None:
+            dc = _dark_curse_count(t)
+            if (dc >= 2 and t.deff <= int(op.get("th_f", 18))) or (dc == 1 and t.deff <= int(op.get("th_i", 14))):
+                t._mon_was_dark_cursed_death = True
+                t._mon_match = set(getattr(t, "_mon_match", set())) | {"773_rebirth"}
+                eng._destroy_unit(opp_side, t, killer_side=side, killer_unit=u, cause="ability")
+                if not eng.done:
+                    eng._damage_commander(opp_side, int(op.get("face", 6)), source_side=side)
+            else:
+                eng._damage_unit(opp_side, t, int(op.get("v1", 11)), source_side=side, killer_unit=u)
+
+    elif k == "mon_d_1161_blood_labyrinth_trample":
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 4)))
+        d = int(op.get("v2", 8)) if paid else int(op.get("v1", 5))
+        for eu in list(_living(eng, opp_side)):
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, d, source_side=side, killer_unit=u, is_aoe=True)
+        if paid and not eng.done:
+            for eu in _sort_strongest([x for x in _living(eng, opp_side) if not x.status_immune])[:2]:
+                _apply_vulnerable(eng, opp_side, eu, int(op.get("dur", 1)))
+        _restore_def(eng, side, u, d)
+
+    elif k == "mon_d_1167_awaken_abyssal_sky":
+        if getattr(eng, "env_id", -1) == 6 and getattr(eng, "env_level", 0) >= 3:
+            eng._draw_card(side, check_deckout=False)
+            st = _strongest([eu for eu in _living(eng, opp_side) if not eu.status_immune])
+            if st is not None:
+                _apply_vulnerable(eng, opp_side, st, int(op.get("dur", 1)))
+        else:
+            _escalate_element_arena(eng, side, 6)
+
+    elif k == "mon_d_1167_chimera_curse_cataclysm":
+        snaps = [(eu, min(int(op.get("cap", 3)), _dark_curse_count(eu))) for eu in _living(eng, opp_side)]
+        b_d = int(op.get("v1", 7))
+        per_c = int(op.get("v2", 3))
+        for eu, c_cnt in snaps:
+            if eu.deff > 0 and not eng.done:
+                if c_cnt > 0:
+                    eu._mon_was_dark_cursed_death = True
+                eng._damage_unit(opp_side, eu, b_d + c_cnt * per_c, source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0:
+                    eu._mon_was_dark_cursed_death = False
+        for eu in _living(eng, opp_side):
+            _strip_one_positive_buff(eu)
+
+    elif k == "mon_d_1110_blood_star_sacrifice":
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 5)))
+        if paid:
+            u.temp_atk_buff += int(op.get("v2", 6))
+            u.double_strike_temp = True
+            eng._draw_card(side, check_deckout=False)
+        else:
+            u.temp_atk_buff += int(op.get("v1", 4))
+
+    elif k == "mon_d_1110_judgement_fallen_sanctum":
+        t = pick_enemy()
+        if t is not None:
+            if _dark_curse_count(t) >= 2 and t.deff <= int(op.get("th_f", 24)):
+                t._mon_was_dark_cursed_death = True
+                t._mon_match = set(getattr(t, "_mon_match", set())) | {"773_rebirth"}
+                eng._destroy_unit(opp_side, t, killer_side=side, killer_unit=u, cause="ability")
+                if not eng.done:
+                    eng._damage_commander(opp_side, int(op.get("face", 10)), source_side=side)
+            else:
+                if _has_dark_curse(t):
+                    t._mon_was_dark_cursed_death = True
+                eng._damage_unit(opp_side, t, int(op.get("v1", 16)), source_side=side, killer_unit=u)
+                if t.deff > 0:
+                    t._mon_was_dark_cursed_death = False
+
+    elif k == "mon_d_1159_decree_total_wither":
+        top3 = _sort_strongest(_living(eng, opp_side))[:3]
+        for eu in top3:
+            if eu.deff > 0 and not eng.done:
+                eng._damage_unit(opp_side, eu, int(op.get("v1", 8)), source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0:
+                    _apply_vulnerable(eng, opp_side, eu, int(op.get("dur", 1)))
+                    if not eu.status_immune:
+                        eng._apply_status(opp_side, eu, "anti_heal", 2, source_side=side)
+        _deck_mill(eng, opp_side, int(op.get("v2", 3)))
+
+    elif k == "mon_d_1159_sovereign_blood_eclipse":
+        paid = _pay_commander_hp(eng, side, int(op.get("hp_cost", 5)))
+        snaps = [(eu, _has_dark_curse(eu)) for eu in _living(eng, opp_side)]
+        cursed_cnt = min(int(op.get("cap", 3)), sum(1 for _, c in snaps if c))
+        base_d = int(op.get("v1", 14)) if paid else int(op.get("v3", 10))
+        bon_d = int(op.get("v2", 4)) if paid else 3
+        for eu, is_c in snaps:
+            if eu.deff > 0 and not eng.done:
+                if is_c:
+                    eu._mon_was_dark_cursed_death = True
+                eng._damage_unit(opp_side, eu, base_d + (bon_d if is_c else 0), source_side=side, killer_unit=u, is_aoe=True)
+                if eu.deff > 0:
+                    eu._mon_was_dark_cursed_death = False
+        if paid and cursed_cnt > 0 and not eng.done:
+            drain_amt = cursed_cnt * int(op.get("face", 3))
+            eng._damage_commander(opp_side, drain_amt, source_side=side)
+            eng._heal_commander_with_hooks(side, drain_amt)

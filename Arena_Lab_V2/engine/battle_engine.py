@@ -1386,6 +1386,10 @@ class BattleEngine:
             if not ally.is_silenced() and ally.skill_conduit > 0:
                 cost -= 1
                 break
+        # #774 P2: Star-Spark Discount (first Electric manual Active Skill each turn costs -1 Mana, min 1, non-stacking)
+        if u is not None and u.element == 3 and not getattr(p, "_mon_774_disc_used", False) and cost > 1:
+            if any(not a.is_silenced() and any(pa.get("kind") == "mon_el_774_star_spark_discount" for pa in a.passives) for a in p.board_units()):
+                cost = max(1, cost - 1)
         if self._unit_matches_leader(side, u) and p.leader_ops:
             cost -= int(p.leader_ops.get("aura_skill_disc", 0))
         cov_skd = p.active_covenant_ops()
@@ -4134,6 +4138,7 @@ class BattleEngine:
                 u.skill_uses_this_turn[1] = max(u.skill_uses_this_turn[1], max_per_skill)
             u.skills_used_this_turn += 1
             u.skills_used_total += 1
+            _mon.mon_on_manual_skill_pre(self, side, u)
             u.had_impact = True
             if u.first_impact_turn < 0:
                 u.first_impact_turn = self.turn
@@ -4169,6 +4174,7 @@ class BattleEngine:
             u.skill_uses_this_turn[skill_idx] += 1
             u.skills_used_this_turn += 1
             u.skills_used_total += 1
+            _mon.mon_on_manual_skill_pre(self, side, u)
             p.telemetry.actives_used += 1
             return
         if self.done or u.deff <= 0 or p.board[slot] is not u:
@@ -4224,6 +4230,7 @@ class BattleEngine:
             u.skill_uses_this_turn[skill_idx] += 1
             u.skills_used_this_turn += 1
             u.skills_used_total += 1
+            _mon.mon_on_manual_skill_pre(self, side, u)
             u.next_skill_cost1 = False
             p.next_skill_disc_1t = 0
             p._evo_next_skill_disc = 0
@@ -8575,6 +8582,10 @@ class BattleEngine:
         def_was_burning = (defender.burn_turns > 0)
         def_was_poisoned = (defender.poison > 0)
         def_was_rooted = (defender.rooted > 0)
+        def_was_impaired = (defender.frozen > 0 or defender.disarm_turns > 0 or defender.sleep_turns > 0 or defender.skill_locked_turns > 0)
+        def_was_weakened = (defender.weakened > 0 or defender.atk < defender.base_atk)
+        if def_was_impaired:
+            defender._mon_was_impaired_death = True
         def_tier = defender.tier
         pre_diff = p.hp - opp.hp
 
@@ -8593,7 +8604,9 @@ class BattleEngine:
         if dealt > 0 and def_was_wounded and attacker.deff > 0 and attacker.is_evolving:
             self._advance_evo(side, attacker, "attack_wounded_enemy", 1)
         _evo.evo_on_attack_after(self, side, attacker, defender, def_was_wounded)
-        _mon.mon_on_attack_after(self, side, attacker, defender, dmg, dealt, def_pre_def, def_was_burning, def_was_poisoned, def_was_rooted)
+        _mon.mon_on_attack_after(self, side, attacker, defender, dmg, dealt, def_pre_def, def_was_burning, def_was_poisoned, def_was_rooted, def_was_impaired, def_was_weakened)
+        if defender.deff > 0:
+            defender._mon_was_impaired_death = False
         if dealt <= 0:
             pt.cq_whiff_strikes += 1
         def_died = (defender.deff <= 0)
@@ -12591,7 +12604,7 @@ class BattleEngine:
             _bar.bar_on_last_breath(self, owner_side, u)
             _evo.evo_on_unit_death(self, owner_side, u, killer_side, killer_unit)
             _bar.bar_on_unit_death(self, owner_side, u, killer_side)
-            _mon.mon_on_unit_death(self, owner_side, u, killer_side)
+            _mon.mon_on_unit_death(self, owner_side, u, killer_side, killer_unit=killer_unit)
 
         # V4.2 Hidden Stance death hooks: HS-20A (self_died_hs), HS-06A/10A (ally_died), HS-10B (enemy_died)
         if not self.done:
@@ -13644,6 +13657,17 @@ class BattleEngine:
         elif fx == "berserk":
             u.berserk_turns = max(u.berserk_turns, v)
             self._rec_status(source_side, "berserk", applied=1)
+        elif fx == "disarm":
+            u.disarm_turns = max(u.disarm_turns, v)
+            u.can_attack = False
+            self._rec_status(source_side, "disarm", applied=1)
+            if source_side in (0, 1):
+                self.players[source_side].telemetry.disruptions_applied += 1
+        elif fx == "skill_lock":
+            u.skill_locked_turns = max(u.skill_locked_turns, v)
+            self._rec_status(source_side, "skill_lock", applied=1)
+            if source_side in (0, 1):
+                self.players[source_side].telemetry.disruptions_applied += 1
         # V5.0 Tactician #1339: notify hidden stances when opponent applies CC to an ally
         if fx in ("freeze", "silence", "root", "blind", "sleep") and source_side == 1 - owner_side and self.active == source_side and not self.done and u.deff > 0:
             self._trigger_hidden_stances(owner_side, "ally_cc", unit=u)

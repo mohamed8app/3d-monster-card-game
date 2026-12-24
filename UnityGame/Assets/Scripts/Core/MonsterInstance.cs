@@ -287,6 +287,27 @@ namespace MonsterCardGame.Core
         [NonSerialized] public int monTempCap = 0;
         [NonSerialized] public bool monSurvivedOppTurn = false;
         [NonSerialized] public int mon1058TempDef = 0;
+        [NonSerialized] public bool mon937CocoonPending = false;
+        [NonSerialized] public bool monWasImpairedDeath = false;
+        [NonSerialized] public int mon911AtkDrained = 0;
+        [NonSerialized] public bool mon911Locked = false;
+        [NonSerialized] public int mon946AtkDrained = 0;
+        [NonSerialized] public bool mon946Locked = false;
+        [NonSerialized] public int mon967Buffed = 0;
+        [NonSerialized] public bool mon798CocoonPending = false;
+        [NonSerialized] public int mon839Buffed = 0;
+        [NonSerialized] public int mon860Buffed = 0;
+        [NonSerialized] public bool mon868Locked = false;
+        [NonSerialized] public int mon816PierceTurn = -1;
+        [NonSerialized] public int mon855ProcsTurn = 0;
+        [NonSerialized] public int mon855ProcT = -1;
+        [NonSerialized] public int mon870ProcsTurn = 0;
+        [NonSerialized] public int mon870ProcT = -1;
+        [NonSerialized] public bool mon1130CocoonPending = false;
+        [NonSerialized] public int mon1099Buffed = 0;
+        [NonSerialized] public int mon1137Buffed = 0;
+        [NonSerialized] public bool monWasDarkCursedDeath = false;
+        [NonSerialized] public bool monPreVuln = false;
         /// <summary>
         /// Law #35 Arrival Ward (30%): active on newly summoned non-Barrier, non-Haste monsters
         /// until their owner's next turn (read HasArrivalWard for VFX/UI shield binding).

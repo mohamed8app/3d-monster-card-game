@@ -2987,7 +2987,7 @@ namespace MonsterCardGame.UI
             if (isPlayerSide) { ui.playerHpSlider = hpSlider; ui.playerHpText = hpTxt; }
             else { ui.enemyHpSlider = hpSlider; ui.enemyHpText = hpTxt; }
 
-            // 5. Bottom-Left Oversized Royal Amethyst Violet MANA Chamber (big number ONLY — zero "MANA" text!)
+            // 5. Bottom-Left Oversized Moon-Teal MANA Chamber (big number ONLY — zero "MANA" text!)
             var manaBox = CreateAnchoredBox(hudRootObj.transform, $"{prefix}ManaChamber", Color.clear,
                 new Vector2(0.435f, 0.165f), new Vector2(0.635f, 0.455f), false);
             var manaNumObj = new GameObject($"{prefix}ManaNumberText");
@@ -2996,12 +2996,12 @@ namespace MonsterCardGame.UI
             mnRt.anchorMin = Vector2.zero; mnRt.anchorMax = Vector2.one; mnRt.offsetMin = Vector2.zero; mnRt.offsetMax = Vector2.zero;
             var manaNumTxt = manaNumObj.AddComponent<Text>();
             manaNumTxt.font = GetFont(); manaNumTxt.fontStyle = FontStyle.Bold; manaNumTxt.text = "0";
-            manaNumTxt.fontSize = 28; manaNumTxt.color = new Color(0.95f, 0.88f, 1.0f); manaNumTxt.alignment = TextAnchor.MiddleCenter;
+            manaNumTxt.fontSize = 28; manaNumTxt.color = new Color(0.84f, 0.99f, 0.96f); manaNumTxt.alignment = TextAnchor.MiddleCenter;
             manaNumTxt.resizeTextForBestFit = true; manaNumTxt.resizeTextMinSize = 16; manaNumTxt.resizeTextMaxSize = 34;
             manaNumTxt.raycastTarget = false;
             AddTextShadow(manaNumTxt);
 
-            // 6. Bottom-Right Oversized Moon-Teal AETHER Chamber (big number ONLY — zero "AETHER" text!)
+            // 6. Bottom-Right Oversized Royal Amethyst Violet AETHER Chamber (big number ONLY — zero "AETHER" text!)
             var aetherBox = CreateAnchoredBox(hudRootObj.transform, $"{prefix}AetherChamber", Color.clear,
                 new Vector2(0.745f, 0.165f), new Vector2(0.950f, 0.455f), false);
             var aetherRect = aetherBox.GetComponent<RectTransform>();
@@ -3011,7 +3011,7 @@ namespace MonsterCardGame.UI
             anRt.anchorMin = Vector2.zero; anRt.anchorMax = Vector2.one; anRt.offsetMin = Vector2.zero; anRt.offsetMax = Vector2.zero;
             var aetherNumTxt = aetherNumObj.AddComponent<Text>();
             aetherNumTxt.font = GetFont(); aetherNumTxt.fontStyle = FontStyle.Bold; aetherNumTxt.text = "0";
-            aetherNumTxt.fontSize = 28; aetherNumTxt.color = new Color(0.84f, 0.99f, 0.96f); aetherNumTxt.alignment = TextAnchor.MiddleCenter;
+            aetherNumTxt.fontSize = 28; aetherNumTxt.color = new Color(0.95f, 0.88f, 1.0f); aetherNumTxt.alignment = TextAnchor.MiddleCenter;
             aetherNumTxt.resizeTextForBestFit = true; aetherNumTxt.resizeTextMinSize = 16; aetherNumTxt.resizeTextMaxSize = 34;
             aetherNumTxt.raycastTarget = false;
             AddTextShadow(aetherNumTxt);
@@ -3025,18 +3025,18 @@ namespace MonsterCardGame.UI
             deckOriginRect.anchoredPosition = Vector2.zero;
 
             // Mana & Aether chamber starlight pulse flares (fire cleanly when Mana refreshes or Aether grows!)
-            var manaFlareObj = CreateAnchoredBox(manaBox.transform, $"{prefix}ManaPulseFlare", new Color(0.68f, 0.56f, 1f, 0f),
+            var manaFlareObj = CreateAnchoredBox(manaBox.transform, $"{prefix}ManaPulseFlare", new Color(0.58f, 1f, 0.86f, 0f),
                 new Vector2(-0.35f, -0.35f), new Vector2(1.35f, 1.35f), false);
             var manaFlareImg = manaFlareObj.GetComponent<Image>();
             MarbleUITheme.ApplySprite(manaFlareImg, MarbleUITheme.DeckSapphireGemFlare, true);
-            manaFlareImg.color = new Color(0.68f, 0.56f, 1f, 0f);
+            manaFlareImg.color = new Color(0.58f, 1f, 0.86f, 0f);
             manaFlareImg.enabled = false;
 
-            var aetherFlareObj = CreateAnchoredBox(aetherBox.transform, $"{prefix}AetherPulseFlare", new Color(0.58f, 1f, 0.86f, 0f),
+            var aetherFlareObj = CreateAnchoredBox(aetherBox.transform, $"{prefix}AetherPulseFlare", new Color(0.68f, 0.56f, 1f, 0f),
                 new Vector2(-0.35f, -0.35f), new Vector2(1.35f, 1.35f), false);
             var aetherFlareImg = aetherFlareObj.GetComponent<Image>();
             MarbleUITheme.ApplySprite(aetherFlareImg, MarbleUITheme.EndTurnSwordSpark, true);
-            aetherFlareImg.color = new Color(0.58f, 1f, 0.86f, 0f);
+            aetherFlareImg.color = new Color(0.68f, 0.56f, 1f, 0f);
             aetherFlareImg.enabled = false;
 
             var hudVfx = hudRootObj.AddComponent<CommanderHUDVFXController>();

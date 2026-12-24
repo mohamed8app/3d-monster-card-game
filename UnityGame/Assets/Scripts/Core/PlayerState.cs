@@ -119,6 +119,8 @@ namespace MonsterCardGame.Core
         [NonSerialized] public readonly Dictionary<string, int> evoNextTribeSkillDisc = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         [NonSerialized] public readonly List<EvoMechanicsEngine.PhasedOutEntry> evoPhasedOut = new List<EvoMechanicsEngine.PhasedOutEntry>();
         [NonSerialized] public int barManualSkillsTurn = 0;
+        [NonSerialized] public int monManualSkillsTurn = 0;
+        [NonSerialized] public bool mon774DiscUsed = false;
         [NonSerialized] public readonly Dictionary<CardData, (int taxAmt, int expireTurn)> evoTaxedHandCards = new Dictionary<CardData, (int taxAmt, int expireTurn)>();
 
         public bool IsSlotLocked(int idx)

@@ -136,6 +136,12 @@ namespace MonsterCardGame.Core
             public int empty_dmg = 0;
             public int dr = 0;
             public int @lock = 0;
+            public int v3 = 0;
+            public int th_f = 0;
+            public int th_i = 0;
+            public int face_f = 0;
+            public int face_i = 0;
+            public int drain = 0;
         }
 
         [Serializable]
