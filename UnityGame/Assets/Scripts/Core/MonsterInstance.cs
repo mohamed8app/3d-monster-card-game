@@ -266,6 +266,27 @@ namespace MonsterCardGame.Core
         [NonSerialized] public bool barFrzWkDone = false;
         [NonSerialized] public bool barBounceUsed = false;
         [NonSerialized] public bool barUndyingReady = false;
+        [NonSerialized] public readonly Dictionary<string, int> monOnceTurns = new Dictionary<string, int>();
+        [NonSerialized] public readonly HashSet<string> monOnceMatch = new HashSet<string>();
+        [NonSerialized] public int monTotalBuff = 0;
+        [NonSerialized] public int monTempDefExp = 0;
+        [NonSerialized] public bool monTempTaunt = false;
+        [NonSerialized] public bool monCocoonPending = false;
+        [NonSerialized] public bool monStealthAmbushReady = false;
+        [NonSerialized] public int mon541PendingBurn = 0;
+        [NonSerialized] public bool monWasBurningDeath = false;
+        [NonSerialized] public bool monRebirthUsed = false;
+        [NonSerialized] public int mon613FirstDr = 0;
+        [NonSerialized] public int mon594SpellTurn = -1;
+        [NonSerialized] public bool mon637CocoonPending = false;
+        [NonSerialized] public int mon694ReflectPct = 0;
+        [NonSerialized] public bool mon726CocoonPending = false;
+        [NonSerialized] public int mon719BloomUsed = 0;
+        [NonSerialized] public bool mon990CocoonPending = false;
+        [NonSerialized] public int monTempDr = 0;
+        [NonSerialized] public int monTempCap = 0;
+        [NonSerialized] public bool monSurvivedOppTurn = false;
+        [NonSerialized] public int mon1058TempDef = 0;
         /// <summary>
         /// Law #35 Arrival Ward (30%): active on newly summoned non-Barrier, non-Haste monsters
         /// until their owner's next turn (read HasArrivalWard for VFX/UI shield binding).
@@ -311,6 +332,7 @@ namespace MonsterCardGame.Core
             {
                 EvoMechanicsEngine.OnActualHeal(ehOwner, ehOpp, this, healed);
                 BarrierMechanicsEngine.OnActualHeal(ehOwner, healed);
+                MonsterMechanicsEngine.OnActualHeal(ehOwner, healed, this);
             }
             return healed;
         }
@@ -731,6 +753,8 @@ namespace MonsterCardGame.Core
             }
             if (silencedTurns <= 0)
             {
+                int monCap = MonsterMechanicsEngine.GetCombatDmgCap(this);
+                if (monCap > 0 && damage > monCap) damage = monCap;
                 var capPs = EvoMechanicsEngine.GetPassives(this);
                 if (capPs != null)
                 {

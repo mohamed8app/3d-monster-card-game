@@ -36,6 +36,7 @@ from .card_model import (
 )
 from . import evo_mechanics as _evo
 from . import bar_mechanics as _bar
+from . import mon_mechanics as _mon
 
 # === Fixed RL Interface Dimensions ===
 AETHER_DRAW_COST = 2
@@ -416,6 +417,7 @@ class BattleEngine:
                 _bu_ts._bar_frz_wk_done = False
         _evo.evo_on_turn_start(self, side)
         _bar.bar_on_turn_start(self, side)
+        _mon.mon_on_turn_start(self, side)
 
         # Shared environment is permanent until countered/downgraded to Neutral by an opposing element card.
         if self.env_id >= 0:
@@ -3613,6 +3615,7 @@ class BattleEngine:
             self._advance_board_evo(side, "ally_summons", 1, exclude=u)
             _evo.evo_on_summon(self, side, u)
             _bar.bar_on_summon(self, side, u)
+            _mon.mon_on_summon(self, side, u)
             # Gravity Pull (On Enemy Summon): once/turn, opponent unit with `gravity_pull_enemy_summon`
             # pulls newly summoned enemy into its empty opposite lane (respects Root & lane lock)
             if u.deff > 0 and u.rooted <= 0 and not u.is_spy and 0 <= u.slot < BOARD_SLOTS:
@@ -4118,6 +4121,8 @@ class BattleEngine:
         ):
             return
         if k.startswith("evo_") and not _evo.evo_can_use_active(self, side, u, op):
+            return
+        if k.startswith("mon_") and not _mon.mon_can_use_active(self, side, u, op):
             return
 
         self._spend_mana(side, cost)
@@ -5245,6 +5250,8 @@ class BattleEngine:
                 self._damage_commander(1 - side, dmg_ml, source_side=side)
         elif k.startswith("evo_"):
             _evo.evo_execute_active(self, side, u, op, target_slot)
+        elif k.startswith("mon_"):
+            _mon.mon_execute_active(self, side, u, op, target_slot)
         else:
             # Single-target damage / status active (respects ability_immune)
             t = self._pick_ability_enemy(side, target_slot)
@@ -7926,6 +7933,7 @@ class BattleEngine:
             p._evo_first_mage_disc = 0
         _evo.evo_on_spell_cast(self, side)
         _bar.bar_on_spell_cast(self, side)
+        _mon.mon_on_spell_cast(self, side)
         # #31 Leader (Mages): on spell cast while controlling a Mage, deal 4 direct damage to strongest enemy
         if not self.done and p.leader_ops:
             _tp_sc = p.leader_ops.get("tribe_passive") or {}
@@ -8109,6 +8117,10 @@ class BattleEngine:
                 if sfx == "freeze" and freeze_pick is not None and freeze_pick.deff > 0:
                     self._apply_status(1 - side, freeze_pick, "freeze", 1, source_side=side)
 
+        # 1c. Regular Monsters End-of-Turn pre-Burn hooks (#471, #472, #562, #541 stealth expire)
+        if not self.done:
+            _mon.mon_on_turn_end_pre_burn(self, side)
+
         # 2. DoTs & Shifting Curse tick on active player's units (and return temp mind control)
         for slot in range(BOARD_SLOTS):
             if self.done:
@@ -8124,12 +8136,14 @@ class BattleEngine:
                     _osp_b = opp.leader_ops.get("sf_passive") or {}
                     if _osp_b.get("kind") == "sf_bonus_burn_dmg" and any(self._unit_matches_leader_sf(1 - side, eu) for eu in opp.board_units()):
                         esc_v += int(_osp_b.get("v1", 2))
-                bd = 6 + esc_v
+                bd = 6 + esc_v + _mon.mon_get_burn_tick_bonus(self, 1 - side)
                 _ocov_bd = opp.active_covenant_ops()
                 if _ocov_bd and _ocov_bd.get("cov_double_burn_dmg"):
                     bd *= 2
                 self._dmg_cause = "dot"
                 dealt_bu = self._damage_unit(side, u, bd, source_side=1 - side, is_dot=True)
+                if dealt_bu > 0 and not self.done:
+                    _mon.mon_on_burn_tick(self, 1 - side)
                 if u.deff > 0 and esc_v <= 0:
                     u.burn_turns = max(0, u.burn_turns - 1)
                     if u.burn_turns <= 0:
@@ -8138,10 +8152,10 @@ class BattleEngine:
             if p.board[slot] is not u or u.deff <= 0:
                 continue
 
-            # Poison ticks (fixed 3, permanent until cleansed or death, NO max_def erosion, NO splash)
+            # Poison ticks (fixed 3 + #759 Blight-Lich bonus, permanent until cleansed or death)
             if u.poison > 0:
                 self._dmg_cause = "dot"
-                p_d = 3
+                p_d = 3 + _mon.mon_get_poison_tick_bonus(self, 1 - side)
                 if self._leader_aura_on(1 - side) and opp.leader_ops:
                     _osp_p = opp.leader_ops.get("sf_passive") or {}
                     if _osp_p.get("kind") == "sf_bonus_poison_dmg" and any(self._unit_matches_leader_sf(1 - side, eu) for eu in opp.board_units()):
@@ -8558,11 +8572,15 @@ class BattleEngine:
         atk_pre_def = attacker.deff
         def_pre_def = defender.deff
         def_was_wounded = (defender.deff < defender.max_def)
+        def_was_burning = (defender.burn_turns > 0)
+        def_was_poisoned = (defender.poison > 0)
+        def_was_rooted = (defender.rooted > 0)
         def_tier = defender.tier
         pre_diff = p.hp - opp.hp
 
         self._dmg_cause = "attack"
         dmg += _evo.evo_attack_bonus_dmg(self, side, attacker, defender)
+        dmg += _mon.mon_attack_bonus_dmg(self, side, attacker, defender)
         dmg = max(0, dmg + _bar.bar_get_atk_mod(self, side, attacker))
         _bar_bp = _bar.bar_get_bypass_pct(self, side, attacker)
         if _bar_bp > 0 and defender.is_barrier and dmg > 0:
@@ -8570,10 +8588,12 @@ class BattleEngine:
         dealt = self._damage_unit(opp_side, defender, dmg, source_side=side, killer_unit=attacker, is_aoe=is_aoe)
         if dealt > 0 and attacker.deff > 0 and not self.done:
             _bar.bar_on_combat_retaliate(self, opp_side, defender, side, attacker)
+            _mon.mon_on_combat_defended(self, opp_side, defender, side, attacker, dealt)
         attacker.dmg_dealt_total += dealt
         if dealt > 0 and def_was_wounded and attacker.deff > 0 and attacker.is_evolving:
             self._advance_evo(side, attacker, "attack_wounded_enemy", 1)
         _evo.evo_on_attack_after(self, side, attacker, defender, def_was_wounded)
+        _mon.mon_on_attack_after(self, side, attacker, defender, dmg, dealt, def_pre_def, def_was_burning, def_was_poisoned, def_was_rooted)
         if dealt <= 0:
             pt.cq_whiff_strikes += 1
         def_died = (defender.deff <= 0)
@@ -8779,6 +8799,7 @@ class BattleEngine:
         self._damage_commander(1 - side, dmg, source_side=side)
         if dmg > 0 and not self.done:
             _bar.bar_on_hit_leader(self, side)
+        _mon.mon_on_hit_leader(self, side, attacker)
         _w_fr_pct = 0
         if dmg > 0 and not self.done:
             _fr_cov = opp.active_covenant_ops()
@@ -8880,6 +8901,7 @@ class BattleEngine:
         if healed > 0:
             _evo.evo_on_actual_heal(self, side, u, healed)
             _bar.bar_on_actual_heal(self, side, healed)
+            _mon.mon_on_actual_heal(self, side, healed, healed_unit=None)
         return healed
 
     def _draw_one(self, side: int) -> None:
@@ -12028,9 +12050,11 @@ class BattleEngine:
         _evo_red_amt = 0
         if not is_dot and not _ign_red and amt > 0:
             _er = _evo.evo_extra_dmg_reduce(self, owner_side, u, killer_unit, is_dot) + _bar.bar_get_dmg_reduce(self, owner_side, u)
+            if self._dmg_cause == "attack":
+                _er += _mon.mon_get_combat_dmg_reduce(self, owner_side, u, killer_unit)
             if _er > 0:
                 _pre_er = amt
-                amt = max(0, amt - _er)
+                amt = max(1 if self._dmg_cause == "attack" else 0, amt - _er)
                 _evo_red_amt = max(0, _pre_er - amt)
         if not is_dot and self._dmg_cause == "attack" and amt >= 2:
             amt = _bar.bar_try_adj_guard_50(self, owner_side, u, amt)
@@ -12049,6 +12073,9 @@ class BattleEngine:
         if not is_dot and not u.is_silenced() and u.damage_cap_armor > 0 and amt > u.damage_cap_armor:
             amt = u.damage_cap_armor
         if self._dmg_cause == "attack" and not u.is_silenced():
+            _mon_cap = _mon.mon_get_combat_dmg_cap(u)
+            if _mon_cap > 0 and amt > _mon_cap:
+                amt = _mon_cap
             for _pa_cap in u.passives:
                 if _pa_cap.get("kind") == "evo_combat_dmg_cap":
                     _cap_v = int(_pa_cap.get("v1", 14))
@@ -12564,6 +12591,7 @@ class BattleEngine:
             _bar.bar_on_last_breath(self, owner_side, u)
             _evo.evo_on_unit_death(self, owner_side, u, killer_side, killer_unit)
             _bar.bar_on_unit_death(self, owner_side, u, killer_side)
+            _mon.mon_on_unit_death(self, owner_side, u, killer_side)
 
         # V4.2 Hidden Stance death hooks: HS-20A (self_died_hs), HS-06A/10A (ally_died), HS-10B (enemy_died)
         if not self.done:
@@ -13510,7 +13538,7 @@ class BattleEngine:
                     att_p.leader_dot_heal_turn = self.turn
 
     def _apply_status(self, owner_side: int, u: MonsterUnit, fx: str, val: int, source_side: int) -> None:
-        if u.deff <= 0 or ((u.status_immune or u.status_immune_turns > 0 or _bar.bar_has_adj_status_immune(self, owner_side, u)) and not u.is_silenced()):
+        if u.deff <= 0 or ((u.status_immune or u.status_immune_turns > 0 or _bar.bar_has_adj_status_immune(self, owner_side, u) or _mon.mon_has_adj_status_immune(self, owner_side, u)) and not u.is_silenced()):
             return
         if fx == "silence" and u.is_barrier:
             _oc_bi = self.players[owner_side].active_covenant_ops()
@@ -13650,6 +13678,7 @@ class BattleEngine:
             self.players[source_side].telemetry.disruptions_applied += 1
             _evo.evo_on_enemy_bounced(self, source_side)
             _bar.bar_on_enemy_bounce(self, source_side)
+        _mon.mon_on_enemy_bounce(self, source_side)
         return True
 
     def _has_eligible_grave_card(self, graveyard: List[int], cap: int = 99, allow_spells: bool = False) -> bool:
@@ -14090,6 +14119,7 @@ class BattleEngine:
             p.telemetry.cf_early_special = True
         # V4.5 Leader #43 SF & V5.0 Mirage #683: when opponent draws an extra card (not turn-start draw)
         if not check_deckout and self.turn >= 1:
+            _mon.mon_on_extra_draw(self, side)
             if self.active == side:
                 self._trigger_hidden_stances(1 - side, "extra_draw")
             opp_dr = self.players[1 - side]

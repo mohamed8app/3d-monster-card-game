@@ -28,6 +28,9 @@ namespace MonsterCardGame.UI
         public const string HpDamageTrailWhite      = "vfx_hp_damage_trail_white";
         public const string IconHpHeart         = "ui_icon_hp_heart";
         public const string EndTurnDial             = "ui_end_turn_eclipse_dial";
+        public const string EndTurnUnifiedDial      = "ui_end_turn_unified_dial";
+        public const string EndTurnRoundCap         = "ui_end_turn_round_cap";
+        public const string EndTurnTimerRing        = "vfx_end_turn_timer_ring";
         public const string EndTurnSwordSpark       = "vfx_end_turn_sword_spark";
         public const string EndTurnDialHalo         = "vfx_end_turn_dial_halo";
         public const string DrawCardButton          = "ui_draw_card_button";
@@ -51,9 +54,9 @@ namespace MonsterCardGame.UI
         public const string HandTrayFrame       = "ui_hand_tray_frame";
         public const string SummonFloorRing     = "ui_summon_floor_ring";
 
-        // Stat Gems & Utility Seals
-        public const string BadgeMana           = "ui_badge_mana";
-        public const string BadgeAether         = "ui_badge_aether";
+        // Stat Gems & Utility Seals (Swapped per user direction: Cyan/Teal gem -> Mana, Purple gem -> Aether)
+        public const string BadgeMana           = "ui_badge_aether";
+        public const string BadgeAether         = "ui_badge_mana";
         public const string BadgeAtk            = "ui_badge_atk";
         public const string BadgeDef            = "ui_badge_def";
         public const string SealChronicle           = "ui_seal_chronicle";

@@ -853,6 +853,33 @@ namespace MonsterCardGame.Utils
             "mirage", "hive", "reaper", "tactician", "arcane"
         };
 
+        /// <summary>
+        /// Exact measured Unity UI normalized anchor (x, 1 - yFromTop) of the top-center mana gemstone
+        /// for each of the 10 Playstyle Spell Scroll frames (1752x2336).
+        /// Keeps the mana numeral dead-center inside every unique gemstone at any card scale (PC & Mobile).
+        /// </summary>
+        public static Vector2 GetSpellScrollManaAnchor(CardData card)
+        {
+            string psKey = (card != null && !string.IsNullOrEmpty(card.playstyle))
+                ? card.playstyle.Trim().ToLowerInvariant()
+                : string.Empty;
+
+            switch (psKey)
+            {
+                case "alpha":     return new Vector2(0.500f, 1f - 0.086f);
+                case "arcane":    return new Vector2(0.498f, 1f - 0.095f);
+                case "bastion":   return new Vector2(0.500f, 1f - 0.105f);
+                case "hive":      return new Vector2(0.496f, 1f - 0.095f);
+                case "mirage":    return new Vector2(0.501f, 1f - 0.106f);
+                case "pyro":      return new Vector2(0.498f, 1f - 0.102f);
+                case "reaper":    return new Vector2(0.499f, 1f - 0.077f);
+                case "sparta":    return new Vector2(0.500f, 1f - 0.097f);
+                case "tactician": return new Vector2(0.498f, 1f - 0.108f);
+                case "viper":     return new Vector2(0.499f, 1f - 0.117f);
+                default:          return new Vector2(0.500f, 1f - 0.095f);
+            }
+        }
+
         public static Sprite GetSpellScrollSprite(CardData card)
         {
             if (card != null && !string.IsNullOrEmpty(card.playstyle))

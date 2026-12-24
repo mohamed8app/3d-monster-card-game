@@ -51,6 +51,8 @@ namespace MonsterCardGame.Core
         [NonSerialized] public int monsterTaxAmt = 0;
         [NonSerialized] public int manaBurnTurns = 0;
         [NonSerialized] public int manaBurnDmg = 0;
+        [NonSerialized] public bool mon658SoulDone = false;
+        [NonSerialized] public bool mon739GraveDone = false;
         [NonSerialized] public int deathManaTurnRem = 0;
         [NonSerialized] public int nextSkillDisc1t = 0;
         [NonSerialized] public int skillManaRefundRem = 0;

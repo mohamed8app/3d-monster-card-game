@@ -132,6 +132,10 @@ namespace MonsterCardGame.Core
             public bool strongest = false;
             public bool ignore_imm = false;
             public bool to_deck = false;
+            // Regular Monsters Refactor fields
+            public int empty_dmg = 0;
+            public int dr = 0;
+            public int @lock = 0;
         }
 
         [Serializable]
@@ -900,6 +904,7 @@ namespace MonsterCardGame.Core
                 caster.evoFirstMageDisc = 0;
                 EvoMechanicsEngine.OnSpellCast(caster, target);
                 BarrierMechanicsEngine.OnSpellCast(caster, target);
+            MonsterMechanicsEngine.OnSpellCast(caster, target);
                 // #31 Leader (Mages): on spell cast while controlling a Mage, deal 4 direct damage to strongest enemy
                 var lopsSc = GetLeaderOps(caster.activeLeader);
                 if (lopsSc != null && lopsSc.tribe_passive != null && lopsSc.tribe_passive.kind == "aura_tribe_spell_power"
@@ -1967,6 +1972,7 @@ namespace MonsterCardGame.Core
             // V4.2 copy_discount_aura: first ally summoned each turn gains +v1/+v2 & +1 temp mana (100% parity with Python!)
             EvoMechanicsEngine.OnSummon(player, opponent, instance);
             BarrierMechanicsEngine.OnSummon(player, opponent, instance);
+            MonsterMechanicsEngine.OnSummon(player, opponent, instance);
             // Gravity Pull (On Enemy Summon): once/turn, opponent unit with `gravity_pull_enemy_summon`
             // pulls newly summoned enemy into its empty opposite lane (respects Root & lane lock)
             if (instance.IsAlive && instance.rootedTurns <= 0 && !instance.IsSpy && opponent != null && opponent.slots != null && player.slots != null)
@@ -11084,6 +11090,7 @@ namespace MonsterCardGame.Core
             if (activePlayer == null) return;
             EvoMechanicsEngine.OnTurnStart(activePlayer, otherPlayer, currentTurn);
             BarrierMechanicsEngine.OnTurnStart(activePlayer, otherPlayer);
+            MonsterMechanicsEngine.OnTurnStart(activePlayer, otherPlayer);
             SyncCovenantBoardEffects(activePlayer);
             int fullRound = GetCurrentFullRound(currentTurn);
 
@@ -11406,6 +11413,7 @@ namespace MonsterCardGame.Core
             {
                 EvoMechanicsEngine.OnTurnEnd(activePlayer, otherPlayer, currentTurn);
                 BarrierMechanicsEngine.OnTurnEnd(activePlayer, otherPlayer);
+                MonsterMechanicsEngine.OnTurnEndPreBurn(activePlayer, otherPlayer);
                 // Covenant end-of-turn self-restrictions & rewards
                 if (IsCovenantActiveForPlayer(activePlayer))
                 {

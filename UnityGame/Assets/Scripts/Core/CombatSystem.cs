@@ -371,9 +371,11 @@ namespace MonsterCardGame.Core
                     }
                     else
                     {
-                        int burnDmg = 6 + V2CardMechanicsEngine.GetOpponentLeaderBurnBonus(player);
+                        var burnerOpp = GameManager.Instance != null ? (player == GameManager.Instance.humanPlayer ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer) : null;
+                        int burnDmg = 6 + V2CardMechanicsEngine.GetOpponentLeaderBurnBonus(player) + MonsterMechanicsEngine.GetBurnTickBonus(burnerOpp);
                         m.currentDef -= burnDmg;
                         V2CardMechanicsEngine.OnEnemyDotTickCovenantHooks(player, m, burnDmg);
+                        if (burnDmg > 0) MonsterMechanicsEngine.OnBurnTick(burnerOpp);
                         if (m.burnTurns > 0)
                         {
                             m.burnTurns--;
@@ -388,7 +390,8 @@ namespace MonsterCardGame.Core
                         m.poisonDmg = 0;
                     else
                     {
-                        int poisonTick = 3 + V2CardMechanicsEngine.GetOpponentLeaderPoisonBonus(player);
+                        var poisOpp = GameManager.Instance != null ? (player == GameManager.Instance.humanPlayer ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer) : null;
+                        int poisonTick = 3 + V2CardMechanicsEngine.GetOpponentLeaderPoisonBonus(player) + MonsterMechanicsEngine.GetPoisonTickBonus(poisOpp);
                         m.currentDef -= poisonTick;
                         V2CardMechanicsEngine.OnEnemyTookPoisonOrBleedDamage(player);
                         V2CardMechanicsEngine.OnEnemyDotTickCovenantHooks(player, m, poisonTick);
@@ -950,6 +953,7 @@ namespace MonsterCardGame.Core
                     V2CardMechanicsEngine.AdvanceBoardEvolution(killerOwner, owner, "enemy_deaths", 1);
                 EvoMechanicsEngine.OnUnitDeath(owner, killerOwner, deadM, killerM);
             BarrierMechanicsEngine.OnUnitDeath(owner, killerOwner ?? (GameManager.Instance != null ? (owner == GameManager.Instance.humanPlayer ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer) : null), deadM, killerOwner);
+            MonsterMechanicsEngine.OnUnitDeath(owner, killerOwner ?? (GameManager.Instance != null ? (owner == GameManager.Instance.humanPlayer ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer) : null), deadM);
             }
             return true;
         }
@@ -1352,6 +1356,7 @@ namespace MonsterCardGame.Core
         {
             if (op == null || string.IsNullOrEmpty(op.kind)) return AbilityTargetMode.None;
             if (op.kind.StartsWith("evo_")) return EvoMechanicsEngine.GetEvoActiveTargetMode(op.kind);
+            if (op.kind.StartsWith("mon_")) return MonsterMechanicsEngine.GetActiveTargetMode(op.kind);
             switch (op.kind)
             {
                 case "buff_ally":
@@ -1538,6 +1543,8 @@ namespace MonsterCardGame.Core
             if (op == null || string.IsNullOrEmpty(op.kind)) return false;
             if (op.kind.StartsWith("evo_"))
                 return EvoMechanicsEngine.GetEvoActiveTargetMode(op.kind) == AbilityTargetMode.SingleEnemy;
+            if (op.kind.StartsWith("mon_"))
+                return MonsterMechanicsEngine.GetActiveTargetMode(op.kind) == AbilityTargetMode.SingleEnemy;
             switch (op.kind)
             {
                 case "cleave_enemy":
@@ -3148,6 +3155,8 @@ namespace MonsterCardGame.Core
             if (op == null || string.IsNullOrEmpty(op.kind)) return false;
             if (op.kind.StartsWith("evo_"))
                 return EvoMechanicsEngine.ExecuteEvoActive(player, opponent, slot, m, op, explicitTargetSlot);
+            if (op.kind.StartsWith("mon_"))
+                return MonsterMechanicsEngine.ExecuteActive(player, opponent, m, op, explicitTargetSlot);
 
             var enemies = GetAliveSlots(opponent);
             var allies = GetAliveSlots(player);
@@ -6737,17 +6746,27 @@ namespace MonsterCardGame.Core
                     enemyMonster.TakeDamage(atkPower);
                     return;
                 }
-                int evoAtkBonus = EvoMechanicsEngine.GetAttackBonusDamage(attacker, defender, attackerMonster, enemyMonster) + BarrierMechanicsEngine.GetAtkMod(attacker, defender, attackerMonster);
+                int defPreDefM = enemyMonster.currentDef;
+                bool defWasBurningM = enemyMonster.burnTurns > 0;
+                bool defWasPoisonedM = enemyMonster.poisonDmg > 0;
+                bool defWasRootedM = enemyMonster.rootedTurns > 0;
+                int evoAtkBonus = EvoMechanicsEngine.GetAttackBonusDamage(attacker, defender, attackerMonster, enemyMonster) + BarrierMechanicsEngine.GetAtkMod(attacker, defender, attackerMonster) + MonsterMechanicsEngine.GetAttackBonusDamage(attacker, defender, attackerMonster, enemyMonster);
                 if (evoAtkBonus != 0) atkPower = Mathf.Max(0, atkPower + evoAtkBonus);
+                int monCondDr = MonsterMechanicsEngine.GetCombatDmgReduce(defender, enemyMonster, attackerMonster);
+                if (monCondDr > 0 && atkPower > 0) atkPower = Mathf.Max(1, atkPower - monCondDr);
                 int barBp = BarrierMechanicsEngine.GetBypassPct(attacker, attackerMonster);
                 if (barBp > 0 && enemyMonster.IsBarrier && atkPower > 0)
                     defender?.TakeLeaderDamage(Mathf.Max(1, Mathf.RoundToInt(atkPower * barBp / 100f)));
+                int preTakeDef = enemyMonster.currentDef;
                 enemyMonster.TakeDamage(atkPower);
+                int actualDealtM = Mathf.Max(0, preTakeDef - enemyMonster.currentDef);
                 EvoMechanicsEngine.OnAttackAfter(attacker, defender, attackerMonster, enemyMonster, enemyWasWounded);
+                MonsterMechanicsEngine.OnAttackAfter(attacker, defender, attackerMonster, enemyMonster, atkPower, actualDealtM, defPreDefM, defWasBurningM, defWasPoisonedM, defWasRootedM);
                 if (enemyMonster.IsAlive && dealtM > 0)
                     EvoMechanicsEngine.OnDamageTaken(defender, attacker, enemyMonster, attackerMonster, dealtM, 0, isCombat: true);
                 BarrierMechanicsEngine.OnCombatRetaliate(defender, enemyMonster, attacker, attackerMonster);
                 BarrierMechanicsEngine.OnSurviveHit(defender, attacker, enemyMonster, attackerMonster, dealtM, isCombat: true);
+                MonsterMechanicsEngine.OnCombatDefended(defender, enemyMonster, attacker, attackerMonster, actualDealtM);
                 bool combatIsSingleTarget = !attackerMonster.IsAllAttack && !attackerMonster.IsAllBoardAndCommander;
                 if (combatIsSingleTarget && dealtM > 0 && enemyMonster.IsAlive)
                     TriggerSharedPainSingleTarget(defender, attacker, enemyMonster, dealtM, attackerMonster);

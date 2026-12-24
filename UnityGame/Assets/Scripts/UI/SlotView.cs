@@ -1460,9 +1460,9 @@ namespace MonsterCardGame.UI
                 }
                 if (displayedEvoStage > 0 && evoCrestRoot != null && evoCrestRoot.activeSelf && evoCrestRect != null)
                 {
-                    // ALWAYS stay strictly behind fieldCardToken (index 0) so the card renders cleanly ON TOP of the underglow!
-                    if (evoCrestRoot.transform.GetSiblingIndex() != 0)
-                        evoCrestRoot.transform.SetAsFirstSibling();
+                    // ALWAYS stay strictly behind fieldCardToken (never ping-ponging with cardGroundShadowObj!)
+                    if (fieldCardToken != null && evoCrestRoot.transform.GetSiblingIndex() >= fieldCardToken.transform.GetSiblingIndex())
+                        evoCrestRoot.transform.SetSiblingIndex(Mathf.Max(0, fieldCardToken.transform.GetSiblingIndex()));
 
                     // Lock 100% pixel-aligned strictly behind fieldCardToken (tracks card position, size & scale!)
                     if (fieldCardToken != null)
@@ -1518,7 +1518,7 @@ namespace MonsterCardGame.UI
                 UpdateMonsterHoverAndShadow();
                 if (isArrivalWardVisualActive && arrivalWardBackRoot != null && arrivalWardBackRoot.activeSelf)
                 {
-                    // Keep Back Arc strictly behind fieldCardToken while Front Arc ALWAYS sweeps ON TOP of Reflect Thorns & all card VFX!
+                    // Keep Back Arc strictly behind fieldCardToken while Front Arc sweeps ON TOP (without dirtying Canvas every frame!)
                     if (fieldCardToken != null)
                     {
                         int tokIdx = fieldCardToken.transform.GetSiblingIndex();
@@ -1534,7 +1534,9 @@ namespace MonsterCardGame.UI
                     }
                     if (arrivalWardFrontRoot != null && arrivalWardFrontRoot.activeSelf)
                     {
-                        arrivalWardFrontRoot.transform.SetAsLastSibling();
+                        var p = arrivalWardFrontRoot.transform.parent;
+                        if (p != null && arrivalWardFrontRoot.transform.GetSiblingIndex() != p.childCount - 1)
+                            arrivalWardFrontRoot.transform.SetAsLastSibling();
                     }
 
                     float nowAw = Time.unscaledTime + slotIndex * 0.73f;
@@ -1564,14 +1566,12 @@ namespace MonsterCardGame.UI
                     float nowDs = Time.unscaledTime + slotIndex * 0.43f;
                     float sc = 1.0f + 0.05f * Mathf.Sin(nowDs * 4.0f);
                     doubleStrikeRoot.transform.localScale = new Vector3(sc, sc, 1f);
-                    doubleStrikeRoot.transform.SetAsLastSibling();
                 }
                 if (isDoubleSkillActive && doubleSkillRoot != null && doubleSkillRoot.activeSelf)
                 {
                     float nowDsk = Time.unscaledTime + slotIndex * 0.59f;
                     float sc = 1.0f + 0.06f * Mathf.Sin(nowDsk * 4.4f);
                     doubleSkillRoot.transform.localScale = new Vector3(sc, sc, 1f);
-                    doubleSkillRoot.transform.SetAsLastSibling();
                 }
                 if (isAllAttackVisualActive && allAttackArcsRoot != null && allAttackArcsRoot.activeSelf)
                 {
@@ -5316,19 +5316,40 @@ namespace MonsterCardGame.UI
 
             EnsureAbilityAuraAndSigilCreated();
 
-            // Guarantee correct layering: Aura behind card -> FieldCardToken -> Gem Sigils parented to FieldCardToken so they shake/lunge/move in 100% sync with the card!
+            // Guarantee strict back-to-front layering:
+            // GroundContactShadow (0) -> EvoCrest -> Aura -> ArrivalWardBack -> FieldCardToken!
+            // CRITICAL: Always place cardGroundShadowObj BEFORE fieldCardToken so it NEVER flashes black on top of the card for 1 frame!
             if (auraRoot != null && fieldCardToken != null)
             {
-                if (evoCrestRoot != null) evoCrestRoot.transform.SetAsFirstSibling();
-                int nextIdx = evoCrestRoot != null ? 1 : 0;
-                auraRoot.transform.SetSiblingIndex(nextIdx);
-                nextIdx++;
-                if (arrivalWardBackRoot != null)
+                int nextIdx = 0;
+                if (cardGroundShadowObj != null && cardGroundShadowObj.transform.parent == transform)
                 {
-                    arrivalWardBackRoot.transform.SetSiblingIndex(nextIdx);
+                    if (cardGroundShadowObj.transform.GetSiblingIndex() != nextIdx)
+                        cardGroundShadowObj.transform.SetSiblingIndex(nextIdx);
                     nextIdx++;
                 }
-                fieldCardToken.transform.SetSiblingIndex(nextIdx);
+                if (evoCrestRoot != null && evoCrestRoot.transform.parent == transform)
+                {
+                    if (evoCrestRoot.transform.GetSiblingIndex() != nextIdx)
+                        evoCrestRoot.transform.SetSiblingIndex(nextIdx);
+                    nextIdx++;
+                }
+                if (auraRoot.transform.parent == transform)
+                {
+                    if (auraRoot.transform.GetSiblingIndex() != nextIdx)
+                        auraRoot.transform.SetSiblingIndex(nextIdx);
+                    nextIdx++;
+                }
+                if (arrivalWardBackRoot != null && arrivalWardBackRoot.transform.parent == transform)
+                {
+                    if (arrivalWardBackRoot.transform.GetSiblingIndex() != nextIdx)
+                        arrivalWardBackRoot.transform.SetSiblingIndex(nextIdx);
+                    nextIdx++;
+                }
+                if (fieldCardToken.transform.parent == transform && fieldCardToken.transform.GetSiblingIndex() != nextIdx)
+                {
+                    fieldCardToken.transform.SetSiblingIndex(nextIdx);
+                }
             }
             if (fieldCardToken != null)
             {
@@ -5438,9 +5459,11 @@ namespace MonsterCardGame.UI
                 isSigil2ActiveStance = false;
             }
 
-            if (auraRoot != null)
+            // Retired legacy AbilityElementalAura behind-card glow: Skill 1/2 gems already indicate readiness,
+            // keeping colored underglows exclusive to Evolving Monsters (#40)!
+            if (auraRoot != null && auraRoot.activeSelf)
             {
-                auraRoot.SetActive(isAbilityReady || isAbility2Ready);
+                auraRoot.SetActive(false);
             }
 
             if (!hideEnemyStanceChoice)

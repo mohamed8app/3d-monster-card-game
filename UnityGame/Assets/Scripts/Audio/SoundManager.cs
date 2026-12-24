@@ -684,6 +684,16 @@ namespace MonsterCardGame.Audio
             PlayBGM(chosenKey, fadeInDuration);
         }
 
+        public void ResumeBattleBgm(int humanHp, int humanMaxHp, int aiHp, int aiMaxHp, int currentTurn, float fadeInDuration = 1.4f)
+        {
+            CancelPendingBgmDelay();
+            isBattleBgmActive = true;
+            bool shouldClimax = (humanHp <= BattleClimaxHpAbsolute || aiHp <= BattleClimaxHpAbsolute);
+            isBattleClimaxActive = shouldClimax;
+            string chosenKey = PickRandomBattleBgmKey(isClimax: shouldClimax);
+            PlayBGM(chosenKey, fadeInDuration);
+        }
+
         public void UpdateBattleBgmIntensity(int humanHp, int humanMaxHp, int aiHp, int aiMaxHp, int currentTurn)
         {
             if (!isBattleBgmActive || isBattleClimaxActive) return;

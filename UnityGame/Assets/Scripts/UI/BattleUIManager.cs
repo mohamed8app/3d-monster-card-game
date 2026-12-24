@@ -3424,12 +3424,13 @@ namespace MonsterCardGame.UI
                     cardImg.preserveAspect = false;
                     outline.enabled = false;
 
-                    // Top-Center Cost Number inside the Sapphire Scroll Medallion (Accurately Centered)
+                    // Top-Center Cost Number anchored to the EXACT per-playstyle gemstone center (zero drift across all 10 scroll frames!)
+                    Vector2 manaAnchor = MonsterArtLoader.GetSpellScrollManaAnchor(card);
                     var txtCost = GameBootstrapper.CreateText(cardObj.transform, "CostText", card.cost.ToString(), 16,
-                        new Color(0.95f, 0.97f, 1f), TextAnchor.MiddleCenter, new Vector2(0f, -14f), new Vector2(34f, 26f));
-                    txtCost.rectTransform.anchorMin = new Vector2(0.5f, 1f);
-                    txtCost.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-                    txtCost.rectTransform.anchoredPosition = new Vector2(0f, -14f);
+                        new Color(0.95f, 0.97f, 1f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(34f, 26f));
+                    txtCost.rectTransform.anchorMin = manaAnchor;
+                    txtCost.rectTransform.anchorMax = manaAnchor;
+                    txtCost.rectTransform.anchoredPosition = Vector2.zero;
                     CardNumeralStyler.StyleCardNumeral(txtCost, CardNumeralStyler.SlotKind.CostMedallion);
 
                     // Full-parchment antique grimoire spell manuscript filling the open scroll interior cleanly

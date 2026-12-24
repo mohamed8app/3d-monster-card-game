@@ -1533,7 +1533,7 @@ namespace MonsterCardGame.UI
                                     activeChannel.hasRenderedFrame = false;
                                     activeChannel.isPreparing = true;
                                     activeChannel.currentAlpha = 0f;
-                                    if (activeChannel.rawImg != null) activeChannel.rawImg.color = Color.clear;
+                                    if (activeChannel.rawImage != null) activeChannel.rawImage.color = Color.clear;
                                     activeChannel.player.Stop();
                                     activeChannel.player.url = currentUrl;
                                     activeChannel.player.Prepare();
@@ -1567,7 +1567,7 @@ namespace MonsterCardGame.UI
                                 activeChannel.hasRenderedFrame = false;
                                 activeChannel.isPreparing = true;
                                 activeChannel.currentAlpha = 0f;
-                                if (activeChannel.rawImg != null) activeChannel.rawImg.color = Color.clear;
+                                if (activeChannel.rawImage != null) activeChannel.rawImage.color = Color.clear;
                                 activeChannel.player.Stop();
                                 activeChannel.player.url = currentUrl;
                                 activeChannel.player.Prepare();

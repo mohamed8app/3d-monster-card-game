@@ -334,6 +334,15 @@ namespace MonsterCardGame.UI
             {
                 ui.StartBattleArenaVisuals(syncAllUi: !justStartedOrRestarted);
             }
+
+            // When resuming an existing live match, StartGame/RestartGame was skipped — restart Battle BGM cleanly
+            if (!justStartedOrRestarted && gm != null && gm.humanPlayer != null && gm.aiPlayer != null)
+            {
+                SoundManager.Instance?.ResumeBattleBgm(
+                    gm.humanPlayer.currentHp, gm.humanPlayer.maxHp,
+                    gm.aiPlayer.currentHp, gm.aiPlayer.maxHp,
+                    gm.currentTurn, 1.4f);
+            }
         }
 
         public void OpenCardSimulator()

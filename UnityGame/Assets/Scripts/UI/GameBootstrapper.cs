@@ -1682,19 +1682,25 @@ namespace MonsterCardGame.UI
         private static void BuildAstralHourglassMedallion(Transform screenRoot, BattleUIManager ui)
         {
             bool useMarble = MarbleUITheme.IsAvailable;
+            bool useUnifiedDial = useMarble && MarbleUITheme.GetSprite(MarbleUITheme.EndTurnUnifiedDial) != null;
             bool isMobile = UILayoutProfile.Current.isMobileLayout;
             var anchor = new GameObject("AstralHourglassMedallion");
             anchor.transform.SetParent(screenRoot, false);
             var anchorRect = anchor.AddComponent<RectTransform>();
-            if (useMarble && isMobile)
+            if (useUnifiedDial)
             {
-                // Centered dead-on the midline between the two monster rows right beside the Environment card (0% stretch!)
+                // Integrated Unified Dial (1024x809 = 1.2658 aspect): Main Crossed-Swords Dial + Carved 30s Timer Groove + Fused Left Round Medallion!
+                // Sized slightly wider to the left so the main dial stays dead-on the midline with 0% stretching!
+                anchorRect.anchorMin = isMobile ? new Vector2(0.736f, 0.422f) : new Vector2(0.738f, 0.422f);
+                anchorRect.anchorMax = isMobile ? new Vector2(0.876f, 0.603f) : new Vector2(0.876f, 0.603f);
+            }
+            else if (useMarble && isMobile)
+            {
                 anchorRect.anchorMin = new Vector2(0.766f, 0.420f);
                 anchorRect.anchorMax = new Vector2(0.874f, 0.605f);
             }
             else if (useMarble)
             {
-                // Centered dead-on the exact battlefield midline (Y_mid = 0.5125), nudged slightly left toward the arena!
                 anchorRect.anchorMin = new Vector2(0.766f, 0.420f);
                 anchorRect.anchorMax = new Vector2(0.874f, 0.605f);
             }
@@ -1706,14 +1712,6 @@ namespace MonsterCardGame.UI
             anchorRect.offsetMin = Vector2.zero;
             anchorRect.offsetMax = Vector2.zero;
 
-            var hitImg = anchor.AddComponent<Image>();
-            if (!MarbleUITheme.ApplySprite(hitImg, MarbleUITheme.EndTurnDial, true))
-            {
-                hitImg.sprite = GetCircleSprite();
-                hitImg.color = new Color(1f, 1f, 1f, 0.004f);
-            }
-            hitImg.raycastTarget = true;
-
             var scalePivotObj = new GameObject("MedallionScalePivot");
             scalePivotObj.transform.SetParent(anchor.transform, false);
             var scaleRect = scalePivotObj.AddComponent<RectTransform>();
@@ -1722,19 +1720,40 @@ namespace MonsterCardGame.UI
             scaleRect.offsetMin = Vector2.zero;
             scaleRect.offsetMax = Vector2.zero;
 
+            // Strict 0% stretching on the unified dial (AspectRatioFitter lives on the CHILD scalePivotObj, NEVER on anchor!)
+            if (useUnifiedDial)
+            {
+                var arf = scalePivotObj.AddComponent<AspectRatioFitter>();
+                arf.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                arf.aspectRatio = 1024f / 809f;
+            }
+
+            Transform visualParent = useUnifiedDial ? scalePivotObj.transform : anchor.transform;
+            var hitImg = visualParent.gameObject.AddComponent<Image>();
+            string dialKey = useUnifiedDial ? MarbleUITheme.EndTurnUnifiedDial : MarbleUITheme.EndTurnDial;
+            if (!MarbleUITheme.ApplySprite(hitImg, dialKey, true))
+            {
+                hitImg.sprite = GetCircleSprite();
+                hitImg.color = new Color(1f, 1f, 1f, 0.004f);
+            }
+            hitImg.raycastTarget = true;
+
             Image haloImg = null;
             Image ringImg = null;
             Image swordSparkImg = null;
             Image shockwaveImg = null;
+            Image timerRingImg = null;
+            Text roundNumTxt = null;
+            RectTransform roundSocketRt = null;
             Text captionTxt = null;
             Image plaqueImg = null;
 
             if (useMarble)
             {
-                // 1. Luminous Painted Circular Backlight Halo BEHIND the Crossed-Swords Marble Dial
+                // 1. Luminous Painted Circular Backlight Halo BEHIND the Main Crossed-Swords Dial
                 var backHaloObj = CreateAnchoredBox(screenRoot, "EndTurnDialUnderglow", new Color(1f, 1f, 1f, 0f),
-                    anchorRect.anchorMin - new Vector2(0.028f, 0.044f),
-                    anchorRect.anchorMax + new Vector2(0.028f, 0.044f), false);
+                    useUnifiedDial ? new Vector2(0.752f, 0.382f) : (anchorRect.anchorMin - new Vector2(0.028f, 0.044f)),
+                    useUnifiedDial ? new Vector2(0.896f, 0.642f) : (anchorRect.anchorMax + new Vector2(0.028f, 0.044f)), false);
                 backHaloObj.transform.SetSiblingIndex(anchor.transform.GetSiblingIndex());
                 haloImg = backHaloObj.GetComponent<Image>();
                 MarbleUITheme.ApplySprite(haloImg, MarbleUITheme.EndTurnDialHalo, true);
@@ -1742,20 +1761,101 @@ namespace MonsterCardGame.UI
 
                 // 2. Expanding Shockwave Ring on Click Clash Burst (behind dial rim)
                 var shockObj = CreateAnchoredBox(screenRoot, "EndTurnClashShockwave", new Color(1f, 1f, 1f, 0f),
-                    anchorRect.anchorMin - new Vector2(0.022f, 0.036f),
-                    anchorRect.anchorMax + new Vector2(0.022f, 0.036f), false);
+                    useUnifiedDial ? new Vector2(0.756f, 0.390f) : (anchorRect.anchorMin - new Vector2(0.022f, 0.036f)),
+                    useUnifiedDial ? new Vector2(0.892f, 0.634f) : (anchorRect.anchorMax + new Vector2(0.022f, 0.036f)), false);
                 shockObj.transform.SetSiblingIndex(anchor.transform.GetSiblingIndex());
                 shockwaveImg = shockObj.GetComponent<Image>();
                 MarbleUITheme.ApplySprite(shockwaveImg, MarbleUITheme.EndTurnDialHalo, true);
                 shockwaveImg.color = new Color(1f, 1f, 1f, 0f);
                 shockwaveImg.enabled = false;
 
-                // 3. Living Golden-White Metallic Clash Spark dead-center on the Crossed Swords (0.5, 0.5)
-                var sparkObj = CreateAnchoredBox(anchor.transform, "EndTurnSwordClashSpark", new Color(1f, 1f, 1f, 0f),
-                    new Vector2(0.14f, 0.14f), new Vector2(0.86f, 0.86f), false);
-                swordSparkImg = sparkObj.GetComponent<Image>();
-                MarbleUITheme.ApplySprite(swordSparkImg, MarbleUITheme.EndTurnSwordSpark, true);
-                swordSparkImg.color = new Color(1f, 1f, 1f, 0f);
+                if (useUnifiedDial)
+                {
+                    // 3. Recessed 30-Second Radial Timer Ring seated pixel-aligned INSIDE the carved circular groove
+                    //    (Main dial center = (0.6094, 0.5006); groove radius = 0.3337*H; ring_mean_r = 0.7501 -> box = 0.703W x 0.890H)
+                    var timerObj = CreateAnchoredBox(visualParent, "EndTurn30sTimerRing", new Color(0.68f, 0.92f, 1.0f, 0.92f),
+                        new Vector2(0.258f, 0.056f), new Vector2(0.961f, 0.946f), false);
+                    timerRingImg = timerObj.GetComponent<Image>();
+                    if (MarbleUITheme.ApplySprite(timerRingImg, MarbleUITheme.EndTurnTimerRing, true))
+                    {
+                        timerRingImg.type = Image.Type.Filled;
+                        timerRingImg.fillMethod = Image.FillMethod.Radial360;
+                        timerRingImg.fillOrigin = (int)Image.Origin360.Top;
+                        timerRingImg.fillClockwise = true;
+                        timerRingImg.fillAmount = 1f;
+                    }
+                    timerRingImg.raycastTarget = false;
+
+                    // 4. Left Round Medallion Cap rendered ON TOP of the Timer Ring so the glowing 30s track tucks cleanly BEHIND the left medallion rim!
+                    var roundCapObj = CreateAnchoredBox(visualParent, "EndTurnRoundCapOverlay", Color.white,
+                        Vector2.zero, Vector2.one, false);
+                    var roundCapImg = roundCapObj.GetComponent<Image>();
+                    MarbleUITheme.ApplySprite(roundCapImg, MarbleUITheme.EndTurnRoundCap, true);
+                    roundCapImg.raycastTarget = false;
+
+                    // 5. Left Circular Obsidian Round Counter Socket (centered at (0.202, 0.500)) — displays Round 1..40+ & Shock Electricity!
+                    var roundSocketObj = new GameObject("EndTurnRoundSocket", typeof(RectTransform));
+                    roundSocketObj.transform.SetParent(visualParent, false);
+                    roundSocketRt = roundSocketObj.GetComponent<RectTransform>();
+                    roundSocketRt.anchorMin = new Vector2(0.088f, 0.352f);
+                    roundSocketRt.anchorMax = new Vector2(0.316f, 0.648f);
+                    roundSocketRt.offsetMin = Vector2.zero;
+                    roundSocketRt.offsetMax = Vector2.zero;
+
+                    // Subtle antique-gold inner ember glow behind the carved ancient numeral
+                    var rGlowObj = new GameObject("RoundCounterInnerGlow", typeof(RectTransform), typeof(RawImage));
+                    rGlowObj.transform.SetParent(roundSocketObj.transform, false);
+                    var rGlowRt = rGlowObj.GetComponent<RectTransform>();
+                    rGlowRt.anchorMin = new Vector2(0.08f, 0.08f);
+                    rGlowRt.anchorMax = new Vector2(0.92f, 0.92f);
+                    rGlowRt.offsetMin = Vector2.zero;
+                    rGlowRt.offsetMax = Vector2.zero;
+                    var rGlowImg = rGlowObj.GetComponent<RawImage>();
+                    rGlowImg.texture = Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_bloom");
+                    rGlowImg.color = new Color(0.92f, 0.72f, 0.28f, 0.28f);
+                    rGlowImg.raycastTarget = false;
+
+                    var rTxtObj = new GameObject("RoundCounterText", typeof(RectTransform));
+                    rTxtObj.transform.SetParent(roundSocketObj.transform, false);
+                    var rTxtRt = rTxtObj.GetComponent<RectTransform>();
+                    rTxtRt.anchorMin = new Vector2(0.04f, 0.04f);
+                    rTxtRt.anchorMax = new Vector2(0.96f, 0.96f);
+                    rTxtRt.offsetMin = Vector2.zero;
+                    rTxtRt.offsetMax = Vector2.zero;
+                    roundNumTxt = rTxtObj.AddComponent<Text>();
+                    roundNumTxt.font = GetFantasyFont();
+                    roundNumTxt.fontStyle = FontStyle.Bold;
+                    roundNumTxt.text = "1";
+                    roundNumTxt.fontSize = isMobile ? 30 : 28;
+                    roundNumTxt.color = new Color(0.98f, 0.87f, 0.58f, 1f);
+                    roundNumTxt.alignment = TextAnchor.MiddleCenter;
+                    roundNumTxt.resizeTextForBestFit = true;
+                    roundNumTxt.resizeTextMinSize = 14;
+                    roundNumTxt.resizeTextMaxSize = isMobile ? 36 : 34;
+                    roundNumTxt.raycastTarget = false;
+                    var rOut = rTxtObj.AddComponent<Outline>();
+                    rOut.effectColor = new Color(0.08f, 0.05f, 0.02f, 0.98f);
+                    rOut.effectDistance = new Vector2(1.8f, -1.8f);
+                    var rShad = rTxtObj.AddComponent<Shadow>();
+                    rShad.effectColor = new Color(0f, 0f, 0f, 0.95f);
+                    rShad.effectDistance = new Vector2(0f, -2.5f);
+
+                    // 6. Living Golden-White Metallic Clash Spark dead-center on the Crossed Swords (0.6094, 0.5006)
+                    var sparkObj = CreateAnchoredBox(visualParent, "EndTurnSwordClashSpark", new Color(1f, 1f, 1f, 0f),
+                        new Vector2(0.35f, 0.18f), new Vector2(0.87f, 0.82f), false);
+                    swordSparkImg = sparkObj.GetComponent<Image>();
+                    MarbleUITheme.ApplySprite(swordSparkImg, MarbleUITheme.EndTurnSwordSpark, true);
+                    swordSparkImg.color = new Color(1f, 1f, 1f, 0f);
+                }
+                else
+                {
+                    // Legacy single-dial Sword Clash Spark dead-center (0.5, 0.5)
+                    var sparkObj = CreateAnchoredBox(anchor.transform, "EndTurnSwordClashSpark", new Color(1f, 1f, 1f, 0f),
+                        new Vector2(0.14f, 0.14f), new Vector2(0.86f, 0.86f), false);
+                    swordSparkImg = sparkObj.GetComponent<Image>();
+                    MarbleUITheme.ApplySprite(swordSparkImg, MarbleUITheme.EndTurnSwordSpark, true);
+                    swordSparkImg.color = new Color(1f, 1f, 1f, 0f);
+                }
             }
             else
             {
@@ -1817,7 +1917,7 @@ namespace MonsterCardGame.UI
 
             var ctrl = anchor.AddComponent<AstralHourglassControl>();
             ctrl.hourglassButton = btn;
-            ctrl.scalePivot = useMarble ? anchorRect : scaleRect;
+            ctrl.scalePivot = useUnifiedDial ? scaleRect : (useMarble ? anchorRect : scaleRect);
             ctrl.flipPivot = null;
             ctrl.medallionImage = useMarble ? hitImg : null;
             ctrl.outerRuneRing = ringImg;
@@ -1825,6 +1925,9 @@ namespace MonsterCardGame.UI
             ctrl.flareCore = null;
             ctrl.swordSparkImage = swordSparkImg;
             ctrl.clashShockwaveImage = shockwaveImg;
+            ctrl.timerRingImage = timerRingImg;
+            ctrl.roundCounterText = roundNumTxt;
+            ctrl.roundSocketRect = roundSocketRt;
             ctrl.captionText = captionTxt;
             ctrl.captionBgImage = plaqueImg;
             ctrl.BindButton();
@@ -3137,7 +3240,7 @@ namespace MonsterCardGame.UI
             mlRt.anchorMin = new Vector2(0.41f, 0.62f); mlRt.anchorMax = new Vector2(0.96f, 0.92f); mlRt.offsetMin = Vector2.zero; mlRt.offsetMax = Vector2.zero;
             var mlTxt = manaLblObj.AddComponent<Text>();
             mlTxt.font = GetFont(); mlTxt.fontStyle = FontStyle.Bold; mlTxt.text = "MANA";
-            mlTxt.fontSize = 10; mlTxt.color = new Color(0.56f, 0.81f, 1.0f); mlTxt.alignment = TextAnchor.MiddleCenter;
+            mlTxt.fontSize = 10; mlTxt.color = new Color(0.52f, 0.94f, 0.98f); mlTxt.alignment = TextAnchor.MiddleCenter;
             mlTxt.resizeTextForBestFit = true; mlTxt.resizeTextMinSize = 7; mlTxt.resizeTextMaxSize = 11;
             mlTxt.raycastTarget = false;
             AddTextShadow(mlTxt);
@@ -3160,7 +3263,7 @@ namespace MonsterCardGame.UI
             alRt.anchorMin = new Vector2(0.41f, 0.62f); alRt.anchorMax = new Vector2(0.96f, 0.92f); alRt.offsetMin = Vector2.zero; alRt.offsetMax = Vector2.zero;
             var alTxt = aetherLblObj.AddComponent<Text>();
             alTxt.font = GetFont(); alTxt.fontStyle = FontStyle.Bold; alTxt.text = "AETHER";
-            alTxt.fontSize = 10; alTxt.color = new Color(0.99f, 0.83f, 0.52f); alTxt.alignment = TextAnchor.MiddleCenter;
+            alTxt.fontSize = 10; alTxt.color = new Color(0.84f, 0.66f, 1.00f); alTxt.alignment = TextAnchor.MiddleCenter;
             alTxt.resizeTextForBestFit = true; alTxt.resizeTextMinSize = 7; alTxt.resizeTextMaxSize = 11;
             alTxt.raycastTarget = false;
             AddTextShadow(alTxt);

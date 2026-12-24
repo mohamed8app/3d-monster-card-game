@@ -302,6 +302,13 @@ class MonsterUnit:
         "_evo_temp_dmg_red", "_evo_temp_dmg_red_dur", "_evo_temp_evasion", "_evo_undying_used",
         "_evo_first_armor_turn", "_evo_first_evade_turn", "gravity_pull_turn",
         "_bar_once", "_bar_frz_wk_done", "_bar_bounce_used",
+        "_mon_once", "_mon_match", "_mon_total_buff", "_mon_temp_def_exp",
+        "_mon_temp_taunt", "_mon_cocoon_pending", "_mon_stealth_ambush_ready",
+        "_mon_541_apply_burn", "_mon_was_burning_death",
+        "_mon_613_first_dr", "_mon_594_spell_turn", "_mon_637_cocoon_pending",
+        "_mon_658_soul_used", "_mon_694_reflect_pct", "_mon_726_cocoon_pending",
+        "_mon_719_bloom_used", "_mon_990_cocoon_pending", "_mon_temp_dr",
+        "_mon_temp_cap", "_mon_survived_opp_turn", "_mon_1058_temp_def",
     )
 
     def __init__(
@@ -1015,6 +1022,7 @@ class PlayerState:
         "covenant_ops", "echo_next_spell", "spell_power_temp", "next_spell_power_bonus", "skill_bonus_temp",
         "skill_discount_temp", "no_draw_turns", "deck_out_lost", "cards_played_turn",
         "summons_turn", "mana_spent_this_turn", "telemetry", "cov_perm_hp_lost", "lane_locked_turns",
+        "_mon_658_soul_done", "_mon_739_grave_done",
         "savior_used_match", "hs_ally_died_opp_turn", "hs_special_played_turn", "hs_face_dmg_taken_turn",
         "hs_opp_attacked_unit_turn", "hs_opp_attacked_face_turn", "hs_opp_used_skill_turn",
         "hs_opp_played_4plus_ms_turn", "hs_opp_heavy_atk10_turn", "hs_opp_any_attack_turn",
