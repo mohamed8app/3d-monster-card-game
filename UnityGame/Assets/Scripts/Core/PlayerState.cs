@@ -116,6 +116,7 @@ namespace MonsterCardGame.Core
         [NonSerialized] public readonly Dictionary<string, int> evoTribeSummonsTurn = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         [NonSerialized] public readonly Dictionary<string, int> evoNextTribeSkillDisc = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         [NonSerialized] public readonly List<EvoMechanicsEngine.PhasedOutEntry> evoPhasedOut = new List<EvoMechanicsEngine.PhasedOutEntry>();
+        [NonSerialized] public int barManualSkillsTurn = 0;
         [NonSerialized] public readonly Dictionary<CardData, (int taxAmt, int expireTurn)> evoTaxedHandCards = new Dictionary<CardData, (int taxAmt, int expireTurn)>();
 
         public bool IsSlotLocked(int idx)
@@ -1291,6 +1292,7 @@ namespace MonsterCardGame.Core
                 {
                     var oppHp = (this == GameManager.Instance.humanPlayer) ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer;
                     EvoMechanicsEngine.OnHpPaid(this, oppHp, damage);
+                    BarrierMechanicsEngine.OnHpPaid(this, oppHp, damage);
                 }
                 // V4.2 Mythic Evolution Passive: savior_sacrifice (once per match saves Commander from lethal!)
                 if (currentHp - damage <= 0 && !saviorSacrificeUsedMatch && slots != null)

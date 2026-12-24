@@ -1529,6 +1529,11 @@ namespace MonsterCardGame.UI
                                 {
                                     string currentUrl = activeChannel.player.url;
                                     activeChannel.stallRecoverAttempts = 0;
+                                    // Hide RawImage cleanly while re-preparing so static arenaGroundImage shows instead of a black RenderTexture flash!
+                                    activeChannel.hasRenderedFrame = false;
+                                    activeChannel.isPreparing = true;
+                                    activeChannel.currentAlpha = 0f;
+                                    if (activeChannel.rawImg != null) activeChannel.rawImg.color = Color.clear;
                                     activeChannel.player.Stop();
                                     activeChannel.player.url = currentUrl;
                                     activeChannel.player.Prepare();
@@ -1558,6 +1563,11 @@ namespace MonsterCardGame.UI
                             {
                                 string currentUrl = activeChannel.player.url;
                                 activeChannel.stallRecoverAttempts = 0;
+                                // Hide RawImage cleanly while re-preparing so static arenaGroundImage shows instead of a black RenderTexture flash!
+                                activeChannel.hasRenderedFrame = false;
+                                activeChannel.isPreparing = true;
+                                activeChannel.currentAlpha = 0f;
+                                if (activeChannel.rawImg != null) activeChannel.rawImg.color = Color.clear;
                                 activeChannel.player.Stop();
                                 activeChannel.player.url = currentUrl;
                                 activeChannel.player.Prepare();

@@ -301,6 +301,7 @@ class MonsterUnit:
         "_evo_hp_freeze_turn", "_evo_lb_triggered_turn", "_evo_taunt_dur",
         "_evo_temp_dmg_red", "_evo_temp_dmg_red_dur", "_evo_temp_evasion", "_evo_undying_used",
         "_evo_first_armor_turn", "_evo_first_evade_turn", "gravity_pull_turn",
+        "_bar_once", "_bar_frz_wk_done", "_bar_bounce_used",
     )
 
     def __init__(
@@ -477,6 +478,9 @@ class MonsterUnit:
         self._evo_first_armor_turn: int = -1
         self._evo_first_evade_turn: int = -1
         self.gravity_pull_turn: int = -1
+        self._bar_once: Optional[Dict[str, int]] = None
+        self._bar_frz_wk_done: bool = False
+        self._bar_bounce_used: bool = False
 
         self.passives: List[Dict[str, Any]] = list(passives) if passives else []
         if self.is_spy:
@@ -1068,7 +1072,7 @@ class PlayerState:
         # V5.2 Evolving Refactor PlayerState fields
         "_evo_echo_tribe_primed", "_evo_first_mage_disc", "_evo_next_skill_disc",
         "_evo_next_tribe_skill_disc", "_evo_next_turn_mana", "_evo_phased_out",
-        "_evo_skills_executed_turn", "_evo_tribe_summons_turn",
+        "_evo_skills_executed_turn", "_evo_tribe_summons_turn", "_manual_skills_turn",
     )
 
     def __init__(self, side: int, deck_ids: List[int]) -> None:
@@ -1099,6 +1103,7 @@ class PlayerState:
         self._evo_phased_out: List[Tuple[Any, int, int]] = []
         self._evo_skills_executed_turn: int = 0
         self._evo_tribe_summons_turn: Dict[int, int] = {}
+        self._manual_skills_turn: int = 0
         self.leader_exorcised: bool = False
         self.leader_ops: Optional[Dict[str, Any]] = None
         self.anti_heal_turns: int = 0

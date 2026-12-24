@@ -55,11 +55,13 @@ namespace MonsterCardGame.Core
             return string.Equals(u.data.tribe, "Mages", StringComparison.OrdinalIgnoreCase);
         }
 
+        private static readonly List<V2CardMechanicsEngine.V2OpItem> EmptyPassives = new List<V2CardMechanicsEngine.V2OpItem>(0);
+
         public static List<V2CardMechanicsEngine.V2OpItem> GetPassives(MonsterInstance u)
         {
-            if (u == null || u.silencedTurns > 0) return null;
+            if (u == null || u.silencedTurns > 0) return EmptyPassives;
             var ops = V2CardMechanicsEngine.GetMonsterOps(u);
-            return ops != null ? ops.passives : null;
+            return (ops != null && ops.passives != null) ? ops.passives : EmptyPassives;
         }
 
         public static int GetSlotIndex(PlayerState p, MonsterInstance u)

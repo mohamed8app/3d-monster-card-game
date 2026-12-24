@@ -1690,6 +1690,12 @@ class CardBalanceStudioApp:
         for pk, p_lbl in [("all", "الكل")] + list(PLAYSTYLES_ORDER):
             self.tuning_ps_btns[pk] = _mk_framed_btn(r_ps, p_lbl, lambda k=pk: self._set_tuning_filter("playstyle", k), padx=5, pady=1)
 
+        # Row 3: مسار الفوز (Win Path — right under Playstyle)
+        r_wp = _mk_flt_row(fr_tuning, "مسار الفوز")
+        self.tuning_wp_btns: dict[str, tuple[tk.Frame, tk.Button]] = {}
+        for wp_k, wp_lbl in [("all", "كل المسارات"), ("Playstyle", "أسلوب (560)"), ("Element", "عنصر (470)"), ("Tribe", "عشيرة (470)")]:
+            self.tuning_wp_btns[wp_k] = _mk_framed_btn(r_wp, wp_lbl, lambda k=wp_k: self._set_tuning_filter("win_path", k), padx=10, pady=2)
+
         # Row 3: العشيرة (Tribe) + قائمة الطائفة (Sub-Faction) قصادها مباشرة
         r_tr = _mk_flt_row(fr_tuning, "العشيرة")
         self.tuning_tr_btns: dict[str, tuple[tk.Frame, tk.Button]] = {}
@@ -1719,12 +1725,6 @@ class CardBalanceStudioApp:
         self.tuning_tier_btns: dict[str, tuple[tk.Frame, tk.Button]] = {}
         for t_key, t_lbl in [("all", "كل التاير")] + [(str(t), f"T{t}") for t in range(1, 8)]:
             self.tuning_tier_btns[t_key] = _mk_framed_btn(r_dt, t_lbl, lambda k=t_key: self._set_tuning_filter("tier", k), padx=4, pady=1)
-
-        # Row 6: مسار الفوز (Win Path — dedicated visible row!)
-        r_wp = _mk_flt_row(fr_tuning, "مسار الفوز")
-        self.tuning_wp_btns: dict[str, tuple[tk.Frame, tk.Button]] = {}
-        for wp_k, wp_lbl in [("all", "كل المسارات"), ("Playstyle", "أسلوب (560)"), ("Element", "عنصر (470)"), ("Tribe", "عشيرة (470)")]:
-            self.tuning_wp_btns[wp_k] = _mk_framed_btn(r_wp, wp_lbl, lambda k=wp_k: self._set_tuning_filter("win_path", k), padx=10, pady=2)
 
         # KPI Summary Strip
         self.tuning_kpi_lbl = tk.Label(

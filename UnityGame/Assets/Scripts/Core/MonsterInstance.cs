@@ -262,6 +262,10 @@ namespace MonsterCardGame.Core
         public int evoFirstArmorTurn = -1;
         public int evoFirstEvadeTurn = -1;
         public int gravityPullTurn = -1;
+        [NonSerialized] public readonly Dictionary<string, int> barOnceTurns = new Dictionary<string, int>();
+        [NonSerialized] public bool barFrzWkDone = false;
+        [NonSerialized] public bool barBounceUsed = false;
+        [NonSerialized] public bool barUndyingReady = false;
         /// <summary>
         /// Law #35 Arrival Ward (30%): active on newly summoned non-Barrier, non-Haste monsters
         /// until their owner's next turn (read HasArrivalWard for VFX/UI shield binding).
@@ -304,7 +308,10 @@ namespace MonsterCardGame.Core
             int healed = Mathf.Min(amount, baseDef - currentDef);
             currentDef += healed;
             if (healed > 0 && GameManager.Instance != null && CommanderSpiritEffects.TryResolveOwner(this, out PlayerState ehOwner, out PlayerState ehOpp, out _))
+            {
                 EvoMechanicsEngine.OnActualHeal(ehOwner, ehOpp, this, healed);
+                BarrierMechanicsEngine.OnActualHeal(ehOwner, healed);
+            }
             return healed;
         }
 
@@ -703,7 +710,7 @@ namespace MonsterCardGame.Core
             int evoRedAmt = 0;
             if (GameManager.Instance != null && CommanderSpiritEffects.TryResolveOwner(this, out PlayerState erOwner, out _, out _))
             {
-                int er = EvoMechanicsEngine.GetExtraDamageReduction(erOwner, this, null, false);
+                int er = EvoMechanicsEngine.GetExtraDamageReduction(erOwner, this, null, false) + BarrierMechanicsEngine.GetDmgReduce(erOwner, this);
                 if (er > 0)
                 {
                     int preEr = damage;
@@ -752,7 +759,7 @@ namespace MonsterCardGame.Core
             }
             else if (damage >= currentDef && GameManager.Instance != null &&
                      CommanderSpiritEffects.TryResolveOwner(this, out PlayerState euOwner, out _, out _) &&
-                     EvoMechanicsEngine.CheckUndyingSave(euOwner, this))
+                     EvoMechanicsEngine.CheckUndyingSave(euOwner, this) || BarrierMechanicsEngine.CheckUndyingSave(this))
             {
                 currentDef = 1;
             }
@@ -787,6 +794,7 @@ namespace MonsterCardGame.Core
                     CommanderSpiritEffects.TryResolveOwner(this, out PlayerState edOwner, out PlayerState edOpp, out _))
                 {
                     EvoMechanicsEngine.OnDamageTaken(edOwner, edOpp, this, null, actualDealt, evoRedAmt, isCombat: false);
+                    BarrierMechanicsEngine.OnSurviveHit(edOwner, edOpp, this, null, actualDealt, isCombat: false);
                 }
                 // V4.3 World Covenants: Execution Threshold & Pain to Fury
                 if (damage > 0)

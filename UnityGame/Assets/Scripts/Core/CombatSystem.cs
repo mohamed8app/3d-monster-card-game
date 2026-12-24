@@ -949,6 +949,7 @@ namespace MonsterCardGame.Core
                 if (killerOwner != null && killerOwner != owner)
                     V2CardMechanicsEngine.AdvanceBoardEvolution(killerOwner, owner, "enemy_deaths", 1);
                 EvoMechanicsEngine.OnUnitDeath(owner, killerOwner, deadM, killerM);
+            BarrierMechanicsEngine.OnUnitDeath(owner, killerOwner ?? (GameManager.Instance != null ? (owner == GameManager.Instance.humanPlayer ? GameManager.Instance.aiPlayer : GameManager.Instance.humanPlayer) : null), deadM, killerOwner);
             }
             return true;
         }
@@ -5181,6 +5182,7 @@ namespace MonsterCardGame.Core
                 if (sk == "reposition_ally" || sk == "swap_ally_lanes")
                     V2CardMechanicsEngine.AdvanceBoardEvolution(player, opponent, "self_relocate_used", 1);
                 EvoMechanicsEngine.OnSkillActivated(player, opponent, m, v2op, isManual: true);
+                BarrierMechanicsEngine.OnManualSkill(player, opponent, m);
                 if (player != null && player.evoEchoTribePrimed && EvoMechanicsEngine.IsMage(m) && sk != "evo_prime_tribe_skill_echo" && m != null && m.IsAlive && opponent != null && opponent.IsAlive)
                 {
                     player.evoEchoTribePrimed = false;
@@ -6678,12 +6680,13 @@ namespace MonsterCardGame.Core
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 COVENANT EVADE!", new Color(0.75f, 0.92f, 1f));
                         return;
                     }
-                    int effBonusEv = Mathf.Min(65, Mathf.Max(enemyMonster.bonusEvasionPct, enemyMonster.evasionTurns > 0 ? 50 : 0) + EvoMechanicsEngine.GetExtraEvasion(defender, enemyMonster));
+                    int effBonusEv = Mathf.Min(65, Mathf.Max(enemyMonster.bonusEvasionPct, enemyMonster.evasionTurns > 0 ? 50 : 0) + EvoMechanicsEngine.GetExtraEvasion(defender, enemyMonster) + BarrierMechanicsEngine.GetEvasionBonus(defender, enemyMonster));
                     if (effBonusEv > 0 && UnityEngine.Random.value < Mathf.Clamp01(effBonusEv / 100f))
                     {
                         MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 EVADE!", new Color(0.75f, 0.92f, 1f));
                         EvoMechanicsEngine.OnEvade(defender, attacker, enemyMonster, attackerMonster);
+                        BarrierMechanicsEngine.OnEvade(defender, attacker, enemyMonster, attackerMonster);
                         return;
                     }
                 }
@@ -6734,12 +6737,17 @@ namespace MonsterCardGame.Core
                     enemyMonster.TakeDamage(atkPower);
                     return;
                 }
-                int evoAtkBonus = EvoMechanicsEngine.GetAttackBonusDamage(attacker, defender, attackerMonster, enemyMonster);
-                if (evoAtkBonus > 0) atkPower += evoAtkBonus;
+                int evoAtkBonus = EvoMechanicsEngine.GetAttackBonusDamage(attacker, defender, attackerMonster, enemyMonster) + BarrierMechanicsEngine.GetAtkMod(attacker, defender, attackerMonster);
+                if (evoAtkBonus != 0) atkPower = Mathf.Max(0, atkPower + evoAtkBonus);
+                int barBp = BarrierMechanicsEngine.GetBypassPct(attacker, attackerMonster);
+                if (barBp > 0 && enemyMonster.IsBarrier && atkPower > 0)
+                    defender?.TakeLeaderDamage(Mathf.Max(1, Mathf.RoundToInt(atkPower * barBp / 100f)));
                 enemyMonster.TakeDamage(atkPower);
                 EvoMechanicsEngine.OnAttackAfter(attacker, defender, attackerMonster, enemyMonster, enemyWasWounded);
                 if (enemyMonster.IsAlive && dealtM > 0)
                     EvoMechanicsEngine.OnDamageTaken(defender, attacker, enemyMonster, attackerMonster, dealtM, 0, isCombat: true);
+                BarrierMechanicsEngine.OnCombatRetaliate(defender, enemyMonster, attacker, attackerMonster);
+                BarrierMechanicsEngine.OnSurviveHit(defender, attacker, enemyMonster, attackerMonster, dealtM, isCombat: true);
                 bool combatIsSingleTarget = !attackerMonster.IsAllAttack && !attackerMonster.IsAllBoardAndCommander;
                 if (combatIsSingleTarget && dealtM > 0 && enemyMonster.IsAlive)
                     TriggerSharedPainSingleTarget(defender, attacker, enemyMonster, dealtM, attackerMonster);

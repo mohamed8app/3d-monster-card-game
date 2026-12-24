@@ -15190,12 +15190,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "taunt"
+          "kind": "bar_on_kill_leader_dmg",
+          "v1": 3
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "Taunt: Forces all enemy combat attacks to target this Barrier first."
+      "desc": "On Enemy Kill (Once/turn): Whenever an allied monster kills an enemy, deal 3 direct fire damage to the enemy Commander."
     },
     {
       "id": 503,
@@ -19019,12 +19020,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "spell_intercept"
+          "kind": "bar_survive_combat_bank_mana",
+          "v1": 1
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "Spell Intercept (Once per match): Intercepts and cancels opponent's first offensive Spell, taking 6 fixed damage instead."
+      "desc": "On Survive Combat Hit (Once/turn): Bank +1 temporary Mana for the start of your next turn (expires at end of that turn)."
     },
     {
       "id": 598,
@@ -19114,12 +19116,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "taunt"
+          "kind": "bar_on_spell_heal_leader",
+          "v1": 3
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "Taunt: Forces all enemy combat attacks to target this Barrier first."
+      "desc": "On Your Spell Cast (Once/turn): Heal your Commander +3 HP."
     },
     {
       "id": 600,
@@ -20713,8 +20716,7 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "bar_survive_hit_heal_leader",
-          "v1": 4
+          "kind": "taunt"
         },
         {
           "kind": "spell_intercept"
@@ -20722,7 +20724,7 @@
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "On Survive Hit (Once/turn): Heal your Commander +4 HP. | Spell Intercept (1x): Cancels opponent's first offensive Spell for 6 DEF."
+      "desc": "Taunt. | Spell Intercept (Once per match): Intercepts and cancels opponent's first offensive Spell, taking 6 fixed damage instead."
     },
     {
       "id": 641,
@@ -22349,12 +22351,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "spell_intercept",
-          "v1": 6
+          "kind": "bar_retaliate_poison"
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Combat Retaliate: Any non-Barrier enemy monster that attacks this Barrier suffers permanent Poison (3 DMG/turn)."
     },
     {
       "id": 679,
@@ -22377,12 +22379,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "spell_intercept",
-          "v1": 6
+          "kind": "bar_summon_root_opp",
+          "dur": 2
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Summon: Root the opposite enemy monster for 2 turns (cannot relocate or be bounced)."
     },
     {
       "id": 680,
@@ -22405,12 +22408,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_guard_adj",
-          "v1": 30
+          "kind": "bar_summon_adj_def",
+          "v1": 3
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Summon: Grant directly adjacent allied monsters +3 permanent DEF (up to +100% cap)."
     },
     {
       "id": 681,
@@ -23121,12 +23125,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 3
+          "kind": "bar_eot_heal_self",
+          "v1": 5
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "End of Turn: Restore +5 missing DEF to this Barrier."
     },
     {
       "id": 700,
@@ -23216,14 +23221,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "poison",
-          "v1": 4,
-          "v2": 3
+          "kind": "bar_ally_death_heal_self",
+          "v1": 6
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Ally Death (Once/turn): Whenever an allied monster dies, restore +6 missing DEF to this Barrier."
     },
     {
       "id": 702,
@@ -23246,17 +23250,14 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "spell_immune",
-          "v1": 3,
-          "v2": 3,
-          "rider": {
-            "r": "root_opp",
-            "v": 1
-          }
+          "kind": "bar_lb_spawn_sprout",
+          "atk": 4,
+          "def": 8
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Last Breath: On death (unless Silenced), summon a 4/8 Nature Sprout Token in this slot."
     },
     {
       "id": 703,
@@ -24062,12 +24063,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_absorb_heal",
-          "v1": 50
+          "kind": "bar_on_heal_weakest_atk",
+          "v1": 2
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Actual Heal (Once/turn): Whenever any ally is actually healed (>0), grant your weakest non-Barrier ally +2 permanent ATK."
     },
     {
       "id": 724,
@@ -24090,14 +24092,14 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_cc",
-          "fx": "freeze",
+          "kind": "bar_retaliate_root_thorns",
           "dur": 1,
-          "v1": 7
+          "v1": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Combat Retaliate (Once/turn): Root the combat attacker for 1 turn and deal 4 thorn damage to it."
     },
     {
       "id": 725,
@@ -24778,17 +24780,16 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "rooted_immune_regen",
-          "v1": 0,
-          "v2": 6
+          "kind": "taunt"
         },
         {
-          "kind": "lb_dmg_all",
-          "v1": 26
+          "kind": "bar_turn_start_heal_self",
+          "v1": 6
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Taunt. | Start of Turn: Restore +6 missing DEF to this Barrier."
     },
     {
       "id": 741,
@@ -24890,13 +24891,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_poison",
-          "v1": 3,
-          "v2": 0
+          "kind": "bar_lb_poison_top2"
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Last Breath: On death (unless Silenced), inflict permanent Poison (3 DMG/turn) on the 2 strongest non-Barrier enemies."
     },
     {
       "id": 743,
@@ -25401,14 +25401,14 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "weaken",
-          "v1": 5,
-          "dur": 1
+          "kind": "bar_turn_start_adj_def_heal",
+          "v1": 3,
+          "v2": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Start of Turn: Grant directly adjacent allies +3 permanent DEF and restore +4 missing DEF to them."
     },
     {
       "id": 756,
@@ -25786,23 +25786,21 @@
       "atk": 0,
       "def": 68,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_token",
-          "v1": 6,
-          "v2": 17,
-          "count": 2,
-          "spawn_id": 727
+          "kind": "status_immune"
         },
         {
-          "kind": "taunt",
-          "v1": 15
+          "kind": "bar_eot_heal_all_and_leader",
+          "v1": 5,
+          "v2": 5
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Status Immune. | End of Turn: Restore +5 missing DEF to all injured allies and heal your Commander +5 HP."
     },
     {
       "id": 764,
@@ -26704,13 +26702,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "status_immune",
-          "v1": 9,
-          "v2": 0
+          "kind": "bar_manual_skill_zap_weakest",
+          "v1": 3
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Manual Skill (Once/turn): Whenever any ally activates a manual Active Skill, zap the weakest living enemy for 3 direct damage."
     },
     {
       "id": 786,
@@ -26733,14 +26731,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_cc",
-          "fx": "freeze",
-          "dur": 1,
-          "v1": 0
+          "kind": "bar_summon_skill_lock_opp",
+          "dur": 1
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Summon: Apply Skill Lock (1 turn) to the opposite enemy monster."
     },
     {
       "id": 787,
@@ -26763,14 +26760,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_cc",
-          "fx": "silence",
-          "dur": 1,
-          "v1": 0
+          "kind": "bar_retaliate_silence_1x",
+          "dur": 1
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Combat Retaliate (Once/turn): Apply Silence (1 turn) to the first enemy monster that attacks this Barrier in combat."
     },
     {
       "id": 788,
@@ -27270,12 +27266,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 4
+          "kind": "bar_elem_manual_skill_leader_zap",
+          "v1": 3
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Electric Manual Skill (Once/turn): Whenever an Electric ally activates a manual Active Skill, deal 3 direct electric damage to the enemy Commander."
     },
     {
       "id": 802,
@@ -27365,12 +27362,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_absorb_heal",
-          "v1": 45
+          "kind": "bar_first_manual_skill_temp_mana",
+          "v1": 1
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On First Manual Skill (Once/turn): The first manual allied Active Skill you activate each turn grants +1 temporary Mana this turn."
     },
     {
       "id": 804,
@@ -27393,12 +27391,13 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_dmg_all",
-          "v1": 22
+          "kind": "bar_lb_chain_zap_2",
+          "v1": 5
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Last Breath: On death (unless Silenced), zap the 2 weakest living enemies for 5 direct electric damage each."
     },
     {
       "id": 805,
@@ -28231,12 +28230,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "aura_adj_atk",
-          "v1": 6
+          "kind": "bar_manual_skill_caster_atk",
+          "v1": 2
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Manual Skill (Once/turn): Whenever an ally activates a manual Active Skill, grant that ally +2 permanent ATK (up to +100% of base ATK)."
     },
     {
       "id": 826,
@@ -28259,12 +28259,14 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_spell_mirror",
-          "v1": 18
+          "kind": "bar_survive_combat_skill_lock_dmg",
+          "dur": 1,
+          "v1": 3
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Survive Combat Hit (Once/turn): Apply Skill Lock (1 turn) and deal 3 electric damage to the combat attacker."
     },
     {
       "id": 827,
@@ -28826,15 +28828,16 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "undying"
+          "kind": "taunt"
         },
         {
-          "kind": "turn_heal_aura",
-          "v1": 7
+          "kind": "bar_retaliate_chain_2",
+          "v1": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Taunt. | On Combat Retaliate (Once/turn): Chain lightning strikes the attacker and 1 adjacent enemy for 4 direct damage each."
     },
     {
       "id": 841,
@@ -28939,12 +28942,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "spell_intercept",
-          "v1": 14
+          "kind": "bar_two_manual_skills_draw",
+          "v1": 1
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On 2nd Manual Skill (Once/turn): When you activate your 2nd manual Active Skill in the same turn, draw 1 card."
     },
     {
       "id": 843,
@@ -29623,12 +29627,14 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_survive_draw",
-          "v1": 28
+          "kind": "bar_turn_start_skill_lock_strongest",
+          "dur": 1,
+          "v1": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Start of Turn: Apply Skill Lock (1 turn) and deal 4 electric damage to the strongest living enemy that has an Active Skill."
     },
     {
       "id": 859,
@@ -29885,20 +29891,21 @@
       "atk": 0,
       "def": 68,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 3
+          "kind": "spell_immune"
         },
         {
-          "kind": "lb_dmg_all",
-          "v1": 16
+          "kind": "bar_eot_aoe_per_manual_skill",
+          "v1": 3,
+          "cap": 3
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Spell Immune. | End of Turn: Deal 3 direct AoE damage to all enemies per manual Active Skill used this turn (max 3 skills = 9 AoE)."
     },
     {
       "id": 866,
@@ -31426,12 +31433,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "taunt"
+          "kind": "bar_eot_frozen_leader_ping",
+          "v1": 3
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "Taunt: Forces all enemy combat attacks to target this Barrier first."
+      "desc": "End of Turn: If at least 1 enemy monster is Frozen, deal 3 direct frost damage to the enemy Commander."
     },
     {
       "id": 905,
@@ -32403,13 +32411,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "bar_summon_freeze_lane_1",
-          "dur": 2
+          "kind": "bar_summon_freeze_weakest",
+          "dur": 1
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "On Summon: Lock the first empty unlocked enemy lane (slots 1->6) for 2 turns."
+      "desc": "On Summon: Freeze the weakest living enemy monster for 1 turn."
     },
     {
       "id": 929,
@@ -33662,12 +33670,14 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "status_immune"
+          "kind": "bar_turn_start_weaken_strongest",
+          "v1": 3,
+          "min_atk": 1
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "Status Immune: Immune to all 17 negative status effects."
+      "desc": "Start of Turn: Permanently reduce the strongest living enemy monster's ATK by -3 (min 1 ATK; blocked by Status Immune)."
     },
     {
       "id": 959,
@@ -34660,13 +34670,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "bar_summon_adj_def",
-          "v1": 4
+          "kind": "bar_adj_dmg_reduce_aura",
+          "v1": 2
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "On Summon: Grant directly adjacent allied monsters +4 permanent DEF (up to +100% cap)."
+      "desc": "Adjacent Armor Aura: Directly adjacent allied monsters take -2 reduced damage from incoming hits while this Barrier is alive."
     },
     {
       "id": 983,
@@ -35491,13 +35501,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "bar_summon_adj_def",
+          "kind": "bar_retaliate_flat_dmg",
           "v1": 5
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "On Summon: Grant adjacent allies +5 permanent DEF."
+      "desc": "On Combat Retaliate: Any enemy monster that attacks this Barrier in combat takes 5 flat rock damage."
     },
     {
       "id": 1005,
@@ -37111,17 +37121,16 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "bar_eot_heal_self",
-          "v1": 8
+          "kind": "taunt"
         },
         {
-          "kind": "bar_survive_hit_heal_adj",
-          "v1": 5
+          "kind": "bar_survive_hit_adj_perm_def",
+          "v1": 3
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "End of Turn: Restore +8 missing DEF to self. | On Survive Hit (Once/turn): Restore +5 missing DEF to adjacent allies."
+      "desc": "Taunt. | On Survive Hit (Once/turn): Grant directly adjacent allied monsters +3 permanent DEF (up to +100% cap)."
     },
     {
       "id": 1045,
@@ -37896,8 +37905,7 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "taunt_reflect_pct",
-          "pct": 50
+          "kind": "reflect_50"
         },
         {
           "kind": "undying_1def"
@@ -37905,7 +37913,7 @@
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "Taunt | Reflect 50% of incoming combat damage | Undying: Survives its first lethal damage hit at 1 DEF (once per match)."
+      "desc": "Reflect 50% of incoming combat damage back to the attacker. | Undying (Once per match): Survives its first lethal damage hit at 1 DEF."
     },
     {
       "id": 1063,
@@ -38615,12 +38623,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "taunt",
-          "v1": 9
+          "kind": "bar_summon_vulnerable_opp",
+          "dur": 1
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Summon: Apply Vulnerable (+50% damage taken, 1 turn) to the opposite enemy monster."
     },
     {
       "id": 1080,
@@ -38643,12 +38652,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_absorb_heal",
-          "v1": 35
+          "kind": "bar_retaliate_anti_heal",
+          "dur": 2
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Combat Retaliate: Any enemy monster that attacks this Barrier in combat suffers Anti-Heal (2 turns)."
     },
     {
       "id": 1081,
@@ -38671,13 +38681,14 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_survive_mana",
-          "v1": 1,
-          "v2": 0
+          "kind": "bar_lb_vulnerable_dmg_strongest",
+          "dur": 1,
+          "v1": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Last Breath: On death (unless Silenced), apply Vulnerable (1 turn) and deal 4 dark damage to the strongest living enemy."
     },
     {
       "id": 1082,
@@ -39376,12 +39387,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_dmg_all_enemies",
-          "v1": 9
+          "kind": "bar_summon_deck_mill",
+          "v1": 2
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Summon: Burn the top 2 cards from the opponent's deck (Deck Mill 2)."
     },
     {
       "id": 1101,
@@ -39471,12 +39483,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_guard_adj",
-          "v1": 40
+          "kind": "bar_opp_weaken_aura",
+          "v1": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Opposite Shadow Aura: The opposing enemy monster has -4 ATK while this Barrier is alive opposite it."
     },
     {
       "id": 1103,
@@ -39499,12 +39512,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_survive_draw",
-          "v1": 18
+          "kind": "bar_on_hp_paid_dmg_strongest",
+          "v1": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On HP Paid (Once/turn): Whenever you intentionally pay Commander HP as a cost, deal 4 direct dark damage to the strongest living enemy."
     },
     {
       "id": 1104,
@@ -40399,12 +40413,14 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "aura_weaken_opp",
-          "v1": 4
+          "kind": "bar_eot_dark_cursed_top3_dmg",
+          "v1": 3,
+          "count": 3
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "End of Turn: The 3 strongest enemies afflicted with a Dark Curse (Vulnerable/Anti-Heal/Contagion/Weaken/Silence) each take 3 direct dark damage (max 9)."
     },
     {
       "id": 1126,
@@ -40427,13 +40443,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "rooted_immune_regen",
-          "v1": 0,
-          "v2": 4
+          "kind": "bar_retaliate_contagion_1x",
+          "dur": 3
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Combat Retaliate (Once/turn): Inflict Contagion (3 turns) on the first non-Barrier enemy that attacks this Barrier."
     },
     {
       "id": 1127,
@@ -40990,19 +41006,16 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "burn",
-          "v1": 10,
-          "v2": 6,
-          "dur": 2
+          "kind": "taunt"
         },
         {
-          "kind": "barrier_guard_adj",
-          "v1": 40
+          "kind": "bar_retaliate_vulnerable_1x",
+          "dur": 1
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Taunt. | On Combat Retaliate (Once/turn): Apply Vulnerable (1 turn) to the combat attacker."
     },
     {
       "id": 1142,
@@ -41104,13 +41117,14 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_survive_mana",
-          "v1": 2,
-          "v2": 0
+          "kind": "bar_dark_cursed_death_heal_buff",
+          "v1": 5,
+          "v2": 2
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Cursed Enemy Death (Once/turn): When an enemy afflicted with a Dark Curse dies, heal your Commander +5 HP and grant your weakest non-Barrier ally +2 permanent ATK."
     },
     {
       "id": 1144,
@@ -41610,12 +41624,13 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "turn_heal_aura",
-          "v1": 9
+          "kind": "bar_turn_start_aoe_anti_heal",
+          "dur": 1
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Start of Turn: Apply Anti-Heal (1 turn, expires end of opponent's turn; cleansable) to all living enemy monsters."
     },
     {
       "id": 1156,
@@ -41959,20 +41974,20 @@
       "atk": 0,
       "def": 68,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 5
+          "kind": "ability_immune"
         },
         {
-          "kind": "barrier_spell_mirror",
-          "v1": 8
+          "kind": "bar_eot_2dark_curses_leader_draw",
+          "v1": 6
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Ability Immune. | End of Turn: If any enemy holds 2+ Dark Curses, deal 6 direct dark damage to the enemy Commander and draw 1 card."
     },
     {
       "id": 1164,
@@ -42693,12 +42708,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_wall_split",
-          "v1": 30
+          "kind": "bar_summon_cleanse_heal_weakest",
+          "v1": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Summon: Cleanse the weakest afflicted ally and restore +4 missing DEF to it."
     },
     {
       "id": 1182,
@@ -42721,12 +42737,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_guard_adj",
-          "v1": 30
+          "kind": "bar_summon_heal_leader",
+          "v1": 6
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Summon: Heal your Commander +6 HP."
     },
     {
       "id": 1183,
@@ -42749,12 +42766,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_heal_leader",
-          "v1": 25
+          "kind": "bar_lb_heal_leader",
+          "v1": 10
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Last Breath: On death (unless Silenced), heal your Commander +10 HP."
     },
     {
       "id": 1184,
@@ -42999,13 +43017,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "taunt_reflect_pct",
-          "pct": 45,
-          "v1": 0
+          "kind": "bar_summon_leader_sanctuary",
+          "dur": 1
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Summon: Grant your Commander Leader Sanctuary (1 turn — blocks enemy Spell damage only)."
     },
     {
       "id": 1191,
@@ -43095,12 +43113,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "spell_intercept",
-          "v1": 10
+          "kind": "bar_turn_start_cleanse_adj"
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Start of Turn: Cleanse all negative status effects from directly adjacent allied monsters."
     },
     {
       "id": 1193,
@@ -43123,18 +43141,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "reflect",
-          "v1": 5,
-          "dot_k": "",
-          "dot_v": 0,
-          "rider": {
-            "r": "root_opp",
-            "v": 1
-          }
+          "kind": "bar_on_cleanse_dmg_strongest",
+          "v1": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Cleanse (Once/turn): Whenever a negative status is cleansed from any ally, deal 4 direct light damage to the strongest living enemy."
     },
     {
       "id": 1194,
@@ -44034,14 +44047,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "poison",
-          "v1": 6,
-          "v2": 3
+          "kind": "bar_eot_high_hp_burn_strongest",
+          "pct": 70
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "End of Turn: If your Commander HP is >= 70%, inflict Burn (6x2T) on the strongest non-Burning enemy."
     },
     {
       "id": 1217,
@@ -44064,14 +44076,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_cc",
-          "fx": "silence",
-          "dur": 1,
-          "v1": 7
+          "kind": "bar_adj_guard_50_1x"
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Adjacent Guardian (Once/turn): The first combat hit against a directly adjacent ally transfers 50% of its damage to this Barrier (no double hit-trigger)."
     },
     {
       "id": 1218,
@@ -44820,20 +44830,16 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "turn_heal_aura",
-          "v1": 6,
-          "v2": 4
+          "kind": "taunt"
         },
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "burn",
-          "v1": 6,
-          "v2": 6,
-          "dur": 2
+          "kind": "bar_turn_start_heal_leader",
+          "v1": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Taunt. | Start of Turn: Heal your Commander +4 HP."
     },
     {
       "id": 1237,
@@ -44935,14 +44941,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "poison",
-          "v1": 8,
-          "v2": 3
+          "kind": "bar_adj_status_immune_aura"
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Adjacent Purity Aura: Directly adjacent allies gain Status Immune (blocks new negative statuses only; does not cleanse existing ones) while this Barrier is alive."
     },
     {
       "id": 1239,
@@ -45494,15 +45498,12 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "burn",
-          "v1": 6,
-          "v2": 6,
-          "dur": 2
+          "kind": "bar_summon_grant_undying_strongest"
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Summon: Grant the strongest living non-Barrier ally without Undying the Undying trait (once per match at 1 DEF; bypassed by Execute/Death Prophecy)."
     },
     {
       "id": 1253,
@@ -46032,20 +46033,21 @@
       "atk": 0,
       "def": 68,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 6
+          "kind": "undying_1def"
         },
         {
-          "kind": "lb_heal_leader",
-          "v1": 40
+          "kind": "bar_eot_pure_board_buff_top2",
+          "v1": 2,
+          "v2": 2
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Undying (Once per match). | End of Turn: If all living allies have 0 negative statuses, grant your 2 strongest non-Barrier allies +2 permanent ATK and +2 permanent DEF (up to +100% cap)."
     },
     {
       "id": 1265,
@@ -46932,14 +46934,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "poison",
-          "v1": 3,
-          "v2": 3
+          "kind": "evasion",
+          "pct": 25
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Evasion (25%): 25% chance to dodge incoming combat attacks completely (global cap 65%)."
     },
     {
       "id": 1286,
@@ -46962,12 +46963,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 4
+          "kind": "bar_summon_grant_haste_weakest"
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Summon: Grant Haste to your weakest non-Barrier ally summoned this turn that cannot yet attack (never grants a 2nd attack)."
     },
     {
       "id": 1287,
@@ -46990,14 +46991,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "poison",
-          "v1": 3,
-          "v2": 3
+          "kind": "bar_adj_evasion_aura",
+          "pct": 15
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Adjacent Wind Aura: Directly adjacent allies gain +15% Evasion (global cap 65%) while this Barrier is alive."
     },
     {
       "id": 1288,
@@ -47620,12 +47620,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_dmg_all_enemies",
-          "v1": 9
+          "kind": "bar_on_evade_dmg_attacker",
+          "v1": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Evade (Once/turn): Whenever any ally successfully evades a combat attack, deal 4 direct air damage to the attacker."
     },
     {
       "id": 1305,
@@ -47715,14 +47716,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_cc",
-          "fx": "freeze",
-          "dur": 1,
-          "v1": 5
+          "kind": "bar_summon_push_opp",
+          "v1": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Summon: Push the opposite non-Rooted enemy into an adjacent empty lane (deterministic left-first; if none, deal 4 air damage)."
     },
     {
       "id": 1307,
@@ -47745,12 +47745,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "damage_cap_armor",
-          "v1": 10
+          "kind": "bar_lb_stealth_strongest",
+          "dur": 1
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Last Breath: On death (unless Silenced), grant your strongest living non-Barrier ally without Taunt Stealth for 1 turn."
     },
     {
       "id": 1308,
@@ -48591,12 +48592,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_revive",
-          "cap": 5
+          "kind": "bar_on_relocate_atk_buff",
+          "v1": 3
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Relocate (Once/turn): Whenever any ally changes lanes (including enemy pushes), grant that ally +3 permanent ATK (up to +100% of base ATK)."
     },
     {
       "id": 1328,
@@ -48619,13 +48621,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_skill_tax_aura",
-          "v1": 1,
-          "v2": 4
+          "kind": "bar_on_hit_leader_draw",
+          "v1": 1
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Hit Leader (Once/turn): Whenever an allied monster deals direct combat damage to the enemy Commander, draw 1 card."
     },
     {
       "id": 1329,
@@ -49385,18 +49387,16 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "poison",
-          "v1": 10,
-          "v2": 3
+          "kind": "taunt"
         },
         {
-          "kind": "dmg_reduce",
-          "v1": 6
+          "kind": "evasion",
+          "pct": 35
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Taunt. | Evasion (35%): 35% chance to dodge incoming combat attacks (Spells and Active Skills still hit)."
     },
     {
       "id": 1348,
@@ -49501,12 +49501,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_survive_draw",
-          "v1": 24
+          "kind": "bar_adj_bypass_aura",
+          "pct": 35
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Adjacent Gale Aura: Directly adjacent non-Barrier allies gain Bypass (35% of combat damage pierces through Barriers to the enemy Commander; respects Taunt)."
     },
     {
       "id": 1350,
@@ -49873,12 +49874,13 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_heal_leader",
-          "v1": 55
+          "kind": "bar_retaliate_bounce_1x_match",
+          "cap": 5
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Combat Retaliate (Once per match): The first non-Rooted enemy (Tier <= 5) that attacks this Barrier in combat is immediately bounced to its owner's hand."
     },
     {
       "id": 1359,
@@ -50231,22 +50233,22 @@
       "atk": 0,
       "def": 68,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 6
+          "kind": "evasion",
+          "pct": 45
         },
         {
-          "kind": "reflect",
-          "v1": 16,
-          "dot_k": "",
-          "dot_v": 0
+          "kind": "bar_on_evade_buff_and_leader",
+          "v1": 3,
+          "v2": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Evasion (45%). | On Evade (Once/turn): Whenever any ally evades a combat attack, grant that ally +3 permanent ATK and deal 4 direct air damage to the enemy Commander."
     },
     {
       "id": 1368,
@@ -50790,15 +50792,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "bleed",
-          "v1": 3,
-          "v2": 5,
-          "dur": 3
+          "kind": "bar_summon_blind_opp",
+          "dur": 1
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Summon: Apply Blind (1 turn — redirects combat attack to a random slot) to the opposite non-Barrier enemy."
     },
     {
       "id": 1381,
@@ -50821,15 +50821,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "bleed",
-          "v1": 3,
-          "v2": 5,
+          "kind": "bar_retaliate_bleed_1x",
           "dur": 3
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Combat Retaliate (Once/turn): Inflict Bleed (5 DMG on attack x 3 turns) on the first non-Barrier enemy that attacks this Barrier."
     },
     {
       "id": 1382,
@@ -50852,14 +50850,14 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_dot",
-          "fx": "weaken",
-          "v1": 2,
-          "dur": 1
+          "kind": "bar_lb_blind_dmg_strongest",
+          "dur": 1,
+          "v1": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Last Breath: On death (unless Silenced), apply Blind (1 turn) and deal 4 sand damage to the strongest living non-Barrier enemy."
     },
     {
       "id": 1383,
@@ -51512,12 +51510,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "on_elem_summon_ping_leader",
-          "v1": 8
+          "kind": "bar_eot_wounded_opp_dmg",
+          "v1": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "End of Turn: If the opposite enemy is wounded (DEF < Max DEF), deal 4 direct sand damage to it."
     },
     {
       "id": 1401,
@@ -51607,14 +51606,14 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_retaliate_cc",
-          "fx": "silence",
-          "dur": 1,
-          "v1": 5
+          "kind": "bar_turn_start_blind_top3_dmg",
+          "v1": 4,
+          "count": 3
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Start of Turn: The 3 strongest Blinded enemies each take 4 direct sand damage (max 12)."
     },
     {
       "id": 1403,
@@ -51637,12 +51636,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_wall_split",
-          "v1": 18
+          "kind": "bar_elem_ally_summon_zap_weakest",
+          "v1": 3
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Sand Ally Summon (Once/turn): Whenever you summon a Sand ally, deal 3 direct sand damage to the weakest living enemy."
     },
     {
       "id": 1404,
@@ -52538,12 +52538,15 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "barrier_wall_split",
-          "v1": 26
+          "kind": "bar_retaliate_blind_weaken_1x",
+          "dur": 1,
+          "v1": 2,
+          "min_atk": 1
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Combat Retaliate (Once/turn): Apply Blind (1 turn) and permanently reduce the combat attacker's ATK by -2 (min 1)."
     },
     {
       "id": 1426,
@@ -52566,12 +52569,14 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_mana",
-          "v1": 1
+          "kind": "bar_eot_wounded_top2_dmg",
+          "v1": 3,
+          "count": 2
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "End of Turn: The 2 strongest wounded enemies (DEF < Max DEF) each take 3 direct sand damage (max 6)."
     },
     {
       "id": 1427,
@@ -53206,17 +53211,18 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "damage_cap_armor",
-          "v1": 18
+          "kind": "taunt"
         },
         {
-          "kind": "on_elem_summon_ping_leader",
-          "v1": 8
+          "kind": "bar_survive_combat_blind_leader",
+          "dur": 1,
+          "v1": 3
         }
       ],
       "actives": [],
       "description": null,
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Taunt. | On Survive Combat Hit (Once/turn): Apply Blind (1 turn) to the non-Barrier attacker and deal 3 direct sand damage to the enemy Commander."
     },
     {
       "id": 1443,
@@ -53321,12 +53327,14 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "taunt",
-          "v1": 9
+          "kind": "bar_enemy_summon_root_dmg_1x",
+          "dur": 1,
+          "v1": 4
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Enemy Summon (Once/turn): Root the first enemy monster summoned during opponent's turn for 1 turn and deal 4 direct sand damage to it."
     },
     {
       "id": 1445,
@@ -53789,14 +53797,16 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "barrier_skill_tax_aura",
-          "v1": 1,
-          "v2": 6
+          "kind": "bar_summon_blind_dmg_top3",
+          "dur": 1,
+          "v1": 4,
+          "count": 3
         }
       ],
       "actives": [],
       "description": "Barrier (0 ATK). Taunt. Last Breath: Heal Commander +25 HP & Cleanse.",
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "On Summon: Apply Blind (1 turn) and deal 4 direct sand damage to the 3 strongest non-Barrier enemies."
     },
     {
       "id": 1456,
@@ -54087,20 +54097,22 @@
       "atk": 0,
       "def": 68,
       "is_barrier": true,
-      "p_cnt": 1,
+      "p_cnt": 2,
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "dmg_reduce",
-          "v1": 4
+          "kind": "spell_immune"
         },
         {
-          "kind": "barrier_survive_draw",
-          "v1": 12
+          "kind": "bar_eot_blind_bleed_top3_and_buff",
+          "v1": 4,
+          "v2": 2,
+          "count": 3
         }
       ],
       "actives": [],
-      "win_path": "Element"
+      "win_path": "Element",
+      "desc": "Spell Immune. | End of Turn: The 3 strongest enemies with Blind or Bleed each take 4 direct sand damage (max 12), and if at least 1 was hit, grant your weakest non-Barrier Sand ally +2 permanent ATK."
     },
     {
       "id": 1463,

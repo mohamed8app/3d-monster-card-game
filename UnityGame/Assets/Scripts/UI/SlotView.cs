@@ -88,6 +88,13 @@ namespace MonsterCardGame.UI
         private bool isHighlightedForSummon = false;
         private bool isFlightHidden = false;
         private CanvasGroup tokenCanvasGroup;
+        // Soft Ground Contact Shadow + Whisper Hover Float for Combat Monsters ONLY (Barriers stay solid & grounded!)
+        public static bool EnableMonsterHoverFloat = true;
+        [NonSerialized] private GameObject cardGroundShadowObj;
+        [NonSerialized] private RectTransform cardGroundShadowRect;
+        [NonSerialized] private RawImage cardGroundShadowImg;
+        [NonSerialized] private float hoverFloatCurrentY = 0f;
+
         private Coroutine hitFlashCoroutine;
         private Coroutine skillFeedbackCo;
 
@@ -1507,6 +1514,8 @@ namespace MonsterCardGame.UI
                         }
                     }
                 }
+                // Whisper Floating Hover for Combat Monsters ONLY (Barriers stay 100% solid & grounded!)
+                UpdateMonsterHoverAndShadow();
                 if (isArrivalWardVisualActive && arrivalWardBackRoot != null && arrivalWardBackRoot.activeSelf)
                 {
                     // Keep Back Arc strictly behind fieldCardToken while Front Arc ALWAYS sweeps ON TOP of Reflect Thorns & all card VFX!
@@ -2432,6 +2441,8 @@ namespace MonsterCardGame.UI
             isArrivalWardVisualActive = false;
             if (arrivalWardBackRoot != null) arrivalWardBackRoot.SetActive(false);
             if (arrivalWardFrontRoot != null) arrivalWardFrontRoot.SetActive(false);
+            if (cardGroundShadowObj != null) cardGroundShadowObj.SetActive(false);
+            hoverFloatCurrentY = 0f;
 
             if (tauntMonsterCo != null) { StopCoroutine(tauntMonsterCo); tauntMonsterCo = null; }
             isTauntMonsterActive = false;
@@ -3339,6 +3350,88 @@ namespace MonsterCardGame.UI
                     s_entryShieldFrontMat.SetFloat("_SquashY", 0.44f);
                     s_entryShieldFrontMat.SetFloat("_SpinSpeed", 1.35f);
                 }
+            }
+        }
+
+        private void UpdateMonsterHoverAndShadow()
+        {
+            if (fieldCardToken == null || !fieldCardToken.activeSelf || isFlightHidden || currentMonsterInstance == null || !currentMonsterInstance.IsAlive)
+            {
+                if (cardGroundShadowObj != null && cardGroundShadowObj.activeSelf)
+                    cardGroundShadowObj.SetActive(false);
+                hoverFloatCurrentY = 0f;
+                return;
+            }
+
+            // Lazy-create soft feathered ground contact shadow (strictly behind fieldCardToken, zero programmatic rectangle!)
+            if (cardGroundShadowObj == null)
+            {
+                if (s_evoUnderglowTex == null) s_evoUnderglowTex = Resources.Load<Texture2D>("StatusVFX/vfx_evo_underglow");
+                if (s_evoUnderglowTex != null)
+                {
+                    cardGroundShadowObj = new GameObject("CardGroundContactShadow", typeof(RectTransform), typeof(RawImage));
+                    cardGroundShadowObj.transform.SetParent(transform, false);
+                    cardGroundShadowObj.transform.SetAsFirstSibling();
+                    cardGroundShadowRect = cardGroundShadowObj.GetComponent<RectTransform>();
+                    cardGroundShadowRect.anchorMin = new Vector2(0.5f, 0.5f);
+                    cardGroundShadowRect.anchorMax = new Vector2(0.5f, 0.5f);
+                    cardGroundShadowRect.pivot = new Vector2(0.5f, 0.5f);
+                    cardGroundShadowRect.anchoredPosition = new Vector2(0f, -8f);
+                    cardGroundShadowRect.sizeDelta = new Vector2(168f, 200f);
+                    cardGroundShadowImg = cardGroundShadowObj.GetComponent<RawImage>();
+                    cardGroundShadowImg.texture = s_evoUnderglowTex;
+                    cardGroundShadowImg.color = new Color(0f, 0f, 0f, 0.42f);
+                    cardGroundShadowImg.raycastTarget = false;
+                }
+            }
+
+            bool isBarrier = currentMonsterInstance.IsBarrier || (currentCardData != null && currentCardData.is_barrier);
+            bool isBusyAnimating = hitFlashCoroutine != null || skillFeedbackCo != null || isMorphAnimating || dodgeVanishCo != null;
+
+            if (cardGroundShadowObj != null)
+            {
+                if (!cardGroundShadowObj.activeSelf) cardGroundShadowObj.SetActive(true);
+                int tokIdx = fieldCardToken.transform.GetSiblingIndex();
+                if (cardGroundShadowObj.transform.GetSiblingIndex() >= tokIdx)
+                    cardGroundShadowObj.transform.SetSiblingIndex(Mathf.Max(0, tokIdx));
+            }
+
+            if (!EnableMonsterHoverFloat || isBarrier)
+            {
+                // Barriers stay 100% heavy, solid, and grounded on the arena floor
+                if (!isBusyAnimating && Mathf.Abs(hoverFloatCurrentY) > 0.01f)
+                {
+                    hoverFloatCurrentY = 0f;
+                    fieldCardToken.transform.localPosition = Vector3.zero;
+                }
+                if (cardGroundShadowImg != null && cardGroundShadowRect != null)
+                {
+                    cardGroundShadowRect.anchoredPosition = new Vector2(0f, -5f);
+                    cardGroundShadowRect.localScale = new Vector3(0.98f, 0.98f, 1f);
+                    cardGroundShadowImg.color = new Color(0f, 0f, 0f, 0.48f);
+                }
+                return;
+            }
+
+            // Desynchronized calm whisper float for Combat Monsters (~3.8s cycle, 0.4px..5.2px lift)
+            float phase = slotIndex * 1.37f + (isPlayerSide ? 0.0f : 2.15f);
+            float wave = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 1.65f + phase); // 0..1 smooth breath
+            float targetY = 0.6f + wave * 4.6f;
+
+            if (!isBusyAnimating)
+            {
+                hoverFloatCurrentY = Mathf.Lerp(hoverFloatCurrentY, targetY, Mathf.Clamp01(Time.unscaledDeltaTime * 8f));
+                fieldCardToken.transform.localPosition = new Vector3(0f, hoverFloatCurrentY, 0f);
+            }
+
+            // Ground shadow stays anchored on the floor and softly expands/fades as the monster rises above it!
+            if (cardGroundShadowImg != null && cardGroundShadowRect != null)
+            {
+                float liftNorm = Mathf.Clamp01(hoverFloatCurrentY / 5.2f);
+                cardGroundShadowRect.anchoredPosition = new Vector2(0f, Mathf.Lerp(-6f, -10f, liftNorm));
+                float shScale = Mathf.Lerp(0.99f, 1.05f, liftNorm);
+                cardGroundShadowRect.localScale = new Vector3(shScale, shScale, 1f);
+                cardGroundShadowImg.color = new Color(0f, 0f, 0f, Mathf.Lerp(0.46f, 0.28f, liftNorm));
             }
         }
 

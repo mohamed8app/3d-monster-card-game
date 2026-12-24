@@ -896,6 +896,7 @@ def evo_execute_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any], 
     opp_side = 1 - side
     opp = eng.players[opp_side]
     v1 = int(op.get("v1", 0))
+    v2 = int(op.get("v2", 0))
     cnt = int(op.get("count", 1))
     dur = int(op.get("dur", 1))
     pct = int(op.get("pct", 0))
