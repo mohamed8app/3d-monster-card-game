@@ -819,7 +819,7 @@ def evo_on_skill_activated(eng: Any, side: int, caster: MonsterUnit, op: Dict[st
             elif pk == "evo_manual_skill_next_disc":
                 if getattr(u, "_evo_disc_turn", -1) != eng.turn:
                     u._evo_disc_turn = eng.turn
-                    p._evo_next_skill_disc = max(int(getattr(p, "_evo_next_skill_disc", 0)), int(pa.get("disc", 1)))
+                    p.temp_mana += max(1, int(pa.get("v1", 1)))
             elif u.tribe == caster.tribe:
                 if pk == "evo_tribe_skill_zap_weakest":
                     wk = _weakest_unit(_living_enemies(eng, opp_side))
@@ -1203,15 +1203,14 @@ def evo_execute_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any], 
                 eng._heal_unit_with_hooks(side, wk, target_d - wk.deff)
     elif k == "evo_bounce_enemy_tax_1t":
         eu = pick_enemy()
-        if eu is not None and eu.rooted <= 0:
-            opp.board[eu.slot] = None
-            tax = int(op.get("tax", 1))
-            if len(opp.hand) < opp.hand_limit() and eu.card_id > 0:
-                hc = HandCard(card_id=eu.card_id, cost_mod=tax)
-                hc._evo_tax_turn = eng.turn + 1
-                hc._evo_tax_amt = tax
-                opp.hand.append(hc)
-            evo_on_enemy_bounced(eng, side)
+        if eu is not None:
+            dmg_b = max(1, v1) if v1 > 0 else 4
+            eng._damage_unit(opp_side, eu, dmg_b, source_side=side, killer_unit=u)
+            if eu.deff > 0 and eu.rooted <= 0:
+                opp.board[eu.slot] = None
+                if len(opp.hand) < opp.hand_limit() and eu.card_id > 0:
+                    opp.hand.append(HandCard(card_id=eu.card_id, cost_mod=0))
+                evo_on_enemy_bounced(eng, side)
     elif k == "evo_all_enemies_atk_damp_1t":
         for eu in _living_enemies(eng, opp_side):
             eu._evo_atk_damp_1t = max(int(getattr(eu, "_evo_atk_damp_1t", 0)), v1)

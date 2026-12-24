@@ -899,6 +899,26 @@ namespace MonsterCardGame.Core
             {
                 caster.evoFirstMageDisc = 0;
                 EvoMechanicsEngine.OnSpellCast(caster, target);
+                // #31 Leader (Mages): on spell cast while controlling a Mage, deal 4 direct damage to strongest enemy
+                var lopsSc = GetLeaderOps(caster.activeLeader);
+                if (lopsSc != null && lopsSc.tribe_passive != null && lopsSc.tribe_passive.kind == "aura_tribe_spell_power"
+                    && HasMatchingTribeAlly(caster) && target != null && target.slots != null)
+                {
+                    BoardSlot bestSl = null;
+                    int bestPow = -1;
+                    foreach (var es in target.slots)
+                    {
+                        if (es == null || !es.IsOccupied || es.currentMonster == null || !es.currentMonster.IsAlive || es.currentMonster.IsSpy) continue;
+                        int pw = es.currentMonster.GetEffectiveAtk(null) + es.currentMonster.currentDef;
+                        if (pw > bestPow) { bestPow = pw; bestSl = es; }
+                    }
+                    if (bestSl != null)
+                    {
+                        int d31 = lopsSc.tribe_passive.v1 > 0 ? lopsSc.tribe_passive.v1 : 4;
+                        ApplyTargetDamageWithReduction(target, bestSl.currentMonster, d31);
+                        if (!bestSl.currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, bestSl);
+                    }
+                }
             }
             if (target == null || !IsCovenantActiveForPlayer(target)) return;
             var ocov = GetCovenantOps(target.activeCovenant);
@@ -1471,7 +1491,7 @@ namespace MonsterCardGame.Core
                 var olops = GetLeaderOps(oppC.activeLeader);
                 if (olops != null)
                 {
-                    if (card.cardType == CardType.Spell && p.spellsPlayedThisTurn == 0 &&
+                    if (false && card.cardType == CardType.Spell && p.spellsPlayedThisTurn == 0 &&
                         olops.sf_passive != null && olops.sf_passive.kind == "sf_opp_first_spell_tax" && oppC.slots != null)
                     {
                         foreach (var sl in oppC.slots)
@@ -3485,6 +3505,18 @@ namespace MonsterCardGame.Core
                     }
                 }
             }
+            else if (sk == "sf_opp_first_spell_tax" && activePlayer.slots != null)
+            {
+                foreach (var s in activePlayer.slots)
+                {
+                    if (s != null && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive &&
+                        DoesUnitMatchOwnerSubFaction(s.currentMonster, activePlayer))
+                    {
+                        activePlayer.HealLeader(lops.sf_passive.v1 > 0 ? lops.sf_passive.v1 : 3, otherPlayer);
+                        break;
+                    }
+                }
+            }
             else if (sk == "sf_turn_grant_blood_siphon_rand" && activePlayer.slots != null)
             {
                 var eligSf = new List<MonsterInstance>();
@@ -4078,7 +4110,7 @@ namespace MonsterCardGame.Core
             if (!HasMatchingTribeAlly(owner)) return 0;
             var lops = GetLeaderOps(owner.activeLeader);
             int spL = (lops != null && lops.aura_spell_power > 0) ? lops.aura_spell_power : 0;
-            if (lops != null && lops.tribe_passive != null && lops.tribe_passive.kind == "aura_tribe_spell_power")
+            if (false && lops != null && lops.tribe_passive != null && lops.tribe_passive.kind == "aura_tribe_spell_power")
                 spL += (lops.tribe_passive.v1 > 0 ? lops.tribe_passive.v1 : 4);
             return spL;
         }
@@ -6543,8 +6575,8 @@ namespace MonsterCardGame.Core
                 }
 
                 case "spell_tax_enemy_1r":
-                    target.spellTaxTurns = Mathf.Max(target.spellTaxTurns, Mathf.Max(1, op.dur > 0 ? op.dur : 1));
-                    target.spellTaxAmt = Mathf.Max(target.spellTaxAmt, Mathf.Max(1, op.v1 > 0 ? op.v1 : 2));
+                    target.lockedManaNext += Mathf.Max(1, op.v1 > 0 ? op.v1 : 2);
+                    ApplySpellLeaderDamage(caster, target, 3);
                     break;
 
                 case "punish_enemy_hand_ge4":
@@ -7394,7 +7426,16 @@ namespace MonsterCardGame.Core
                 {
                     var scSl = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
                     if (scSl != null && scSl.IsOccupied && scSl.currentMonster != null && scSl.currentMonster.IsAlive)
-                        scSl.currentMonster.shiftingCurseDmg = Mathf.Max(scSl.currentMonster.shiftingCurseDmg, Mathf.Max(1, op.v1 > 0 ? op.v1 : 8));
+                    {
+                        var em = scSl.currentMonster;
+                        ApplyTargetDamageWithReduction(target, em, 6 + spBonus);
+                        if (em.IsAlive && !em.statusImmune && !IsSelfDotsBanned(caster))
+                        {
+                            if (!em.IsBarrier) em.contagionTurns = Mathf.Max(em.contagionTurns, 4);
+                            if (em.HasPassiveSubstr("Immunity to Poison") == null) em.poisonDmg = 3;
+                        }
+                        if (!em.IsAlive) HandleSpellMonsterDeath(target, caster, scSl);
+                    }
                     break;
                 }
 
@@ -8208,10 +8249,15 @@ namespace MonsterCardGame.Core
                     var pmEs = PickBestEnemySlotByCost(target, capPm, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
                     if (pmEs != null && pmEs.IsOccupied && pmEs.currentMonster != null && pmEs.currentMonster.data != null && pmEs.currentMonster.data.cost <= capPm)
                     {
+                        int savedFateLink = pmEs.currentMonster.fateLinkSlot;
                         pmEs.ClearSlot();
                         var sheepM = SpawnRealCatalogMonster(target, caster, 0, haste: false,
                             fallbackAtk: 1, fallbackDef: 1, fallbackName: "Sheep Token", fallbackTribe: "Beasts", overrideStats: true);
-                        if (sheepM != null) sheepM.isSummonedSpawn = true;
+                        if (sheepM != null)
+                        {
+                            sheepM.isSummonedSpawn = true;
+                            sheepM.fateLinkSlot = savedFateLink;
+                        }
                     }
                     break;
                 }
@@ -8382,7 +8428,7 @@ namespace MonsterCardGame.Core
                     {
                         var stolen = paEs.currentMonster;
                         paEs.ClearSlot();
-                        if (!stolen.isToken && stolen.data != null && stolen.data.id > 0 && stolen.data.id < 9000
+                        if (!stolen.isSummonedSpawn && stolen.data != null && stolen.data.id > 0 && stolen.data.id < 9000
                             && caster.hand != null && caster.hand.Count < caster.maxHandSize)
                         {
                             var cp = stolen.data.Clone();
@@ -9082,9 +9128,22 @@ namespace MonsterCardGame.Core
 
                 case "vengeful_curse_10_on_kill":
                 {
-                    int vcV = Mathf.Max(1, op.v1 > 0 ? op.v1 : 10);
                     foreach (var vcSl in PickTargetAllies(caster, targetSlotIdx, 1, strictExplicitTarget))
-                        vcSl.currentMonster.vengefulCurseDmg += vcV;
+                    {
+                        var am = vcSl.currentMonster;
+                        if (am.antiHealTurns <= 0) am.currentDef = Mathf.Min(am.baseDef, am.currentDef + 3);
+                        int aIdx = vcSl.slotIndex;
+                        var oSl = (target.slots != null && aIdx >= 0 && aIdx < target.slots.Length) ? target.slots[aIdx] : null;
+                        if (oSl != null && oSl.IsOccupied && oSl.currentMonster != null && oSl.currentMonster.IsAlive && !oSl.currentMonster.IsSpy)
+                        {
+                            ApplyTargetDamageWithReduction(target, oSl.currentMonster, 7 + spBonus);
+                            if (!oSl.currentMonster.IsAlive) HandleSpellMonsterDeath(target, caster, oSl);
+                        }
+                        else
+                        {
+                            ApplySpellLeaderDamage(caster, target, 5 + spBonus);
+                        }
+                    }
                     break;
                 }
 
@@ -10483,8 +10542,9 @@ namespace MonsterCardGame.Core
                                     atk = 1,
                                     def = 1
                                 };
+                                int savedFl = pSlot.currentMonster.fateLinkSlot;
                                 pSlot.ClearSlot();
-                                var sheepInst = new MonsterInstance(sheepData, turnNow) { spyArtResource = "Tokens/token_goat" };
+                                var sheepInst = new MonsterInstance(sheepData, turnNow) { spyArtResource = "Tokens/token_goat", fateLinkSlot = savedFl };
                                 pSlot.PlaceMonster(sheepInst);
                             }
                         }
@@ -10619,12 +10679,13 @@ namespace MonsterCardGame.Core
                 case "shifting_curse":
                 {
                     var cs = PickEnemySlot(target, targetSlotIdx, strictExplicitTarget, skipSpellImmune: true);
-                    if (cs != null && cs.IsOccupied && cs.currentMonster != null && cs.currentMonster.IsAlive &&
-                        !cs.currentMonster.statusImmune && !IsSelfDotsBanned(caster))
+                    if (cs != null && cs.IsOccupied && cs.currentMonster != null && cs.currentMonster.IsAlive)
                     {
-                        int manaDmg = Mathf.Max(1, cs.currentMonster.data != null ? cs.currentMonster.data.cost : 5);
-                        cs.currentMonster.shiftingCurseDmg = manaDmg;
-                        cs.currentMonster.shiftingCurseEnemyOnly = op.enemy_only;
+                        var em = cs.currentMonster;
+                        ApplyTargetDamageWithReduction(target, em, 3 + spBonus);
+                        if (em.IsAlive && !em.IsBarrier && !em.statusImmune && !IsSelfDotsBanned(caster))
+                            em.contagionTurns = Mathf.Max(em.contagionTurns, 3);
+                        if (!em.IsAlive) HandleSpellMonsterDeath(target, caster, cs);
                     }
                     break;
                 }
@@ -10679,14 +10740,14 @@ namespace MonsterCardGame.Core
                         if (secondaryTargetSlotIdx >= 0 && secondaryTargetSlotIdx < target.slots.Length && secondaryTargetSlotIdx != eSl.slotIndex)
                         {
                             var cand = target.slots[secondaryTargetSlotIdx];
-                            if (cand != null && cand.IsOccupied && cand.currentMonster != null && cand.currentMonster.IsAlive && !cand.currentMonster.IsSpellImmune)
+                            if (cand != null && cand.IsOccupied && cand.currentMonster != null && cand.currentMonster.IsAlive && !cand.currentMonster.spellImmuneGranted)
                                 secondSl = cand;
                         }
                         if (secondSl == null)
                         {
                             foreach (var s in target.slots)
                             {
-                                if (s != null && s != eSl && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive && !s.currentMonster.IsSpellImmune)
+                                if (s != null && s != eSl && s.IsOccupied && s.currentMonster != null && s.currentMonster.IsAlive && !s.currentMonster.spellImmuneGranted)
                                 {
                                     secondSl = s;
                                     break;
@@ -14519,10 +14580,11 @@ namespace MonsterCardGame.Core
                                 if (!hasN)
                                 {
                                     u.hiddenStanceMode = 0; fired = true;
-                                    if (!unit.statusImmune) { unit.shiftingCurseDmg = Mathf.Max(unit.shiftingCurseDmg, 5); unit.shiftingCurseEnemyOnly = true; }
-                                    unit.baseDef = Mathf.Max(1, unit.baseDef - 5);
-                                    unit.currentDef = Mathf.Min(unit.currentDef, unit.baseDef);
-                                    revealText = "💀 SOLITARY CURSE: SHIFTING CURSE 5 & -5 MAX DEF!";
+                                    unit.TakeDamage(5);
+                                    if (unit.IsAlive && !unit.IsBarrier && !unit.statusImmune && !IsSelfDotsBanned(defender))
+                                        unit.contagionTurns = Mathf.Max(unit.contagionTurns, 3);
+                                    if (!unit.IsAlive) CombatSystem.Instance?.HandleMonsterDeath(attacker, defender, sIdx, unit, u);
+                                    revealText = "💀 SOLITARY CURSE: 5 DMG & CONTAGION (3T)!";
                                 }
                             }
                             break;
@@ -14787,9 +14849,13 @@ namespace MonsterCardGame.Core
                                     if (!t1.IsBarrier && !t1.statusImmune) { t1.bleedDmg = 5; t1.bleedTurns = Mathf.Max(t1.bleedTurns, 4); }
                                     if (!t1.statusImmune) t1.sleepTurns = Mathf.Max(t1.sleepTurns, 2);
                                     var t2 = list139.Count >= 2 ? list139[1] : t1;
-                                    if (!t2.statusImmune) { t2.shiftingCurseDmg = Mathf.Max(t2.shiftingCurseDmg, 6); t2.shiftingCurseEnemyOnly = true; }
+                                    if (!t2.statusImmune && !IsSelfDotsBanned(defender))
+                                    {
+                                        if (!t2.IsBarrier) t2.contagionTurns = Mathf.Max(t2.contagionTurns, 4);
+                                        if (t2.HasPassiveSubstr("Immunity to Poison") == null) t2.poisonDmg = 3;
+                                    }
                                 }
-                                revealText = "💤 CREEPING BLIGHT: BLEED, SLEEP & SHIFTING CURSE 6!";
+                                revealText = "💤 CREEPING BLIGHT: BLEED, SLEEP, CONTAGION & POISON!";
                             }
                             break;
 

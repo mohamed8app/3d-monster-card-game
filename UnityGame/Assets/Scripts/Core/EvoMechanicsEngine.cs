@@ -1075,6 +1075,11 @@ namespace MonsterCardGame.Core
                     }
                     else if (pk == "evo_tribe_skill_def_buff" && SameTribe(u, caster))
                         caster.ApplyPermBuff(0, v1);
+                    else if (pk == "evo_manual_skill_next_disc" && u.evoDiscTurn != turn)
+                    {
+                        u.evoDiscTurn = turn;
+                        p.currentMana += Mathf.Max(1, v1);
+                    }
                     else if (pk == "evo_tribe_skill_next_disc" && SameTribe(u, caster) && u.evoDiscTurn != turn)
                     {
                         u.evoDiscTurn = turn;
@@ -1370,19 +1375,20 @@ namespace MonsterCardGame.Core
                 case "evo_bounce_enemy_tax_1t":
                 {
                     var t = PickEnemy();
-                    if (t != null && t.rootedTurns <= 0 && !V2CardMechanicsEngine.IsUnitBounceImmune(opp, t))
+                    if (t != null)
                     {
-                        int tSl = GetSlotIndex(opp, t);
-                        CardData cd = t.data;
-                        if (tSl >= 0) opp.slots[tSl].ClearSlot();
-                        if (cd != null && opp != null)
+                        int dmgB = v1 > 0 ? v1 : 4;
+                        DealDamageToUnit(opp, p, t, dmgB, u);
+                        if (t.IsAlive && t.rootedTurns <= 0 && !V2CardMechanicsEngine.IsUnitBounceImmune(opp, t))
                         {
-                            opp.AddCardToHandWithBurnLimit(cd);
-                            int taxAmt = op.tax > 0 ? op.tax : Mathf.Max(1, v1);
-                            opp.exactCardManaTaxes.TryGetValue(cd, out int curTax);
-                            opp.exactCardManaTaxes[cd] = curTax + taxAmt;
-                            opp.evoTaxedHandCards[cd] = (taxAmt, CurrentTurn + 1);
-                            OnEnemyBounced(p, opp);
+                            int tSl = GetSlotIndex(opp, t);
+                            CardData cd = t.data;
+                            if (tSl >= 0) opp.slots[tSl].ClearSlot();
+                            if (cd != null && opp != null)
+                            {
+                                opp.AddCardToHandWithBurnLimit(cd);
+                                OnEnemyBounced(p, opp);
+                            }
                         }
                     }
                     return true;

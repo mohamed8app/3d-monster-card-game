@@ -126,7 +126,7 @@ ACTIVE_TARGET_SIDE: Dict[str, str] = {
     "warrior_call": "none",
     "elem_surge_buff": "none",
     "tribe_rally_buff": "none",
-    "push_swap_enemies": "none",
+    "push_swap_enemies": "enemy",
     "tax_enemy_hand": "none",
     "corpse_explosion": "none",
     "split_damage_enemies": "none",
@@ -277,6 +277,9 @@ class BattleEngine:
         self._vc_kill_channel: int = 5
         self._hp_history: List[Tuple[int, int, int]] = []
         self._in_hs_trigger: bool = False
+        # Multi-step choice state (TwoEnemies / TwoAllies / AllyToEmptySlot / Multi-Sacrifice):
+        # dict with keys: side, kind, choice_space ('board_slot'|'hand_idx'), valid_indices, remaining, picked, payload
+        self.pending_choice: Optional[Dict[str, Any]] = None
 
     def _add_highlight(self, side: int, tag: str) -> None:
         if side in (0, 1):
@@ -338,6 +341,7 @@ class BattleEngine:
         self._turn_recorded = True
         self._turn_face_dmg = 0
         self._vc_kill_channel = 5
+        self.pending_choice = None
         self._hp_history = []
         self._mf_t6_recorded = False
         self._mf_state_history: List[Tuple[int, int, int, int, int]] = []
@@ -657,6 +661,8 @@ class BattleEngine:
                 for au in p.board_units():
                     if self._unit_matches_leader_sf(side, au):
                         p.telemetry.def_healed += au.heal_def(hv)
+            elif sk == "sf_opp_first_spell_tax" and any(self._unit_matches_leader_sf(side, au) for au in p.board_units()):
+                self._heal_commander_with_hooks(side, int(sp_l.get("v1", 3)))
             elif sk == "sf_turn_grant_blood_siphon_rand":
                 elig_sf = [au for au in p.board_units() if self._unit_matches_leader_sf(side, au) and not au.is_barrier and au.life_leech_pct <= 0 and au.blood_siphon_pct <= 0]
                 if elig_sf:
@@ -1318,7 +1324,7 @@ class BattleEngine:
             olops = opp_p.leader_ops
             otp = olops.get("tribe_passive") or {}
             osp = olops.get("sf_passive") or {}
-            if c.type == "spell" and p.spells_played_turn == 0 and osp.get("kind") == "sf_opp_first_spell_tax":
+            if False and c.type == "spell" and p.spells_played_turn == 0 and osp.get("kind") == "sf_opp_first_spell_tax":
                 if any(self._unit_matches_leader_sf(1 - side, eu) for eu in opp_p.board_units()):
                     cost += int(osp.get("v1", 1))
             elif c.type == "monster" and p.monsters_summoned_turn == 0 and otp.get("kind") == "outnumber_opp_first_monster_tax":
@@ -1441,7 +1447,7 @@ class BattleEngine:
         if self._has_matching_tribe_ally(side) and p.leader_ops:
             sp += int(p.leader_ops.get("aura_spell_power", 0))
             _tp_spw = p.leader_ops.get("tribe_passive") or {}
-            if _tp_spw.get("kind") == "aura_tribe_spell_power":
+            if False and _tp_spw.get("kind") == "aura_tribe_spell_power":
                 sp += int(_tp_spw.get("v1", 4))
         cov = p.active_covenant_ops()
         if cov:
@@ -1455,6 +1461,161 @@ class BattleEngine:
         return int(sp)
 
     # ------------------------------------------------------------------
+    # Multi-Step Pending Choice Engine (TwoEnemies / TwoAllies / AllyToEmpty / Multi-Sacrifice)
+    # ------------------------------------------------------------------
+    def begin_pending_choice(
+        self,
+        side: int,
+        kind: str,
+        choice_space: str,
+        valid_indices: List[int],
+        remaining: int = 1,
+        picked: Optional[List[int]] = None,
+        payload: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        """
+        Enters multi-step target/card selection mode without expanding ACTION_DIM_V3 (123).
+        - choice_space='board_slot' -> legal actions are 8 + slot (8..13)
+        - choice_space='hand_idx'   -> legal actions are 1 + hand_idx (1..7)
+        Supports any N-step pick (e.g., sacrifice 2 allies, discard 2 hand cards, swap 2 enemies).
+        """
+        clean_valids = sorted({int(i) for i in valid_indices if (0 <= int(i) < (BOARD_SLOTS if choice_space == "board_slot" else 7))})
+        if not clean_valids or remaining <= 0:
+            self.pending_choice = None
+            return
+        self.pending_choice = {
+            "side": int(side),
+            "kind": str(kind),
+            "choice_space": str(choice_space),
+            "valid_indices": clean_valids,
+            "remaining": int(remaining),
+            "picked": list(picked or []),
+            "payload": dict(payload or {}),
+        }
+
+    def _sanitize_pending_valid_indices(self, pc: Dict[str, Any]) -> List[int]:
+        """Filters valid_indices against live board/hand bounds so pending choice can NEVER deadlock."""
+        side = int(pc.get("side", self.active))
+        p = self.players[side]
+        cspace = pc.get("choice_space", "board_slot")
+        max_idx = BOARD_SLOTS if cspace == "board_slot" else len(p.hand)
+        valids = [i for i in pc.get("valid_indices", []) if 0 <= i < max_idx]
+        pc["valid_indices"] = valids
+        return valids
+
+    def _resolve_pending_choice(self, action: int) -> bool:
+        """Consumes one step of `self.pending_choice` and executes once all picks are collected."""
+        pc = self.pending_choice
+        if pc is None:
+            return self.done
+        cspace = pc.get("choice_space", "board_slot")
+        valids = self._sanitize_pending_valid_indices(pc)
+        if not valids:
+            self.pending_choice = None
+            return self.done
+
+        chosen = (action - 8) if cspace == "board_slot" else (action - 1)
+        if chosen not in valids:
+            chosen = valids[0]
+
+        pc["picked"].append(chosen)
+        pc["remaining"] = max(0, int(pc.get("remaining", 1)) - 1)
+        pc["valid_indices"] = [i for i in valids if i != chosen]
+
+        if pc["remaining"] > 0 and pc["valid_indices"]:
+            return self.done
+
+        # All required picks collected -> clear state first, then execute
+        self.pending_choice = None
+        self._execute_pending_choice(pc)
+        return self.done
+
+    def _execute_pending_choice(self, pc: Dict[str, Any]) -> None:
+        """Dispatches completed multi-step selection to its exact game mechanic."""
+        side = int(pc["side"])
+        kind = str(pc["kind"])
+        picked: List[int] = list(pc["picked"])
+        payload: Dict[str, Any] = pc.get("payload") or {}
+        p = self.players[side]
+        opp = self.players[1 - side]
+
+        if kind == "reposition_ally" and len(picked) >= 2:
+            src_slot, dst_slot = picked[0], picked[1]
+            ally = p.board[src_slot] if 0 <= src_slot < BOARD_SLOTS else None
+            if ally is not None and 0 <= dst_slot < BOARD_SLOTS and p.board[dst_slot] is None and ally.rooted <= 0:
+                p.board[src_slot] = None
+                ally.slot = dst_slot
+                p.board[dst_slot] = ally
+                p.telemetry.mf_lane_moves += 1
+            return
+
+        if kind == "push_swap_enemies" and len(picked) >= 2:
+            s1, s2 = picked[0], picked[1]
+            e1 = opp.board[s1] if 0 <= s1 < BOARD_SLOTS else None
+            e2 = opp.board[s2] if 0 <= s2 < BOARD_SLOTS else None
+            if e1 is not None and e2 is not None and e1 is not e2:
+                v1 = max(1, int(payload.get("v1", 2)))
+                opp.board[s1], opp.board[s2] = e2, e1
+                e1.slot, e2.slot = s2, s1
+                e1.weakened += v1
+                e2.weakened += v1
+                p.telemetry.disruptions_applied += 1
+            return
+
+        if kind == "sac_multi_allies":
+            # Sacrifice all picked allied board slots (e.g., 2 allies), then run optional reward payload
+            sacrificed = 0
+            for sl in sorted(set(picked), reverse=True):
+                if 0 <= sl < BOARD_SLOTS and p.board[sl] is not None:
+                    u_sac = p.board[sl]
+                    self._destroy_unit(side, u_sac, killer_side=side, cause="sacrifice")
+                    sacrificed += 1
+            if sacrificed > 0:
+                if int(payload.get("draw", 0)) > 0:
+                    for _ in range(int(payload["draw"])):
+                        self._draw_card(side)
+                if int(payload.get("dmg_leader", 0)) > 0:
+                    self._damage_commander(1 - side, int(payload["dmg_leader"]), source_side=side)
+                if int(payload.get("heal_leader", 0)) > 0:
+                    self._heal_commander(side, int(payload["heal_leader"]))
+                if int(payload.get("temp_mana", 0)) > 0:
+                    p.temp_mana += int(payload["temp_mana"])
+            return
+
+        if kind == "sac_multi_hand":
+            # Discard/sacrifice all picked hand cards (sorted descending so indices never shift!)
+            discarded = 0
+            for h_idx in sorted(set(picked), reverse=True):
+                if 0 <= h_idx < len(p.hand):
+                    hc = p.hand.pop(h_idx)
+                    p.graveyard.append(hc.card_id)
+                    discarded += 1
+            if discarded > 0:
+                if int(payload.get("draw", 0)) > 0:
+                    for _ in range(int(payload["draw"])):
+                        self._draw_card(side)
+                if int(payload.get("aether", 0)) > 0:
+                    p.max_mana = min(p.mana_cap(), p.max_mana + int(payload["aether"]))
+                if int(payload.get("temp_mana", 0)) > 0:
+                    p.temp_mana += int(payload["temp_mana"])
+                if int(payload.get("dmg_leader", 0)) > 0:
+                    self._damage_commander(1 - side, int(payload["dmg_leader"]), source_side=side)
+            return
+
+        if kind == "two_enemies_dmg":
+            dmg = max(1, int(payload.get("dmg", 10)))
+            fx = str(payload.get("fx", "") or "")
+            for sl in sorted(set(picked)):
+                if 0 <= sl < BOARD_SLOTS and opp.board[sl] is not None:
+                    eu = opp.board[sl]
+                    self._damage_unit(1 - side, eu, dmg, source_side=side, cause="skill")
+                    if fx == "weaken" and eu.deff > 0:
+                        eu.weakened += max(1, int(payload.get("fx_v", 3)))
+                    elif fx == "freeze" and eu.deff > 0:
+                        eu.frozen = max(eu.frozen, 1)
+            return
+
+    # ------------------------------------------------------------------
     # Legal Action Mask & Stepping
     # ------------------------------------------------------------------
     def get_legal_mask(self, side: Optional[int] = None) -> np.ndarray:
@@ -1464,6 +1625,20 @@ class BattleEngine:
             return mask
 
         s = self.active if side is None else side
+        # Multi-step Pending Choice Mode (2+ targets, multi-sacrifice, AllyToEmptySlot):
+        if self.pending_choice is not None and self.pending_choice.get("side") == s:
+            valids = self._sanitize_pending_valid_indices(self.pending_choice)
+            if valids:
+                cspace = self.pending_choice.get("choice_space", "board_slot")
+                for idx_v in valids:
+                    act_id = (8 + idx_v) if cspace == "board_slot" else (1 + idx_v)
+                    if 0 <= act_id < ACTION_DIM:
+                        mask[act_id] = True
+                if mask.any():
+                    return mask
+            # Fallback if no valid indices remain: clear pending choice cleanly (zero deadlock)
+            self.pending_choice = None
+
         p = self.players[s]
         opp = self.players[1 - s]
         mask[0] = True  # End Main Phase is always legal
@@ -2036,6 +2211,10 @@ class BattleEngine:
         s = self.active if side is None else side
         v2_mask = self.get_legal_mask(s)
         mask = np.zeros(ACTION_DIM_V3, dtype=bool)
+        if self.pending_choice is not None and self.pending_choice.get("side") == s:
+            # Pending choice uses actions 1..7 (hand_idx) or 8..13 (board_slot) directly in V3 mask
+            mask[:50] = v2_mask[:50]
+            return mask
         mask[:50] = v2_mask[:50]
         mask[AETHER_DRAW_ACTION_V3] = v2_mask[AETHER_DRAW_ACTION]
 
@@ -2059,6 +2238,8 @@ class BattleEngine:
         """Executes one V3 123-space action for `self.active`. Returns True if match ended."""
         if self.done:
             return True
+        if self.pending_choice is not None:
+            return self._resolve_pending_choice(int(action))
         action = int(action)
         if 0 <= action <= 49:
             return self.step(action)
@@ -2080,6 +2261,8 @@ class BattleEngine:
         """Executes one action for `self.active`. Returns True if match ended."""
         if self.done:
             return True
+        if self.pending_choice is not None:
+            return self._resolve_pending_choice(int(action))
 
         s = self.active
         p = self.players[s]
@@ -4581,16 +4764,23 @@ class BattleEngine:
                     movables.sort(key=lambda au: (1 if opp.board[au.slot] is not None else 0, -(au.deff + au.atk)))
                     ally = movables[0]
             if empties and ally is not None:
-                opp_lanes = [sl for sl in empties if opp.board[sl] is not None]
-                if opp_lanes:
-                    opp_lanes.sort(key=lambda sl: (self._effective_atk(1 - side, opp.board[sl]), opp.board[sl].deff), reverse=True)
-                    dst = opp_lanes[0]
-                else:
+                if len(empties) == 1:
                     dst = empties[0]
-                p.board[ally.slot] = None
-                ally.slot = dst
-                p.board[dst] = ally
-                p.telemetry.mf_lane_moves += 1
+                    p.board[ally.slot] = None
+                    ally.slot = dst
+                    p.board[dst] = ally
+                    p.telemetry.mf_lane_moves += 1
+                else:
+                    # Two-step AllyToEmptySlot choice: Master Fighter picks exact destination empty slot!
+                    self.begin_pending_choice(
+                        side=side,
+                        kind="reposition_ally",
+                        choice_space="board_slot",
+                        valid_indices=list(empties),
+                        remaining=1,
+                        picked=[ally.slot],
+                        payload={"ally_slot": ally.slot},
+                    )
         elif k == "ally_atk_to_def":
             p.telemetry.mf_new15_uses += 1
             ally = None
@@ -4825,13 +5015,31 @@ class BattleEngine:
         elif k == "push_swap_enemies":
             eus = [eu for eu in opp.board_units() if not eu.is_spy]
             if len(eus) >= 2:
-                e1, e2 = eus[0], eus[-1]
-                s1, s2 = e1.slot, e2.slot
-                opp.board[s1], opp.board[s2] = e2, e1
-                e1.slot, e2.slot = s2, s1
-                e1.weakened += max(1, v1)
-                e2.weakened += max(1, v1)
-                p.telemetry.disruptions_applied += 1
+                e1 = None
+                if 0 <= target_slot < BOARD_SLOTS and opp.board[target_slot] is not None and not opp.board[target_slot].is_spy:
+                    e1 = opp.board[target_slot]
+                if e1 is None:
+                    e1 = eus[0]
+                other_slots = [eu.slot for eu in eus if eu is not e1]
+                if len(other_slots) == 1:
+                    e2 = opp.board[other_slots[0]]
+                    s1, s2 = e1.slot, e2.slot
+                    opp.board[s1], opp.board[s2] = e2, e1
+                    e1.slot, e2.slot = s2, s1
+                    e1.weakened += max(1, v1)
+                    e2.weakened += max(1, v1)
+                    p.telemetry.disruptions_applied += 1
+                elif len(other_slots) > 1:
+                    # Two-step TwoEnemies choice: Master Fighter explicitly picks Enemy #2!
+                    self.begin_pending_choice(
+                        side=side,
+                        kind="push_swap_enemies",
+                        choice_space="board_slot",
+                        valid_indices=other_slots,
+                        remaining=1,
+                        picked=[e1.slot],
+                        payload={"v1": max(1, v1)},
+                    )
         elif k == "tax_enemy_hand":
             n_tax = max(1, v1)
             for _ in range(n_tax):
@@ -5502,8 +5710,8 @@ class BattleEngine:
             p.temp_mana += amt_s
             p.telemetry.disruptions_applied += 1
         elif k == "spell_tax_enemy_1r":
-            opp.spell_tax_turns = max(opp.spell_tax_turns, max(1, int(op.get("dur", 1))))
-            opp.spell_tax_amt = max(opp.spell_tax_amt, max(1, int(op.get("v1", 2))))
+            opp.mana_locked_next += max(1, int(op.get("v1", 2)))
+            self._damage_commander(1 - side, 3, source_side=side)
             p.telemetry.disruptions_applied += 1
         elif k == "punish_enemy_hand_ge4":
             min_h = max(1, int(op.get("v2", 4)))
@@ -5901,7 +6109,11 @@ class BattleEngine:
         elif k == "shifting_curse_heavy_8":
             t = self._pick_enemy_target(side, slot)
             if t is not None and not t.spell_immune:
-                t.shifting_curse_dmg = max(t.shifting_curse_dmg, max(1, int(op.get("v1", 8))))
+                self._damage_unit(1 - side, t, 6 + sp, source_side=side)
+                if t.deff > 0:
+                    if not t.is_barrier:
+                        self._apply_status(1 - side, t, "contagion", 4, source_side=side)
+                    self._apply_status(1 - side, t, "poison", 1, source_side=side)
                 p.telemetry.disruptions_applied += 2
         elif k == "plague_cloud_poison_vuln_all":
             dur_pv = max(1, int(op.get("dur", 1)))
@@ -6284,6 +6496,7 @@ class BattleEngine:
                     element=-1, tribe=-1, playstyle=-1, role=0, tier=1, mana=1,
                     atk=1, deff=1, is_token=True, summoned_turn=self.turn,
                 )
+                sheep.fate_link_slot = t.fate_link_slot
                 opp.board[ts] = sheep
                 p.telemetry.disruptions_applied += 2
         elif k == "all_allies_stealth_evasion_1r":
@@ -6733,7 +6946,13 @@ class BattleEngine:
         elif k == "vengeful_curse_10_on_kill":
             au = self._pick_ally_target(side, slot)
             if au is not None:
-                au.vengeful_curse_dmg += max(1, int(op.get("v1", 10)))
+                if au.anti_heal_turns <= 0:
+                    au.deff = min(au.max_def, au.deff + 3)
+                opp_u = opp.board[au.slot] if 0 <= au.slot < BOARD_SLOTS else None
+                if opp_u is not None and not opp_u.is_spy and opp_u.deff > 0:
+                    self._damage_unit(1 - side, opp_u, 7 + sp, source_side=side)
+                elif not self.done:
+                    self._damage_commander(1 - side, 5 + sp, source_side=side)
         elif k == "death_mana_aura_1t_cap3":
             if any(self.db.get(gcid).type == "monster" for gcid in p.graveyard):
                 p.temp_mana += max(1, int(op.get("v1", 2)))
@@ -7444,11 +7663,13 @@ class BattleEngine:
             for eu in list(opp.board_units()):
                 if not eu.spell_immune:
                     ts = eu.slot
-                    opp.board[ts] = MonsterUnit(
+                    sheep_g = MonsterUnit(
                         card_id=0, name="Sheep Token", owner=1 - side, slot=ts,
                         element=-1, tribe=-1, playstyle=-1, role=0, tier=1, mana=1,
                         atk=1, deff=1, is_token=True, summoned_turn=self.turn,
                     )
+                    sheep_g.fate_link_slot = eu.fate_link_slot
+                    opp.board[ts] = sheep_g
                     poly_cnt += 1
             if poly_cnt > 0:
                 p.telemetry.disruptions_applied += poly_cnt * 2
@@ -7488,10 +7709,10 @@ class BattleEngine:
         elif k == "shifting_curse":
             t = self._pick_enemy_target(side, slot)
             if t and not t.spell_immune:
-                t.shifting_curse_dmg = max(1, t.mana)
-                t.shifting_curse_enemy_only = bool(op.get("enemy_only", False))
+                self._damage_unit(1 - side, t, 3 + sp, source_side=side)
+                if t.deff > 0 and not t.is_barrier:
+                    self._apply_status(1 - side, t, "contagion", 3, source_side=side)
                 p.telemetry.disruptions_applied += 1
-                self._rec_status(side, "shifting_curse", applied=1)
         elif k == "hand_discard_spell":
             if opp.hand:
                 opp.graveyard.append(opp.hand.pop(self.rng.randrange(len(opp.hand))).card_id)
@@ -7691,6 +7912,14 @@ class BattleEngine:
         if int(getattr(p, "_evo_first_mage_disc", 0)) > 0:
             p._evo_first_mage_disc = 0
         _evo.evo_on_spell_cast(self, side)
+        # #31 Leader (Mages): on spell cast while controlling a Mage, deal 4 direct damage to strongest enemy
+        if not self.done and p.leader_ops:
+            _tp_sc = p.leader_ops.get("tribe_passive") or {}
+            if _tp_sc.get("kind") == "aura_tribe_spell_power" and self._has_matching_tribe_ally(side):
+                cands_sc = [eu for eu in opp.board_units() if not eu.is_spy and eu.deff > 0]
+                if cands_sc:
+                    tgt_sc = max(cands_sc, key=lambda x: (x.atk + x.deff, x.tier, -x.slot))
+                    self._damage_unit(1 - side, tgt_sc, max(1, int(_tp_sc.get("v1", 4))), source_side=side)
 
     # ------------------------------------------------------------------
     # Combat Phase & End of Turn
@@ -7932,12 +8161,8 @@ class BattleEngine:
             if p.board[slot] is not u or u.deff <= 0:
                 continue
 
-            # Shifting Curse tick
-            if u.shifting_curse_dmg > 0:
-                dealt_sc = self._damage_unit(side, u, u.shifting_curse_dmg, source_side=1 - side, is_dot=True)
-                self._rec_status(1 - side, "shifting_curse", dmg=dealt_sc, kills=1 if u.deff <= 0 else 0)
-            if p.board[slot] is not u or u.deff <= 0:
-                continue
+            # Removed mechanic (Shifting Curse): disabled per Charter Law #26
+            u.shifting_curse_dmg = 0
 
             # V4.5 Dual-Passive Leader System — Turn End
         if not self.done and self._leader_aura_on(side) and p.leader_ops:
@@ -8018,7 +8243,7 @@ class BattleEngine:
                 u.status_immune_turns -= 1
             u.atk_override_1t = -1
 
-            # Return temporary mind-controlled unit at end of turn
+            # Return temporary mind-controlled unit at end of turn (Law #43: full board -> original owner's hand)
             if u.temp_mc_orig_owner >= 0 and u.temp_mc_orig_owner != side:
                 orig = u.temp_mc_orig_owner
                 orig_p = self.players[orig]
@@ -8030,9 +8255,8 @@ class BattleEngine:
                     u.slot = ns
                     u.temp_mc_orig_owner = -1
                     orig_p.board[ns] = u
-                else:
-                    if u.card_id > 0:
-                        orig_p.graveyard.append(u.card_id)
+                elif not u.is_token and u.card_id > 0 and len(orig_p.hand) < orig_p.hand_limit():
+                    orig_p.hand.append(HandCard(card_id=u.card_id, cost_mod=0))
 
         if self.done:
             return
@@ -9825,11 +10049,9 @@ class BattleEngine:
                             if not adjs:
                                 u.hidden_stance_mode = 0
                                 fired = True
-                                if not su.status_immune:
-                                    su.shifting_curse_dmg = max(su.shifting_curse_dmg, 5)
-                                    su.shifting_curse_enemy_only = True
-                                su.max_def = max(1, su.max_def - 5)
-                                su.deff = min(su.deff, su.max_def)
+                                self._damage_unit(1 - defender_side, su, 5, source_side=defender_side)
+                                if su.deff > 0 and not su.is_barrier:
+                                    self._apply_status(1 - defender_side, su, "contagion", 3, source_side=defender_side)
 
                 elif sid == 134:
                     # #1377 (T4) A: Attack damaged ally -> Bleed 3r (dur=4), Vulnerable 1t, 6 dmg | B: Attack full-DEF ally -> Poison, -8 max DEF, ally +4 perm DEF
@@ -10004,8 +10226,9 @@ class BattleEngine:
                             self._apply_status(1 - defender_side, t1, "sleep", 2, source_side=defender_side)
                             t2 = cand[1] if len(cand) >= 2 else t1
                             if not t2.status_immune:
-                                t2.shifting_curse_dmg = max(t2.shifting_curse_dmg, 6)
-                                t2.shifting_curse_enemy_only = True
+                                if not t2.is_barrier:
+                                    self._apply_status(1 - defender_side, t2, "contagion", 4, source_side=defender_side)
+                                self._apply_status(1 - defender_side, t2, "poison", 1, source_side=defender_side)
 
                 elif sid == 140:
                     # #668 (T7 Bar) A: First init action is Combat Attack -> Bleed all (non-barriers) & Vulnerable all, -40% max DEF attacker, 20 face | B: First init is Spell/Skill (or 0 actions at EOT) -> Poison+Contagion all + periodic extra tick (incl. newly applied) + 22 face & Anti-Heal
@@ -11855,6 +12078,17 @@ class BattleEngine:
                 if best_b.deff <= 0:
                     self._destroy_unit(owner_side, best_b, killer_side=source_side)
 
+        # Law #39 Shared Pain: single-target damage splits 50/50 between linked units (AoE hits each normally, no recursion)
+        _sp_partner = None
+        _sp_half = 0
+        if amt >= 2 and u.shared_pain_turns > 0 and not is_dot and not is_aoe and not getattr(self, "_in_shared_pain", False):
+            for _su in self.players[owner_side].board_units():
+                if _su is not u and _su.shared_pain_turns > 0 and _su.deff > 0:
+                    _sp_partner = _su
+                    _sp_half = amt // 2
+                    amt -= _sp_half
+                    break
+
         # Undying 1 DEF once-per-game save or V4.3 Martyr's Shield (undying_turns)
         pre_def = u.deff
         overkill = 0
@@ -11908,15 +12142,13 @@ class BattleEngine:
                     self._damage_unit(source_side, _ac, int(_sp_ar.get("v1", 4)), source_side=owner_side, is_dot=True)
         if dealt > 0 and u.vengeance_turns > 0:
             u.vengeance_stored += dealt
-        if dealt > 0 and u.shared_pain_turns > 0 and not is_dot and not is_aoe:
-            u.shared_pain_turns = 0  # prevent recursion loop
-            share_dmg = max(1, dealt // 2)
-            for su in list(self.players[owner_side].board_units()):
-                if su is not u and su.shared_pain_turns > 0 and su.deff > 0:
-                    su.shared_pain_turns = 0
-                    _sp_dealt = self._damage_unit(owner_side, su, share_dmg, source_side=source_side, is_dot=True)
-                    self._rec_status(1 - owner_side, "shared_pain", dmg=_sp_dealt, kills=1 if su.deff <= 0 else 0)
-                    break
+        if _sp_partner is not None and _sp_half > 0 and _sp_partner.deff > 0:
+            self._in_shared_pain = True
+            try:
+                _sp_dealt = self._damage_unit(owner_side, _sp_partner, _sp_half, source_side=source_side, is_dot=False, is_aoe=True)
+                self._rec_status(1 - owner_side, "shared_pain", dmg=_sp_dealt, kills=1 if _sp_partner.deff <= 0 else 0)
+            finally:
+                self._in_shared_pain = False
 
         u.dmg_taken_total += dealt
         u.hits_taken_total += 1
@@ -12158,11 +12390,8 @@ class BattleEngine:
             if other_al:
                 top_al = max(other_al, key=lambda x: (x.tier, x.atk + x.deff))
                 top_al.apply_perm_buff(0 if (top_al.is_barrier or top_al.atk_locked) else dl_v, dl_v)
-        if u.vengeful_curse_dmg > 0:
-            vc_v = u.vengeful_curse_dmg
-            u.vengeful_curse_dmg = 0
-            if killer_unit is not None and killer_unit is not u and killer_unit.deff > 0 and killer_unit.owner != owner_side:
-                self._damage_unit(killer_unit.owner, killer_unit, vc_v, source_side=owner_side)
+        # Removed mechanic (Vengeful Curse): disabled per Charter Law #26
+        u.vengeful_curse_dmg = 0
         if self.players[self.active].death_mana_turn_rem > 0:
             self.players[self.active].death_mana_turn_rem -= 1
             self.players[self.active].temp_mana += 1
@@ -12194,11 +12423,12 @@ class BattleEngine:
                 self._destroy_unit(1 - owner_side, opp_u, killer_side=owner_side, cause="spell")
                 self._rec_status(owner_side, "fate_link", dmg=_fl_dmg, kills=1)
         if not u.is_token and not u.is_spy and u.card_id > 0:
+            _grave_owner = self.players[u.temp_mc_orig_owner] if (u.temp_mc_orig_owner >= 0 and u.temp_mc_orig_owner != owner_side) else p
             _ret_hand = (not u.is_silenced()) and any(pa.get("kind") == "death_return_to_hand" for pa in u.passives)
-            if _ret_hand and len(p.hand) < p.hand_limit():
-                p.hand.append(HandCard(card_id=u.card_id))
+            if _ret_hand and len(_grave_owner.hand) < _grave_owner.hand_limit():
+                _grave_owner.hand.append(HandCard(card_id=u.card_id))
             else:
-                p.graveyard.append(u.card_id)
+                _grave_owner.graveyard.append(u.card_id)
         # V4.3 Symmetric World Death Laws (both_death_face_dmg & both_death_mana_cap)
         if not self.done and not u.is_spy:
             _death_f = self._world_cov_sum("both_death_face_dmg")
@@ -12316,17 +12546,8 @@ class BattleEngine:
                     self._trigger_ascend(killer_unit.owner, killer_unit, pa)
                     break
 
-        # Shifting Curse jump on death (adjacent monster only; ends if no adjacent monster!)
-        if u.shifting_curse_dmg > 0:
-            pool = [
-                p.board[adj]
-                for adj in (u.slot - 1, u.slot + 1)
-                if 0 <= adj < BOARD_SLOTS and p.board[adj] is not None and p.board[adj].deff > 0
-            ]
-            if pool:
-                nxt = self.rng.choice(pool)
-                nxt.shifting_curse_dmg = max(1, nxt.mana)
-                nxt.shifting_curse_enemy_only = u.shifting_curse_enemy_only
+        # Removed mechanic (Shifting Curse jump): disabled per Charter Law #26
+        u.shifting_curse_dmg = 0
 
         # Last Breath triggers (isolate cause tag so LB deaths credit 'passive'!)
         if not u.is_silenced():

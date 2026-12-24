@@ -192,6 +192,9 @@ namespace MonsterCardGame.UI
 
         private readonly List<CardData> pendingPlayerDrawnCards = new List<CardData>();
         private readonly HashSet<CardData> inFlightPlayerDrawCards = new HashSet<CardData>();
+        private readonly HashSet<CardData> knownHumanHandCards = new HashSet<CardData>();
+        private bool hasSyncedHumanHandOnce = false;
+        private int lastKnownEnemyHandCount = -1;
         private int pendingEnemyDrawnCount = 0;
         private int inFlightEnemyDrawCount = 0;
         private int pendingEnemyBurnCursor = 0;
@@ -2388,6 +2391,9 @@ namespace MonsterCardGame.UI
         {
             pendingPlayerDrawnCards.Clear();
             inFlightPlayerDrawCards.Clear();
+            knownHumanHandCards.Clear();
+            hasSyncedHumanHandOnce = false;
+            lastKnownEnemyHandCount = -1;
             pendingEnemyDrawnCount = 0;
             inFlightEnemyDrawCount = 0;
             pendingEnemyBurnCursor = 0;
@@ -2771,6 +2777,32 @@ namespace MonsterCardGame.UI
             var createdItems = new List<GameObject>();
             var createdCards = new List<CardData>();
 
+            // Universal Draw-Flight Catch-All: ANY card entering the player's hand from ANY effect
+            // (passive, active skill, spell, tutor, copy, steal, grave-to-hand, covenant, leader)
+            // automatically flies out of the Deck Vault button identically to a normal draw — zero sudden pop-ins!
+            if (hasSyncedHumanHandOnce && IsBattleScreenVisible && !gm.isCoachReplayMode && gm.humanPlayer.hand != null)
+            {
+                for (int hi = 0; hi < gm.humanPlayer.hand.Count; hi++)
+                {
+                    var hc = gm.humanPlayer.hand[hi];
+                    if (hc != null && !knownHumanHandCards.Contains(hc) &&
+                        !inFlightPlayerDrawCards.Contains(hc) && !pendingPlayerDrawnCards.Contains(hc))
+                    {
+                        pendingPlayerDrawnCards.Add(hc);
+                        inFlightPlayerDrawCards.Add(hc);
+                    }
+                }
+            }
+            knownHumanHandCards.Clear();
+            if (gm.humanPlayer.hand != null)
+            {
+                for (int hi = 0; hi < gm.humanPlayer.hand.Count; hi++)
+                {
+                    if (gm.humanPlayer.hand[hi] != null) knownHumanHandCards.Add(gm.humanPlayer.hand[hi]);
+                }
+            }
+            hasSyncedHumanHandOnce = true;
+
             // Display Right-to-Left Conveyor Belt: Newest card (hand[Count-1]) enters on FAR LEFT beside Deck Vault,
             // pushing older cards toward FAR RIGHT where oldest card (hand[0]) sits beside the Sacrifice Altar & burns on 7/7 overflow!
             for (int hi = gm.humanPlayer.hand.Count - 1; hi >= 0; hi--)
@@ -2931,6 +2963,14 @@ namespace MonsterCardGame.UI
                 backGo.GetComponent<CanvasGroup>(); // Ensure ready if added below
                 createdBacks.Add(backGo);
             }
+
+            if (lastKnownEnemyHandCount >= 0 && IsBattleScreenVisible && handCount > lastKnownEnemyHandCount && pendingEnemyDrawnCount == 0)
+            {
+                int newlyAdded = handCount - lastKnownEnemyHandCount;
+                pendingEnemyDrawnCount += newlyAdded;
+                inFlightEnemyDrawCount += newlyAdded;
+            }
+            lastKnownEnemyHandCount = handCount;
 
             inFlightEnemyDrawCount = Mathf.Clamp(inFlightEnemyDrawCount, 0, handCount);
             int firstHiddenIdx = handCount - inFlightEnemyDrawCount;
@@ -5572,36 +5612,45 @@ namespace MonsterCardGame.UI
                     return ExecuteSpellAndFinalize(spellCard, startPos, -1, -1, false);
                 }
                 if (tmode == SpellTargetMode.TwoEnemies)
-            {
-                if (validEnemies.Count <= 1)
-                    return ExecuteSpellAndFinalize(spellCard, startPos, validEnemies.Count == 1 ? validEnemies[0].slotIndex : -1, -1, false);
-
-                pendingSpellCard = spellCard;
-                pendingSpellTargetMode = tmode;
-                pendingSpellPrimarySlot = -1;
-                pendingSpellPrimarySelected = false;
-                pendingSpellStartPos = startPos;
-                RefreshAbilityTargetHighlights();
-                UpdatePlayCardButtonState();
-                LogCombatMessage($"🎯 [{spellCard.name}] Step 1/2: Click the 1st highlighted ENEMY monster (Right-click/Esc to cancel).", spellCard);
-                return false;
-            }
-
-            if (tmode == SpellTargetMode.TwoAllies)
-            {
-                if (aliveAllies.Count <= 1)
-                    return ExecuteSpellAndFinalize(spellCard, startPos, aliveAllies.Count == 1 ? aliveAllies[0] : -1, -1, true);
-
-                pendingSpellCard = spellCard;
-                pendingSpellTargetMode = tmode;
-                pendingSpellPrimarySlot = -1;
-                pendingSpellPrimarySelected = false;
-                pendingSpellStartPos = startPos;
-                RefreshAbilityTargetHighlights();
-                UpdatePlayCardButtonState();
-                LogCombatMessage($"✨ [{spellCard.name}] Step 1/2: Click the 1st highlighted ALLIED monster (Right-click/Esc to cancel).", spellCard);
-                return false;
-            }
+                {
+                    if (!explicitIsAlly && validEnemies.Exists(e => e.slotIndex == explicitSlot))
+                    {
+                        if (validEnemies.Count <= 1)
+                            return ExecuteSpellAndFinalize(spellCard, startPos, explicitSlot, -1, false);
+                        pendingSpellCard = spellCard;
+                        pendingSpellTargetMode = tmode;
+                        pendingSpellPrimarySlot = explicitSlot;
+                        pendingSpellPrimarySelected = true;
+                        pendingSpellStartPos = startPos;
+                        RefreshAbilityTargetHighlights();
+                        UpdatePlayCardButtonState();
+                        LogCombatMessage($"🎯 [{spellCard.name}] Step 2/2: 1st enemy locked! Click the 2nd highlighted ENEMY monster.");
+                        return false;
+                    }
+                    MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                    LogCombatMessage("🎯 Drop onto a valid ENEMY monster to select your 1st target!");
+                    return false;
+                }
+                if (tmode == SpellTargetMode.TwoAllies)
+                {
+                    if (explicitIsAlly && aliveAllies.Contains(explicitSlot))
+                    {
+                        if (aliveAllies.Count <= 1)
+                            return ExecuteSpellAndFinalize(spellCard, startPos, explicitSlot, -1, true);
+                        pendingSpellCard = spellCard;
+                        pendingSpellTargetMode = tmode;
+                        pendingSpellPrimarySlot = explicitSlot;
+                        pendingSpellPrimarySelected = true;
+                        pendingSpellStartPos = startPos;
+                        RefreshAbilityTargetHighlights();
+                        UpdatePlayCardButtonState();
+                        LogCombatMessage($"✨ [{spellCard.name}] Step 2/2: 1st ally locked! Click the 2nd highlighted ALLIED monster.");
+                        return false;
+                    }
+                    MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                    LogCombatMessage("✨ Drop onto a valid ALLIED monster to select your 1st target!");
+                    return false;
+                }
 
             if (tmode == SpellTargetMode.Enemy)
                 {

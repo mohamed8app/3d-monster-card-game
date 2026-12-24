@@ -712,17 +712,8 @@ namespace MonsterCardGame.Core
                     }
                 if (topAl != null) topAl.ApplyPermBuff(topAl.IsBarrier ? 0 : dlV, dlV);
             }
-            if (deadM.vengefulCurseDmg > 0)
-            {
-                int vcV = deadM.vengefulCurseDmg;
-                deadM.vengefulCurseDmg = 0;
-                if (killerM != null && killerM != deadM && killerM.IsAlive && killerOwner != null && killerOwner != owner)
-                {
-                    killerM.TakeDamage(vcV);
-                    if (!killerM.IsAlive && killerM.currentSlot != null)
-                        HandleMonsterDeath(killerOwner, owner, killerM.currentSlot.slotIndex, killerM, deadM);
-                }
-            }
+            // Removed mechanic (Vengeful Curse): disabled per locked Charter Law #26
+            deadM.vengefulCurseDmg = 0;
             var curActive = GameManager.Instance != null ? GameManager.Instance.ActivePlayer : null;
             if (curActive != null && curActive.deathManaTurnRem > 0)
             {
@@ -784,47 +775,22 @@ namespace MonsterCardGame.Core
             }
             if (deadM.data != null && deadM.data.id < 9000 && !deadM.isSummonedSpawn)
             {
+                // Law #43: temporarily Mind-Controlled unit returns to its original owner's graveyard on death
+                var graveOwner = deadM.tempMindControlReturnOwner != null ? deadM.tempMindControlReturnOwner : owner;
                 bool returnToHand = deadM.silencedTurns <= 0 && V2CardMechanicsEngine.UnitHasPassiveKind(deadM, "death_return_to_hand");
-                if (returnToHand && owner.hand.Count < owner.maxHandSize)
+                if (returnToHand && graveOwner.hand.Count < graveOwner.maxHandSize)
                 {
-                    owner.hand.Add(deadM.data);
+                    graveOwner.hand.Add(deadM.data);
                 }
                 else
                 {
-                    owner.graveyard.Add(deadM.data);
-                    owner.RecordMonsterDeath(deadM.data.id, GameManager.Instance != null ? GameManager.Instance.currentTurn : 1);
+                    graveOwner.graveyard.Add(deadM.data);
+                    graveOwner.RecordMonsterDeath(deadM.data.id, GameManager.Instance != null ? GameManager.Instance.currentTurn : 1);
                 }
             }
 
-            // Shifting Curse jumps ONLY to an adjacent alive monster on host death (ends if none adjacent)
-            if (deadM.shiftingCurseDmg > 0)
-            {
-                int curseDmg = deadM.shiftingCurseDmg;
-                bool enemyOnly = deadM.shiftingCurseEnemyOnly;
-                deadM.shiftingCurseDmg = 0;
-                var jumpPool = new List<MonsterInstance>();
-                if (owner != null && owner.slots != null)
-                {
-                    foreach (int adj in new int[] { slot - 1, slot + 1 })
-                    {
-                        if (adj >= 0 && adj < owner.slots.Length)
-                        {
-                            var js = owner.slots[adj];
-                            if (js != null && js.IsOccupied && js.currentMonster != null && js.currentMonster.IsAlive &&
-                                js.currentMonster != deadM && !js.currentMonster.statusImmune)
-                                jumpPool.Add(js.currentMonster);
-                        }
-                    }
-                }
-                if (jumpPool.Count > 0)
-                {
-                    var nextHost = jumpPool[UnityEngine.Random.Range(0, jumpPool.Count)];
-                    int nextCost = Mathf.Max(1, nextHost.data != null ? nextHost.data.cost : curseDmg);
-                    nextHost.shiftingCurseDmg = nextCost;
-                    nextHost.shiftingCurseEnemyOnly = enemyOnly;
-                    BattleUIManager.Instance?.LogCombatMessage($"☠️ Shifting Curse ({nextCost} DMG) jumped to [{nextHost.data?.name ?? "Monster"}]!");
-                }
-            }
+            // Removed mechanic (Shifting Curse): disabled per locked Charter Law #26
+            deadM.shiftingCurseDmg = 0;
 
             // V4.3 Fate Link: allied death kills linked opposing monster
             if (deadM.fateLinkSlot >= 0)
@@ -1300,11 +1266,11 @@ namespace MonsterCardGame.Core
             return Mathf.Max(0, dmg);
         }
 
+        private bool _inSharedPainSplit = false;
         private void TriggerSharedPainSingleTarget(PlayerState victimOwner, PlayerState sourceOwner, MonsterInstance victim, int dealt, MonsterInstance sourceM)
         {
-            if (victimOwner == null || victim == null || dealt <= 0 || victim.sharedPainTurns <= 0) return;
-            victim.sharedPainTurns = 0;
-            int shareDmg = Mathf.Max(1, dealt / 2);
+            // Law #39: Single-target damage splits 50/50 between linked units (refund half to victim, deal half to partner; no recursion)
+            if (_inSharedPainSplit || victimOwner == null || victim == null || dealt < 2 || victim.sharedPainTurns <= 0) return;
             if (victimOwner.slots == null) return;
             foreach (var s in victimOwner.slots)
             {
@@ -1312,9 +1278,15 @@ namespace MonsterCardGame.Core
                     s.currentMonster.sharedPainTurns > 0 && s.currentMonster.IsAlive)
                 {
                     var partner = s.currentMonster;
-                    partner.sharedPainTurns = 0;
-                    partner.TakeDamage(shareDmg);
-                    if (!partner.IsAlive) HandleMonsterDeath(victimOwner, sourceOwner, s.slotIndex, partner, sourceM);
+                    int shareDmg = dealt / 2;
+                    if (victim.IsAlive) victim.currentDef = Mathf.Min(victim.baseDef, victim.currentDef + shareDmg);
+                    _inSharedPainSplit = true;
+                    try
+                    {
+                        partner.TakeDamage(shareDmg);
+                        if (!partner.IsAlive) HandleMonsterDeath(victimOwner, sourceOwner, s.slotIndex, partner, sourceM);
+                    }
+                    finally { _inSharedPainSplit = false; }
                     break;
                 }
             }
