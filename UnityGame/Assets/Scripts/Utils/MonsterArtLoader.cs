@@ -271,6 +271,25 @@ namespace MonsterCardGame.Utils
         }
 
         private static readonly Dictionary<string, Sprite> _elementalFrameCache = new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
+        private static Material _roundedCardClipMat;
+
+        /// <summary>
+        /// Shared GPU rounded-corner clip material matching the 1790x2240 elemental frame's exact corner radius.
+        /// Eliminates all stray corner pixels / white matte specks on both FrameOverlay and MonsterArt without touching any PNG files!
+        /// </summary>
+        public static Material GetRoundedCardClipMaterial()
+        {
+            if (_roundedCardClipMat == null)
+            {
+                Shader sh = Resources.Load<Shader>("Shaders/CardRoundedCornerClipUI") ?? Shader.Find("UI/CardRoundedCornerClip");
+                if (sh != null)
+                {
+                    _roundedCardClipMat = new Material(sh);
+                    _roundedCardClipMat.hideFlags = HideFlags.HideAndDontSave;
+                }
+            }
+            return _roundedCardClipMat;
+        }
 
         public static Sprite GetCardFrameOverlaySprite(string element = "Fire")
         {

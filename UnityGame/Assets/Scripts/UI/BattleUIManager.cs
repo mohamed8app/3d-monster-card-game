@@ -3309,6 +3309,8 @@ namespace MonsterCardGame.UI
                     artImg.sprite = null;
                     artImg.color = MonsterArtLoader.GetEnvironmentAtmosphereColor(card.element);
                 }
+                Material handRoundClipMat = MonsterArtLoader.GetRoundedCardClipMaterial();
+                if (handRoundClipMat != null) artImg.material = handRoundClipMat;
                 artImg.raycastTarget = false;
 
                 if (customArt == null)
@@ -3357,6 +3359,7 @@ namespace MonsterCardGame.UI
                     frameImg.color = Color.white;
                     frameImg.preserveAspect = false;
                 }
+                if (handRoundClipMat != null) frameImg.material = handRoundClipMat;
                 frameImg.raycastTarget = false;
 
                 // Top-Left Clan / Tribe Emblem Badge (mounted flush inside the new slim frame's circular Top-Left socket)

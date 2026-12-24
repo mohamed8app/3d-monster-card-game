@@ -5571,6 +5571,8 @@ namespace MonsterCardGame.UI
             tokenArtImage = artObj.AddComponent<Image>();
             tokenArtImage.color = new Color(0.08f, 0.10f, 0.16f, 0.96f);
             tokenArtImage.raycastTarget = false;
+            Material roundClipMat = MonsterArtLoader.GetRoundedCardClipMaterial();
+            if (roundClipMat != null) tokenArtImage.material = roundClipMat;
             standbyAnimator = artObj.AddComponent<MonsterStandbyAnimator>();
 
             // Central Monster Name Text (shown cleanly inside frame when no art image exists)
@@ -5602,6 +5604,7 @@ namespace MonsterCardGame.UI
                 frameImg.color = Color.white;
                 frameImg.preserveAspect = false;
             }
+            if (roundClipMat != null) frameImg.material = roundClipMat;
             frameImg.raycastTarget = false;
 
             // 2.5. Top-Left Clan / Tribe Emblem Badge (mounted flush inside the new slim frame's circular Top-Left socket)
