@@ -50,14 +50,13 @@ import openpyxl
 from PIL import Image, ImageTk
 
 
-DEFAULT_DOCS_DIR = r"d:\deck game"
+DEFAULT_DOCS_DIR = r"d:\deck game\Docs"
 DEFAULT_MASTER_EXCEL = r"d:\deck game\All_Missing_Card_Prompts.xlsx"
-DEFAULT_EVOLVING_EXCEL = r"d:\deck game\Evolving_Monster_Prompts.xlsx"
+DEFAULT_MONSTERS_DNA_EXCEL = r"d:\deck game\Docs\Monsters_Visual_DNA_880_Replace.xlsx"
+DEFAULT_MONSTERS_PILOT_EXCEL = r"d:\deck game\Docs\Monsters_Visual_DNA_Pilot30_Replace.xlsx"
 DEFAULT_SPELL_REDESIGN_EXCEL = r"d:\deck game\Docs\Spell_Redesign_300_Prompts.xlsx"
 DEFAULT_LEADER_REDESIGN_EXCEL = r"d:\deck game\Docs\Leaders_Redesign_80_Prompts.xlsx"
 DEFAULT_BARRIER_REDESIGN_EXCEL = r"d:\deck game\Barrier_Redesign_200_Prompts.xlsx"
-DEFAULT_SPELL_MISMATCHED_EXCEL = r"d:\deck game\Spell_Mismatched_Redesign_Prompts.xlsx"
-DEFAULT_SPELL_129_UPDATED_EXCEL = r"d:\deck game\Spell_129_Updated_Prompts.xlsx"
 DEFAULT_UNITY_CARDS_ART = r"d:\deck game\UnityGame\Assets\StreamingAssets\CardsArt"
 DEFAULT_EXE_CARDS_ART = r"d:\deck game\Builds\Game_Windows_Exe\DeckOfVeils_Data\StreamingAssets\CardsArt"
 CARDS_JSON_PATH = r"d:\deck game\UnityGame\Assets\Resources\cards_10000.json"
@@ -91,6 +90,7 @@ class CardTask:
     status_note: str
     prompt: str
     stage: int = 1
+    monster_category: str = ""
 
     @property
     def stem(self) -> str:
@@ -140,12 +140,12 @@ def infer_card_type(card_id: int, raw_type: str, cards_meta: dict[int, dict]) ->
 
 def find_default_excel() -> str:
     for p in (
+        DEFAULT_MONSTERS_DNA_EXCEL,
+        DEFAULT_MONSTERS_PILOT_EXCEL,
         DEFAULT_SPELL_REDESIGN_EXCEL,
         DEFAULT_LEADER_REDESIGN_EXCEL,
-        DEFAULT_SPELL_129_UPDATED_EXCEL,
         DEFAULT_MASTER_EXCEL,
         r"d:\deck game\docs\All_Missing_Card_Prompts.xlsx",
-        DEFAULT_SPELL_MISMATCHED_EXCEL,
     ):
         if os.path.isfile(p):
             return p
@@ -219,7 +219,8 @@ def load_excel_prompts(xlsx_path: str, cards_meta: dict[int, dict]) -> list[Card
         id_col = find_col(("id",), 0)
         file_col = find_col(("filename", "file"), 1)
         type_col = find_col(("type", "card type"), -1) if any(h in ("type", "card type") for h in headers) else -1
-        status_col = find_col(("status", "role / playstyle / tier", "playstyle & tier"), -1)
+        mcat_col = find_col(("monster category", "category"), -1) if any(h in ("monster category", "category") for h in headers) else -1
+        status_col = find_col(("status", "role / playstyle / tier", "playstyle & tier", "metadata"), -1)
         name_col = find_col(("card name", "spell name", "name"), 2)
         prompt_col = find_col(("final art prompt", "art prompt", "prompt"), len(headers) - 1)
     else:
@@ -228,6 +229,7 @@ def load_excel_prompts(xlsx_path: str, cards_meta: dict[int, dict]) -> list[Card
         id_col = 0
         file_col = -1
         type_col = -1
+        mcat_col = -1
         status_col = -1
         name_col = 1 if ncols >= 3 else -1
         prompt_col = ncols - 1
@@ -280,6 +282,22 @@ def load_excel_prompts(xlsx_path: str, cards_meta: dict[int, dict]) -> list[Card
         if not cname or cname == prompt:
             cname = cards_meta.get(cid, {}).get("name", f"Card #{cid}")
 
+        raw_mcat = str(row[mcat_col] or "").strip() if 0 <= mcat_col < len(row) else ""
+        if not raw_mcat and ctype == "monster":
+            meta_c = cards_meta.get(cid, {})
+            if stage == 2:
+                raw_mcat = "Evolving_S2"
+            elif stage == 3:
+                raw_mcat = "Evolving_S3"
+            elif str(meta_c.get("role", "")).lower() == "evolving":
+                raw_mcat = "Evolving_S1"
+            elif str(meta_c.get("win_path", "")).lower() == "playstyle" and not meta_c.get("is_barrier"):
+                raw_mcat = "AB_Stance"
+            elif meta_c.get("is_barrier") or (meta_c.get("atk", 0) or 0) == 0:
+                raw_mcat = "Barrier"
+            else:
+                raw_mcat = "Regular"
+
         tasks.append(
             CardTask(
                 card_id=cid,
@@ -290,6 +308,7 @@ def load_excel_prompts(xlsx_path: str, cards_meta: dict[int, dict]) -> list[Card
                 status_note=status_note,
                 prompt=prompt,
                 stage=stage,
+                monster_category=raw_mcat,
             )
         )
 
@@ -689,6 +708,7 @@ class CardArtAssistantApp:
         self.end_id_var = tk.StringVar(value="")
 
         self.skip_existing_var = tk.BooleanVar(value=True)
+        self.monster_group_var = tk.StringVar(value="All")
         self.mirror_exe_var = tk.BooleanVar(value=True)
         self.auto_copy_next_var = tk.BooleanVar(value=True)
         self.remove_dl_var = tk.BooleanVar(value=True)
@@ -718,48 +738,15 @@ class CardArtAssistantApp:
         ttk.Label(top_bar, text="Card Art Assistant — Live Unity Missing Scanner & Auto-Installer", style="Header.TLabel").pack(side=tk.LEFT)
         tk.Button(
             top_bar,
-            text="Open Gemini in Browser",
-            command=lambda: webbrowser.open(GEMINI_URL),
-            bg="#2563EB",
+            text="Load Monsters Visual DNA",
+            command=self._load_monsters_dna_preset,
+            bg="#059669",
             fg="white",
             font=("Segoe UI", 9, "bold"),
             relief=tk.FLAT,
             padx=12,
             pady=6,
         ).pack(side=tk.RIGHT)
-        tk.Button(
-            top_bar,
-            text="Load Evolving 30x3 (90)",
-            command=lambda: self._switch_preset_excel(DEFAULT_EVOLVING_EXCEL),
-            bg="#9333EA",
-            fg="white",
-            font=("Segoe UI", 9, "bold"),
-            relief=tk.FLAT,
-            padx=11,
-            pady=6,
-        ).pack(side=tk.RIGHT, padx=(0, 8))
-        tk.Button(
-            top_bar,
-            text="Load 141 Updated Spells",
-            command=lambda: self._switch_preset_excel(DEFAULT_SPELL_129_UPDATED_EXCEL, force_overwrite=False),
-            bg="#7C3AED",
-            fg="white",
-            font=("Segoe UI", 9, "bold"),
-            relief=tk.FLAT,
-            padx=11,
-            pady=6,
-        ).pack(side=tk.RIGHT, padx=(0, 8))
-        tk.Button(
-            top_bar,
-            text="Load 25 Fixed Spells",
-            command=lambda: self._switch_preset_excel(DEFAULT_SPELL_MISMATCHED_EXCEL, force_overwrite=True),
-            bg="#DC2626",
-            fg="white",
-            font=("Segoe UI", 9, "bold"),
-            relief=tk.FLAT,
-            padx=11,
-            pady=6,
-        ).pack(side=tk.RIGHT, padx=(0, 8))
         tk.Button(
             top_bar,
             text="Load 200 Barriers Redesign",
@@ -825,9 +812,20 @@ class CardArtAssistantApp:
         opts.pack(fill=tk.X, pady=(0, 8))
 
         tk.Label(opts, text="Category:", bg="#1E293B", fg="#CBD5E1", font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
-        cat_combo = ttk.Combobox(opts, textvariable=self.category_var, values=("All", "Monster", "Covenant", "Spell"), width=11, state="readonly")
-        cat_combo.pack(side=tk.LEFT, padx=(4, 12))
+        cat_combo = ttk.Combobox(opts, textvariable=self.category_var, values=("All", "Monster", "Covenant", "Spell", "Leader"), width=10, state="readonly")
+        cat_combo.pack(side=tk.LEFT, padx=(4, 10))
         cat_combo.bind("<<ComboboxSelected>>", lambda _e: self._load_queue(True, copy_first=self.auto_copy_next_var.get()))
+
+        tk.Label(opts, text="Monster Group:", bg="#1E293B", fg="#CBD5E1", font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
+        mgrp_combo = ttk.Combobox(
+            opts,
+            textvariable=self.monster_group_var,
+            values=("All", "Regular", "A/B Stance", "Evolving (All)", "Evolving S1", "Evolving S2", "Evolving S3"),
+            width=14,
+            state="readonly",
+        )
+        mgrp_combo.pack(side=tk.LEFT, padx=(4, 10))
+        mgrp_combo.bind("<<ComboboxSelected>>", lambda _e: self._load_queue(True, copy_first=self.auto_copy_next_var.get()))
 
         tk.Label(opts, text="ID Range:", bg="#1E293B", fg="#CBD5E1").pack(side=tk.LEFT)
         tk.Entry(opts, textvariable=self.start_id_var, width=6, bg="#0F172A", fg="#F8FAFC").pack(side=tk.LEFT, padx=(4, 4))
@@ -1002,6 +1000,17 @@ class CardArtAssistantApp:
         self.preview_label = tk.Label(preview_panel, text="Waiting...", bg="#0F172A", fg="#64748B", width=28, height=22)
         self.preview_label.pack(padx=10, pady=6, fill=tk.BOTH, expand=True)
 
+    def _load_monsters_dna_preset(self) -> None:
+        if os.path.isfile(DEFAULT_MONSTERS_DNA_EXCEL):
+            self._switch_preset_excel(DEFAULT_MONSTERS_DNA_EXCEL, force_overwrite=True)
+        elif os.path.isfile(DEFAULT_MONSTERS_PILOT_EXCEL):
+            self._switch_preset_excel(DEFAULT_MONSTERS_PILOT_EXCEL, force_overwrite=True)
+        else:
+            messagebox.showwarning(
+                "Sheet Not Found",
+                f"Monsters Visual DNA sheet not found yet:\n{DEFAULT_MONSTERS_DNA_EXCEL}\nor\n{DEFAULT_MONSTERS_PILOT_EXCEL}",
+            )
+
     def _switch_preset_excel(self, path: str, force_overwrite: bool = False) -> None:
         if not os.path.isfile(path):
             messagebox.showwarning("Sheet Not Found", f"Prompt sheet does not exist yet:\n{path}")
@@ -1009,6 +1018,7 @@ class CardArtAssistantApp:
         self.xlsx_var.set(path)
         self.start_id_var.set("")
         self.end_id_var.set("")
+        self.monster_group_var.set("All")
         if force_overwrite:
             self.skip_existing_var.set(False)
             self.category_var.set("All")
@@ -1027,7 +1037,9 @@ class CardArtAssistantApp:
             self.xlsx_var.set(path)
             self.start_id_var.set("")
             self.end_id_var.set("")
-            if "mismatched" in os.path.basename(path).lower():
+            self.monster_group_var.set("All")
+            bname = os.path.basename(path).lower()
+            if any(k in bname for k in ("mismatched", "replace", "visual_dna")):
                 self.skip_existing_var.set(False)
                 self.category_var.set("All")
             else:
@@ -1093,7 +1105,7 @@ class CardArtAssistantApp:
 
         installed = scan_unity_installed_stems(unity_dir) if unity_dir else {k: set() for k in SUBFOLDER_BY_TYPE}
         cat_filter = self.category_var.get().strip().lower()
-        is_fix_sheet = any(k in os.path.basename(xlsx).lower() for k in ("fix", "replace"))
+        mgrp_filter = self.monster_group_var.get().strip().lower()
 
         filtered: list[CardTask] = []
         for t in self.all_tasks:
@@ -1103,6 +1115,20 @@ class CardArtAssistantApp:
                 continue
             if cat_filter != "all" and t.card_type != cat_filter:
                 continue
+            if mgrp_filter != "all":
+                mc = (t.monster_category or "").strip().lower()
+                if mgrp_filter == "regular" and mc != "regular":
+                    continue
+                elif mgrp_filter == "a/b stance" and mc != "ab_stance":
+                    continue
+                elif mgrp_filter == "evolving (all)" and not mc.startswith("evolving"):
+                    continue
+                elif mgrp_filter == "evolving s1" and mc != "evolving_s1":
+                    continue
+                elif mgrp_filter == "evolving s2" and mc != "evolving_s2":
+                    continue
+                elif mgrp_filter == "evolving s3" and mc != "evolving_s3":
+                    continue
             if t.task_key in self.session_saved_keys:
                 continue
             if self.skip_existing_var.get() and t.stem in installed.get(t.card_type, set()):

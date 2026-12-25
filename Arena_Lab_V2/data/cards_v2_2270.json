@@ -14145,7 +14145,7 @@
     {
       "id": 476,
       "type": "monster",
-      "name": "Fire Abyssals Defender #476",
+      "name": "Cinder-Rift Stalker #476",
       "element": 0,
       "element_name": "Fire",
       "tribe": 5,
@@ -14163,18 +14163,15 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "haste",
-          "v1": 0,
-          "v2": 0,
-          "tok_atk": 0
+          "kind": "tr_ab_476_p1",
+          "text": "Silent Rift Breach: Once per turn when attacking an enemy monster that already has Silence, Sleep, Contagion, or Skill Lock before the hit, deal +4 bonus combat damage and inflict Burn (2x2T) on non-Barrier targets."
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "gain_temp_mana",
-          "v1": 1,
-          "v2": 1
+          "kind": "tr_ab_476_a1",
+          "mana": 2,
+          "text": "Mind-Erosion Spark [2 Mana]: Deal 4 Fire damage to strongest enemy and Mill 1 from opponent's deck; if you control another allied Abyssal, also inflict Vulnerable (1T) on that enemy."
         }
       ],
       "visual_family_id": 5,
@@ -14608,7 +14605,7 @@
     {
       "id": 488,
       "type": "monster",
-      "name": "Fire Hybrids Attacker #488",
+      "name": "Pyre-Fang Chimera #488",
       "element": 0,
       "element_name": "Fire",
       "tribe": 7,
@@ -14626,28 +14623,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "on_hit_burn",
-          "v1": 6,
-          "dur": 2
+          "kind": "tr_hy_488_p1",
+          "text": "Suppressor & Flame Heads: When attacking an enemy monster, if target has an unlocked Active Skill or effective ATK >= 10, inflict Skill Lock (1T) and deal 2 direct Fire damage to enemy Commander (1/turn); otherwise inflict Burn (3x2T) and gain +2 temp ATK until end of turn."
         },
         {
-          "kind": "open_lane",
-          "v1": 3
+          "kind": "tr_hy_488_p2",
+          "text": "Synergy Spark: Once per turn, the first time an allied Hybrid inflicts Burn, Poison, Bleed, or Weaken on an enemy, deal 2 direct Fire damage to that enemy."
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "dmg_single",
-          "v1": 7,
-          "fx": "",
-          "v2": 2,
-          "dur": 1,
-          "exec_below": 0,
-          "leech": 0,
-          "heal_hp": 0,
-          "self_def": 0,
-          "spawn_tok": null
+          "kind": "tr_hy_488_a1",
+          "mana": 2,
+          "text": "Smelter Roar [2 Mana]: Deal 4 Fire damage to strongest 2 enemies; Strip 1 Buff from each target that has a positive buff."
         }
       ],
       "visual_family_id": 6,
@@ -14707,14 +14695,12 @@
       "def": 15,
       "is_barrier": false,
       "p_cnt": 0,
-      "a_cnt": 2,
+      "a_cnt": 1,
       "passives": [],
       "actives": [
         {
-          "kind": "tribe_rally_buff",
-          "cost": 2,
-          "v1": 1,
-          "v2": 2
+          "kind": "tr_gi_490_ogre_hearth_stoke",
+          "cost": 1
         }
       ],
       "visual_family_id": 1,
@@ -14812,7 +14798,7 @@
     {
       "id": 493,
       "type": "monster",
-      "name": "Fire Hybrids Attacker #493",
+      "name": "Ember-Horn Minotaur #493",
       "element": 0,
       "element_name": "Fire",
       "tribe": 7,
@@ -14830,8 +14816,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "flank_bonus",
-          "v1": 5
+          "kind": "tr_hy_493_p1",
+          "text": "Ember-Hide Adaptation: Taunt. Once per turn when this survives an enemy combat attack, adapt +2/+2 permanently (max +6/+6) and inflict Burn (2x2T) on the attacker; if the attacker was already Burning before the hit, deal 2 direct Fire damage to it."
         }
       ],
       "actives": [],
@@ -14914,7 +14900,7 @@
     {
       "id": 496,
       "type": "monster",
-      "name": "Fire Hybrids Support #496",
+      "name": "Twin-Maw Pyre-Chimera #496",
       "element": 0,
       "element_name": "Fire",
       "tribe": 7,
@@ -14933,15 +14919,14 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "dmg_leader",
-          "v1": 8,
-          "heal": 5,
-          "double_burn": false
+          "kind": "tr_hy_496_a1",
+          "mana": 2,
+          "text": "Ignite & Strip [2 Mana]: Deal 5 Fire damage to strongest enemy and inflict Burn (3x2T); if you control another allied Hybrid, also Strip 1 Buff."
         },
         {
-          "cost": 2,
-          "kind": "flip_enemy_stats"
+          "kind": "tr_hy_496_a2",
+          "mana": 3,
+          "text": "Chain Smelt [3 Mana]: Deal 4 Fire AoE to all enemy monsters (6 to enemies already Burning or Weakened before AoE); if this is your 2nd+ allied Hybrid manual Active Skill this turn, inflict Skill Lock (1T) on strongest living enemy."
         }
       ],
       "visual_family_id": 7,
@@ -15027,7 +15012,7 @@
     {
       "id": 499,
       "type": "monster",
-      "name": "Fire Abyssals Defender #499",
+      "name": "Ember-Gaze Relic #499",
       "element": 0,
       "element_name": "Fire",
       "tribe": 5,
@@ -15045,19 +15030,15 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "lb_token",
-          "v1": 9,
-          "v2": 10,
-          "count": 1,
-          "spawn_id": 473
+          "kind": "tr_ab_499_p1",
+          "text": "Blazing Contagion: Once per turn when an allied Abyssal directly inflicts Silence or Contagion on an enemy (excludes passive Contagion auto-spread), deal 2 direct Fire damage to that enemy and grant strongest other allied Abyssal +2 temp ATK until end of turn."
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "shifting_curse",
-          "v1": 8,
-          "enemy_only": false
+          "kind": "tr_ab_499_a1",
+          "mana": 2,
+          "text": "Ignite Whisper [2 Mana]: Deal 4 Fire damage to strongest enemy; if target already had Contagion, Silence, or Sleep before activation, snapshot all living debuffed non-Barrier enemies and inflict Burn (3x2T) on them."
         }
       ],
       "visual_family_id": 2,
@@ -15512,9 +15493,7 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_burn_boom",
-          "v1": 6,
-          "dur": 2
+          "kind": "tr_gi_511_ember_cyclops_ambush"
         }
       ],
       "actives": [],
@@ -15526,7 +15505,7 @@
     {
       "id": 512,
       "type": "monster",
-      "name": "Fire Abyssals Attacker #512",
+      "name": "Furnace-Eye Conduit #512",
       "element": 0,
       "element_name": "Fire",
       "tribe": 5,
@@ -15541,14 +15520,13 @@
       "def": 27,
       "is_barrier": false,
       "p_cnt": 0,
-      "a_cnt": 2,
+      "a_cnt": 1,
       "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "recall_ally",
-          "v1": 8,
-          "mana": 1
+          "kind": "tr_ab_512_a1",
+          "mana": 3,
+          "text": "Convert Enemy Energy [3 Mana]: Grant strongest other allied Abyssal (or self if alone) temp ATK equal to max(2, min(5, floor(oppHand/2))) until end of turn and restore +5 missing DEF to it; if opponent has 5+ cards in hand, also deal 5 Fire damage to strongest enemy and inflict Burn (3x2T) on non-Barriers."
         }
       ],
       "visual_family_id": 1,
@@ -15577,21 +15555,16 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "turn_heal_aura",
-          "v1": 7,
-          "v2": 4
+          "kind": "tr_gi_513_four_arm_magma_cleave"
         },
         {
-          "kind": "status_immune",
-          "v1": 7,
-          "v2": 0
+          "kind": "tr_gi_513_deep_forge_overwhelm"
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "double_skill_1t",
-          "v1": 3
+          "kind": "tr_gi_513_multi_arm_cinder_sweep",
+          "cost": 2
         }
       ],
       "visual_family_id": 6,
@@ -15676,7 +15649,7 @@
     {
       "id": 516,
       "type": "monster",
-      "name": "Fire Hybrids Assassin #516",
+      "name": "Ash-Mane Lycan #516",
       "element": 0,
       "element_name": "Fire",
       "tribe": 7,
@@ -15694,10 +15667,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "haste",
-          "v1": 3,
-          "v2": 3,
-          "tok_atk": 0
+          "kind": "tr_hy_516_p1",
+          "text": "Adaptive Predation: While you control another allied Hybrid, gains Cleave (50% to adjacent enemies). If the primary target is Burning or Wounded before the hit, deal +3 bonus combat damage to the primary target only and restore +3 missing DEF (1/turn)."
         }
       ],
       "actives": [],
@@ -15747,7 +15718,7 @@
     {
       "id": 518,
       "type": "monster",
-      "name": "Fire Hybrids Assassin #518",
+      "name": "Cinder-Sting Manticore #518",
       "element": 0,
       "element_name": "Fire",
       "tribe": 7,
@@ -15765,10 +15736,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "reflect",
-          "v1": 3,
-          "dot_k": "",
-          "dot_v": 0
+          "kind": "tr_hy_518_p1",
+          "text": "Dual-Nature Strike: When attacking an enemy monster, if target has DEF >= 18, Taunt, or Barrier before the hit, inflict Weaken -2 ATK (2T) and Strip 1 Buff. Otherwise inflict Burn (3x2T), and if you control another allied Hybrid, deal 2 direct Fire damage to enemy Commander (1/turn)."
         }
       ],
       "actives": [],
@@ -16344,7 +16313,7 @@
     {
       "id": 533,
       "type": "monster",
-      "name": "Fire Abyssals Disruptor #533",
+      "name": "Magma-Rift Leviathan #533",
       "element": 0,
       "element_name": "Fire",
       "tribe": 5,
@@ -16362,15 +16331,15 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "mana_lock_summon",
-          "v1": 1
+          "kind": "tr_ab_533_p1",
+          "text": "Devour Buffs: Once per turn total when attacking an enemy monster: if target has a positive buff before the hit, Strip 1 Buff, gain +4 temp ATK for this attack until end of turn, and gain Pierce for this attack; otherwise if you control another allied Abyssal, inflict Burn (3x2T) on surviving non-Barrier target after the hit."
         }
       ],
       "actives": [
         {
-          "kind": "push_swap_enemies",
-          "cost": 2,
-          "v1": 2
+          "kind": "tr_ab_533_a1",
+          "mana": 3,
+          "text": "Plundered Ash [3 Mana]: Deal 6 Fire damage to strongest enemy; if opponent's graveyard has 8+ cards at activation, also deal 4 Fire AoE to all other enemy monsters."
         }
       ],
       "visual_family_id": 4,
@@ -17112,31 +17081,20 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_grave_return",
-          "v1": 0,
-          "v2": 1,
-          "rider": {
-            "r": "def_bonus",
-            "v": 4
-          }
+          "kind": "tr_gi_550_molten_bastion_hull"
         },
         {
-          "kind": "flank_bonus",
-          "v1": 5
+          "kind": "tr_gi_550_furnace_weight_surge"
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "flip_enemy_stats"
+          "kind": "tr_gi_550_siege_mortar_salvo",
+          "cost": 3
         },
         {
-          "kind": "poison_spread",
-          "cost": 2,
-          "v1": 2,
-          "fx": "burn",
-          "v2": 5,
-          "dur": 2
+          "kind": "tr_gi_550_iron_caldera_fortify",
+          "cost": 3
         }
       ],
       "visual_family_id": 7,
@@ -17394,7 +17352,7 @@
     {
       "id": 557,
       "type": "monster",
-      "name": "Fire Abyssals Disruptor #557",
+      "name": "Cinder-Mind Inquisitor #557",
       "element": 0,
       "element_name": "Fire",
       "tribe": 5,
@@ -17412,23 +17370,20 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "double_strike",
-          "v1": 0,
-          "v2": 5
+          "kind": "tr_ab_557_p1",
+          "text": "Burning Mind-Tax: Once per turn across all copies when an enemy monster activates a manual Active Skill, inflict Burn (3x2T) on it (non-Barrier) and deal 3 direct Fire damage to enemy Commander."
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "recall_ally",
-          "v1": 10,
-          "mana": 0
+          "kind": "tr_ab_557_a1",
+          "mana": 2,
+          "text": "Searing Silence-Rift [2 Mana]: Deal 5 Fire damage to strongest enemy; if target already had Silence, Skill Lock, or Vulnerable before activation, inflict Disarm (1T) on surviving non-Barrier target and Mill 1."
         },
         {
-          "cost": 2,
-          "kind": "gain_temp_mana",
-          "v1": 2,
-          "v2": 2
+          "kind": "tr_ab_557_a2",
+          "mana": 3,
+          "text": "Ignite the Void [3 Mana]: Inflict Skill Lock (1T) and Vulnerable (1T) on strongest 2 non-Barrier enemies; then if you control 2+ other allied Abyssals, deal 4 Fire damage to both (6 effective via Vulnerable)."
         }
       ],
       "visual_family_id": 3,
@@ -17785,13 +17740,12 @@
       "def": 23,
       "is_barrier": false,
       "p_cnt": 0,
-      "a_cnt": 2,
+      "a_cnt": 1,
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "sac_ally_aether",
-          "v1": 1
+          "kind": "tr_gi_566_caldera_titan_obliterate",
+          "cost": 4
         }
       ],
       "visual_family_id": 8,
@@ -18194,26 +18148,13 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "skill_conduit",
-          "v1": 1,
-          "v2": 5
+          "kind": "tr_gi_577_tide_treant_undermine"
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "buff_ally",
-          "atk": 0,
-          "deff": 6,
-          "cleanse": true,
-          "haste": false,
-          "taunt": false,
-          "stealth": false,
-          "imm": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 0,
-          "self_dmg": 0
+          "kind": "tr_gi_577_monolith_undertow_heave",
+          "cost": 2
         }
       ],
       "visual_family_id": 4,
@@ -18379,7 +18320,7 @@
     {
       "id": 582,
       "type": "monster",
-      "name": "Water Abyssals Support #582",
+      "name": "Abyssal Mirror-Wisp #582",
       "element": 1,
       "element_name": "Water",
       "tribe": 5,
@@ -18398,8 +18339,9 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "relocate_self"
+          "kind": "tr_ab_582_a1",
+          "mana": 2,
+          "text": "Tidal Rift Mirror [2 Mana]: Deal 4 Water damage to strongest enemy and copy 1 random T1-T2 card from opponent's deck into your hand (original stays; skipped if none or hand is 10). If you control another living Abyssal, inflict Sleep (1T) on weakest other non-Barrier enemy."
         }
       ],
       "visual_family_id": 3,
@@ -18480,7 +18422,7 @@
     {
       "id": 585,
       "type": "monster",
-      "name": "Water Abyssals Attacker #585",
+      "name": "Trench-Kraken Anchor #585",
       "element": 1,
       "element_name": "Water",
       "tribe": 5,
@@ -18498,9 +18440,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "status_immune",
-          "v1": 4,
-          "v2": 0
+          "kind": "tr_ab_585_p1",
+          "text": "Abyssal Pull: Taunt. Once per turn after surviving an enemy combat attack, inflict Weaken -2 ATK (2T) on surviving non-Barrier attacker and gain +2 temp ATK until end of your next turn; if opponent's graveyard has 6+ cards, also restore +4 missing DEF."
         }
       ],
       "actives": [],
@@ -18764,8 +18705,7 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "summon_clone_self",
-          "pct": 50
+          "kind": "tr_gi_592_marsh_troll_tide_draw"
         }
       ],
       "actives": [],
@@ -19103,7 +19043,7 @@
     {
       "id": 602,
       "type": "monster",
-      "name": "Water Hybrids Attacker #602",
+      "name": "Tide-Carapace Hybrid #602",
       "element": 1,
       "element_name": "Water",
       "tribe": 7,
@@ -19122,9 +19062,9 @@
       "passives": [],
       "actives": [
         {
-          "kind": "def_crush_strike",
-          "cost": 2,
-          "pct": 50
+          "kind": "tr_hy_602_a1",
+          "mana": 2,
+          "text": "Fluid Carapace Shift [2 Mana]: Restore +4 missing DEF to self. Then if enemy has more living monsters than you, Draw 1 card and grant weakest other allied Hybrid +2 permanent DEF (max +6); otherwise deal 4 direct Water damage to strongest enemy and inflict Weaken -2 ATK (1T)."
         }
       ],
       "visual_family_id": 3,
@@ -19291,7 +19231,7 @@
     {
       "id": 607,
       "type": "monster",
-      "name": "Water Abyssals Support #607",
+      "name": "Abyssal Reflection Weaver #607",
       "element": 1,
       "element_name": "Water",
       "tribe": 5,
@@ -19309,15 +19249,15 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "strike_lane_and_commander"
+          "kind": "tr_ab_607_p1",
+          "text": "Inverted Formation Echo: Once per match on summon or end of your turn: if opponent has 3+ living monsters and an empty slot exists on your board, summon Mirror Shard (3/5 Taunt, Abyssals) (if no empty slot, keep charge without fallback); else if opponent has 1-2 living monsters and another allied Abyssal exists, grant strongest other allied Abyssal +3 permanent DEF (max +6) and Evade 1 (if none)."
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "drain_enemy_mana",
-          "v1": 1,
-          "v2": 5
+          "kind": "tr_ab_607_a1",
+          "mana": 2,
+          "text": "Mirror Restoration [2 Mana]: Restore +6 missing DEF to weakest Wounded allied Abyssal and Cleanse 1 Debuff from it; if opponent has more cards in hand than you, also Draw 1 card."
         }
       ],
       "visual_family_id": 4,
@@ -20364,21 +20304,17 @@
       "atk": 6,
       "def": 32,
       "is_barrier": false,
-      "p_cnt": 2,
-      "a_cnt": 1,
+      "p_cnt": 0,
+      "a_cnt": 2,
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "heal_leader",
-          "v1": 7,
-          "v2": 0,
-          "cleanse": false
+          "kind": "tr_gi_634_deep_tide_bulwark",
+          "cost": 2
         },
         {
-          "cost": 1,
-          "kind": "grant_double_strike",
-          "v1": 3
+          "kind": "tr_gi_634_abyssal_undertow_crush",
+          "cost": 3
         }
       ],
       "visual_family_id": 6,
@@ -20424,7 +20360,7 @@
     {
       "id": 636,
       "type": "monster",
-      "name": "Water Abyssals Assassin #636",
+      "name": "Trench-Mirror Leviathan #636",
       "element": 1,
       "element_name": "Water",
       "tribe": 5,
@@ -20442,16 +20378,15 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 25,
-          "v1": 5
+          "kind": "tr_ab_636_p1",
+          "text": "Crushing Graveyard Tide: When attacking an enemy monster (snapshot before hit), deal bonus combat damage equal to min(8, floor(oppGraveyard/2)); if opponent's graveyard has 10+ cards OR opponent's deck is empty, gain Cleave (50%) and Pierce for this attack."
         }
       ],
       "actives": [
         {
-          "kind": "freeze_lane_lock",
-          "cost": 2,
-          "v1": 3
+          "kind": "tr_ab_636_a1",
+          "mana": 4,
+          "text": "Sunken Echo Deluge [4 Mana]: Deal 7 Water damage to strongest 2 enemies and Mill 3 (deal 3 direct Water damage to enemy Commander for each card that could not be milled due to empty deck); independently, if an empty slot exists, summon Mirror Shard (3/5 Taunt, Abyssals)."
         }
       ],
       "visual_family_id": 1,
@@ -20793,7 +20728,7 @@
     {
       "id": 645,
       "type": "monster",
-      "name": "Water Hybrids Assassin #645",
+      "name": "Tide-Shift Kraken-Kin #645",
       "element": 1,
       "element_name": "Water",
       "tribe": 7,
@@ -20811,25 +20746,24 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 13,
-          "summon": false
+          "kind": "tr_hy_645_p1",
+          "text": "Rhythm Siphon: Once per turn when an enemy monster activates a manual Active Skill, inflict Weaken -2 ATK (2T) on it and Draw 1 card (or restore +4 missing DEF if hand >= 7)."
         },
         {
-          "kind": "aura_elem_atk_pct",
-          "pct": 25
+          "kind": "tr_hy_645_p2",
+          "text": "Tidal Elasticity: Once per turn when an allied Hybrid activates a manual Active Skill, reduce strongest enemy's Current DEF by 2 (min 1, MaxDEF unchanged)."
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "betray_commander"
+          "kind": "tr_hy_645_a1",
+          "mana": 2,
+          "text": "Shifting Current [2 Mana]: Deal 6 Water damage to strongest enemy and Strip 1 Buff; if hand >= 5 cards, also inflict Skill Lock (1T)."
         },
         {
-          "cost": 2,
-          "kind": "dmg_leader",
-          "v1": 13,
-          "weaken": 6
+          "kind": "tr_hy_645_a2",
+          "mana": 3,
+          "text": "Adaptive Undertow [3 Mana]: Bounce weakest valid non-Barrier enemy (base tier <= 4, not Unshakeable) to opponent's hand; if no valid Bounce target exists, deal 6 Water damage to strongest 2 enemies and inflict Weaken -2 ATK (1T)."
         }
       ],
       "visual_family_id": 2,
@@ -20858,24 +20792,16 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 7,
-          "summon": false
+          "kind": "tr_gi_646_tidal_cyclops_breaker"
         },
         {
-          "kind": "aura_elem_atk_pct",
-          "pct": 25
+          "kind": "tr_gi_646_surge_gaze_draw"
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "spawn_token",
-          "v1": 8,
-          "v2": 11,
-          "count": 1,
-          "haste": false,
-          "spawn_id": 573
+          "kind": "tr_gi_646_abyssal_boulder_wave",
+          "cost": 2
         }
       ],
       "visual_family_id": 2,
@@ -21308,7 +21234,7 @@
     {
       "id": 657,
       "type": "monster",
-      "name": "Water Abyssals Disruptor #657",
+      "name": "Tide-Glass Mirror-Shell #657",
       "element": 1,
       "element_name": "Water",
       "tribe": 5,
@@ -21326,21 +21252,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "hand_discard_summon",
-          "v1": 1,
-          "v2": 9
+          "kind": "tr_ab_657_p1",
+          "text": "Abyssal Reflection Barrier: Taunt. Once per turn after surviving an enemy combat attack, reflect 3 direct Water damage to the attacker and (if alive and non-Barrier) inflict Weaken -2 ATK (1T)."
         },
         {
-          "kind": "adj_buff_summon",
-          "v1": 5,
-          "v2": 11
+          "kind": "tr_ab_657_p2",
+          "text": "Mirror Shard Echo: Once per match when this survives an enemy combat attack and an empty board slot exists, summon a Mirror Shard (3/5 Taunt, Abyssals) token in the nearest empty slot (charge not consumed if board full)."
         }
       ],
       "actives": [
         {
-          "kind": "freeze_lane_lock",
-          "cost": 2,
-          "v1": 3
+          "kind": "tr_ab_657_a1",
+          "mana": 2,
+          "text": "Mirror Deluge [2 Mana]: Restore +4 missing DEF to self and copy 1 random T1-T3 card from opponent's deck into your hand (skipped if none or hand is 10)."
         }
       ],
       "visual_family_id": 5,
@@ -21392,7 +21316,7 @@
     {
       "id": 659,
       "type": "monster",
-      "name": "Water Abyssals Assassin #659",
+      "name": "Mind-Tide Kraken #659",
       "element": 1,
       "element_name": "Water",
       "tribe": 5,
@@ -21406,26 +21330,24 @@
       "atk": 9,
       "def": 23,
       "is_barrier": false,
-      "p_cnt": 0,
+      "p_cnt": 1,
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "summon_silence",
-          "dur": 2,
-          "v1": 16
+          "kind": "tr_ab_659_p1",
+          "text": "Abyssal Silence-Tendrils: Once per turn when an allied Abyssal attacks an enemy that already had Silence or Sleep before the hit, reduce another strongest living enemy's Current DEF by 3 (min 1, MaxDEF unchanged, if one exists) and grant self DR 2 until your next turn."
         }
       ],
       "actives": [
         {
-          "kind": "def_crush_strike",
-          "cost": 2,
-          "pct": 60
+          "kind": "tr_ab_659_a1",
+          "mana": 2,
+          "text": "Tidal Slumber Wave [2 Mana]: Inflict Sleep (1T) on strongest non-Barrier enemy (no damage); if opponent has 2+ living non-Barrier enemies, inflict Weaken -2 ATK (2T) on the distinct 2nd strongest non-Barrier enemy."
         },
         {
-          "cost": 2,
-          "kind": "drain_enemy_mana",
-          "v1": 2,
-          "v2": 16
+          "kind": "tr_ab_659_a2",
+          "mana": 3,
+          "text": "Deep Undertow [3 Mana]: Bounce weakest valid non-Barrier enemy (base tier <= 4, not Unshakeable, token safe) to opponent's hand; if no valid target exists, deal 6 Water damage to strongest enemy and inflict Silence (1T) on surviving non-Barrier."
         }
       ],
       "visual_family_id": 8,
@@ -21531,7 +21453,7 @@
     {
       "id": 662,
       "type": "monster",
-      "name": "Water Hybrids Defender #662",
+      "name": "Abyss-Fin Apex Hunter #662",
       "element": 1,
       "element_name": "Water",
       "tribe": 7,
@@ -21549,27 +21471,24 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "summon_draw",
-          "v1": 1,
-          "v2": 13
+          "kind": "tr_hy_662_p1",
+          "text": "Blood in the Water: Haste. When attacking an enemy monster that is Wounded or has a negative status before the hit, gains Pierce and deals +6 bonus combat damage."
         },
         {
-          "kind": "on_skill_grow",
-          "v1": 3,
-          "v2": 4
+          "kind": "tr_hy_662_p2",
+          "text": "Tidal Execution: Once per turn when this kills an enemy monster in combat and survives, gain Stealth (1T), Draw 1 card, and deal 4 direct Water damage to enemy Commander."
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "recall_ally",
-          "v1": 12,
-          "mana": 0
+          "kind": "tr_hy_662_a1",
+          "mana": 2,
+          "text": "Riptide Cleave [2 Mana]: Deal 7 Water damage to strongest enemy; if target survives, reduce its Current DEF by 3 (min 1, MaxDEF unchanged)."
         },
         {
-          "kind": "mirror_aether_strike",
-          "cost": 2,
-          "v1": 5
+          "kind": "tr_hy_662_a2",
+          "mana": 4,
+          "text": "Apex Maelstrom [4 Mana]: If enemy has 2+ living Wounded or debuffed monsters before activation, deal 8 Water damage to strongest 2 enemies and Strip 1 Buff from each; otherwise deal 6 Water damage to strongest enemy."
         }
       ],
       "visual_family_id": 8,
@@ -21901,7 +21820,7 @@
     {
       "id": 671,
       "type": "monster",
-      "name": "Nature Abyssals Disruptor #671",
+      "name": "Spore-Mind Parasite #671",
       "element": 2,
       "element_name": "Nature",
       "tribe": 5,
@@ -21919,13 +21838,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_heal_leader",
-          "v1": 3,
-          "cleanse": false,
-          "rider": {
-            "r": "heal_hp",
-            "v": 3
-          }
+          "kind": "tr_ab_671_p1",
+          "text": "Silent Contagion: On summon, inflict Contagion (3T) on strongest non-Barrier enemy. Once per turn at end of your turn, if any living enemy has Contagion, Poison, or Silence, restore +3 missing DEF to weakest Wounded allied Abyssal (or heal your Commander +2 HP if none)."
         }
       ],
       "actives": [],
@@ -22497,7 +22411,7 @@
     {
       "id": 687,
       "type": "monster",
-      "name": "Nature Abyssals Attacker #687",
+      "name": "Mire-Slime Mimic #687",
       "element": 2,
       "element_name": "Nature",
       "tribe": 5,
@@ -22515,14 +22429,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_freeze",
-          "v1": 5,
-          "dur": 1
+          "kind": "tr_ab_687_p1",
+          "text": "Predatory Ambush: Once per turn when attacking an enemy monster whose effective ATK is higher than self before the hit, deal +4 bonus combat damage and inflict Poison (2x2T) on non-Barrier targets."
         },
         {
-          "kind": "lb_heal_leader",
-          "v1": 7,
-          "cleanse": true
+          "kind": "tr_ab_687_p2",
+          "text": "Rift Ooze Split: When this original card dies (not a token/clone) while another allied Abyssal is alive and a board slot is open, summon an Abyssal Ooze (3/6, Abyssals) token in its freed slot and inflict Contagion (2T) on its non-Barrier killer."
         }
       ],
       "actives": [],
@@ -22799,7 +22711,7 @@
     {
       "id": 695,
       "type": "monster",
-      "name": "Nature Abyssals Assassin #695",
+      "name": "Spore-Veil Parasite #695",
       "element": 2,
       "element_name": "Nature",
       "tribe": 5,
@@ -22818,20 +22730,14 @@
       "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "heal_leader",
-          "v1": 10,
-          "v2": 0,
-          "cleanse": false
+          "kind": "tr_ab_695_a1",
+          "mana": 2,
+          "text": "Abyssal Spore-Spread [2 Mana]: Inflict Contagion (4T) on strongest non-Barrier enemy and Mill 1 from opponent's deck; if opponent has 2+ living enemies with Contagion after application, heal your Commander +3 HP."
         },
         {
-          "cost": 2,
-          "kind": "cleave_enemy",
-          "v1": 6,
-          "fx": "",
-          "v2": 4,
-          "heal_hp": 0,
-          "self_def": 0
+          "kind": "tr_ab_695_a2",
+          "mana": 2,
+          "text": "Plague Slumber [2 Mana]: Inflict Sleep (1T) on strongest non-Barrier enemy (no damage); if target already had Contagion or Poison before activation, also inflict Vulnerable (2T)."
         }
       ],
       "visual_family_id": 7,
@@ -22934,24 +22840,16 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "on_tribe_summon_ping_leader",
-          "v1": 5
+          "kind": "tr_gi_698_rune_moss_carapace"
         },
         {
-          "kind": "lb_token",
-          "v1": 8,
-          "v2": 12,
-          "count": 1,
-          "spawn_id": 671
+          "kind": "tr_gi_698_golem_vital_pulse"
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "heal_leader",
-          "v1": 7,
-          "v2": 0,
-          "cleanse": false
+          "kind": "tr_gi_698_rune_bark_fortify",
+          "cost": 2
         }
       ],
       "visual_family_id": 3,
@@ -23337,7 +23235,7 @@
     {
       "id": 709,
       "type": "monster",
-      "name": "Nature Hybrids Support #709",
+      "name": "Briar-Titan Chimera #709",
       "element": 2,
       "element_name": "Nature",
       "tribe": 7,
@@ -23352,13 +23250,13 @@
       "def": 31,
       "is_barrier": false,
       "p_cnt": 0,
-      "a_cnt": 2,
+      "a_cnt": 1,
       "passives": [],
       "actives": [
         {
-          "kind": "swarm_bite_strike",
-          "cost": 1,
-          "v1": 2
+          "kind": "tr_hy_709_a1",
+          "mana": 4,
+          "text": "Wild Fusion Awakening [4 Mana]: If your total living monsters > enemy total OR you control 3+ living Hybrids, grant all allied Hybrids +3 temp ATK until end of turn and Pierce for their next attack this turn, and deal 6 Nature damage to strongest 2 enemies; otherwise restore +10 missing DEF to self, gain Cleave and DR 3 until your next turn, and inflict Poison (4x2T) and Root (1T) on strongest 2 non-Barrier enemies."
         }
       ],
       "visual_family_id": 5,
@@ -23403,7 +23301,7 @@
     {
       "id": 711,
       "type": "monster",
-      "name": "Nature Hybrids Attacker #711",
+      "name": "Vine-Scale Naga #711",
       "element": 2,
       "element_name": "Nature",
       "tribe": 7,
@@ -23421,9 +23319,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "on_hit_bleed",
-          "v1": 5,
-          "dur": 3
+          "kind": "tr_hy_711_p1",
+          "text": "Fluid Defense: Taunt. Once per turn after surviving an enemy combat attack, if attacker's effective ATK at attack start was >= 12, gain DR 2 until your next turn and inflict Root (1T) on attacker; otherwise inflict Poison (3x2T) on attacker and restore +3 missing DEF."
         }
       ],
       "actives": [],
@@ -23519,34 +23416,21 @@
       "atk": 16,
       "def": 17,
       "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 1,
+      "p_cnt": 1,
+      "a_cnt": 2,
       "passives": [
         {
-          "kind": "life_leech",
-          "pct": 50,
-          "v1": 8
+          "kind": "tr_gi_714_six_arm_stalker_ambush"
         }
       ],
       "actives": [
         {
-          "cost": 3,
-          "kind": "aoe_ally",
-          "atk": 8,
-          "deff": 8,
-          "cleanse": false,
-          "haste": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 50,
-          "imm": false,
-          "hp": 0
+          "kind": "tr_gi_714_entangling_arms_snare",
+          "cost": 2
         },
         {
-          "cost": 2,
-          "kind": "revive_board",
-          "cap": 6,
-          "v1": 7
+          "kind": "tr_gi_714_canopy_colossus_execute",
+          "cost": 3
         }
       ],
       "visual_family_id": 6,
@@ -23977,18 +23861,13 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "adj_buff_summon",
-          "v1": 2,
-          "v2": 5
+          "kind": "tr_gi_725_canopy_treant_ambush"
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "heal_leader",
-          "v1": 10,
-          "v2": 5,
-          "cleanse": false
+          "kind": "tr_gi_725_strangler_root_snap",
+          "cost": 2
         }
       ],
       "visual_family_id": 4,
@@ -24062,18 +23941,13 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "lb_token",
-          "v1": 8,
-          "v2": 12,
-          "count": 1,
-          "spawn_id": 671
+          "kind": "tr_gi_727_briar_ogre_trample"
         }
       ],
       "actives": [
         {
-          "kind": "corpse_explosion",
-          "cost": 2,
-          "v1": 6
+          "kind": "tr_gi_727_troll_club_smash",
+          "cost": 1
         }
       ],
       "visual_family_id": 1,
@@ -24506,7 +24380,7 @@
     {
       "id": 738,
       "type": "monster",
-      "name": "Nature Abyssals Defender #738",
+      "name": "Brood-Plague Sovereign #738",
       "element": 2,
       "element_name": "Nature",
       "tribe": 5,
@@ -24524,30 +24398,20 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "on_hit_contagion",
-          "v1": 2,
-          "dur": 4
+          "kind": "tr_ab_738_p1",
+          "text": "Parasitic Siphon: Once per turn when attacking an enemy monster: if target already had Contagion or Poison before the hit, deal +5 bonus combat damage and restore +4 missing DEF to self; otherwise inflict Contagion (4T) on surviving non-Barrier target after the hit."
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "aoe_ally",
-          "atk": 0,
-          "deff": 7,
-          "cleanse": false,
-          "haste": false,
-          "reflect": 4,
-          "ev": 0,
-          "leech": 0,
-          "imm": false,
-          "hp": 0
+          "kind": "tr_ab_738_a1",
+          "mana": 2,
+          "text": "Compound Spore-Burst [2 Mana]: Snapshot all living enemies with Contagion or Poison and deal 4 Nature damage to each; if 2+ qualified, inflict Anti-Heal (2T) on survivors (non-Barrier)."
         },
         {
-          "cost": 2,
-          "kind": "buff_center",
-          "v1": 8,
-          "v2": 10
+          "kind": "tr_ab_738_a2",
+          "mana": 3,
+          "text": "Brood Spawning [3 Mana]: Inflict Contagion (4T) and Poison (3x2T) on strongest non-Barrier enemy; independently, if an empty board slot exists, summon an Abyssal Ooze (3/6, Abyssals) token."
         }
       ],
       "visual_family_id": 2,
@@ -24912,25 +24776,16 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "spy_plant",
-          "v1": 24,
-          "v2": 3,
-          "poison": true,
-          "spawn_id": 766,
-          "fx": "poison"
+          "kind": "tr_gi_747_cyclops_canopy_trample"
         },
         {
-          "kind": "lb_token",
-          "v1": 8,
-          "v2": 12,
-          "count": 1,
-          "spawn_id": 671
+          "kind": "tr_gi_747_boulder_eye_shockwave"
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "relocate_self"
+          "kind": "tr_gi_747_timber_boulder_hurl",
+          "cost": 2
         }
       ],
       "visual_family_id": 2,
@@ -25084,26 +24939,17 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "spell_immune",
-          "v1": 13,
-          "v2": 0
+          "kind": "tr_gi_751_world_root_titan"
         }
       ],
       "actives": [
         {
-          "cost": 3,
-          "kind": "devour_3",
-          "pct": 60,
-          "max_cost": 3
+          "kind": "tr_gi_751_primordial_canopy_mend",
+          "cost": 3
         },
         {
-          "cost": 3,
-          "kind": "aoe_enemy",
-          "v1": 10,
-          "fx": "root",
-          "v2": 2,
-          "leech": 0,
-          "cleanse": false
+          "kind": "tr_gi_751_world_tree_cataclysm",
+          "cost": 4
         }
       ],
       "visual_family_id": 8,
@@ -25451,7 +25297,7 @@
     {
       "id": 760,
       "type": "monster",
-      "name": "Nature Hybrids Attacker #760",
+      "name": "Thorn-Coil Sovereign Naga #760",
       "element": 2,
       "element_name": "Nature",
       "tribe": 7,
@@ -25469,28 +25315,24 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "spell_immune",
-          "v1": 13,
-          "v2": 0
+          "kind": "tr_hy_760_p1",
+          "text": "Twining Thorn-Hide: Taunt. Each attacking non-Barrier enemy monster that deals combat damage to this is inflicted with Poison (3x2T) at most once per turn per attacker."
         },
         {
-          "kind": "stealth",
-          "v1": 4
+          "kind": "tr_hy_760_p2",
+          "text": "Fluid Renewal: Once per turn at end of your turn while alive, if enemy has 2+ living debuffed monsters, restore +5 missing DEF and Cleanse 1 Debuff from self."
         }
       ],
       "actives": [
         {
-          "kind": "silence_all_enemies_1t",
-          "cost": 4,
-          "v1": 3
+          "kind": "tr_hy_760_a1",
+          "mana": 2,
+          "text": "Venomous Vines [2 Mana]: Inflict Root (1T) and Poison (3x2T) on strongest 2 non-Barrier enemies, and restore +4 missing DEF to weakest Wounded allied Hybrid."
         },
         {
-          "cost": 1,
-          "kind": "warrior_call",
-          "to_board": true,
-          "disc": 0,
-          "cap": 4,
-          "buff": 2
+          "kind": "tr_hy_760_a2",
+          "mana": 3,
+          "text": "Living Canopy [3 Mana]: Gain DR 3 until your next turn and deal 4 Nature AoE to all enemy monsters (7 to enemies that already had Poison or Root before AoE)."
         }
       ],
       "visual_family_id": 8,
@@ -26201,7 +26043,7 @@
     {
       "id": 778,
       "type": "monster",
-      "name": "Electric Hybrids Defender #778",
+      "name": "Volt-Weave Chimera #778",
       "element": 3,
       "element_name": "Electric",
       "tribe": 7,
@@ -26219,15 +26061,15 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "summon_freeze",
-          "v1": 1,
-          "v2": 3
+          "kind": "tr_hy_778_p1",
+          "text": "Adaptive Tempo: Once per turn across all copies, the first time an allied Hybrid activates a manual Active Skill, that Hybrid gains +2 permanent ATK (max +6 from this effect) and the first Hybrid you summon after that skill this turn costs -1 Mana (min 1)."
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "betray_commander"
+          "kind": "tr_hy_778_a1",
+          "mana": 1,
+          "text": "Synaptic Spark [1 Mana]: Deal 3 Electric damage to weakest enemy and grant strongest other allied Hybrid +2/+2 temporary until end of turn."
         }
       ],
       "visual_family_id": 5,
@@ -26580,7 +26422,7 @@
     {
       "id": 788,
       "type": "monster",
-      "name": "Electric Abyssals Disruptor #788",
+      "name": "Arc-Rift Leviathan #788",
       "element": 3,
       "element_name": "Electric",
       "tribe": 5,
@@ -26594,17 +26436,12 @@
       "atk": 14,
       "def": 20,
       "is_barrier": false,
-      "p_cnt": 2,
+      "p_cnt": 1,
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_burn_boom",
-          "v1": 6,
-          "rider": {
-            "r": "cleanse_def",
-            "v": 2
-          },
-          "dur": 2
+          "kind": "tr_ab_788_p1",
+          "text": "Charged Graveyard Harvest: When attacking an enemy monster, deal bonus combat damage equal to min(6, floor(oppGraveyard/2)) (snapshot before hit); if any living enemy has Silence or Skill Lock at attack start, also gain Pierce for this attack."
         }
       ],
       "actives": [],
@@ -26707,10 +26544,8 @@
       "passives": [],
       "actives": [
         {
-          "kind": "blood_pact_strike",
-          "cost": 1,
-          "v1": 6,
-          "v2": 5
+          "kind": "tr_gi_791_storm_giant_thunderclap",
+          "cost": 2
         }
       ],
       "visual_family_id": 5,
@@ -27357,7 +27192,7 @@
     {
       "id": 809,
       "type": "monster",
-      "name": "Electric Abyssals Disruptor #809",
+      "name": "Rift-Arc Reaver #809",
       "element": 3,
       "element_name": "Electric",
       "tribe": 5,
@@ -27375,20 +27210,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "double_strike",
-          "v1": 3,
-          "v2": 0
+          "kind": "tr_ab_809_p1",
+          "text": "Collapsed-Option Execution: Haste. When attacking an enemy that already has Silence, Sleep, Skill Lock, or Vulnerable before the hit OR when opponent's graveyard has 8+ cards, gain Pierce and deal +5 bonus combat damage."
         },
         {
-          "kind": "spell_power_aura",
-          "v1": 3
+          "kind": "tr_ab_809_p2",
+          "text": "Empty-Void Spark: Once per turn when this kills an enemy monster in combat and survives: if opponent's deck is completely empty, deal 5 direct Electric damage to enemy Commander and gain Stealth (1T); otherwise Mill up to 2 cards."
         }
       ],
       "actives": [
         {
-          "kind": "heal_to_damage",
-          "cost": 2,
-          "v1": 6
+          "kind": "tr_ab_809_a1",
+          "mana": 3,
+          "text": "Mind-Deconstruct Bolt [3 Mana]: Deal 7 Electric damage to strongest enemy, Strip 1 Buff, and inflict Skill Lock (1T) on surviving non-Barrier."
         }
       ],
       "visual_family_id": 4,
@@ -27747,7 +27581,7 @@
     {
       "id": 819,
       "type": "monster",
-      "name": "Electric Abyssals Assassin #819",
+      "name": "Static-Gaze Orb #819",
       "element": 3,
       "element_name": "Electric",
       "tribe": 5,
@@ -27765,13 +27599,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 22,
-          "v1": 0
+          "kind": "tr_ab_819_p1",
+          "text": "Cosmic Suppressing Gaze: Taunt. Once per turn after surviving an enemy combat attack, inflict Silence (1T) on the non-Barrier attacker."
         },
         {
-          "kind": "lb_dmg_opp",
-          "v1": 8
+          "kind": "tr_ab_819_p2",
+          "text": "Arcane Mind-Tax: Once per turn across all copies when an enemy monster activates a manual Active Skill, deal 3 direct Electric damage to it and Mill 1 from opponent's deck."
         }
       ],
       "actives": [],
@@ -28097,9 +27930,7 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "adj_buff_summon",
-          "v1": 2,
-          "v2": 5
+          "kind": "tr_gi_827_rune_golem_capacitor"
         }
       ],
       "actives": [],
@@ -28320,7 +28151,7 @@
     {
       "id": 833,
       "type": "monster",
-      "name": "Electric Hybrids Attacker #833",
+      "name": "Aether-Conductor Tri-Hybrid #833",
       "element": 3,
       "element_name": "Electric",
       "tribe": 7,
@@ -28338,23 +28169,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "perm_mana_summon",
-          "v1": 1,
-          "v2": 12,
-          "bdef": 0,
-          "temp": 0
+          "kind": "tr_hy_833_p1",
+          "text": "Apex Synergy Conductor: Once per turn across all copies, on your 2nd allied Hybrid manual Active Skill this turn, gain +1 temporary Mana for this turn (capped at max Mana) and grant strongest other allied Hybrid +3/+3 temp until your next turn."
         },
         {
-          "kind": "spell_power_aura",
-          "v1": 3
+          "kind": "tr_hy_833_p2",
+          "text": "Harmonic Fallback: Once per turn across all copies at end of your turn, if 0 allied Hybrid manual Active Skills were used this turn, grant weakest allied Hybrid Evade 1 (if none) and Cleanse 1 Debuff from all debuffed allied Hybrids."
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "devour_3",
-          "pct": 40,
-          "max_cost": 3
+          "kind": "tr_hy_833_a1",
+          "mana": 3,
+          "text": "Collective Shift Surge [3 Mana]: Deal 6 Electric damage to strongest enemy and inflict Skill Lock (1T); if you control 2+ other allied Hybrids, grant them +2 temp ATK until end of turn and Draw 1 card."
         }
       ],
       "visual_family_id": 7,
@@ -28429,9 +28256,7 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "temp_mana_summon",
-          "v1": 2,
-          "v2": 0
+          "kind": "tr_gi_835_thunder_treant_bulwark"
         }
       ],
       "actives": [],
@@ -28443,7 +28268,7 @@
     {
       "id": 836,
       "type": "monster",
-      "name": "Electric Hybrids Assassin #836",
+      "name": "Storm-Shift Tri-Chimera #836",
       "element": 3,
       "element_name": "Electric",
       "tribe": 7,
@@ -28461,22 +28286,20 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "spell_immune",
-          "v1": 6,
-          "v2": 0
+          "kind": "tr_hy_836_p1",
+          "text": "Engine Pivot: Once per turn when attacking, check allied Hybrid manual Active Skills this turn before the attack: if >= 1, gain Pierce for this attack and deal 3 direct Electric damage to enemy Commander; otherwise gain +3/+3 temp until your next turn and restore +4 missing DEF."
         }
       ],
       "actives": [
         {
-          "kind": "recycle_hand_draw",
-          "cost": 2,
-          "v1": 2
+          "kind": "tr_hy_836_a1",
+          "mana": 2,
+          "text": "Deconstruct Spark [2 Mana]: Deal 6 Electric damage to strongest enemy and Strip 1 Buff; if target had a negative status before activation, also deal 3 Electric damage to weakest other enemy."
         },
         {
-          "cost": 2,
-          "kind": "gain_temp_mana",
-          "v1": 2,
-          "v2": 2
+          "kind": "tr_hy_836_a2",
+          "mana": 3,
+          "text": "Linked Skill Storm [3 Mana]: Deal 5 Electric damage to strongest 2 enemies; if this is your 2nd+ allied Hybrid manual Active Skill this turn, grant strongest other allied Hybrid Evade 1 (if none) and +3 temp ATK until end of turn."
         }
       ],
       "visual_family_id": 2,
@@ -28802,7 +28625,7 @@
     {
       "id": 845,
       "type": "monster",
-      "name": "Electric Hybrids Support #845",
+      "name": "Storm-Link Chimera #845",
       "element": 3,
       "element_name": "Electric",
       "tribe": 7,
@@ -28820,7 +28643,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "ability_immune"
+          "kind": "tr_hy_845_p1",
+          "text": "Pierce Conduit: Once per turn after an allied Hybrid activates a manual Active Skill, grant strongest other allied Hybrid (or the skill user if alone) +3 temp ATK until end of turn and Pierce for its next attack this turn; if you control 3+ living Hybrids, deal 3 direct Electric damage to enemy Commander."
         }
       ],
       "actives": [],
@@ -29178,44 +29002,20 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "rooted_immune_regen",
-          "v1": 7,
-          "v2": 0
+          "kind": "tr_gi_854_storm_fortress_bulwark"
         },
         {
-          "kind": "lone_wolf",
-          "v1": 4,
-          "v2": 6
+          "kind": "tr_gi_854_lightning_siege_grid"
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "buff_ally",
-          "atk": 7,
-          "deff": 0,
-          "cleanse": false,
-          "haste": false,
-          "taunt": false,
-          "stealth": false,
-          "imm": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 0,
-          "self_dmg": 0
+          "kind": "tr_gi_854_thunder_rampart_charge",
+          "cost": 3
         },
         {
-          "cost": 3,
-          "kind": "aoe_ally",
-          "atk": 6,
-          "deff": 7,
-          "cleanse": false,
-          "haste": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 0,
-          "imm": false,
-          "hp": 0
+          "kind": "tr_gi_854_colossal_arc_discharge",
+          "cost": 4
         }
       ],
       "visual_family_id": 7,
@@ -29618,7 +29418,7 @@
     {
       "id": 864,
       "type": "monster",
-      "name": "Electric Abyssals Support #864",
+      "name": "Volt-Rift Assassin #864",
       "element": 3,
       "element_name": "Electric",
       "tribe": 5,
@@ -29632,12 +29432,12 @@
       "atk": 19,
       "def": 18,
       "is_barrier": false,
-      "p_cnt": 0,
-      "a_cnt": 1,
+      "p_cnt": 1,
+      "a_cnt": 0,
       "passives": [
         {
-          "kind": "env_summon",
-          "v1": 3
+          "kind": "tr_ab_864_p1",
+          "text": "Inverted Rift-Snipe: Haste. When attacking an enemy with Current DEF > self Current DEF or an Active Skill before the hit, gain Pierce and deal +5 bonus combat damage. Independently, once per turn when this kills any enemy monster in combat and survives, inflict Silence (1T) on strongest remaining non-Barrier enemy."
         }
       ],
       "actives": [],
@@ -30665,7 +30465,7 @@
     {
       "id": 891,
       "type": "monster",
-      "name": "Ice Hybrids Attacker #891",
+      "name": "Frost-Fang Werebear #891",
       "element": 4,
       "element_name": "Ice",
       "tribe": 7,
@@ -30683,12 +30483,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "taunt",
-          "v1": 5
+          "kind": "tr_hy_891_p1",
+          "text": "Glacial Hunt: Once per turn when attacking an enemy monster that already has any negative status before the hit, deal +4 bonus combat damage and inflict Freeze (1T) on non-Barrier targets."
         },
         {
-          "kind": "on_tribe_summon_ping_opp",
-          "v1": 4
+          "kind": "tr_hy_891_p2",
+          "text": "Frozen Adaptation: Once per turn when this survives an enemy combat attack or attacks an enemy that was already Frozen before the attack, restore +4 missing DEF and gain +2 temp ATK until end of your next turn."
         }
       ],
       "actives": [],
@@ -30958,13 +30758,7 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_draw",
-          "v1": 1,
-          "v2": 7,
-          "rider": {
-            "r": "heal_hp",
-            "v": 7
-          }
+          "kind": "tr_gi_898_crystal_golem_chill"
         }
       ],
       "actives": [],
@@ -31010,7 +30804,7 @@
     {
       "id": 900,
       "type": "monster",
-      "name": "Ice Abyssals Defender #900",
+      "name": "Frost-Abyss Wyrm #900",
       "element": 4,
       "element_name": "Ice",
       "tribe": 5,
@@ -31029,18 +30823,14 @@
       "passives": [],
       "actives": [
         {
-          "kind": "corpse_explosion",
-          "cost": 2,
-          "v1": 6
+          "kind": "tr_ab_900_a1",
+          "mana": 2,
+          "text": "Rift Frost-Breath [2 Mana]: Check if strongest enemy has Contagion, Sleep, or Silence before effects; deal 5 Ice damage (with native Sleep wake-up). If pre-check was true, Freeze surviving valid target (1T) and restore +4 missing DEF to self."
         },
         {
-          "cost": 3,
-          "kind": "aoe_enemy",
-          "v1": 8,
-          "fx": "",
-          "v2": 2,
-          "leech": 7,
-          "cleanse": false
+          "kind": "tr_ab_900_a2",
+          "mana": 3,
+          "text": "Frozen Mirror Gale [3 Mana]: Deal 4 Ice AoE to all enemy monsters (7 to enemies that already had Freeze or Contagion before AoE); if this kills at least 1 enemy, Draw 1 card (once total)."
         }
       ],
       "visual_family_id": 2,
@@ -31486,7 +31276,7 @@
     {
       "id": 912,
       "type": "monster",
-      "name": "Ice Abyssals Assassin #912",
+      "name": "Rime-Rift Executioner #912",
       "element": 4,
       "element_name": "Ice",
       "tribe": 5,
@@ -31504,10 +31294,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "on_death_grow",
-          "v1": 2,
-          "v2": 2,
-          "dmg": 4
+          "kind": "tr_ab_912_p1",
+          "text": "Silent Execution: Enters with Stealth (1T) if any living enemy has Freeze, Sleep, or Contagion. When attacking an enemy that already has Freeze, Sleep, or Silence before the hit, gain Pierce and deal +5 bonus combat damage; once per turn if this kills its target and survives, heal your Commander +4 HP."
         }
       ],
       "actives": [],
@@ -31599,7 +31387,7 @@
     {
       "id": 915,
       "type": "monster",
-      "name": "Ice Abyssals Attacker #915",
+      "name": "Cryo-Oculus Weaver #915",
       "element": 4,
       "element_name": "Ice",
       "tribe": 5,
@@ -31617,8 +31405,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_dmg_both_leaders",
-          "v1": 10
+          "kind": "tr_ab_915_p1",
+          "text": "Cosmic Stillness Echo: Once per turn at end of your turn: if any living enemy has Freeze, Sleep, or Silence, grant strongest other allied Abyssal (if any) +3 temp ATK until end of your next turn and DR 2 until your next turn; if no enemy has those statuses, inflict Weaken -2 ATK (2T) on strongest non-Barrier enemy."
         }
       ],
       "actives": [],
@@ -32264,7 +32052,7 @@
     {
       "id": 932,
       "type": "monster",
-      "name": "Ice Hybrids Attacker #932",
+      "name": "Glacial-Mane Dire-Lycan #932",
       "element": 4,
       "element_name": "Ice",
       "tribe": 7,
@@ -32282,8 +32070,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "taunt",
-          "v1": 9
+          "kind": "tr_hy_932_p1",
+          "text": "Pack / Lone Hybrid Form: Dynamic mode. Pack Mode (another allied Hybrid alive): attacking a pre-debuffed enemy deals +5 bonus combat damage and inflicts Freeze (1T) on non-Barriers (1/turn). Lone Hybrid Mode (only living allied Hybrid): continuous DR 2, gains Pierce on attacks, and restores +5 missing DEF on first combat attack each turn."
         }
       ],
       "actives": [],
@@ -32295,7 +32083,7 @@
     {
       "id": 933,
       "type": "monster",
-      "name": "Ice Abyssals Disruptor #933",
+      "name": "Permafrost-Plague Host #933",
       "element": 4,
       "element_name": "Ice",
       "tribe": 5,
@@ -32313,22 +32101,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "spell_intercept",
-          "v1": 8
+          "kind": "tr_ab_933_p1",
+          "text": "Glacial Slumber Shell: Taunt and continuous DR 2. Each surviving non-Barrier enemy that deals combat damage to this is inflicted with Contagion (4T) at most once per turn per attacker."
         },
         {
-          "kind": "reflect",
-          "v1": 5,
-          "dot_k": "",
-          "dot_v": 0
+          "kind": "tr_ab_933_p2",
+          "text": "Silent Frost Harvest: Once per turn at end of your turn while alive, count unique living enemies with Contagion, Freeze, Sleep, or Silence: if >= 2, restore +6 missing DEF and Draw 1 card; if < 2 (0 or 1), inflict Freeze (1T) on strongest non-Barrier enemy."
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "buff_center",
-          "v1": 5,
-          "v2": 6
+          "kind": "tr_ab_933_a1",
+          "mana": 3,
+          "text": "Frozen Slumber Storm [3 Mana]: Inflict Sleep (1T) on strongest non-Barrier enemy, then deal 6 Ice damage to all OTHER living enemies that already had Contagion or Freeze before damage (excludes the newly Slept target)."
         }
       ],
       "visual_family_id": 7,
@@ -32392,19 +32177,16 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "spell_power_aura",
-          "v1": 6
+          "kind": "tr_gi_935_frost_armor_shatter"
         },
         {
-          "kind": "env_summon",
-          "v1": 4
+          "kind": "tr_gi_935_glacial_plate_retort"
         }
       ],
       "actives": [
         {
-          "kind": "grant_ability_ward",
-          "cost": 1,
-          "v1": 6
+          "kind": "tr_gi_935_blizzard_colossus_cleave",
+          "cost": 3
         }
       ],
       "visual_family_id": 5,
@@ -32415,7 +32197,7 @@
     {
       "id": 936,
       "type": "monster",
-      "name": "Ice Abyssals Attacker #936",
+      "name": "Frost-Glass Doppelganger #936",
       "element": 4,
       "element_name": "Ice",
       "tribe": 5,
@@ -32433,20 +32215,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "reflect",
-          "v1": 4,
-          "v2": 0
+          "kind": "tr_ab_936_p1",
+          "text": "Entity Reflection: On summon, check highest effective ATK among living enemies; if higher than self, gain floor((maxEnemyATK - selfATK)/2) temp ATK (min 1, max +6) until end of your next turn."
         },
         {
-          "kind": "dmg_reduce",
-          "v1": 3
+          "kind": "tr_ab_936_p2",
+          "text": "Drain Shard: Once per match when this deals combat damage to an enemy that had Silence, Freeze, or Contagion before the hit and survives with an empty board slot, summon a Mirror Shard (3/5 Taunt, Abyssals) token (charge not consumed if board full)."
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "def_to_atk",
-          "v1": 3
+          "kind": "tr_ab_936_a1",
+          "mana": 2,
+          "text": "Stolen Reflection [2 Mana]: Check if strongest enemy has a positive buff before effects; deal 5 Ice damage to it. If pre-check was true, Strip 1 Buff from surviving target and grant self +3 temp DEF until your next turn and Evade 1 (if none)."
         }
       ],
       "visual_family_id": 8,
@@ -32789,20 +32570,16 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 5,
-          "summon": false
+          "kind": "tr_gi_944_frost_cyclops_sight"
         },
         {
-          "kind": "lb_dmg_leader",
-          "v1": 10
+          "kind": "tr_gi_944_shatter_eye_finisher"
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "discard_hand_mana",
-          "v1": 3
+          "kind": "tr_gi_944_glacial_spear_toss",
+          "cost": 2
         }
       ],
       "visual_family_id": 2,
@@ -33206,22 +32983,17 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_dmg_leader",
-          "v1": 10
+          "kind": "tr_gi_954_frost_monolith_lockdown"
         }
       ],
       "actives": [
         {
-          "kind": "elem_surge_buff",
-          "cost": 2,
-          "v1": 2,
-          "v2": 2
+          "kind": "tr_gi_954_permafrost_root_seal",
+          "cost": 2
         },
         {
-          "cost": 2,
-          "kind": "gain_temp_mana",
-          "v1": 2,
-          "v2": 2
+          "kind": "tr_gi_954_winter_bough_shatter",
+          "cost": 3
         }
       ],
       "visual_family_id": 4,
@@ -33232,7 +33004,7 @@
     {
       "id": 955,
       "type": "monster",
-      "name": "Ice Hybrids Attacker #955",
+      "name": "Frost-Aegis Apex Hybrid #955",
       "element": 4,
       "element_name": "Ice",
       "tribe": 7,
@@ -33250,14 +33022,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "pack_aura",
-          "v1": 1,
-          "v2": 1
+          "kind": "tr_hy_955_p1",
+          "text": "Supreme Adaptive Aegis: Taunt and continuous DR 2. Once per turn after surviving an enemy combat attack, if attacker's effective ATK before the hit was >= 15, inflict Freeze (1T) and Weaken -4 ATK (2T) on valid attacker; otherwise deal 5 direct Ice damage to attacker and restore +5 missing DEF."
         },
         {
-          "kind": "summon_silence",
-          "dur": 1,
-          "v1": 3
+          "kind": "tr_hy_955_p2",
+          "text": "Polar Evolution Aura: At end of your turn while alive: if another allied Hybrid is alive, grant strongest other allied Hybrid +3 permanent ATK (shared cap +9 per target from this effect) and Cleanse 1 Debuff; otherwise (Lone Hybrid) self gains +4 permanent ATK (max +12) and Pierce for its next attack."
         }
       ],
       "actives": [],
@@ -33467,7 +33237,7 @@
     {
       "id": 960,
       "type": "monster",
-      "name": "Ice Hybrids Defender #960",
+      "name": "Glacier-Shell Hybrid #960",
       "element": 4,
       "element_name": "Ice",
       "tribe": 7,
@@ -33485,15 +33255,15 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "spell_power_aura",
-          "v1": 2
+          "kind": "tr_hy_960_p1",
+          "text": "Glacial Carapace: Taunt. Once per turn after surviving an enemy combat attack, inflict Freeze (1T) on the attacker (if non-Barrier and not already Frozen) and grant strongest other allied Hybrid +3 permanent DEF (max +6 per unit from this effect)."
         }
       ],
       "actives": [
         {
-          "kind": "heal_to_damage",
-          "cost": 1,
-          "v1": 5
+          "kind": "tr_hy_960_a1",
+          "mana": 3,
+          "text": "Twin Frost-Shell [3 Mana]: Restore +6 missing DEF and gain DR 3 until your next turn; if any living enemy is Frozen at activation, deal 6 Ice damage to all living Frozen enemies and Draw 1 card (once total)."
         }
       ],
       "visual_family_id": 6,
@@ -33631,7 +33401,7 @@
     {
       "id": 964,
       "type": "monster",
-      "name": "Ice Hybrids Assassin #964",
+      "name": "Tri-Form Glacial Sovereign #964",
       "element": 4,
       "element_name": "Ice",
       "tribe": 7,
@@ -33649,34 +33419,20 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "lb_grave_return",
-          "v1": 0,
-          "v2": 2,
-          "rider": {
-            "r": "def_bonus",
-            "v": 6
-          }
+          "kind": "tr_hy_964_p1",
+          "text": "Tri-Form Apex Combat: Mode locked before attack starts; each mode has an independent 1/turn flag. 1) Execution (target Wounded/debuffed): Pierce, +6 combat damage, 4 direct Ice to enemy Commander. 2) Sweep (else if enemy has 3+ living monsters): Cleave (50%) and Freeze (1T) on primary non-Barrier. 3) Sovereignty (else): Strip 1 Buff and gain DR 3 until your next turn."
         }
       ],
       "actives": [
         {
-          "cost": 3,
-          "kind": "aoe_ally",
-          "atk": 5,
-          "deff": 5,
-          "cleanse": false,
-          "haste": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 35,
-          "imm": false,
-          "hp": 0
+          "kind": "tr_hy_964_a1",
+          "mana": 3,
+          "text": "Glacial Fusion Roar [3 Mana]: Deal 7 Ice damage to strongest 2 enemies and inflict Weaken -3 ATK (2T); if a living enemy was already Frozen before activation, Freeze strongest valid non-Frozen non-Barrier enemy (1T), and only if that Freeze succeeds gain +4 temp ATK until end of turn."
         },
         {
-          "cost": 2,
-          "kind": "revive_board",
-          "cap": 5,
-          "v1": 5
+          "kind": "tr_hy_964_a2",
+          "mana": 4,
+          "text": "Supreme Hybrid Verdict [4 Mana]: Deal 6 Ice AoE to all enemy monsters (9 to pre-debuffed enemies before AoE). If another allied Hybrid manual Active Skill was already activated BEFORE A2 this turn OR you control 3+ living Hybrids, grant all allied Hybrids +3 temp ATK until end of turn and Evade 1 (if none); otherwise restore +8 missing DEF to self and (if self has not attacked yet this turn) gain non-stackable Double Strike for this turn."
         }
       ],
       "visual_family_id": 7,
@@ -34446,7 +34202,7 @@
     {
       "id": 984,
       "type": "monster",
-      "name": "Earth Hybrids Disruptor #984",
+      "name": "Basalt-Horn Minotaur #984",
       "element": 5,
       "element_name": "Earth",
       "tribe": 7,
@@ -34465,24 +34221,14 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "buff_ally",
-          "atk": 3,
-          "deff": 0,
-          "cleanse": false,
-          "haste": false,
-          "taunt": false,
-          "stealth": false,
-          "imm": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 0,
-          "self_dmg": 0
+          "kind": "tr_hy_984_a1",
+          "mana": 2,
+          "text": "Basalt Bastion [2 Mana]: Gain Taunt and DR 3 until your next turn; if Wounded at activation, restore +5 missing DEF."
         },
         {
-          "cost": 1,
-          "kind": "detonate_dots",
-          "v1": 3
+          "kind": "tr_hy_984_a2",
+          "mana": 3,
+          "text": "Rift Gore [3 Mana]: Deal 5 Earth damage to strongest 2 enemies and inflict Root (1T) on non-Barriers; if you control 2+ other allied Hybrids, grant weakest other allied Hybrid DR 2 until your next turn."
         }
       ],
       "visual_family_id": 7,
@@ -34563,7 +34309,7 @@
     {
       "id": 987,
       "type": "monster",
-      "name": "Earth Abyssals Disruptor #987",
+      "name": "Basalt-Tentacle Lurker #987",
       "element": 5,
       "element_name": "Earth",
       "tribe": 5,
@@ -34581,11 +34327,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "strike_lane_and_commander"
+          "kind": "tr_ab_987_p1",
+          "text": "Tentacle Grasp: On summon, inflict Root (1T) and Vulnerable (1T) on strongest non-Barrier enemy."
         },
         {
-          "kind": "on_elem_summon_ping_opp",
-          "v1": 4
+          "kind": "tr_ab_987_p2",
+          "text": "Void Pull: Once per turn total, the first time your effect Mills opponent's deck or inflicts Silence/Sleep on an enemy, reduce strongest enemy's Current DEF by 2 (min 1, MaxDEF unchanged)."
         }
       ],
       "actives": [],
@@ -34727,16 +34474,13 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 26,
-          "v1": 0
+          "kind": "tr_gi_991_crag_ogre_tremor"
         }
       ],
       "actives": [
         {
-          "kind": "corpse_explosion",
-          "cost": 2,
-          "v1": 4
+          "kind": "tr_gi_991_fissure_stomp_lock",
+          "cost": 2
         }
       ],
       "visual_family_id": 1,
@@ -34872,13 +34616,12 @@
       "def": 25,
       "is_barrier": false,
       "p_cnt": 0,
-      "a_cnt": 2,
+      "a_cnt": 1,
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "double_skill_1t",
-          "v1": 2
+          "kind": "tr_gi_995_rune_colossus_demolish",
+          "cost": 3
         }
       ],
       "visual_family_id": 3,
@@ -35296,7 +35039,7 @@
     {
       "id": 1007,
       "type": "monster",
-      "name": "Earth Hybrids Disruptor #1007",
+      "name": "Crag-Hoof Minotaur #1007",
       "element": 5,
       "element_name": "Earth",
       "tribe": 7,
@@ -35314,9 +35057,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "rooted_immune_regen",
-          "v1": 2,
-          "v2": 0
+          "kind": "tr_hy_1007_p1",
+          "text": "Crag Stance Shift: Form is locked at attack start. Full DEF Form: +4 combat damage vs Barriers/Taunt/DR and inflicts Root (1T) on non-Barrier targets. Wounded Form: DR 2, and when attacking restores +3 missing DEF (1/turn)."
         }
       ],
       "actives": [],
@@ -35863,7 +35605,7 @@
     {
       "id": 1022,
       "type": "monster",
-      "name": "Earth Hybrids Defender #1022",
+      "name": "Shale-Weaver Arachne #1022",
       "element": 5,
       "element_name": "Earth",
       "tribe": 7,
@@ -35881,17 +35623,15 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "reflect",
-          "v1": 5,
-          "dot_k": "",
-          "dot_v": 0
+          "kind": "tr_hy_1022_p1",
+          "text": "Hardened Ambush: Enters with Stealth (1T) if you control another allied Hybrid. Attacking from Stealth or against a Rooted enemy deals +4 bonus combat damage and grants DR 2 until your next turn (1/turn)."
         }
       ],
       "actives": [
         {
-          "kind": "fortress_heal_self",
-          "cost": 1,
-          "v1": 3
+          "kind": "tr_hy_1022_a1",
+          "mana": 2,
+          "text": "Stone Web [2 Mana]: Inflict Root (1T) and Weaken -2 ATK (2T) on strongest non-Barrier enemy; if Stealthed at activation start, also deal 4 direct Earth damage to it."
         }
       ],
       "visual_family_id": 4,
@@ -36263,22 +36003,13 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "ability_immune"
+          "kind": "tr_gi_1031_mountain_plate_command"
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "dmg_single",
-          "v1": 4,
-          "fx": "bleed",
-          "v2": 4,
-          "dur": 2,
-          "exec_below": 0,
-          "leech": 0,
-          "heal_hp": 0,
-          "self_def": 0,
-          "spawn_tok": null
+          "kind": "tr_gi_1031_seismic_bastion_surge",
+          "cost": 3
         }
       ],
       "visual_family_id": 5,
@@ -36645,7 +36376,7 @@
     {
       "id": 1041,
       "type": "monster",
-      "name": "Earth Hybrids Defender #1041",
+      "name": "Obsidian-Aegis Minotaur #1041",
       "element": 5,
       "element_name": "Earth",
       "tribe": 7,
@@ -36663,23 +36394,20 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "turn_heal_aura",
-          "v1": 16,
-          "v2": 8
+          "kind": "tr_hy_1041_p1",
+          "text": "Obsidian Stand: Continuous DR 2. Once per turn after surviving an enemy combat attack, deal 4 direct Earth damage to the attacker and inflict Root (1T) on non-Barriers."
         }
       ],
       "actives": [
         {
-          "kind": "fortress_heal_self",
-          "cost": 1,
-          "v1": 6
+          "kind": "tr_hy_1041_a1",
+          "mana": 2,
+          "text": "Fortify Hybrid Line [2 Mana]: Gain Taunt until your next turn, grant all other allied Hybrids +3 temp DEF until your next turn, and Cleanse 1 Debuff from weakest debuffed allied Hybrid."
         },
         {
-          "cost": 2,
-          "kind": "heal_leader",
-          "v1": 34,
-          "v2": 12,
-          "cleanse": false
+          "kind": "tr_hy_1041_a2",
+          "mana": 3,
+          "text": "Adaptive Siege Quake [3 Mana]: Deal 5 Earth AoE to all enemy monsters (8 to Barriers and enemies with Taunt or Root before AoE)."
         }
       ],
       "visual_family_id": 8,
@@ -37396,17 +37124,13 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "rooted_immune_regen",
-          "v1": 6,
-          "v2": 0
+          "kind": "tr_gi_1057_fortress_breaker_cleave"
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "taunt_shield",
-          "v1": 6,
-          "v2": 0
+          "kind": "tr_gi_1057_tectonic_ram_breach",
+          "cost": 3
         }
       ],
       "visual_family_id": 7,
@@ -37519,7 +37243,7 @@
     {
       "id": 1061,
       "type": "monster",
-      "name": "Earth Abyssals Defender #1061",
+      "name": "Tectonic-Tentacle Horror #1061",
       "element": 5,
       "element_name": "Earth",
       "tribe": 5,
@@ -37537,32 +37261,24 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "ascend",
-          "v1": 8,
-          "v2": 10,
-          "pct": 35
+          "kind": "tr_ab_1061_p1",
+          "text": "Tectonic Strangle: Once per turn when your effect Mills opponent's deck or directly inflicts Silence/Sleep/Contagion, inflict Root (1T) on strongest unrooted non-Barrier enemy (if any) and reduce strongest enemy's Current DEF by 2 (min 1, MaxDEF unchanged)."
         },
         {
-          "kind": "haste",
-          "v1": 5,
-          "v2": 0,
-          "tok_atk": 0
+          "kind": "tr_ab_1061_p2",
+          "text": "Abyssal Stone-Hide: Continuous DR 2."
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "absorb_ally_atk",
-          "cap": 14
+          "kind": "tr_ab_1061_a1",
+          "mana": 2,
+          "text": "Rift Collapse [2 Mana]: If opponent's deck is completely empty, deal 4 direct Earth damage to enemy Commander; otherwise Mill up to 2 cards. Then deal 5 Earth damage to strongest enemy and after damage inflict Vulnerable (1T) on surviving non-Barrier."
         },
         {
-          "cost": 2,
-          "kind": "cleave_enemy",
-          "v1": 12,
-          "fx": "root",
-          "v2": 2,
-          "heal_hp": 0,
-          "self_def": 0
+          "kind": "tr_ab_1061_a2",
+          "mana": 3,
+          "text": "Seal the Fissures [3 Mana]: Deal 5 Earth AoE to all enemy monsters (8 to enemies that already had Root or Silence before AoE)."
         }
       ],
       "visual_family_id": 8,
@@ -37648,7 +37364,7 @@
     {
       "id": 1064,
       "type": "monster",
-      "name": "Earth Abyssals Support #1064",
+      "name": "Abyssal-Core Monolith #1064",
       "element": 5,
       "element_name": "Earth",
       "tribe": 5,
@@ -37663,14 +37379,13 @@
       "def": 44,
       "is_barrier": false,
       "p_cnt": 0,
-      "a_cnt": 2,
+      "a_cnt": 1,
       "passives": [],
       "actives": [
         {
-          "cost": 2,
-          "kind": "grave_to_hand",
-          "cap": 5,
-          "v1": 10
+          "kind": "tr_ab_1064_a1",
+          "mana": 4,
+          "text": "Absolute Abyssal Gravity [4 Mana]: 1) Gain Taunt and DR 3 until your next turn; 2) restore +8 missing DEF; 3) inflict Silence (1T) and Root (1T) on strongest 2 non-Barrier enemies; 4) deal 6 Earth AoE to all enemy monsters; 5) if opponent's graveyard has 10+ cards OR opponent's deck is empty, deal 4 direct Earth damage to enemy Commander (once total)."
         }
       ],
       "visual_family_id": 1,
@@ -37915,31 +37630,20 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "on_tribe_summon_ping_opp",
-          "v1": 7
+          "kind": "tr_gi_1070_tectonic_sovereign_aura"
         },
         {
-          "kind": "on_elem_ability_ping_leader",
-          "v1": 7
+          "kind": "tr_gi_1070_colossal_weight_law"
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "spawn_token",
-          "v1": 10,
-          "v2": 16,
-          "count": 1,
-          "haste": false,
-          "spawn_id": 1018
+          "kind": "tr_gi_1070_deep_earth_upheaval",
+          "cost": 3
         },
         {
-          "cost": 1,
-          "kind": "warrior_call",
-          "to_board": true,
-          "disc": 0,
-          "cap": 5,
-          "buff": 4
+          "kind": "tr_gi_1070_continental_lockdown",
+          "cost": 4
         }
       ],
       "visual_family_id": 6,
@@ -37950,7 +37654,7 @@
     {
       "id": 1071,
       "type": "monster",
-      "name": "Dark Hybrids Defender #1071",
+      "name": "Dusk-Fang Lycan #1071",
       "element": 6,
       "element_name": "Dark",
       "tribe": 7,
@@ -37968,14 +37672,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "reflect",
-          "v1": 5,
-          "dot_k": "",
-          "dot_v": 0,
-          "rider": {
-            "r": "cleanse_def",
-            "v": 3
-          }
+          "kind": "tr_hy_1071_p1",
+          "text": "Night-Hunt Siphon: Once per turn when attacking an enemy monster, check if target is Wounded or has a negative status before effects; then permanently siphon 2 MaxDEF and Current DEF from target (min 1) to self (max +6 DEF). If pre-check was true, deal +3 bonus combat damage and heal Commander +2 HP."
         }
       ],
       "actives": [],
@@ -37987,7 +37685,7 @@
     {
       "id": 1072,
       "type": "monster",
-      "name": "Dark Abyssals Support #1072",
+      "name": "Hollow-Choir Cantor #1072",
       "element": 6,
       "element_name": "Dark",
       "tribe": 5,
@@ -38005,13 +37703,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_poison",
-          "v1": 3,
-          "v2": 3,
-          "rider": {
-            "r": "root_opp",
-            "v": 1
-          }
+          "kind": "tr_ab_1072_p1",
+          "text": "Erosion Echo: On summon, Mill 2 from opponent's deck. Once per turn at end of your turn, if opponent's graveyard has 5+ cards (all sources), grant strongest other allied Abyssal +2 temp ATK until end of your next turn and deal 2 direct Dark damage to enemy Commander."
         }
       ],
       "actives": [],
@@ -38859,21 +38552,16 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "pack_aura",
-          "v1": 1,
-          "v2": 1
+          "kind": "tr_gi_1095_siege_fortress_hull"
         },
         {
-          "kind": "evasion",
-          "pct": 38,
-          "v1": 16
+          "kind": "tr_gi_1095_battering_ram_toll"
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "sac_ally_draw2",
-          "v1": 2
+          "kind": "tr_gi_1095_dread_siege_barrage",
+          "cost": 2
         }
       ],
       "visual_family_id": 7,
@@ -38966,7 +38654,7 @@
     {
       "id": 1098,
       "type": "monster",
-      "name": "Dark Abyssals Assassin #1098",
+      "name": "Mind-Leech Whisperer #1098",
       "element": 6,
       "element_name": "Dark",
       "tribe": 5,
@@ -38985,9 +38673,9 @@
       "passives": [],
       "actives": [
         {
-          "kind": "silence_all_enemies_1t",
-          "cost": 4,
-          "v1": 2
+          "kind": "tr_ab_1098_a1",
+          "mana": 2,
+          "text": "Void Whisper [2 Mana]: Check if strongest non-Barrier enemy already has Contagion, Silence, or Sleep before effects; inflict Silence (1T) and Vulnerable (1T) on it and Mill 2 from opponent's deck. If pre-check was true, also deal 4 direct Dark damage to it and heal your Commander +2 HP."
         }
       ],
       "visual_family_id": 5,
@@ -39367,7 +39055,7 @@
     {
       "id": 1109,
       "type": "monster",
-      "name": "Dark Abyssals Defender #1109",
+      "name": "Umbral-Form Mimic #1109",
       "element": 6,
       "element_name": "Dark",
       "tribe": 5,
@@ -39385,19 +39073,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "ability_immune",
-          "v1": 2
+          "kind": "tr_ab_1109_p1",
+          "text": "Umbral Shaping: While another allied Abyssal is alive on your board, gains Cleave (50% to adjacent enemies)."
         },
         {
-          "kind": "lb_freeze",
-          "v1": 9,
-          "dur": 1
+          "kind": "tr_ab_1109_p2",
+          "text": "Combat Grave-Plunder: Once per turn when this kills any enemy monster in combat (primary or Cleave) and survives: check opponent's graveyard AFTER death resolves; if 6+ cards, adapt +3/+3 permanently (max +6/+6) and heal Commander +3 HP, otherwise Mill 2."
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "flip_enemy_stats"
+          "kind": "tr_ab_1109_a1",
+          "mana": 2,
+          "text": "Rend Stillness [2 Mana]: Deal 6 Dark damage to strongest enemy (9 if target already had Silence, Sleep, Contagion, or Vulnerable before activation)."
         }
       ],
       "visual_family_id": 2,
@@ -39618,24 +39306,13 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "lone_wolf",
-          "v1": 5,
-          "v2": 5
+          "kind": "tr_gi_1115_iron_dread_aura"
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "dmg_single",
-          "v1": 5,
-          "fx": "silence",
-          "v2": 2,
-          "dur": 1,
-          "exec_below": 0,
-          "leech": 0,
-          "heal_hp": 0,
-          "self_def": 0,
-          "spawn_tok": null
+          "kind": "tr_gi_1115_armored_dread_mark",
+          "cost": 2
         }
       ],
       "visual_family_id": 5,
@@ -39809,7 +39486,7 @@
     {
       "id": 1120,
       "type": "monster",
-      "name": "Dark Hybrids Attacker #1120",
+      "name": "Night-Venom Arachne #1120",
       "element": 6,
       "element_name": "Dark",
       "tribe": 7,
@@ -39827,21 +39504,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "lb_dmg_opp",
-          "v1": 12
+          "kind": "tr_hy_1120_p1",
+          "text": "Adaptive Ambush Venom: Enters with Stealth (1T) if you control another allied Hybrid or an enemy has a negative status. Combat hits against non-Barriers inflict Poison (3x2T)."
         },
         {
-          "kind": "spell_immune",
-          "v1": 11,
-          "v2": 0
+          "kind": "tr_hy_1120_p2",
+          "text": "Camouflage Harvest: Once per turn when attacking from Stealth or against an enemy that already had Poison, Bleed, or Weaken before the hit, deal +5 bonus combat damage and heal Commander +3 HP."
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "recall_enemy",
-          "v1": 15,
-          "cap": 5
+          "kind": "tr_hy_1120_a1",
+          "mana": 2,
+          "text": "Venomous Veil [2 Mana]: Inflict Poison (3x2T) and Weaken -2 ATK (2T) on strongest non-Barrier enemy; once per match if Wounded and not already Stealthed, gain Stealth (1T)."
         }
       ],
       "visual_family_id": 2,
@@ -40410,7 +40085,7 @@
     {
       "id": 1134,
       "type": "monster",
-      "name": "Dark Hybrids Attacker #1134",
+      "name": "Abyss-Carapace Hybrid #1134",
       "element": 6,
       "element_name": "Dark",
       "tribe": 7,
@@ -40425,12 +40100,13 @@
       "def": 33,
       "is_barrier": false,
       "p_cnt": 0,
-      "a_cnt": 2,
+      "a_cnt": 1,
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "relocate_self"
+          "kind": "tr_hy_1134_a1",
+          "mana": 3,
+          "text": "Shifting Drain Shell [3 Mana]: Gain Taunt and DR 3 until your next turn. If enemy has 2+ living non-Barrier monsters or self is Wounded at activation: reduce Current DEF of strongest 2 enemies by 2 (min 1, MaxDEF unchanged), restore +5 missing DEF, and inflict Poison (3x2T) on strongest non-Barrier enemy; otherwise deal 7 direct Dark damage to strongest enemy and inflict Anti-Heal (2T)."
         }
       ],
       "visual_family_id": 6,
@@ -40459,12 +40135,10 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "all_board_and_commander"
+          "kind": "tr_gi_1135_dread_ogre_breaker"
         },
         {
-          "kind": "on_spell_grow",
-          "v1": 4,
-          "v2": 5
+          "kind": "tr_gi_1135_heavy_club_shockwave"
         }
       ],
       "actives": [],
@@ -40476,7 +40150,7 @@
     {
       "id": 1136,
       "type": "monster",
-      "name": "Dark Hybrids Defender #1136",
+      "name": "Eclipse-Fang Lycan #1136",
       "element": 6,
       "element_name": "Dark",
       "tribe": 7,
@@ -40494,13 +40168,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "summon_tax_mana",
-          "v1": 6,
-          "v2": 11
+          "kind": "tr_hy_1136_p1",
+          "text": "Eclipse Predation: Haste. When attacking an enemy monster that is Wounded or has effective ATK >= self before the hit, deal +5 bonus combat damage and Strip 1 Buff."
         },
         {
-          "kind": "strip_buffs_hit",
-          "v1": 7
+          "kind": "tr_hy_1136_p2",
+          "text": "Plunder Strength: Once per turn when this kills an enemy monster in combat and survives, adapt +3/+3 permanently (max +6/+6) and inflict Weaken -3 ATK (1T) on strongest remaining non-Barrier enemy."
         }
       ],
       "actives": [],
@@ -41163,7 +40836,7 @@
     {
       "id": 1152,
       "type": "monster",
-      "name": "Dark Abyssals Defender #1152",
+      "name": "Soul-Archive Whisperer #1152",
       "element": 6,
       "element_name": "Dark",
       "tribe": 5,
@@ -41181,24 +40854,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 29,
-          "v1": 0
+          "kind": "tr_ab_1152_p1",
+          "text": "Archive Harvest: Once per turn across all copies when you Copy an opponent card (from any zone) or Mill opponent's deck, heal your Commander +3 HP and grant weakest allied Abyssal +2 permanent DEF (shared cap +6 per unit across all copies)."
         },
         {
-          "kind": "summon_recall_enemy",
-          "v1": 4,
-          "v2": 5,
-          "rider": {
-            "r": "def_bonus",
-            "v": 5
-          }
+          "kind": "tr_ab_1152_p2",
+          "text": "Whisper of Disruption: Once per turn across all copies when an enemy monster activates a manual Active Skill, inflict Vulnerable (1T) on that non-Barrier enemy."
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "betray_commander"
+          "kind": "tr_ab_1152_a1",
+          "mana": 2,
+          "text": "Summon Archive [2 Mana]: Copy 1 random T1-T3 card from opponent's graveyard (or opponent's deck if none in graveyard) into your hand (skipped if none or hand is 10); if opponent's graveyard has 6+ cards at activation, deal 3 direct Dark damage to enemy Commander."
         }
       ],
       "visual_family_id": 4,
@@ -41428,7 +41096,7 @@
     {
       "id": 1158,
       "type": "monster",
-      "name": "Dark Abyssals Disruptor #1158",
+      "name": "Blight-Hive Carapace #1158",
       "element": 6,
       "element_name": "Dark",
       "tribe": 5,
@@ -41446,21 +41114,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "on_spell_grow",
-          "v1": 2,
-          "v2": 2
+          "kind": "tr_ab_1158_p1",
+          "text": "Living Contagion Shell: Taunt. Each surviving non-Barrier enemy that deals combat damage to this is inflicted with Contagion (4T) at most once per turn per attacker."
         },
         {
-          "kind": "on_elem_ability_ping_leader",
-          "v1": 5
+          "kind": "tr_ab_1158_p2",
+          "text": "Plague Siphon: Once per turn at end of your turn while alive, snapshot living enemies with Contagion: restore +2 missing DEF per infected enemy (max +6) and deal +1 direct Dark damage to enemy Commander per infected enemy (max 3, independent of DEF healed)."
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "discount_hand_spells",
-          "v1": 1,
-          "v2": 5
+          "kind": "tr_ab_1158_a1",
+          "mana": 2,
+          "text": "Focused Blight Wave [2 Mana]: Inflict Contagion (4T) on strongest uninfected non-Barrier enemy (or strongest non-Barrier if all infected), then deal 3 Dark damage to all living enemies with Contagion (including the newly infected target)."
         }
       ],
       "visual_family_id": 8,
@@ -41526,7 +41192,7 @@
     {
       "id": 1160,
       "type": "monster",
-      "name": "Dark Abyssals Support #1160",
+      "name": "Architect of the Hollow Mind #1160",
       "element": 6,
       "element_name": "Dark",
       "tribe": 5,
@@ -41541,13 +41207,13 @@
       "def": 36,
       "is_barrier": false,
       "p_cnt": 0,
-      "a_cnt": 2,
+      "a_cnt": 1,
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "copy_enemy_hand",
-          "v1": 2
+          "kind": "tr_ab_1160_a1",
+          "mana": 5,
+          "text": "Supreme Option Collapse [5 Mana]: 1) Inflict Silence (1T) and Vulnerable (2T) on all living non-Barrier enemies; 2) Mill 4 from opponent's deck (deal 3 direct Dark damage to enemy Commander per card that could not be milled); 3) deal 6 Dark AoE to all enemy monsters (9 effective on Vulnerable non-Barriers, 6 on Barriers); 4) Copy 1 random T3-T6 card from opponent's graveyard into your hand."
         }
       ],
       "visual_family_id": 1,
@@ -41787,13 +41453,10 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 32,
-          "v1": 0
+          "kind": "tr_gi_1166_primordial_dread_weight"
         },
         {
-          "kind": "summon_steal_atk",
-          "v1": 6
+          "kind": "tr_gi_1166_titan_dominion_crush"
         }
       ],
       "actives": [],
@@ -42009,7 +41672,7 @@
     {
       "id": 1172,
       "type": "monster",
-      "name": "Light Hybrids Attacker #1172",
+      "name": "Solar-Crest Hippogriff #1172",
       "element": 7,
       "element_name": "Light",
       "tribe": 7,
@@ -42027,9 +41690,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "life_leech",
-          "pct": 25,
-          "v1": 0
+          "kind": "tr_hy_1172_p1",
+          "text": "Adaptive Dawn-Dive: Enters with Haste if you control another allied Hybrid. When attacking an enemy monster: if target has a positive buff before the hit, Strip 1 Buff and deal +4 bonus combat damage; otherwise inflict Blind (1T) and heal Commander +3 HP (1/turn)."
         }
       ],
       "actives": [],
@@ -42094,9 +41756,7 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "skill_conduit",
-          "v1": 1,
-          "v2": 3
+          "kind": "tr_gi_1174_dawn_troll_glare"
         }
       ],
       "actives": [],
@@ -42460,8 +42120,8 @@
       "passives": [],
       "actives": [
         {
-          "cost": 1,
-          "kind": "reposition_ally"
+          "kind": "tr_gi_1184_living_monolith_stand",
+          "cost": 1
         }
       ],
       "visual_family_id": 4,
@@ -42490,15 +42150,13 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "spell_ping",
-          "v1": 5
+          "kind": "tr_gi_1185_radiant_arms_cleave"
         }
       ],
       "actives": [
         {
-          "kind": "recycle_hand_draw",
-          "cost": 1,
-          "v1": 2
+          "kind": "tr_gi_1185_six_arm_halo_slam",
+          "cost": 3
         }
       ],
       "visual_family_id": 6,
@@ -42924,7 +42582,7 @@
     {
       "id": 1197,
       "type": "monster",
-      "name": "Light Abyssals Disruptor #1197",
+      "name": "Prism-Fracture Stalker #1197",
       "element": 7,
       "element_name": "Light",
       "tribe": 5,
@@ -42942,15 +42600,15 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "status_immune",
-          "v1": 4,
-          "v2": 5
+          "kind": "tr_ab_1197_p1",
+          "text": "Fracture Mimic: Once per turn when attacking an enemy whose effective ATK is higher than self before the hit, deal bonus combat damage equal to floor((enemyATK - selfATK)/2) (min 1, max +5), then after the attack Strip 1 Buff from surviving target."
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "mirror_enemy_exact"
+          "kind": "tr_ab_1197_a1",
+          "mana": 2,
+          "text": "Disorienting Flash [2 Mana]: Deal 5 Light damage to strongest enemy and inflict Blind (1T) on non-Barriers; if target already had Silence or Vulnerable before activation, restore +4 missing DEF to self."
         }
       ],
       "visual_family_id": 7,
@@ -42979,13 +42637,10 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "on_spell_grow",
-          "v1": 2,
-          "v2": 3
+          "kind": "tr_gi_1198_cyclops_gaze_pierce"
         },
         {
-          "kind": "spell_power_aura",
-          "v1": 4
+          "kind": "tr_gi_1198_colossus_focus_strike"
         }
       ],
       "actives": [],
@@ -43263,7 +42918,7 @@
     {
       "id": 1206,
       "type": "monster",
-      "name": "Light Abyssals Assassin #1206",
+      "name": "Halo-Gaze Sentinel #1206",
       "element": 7,
       "element_name": "Light",
       "tribe": 5,
@@ -43281,14 +42936,15 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "on_elem_ability_ping_leader",
-          "v1": 5
+          "kind": "tr_ab_1206_p1",
+          "text": "Stillness Gaze: Taunt. Once per turn after surviving an enemy combat attack, inflict Blind (1T) on non-Barrier attacker and restore +3 missing DEF to self."
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "dmg_face_aether"
+          "kind": "tr_ab_1206_a1",
+          "mana": 2,
+          "text": "Veil of Stillness [2 Mana]: Gain DR 2 until your next turn and inflict Silence (1T) on strongest non-Barrier enemy."
         }
       ],
       "visual_family_id": 6,
@@ -43771,7 +43427,7 @@
     {
       "id": 1219,
       "type": "monster",
-      "name": "Light Abyssals Attacker #1219",
+      "name": "Refracted-Prism Archon #1219",
       "element": 7,
       "element_name": "Light",
       "tribe": 5,
@@ -43789,33 +43445,24 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "turn_heal_aura",
-          "v1": 11,
-          "v2": 6
+          "kind": "tr_ab_1219_p1",
+          "text": "Apex Power Reflection: Once per turn when attacking an enemy monster, check highest effective ATK among living enemies before the hit: if higher than self, deal floor((maxEnemyATK - selfATK)/2) bonus combat damage (min 1, max +6); otherwise gain Pierce for this attack."
         },
         {
-          "kind": "on_tribe_summon_ping_opp",
-          "v1": 6
+          "kind": "tr_ab_1219_p2",
+          "text": "Protective Mirror Echo: Once per turn when you successfully Copy an opponent card OR this activates a manual Active Skill, grant strongest other allied Abyssal (or self if alone) Evade 1 (if none)."
         }
       ],
       "actives": [
         {
-          "kind": "swap_ally_lanes",
-          "cost": 1,
-          "v1": 2
+          "kind": "tr_ab_1219_a1",
+          "mana": 2,
+          "text": "Stolen Beam [2 Mana]: Deal 6 Light damage to strongest enemy and Strip 1 Buff; if a buff was actually stripped, restore +5 missing DEF to self."
         },
         {
-          "cost": 3,
-          "kind": "aoe_ally",
-          "atk": 5,
-          "deff": 6,
-          "cleanse": false,
-          "haste": false,
-          "reflect": 0,
-          "ev": 0,
-          "leech": 0,
-          "imm": false,
-          "hp": 0
+          "kind": "tr_ab_1219_a2",
+          "mana": 3,
+          "text": "Archive Refraction [3 Mana]: Copy 1 random T1-T4 card from opponent's graveyard first (or opponent's deck if none in graveyard) into your hand, and deal 6 Light damage to strongest 2 enemies."
         }
       ],
       "visual_family_id": 3,
@@ -44091,7 +43738,7 @@
     {
       "id": 1227,
       "type": "monster",
-      "name": "Light Abyssals Assassin #1227",
+      "name": "Sovereign of Shattered Realities #1227",
       "element": 7,
       "element_name": "Light",
       "tribe": 5,
@@ -44109,14 +43756,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "reflect",
-          "v1": 13,
-          "dot_k": "",
-          "dot_v": 0
+          "kind": "tr_ab_1227_p1",
+          "text": "Arsenal Inversion: Haste. When attacking an enemy monster (snapshot before hit), gain Pierce and deal bonus combat damage equal to 8 if opponent's deck is empty else min(8, floor(oppGraveyard/2)); after the hit, Strip 1 Buff from surviving target."
         },
         {
-          "kind": "taunt",
-          "v1": 13
+          "kind": "tr_ab_1227_p2",
+          "text": "Shattered Finale: Once per turn total when this kills an enemy monster in combat and survives OR attacks enemy Commander directly: deal 5 direct Light damage to enemy Commander, gain Evade 1 (if none), and once per match if an empty board slot exists summon Mirror Shard (3/5 Taunt, Abyssals) (charge not consumed if board full)."
         }
       ],
       "actives": [],
@@ -44641,7 +44286,7 @@
     {
       "id": 1240,
       "type": "monster",
-      "name": "Light Hybrids Support #1240",
+      "name": "Prism-Scale Chimera #1240",
       "element": 7,
       "element_name": "Light",
       "tribe": 7,
@@ -44659,12 +44304,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_dmg_leader",
-          "v1": 10,
-          "rider": {
-            "r": "root_opp",
-            "v": 1
-          }
+          "kind": "tr_hy_1240_p1",
+          "text": "Path Balance: At end of your turn with another allied Hybrid alive: if >= 1 allied Hybrid manual Active Skill was used this turn, grant strongest other allied Hybrid +3 temp ATK until end of your next turn and Evade 1 (if none); otherwise restore +6 missing DEF to weakest Wounded allied Hybrid (or heal Commander +4 HP if none) and Cleanse 1 Debuff from weakest debuffed allied Hybrid."
         }
       ],
       "actives": [],
@@ -44694,13 +44335,7 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 21,
-          "v1": 0,
-          "rider": {
-            "r": "evasion",
-            "v": 21
-          }
+          "kind": "tr_gi_1241_dawn_titan_monolith"
         }
       ],
       "actives": [],
@@ -44712,7 +44347,7 @@
     {
       "id": 1242,
       "type": "monster",
-      "name": "Light Hybrids Attacker #1242",
+      "name": "Dawn-Lance Centaur #1242",
       "element": 7,
       "element_name": "Light",
       "tribe": 7,
@@ -44730,20 +44365,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "ability_immune",
-          "v1": 2
+          "kind": "tr_hy_1242_p1",
+          "text": "Formation Sync: Once per turn when another allied Hybrid activates a manual Active Skill, gain +3 temp ATK until end of turn and Cleanse 1 Debuff from self."
         },
         {
-          "kind": "double_strike",
-          "v1": 0,
-          "v2": 7
+          "kind": "tr_hy_1242_p2",
+          "text": "Equilibrium Lance: Once per turn when attacking an enemy monster, if your Commander HP <= enemy Commander HP, heal your Commander +4 HP; otherwise deal 3 direct Light damage to enemy Commander."
         }
       ],
       "actives": [
         {
-          "kind": "def_crush_strike",
-          "cost": 2,
-          "pct": 50
+          "kind": "tr_hy_1242_a1",
+          "mana": 2,
+          "text": "Radiant Sync-Lance [2 Mana]: Deal 6 Light damage to strongest enemy; if another allied Hybrid is at Full DEF at activation, inflict Blind (1T) on target and restore +3 missing DEF to self."
         }
       ],
       "visual_family_id": 7,
@@ -44754,7 +44388,7 @@
     {
       "id": 1243,
       "type": "monster",
-      "name": "Light Abyssals Assassin #1243",
+      "name": "Seraphic-Oculus Monolith #1243",
       "element": 7,
       "element_name": "Light",
       "tribe": 5,
@@ -44772,15 +44406,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "rooted_immune_regen",
-          "v1": 5,
-          "v2": 0
+          "kind": "tr_ab_1243_p1",
+          "text": "Suppressive Gaze Aura: Taunt and continuous DR 2."
         },
         {
-          "kind": "root_lock",
-          "dur": 1,
-          "v1": 5,
-          "silence": false
+          "kind": "tr_ab_1243_p2",
+          "text": "Eye of Cosmic Retribution: Once per turn after surviving an enemy combat attack: check if attacker had no Active Skill or was already Silenced before the hit; inflict Silence (1T) and Blind (1T) on surviving non-Barrier attacker, restore +5 missing DEF to self, and if pre-check was true deal 4 direct Light damage to enemy Commander."
         }
       ],
       "actives": [],
@@ -45345,7 +44976,7 @@
     {
       "id": 1257,
       "type": "monster",
-      "name": "Light Hybrids Attacker #1257",
+      "name": "Radiant-Aegis Minotaur #1257",
       "element": 7,
       "element_name": "Light",
       "tribe": 7,
@@ -45363,13 +44994,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "cleave",
-          "pct": 50,
-          "v1": 0
+          "kind": "tr_hy_1257_p1",
+          "text": "Adaptive Aegis Aura: Taunt. Continuous non-stacking aura: adjacent allied Hybrids gain DR 2 while this is alive."
         },
         {
-          "kind": "mana_lock_summon",
-          "v1": 1
+          "kind": "tr_hy_1257_p2",
+          "text": "Radiant Rebound: Once per turn after surviving an enemy combat attack, inflict Blind (1T) on the attacker (if valid); if Current DEF < MaxDEF after the hit, restore +4 missing DEF and grant strongest other allied Hybrid +2 temp ATK until end of your next turn."
         }
       ],
       "actives": [],
@@ -46100,20 +45730,16 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "on_spell_grow",
-          "v1": 2,
-          "v2": 2
+          "kind": "tr_gi_1275_sky_ram_ambush"
         },
         {
-          "kind": "on_elem_ability_ping_leader",
-          "v1": 5
+          "kind": "tr_gi_1275_gale_siege_breach"
         }
       ],
       "actives": [
         {
-          "kind": "polymorph_weak_1t",
-          "cost": 2,
-          "cap": 4
+          "kind": "tr_gi_1275_wind_battering_ram",
+          "cost": 3
         }
       ],
       "visual_family_id": 7,
@@ -46166,7 +45792,7 @@
     {
       "id": 1277,
       "type": "monster",
-      "name": "Air Hybrids Support #1277",
+      "name": "Gale-Talon Harpy #1277",
       "element": 8,
       "element_name": "Air",
       "tribe": 7,
@@ -46184,18 +45810,15 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "reflect",
-          "v1": 3,
-          "dot_k": "",
-          "dot_v": 0
+          "kind": "tr_hy_1277_p1",
+          "text": "Hybrid Wing Agility: Evade 1. Once per turn when summoned with another allied Hybrid or when this evades a combat attack, grant strongest other allied Hybrid +2/+2 permanently (max +6/+6 per unit from this effect)."
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "recall_enemy",
-          "v1": 5,
-          "cap": 1
+          "kind": "tr_hy_1277_a1",
+          "mana": 2,
+          "text": "Updraft Shift [2 Mana]: Deal 4 Air damage to strongest enemy and inflict Weaken -2 ATK (1T). If your living monsters outnumber the enemy, regain Evade 1 (does not stack)."
         }
       ],
       "visual_family_id": 5,
@@ -46248,7 +45871,7 @@
     {
       "id": 1279,
       "type": "monster",
-      "name": "Air Abyssals Support #1279",
+      "name": "Rift-Draft Phantom #1279",
       "element": 8,
       "element_name": "Air",
       "tribe": 5,
@@ -46266,13 +45889,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lone_wolf",
-          "v1": 3,
-          "v2": 4
+          "kind": "tr_ab_1279_p1",
+          "text": "Waking Ambush: Haste. When attacking an enemy monster that already has Sleep, Vulnerable, or Blind before the hit, deal +4 bonus combat damage."
         },
         {
-          "kind": "spell_intercept",
-          "v1": 8
+          "kind": "tr_ab_1279_p2",
+          "text": "Rift Vanish: Once per turn when this kills an enemy monster in combat and survives, Mill 2 from opponent's deck and gain Stealth (1T)."
         }
       ],
       "actives": [],
@@ -46367,21 +45989,10 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "perm_mana_summon",
-          "v1": 1,
-          "v2": 0,
-          "bdef": 0,
-          "temp": 0
+          "kind": "tr_gi_1282_gale_golem_bulwark"
         },
         {
-          "kind": "reflect",
-          "v1": 5,
-          "dot_k": "",
-          "dot_v": 0,
-          "rider": {
-            "r": "root_opp",
-            "v": 1
-          }
+          "kind": "tr_gi_1282_wind_pillar_deflect"
         }
       ],
       "actives": [],
@@ -47410,7 +47021,7 @@
     {
       "id": 1310,
       "type": "monster",
-      "name": "Air Hybrids Disruptor #1310",
+      "name": "Squall-Beak Griffin #1310",
       "element": 8,
       "element_name": "Air",
       "tribe": 7,
@@ -47428,15 +47039,15 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "spell_ping",
-          "v1": 3
+          "kind": "tr_hy_1310_p1",
+          "text": "Headwind Counter: Once per turn when an enemy attacks an adjacent allied Hybrid or an enemy monster activates a manual Active Skill, inflict Weaken -2 ATK (1T) on that enemy and gain Evade 1 (does not stack)."
         }
       ],
       "actives": [
         {
-          "kind": "steal_buffs_enemy",
-          "cost": 2,
-          "v1": 2
+          "kind": "tr_hy_1310_a1",
+          "mana": 2,
+          "text": "Disruption Gale [2 Mana]: Deal 4 Air damage to strongest enemy and Strip 1 Buff; if your living monsters outnumber the enemy, also inflict Disarm (1T)."
         }
       ],
       "visual_family_id": 7,
@@ -47716,16 +47327,10 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "lb_token",
-          "v1": 8,
-          "v2": 13,
-          "count": 2,
-          "spawn_id": 1294
+          "kind": "tr_gi_1317_gale_cyclops_shove"
         },
         {
-          "kind": "double_strike",
-          "v1": 5,
-          "v2": 0
+          "kind": "tr_gi_1317_titan_path_beacon"
         }
       ],
       "actives": [],
@@ -47737,7 +47342,7 @@
     {
       "id": 1318,
       "type": "monster",
-      "name": "Air Abyssals Attacker #1318",
+      "name": "Veil-Wing Sentinel #1318",
       "element": 8,
       "element_name": "Air",
       "tribe": 5,
@@ -47755,8 +47360,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "spell_intercept",
-          "v1": 8
+          "kind": "tr_ab_1318_p1",
+          "text": "Evasive Rift-Membrane: Evade 1. Once per turn total when this evades or survives an enemy combat attack, inflict Contagion (4T) on surviving non-Barrier attacker and restore +3 missing DEF to weakest other allied Abyssal."
         }
       ],
       "actives": [],
@@ -47839,7 +47444,7 @@
     {
       "id": 1321,
       "type": "monster",
-      "name": "Air Hybrids Assassin #1321",
+      "name": "Wind-Strider Centaur #1321",
       "element": 8,
       "element_name": "Air",
       "tribe": 7,
@@ -47857,8 +47462,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "steal_aether_face",
-          "v1": 1
+          "kind": "tr_hy_1321_p1",
+          "text": "Outnumber Formation: Continuous aura (max +2 ATK across copies): while your total living monsters >= enemy total and another allied Hybrid is alive, other allied Hybrids gain +2 ATK. On summon: grant weakest other allied Hybrid Evade 1 (if it has none) and restore +3 missing DEF."
         }
       ],
       "actives": [],
@@ -48689,7 +48294,7 @@
     {
       "id": 1342,
       "type": "monster",
-      "name": "Air Hybrids Attacker #1342",
+      "name": "Razor-Plume Talon-Kin #1342",
       "element": 8,
       "element_name": "Air",
       "tribe": 7,
@@ -48707,21 +48312,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "stealth",
-          "v1": 13
+          "kind": "tr_hy_1342_p1",
+          "text": "Gale Momentum: If at least 1 allied Hybrid manual Active Skill was activated this turn before attacking, gains non-stackable Double Strike for this turn only."
         },
         {
-          "kind": "deck_burn_summon",
-          "v1": 6,
-          "dur": 2
+          "kind": "tr_hy_1342_p2",
+          "text": "Open-Lane Snipe: Once per turn when attacking enemy Commander directly or killing an enemy monster, Draw 1 card (or deal 2 direct Air damage to enemy Commander if hand >= 7)."
         }
       ],
       "actives": [
         {
-          "cost": 3,
-          "kind": "recall_enemy",
-          "v1": 19,
-          "cap": 6
+          "kind": "tr_hy_1342_a1",
+          "mana": 2,
+          "text": "Razor Plume Rush [2 Mana]: Deal 4 Air damage to strongest enemy and grant self Pierce for your first strike this turn."
         }
       ],
       "visual_family_id": 4,
@@ -48774,7 +48377,7 @@
     {
       "id": 1344,
       "type": "monster",
-      "name": "Air Hybrids Defender #1344",
+      "name": "Tempest-Wing Harpy #1344",
       "element": 8,
       "element_name": "Air",
       "tribe": 7,
@@ -48792,22 +48395,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "haste",
-          "v1": 3,
-          "v2": 0,
-          "tok_atk": 0
+          "kind": "tr_hy_1344_p1",
+          "text": "Wing Evasion: Evade 1. Once per turn when this evades a combat attack, deal 3 direct Air damage to the attacker and inflict Weaken -2 ATK (1T)."
         },
         {
-          "kind": "lb_freeze",
-          "v1": 3,
-          "dur": 1
+          "kind": "tr_hy_1344_p2",
+          "text": "Prey on Weakness: Once per turn when an allied Hybrid attacks a Weakened enemy, Draw 1 card (or deal 3 direct Air damage to enemy Commander if hand >= 7)."
         }
       ],
       "actives": [
         {
-          "kind": "echo_spell_ready",
-          "cost": 2,
-          "v1": 3
+          "kind": "tr_hy_1344_a1",
+          "mana": 2,
+          "text": "Exploit Gale [2 Mana]: Target strongest Weakened enemy (or strongest enemy if none): deal 4 Air damage; if target was Weakened before activation, deal 7 Air damage instead, Strip 1 Buff, and regain Evade 1 (if none)."
         }
       ],
       "visual_family_id": 6,
@@ -49459,7 +49059,7 @@
     {
       "id": 1360,
       "type": "monster",
-      "name": "Air Hybrids Support #1360",
+      "name": "Gale-Shield Griffin #1360",
       "element": 8,
       "element_name": "Air",
       "tribe": 7,
@@ -49477,24 +49077,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "cleanse_heal_aura",
-          "v1": 7,
-          "summon": false
+          "kind": "tr_hy_1360_p1",
+          "text": "Elastic Windwall: Taunt and Evade 1."
         },
         {
-          "kind": "summon_token",
-          "v1": 10,
-          "v2": 16,
-          "count": 1,
-          "spawn_id": 1271
+          "kind": "tr_hy_1360_p2",
+          "text": "Momentum Transfer: Once per turn when this evades or survives an enemy combat attack, grant strongest other allied Hybrid +3 temp ATK until end of your next turn and deal 3 direct Air damage to the attacker."
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "discard_hand_2aether",
-          "v1": 2,
-          "v2": 1
+          "kind": "tr_hy_1360_a1",
+          "mana": 3,
+          "text": "Updraft Shield [3 Mana]: Restore +5 missing DEF to self and regain Evade 1 (if none); if you control 2+ other allied Hybrids, also grant weakest other allied Hybrid Evade 1 (if none)."
         }
       ],
       "visual_family_id": 3,
@@ -49589,8 +49184,7 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "strip_buffs_hit",
-          "v1": 7
+          "kind": "tr_gi_1363_tempest_plate_colossus"
         }
       ],
       "actives": [],
@@ -50372,7 +49966,7 @@
     {
       "id": 1384,
       "type": "monster",
-      "name": "Sand Abyssals Attacker #1384",
+      "name": "Dune-Ooze Shifter #1384",
       "element": 9,
       "element_name": "Sand",
       "tribe": 5,
@@ -50390,20 +49984,19 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 32,
-          "v1": 0
+          "kind": "tr_ab_1384_p1",
+          "text": "Mirage Erosion: When attacking a non-Barrier enemy that already has Contagion, Silence, or Vulnerable before the hit, deal +4 bonus combat damage and inflict Bleed (2x2T)."
         },
         {
-          "kind": "lb_dmg_opp",
-          "v1": 10
+          "kind": "tr_ab_1384_p2",
+          "text": "Ooze Veil: Once per match on the first transition from Full DEF to Wounded while alive, gain Stealth (1T) and Mill 1 from opponent's deck."
         }
       ],
       "actives": [
         {
-          "kind": "polymorph_weak_1t",
-          "cost": 3,
-          "cap": 5
+          "kind": "tr_ab_1384_a1",
+          "mana": 2,
+          "text": "Sand-Void Sting [2 Mana]: Check opponent's graveyard before effects; deal 5 Sand damage to strongest enemy and inflict Vulnerable (1T) on non-Barriers. If opponent's graveyard had 5+ cards, also inflict Bleed (3x2T) on surviving non-Barrier target."
         }
       ],
       "visual_family_id": 2,
@@ -50554,7 +50147,7 @@
     {
       "id": 1389,
       "type": "monster",
-      "name": "Sand Hybrids Assassin #1389",
+      "name": "Dune-Reaver Jackal-Kin #1389",
       "element": 9,
       "element_name": "Sand",
       "tribe": 7,
@@ -50573,9 +50166,9 @@
       "passives": [],
       "actives": [
         {
-          "kind": "polymorph_weak_1t",
-          "cost": 2,
-          "cap": 3
+          "kind": "tr_hy_1389_a1",
+          "mana": 2,
+          "text": "Open-Wound Mauling [2 Mana]: Deal 6 Sand damage to strongest enemy (10 if target is Wounded or has Bleed/Poison before activation). If this kills the target, restore +4 missing DEF and gain +3 permanent ATK (max +6)."
         }
       ],
       "description": "On Hit: Inflict 6 Bleed.",
@@ -51097,7 +50690,7 @@
     {
       "id": 1404,
       "type": "monster",
-      "name": "Sand Abyssals Attacker #1404",
+      "name": "Quicksand-Ooze Bastion #1404",
       "element": 9,
       "element_name": "Sand",
       "tribe": 5,
@@ -51115,14 +50708,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "root_lock",
-          "dur": 1,
-          "v1": 3,
-          "silence": false,
-          "rider": {
-            "r": "root_opp",
-            "v": 1
-          }
+          "kind": "tr_ab_1404_p1",
+          "text": "Shifting Quicksand: Continuous DR 2. Once per turn after surviving an enemy combat attack: inflict Root (1T) on surviving non-Barrier attacker; if attacker's effective ATK before the hit was higher than self, restore +4 missing DEF to self and inflict Bleed (2x2T) on surviving non-Barrier attacker."
         }
       ],
       "actives": [],
@@ -51206,7 +50793,7 @@
     {
       "id": 1407,
       "type": "monster",
-      "name": "Sand Hybrids Disruptor #1407",
+      "name": "Dune-Stalker Scorpion-Taur #1407",
       "element": 9,
       "element_name": "Sand",
       "tribe": 7,
@@ -51224,12 +50811,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "aura_weaken_opp",
-          "v1": 3
+          "kind": "tr_hy_1407_p1",
+          "text": "Twin Desert Sting: Haste. Combat hits against non-Barrier monsters inflict Bleed (2x2T); if target already had Poison or Bleed before the hit, deal +3 bonus combat damage."
         },
         {
-          "kind": "on_hit_poison",
-          "v1": 3
+          "kind": "tr_hy_1407_p2",
+          "text": "Combat Molt: Once per turn when this survives its own combat attack, adapt +2/+2 permanently (max +6/+6); and once per match while alive with another allied Hybrid on board, gain Stealth (1T) if not already Stealthed."
         }
       ],
       "actives": [],
@@ -51447,7 +51034,7 @@
     {
       "id": 1413,
       "type": "monster",
-      "name": "Sand Hybrids Support #1413",
+      "name": "Dune-Sovereign Naga #1413",
       "element": 9,
       "element_name": "Sand",
       "tribe": 7,
@@ -51465,14 +51052,12 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "on_elem_summon_ping_leader",
-          "v1": 8
+          "kind": "tr_hy_1413_p1",
+          "text": "Blade & Tail Shift: Form locked at attack start. If enemy has 3+ living monsters, gains Cleave (50% adjacent) and inflicts Bleed (2x2T) on primary non-Barrier target; otherwise gains Pierce and deals +4 bonus combat damage to primary target."
         },
         {
-          "kind": "reflect",
-          "v1": 16,
-          "dot_k": "",
-          "dot_v": 0
+          "kind": "tr_hy_1413_p2",
+          "text": "Desert Resilience: Once per turn when dealing combat damage (including Cleave) to any enemy that was Wounded or had Bleed/Poison before the hit, restore +4 missing DEF and gain DR 2 until your next turn."
         }
       ],
       "actives": [],
@@ -51799,7 +51384,7 @@
     {
       "id": 1422,
       "type": "monster",
-      "name": "Sand Hybrids Defender #1422",
+      "name": "Sand-Sting Scorpion-Taur #1422",
       "element": 9,
       "element_name": "Sand",
       "tribe": 7,
@@ -51817,23 +51402,15 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "aura_adj_atk",
-          "v1": 3
+          "kind": "tr_hy_1422_p1",
+          "text": "Compound Venom: Once per turn when an allied Hybrid deals combat damage to a non-Barrier enemy that already had Bleed or Poison before the hit, if the target survives inflict Anti-Heal (2T) and reduce its Current DEF by 2 (min 1, MaxDEF unchanged)."
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "dmg_single",
-          "v1": 11,
-          "fx": "bleed",
-          "v2": 3,
-          "dur": 2,
-          "exec_below": 0,
-          "leech": 0,
-          "heal_hp": 0,
-          "self_def": 0,
-          "spawn_tok": null
+          "kind": "tr_hy_1422_a1",
+          "mana": 2,
+          "text": "Stinger Barrage [2 Mana]: Inflict Bleed (3x2T) and deal 3 Sand damage to strongest 2 non-Barrier enemies; any target that already had Bleed or Poison before activation also gets Weaken -2 ATK (2T)."
         }
       ],
       "visual_family_id": 2,
@@ -52144,7 +51721,7 @@
     {
       "id": 1430,
       "type": "monster",
-      "name": "Sand Hybrids Defender #1430",
+      "name": "Mirage-Coil Naga #1430",
       "element": 9,
       "element_name": "Sand",
       "tribe": 7,
@@ -52162,12 +51739,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "aura_weaken_opp",
-          "v1": 2,
-          "rider": {
-            "r": "weaken_opp",
-            "v": 2
-          }
+          "kind": "tr_hy_1430_p1",
+          "text": "Sand-Molt Guard: At end of your turn, if any allied Hybrid (including self) is Wounded, restore +4 missing DEF to the weakest Wounded Hybrid and Cleanse 1 Debuff from it; otherwise inflict Bleed (2x2T) on strongest non-Barrier enemy."
         }
       ],
       "actives": [],
@@ -52923,17 +52496,13 @@
       "a_cnt": 1,
       "passives": [
         {
-          "kind": "on_elem_summon_ping_opp",
-          "v1": 4
+          "kind": "tr_gi_1448_sand_colossus_wall"
         }
       ],
       "actives": [
         {
-          "cost": 1,
-          "kind": "dmg_leader",
-          "v1": 7,
-          "heal": 0,
-          "double_burn": false
+          "kind": "tr_gi_1448_dune_quake_slam",
+          "cost": 2
         }
       ],
       "visual_family_id": 5,
@@ -53304,7 +52873,7 @@
     {
       "id": 1457,
       "type": "monster",
-      "name": "Sand Abyssals Attacker #1457",
+      "name": "Abyssal-Dune Ooze #1457",
       "element": 9,
       "element_name": "Sand",
       "tribe": 5,
@@ -53322,8 +52891,8 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "spell_intercept",
-          "v1": 8
+          "kind": "tr_ab_1457_p1",
+          "text": "Sand-Plague Absorption: Taunt. Once per turn after surviving an enemy combat attack: inflict Contagion (4T) and Bleed (3x2T) on surviving non-Barrier attacker and restore +5 missing DEF; once per match if opponent's graveyard has 8+ cards and an empty board slot exists, summon an Abyssal Ooze (3/6, Abyssals) token (charge not consumed if board full)."
         }
       ],
       "actives": [],
@@ -53430,31 +52999,17 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "spell_immune",
-          "v1": 15,
-          "v2": 0
+          "kind": "tr_gi_1460_six_arm_dune_reaper"
         }
       ],
       "actives": [
         {
-          "cost": 2,
-          "kind": "dmg_single",
-          "v1": 16,
-          "fx": "",
-          "v2": 2,
-          "dur": 1,
-          "exec_below": 0,
-          "leech": 0,
-          "heal_hp": 0,
-          "self_def": 12,
-          "spawn_tok": null
+          "kind": "tr_gi_1460_sand_flurry_sweep",
+          "cost": 3
         },
         {
-          "cost": 2,
-          "kind": "heal_leader",
-          "v1": 34,
-          "v2": 12,
-          "cleanse": false
+          "kind": "tr_gi_1460_colossus_burial_crush",
+          "cost": 4
         }
       ],
       "visual_family_id": 6,

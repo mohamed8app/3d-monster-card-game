@@ -795,6 +795,9 @@ namespace MonsterCardGame.Core
             if (player == null || u == null || !u.IsAlive) return;
             DeOnSummon(player, opponent, u);
             CeOnSummon(player, opponent, u);
+            GiOnSummon(player, opponent, u);
+            HyOnSummon(player, opponent, u);
+            AbOnSummon(player, opponent, u);
             if (u.silencedTurns <= 0)
             {
                 var ops = V2CardMechanicsEngine.GetMonsterOps(u);
@@ -1164,6 +1167,9 @@ namespace MonsterCardGame.Core
             if (activePlayer == null) return;
             DeOnTurnStart(activePlayer, otherPlayer);
             CeOnTurnStart(activePlayer, otherPlayer);
+            GiOnTurnStart(activePlayer, otherPlayer);
+            HyOnTurnStart(activePlayer, otherPlayer);
+            AbOnTurnStart(activePlayer, otherPlayer);
             activePlayer.trBeastSkillsTurn = 0;
             activePlayer.trWarSummonsTurn = 0;
             activePlayer.trWarAttackersTurn.Clear();
@@ -1401,6 +1407,9 @@ namespace MonsterCardGame.Core
             if (activePlayer == null) return;
             DeOnTurnEndPreBurn(activePlayer, otherPlayer);
             CeOnTurnEndPreBurn(activePlayer, otherPlayer);
+            GiOnTurnEndPreBurn(activePlayer, otherPlayer);
+            HyOnTurnEndPreBurn(activePlayer, otherPlayer);
+            AbOnTurnEndPreBurn(activePlayer, otherPlayer);
             activePlayer.trLastTurnManualSkills = activePlayer.monManualSkillsTurn;
             activePlayer.trMaLastTurnSpells = activePlayer.spellsPlayedThisTurn;
             foreach (var u in Living(activePlayer))
@@ -1562,6 +1571,8 @@ namespace MonsterCardGame.Core
             if (player == null || caster == null) return;
             DeOnManualSkillPre(player, opponent, caster);
             CeOnManualSkillPre(player, opponent, caster);
+            HyOnManualSkillPre(player, opponent, caster);
+            AbOnManualSkillPre(player, opponent, caster);
             if (IsWarrior(caster))
             {
                 player.trWarSkillsTurn++;
@@ -1886,7 +1897,7 @@ namespace MonsterCardGame.Core
         public static int GetAttackBonusDamage(PlayerState atkSide, PlayerState defSide, MonsterInstance attacker, MonsterInstance defender)
         {
             if (attacker == null || attacker.silencedTurns > 0 || defender == null) return 0;
-            int bonus = DeAttackBonusDmg(atkSide, defSide, attacker, defender) + CeAttackBonusDmg(atkSide, defSide, attacker, defender);
+            int bonus = DeAttackBonusDmg(atkSide, defSide, attacker, defender) + CeAttackBonusDmg(atkSide, defSide, attacker, defender) + GiAttackBonusDmg(atkSide, defSide, attacker, defender) + HyAttackBonusDmg(atkSide, defSide, attacker, defender) + AbAttackBonusDmg(atkSide, defSide, attacker, defender);
             attacker.trPreStealth = attacker.stealthGranted || attacker.stealthTurns > 0;
             int otherB = LivingBeasts(atkSide, attacker).Count;
             int allB = LivingBeasts(atkSide).Count;
@@ -2086,6 +2097,9 @@ namespace MonsterCardGame.Core
             if (attacker == null || defender == null) return;
             DeOnAttackAfter(atkSide, defSide, attacker, defender, dmg, dealt, defPreDef);
             CeOnAttackAfter(atkSide, defSide, attacker, defender, dmg, defPreDef);
+            GiOnAttackAfter(atkSide, defSide, attacker, defender, dmg, defPreDef);
+            HyOnAttackAfter(atkSide, defSide, attacker, defender);
+            AbOnAttackAfter(atkSide, defSide, attacker, defender);
             int otherB = LivingBeasts(atkSide, attacker).Count;
             int allB = LivingBeasts(atkSide).Count;
             bool defWasWounded = defPreDef < defender.baseDef;
@@ -2475,7 +2489,7 @@ namespace MonsterCardGame.Core
         public static int GetCombatDmgReduce(PlayerState defSide, MonsterInstance defender)
         {
             if (defender == null) return 0;
-            int red = DeGetCombatDmgReduce(defender) + CeGetCombatDmgReduce(defender);
+            int red = DeGetCombatDmgReduce(defender) + CeGetCombatDmgReduce(defender) + GiGetCombatDmgReduce(defender) + HyGetCombatDmgReduce(defSide, defender) + AbGetCombatDmgReduce(defender);
             if (defender.silencedTurns <= 0)
             {
                 var ops = V2CardMechanicsEngine.GetMonsterOps(defender);
@@ -2572,7 +2586,7 @@ namespace MonsterCardGame.Core
         public static int GetAoeDmgReduce(PlayerState defSide, MonsterInstance defender)
         {
             if (defender == null || defSide == null) return 0;
-            int red = DeGetAoeDmgReduce(defSide, defender);
+            int red = DeGetAoeDmgReduce(defSide, defender) + GiGetAoeDmgReduce(defSide, defender);
             if (IsBeast(defender))
             {
                 foreach (var adj in AdjUnits(defSide, SlotOf(defSide, defender)))
@@ -2595,6 +2609,9 @@ namespace MonsterCardGame.Core
             if (defender == null || !defender.IsAlive || actualDealt <= 0) return;
             DeOnCombatDefended(defSide, defender, atkSide, attacker, actualDealt);
             CeOnCombatDefended(defSide, defender, atkSide, attacker, actualDealt);
+            GiOnCombatDefended(defSide, defender, atkSide, attacker, actualDealt);
+            HyOnCombatDefended(defSide, defender, atkSide, attacker, actualDealt);
+            AbOnCombatDefended(defSide, defender, atkSide, attacker, actualDealt);
             if (defender.silencedTurns > 0) return;
             int otherB = LivingBeasts(defSide, defender).Count;
             var ops = V2CardMechanicsEngine.GetMonsterOps(defender);
@@ -2743,7 +2760,7 @@ namespace MonsterCardGame.Core
         public static int GetEvasionBonus(PlayerState owner, MonsterInstance u)
         {
             if (owner == null || u == null || !u.IsAlive) return 0;
-            int bon = DeGetEvasionBonus(u) + CeGetEvasionBonus(u);
+            int bon = DeGetEvasionBonus(u) + CeGetEvasionBonus(u) + GiGetEvasionBonus(u) + HyGetEvasionBonus(u) + AbGetEvasionBonus(u);
             if (u.silencedTurns <= 0)
             {
                 var ops = V2CardMechanicsEngine.GetMonsterOps(u);
@@ -2782,6 +2799,9 @@ namespace MonsterCardGame.Core
             if (defSide == null || evader == null || !evader.IsAlive || evader.silencedTurns > 0) return;
             DeOnEvade(defSide, atkSide, evader, attacker);
             CeOnEvade(defSide, atkSide, evader, attacker);
+            GiOnEvade(defSide, atkSide, evader, attacker);
+            HyOnEvade(defSide, atkSide, evader, attacker);
+            AbOnEvade(defSide, atkSide, evader, attacker);
             var ops = V2CardMechanicsEngine.GetMonsterOps(evader);
             if (ops?.passives == null) return;
             foreach (var pa in ops.passives)
@@ -2827,6 +2847,8 @@ namespace MonsterCardGame.Core
         public static void OnHitLeader(PlayerState atkSide, PlayerState defSide, MonsterInstance attacker)
         {
             if (atkSide == null || attacker == null || !attacker.IsAlive) return;
+            HyOnHitLeader(atkSide, defSide, attacker);
+            AbOnHitLeader(atkSide, defSide, attacker);
             if (IsWarrior(attacker))
             {
                 atkSide.trWarAttackersTurn.Add(attacker);
@@ -2890,6 +2912,8 @@ namespace MonsterCardGame.Core
             if (u == null || opp == null) return;
             DeOnUnitDeath(owner, opp, u, killerUnit);
             CeOnUnitDeath(owner, opp, u, killerUnit);
+            GiOnUnitDeath(owner, opp, u, killerUnit);
+            AbOnUnitDeath(owner, opp, u, killerUnit);
             if (owner != null) owner.trUnBoardDeathTurn = CurrentTurn;
             opp.trUnBoardDeathTurn = CurrentTurn;
             bool wasBurning = u.burnTurns > 0 || u.burnDmg > 0 || u.monWasBurningDeath;
@@ -3416,6 +3440,9 @@ namespace MonsterCardGame.Core
             if (u == null || !u.IsAlive || op == null || string.IsNullOrEmpty(op.kind)) return false;
             if (DeExecuteActive(player, opponent, u, op, explicitTargetSlot)) return true;
             if (CeExecuteActive(player, opponent, u, op, explicitTargetSlot)) return true;
+            if (GiExecuteActive(player, opponent, u, op, explicitTargetSlot)) return true;
+            if (HyExecuteActive(player, opponent, u, op, explicitTargetSlot)) return true;
+            if (AbExecuteActive(player, opponent, u, op, explicitTargetSlot)) return true;
             string k = op.kind;
 
             if (k == "tr_be_574_tidal_pack_guard")

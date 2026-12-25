@@ -11,6 +11,9 @@ from .card_model import BOARD_SLOTS, MonsterUnit
 from . import mon_mechanics as _m
 from . import demons_mechanics as _de
 from . import celestials_mechanics as _ce
+from . import giants_mechanics as _gi
+from . import hybrids_mechanics as _hy
+from . import abyssals_mechanics as _ab
 
 TRIBE_UNDEAD = 2
 TRIBE_MAGES = 3
@@ -450,6 +453,9 @@ def tr_on_summon(eng: Any, side: int, u: MonsterUnit) -> None:
         return
     _de.de_on_summon(eng, side, u)
     _ce.ce_on_summon(eng, side, u)
+    _gi.gi_on_summon(eng, side, u)
+    _hy.hy_on_summon(eng, side, u)
+    _ab.ab_on_summon(eng, side, u)
     opp_side = 1 - side
 
     # A. Self On-Summon passives
@@ -732,6 +738,9 @@ def tr_on_turn_start(eng: Any, side: int) -> None:
     opp_side = 1 - side
     _de.de_on_turn_start(eng, side)
     _ce.ce_on_turn_start(eng, side)
+    _gi.gi_on_turn_start(eng, side)
+    _hy.hy_on_turn_start(eng, side)
+    _ab.ab_on_turn_start(eng, side)
     p._tr_beast_skills_turn = 0
     p._tr_war_summons_turn = 0
     p._tr_war_attackers_turn = []
@@ -945,6 +954,9 @@ def tr_on_turn_end_pre_burn(eng: Any, side: int) -> None:
     opp_side = 1 - side
     _de.de_on_turn_end_pre_burn(eng, side)
     _ce.ce_on_turn_end_pre_burn(eng, side)
+    _gi.gi_on_turn_end_pre_burn(eng, side)
+    _hy.hy_on_turn_end_pre_burn(eng, side)
+    _ab.ab_on_turn_end_pre_burn(eng, side)
     p._tr_last_turn_manual_skills = int(getattr(p, "_mon_manual_skills_turn", 0))
     p._tr_ma_last_turn_spells = int(getattr(p, "spells_played_turn", 0))
     for u in list(_m._living(eng, side)):
@@ -1091,6 +1103,8 @@ def tr_on_manual_skill_pre(eng: Any, side: int, caster: Optional[MonsterUnit]) -
         return
     _de.de_on_manual_skill_pre(eng, side, caster)
     _ce.ce_on_manual_skill_pre(eng, side, caster)
+    _hy.hy_on_manual_skill_pre(eng, side, caster)
+    _ab.ab_on_manual_skill_pre(eng, side, caster)
     p = eng.players[side]
     opp_side = 1 - side
     if caster.tribe == TRIBE_WARRIORS:
@@ -1355,7 +1369,7 @@ def tr_attack_bonus_dmg(eng: Any, side: int, attacker: MonsterUnit, defender: Mo
     if attacker is None or attacker.is_silenced() or defender is None:
         return 0
     opp_side = 1 - side
-    bonus = _de.de_attack_bonus_dmg(eng, side, attacker, defender) + _ce.ce_attack_bonus_dmg(eng, side, attacker, defender)
+    bonus = _de.de_attack_bonus_dmg(eng, side, attacker, defender) + _ce.ce_attack_bonus_dmg(eng, side, attacker, defender) + _gi.gi_attack_bonus_dmg(eng, side, attacker, defender) + _hy.hy_attack_bonus_dmg(eng, side, attacker, defender) + _ab.ab_attack_bonus_dmg(eng, side, attacker, defender)
     attacker._tr_pre_stealth = bool(attacker.stealth or attacker.stealth_turns > 0)
     attacker._tr_un_pre_debuffed = _has_any_debuff(defender)
     attacker._tr_un_pre_wounded_bleed = bool(_m._is_wounded(defender) or defender.bleed_turns > 0)
@@ -1537,6 +1551,9 @@ def tr_on_attack_after(
     if attacker is not None and defender is not None:
         _de.de_on_attack_after(eng, side, attacker, defender, dealt)
         _ce.ce_on_attack_after(eng, side, attacker, defender)
+        _gi.gi_on_attack_after(eng, side, attacker, defender)
+        _hy.hy_on_attack_after(eng, side, attacker, defender)
+        _ab.ab_on_attack_after(eng, side, attacker, defender)
     if attacker is None or defender is None or eng.done:
         return
     opp_side = 1 - side
@@ -1881,7 +1898,7 @@ def tr_on_attack_after(
 def tr_get_combat_dmg_reduce(eng: Any, def_side: int, defender: MonsterUnit, attacker: Optional[MonsterUnit]) -> int:
     if defender is None:
         return 0
-    red = _de.de_get_combat_dmg_reduce(defender) + _ce.ce_get_combat_dmg_reduce(defender)
+    red = _de.de_get_combat_dmg_reduce(defender) + _ce.ce_get_combat_dmg_reduce(defender) + _gi.gi_get_combat_dmg_reduce(defender) + _hy.hy_get_combat_dmg_reduce(eng, def_side, defender) + _ab.ab_get_combat_dmg_reduce(defender)
     if not defender.is_silenced():
         for pa in defender.passives:
             k = str(pa.get("kind", ""))
@@ -1938,7 +1955,7 @@ def tr_get_aoe_dmg_reduce(eng: Any, def_side: int, defender: MonsterUnit) -> int
     """AoE Damage Reduction for Beasts (#1311 adj -3, #732 other -4) & Insects (#1006 other -3, #1239 other -4)."""
     if defender is None:
         return 0
-    red = _de.de_get_aoe_dmg_reduce(eng, def_side, defender)
+    red = _de.de_get_aoe_dmg_reduce(eng, def_side, defender) + _gi.gi_get_aoe_dmg_reduce(eng, def_side, defender)
     if defender.tribe == TRIBE_BEASTS:
         for adj in _m._adj_units(eng, def_side, defender.slot):
             if not adj.is_silenced() and any(pa.get("kind") == "tr_be_1311_wind_burrow_rampart" for pa in adj.passives):
@@ -1974,6 +1991,9 @@ def tr_on_combat_defended(eng: Any, def_side: int, defender: MonsterUnit, atk_si
         return
     _de.de_on_combat_defended(eng, def_side, defender, atk_side, attacker, actual_dealt)
     _ce.ce_on_combat_defended(eng, def_side, defender, atk_side, attacker, actual_dealt)
+    _gi.gi_on_combat_defended(eng, def_side, defender, atk_side, attacker, actual_dealt)
+    _hy.hy_on_combat_defended(eng, def_side, defender, atk_side, attacker, actual_dealt)
+    _ab.ab_on_combat_defended(eng, def_side, defender, atk_side, attacker, actual_dealt)
     if defender.is_silenced() or eng.done:
         return
     other_b = len(_living_beasts(eng, def_side, exclude=defender))
@@ -2110,7 +2130,7 @@ def tr_on_combat_defended(eng: Any, def_side: int, defender: MonsterUnit, atk_si
 def tr_get_evasion_bonus(eng: Any, side: int, u: MonsterUnit) -> int:
     if u is None or u.deff <= 0:
         return 0
-    bon = _de.de_get_evasion_bonus(u) + _ce.ce_get_evasion_bonus(u)
+    bon = _de.de_get_evasion_bonus(u) + _ce.ce_get_evasion_bonus(u) + _gi.gi_get_evasion_bonus(u) + _hy.hy_get_evasion_bonus(u) + _ab.ab_get_evasion_bonus(u)
     if not u.is_silenced():
         for pa in u.passives:
             k = str(pa.get("kind", ""))
@@ -2133,6 +2153,9 @@ def tr_on_evade(eng: Any, def_side: int, evader: MonsterUnit, atk_side: int, att
         return
     _de.de_on_evade(eng, def_side, evader, atk_side, attacker)
     _ce.ce_on_evade(eng, def_side, evader, atk_side, attacker)
+    _gi.gi_on_evade(eng, def_side, evader, atk_side, attacker)
+    _hy.hy_on_evade(eng, def_side, evader, atk_side, attacker)
+    _ab.ab_on_evade(eng, def_side, evader, atk_side, attacker)
     for pa in evader.passives:
         k = str(pa.get("kind", ""))
         if k == "tr_wa_834_spark_parry_stance" and _m._once_turn(evader, "tr_834_ev", eng.turn):
@@ -2167,6 +2190,8 @@ def tr_on_evade(eng: Any, def_side: int, evader: MonsterUnit, atk_side: int, att
 def tr_on_hit_leader(eng: Any, side: int, attacker: Optional[MonsterUnit]) -> None:
     if eng.done or attacker is None or attacker.deff <= 0:
         return
+    _hy.hy_on_hit_leader(eng, side, attacker)
+    _ab.ab_on_hit_leader(eng, side, attacker)
     opp_side = 1 - side
     if attacker.tribe == TRIBE_WARRIORS:
         atk_list = getattr(eng.players[side], "_tr_war_attackers_turn", None)
@@ -2216,6 +2241,8 @@ def tr_on_unit_death(eng: Any, owner_side: int, u: MonsterUnit, killer_side: int
         return
     _de.de_on_unit_death(eng, owner_side, u, killer_side, killer_unit)
     _ce.ce_on_unit_death(eng, owner_side, u, killer_side, killer_unit)
+    _gi.gi_on_unit_death(eng, owner_side, u, killer_side, killer_unit)
+    _ab.ab_on_unit_death(eng, owner_side, u, killer_side, killer_unit)
     opp_side = 1 - owner_side
     eng.players[0]._tr_un_board_death_turn = eng.turn
     eng.players[1]._tr_un_board_death_turn = eng.turn
@@ -2580,6 +2607,12 @@ def tr_execute_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any], t
     if _de.de_execute_active(eng, side, u, op, target_slot):
         return
     if _ce.ce_execute_active(eng, side, u, op, target_slot):
+        return
+    if _gi.gi_execute_active(eng, side, u, op, target_slot):
+        return
+    if _hy.hy_execute_active(eng, side, u, op, target_slot):
+        return
+    if _ab.ab_execute_active(eng, side, u, op, target_slot):
         return
     k = str(op.get("kind", ""))
     opp_side = 1 - side

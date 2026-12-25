@@ -136,6 +136,14 @@ namespace MonsterCardGame.Core
         [NonSerialized] public int trDeFirstDemonSkillTurn = -99;
         [NonSerialized] public int trCeAttackedTurn = -99;
         [NonSerialized] public MonsterInstance trCeFirstAttacker = null;
+        [NonSerialized] public int trHySkillsTurn = 0;
+        [NonSerialized] public int trHy778UsedTurn = -99;
+        [NonSerialized] public int trHy833P1Turn = -99;
+        [NonSerialized] public int trHy833P2Turn = -99;
+        [NonSerialized] public int trAb1152P1Turn = -99;
+        [NonSerialized] public int trAb1152P2Turn = -99;
+        [NonSerialized] public int trAb819P2Turn = -99;
+        [NonSerialized] public int trAb557P1Turn = -99;
         [NonSerialized] public readonly Dictionary<CardData, (int taxAmt, int expireTurn)> evoTaxedHandCards = new Dictionary<CardData, (int taxAmt, int expireTurn)>();
 
         public bool IsSlotLocked(int idx)
