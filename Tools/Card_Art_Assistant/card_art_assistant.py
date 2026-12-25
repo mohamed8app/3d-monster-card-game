@@ -51,6 +51,8 @@ from PIL import Image, ImageTk
 
 
 DEFAULT_DOCS_DIR = r"d:\deck game\Docs"
+DEFAULT_FAMILY_SHEETS_DIR = r"d:\deck game\Docs\شيتات_الوحوش_حسب_الفصيلة"
+DEFAULT_EVOLVING_SHEETS_DIR = r"d:\deck game\Docs\شيت_الوحوش_المتطورة_المستقل"
 DEFAULT_MASTER_EXCEL = r"d:\deck game\All_Missing_Card_Prompts.xlsx"
 DEFAULT_MONSTERS_DNA_EXCEL = r"d:\deck game\Docs\Monsters_Visual_DNA_880_Replace.xlsx"
 DEFAULT_MONSTERS_PILOT_EXCEL = r"d:\deck game\Docs\Monsters_Visual_DNA_Pilot30_Replace.xlsx"
@@ -139,6 +141,10 @@ def infer_card_type(card_id: int, raw_type: str, cards_meta: dict[int, dict]) ->
 
 
 def find_default_excel() -> str:
+    if os.path.isdir(DEFAULT_FAMILY_SHEETS_DIR):
+        fam_sheets = sorted(glob.glob(os.path.join(DEFAULT_FAMILY_SHEETS_DIR, "*", "*.xlsx")))
+        if fam_sheets:
+            return fam_sheets[0]
     for p in (
         DEFAULT_MONSTERS_DNA_EXCEL,
         DEFAULT_MONSTERS_PILOT_EXCEL,
@@ -738,7 +744,18 @@ class CardArtAssistantApp:
         ttk.Label(top_bar, text="Card Art Assistant — Live Unity Missing Scanner & Auto-Installer", style="Header.TLabel").pack(side=tk.LEFT)
         tk.Button(
             top_bar,
-            text="Load Monsters Visual DNA",
+            text="Load 80 Evolving",
+            command=self._load_evolving_dna_preset,
+            bg="#7C3AED",
+            fg="white",
+            font=("Segoe UI", 9, "bold"),
+            relief=tk.FLAT,
+            padx=11,
+            pady=6,
+        ).pack(side=tk.RIGHT, padx=(6, 0))
+        tk.Button(
+            top_bar,
+            text="Load Monsters Family (80)",
             command=self._load_monsters_dna_preset,
             bg="#059669",
             fg="white",
@@ -1000,7 +1017,31 @@ class CardArtAssistantApp:
         self.preview_label = tk.Label(preview_panel, text="Waiting...", bg="#0F172A", fg="#64748B", width=28, height=22)
         self.preview_label.pack(padx=10, pady=6, fill=tk.BOTH, expand=True)
 
+    def _load_evolving_dna_preset(self) -> None:
+        if os.path.isdir(DEFAULT_EVOLVING_SHEETS_DIR):
+            path = filedialog.askopenfilename(
+                title="اختر شيت الوحوش المتطورة المستقل (S1 / S2 / S3)",
+                initialdir=DEFAULT_EVOLVING_SHEETS_DIR,
+                filetypes=[("Excel Files", "*.xlsx")],
+            )
+            if path:
+                self._switch_preset_excel(path, force_overwrite=True)
+            return
+        messagebox.showwarning(
+            "Sheet Not Found",
+            f"Independent Evolving sheets folder not found yet:\n{DEFAULT_EVOLVING_SHEETS_DIR}",
+        )
+
     def _load_monsters_dna_preset(self) -> None:
+        if os.path.isdir(DEFAULT_FAMILY_SHEETS_DIR):
+            path = filedialog.askopenfilename(
+                title="اختر شيت الفصيلة المستقل (80 فصيلة)",
+                initialdir=DEFAULT_FAMILY_SHEETS_DIR,
+                filetypes=[("Excel Files", "*.xlsx")],
+            )
+            if path:
+                self._switch_preset_excel(path, force_overwrite=True)
+            return
         if os.path.isfile(DEFAULT_MONSTERS_DNA_EXCEL):
             self._switch_preset_excel(DEFAULT_MONSTERS_DNA_EXCEL, force_overwrite=True)
         elif os.path.isfile(DEFAULT_MONSTERS_PILOT_EXCEL):
@@ -1008,7 +1049,7 @@ class CardArtAssistantApp:
         else:
             messagebox.showwarning(
                 "Sheet Not Found",
-                f"Monsters Visual DNA sheet not found yet:\n{DEFAULT_MONSTERS_DNA_EXCEL}\nor\n{DEFAULT_MONSTERS_PILOT_EXCEL}",
+                f"Monsters per-family sheets folder not found yet:\n{DEFAULT_FAMILY_SHEETS_DIR}",
             )
 
     def _switch_preset_excel(self, path: str, force_overwrite: bool = False) -> None:
