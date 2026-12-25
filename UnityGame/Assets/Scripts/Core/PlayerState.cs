@@ -121,6 +121,21 @@ namespace MonsterCardGame.Core
         [NonSerialized] public int barManualSkillsTurn = 0;
         [NonSerialized] public int monManualSkillsTurn = 0;
         [NonSerialized] public bool mon774DiscUsed = false;
+        [NonSerialized] public int monRelocatesTurn = 0;
+        [NonSerialized] public int trLastTurnManualSkills = 0;
+        [NonSerialized] public int trBeastSkillsTurn = 0;
+        [NonSerialized] public int trWarSummonsTurn = 0;
+        [NonSerialized] public readonly HashSet<MonsterInstance> trWarAttackersTurn = new HashSet<MonsterInstance>();
+        [NonSerialized] public int trWarSkillsTurn = 0;
+        [NonSerialized] public int trUnBoardDeathTurn = -1;
+        [NonSerialized] public readonly HashSet<int> trUnRebirthUsedIds = new HashSet<int>();
+        [NonSerialized] public readonly Dictionary<int, HashSet<string>> trUnOnceMatchIds = new Dictionary<int, HashSet<string>>();
+        [NonSerialized] public int trMaLastTurnSpells = 0;
+        [NonSerialized] public int trDeBloodPactTurn = -99;
+        [NonSerialized] public MonsterInstance trDeFirstDemonSkillCaster = null;
+        [NonSerialized] public int trDeFirstDemonSkillTurn = -99;
+        [NonSerialized] public int trCeAttackedTurn = -99;
+        [NonSerialized] public MonsterInstance trCeFirstAttacker = null;
         [NonSerialized] public readonly Dictionary<CardData, (int taxAmt, int expireTurn)> evoTaxedHandCards = new Dictionary<CardData, (int taxAmt, int expireTurn)>();
 
         public bool IsSlotLocked(int idx)
@@ -624,15 +639,19 @@ namespace MonsterCardGame.Core
                 noDrawTurns--;
                 Debug.Log($"🚫 [{playerName}] natural draw denied this turn!");
             }
-            else if (!skipDraw && V2CardMechanicsEngine.IsCovenantActiveForPlayer(this))
-            {
-                var covSkD = V2CardMechanicsEngine.GetCovenantOps(activeCovenant);
-                if (covSkD != null && covSkD.skip_draw_if_hand_ge4 > 0 && hand != null && hand.Count >= covSkD.skip_draw_if_hand_ge4)
-                    skipDraw = true;
-            }
             else if (!skipDraw)
             {
-                DrawCard();
+                bool covSkipDraw = false;
+                if (V2CardMechanicsEngine.IsCovenantActiveForPlayer(this))
+                {
+                    var covSkD = V2CardMechanicsEngine.GetCovenantOps(activeCovenant);
+                    if (covSkD != null && covSkD.skip_draw_if_hand_ge4 > 0 && hand != null && hand.Count >= covSkD.skip_draw_if_hand_ge4)
+                        covSkipDraw = true;
+                }
+                if (!covSkipDraw)
+                {
+                    DrawCard();
+                }
             }
 
             // 3. Refresh monster attack readiness & reset evolution per-turn gates on BOTH boards
@@ -1105,6 +1124,8 @@ namespace MonsterCardGame.Core
                 res = Mathf.Max(0, res - firstSpellDisc1t);
             if (card.cardType == CardType.Spell && evoFirstMageDisc > 0 && spellsPlayedThisTurn == 0)
                 res = Mathf.Max(0, res - evoFirstMageDisc);
+            if (card.cardType == CardType.Spell && spellsPlayedThisTurn == 0 && res > 1 && TribeMechanicsEngine.HasFirstSpellDiscountAura(this))
+                res = Mathf.Max(1, res - 1);
             return res;
         }
 

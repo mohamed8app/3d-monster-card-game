@@ -1357,6 +1357,7 @@ namespace MonsterCardGame.Core
             if (op == null || string.IsNullOrEmpty(op.kind)) return AbilityTargetMode.None;
             if (op.kind.StartsWith("evo_")) return EvoMechanicsEngine.GetEvoActiveTargetMode(op.kind);
             if (op.kind.StartsWith("mon_")) return MonsterMechanicsEngine.GetActiveTargetMode(op.kind);
+            if (op.kind.StartsWith("tr_")) return TribeMechanicsEngine.GetActiveTargetMode(op.kind);
             switch (op.kind)
             {
                 case "buff_ally":
@@ -1545,6 +1546,8 @@ namespace MonsterCardGame.Core
                 return EvoMechanicsEngine.GetEvoActiveTargetMode(op.kind) == AbilityTargetMode.SingleEnemy;
             if (op.kind.StartsWith("mon_"))
                 return MonsterMechanicsEngine.GetActiveTargetMode(op.kind) == AbilityTargetMode.SingleEnemy;
+            if (op.kind.StartsWith("tr_"))
+                return TribeMechanicsEngine.GetActiveTargetMode(op.kind) == AbilityTargetMode.SingleEnemy;
             switch (op.kind)
             {
                 case "cleave_enemy":
@@ -1621,6 +1624,8 @@ namespace MonsterCardGame.Core
                 baseSkillCost = Mathf.Max(1, baseSkillCost - 1);
             if (myM != null && myM.nextSkillCost1 && baseSkillCost > 1)
                 baseSkillCost = 1;
+            if (myM != null && myM.trDeNextSkillDisc > 0 && baseSkillCost > 1)
+                baseSkillCost = Mathf.Max(1, baseSkillCost - myM.trDeNextSkillDisc);
 
             var oppSlot = (opponent != null && slotIndex >= 0 && slotIndex < 6) ? opponent.slots[slotIndex] : null;
             var oppM = (oppSlot != null && oppSlot.IsOccupied) ? oppSlot.currentMonster : null;
@@ -2473,7 +2478,7 @@ namespace MonsterCardGame.Core
                 player.evoNextTribeSkillDisc.Remove(m.data.tribe);
             if (m != null && EvoMechanicsEngine.IsMage(m))
                 player.evoFirstMageDisc = 0;
-            if (m != null) m.nextSkillCost1 = false;
+            if (m != null) { m.nextSkillCost1 = false; m.trDeNextSkillDisc = 0; }
             if (player.skillManaRefundRem > 0)
             {
                 player.skillManaRefundRem--;
@@ -3159,6 +3164,8 @@ namespace MonsterCardGame.Core
                 return EvoMechanicsEngine.ExecuteEvoActive(player, opponent, slot, m, op, explicitTargetSlot);
             if (op.kind.StartsWith("mon_"))
                 return MonsterMechanicsEngine.ExecuteActive(player, opponent, m, op, explicitTargetSlot);
+            if (op.kind.StartsWith("tr_"))
+                return TribeMechanicsEngine.ExecuteActive(player, opponent, m, op, explicitTargetSlot);
 
             var enemies = GetAliveSlots(opponent);
             var allies = GetAliveSlots(player);
@@ -6692,13 +6699,14 @@ namespace MonsterCardGame.Core
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 COVENANT EVADE!", new Color(0.75f, 0.92f, 1f));
                         return;
                     }
-                    int effBonusEv = Mathf.Min(65, Mathf.Max(enemyMonster.bonusEvasionPct, enemyMonster.evasionTurns > 0 ? 50 : 0) + EvoMechanicsEngine.GetExtraEvasion(defender, enemyMonster) + BarrierMechanicsEngine.GetEvasionBonus(defender, enemyMonster));
+                    int effBonusEv = Mathf.Min(65, Mathf.Max(enemyMonster.bonusEvasionPct, enemyMonster.evasionTurns > 0 ? 50 : 0) + EvoMechanicsEngine.GetExtraEvasion(defender, enemyMonster) + BarrierMechanicsEngine.GetEvasionBonus(defender, enemyMonster) + MonsterMechanicsEngine.GetEvasionBonus(defender, enemyMonster));
                     if (effBonusEv > 0 && UnityEngine.Random.value < Mathf.Clamp01(effBonusEv / 100f))
                     {
                         MonsterCardGame.Audio.SoundManager.Instance?.PlayCardEvade();
                         SpawnSlotStatusVfx(defIsHuman, defSlotIdx, "💨 EVADE!", new Color(0.75f, 0.92f, 1f));
                         EvoMechanicsEngine.OnEvade(defender, attacker, enemyMonster, attackerMonster);
                         BarrierMechanicsEngine.OnEvade(defender, attacker, enemyMonster, attackerMonster);
+                        MonsterMechanicsEngine.OnEvade(defender, attacker, enemyMonster, attackerMonster);
                         return;
                     }
                 }

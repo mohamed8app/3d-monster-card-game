@@ -308,6 +308,81 @@ namespace MonsterCardGame.Core
         [NonSerialized] public int mon1137Buffed = 0;
         [NonSerialized] public bool monWasDarkCursedDeath = false;
         [NonSerialized] public bool monPreVuln = false;
+        [NonSerialized] public bool mon1224CocoonPending = false;
+        [NonSerialized] public int mon1266Buffed = 0;
+        [NonSerialized] public int mon1263Buffed = 0;
+        [NonSerialized] public bool mon1369CocoonPending = false;
+        [NonSerialized] public int mon1299Buffed = 0;
+        [NonSerialized] public int mon1313Buffed = 0;
+        [NonSerialized] public int mon1333Buffed = 0;
+        [NonSerialized] public int monRelocatedTurn = -1;
+        [NonSerialized] public int monTempEv = 0;
+        [NonSerialized] public bool mon1409CocoonPending = false;
+        [NonSerialized] public int mon1427Buffed = 0;
+        [NonSerialized] public bool monWasWoundedBleedDeath = false;
+        [NonSerialized] public int tr590Buffed = 0;
+        [NonSerialized] public int tr1436Buffed = 0;
+        [NonSerialized] public int tr732Buffed = 0;
+        [NonSerialized] public int tr1255Buffed = 0;
+        [NonSerialized] public int tr1281LastDrawTurn = -99;
+        [NonSerialized] public bool trPreStealth = false;
+        [NonSerialized] public int tr1075Buffed = 0;
+        [NonSerialized] public int tr939Buffed = 0;
+        [NonSerialized] public int tr1356Buffed = 0;
+        [NonSerialized] public int tr1147Buffed = 0;
+        [NonSerialized] public bool trTempPierce = false;
+        [NonSerialized] public string trInCocoonKind = "";
+        [NonSerialized] public int tr586LastDrawTurn = -99;
+        [NonSerialized] public int tr656LastDrawTurn = -99;
+        [NonSerialized] public int tr728Buffed = 0;
+        [NonSerialized] public int tr1239Buffed = 0;
+        [NonSerialized] public int tr764Buffed = 0;
+        [NonSerialized] public int trUn611LastDrawTurn = -99;
+        [NonSerialized] public int trUn1016Buffed = 0;
+        [NonSerialized] public int trUn1464Buffed = 0;
+        [NonSerialized] public bool trUnPreDebuffed = false;
+        [NonSerialized] public bool trUnPreWoundedBleed = false;
+        [NonSerialized] public bool trUnPrePoisRoot = false;
+        [NonSerialized] public int trMa1063Buffed = 0;
+        [NonSerialized] public int trMa1048Buffed = 0;
+        [NonSerialized] public int trMa664LastDrawTurn = -99;
+        [NonSerialized] public int trMa1308LastDrawTurn = -99;
+        [NonSerialized] public int trMa661LastDrawTurn = -99;
+        [NonSerialized] public bool trMaPreBurning = false;
+        [NonSerialized] public bool trMaPreWkFrz = false;
+        [NonSerialized] public bool trMaPreRoot = false;
+        [NonSerialized] public bool trMaPreHandGe4 = false;
+        [NonSerialized] public int trDeNextSkillDisc = 0;
+        [NonSerialized] public int trDe587LastDrawTurn = -99;
+        [NonSerialized] public int trDe643LastDrawTurn = -99;
+        [NonSerialized] public int trDe665LastDrawTurn = -99;
+        [NonSerialized] public int trDe707Buffed = 0;
+        [NonSerialized] public int trDe1087AtkGained = 0;
+        [NonSerialized] public int trDe1060Gained = 0;
+        [NonSerialized] public int trDe1397AtkGained = 0;
+        [NonSerialized] public int trDe1267AtkGained = 0;
+        [NonSerialized] public int trDe851P1Turn = -99;
+        [NonSerialized] public int trDe851AtkUntil = -1;
+        [NonSerialized] public int trDeTempReflect = 0;
+        [NonSerialized] public bool trDePreBleed = false;
+        [NonSerialized] public bool trDePreBurn = false;
+        [NonSerialized] public bool trDePreDebuffed = false;
+        [NonSerialized] public bool trDePreWeakened = false;
+        [NonSerialized] public bool trDePreBlindWkVuln = false;
+        [NonSerialized] public bool trCeTempTaunt = false;
+        [NonSerialized] public int trCeTempDefNext = 0;
+        [NonSerialized] public int trCeTempAtkNext = 0;
+        [NonSerialized] public int trCe572LastDrawTurn = -99;
+        [NonSerialized] public int trCe606LastDrawTurn = -99;
+        [NonSerialized] public int trCe1399AtkGained = 0;
+        [NonSerialized] public int trCe766AtkGained = 0;
+        [NonSerialized] public bool trCePreFullDef = false;
+        [NonSerialized] public bool trCePreBurn = false;
+        [NonSerialized] public bool trCePreBleed = false;
+        [NonSerialized] public bool trCePrePoisRoot = false;
+        [NonSerialized] public bool trCePreBlindVuln = false;
+        [NonSerialized] public bool trCePreWoundedDeb = false;
+        [NonSerialized] public bool trCePreStealthOrBuff = false;
         /// <summary>
         /// Law #35 Arrival Ward (30%): active on newly summoned non-Barrier, non-Haste monsters
         /// until their owner's next turn (read HasArrivalWard for VFX/UI shield binding).
@@ -717,6 +792,7 @@ namespace MonsterCardGame.Core
         {
             if (damage <= 0) return;
             if (cocoonTurns > 0 || evoDmgImmuneTurns > 0) return;
+            monWasWoundedBleedDeath = (currentDef < baseDef || bleedTurns > 0);
             // V4.4 Sleep: first hit wakes the monster immediately and deals +40% wake-up bonus damage
             if (sleepTurns > 0)
             {

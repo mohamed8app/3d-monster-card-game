@@ -11484,7 +11484,10 @@ namespace MonsterCardGame.Core
                 if (activePlayer.slots != null)
                     foreach (var sNsc in activePlayer.slots)
                         if (sNsc != null && sNsc.IsOccupied && sNsc.currentMonster != null)
+                        {
                             sNsc.currentMonster.nextSkillCost1 = false;
+                            sNsc.currentMonster.trDeNextSkillDisc = 0;
+                        }
                 if (activePlayer.IsAlive && activePlayer.currentMana > 0)
                 {
                     int unspManaDmg = GetWorldCovenantSum(c => c.both_unspent_mana_dmg);

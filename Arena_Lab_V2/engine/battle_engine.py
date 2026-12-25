@@ -1245,6 +1245,7 @@ class BattleEngine:
             ev += int(cov_ev.get("rew_evasion", 0))
         ev += _evo.evo_extra_evasion(self, side, u)
         ev += _bar.bar_get_evasion_bonus(self, side, u)
+        ev += _mon.mon_get_evasion_bonus(self, side, u)
         return min(65, max(0, int(ev)))
 
     def _effective_reflect(self, side: int, u: MonsterUnit) -> Tuple[int, int]:
@@ -1290,6 +1291,11 @@ class BattleEngine:
                 cost -= 1
             elif u.cost_discount_mode == 2:
                 cost -= 1
+        # Mages Tribe-Path first-spell-turn -1 discount aura (#1375 P1 / #1330 P1, non-stacking, min 1 Mana)
+        if c.type == "spell" and p.spells_played_turn == 0 and cost > 1:
+            from . import tribe_mechanics as _tr_c
+            if _tr_c.tr_has_first_spell_discount_aura(self, side):
+                cost = max(1, cost - 1)
         # V4.3 Leader Pure-Positive Tribal Card Cost Discounts (1st matching tribe monster or 1st spell while tribe on board)
         if self._leader_aura_on(side) and p.leader_ops:
             lops_c = p.leader_ops
@@ -1411,6 +1417,8 @@ class BattleEngine:
             cost = max(1, cost - p.turn_skill_disc_1t)
         if u is not None and u.next_skill_cost1 and cost > 1:
             cost = 1
+        if u is not None and int(getattr(u, "_tr_de_next_skill_disc", 0)) > 0 and cost > 1:
+            cost = max(1, cost - int(getattr(u, "_tr_de_next_skill_disc", 0)))
         for eu in self.players[1 - side].board_units():
             if not eu.is_silenced():
                 for pa in eu.passives:
@@ -4128,6 +4136,10 @@ class BattleEngine:
             return
         if k.startswith("mon_") and not _mon.mon_can_use_active(self, side, u, op):
             return
+        if k.startswith("tr_"):
+            from . import tribe_mechanics as _tr
+            if not _tr.tr_can_use_active(self, side, u, op):
+                return
 
         self._spend_mana(side, cost)
         # V4.2 Fast path for Secret Dual-Stance arming (never triggers enemy active-skill traps!)
@@ -4232,6 +4244,7 @@ class BattleEngine:
             u.skills_used_total += 1
             _mon.mon_on_manual_skill_pre(self, side, u)
             u.next_skill_cost1 = False
+            u._tr_de_next_skill_disc = 0
             p.next_skill_disc_1t = 0
             p._evo_next_skill_disc = 0
             if getattr(p, "_evo_next_tribe_skill_disc", None) and u.tribe in p._evo_next_tribe_skill_disc:
@@ -4773,6 +4786,7 @@ class BattleEngine:
                 p.telemetry.mf_lane_moves += 1
                 _evo.evo_on_relocate(self, side, u)
                 _bar.bar_on_relocate(self, side, u)
+            _mon.mon_on_relocate(self, side, u)
         elif k == "reposition_ally":
             p.telemetry.mf_new15_uses += 1
             empties = p.empty_slots()
@@ -5259,6 +5273,9 @@ class BattleEngine:
             _evo.evo_execute_active(self, side, u, op, target_slot)
         elif k.startswith("mon_"):
             _mon.mon_execute_active(self, side, u, op, target_slot)
+        elif k.startswith("tr_"):
+            from . import tribe_mechanics as _tr
+            _tr.tr_execute_active(self, side, u, op, target_slot)
         else:
             # Single-target damage / status active (respects ability_immune)
             t = self._pick_ability_enemy(side, target_slot)
@@ -8385,6 +8402,7 @@ class BattleEngine:
         p.skill_mana_refund_rem = 0
         for _u_sc1 in p.board_units():
             _u_sc1.next_skill_cost1 = False
+            _u_sc1._tr_de_next_skill_disc = 0
             if _u_sc1.temp_bypass_1t:
                 _u_sc1.temp_bypass_1t = False
                 if not any(pa.get("kind") in ("bypass", "pierce") for pa in _u_sc1.passives):
@@ -8539,6 +8557,7 @@ class BattleEngine:
             pt.cq_whiff_strikes += 1
             _evo.evo_on_evade(self, opp_side, defender, side, attacker)
             _bar.bar_on_evade(self, opp_side, defender, side, attacker)
+            _mon.mon_on_evade(self, opp_side, defender, side, attacker)
             return
 
         # Strip buffs bonus passive & Leader Anti-Barrier/Taunt continuous blessing
@@ -12015,6 +12034,7 @@ class BattleEngine:
         raw_amt = int(amount)
         if raw_amt <= 0:
             return 0
+        u._mon_was_wounded_bleed_death = bool(u.deff < u.max_def or u.bleed_turns > 0)
         if not is_dot and u.sleep_turns > 0:
             # V4.4 Sleep: first non-DoT hit wakes the unit immediately and deals +40% wake-up bonus damage
             _wake_extra = max(1, pct_of(raw_amt, u.sleep_wake_bonus_pct))
@@ -12065,6 +12085,9 @@ class BattleEngine:
             _er = _evo.evo_extra_dmg_reduce(self, owner_side, u, killer_unit, is_dot) + _bar.bar_get_dmg_reduce(self, owner_side, u)
             if self._dmg_cause == "attack":
                 _er += _mon.mon_get_combat_dmg_reduce(self, owner_side, u, killer_unit)
+            if is_aoe:
+                from . import tribe_mechanics as _tr
+                _er += _tr.tr_get_aoe_dmg_reduce(self, owner_side, u)
             if _er > 0:
                 _pre_er = amt
                 amt = max(1 if self._dmg_cause == "attack" else 0, amt - _er)

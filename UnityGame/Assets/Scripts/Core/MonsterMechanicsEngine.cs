@@ -191,6 +191,447 @@ namespace MonsterCardGame.Core
             return gm != null && gm.activeEnvironment != null && string.Equals(gm.activeEnvironment.element, "Electric", StringComparison.OrdinalIgnoreCase);
         }
 
+        private static bool IsDark(MonsterInstance u)
+        {
+            return u != null && u.data != null && string.Equals(u.data.element, "Dark", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsDarkArenaActive()
+        {
+            var gm = GameManager.Instance;
+            return gm != null && gm.activeEnvironment != null && string.Equals(gm.activeEnvironment.element, "Dark", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static int DarkCurseCount(MonsterInstance u)
+        {
+            if (u == null) return 0;
+            return (u.vulnerableTurns > 0 ? 1 : 0)
+                 + (u.antiHealTurns > 0 ? 1 : 0)
+                 + (u.contagionTurns > 0 ? 1 : 0)
+                 + (u.weakenedTurns > 0 ? 1 : 0)
+                 + (u.silencedTurns > 0 ? 1 : 0);
+        }
+
+        private static bool HasDarkCurse(MonsterInstance u) => DarkCurseCount(u) > 0;
+
+        private static void ApplyVulnerable(PlayerState targetOwner, MonsterInstance t, int dur = 1)
+        {
+            if (t == null || !t.IsAlive || IsUnitStatusImmune(targetOwner, t)) return;
+            t.vulnerableTurns = Mathf.Max(t.vulnerableTurns, dur > 0 ? dur : 1);
+        }
+
+        private static bool IsSand(MonsterInstance u)
+        {
+            return u != null && u.data != null && string.Equals(u.data.element, "Sand", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsSandArenaActive()
+        {
+            var gm = GameManager.Instance;
+            return gm != null && gm.activeEnvironment != null && string.Equals(gm.activeEnvironment.element, "Sand", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsWounded(MonsterInstance u)
+        {
+            return u != null && u.IsAlive && u.currentDef < u.baseDef;
+        }
+
+        private static void ApplyBleed(PlayerState targetOwner, MonsterInstance t, int dur = 3)
+        {
+            if (t == null || !t.IsAlive || t.IsBarrier || IsUnitStatusImmune(targetOwner, t)) return;
+            t.bleedDmg = 5;
+            t.bleedTurns = Mathf.Max(t.bleedTurns, dur > 0 ? dur : 3);
+        }
+
+        private static void ApplyAntiHeal(PlayerState targetOwner, MonsterInstance t, int dur = 2)
+        {
+            if (t == null || !t.IsAlive || IsUnitStatusImmune(targetOwner, t)) return;
+            t.antiHealTurns = Mathf.Max(t.antiHealTurns, dur > 0 ? dur : 2);
+        }
+
+        private static void DeckMill(PlayerState opp, int cnt = 1)
+        {
+            if (opp == null || opp.deck == null) return;
+            for (int i = 0; i < Mathf.Max(1, cnt) && opp.deck.Count > 0; i++)
+            {
+                var top = opp.deck[opp.deck.Count - 1];
+                opp.deck.RemoveAt(opp.deck.Count - 1);
+                if (top != null) opp.graveyard?.Add(top);
+            }
+        }
+
+        private static MonsterInstance LowestDefRatioAlly(PlayerState p)
+        {
+            MonsterInstance best = null;
+            float bestRatio = 999f;
+            int bestDef = int.MaxValue, bestSlot = 999;
+            foreach (var u in Living(p))
+            {
+                float r = (float)u.currentDef / Mathf.Max(1, u.baseDef);
+                int sl = SlotOf(p, u);
+                if (best == null || r < bestRatio - 0.0001f || (Mathf.Abs(r - bestRatio) <= 0.0001f && (u.currentDef < bestDef || (u.currentDef == bestDef && sl < bestSlot))))
+                {
+                    best = u; bestRatio = r; bestDef = u.currentDef; bestSlot = sl;
+                }
+            }
+            return best;
+        }
+
+        public static void OnHpPaid(PlayerState player, PlayerState opponent, int amt)
+        {
+            if (player == null || amt <= 0) return;
+            foreach (var au in Living(player))
+            {
+                if (au.silencedTurns > 0) continue;
+                var ops = V2CardMechanicsEngine.GetMonsterOps(au);
+                if (ops?.passives == null) continue;
+                foreach (var pa in ops.passives)
+                {
+                    if (pa == null) continue;
+                    string k = pa.kind ?? "";
+                    if (k == "mon_d_1093_nightmare_blood_tithe" && OnceTurn(au, "1093_tithe"))
+                    {
+                        var others = Living(player).FindAll(x => x != au);
+                        var dkO = others.FindAll(IsDark);
+                        var tgt = dkO.Count > 0 ? Strongest(dkO) : Strongest(others);
+                        if (tgt != null) tgt.tempTurnAtk += pa.atk > 0 ? pa.atk : 3;
+                        var low = LowestDefRatioAlly(player);
+                        if (low != null) RestoreDefWithHooks(player, low, pa.v1 > 0 ? pa.v1 : 2);
+                    }
+                    else if (k == "mon_d_1117_pain_fueled_might" && OnceTurn(au, "1117_pain"))
+                    {
+                        int cap = pa.cap > 0 ? pa.cap : 6;
+                        int add = Mathf.Min(pa.v1 > 0 ? pa.v1 : 2, Mathf.Max(0, cap - au.monTotalBuff));
+                        if (add > 0) { au.baseAtk += add; au.monTotalBuff += add; }
+                    }
+                    else if (k == "mon_d_1099_obsidian_blood_vessel" && OnceTurn(au, "1099_vessel"))
+                    {
+                        var low = LowestDefRatioAlly(player);
+                        if (low != null) RestoreDefWithHooks(player, low, pa.v1 > 0 ? pa.v1 : 4);
+                        var others = Living(player).FindAll(x => x != au);
+                        var dkO = others.FindAll(IsDark);
+                        var tgt = dkO.Count > 0 ? Strongest(dkO) : Strongest(others);
+                        if (tgt != null)
+                        {
+                            int cap = pa.cap > 0 ? pa.cap : 6;
+                            int add = Mathf.Min(pa.v2 > 0 ? pa.v2 : 2, Mathf.Max(0, cap - tgt.mon1099Buffed));
+                            if (add > 0) { tgt.baseAtk += add; tgt.baseDef += add; tgt.currentDef += add; tgt.mon1099Buffed += add; }
+                        }
+                    }
+                    else if (k == "mon_d_1159_throne_paid_blood" && OnceTurn(au, "1159_throne"))
+                    {
+                        opponent?.TakeLeaderDamage(pa.face > 0 ? pa.face : 6);
+                        int cap = pa.cap > 0 ? pa.cap : 9;
+                        int add = Mathf.Min(pa.v1 > 0 ? pa.v1 : 3, Mathf.Max(0, cap - au.monTotalBuff));
+                        if (add > 0) { au.baseAtk += add; au.monTotalBuff += add; }
+                    }
+                }
+            }
+        }
+
+        private static bool PayCommanderHp(PlayerState player, PlayerState opponent, int amt)
+        {
+            if (player == null || amt <= 0 || player.currentHp <= amt) return false;
+            player.currentHp -= amt;
+            BarrierMechanicsEngine.OnHpPaid(player, opponent, amt);
+            OnHpPaid(player, opponent, amt);
+            return true;
+        }
+
+        private static bool IsLight(MonsterInstance u)
+        {
+            return u != null && u.data != null && string.Equals(u.data.element, "Light", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsLightArenaActive()
+        {
+            var gm = GameManager.Instance;
+            return gm != null && gm.activeEnvironment != null && string.Equals(gm.activeEnvironment.element, "Light", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsPureUnit(MonsterInstance u)
+        {
+            if (u == null) return false;
+            return !(u.burnTurns > 0 || u.poisonDmg > 0 || u.bleedTurns > 0 || u.contagionTurns > 0
+                  || u.frozenTurns > 0 || u.silencedTurns > 0 || u.rootedTurns > 0 || u.weakenedTurns > 0
+                  || u.sleepTurns > 0 || u.antiHealTurns > 0 || u.blindTurns > 0 || u.berserkTurns > 0
+                  || u.disarmTurns > 0 || u.skillLockedTurns > 0 || u.vulnerableTurns > 0);
+        }
+
+        private static bool AllAlliesPure(PlayerState p)
+        {
+            var liv = Living(p);
+            return liv.Count > 0 && liv.TrueForAll(IsPureUnit);
+        }
+
+        private static bool HpGe70(PlayerState p)
+        {
+            return p != null && p.currentHp * 10 >= p.maxHp * 7;
+        }
+
+        private static void ApplyBlind(PlayerState targetOwner, MonsterInstance t, int dur = 1)
+        {
+            if (t == null || !t.IsAlive || IsUnitStatusImmune(targetOwner, t)) return;
+            t.blindTurns = Mathf.Max(t.blindTurns, dur > 0 ? dur : 1);
+        }
+
+        public static void OnCleanse(PlayerState player, PlayerState opponent, MonsterInstance cleansed)
+        {
+            if (player == null) return;
+            BarrierMechanicsEngine.OnCleanse(player, opponent, cleansed);
+            foreach (var au in Living(player))
+            {
+                if (au.silencedTurns > 0) continue;
+                var ops = V2CardMechanicsEngine.GetMonsterOps(au);
+                if (ops?.passives == null) continue;
+                foreach (var pa in ops.passives)
+                {
+                    if (pa == null) continue;
+                    if (pa.kind == "mon_l_1189_redeemed_gargoyle_grace" && OnceTurn(au, "1189_grace"))
+                    {
+                        var others = Living(player).FindAll(x => x != au);
+                        var ltO = others.FindAll(IsLight);
+                        var tgt = ltO.Count > 0 ? Strongest(ltO) : Strongest(others);
+                        if (tgt != null) tgt.tempTurnAtk += pa.atk > 0 ? pa.atk : 3;
+                        HealLeader(player, pa.hp > 0 ? pa.hp : 3);
+                    }
+                    else if (pa.kind == "mon_l_1208_sun_druid_purification" && OnceTurn(au, "1208_puri"))
+                    {
+                        int cap = pa.cap > 0 ? pa.cap : 6;
+                        int add = Mathf.Min(pa.v1 > 0 ? pa.v1 : 2, Mathf.Max(0, cap - au.monTotalBuff));
+                        if (add > 0) { au.baseAtk += add; au.monTotalBuff += add; }
+                        var wk = Weakest(Living(opponent));
+                        if (wk != null) DamageUnit(opponent, player, wk, pa.v2 > 0 ? pa.v2 : 3, au);
+                    }
+                }
+            }
+        }
+
+        private static bool CleanseOneWithHooks(PlayerState player, PlayerState opponent, MonsterInstance target)
+        {
+            if (target == null || !target.IsAlive) return false;
+            if (CleanseOneNegative(target))
+            {
+                OnCleanse(player, opponent, target);
+                return true;
+            }
+            return false;
+        }
+
+        private static bool IsAir(MonsterInstance u)
+        {
+            return u != null && u.data != null && string.Equals(u.data.element, "Air", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsAirArenaActive()
+        {
+            var gm = GameManager.Instance;
+            return gm != null && gm.activeEnvironment != null && string.Equals(gm.activeEnvironment.element, "Air", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsEmptyLane(PlayerState p, int sl)
+        {
+            return p != null && p.slots != null && sl >= 0 && sl < p.slots.Length && p.slots[sl] != null && !p.slots[sl].IsOccupied && !p.IsSlotLocked(sl);
+        }
+
+        private static int EmptyLaneCount(PlayerState p)
+        {
+            if (p == null || p.slots == null) return 0;
+            int c = 0;
+            for (int sl = 0; sl < p.slots.Length; sl++) if (p.slots[sl] != null && !p.slots[sl].IsOccupied) c++;
+            return c;
+        }
+
+        private static bool OppLaneEmpty(PlayerState opp, int sl)
+        {
+            return opp != null && opp.slots != null && sl >= 0 && sl < opp.slots.Length && opp.slots[sl] != null && !opp.slots[sl].IsOccupied;
+        }
+
+        public static void OnRelocate(PlayerState side, PlayerState opp, MonsterInstance moved)
+        {
+            if (side == null || moved == null || !moved.IsAlive) return;
+            moved.monRelocatedTurn = CurrentTurn;
+            side.monRelocatesTurn++;
+            BarrierMechanicsEngine.OnRelocate(side, opp, moved);
+            foreach (var au in Living(side))
+            {
+                if (au.silencedTurns > 0) continue;
+                var ops = V2CardMechanicsEngine.GetMonsterOps(au);
+                if (ops?.passives == null) continue;
+                foreach (var pa in ops.passives)
+                {
+                    if (pa == null) continue;
+                    string k = pa.kind ?? "";
+                    if (k == "mon_a_1319_open_lane_sting" && au == moved && OnceTurn(au, "1319_sting"))
+                    {
+                        au.tempTurnAtk += pa.atk > 0 ? pa.atk : 4;
+                        opp?.TakeLeaderDamage(pa.face > 0 ? pa.face : 3);
+                    }
+                    else if (k == "mon_a_1302_runic_tailwind" && OnceTurn(au, "1302_tail"))
+                    {
+                        int cap = pa.cap > 0 ? pa.cap : 6;
+                        int add = Mathf.Min(pa.v1 > 0 ? pa.v1 : 2, Mathf.Max(0, cap - au.monTotalBuff));
+                        if (add > 0) { au.baseAtk += add; au.monTotalBuff += add; }
+                        var wk = Weakest(Living(opp));
+                        if (wk != null) DamageUnit(opp, side, wk, pa.v2 > 0 ? pa.v2 : 2, au);
+                    }
+                    else if (k == "mon_a_1299_codex_wind_currents" && OnceTurn(au, "1299_codex"))
+                    {
+                        HealLeader(side, pa.hp > 0 ? pa.hp : 3);
+                        if (moved.IsAlive)
+                        {
+                            int cap = pa.cap > 0 ? pa.cap : 6;
+                            int add = Mathf.Min(pa.v1 > 0 ? pa.v1 : 2, Mathf.Max(0, cap - moved.mon1299Buffed));
+                            if (add > 0) { moved.baseAtk += add; moved.mon1299Buffed += add; }
+                            ApplyTempDef(moved, pa.v2 > 0 ? pa.v2 : 3);
+                        }
+                    }
+                }
+            }
+            if (opp != null)
+            {
+                foreach (var eu in Living(opp))
+                {
+                    if (eu.silencedTurns > 0) continue;
+                    var eops = V2CardMechanicsEngine.GetMonsterOps(eu);
+                    if (eops?.passives == null) continue;
+                    foreach (var pa in eops.passives)
+                    {
+                        if (pa != null && pa.kind == "mon_a_1369_slipstream_web_sting" && OnceTurn(eu, "1369_web") && moved.IsAlive)
+                        {
+                            DamageUnit(side, opp, moved, pa.v1 > 0 ? pa.v1 : 5, eu);
+                            if (moved.IsAlive && !IsUnitStatusImmune(side, moved)) ApplyWeaken(moved, pa.v2 > 0 ? pa.v2 : 3);
+                        }
+                    }
+                }
+            }
+        }
+
+        private static bool RelocateUnitTo(PlayerState side, PlayerState opp, MonsterInstance u, int dst)
+        {
+            if (side == null || u == null || !u.IsAlive || u.rootedTurns > 0 || !IsEmptyLane(side, dst)) return false;
+            int src = SlotOf(side, u);
+            if (src < 0 || src == dst) return false;
+            side.slots[src].ClearSlot();
+            side.slots[dst].PlaceMonster(u);
+            OnRelocate(side, opp, u);
+            return true;
+        }
+
+        private static bool SwapTwoUnits(PlayerState side, PlayerState opp, MonsterInstance a, MonsterInstance b)
+        {
+            if (side == null || a == null || b == null || a == b || !a.IsAlive || !b.IsAlive || a.rootedTurns > 0 || b.rootedTurns > 0) return false;
+            int sa = SlotOf(side, a), sb = SlotOf(side, b);
+            if (sa < 0 || sb < 0) return false;
+            side.slots[sa].ClearSlot(); side.slots[sb].ClearSlot();
+            side.slots[sa].PlaceMonster(b); side.slots[sb].PlaceMonster(a);
+            var first = sa < sb ? a : b;
+            var second = sa < sb ? b : a;
+            OnRelocate(side, opp, first);
+            if (second.IsAlive) OnRelocate(side, opp, second);
+            return true;
+        }
+
+        private static bool PushAdjLeftFirst(PlayerState targetSide, PlayerState otherSide, MonsterInstance t)
+        {
+            if (t == null || !t.IsAlive || t.rootedTurns > 0) return false;
+            int sl = SlotOf(targetSide, t);
+            foreach (int dst in new[] { sl - 1, sl + 1 })
+                if (IsEmptyLane(targetSide, dst)) return RelocateUnitTo(targetSide, otherSide, t, dst);
+            return false;
+        }
+
+        public static int GetEvasionBonus(PlayerState owner, MonsterInstance u)
+        {
+            if (u == null || !u.IsAlive) return 0;
+            int bon = u.monTempEv;
+            if (u.silencedTurns <= 0)
+            {
+                var ops = V2CardMechanicsEngine.GetMonsterOps(u);
+                if (ops?.passives != null)
+                    foreach (var pa in ops.passives)
+                        if (pa != null && (pa.kind == "mon_a_1368_wind_empress_bulwark" || pa.kind == "mon_a_1353_immortal_mist_citadel"))
+                            bon += pa.ev > 0 ? pa.ev : 25;
+            }
+            foreach (var adj in AdjUnits(owner, SlotOf(owner, u)))
+            {
+                if (adj.silencedTurns > 0) continue;
+                var aops = V2CardMechanicsEngine.GetMonsterOps(adj);
+                if (aops?.passives != null && aops.passives.Exists(p => p != null && p.kind == "mon_a_1352_evasive_void_maze")) { bon += 10; break; }
+            }
+            bon += TribeMechanicsEngine.GetEvasionBonus(owner, u);
+            return bon;
+        }
+
+        public static void OnEvade(PlayerState defSide, PlayerState atkSide, MonsterInstance evader, MonsterInstance attacker)
+        {
+            if (defSide == null || evader == null || !evader.IsAlive) return;
+            foreach (var au in Living(defSide))
+            {
+                if (au.silencedTurns > 0) continue;
+                var ops = V2CardMechanicsEngine.GetMonsterOps(au);
+                if (ops?.passives == null) continue;
+                foreach (var pa in ops.passives)
+                {
+                    if (pa == null) continue;
+                    string k = pa.kind ?? "";
+                    if (k == "mon_a_1338_whirlwind_mischief" && au == evader && OnceTurn(au, "1338_ev"))
+                    {
+                        au.tempTurnAtk += pa.atk > 0 ? pa.atk : 3;
+                        atkSide?.TakeLeaderDamage(pa.face > 0 ? pa.face : 3);
+                    }
+                    else if (k == "mon_a_1316_spectral_wind_gallop" && OnceTurn(au, "1316_ev"))
+                    {
+                        ApplyTempDef(evader, pa.v1 > 0 ? pa.v1 : 3);
+                        atkSide?.TakeLeaderDamage(pa.face > 0 ? pa.face : 4);
+                    }
+                    else if (k == "mon_a_1352_evasive_void_maze" && OnceTurn(au, "1352_ev"))
+                    {
+                        RestoreDefWithHooks(defSide, au, pa.v1 > 0 ? pa.v1 : 4);
+                        HealLeader(defSide, pa.hp > 0 ? pa.hp : 3);
+                    }
+                }
+            }
+            TribeMechanicsEngine.OnEvade(defSide, atkSide, evader, attacker);
+        }
+
+        public static void OnHitLeader(PlayerState atkSide, PlayerState defSide, MonsterInstance attacker)
+        {
+            if (atkSide == null || attacker == null || !attacker.IsAlive || attacker.silencedTurns > 0) return;
+            var ops = V2CardMechanicsEngine.GetMonsterOps(attacker);
+            if (ops?.passives == null) return;
+            foreach (var pa in ops.passives)
+            {
+                if (pa == null) continue;
+                string k = pa.kind ?? "";
+                if (k == "mon_a_1301_wind_gate_dive" && OnceTurn(attacker, "1301_hl"))
+                {
+                    ApplyTempDef(attacker, pa.v1 > 0 ? pa.v1 : 3);
+                    var wk = Weakest(Living(defSide));
+                    if (wk != null) DamageUnit(defSide, atkSide, wk, pa.v2 > 0 ? pa.v2 : 3, attacker);
+                }
+                else if (k == "mon_a_1288_raptor_high_dive" && OnceTurn(attacker, "1288_hl"))
+                {
+                    ApplyTempDef(attacker, pa.v2 > 0 ? pa.v2 : 2);
+                }
+                else if (k == "mon_a_1334_open_channel_breach" && OnceTurn(attacker, "1334_hl"))
+                {
+                    int cap = pa.cap > 0 ? pa.cap : 6;
+                    int add = Mathf.Min(pa.v1 > 0 ? pa.v1 : 2, Mathf.Max(0, cap - attacker.monTotalBuff));
+                    if (add > 0) { attacker.baseAtk += add; attacker.monTotalBuff += add; }
+                    defSide?.TakeLeaderDamage(pa.face > 0 ? pa.face : 3);
+                }
+                else if (k == "mon_a_1323_open_lane_momentum" && OnceTurn(attacker, "1323_hl"))
+                {
+                    int cap = pa.cap > 0 ? pa.cap : 9;
+                    int add = Mathf.Min(pa.v1 > 0 ? pa.v1 : 3, Mathf.Max(0, cap - attacker.monTotalBuff));
+                    if (add > 0) { attacker.baseAtk += add; attacker.monTotalBuff += add; }
+                    RestoreDefWithHooks(atkSide, attacker, pa.v2 > 0 ? pa.v2 : 4);
+                }
+            }
+            TribeMechanicsEngine.OnHitLeader(atkSide, defSide, attacker);
+        }
+
         private static bool HasActiveSkill(MonsterInstance u)
         {
             return u != null && u.actives != null && u.actives.Count > 0;
@@ -290,6 +731,7 @@ namespace MonsterCardGame.Core
                     }
                 }
             }
+            TribeMechanicsEngine.OnManualSkillPre(player, opponent, caster);
         }
 
         private static MonsterInstance SpawnIceToken(PlayerState p, string name, int atk, int def)
@@ -917,7 +1359,123 @@ namespace MonsterCardGame.Core
                 {
                     u.spellImmuneGranted = true;
                 }
+                else if (k == "mon_d_1084_hex_imp_mischief")
+                {
+                    var st = Strongest(Living(opponent).FindAll(e => !IsUnitStatusImmune(opponent, e)));
+                    if (st != null) ApplyAntiHeal(opponent, st, pa.dur > 0 ? pa.dur : 2);
+                    DeckMill(opponent, pa.v1 > 0 ? pa.v1 : 1);
+                }
+                else if (k == "mon_d_1083_moon_shaman_totem")
+                {
+                    u.tauntGranted = true;
+                }
+                else if (k == "mon_d_1108_shadow_dancer_cloak")
+                {
+                    u.stealthGranted = true;
+                    u.stealthTurns = Mathf.Max(u.stealthTurns, 2);
+                }
+                else if (k == "mon_d_1145_dark_domain_herald")
+                {
+                    EscalateElementArena(player, "Dark");
+                }
+                else if (k == "mon_d_1149_nightmare_terror")
+                {
+                    var valid = SortStrongest(Living(opponent).FindAll(e => !IsUnitStatusImmune(opponent, e)));
+                    for (int i = 0; i < Mathf.Min(2, valid.Count); i++) ApplyWeaken(valid[i], pa.v1 > 0 ? pa.v1 : 3);
+                    DeckMill(opponent, pa.v2 > 0 ? pa.v2 : 2);
+                }
+                else if (k == "mon_d_1133_abyssal_shell_agony")
+                {
+                    u.tauntGranted = true;
+                }
+                else if (k == "mon_d_1161_immortal_horned_bulwark")
+                {
+                    u.barUndyingReady = true;
+                }
+                else if (k == "mon_l_1202_sun_wolf_purity_howl")
+                {
+                    var aff = SortStrongest(Living(player).FindAll(a => !IsPureUnit(a)));
+                    if (aff.Count > 0 && CleanseOneWithHooks(player, opponent, aff[0])) { }
+                    else HealLeader(player, pa.hp > 0 ? pa.hp : 4);
+                }
+                else if (k == "mon_l_1222_dazzling_halo")
+                {
+                    var st = Strongest(Living(opponent).FindAll(e => !IsUnitStatusImmune(opponent, e)));
+                    if (st != null) ApplyBlind(opponent, st, pa.dur > 0 ? pa.dur : 1);
+                }
+                else if (k == "mon_l_1232_radiant_chimera_glare")
+                {
+                    var top2 = SortStrongest(Living(opponent).FindAll(e => !IsUnitStatusImmune(opponent, e)));
+                    for (int i = 0; i < Mathf.Min(2, top2.Count); i++) ApplyBlind(opponent, top2[i], pa.dur > 0 ? pa.dur : 1);
+                }
+                else if (k == "mon_l_1233_luminous_tentacle_veil")
+                {
+                    u.stealthGranted = true; u.stealthTurns = Mathf.Max(u.stealthTurns, 2);
+                }
+                else if (k == "mon_l_1254_light_domain_herald")
+                {
+                    EscalateElementArena(player, "Light");
+                }
+                else if (k == "mon_l_1265_sanctified_queen_bulwark")
+                {
+                    u.tauntGranted = true;
+                }
+                else if (k == "mon_a_1301_wind_gate_dive")
+                {
+                    u.canAttack = true;
+                }
+                else if (k == "mon_a_1319_wind_scorpion_glide")
+                {
+                    u.stealthGranted = true; u.stealthTurns = Mathf.Max(u.stealthTurns, 2);
+                }
+                else if (k == "mon_a_1280_ogre_gust_exhale" || k == "mon_a_1368_wind_empress_bulwark")
+                {
+                    u.tauntGranted = true;
+                }
+                else if (k == "mon_a_1324_air_domain_herald")
+                {
+                    EscalateElementArena(player, "Air");
+                }
+                else if (k == "mon_a_1271_immortal_cyclone_hound")
+                {
+                    u.tauntGranted = true; u.barUndyingReady = true;
+                }
+                // === SAND ELEMENT-PATH ON-SUMMON ===
+                else if (k == "mon_s_1376_ogre_quicksand")
+                {
+                    var oppU = OppUnit(opponent, SlotOf(player, u));
+                    var tgt = (oppU != null && !IsUnitStatusImmune(opponent, oppU)) ? oppU : Strongest(Living(opponent).FindAll(e => !IsUnitStatusImmune(opponent, e)));
+                    if (tgt == null) tgt = oppU ?? Strongest(Living(opponent));
+                    if (tgt != null)
+                    {
+                        ApplyRoot(opponent, tgt, pa.dur > 0 ? pa.dur : 1);
+                        if (tgt.IsAlive) DamageUnit(opponent, player, tgt, pa.v1 > 0 ? pa.v1 : 2, u);
+                    }
+                }
+                else if (k == "mon_s_1405_sandstone_bulwark" || k == "mon_s_1463_dune_empress_citadel")
+                {
+                    u.tauntGranted = true;
+                }
+                else if (k == "mon_s_1433_cunning_dust_trick")
+                {
+                    var st = Strongest(Living(opponent).FindAll(e => !e.IsBarrier && !IsUnitStatusImmune(opponent, e)));
+                    if (st != null) ApplyBlind(opponent, st, pa.dur > 0 ? pa.dur : 1);
+                    foreach (var eu in Living(opponent)) if (eu.IsAlive) DamageUnit(opponent, player, eu, pa.v1 > 0 ? pa.v1 : 2, u);
+                }
+                else if (k == "mon_s_1392_sand_domain_herald")
+                {
+                    EscalateElementArena(player, "Sand");
+                }
+                else if (k == "mon_s_1466_dune_bat_ambush" || k == "mon_s_1468_hidden_dune_burrow")
+                {
+                    u.stealthGranted = true; u.stealthTurns = Mathf.Max(u.stealthTurns, 2);
+                }
+                else if (k == "mon_s_1439_desert_titan_citadel")
+                {
+                    u.spellImmuneGranted = true;
+                }
             }
+            TribeMechanicsEngine.OnSummon(player, opponent, u);
         }
 
         // =====================================================================
@@ -928,6 +1486,7 @@ namespace MonsterCardGame.Core
             if (activePlayer == null) return;
             activePlayer.monManualSkillsTurn = 0;
             activePlayer.mon774DiscUsed = false;
+            activePlayer.monRelocatesTurn = 0;
             foreach (var u in LivingInclCocoon(activePlayer))
             {
                 if (u.monTempDefExp > 0)
@@ -990,6 +1549,53 @@ namespace MonsterCardGame.Core
                     for (int i = 0; i < Mathf.Min(2, wks.Count); i++)
                         if (wks[i].IsAlive) DamageUnit(otherPlayer, activePlayer, wks[i], 6, u);
                 }
+                if (u.mon1130CocoonPending && u.cocoonTurns <= 0 && u.IsAlive)
+                {
+                    u.mon1130CocoonPending = false;
+                    RestoreDefWithHooks(activePlayer, u, 10);
+                    var top2 = SortStrongest(Living(otherPlayer));
+                    for (int i = 0; i < Mathf.Min(2, top2.Count); i++)
+                    {
+                        if (!top2[i].IsAlive) continue;
+                        DamageUnit(otherPlayer, activePlayer, top2[i], 5, u);
+                        if (top2[i].IsAlive) ApplyVulnerable(otherPlayer, top2[i], 1);
+                    }
+                }
+                if (u.mon1224CocoonPending && u.cocoonTurns <= 0 && u.IsAlive)
+                {
+                    u.mon1224CocoonPending = false;
+                    foreach (var au in Living(activePlayer)) CleanseOneWithHooks(activePlayer, otherPlayer, au);
+                    RestoreDefWithHooks(activePlayer, u, 10);
+                    var st = Strongest(Living(otherPlayer));
+                    if (st != null) DamageUnit(otherPlayer, activePlayer, st, 8, u);
+                }
+                if (u.mon1369CocoonPending && u.cocoonTurns <= 0 && u.IsAlive)
+                {
+                    u.mon1369CocoonPending = false;
+                    RestoreDefWithHooks(activePlayer, u, 10);
+                    if (u.rootedTurns <= 0 && activePlayer.slots != null)
+                    {
+                        for (int dst = 0; dst < activePlayer.slots.Length; dst++)
+                            if (IsEmptyLane(activePlayer, dst) && OppLaneEmpty(otherPlayer, dst)) { RelocateUnitTo(activePlayer, otherPlayer, u, dst); break; }
+                    }
+                    var wk = Weakest(Living(otherPlayer));
+                    if (wk != null) DamageUnit(otherPlayer, activePlayer, wk, 8, u);
+                }
+                if (u.mon1409CocoonPending && u.cocoonTurns <= 0 && u.IsAlive)
+                {
+                    u.mon1409CocoonPending = false;
+                    RestoreDefWithHooks(activePlayer, u, 10);
+                    var top2 = SortStrongest(Living(otherPlayer));
+                    for (int i = 0; i < Mathf.Min(2, top2.Count); i++)
+                    {
+                        var eu = top2[i];
+                        if (!eu.IsAlive) continue;
+                        int dEm = IsWounded(eu) ? 13 : 9;
+                        DamageUnit(otherPlayer, activePlayer, eu, dEm, u);
+                        if (eu.IsAlive) ApplyBleed(otherPlayer, eu, 3);
+                    }
+                }
+                if (u.monTempEv > 0) u.monTempEv = 0;
                 if (u.mon726CocoonPending && u.cocoonTurns <= 0 && u.IsAlive)
                 {
                     u.mon726CocoonPending = false;
@@ -1176,8 +1782,98 @@ namespace MonsterCardGame.Core
                         }
                         otherPlayer?.TakeLeaderDamage(pa.face > 0 ? pa.face : 4);
                     }
+                    else if (pa.kind == "mon_d_1113_hive_blood_nectar" && Living(activePlayer).FindAll(IsDark).Count >= 2 && OnceTurn(u, "1113_nectar"))
+                    {
+                        HealLeader(activePlayer, pa.hp > 0 ? pa.hp : 5);
+                        var elig = Living(otherPlayer).FindAll(e => !e.IsBarrier && !IsUnitStatusImmune(otherPlayer, e) && e.contagionTurns <= 0);
+                        var st = Strongest(elig);
+                        if (st != null) ApplyContagion(st, pa.dur > 0 ? pa.dur : 3);
+                        else { var stA = Strongest(Living(otherPlayer)); if (stA != null) DamageUnit(otherPlayer, activePlayer, stA, pa.v1 > 0 ? pa.v1 : 4, u); }
+                    }
+                    else if (pa.kind == "mon_d_1167_dark_domain_chimera" && IsDarkArenaActive() && OnceTurn(u, "1167_chimera"))
+                    {
+                        var cursed = SortStrongest(Living(otherPlayer).FindAll(HasDarkCurse));
+                        bool hitAny = false;
+                        for (int i = 0; i < Mathf.Min(pa.cap > 0 ? pa.cap : 3, cursed.Count); i++)
+                        {
+                            if (!cursed[i].IsAlive) continue;
+                            cursed[i].monWasDarkCursedDeath = true;
+                            DamageUnit(otherPlayer, activePlayer, cursed[i], pa.v1 > 0 ? pa.v1 : 3, u);
+                            if (cursed[i].IsAlive) cursed[i].monWasDarkCursedDeath = false;
+                            hitAny = true;
+                        }
+                        DeckMill(otherPlayer, 1);
+                        if (hitAny) HealLeader(activePlayer, pa.hp > 0 ? pa.hp : 4);
+                    }
+                    else if (pa.kind == "mon_l_1263_sun_fin_sovereign" && HpGe70(activePlayer) && IsPureUnit(u) && OnceTurn(u, "1263_fin"))
+                    {
+                        int cap = pa.cap > 0 ? pa.cap : 6;
+                        int add = Mathf.Min(pa.v1 > 0 ? pa.v1 : 2, Mathf.Max(0, cap - u.mon1263Buffed));
+                        if (add > 0) { u.baseAtk += add; u.baseDef += add; u.currentDef += add; u.mon1263Buffed += add; }
+                    }
+                    else if (pa.kind == "mon_l_1258_sun_burrower_radiance" && HpGe70(activePlayer) && OnceTurn(u, "1258_rad"))
+                    {
+                        var st = Strongest(Living(otherPlayer).FindAll(e => !IsUnitStatusImmune(otherPlayer, e))) ?? Strongest(Living(otherPlayer));
+                        if (st != null)
+                        {
+                            ApplyBlind(otherPlayer, st, pa.dur > 0 ? pa.dur : 1);
+                            DamageUnit(otherPlayer, activePlayer, st, pa.v1 > 0 ? pa.v1 : 4, u);
+                        }
+                    }
+                    else if (pa.kind == "mon_l_1266_prism_sanctum_resonance" && IsLightArenaActive() && OnceTurn(u, "1266_res"))
+                    {
+                        var others = Living(activePlayer).FindAll(a => a != u);
+                        var ltO = SortStrongest(others.FindAll(IsLight));
+                        var picks = new List<MonsterInstance>();
+                        for (int i = 0; i < ltO.Count && picks.Count < 2; i++) picks.Add(ltO[i]);
+                        if (picks.Count < 2) foreach (var o in SortStrongest(others)) if (!picks.Contains(o) && picks.Count < 2) picks.Add(o);
+                        int cap = pa.cap > 0 ? pa.cap : 6, inc = pa.v1 > 0 ? pa.v1 : 2;
+                        foreach (var tgt in picks)
+                        {
+                            int add = Mathf.Min(inc, Mathf.Max(0, cap - tgt.mon1266Buffed));
+                            if (add > 0) { tgt.baseAtk += add; tgt.baseDef += add; tgt.currentDef += add; tgt.mon1266Buffed += add; }
+                        }
+                        HealLeader(activePlayer, pa.hp > 0 ? pa.hp : 5);
+                    }
+                    else if (pa.kind == "mon_a_1333_sky_current_throne" && IsAirArenaActive() && OnceTurn(u, "1333_throne"))
+                    {
+                        var others = Living(activePlayer).FindAll(a => a != u);
+                        var airO = SortStrongest(others.FindAll(IsAir));
+                        var picks = new List<MonsterInstance>();
+                        for (int i = 0; i < airO.Count && picks.Count < 2; i++) picks.Add(airO[i]);
+                        if (picks.Count < 2) foreach (var o in SortStrongest(others)) if (!picks.Contains(o) && picks.Count < 2) picks.Add(o);
+                        int cap = pa.cap > 0 ? pa.cap : 6, inc = pa.v1 > 0 ? pa.v1 : 2;
+                        foreach (var tgt in picks)
+                        {
+                            int add = Mathf.Min(inc, Mathf.Max(0, cap - tgt.mon1333Buffed));
+                            if (add > 0) { tgt.baseAtk += add; tgt.baseDef += add; tgt.currentDef += add; tgt.mon1333Buffed += add; }
+                            tgt.monTempEv = Mathf.Max(tgt.monTempEv, pa.ev > 0 ? pa.ev : 15);
+                        }
+                        HealLeader(activePlayer, pa.hp > 0 ? pa.hp : 4);
+                    }
+                    else if (pa.kind == "mon_s_1453_sand_bone_hunger" && IsSandArenaActive() && OnceTurn(u, "1453_hunger"))
+                    {
+                        var cands = SortStrongest(Living(otherPlayer).FindAll(e => IsWounded(e) || e.bleedTurns > 0));
+                        int lim = Mathf.Min(pa.cap > 0 ? pa.cap : 3, cands.Count);
+                        bool hitAny = false;
+                        for (int i = 0; i < lim; i++)
+                        {
+                            var eu = cands[i];
+                            if (!eu.IsAlive) continue;
+                            int preD = eu.currentDef;
+                            DamageUnit(otherPlayer, activePlayer, eu, pa.v1 > 0 ? pa.v1 : 4, u);
+                            if (eu.currentDef < preD || !eu.IsAlive) hitAny = true;
+                        }
+                        if (hitAny && u.IsAlive)
+                        {
+                            int capA = pa.atk > 0 ? pa.atk : 6;
+                            int add = Mathf.Min(pa.v2 > 0 ? pa.v2 : 2, Mathf.Max(0, capA - u.monTotalBuff));
+                            if (add > 0) { u.baseAtk += add; u.monTotalBuff += add; }
+                        }
+                    }
                 }
             }
+            TribeMechanicsEngine.OnTurnStart(activePlayer, otherPlayer);
         }
 
         public static void OnTurnEndPreBurn(PlayerState activePlayer, PlayerState otherPlayer)
@@ -1413,8 +2109,152 @@ namespace MonsterCardGame.Core
                         }
                         HealLeader(activePlayer, pa.hp > 0 ? pa.hp : 4);
                     }
+                    else if (pa.kind == "mon_d_1083_moon_shaman_totem" && Living(otherPlayer).Exists(HasDarkCurse) && OnceTurn(u, "1083_totem"))
+                    {
+                        RestoreDefWithHooks(activePlayer, u, pa.v1 > 0 ? pa.v1 : 3);
+                        HealLeader(activePlayer, pa.hp > 0 ? pa.hp : 2);
+                    }
+                    else if (pa.kind == "mon_d_1127_ocular_curse_siphon")
+                    {
+                        int cnt = Mathf.Min(pa.cap > 0 ? pa.cap : 3, Living(otherPlayer).FindAll(HasDarkCurse).Count);
+                        if (cnt > 0 && OnceTurn(u, "1127_siphon"))
+                        {
+                            otherPlayer?.TakeLeaderDamage(cnt * (pa.v1 > 0 ? pa.v1 : 2));
+                            HealLeader(activePlayer, cnt * (pa.hp > 0 ? pa.hp : 1));
+                        }
+                    }
+                    else if (pa.kind == "mon_d_1149_shadow_hex_echo" && Living(otherPlayer).FindAll(HasDarkCurse).Count >= 2 && OnceTurn(u, "1149_echo"))
+                    {
+                        otherPlayer?.TakeLeaderDamage(pa.face > 0 ? pa.face : 4);
+                        DeckMill(otherPlayer, pa.v1 > 0 ? pa.v1 : 1);
+                    }
+                    else if (pa.kind == "mon_d_1137_blight_horn_rally" && Living(otherPlayer).Exists(e => DarkCurseCount(e) >= 2) && OnceTurn(u, "1137_rally"))
+                    {
+                        var allA = Living(activePlayer);
+                        var dkA = SortStrongest(allA.FindAll(IsDark));
+                        var picks = new List<MonsterInstance>();
+                        for (int i = 0; i < dkA.Count && picks.Count < 2; i++) picks.Add(dkA[i]);
+                        if (picks.Count < 2) foreach (var o in SortStrongest(allA)) if (!picks.Contains(o) && picks.Count < 2) picks.Add(o);
+                        int cap = pa.cap > 0 ? pa.cap : 6, inc = pa.v1 > 0 ? pa.v1 : 2;
+                        foreach (var tgt in picks)
+                        {
+                            int add = Mathf.Min(inc, Mathf.Max(0, cap - tgt.mon1137Buffed));
+                            if (add > 0) { tgt.baseAtk += add; tgt.baseDef += add; tgt.currentDef += add; tgt.mon1137Buffed += add; }
+                        }
+                        otherPlayer?.TakeLeaderDamage(pa.face > 0 ? pa.face : 4);
+                    }
+                    else if (pa.kind == "mon_l_1202_luminous_pack_stride" && AllAlliesPure(activePlayer) && OnceTurn(u, "1202_stride"))
+                    {
+                        var wk = Weakest(Living(activePlayer).FindAll(a => a != u));
+                        if (wk != null) ApplyTempDef(wk, pa.v1 > 0 ? pa.v1 : 3);
+                    }
+                    else if (pa.kind == "mon_l_1204_constellation_ascendance" && IsPureUnit(u) && HpGe70(activePlayer) && OnceTurn(u, "1204_asc"))
+                    {
+                        int cap = pa.cap > 0 ? pa.cap : 6;
+                        int add = Mathf.Min(pa.v1 > 0 ? pa.v1 : 2, Mathf.Max(0, cap - u.monTotalBuff));
+                        if (add > 0) { u.baseAtk += add; u.monTotalBuff += add; }
+                        otherPlayer?.TakeLeaderDamage(pa.face > 0 ? pa.face : 3);
+                    }
+                    else if (pa.kind == "mon_l_1213_pearl_shell_sanctuary" && AllAlliesPure(activePlayer) && OnceTurn(u, "1213_pearl"))
+                    {
+                        RestoreDefWithHooks(activePlayer, u, pa.v1 > 0 ? pa.v1 : 4);
+                        var wk = Weakest(Living(activePlayer).FindAll(a => a != u));
+                        if (wk != null) ApplyTempDef(wk, pa.v2 > 0 ? pa.v2 : 3);
+                    }
+                    else if (pa.kind == "mon_l_1232_dazzled_prey" && OnceTurn(u, "1232_prey"))
+                    {
+                        var bl = SortStrongest(Living(otherPlayer).FindAll(e => e.blindTurns > 0));
+                        bool hitAny = false;
+                        for (int i = 0; i < Mathf.Min(pa.cap > 0 ? pa.cap : 3, bl.Count); i++)
+                            if (bl[i].IsAlive) { DamageUnit(otherPlayer, activePlayer, bl[i], pa.v1 > 0 ? pa.v1 : 3, u); hitAny = true; }
+                        if (hitAny) HealLeader(activePlayer, pa.hp > 0 ? pa.hp : 2);
+                    }
+                    else if (pa.kind == "mon_a_1324_tentacle_cyclone" && IsAirArenaActive() && OnceTurn(u, "1324_cyc"))
+                    {
+                        var st = Strongest(Living(otherPlayer).FindAll(e => e.rootedTurns <= 0));
+                        if (st != null)
+                        {
+                            bool moved = PushAdjLeftFirst(otherPlayer, activePlayer, st);
+                            if (st.IsAlive) DamageUnit(otherPlayer, activePlayer, st, moved ? (pa.v1 > 0 ? pa.v1 : 3) : (pa.v2 > 0 ? pa.v2 : 5), u);
+                        }
+                    }
+                    else if (pa.kind == "mon_a_1313_open_lane_warden" && activePlayer.monRelocatesTurn >= 2 && OnceTurn(u, "1313_ward"))
+                    {
+                        var allA = Living(activePlayer);
+                        var airA = SortStrongest(allA.FindAll(IsAir));
+                        var picks = new List<MonsterInstance>();
+                        for (int i = 0; i < airA.Count && picks.Count < 2; i++) picks.Add(airA[i]);
+                        if (picks.Count < 2) foreach (var o in SortStrongest(allA)) if (!picks.Contains(o) && picks.Count < 2) picks.Add(o);
+                        int cap = pa.cap > 0 ? pa.cap : 6, inc = pa.v1 > 0 ? pa.v1 : 2;
+                        foreach (var tgt in picks)
+                        {
+                            int add = Mathf.Min(inc, Mathf.Max(0, cap - tgt.mon1313Buffed));
+                            if (add > 0) { tgt.baseAtk += add; tgt.baseDef += add; tgt.currentDef += add; tgt.mon1313Buffed += add; }
+                        }
+                        otherPlayer?.TakeLeaderDamage(pa.face > 0 ? pa.face : 4);
+                    }
+                    else if (pa.kind == "mon_a_1296_echo_open_voids" && OnceTurn(u, "1296_voids"))
+                    {
+                        int emptyC = Mathf.Min(pa.cap > 0 ? pa.cap : 4, EmptyLaneCount(otherPlayer));
+                        if (emptyC > 0) otherPlayer?.TakeLeaderDamage(emptyC * (pa.v1 > 0 ? pa.v1 : 3));
+                        if (OppLaneEmpty(otherPlayer, SlotOf(activePlayer, u)))
+                        {
+                            int capA = pa.atk > 0 ? pa.atk : 6;
+                            int add = Mathf.Min(pa.v2 > 0 ? pa.v2 : 2, Mathf.Max(0, capA - u.monTotalBuff));
+                            if (add > 0) { u.baseAtk += add; u.monTotalBuff += add; }
+                        }
+                    }
+                    // === SAND ELEMENT-PATH TURN-END ===
+                    else if (pa.kind == "mon_s_1433_wound_cackle" && OnceTurn(u, "1433_cackle"))
+                    {
+                        if (Living(otherPlayer).FindAll(IsWounded).Count >= 2)
+                            otherPlayer?.TakeLeaderDamage(pa.face > 0 ? pa.face : 3);
+                    }
+                    else if (pa.kind == "mon_s_1392_star_desiccation" && IsSandArenaActive() && OnceTurn(u, "1392_desic"))
+                    {
+                        var cands = SortStrongest(Living(otherPlayer).FindAll(IsWounded));
+                        bool hitAny = false;
+                        for (int i = 0; i < Mathf.Min(2, cands.Count); i++)
+                        {
+                            var eu = cands[i];
+                            if (!eu.IsAlive) continue;
+                            int preD = eu.currentDef;
+                            DamageUnit(otherPlayer, activePlayer, eu, pa.v1 > 0 ? pa.v1 : 3, u);
+                            if (eu.currentDef < preD || !eu.IsAlive) hitAny = true;
+                        }
+                        if (hitAny) otherPlayer?.TakeLeaderDamage(pa.face > 0 ? pa.face : 3);
+                    }
+                    else if (pa.kind == "mon_s_1427_swarm_wound_feast" && OnceTurn(u, "1427_feast"))
+                    {
+                        if (Living(otherPlayer).FindAll(IsWounded).Count >= 2)
+                        {
+                            var others = Living(activePlayer).FindAll(a => a != u);
+                            var sO = SortStrongest(others.FindAll(IsSand));
+                            var picks = new List<MonsterInstance>();
+                            for (int i = 0; i < sO.Count && picks.Count < 2; i++) picks.Add(sO[i]);
+                            if (picks.Count < 2) foreach (var o in SortStrongest(others)) if (!picks.Contains(o) && picks.Count < 2) picks.Add(o);
+                            int cap = pa.cap > 0 ? pa.cap : 6, inc = pa.v1 > 0 ? pa.v1 : 2;
+                            foreach (var tgt in picks)
+                            {
+                                int add = Mathf.Min(inc, Mathf.Max(0, cap - tgt.mon1427Buffed));
+                                if (add > 0) { tgt.baseAtk += add; tgt.baseDef += add; tgt.currentDef += add; tgt.mon1427Buffed += add; }
+                            }
+                            HealLeader(activePlayer, pa.hp > 0 ? pa.hp : 3);
+                        }
+                    }
+                    else if (pa.kind == "mon_s_1439_eternal_sand_swallow" && OnceTurn(u, "1439_swallow"))
+                    {
+                        var st = Strongest(Living(otherPlayer).FindAll(e => !IsUnitStatusImmune(otherPlayer, e)));
+                        if (st != null) ApplyRoot(otherPlayer, st, pa.dur > 0 ? pa.dur : 1);
+                        var snaps = SortStrongest(Living(otherPlayer).FindAll(e => IsWounded(e) || e.bleedTurns > 0 || e.blindTurns > 0 || e.rootedTurns > 0));
+                        int lim = Mathf.Min(pa.cap > 0 ? pa.cap : 4, snaps.Count);
+                        for (int i = 0; i < lim; i++)
+                            if (snaps[i].IsAlive) DamageUnit(otherPlayer, activePlayer, snaps[i], pa.v1 > 0 ? pa.v1 : 5, u);
+                        if (lim > 0) otherPlayer?.TakeLeaderDamage(lim * (pa.face > 0 ? pa.face : 3));
+                    }
                 }
             }
+            TribeMechanicsEngine.OnTurnEndPreBurn(activePlayer, otherPlayer);
         }
 
         // =====================================================================
@@ -1635,6 +2475,117 @@ namespace MonsterCardGame.Core
                     bonus += pa.v1 > 0 ? pa.v1 : 4;
                     ApplyTempDef(attacker, pa.v2 > 0 ? pa.v2 : 3);
                 }
+                else if (pa.kind == "mon_d_1107_curse_feeder_fang" && defender != null && HasDarkCurse(defender) && OnceTurn(attacker, "1107_fang"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 3;
+                    HealLeader(atkSide, pa.hp > 0 ? pa.hp : 3);
+                }
+                else if (pa.kind == "mon_d_1074_fallen_lance_leech" && defender != null && HasDarkCurse(defender) && OnceTurn(attacker, "1074_lance"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 4;
+                    RestoreDefWithHooks(atkSide, attacker, pa.v2 > 0 ? pa.v2 : 4);
+                }
+                else if (pa.kind == "mon_d_1145_void_star_momentum" && defender != null && IsDarkArenaActive() && HasDarkCurse(defender) && OnceTurn(attacker, "1145_void"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 4;
+                }
+                else if (pa.kind == "mon_d_1144_serpent_hex_amplifier" && defender != null)
+                {
+                    int cCnt = Mathf.Min(pa.cap > 0 ? pa.cap : 3, DarkCurseCount(defender));
+                    if (cCnt > 0 && OnceTurn(attacker, "1144_hex"))
+                        bonus += cCnt * (pa.v1 > 0 ? pa.v1 : 3);
+                }
+                else if (pa.kind == "mon_l_1171_sun_stinger_purity" && defender != null && OnceTurn(attacker, "1171_stinger"))
+                {
+                    if (IsPureUnit(attacker)) bonus += pa.v1 > 0 ? pa.v1 : 3;
+                    if (HpGe70(atkSide)) defSide?.TakeLeaderDamage(pa.face > 0 ? pa.face : 2);
+                }
+                else if (pa.kind == "mon_l_1203_radiant_gate_strike" && defender != null && (defender.blindTurns > 0 || defender.GetEffectiveAtk(null) > attacker.GetEffectiveAtk(null)) && OnceTurn(attacker, "1203_gate"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 4;
+                }
+                else if (pa.kind == "mon_l_1178_prism_mimic_strike" && defender != null && OnceTurn(attacker, "1178_mimic"))
+                {
+                    bool stp = StripOnePositiveBuff(defender);
+                    if (stp || HpGe70(atkSide)) { bonus += pa.v1 > 0 ? pa.v1 : 3; RestoreDefWithHooks(atkSide, attacker, pa.v2 > 0 ? pa.v2 : 3); }
+                }
+                else if (pa.kind == "mon_l_1233_purity_reaver" && defender != null && IsPureUnit(attacker) && atkSide != null && defSide != null && atkSide.currentHp > defSide.currentHp && OnceTurn(attacker, "1233_reaver"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 5;
+                }
+                else if (pa.kind == "mon_l_1224_radiant_stinger_judgment" && defender != null && IsPureUnit(attacker) && (defender.blindTurns > 0 || defender.GetEffectiveAtk(null) >= 14) && OnceTurn(attacker, "1224_judge"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 6;
+                }
+                else if (pa.kind == "mon_a_1293_astral_wind_gap" && defender != null && OppLaneEmpty(defSide, SlotOf(atkSide, attacker)) && OnceTurn(attacker, "1293_gap"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 3;
+                    var wk = Weakest(Living(defSide));
+                    if (wk != null) DamageUnit(defSide, atkSide, wk, pa.v2 > 0 ? pa.v2 : 2, attacker);
+                }
+                else if (pa.kind == "mon_a_1288_raptor_high_dive" && defender != null && (OppLaneEmpty(defSide, SlotOf(atkSide, attacker)) || EmptyLaneCount(atkSide) >= 2) && OnceTurn(attacker, "1288_dive"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 4;
+                }
+                else if (pa.kind == "mon_a_1273_manticore_gale_pounce" && defender != null && (attacker.monRelocatedTurn == CurrentTurn || OppLaneEmpty(defSide, SlotOf(atkSide, attacker))) && OnceTurn(attacker, "1273_pounce"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 5;
+                }
+                else if (pa.kind == "mon_a_1314_disarray_predator" && defender != null && (attacker.monRelocatedTurn == CurrentTurn || OppLaneEmpty(defSide, SlotOf(atkSide, attacker))) && OnceTurn(attacker, "1314_pred"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 4;
+                    if (defender.IsBarrier)
+                    {
+                        int bp = Mathf.Max(1, ((attacker.GetEffectiveAtk(null) + bonus) * (pa.pct > 0 ? pa.pct : 35)) / 100);
+                        defSide?.TakeLeaderDamage(bp);
+                    }
+                }
+                else if (pa.kind == "mon_a_1354_open_channel_pounce" && defender != null && (attacker.monRelocatedTurn == CurrentTurn || OppLaneEmpty(defSide, SlotOf(atkSide, attacker))) && OnceTurn(attacker, "1354_pounce"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 6;
+                }
+                // === SAND ELEMENT-PATH ATTACK BONUS ===
+                else if (pa.kind == "mon_s_1408_bleeding_scorpion_fang" && defender != null && defender.bleedTurns > 0 && OnceTurn(attacker, "1408_fang"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 3;
+                }
+                else if (pa.kind == "mon_s_1391_desert_wound_hunter" && defender != null && IsWounded(defender) && OnceTurn(attacker, "1391_hunt"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 4;
+                }
+                else if (pa.kind == "mon_s_1461_dune_viper_stalker" && defender != null && (IsWounded(defender) || defender.bleedTurns > 0) && OnceTurn(attacker, "1461_viper"))
+                {
+                    bonus += (IsWounded(defender) && defender.bleedTurns > 0) ? (pa.v2 > 0 ? pa.v2 : 7) : (pa.v1 > 0 ? pa.v1 : 4);
+                }
+                else if (pa.kind == "mon_s_1466_sand_blood_drinker" && defender != null && defender.bleedTurns > 0 && OnceTurn(attacker, "1466_drink"))
+                {
+                    HealLeader(atkSide, pa.hp > 0 ? pa.hp : 4);
+                    RestoreDefWithHooks(atkSide, attacker, pa.v1 > 0 ? pa.v1 : 4);
+                }
+                else if (pa.kind == "mon_s_1387_scouring_storm_authority" && defender != null && (IsSandArenaActive() || defender.bleedTurns > 0 || defender.blindTurns > 0) && OnceTurn(attacker, "1387_auth"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 5;
+                    StripOnePositiveBuff(defender);
+                }
+                else if (pa.kind == "mon_s_1388_desert_piercer_lance" && defender != null && IsWounded(defender) && OnceTurn(attacker, "1388_lance"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 5;
+                }
+                else if (pa.kind == "mon_s_1437_sanguine_waste_hunger" && defender != null && (IsWounded(defender) || defender.bleedTurns > 0) && OnceTurn(attacker, "1437_hunger"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 5;
+                    RestoreDefWithHooks(atkSide, attacker, pa.v2 > 0 ? pa.v2 : 4);
+                }
+                else if (pa.kind == "mon_s_1409_trilobite_piercing_horn" && defender != null && (IsWounded(defender) || defender.rootedTurns > 0) && OnceTurn(attacker, "1409_horn"))
+                {
+                    bonus += pa.v1 > 0 ? pa.v1 : 6;
+                }
+            }
+            bonus += TribeMechanicsEngine.GetAttackBonusDamage(atkSide, defSide, attacker, defender);
+            if (defender != null)
+            {
+                defender.monPreVuln = defender.vulnerableTurns > 0;
+                defender.monWasDarkCursedDeath = HasDarkCurse(defender);
             }
             return bonus;
         }
@@ -1878,6 +2829,112 @@ namespace MonsterCardGame.Core
                 int ov = Mathf.Max(0, dmg - defPreDef);
                 if (ov > 0) defSide?.TakeLeaderDamage(ov);
             }
+            if (attacker.silencedTurns <= 0)
+            {
+                bool preDc = defender != null && defender.monWasDarkCursedDeath;
+                bool preV = defender != null && defender.monPreVuln;
+                var dops = V2CardMechanicsEngine.GetMonsterOps(attacker);
+                if (dops?.passives != null)
+                {
+                    foreach (var pa in dops.passives)
+                    {
+                        if (pa == null) continue;
+                        string k = pa.kind ?? "";
+                        if (k == "mon_d_1089_baleful_gaze" && defender != null && OnceTurn(attacker, "1089_gaze"))
+                        {
+                            if (preV) defSide?.TakeLeaderDamage(pa.face > 0 ? pa.face : 3);
+                            else if (defender.IsAlive) ApplyVulnerable(defSide, defender, pa.dur > 0 ? pa.dur : 1);
+                        }
+                        else if (k == "mon_d_1091_venom_shadow_stinger" && defender != null && defender.IsAlive && !defender.IsBarrier && OnceTurn(attacker, "1091_sting"))
+                        {
+                            if (!IsUnitStatusImmune(defSide, defender)) ApplyContagion(defender, pa.dur > 0 ? pa.dur : 3);
+                        }
+                        else if (k == "mon_d_1108_marked_for_execution" && defender != null && !defender.IsAlive && preDc && OnceTurn(attacker, "1108_mark"))
+                        {
+                            int cap = pa.cap > 0 ? pa.cap : 9;
+                            int add = Mathf.Min(pa.v1 > 0 ? pa.v1 : 3, Mathf.Max(0, cap - attacker.monTotalBuff));
+                            if (add > 0) { attacker.baseAtk += add; attacker.monTotalBuff += add; }
+                            defSide?.TakeLeaderDamage(pa.face > 0 ? pa.face : 4);
+                        }
+                        else if (k == "mon_d_1150_shadow_raptor_swoop" && defender != null && defender.IsAlive && OnceTurn(attacker, "1150_swoop"))
+                        {
+                            StripOnePositiveBuff(defender);
+                            ApplyAntiHeal(defSide, defender, pa.dur > 0 ? pa.dur : 2);
+                        }
+                        else if (k == "mon_d_1129_blood_blade_siphon" && defender != null && !defender.IsAlive && preDc && OnceTurn(attacker, "1129_siphon"))
+                        {
+                            HealLeader(atkSide, pa.hp > 0 ? pa.hp : 6);
+                            int cap = pa.cap > 0 ? pa.cap : 8;
+                            int add = Mathf.Min(pa.v1 > 0 ? pa.v1 : 2, Mathf.Max(0, cap - attacker.monTotalBuff));
+                            if (add > 0) { attacker.baseAtk += add; attacker.monTotalBuff += add; }
+                        }
+                        else if (k == "mon_d_1169_dread_lancer_pierce" && defender != null && !defender.IsAlive)
+                        {
+                            int ov = Mathf.Max(0, dmg - defPreDef);
+                            if (ov > 0) defSide?.TakeLeaderDamage(ov);
+                        }
+                        else if (k == "mon_l_1256_dawn_edge_discipline" && defender != null && !defender.IsAlive && IsPureUnit(attacker) && OnceTurn(attacker, "1256_disc"))
+                        {
+                            HealLeader(atkSide, pa.hp > 0 ? pa.hp : 5);
+                            defSide?.TakeLeaderDamage(pa.face > 0 ? pa.face : 4);
+                        }
+                        else if (k == "mon_l_1262_archon_righteous_pierce" && defender != null && !defender.IsAlive)
+                        {
+                            int ov = Mathf.Max(0, dmg - defPreDef);
+                            if (ov > 0) defSide?.TakeLeaderDamage(ov);
+                        }
+                        else if (k == "mon_a_1300_cyclone_shield_bash" && defender != null && defender.IsAlive && OnceTurn(attacker, "1300_bash"))
+                        {
+                            if (PushAdjLeftFirst(defSide, atkSide, defender))
+                            {
+                                if (defender.IsAlive) ApplyDisarm(defSide, defender, pa.dur > 0 ? pa.dur : 1);
+                            }
+                            else if (defender.IsAlive) DamageUnit(defSide, atkSide, defender, pa.v1 > 0 ? pa.v1 : 4, attacker);
+                        }
+                        else if (k == "mon_a_1354_locust_swarm_pierce" && defender != null && !defender.IsAlive)
+                        {
+                            int ov = Mathf.Max(0, dmg - defPreDef);
+                            if (ov > 0) defSide?.TakeLeaderDamage(ov);
+                        }
+                        // === SAND ELEMENT-PATH ON-ATTACK-AFTER ===
+                        else if (k == "mon_s_1408_bleeding_scorpion_fang" && defender != null && defender.IsAlive && OnceTurn(attacker, "1408_fang"))
+                        {
+                            ApplyBleed(defSide, defender, pa.dur > 0 ? pa.dur : 3);
+                        }
+                        else if (k == "mon_s_1391_desert_wound_hunter" && defender != null && !defender.IsAlive && defPreDef < defender.baseDef && OnceTurn(attacker, "1391_kill"))
+                        {
+                            defSide?.TakeLeaderDamage(pa.face > 0 ? pa.face : 3);
+                        }
+                        else if (k == "mon_s_1414_dune_fortress_fall" && defender != null && OnceTurn(attacker, "1414_fall"))
+                        {
+                            if (defender.IsAlive)
+                            {
+                                StripOnePositiveBuff(defender);
+                                ApplyRoot(defSide, defender, pa.dur > 0 ? pa.dur : 1);
+                            }
+                            if (defPreDef < defender.baseDef)
+                            {
+                                var wk = Weakest(Living(defSide).FindAll(e => e != defender));
+                                if (wk != null) DamageUnit(defSide, atkSide, wk, pa.v1 > 0 ? pa.v1 : 4, attacker);
+                            }
+                        }
+                        else if (k == "mon_s_1421_bleeding_sand_ink" && defender != null && !defender.IsAlive && (defPreDef < defender.baseDef || defender.monWasWoundedBleedDeath) && OnceTurn(attacker, "1421_ink"))
+                        {
+                            int cap = pa.cap > 0 ? pa.cap : 6;
+                            int add = Mathf.Min(pa.v1 > 0 ? pa.v1 : 2, Mathf.Max(0, cap - attacker.monTotalBuff));
+                            if (add > 0) { attacker.baseAtk += add; attacker.monTotalBuff += add; }
+                            DrawExtraCard(atkSide, defSide);
+                        }
+                        else if ((k == "mon_s_1388_desert_piercer_lance" || k == "mon_s_1409_trilobite_piercing_horn") && defender != null && !defender.IsAlive)
+                        {
+                            int ov = Mathf.Max(0, dmg - defPreDef);
+                            if (ov > 0) defSide?.TakeLeaderDamage(ov);
+                        }
+                    }
+                }
+            }
+            TribeMechanicsEngine.OnAttackAfter(atkSide, defSide, attacker, defender, dmg, dealt, defPreDef, defWasRooted);
+            if (defender != null && defender.IsAlive) { defender.monWasDarkCursedDeath = false; defender.monPreVuln = false; }
         }
 
         public static int GetCombatDmgReduce(PlayerState defSide, MonsterInstance defender, MonsterInstance attacker)
@@ -1924,8 +2981,22 @@ namespace MonsterCardGame.Core
                 if (aops == null || aops.passives == null) continue;
                 if (!has543 && aops.passives.Exists(p => p != null && p.kind == "mon_f_543_cavalry_bastion")) { red += 3; has543 = true; }
                 if (!has650 && aops.passives.Exists(p => p != null && p.kind == "mon_w_650_brood_shell")) { red += 3; has650 = true; }
-                if (!has1040 && aops.passives.Exists(p => p != null && p.kind == "mon_e_1040_stone_hide")) { red += 2; has1040 = true; }
+                if (!has1040 && aops.passives.Exists(p => p != null && (p.kind == "mon_e_1040_stone_hide" || p.kind == "mon_d_1137_dark_hide_vanguard" || p.kind == "mon_l_1254_citadel_of_radiance"))) { red += 2; has1040 = true; }
             }
+            if (defender.silencedTurns <= 0)
+            {
+                var dops2 = V2CardMechanicsEngine.GetMonsterOps(defender);
+                if (dops2?.passives != null)
+                {
+                    foreach (var pa in dops2.passives)
+                    {
+                        if (pa == null) continue;
+                        if (pa.kind == "mon_l_1213_pearl_shell_sanctuary" || pa.kind == "mon_s_1428_dune_queen_mirage" || pa.kind == "mon_s_1439_desert_titan_citadel")
+                            red += pa.dr > 0 ? pa.dr : 3;
+                    }
+                }
+            }
+            red += TribeMechanicsEngine.GetCombatDmgReduce(defSide, defender);
             return red;
         }
 
@@ -1939,13 +3010,15 @@ namespace MonsterCardGame.Core
                 if (ops != null && ops.passives != null)
                 {
                     foreach (var pa in ops.passives)
-                        if (pa != null && (pa.kind == "mon_f_504_prism_cap" || pa.kind == "mon_e_1038_granite_cap" || pa.kind == "mon_el_868_leviathan_static_citadel"))
+                        if (pa != null && (pa.kind == "mon_f_504_prism_cap" || pa.kind == "mon_e_1038_granite_cap" || pa.kind == "mon_el_868_leviathan_static_citadel" || pa.kind == "mon_l_1269_redeemed_overlord_citadel" || pa.kind == "mon_a_1353_immortal_mist_citadel" || pa.kind == "mon_s_1463_dune_empress_citadel"))
                         {
                             int v = pa.v1 > 0 ? pa.v1 : 14;
                             cap = cap <= 0 ? v : Mathf.Min(cap, v);
                         }
                 }
             }
+            int trCap = TribeMechanicsEngine.GetCombatDmgCap(defender);
+            if (trCap > 0) cap = cap <= 0 ? trCap : Mathf.Min(cap, trCap);
             return cap;
         }
 
@@ -2124,9 +3197,73 @@ namespace MonsterCardGame.Core
                             if (IsElectricArenaActive() && attacker != null && attacker.IsAlive)
                                 DamageUnit(atkSide, defSide, attacker, pa.v2 > 0 ? pa.v2 : 5, defender);
                         }
+                        else if (pa.kind == "mon_d_1085_wail_of_frailty" && defender.IsAlive && attacker != null && attacker.IsAlive && OnceTurn(defender, "1085_wail"))
+                        {
+                            ApplyVulnerable(atkSide, attacker, pa.dur > 0 ? pa.dur : 1);
+                        }
+                        else if (pa.kind == "mon_d_1133_abyssal_shell_agony" && defender.IsAlive && OnceTurn(defender, "1133_agony"))
+                        {
+                            if (attacker != null && attacker.IsAlive)
+                            {
+                                ApplyVulnerable(atkSide, attacker, pa.dur > 0 ? pa.dur : 1);
+                                ApplyAntiHeal(atkSide, attacker, 2);
+                            }
+                            HealLeader(defSide, pa.hp > 0 ? pa.hp : 4);
+                        }
+                        else if (pa.kind == "mon_d_1161_immortal_horned_bulwark" && defender.IsAlive && actualDealt > 0 && attacker != null && attacker.IsAlive && OnceTurn(defender, "1161_refl"))
+                        {
+                            int reflD = Mathf.Max(1, (actualDealt * (pa.pct > 0 ? pa.pct : 30)) / 100);
+                            DamageUnit(atkSide, defSide, attacker, reflD, defender);
+                        }
+                        else if (pa.kind == "mon_l_1226_mirage_scale_glare" && defender.IsAlive && actualDealt > 0 && OnceTurn(defender, "1226_glare"))
+                        {
+                            if (attacker != null && attacker.IsAlive) ApplyBlind(atkSide, attacker, pa.dur > 0 ? pa.dur : 1);
+                            HealLeader(defSide, pa.hp > 0 ? pa.hp : 3);
+                        }
+                        else if (pa.kind == "mon_l_1254_citadel_of_radiance" && defender.IsAlive && actualDealt > 0 && attacker != null && attacker.IsAlive && IsLightArenaActive() && OnceTurn(defender, "1254_refl"))
+                        {
+                            int reflL = Mathf.Max(1, (actualDealt * (pa.pct > 0 ? pa.pct : 30)) / 100);
+                            DamageUnit(atkSide, defSide, attacker, reflL, defender);
+                        }
+                        else if (pa.kind == "mon_l_1265_sanctified_queen_bulwark" && defender.IsAlive && actualDealt > 0 && OnceTurn(defender, "1265_bulwark"))
+                        {
+                            CleanseOneWithHooks(defSide, atkSide, defender);
+                            HealLeader(defSide, pa.hp > 0 ? pa.hp : 4);
+                        }
+                        else if (pa.kind == "mon_l_1269_redeemed_overlord_citadel" && defender.IsAlive && actualDealt > 0 && attacker != null && attacker.IsAlive && OnceTurn(defender, "1269_refl"))
+                        {
+                            int reflOv = Mathf.Max(1, (actualDealt * (pa.pct > 0 ? pa.pct : 30)) / 100);
+                            DamageUnit(atkSide, defSide, attacker, reflOv, defender);
+                        }
+                        else if (pa.kind == "mon_a_1280_ogre_gust_exhale" && defender.IsAlive && actualDealt > 0 && attacker != null && attacker.IsAlive && OnceTurn(defender, "1280_gust"))
+                        {
+                            if (!PushAdjLeftFirst(atkSide, defSide, attacker) && attacker.IsAlive)
+                                DamageUnit(atkSide, defSide, attacker, pa.v1 > 0 ? pa.v1 : 4, defender);
+                        }
+                        // === SAND ELEMENT-PATH ON-COMBAT-DEFENDED (actualDealt > 0 strictly!) ===
+                        else if (pa.kind == "mon_s_1405_sandstone_bulwark" && defender.IsAlive && actualDealt > 0 && OnceTurn(defender, "1405_bulwark"))
+                        {
+                            if (attacker != null && attacker.IsAlive) ApplyRoot(atkSide, attacker, pa.dur > 0 ? pa.dur : 1);
+                            RestoreDefWithHooks(defSide, defender, pa.v1 > 0 ? pa.v1 : 2);
+                        }
+                        else if (pa.kind == "mon_s_1428_dune_queen_mirage" && defender.IsAlive && actualDealt > 0 && attacker != null && attacker.IsAlive && OnceTurn(defender, "1428_mirage"))
+                        {
+                            DamageUnit(atkSide, defSide, attacker, pa.v1 > 0 ? pa.v1 : 3, defender);
+                            if (attacker.IsAlive) ApplyBleed(atkSide, attacker, pa.dur > 0 ? pa.dur : 3);
+                        }
+                        else if (pa.kind == "mon_s_1463_reflective_sand_glare" && defender.IsAlive && actualDealt > 0 && OnceTurn(defender, "1463_glare"))
+                        {
+                            if (attacker != null && attacker.IsAlive && !attacker.IsBarrier)
+                            {
+                                ApplyBlind(atkSide, attacker, pa.dur > 0 ? pa.dur : 1);
+                                ApplyBleed(atkSide, attacker, 3);
+                            }
+                            HealLeader(defSide, pa.hp > 0 ? pa.hp : 4);
+                        }
                     }
                 }
             }
+            TribeMechanicsEngine.OnCombatDefended(defSide, defender, atkSide, attacker, actualDealt);
         }
 
         // =====================================================================
@@ -2266,6 +3403,18 @@ namespace MonsterCardGame.Core
                                     ApplySkillLock(opp, valid[i], pa.dur > 0 ? pa.dur : 1);
                             }
                         }
+                        else if (pa.kind == "mon_s_1453_dune_dragon_rebirth" && !u.monRebirthUsed)
+                        {
+                            int sl = SlotOf(owner, u);
+                            if (owner != null && owner.slots != null && sl >= 0 && sl < owner.slots.Length && !owner.slots[sl].IsOccupied && !owner.IsSlotLocked(sl) && u.data != null && OnceMatch(u, "1453_rebirth"))
+                            {
+                                var rev = new MonsterInstance(u.data, CurrentTurn) { baseAtk = 9, baseDef = 14, monRebirthUsed = true };
+                                rev.currentDef = 14;
+                                rev.monOnceMatch.Add("1453_rebirth");
+                                owner.slots[sl].PlaceMonster(rev);
+                                foreach (var eu in Living(opp)) if (eu.IsAlive) DamageUnit(opp, owner, eu, pa.v1 > 0 ? pa.v1 : 5, rev);
+                            }
+                        }
                     }
                 }
             }
@@ -2346,6 +3495,83 @@ namespace MonsterCardGame.Core
                     }
                 }
             }
+            bool wasDcDead = u != null && (HasDarkCurse(u) || u.monWasDarkCursedDeath);
+            if (wasDcDead && opp != null)
+            {
+                foreach (var au in Living(opp))
+                {
+                    if (au.silencedTurns > 0) continue;
+                    var aops = V2CardMechanicsEngine.GetMonsterOps(au);
+                    if (aops?.passives == null) continue;
+                    foreach (var pa in aops.passives)
+                    {
+                        if (pa != null && pa.kind == "mon_d_1132_carrion_curse_feast" && OnceTurn(au, "1132_feast"))
+                        {
+                            var others = Living(opp).FindAll(x => x != au);
+                            var dkO = others.FindAll(IsDark);
+                            var tgt = dkO.Count > 0 ? Strongest(dkO) : Strongest(others);
+                            if (tgt != null) tgt.tempTurnAtk += pa.atk > 0 ? pa.atk : 3;
+                            DrawExtraCard(opp, owner);
+                        }
+                    }
+                }
+                if (killerUnit != null && killerUnit.IsAlive && killerUnit.silencedTurns <= 0)
+                {
+                    var kops2 = V2CardMechanicsEngine.GetMonsterOps(killerUnit);
+                    if (kops2?.passives != null)
+                    {
+                        foreach (var pa in kops2.passives)
+                        {
+                            if (pa != null && pa.kind == "mon_d_1110_fallen_monolith_pact" && OnceTurn(killerUnit, "1110_pact"))
+                            {
+                                HealLeader(opp, pa.hp > 0 ? pa.hp : 8);
+                                owner?.TakeLeaderDamage(pa.face > 0 ? pa.face : 8);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // === SAND ELEMENT-PATH ON-UNIT-DEATH (PRE-LETHAL SNAPSHOT STRICTLY!) ===
+            if (u.monWasWoundedBleedDeath && opp != null)
+            {
+                foreach (var au in Living(opp))
+                {
+                    if (au.silencedTurns > 0) continue;
+                    var aops = V2CardMechanicsEngine.GetMonsterOps(au);
+                    if (aops?.passives == null) continue;
+                    foreach (var pa in aops.passives)
+                    {
+                        if (pa != null && pa.kind == "mon_s_1435_desert_bone_harvest" && OnceTurn(au, "1435_harvest"))
+                        {
+                            HealLeader(opp, pa.hp > 0 ? pa.hp : 4);
+                            var others = Living(opp).FindAll(x => x != au);
+                            var sO = others.FindAll(IsSand);
+                            var tgt = sO.Count > 0 ? Strongest(sO) : Strongest(others);
+                            if (tgt != null) tgt.tempTurnAtk += pa.atk > 0 ? pa.atk : 3;
+                            DrawExtraCard(opp, owner);
+                        }
+                    }
+                }
+                if (killerUnit != null && killerUnit.IsAlive && killerUnit.silencedTurns <= 0)
+                {
+                    var kops3 = V2CardMechanicsEngine.GetMonsterOps(killerUnit);
+                    if (kops3?.passives != null)
+                    {
+                        foreach (var pa in kops3.passives)
+                        {
+                            if (pa != null && pa.kind == "mon_s_1468_devour_wounded_prey" && OnceTurn(killerUnit, "1468_devour"))
+                            {
+                                int cap = pa.cap > 0 ? pa.cap : 9;
+                                int add = Mathf.Min(pa.v1 > 0 ? pa.v1 : 3, Mathf.Max(0, cap - killerUnit.monTotalBuff));
+                                if (add > 0) { killerUnit.baseAtk += add; killerUnit.monTotalBuff += add; }
+                                owner?.TakeLeaderDamage(pa.face > 0 ? pa.face : 6);
+                            }
+                        }
+                    }
+                }
+            }
+            TribeMechanicsEngine.OnUnitDeath(owner, opp, u, killerUnit);
         }
 
         // =====================================================================
@@ -2386,6 +3612,30 @@ namespace MonsterCardGame.Core
                 case "mon_el_798_volt_mandible_snap":
                 case "mon_el_805_neuro_volt_sting":
                 case "mon_el_863_sovereign_volt_exec":
+                case "mon_d_1082_blight_root_ambush":
+                case "mon_d_1089_blood_eye_beam":
+                case "mon_d_1074_searing_eclipse_thrust":
+                case "mon_d_1144_blood_coil_siphon":
+                case "mon_d_1169_curse_reaper_coup":
+                case "mon_d_1110_judgement_fallen_sanctum":
+                case "mon_l_1188_prism_core_smite":
+                case "mon_l_1250_radiant_phalanx_charge":
+                case "mon_l_1233_star_ink_judgment":
+                case "mon_l_1263_tide_of_light_breach":
+                case "mon_l_1224_gilded_hive_needle":
+                case "mon_l_1262_sovereign_radiant_verdict":
+                case "mon_a_1334_jetstream_surge":
+                case "mon_a_1273_wind_tail_leap":
+                case "mon_a_1331_spirit_gale_banish":
+                case "mon_s_1408_jagged_dune_sting":
+                case "mon_s_1432_verdict_perishing_sands":
+                case "mon_s_1433_imp_quicksand_trap":
+                case "mon_s_1421_searing_dune_hex":
+                case "mon_s_1441_pinning_spear_strike":
+                case "mon_s_1447_night_bleed_claw":
+                case "mon_s_1447_crimson_mirage_exec":
+                case "mon_s_1468_pinning_burrow_ambush":
+                case "mon_s_1468_desert_devour_jaws":
                     return CombatSystem.AbilityTargetMode.SingleEnemy;
                 default:
                     return CombatSystem.AbilityTargetMode.None;
@@ -2395,12 +3645,17 @@ namespace MonsterCardGame.Core
         public static bool CanUseActive(PlayerState player, PlayerState opponent, MonsterInstance u, V2CardMechanicsEngine.V2OpItem op)
         {
             if (u == null || op == null) return false;
+            if (!string.IsNullOrEmpty(op.kind) && op.kind.StartsWith("tr_")) return TribeMechanicsEngine.CanUseActive(player, opponent, u, op);
             if (op.kind == "mon_f_539_ember_cocoon") return !u.monOnceMatch.Contains("539_cocoon");
             if (op.kind == "mon_w_637_seabed_cocoon") return !u.monOnceMatch.Contains("637_cocoon");
             if (op.kind == "mon_n_726_colony_cocoon") return !u.monOnceMatch.Contains("726_cocoon");
             if (op.kind == "mon_e_990_stone_cocoon") return !u.monOnceMatch.Contains("990_cocoon");
             if (op.kind == "mon_i_937_cryo_chitin_cocoon") return !u.monOnceMatch.Contains("937_cocoon");
             if (op.kind == "mon_el_798_static_chitin_cocoon") return !u.monOnceMatch.Contains("798_cocoon");
+            if (op.kind == "mon_d_1130_shadow_carapace_cocoon") return !u.monOnceMatch.Contains("1130_cocoon");
+            if (op.kind == "mon_l_1224_chrysalis_of_dawn") return !u.monOnceMatch.Contains("1224_cocoon");
+            if (op.kind == "mon_a_1369_sky_silk_cocoon") return !u.monOnceMatch.Contains("1369_cocoon");
+            if (op.kind == "mon_s_1409_gilded_sand_cocoon") return !u.monOnceMatch.Contains("1409_cocoon");
             if (op.kind == "mon_f_564_ashen_link") return Living(opponent).Count >= 2;
             if (op.kind == "mon_f_564_formation_breaker") return Living(opponent).Exists(e => e.burnTurns > 0);
             if (op.kind == "mon_w_612_ebb_recall") return Living(player).Exists(a => a != u && !a.IsBarrier);
@@ -2447,6 +3702,7 @@ namespace MonsterCardGame.Core
                     }
                 }
             }
+            TribeMechanicsEngine.OnExtraDraw(player, opponent);
         }
 
         public static void OnSpellCast(PlayerState player, PlayerState opponent)
@@ -2478,6 +3734,7 @@ namespace MonsterCardGame.Core
                     }
                 }
             }
+            TribeMechanicsEngine.OnSpellCast(player, opponent);
         }
 
         public static void OnEnemyBounce(PlayerState sourceOwner)
@@ -4422,6 +5679,1221 @@ namespace MonsterCardGame.Core
                 foreach (var eu in Living(opponent)) if (eu.IsAlive) DamageUnit(opponent, player, eu, aoeD, u);
                 opponent?.TakeLeaderDamage(skCnt * (op.face > 0 ? op.face : 4));
                 HealLeader(player, op.hp > 0 ? op.hp : 8);
+                return true;
+            }
+            // ==================== DARK ELEMENT-PATH ACTIVES (22) ====================
+            if (k == "mon_d_1082_blight_root_ambush")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                bool paid = PayCommanderHp(player, opponent, op.hp_cost > 0 ? op.hp_cost : 2);
+                if (t != null)
+                {
+                    int d = paid ? (HasDarkCurse(t) ? (op.v3 > 0 ? op.v3 : 11) : (op.v2 > 0 ? op.v2 : 9)) : (op.v1 > 0 ? op.v1 : 5);
+                    DamageUnit(opponent, player, t, d, u);
+                }
+                return true;
+            }
+            if (k == "mon_d_1090_eclipse_ward_siphon")
+            {
+                ApplyTempDef(u, op.v1 > 0 ? op.v1 : 4);
+                var t = OppUnit(opponent, mySlot) ?? Strongest(Living(opponent).FindAll(e => !IsUnitStatusImmune(opponent, e))) ?? Strongest(Living(opponent));
+                if (t != null)
+                {
+                    bool hadDc = HasDarkCurse(t);
+                    if (!IsUnitStatusImmune(opponent, t)) ApplyWeaken(t, op.v2 > 0 ? op.v2 : 2);
+                    if (hadDc) HealLeader(player, op.hp > 0 ? op.hp : 4);
+                }
+                return true;
+            }
+            if (k == "mon_d_1089_blood_eye_beam")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                bool paid = PayCommanderHp(player, opponent, op.hp_cost > 0 ? op.hp_cost : 3);
+                if (t != null)
+                {
+                    DamageUnit(opponent, player, t, paid ? (op.v2 > 0 ? op.v2 : 10) : (op.v1 > 0 ? op.v1 : 6), u);
+                    if (t.IsAlive) ApplyAntiHeal(opponent, t, op.dur > 0 ? op.dur : 2);
+                }
+                return true;
+            }
+            if (k == "mon_d_1091_abyssal_pincer_curse")
+            {
+                var t = OppUnit(opponent, mySlot) ?? Strongest(Living(opponent));
+                if (t != null)
+                {
+                    bool had2 = DarkCurseCount(t) >= 2;
+                    DamageUnit(opponent, player, t, had2 ? (op.v2 > 0 ? op.v2 : 9) : (op.v1 > 0 ? op.v1 : 6), u);
+                    if (t.IsAlive && !IsUnitStatusImmune(opponent, t)) ApplyWeaken(t, op.v3 > 0 ? op.v3 : 3);
+                    if (had2) DeckMill(opponent, 2);
+                }
+                return true;
+            }
+            if (k == "mon_d_1117_blood_quake_sweep")
+            {
+                bool paid = PayCommanderHp(player, opponent, op.hp_cost > 0 ? op.hp_cost : 3);
+                int d = paid ? (op.v2 > 0 ? op.v2 : 6) : (op.v1 > 0 ? op.v1 : 4);
+                foreach (int sl in new[] { mySlot - 1, mySlot, mySlot + 1 })
+                {
+                    var eu = OppUnit(opponent, sl);
+                    if (eu != null) DamageUnit(opponent, player, eu, d, u);
+                }
+                return true;
+            }
+            if (k == "mon_d_1074_searing_eclipse_thrust")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    bool had2 = DarkCurseCount(t) >= 2;
+                    DamageUnit(opponent, player, t, had2 ? (op.v2 > 0 ? op.v2 : 13) : (op.v1 > 0 ? op.v1 : 8), u);
+                    if (had2) HealLeader(player, op.hp > 0 ? op.hp : 5);
+                }
+                return true;
+            }
+            if (k == "mon_d_1092_blood_ink_seal")
+            {
+                bool paid = PayCommanderHp(player, opponent, op.hp_cost > 0 ? op.hp_cost : 3);
+                var st = Strongest(Living(opponent));
+                if (st != null)
+                {
+                    DamageUnit(opponent, player, st, paid ? (op.v2 > 0 ? op.v2 : 6) : (op.v1 > 0 ? op.v1 : 4), u);
+                    if (st.IsAlive)
+                    {
+                        ApplyVulnerable(opponent, st, op.dur > 0 ? op.dur : 1);
+                        if (paid) ApplySilence(opponent, st, op.dur > 0 ? op.dur : 1);
+                    }
+                }
+                if (paid) DrawExtraCard(player, opponent);
+                return true;
+            }
+            if (k == "mon_d_1132_talon_of_wither")
+            {
+                var top2 = SortStrongest(Living(opponent).FindAll(e => !IsUnitStatusImmune(opponent, e)));
+                for (int i = 0; i < Mathf.Min(2, top2.Count); i++)
+                {
+                    ApplyAntiHeal(opponent, top2[i], op.dur > 0 ? op.dur : 2);
+                    ApplyWeaken(top2[i], op.v1 > 0 ? op.v1 : 3);
+                }
+                HealLeader(player, op.hp > 0 ? op.hp : 4);
+                return true;
+            }
+            if (k == "mon_d_1145_eclipse_flare")
+            {
+                var top2 = SortStrongest(Living(opponent));
+                for (int i = 0; i < Mathf.Min(2, top2.Count); i++)
+                    if (top2[i].IsAlive) DamageUnit(opponent, player, top2[i], op.v1 > 0 ? op.v1 : 6, u);
+                if (IsDarkArenaActive())
+                {
+                    var st = Strongest(Living(opponent).FindAll(e => !IsUnitStatusImmune(opponent, e)));
+                    if (st != null) ApplyVulnerable(opponent, st, op.dur > 0 ? op.dur : 1);
+                }
+                return true;
+            }
+            if (k == "mon_d_1149_dread_spread_pulse")
+            {
+                var cursed = Living(opponent).FindAll(HasDarkCurse);
+                if (cursed.Count > 0)
+                {
+                    foreach (var eu in cursed)
+                    {
+                        if (!eu.IsAlive) continue;
+                        eu.monWasDarkCursedDeath = true;
+                        DamageUnit(opponent, player, eu, op.v1 > 0 ? op.v1 : 5, u);
+                        if (eu.IsAlive) eu.monWasDarkCursedDeath = false;
+                    }
+                }
+                else
+                {
+                    var st = Strongest(Living(opponent).FindAll(e => !e.IsBarrier)) ?? Strongest(Living(opponent));
+                    if (st != null)
+                    {
+                        DamageUnit(opponent, player, st, op.v1 > 0 ? op.v1 : 5, u);
+                        if (st.IsAlive && !st.IsBarrier && !IsUnitStatusImmune(opponent, st)) ApplyContagion(st, op.dur > 0 ? op.dur : 3);
+                    }
+                }
+                return true;
+            }
+            if (k == "mon_d_1150_carrion_dive_hex")
+            {
+                var wk = Weakest(Living(opponent));
+                if (wk != null)
+                {
+                    DamageUnit(opponent, player, wk, op.v1 > 0 ? op.v1 : 7, u);
+                    if (wk.IsAlive) ApplyVulnerable(opponent, wk, op.dur > 0 ? op.dur : 1);
+                    else
+                    {
+                        HealLeader(player, op.hp > 0 ? op.hp : 6);
+                        var st = Strongest(Living(opponent).FindAll(e => !IsUnitStatusImmune(opponent, e)));
+                        if (st != null) ApplyVulnerable(opponent, st, op.dur > 0 ? op.dur : 1);
+                    }
+                }
+                return true;
+            }
+            if (k == "mon_d_1129_crimson_curse_flurry")
+            {
+                bool paid = PayCommanderHp(player, opponent, op.hp_cost > 0 ? op.hp_cost : 4);
+                int d = paid ? (op.v2 > 0 ? op.v2 : 9) : (op.v1 > 0 ? op.v1 : 6);
+                var top2 = SortStrongest(Living(opponent));
+                var hit = new List<MonsterInstance>();
+                for (int i = 0; i < Mathf.Min(2, top2.Count); i++)
+                {
+                    hit.Add(top2[i]);
+                    if (top2[i].IsAlive) DamageUnit(opponent, player, top2[i], d, u);
+                }
+                if (paid)
+                {
+                    var surv = Strongest(hit.FindAll(e => e.IsAlive && !IsUnitStatusImmune(opponent, e)));
+                    if (surv != null) ApplyVulnerable(opponent, surv, op.dur > 0 ? op.dur : 1);
+                }
+                return true;
+            }
+            if (k == "mon_d_1130_abyssal_shell_taunt")
+            {
+                u.tauntGranted = true; u.monTempTaunt = true;
+                RestoreDefWithHooks(player, u, op.v1 > 0 ? op.v1 : 6);
+                var t = OppUnit(opponent, mySlot) ?? Strongest(Living(opponent).FindAll(e => !IsUnitStatusImmune(opponent, e)));
+                if (t != null && !IsUnitStatusImmune(opponent, t)) ApplyWeaken(t, op.v2 > 0 ? op.v2 : 3);
+                return true;
+            }
+            if (k == "mon_d_1130_shadow_carapace_cocoon")
+            {
+                if (OnceMatch(u, "1130_cocoon")) { u.cocoonTurns = 1; u.mon1130CocoonPending = true; }
+                return true;
+            }
+            if (k == "mon_d_1144_venom_shadow_coil")
+            {
+                var top2 = SortStrongest(Living(opponent));
+                for (int i = 0; i < Mathf.Min(2, top2.Count); i++)
+                {
+                    if (!top2[i].IsAlive) continue;
+                    DamageUnit(opponent, player, top2[i], op.v1 > 0 ? op.v1 : 6, u);
+                    if (top2[i].IsAlive && !IsUnitStatusImmune(opponent, top2[i]))
+                    {
+                        if (!top2[i].IsBarrier) ApplyContagion(top2[i], op.dur > 0 ? op.dur : 3);
+                        ApplyWeaken(top2[i], op.v2 > 0 ? op.v2 : 3);
+                    }
+                }
+                return true;
+            }
+            if (k == "mon_d_1144_blood_coil_siphon")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                bool paid = PayCommanderHp(player, opponent, op.hp_cost > 0 ? op.hp_cost : 4);
+                if (t != null)
+                {
+                    bool had2 = DarkCurseCount(t) >= 2;
+                    DamageUnit(opponent, player, t, paid ? (op.v2 > 0 ? op.v2 : 12) : (op.v1 > 0 ? op.v1 : 8), u);
+                    if (paid && had2) HealLeader(player, op.hp > 0 ? op.hp : 8);
+                }
+                return true;
+            }
+            if (k == "mon_d_1169_curse_reaper_coup")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    int dc = DarkCurseCount(t);
+                    if ((dc >= 2 && t.currentDef <= (op.th_f > 0 ? op.th_f : 18)) || (dc == 1 && t.currentDef <= (op.th_i > 0 ? op.th_i : 14)))
+                    {
+                        t.monWasDarkCursedDeath = true;
+                        t.monOnceMatch.Add("773_rebirth");
+                        t.barUndyingReady = false; t.undyingTurns = 0; t.currentDef = 0;
+                        CombatSystem.Instance?.HandleMonsterDeath(opponent, player, SlotOf(opponent, t), t, u);
+                        opponent?.TakeLeaderDamage(op.face > 0 ? op.face : 6);
+                    }
+                    else DamageUnit(opponent, player, t, op.v1 > 0 ? op.v1 : 11, u);
+                }
+                return true;
+            }
+            if (k == "mon_d_1161_blood_labyrinth_trample")
+            {
+                bool paid = PayCommanderHp(player, opponent, op.hp_cost > 0 ? op.hp_cost : 4);
+                int d = paid ? (op.v2 > 0 ? op.v2 : 8) : (op.v1 > 0 ? op.v1 : 5);
+                foreach (var eu in Living(opponent)) if (eu.IsAlive) DamageUnit(opponent, player, eu, d, u);
+                if (paid)
+                {
+                    var surv = SortStrongest(Living(opponent).FindAll(e => !IsUnitStatusImmune(opponent, e)));
+                    for (int i = 0; i < Mathf.Min(2, surv.Count); i++) ApplyVulnerable(opponent, surv[i], op.dur > 0 ? op.dur : 1);
+                }
+                RestoreDefWithHooks(player, u, d);
+                return true;
+            }
+            if (k == "mon_d_1167_awaken_abyssal_sky")
+            {
+                var gm = GameManager.Instance;
+                if (IsDarkArenaActive() && gm.activeEnvironment.level >= 3)
+                {
+                    DrawExtraCard(player, opponent);
+                    var st = Strongest(Living(opponent).FindAll(e => !IsUnitStatusImmune(opponent, e)));
+                    if (st != null) ApplyVulnerable(opponent, st, op.dur > 0 ? op.dur : 1);
+                }
+                else EscalateElementArena(player, "Dark");
+                return true;
+            }
+            if (k == "mon_d_1167_chimera_curse_cataclysm")
+            {
+                int cap = op.cap > 0 ? op.cap : 3, bD = op.v1 > 0 ? op.v1 : 7, perC = op.v2 > 0 ? op.v2 : 3;
+                var snaps = new List<Tuple<MonsterInstance, int>>();
+                foreach (var eu in Living(opponent)) snaps.Add(Tuple.Create(eu, Mathf.Min(cap, DarkCurseCount(eu))));
+                foreach (var tup in snaps)
+                {
+                    if (!tup.Item1.IsAlive) continue;
+                    if (tup.Item2 > 0) tup.Item1.monWasDarkCursedDeath = true;
+                    DamageUnit(opponent, player, tup.Item1, bD + tup.Item2 * perC, u);
+                    if (tup.Item1.IsAlive) tup.Item1.monWasDarkCursedDeath = false;
+                }
+                foreach (var eu in Living(opponent)) StripOnePositiveBuff(eu);
+                return true;
+            }
+            if (k == "mon_d_1110_blood_star_sacrifice")
+            {
+                bool paid = PayCommanderHp(player, opponent, op.hp_cost > 0 ? op.hp_cost : 5);
+                if (paid)
+                {
+                    u.tempTurnAtk += op.v2 > 0 ? op.v2 : 6;
+                    u.doubleStrike = true;
+                    DrawExtraCard(player, opponent);
+                }
+                else u.tempTurnAtk += op.v1 > 0 ? op.v1 : 4;
+                return true;
+            }
+            if (k == "mon_d_1110_judgement_fallen_sanctum")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    if (DarkCurseCount(t) >= 2 && t.currentDef <= (op.th_f > 0 ? op.th_f : 24))
+                    {
+                        t.monWasDarkCursedDeath = true;
+                        t.monOnceMatch.Add("773_rebirth");
+                        t.barUndyingReady = false; t.undyingTurns = 0; t.currentDef = 0;
+                        CombatSystem.Instance?.HandleMonsterDeath(opponent, player, SlotOf(opponent, t), t, u);
+                        opponent?.TakeLeaderDamage(op.face > 0 ? op.face : 10);
+                    }
+                    else
+                    {
+                        if (HasDarkCurse(t)) t.monWasDarkCursedDeath = true;
+                        DamageUnit(opponent, player, t, op.v1 > 0 ? op.v1 : 16, u);
+                        if (t.IsAlive) t.monWasDarkCursedDeath = false;
+                    }
+                }
+                return true;
+            }
+            if (k == "mon_d_1159_decree_total_wither")
+            {
+                var top3 = SortStrongest(Living(opponent));
+                for (int i = 0; i < Mathf.Min(3, top3.Count); i++)
+                {
+                    if (!top3[i].IsAlive) continue;
+                    DamageUnit(opponent, player, top3[i], op.v1 > 0 ? op.v1 : 8, u);
+                    if (top3[i].IsAlive)
+                    {
+                        ApplyVulnerable(opponent, top3[i], op.dur > 0 ? op.dur : 1);
+                        ApplyAntiHeal(opponent, top3[i], 2);
+                    }
+                }
+                DeckMill(opponent, op.v2 > 0 ? op.v2 : 3);
+                return true;
+            }
+            if (k == "mon_d_1159_sovereign_blood_eclipse")
+            {
+                bool paid = PayCommanderHp(player, opponent, op.hp_cost > 0 ? op.hp_cost : 5);
+                var snaps = new List<Tuple<MonsterInstance, bool>>();
+                int cCnt = 0;
+                foreach (var eu in Living(opponent)) { bool c = HasDarkCurse(eu); snaps.Add(Tuple.Create(eu, c)); if (c) cCnt++; }
+                int bD = paid ? (op.v1 > 0 ? op.v1 : 14) : (op.v3 > 0 ? op.v3 : 10);
+                int bonD = paid ? (op.v2 > 0 ? op.v2 : 4) : 3;
+                foreach (var tup in snaps)
+                {
+                    if (!tup.Item1.IsAlive) continue;
+                    if (tup.Item2) tup.Item1.monWasDarkCursedDeath = true;
+                    DamageUnit(opponent, player, tup.Item1, bD + (tup.Item2 ? bonD : 0), u);
+                    if (tup.Item1.IsAlive) tup.Item1.monWasDarkCursedDeath = false;
+                }
+                int capped = Mathf.Min(op.cap > 0 ? op.cap : 3, cCnt);
+                if (paid && capped > 0)
+                {
+                    int drain = capped * (op.face > 0 ? op.face : 3);
+                    opponent?.TakeLeaderDamage(drain);
+                    HealLeader(player, drain);
+                }
+                return true;
+            }
+            // ==================== LIGHT ELEMENT-PATH ACTIVES (26) ====================
+            if (k == "mon_l_1186_dawn_blade_flash")
+            {
+                ApplyTempDef(u, op.v1 > 0 ? op.v1 : 4);
+                var t = OppUnit(opponent, mySlot) ?? Strongest(Living(opponent).FindAll(e => !IsUnitStatusImmune(opponent, e)));
+                if (t != null) ApplyBlind(opponent, t, op.dur > 0 ? op.dur : 1);
+                if (IsPureUnit(u)) HealLeader(player, op.hp > 0 ? op.hp : 3);
+                return true;
+            }
+            if (k == "mon_l_1188_prism_core_smite")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    bool cond = HpGe70(player) || (player != null && opponent != null && player.currentHp > opponent.currentHp);
+                    DamageUnit(opponent, player, t, cond ? (op.v2 > 0 ? op.v2 : 8) : (op.v1 > 0 ? op.v1 : 5), u);
+                }
+                return true;
+            }
+            if (k == "mon_l_1220_aegis_dawn_titan")
+            {
+                var aff = SortStrongest(Living(player).FindAll(a => !IsPureUnit(a)));
+                for (int i = 0; i < Mathf.Min(2, aff.Count); i++) CleanseOneWithHooks(player, opponent, aff[i]);
+                var others = Living(player).FindAll(a => a != u);
+                var ltO = others.FindAll(IsLight);
+                var ally = ltO.Count > 0 ? Strongest(ltO) : Strongest(others);
+                if (ally != null) ApplyTempDef(ally, op.v1 > 0 ? op.v1 : 4);
+                HealLeader(player, op.hp > 0 ? op.hp : 5);
+                return true;
+            }
+            if (k == "mon_l_1222_solar_flash_rebuke")
+            {
+                var st = Strongest(Living(opponent));
+                if (st != null)
+                {
+                    bool wasBl = st.blindTurns > 0;
+                    StripOnePositiveBuff(st);
+                    DamageUnit(opponent, player, st, wasBl ? (op.v2 > 0 ? op.v2 : 10) : (op.v1 > 0 ? op.v1 : 6), u);
+                }
+                return true;
+            }
+            if (k == "mon_l_1250_spear_purification")
+            {
+                var t = OppUnit(opponent, mySlot) ?? Strongest(Living(opponent));
+                if (t != null) DamageUnit(opponent, player, t, op.v1 > 0 ? op.v1 : 5, u);
+                CleanseOneWithHooks(player, opponent, u);
+                return true;
+            }
+            if (k == "mon_l_1250_radiant_phalanx_charge")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                bool pureB = AllAlliesPure(player);
+                if (t != null) DamageUnit(opponent, player, t, pureB ? (op.v2 > 0 ? op.v2 : 10) : (op.v1 > 0 ? op.v1 : 7), u);
+                var stA = Strongest(Living(player).FindAll(a => a != u));
+                if (stA != null) stA.tempTurnAtk += op.atk > 0 ? op.atk : 2;
+                return true;
+            }
+            if (k == "mon_l_1175_radiant_spirit_cleanse")
+            {
+                CleanseOneWithHooks(player, opponent, u);
+                foreach (var adj in AdjUnits(player, mySlot)) CleanseOneWithHooks(player, opponent, adj);
+                RestoreDefWithHooks(player, u, op.v1 > 0 ? op.v1 : 6);
+                HealLeader(player, op.hp > 0 ? op.hp : 4);
+                return true;
+            }
+            if (k == "mon_l_1229_seraph_wing_blessing")
+            {
+                HealLeader(player, op.hp > 0 ? op.hp : 7);
+                var others = Living(player).FindAll(a => a != u);
+                var ltO = others.FindAll(IsLight);
+                var ally = ltO.Count > 0 ? Strongest(ltO) : Strongest(others);
+                if (ally != null)
+                {
+                    ally.statusImmuneTurns = Mathf.Max(ally.statusImmuneTurns, op.dur > 0 ? op.dur : 1);
+                    ally.tempTurnAtk += op.atk > 0 ? op.atk : 4;
+                }
+                if (HpGe70(player)) DrawExtraCard(player, opponent);
+                return true;
+            }
+            if (k == "mon_l_1232_prismatic_roar")
+            {
+                var top2 = SortStrongest(Living(opponent));
+                for (int i = 0; i < Mathf.Min(2, top2.Count); i++)
+                {
+                    if (!top2[i].IsAlive) continue;
+                    bool wasBl = top2[i].blindTurns > 0;
+                    StripOnePositiveBuff(top2[i]);
+                    DamageUnit(opponent, player, top2[i], wasBl ? (op.v2 > 0 ? op.v2 : 8) : (op.v1 > 0 ? op.v1 : 5), u);
+                }
+                return true;
+            }
+            if (k == "mon_l_1233_star_ink_judgment")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    bool cond = t.blindTurns > 0 || t.GetEffectiveAtk(null) >= 14;
+                    DamageUnit(opponent, player, t, cond ? (op.v2 > 0 ? op.v2 : 12) : (op.v1 > 0 ? op.v1 : 8), u);
+                    if (cond) HealLeader(player, op.hp > 0 ? op.hp : 4);
+                }
+                return true;
+            }
+            if (k == "mon_l_1256_blinding_cross_slash")
+            {
+                var t = OppUnit(opponent, mySlot) ?? Strongest(Living(opponent));
+                if (t != null)
+                {
+                    DamageUnit(opponent, player, t, op.v1 > 0 ? op.v1 : 6, u);
+                    if (t.IsAlive) ApplyBlind(opponent, t, op.dur > 0 ? op.dur : 1);
+                }
+                CleanseOneWithHooks(player, opponent, u);
+                return true;
+            }
+            if (k == "mon_l_1194_solar_verdict_order")
+            {
+                var top2 = SortStrongest(Living(opponent));
+                for (int i = 0; i < Mathf.Min(2, top2.Count); i++)
+                {
+                    if (!top2[i].IsAlive) continue;
+                    StripOnePositiveBuff(top2[i]);
+                    DamageUnit(opponent, player, top2[i], op.v1 > 0 ? op.v1 : 7, u);
+                    if (top2[i].IsAlive) ApplyBlind(opponent, top2[i], op.dur > 0 ? op.dur : 1);
+                }
+                if (AllAlliesPure(player)) { HealLeader(player, op.hp > 0 ? op.hp : 6); DrawExtraCard(player, opponent); }
+                return true;
+            }
+            if (k == "mon_l_1248_dawn_drinker_guard")
+            {
+                u.tauntGranted = true; u.monTempTaunt = true;
+                RestoreDefWithHooks(player, u, op.v1 > 0 ? op.v1 : 6);
+                HealLeader(player, op.hp > 0 ? op.hp : 5);
+                return true;
+            }
+            if (k == "mon_l_1248_purifying_crimson_ray")
+            {
+                var st = Strongest(Living(opponent));
+                if (st != null) DamageUnit(opponent, player, st, HpGe70(player) ? (op.v2 > 0 ? op.v2 : 12) : (op.v1 > 0 ? op.v1 : 8), u);
+                var aff = SortStrongest(Living(player).FindAll(a => !IsPureUnit(a)));
+                if (aff.Count > 0) CleanseOneWithHooks(player, opponent, aff[0]);
+                return true;
+            }
+            if (k == "mon_l_1254_bastion_dawn_pulse")
+            {
+                RestoreDefWithHooks(player, u, op.v1 > 0 ? op.v1 : 6);
+                foreach (var adj in AdjUnits(player, mySlot)) RestoreDefWithHooks(player, adj, op.v1 > 0 ? op.v1 : 6);
+                if (IsLightArenaActive())
+                    foreach (var eu in Living(opponent)) if (eu.IsAlive) DamageUnit(opponent, player, eu, op.v2 > 0 ? op.v2 : 6, u);
+                return true;
+            }
+            if (k == "mon_l_1263_tide_of_light_breach")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    bool cond = HpGe70(player) || IsLightArenaActive();
+                    DamageUnit(opponent, player, t, cond ? (op.v2 > 0 ? op.v2 : 13) : (op.v1 > 0 ? op.v1 : 9), u);
+                    if (cond) opponent?.TakeLeaderDamage(op.face > 0 ? op.face : 4);
+                }
+                return true;
+            }
+            if (k == "mon_l_1224_gilded_hive_needle")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    bool pureB = AllAlliesPure(player);
+                    StripOnePositiveBuff(t);
+                    DamageUnit(opponent, player, t, pureB ? (op.v2 > 0 ? op.v2 : 14) : (op.v1 > 0 ? op.v1 : 10), u);
+                }
+                return true;
+            }
+            if (k == "mon_l_1224_chrysalis_of_dawn")
+            {
+                if (OnceMatch(u, "1224_cocoon")) { u.cocoonTurns = 1; u.mon1224CocoonPending = true; }
+                return true;
+            }
+            if (k == "mon_l_1258_bramble_light_eruption")
+            {
+                foreach (var eu in Living(opponent)) if (eu.IsAlive) DamageUnit(opponent, player, eu, op.v1 > 0 ? op.v1 : 7, u);
+                foreach (var eu in Living(opponent)) StripOnePositiveBuff(eu);
+                if (AllAlliesPure(player)) HealLeader(player, op.hp > 0 ? op.hp : 6);
+                return true;
+            }
+            if (k == "mon_l_1265_aegis_of_absolution")
+            {
+                u.monTempDr = Mathf.Max(u.monTempDr, op.dr > 0 ? op.dr : 3);
+                RestoreDefWithHooks(player, u, op.v1 > 0 ? op.v1 : 8);
+                var stA = Strongest(Living(player).FindAll(a => a != u));
+                if (stA != null) stA.statusImmuneTurns = Mathf.Max(stA.statusImmuneTurns, op.dur > 0 ? op.dur : 1);
+                return true;
+            }
+            if (k == "mon_l_1262_sovereign_radiant_verdict")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    if (AllAlliesPure(player) && HpGe70(player) && t.currentDef <= (op.th_f > 0 ? op.th_f : 20))
+                    {
+                        t.monOnceMatch.Add("773_rebirth");
+                        t.barUndyingReady = false; t.undyingTurns = 0; t.currentDef = 0;
+                        CombatSystem.Instance?.HandleMonsterDeath(opponent, player, SlotOf(opponent, t), t, u);
+                        opponent?.TakeLeaderDamage(op.face > 0 ? op.face : 8);
+                    }
+                    else
+                    {
+                        bool wasPure = IsPureUnit(u);
+                        DamageUnit(opponent, player, t, op.v1 > 0 ? op.v1 : 13, u);
+                        if (wasPure) HealLeader(player, op.hp > 0 ? op.hp : 5);
+                    }
+                }
+                return true;
+            }
+            if (k == "mon_l_1266_awaken_dawn_mirror")
+            {
+                var gm = GameManager.Instance;
+                if (IsLightArenaActive() && gm.activeEnvironment.level >= 3)
+                {
+                    DrawExtraCard(player, opponent);
+                    foreach (var au in Living(player)) CleanseOneWithHooks(player, opponent, au);
+                }
+                else EscalateElementArena(player, "Light");
+                return true;
+            }
+            if (k == "mon_l_1266_refracted_judgment_wave")
+            {
+                bool cond = IsLightArenaActive() || AllAlliesPure(player);
+                int d = cond ? (op.v2 > 0 ? op.v2 : 13) : (op.v1 > 0 ? op.v1 : 8);
+                foreach (var eu in Living(opponent)) if (eu.IsAlive) DamageUnit(opponent, player, eu, d, u);
+                if (cond)
+                {
+                    var top2 = SortStrongest(Living(player));
+                    for (int i = 0; i < Mathf.Min(2, top2.Count); i++) top2[i].tempTurnAtk += op.atk > 0 ? op.atk : 4;
+                }
+                return true;
+            }
+            if (k == "mon_l_1218_solar_sovereign_cataclysm")
+            {
+                foreach (var au in Living(player)) CleanseOneWithHooks(player, opponent, au);
+                int pureCnt = Mathf.Min(op.cap > 0 ? op.cap : 5, Living(player).FindAll(IsPureUnit).Count);
+                int aoeD = (op.v1 > 0 ? op.v1 : 10) + pureCnt * (op.v2 > 0 ? op.v2 : 2);
+                foreach (var eu in Living(opponent)) if (eu.IsAlive) DamageUnit(opponent, player, eu, aoeD, u);
+                if (HpGe70(player) && u.IsAlive) { u.tempTurnAtk += op.atk > 0 ? op.atk : 5; u.doubleStrike = true; }
+                return true;
+            }
+            if (k == "mon_l_1269_sanctuary_dawn_throne")
+            {
+                var cand = Living(player).FindAll(a => a != u && !a.IsBarrier && !a.barUndyingReady);
+                var tgt = Strongest(cand);
+                if (tgt != null) tgt.barUndyingReady = true;
+                else RestoreDefWithHooks(player, u, op.v1 > 0 ? op.v1 : 10);
+                HealLeader(player, op.hp > 0 ? op.hp : 10);
+                u.tauntGranted = true; u.monTempTaunt = true;
+                return true;
+            }
+            if (k == "mon_l_1269_final_light_absolution")
+            {
+                bool cond = HpGe70(player) || AllAlliesPure(player);
+                foreach (var eu in Living(opponent))
+                {
+                    if (!eu.IsAlive) continue;
+                    DamageUnit(opponent, player, eu, op.v1 > 0 ? op.v1 : 12, u);
+                    if (eu.IsAlive) ApplyBlind(opponent, eu, op.dur > 0 ? op.dur : 1);
+                }
+                if (cond)
+                {
+                    opponent?.TakeLeaderDamage(op.face > 0 ? op.face : 10);
+                    RestoreDefWithHooks(player, u, op.v2 > 0 ? op.v2 : 10);
+                }
+                return true;
+            }
+            // ==================== AIR ELEMENT-PATH ACTIVES (21) ====================
+            if (k == "mon_a_1337_astral_shift_current")
+            {
+                if (u.rootedTurns <= 0 && player != null && player.slots != null)
+                {
+                    var oppSt = Strongest(Living(opponent).FindAll(e => SlotOf(opponent, e) != mySlot && IsEmptyLane(player, SlotOf(opponent, e))));
+                    if (oppSt != null) RelocateUnitTo(player, opponent, u, SlotOf(opponent, oppSt));
+                    else
+                    {
+                        for (int dst = 0; dst < player.slots.Length; dst++)
+                            if (IsEmptyLane(player, dst)) { RelocateUnitTo(player, opponent, u, dst); break; }
+                    }
+                }
+                ApplyTempDef(u, op.v1 > 0 ? op.v1 : 4);
+                u.tauntGranted = true; u.monTempTaunt = true;
+                return true;
+            }
+            if (k == "mon_a_1272_serpent_wind_coil")
+            {
+                bool moved = false;
+                if (u.rootedTurns <= 0)
+                    foreach (int dst in new[] { mySlot - 1, mySlot + 1 })
+                        if (IsEmptyLane(player, dst)) { moved = RelocateUnitTo(player, opponent, u, dst); break; }
+                if (moved) ApplyTempDef(u, op.v1 > 0 ? op.v1 : 5);
+                else RestoreDefWithHooks(player, u, op.v1 > 0 ? op.v1 : 5);
+                return true;
+            }
+            if (k == "mon_a_1295_scattering_shroud_gale")
+            {
+                var t = OppUnit(opponent, mySlot) ?? Strongest(Living(opponent));
+                if (t != null)
+                {
+                    DamageUnit(opponent, player, t, op.v1 > 0 ? op.v1 : 6, u);
+                    if (t.IsAlive) PushAdjLeftFirst(opponent, player, t);
+                }
+                if (OppLaneEmpty(opponent, mySlot)) opponent?.TakeLeaderDamage(op.face > 0 ? op.face : 4);
+                return true;
+            }
+            if (k == "mon_a_1302_runic_wind_swap")
+            {
+                var partner = Strongest(Living(player).FindAll(a => a != u && a.rootedTurns <= 0));
+                if (partner != null && u.rootedTurns <= 0 && SwapTwoUnits(player, opponent, u, partner))
+                {
+                    u.tempTurnAtk += op.atk > 0 ? op.atk : 2;
+                    partner.tempTurnAtk += op.atk > 0 ? op.atk : 2;
+                }
+                var st = Strongest(Living(opponent));
+                if (st != null) DamageUnit(opponent, player, st, op.v1 > 0 ? op.v1 : 5, u);
+                return true;
+            }
+            if (k == "mon_a_1334_jetstream_surge")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                bool oppE = OppLaneEmpty(opponent, mySlot);
+                if (t != null) DamageUnit(opponent, player, t, oppE ? (op.v2 > 0 ? op.v2 : 10) : (op.v1 > 0 ? op.v1 : 7), u);
+                if (u.IsAlive && u.rootedTurns <= 0 && player != null && player.slots != null)
+                    for (int dst = 0; dst < player.slots.Length; dst++)
+                        if (IsEmptyLane(player, dst) && OppLaneEmpty(opponent, dst)) { RelocateUnitTo(player, opponent, u, dst); break; }
+                return true;
+            }
+            if (k == "mon_a_1273_wind_tail_leap")
+            {
+                bool moved = false;
+                if (u.rootedTurns <= 0 && player != null && player.slots != null)
+                {
+                    var wk = Weakest(Living(opponent));
+                    int wsl = wk != null ? SlotOf(opponent, wk) : -1;
+                    if (wsl >= 0 && IsEmptyLane(player, wsl)) moved = RelocateUnitTo(player, opponent, u, wsl);
+                    else
+                        for (int dst = 0; dst < player.slots.Length; dst++)
+                            if (IsEmptyLane(player, dst)) { moved = RelocateUnitTo(player, opponent, u, dst); break; }
+                }
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null) DamageUnit(opponent, player, t, moved ? (op.v2 > 0 ? op.v2 : 11) : (op.v1 > 0 ? op.v1 : 8), u);
+                return true;
+            }
+            if (k == "mon_a_1309_tempest_bough_swap")
+            {
+                var cand = SortStrongest(Living(player).FindAll(a => a.rootedTurns <= 0));
+                if (cand.Count >= 2 && SwapTwoUnits(player, opponent, cand[0], cand[1]))
+                {
+                    for (int i = 0; i < 2; i++)
+                        if (cand[i].IsAlive) { cand[i].tempTurnAtk += op.atk > 0 ? op.atk : 3; ApplyTempDef(cand[i], op.v1 > 0 ? op.v1 : 4); }
+                }
+                else { var st = Strongest(Living(player)); if (st != null) ApplyTempDef(st, op.v2 > 0 ? op.v2 : 5); }
+                return true;
+            }
+            if (k == "mon_a_1309_evasive_leaf_gust")
+            {
+                HealLeader(player, op.hp > 0 ? op.hp : 6);
+                var others = Living(player).FindAll(a => a != u);
+                var airO = others.FindAll(IsAir);
+                var ally = airO.Count > 0 ? Strongest(airO) : Strongest(others);
+                if (ally != null) ally.monTempEv = Mathf.Max(ally.monTempEv, op.ev > 0 ? op.ev : 20);
+                if (player != null && player.monRelocatesTurn >= 1) DrawExtraCard(player, opponent);
+                return true;
+            }
+            if (k == "mon_a_1316_phantom_dash")
+            {
+                var ally = Strongest(Living(player).FindAll(a => a != u && a.rootedTurns <= 0));
+                if (ally != null && player != null && player.slots != null)
+                {
+                    bool moved = false;
+                    for (int dst = 0; dst < player.slots.Length; dst++)
+                        if (IsEmptyLane(player, dst) && OppLaneEmpty(opponent, dst)) { moved = RelocateUnitTo(player, opponent, ally, dst); break; }
+                    if (!moved)
+                        for (int dst = 0; dst < player.slots.Length; dst++)
+                            if (IsEmptyLane(player, dst)) { RelocateUnitTo(player, opponent, ally, dst); break; }
+                    if (ally.IsAlive) ally.tempTurnAtk += op.atk > 0 ? op.atk : 4;
+                }
+                return true;
+            }
+            if (k == "mon_a_1323_sweeping_axe_vortex")
+            {
+                var oppC = OppUnit(opponent, mySlot);
+                foreach (int sl in new[] { mySlot - 1, mySlot, mySlot + 1 })
+                {
+                    var eu = OppUnit(opponent, sl);
+                    if (eu != null) DamageUnit(opponent, player, eu, op.v1 > 0 ? op.v1 : 6, u);
+                }
+                if (oppC != null && oppC.IsAlive) PushAdjLeftFirst(opponent, player, oppC);
+                return true;
+            }
+            if (k == "mon_a_1324_abyssal_current_snatch")
+            {
+                var cand = SortStrongest(Living(opponent).FindAll(e => e.rootedTurns <= 0));
+                if (cand.Count >= 2)
+                {
+                    SwapTwoUnits(opponent, player, cand[0], cand[1]);
+                    StripOnePositiveBuff(cand[0]);
+                    for (int i = 0; i < 2; i++) if (cand[i].IsAlive) DamageUnit(opponent, player, cand[i], op.v1 > 0 ? op.v1 : 5, u);
+                }
+                else if (cand.Count == 1)
+                {
+                    StripOnePositiveBuff(cand[0]);
+                    DamageUnit(opponent, player, cand[0], op.v1 > 0 ? op.v1 : 5, u);
+                }
+                return true;
+            }
+            if (k == "mon_a_1313_realign_formation")
+            {
+                var cand = SortStrongest(Living(player).FindAll(a => a != u && a.rootedTurns <= 0));
+                for (int i = 0; i < Mathf.Min(2, cand.Count) && player != null && player.slots != null; i++)
+                {
+                    for (int dst = 0; dst < player.slots.Length; dst++)
+                        if (IsEmptyLane(player, dst)) { if (RelocateUnitTo(player, opponent, cand[i], dst)) RestoreDefWithHooks(player, cand[i], op.v1 > 0 ? op.v1 : 5); break; }
+                }
+                DrawExtraCard(player, opponent);
+                return true;
+            }
+            if (k == "mon_a_1314_tri_fusion_vortex")
+            {
+                var top2 = SortStrongest(Living(opponent));
+                var hit = new List<MonsterInstance>();
+                for (int i = 0; i < Mathf.Min(2, top2.Count); i++) { hit.Add(top2[i]); if (top2[i].IsAlive) DamageUnit(opponent, player, top2[i], op.v1 > 0 ? op.v1 : 8, u); }
+                var surv = Strongest(hit.FindAll(e => e.IsAlive && e.rootedTurns <= 0));
+                if (surv != null) PushAdjLeftFirst(opponent, player, surv);
+                if (IsAirArenaActive()) opponent?.TakeLeaderDamage(op.face > 0 ? op.face : 5);
+                return true;
+            }
+            if (k == "mon_a_1331_spirit_gale_banish")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    DamageUnit(opponent, player, t, op.v1 > 0 ? op.v1 : 7, u);
+                    int tier = t.data != null ? t.data.tier_num : 1;
+                    if (t.IsAlive && t.rootedTurns <= 0 && tier <= (op.cap > 0 ? op.cap : 4)) BounceEnemy(player, opponent, t);
+                    else opponent?.TakeLeaderDamage(op.face > 0 ? op.face : 5);
+                }
+                return true;
+            }
+            if (k == "mon_a_1368_throne_protective_breeze")
+            {
+                RestoreDefWithHooks(player, u, op.v1 > 0 ? op.v1 : 6);
+                var stA = Strongest(Living(player).FindAll(a => a != u));
+                if (stA != null)
+                {
+                    stA.tempTurnAtk += op.atk > 0 ? op.atk : 3;
+                    if (!IsTaunt(stA)) { stA.stealthGranted = true; stA.stealthTurns = Mathf.Max(stA.stealthTurns, 1); }
+                }
+                return true;
+            }
+            if (k == "mon_a_1368_empress_sweeping_tempest")
+            {
+                foreach (var eu in Living(opponent)) if (eu.IsAlive) DamageUnit(opponent, player, eu, op.v1 > 0 ? op.v1 : 6, u);
+                var st = Strongest(Living(opponent).FindAll(e => e.rootedTurns <= 0));
+                if (st != null) PushAdjLeftFirst(opponent, player, st);
+                HealLeader(player, op.hp > 0 ? op.hp : 5);
+                return true;
+            }
+            if (k == "mon_a_1354_mantis_storm_cleave")
+            {
+                bool wasE = OppLaneEmpty(opponent, mySlot);
+                foreach (int sl in new[] { mySlot - 1, mySlot, mySlot + 1 })
+                {
+                    var eu = OppUnit(opponent, sl);
+                    if (eu != null) DamageUnit(opponent, player, eu, op.v1 > 0 ? op.v1 : 9, u);
+                }
+                if (wasE) opponent?.TakeLeaderDamage(op.face > 0 ? op.face : 6);
+                return true;
+            }
+            if (k == "mon_a_1369_scattering_cyclone_web")
+            {
+                var top2 = SortStrongest(Living(opponent));
+                for (int i = 0; i < Mathf.Min(2, top2.Count); i++)
+                {
+                    var eu = top2[i];
+                    if (!eu.IsAlive) continue;
+                    bool moved = PushAdjLeftFirst(opponent, player, eu);
+                    if (eu.IsAlive) DamageUnit(opponent, player, eu, moved ? (op.v1 > 0 ? op.v1 : 7) : (op.v2 > 0 ? op.v2 : 10), u);
+                }
+                return true;
+            }
+            if (k == "mon_a_1369_sky_silk_cocoon")
+            {
+                if (OnceMatch(u, "1369_cocoon")) { u.cocoonTurns = 1; u.mon1369CocoonPending = true; }
+                return true;
+            }
+            if (k == "mon_a_1271_infernal_gale_howl")
+            {
+                u.monTempEv = Mathf.Max(u.monTempEv, op.ev > 0 ? op.ev : 25);
+                RestoreDefWithHooks(player, u, op.v1 > 0 ? op.v1 : 8);
+                foreach (var eu in Living(opponent)) if (eu.IsAlive) DamageUnit(opponent, player, eu, op.v2 > 0 ? op.v2 : 8, u);
+                var st = Strongest(Living(opponent).FindAll(e => e.rootedTurns <= 0));
+                if (st != null) PushAdjLeftFirst(opponent, player, st);
+                return true;
+            }
+            if (k == "mon_a_1365_chronal_portal_scramble")
+            {
+                if (opponent != null && opponent.slots != null)
+                {
+                    bool allOcc = true;
+                    for (int sl = 0; sl < opponent.slots.Length; sl++) if (opponent.slots[sl] == null || !opponent.slots[sl].IsOccupied) { allOcc = false; break; }
+                    if (allOcc)
+                    {
+                        var cand = SortStrongest(Living(opponent).FindAll(e => e.rootedTurns <= 0));
+                        if (cand.Count >= 2) SwapTwoUnits(opponent, player, cand[0], cand[1]);
+                    }
+                    else
+                    {
+                        var movedList = new List<MonsterInstance>();
+                        for (int sl = 1; sl < opponent.slots.Length; sl++)
+                        {
+                            var eu = opponent.slots[sl]?.currentMonster;
+                            if (eu != null && eu.IsAlive && eu.rootedTurns <= 0 && IsEmptyLane(opponent, sl - 1))
+                            {
+                                opponent.slots[sl].ClearSlot();
+                                opponent.slots[sl - 1].PlaceMonster(eu);
+                                movedList.Add(eu);
+                            }
+                        }
+                        foreach (var eu in movedList) if (eu.IsAlive) OnRelocate(opponent, player, eu);
+                    }
+                }
+                foreach (var eu in Living(opponent)) if (eu.IsAlive) DamageUnit(opponent, player, eu, op.v1 > 0 ? op.v1 : 9, u);
+                var st = Strongest(Living(opponent).FindAll(e => e.rootedTurns <= 0));
+                if (st != null && (st.data != null ? st.data.tier_num : 1) <= (op.cap > 0 ? op.cap : 5)) BounceEnemy(player, opponent, st);
+                else opponent?.TakeLeaderDamage(op.face > 0 ? op.face : 7);
+                return true;
+            }
+            if (k == "mon_a_1296_awaken_storm_sky")
+            {
+                var gm = GameManager.Instance;
+                if (IsAirArenaActive() && gm.activeEnvironment.level >= 3)
+                {
+                    DrawExtraCard(player, opponent);
+                    foreach (var au in Living(player)) if (IsAir(au)) au.tempTurnAtk += op.atk > 0 ? op.atk : 3;
+                }
+                else EscalateElementArena(player, "Air");
+                return true;
+            }
+            if (k == "mon_a_1296_sovereign_void_cyclone")
+            {
+                int emptyE = Mathf.Min(op.cap > 0 ? op.cap : 4, EmptyLaneCount(opponent));
+                int aoeD = (op.v1 > 0 ? op.v1 : 12) + emptyE * (op.v2 > 0 ? op.v2 : 2);
+                foreach (var eu in Living(opponent)) if (eu.IsAlive) DamageUnit(opponent, player, eu, aoeD, u);
+                var surv = SortStrongest(Living(opponent).FindAll(e => e.rootedTurns <= 0));
+                for (int i = 0; i < Mathf.Min(2, surv.Count); i++) PushAdjLeftFirst(opponent, player, surv[i]);
+                if (u.IsAlive) u.doubleStrike = true;
+                return true;
+            }
+            if (k == "mon_a_1353_crimson_wind_wing")
+            {
+                if (u.rootedTurns <= 0)
+                {
+                    var st = Strongest(Living(opponent).FindAll(e => IsEmptyLane(player, SlotOf(opponent, e))));
+                    if (st != null) RelocateUnitTo(player, opponent, u, SlotOf(opponent, st));
+                }
+                u.tauntGranted = true; u.monTempTaunt = true;
+                RestoreDefWithHooks(player, u, op.v1 > 0 ? op.v1 : 10);
+                HealLeader(player, op.hp > 0 ? op.hp : 8);
+                return true;
+            }
+            if (k == "mon_a_1353_night_lord_tornado")
+            {
+                foreach (var eu in Living(opponent)) if (eu.IsAlive) DamageUnit(opponent, player, eu, op.v1 > 0 ? op.v1 : 11, u);
+                int openA = Mathf.Min(op.cap > 0 ? op.cap : 4, Living(player).FindAll(a => OppLaneEmpty(opponent, SlotOf(player, a))).Count);
+                if (openA > 0) opponent?.TakeLeaderDamage(openA * (op.face > 0 ? op.face : 3));
+                HealLeader(player, op.hp > 0 ? op.hp : 8);
+                return true;
+            }
+            // =================================================================
+            // SAND ELEMENT-PATH ACTIVE SKILLS (mon_s_*)
+            // =================================================================
+            if (k == "mon_s_1383_dune_eye_mirage")
+            {
+                var others = Living(player).FindAll(a => a != u);
+                var sO = others.FindAll(IsSand);
+                var tgtA = sO.Count > 0 ? Strongest(sO) : Strongest(others);
+                if (tgtA != null) tgtA.tempTurnAtk += op.atk > 0 ? op.atk : 3;
+                var st = Strongest(Living(opponent));
+                if (st != null) DamageUnit(opponent, player, st, IsWounded(st) ? (op.v2 > 0 ? op.v2 : 5) : (op.v1 > 0 ? op.v1 : 3), u);
+                return true;
+            }
+            if (k == "mon_s_1386_parasitic_sand_shell")
+            {
+                ApplyTempDef(u, op.v1 > 0 ? op.v1 : 4);
+                var oppU = OppUnit(opponent, SlotOf(player, u));
+                var tgt = (oppU != null && !oppU.IsBarrier) ? oppU : Strongest(Living(opponent).FindAll(e => !e.IsBarrier));
+                if (tgt != null)
+                {
+                    bool wasW = IsWounded(tgt);
+                    ApplyBleed(opponent, tgt, op.dur > 0 ? op.dur : 3);
+                    if (wasW) RestoreDefWithHooks(player, u, op.v2 > 0 ? op.v2 : 3);
+                }
+                return true;
+            }
+            if (k == "mon_s_1408_jagged_dune_sting")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null) DamageUnit(opponent, player, t, (IsWounded(t) || t.bleedTurns > 0) ? (op.v2 > 0 ? op.v2 : 7) : (op.v1 > 0 ? op.v1 : 4), u);
+                return true;
+            }
+            if (k == "mon_s_1398_adaptive_sand_ward")
+            {
+                var low = LowestDefRatioAlly(player);
+                if (low != null)
+                {
+                    RestoreDefWithHooks(player, low, op.v1 > 0 ? op.v1 : 5);
+                    ApplyTempDef(low, op.v2 > 0 ? op.v2 : 3);
+                }
+                var enemies = Living(opponent);
+                if (enemies.Exists(e => e.bleedTurns > 0 || e.blindTurns > 0)) HealLeader(player, op.hp > 0 ? op.hp : 4);
+                if (enemies.FindAll(IsWounded).Count >= 2) DrawExtraCard(player, opponent);
+                return true;
+            }
+            if (k == "mon_s_1418_blinding_dust_wing")
+            {
+                var top2 = SortStrongest(Living(opponent));
+                for (int i = 0; i < Mathf.Min(2, top2.Count); i++)
+                {
+                    var eu = top2[i];
+                    if (!eu.IsAlive) continue;
+                    DamageUnit(opponent, player, eu, op.v1 > 0 ? op.v1 : 4, u);
+                    if (eu.IsAlive && !eu.IsBarrier) ApplyBlind(opponent, eu, op.dur > 0 ? op.dur : 1);
+                }
+                ApplyTempDef(u, op.v2 > 0 ? op.v2 : 4);
+                return true;
+            }
+            if (k == "mon_s_1432_open_wound_scythe")
+            {
+                var wk = Weakest(Living(opponent));
+                if (wk != null) DamageUnit(opponent, player, wk, IsWounded(wk) ? (op.v2 > 0 ? op.v2 : 8) : (op.v1 > 0 ? op.v1 : 5), u);
+                return true;
+            }
+            if (k == "mon_s_1432_verdict_perishing_sands")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    if ((t.bleedTurns > 0 || t.blindTurns > 0) && t.currentDef <= (op.th_f > 0 ? op.th_f : 10))
+                    {
+                        t.monWasWoundedBleedDeath = (t.currentDef < t.baseDef || t.bleedTurns > 0);
+                        t.monOnceMatch.Add("773_rebirth"); t.monOnceMatch.Add("1453_rebirth");
+                        t.barUndyingReady = false; t.undyingTurns = 0; t.currentDef = 0;
+                        CombatSystem.Instance?.HandleMonsterDeath(opponent, player, SlotOf(opponent, t), t, u);
+                        opponent?.TakeLeaderDamage(op.face > 0 ? op.face : 4);
+                    }
+                    else DamageUnit(opponent, player, t, op.v1 > 0 ? op.v1 : 7, u);
+                }
+                return true;
+            }
+            if (k == "mon_s_1433_imp_quicksand_trap")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    DamageUnit(opponent, player, t, (t.bleedTurns > 0 || t.blindTurns > 0) ? (op.v2 > 0 ? op.v2 : 8) : (op.v1 > 0 ? op.v1 : 5), u);
+                    if (t.IsAlive) ApplyRoot(opponent, t, op.dur > 0 ? op.dur : 1);
+                }
+                return true;
+            }
+            if (k == "mon_s_1392_sandstorm_breath")
+            {
+                var top2 = SortStrongest(Living(opponent));
+                var surv = new List<MonsterInstance>();
+                for (int i = 0; i < Mathf.Min(2, top2.Count); i++)
+                {
+                    var eu = top2[i];
+                    if (!eu.IsAlive) continue;
+                    DamageUnit(opponent, player, eu, op.v1 > 0 ? op.v1 : 5, u);
+                    if (eu.IsAlive)
+                    {
+                        surv.Add(eu);
+                        if (!eu.IsBarrier) ApplyBlind(opponent, eu, op.dur > 0 ? op.dur : 1);
+                    }
+                }
+                if (IsSandArenaActive() && surv.Count > 0)
+                {
+                    var st = Strongest(surv.FindAll(e => !IsUnitStatusImmune(opponent, e)));
+                    if (st != null) ApplyRoot(opponent, st, op.dur > 0 ? op.dur : 1);
+                }
+                return true;
+            }
+            if (k == "mon_s_1412_sand_axe_tremor")
+            {
+                u.monTempDr = Mathf.Max(u.monTempDr, op.dr > 0 ? op.dr : 3);
+                RestoreDefWithHooks(player, u, op.v1 > 0 ? op.v1 : 6);
+                var oppU = OppUnit(opponent, SlotOf(player, u));
+                var tgt = oppU ?? Strongest(Living(opponent));
+                if (tgt != null)
+                {
+                    DamageUnit(opponent, player, tgt, op.v2 > 0 ? op.v2 : 5, u);
+                    if (tgt.IsAlive) ApplyBleed(opponent, tgt, op.dur > 0 ? op.dur : 3);
+                }
+                return true;
+            }
+            if (k == "mon_s_1421_searing_dune_hex")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    DamageUnit(opponent, player, t, (t.bleedTurns > 0 || t.blindTurns > 0) ? (op.v2 > 0 ? op.v2 : 10) : (op.v1 > 0 ? op.v1 : 6), u);
+                    if (t.IsAlive) ApplyBleed(opponent, t, op.dur > 0 ? op.dur : 3);
+                }
+                return true;
+            }
+            if (k == "mon_s_1466_sand_cave_shriek")
+            {
+                var top3 = SortStrongest(Living(opponent));
+                for (int i = 0; i < Mathf.Min(3, top3.Count); i++)
+                {
+                    var eu = top3[i];
+                    if (eu.IsAlive) DamageUnit(opponent, player, eu, IsWounded(eu) ? (op.v2 > 0 ? op.v2 : 8) : (op.v1 > 0 ? op.v1 : 5), u);
+                }
+                return true;
+            }
+            if (k == "mon_s_1387_sandglass_vortex")
+            {
+                var snaps = new List<(MonsterInstance eu, bool flg)>();
+                foreach (var eu in Living(opponent)) snaps.Add((eu, eu.bleedTurns > 0 || eu.blindTurns > 0));
+                foreach (var (eu, flg) in snaps)
+                    if (eu.IsAlive) DamageUnit(opponent, player, eu, flg ? (op.v2 > 0 ? op.v2 : 10) : (op.v1 > 0 ? op.v1 : 7), u);
+                return true;
+            }
+            if (k == "mon_s_1435_dune_drain_rite")
+            {
+                var w = Living(opponent).FindAll(IsWounded);
+                if (w.Count > 0)
+                {
+                    foreach (var eu in w) if (eu.IsAlive) DamageUnit(opponent, player, eu, op.v1 > 0 ? op.v1 : 5, u);
+                }
+                else
+                {
+                    var top2 = SortStrongest(Living(opponent));
+                    for (int i = 0; i < Mathf.Min(2, top2.Count); i++)
+                    {
+                        var eu = top2[i];
+                        if (!eu.IsAlive) continue;
+                        DamageUnit(opponent, player, eu, op.v2 > 0 ? op.v2 : 6, u);
+                        if (eu.IsAlive) ApplyBleed(opponent, eu, op.dur > 0 ? op.dur : 3);
+                    }
+                }
+                return true;
+            }
+            if (k == "mon_s_1441_hardened_sand_stand")
+            {
+                u.tauntGranted = true; u.monTempTaunt = true;
+                RestoreDefWithHooks(player, u, op.v1 > 0 ? op.v1 : 6);
+                var oppU = OppUnit(opponent, SlotOf(player, u));
+                var tgt = (oppU != null && !oppU.IsBarrier) ? oppU : Strongest(Living(opponent).FindAll(e => !e.IsBarrier));
+                if (tgt != null) ApplyBlind(opponent, tgt, op.dur > 0 ? op.dur : 1);
+                return true;
+            }
+            if (k == "mon_s_1441_pinning_spear_strike")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    bool wasW = IsWounded(t);
+                    DamageUnit(opponent, player, t, op.v1 > 0 ? op.v1 : 8, u);
+                    if (t.IsAlive) ApplyRoot(opponent, t, op.dur > 0 ? op.dur : 1);
+                    if (wasW)
+                    {
+                        RestoreDefWithHooks(player, u, op.v2 > 0 ? op.v2 : 6);
+                        opponent?.TakeLeaderDamage(op.face > 0 ? op.face : 4);
+                    }
+                }
+                return true;
+            }
+            if (k == "mon_s_1447_night_bleed_claw")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    DamageUnit(opponent, player, t, op.v1 > 0 ? op.v1 : 8, u);
+                    if (t.IsAlive) ApplyBleed(opponent, t, op.dur > 0 ? op.dur : 3);
+                }
+                if (u.IsAlive) { u.stealthGranted = true; u.stealthTurns = Mathf.Max(u.stealthTurns, 2); }
+                return true;
+            }
+            if (k == "mon_s_1447_crimson_mirage_exec")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    if (IsWounded(t) && (t.bleedTurns > 0 || t.blindTurns > 0) && t.currentDef <= (op.th_f > 0 ? op.th_f : 16))
+                    {
+                        t.monWasWoundedBleedDeath = true;
+                        t.monOnceMatch.Add("773_rebirth"); t.monOnceMatch.Add("1453_rebirth");
+                        t.barUndyingReady = false; t.undyingTurns = 0; t.currentDef = 0;
+                        CombatSystem.Instance?.HandleMonsterDeath(opponent, player, SlotOf(opponent, t), t, u);
+                        opponent?.TakeLeaderDamage(op.face > 0 ? op.face : 6);
+                    }
+                    else DamageUnit(opponent, player, t, op.v1 > 0 ? op.v1 : 11, u);
+                }
+                return true;
+            }
+            if (k == "mon_s_1463_awaken_desert_throne")
+            {
+                var gm = GameManager.Instance;
+                if (IsSandArenaActive() && gm.activeEnvironment.level >= 3)
+                {
+                    RestoreDefWithHooks(player, u, op.v1 > 0 ? op.v1 : 8);
+                    foreach (var eu in Living(opponent)) if (IsWounded(eu) && eu.IsAlive) DamageUnit(opponent, player, eu, op.v2 > 0 ? op.v2 : 6, u);
+                }
+                else EscalateElementArena(player, "Sand");
+                return true;
+            }
+            if (k == "mon_s_1468_pinning_burrow_ambush")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    DamageUnit(opponent, player, t, op.v1 > 0 ? op.v1 : 9, u);
+                    if (t.IsAlive)
+                    {
+                        ApplyRoot(opponent, t, op.dur > 0 ? op.dur : 1);
+                        ApplyBleed(opponent, t, 3);
+                    }
+                }
+                return true;
+            }
+            if (k == "mon_s_1468_desert_devour_jaws")
+            {
+                var t = PickEnemy(opponent, explicitTargetSlot);
+                if (t != null)
+                {
+                    bool cond = (IsWounded(t) && t.currentDef <= (op.th_f > 0 ? op.th_f : 20)) || ((t.bleedTurns > 0 || t.rootedTurns > 0) && t.currentDef <= (op.th_i > 0 ? op.th_i : 18));
+                    if (cond)
+                    {
+                        t.monWasWoundedBleedDeath = (t.currentDef < t.baseDef || t.bleedTurns > 0);
+                        t.monOnceMatch.Add("773_rebirth"); t.monOnceMatch.Add("1453_rebirth");
+                        t.barUndyingReady = false; t.undyingTurns = 0; t.currentDef = 0;
+                        CombatSystem.Instance?.HandleMonsterDeath(opponent, player, SlotOf(opponent, t), t, u);
+                        opponent?.TakeLeaderDamage(op.face > 0 ? op.face : 6);
+                    }
+                    else DamageUnit(opponent, player, t, op.v1 > 0 ? op.v1 : 12, u);
+                }
+                return true;
+            }
+            if (k == "mon_s_1409_gilded_sand_cocoon")
+            {
+                if (OnceMatch(u, "1409_cocoon")) { u.cocoonTurns = 1; u.mon1409CocoonPending = true; }
+                return true;
+            }
+            if (k == "mon_s_1453_bone_shard_sandstorm")
+            {
+                var snaps = new List<(MonsterInstance eu, bool flg)>();
+                foreach (var eu in Living(opponent)) snaps.Add((eu, IsWounded(eu) || eu.bleedTurns > 0));
+                foreach (var (eu, flg) in snaps)
+                {
+                    if (!eu.IsAlive) continue;
+                    DamageUnit(opponent, player, eu, flg ? (op.v2 > 0 ? op.v2 : 14) : (op.v1 > 0 ? op.v1 : 10), u);
+                    if (eu.IsAlive && !eu.IsBarrier) ApplyBlind(opponent, eu, op.dur > 0 ? op.dur : 1);
+                }
+                return true;
+            }
+            if (k == "mon_s_1395_dune_warlord_harvest_cry")
+            {
+                foreach (var eu in Living(opponent))
+                {
+                    if (!eu.IsAlive) continue;
+                    DamageUnit(opponent, player, eu, op.v1 > 0 ? op.v1 : 9, u);
+                    if (eu.IsAlive) ApplyBleed(opponent, eu, op.dur > 0 ? op.dur : 3);
+                }
+                int wCnt = Mathf.Min(op.cap > 0 ? op.cap : 4, Living(opponent).FindAll(IsWounded).Count);
+                if (wCnt > 0)
+                {
+                    int atkAdd = wCnt * (op.atk > 0 ? op.atk : 2);
+                    foreach (var au in Living(player)) if (IsSand(au)) au.tempTurnAtk += atkAdd;
+                    HealLeader(player, wCnt * (op.hp > 0 ? op.hp : 3));
+                }
+                DrawExtraCard(player, opponent);
                 return true;
             }
             return false;
