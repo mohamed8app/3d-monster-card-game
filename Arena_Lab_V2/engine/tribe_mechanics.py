@@ -367,7 +367,7 @@ def _spawn_insect_token(eng: Any, side: int, name: str, elem: int, atk: int, def
     for sl in slots_to_try:
         if p.board[sl] is None and p.lane_locked_turns[sl] <= 0:
             tok = MonsterUnit(
-                card_id=99900, name=name, owner=side, slot=sl,
+                card_id=0, name=name, owner=side, slot=sl,
                 element=elem, tribe=TRIBE_INSECTS, playstyle=0, role=0,
                 tier=1, mana=1, atk=atk, deff=deff,
                 is_token=True, passives=[], actives=[], summoned_turn=eng.turn,

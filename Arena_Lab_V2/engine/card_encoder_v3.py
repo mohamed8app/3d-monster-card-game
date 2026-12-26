@@ -103,6 +103,9 @@ FX_TO_ID: Dict[str, int] = {k: i for i, k in enumerate(FX_ENUM)}
 DOT_K_ENUM: Tuple[str, ...] = ("", "burn", "poison")
 DOT_K_TO_ID: Dict[str, int] = {k: i for i, k in enumerate(DOT_K_ENUM)}
 
+SCOPE_ENUM: Tuple[str, ...] = ("", "self", "self_and_weakest", "self_and_adj", "all_and_leader")
+SCOPE_TO_ID: Dict[str, int] = {k: i for i, k in enumerate(SCOPE_ENUM)}
+
 RIDER_ENUM: Tuple[str, ...] = (
     "burn",
     "cleanse_def",
@@ -232,6 +235,26 @@ PARAM_SPECS: Tuple[Tuple[str, str, float], ...] = (
     ("strongest", "bool", 1.0),
     ("to_deck", "bool", 1.0),
     ("weakest", "bool", 1.0),
+    # V4.4 Full-Catalog Refactor parameter keys (1,500 refactored cards)
+    ("def", "int", 60.0),
+    ("def_pct", "int", 100.0),
+    ("dr", "int", 20.0),
+    ("drain", "int", 20.0),
+    ("empty_dmg", "int", 40.0),
+    ("face_cap", "int", 40.0),
+    ("face_f", "int", 40.0),
+    ("face_i", "int", 40.0),
+    ("leader", "bool", 1.0),
+    ("lock", "int", 10.0),
+    ("mill", "int", 10.0),
+    ("min_atk", "int", 10.0),
+    ("permanent", "bool", 1.0),
+    ("scope", "scope", 10.0),
+    ("self_hp", "int", 100.0),
+    ("tax", "int", 10.0),
+    ("th_f", "int", 40.0),
+    ("th_i", "int", 40.0),
+    ("v3", "int", 100.0),
 )
 
 PARAM_DIM_V3 = len(PARAM_SPECS)
@@ -273,9 +296,11 @@ def _canonical_active_leader_ops(leader_ops: Optional[Dict[str, Any]]) -> Dict[s
 
 
 def _canonical_op_dict(d: Dict[str, Any]) -> Dict[str, Any]:
-    """Canonical representation of a passive/active/spell op dict stripping None placeholders."""
+    """Canonical representation of a passive/active/spell op dict stripping None and prose text."""
     out: Dict[str, Any] = {}
     for k in sorted(d.keys()):
+        if k == "text":
+            continue
         v = d[k]
         if v is None:
             continue
@@ -445,7 +470,7 @@ class CardCatalogEncoderV3:
 
     def _fill_op_params(self, p_vals: np.ndarray, p_mask: np.ndarray, op: Dict[str, Any]) -> None:
         for k, v in op.items():
-            if k in ("kind", "rider") or v is None:
+            if k in ("kind", "rider", "text") or v is None:
                 continue
             if k == "spawn":
                 if isinstance(v, (list, tuple)) and len(v) == 2:
@@ -480,6 +505,14 @@ class CardCatalogEncoderV3:
                     continue
                 idx = PARAM_KEY_TO_IDX["dot_k"]
                 p_vals[idx] = float(DOT_K_TO_ID.get(sv, 0)) / PARAM_SCALES[idx]
+                p_mask[idx] = 1.0
+                continue
+            if k == "scope":
+                sv = str(v)
+                if sv.lower() in ("", "none", "null"):
+                    continue
+                idx = PARAM_KEY_TO_IDX["scope"]
+                p_vals[idx] = float(SCOPE_TO_ID.get(sv, 0)) / PARAM_SCALES[idx]
                 p_mask[idx] = 1.0
                 continue
             if k not in PARAM_KEY_TO_IDX:
@@ -601,6 +634,8 @@ class CardCatalogEncoderV3:
                 out["fx"] = FX_ENUM[int(round(raw_f))]
             elif kind == "dot_k":
                 out["dot_k"] = DOT_K_ENUM[int(round(raw_f))]
+            elif kind == "scope":
+                out["scope"] = SCOPE_ENUM[int(round(raw_f))]
             else:
                 out[key] = int(round(raw_f))
         if spawn_a is not None and spawn_d is not None:

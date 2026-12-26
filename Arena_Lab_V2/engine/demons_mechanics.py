@@ -193,8 +193,7 @@ def de_on_summon(eng: Any, side: int, u: MonsterUnit) -> None:
         if k in ("tr_de_843_infernal_volt_queen", "tr_de_1087_chain_executioner_leech",
                  "tr_de_1060_rift_overlord_seal", "tr_de_1267_searing_halo_judgement"):
             u.bypass_pct = max(u.bypass_pct, 100)
-        if k in ("tr_de_519_inferno_gargoyle_cleave", "tr_de_851_chain_lightning_breaker",
-                 "tr_de_1249_penitent_colossus_wrath"):
+        if k in ("tr_de_519_inferno_gargoyle_cleave", "tr_de_851_chain_lightning_breaker"):
             u.cleave_pct = max(u.cleave_pct, 40)
 
         # On Summon triggers
@@ -465,12 +464,6 @@ def de_attack_bonus_dmg(eng: Any, side: int, attacker: MonsterUnit, defender: Mo
         elif k == "tr_de_1267_searing_halo_judgement":
             if attacker._tr_de_pre_blind_wk_vuln and _m._once_turn(attacker, "tr_de_1267_p1_b", eng.turn):
                 bonus += 5
-        elif k == "tr_de_1249_penitent_colossus_wrath":
-            p = eng.players[side]
-            low_hp = (p.hp * 100 < p.max_hp * 65)
-            paid_bp = (int(getattr(p, "_tr_de_blood_pact_turn", -99)) == eng.turn)
-            if (low_hp or paid_bp) and _m._once_turn(attacker, "tr_de_1249_p1_b", eng.turn):
-                bonus += 5
     return bonus
 
 
@@ -526,12 +519,6 @@ def de_on_attack_after(eng: Any, side: int, attacker: MonsterUnit, defender: Mon
                 if pre_bleed:
                     _apply_weaken(defender, 3, 2)
                 _m._apply_bleed(eng, opp, defender, 3, side)
-        elif k == "tr_de_1249_penitent_colossus_wrath":
-            p = eng.players[side]
-            low_hp = (p.hp * 100 < p.max_hp * 65)
-            paid_bp = (int(getattr(p, "_tr_de_blood_pact_turn", -99)) == eng.turn)
-            if (low_hp or paid_bp) and defender.deff > 0 and _m._once_turn(attacker, "tr_de_1249_p1_s", eng.turn):
-                _m._strip_one_positive_buff(defender)
 
 
 def de_get_combat_dmg_reduce(defender: MonsterUnit) -> int:
@@ -913,16 +900,6 @@ def de_execute_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any], t
                 for e in list(_m._living(eng, opp)):
                     if e is not st:
                         eng._damage_unit(opp, e, 4, source_side=side, is_aoe=True)
-    elif k == "tr_de_1364_gale_chain_abduct":
-        cands = [e for e in _m._sort_strongest(enemies) if e.slot != u.slot and not e.is_barrier and e.rooted <= 0]
-        tgt = cands[0] if cands else _m._strongest(enemies)
-        if tgt is not None:
-            if tgt.slot != u.slot and not tgt.is_barrier and tgt.rooted <= 0 and _m._is_empty_lane(eng, opp, u.slot):
-                _m._relocate_unit_to(eng, opp, tgt, u.slot)
-            eng._damage_unit(opp, tgt, 6, source_side=side)
-            if tgt.deff > 0:
-                _m._apply_vulnerable(eng, opp, tgt, 1)
-        u._mon_temp_ev = max(int(getattr(u, "_mon_temp_ev", 0)), 25)
     elif k == "tr_de_1364_blood_gale_guillotine":
         wounded = [e for e in enemies if _m._is_wounded(e)]
         tgt = _m._weakest(wounded) if wounded else _m._weakest(enemies)
@@ -960,13 +937,6 @@ def de_execute_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any], t
         if disc_ok:
             eng._heal_commander_with_hooks(side, 4)
             _m._apply_temp_def(u, 4)
-    elif k == "tr_de_1397_razor_sand_shackles":
-        for e in _m._sort_strongest(enemies)[:2]:
-            eng._damage_unit(opp, e, 5, source_side=side)
-            if e.deff > 0:
-                _m._apply_bleed(eng, opp, e, 3, side)
-                _apply_anti_heal(e, 2)
-        _m._apply_temp_def(u, 3)
     elif k == "tr_de_1397_execution_sandstorm":
         snap = [e for e in _m._sort_strongest(enemies) if _m._is_wounded(e) or e.bleed > 0]
         killed_any = False
@@ -1096,14 +1066,6 @@ def de_execute_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any], t
             _m._restore_def(eng, side, _m._weakest(wounded), 6)
         for d in _living_demons(eng, side, exclude=u):
             d.temp_atk_buff += 2
-    elif k == "tr_de_1249_blinding_judgment_slam":
-        st = _m._strongest(enemies)
-        if st is not None:
-            eng._damage_unit(opp, st, 9, source_side=side)
-            if st.deff > 0:
-                _apply_blind(st, 1)
-                _m._apply_vulnerable(eng, opp, st, 1)
-        eng._heal_commander_with_hooks(side, 5)
     elif k == "tr_de_1249_solar_blood_cataclysm":
         if p.hp > 5 and _pay_blood_pact(eng, side, 5):
             kills = 0

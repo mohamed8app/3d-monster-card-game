@@ -5403,54 +5403,7 @@ namespace MonsterCardGame.Core
             foreach (var p in mops.passives)
             {
                 if (p == null) continue;
-                if (p.kind == "barrier_absorb_heal")
-                {
-                    int hv = Mathf.Max(1, Mathf.RoundToInt(dealt * ((p.v1 > 0 ? p.v1 : 45) / 100f)));
-                    owner.HealLeader(hv, opp);
-                }
-                else if (p.kind == "barrier_survive_draw")
-                {
-                    int th = Mathf.Max(10, p.v1 > 0 ? p.v1 : 18);
-                    if ((barrier.barrierDmgTakenTotal / th) > ((barrier.barrierDmgTakenTotal - dealt) / th))
-                        owner.DrawCard();
-                }
-                else if (p.kind == "barrier_survive_mana" && barrier.IsAlive && barrier.spellInterceptTurn != curTurn)
-                {
-                    barrier.spellInterceptTurn = curTurn;
-                    owner.currentMana += Mathf.Max(1, p.v1 > 0 ? p.v1 : 1);
-                    if (p.v2 > 0) owner.HealLeader(p.v2, opp);
-                }
-                else if (p.kind == "barrier_wall_split" && barrier.IsAlive && barrier.hydraSplitTurn < 0 && owner.slots != null)
-                {
-                    foreach (var es in owner.slots)
-                    {
-                        if (es != null && !es.IsOccupied)
-                        {
-                            barrier.hydraSplitTurn = curTurn;
-                            int wd = Mathf.Max(10, p.v1 > 0 ? p.v1 : 20);
-                            var wallData = new CardData { id = 9901, name = "Stone Wall", cardType = CardType.Monster, role = "Barrier", is_barrier = true, atk = 0, def = wd, cost = 1 };
-                            var wallInst = new MonsterInstance(wallData, curTurn) { spyArtResource = "Tokens/token_stone_wall" };
-                            es.PlaceMonster(wallInst);
-                            break;
-                        }
-                    }
-                }
-                else if (p.kind == "barrier_retaliate_cc" && attacker != null && attacker.IsAlive && !attacker.statusImmune)
-                {
-                    int dur = Mathf.Max(1, p.dur);
-                    if (p.fx == "disarm") { attacker.disarmTurns = Mathf.Max(attacker.disarmTurns, dur); attacker.canAttack = false; if (p.v1 > 0) attacker.bonusAtk -= p.v1; }
-                    else if (p.fx == "silence") { attacker.silencedTurns = Mathf.Max(attacker.silencedTurns, dur); if (p.v1 > 0) attacker.currentDef = Mathf.Max(1, attacker.currentDef - p.v1); }
-                    else { attacker.frozenTurns = Mathf.Max(attacker.frozenTurns, dur); if (p.v1 > 0) attacker.TakeDamage(p.v1); }
-                }
-                else if (p.kind == "barrier_retaliate_dot" && attacker != null && attacker.IsAlive && !attacker.statusImmune)
-                {
-                    int sv = Mathf.Max(1, p.v1 > 0 ? p.v1 : 5);
-                    if (p.fx == "burn") { attacker.burnDmg = 6; attacker.burnTurns = Mathf.Max(attacker.burnTurns, 2); }
-                    else if (p.fx == "poison" && attacker.HasPassiveSubstr("Immunity to Poison") == null) attacker.poisonDmg = 3;
-                    else if (p.fx == "bleed" && !attacker.IsBarrier) { attacker.bleedDmg = 5; attacker.bleedTurns = Mathf.Max(attacker.bleedTurns, 3); }
-                    else if (p.fx == "weaken") { attacker.weakenedAtkFlat += sv; attacker.weakenedTurns = 1; }
-                }
-                else if (p.kind == "barrier_mana_tax_on_hit" && opp != null && barrier.spellInterceptTurn != curTurn)
+                if (p.kind == "barrier_mana_tax_on_hit" && opp != null && barrier.spellInterceptTurn != curTurn)
                 {
                     barrier.spellInterceptTurn = curTurn;
                     opp.lockedManaNext += Mathf.Max(1, p.v1);
@@ -6005,27 +5958,13 @@ namespace MonsterCardGame.Core
                     var iMops = GetMonsterOps(iu);
                     if (iMops == null || iMops.passives == null) continue;
                     int interceptCost = iu.spellInterceptDmg > 0 ? iu.spellInterceptDmg : 0;
-                    int mirrorDmg = 0;
                     foreach (var ip in iMops.passives)
                     {
-                        if (ip != null && ip.kind == "barrier_spell_mirror")
-                        {
-                            mirrorDmg = Mathf.Max(10, ip.v1 > 0 ? ip.v1 : 15);
-                            break;
-                        }
                         if (ip != null && ip.kind == "spell_intercept")
                         {
                             interceptCost = Mathf.Max(4, ip.v1 > 0 ? ip.v1 : 10);
                             break;
                         }
-                    }
-                    if (mirrorDmg > 0)
-                    {
-                        iu.spellInterceptTurn = curTurn;
-                        caster.TakeLeaderDamage(mirrorDmg);
-                        BattleUIManager.Instance?.LogCombatMessage($"🔄 [{iu.data.name}] reflected [{spellCard.name}] for {mirrorDmg} damage to [{caster.playerName}]!", iu.data);
-                        BattleUIManager.Instance?.UpdateUI();
-                        return true;
                     }
                     if (interceptCost > 0)
                     {

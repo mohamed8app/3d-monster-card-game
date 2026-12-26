@@ -44,10 +44,10 @@ Write-WatchLog "Watchdog started (interval=${CheckIntervalSeconds}s, RunOnce=$Ru
 $lastState = ""
 
 function Ensure-Pc2Connected {
-    # Fast healthy path (<1ms): Y:\logs is live and NOT looping back to local PC
-    if (Test-Path "Y:\logs") {
+    # Fast healthy path (<1ms): Y:\engine is live and NOT looping back to local PC
+    if (Test-Path "Y:\engine") {
         if ($script:lastState -ne "OK") {
-            Write-WatchLog "Drive Y: is online and reachable (Y:\logs)."
+            Write-WatchLog "Drive Y: is online and reachable (Y:\engine)."
             $script:lastState = "OK"
         }
         return $true
@@ -61,7 +61,7 @@ function Ensure-Pc2Connected {
 
     try {
         & $ConnectScript -Silent -BaseDir $BaseDir
-        $ok = ($LASTEXITCODE -eq 0) -and (Test-Path "Y:\logs")
+        $ok = ($LASTEXITCODE -eq 0) -and (Test-Path "Y:\engine")
         if ($ok) {
             $ipTxt = ""
             $hiFile = Join-Path $LogsDir "pc2_host_info.json"

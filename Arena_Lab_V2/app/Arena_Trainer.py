@@ -72,8 +72,8 @@ def _read_json_safe(path: str) -> Dict[str, Any]:
 class ArenaTrainerApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
-        self.root.title("Arena Lab V4 — Master Fighter & 32-Deck Specialist League Control Center")
-        self.root.geometry("1080x820")
+        self.root.title("Deck of Veils — Arena Trainer")
+        self.root.geometry("1060x780")
         self.root.minsize(960, 720)
         self.root.configure(bg=BG_DARK)
 
@@ -84,10 +84,8 @@ class ArenaTrainerApp:
         self._remote_monitoring = False
         self._seen_remote_logs: list[str] = []
 
-        # Default target: PC #2 if reachable via Y:\, else Local
-        rem_root = os.path.abspath(resolve_pc2_remote_root(ROOT_DIR))
-        default_exec = "pc2" if rem_root.lower() != ROOT_DIR.lower() else "local"
-        self.exec_target_var = tk.StringVar(value=default_exec)
+        # Always target THIS PC (Local) — no remote/local confusion
+        self.exec_target_var = tk.StringVar(value="local")
 
         # Phase 2 (Master Fighter) parameters
         self.cycles_var = tk.StringVar(value="150")
@@ -95,16 +93,16 @@ class ArenaTrainerApp:
         self.promo_pairs_var = tk.StringVar(value="400")
         self.continue_grad_var = tk.BooleanVar(value=True)
 
-        # Phase 3 (42-Deck League) parameters
+        # Phase 3 (Core 30 / Meta-Breaker 10 League) parameters
         self.generations_var = tk.StringVar(value="5")
         self.rounds_var = tk.StringVar(value="2")
         self.allow_fallback_var = tk.BooleanVar(value=True)
 
         # Live status variables
         self.pc2_badge_var = tk.StringVar(value="PC #2 Status: Checking...")
-        self.p2_banner_var = tk.StringVar(value="P2 Master Fighter: Checking checkpoint...")
-        self.p3_banner_var = tk.StringVar(value="P3 32-Deck Specialist League: Checking checkpoint...")
-        self.prog_title_var = tk.StringVar(value="Idle — Ready to start Phase 2 (Master Fighter / Apex Mode) or Phase 3 (42-Deck League).")
+        self.p2_banner_var = tk.StringVar(value="Master Fighter: Checking checkpoint...")
+        self.p3_banner_var = tk.StringVar(value="Core 30 League: Checking checkpoint...")
+        self.prog_title_var = tk.StringVar(value="Idle — Ready to start Master Fighter or any League (Core 30 / Open Meta 20 / Meta-Breaker 10).")
         self.prog_pct_var = tk.StringVar(value="0.0%")
         self.overall_title_var = tk.StringVar(value="Overall Session: Idle (0 / 0)")
         self.overall_pct_var = tk.StringVar(value="0.0%")
@@ -156,84 +154,23 @@ class ArenaTrainerApp:
         left_h.pack(side="left", fill="x", expand=True)
         tk.Label(
             left_h,
-            text="ARENA LAB V3 — MASTER FIGHTER & FROZEN-MASTER 42-DECK TRAINER",
-            bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 13, "bold"),
+            text="ARENA TRAINER",
+            bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 14, "bold"),
         ).pack(anchor="w")
         tk.Label(
             left_h,
-            text=(
-                f"Single Universal Transformer Pilot (763K params, 123 Actions) | {self.db.num_cards:,} Cards | "
-                f"5-Tier Single-Player Ladder | {len(ROSTER_40)} Evolved Decks"
-            ),
+            text=f"Master Fighter  •  Core 30  •  Open Meta 20  •  Meta-Breaker 10  |  {self.db.num_cards:,} Cards",
             bg=BG_PANEL, fg=FG_MUTED, font=("Segoe UI", 9),
         ).pack(anchor="w")
 
         right_h = tk.Frame(hdr, bg=BG_PANEL)
         right_h.pack(side="right")
-        tk.Button(
-            right_h, text="Open V3 Analytics", command=self._open_analytics,
-            bg=ACCENT_BLUE, fg="#FFFFFF", activebackground="#2563EB",
-            font=("Segoe UI", 9, "bold"), relief="flat", padx=12, pady=6, cursor="hand2",
-        ).pack(side="right", padx=(8, 0))
         tk.Label(
-            right_h, text="Freeze Guard: RAM + Disk SHA-256",
+            right_h, text=f"LOCAL: {os.environ.get('COMPUTERNAME', 'THIS PC')}",
             bg=BG_INPUT, fg=ACCENT_GREEN, font=("Segoe UI", 9, "bold"), padx=10, pady=6,
         ).pack(side="right")
 
-        # --- Execution Target & LAN Controls Bar ---
-        rem_bar = tk.Frame(
-            self.root, bg="#161D2B", highlightbackground="#2E3B52", highlightthickness=1, padx=14, pady=8
-        )
-        rem_bar.pack(fill="x", padx=12, pady=(0, 6))
-
-        tk.Label(
-            rem_bar, text="EXECUTION TARGET:", bg="#161D2B", fg=ACCENT_GOLD, font=("Segoe UI", 9, "bold"),
-        ).pack(side="left", padx=(0, 8))
-
-        tk.Radiobutton(
-            rem_bar, text="PC #2 (Remote over Y:\\)",
-            variable=self.exec_target_var, value="pc2",
-            bg="#161D2B", fg="#38BDF8", selectcolor=BG_INPUT,
-            activebackground="#161D2B", activeforeground="#38BDF8",
-            font=("Segoe UI", 9, "bold"), cursor="hand2",
-        ).pack(side="left", padx=(0, 12))
-
-        tk.Radiobutton(
-            rem_bar, text="THIS PC (Local CPU)",
-            variable=self.exec_target_var, value="local",
-            bg="#161D2B", fg=FG_TEXT, selectcolor=BG_INPUT,
-            activebackground="#161D2B", activeforeground=FG_TEXT,
-            font=("Segoe UI", 9, "bold"), cursor="hand2",
-        ).pack(side="left", padx=(0, 10))
-
-        self.pc2_badge_lbl = tk.Label(
-            rem_bar, textvariable=self.pc2_badge_var, bg=BG_INPUT, fg=ACCENT_GOLD,
-            font=("Segoe UI", 8, "bold"), padx=10, pady=4,
-        )
-        self.pc2_badge_lbl.pack(side="left")
-
-        self.btn_reset_v3 = tk.Button(
-            rem_bar, text="Archive & Reset V3", command=self._on_reset_v3,
-            bg="#7F1D1D", fg="#FCA5A5", activebackground=ACCENT_RED, activeforeground="#FFFFFF",
-            font=("Segoe UI", 8, "bold"), relief="flat", padx=9, pady=4, cursor="hand2",
-        )
-        self.btn_reset_v3.pack(side="right", padx=(6, 0))
-
-        self.btn_pull_pc2 = tk.Button(
-            rem_bar, text="Pull V3 Results <- PC #2", command=self._on_pull_from_pc2,
-            bg=ACCENT_GOLD, fg="#111827", activebackground="#D97706", activeforeground="#111827",
-            font=("Segoe UI", 8, "bold"), relief="flat", padx=9, pady=4, cursor="hand2",
-        )
-        self.btn_pull_pc2.pack(side="right", padx=(6, 0))
-
-        self.btn_sync_pc2 = tk.Button(
-            rem_bar, text="Sync Code -> PC #2", command=self._on_sync_code_to_pc2,
-            bg="#065F46", fg="#A7F3D0", activebackground=ACCENT_GREEN, activeforeground="#FFFFFF",
-            font=("Segoe UI", 8, "bold"), relief="flat", padx=9, pady=4, cursor="hand2",
-        )
-        self.btn_sync_pc2.pack(side="right")
-
-        # --- V3 Live Checkpoint Banner ---
+        # --- Live Checkpoint Banner ---
         ckpt = tk.Frame(self.root, bg=BG_PANEL, padx=16, pady=10)
         ckpt.pack(fill="x", padx=12, pady=4)
         tk.Label(
@@ -249,12 +186,12 @@ class ArenaTrainerApp:
         cfg = tk.Frame(self.root, bg=BG_PANEL, padx=16, pady=12)
         cfg.pack(fill="x", padx=12, pady=4)
 
-        # Row 1: Phase 2 (Master Fighter / Apex Mythic)
+        # Row 1: Master Fighter
         r1 = tk.Frame(cfg, bg=BG_PANEL)
         r1.pack(fill="x", pady=(0, 8))
         tk.Label(
-            r1, text="Phase 2 (Master / Apex):", bg=BG_PANEL, fg=ACCENT_GREEN,
-            font=("Segoe UI", 10, "bold"), width=22, anchor="w",
+            r1, text="Master Fighter:", bg=BG_PANEL, fg=ACCENT_GREEN,
+            font=("Segoe UI", 10, "bold"), width=18, anchor="w",
         ).pack(side="left")
 
         tk.Label(r1, text="Cycles:", bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 9, "bold")).pack(side="left")
@@ -281,6 +218,12 @@ class ArenaTrainerApp:
             bg=BG_INPUT, fg=FG_TEXT, activebackground=ACCENT_PURPLE, relief="flat",
             font=("Segoe UI", 8, "bold"), padx=7, pady=2, cursor="hand2",
         ).pack(side="left", padx=2)
+        tk.Button(
+            r1, text="∞ Forever",
+            command=lambda: (self.cycles_var.set("999999"), self.games_per_cycle_var.set("128"), self.promo_pairs_var.set("400"), self.continue_grad_var.set(True)),
+            bg="#065F46", fg="#A7F3D0", activebackground=ACCENT_GREEN, activeforeground="#FFFFFF", relief="flat",
+            font=("Segoe UI", 8, "bold"), padx=7, pady=2, cursor="hand2",
+        ).pack(side="left", padx=2)
 
         tk.Label(r1, text="  Games/Cyc:", bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(8, 3))
         tk.Entry(
@@ -300,12 +243,12 @@ class ArenaTrainerApp:
             activebackground=BG_PANEL, activeforeground=ACCENT_GOLD, font=("Segoe UI", 8, "bold"), cursor="hand2",
         ).pack(side="left", padx=(10, 0))
 
-        # Row 2: Phase 3 (42-Deck League)
+        # Row 2: Leagues
         r2 = tk.Frame(cfg, bg=BG_PANEL)
         r2.pack(fill="x")
         tk.Label(
-            r2, text="Phase 3 (42-Deck League):", bg=BG_PANEL, fg=ACCENT_CYAN,
-            font=("Segoe UI", 10, "bold"), width=23, anchor="w",
+            r2, text="Leagues (30 / 10):", bg=BG_PANEL, fg=ACCENT_CYAN,
+            font=("Segoe UI", 10, "bold"), width=18, anchor="w",
         ).pack(side="left")
 
         tk.Label(r2, text="Generations:", bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 9, "bold")).pack(side="left")
@@ -332,37 +275,48 @@ class ArenaTrainerApp:
             activebackground=BG_PANEL, activeforeground=FG_TEXT, font=("Segoe UI", 8, "bold"), cursor="hand2",
         ).pack(side="left", padx=(14, 0))
 
-        # --- Primary Action Buttons ---
+        # --- Primary Action Buttons (Row 1: Master Fighter + Export + Stop) ---
         act = tk.Frame(self.root, bg=BG_DARK)
-        act.pack(fill="x", padx=12, pady=6)
+        act.pack(fill="x", padx=12, pady=(6, 4))
 
         self.btn_start_p2 = tk.Button(
-            act, text="1. START / RESUME MASTER FIGHTER V3 (P2)", command=self._start_v3_master,
+            act, text="1. START / RESUME MASTER FIGHTER", command=self._start_v3_master,
             bg=ACCENT_GREEN, fg="#06281E", activebackground="#059669", activeforeground="#FFFFFF",
-            font=("Segoe UI", 10, "bold"), relief="flat", padx=14, pady=12, cursor="hand2",
+            font=("Segoe UI", 10, "bold"), relief="flat", padx=14, pady=11, cursor="hand2",
         )
         self.btn_start_p2.pack(side="left", fill="x", expand=True, padx=(0, 6))
-
-        self.btn_start_p3 = tk.Button(
-            act, text="2. START 32-DECK LEAGUE (P3 — FROZEN MASTER)", command=self._start_v3_deck_league,
-            bg=ACCENT_CYAN, fg="#082F49", activebackground="#0891B2", activeforeground="#FFFFFF",
-            font=("Segoe UI", 10, "bold"), relief="flat", padx=14, pady=12, cursor="hand2",
-        )
-        self.btn_start_p3.pack(side="left", fill="x", expand=True, padx=(0, 6))
-
-        self.btn_export_p4 = tk.Button(
-            act, text="3. EXPORT V3 TO UNITY (P4)", command=self._export_v3_to_unity,
-            bg=ACCENT_PURPLE, fg="#FFFFFF", activebackground="#7C3AED",
-            font=("Segoe UI", 10, "bold"), relief="flat", padx=14, pady=12, cursor="hand2",
-        )
-        self.btn_export_p4.pack(side="left", padx=(0, 6))
 
         self.btn_stop = tk.Button(
             act, text="STOP & SAVE", command=self._stop_training,
             bg=ACCENT_RED, fg="#FFFFFF", activebackground="#DC2626",
-            font=("Segoe UI", 10, "bold"), relief="flat", padx=16, pady=12, cursor="hand2", state="disabled",
+            font=("Segoe UI", 10, "bold"), relief="flat", padx=16, pady=11, cursor="hand2", state="disabled",
         )
         self.btn_stop.pack(side="left")
+
+        # --- Leagues Row (Row 2: Core 30 + Open Meta 20 + Meta-Breaker 10) ---
+        act_leagues = tk.Frame(self.root, bg=BG_DARK)
+        act_leagues.pack(fill="x", padx=12, pady=(0, 6))
+
+        self.btn_start_p3 = tk.Button(
+            act_leagues, text="2. CORE 30 LEAGUE (30 Models)", command=self._start_v3_deck_league,
+            bg=ACCENT_CYAN, fg="#082F49", activebackground="#0891B2", activeforeground="#FFFFFF",
+            font=("Segoe UI", 10, "bold"), relief="flat", padx=12, pady=10, cursor="hand2",
+        )
+        self.btn_start_p3.pack(side="left", fill="x", expand=True, padx=(0, 6))
+
+        self.btn_start_om20 = tk.Button(
+            act_leagues, text="3. OPEN META 20 LEAGUE (Free Meta)", command=self._start_open_meta_20,
+            bg=ACCENT_GOLD, fg="#111827", activebackground="#D97706", activeforeground="#111827",
+            font=("Segoe UI", 10, "bold"), relief="flat", padx=12, pady=10, cursor="hand2",
+        )
+        self.btn_start_om20.pack(side="left", fill="x", expand=True, padx=(0, 6))
+
+        self.btn_start_mb10 = tk.Button(
+            act_leagues, text="4. META-BREAKER 10 (Red-Team)", command=self._start_meta_breaker_10,
+            bg="#B91C1C", fg="#FFFFFF", activebackground="#991B1B", activeforeground="#FFFFFF",
+            font=("Segoe UI", 10, "bold"), relief="flat", padx=12, pady=10, cursor="hand2",
+        )
+        self.btn_start_mb10.pack(side="left", fill="x", expand=True)
 
         # --- Live Dual Progress Panel (Current Phase + Overall Session) ---
         prog_box = tk.Frame(self.root, bg=BG_PANEL, padx=16, pady=10)
@@ -403,7 +357,7 @@ class ArenaTrainerApp:
         log_frame = tk.Frame(self.root, bg=BG_PANEL, padx=12, pady=8)
         log_frame.pack(fill="both", expand=True, padx=12, pady=(4, 12))
         tk.Label(
-            log_frame, text="ARENA LAB V3 SESSION LOG", bg=BG_PANEL, fg=FG_MUTED,
+            log_frame, text="SESSION LOG", bg=BG_PANEL, fg=FG_MUTED,
             font=("Segoe UI", 8, "bold"), anchor="w",
         ).pack(fill="x", pady=(0, 4))
         self.log_text = tk.Text(
@@ -445,9 +399,7 @@ class ArenaTrainerApp:
         st = "disabled" if running else "normal"
         self.btn_start_p2.configure(state=st)
         self.btn_start_p3.configure(state=st)
-        self.btn_export_p4.configure(state=st)
-        self.btn_sync_pc2.configure(state=st)
-        self.btn_reset_v3.configure(state=st)
+        self.btn_start_mb10.configure(state=st)
         self.btn_stop.configure(state="normal" if running else "disabled")
 
     # ------------------------------------------------------------------
@@ -486,12 +438,12 @@ class ArenaTrainerApp:
             s6_pct = f"{float(fn.get('stage6_pct', 0.0)):.1f}%" if isinstance(fn, dict) and "stage6_pct" in fn else "--"
             status_word = "GRADUATED (APEX READY)" if grad else "TRAINING"
             self.p2_banner_var.set(
-                f"[{where}] P2 Master: Cycle {cyc} | Promo: {prom}/{prom + rej} | Games: {tgames:,} | "
+                f"Master Fighter: Cycle {cyc} | Promo: {prom}/{prom + rej} | Games: {tgames:,} | "
                 f"vs Heur: {heur} | vs 1-Ply: {oneply} | Stage6: {s6_pct} | Ladder: {ladder_cnt}/6 | {status_word}"
             )
         else:
             self.p2_banner_var.set(
-                f"[{where}] P2 Master Fighter: Not started yet (0 cycles) — click Button #1 to begin!"
+                "Master Fighter: Not started yet (0 cycles) — click Button #1 to begin!"
             )
 
         bal = _read_json_safe(os.path.join(root_dir, "logs", "v3_deck_league", "balance_report_v3.json"))
@@ -501,17 +453,22 @@ class ArenaTrainerApp:
             gen = int(bal.get("generation", 0))
             settled = int(bal.get("settled_count", 0))
             total_m = int(bal.get("models_evaluated", len(ROSTER_40)))
-            sha = str(bal.get("master_ram_sha256", ""))[:12]
             self.p3_banner_var.set(
-                f"[{where}] P3 42-Deck League: Gen {gen} | Settled Decks: {settled}/{total_m} | "
-                f"V3 Analytics Matches (logs_v3): {v3_matches:,} | Frozen Master SHA: {sha or 'OK'}"
+                f"Core 30 League: Gen {gen} | Settled Decks: {settled}/{total_m} | Matches: {v3_matches:,}"
             )
         else:
             self.p3_banner_var.set(
-                f"[{where}] P3 42-Deck League: Not started yet — run Phase 2 first, then click Button #2!"
+                "Core 30 League: Not started yet — train Master Fighter first, then start any League!"
             )
 
     def _poll_live_status(self) -> None:
+        try:
+            self._refresh_checkpoint_banner()
+        except Exception:
+            pass
+        self.root.after(3000, self._poll_live_status)
+
+    def _poll_live_status_unused_remote(self) -> None:
         try:
             rem_logs = resolve_pc2_remote_logs_dir(ROOT_DIR)
             rem_root = os.path.dirname(os.path.abspath(rem_logs))
@@ -669,7 +626,9 @@ class ArenaTrainerApp:
     def _start_v3_master(self) -> None:
         if self.is_running:
             return
-        cycles = self._parse_int(self.cycles_var, 1, 5000, "Cycles")
+        cycles = self._parse_int(self.cycles_var, 0, 999999, "Cycles")
+        if cycles == 0:
+            cycles = 999999
         gpc = self._parse_int(self.games_per_cycle_var, 8, 512, "Games/Cycle")
         pp = self._parse_int(self.promo_pairs_var, 20, 2000, "Promo Pairs")
         if cycles is None or gpc is None or pp is None:
@@ -796,7 +755,7 @@ class ArenaTrainerApp:
 
         self.stop_event.clear()
         self._set_controls_state(True)
-        self._log(f"Started Phase 3 V3 42-Deck League locally (gens={gens}, rounds={rounds}, Frozen Master SHA Guard ON).")
+        self._log(f"Started Core 30 League locally (gens={gens}, rounds={rounds}, Frozen Master SHA Guard ON).")
 
         def _worker() -> None:
             err_obj: Optional[Exception] = None
@@ -858,7 +817,86 @@ class ArenaTrainerApp:
                     gc.collect()
             except Exception as exc:
                 err_obj = exc
-            self.root.after(0, lambda: self._on_local_done("Phase 3 42-Deck League", done_g, False, err_obj))
+            self.root.after(0, lambda: self._on_local_done("Core 30 League", done_g, False, err_obj))
+
+        self.worker_thread = threading.Thread(target=_worker, daemon=True)
+        self.worker_thread.start()
+
+    # ------------------------------------------------------------------
+    # Button #3: Open Meta 20 League (Free Meta Control Window)
+    # ------------------------------------------------------------------
+    def _start_open_meta_20(self) -> None:
+        script = os.path.join(ROOT_DIR, "app", "Open_Meta_20_Trainer.py")
+        if not os.path.isfile(script):
+            messagebox.showerror("Missing App", f"Not found: {script}")
+            return
+        subprocess.Popen([sys.executable, script], cwd=ROOT_DIR)
+        self._log("Opened Open Meta 20 League Trainer window.")
+
+    # ------------------------------------------------------------------
+    # Button #4: Meta-Breaker 10 League (Red-Team / Exploit Hunters)
+    # ------------------------------------------------------------------
+    def _start_meta_breaker_10(self) -> None:
+        if self.is_running:
+            return
+        gens = self._parse_int(self.generations_var, 1, 200, "Generations")
+        if gens is None:
+            return
+        self.stop_event.clear()
+        self._set_controls_state(True)
+        self._log(f"Started Meta-Breaker 10 Red-Team League locally (gens={gens}, isolated logs_meta_breaker_10).")
+
+        def _worker() -> None:
+            err_obj: Optional[Exception] = None
+            done_g = 0
+            try:
+                script = os.path.join(ROOT_DIR, "trainer", "meta_breaker_league.py")
+                py_exe = sys.executable
+                if py_exe.lower().endswith("pythonw.exe"):
+                    cand = py_exe[:-len("pythonw.exe")] + "python.exe"
+                    if os.path.isfile(cand):
+                        py_exe = cand
+                proc = subprocess.Popen(
+                    [py_exe, "-u", script, "--generations", str(gens)],
+                    cwd=ROOT_DIR,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+                assert proc.stdout is not None
+                for raw_line in proc.stdout:
+                    if self.stop_event.is_set():
+                        proc.terminate()
+                        break
+                    line = raw_line.strip()
+                    if not line:
+                        continue
+                    self.root.after(0, lambda m=line: self._log(m))
+                    if "[META-BREAKER-10] Gen " in line:
+                        try:
+                            part = line.split("[META-BREAKER-10] Gen ", 1)[1].split("|")[0].strip()
+                            g_cur, g_tot = [int(x.strip()) for x in part.split("/")]
+                            done_g = g_cur
+                            self.root.after(
+                                0,
+                                lambda gc=g_cur, gt=g_tot, st=line: self._apply_local_progress(
+                                    f"[Meta-Breaker 10 Red-Team] Gen {gc}/{gt}",
+                                    gc, max(1, gt), st,
+                                    overall_title=f"Meta-Breaker 10 League: Gen {gc} / {gt}",
+                                    overall_done=gc, overall_tot=max(1, gt),
+                                ),
+                            )
+                        except Exception:
+                            pass
+                rc = proc.wait()
+                if rc != 0 and not self.stop_event.is_set():
+                    raise RuntimeError(f"Meta-Breaker 10 exited with code {rc}")
+            except Exception as exc:
+                err_obj = exc
+            self.root.after(0, lambda: self._on_local_done("Meta-Breaker 10 Red-Team League", done_g, False, err_obj))
 
         self.worker_thread = threading.Thread(target=_worker, daemon=True)
         self.worker_thread.start()
@@ -961,13 +999,8 @@ class ArenaTrainerApp:
             self._log("Stop requested — finishing current step cleanly...")
 
     def _open_analytics(self) -> None:
-        script = os.path.join(ROOT_DIR, "Arena_Analytics.py")
-        args = [sys.executable, script]
-        if self.exec_target_var.get() == "pc2":
-            rem_root = resolve_pc2_remote_root(ROOT_DIR)
-            if os.path.abspath(rem_root).lower() != ROOT_DIR.lower():
-                args.extend(["--remote", rem_root, "--auto-refresh"])
-        subprocess.Popen(args)
+        script = os.path.join(ROOT_DIR, "app", "Arena_Analytics.py")
+        subprocess.Popen([sys.executable, script, "--local"], cwd=ROOT_DIR)
 
     def _on_sync_code_to_pc2(self) -> None:
         if self.is_running:

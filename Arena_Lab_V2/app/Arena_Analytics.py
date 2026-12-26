@@ -286,6 +286,7 @@ class ArenaAnalyticsApp:
         cli_remote: Optional[str] = None,
         cli_auto_refresh: Optional[bool] = None,
         cli_tab: Optional[str] = None,
+        cli_local: bool = False,
     ) -> None:
         self.root = root
         self.root.title("Arena Lab V3 — Analytics & 13-Pillar Balance Suite (Frozen Master + 42 Decks)")
@@ -304,7 +305,9 @@ class ArenaAnalyticsApp:
         self.root.configure(bg=BG_DARK)
 
         self.cfg = _load_config()
-        if cli_remote:
+        if cli_local:
+            self.cfg["mode"] = "local"
+        elif cli_remote:
             self.cfg["mode"] = "remote"
             self.cfg["remote_dir"] = cli_remote
         if cli_auto_refresh is not None:
@@ -1182,10 +1185,14 @@ def main() -> None:
     cli_remote: Optional[str] = None
     cli_auto: Optional[bool] = None
     cli_tab: Optional[str] = None
+    cli_local: bool = False
     args = sys.argv[1:]
     i = 0
     while i < len(args):
-        if args[i] == "--remote" and i + 1 < len(args):
+        if args[i] == "--local":
+            cli_local = True
+            i += 1
+        elif args[i] == "--remote" and i + 1 < len(args):
             cli_remote = args[i + 1]
             i += 2
         elif args[i] == "--auto-refresh":
@@ -1197,7 +1204,7 @@ def main() -> None:
         else:
             i += 1
     root = tk.Tk()
-    ArenaAnalyticsApp(root, cli_remote=cli_remote, cli_auto_refresh=cli_auto, cli_tab=cli_tab)
+    ArenaAnalyticsApp(root, cli_remote=cli_remote, cli_auto_refresh=cli_auto, cli_tab=cli_tab, cli_local=cli_local)
     root.mainloop()
 
 

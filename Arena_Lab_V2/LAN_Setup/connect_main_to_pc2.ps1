@@ -34,7 +34,7 @@ function Test-Smb445([string]$Ip, [int]$TimeoutMs = 400) {
 function Test-Pc2Share([string]$Ip) {
     if (-not $Ip -or $allLocal.Contains($Ip)) { return $false }
     if (-not (Test-Smb445 $Ip 450)) { return $false }
-    $unc = "\\$Ip\Arena_Lab_V2\logs"
+    $unc = "\\$Ip\Arena_Lab_V2\engine"
     if (Test-Path $unc) { return $true }
     try {
         & cmdkey.exe /add:$Ip /user:"$Ip\ArenaLAN" /pass:Arena2026 | Out-Null
@@ -66,7 +66,7 @@ function Write-JsonNoBom([string]$Path, $Obj) {
     [System.IO.File]::WriteAllText($Path, $json, $utf8NoBom)
 }
 
-if ($yRemoteHost -and (-not $allLocal.Contains($yRemoteHost)) -and (Test-Path "Y:\logs")) {
+if ($yRemoteHost -and (-not $allLocal.Contains($yRemoteHost)) -and (Test-Path "Y:\engine")) {
     $hiPath = Join-Path $LogsDir "pc2_host_info.json"
     Write-JsonNoBom $hiPath @{ hostname = "PC2"; ip = $yRemoteHost; share = "\\$yRemoteHost\Arena_Lab_V2"; ts = (Get-Date -Format "yyyy-MM-dd HH:mm:ss") }
     if (-not $Silent) { Start-Process explorer.exe "Y:\" }
@@ -74,7 +74,7 @@ if ($yRemoteHost -and (-not $allLocal.Contains($yRemoteHost)) -and (Test-Path "Y
 }
 
 # Clear broken or self-looping Y: mapping before finding PC #2
-if ((Test-Path "Y:\logs") -or $yRemoteHost) {
+if ((Test-Path "Y:\engine") -or $yRemoteHost) {
     & net.exe use Y: /delete /y | Out-Null
 }
 
@@ -139,7 +139,7 @@ $lanPass = "Arena2026"
 & cmdkey.exe /add:$pc2Ip /user:$lanUser /pass:$lanPass | Out-Null
 & net.exe use Y: $shareUnc /user:$lanUser $lanPass /persistent:yes | Out-Null
 
-if (Test-Path "Y:\logs") {
+if (Test-Path "Y:\engine") {
     $cfgPath = Join-Path $LogsDir "analytics_config.json"
     Write-JsonNoBom $cfgPath @{ mode = "remote"; remote_dir = "Y:\"; auto_refresh = $true }
 

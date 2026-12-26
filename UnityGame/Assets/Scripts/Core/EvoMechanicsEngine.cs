@@ -223,7 +223,6 @@ namespace MonsterCardGame.Core
                 case "evo_execute_or_dmg":
                 case "evo_bounce_enemy_tax_1t":
                 case "evo_poison_single_spread":
-                case "evo_swallow_crush":
                 case "evo_abyssal_crush_weaken":
                     return CombatSystem.AbilityTargetMode.SingleEnemy;
 
@@ -882,9 +881,7 @@ namespace MonsterCardGame.Core
                 foreach (var pa in ownP)
                 {
                     if (pa == null) continue;
-                    if (pa.kind == "evo_hit_corrode" && defender != null && defender.IsAlive)
-                        CorrodeUnit(defender, pa.v1);
-                    else if (pa.kind == "evo_hit_anti_heal" && defender != null && defender.IsAlive)
+                    if (pa.kind == "evo_hit_anti_heal" && defender != null && defender.IsAlive)
                         defender.antiHealTurns = Mathf.Max(defender.antiHealTurns, Mathf.Max(1, pa.dur));
                     else if (pa.kind == "evo_fragile_siphon_def" && defender != null && defender.IsAlive && defender.vulnerableTurns > 0)
                     {
@@ -1120,18 +1117,15 @@ namespace MonsterCardGame.Core
                 case "evo_execute_below_pct":
                 case "evo_execute_or_dmg":
                 case "evo_poison_single_spread":
-                case "evo_corrode_all_enemies":
                 case "evo_aoe_skills_used_electric":
                 case "evo_all_enemies_atk_damp_1t":
                 case "evo_max_tribe_def_ice_aoe":
                 case "evo_poison_multi":
                 case "evo_root_multi":
                 case "evo_lane_lock_multi":
-                case "evo_hybrid_elems_corrode_2":
                 case "evo_hybrid_elems_sand_burst_2":
                 case "evo_sand_blast_strongest_antiheal":
                 case "evo_sandstorm_aoe_blind":
-                case "evo_swallow_crush":
                 case "evo_abyssal_crush_weaken":
                 case "evo_each_tribe_freeze_opp":
                     return enemies.Count > 0;
@@ -1580,15 +1574,6 @@ namespace MonsterCardGame.Core
                     }
                     return true;
                 }
-                case "evo_hybrid_elems_corrode_2":
-                {
-                    var elems = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                    foreach (var au in allies) if (au.data != null && !string.IsNullOrEmpty(au.data.element)) elems.Add(au.data.element);
-                    int amt = Mathf.Max(1, elems.Count * Mathf.Max(1, v1));
-                    int n = 0;
-                    foreach (var eu in enemies) { if (n >= 2) break; CorrodeUnit(eu, amt); n++; }
-                    return true;
-                }
                 case "evo_tribe_next_skill_disc":
                 {
                     string tr = u.data != null ? (u.data.tribe ?? "") : "";
@@ -1746,11 +1731,6 @@ namespace MonsterCardGame.Core
                     p.evoEchoTribePrimed = true;
                     return true;
                 }
-                case "evo_corrode_all_enemies":
-                {
-                    foreach (var eu in enemies) CorrodeUnit(eu, Mathf.Max(1, v1));
-                    return true;
-                }
                 case "evo_light_tribe_cleanse_shield":
                 {
                     foreach (var au in allies)
@@ -1758,26 +1738,6 @@ namespace MonsterCardGame.Core
                         if (!SameTribe(au, u)) continue;
                         au.CleanseAllDebuffs();
                         au.ApplyPermBuff(0, Mathf.Max(1, v1));
-                    }
-                    return true;
-                }
-                case "evo_swallow_crush":
-                {
-                    var t = PickEnemy();
-                    if (t != null && t.rootedTurns <= 0 && t.data != null && opp != null)
-                    {
-                        int tSl = GetSlotIndex(opp, t);
-                        opp.evoPhasedOut.Add(new PhasedOutEntry
-                        {
-                            card = t.data,
-                            evoStage = t.evoStage,
-                            evoProgress = t.evoProgress,
-                            bonusAtk = 0,
-                            permBonusDef = 0,
-                            returnTurn = CurrentTurn + Mathf.Max(1, dur),
-                            crushDmg = Mathf.Max(1, v1 + bonus)
-                        });
-                        if (tSl >= 0) opp.slots[tSl].ClearSlot();
                     }
                     return true;
                 }

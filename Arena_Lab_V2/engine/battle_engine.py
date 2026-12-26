@@ -5490,19 +5490,6 @@ class BattleEngine:
                 self._add_highlight(1 - side, "Cursed_Mirror_Reflect")
                 return
             for iu in opp.board_units():
-                if not iu.is_silenced() and iu.spell_intercept_turn != self.turn:
-                    mirror_v = 0
-                    for pa in iu.passives:
-                        if pa.get("kind") == "barrier_spell_mirror":
-                            mirror_v = max(10, int(pa.get("v1", 15)))
-                            break
-                    if mirror_v > 0:
-                        iu.spell_intercept_turn = self.turn
-                        self._dmg_cause = "spell"
-                        self._damage_commander(side, mirror_v, source_side=1 - side)
-                        opp.telemetry.mp_passive_triggers += 1
-                        p.telemetry.disruptions_applied += 1
-                        return
                 if not iu.is_silenced() and iu.spell_intercept_dmg > 0 and iu.spell_intercept_turn != self.turn:
                     iu.spell_intercept_turn = self.turn
                     self._dmg_cause = "spell"
@@ -6528,7 +6515,8 @@ class BattleEngine:
             elig_b.sort(key=lambda x: (x.tier, x.atk), reverse=True)
             for eu in elig_b[:min(cnt_tb, space)]:
                 opp.board[eu.slot] = None
-                opp.hand.append(HandCard(card_id=eu.card_id, cost_mod=0))
+                if not eu.is_token and 0 < eu.card_id <= self.db.num_cards:
+                    opp.hand.append(HandCard(card_id=eu.card_id, cost_mod=0))
                 p.telemetry.disruptions_applied += 1
         elif k == "polymorph_enemy_t5":
             cap_pm = int(op.get("cap", 5))
@@ -9590,7 +9578,7 @@ class BattleEngine:
                         for au in dp.board_units():
                             if au.deff > 0:
                                 dp.telemetry.def_healed += au.heal_def(max(0, au.max_def - au.deff))
-                                au.immortality_shield = True
+                                au.elixir_revive = True
 
                 # HS-108 (#525 T3 Bar): A=opp attacks other ally while barrier unhit -> absorb 50% to barrier (no overflow) & heal ally +10 DEF | B=opp summons in i-1..i+1 -> 8 dmg & leader +18 HP
                 elif sid == 108:
@@ -9812,7 +9800,7 @@ class BattleEngine:
                             if att.is_token or att.card_id <= 0:
                                 if 0 <= att.slot < BOARD_SLOTS and ap.board[att.slot] is att:
                                     ap.board[att.slot] = None
-                            elif len(ap.hand) < 10:
+                            elif not att.is_token and 0 < att.card_id <= self.db.num_cards and len(ap.hand) < 10:
                                 if 0 <= att.slot < BOARD_SLOTS and ap.board[att.slot] is att:
                                     ap.board[att.slot] = None
                                 ap.hand.append(HandCard(card_id=att.card_id, cost_mod=0))
@@ -12249,40 +12237,7 @@ class BattleEngine:
             if not u.is_silenced():
                 for pa in u.passives:
                     pk = pa.get("kind", "")
-                    if pk == "barrier_absorb_heal":
-                        hv = max(1, pct_of(dealt, int(pa.get("v1", 45))))
-                        self._heal_commander_with_hooks(owner_side, hv)
-                    elif pk == "barrier_survive_draw":
-                        th = max(10, int(pa.get("v1", 18)))
-                        if (u.dmg_taken_total // th) > ((u.dmg_taken_total - dealt) // th):
-                            self._draw_card(owner_side, check_deckout=False)
-                    elif pk == "barrier_retaliate_cc" and killer_unit is not None and killer_unit.deff > 0 and killer_unit.owner != owner_side:
-                        fx = str(pa.get("fx", "freeze"))
-                        dur = max(1, int(pa.get("dur", 1)))
-                        ex = int(pa.get("v1", 0))
-                        if fx == "disarm":
-                            killer_unit.disarm_turns = max(killer_unit.disarm_turns, dur)
-                            killer_unit.can_attack = False
-                            if ex > 0:
-                                killer_unit.weakened += ex
-                        elif fx == "silence":
-                            self._apply_status(killer_unit.owner, killer_unit, "silence", dur, source_side=owner_side)
-                            if ex > 0:
-                                killer_unit.deff = max(1, killer_unit.deff - ex)
-                        else:
-                            self._apply_status(killer_unit.owner, killer_unit, "freeze", dur, source_side=owner_side)
-                            if ex > 0:
-                                self._damage_unit(killer_unit.owner, killer_unit, ex, source_side=owner_side, is_dot=True)
-                    elif pk == "barrier_retaliate_dot" and killer_unit is not None and killer_unit.deff > 0 and killer_unit.owner != owner_side:
-                        fx = str(pa.get("fx", "burn"))
-                        sv = max(1, int(pa.get("v1", 5)))
-                        self._apply_status(killer_unit.owner, killer_unit, fx, sv, source_side=owner_side)
-                    elif pk == "barrier_survive_mana" and u.deff > 0 and u.spell_intercept_turn != self.turn:
-                        u.spell_intercept_turn = self.turn
-                        self.players[owner_side].temp_mana += max(1, int(pa.get("v1", 1)))
-                        if int(pa.get("v2", 0)) > 0:
-                            self._heal_commander_with_hooks(owner_side, int(pa["v2"]))
-                    elif pk == "barrier_mana_tax_on_hit" and u.spell_intercept_turn != self.turn and source_side in (0, 1) and source_side != owner_side:
+                    if pk == "barrier_mana_tax_on_hit" and u.spell_intercept_turn != self.turn and source_side in (0, 1) and source_side != owner_side:
                         u.spell_intercept_turn = self.turn
                         self.players[source_side].locked_mana_next += max(1, int(pa.get("v1", 1)))
                     elif pk == "barrier_retaliate_copy_deck" and not is_dot and u.spell_intercept_turn != self.turn and source_side in (0, 1) and source_side != owner_side:
@@ -12308,17 +12263,6 @@ class BattleEngine:
                     elif pk == "barrier_bastion_hit_fortify" and self._dmg_cause == "attack" and u.deff > 0 and u.spell_intercept_turn != self.turn and source_side in (0, 1) and source_side != owner_side:
                         u.spell_intercept_turn = self.turn
                         u.apply_perm_buff(0, max(1, int(pa.get("v1", 4))))
-                    elif pk == "barrier_wall_split" and u.deff > 0 and u.hydra_split_turn < 0:
-                        bp = self.players[owner_side]
-                        empties = bp.empty_slots()
-                        if empties and bp.board_count() < bp.board_limit():
-                            u.hydra_split_turn = self.turn
-                            wd = max(10, int(pa.get("v1", 20)))
-                            tok = self._spawn_token(owner_side, 0, wd, name="Stone Wall", slot=empties[0])
-                            if tok is not None:
-                                tok.is_barrier = True
-                                tok.atk_locked = True
-                                tok.atk = 0
         if dealt > 0 and (u.is_barrier or u.taunt):
             u.had_impact = True
             if u.first_impact_turn < 0:

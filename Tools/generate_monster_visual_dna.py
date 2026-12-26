@@ -40,7 +40,7 @@ DOCS_DIR = r"d:\deck game\Docs"
 BY_FAMILY_DIR = os.path.join(DOCS_DIR, "شيتات_الوحوش_حسب_الفصيلة")
 EVOLVING_INDEPENDENT_DIR = os.path.join(DOCS_DIR, "شيت_الوحوش_المتطورة_المستقل")
 MANIFEST_JSON = os.path.join(DOCS_DIR, "monster_visual_manifest.json")
-PROMPT_VERSION = "v3.1-split-evolving"
+PROMPT_VERSION = "v3.5-antique-mythic-oil-unmasked-clean"
 
 LEGACY_MONOLITHIC_FILES = (
     os.path.join(DOCS_DIR, "Monsters_Visual_DNA_880_Replace.xlsx"),
@@ -101,16 +101,16 @@ ROLE_LABEL_AR: dict[str, str] = {
 # ============================================================================
 CLAN_ANCHORS: dict[str, dict[str, str]] = {
     "Beasts": {
-        "anchor": "feral predatory dark-fantasy beast anatomy with heavy wild musculature, osteoderm plates, claws, and fangs (zero humanoid face)",
-        "face_rule": "predatory animalistic head with glowing eyes and jagged jaws",
+        "anchor": "untamed feral dark-fantasy predator anatomy with raw wild musculature, thick fur, scales, or plumage, and lethal natural claws and fangs (zero humanoid face, zero human straps, belts, saddles, or pouches)",
+        "face_rule": "wild predatory animalistic head with fierce glowing eyes and powerful jaws",
     },
     "Warriors": {
         "anchor": "disciplined martial combatant in forged dark-fantasy war-plate and reinforced leather (no mage robes, no historical armor)",
         "face_rule": "enclosed battle helm, forged metal war-mask, or shadowed hood with pupil-less glowing eyes",
     },
     "Insects": {
-        "anchor": "100% segmented arthropod exoskeleton (head, thorax, abdomen), jointed chitinous limbs, antennae, and serrated mandibles (zero humanoid torso)",
-        "face_rule": "inhuman multifaceted compound eyes and clicking chitin mandibles",
+        "anchor": "100% regal armored dark-fantasy arthropod exoskeleton (head, thorax, abdomen), jointed obsidian-or-horn chitin limbs, and noble serrated mandibles (zero humanoid torso, NEVER filthy cockroaches, houseflies, or maggots)",
+        "face_rule": "inhuman multifaceted gemstone-like compound eyes and sharp armored chitin mandibles",
     },
     "Undead": {
         "anchor": "funerary grave-bound form of weathered bone, tattered burial shrouds, corroded crypt-iron, and spectral mist (zero Pharaonic motifs)",
@@ -315,7 +315,7 @@ ELEMENT_DATA: dict[str, dict[str, Any]] = {
         "forbidden_words": ["purple", "violet", "neon"],
     },
     "Light": {
-        "signature": "crisp prismatic light-refraction, searing white-gold radiance, geometric sun-halos, and polished radiant surfaces",
+        "signature": "crisp prismatic light-refraction, searing white-gold daylight shafts, and luminous sun-touched edges",
         "palettes": [
             "polished ivory marble & antique burnished gold",
             "pure silver-white & pale glacial sapphire accents",
@@ -395,44 +395,71 @@ ELEMENT_DATA: dict[str, dict[str, Any]] = {
 # ============================================================================
 FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
     ("Beasts", 1): [
-        "dire ridge-backed wolf", "saber-fanged shadow panther", "horned bone-crested hyena", "armored tundra lynx",
-        "six-eyed cavern jackal", "spined iron-jawed war-hound", "maned crag-lion predator", "razor-clawed dusk wolverine",
-        "obsidian-fanged mountain leopard", "plated dune-fang stalker-hound", "twin-tailed night-prowler tiger", "crested razor-mane barghest",
+        "ancient primeval cinder-barghest with heavy sloped Hyaenodon shoulders and archaic skull-brow",
+        "prehistoric heavy-shouldered machairodont saber-beast with massive ivory fangs",
+        "bone-crested primeval dread-hyena with scarred archaic skull-plates",
+        "archaic broad-skulled cloud-barrow lynx-beast with windswept ash-mane",
+        "gaunt bone-browed crypt-warg predator of extinct mythic lineage",
+        "iron-jawed primeval barrow-hound with weathered scarred hide",
+        "archaic heavy-maned crag-manticore-kin lion-beast",
+        "thick-hided scarred dire wolverine-brute with ossified brow-ridge",
+        "sunken-eyed primeval mountain-panther stalker with gnarled bone-crest",
+        "weathered sandstone-hided dune-warg stalker of ancient badlands",
+        "gaunt primeval night-barrow shadow-tiger with scarred archaic brow",
+        "ancient skull-faced barghest alpha with coarse dark primordial pelt",
     ],
     ("Beasts", 2): [
-        "frilled crest-basilisk", "armored horned viper", "spined mire hydra-drake", "plated marsh crocodilian brute",
+        "frilled crest-basilisk", "horned chasm viper", "spined mire hydra-drake", "thick-scaled marsh crocodilian brute",
         "double-jawed venom salamander", "bone-hooded cobra-wyrm", "crag-backed monitor lizard", "barbed horned toad-behemoth",
-        "serrated ridge-python", "spiked desert horned-reptile", "armored snapping-tortoise juggernaut", "fork-tongued chasm constrictor",
+        "serrated ridge-python", "spiked desert horned-reptile", "jagged-shell snapping-tortoise juggernaut", "fork-tongued chasm constrictor",
     ],
     ("Beasts", 3): [
-        "iron-feathered war-roc", "horned bone-beaked vulture", "razor-winged storm falcon", "crested nocturnal war-owl",
-        "armored-talon condor predator", "plumed cinder-hawk", "four-winged cliff harrier", "spined crane-stalker",
-        "hook-beaked frost eagle", "long-tailed bone-shrike", "scythe-winged nightjar raptor", "crowned apex gryphon-hawk",
+        "ancient iron-plumed primeval roc with heavy serrated charcoal-bone beak",
+        "bone-crested archaic canyon terror-vulture with scarred skull-brow",
+        "primeval storm-teratorn raptor with dark serrated bone-beak and wing-joint talons",
+        "bone-masked nocturnal horned sky-fiend with jagged archaic crest",
+        "archaic bone-crowned condor-sovereign with weathered dark pinions",
+        "primeval dark-feathered griffin-raptor with heavy predatory skull",
+        "scaled ancient cockatrice sky-predator with jagged crest",
+        "gaunt primeval bone-beaked marsh-harrier terror-bird",
+        "frost-browed archaic thunderbird raptor with swept iron-grey wings",
+        "obsidian-beaked ancient cliff-shrike horror with tattered pinions",
+        "primeval nocturnal wyvern-raptor with jagged bone crest",
+        "colossal antique sovereign terror-roc of mythic antiquity",
     ],
     ("Beasts", 4): [
-        "armored tusked war-boar", "four-horned crag-bison", "plated dire rhinoceros", "antlered bone-stag brute",
-        "maned tusked cavern-ape", "spined war-ram juggernaut", "iron-hooved elk-behemoth", "crested dire mammoth-beast",
-        "armored cliff-gorilla", "horned plated aurochs-titan", "six-horned siege-bull beast", "spiked-hide thunder-sloth brute",
+        "primeval volcanic entelodont predator-boar with bony cheek-flanges and curved tusks",
+        "iron-scaled archaic gorgon-beast with heavy curved horn-plates and burning eyes",
+        "horn-plated prehistoric armored behemoth with cracked obsidian-thick hide",
+        "ancient primeval world-wood megaloceros giant-elk with colossal lichen-draped bone antlers",
+        "tusked primeval obsidian-furred crag-troll-beast with jagged archaic brow-crest",
+        "stone-horned archaic mountain-behemoth ram-juggernaut",
+        "colossal primeval catoblepas beast with weathered armored neck-plates",
+        "ancient tusked frost-mammoth behemoth with cracked primordial ivory",
+        "horned archaic cavern-behemoth with jagged bone-ridged shoulders",
+        "iron-plated archaic horned juggernaut-beast with weathered bone-crest",
+        "armored primeval war-rhino behemoth with jagged fossilized horn-plates",
+        "massive clawed ancient megatherium ground-behemoth with gnarled bone ridges",
     ],
     ("Beasts", 5): [
-        "armored deep-trench sea-serpent leviathan", "colossal abyssal lantern-jaw angler beast", "plated obsidian-shell giant trench-crab",
+        "thick-scaled deep-trench sea-serpent leviathan", "colossal abyssal lantern-jaw angler beast", "obsidian-shelled giant trench-crab",
         "spined lionfish-crested marine predator", "bone-shelled primordial nautilus hunter", "sweeping razor-finned abyssal manta-leviathan",
-        "tusked plated marine mosasaur-wyrm", "massive armored reef-lobster juggernaut", "elongated saw-snouted deep-water gar-leviathan",
-        "sovereign armored sea-drake predator", "barbed-carapace giant horseshoe-leviathan", "coiled fin-crested pelagosaur hunter",
+        "tusked thick-scaled marine mosasaur-wyrm", "massive heavy-carapace reef-lobster juggernaut", "elongated saw-snouted deep-water gar-leviathan",
+        "sovereign fin-crested sea-drake predator", "barbed-shell giant horseshoe-leviathan", "coiled fin-crested pelagosaur hunter",
     ],
     ("Beasts", 6): [
-        "giant horned cavern-bat", "spined blind chasm-stalker", "winged subterranean fang-beast", "armored stalactite-crawler",
+        "giant horned cavern-bat", "spined blind chasm-stalker", "winged subterranean fang-beast", "hook-clawed stalactite-crawler",
         "echo-crested nocturnal dread-bat", "razor-winged crypt-glider", "four-eared cavern prowler", "hook-winged cliff-bat predator",
-        "bone-winged underdark hunter", "plated deep-cave lurker", "long-fanged nocturnal chiropteran brute", "membrane-crested abyssal bat-alpha",
+        "bone-winged underdark hunter", "thick-hided deep-cave lurker", "long-fanged nocturnal chiropteran brute", "membrane-crested abyssal bat-alpha",
     ],
     ("Beasts", 7): [
-        "colossal segmented dune-worm", "armored tusked tunnel-borer", "briar-spined root-wyrm", "mandibled subterranean devourer",
-        "plated chasm-burrower beast", "horned digging mole-juggernaut", "razor-ringed bedrock-worm", "thorn-backed trench-worm",
-        "iron-jawed cavern grub-behemoth", "spined fissure-borer", "tri-jawed sinkhole leviathan-worm", "plated subterranean Pangolin-brute",
+        "colossal segmented dune-worm", "thick-shelled tusked tunnel-borer", "briar-spined root-wyrm", "mandibled subterranean devourer",
+        "rock-scaled chasm-burrower beast", "horned digging mole-juggernaut", "razor-ringed bedrock-worm", "thorn-backed trench-worm",
+        "iron-jawed cavern grub-behemoth", "spined fissure-borer", "tri-jawed sinkhole leviathan-worm", "heavy-scaled subterranean pangolin-brute",
     ],
     ("Beasts", 8): [
-        "heavy horned primordial dragon", "razor-winged ridge wyvern", "armored quadruped land-behemoth", "crested primeval drake",
-        "tusked plated tyrant-saurian", "spined wingless elder-wyrm", "horned sky-tyrant dragon", "armored tail-club ankylosaur-beast",
+        "heavy horned primordial dragon", "razor-winged ridge wyvern", "thick-scaled quadruped land-behemoth", "crested primeval drake",
+        "tusked ridge-backed tyrant-saurian", "spined wingless elder-wyrm", "horned sky-tyrant dragon", "bone-clubbed tail ankylosaur-beast",
         "twin-crested apex wyvern", "colossal primal elder-dragon", "frilled horn-crowned ceratops-behemoth", "jagged-spined dread-drake",
     ],
     ("Warriors", 1): [
@@ -441,7 +468,7 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
         "fluted-armor siege-knight", "halberdier iron-warden", "layered-cuirass claymore crusader", "iron-masked relic-guard paladin",
     ],
     ("Warriors", 2): [
-        "tusked iron-jawed orc warlord", "scarred cleaver-wielding orc brute", "crouched hook-blade goblin raider", "armored war-banner orc captain",
+        "tusked iron-jawed orc warlord", "scarred cleaver-wielding orc brute", "crouched hook-blade goblin raider", "armored war-horn orc captain",
         "dual-chopper goblin skirmisher", "spiked-shoulder orc juggernaut", "masked bone-plate orc berserker", "chain-flail goblin ambusher",
         "great-maul cavern orc", "scarred hatchet-wielding orc hunter", "iron-tusked orc vanguard crusher", "hooded poison-pike goblin stalker",
     ],
@@ -468,14 +495,14 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
     ("Warriors", 7): [
         "armored lance-charging war-rider", "barded war-steed heavy lancer", "plated dire-mount shock-cavalry", "horned-helm axe-cavalry rider",
         "spiked-barding charger knight", "cloaked bow-cavalry outrider", "iron-plated war-beast rider", "halberd-bearing shock-cavalryman",
-        "armored banner-lancer on war-mount", "heavy-barded vanguard cataphract", "twin-spear mounted horn-rider", "crested war-maul dread-cavalier",
+        "armored war-lance knight on dark war-mount", "heavy-barded vanguard cataphract", "twin-spear mounted horn-rider", "crested war-maul dread-cavalier",
     ],
     ("Warriors", 8): [
         "graceful mature adult war-queen in sculpted battle-plate", "winged mature adult war-maiden with radiant war-glaive",
         "crowned mature adult battle-princess wielding twin blades", "iron-masked supreme army warlord",
         "winged mature adult battle-empress in ornate plate", "crowned mature adult sovereign marshal",
         "horned-helm apex conqueror warlord", "graceful mature adult winged sword-princess",
-        "cloaked mature adult general-queen with war-standard", "armored apex legion-commander",
+        "cloaked mature adult general-queen with forged command-halberd", "armored apex legion-commander",
         "crowned mature adult lance-princess in silvered war-plate", "mantled supreme citadel high-marshal",
     ],
     ("Insects", 1): [
@@ -538,7 +565,7 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
     ],
     ("Undead", 4): [
         "armored skeletal greatsword champion", "colossal winged bone-dragon", "rib-caged multi-armed bone-horror", "skeletal war-archer with bone longbow",
-        "horned skull-crowned bone-lord", "fused skeletal spine-serpent", "iron-riveted giant skeleton-brute", "skeletal halberd-warden",
+        "horned skull-crowned bone-lord", "fused skeletal spine-serpent", "iron-bound giant skeleton-brute", "skeletal halberd-warden",
         "winged ribcage wyvern-husk", "ancient bone-colossus sovereign", "scythe-ribbed ossuary stalker", "twin-blade crowned death-skeleton",
     ],
     ("Undead", 5): [
@@ -1101,7 +1128,7 @@ MOTIONS_BY_PLAN_ROLE: dict[tuple[str, str], list[str]] = {
     ("HUMANOID_ARMED", "Attacker"): ["lunging forward in a decisive two-handed weapon cleave", "charging diagonally with weapon poised for a killing strike", "leaping off shattered stone in a downward crashing blow"],
     ("HUMANOID_ARMED", "Defender"): ["braced unyieldingly on fractured ground in a counter-parry stance", "holding the lane with heavy armored posture and planted weapon", "anchoring low as an immovable iron bulwark ready to strike back"],
     ("HUMANOID_ARMED", "Assassin"): ["coiled low in a shadow-ambush crouch with blades drawn back", "vaulting silently sideways in a lethal flanking strike", "emerging from shadow with twin blades poised at striking angle"],
-    ("HUMANOID_ARMED", "Support"): ["raising a battle-standard or forged relic high to rally the vanguard", "striking weapon butt into stone to radiate a fortifying ward", "standing guard while channeling an empowering battle-oath"],
+    ("HUMANOID_ARMED", "Support"): ["striking a heavy weapon butt into cracked stone to radiate a commanding battle-oath", "holding an ancient glowing iron war-brazier aloft to rally nearby allies", "standing in commanding vanguard vigil while channeling an empowering war-cry"],
     ("HUMANOID_ARMED", "Disruptor"): ["hurling binding chains or shattering the floor to break enemy footing", "sweeping a hooked weapon low to snare and unbalance a foe", "springing a sudden tactical counter-trap across the lane"],
 
     ("HUMANOID_CASTER", "Attacker"): ["unleashing a concentrated offensive spell-lance from an outstretched staff", "sweeping a glowing scepter forward in a violent arcane discharge", "driving a catalyst-staff downward to detonate elemental force"],
@@ -1119,8 +1146,8 @@ MOTIONS_BY_PLAN_ROLE: dict[tuple[str, str], list[str]] = {
     ("FERAL_QUADRUPED", "Attacker"): ["pouncing mid-leap with foreclaws extended and jaws poised to rend", "charging low across broken ground at full predatory sprint", "rearing up to slam heavy crushing forepaws downward"],
     ("FERAL_QUADRUPED", "Defender"): ["planted broad-stanced over rocky ground in an unyielding territorial guard", "bracing thick armored shoulders low to absorb and punish an assault", "blocking the narrow pass with lowered horns-or-fangs ready"],
     ("FERAL_QUADRUPED", "Assassin"): ["stalking belly-low along shadowed rock ready for a silent throat-lunge", "leaping from an elevated ledge in a sudden ambush pounce", "emerging noiselessly from gloom with claws unsheathed"],
-    ("FERAL_QUADRUPED", "Support"): ["planted atop a stone outcrop releasing a resonant pack-empowering pulse", "stamping the earth to awaken a fortifying primal aura across the ground", "standing sentinel as protective elemental energy ripples from its mane"],
-    ("FERAL_QUADRUPED", "Disruptor"): ["slamming forepaws down to fissure the ground and stagger enemies", "lunging sideways to pin and cripple prey with heavy claws", "whipping around to unleash a disorienting shockwave across the lane"],
+    ("FERAL_QUADRUPED", "Support"): ["standing watchful atop a rugged boulder in a protective alpha-sentinel posture", "pacing alertly through wind-bent mountain grass while guarding its territory", "perched high on a jagged rock outcrop scanning the wild valley below"],
+    ("FERAL_QUADRUPED", "Disruptor"): ["lunging sideways across uneven rock to pin and stagger prey with heavy paws", "kicking up jagged gravel and dust in a sudden flanking cut-off maneuver", "pivoting sharply mid-sprint to intercept an enemy path"],
 
     ("WINGED_PREDATOR", "Attacker"): ["stooping in a steep high-speed aerial dive with talons extended", "banking sharply mid-air while raking forward with claws and wings", "launching upward from a crag in a ferocious wing-driven assault"],
     ("WINGED_PREDATOR", "Defender"): ["perched broad-winged atop a stone ridge shielding the pass below", "flaring armored wings wide like a living bastion wall", "hovering low with talons forward to intercept any advance"],
@@ -1304,33 +1331,54 @@ def transform_for_conflict(tribe: str, fid: int, element: str, sub_species: str,
 
 
 # ============================================================================
-# 6. ELEMENT PLACEMENT x WIN-PATH LAW + CONTRASTING NEUTRAL BIOMES
+# 6. ELEMENT PLACEMENT x WIN-PATH LAW + NATURAL WILD vs ARCHITECTURAL BIOMES
 # ============================================================================
-NEUTRAL_CONTRAST_SETTINGS: list[str] = [
+ARCHITECTURAL_CONTRAST_SETTINGS: list[str] = [
     "dimly lit ancient stone fortress hall with cold grey masonry and deep shadows",
     "weathered moonlit stone bridge spanning a misty dark gorge",
-    "overgrown ruined courtyard of cracked flagstones at twilight",
-    "shadowed mountain pass of raw dark slate under overcast dusk clouds",
-    "desolate highland moor beneath a pale brooding sky",
-    "ancient vaulted stone corridor lit by narrow shafts of ambient light",
-    "craggy canyon ledge overlooking distant dark peaks",
-    "mist-draped deadwood clearing at the edge of an old battlefield",
-    "colossal ruined archway of dark weathered limestone",
-    "bleak twilight rocky plateau with scattered ancient monoliths",
+    "overgrown ruined courtyard of weathered stone arches at twilight",
+    "shadowed mountain citadel rampart under overcast dusk clouds",
+    "ancient sunken temple colonnade lit by narrow shafts of ambient light",
+    "colossal ruined cathedral archway of dark weathered limestone",
+    "windswept stone watchtower terrace overlooking distant dark peaks",
+    "forgotten battleground littered with broken monolith stones at dusk",
+]
+
+WILD_NATURAL_CONTRAST_SETTINGS: list[str] = [
+    "forgotten ancient barrow-lands of weathered moss-eaten monoliths and twisted blackwood roots under brooding twilight",
+    "jagged primeval mountain ridge flanked by crumbling archaic standing stones above dark twilight fog",
+    "shadowed primeval gorge of sunken cyclopean stone steps and ancient weathered boulders",
+    "desolate ancient heath of cracked burial dolmens and gnarled deadwood under a tarnished-bronze dusk sky",
+    "colossal petrified roots of a dead world-tree arching over a mist-shrouded ancient hollow",
+    "bleak primeval canyon of giant bleached fossilized ribs and eroded archaic stone arches",
+    "ancient storm-lashed cliffside of weathered monolithic cairns under eerie ochre-grey clouds",
+    "sunken primeval mire of crooked black-bark deadwood and half-submerged forgotten ruins",
+    "shadowed obsidian crag overlooking a forgotten valley of ancient ruined spires in dusk mist",
+    "crumbling primeval stone barrow choked with ancient ash, weathered boulders, and twilight fog",
 ]
 
 ELEMENT_NOUN_BY_TYPE: dict[str, tuple[str, str, str]] = {
-    "Fire": ("dry searing embers and bright furnace flames", "glowing dry ember-fissures", "glowing hearth-embers"),
-    "Water": ("pressurized swirling water-ribbons and spray", "rippling dark water pools", "wet iridescent bioluminescence"),
-    "Nature": ("living thorny briar-vines and glowing spores", "erupting gnarled roots and moss", "creeping moss and luminous spore-dust"),
-    "Earth": ("jagged raw stone shards and metallic ore-plates", "buckling fractured bedrock slabs", "raw mineral ore-veins"),
-    "Ice": ("razor-sharp translucent frost crystals and freezing rime", "spreading geometric ice-cracks", "delicate crystalline frost-glaze"),
-    "Electric": ("crackling white-gold lightning arcs", "arcing static ground-sparks", "ionized ozone sparks"),
-    "Dark": ("light-devouring soot-black shadow tendrils", "pooling dark eclipse smoke", "grim crimson-and-black curse runes"),
-    "Light": ("searing pure white-gold solar radiance", "piercing geometric sunbeam shafts", "clean gilded halo-light"),
-    "Air": ("spiraling visible silver wind-blades", "swirling dust-and-wind vortices", "crisp whipping air-streams"),
-    "Sand": ("whirling streams of dry razor sand-grains", "shifting dry dune-ripples", "fused desert-glass and sandstone grit"),
+    "Fire": ("dry searing embers and licks of bright flame", "rising dry heat-shimmer and drifting ash sparks", "faint glowing furnace-heat"),
+    "Water": ("swirling pressurized water spray and droplets", "cool drifting sea-mist and wet sheen", "wet iridescent bioluminescence"),
+    "Nature": ("trailing thorny vines and drifting pollen-spores", "wind-blown autumn leaves and drifting forest spores", "creeping moss and luminous spore-dust"),
+    "Earth": ("flying rough stone chips and raw mineral grit", "swirling dust and tumbling loose pebbles", "raw mineral ore-veins"),
+    "Ice": ("sharp crystalline frost rime and freezing mist", "drifting snow flurries and cold breath-vapor", "delicate crystalline frost-glaze"),
+    "Electric": ("crackling white-gold lightning sparks", "ozonic static sparks snapping in the air", "hairline ionized static sparks"),
+    "Dark": ("wisps of light-devouring soot-black shadow-smoke", "creeping nocturnal gloom and dark mist", "eerie hollow shadow-glow"),
+    "Light": ("warm piercing white-gold sunbeam shafts", "crisp golden dawn rim-light breaking through mist", "luminous sun-kissed rim-light"),
+    "Air": ("whipping silver wind-streams and swirling leaves", "gusting high-altitude cloud mist", "crisp whipping air-currents"),
+    "Sand": ("whirling gusts of dry desert sand-grains", "blowing golden dune-dust in the wind", "wind-scoured sandstone grit"),
 }
+
+
+def is_wild_non_humanoid(tribe: str, body_plan: str) -> bool:
+    if tribe in ("Beasts", "Insects"):
+        return True
+    if tribe == "Abyssals" and body_plan != "HUMANOID_CASTER":
+        return True
+    if body_plan in ("FERAL_QUADRUPED", "WINGED_PREDATOR", "SERPENT_AQUATIC", "ARTHROPOD_SWARM") and tribe not in ("Warriors", "Celestials", "Undead"):
+        return True
+    return False
 
 
 def build_element_placement(
@@ -1347,82 +1395,90 @@ def build_element_placement(
     elem_info: dict[str, Any],
 ) -> tuple[str, str, str]:
     """
-    Implements Win-Path x Element Placement Law + Progressive S1->S2->S3 Escalation.
+    Implements Win-Path x Element Placement Law with ZERO ground magic circles and
+    strict separation of Wild Natural Biomes vs Architectural Halls.
     """
-    strike_loc, ground_loc, trim_loc = BODY_LOCI[body_plan]
-    e_strike, e_ground, e_trim = ELEMENT_NOUN_BY_TYPE[element]
-    neutral_bg = NEUTRAL_CONTRAST_SETTINGS[(slot_idx * 3 + fid + tier + stage) % len(NEUTRAL_CONTRAST_SETTINGS)]
-    elem_bg = elem_info["biomes"][(slot_idx + fid * 2 + stage) % len(elem_info["biomes"])]
+    strike_loc, _, trim_loc = BODY_LOCI[body_plan]
+    e_strike, e_atmo, e_trim = ELEMENT_NOUN_BY_TYPE[element]
+    is_wild = is_wild_non_humanoid(tribe, body_plan)
+    contrast_pool = WILD_NATURAL_CONTRAST_SETTINGS if is_wild else ARCHITECTURAL_CONTRAST_SETTINGS
+    neutral_bg = contrast_pool[(slot_idx * 3 + fid + tier + stage) % len(contrast_pool)]
 
-    # Evolving S1 -> S2 -> S3 progressive escalation!
+    # Filter elemental biomes for wild creatures so beasts don't get put inside paved halls/forges/bridges!
+    raw_elem_biomes = elem_info["biomes"]
+    if is_wild:
+        wild_biomes = [b for b in raw_elem_biomes if not any(w in b.lower() for w in ("hall", "bridge", "sanctum", "colonnade", "watchtower", "observatory", "archway", "crypt", "catacomb", "pillared"))]
+        if not wild_biomes:
+            wild_biomes = raw_elem_biomes
+        elem_bg = wild_biomes[(slot_idx + fid * 2 + stage) % len(wild_biomes)]
+    else:
+        elem_bg = raw_elem_biomes[(slot_idx + fid * 2 + stage) % len(raw_elem_biomes)]
+
     if mcat == "Evolving_S1":
-        clause = f"Element Focus (Stage 1 Subtle Foundation): {e_trim} accenting ONLY {trim_loc} and {strike_loc}, while 85% of the body and the setting remain grounded natural materials"
+        clause = f"Element Presence (Stage 1 Subtle Foundation): {e_trim} touching ONLY {trim_loc} and {strike_loc}, while 85% of the creature and the natural scene remain grounded physical materials"
         if conflict_note:
             clause += f". {conflict_note}"
         return "Stage-1 Subtle Foundation", clause, neutral_bg
     if mcat == "Evolving_S2":
-        clause = f"Element Focus (Stage 2 Awakened Surge): active {e_strike} surging across {strike_loc} and {ground_loc}, backed by rising {element.lower()} atmosphere"
+        clause = f"Element Presence (Stage 2 Awakened Surge): active {e_strike} flaring along {strike_loc} amid {e_atmo}"
         if conflict_note:
             clause += f". {conflict_note}"
         return "Stage-2 Awakened Surge", clause, elem_bg
     if mcat == "Evolving_S3":
-        clause = f"Element Focus (Stage 3 Apex Embodiment): {elem_info['signature']} fully awakened across its ascended anatomy and immediate surroundings against a high-contrast backdrop"
+        clause = f"Element Presence (Stage 3 Apex Embodiment): {elem_info['signature']} fully awakened across its ascended anatomy and stormy surroundings"
         if conflict_note:
             clause += f". {conflict_note}"
         return "Stage-3 Apex Embodiment", clause, elem_bg
 
-    # Conflict cards or Elemental Golems
     if conflict_note or (tribe == "Giants" and fid == 3):
         bg = neutral_bg if (slot_idx % 2 == 0) else elem_bg
         extra = f" {conflict_note}." if conflict_note else ""
         return (
             "Anatomical Integration (Controlled Setting)",
-            f"Element Integration: {elem_info['signature']}.{extra} Keep background restrained for sharp silhouette contrast",
+            f"Element Integration: {elem_info['signature']}.{extra} Keep the backdrop natural and uncluttered",
             bg,
         )
 
-    # Win-Path visual differentiation:
-    # Element-Path (300) leans active elemental power; Tribe-Path (430) & Playstyle A/B (70) emphasize clan materials + controlled elemental contrast
     if str(win_path).lower() == "element":
-        modes = ("Weapon / Strike Focus", "Action Burst Only", "Atmosphere + Foreground Anchor", "Full Elemental Embodiment")
+        modes = ("Strike Focus Only", "Action Burst Only", "Rim-Light & Atmosphere", "Full Elemental Embodiment")
         picked = modes[(slot_idx + tier) % len(modes)]
     else:
-        modes = ("Subtle Accent Only", "Weapon / Strike Focus", "Ground / Contact Only", "Atmosphere + Foreground Anchor")
+        modes = ("Subtle Accent Only", "Strike Focus Only", "Motion Trail & Breath", "Rim-Light & Atmosphere")
         picked = modes[(slot_idx + fid + tier) % len(modes)]
 
-    if picked == "Weapon / Strike Focus":
+    if picked == "Strike Focus Only":
         return (
             picked,
-            f"Element Placement (Strike Focus Only): {e_strike} concentrated ONLY around {strike_loc}; body and setting remain solid natural dark-fantasy materials",
+            f"Element Placement (Strike Focus Only): {e_strike} concentrated ONLY along {strike_loc}, while its body and the surrounding terrain remain natural materials",
             neutral_bg,
         )
-    if picked == "Ground / Contact Only":
+    if picked == "Motion Trail & Breath":
         return (
             picked,
-            f"Element Placement (Ground Contact Only): {e_ground} erupting ONLY across {ground_loc}, contrasting against solid natural clan materials",
+            f"Element Placement (Natural Motion Trail): {e_atmo} trailing naturally in the air behind its movement, while its body remains solid natural anatomy",
             neutral_bg,
         )
     if picked == "Subtle Accent Only":
         return (
             picked,
-            f"Element Placement (Clan Craft + Subtle Accent): authentic clan materials dominate 85%+ of the figure, with {e_trim} gleaming ONLY at {trim_loc}",
+            f"Element Placement (Subtle Accent): natural physical textures dominate 85%+ of the creature, with {e_trim} glinting subtly at {trim_loc}",
             neutral_bg,
         )
     if picked == "Action Burst Only":
         return (
             picked,
-            f"Element Placement (Focused Action Burst): a crisp burst of {e_strike} discharges ONLY at {strike_loc} against a grounded contrasting setting",
+            f"Element Placement (Focused Action Burst): a sharp burst of {e_strike} flares ONLY from {strike_loc} during the action against a contrasting natural backdrop",
             neutral_bg,
         )
-    if picked == "Atmosphere + Foreground Anchor":
+    if picked == "Rim-Light & Atmosphere":
         return (
             picked,
-            f"Element Placement (Foreground Anchor + Atmosphere): solid physical clan materials anchored by {e_trim} on {strike_loc}, supported by distant {element.lower()} horizon light",
+            f"Element Placement (Atmospheric Rim-Light): {e_trim} catching {strike_loc} with dramatic {element.lower()}-lit weather in the distant horizon",
             elem_bg,
         )
     return (
         "Full Elemental Embodiment",
-        f"Element Placement (Full Embodiment): {elem_info['signature']} deeply fused into its anatomy against a contrasting grounded backdrop",
+        f"Element Placement (Full Embodiment): {elem_info['signature']} integrated naturally into its anatomy against a contrasting grounded landscape",
         neutral_bg if tier <= 4 else elem_bg,
     )
 
@@ -1463,34 +1519,30 @@ def extract_skill_hook(card: dict[str, Any], body_plan: str, stage: int = 1) -> 
     if not joined.strip():
         return None
 
+    # ZERO magic circles, ZERO ground sigils, ZERO rings! Pure physical/natural cues only!
     cues: list[tuple[tuple[str, ...], str, set[str]]] = [
-        (("cocoon",), "glistening hardened silk-chrysalis strands coiling near its flanks", set()),
-        (("mirror", "mimic", "copy"), "floating razor mirror-shards reflecting a faint tactical echo", set()),
-        (("contagion", "plague", "infect"), "creeping miasma wisps and virulent spores drifting outward", set()),
-        (("blood pact", "blood_pact", "pay hp", "sacrifice hp"), "glowing crimson pact-seals etched across its surface", set()),
-        (("sleep", "slumber", "drowsy"), "lulling hypnotic dust-rings drifting outward", set()),
-        (("silence", "skill lock", "skill_lock", "mute"), "a hushed dampening-ring rippling outward to mute magic", set()),
-        (("mill", "discard", "burn deck"), "disintegrating spectral parchment fragments scattering into ash", set()),
-        (("execute", "finisher", "wounded"), f"lethal finishing tension concentrated along {strike_loc}", set()),
-        (("drain", "lifesteal", "leech", "siphon"), f"thin crimson-or-pale vitality threads drawing into {strike_loc}", set()),
-        (("revive", "resurrect", "graveyard", "entomb", "last breath"), f"pale soul-wisps rising from {ground_loc}", set()),
-        (("summon", "token", "brood", "swarm", "hatch"), f"a faint summoning sigil gleaming across {ground_loc} (no extra crowd)", set()),
-        (("strip", "purge", "dispel", "cleanse"), "shattering enemy enchantment-rings breaking into harmless sparks", set()),
-        (("reflect", "thorns", "retaliate"), "angled counter-spines primed to rebound incoming force", set()),
-        (("double strike", "double_strike", "twice"), f"twin motion-afterimage arcs trailing {strike_loc}", set()),
-        (("cleave", "adjacent", "splash"), "a wide crescent shock-arc sweeping the foreground", set()),
-        (("pierce", "ignore def", "shatter armor"), f"armor-cracking kinetic focus at {strike_loc}", set()),
-        (("freeze", "frozen", "frostbite"), "jagged frost-shards locking the strike point", {"Fire"}),
+        (("cocoon",), "glistening natural silk strands woven along nearby branches-or-flanks", set()),
+        (("mirror", "mimic", "copy"), "floating jagged glass-shards catching a distorted reflection", set()),
+        (("contagion", "plague", "infect"), "creeping miasma vapor and drifting spores in the air around it", set()),
+        (("blood pact", "blood_pact", "pay hp", "sacrifice hp"), f"dark crimson battle-stains and raw sacrificial fury along {strike_loc}", set()),
+        (("sleep", "slumber", "drowsy"), "drifting fine somnolent mist-haze hanging in the air", set()),
+        (("silence", "skill lock", "skill_lock", "mute"), "still sound-deadening air distortion around its poised stance", set()),
+        (("mill", "discard", "burn deck"), "torn parchment scraps scattering into wind-blown ash", set()),
+        (("execute", "finisher", "wounded"), f"lethal finishing tension focused along {strike_loc}", set()),
+        (("drain", "lifesteal", "leech", "siphon"), f"faint wisps of drawn vitality streaming toward {strike_loc}", set()),
+        (("revive", "resurrect", "graveyard", "entomb", "last breath"), "faint pale spirit-mist drifting up from weathered ground", set()),
+        (("reflect", "thorns", "retaliate"), "angled natural spines-or-edges poised to deflect incoming blows", set()),
+        (("double strike", "double_strike", "twice"), f"swift twin-motion blur trailing {strike_loc}", set()),
+        (("cleave", "adjacent", "splash"), f"powerful wide-sweeping follow-through motion from {strike_loc}", set()),
+        (("pierce", "ignore def", "shatter armor"), f"concentrated armor-splitting momentum at {strike_loc}", set()),
+        (("freeze", "frozen", "frostbite"), f"sharp frost crystals forming along {strike_loc}", {"Fire"}),
         (("burn", "ignite", "scorch"), f"dry hot sparks flicking off {strike_loc}", {"Water", "Ice"}),
-        (("bleed", "hemorrhage", "wound"), f"jagged wound-tearing edges emphasized along {strike_loc}", set()),
-        (("poison", "venom", "toxic"), f"glistening dark venom beading at {strike_loc}", set()),
-        (("root", "lock lane", "snare", "immobilize"), f"binding snares gripping {ground_loc}", set()),
-        (("stealth", "untargetable", "cloak"), "lower edges dissolving into low shadow-mist", set()),
-        (("bounce", "return to hand", "push", "relocate", "swap"), "a concentrated kinetic gust-ripple hurling force outward", set()),
-        (("evasion", "dodge"), "crisp agile motion-trails showing elusive speed", set()),
-        (("weaken", "vulnerable", "disarm"), "fracturing phantom shackles signaling crippled enemy strength", set()),
-        (("taunt", "guard"), "commanding lane-blocking vanguard posture", set()),
-        (("heal", "restore", "mend"), "clean restorative luminous wisps rising gently", set()),
+        (("bleed", "hemorrhage", "wound"), f"razor-serrated wound-tearing edges on {strike_loc}", set()),
+        (("poison", "venom", "toxic"), f"glistening dark venom droplets beading on {strike_loc}", set()),
+        (("root", "lock lane", "snare", "immobilize"), "tangled natural roots or heavy chains gripping the terrain ahead", set()),
+        (("stealth", "untargetable", "cloak"), "half-merged into deep natural shadow and low mist", set()),
+        (("bounce", "return to hand", "push", "relocate", "swap"), "a sudden forceful gust kicking up loose gravel and dust", set()),
+        (("evasion", "dodge"), "lithe evasive mid-stride agility", set()),
     ]
     for tokens, phrase, forbidden in cues:
         if elem in forbidden:
@@ -1504,55 +1556,115 @@ def extract_skill_hook(card: dict[str, Any], body_plan: str, stage: int = 1) -> 
 
 
 def extract_ab_ambush_cue(card: dict[str, Any], body_plan: str) -> str:
-    """Extracts a distinct physical ambush prop/cue from the refactored Secret Stance A/B text."""
+    """Pure physical ambush body-language cue — ZERO ground runes, sigils, or magic circles!"""
     txt = f"{card.get('active_skill') or ''} {card.get('description') or ''}".lower()
-    strike_loc, ground_loc, _ = BODY_LOCI[body_plan]
+    strike_loc, _, _ = BODY_LOCI[body_plan]
 
     ab_cues: list[tuple[tuple[str, ...], str]] = [
-        (("spell tax", "dispel", "casts a spell", "counter"), f"a half-concealed anti-spell ward-ring hovering near {strike_loc}"),
-        (("pull", "hook", "swap", "relocate", "flank"), f"coiled snare-chains or spatial pull-lines tensed along {ground_loc}"),
-        (("freeze", "paralyze", "stun", "lock"), f"dormant hairline trap-runes etched across {ground_loc}"),
-        (("poison", "venom", "bleed"), f"glistening concealed toxin-or-barbs poised along {strike_loc}"),
-        (("reflect", "mirror", "rebound", "retaliate"), "angled reflective counter-facets primed for a sudden reversal"),
-        (("mana", "drain", "steal"), f"a dim siphon-sigil pulsing quietly beneath {strike_loc}"),
-        (("grave", "revive", "death", "sacrifice"), f"faint funerary trap-wisps coiled across {ground_loc}"),
-        (("heal", "fortify", "shield", "def"), "a dormant protective ward-seal ready to snap shut on trigger"),
-        (("execute", "destroy", "kill"), f"cocked lethal ambush tension along {strike_loc}"),
+        (("pull", "hook", "swap", "relocate", "flank"), "low flanking crouch half-concealed by natural terrain cover, poised to spring sideways"),
+        (("freeze", "paralyze", "stun", "lock"), f"deceptively still ambush posture with {strike_loc} held back out of sight before a sudden pinning strike"),
+        (("poison", "venom", "bleed"), f"shadow-hidden ambush crouch with {strike_loc} glistening with venom in wait"),
+        (("reflect", "mirror", "rebound", "retaliate"), "deceptive baiting defensive stance coiled to snap into an instant counter-strike"),
+        (("execute", "destroy", "kill"), f"predatory ambush stillness from shadowed cover with {strike_loc} cocked for a sudden kill"),
     ]
     for tokens, cue in ab_cues:
         if any(t in txt for t in tokens):
             return cue
-    return f"a subtle dormant trap-sigil glinting across {ground_loc}"
+    return f"deceptive half-shadowed ambush readiness with {strike_loc} coiled to spring an unseen counter"
 
 
 # ============================================================================
-# 8. CAMERAS, TIERS, STAT PROFILES & CLEAN CARD NAMES
+# 8. 10 DIVERSE CINEMATIC CAMERAS, WILD-SAFE TIERS & STAT PROFILES
 # ============================================================================
 APPROVED_CAMERAS = [
-    "dramatic low-angle heroic 3/4 view",
-    "dynamic 3/4 mid-action battle angle with strong foreground depth",
-    "sweeping diagonal side-rush perspective",
-    "elevated ambush angle looking slightly down the strike vector",
-    "ground-level emerging perspective bursting into frame",
-    "cinematic over-the-shoulder action angle",
+    "close-up dynamic upper-body 3/4 portrait filling the frame with raw presence",
+    "dramatic low-angle heroic perspective looking up against the sky",
+    "mid-air leaping or lunging action shot captured at peak momentum",
+    "three-quarter rear-flank twist looking back over its shoulder mid-stride",
+    "elevated cliff-or-canopy vantage looking down as the subject stalks through terrain",
+    "head-on charging perspective rushing diagonally toward the viewer",
+    "emergent framing as the subject pushes out from deep mist, foliage, or shadow",
+    "profile-to-3/4 turning action shot mid-pivot on uneven natural terrain",
+    "tight dramatic chiaroscuro framing emphasizing silhouette and upper torso",
+    "sweeping diagonal action framing with foreground rocks/foliage adding depth",
 ]
 
-TIER_SCALE_TEXT = {
-    1: "Tier 1 initiate: clean unadorned fledgling form, modest single effect, zero royal crowns",
-    2: "Tier 2 specialist: practical field-worn gear or sharper predatory traits",
-    3: "Tier 3 seasoned veteran: hardened mature form and layered protective craftsmanship",
+TIER_FRONT_PREFIX_ARMED = {
+    1: "young, lightly equipped initiate",
+    2: "battle-worn field-specialist",
+    3: "hardened veteran",
+    4: "imposing elite champion",
+    5: "formidable mythic master",
+    6: "towering ancient sovereign",
+    7: "terrifying legendary apex",
+}
+
+TIER_FRONT_PREFIX_WILD = {
+    1: "young, lean untamed wild",
+    2: "scarred wild hunting",
+    3: "mature battle-scarred alpha",
+    4: "formidable fierce prime",
+    5: "dominant mythic apex",
+    6: "ancient colossal primeval",
+    7: "terrifying legendary primordial",
+}
+
+EVO_STAGE_PREFIX = {
+    1: "lesser fledgling, lightly built, unarmored initiate",
+    2: "battle-awakened, heavily built war-champion",
+    3: "truly terrifying, nightmarish, towering mythic apex overlord",
+}
+
+EVO_S2_UPGRADE_BY_PLAN: dict[str, str] = {
+    "HUMANOID_ARMED": "150% broader armored battle physique, newly forged jagged war-plate, lengthened branched horns or war-crest, and an upgraded element-charged weapon",
+    "HUMANOID_CASTER": "150% taller imposing arch-caster stature, heavy layered rune-stitched battle-mantle, orbiting arcane rings, and a dramatically intensified elemental focus-staff",
+    "NOBLE_VISAGE": "150% more commanding awakened sovereign regalia, sharper ornate crown-spires, sculpted battle-plate accents, and surging elemental weapon radiance",
+    "FERAL_QUADRUPED": "150% larger alpha-predator musculature, thicker jagged osteoderm dorsal plates, noticeably longer fangs and horns, and surging elemental fury",
+    "WINGED_PREDATOR": "150% wider powerful wingspan, thicker armored horn-crest, sharper elongated killing talons, and crackling elemental surge along the wings",
+    "SERPENT_AQUATIC": "150% heavier coiled predator girth, thicker interlocking scale-plates, larger jagged dorsal fin-spines, and surging elemental pressure",
+    "ARTHROPOD_SWARM": "150% larger heavy-carapace alpha bulk, thicker razor-edged chitin plates, enlarged crushing pincers/mandibles, and glowing thorax seams",
+    "ELDRITCH_CONSTRUCT": "150% larger awakened monolith mass, newly split interlocking outer rings, brighter energy fissures, and ominous levitating geometric weight",
+}
+
+EVO_S3_TERRIFYING_BY_PLAN: dict[str, str] = {
+    "HUMANOID_ARMED": "cataclysmic 200% dread-overlord physique, towering multi-branched crown of jagged horns or terrifying spiked sovereign helm, massive cracked mythic war-plate blazing from within with elemental fury, unfurling tattered battle-wings or thrashing chains, and a monstrous legendary boss weapon tearing the air",
+    "HUMANOID_CASTER": "terrifying transcendent arch-overlord levitating amid a violent elemental storm, colossal fractured crown of orbiting arcane rings and blazing fissures, billowing sovereign vestments, and reality-warping elemental cataclysm erupting from its catalyst",
+    "NOBLE_VISAGE": "terrifyingly majestic sovereign apex radiating lethal divine-or-cursed dread, towering razor-spire crown-halo, vast sweeping battle-wings or tempest-mantle, and overwhelming elemental power shattering the ground below",
+    "FERAL_QUADRUPED": "monstrous 200% nightmare apex behemoth, colossal scarred musculature, terrifying massive multi-horned skull-crest, bristling jagged dorsal bone-blades, glowing elemental fissures splitting its hide, and earth-shattering predatory dread",
+    "WINGED_PREDATOR": "sky-blotting terrifying apex dread-leviathan, immense jagged multi-tiered wingspan tearing storm clouds, towering horned crest, glowing fissured elemental scales, and apocalyptic predatory majesty",
+    "SERPENT_AQUATIC": "abyssal nightmare apex leviathan of terrifying scale, monstrous multi-fanged jaws, towering jagged dorsal fin-blades, glowing fissured tectonic carapace, and a violent elemental maelstrom churning around its coils",
+    "ARTHROPOD_SWARM": "horrifying 200% nightmare hive-emperor, colossal razor-segmented chitin carapace, towering multi-pronged horn-crown, massive twin crushing scythe-pincers, and terrifying glowing internal carapace fissures",
+    "ELDRITCH_CONSTRUCT": "mind-shattering cosmic nightmare apex monolith, vast fractured impossible-geometry rings blazing with blinding core-fury, shattering reality-shards orbiting its colossal mass, and overwhelming ancient dread",
+}
+
+TIER_SCALE_TEXT_ARMED = {
+    1: "Tier 1 initiate: lean unadorned form, simple raw weapon/cloth, zero heavy plate or royal crowns",
+    2: "Tier 2 specialist: practical battle-worn weaponry and functional combat attire",
+    3: "Tier 3 veteran: hardened mature warrior stature and layered battle craftsmanship",
     4: "Tier 4 elite: intricate masterwork materials and battle-tested prestige",
-    5: "Tier 5 champion: commanding mythic regalia/anatomy and palpable elemental pressure",
-    6: "Tier 6 sovereign: rare masterwork materials and sweeping elemental authority",
-    7: "Tier 7 legendary apex: iconic pinnacle craftsmanship and awe-inspiring presence within 75-80% solo framing",
+    5: "Tier 5 champion: commanding mythic regalia and palpable elemental presence",
+    6: "Tier 6 sovereign: rare masterwork craftsmanship and sweeping elemental authority",
+    7: "Tier 7 legendary apex: terrifying iconic final-boss grandeur within 75-80% solo framing",
+}
+
+TIER_SCALE_TEXT_WILD = {
+    1: "Tier 1 fledgling wild beast: lean young agile anatomy, zero heavy horns or boss aura, 100% natural untamed body with zero straps or harnesses",
+    2: "Tier 2 wild hunter: sharper natural fangs/claws and weathered hide, zero human gear or belts",
+    3: "Tier 3 mature alpha beast: thick battle-scarred hide and powerful wild musculature, zero human harnesses",
+    4: "Tier 4 prime apex predator: imposing natural crests/horns and scarred veteran presence, 100% untamed",
+    5: "Tier 5 mythic beast: commanding monstrous proportions and awe-inspiring wild ferocity",
+    6: "Tier 6 ancient primeval behemoth: Elder-beast grandeur shaping the wild terrain around it",
+    7: "Tier 7 legendary primordial apex: terrifying iconic monster-king majesty within 75-80% solo framing",
 }
 
 
-def classify_stat_profile(atk: int, defense: int, avg_atk: float, avg_def: float, body_plan: str = "") -> tuple[str, str]:
+def classify_stat_profile(atk: int, defense: int, avg_atk: float, avg_def: float, body_plan: str = "", is_wild: bool = False) -> tuple[str, str]:
     is_caster = body_plan == "HUMANOID_CASTER"
     if atk >= avg_atk * 1.12 and defense >= avg_def * 1.12:
         if is_caster:
-            return "Titan Bruiser", "imposing heavy-mantled spellcaster stature wrapped in dense ward-drapery and overwhelming arcane power"
+            return "Titan Bruiser", "imposing heavy-mantled spellcaster stature wrapped in dense drapery and overwhelming arcane power"
+        if is_wild:
+            return "Titan Bruiser", "massive thick-muscled apex bulk paired with devastating natural claws and jaws"
         return "Titan Bruiser", "massive heavily armored juggernaut bulk paired with devastating offensive power"
     if atk >= avg_atk * 1.15:
         if is_caster:
@@ -1560,9 +1672,11 @@ def classify_stat_profile(atk: int, defense: int, avg_atk: float, avg_def: float
         return "Apex Offense", "hyper-lethal offensive build with taut predatory musculature and prominent striking edges"
     if defense >= avg_def * 1.15:
         if is_caster:
-            return "Colossal Fortress", "monumental multi-layered ceremonial vestments, heavy runic ward-mantles, and unbreakable sanctum presence"
-        return "Colossal Fortress", "monumental multi-layered defensive bulk and immovable bulwark mass (no generic hand-shield hiding the body)"
-    return "Tactical Balanced", "well-proportioned battle-ready build tailored to its combat role"
+            return "Colossal Fortress", "monumental multi-layered ceremonial vestments and unbreakable sanctum presence"
+        if is_wild:
+            return "Colossal Fortress", "broad, stocky, thick-hided heavy natural bulk built to endure heavy blows (zero human armor straps)"
+        return "Colossal Fortress", "monumental heavy defensive bulk and immovable bulwark mass (no generic hand-shield hiding the body)"
+    return "Tactical Balanced", "well-proportioned agile build suited to its natural role"
 
 
 def is_ab_stance_card(card: dict[str, Any]) -> bool:
@@ -1629,9 +1743,15 @@ def pick_fitting_palette(tribe: str, element: str, slot_idx: int, fid: int) -> s
 # 9. HIGH-DENSITY CONCRETE PROMPT ASSEMBLER (~160-195 Words)
 # ============================================================================
 CONCISE_EXCLUSIONS = (
-    "NO children/kids/young teens, NO plain zoo animals or pasted animal heads (never shark-head warriors), "
-    "NO glowing particle-aura clutter replacing real textures, NO 3D CGI/anime/cartoon/cel-shading/photorealism, "
-    "NO steampunk/gears/goggles/modernity, NO real-world flags/emblems/historical armor (NO Pharaonic, Samurai, Viking, Roman, or Chinese dragon), "
+    "NO modern pet/zoo animal look, NO ordinary owls or gorillas, NO cute wet dog nose or yellow bird beak, NO nonsensical multi-animal kitbashing or pasted animal heads (never shark-head warriors), "
+    "NO disgusting cockroaches, houseflies, maggots, or filthy vermin, "
+    "NO modern machined bolts, industrial rivets, screws, or modern tactical fasteners on armor or chests (hand-forged antique metalwork only), "
+    "NO awkward or goofy flag/banner-holding poses, "
+    "NO glowing magic circles, rune rings, pentagrams, or summoning sigils on the ground, "
+    "NO leather straps, belts, buckles, saddlebags, pouches, or human harnesses on wild beasts/insects, "
+    "NO modern green pine forests or bright daylight wildlife photography look, NO glowing particle-aura clutter replacing real textures, "
+    "NO children/kids/young teens, NO 3D CGI/anime/cartoon/cel-shading/photorealism, NO steampunk/gears/goggles/modernity, "
+    "NO real-world flags/emblems/historical armor (NO Pharaonic, Samurai, Viking, Roman, or Chinese dragon), "
     "NO D&D Beholder/Mind-Flayer/Drider/Yuan-Ti or competing game IP, NO text/numbers/frames/watermarks."
 )
 
@@ -1686,17 +1806,44 @@ def build_manifest_record(
     motion_pool = MOTIONS_BY_PLAN_ROLE[(body_plan, eff_role)]
     motion_archetype = motion_pool[(slot_idx + stage - 1) % len(motion_pool)]
 
+    is_wild = is_wild_non_humanoid(tribe, body_plan)
     avg_atk, avg_def = tier_avgs[tier]
-    stat_profile, stat_visual = classify_stat_profile(atk, defense, avg_atk, avg_def, body_plan)
+    stat_profile, stat_visual = classify_stat_profile(atk, defense, avg_atk, avg_def, body_plan, is_wild=is_wild)
 
     placement_mode, elem_clause, micro_biome = build_element_placement(
         element, tribe, fid, tier, slot_idx, stage, mcat, win_path, body_plan, conflict_note, elem_info
     )
 
+    # ~18% Unmasked Mature Adult Warriors & Mages (matching Mature Adult Princesses quota)
+    is_unmasked_humanoid = False
+    if not is_princess and body_plan in ("HUMANOID_ARMED", "HUMANOID_CASTER"):
+        if tribe == "Warriors" and fid in (1, 3, 4, 5, 6, 7) and (cid % 5 == 0):
+            is_unmasked_humanoid = True
+        elif tribe == "Mages" and fid in (1, 2, 3, 5, 6, 7) and (cid % 5 == 0):
+            is_unmasked_humanoid = True
+
+    if is_unmasked_humanoid:
+        # Remove helm/mask/cowl words from sub_species & distinct feature so there is ZERO contradiction!
+        sub_species = re.sub(
+            r"\b(iron-masked|porcelain-masked|horned-mask|blindfolded-helm|horned-helm|winged-helm|crest-helmed|masked|hooded|veiled|golden-masked|ringed-mask|halo-masked|shadow-hooded|antler-masked)\b\s*",
+            "",
+            sub_species,
+            flags=re.I,
+        ).strip()
+        sub_species = re.sub(r"\s{2,}", " ", sub_species)
+        if any(w in individual_identity.lower() for w in ("helm", "mask", "visor", "cowl", "hood")):
+            # Pick a unique non-mask feature from the pool offset by slot_idx
+            alt_feats = [f for f in feat_pool if not any(w in f.lower() for w in ("helm", "mask", "visor", "cowl", "hood"))]
+            individual_identity = f"{alt_feats[(slot_idx + cid) % len(alt_feats)]} with weathered archaic trim"
+
     if is_princess:
         face_clause = "graceful mature adult dark-fantasy woman with classic oil-painted noble features and luminous eyes (no anime, no modern or childlike traits)"
     elif body_plan == "NOBLE_VISAGE":
         face_clause = "aristocratic pale-fanged adult dark-fantasy noble visage with luminous eyes (classic oil-painted noble features, no anime or modern traits)"
+    elif is_unmasked_humanoid and tribe == "Warriors":
+        face_clause = "uncovered, weathered mature adult warrior face with battle scars, stern archaic features, and grizzled hair or beard painted in classic late-90s oil style (bare-headed, NO helm or mask covering the face, strictly mature adult, NO modern face or anime)"
+    elif is_unmasked_humanoid and tribe == "Mages":
+        face_clause = "uncovered, stern mature adult elder-or-veteran mage face with deeply etched archaic features, silver-streaked hair or beard, and intense eyes painted in classic late-90s oil style (bare-headed, NO mask or face-hiding cowl, strictly mature adult, NO modern face or anime)"
     else:
         face_clause = clan_info["face_rule"]
 
@@ -1707,38 +1854,88 @@ def build_manifest_record(
     if mcat == "AB_Stance":
         ambush_cue = extract_ab_ambush_cue(card, body_plan)
         skill_hook = ambush_cue
-        special_clause = f" Hidden Ambush Stance: coiled deceptive readiness with {ambush_cue} (depict tactical tension before trigger, NOT two abilities firing at once)."
+        special_clause = f" Hidden Ambush Stance: {ambush_cue} (depict natural tactical tension before trigger, ZERO ground runes or magic circles)."
     elif mcat == "Evolving_S1":
         skill_hook = extract_skill_hook(card, body_plan, stage=1)
-        special_clause = " Evolution Stage 1 (Fledgling Base Form): leaner unawakened initiate form with simpler fledgling horns/crest/gear, leaving dramatic physical metamorphosis headroom for Stage 2 and Stage 3."
+        if is_wild:
+            special_clause = (
+                " Evolution Stage 1 (Young Untamed Base): deliberately leaner young wild form with short budding horns/claws, 100% untamed with ZERO straps, belts, heavy plates, massive wings, or boss aura "
+                "(leaving huge room to grow in Stage 2 and Stage 3)."
+            )
+        else:
+            special_clause = (
+                " Evolution Stage 1 (Humble Fledgling Base): deliberately leaner, raw-attired adult initiate with a simple rudimentary weapon — "
+                "NO heavy plate armor, NO massive wings, NO royal crown or boss aura (leaving huge room to mutate in Stage 2 and Stage 3)."
+            )
     elif mcat == "Evolving_S2":
         skill_hook = extract_skill_hook(card, body_plan, stage=2)
-        special_clause = f" Evolution Stage 2 Metamorphosis (using attached Stage 1 reference {cid}.jpg): preserve the same species lineage from {cid}.jpg, but physically evolve into a 150% larger battle-awakened form with newly grown/branched horns, evolved helm/armor, and surging elemental energy — MUST draw a completely NEW dynamic action pose and NEW camera angle (NEVER reuse the pose or framing of {cid}.jpg)."
+        s2_up = EVO_S2_UPGRADE_BY_PLAN[body_plan]
+        special_clause = (
+            f" Evolution Stage 2 Metamorphosis (using attached Stage 1 reference {cid}.jpg): preserve the species lineage from {cid}.jpg, "
+            f"evolving dramatically into {s2_up} — MUST draw a completely NEW dynamic action pose and NEW camera angle (NEVER reuse the pose or framing of {cid}.jpg)."
+        )
     elif mcat == "Evolving_S3":
         skill_hook = extract_skill_hook(card, body_plan, stage=3)
-        special_clause = f" Evolution Stage 3 Apex Metamorphosis (using attached Stage 2 reference {cid}_s2.jpg): ascend the creature from {cid}_s2.jpg into its 200% supreme mythical apex form with dramatic physical transformation, sovereign crest/wings/regalia, and cataclysmic elemental embodiment — MUST draw a completely NEW heroic action pose and NEW camera angle within 75-80% solo framing (NEVER copy the pose of {cid}_s2.jpg)."
+        s3_up = EVO_S3_TERRIFYING_BY_PLAN[body_plan]
+        special_clause = (
+            f" Evolution Stage 3 TERRIFYING APEX ASCENSION (using attached Stage 2 reference {cid}_s2.jpg): unleash a truly terrifying final-boss metamorphosis of {cid}_s2.jpg — "
+            f"{s3_up} — MUST use a completely NEW dramatic low-angle boss pose and NEW camera angle within 75-80% solo framing (NEVER copy the pose of {cid}_s2.jpg)."
+        )
     else:
         skill_hook = extract_skill_hook(card, body_plan, stage=1)
 
     skill_sentence = f" Ability Cue: {skill_hook}." if (skill_hook and mcat != "AB_Stance") else ""
-    eff_tier = min(7, tier + (1 if stage == 2 else (3 if stage == 3 else 0)))
-    tier_clause = TIER_SCALE_TEXT[eff_tier]
+    if mcat == "Evolving_S3":
+        eff_tier = 7
+    elif mcat == "Evolving_S2":
+        eff_tier = min(6, max(4, tier + 2))
+    elif mcat == "Evolving_S1":
+        eff_tier = 1
+    else:
+        eff_tier = tier
+    tier_table = TIER_SCALE_TEXT_WILD if is_wild else TIER_SCALE_TEXT_ARMED
+    tier_clause = tier_table[eff_tier]
+
+    # Clean premature scale adjectives on S1/T1-T2 or gaunt adjectives on S2/S3!
+    clean_sub = sub_species
+    if mcat == "Evolving_S1" or (not mcat.startswith("Evolving") and tier <= 2):
+        clean_sub = re.sub(r"\b(colossal|massive|towering|iconic|supreme|apex|sovereign|cataclysmic)\b\s*", "", clean_sub, flags=re.I).strip()
+        clean_sub = re.sub(r"\s{2,}", " ", clean_sub)
+    elif mcat in ("Evolving_S2", "Evolving_S3"):
+        clean_sub = re.sub(r"\b(gaunt|lean|lesser|fledgling|tiny)\b\s*", "", clean_sub, flags=re.I).strip()
+        clean_sub = re.sub(r"\s{2,}", " ", clean_sub)
+
+    if mcat.startswith("Evolving"):
+        if stage == 3 and (tribe == "Celestials" or body_plan == "NOBLE_VISAGE"):
+            front_prefix = "awe-inspiring, terrifyingly radiant, towering mythic sovereign apex"
+        elif stage == 1 and is_wild:
+            front_prefix = "young, lean untamed fledgling"
+        else:
+            front_prefix = EVO_STAGE_PREFIX[stage]
+    else:
+        prefix_table = TIER_FRONT_PREFIX_WILD if is_wild else TIER_FRONT_PREFIX_ARMED
+        front_prefix = prefix_table[tier]
 
     filename = f"{cid}.jpg" if stage == 1 else f"{cid}_s{stage}.jpg"
     asset_path = f"UnityGame/Assets/StreamingAssets/CardsArt/Monsters/{filename}"
-    article = "an" if sub_species[0].lower() in "aeiou" else "a"
+    article = "an" if front_prefix[0].lower() in "aeiou" else "a"
+
+    # Force dramatic low-angle heroic boss perspective on S3!
+    if mcat == "Evolving_S3":
+        camera_angle = "dramatic towering low-angle boss-encounter perspective looking up at its terrifying stature"
 
     prompt = (
-        f"A classic 2D hand-painted dark-fantasy oil and acrylic painting (STRICT Vertical 3:4 portrait, w < h) "
-        f"of {article} {sub_species} ({tribe} clan, {element} affinity). "
+        f"An aged 2D hand-painted dark-fantasy oil painting (STRICT Vertical 3:4 portrait, w < h) "
+        f"of {article} {front_prefix} {clean_sub} ({tribe} clan, {element} affinity). "
         f"Anatomy & Visage: {clan_info['anchor']}; {face_clause}. "
         f"Distinct Feature: {individual_identity}. Demeanor: {expr_clause}. "
         f"{elem_clause}. "
         f"Build & Scale: {stat_visual}; {tier_clause}.{special_clause} "
-        f"Pose & Setting: {motion_archetype}; {camera_angle}, set in {micro_biome}, "
-        f"single dominant solo subject filling 75-80% of the canvas with a bold thumbnail-readable silhouette.{skill_sentence} "
-        f"Style & Palette: late-90s PC dark-fantasy oil masterwork (Astral Masters, Spectromancer, HoMM III, classic 1999 MTG spirit), "
-        f"tactile visible brushstrokes, authentic physical textures, dramatic chiaroscuro lighting, palette of {palette_theme}. "
+        f"Pose & World Setting: {motion_archetype}; {camera_angle}, set in {micro_biome}, "
+        f"single dominant solo subject filling 75-80% of the canvas with an unmistakable silhouette at small card size.{skill_sentence} "
+        f"Antique Late-90s Oil Rendering: painted in the aged, moody style of a late-1990s dark-fantasy card game oil masterwork "
+        f"(Astral Masters, Heroes of Might and Magic III, classic 1998 Brom/Kev Walker oil aesthetic), warm antique varnish patina, "
+        f"deep Rembrandt chiaroscuro umber shadows, heavy tactile canvas brushstrokes, weathered ancient textures, palette of {palette_theme}. "
         f"Exclusions: {CONCISE_EXCLUSIONS}"
     )
 
@@ -1939,6 +2136,12 @@ def audit_records(records: list[dict[str, Any]]) -> list[str]:
             issues.append(f"#{r['card_id']} (ELDRITCH_CONSTRUCT): organic mouth expression collision")
         if r["conflict_rule"] and " or " in r["conflict_rule"].lower():
             issues.append(f"#{r['card_id']}: multi-creature 'or' in conflict_rule")
+        # Anti-magic-circle & anti-wild-harness strict checks!
+        if re.search(r"\bsummoning sigil\b|\btrap-runes\b|\bsiphon-sigil\b|\benchantment-rings\b|\btrap-sigil\b", body):
+            issues.append(f"#{r['card_id']}: ground magic-circle trigger phrase detected")
+        if r["tribe"] in ("Beasts", "Insects"):
+            if re.search(r"\blightly equipped\b|\bsimple gear\b|\bfield-worn gear\b|\bfortress hall\b|\bflagstones\b|\bcatacomb corridor\b|\bvaulted stone corridor\b", body):
+                issues.append(f"#{r['card_id']} ({r['tribe']}): human gear or paved indoor corridor leak on wild creature")
 
     # Verify zero sub_species & individual_visual_identity duplicates inside every single family
     for fam_key, recs in by_fam_s1.items():
