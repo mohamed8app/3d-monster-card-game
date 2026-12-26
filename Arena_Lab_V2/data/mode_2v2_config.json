@@ -1,0 +1,57 @@
+{
+  "schema_version": "duo_2v2_v1.0",
+  "mode_name": "Deck of Veils — 2v2 Tag-Team Duo",
+  "zero_card_modification_guarantee": true,
+  "board": {
+    "total_slots_per_team": 6,
+    "seat_slot_ranges": {
+      "seat_0_team_a_primary": [0, 1, 2],
+      "seat_1_team_a_partner": [3, 4, 5],
+      "seat_2_team_b_primary": [0, 1, 2],
+      "seat_3_team_b_partner": [3, 4, 5]
+    },
+    "center_seam_adjacent_slots": [2, 3],
+    "lend_slot_enabled": true
+  },
+  "health": {
+    "shared_team_hp": 600,
+    "max_team_hp_cap": 600,
+    "calibration_candidates": [600, 650]
+  },
+  "turns": {
+    "simultaneous_team_turn": true,
+    "team_turn_timer_seconds": 45,
+    "unified_auto_combat_order": [0, 1, 2, 3, 4, 5]
+  },
+  "exclusive_mechanics": {
+    "veil_portal": {
+      "enabled": true,
+      "uses_per_team_turn": 1,
+      "mana_cost": 2,
+      "allow_pass_card": true,
+      "allow_grant_temp_mana": 1
+    },
+    "double_veil_ab_stance": {
+      "partner_can_see_armed_stance": true,
+      "opponents_see_hidden": true
+    },
+    "covenants": {
+      "max_active_per_player": 1,
+      "individual_covenant_scoped_to_owner": true,
+      "world_covenant_global": true
+    },
+    "leaders": {
+      "forbid_duplicate_leader_in_team": true,
+      "tribe_aura_shared_with_partner": true
+    },
+    "environment_lock": {
+      "enabled_in_2v2_only": true,
+      "lock_team_turns_on_change": 2
+    }
+  },
+  "ai": {
+    "phase_0_zero_shot_master_fighter_v3": true,
+    "disconnect_ai_takeover_seconds": 60,
+    "raid_boss_2ve_hp": 1000
+  }
+}

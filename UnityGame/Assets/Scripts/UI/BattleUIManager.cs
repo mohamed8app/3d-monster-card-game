@@ -359,6 +359,7 @@ namespace MonsterCardGame.UI
         public Text detailStatusText;
 
         private CardData selectedCardForAction = null;
+        public CardData SelectedHandCard => selectedCardForAction;
         private int selectedBoardSlotIndex = -1;
         [NonSerialized] private int pendingAbilitySourceSlot = -1;
         [NonSerialized] private int pendingAbilitySkillIndex = 0;

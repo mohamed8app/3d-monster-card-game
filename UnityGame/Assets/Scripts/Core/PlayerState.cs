@@ -1236,6 +1236,16 @@ namespace MonsterCardGame.Core
                 return false;
             }
 
+            if (GameManager.Instance != null && GameManager.Instance.isDuoMode && DuoModeManager.Instance != null)
+            {
+                if (!DuoModeManager.Instance.CanCurrentSeatSummonInSlot(this, targetSlotIndex, out string duoReason))
+                {
+                    lastSummonFailReason = duoReason;
+                    Debug.LogWarning(duoReason);
+                    return false;
+                }
+            }
+
             if (!V2CardMechanicsEngine.CanPlayerSummonMonsterInSlot(this, card, targetSlotIndex, out string covReason))
             {
                 lastSummonFailReason = covReason;

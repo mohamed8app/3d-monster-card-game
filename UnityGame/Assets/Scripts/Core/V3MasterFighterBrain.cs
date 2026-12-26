@@ -1529,6 +1529,9 @@ namespace MonsterCardGame.Core
                     if (!V2CardMechanicsEngine.CanPlayerSummonMonster(p, c, out _)) continue;
                     for (int sl = 0; sl < 6; sl++)
                     {
+                        if (gm.isDuoMode && DuoModeManager.Instance != null &&
+                            !DuoModeManager.Instance.CanCurrentSeatSummonInSlot(p, sl, out _))
+                            continue;
                         if (p.slots != null && sl < p.slots.Length && p.slots[sl] != null && !p.slots[sl].IsOccupied && !p.IsSlotLocked(sl) &&
                             V2CardMechanicsEngine.CanPlayerSummonMonsterInSlot(p, c, sl, out _))
                             mask[baseAct + sl] = true;
@@ -1619,7 +1622,8 @@ namespace MonsterCardGame.Core
                 }
                 else if (c.cardType == CardType.Environment)
                 {
-                    mask[baseAct] = true;
+                    if (!gm.IsEnvironmentLocked())
+                        mask[baseAct] = true;
                 }
                 else if (c.cardType == CardType.Leader)
                 {
@@ -1641,6 +1645,9 @@ namespace MonsterCardGame.Core
             // 50..121: Active skill (sl, k) targeting exact slot t (0..5)
             for (int sl = 0; sl < 6; sl++)
             {
+                if (gm.isDuoMode && DuoModeManager.Instance != null &&
+                    !DuoModeManager.Instance.CanCurrentSeatActivateSlot(p, sl))
+                    continue;
                 var bs = p.slots != null && sl < p.slots.Length ? p.slots[sl] : null;
                 if (bs == null || !bs.IsOccupied || bs.currentMonster == null) continue;
                 var m = bs.currentMonster;

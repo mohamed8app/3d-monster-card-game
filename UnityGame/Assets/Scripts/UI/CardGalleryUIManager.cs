@@ -1426,16 +1426,38 @@ namespace MonsterCardGame.UI
                 new Vector2(-330f, 56f), new Vector2(290f, 57f), 17, true,
                 () =>
                 {
-                    if (!CanResumeLiveMatch() && GameManager.Instance != null)
+                    if (GameManager.Instance != null)
                     {
-                        GameManager.Instance.ConfigureRandomDeckDuel();
+                        if (GameManager.Instance.isDuoMode)
+                        {
+                            GameManager.Instance.isDuoMode = false;
+                            pendingFreshMatch = true;
+                        }
+                        if (!CanResumeLiveMatch())
+                        {
+                            GameManager.Instance.ConfigureRandomDeckDuel();
+                        }
                     }
                     StartOrResumeMatch();
                 });
             randomDuelBtnLabelText = randomDuelBtn.GetComponentInChildren<Text>();
 
-            BuildDisabledModeButton(modalBox.transform, "BtnModeCampaign", "CAMPAIGN", new Vector2(-330f, -14f));
-            BuildDisabledModeButton(modalBox.transform, "BtnModeBotLeague", "BOT LEAGUE", new Vector2(-330f, -72f));
+            // Active 2v2 Duo vs AI Test Mode (1 Human + 1 AI Partner vs 2 AI Opponents)
+            GameBootstrapper.CreateMenuPlaqueButton(modalBox.transform, "BtnModeDuo2v2Ai", "2v2 DUO  vs  AI",
+                new Vector2(-330f, -14f), new Vector2(290f, 52f), 16, true,
+                () =>
+                {
+                    if (GameManager.Instance != null)
+                    {
+                        GameManager.Instance.isDuoMode = true;
+                        GameManager.Instance.ConfigureRandomDeckDuel();
+                        pendingFreshMatch = true;
+                    }
+                    StartOrResumeMatch();
+                });
+
+            BuildDisabledModeButton(modalBox.transform, "BtnModeCampaign", "CAMPAIGN", new Vector2(-330f, -76f));
+            BuildDisabledModeButton(modalBox.transform, "BtnModeBotLeague", "BOT LEAGUE", new Vector2(-330f, -132f));
 
             // Column 2 (Center): CASUAL (Unranked)
             BuildModeColumnHeader(modalBox.transform, "CASUAL", 0f, 126f);

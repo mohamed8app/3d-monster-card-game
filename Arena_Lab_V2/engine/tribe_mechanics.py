@@ -434,7 +434,7 @@ def _spawn_wild_cub(eng: Any, side: int) -> Optional[MonsterUnit]:
     for sl in range(BOARD_SLOTS):
         if p.board[sl] is None and p.lane_locked_turns[sl] <= 0:
             tok = MonsterUnit(
-                card_id=99732, name="Wild Cub", owner=side, slot=sl,
+                card_id=0, name="Wild Cub", owner=side, slot=sl,
                 element=2, tribe=TRIBE_BEASTS, playstyle=0, role=0,
                 tier=1, mana=1, atk=5, deff=10,
                 is_token=True, passives=[], actives=[], summoned_turn=eng.turn,

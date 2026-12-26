@@ -148,6 +148,8 @@ namespace MonsterCardGame.Core
         [NonSerialized] public bool isMatchStarted = false;
         [NonSerialized] public bool isSimulatorMode = false;
         [NonSerialized] public bool isCoachReplayMode = false;
+        [NonSerialized] public bool isDuoMode = false;
+        public bool IsEnvironmentLocked() => isDuoMode && DuoModeManager.Instance != null && DuoModeManager.Instance.IsEnvironmentLocked;
         [NonSerialized] public bool simulatorEnemyAttacks = false;
         /// <summary>0 = PASS, 1 = ATTACK ONLY, 2 = FULL AI TURN</summary>
         [NonSerialized] public int simulatorEnemyMode = 0;
@@ -849,6 +851,12 @@ namespace MonsterCardGame.Core
         }
         #endregion
 
+        public void StartDuoGame()
+        {
+            isDuoMode = true;
+            RestartGame();
+        }
+
         public void StartGame()
         {
             isSimulatorMode = false;
@@ -932,6 +940,27 @@ namespace MonsterCardGame.Core
             humanPlayer.currentMana = 0;
             aiPlayer.power = 0;
             aiPlayer.currentMana = 0;
+
+            if (isDuoMode)
+            {
+                var duo = DuoModeManager.EnsureInstance();
+                var partnerDeck = BuildAIOpponentDeck();
+                var enemy2Deck = BuildAIOpponentDeck();
+                duo.InitializeDuoMatch(this, deckA, partnerDeck, deckB, enemy2Deck);
+                duo.SyncInitialPrimarySeats(this);
+                humanPlayer.playerName = "YOU + AI PARTNER [2v2 DUO]";
+                aiPlayer.playerName = "ENEMY DUO [V4 Master Fighter]";
+                MonsterCardGame.UI.DuoModeHUD.EnsureAndRefresh();
+                Debug.Log($"⚔️ [2v2 DUO] Match Started! Shared Team HP: {DuoModeManager.DuoTeamMaxHp} | Frontline: 3+3 Unified Slots | Veil Portal + Env Lock ACTIVE.");
+            }
+            else
+            {
+                humanPlayer.maxHp = 400;
+                humanPlayer.currentHp = 400;
+                aiPlayer.maxHp = 400;
+                aiPlayer.currentHp = 400;
+                MonsterCardGame.UI.DuoModeHUD.HideIfExists();
+            }
 
             Debug.Log($"🎲 Epic Battle Started! Decks: {defaultDeckSize} unique cards each | Opening Hands: P1={p1Draws}, P2={p2Draws} | Aether Economy: +1 Baseline Mana/turn (Aether via Sacrifice) + 2-Mana Draw.");
             MonsterCardGame.Audio.SoundManager.Instance?.PlayMatchStart();
@@ -1467,6 +1496,10 @@ namespace MonsterCardGame.Core
             // Fair Starting Rule: Both players skip their first-turn draw (P1 starts with 5, P2 starts with 6); P2 gets +1 temporary Mana on Turn 2 only
             bool skipTurnDraw = isSimulatorMode || (currentTurn == 1 && isPlayerTurn) || (currentTurn == 2 && !isPlayerTurn);
             activePlayer.StartTurn(currentTurn, skipTurnDraw);
+            if (isDuoMode && !isSimulatorMode && DuoModeManager.Instance != null)
+            {
+                DuoModeManager.Instance.OnTeamTurnStart(isPlayerTurn, currentTurn);
+            }
             if (isSimulatorMode)
             {
                 // Sandbox guarantees full playable mana so every card cost (1..7) and active skill can be tested immediately
@@ -1538,11 +1571,18 @@ namespace MonsterCardGame.Core
                 }
                 else
                 {
-                    if (BattleUIManager.Instance != null)
+                    if (isDuoMode && DuoModeManager.Instance != null)
                     {
-                        BattleUIManager.Instance.ShowBanner("ENEMY TURN", new Color(0.98f, 0.48f, 0.48f), 1.05f);
+                        StartCoroutine(DuoModeManager.Instance.ExecuteEnemyDuoTurnCoroutine(this, EndTurn));
                     }
-                    aiOpponent.PlayTurn(currentTurn, activeEnvironment, EndTurn);
+                    else
+                    {
+                        if (BattleUIManager.Instance != null)
+                        {
+                            BattleUIManager.Instance.ShowBanner("ENEMY TURN", new Color(0.98f, 0.48f, 0.48f), 1.05f);
+                        }
+                        aiOpponent.PlayTurn(currentTurn, activeEnvironment, EndTurn);
+                    }
                 }
             }
         }
@@ -5216,6 +5256,14 @@ namespace MonsterCardGame.Core
         {
             if (envCard == null || envCard.cardType != CardType.Environment) return false;
 
+            if (IsEnvironmentLocked())
+            {
+                MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
+                int rem = DuoModeManager.Instance != null ? DuoModeManager.Instance.environmentLockTurnsRemaining : 1;
+                BattleUIManager.Instance?.LogCombatMessage($"🌪️ [2v2 Environment Lock] Arena weather is locked for {rem} more turn(s)!");
+                return false;
+            }
+
             if (V2CardMechanicsEngine.IsSelfEnvironmentBanned(player))
             {
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayInvalidAction();
@@ -5256,6 +5304,10 @@ namespace MonsterCardGame.Core
             if (!V2CardMechanicsEngine.TryTriggerHiddenStances(envOpp, player, "special_card", specialType: "environment"))
             {
                 ApplySharedEnvironmentChange(player, envCard.element, envCard.name, envCard);
+                if (isDuoMode && DuoModeManager.Instance != null)
+                {
+                    DuoModeManager.Instance.OnEnvironmentChangedInDuo();
+                }
                 // V4.3 Reform #11: Instant Pure Matching-Element Monster Surge on play (ZERO draw, ZERO Leader HP, ZERO enemy touch!)
                 string eEl = envCard.element ?? "";
                 if (EnvironmentCardData.AreSameElement(eEl, "Electric"))
@@ -5569,8 +5621,21 @@ namespace MonsterCardGame.Core
         public void OnPlayerEndTurn()
         {
             if (!isPlayerTurn || currentPhase != GamePhase.ActionPhase) return;
+            if (isDuoMode && DuoModeManager.Instance != null && DuoModeManager.Instance.isPartnerTurnExecuting) return;
             CancelAutoEndTurn();
 
+            if (isDuoMode && DuoModeManager.Instance != null)
+            {
+                StartCoroutine(DuoModeManager.Instance.ExecutePartnerPhaseThenCombat(this, ExecutePlayerSideCombatAndEndTurn));
+                return;
+            }
+
+            ExecutePlayerSideCombatAndEndTurn();
+        }
+
+        private void ExecutePlayerSideCombatAndEndTurn()
+        {
+            if (currentPhase == GamePhase.GameOver) return;
             bool hasReadyAttackers = CombatSystem.Instance != null && CombatSystem.Instance.HasAnyLegalAttacker(humanPlayer, aiPlayer, activeEnvironment);
 
             if (hasReadyAttackers)
