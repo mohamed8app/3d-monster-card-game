@@ -40,7 +40,7 @@ DOCS_DIR = r"d:\deck game\Docs"
 BY_FAMILY_DIR = os.path.join(DOCS_DIR, "شيتات_الوحوش_حسب_الفصيلة")
 EVOLVING_INDEPENDENT_DIR = os.path.join(DOCS_DIR, "شيت_الوحوش_المتطورة_المستقل")
 MANIFEST_JSON = os.path.join(DOCS_DIR, "monster_visual_manifest.json")
-PROMPT_VERSION = "v3.5-antique-mythic-oil-unmasked-clean"
+PROMPT_VERSION = "v3.6-zero-chains-bridges-studs"
 
 LEGACY_MONOLITHIC_FILES = (
     os.path.join(DOCS_DIR, "Monsters_Visual_DNA_880_Replace.xlsx"),
@@ -121,8 +121,8 @@ CLAN_ANCHORS: dict[str, dict[str, str]] = {
         "face_rule": "deep shadowed cowl with pupil-less glowing eyes or enigmatic arcane mask",
     },
     "Demons": {
-        "anchor": "asymmetric infernal fiend anatomy with twisted blackened horns, clawed or cloven limbs, cracked hide, and rusted torment-chains",
-        "face_rule": "horned infernal visage or iron torment-mask with glowing slit eyes",
+        "anchor": "asymmetric infernal fiend anatomy with twisted blackened horns, clawed or cloven limbs, and fissured dark hide (NO hanging chains or shackles)",
+        "face_rule": "horned infernal visage or forged iron mask with glowing slit eyes",
     },
     "Celestials": {
         "anchor": "majestic symmetrical astral figure with sculpted ivory-gold star-forged plates, radiant geometric wings, and astrolabe rings",
@@ -165,7 +165,7 @@ ELEMENT_DATA: dict[str, dict[str, Any]] = {
             "windswept black ash desert under ember-streaked sky",
             "splitting basalt pillars venting dry furnace heat",
             "sulfur-crusted cavern of dry thermal vents",
-            "forged iron bridge spanning a molten chasm",
+            "cracked obsidian ledge overlooking a dry molten caldera",
             "cinder-storm ridge under smoky twilight",
         ],
         "forbidden_words": ["water", "ocean", "sea foam", "rain", "ice", "frost", "snow", "glacier", "wet", "drenched"],
@@ -298,7 +298,7 @@ ELEMENT_DATA: dict[str, dict[str, Any]] = {
             "midnight corroded iron & pale spectral teal",
             "charred velvet black & tarnished cold silver",
             "total eclipse black & piercing cold amber",
-            "deep soot umber & rusted cursed chain-iron",
+            "deep soot umber & weathered blackened iron",
             "gloom slate grey & ghostly willow-green glow",
             "smoky dark onyx & dull burnished dark bronze",
         ],
@@ -331,7 +331,7 @@ ELEMENT_DATA: dict[str, dict[str, Any]] = {
             "celestial pillared gate suspended above sunlit clouds",
             "high alpine peak bathed in piercing dawn shafts",
             "ancient hall of angled light-reflecting monoliths",
-            "ivory stone bridge spanning a radiant sky-chasm",
+            "ivory monolithic terrace overlooking a radiant sky-chasm",
             "sacred broken arches pierced by blinding sunbeams",
             "glaring white salt-flat horizon under harsh sun",
             "ancient stone celestial observatory terrace",
@@ -480,7 +480,7 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
     ("Warriors", 4): [
         "horned-helm twin-axe berserker", "runic iron-bearded dwarf ironbreaker", "fur-mantled great-axe reaver", "braided-beard dwarf hammer-thane",
         "scarred greataxe juggernaut", "plated subterranean dwarf axe-guard", "wild-maned war-pick raider", "heavy-gauntlet dwarf maul-breaker",
-        "chain-wrapped executioner berserker", "iron-masked war-cleaver savage", "anvil-pauldron dwarf forge-warrior", "twin-hatchet fury-reaver",
+        "scarred executioner berserker", "iron-masked war-cleaver savage", "anvil-pauldron dwarf forge-warrior", "twin-hatchet fury-reaver",
     ],
     ("Warriors", 5): [
         "armored pike-warden", "heavy-greaves halberd sentinel", "spiked-gauntlet glaive bulwark", "plated twin-spear vanguard",
@@ -490,7 +490,7 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
     ("Warriors", 6): [
         "masked elven twin-dagger dancer", "hooded longbow shadow-archer", "veiled curved-blade elven stalker", "iron-masked garrote-blade assassin",
         "cloaked crossbow night-sniper", "agile twin-katar phantom-killer", "horned-mask throwing-blade hunter", "shadow-hooded elven recurve-archer",
-        "lean hooked-blade ambush-slayer", "masked chain-sickle prowler", "silent elven glaive-scout", "dark-mantled stiletto infiltrator",
+        "lean hooked-blade ambush-slayer", "masked curved-sickle prowler", "silent elven glaive-scout", "dark-mantled stiletto infiltrator",
     ],
     ("Warriors", 7): [
         "armored lance-charging war-rider", "barded war-steed heavy lancer", "plated dire-mount shock-cavalry", "horned-helm axe-cavalry rider",
@@ -548,18 +548,18 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
         "apex primordial arthropod-sovereign", "segmented maw-ringed radiodont hunter", "armored brood-carrier titan-nymph",
     ],
     ("Undead", 1): [
-        "tattered-cloak hooded soul-reaper", "scythe-wielding floating wraith", "lantern-bearing grave-specter", "chain-draped hollow phantom",
+        "tattered-cloak hooded soul-reaper", "scythe-wielding floating wraith", "lantern-bearing grave-specter", "shroud-draped hollow phantom",
         "masked shroud-wraith", "twin-sickle crypt-reaper", "faceless mist-cowl apparition", "horned-cowl harvest-wraith",
         "floating sandglass-reaper", "ancient sovereign soul-harvester", "bell-tolling sepulcher wraith", "censer-trailing gallows specter",
     ],
     ("Undead", 2): [
         "graceful mature adult spectral banshee queen", "veil-draped mature adult spirit empress", "crowned mature adult ghost-noblewoman",
         "floating tattered-gown mature adult frost-banshee", "hollow-eyed mature adult mourning queen", "wind-swept mature adult spectral lady",
-        "chained mature adult crypt-siren queen", "crowned mature adult ghostly veil-sovereign", "luminous-eyed mature adult phantom-princess",
+        "veiled mature adult crypt-siren queen", "crowned mature adult ghostly veil-sovereign", "luminous-eyed mature adult phantom-princess",
         "regal mature adult banshee-matriarch", "silver-crowned mature adult dirge-empress", "shroud-mantled mature adult choir-princess",
     ],
     ("Undead", 3): [
-        "hollow haunted greatsword armor", "headless armored dread-knight", "floating-gauntlet cursed plate-suit", "chained empty-helm sentinel",
+        "hollow haunted greatsword armor", "headless armored dread-knight", "floating-gauntlet cursed plate-suit", "empty-helm spectral sentinel",
         "cracked spirit-filled war-armor", "headless halberdier revenant", "rusted cursed-visor paladin-husk", "animated fluted-plate executioner",
         "headless war-axe juggernaut", "sovereign empty-throne war-armor", "spectral-core spiked cataphract husk", "mantled hollow-cuirass grave-warden",
     ],
@@ -569,14 +569,14 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
         "winged ribcage wyvern-husk", "ancient bone-colossus sovereign", "scythe-ribbed ossuary stalker", "twin-blade crowned death-skeleton",
     ],
     ("Undead", 5): [
-        "shroud-wrapped ancient revenant (zero Egyptian motifs)", "chain-bound crypt-corpse warden", "wax-sealed burial-cloth tomb-walker",
+        "shroud-wrapped ancient revenant (zero Egyptian motifs)", "iron-collared crypt-corpse warden", "wax-sealed burial-cloth tomb-walker",
         "iron-collared ancient grave-husk", "tattered-linen sepulcher sentinel", "moss-draped forgotten tomb-lord",
         "bandaged-claw crypt-prowler", "heavy-shroud catacomb-revenant", "sealed-mask ancient buried-king",
-        "primordial tomb-bound apex-revenant", "stitched-shroud ossuary bearer", "nail-studded coffin-lid revenant",
+        "primordial tomb-bound apex-revenant", "stitched-shroud ossuary bearer", "carved-stone sepulcher revenant",
     ],
     ("Undead", 6): [
         "gaunt spectral nightmare war-steed", "hollow-ribbed phantom dire-wolf", "mist-winged ghostly raven-beast", "armored skeletal war-charger",
-        "flickering spirit-stag predator", "chained phantom grave-hound", "spectral saber-fanged prowler", "ethereal bone-winged wyvern",
+        "flickering spirit-stag predator", "spectral bone-collared grave-hound", "spectral saber-fanged prowler", "ethereal bone-winged wyvern",
         "shadow-maned nightmare stallion", "colossal ghostly apex-beast", "shroud-barded phantom war-boar", "hollow-skulled crypt-panther",
     ],
     ("Undead", 7): [
@@ -588,7 +588,7 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
     ("Undead", 8): [
         "smoke-bodied clawed shadowfiend", "multi-limbed nightmare phantom", "tattered-void terror-stalker", "horned shadow-mist prowler",
         "faceless creeping gloom-horror", "razor-taloned dream-eater shade", "shifting-silhouette dread-phantom", "crowned shadow-abyss fiend",
-        "chained nightmare-echo apparition", "colossal sovereign void-shadow", "split-torso billowing dusk-fiend", "tendril-cloaked eclipse poltergeist",
+        "drifting nightmare-echo apparition", "colossal sovereign void-shadow", "split-torso billowing dusk-fiend", "tendril-cloaked eclipse poltergeist",
     ],
     ("Mages", 1): [
         "astrolabe-wielding astral sorcerer in star-stitched robes", "hooded constellation-orb mage", "masked celestial-staff stargazer",
@@ -597,7 +597,7 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
         "ancient cosmic-orrery mage", "hooded zenith-pendulum arcanist", "masked nebula-globe diviner",
     ],
     ("Mages", 2): [
-        "chained-grimoire rune-scribe mage", "floating-scrolls arcane scholar", "hooded quill-and-tome hex-writer", "masked forbidden-codex warlock",
+        "iron-clasped grimoire rune-scribe mage", "floating-scrolls arcane scholar", "hooded quill-and-tome hex-writer", "masked forbidden-codex warlock",
         "robed sigil-tablet binder", "lantern-and-tome archivist mage", "scroll-mantled glyph-weaver", "rune-circle inscription conjurer",
         "armored-cuff codex keeper", "ancient grand-librarian archmage", "wax-seal parchment binder mage", "masked obsidian-slate rune-reader",
     ],
@@ -611,7 +611,7 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
         "skull-crowned skeletal lich in tattered royal robes", "hooded bone-staff necromancer", "masked phylactery-bearing death-caller",
         "rib-mantled spirit-lantern necromancer", "floating-skull dread-lich", "shrouded grave-bell death-mage",
         "horned-mask bone-conjurer", "tattered-mantle soul-binder lich", "censer-swinging crypt-necromancer",
-        "ancient sovereign arch-lich", "chained-urn ossuary warlock", "crowned sepulcher high-necromancer",
+        "ancient sovereign arch-lich", "obsidian-urn ossuary warlock", "crowned sepulcher high-necromancer",
     ],
     ("Mages", 5): [
         "bearded dwarven runesmith mage with glowing rune-scepter and robes", "masked alchemist wielding glowing vials and alembic staff",
@@ -644,7 +644,7 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
     ("Demons", 1): [
         "horned imp trickster", "crouched razor-clawed chaos gremlin", "winged barbed-tail fiendlet", "iron-collared mischief-imp",
         "spined leaping spark-gremlin", "hook-nosed cauldron-imp", "four-armed torment-fiendlet", "tattered-wing dagger-imp",
-        "hex-bearing shadow-gremlin", "horned cinder-hurling trickster-imp", "long-eared chain-snatcher imp", "barbed-back ambush gremlin",
+        "hex-bearing shadow-gremlin", "horned cinder-hurling trickster-imp", "long-eared relic-snatcher imp", "barbed-back ambush gremlin",
     ],
     ("Demons", 2): [
         "winged horned obsidian gargoyle", "perched clawed stone-flesh fiend", "tattered-wing dread-gargoyle", "spined-tail diving winged-demon",
@@ -652,10 +652,10 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
         "barbed-wing ambush gargoyle", "colossal apex winged-gargoyle", "horned cathedral-parapet fiend", "hook-wing abyssal gargoyle hunter",
     ],
     ("Demons", 3): [
-        "chain-wrapped horned hellknight", "iron-masked torment executioner with great-cleaver", "spiked-plate infernal flail-knight",
-        "manacled dread-warden with hooked chains", "horned-helm greatsword hell-champion", "branded-armor infernal inquisitor",
-        "barbed-chain whip-executioner", "cage-pauldron hellknight", "cursed poleaxe hell-guard",
-        "supreme chained dread-executioner", "spiked-visor halberdier hell-marshal", "twin-hooked chain-blade punisher",
+        "heavy-plated horned hellknight", "iron-masked torment executioner with great-cleaver", "jagged-plate infernal flail-knight",
+        "obsidian-gauntlet dread-warden with hooked halberd", "horned-helm greatsword hell-champion", "branded-armor infernal inquisitor",
+        "whip-blade infernal executioner", "cage-pauldron hellknight", "cursed poleaxe hell-guard",
+        "supreme obsidian dread-executioner", "crested-visor halberdier hell-marshal", "twin-hooked blade punisher",
     ],
     ("Demons", 4): [
         "gaunt multi-horned nightmare fiend", "elongated-claw shadow-stalking demon", "twisted-spine terror-fiend", "stitched-mask faceless dread-demon",
@@ -663,28 +663,28 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
         "tattered-hide gloom-fiend", "apex sovereign nightmare-demon", "long-necked shadow-jawed lurker fiend", "six-clawed nocturnal phantasm-demon",
     ],
     ("Demons", 5): [
-        "massive broad-shouldered horned pit-fiend", "towering cracked-hide infernal colossus", "chain-draped giant war-maul pit-lord",
-        "four-horned seismic hell-brute", "spiked-back colossal torment-giant", "iron-jawed pit-juggernaut",
-        "fissured-hide dread-behemoth demon", "twin-cleaver towering hell-titan", "manacled heavy-horned pit-warden",
-        "colossal apex pit-overlord", "ram-horned siege-fist infernal brute", "chained pillar-bearing hell-colossus",
+        "massive broad-shouldered horned pit-fiend", "towering cracked-hide infernal colossus", "obsidian-mantled giant war-maul pit-lord",
+        "four-horned seismic hell-brute", "ridged-back colossal torment-giant", "iron-jawed pit-juggernaut",
+        "fissured-hide dread-behemoth demon", "twin-cleaver towering hell-titan", "heavy-horned pit-warden",
+        "colossal apex pit-overlord", "ram-horned siege-fist infernal brute", "pillar-bearing hell-colossus",
     ],
     ("Demons", 6): [
         "graceful mature adult demon-queen in horned regal vestments", "robed horned infernal warlock with cursed staff",
         "crowned mature adult curse-empress with floating hex-sigils", "masked blood-pact hell-sorcerer",
-        "mature adult infernal matriarch wielding torment-chains", "horned skull-scepter demon-warlock",
+        "mature adult infernal matriarch wielding a jagged obsidian scepter", "horned skull-scepter demon-warlock",
         "veiled mature adult dark-pact demoness-queen", "ritual-brazier infernal hex-priest",
         "crowned mature adult sovereign demon-enchantress", "ancient grand-warlock of the pit",
         "graceful mature adult horned hex-princess in dark silk", "masked infernal pact-hierophant",
     ],
     ("Demons", 7): [
         "three-headed armored cerberus-kin hound", "horned hellhound predator", "spiked-mane infernal nightmare steed",
-        "chain-collared twin-fanged dread-hound", "cloven-hooved barded hell-charger", "razor-spined pack-alpha hellhound",
+        "iron-collared twin-fanged dread-hound", "cloven-hooved barded hell-charger", "razor-spined pack-alpha hellhound",
         "iron-muzzled pit-stalker hound", "horned plated demon-destrier", "barbed-tail hunting infernal-wolf",
-        "colossal apex cerberus-behemoth", "twin-headed chain-leashed abyssal mastiff", "bladed-horn infernal war-stallion",
+        "colossal apex cerberus-behemoth", "twin-headed abyssal war-mastiff", "bladed-horn infernal war-stallion",
     ],
     ("Demons", 8): [
         "crowned towering archdemon overlord", "great-winged infernal emperor with obsidian greatsword", "six-horned supreme pit-sovereign",
-        "chain-mantled dread arch-fiend", "armored horned tyrant of the pit", "scepter-bearing supreme hell-monarch",
+        "ash-mantled dread arch-fiend", "armored horned tyrant of the pit", "scepter-bearing supreme hell-monarch",
         "cracked-crown cataclysmic archdemon", "winged greatsword infernal conqueror", "horned throne-breaker overlord",
         "iconic apex supreme archdemon", "four-winged iron-crowned abyss-emperor", "mantled glaive-wielding archfiend lord",
     ],
@@ -721,7 +721,7 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
     ],
     ("Celestials", 6): [
         "ash-winged fallen celestial knight", "black-haloed eclipse harbinger", "cracked-mask exiled seraph with broken-ring halo",
-        "tattered-feather dusk-fallen warden", "chained-wing dead-star arbiter", "scorched-plate fallen spear-seraph",
+        "tattered-feather dusk-fallen warden", "clipped-wing dead-star arbiter", "scorched-plate fallen spear-seraph",
         "split-halo penumbra sentinel", "obsidian-winged eclipse executioner", "blindfolded fallen oath-breaker angel",
         "colossal sovereign eclipse-archangel", "shattered-crown twilight exile-knight", "ashen-glaive void-touched seraph",
     ],
@@ -741,12 +741,12 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
     ("Giants", 1): [
         "hunched tusked crag-ogre with stone club", "moss-draped gnarled ancient troll", "scarred heavy-jawed war-ogre",
         "long-armed stone-backed cavern troll", "iron-collared mountain ogre-brute", "spined mire-troll juggernaut",
-        "horned-skull belted hill-ogre", "craggy ridge-backed bridge-troll", "massive cleaver-wielding butcher-ogre",
+        "horned-skull hill-ogre", "craggy ridge-backed gorge-troll", "massive cleaver-wielding butcher-ogre",
         "colossal elder chieftain-troll", "boulder-shouldered gorge-ogre crusher", "tusks-and-fur highland elder-troll",
     ],
     ("Giants", 2): [
         "one-eyed stone-forged cyclops smith", "massive maul-wielding mountain cyclops", "scarred horned-brow war-cyclops",
-        "armored-pauldron boulder-hurling cyclops", "bearded crag-faced elder cyclops", "chain-wrapped arena-breaker cyclops",
+        "armored-pauldron boulder-hurling cyclops", "bearded crag-faced elder cyclops", "scarred arena-breaker cyclops",
         "single-glowing-eye cavern cyclops", "heavy-greataxe highland cyclops", "plate-browed siege cyclops",
         "colossal apex sovereign cyclops", "iron-visored mono-eye quarry cyclops", "bronze-belted pillar-swinging cyclops",
     ],
@@ -770,14 +770,14 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
     ],
     ("Giants", 6): [
         "four-armed subterranean rock-giant", "six-armed obsidian deep-earth colossus", "multi-limbed ore-bearing cavern-giant",
-        "four-armed great-pickaxe quarry-giant", "spined-back four-armed crag-juggernaut", "chained four-armed abyss-earth giant",
+        "four-armed great-pickaxe quarry-giant", "ridged-back four-armed crag-juggernaut", "four-armed abyss-earth giant",
         "six-armed rune-plated deep-colossus", "crystal-fisted four-armed earth-breaker", "broad-chested multi-armed mountain-warden",
         "colossal six-armed bedrock sovereign", "four-armed twin-maul tectonic giant", "multi-armed basalt-pillar bearer",
     ],
     ("Giants", 7): [
         "fortress-shouldered siege behemoth", "battering-ram wielding bastion-giant", "tower-backed armored war-colossus",
-        "iron-gated living citadel-giant", "chain-hauling wall-breaker behemoth", "battlement-crowned stone siege-giant",
-        "spiked-prow charging fortress-bearer", "boulder-cradling rampart-titan", "armored bridge-crushing juggernaut",
+        "iron-gated living citadel-giant", "wall-breaker siege behemoth", "battlement-crowned stone siege-giant",
+        "ram-prow charging fortress-bearer", "boulder-cradling rampart-titan", "armored gate-crushing juggernaut",
         "colossal apex walking-citadel giant", "portcullis-chested dread-bastion giant", "archway-shouldered keep-colossus",
     ],
     ("Giants", 8): [
@@ -807,7 +807,7 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
     ("Hybrids", 4): [
         "massive horned greataxe minotaur", "armored spear-charging centaur lancer", "tusked war-boar bull-hybrid",
         "antlered forest-stag centaur archer", "iron-ringed heavy-maul labyrinth-minotaur", "barded heavy-plate war-centaur",
-        "four-horned ram-kin juggernaut", "cloaked dual-blade elk-centaur", "scarred chain-flail minotaur-brute",
+        "four-horned ram-kin juggernaut", "cloaked dual-blade elk-centaur", "scarred heavy-flail minotaur-brute",
         "colossal apex horned war-centaur", "plated bison-horned halberd minotaur", "longbow-wielding highland ibex-centaur",
     ],
     ("Hybrids", 5): [
@@ -855,7 +855,7 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
         "colossal apex cosmic-kraken", "plated-mantle starless octopoid colossus", "whip-tendril dimensional siphon-leviathan",
     ],
     ("Abyssals", 3): [
-        "floating concentric-ringed ocular relic", "faceted crystal-iris prism sphere", "chained blind-orb encircled by slit-eye halos",
+        "floating concentric-ringed ocular relic", "faceted crystal-iris prism sphere", "levitating blind-orb encircled by slit-eye halos",
         "levitating stone-ringed astral gaze-monolith", "fractured-mirror multi-pupil floating idol", "dark-iron astrolabe housing a giant cosmic eye",
         "drifting clustered-iris void-lantern", "spined geometric octahedron eye-entity", "haloed obsidian gaze-totem",
         "colossal apex all-seeing rift-sphere", "nested-gyrosphere void-watcher core", "split-obelisk suspended ocular sentinel",
@@ -981,7 +981,7 @@ INDIVIDUAL_FEATURES_BY_PLAN: dict[str, list[str]] = {
     "HUMANOID_ARMED": [
         "asymmetric towering left-shoulder palisade pauldron of layered war-plates",
         "split-visor battle-helm trailing a shredded weathered war-scarf",
-        "heavy notched weapon chained directly to a reinforced iron gauntlet",
+        "heavy notched weapon gripped in a scarred smooth-forged iron gauntlet",
         "battle-scarred cuirass etched with deep ward-grooves",
         "twin jagged side-blades locked onto spiked forearm bracers",
         "heavy shoulder-mantle hung with iron oath-rings and siege-plates",
@@ -1024,7 +1024,7 @@ INDIVIDUAL_FEATURES_BY_PLAN: dict[str, list[str]] = {
         "sweeping floor-length split war-skirt over articulated greaves",
         "twin orbiting jewel-foci flanking the shoulders like royal insignia",
         "sculpted breastplate embossed with abstract celestial-or-court relief",
-        "delicate chain-linked diadem resting across the brow",
+        "delicate filigree diadem resting across the brow",
         "asymmetrical royal cape lined with contrasting brocade",
         "slender masterwork dueling weapon with a basket-hilt of forged silvered metal",
         "high-arched metallic shoulder-wings framing the silhouette",
@@ -1036,7 +1036,7 @@ INDIVIDUAL_FEATURES_BY_PLAN: dict[str, list[str]] = {
         "armored external brow-crest and noticeably oversized muscular forelimbs",
         "double-ridged predator jaws with interlocking curved fangs",
         "jagged dorsal osteoderm plates running from neck to tail",
-        "massive scarred shoulder-hump studded with protruding bone-spikes",
+        "massive scarred shoulder-hump lined with gnarled bone-ridges",
         "whip-like barbed tail ending in a heavy bone-maul tip",
         "asymmetric battle-notched horn-crown above a scarred muzzle",
         "triple-taloned forepaws with thick ossified knuckle-spurs",
@@ -1084,7 +1084,7 @@ INDIVIDUAL_FEATURES_BY_PLAN: dict[str, list[str]] = {
         "thick calcified brow-shield overhanging deep-set predator eyes",
         "segmented lateral stabilizer-fins flaring along the flanks",
         "vent-like gill-or-thermal slits glowing faintly along the neck",
-        "coiled constrictor musculature studded with sharp osteoderm knobs",
+        "coiled constrictor musculature ridged with layered dark scale-plates",
     ],
     "ARTHROPOD_SWARM": [
         "segmented carapace split into overlapping blade-edged chitin plates",
@@ -1129,7 +1129,7 @@ MOTIONS_BY_PLAN_ROLE: dict[tuple[str, str], list[str]] = {
     ("HUMANOID_ARMED", "Defender"): ["braced unyieldingly on fractured ground in a counter-parry stance", "holding the lane with heavy armored posture and planted weapon", "anchoring low as an immovable iron bulwark ready to strike back"],
     ("HUMANOID_ARMED", "Assassin"): ["coiled low in a shadow-ambush crouch with blades drawn back", "vaulting silently sideways in a lethal flanking strike", "emerging from shadow with twin blades poised at striking angle"],
     ("HUMANOID_ARMED", "Support"): ["striking a heavy weapon butt into cracked stone to radiate a commanding battle-oath", "holding an ancient glowing iron war-brazier aloft to rally nearby allies", "standing in commanding vanguard vigil while channeling an empowering war-cry"],
-    ("HUMANOID_ARMED", "Disruptor"): ["hurling binding chains or shattering the floor to break enemy footing", "sweeping a hooked weapon low to snare and unbalance a foe", "springing a sudden tactical counter-trap across the lane"],
+    ("HUMANOID_ARMED", "Disruptor"): ["shattering the stone floor with a heavy weapon blow to break enemy footing", "sweeping a hooked weapon low to snare and unbalance a foe", "springing a sudden tactical counter-maneuver across the lane"],
 
     ("HUMANOID_CASTER", "Attacker"): ["unleashing a concentrated offensive spell-lance from an outstretched staff", "sweeping a glowing scepter forward in a violent arcane discharge", "driving a catalyst-staff downward to detonate elemental force"],
     ("HUMANOID_CASTER", "Defender"): ["weaving an interlocking geometric ward-barrier before its robes", "planting a tall ritual staff to anchor a protective sanctum dome", "standing immovable inside swirling runic ward-rings"],
@@ -1141,7 +1141,7 @@ MOTIONS_BY_PLAN_ROLE: dict[tuple[str, str], list[str]] = {
     ("NOBLE_VISAGE", "Defender"): ["standing in serene unshakable royal guard with weapon angled cleanly", "anchoring the court line with composed sovereign authority", "parrying effortlessly with one raised blade and regal stillness"],
     ("NOBLE_VISAGE", "Assassin"): ["gliding out of shadow in velvet-and-steel poise for a precise heart-strike", "pivoting gracefully mid-step with a poised dueling blade", "emerging from twilight mist with lethal aristocratic calm"],
     ("NOBLE_VISAGE", "Support"): ["raising a royal scepter or chalice to bestow a sovereign blessing", "extending one gloved hand as a radiant court-ward blooms outward", "presiding calmly from an elevated step while empowering allies"],
-    ("NOBLE_VISAGE", "Disruptor"): ["gesturing with cold royal disdain to seal and cripple an enemy advance", "snapping a sovereign signet-ward that shatters incoming spells", "commanding binding court-chains or hex-rings with a subtle flick"],
+    ("NOBLE_VISAGE", "Disruptor"): ["gesturing with cold royal disdain to seal and cripple an enemy advance", "snapping a sovereign signet-ward that shatters incoming spells", "projecting a chilling sovereign command-wave with a subtle flick of the hand"],
 
     ("FERAL_QUADRUPED", "Attacker"): ["pouncing mid-leap with foreclaws extended and jaws poised to rend", "charging low across broken ground at full predatory sprint", "rearing up to slam heavy crushing forepaws downward"],
     ("FERAL_QUADRUPED", "Defender"): ["planted broad-stanced over rocky ground in an unyielding territorial guard", "bracing thick armored shoulders low to absorb and punish an assault", "blocking the narrow pass with lowered horns-or-fangs ready"],
@@ -1288,13 +1288,13 @@ def transform_for_conflict(tribe: str, fid: int, element: str, sub_species: str,
     # 4. Demons x Water / Light / Nature / Ice
     if tribe == "Demons":
         if element == "Water":
-            return s, "Boiling-Trench Infernal Adaptation: scalding dark sulfurous steam, corroded drowned iron chains, and heat-cracked horned hide (ZERO flames, ZERO tentacles)"
+            return s, "Boiling-Trench Infernal Adaptation: scalding dark sulfurous steam, corroded barnacle-crusted iron plates, and heat-cracked horned hide (ZERO flames, ZERO tentacles, ZERO hanging chains)"
         if element == "Light":
             return s, "False-Radiance Infernal Adaptation: charred pitch-black horned hide splitting with harsh white-hot solar glare (strictly demonic, NOT angelic)"
         if element == "Nature":
             return s, "Blood-Briar Infernal Adaptation: blackened infernal horns and iron armor pierced by carnivorous crimson-black thorns"
         if element == "Ice":
-            return s, "Frozen-Hell Adaptation: black-ice horns, frost-welded torment chains, and rime-cracked frostbitten hide (ZERO fire)"
+            return s, "Frozen-Hell Adaptation: black-ice horns, frost-crusted jagged dark armor, and rime-cracked frostbitten hide (ZERO fire, ZERO hanging chains)"
 
     # 5. Insects x Ice / Fire / Water
     if tribe == "Insects":
@@ -1335,7 +1335,7 @@ def transform_for_conflict(tribe: str, fid: int, element: str, sub_species: str,
 # ============================================================================
 ARCHITECTURAL_CONTRAST_SETTINGS: list[str] = [
     "dimly lit ancient stone fortress hall with cold grey masonry and deep shadows",
-    "weathered moonlit stone bridge spanning a misty dark gorge",
+    "windswept cyclopean stone terrace overlooking a misty dark mountain chasm",
     "overgrown ruined courtyard of weathered stone arches at twilight",
     "shadowed mountain citadel rampart under overcast dusk clouds",
     "ancient sunken temple colonnade lit by narrow shafts of ambient light",
@@ -1539,7 +1539,7 @@ def extract_skill_hook(card: dict[str, Any], body_plan: str, stage: int = 1) -> 
         (("burn", "ignite", "scorch"), f"dry hot sparks flicking off {strike_loc}", {"Water", "Ice"}),
         (("bleed", "hemorrhage", "wound"), f"razor-serrated wound-tearing edges on {strike_loc}", set()),
         (("poison", "venom", "toxic"), f"glistening dark venom droplets beading on {strike_loc}", set()),
-        (("root", "lock lane", "snare", "immobilize"), "tangled natural roots or heavy chains gripping the terrain ahead", set()),
+        (("root", "lock lane", "snare", "immobilize"), "tangled gnarled roots or jagged stone spurs gripping the terrain ahead", set()),
         (("stealth", "untargetable", "cloak"), "half-merged into deep natural shadow and low mist", set()),
         (("bounce", "return to hand", "push", "relocate", "swap"), "a sudden forceful gust kicking up loose gravel and dust", set()),
         (("evasion", "dodge"), "lithe evasive mid-stride agility", set()),
@@ -1627,7 +1627,7 @@ EVO_S2_UPGRADE_BY_PLAN: dict[str, str] = {
 }
 
 EVO_S3_TERRIFYING_BY_PLAN: dict[str, str] = {
-    "HUMANOID_ARMED": "cataclysmic 200% dread-overlord physique, towering multi-branched crown of jagged horns or terrifying spiked sovereign helm, massive cracked mythic war-plate blazing from within with elemental fury, unfurling tattered battle-wings or thrashing chains, and a monstrous legendary boss weapon tearing the air",
+    "HUMANOID_ARMED": "cataclysmic 200% dread-overlord physique, towering multi-branched crown of jagged horns or terrifying crested sovereign helm, massive cracked mythic war-plate blazing from within with elemental fury, unfurling tattered battle-wings or windswept war-mantle, and a monstrous legendary boss weapon tearing the air",
     "HUMANOID_CASTER": "terrifying transcendent arch-overlord levitating amid a violent elemental storm, colossal fractured crown of orbiting arcane rings and blazing fissures, billowing sovereign vestments, and reality-warping elemental cataclysm erupting from its catalyst",
     "NOBLE_VISAGE": "terrifyingly majestic sovereign apex radiating lethal divine-or-cursed dread, towering razor-spire crown-halo, vast sweeping battle-wings or tempest-mantle, and overwhelming elemental power shattering the ground below",
     "FERAL_QUADRUPED": "monstrous 200% nightmare apex behemoth, colossal scarred musculature, terrifying massive multi-horned skull-crest, bristling jagged dorsal bone-blades, glowing elemental fissures splitting its hide, and earth-shattering predatory dread",
@@ -1745,7 +1745,8 @@ def pick_fitting_palette(tribe: str, element: str, slot_idx: int, fid: int) -> s
 CONCISE_EXCLUSIONS = (
     "NO modern pet/zoo animal look, NO ordinary owls or gorillas, NO cute wet dog nose or yellow bird beak, NO nonsensical multi-animal kitbashing or pasted animal heads (never shark-head warriors), "
     "NO disgusting cockroaches, houseflies, maggots, or filthy vermin, "
-    "NO modern machined bolts, industrial rivets, screws, or modern tactical fasteners on armor or chests (hand-forged antique metalwork only), "
+    "NO metal nails, studs, rivets, bolts, screws, or modern tactical fasteners on chests or armor (smooth sculpted fluted antique metalwork only), "
+    "NO hanging chains, shackles, or chains wrapped around the creature, NO standing on bridges, "
     "NO awkward or goofy flag/banner-holding poses, "
     "NO glowing magic circles, rune rings, pentagrams, or summoning sigils on the ground, "
     "NO leather straps, belts, buckles, saddlebags, pouches, or human harnesses on wild beasts/insects, "
