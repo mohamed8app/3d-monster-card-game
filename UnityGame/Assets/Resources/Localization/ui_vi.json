@@ -1,0 +1,2261 @@
+{
+  "code": "vi",
+  "keys": [
+    {
+      "k": "PLAY",
+      "v": "CHƠI"
+    },
+    {
+      "k": "RESUME_DUEL",
+      "v": "TIẾP TỤC ĐẤU ĐẤU"
+    },
+    {
+      "k": "CAMPAIGN",
+      "v": "CHIẾN DỊCH"
+    },
+    {
+      "k": "MULTIPLAYER",
+      "v": "NHIỀU NGƯỜI CHƠI"
+    },
+    {
+      "k": "TOURNAMENTS",
+      "v": "GIẢI ĐẤU"
+    },
+    {
+      "k": "DECK_BUILDER",
+      "v": "XÂY DỰNG BÀN"
+    },
+    {
+      "k": "COLLECTION",
+      "v": "BỘ SƯU TẬP"
+    },
+    {
+      "k": "SHOP",
+      "v": "CỬA HÀNG"
+    },
+    {
+      "k": "REPLAYS",
+      "v": "PHÁT LẠI"
+    },
+    {
+      "k": "QUESTS",
+      "v": "CÂU HỎI"
+    },
+    {
+      "k": "LEADERBOARDS",
+      "v": "BẢNG XẾP HẠNG"
+    },
+    {
+      "k": "CODEX",
+      "v": "CODEX"
+    },
+    {
+      "k": "SETTINGS",
+      "v": "CÀI ĐẶT"
+    },
+    {
+      "k": "QUIT",
+      "v": "TỪ BỎ"
+    },
+    {
+      "k": "SETTINGS_TITLE",
+      "v": "CÀI ĐẶT"
+    },
+    {
+      "k": "MENU_MUSIC",
+      "v": "THỰC ĐƠN NHẠC"
+    },
+    {
+      "k": "SOUND_EFFECTS",
+      "v": "HIỆU ỨNG ÂM THANH"
+    },
+    {
+      "k": "ARENA_AMBIENCE",
+      "v": "KHÔNG KHÍ ARENA"
+    },
+    {
+      "k": "ON",
+      "v": "TRÊN"
+    },
+    {
+      "k": "MUTED",
+      "v": "TẮT TIẾNG"
+    },
+    {
+      "k": "DISPLAY_FS",
+      "v": "HIỂN THỊ: TOÀN MÀN HÌNH"
+    },
+    {
+      "k": "DISPLAY_WIN",
+      "v": "HIỂN THỊ: CÓ CỬA SỔ"
+    },
+    {
+      "k": "LANG_LABEL",
+      "v": "NGÔN NGỮ: TIẾNG VIỆT"
+    },
+    {
+      "k": "SUPPORT",
+      "v": "ỦNG HỘ"
+    },
+    {
+      "k": "SUPPORT_TITLE",
+      "v": "HỖ TRỢ KỸ THUẬT"
+    },
+    {
+      "k": "SUPPORT_BODY",
+      "v": "Cần trợ giúp, tìm thấy lỗi hoặc có đề xuất?\nVé hỗ trợ trực tiếp trong trò chơi, Trình báo lỗi & Bộ phận trợ giúp\nsắp ra mắt và sẽ được mở rộng trong các bản cập nhật trong tương lai!"
+    },
+    {
+      "k": "SUPPORT_BUG",
+      "v": "BÁO CÁO LỖI — SỚM"
+    },
+    {
+      "k": "SUPPORT_TICKET",
+      "v": "LIÊN HỆ VỚI NHÓM HỖ TRỢ — SỚM"
+    },
+    {
+      "k": "SUPPORT_FAQ",
+      "v": "Câu hỏi thường gặp & KHẮC PHỤC SỰ CỐ - SỚM"
+    },
+    {
+      "k": "CLOSE",
+      "v": "ĐÓNG"
+    },
+    {
+      "k": "BACK_TO_MENU",
+      "v": "TRỞ LẠI THỰC ĐƠN"
+    },
+    {
+      "k": "CAMPAIGN_TITLE",
+      "v": "CHIẾN DỊCH — Chronicles of the VEIL"
+    },
+    {
+      "k": "CAMPAIGN_BODY",
+      "v": "Thách thức những người bảo vệ 10 nguyên tố, chinh phục đấu trường thiêng liêng,\nvà mở khóa các Giao ước cổ xưa trong các chương truyện."
+    },
+    {
+      "k": "CAMP_CH1",
+      "v": "CHƯƠNG I: DÙNG THỬ VEIL ĐẦU TIÊN (CHƠI NGAY)"
+    },
+    {
+      "k": "CAMP_CH2",
+      "v": "CHƯƠNG II: THÀNH TẦN & SƯƠNG GIÁ (SỚM)"
+    },
+    {
+      "k": "CAMP_CH3",
+      "v": "CHƯƠNG III: THÁNH THÁNH NHẬT THỰC (SỚM)"
+    },
+    {
+      "k": "MULTI_TITLE",
+      "v": "NHIỀU NGƯỜI CHƠI"
+    },
+    {
+      "k": "MULTI_BODY",
+      "v": "Các máy chủ Thẻ xếp hạng & Co-Op trực tuyến đang được chuẩn bị ra mắt.\nHãy mài giũa bộ bài 40 lá của bạn để chống lại AI vô địch của chúng tôi ngay bây giờ!"
+    },
+    {
+      "k": "MULTI_1V1",
+      "v": "ĐẤU ĐẤU XẾP HẠNG 1v1 - SỚM"
+    },
+    {
+      "k": "MULTI_2V2",
+      "v": "DUEL 2v2 (XẾP HẠNG) - SẮP"
+    },
+    {
+      "k": "MULTI_FRIEND",
+      "v": "CUỘC ĐẤU BẠN RIÊNG — SỚM"
+    },
+    {
+      "k": "MULTI_AI",
+      "v": "THỰC HÀNH VS VÔ ĐỊCH AI"
+    },
+    {
+      "k": "TOURN_TITLE",
+      "v": "GIẢI ĐẤU LỚN"
+    },
+    {
+      "k": "TOURN_BODY",
+      "v": "Thi đấu độc quyền trong Cúp loại trừ 8 người chơi và 64 người chơi\nTinh linh chỉ huy, khung Giao ước mạ vàng và danh hiệu Vô địch."
+    },
+    {
+      "k": "SHOP_TITLE",
+      "v": "THE ARCANE VAULT — CỬA HÀNG"
+    },
+    {
+      "k": "SHOP_BODY",
+      "v": "Nhận các gói thẻ nguyên tố, VFX di tích giao ước, Tinh linh chỉ huy,\nvà Mỹ phẩm Sanctuary. Không trả tiền để thắng - tất cả 1.500 thẻ đều có thể kiếm được!"
+    },
+    {
+      "k": "QUESTS_TITLE",
+      "v": "NHIỆM VỤ & THÀNH TÍCH"
+    },
+    {
+      "k": "QUESTS_BODY",
+      "v": "THỬ NGHIỆM HÀNG NGÀY:\n• Thắng 1 trận đấu chiến thuật (0 / 1) — Phần thưởng: 250 mảnh Aether\n• Kích hoạt 2 Giao ước trong Trận chiến (0 / 2) — Phần thưởng: 150 Mảnh Aether\n• Tiến hóa Quái vật lên Giai đoạn 3 (0 / 1) — Phần thưởng: 300 Mảnh Aether"
+    },
+    {
+      "k": "LEADERS_TITLE",
+      "v": "BẢNG LÃNH ĐẠO TOÀN CẦU"
+    },
+    {
+      "k": "LEADERS_BODY",
+      "v": "BẢNG XẾP HẠNG TRƯỚC KHI RA MẮT MÙA 0:\n#1 Master Fighter V4 (Nhà vô địch thần kinh Apex) - 2.850 MMR\n#2 Gora (AI chiến đấu hung hãn) - 2.420 MMR\n#3 Navi (AI điều khiển chiến thuật) - 2.390 MMR"
+    },
+    {
+      "k": "CODEX_TITLE",
+      "v": "CODEX — QUY TẮC CỦA VEIL"
+    },
+    {
+      "k": "CODEX_BODY",
+      "v": "• AETHER MANA: Hy sinh các lá bài trên tay để tạo ra Mana vĩnh viễn.\n• GIAO ƯỚC: Hãy ràng buộc bản thân với một quy tắc nghiêm ngặt để mở khóa sức mạnh to lớn.\n• TIẾN HÓA: Thăng tiến Quái vật Tiến hóa từ Giai đoạn 1 -> Giai đoạn 2 -> Giai đoạn 3.\n• TƯ THẾ ẨN (A/B): Đặt bẫy chiến thuật bí mật kích hoạt khi đụng độ."
+    },
+    {
+      "k": "MAIN_MENU",
+      "v": "THỰC ĐƠN CHÍNH"
+    },
+    {
+      "k": "PLAY_DUEL",
+      "v": "CHƠI ĐÔI"
+    },
+    {
+      "k": "ARCANE_COLLECTION",
+      "v": "BỘ SƯU TẬP ARCane"
+    },
+    {
+      "k": "HAND_AND_FIELD",
+      "v": "TAY & SÂN"
+    },
+    {
+      "k": "HAND_ONLY",
+      "v": "CHỈ TAY"
+    },
+    {
+      "k": "FIELD_ONLY",
+      "v": "CHỈ LĨNH VỰC"
+    },
+    {
+      "k": "ALL",
+      "v": "TẤT CẢ"
+    },
+    {
+      "k": "MONSTERS",
+      "v": "QUÁI VẬT"
+    },
+    {
+      "k": "SPELLS",
+      "v": "phép thuật"
+    },
+    {
+      "k": "COVENANTS",
+      "v": "GIAO ƯỚC"
+    },
+    {
+      "k": "ARENAS",
+      "v": "ĐẤU TRƯỜNG"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "TINH THẦN"
+    },
+    {
+      "k": "ALL_ELEMENTS",
+      "v": "TẤT CẢ CÁC YẾU TỐ"
+    },
+    {
+      "k": "ALL_CLANS",
+      "v": "TẤT CẢ CÁC PHÂN TÍCH"
+    },
+    {
+      "k": "ALL_TIERS",
+      "v": "TẤT CẢ CÁC CẤP"
+    },
+    {
+      "k": "FIRST",
+      "v": "ĐẦU TIÊN"
+    },
+    {
+      "k": "PREV",
+      "v": "TRƯỚC"
+    },
+    {
+      "k": "NEXT",
+      "v": "KẾ TIẾP"
+    },
+    {
+      "k": "LAST",
+      "v": "CUỐI CÙNG"
+    },
+    {
+      "k": "HAND_VIEW",
+      "v": "XEM TAY"
+    },
+    {
+      "k": "BATTLEFIELD_VIEW",
+      "v": "XEM CHIẾN TRƯỜNG"
+    },
+    {
+      "k": "TRAITS_HEADER",
+      "v": "ĐẶC ĐIỂM, THỤ ĐỘNG & KỸ NĂNG CHỦ ĐỘNG"
+    },
+    {
+      "k": "CARD_SHOWCASE",
+      "v": "TRÌNH DUYỆT THẺ"
+    },
+    {
+      "k": "Fire",
+      "v": "NGỌN LỬA"
+    },
+    {
+      "k": "Water",
+      "v": "NƯỚC"
+    },
+    {
+      "k": "Ice",
+      "v": "ĐÁ"
+    },
+    {
+      "k": "Electric",
+      "v": "ĐIỆN"
+    },
+    {
+      "k": "Earth",
+      "v": "TRÁI ĐẤT"
+    },
+    {
+      "k": "Nature",
+      "v": "THIÊN NHIÊN"
+    },
+    {
+      "k": "Air",
+      "v": "KHÔNG KHÍ"
+    },
+    {
+      "k": "Light",
+      "v": "ÁNH SÁNG"
+    },
+    {
+      "k": "Dark",
+      "v": "TỐI TĂM"
+    },
+    {
+      "k": "Desert",
+      "v": "SA MẠC"
+    },
+    {
+      "k": "Beasts",
+      "v": "THÚ VẬT"
+    },
+    {
+      "k": "Undead",
+      "v": "CHẾT"
+    },
+    {
+      "k": "Abyssals",
+      "v": "ABYSSALS"
+    },
+    {
+      "k": "Hybrids",
+      "v": "giống lai"
+    },
+    {
+      "k": "Warriors",
+      "v": "CHIẾN BINH"
+    },
+    {
+      "k": "Giants",
+      "v": "NGƯỜI KHỔNG LỒ"
+    },
+    {
+      "k": "Insects",
+      "v": "CÔN TRÙNG"
+    },
+    {
+      "k": "Mages",
+      "v": "pháp sư"
+    },
+    {
+      "k": "Demons",
+      "v": "Ác quỷ"
+    },
+    {
+      "k": "Celestials",
+      "v": "thiên thể"
+    },
+    {
+      "k": "END_TURN",
+      "v": "CUỐI LƯỢT"
+    },
+    {
+      "k": "DRAW",
+      "v": "VẼ TRANH"
+    },
+    {
+      "k": "COMBAT",
+      "v": "CHIẾN ĐẤU"
+    },
+    {
+      "k": "YOUR_TURN",
+      "v": "LƯỢT CỦA BẠN"
+    },
+    {
+      "k": "ENEMY_TURN",
+      "v": "LƯỢT ĐỐI THỦ"
+    },
+    {
+      "k": "VICTORY",
+      "v": "CHIẾN THẮNG"
+    },
+    {
+      "k": "DEFEAT",
+      "v": "ĐÁNH BẠI"
+    },
+    {
+      "k": "LOADING_INIT",
+      "v": "Đánh thức thánh địa..."
+    },
+    {
+      "k": "OFF",
+      "v": "TẮT"
+    },
+    {
+      "k": "RANDOM_AI_DUEL",
+      "v": "TRẬN ĐẤU AI NGẪU NHIÊN"
+    },
+    {
+      "k": "RESUME_AI_DUEL",
+      "v": "TIẾP TỤC TRẬN ĐẤU AI"
+    },
+    {
+      "k": "ACTIVE_DECK_RANDOM",
+      "v": "BÀI HOẠT ĐỘNG: BỘ NGẪU NHIÊN"
+    },
+    {
+      "k": "AI_DUEL",
+      "v": "AI DUEL"
+    },
+    {
+      "k": "RANKED",
+      "v": "ĐƯỢC XẾP HẠNG"
+    },
+    {
+      "k": "ALLIED",
+      "v": "đồng minh"
+    },
+    {
+      "k": "ENEMY",
+      "v": "Kẻ thù"
+    },
+    {
+      "k": "MANA",
+      "v": "mana"
+    },
+    {
+      "k": "COST_LABEL",
+      "v": "Trị giá"
+    },
+    {
+      "k": "TYPE_MONSTER",
+      "v": "Quái vật"
+    },
+    {
+      "k": "TYPE_SPELL",
+      "v": "Đánh vần"
+    },
+    {
+      "k": "TYPE_COVENANT",
+      "v": "Bàn Thờ Giao Ước"
+    },
+    {
+      "k": "TYPE_LEADER",
+      "v": "Tinh thần chỉ huy"
+    },
+    {
+      "k": "TYPE_ENVIRONMENT",
+      "v": "Đấu trường chung vĩnh viễn"
+    },
+    {
+      "k": "READY_TO_CAST",
+      "v": "Sẵn sàng truyền"
+    },
+    {
+      "k": "CANNOT_CAST_SPELL",
+      "v": "Không thể sử dụng phép thuật ngay bây giờ (không đủ mana hoặc không có mục tiêu hợp lệ)."
+    },
+    {
+      "k": "READY_TO_PLAY",
+      "v": "Sẵn sàng để chơi"
+    },
+    {
+      "k": "INSUFFICIENT_MANA_FMT",
+      "v": "Không đủ mana (Cần {0})"
+    },
+    {
+      "k": "VICTORY_SUBTITLE",
+      "v": "Bạn đã chiến thắng {0} và giành quyền thống trị đấu trường."
+    },
+    {
+      "k": "DEFEAT_SUBTITLE",
+      "v": "{0} đã chiếm ưu thế trong trận chiến. Tập hợp lại lực lượng của bạn và tấn công trở lại."
+    },
+    {
+      "k": "EVO_MAX_TITLE",
+      "v": "Tiến hóa: Giai đoạn 3 (Tiến hóa tối đa)"
+    },
+    {
+      "k": "EVO_STAGE_FMT",
+      "v": "Tiến hóa (Giai đoạn {0} -> {1}): Tiến trình {2} / {3}"
+    },
+    {
+      "k": "EVO_COND_LABEL",
+      "v": "Tình trạng"
+    }
+  ],
+  "exact": [
+    {
+      "k": "PLAY",
+      "v": "CHƠI"
+    },
+    {
+      "k": "RESUME DUEL",
+      "v": "TIẾP TỤC ĐẤU ĐẤU"
+    },
+    {
+      "k": "CAMPAIGN",
+      "v": "CHIẾN DỊCH"
+    },
+    {
+      "k": "MULTIPLAYER",
+      "v": "NHIỀU NGƯỜI CHƠI"
+    },
+    {
+      "k": "TOURNAMENTS",
+      "v": "GIẢI ĐẤU"
+    },
+    {
+      "k": "DECK BUILDER",
+      "v": "XÂY DỰNG BÀN"
+    },
+    {
+      "k": "COLLECTION",
+      "v": "BỘ SƯU TẬP"
+    },
+    {
+      "k": "SHOP",
+      "v": "CỬA HÀNG"
+    },
+    {
+      "k": "REPLAYS",
+      "v": "PHÁT LẠI"
+    },
+    {
+      "k": "QUESTS",
+      "v": "CÂU HỎI"
+    },
+    {
+      "k": "LEADERBOARDS",
+      "v": "BẢNG XẾP HẠNG"
+    },
+    {
+      "k": "CODEX",
+      "v": "CODEX"
+    },
+    {
+      "k": "SETTINGS",
+      "v": "CÀI ĐẶT"
+    },
+    {
+      "k": "QUIT",
+      "v": "TỪ BỎ"
+    },
+    {
+      "k": "QUIT GAME",
+      "v": "THOÁT TRÒ CHƠI"
+    },
+    {
+      "k": "CLOSE",
+      "v": "ĐÓNG"
+    },
+    {
+      "k": "CLOSE / MENU",
+      "v": "ĐÓNG / THỰC ĐƠN"
+    },
+    {
+      "k": "BACK TO MENU",
+      "v": "TRỞ LẠI THỰC ĐƠN"
+    },
+    {
+      "k": "MAIN MENU",
+      "v": "THỰC ĐƠN CHÍNH"
+    },
+    {
+      "k": "PLAY DUEL",
+      "v": "CHƠI ĐÔI"
+    },
+    {
+      "k": "PLAY AGAIN",
+      "v": "CHƠI LẠI"
+    },
+    {
+      "k": "BATTLE SETTINGS",
+      "v": "CÀI ĐẶT TRẬN CHIẾN"
+    },
+    {
+      "k": "RESUME BATTLE",
+      "v": "TIẾP TỤC TRẬN CHIẾN"
+    },
+    {
+      "k": "RESTART MATCH",
+      "v": "BẮT ĐẦU TRẬN ĐẤU"
+    },
+    {
+      "k": "MENU MUSIC",
+      "v": "THỰC ĐƠN NHẠC"
+    },
+    {
+      "k": "SOUND EFFECTS",
+      "v": "HIỆU ỨNG ÂM THANH"
+    },
+    {
+      "k": "ARENA AMBIENCE",
+      "v": "KHÔNG KHÍ ARENA"
+    },
+    {
+      "k": "ON",
+      "v": "TRÊN"
+    },
+    {
+      "k": "OFF",
+      "v": "TẮT"
+    },
+    {
+      "k": "MUTED",
+      "v": "TẮT TIẾNG"
+    },
+    {
+      "k": "DISPLAY: FULLSCREEN",
+      "v": "HIỂN THỊ: TOÀN MÀN HÌNH"
+    },
+    {
+      "k": "DISPLAY: WINDOWED",
+      "v": "HIỂN THỊ: CÓ CỬA SỔ"
+    },
+    {
+      "k": "FULLSCREEN",
+      "v": "TOÀN MÀN HÌNH"
+    },
+    {
+      "k": "WINDOWED",
+      "v": "CÓ CỬA SỔ"
+    },
+    {
+      "k": "SUPPORT",
+      "v": "ỦNG HỘ"
+    },
+    {
+      "k": "TECHNICAL SUPPORT",
+      "v": "HỖ TRỢ KỸ THUẬT"
+    },
+    {
+      "k": "REPORT A BUG  —  SOON",
+      "v": "BÁO CÁO LỖI — SỚM"
+    },
+    {
+      "k": "CONTACT SUPPORT TEAM  —  SOON",
+      "v": "LIÊN HỆ VỚI NHÓM HỖ TRỢ — SỚM"
+    },
+    {
+      "k": "FAQ & TROUBLESHOOTING  —  SOON",
+      "v": "Câu hỏi thường gặp & KHẮC PHỤC SỰ CỐ - SỚM"
+    },
+    {
+      "k": "ENTER TRIAL GAUNTLET VS CHAMPION AI",
+      "v": "THAM GIA GÀ TAY THỬ VS VÔ ĐỊCH AI"
+    },
+    {
+      "k": "WEEKLY VEIL CUP  (OPENING SEASON 1)",
+      "v": "CUP VEIL HÀNG TUẦN (Khai mạc MÙA 1)"
+    },
+    {
+      "k": "GRAND CHAMPIONSHIP BRACKET  (OPENING SEASON 1)",
+      "v": "KHUÔN VÔ ĐỊCH LỚN (MÙA KHAI THÁC 1)"
+    },
+    {
+      "k": "BROWSE ALL 1,500 CARDS IN COLLECTION",
+      "v": "DUYỆT TẤT CẢ 1.500 THẺ TRONG BỘ SƯU TẬP"
+    },
+    {
+      "k": "ELEMENTAL BOOSTER PACKS  (SEASON 1)",
+      "v": "GÓI TĂNG CƯỜNG NGUYÊN TẮC (Mùa 1)"
+    },
+    {
+      "k": "COMMANDER SPIRITS & RELICS  (SEASON 1)",
+      "v": "LINH THẦN CHỈ HUY & Thánh tích (Mùa 1)"
+    },
+    {
+      "k": "PLAY A DUEL TO PROGRESS QUESTS",
+      "v": "CHƠI ĐẤU ĐẤU ĐỂ TIẾN BỘ NHIỆM VỤ"
+    },
+    {
+      "k": "CHALLENGE THE LADDER NOW",
+      "v": "THỬ THÁCH THÁCH THỨC NGAY BÂY GIỜ"
+    },
+    {
+      "k": "THE ARCANE COLLECTION",
+      "v": "BỘ SƯU TẬP ARCane"
+    },
+    {
+      "k": "CUSTOM 40-CARD DECK BUILDER",
+      "v": "BỘ BÀI 40 BÀI TÙY CHỈNH"
+    },
+    {
+      "k": "CUSTOM DECK BUILDER • CRAFT YOUR 40-CARD BATTLE DECK",
+      "v": "CÔNG CỤ XÂY DỰNG BỘ TÙY CHỈNH • TẠO BỘ CHIẾN ĐẤU 40 BÀI CỦA BẠN"
+    },
+    {
+      "k": "Scroll through monsters and cards • Click (+) to add, (−) to remove • Max 2 copies per card • Exactly 40 cards required",
+      "v": "Cuộn qua quái vật và thẻ • Bấm (+) để thêm, (-) để xóa • Tối đa 2 bản sao mỗi thẻ • Cần chính xác 40 thẻ"
+    },
+    {
+      "k": "Passives and Active Skills will appear here cleanly while building your 40-card deck.",
+      "v": "Các Kỹ năng Bị động và Chủ động sẽ xuất hiện rõ ràng ở đây trong khi xây dựng bộ bài 40 lá của bạn."
+    },
+    {
+      "k": "SELECT OR CLICK ANY CARD (👁️) TO INSPECT ITS TRAITS & ABILITIES",
+      "v": "CHỌN HOẶC NHẤP VÀO BẤT KỲ THẺ NÀO (👁️) ĐỂ KIỂM TRA ĐẶC ĐIỂM & NĂNG LỰC CỦA NÓ"
+    },
+    {
+      "k": "Tap any Monster, Spell, Covenant, Environment, or Spirit to inspect full abilities and effects.",
+      "v": "Nhấn vào bất kỳ Quái vật, Phép thuật, Giao ước, Môi trường hoặc Tinh linh nào để kiểm tra toàn bộ khả năng và hiệu ứng."
+    },
+    {
+      "k": "HAND & FIELD",
+      "v": "TAY & SÂN"
+    },
+    {
+      "k": "HAND ONLY",
+      "v": "CHỈ TAY"
+    },
+    {
+      "k": "FIELD ONLY",
+      "v": "CHỈ LĨNH VỰC"
+    },
+    {
+      "k": "HAND VIEW",
+      "v": "XEM TAY"
+    },
+    {
+      "k": "BATTLEFIELD VIEW",
+      "v": "XEM CHIẾN TRƯỜNG"
+    },
+    {
+      "k": "HAND",
+      "v": "TAY"
+    },
+    {
+      "k": "FIELD",
+      "v": "CÁNH ĐỒNG"
+    },
+    {
+      "k": "ALL",
+      "v": "TẤT CẢ"
+    },
+    {
+      "k": "ALL TYPES",
+      "v": "TẤT CẢ CÁC LOẠI"
+    },
+    {
+      "k": "MONSTERS",
+      "v": "QUÁI VẬT"
+    },
+    {
+      "k": "SPELLS",
+      "v": "phép thuật"
+    },
+    {
+      "k": "COVENANTS",
+      "v": "GIAO ƯỚC"
+    },
+    {
+      "k": "ENVIRONMENTS",
+      "v": "MÔI TRƯỜNG"
+    },
+    {
+      "k": "ENVS & SPIRITS",
+      "v": "MÔI TRƯỜNG & TINH THẦN"
+    },
+    {
+      "k": "ARENAS",
+      "v": "ĐẤU TRƯỜNG"
+    },
+    {
+      "k": "LEADERS",
+      "v": "LÃNH ĐẠO"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "TINH THẦN"
+    },
+    {
+      "k": "ALL ELEMENTS",
+      "v": "TẤT CẢ CÁC YẾU TỐ"
+    },
+    {
+      "k": "ALL FACTIONS",
+      "v": "TẤT CẢ CÁC PHÂN TÍCH"
+    },
+    {
+      "k": "ALL FACTIONS",
+      "v": "TẤT CẢ CÁC PHÂN TÍCH"
+    },
+    {
+      "k": "ALL TIERS",
+      "v": "TẤT CẢ CÁC CẤP"
+    },
+    {
+      "k": "ALL ART",
+      "v": "TẤT CẢ NGHỆ THUẬT"
+    },
+    {
+      "k": "HAS ART",
+      "v": "CÓ NGHỆ THUẬT"
+    },
+    {
+      "k": "MISSING ART",
+      "v": "THIẾU NGHỆ THUẬT"
+    },
+    {
+      "k": "HAS 2.5D",
+      "v": "CÓ 2.5D"
+    },
+    {
+      "k": "FIRST",
+      "v": "ĐẦU TIÊN"
+    },
+    {
+      "k": "PREV",
+      "v": "TRƯỚC"
+    },
+    {
+      "k": "NEXT",
+      "v": "KẾ TIẾP"
+    },
+    {
+      "k": "LAST",
+      "v": "CUỐI CÙNG"
+    },
+    {
+      "k": "AUTO-FILL",
+      "v": "TỰ ĐỘNG ĐIỀN"
+    },
+    {
+      "k": "AUTO-FILL 40",
+      "v": "TỰ ĐỘNG ĐIỀN 40"
+    },
+    {
+      "k": "AUTO-FILL TO 40",
+      "v": "TỰ ĐỘNG ĐIỀN ĐẾN 40"
+    },
+    {
+      "k": "CLEAR",
+      "v": "THÔNG THOÁNG"
+    },
+    {
+      "k": "CLEAR ALL",
+      "v": "XÓA TẤT CẢ"
+    },
+    {
+      "k": "CLEAR DECK",
+      "v": "SÀN rõ ràng"
+    },
+    {
+      "k": "SAVE & EQUIP",
+      "v": "TIẾT KIỆM & TRANG BỊ"
+    },
+    {
+      "k": "SAVE DECK",
+      "v": "TIẾT KIỆM BÀI"
+    },
+    {
+      "k": "SAVE & EQUIP CUSTOM DECK (40)",
+      "v": "TIẾT KIỆM & TRANG BỊ TÙY CHỈNH (40)"
+    },
+    {
+      "k": "NO CARD SELECTED",
+      "v": "KHÔNG CÓ THẺ ĐƯỢC CHỌN"
+    },
+    {
+      "k": "NO MATCHING CARD",
+      "v": "KHÔNG CÓ THẺ ĐỐI THỦ"
+    },
+    {
+      "k": "No cards match the selected filters.",
+      "v": "Không có thẻ nào phù hợp với bộ lọc đã chọn."
+    },
+    {
+      "k": "CARD SHOWCASE",
+      "v": "TRÌNH DUYỆT THẺ"
+    },
+    {
+      "k": "CARD TRAITS & ABILITIES",
+      "v": "ĐẶC ĐIỂM & KHẢ NĂNG CỦA THẺ"
+    },
+    {
+      "k": "TRAITS, PASSIVES & ACTIVE SKILLS",
+      "v": "ĐẶC ĐIỂM, THỤ ĐỘNG & KỸ NĂNG CHỦ ĐỘNG"
+    },
+    {
+      "k": "MONSTER TRAITS, PASSIVES & ACTIVE SKILLS",
+      "v": "ĐẶC ĐIỂM, THỤ ĐỘNG & KỸ NĂNG CHỦ ĐỘNG CỦA QUÁI VẬT"
+    },
+    {
+      "k": "SPELL EFFECT & TARGETING",
+      "v": "HIỆU ỨNG PHÉP & NHẮM MỤC TIÊU"
+    },
+    {
+      "k": "SHARED PERMANENT ARENA RULES",
+      "v": "QUY TẮC ARENA VĨNH VIỄN CHIA SẺ"
+    },
+    {
+      "k": "RIGHT-WING ALTAR COVENANT RULES",
+      "v": "QUY ĐỊNH BÀN THƯỞNG CÁNH PHẢI"
+    },
+    {
+      "k": "RIGHT-WING ALTAR COVENANT",
+      "v": "BÀN THÁNH CÁNH PHẢI"
+    },
+    {
+      "k": "COMMANDER SPIRIT AURA",
+      "v": "AURA THẦN CHỈ HUY"
+    },
+    {
+      "k": "CARD FEATURES & EFFECT",
+      "v": "TÍNH NĂNG & HIỆU QUẢ THẺ"
+    },
+    {
+      "k": "END TURN",
+      "v": "CUỐI LƯỢT"
+    },
+    {
+      "k": "PASS TURN",
+      "v": "VƯỢT Rẽ"
+    },
+    {
+      "k": "DRAW",
+      "v": "VẼ TRANH"
+    },
+    {
+      "k": "DRAW CARD",
+      "v": "RÚT THẺ"
+    },
+    {
+      "k": "COMBAT",
+      "v": "CHIẾN ĐẤU"
+    },
+    {
+      "k": "YOUR TURN",
+      "v": "LƯỢT CỦA BẠN"
+    },
+    {
+      "k": "ENEMY TURN",
+      "v": "LƯỢT ĐỐI THỦ"
+    },
+    {
+      "k": "AI THINKING...",
+      "v": "AI SUY NGHĨ..."
+    },
+    {
+      "k": "VICTORY",
+      "v": "CHIẾN THẮNG"
+    },
+    {
+      "k": "DEFEAT",
+      "v": "ĐÁNH BẠI"
+    },
+    {
+      "k": "AETHER",
+      "v": "AETHER"
+    },
+    {
+      "k": "+1 Aether",
+      "v": "+1 Aether"
+    },
+    {
+      "k": "MANA",
+      "v": "MANA"
+    },
+    {
+      "k": "SPIRIT",
+      "v": "TINH THẦN"
+    },
+    {
+      "k": "SACRIFICE",
+      "v": "HY SINH"
+    },
+    {
+      "k": "SUMMON",
+      "v": "TRIỆU HỒI"
+    },
+    {
+      "k": "ATTACK",
+      "v": "TẤN CÔNG"
+    },
+    {
+      "k": "SKILL",
+      "v": "KỸ NĂNG"
+    },
+    {
+      "k": "GRAVEYARD",
+      "v": "Nghĩa trang"
+    },
+    {
+      "k": "DECK",
+      "v": "SÀN"
+    },
+    {
+      "k": "SURRENDER",
+      "v": "đầu hàng"
+    },
+    {
+      "k": "PAUSE",
+      "v": "TẠM DỪNG"
+    },
+    {
+      "k": "LOCKED",
+      "v": "ĐÃ KHÓA"
+    },
+    {
+      "k": "Ready",
+      "v": "Sẵn sàng"
+    },
+    {
+      "k": "MARCHING",
+      "v": "Diễu hành"
+    },
+    {
+      "k": "ATTACKED",
+      "v": "bị tấn công"
+    },
+    {
+      "k": "BURNED ✓",
+      "v": "ĐỐT ✓"
+    },
+    {
+      "k": "Select a Card",
+      "v": "Chọn một thẻ"
+    },
+    {
+      "k": "Tap any card",
+      "v": "Nhấn vào bất kỳ thẻ nào"
+    },
+    {
+      "k": "Select Slot to Summon",
+      "v": "Chọn ô để triệu hồi"
+    },
+    {
+      "k": "Activate Card / Spell",
+      "v": "Kích hoạt Thẻ/Phép thuật"
+    },
+    {
+      "k": "Click Enemy Target (Cancel)",
+      "v": "Nhấp vào Mục tiêu của kẻ thù (Hủy)"
+    },
+    {
+      "k": "BATTLEFIELD SPELL CAST",
+      "v": "BATTLEFIELD PHÉP DUYỆT"
+    },
+    {
+      "k": "ALTAR COVENANT ACTIVE",
+      "v": "GIAO ƯỚC BÀN THÁNH HOẠT ĐỘNG"
+    },
+    {
+      "k": "SPIRIT ALTAR ON BOARD",
+      "v": "BÀN THẦN TRÊN TÀU"
+    },
+    {
+      "k": "PLAYER SPIRIT & COVENANT",
+      "v": "TINH THẦN NGƯỜI CHƠI & GIAO ƯỚC"
+    },
+    {
+      "k": "ENEMY SPIRIT & COVENANT",
+      "v": "THẦN THÙ & GIAO ƯỚC"
+    },
+    {
+      "k": "BATTLE CHRONICLE",
+      "v": "BÀI VIẾT TRẬN CHIẾN"
+    },
+    {
+      "k": "NEUTRAL ARENA",
+      "v": "ĐẤU TRUNG LẬP"
+    },
+    {
+      "k": "Stable Arena",
+      "v": "Đấu trường ổn định"
+    },
+    {
+      "k": "All Elements Balanced",
+      "v": "Tất cả các yếu tố cân bằng"
+    },
+    {
+      "k": "No Active Weather",
+      "v": "Không có thời tiết hoạt động"
+    },
+    {
+      "k": "No Active Buffs",
+      "v": "Không có Buff kích hoạt"
+    },
+    {
+      "k": "Shared Arena (Neutral)",
+      "v": "Đấu trường chung (Trung lập)"
+    },
+    {
+      "k": "Shared Arena • Neutral Ground",
+      "v": "Đấu trường chung • Sân trung lập"
+    },
+    {
+      "k": "Permanent until countered • Shared",
+      "v": "Vĩnh viễn cho đến khi bị phản đối • Được chia sẻ"
+    },
+    {
+      "k": "Permanent • Active Until Countered",
+      "v": "Vĩnh viễn • Hoạt động cho đến khi bị phản đòn"
+    },
+    {
+      "k": "Permanent Battlefield Climate (∞) • Boundless Stats (ATK: ∞ / DEF: ∞)",
+      "v": "Khí hậu chiến trường thường trực (∞) • Chỉ số vô biên (ATK: ∞ / DEF: ∞)"
+    },
+    {
+      "k": "Restriction First (Red)  |  Covenant Blessing (Green)",
+      "v": "Hạn chế đầu tiên (Đỏ) |  Giao Ước Phước Lành (Xanh)"
+    },
+    {
+      "k": "Circular Spirit Altar • Passive Aura",
+      "v": "Bàn thờ Thần tròn • Hào quang thụ động"
+    },
+    {
+      "k": "READY TO ATTACK!",
+      "v": "SẴN SÀNG ĐỂ TẤN CÔNG!"
+    },
+    {
+      "k": "ATTACKED THIS TURN",
+      "v": "ĐÃ TẤN CÔNG LƯỢT NÀY"
+    },
+    {
+      "k": "MARCHING TO BATTLE (READY NEXT TURN)",
+      "v": "TIẾN HÀNH ĐẾN TRẬN CHIẾN (SẴN SÀNG Ở LƯỢT TIẾP THEO)"
+    },
+    {
+      "k": "IN YOUR HAND — READY TO SUMMON.",
+      "v": "TRONG TAY CỦA BẠN - SẴN SÀNG ĐỂ TRIỆU HỒI."
+    },
+    {
+      "k": "MAGIC SPELL",
+      "v": "Phép thuật"
+    },
+    {
+      "k": "MAGIC SPELL EFFECT",
+      "v": "HIỆU ỨNG PHÉP THUẬT"
+    },
+    {
+      "k": "You triumphed over the enemy warlord and claimed supreme dominion over the arena.",
+      "v": "Bạn đã chiến thắng lãnh chúa của kẻ thù và giành quyền thống trị tối cao trên đấu trường."
+    },
+    {
+      "k": "Awakening the Sanctuary...",
+      "v": "Đánh thức thánh địa..."
+    },
+    {
+      "k": "Loading V2 card catalog and neural AI roster...",
+      "v": "Đang tải danh mục thẻ V2 và danh sách AI thần kinh..."
+    },
+    {
+      "k": "Loading Master Fighter V4 Neural Brain & Roster...",
+      "v": "Đang tải Danh sách & bộ não thần kinh của Master Fighter V4..."
+    },
+    {
+      "k": "Scanning card database and artwork assets...",
+      "v": "Đang quét cơ sở dữ liệu thẻ và nội dung tác phẩm nghệ thuật..."
+    },
+    {
+      "k": "Ready for Battle!",
+      "v": "Sẵn sàng cho trận chiến!"
+    },
+    {
+      "k": "Ready to play (Enough Mana available).",
+      "v": "Sẵn sàng chơi (Có đủ mana)."
+    },
+    {
+      "k": "Insufficient Mana to play this card.",
+      "v": "Không đủ mana để chơi lá bài này."
+    },
+    {
+      "k": "Ready to cast (Auto-targets sole target or select on board).",
+      "v": "Sẵn sàng sử dụng (Tự động nhắm mục tiêu duy nhất hoặc chọn trên tàu)."
+    },
+    {
+      "k": "QA Tester (You)",
+      "v": "Người kiểm tra chất lượng (Bạn)"
+    },
+    {
+      "k": "Sandbox Opponent [Simulator]",
+      "v": "Đối thủ hộp cát [Trình mô phỏng]"
+    },
+    {
+      "k": "Sandbox Test Dummy Monster.",
+      "v": "Thử nghiệm hộp cát Quái vật giả."
+    },
+    {
+      "k": "Ally Dummy #1",
+      "v": "Đồng minh giả #1"
+    },
+    {
+      "k": "Ally Dummy #2",
+      "v": "Đồng Minh Giả #2"
+    },
+    {
+      "k": "Ally Dummy #3",
+      "v": "Đồng Minh Giả #3"
+    },
+    {
+      "k": "Sacrifice unused cards from your hand to forge permanent Aether Mana.",
+      "v": "Hy sinh những lá bài chưa sử dụng trên tay bạn để rèn Aether Mana vĩnh viễn."
+    },
+    {
+      "k": "Covenants bind both strength and sacrifice — master their restriction to dominate.",
+      "v": "Các giao ước ràng buộc cả sức mạnh và sự hy sinh - hãy nắm vững hạn chế thống trị của chúng."
+    },
+    {
+      "k": "Hidden Dual-Stances conceal your true intent until the exact moment of clash.",
+      "v": "Thế kép ẩn giấu ý định thực sự của bạn cho đến thời điểm xung đột chính xác."
+    },
+    {
+      "k": "Barriers hold the line with zero Attack — shatter them before striking the Commander.",
+      "v": "Các rào cản giữ vững ranh giới mà không có Tấn công - phá vỡ chúng trước khi tấn công Chỉ huy."
+    },
+    {
+      "k": "Evolving Monsters ascend from Stage I to Stage III, unlocking devastating forms.",
+      "v": "Quái vật Tiến hóa tăng từ Giai đoạn I lên Giai đoạn III, mở khóa các hình thức tàn phá."
+    },
+    {
+      "k": "Ten Elements and Ten Factions clash beneath the Veil — build a 40-card synergy.",
+      "v": "Mười yếu tố và mười phe xung đột bên dưới Mạng che mặt - tạo nên sức mạnh tổng hợp gồm 40 lá bài."
+    },
+    {
+      "k": "+10 AETHER",
+      "v": "+10 ETH"
+    },
+    {
+      "k": "SETUP BOARD",
+      "v": "BAN CÀI ĐẶT"
+    },
+    {
+      "k": "FILL 3v3",
+      "v": "ĐIỀN 3v3"
+    },
+    {
+      "k": "EVOLVE +1",
+      "v": "TIẾN HÓA +1"
+    },
+    {
+      "k": "EVOLVING SET",
+      "v": "BỘ PHÁT TRIỂN"
+    },
+    {
+      "k": "+ DEBUFFS",
+      "v": "+ LỖI"
+    },
+    {
+      "k": "+ ALLY DUMMY",
+      "v": "+ ĐỒNG MINH ĐỒNG Ý"
+    },
+    {
+      "k": "RE-DEAL 1",
+      "v": "LÀM LẠI 1"
+    },
+    {
+      "k": "NEXT PENDING",
+      "v": "ĐANG CHỜ TIẾP THEO"
+    },
+    {
+      "k": "REPORT ISSUE",
+      "v": "VẤN ĐỀ BÁO CÁO"
+    },
+    {
+      "k": "APPROVE (OK)",
+      "v": "PHÊ DUYỆT (OK)"
+    },
+    {
+      "k": "UNREVIEWED",
+      "v": "CHƯA ĐƯỢC XEM XÉT"
+    },
+    {
+      "k": "EXIT SIM",
+      "v": "THOÁT SIM"
+    },
+    {
+      "k": "ISSUES",
+      "v": "VẤN ĐỀ"
+    },
+    {
+      "k": "PENDING",
+      "v": "CHƯA GIẢI QUYẾT"
+    },
+    {
+      "k": "EVOLVING",
+      "v": "ĐANG PHÁT TRIỂN"
+    },
+    {
+      "k": "ANIMATED",
+      "v": "HOẠT HÌNH"
+    },
+    {
+      "k": "SAVE ONLY",
+      "v": "CHỈ LƯU"
+    },
+    {
+      "k": "SAVE ISSUE & NEXT",
+      "v": "LƯU VẤN ĐỀ & TIẾP THEO"
+    },
+    {
+      "k": "CLEAR SIDE BOARD",
+      "v": "BẢNG BÊN RÕ RÀNG"
+    },
+    {
+      "k": "CLEAR SIDE HAND",
+      "v": "TAY BÊN RÕ RÀNG"
+    },
+    {
+      "k": "CLEAR SIDE SLOTS",
+      "v": "RÕ RÀNG KHE BÊN"
+    },
+    {
+      "k": "CLEAR SHARED ENV",
+      "v": "XÓA ENV ĐƯỢC CHIA SẺ"
+    },
+    {
+      "k": "RESET ROUND -> 1",
+      "v": "VÒNG THIẾT LẬP LẠI -> 1"
+    },
+    {
+      "k": "CLEANSE ALL DEBUFFS",
+      "v": "DỌN TẤT CẢ DEBuffs"
+    },
+    {
+      "k": "APPLY ALL 7 DEBUFFS",
+      "v": "ÁP DỤNG TẤT CẢ 7 DEBuff"
+    },
+    {
+      "k": "SET ARENA LV 1",
+      "v": "BỘ ĐẤU TRƯỜNG LV 1"
+    },
+    {
+      "k": "SET ARENA LV 2",
+      "v": "BỘ ĐẤU TRƯỜNG LV 2"
+    },
+    {
+      "k": "SET ARENA LV 3",
+      "v": "BỘ ĐẤU TRƯỜNG LV 3"
+    },
+    {
+      "k": "TARGET: ALLY SIDE",
+      "v": "MỤC TIÊU: BÊN ĐỒNG MINH"
+    },
+    {
+      "k": "TARGET: ALLY (YOU)",
+      "v": "MỤC TIÊU: ĐỒNG MINH (BẠN)"
+    },
+    {
+      "k": "CUR -> SIDE HAND",
+      "v": "HIỆN TẠI -> TAY BÊN"
+    },
+    {
+      "k": "Switch filter tab above",
+      "v": "Chuyển đổi tab bộ lọc ở trên"
+    },
+    {
+      "k": "ALL (1500)",
+      "v": "TẤT CẢ (1500)"
+    },
+    {
+      "k": "ALL MODELS (42)",
+      "v": "TẤT CẢ CÁC MẪU (42)"
+    },
+    {
+      "k": "FREE MODELS (10)",
+      "v": "MÔ HÌNH MIỄN PHÍ (10)"
+    },
+    {
+      "k": "PLAYSTYLE (10)",
+      "v": "PHONG CÁCH CHƠI (10)"
+    },
+    {
+      "k": "FACTIONS (10)",
+      "v": "PHÂN TÍCH (10)"
+    },
+    {
+      "k": "Visual/UI Bug",
+      "v": "Lỗi hình ảnh/giao diện người dùng"
+    },
+    {
+      "k": "Wrong Stats/Cost",
+      "v": "Số liệu thống kê/chi phí sai"
+    },
+    {
+      "k": "Targeting Bug",
+      "v": "Lỗi nhắm mục tiêu"
+    },
+    {
+      "k": "Spell Effect Wrong",
+      "v": "Hiệu ứng chính tả sai"
+    },
+    {
+      "k": "Active Skill Broken",
+      "v": "Kỹ năng chủ động bị hỏng"
+    },
+    {
+      "k": "Passive Broken",
+      "v": "bị động bị hỏng"
+    },
+    {
+      "k": "Wrong Description",
+      "v": "Mô tả sai"
+    },
+    {
+      "k": "SELECT ISSUE TYPE TAGS (OPTIONAL):",
+      "v": "CHỌN THẺ LOẠI VẤN ĐỀ (TÙY CHỌN):"
+    },
+    {
+      "k": "Write what did not match or what failed on the battlefield...",
+      "v": "Viết những gì không phù hợp hoặc những gì thất bại trên chiến trường..."
+    },
+    {
+      "k": "DESCRIBE THE ISSUE (ENGLISH OR ARABIC — LIVE CONNECTED ARABIC PREVIEW BELOW):",
+      "v": "MÔ TẢ VẤN ĐỀ (TIẾNG ANH HOẶC Ả Rập — XEM TRƯỚC TIẾNG Ả Rập ĐƯỢC KẾT NỐI TRỰC TIẾP DƯỚI ĐÂY):"
+    },
+    {
+      "k": "FINAL AETHER",
+      "v": "AETHER CUỐI CÙNG"
+    },
+    {
+      "k": "TURNS ELAPSED",
+      "v": "LƯỢT ĐÃ ĐÃ TRỞ LẠI"
+    },
+    {
+      "k": "PLAYER COMMANDER",
+      "v": "CHỈ HƯU NGƯỜI CHƠI"
+    },
+    {
+      "k": "ENEMY COMMANDER",
+      "v": "CHỈ TIÊU ĐỐI THỦ"
+    },
+    {
+      "k": "CANCEL",
+      "v": "HỦY BỎ"
+    },
+    {
+      "k": "EXIT",
+      "v": "RA"
+    },
+    {
+      "k": "NEXT ▶",
+      "v": "TIẾP THEO ►"
+    },
+    {
+      "k": "NEXT AI ▶",
+      "v": "AI TIẾP THEO ►"
+    },
+    {
+      "k": "CLICK TARGET",
+      "v": "NHẤP VÀO MỤC TIÊU"
+    },
+    {
+      "k": "ALL ELEM",
+      "v": "TẤT CẢ ELEM"
+    },
+    {
+      "k": "Elec",
+      "v": "Elec"
+    },
+    {
+      "k": "2 / 2 (MAX)",
+      "v": "2/2 (TỐI ĐA)"
+    },
+    {
+      "k": "Filter by #ID, Name, Element, Faction, or Effect...",
+      "v": "Lọc theo #ID, Tên, Thành phần, Phe hoặc Hiệu ứng..."
+    },
+    {
+      "k": "NEW DEAL",
+      "v": "ƯU ĐÃI MỚI"
+    },
+    {
+      "k": "SAME DEAL",
+      "v": "CÙNG THỎA THUẬN"
+    },
+    {
+      "k": "AUTO",
+      "v": "TỰ ĐỘNG"
+    },
+    {
+      "k": "FEATURED",
+      "v": "ĐẶC BIỆT"
+    },
+    {
+      "k": "NEXT STEP   [SPACE]",
+      "v": "BƯỚC TIẾP THEO [SPACE]"
+    },
+    {
+      "k": "AI COACH REPLAY READY — Press NEXT STEP [Space] to execute action-by-action",
+      "v": "AI COACH REPLAY READY — Nhấn BƯỚC TIẾP THEO [Space] để thực hiện từng hành động"
+    },
+    {
+      "k": "DEV LAB",
+      "v": "PHÒNG THÍ NGHIỆM PHÁT TRIỂN"
+    },
+    {
+      "k": "AUDIO SOUND LAB",
+      "v": "PHÒNG THÍ NGHIỆM ÂM THANH"
+    },
+    {
+      "k": "CARD SIMULATOR",
+      "v": "MÔ PHỎNG THẺ"
+    },
+    {
+      "k": "AI REPLAY COACH",
+      "v": "Huấn luyện viên phát lại AI"
+    },
+    {
+      "k": "SPELL VFX LAB",
+      "v": "PHÒNG THÍ NGHIỆM VFX"
+    },
+    {
+      "k": "RANDOM DUEL (V4)",
+      "v": "CUỘC ĐẤU NGẪU NHIÊN (V4)"
+    },
+    {
+      "k": "FRESH MATCH",
+      "v": "TRẬN ĐẤU TƯƠI"
+    },
+    {
+      "k": "SYNC ARENA_LAB_V2",
+      "v": "ĐỒNG BỘ ARENA_LAB_V2"
+    },
+    {
+      "k": "CHOOSE AI OPPONENT (42 BRAINS)",
+      "v": "CHỌN ĐỐI THỦ AI (42 NÃO)"
+    },
+    {
+      "k": "CHOOSE FROM 42 AI DECKS",
+      "v": "CHỌN TỪ 42 BỘ AI"
+    },
+    {
+      "k": "MIRROR OPPONENT DECK",
+      "v": "GƯƠNG ĐỐI THỦ"
+    },
+    {
+      "k": "BALANCED DRAFT",
+      "v": "DỰ THẢO CÂN BẰNG"
+    },
+    {
+      "k": "CUSTOM BUILDER",
+      "v": "TÙY CHỈNH XÂY DỰNG"
+    },
+    {
+      "k": "CONFIRM SELECTION",
+      "v": "XÁC NHẬN LỰA CHỌN"
+    },
+    {
+      "k": "MODEL DECK INSPECTOR",
+      "v": "MÁY KIỂM TRA MÔ HÌNH"
+    },
+    {
+      "k": "PREV AI",
+      "v": "AI TRƯỚC"
+    },
+    {
+      "k": "NEXT AI",
+      "v": "AI TIẾP THEO"
+    },
+    {
+      "k": "PROJECT CARD & ARTWORK COMPLETION STATUS",
+      "v": "TÌNH TRẠNG HOÀN THÀNH THẺ DỰ ÁN & TÁC PHẨM TÁC PHẨM"
+    },
+    {
+      "k": "Select any model on the left to inspect its 40-card settled deck.",
+      "v": "Chọn bất kỳ mô hình nào ở bên trái để kiểm tra bộ bài gồm 40 lá bài của nó."
+    },
+    {
+      "k": "FIRE",
+      "v": "NGỌN LỬA"
+    },
+    {
+      "k": "WATER",
+      "v": "NƯỚC"
+    },
+    {
+      "k": "ICE",
+      "v": "ĐÁ"
+    },
+    {
+      "k": "ELECTRIC",
+      "v": "ĐIỆN"
+    },
+    {
+      "k": "EARTH",
+      "v": "TRÁI ĐẤT"
+    },
+    {
+      "k": "NATURE",
+      "v": "THIÊN NHIÊN"
+    },
+    {
+      "k": "AIR",
+      "v": "KHÔNG KHÍ"
+    },
+    {
+      "k": "LIGHT",
+      "v": "ÁNH SÁNG"
+    },
+    {
+      "k": "DARK",
+      "v": "TỐI TĂM"
+    },
+    {
+      "k": "DESERT",
+      "v": "SA MẠC"
+    },
+    {
+      "k": "NEUTRAL",
+      "v": "TRUNG LẬP"
+    },
+    {
+      "k": "BEASTS",
+      "v": "THÚ VẬT"
+    },
+    {
+      "k": "UNDEAD",
+      "v": "CHẾT"
+    },
+    {
+      "k": "ABYSSALS",
+      "v": "ABYSSALS"
+    },
+    {
+      "k": "HYBRIDS",
+      "v": "giống lai"
+    },
+    {
+      "k": "WARRIORS",
+      "v": "CHIẾN BINH"
+    },
+    {
+      "k": "GIANTS",
+      "v": "NGƯỜI KHỔNG LỒ"
+    },
+    {
+      "k": "INSECTS",
+      "v": "CÔN TRÙNG"
+    },
+    {
+      "k": "MAGES",
+      "v": "pháp sư"
+    },
+    {
+      "k": "DEMONS",
+      "v": "Ác quỷ"
+    },
+    {
+      "k": "CELESTIALS",
+      "v": "thiên thể"
+    }
+  ],
+  "terms": [
+    {
+      "k": "Restriction First (Red)",
+      "v": "Hạn chế đầu tiên (Đỏ)"
+    },
+    {
+      "k": "Covenant Blessing (Green)",
+      "v": "Giao Ước Phước Lành (Xanh)"
+    },
+    {
+      "k": "ENVIRONMENT EFFECT:",
+      "v": "HIỆU QUẢ MÔI TRƯỜNG:"
+    },
+    {
+      "k": "SPELL EFFECT:",
+      "v": "HIỆU ỨNG PHÉP:"
+    },
+    {
+      "k": "COMMANDER AURA:",
+      "v": "AURA CHỈ HƯ:"
+    },
+    {
+      "k": "EFFECT:",
+      "v": "TÁC DỤNG:"
+    },
+    {
+      "k": "Artwork READY",
+      "v": "Tác phẩm nghệ thuật SẴN SÀNG"
+    },
+    {
+      "k": "Artwork MISSING",
+      "v": "Tác phẩm nghệ thuật THIẾU"
+    },
+    {
+      "k": "Static Art",
+      "v": "Nghệ thuật tĩnh"
+    },
+    {
+      "k": "2.5D Ready",
+      "v": "Sẵn sàng 2.5D"
+    },
+    {
+      "k": "ENVIRONMENT",
+      "v": "MÔI TRƯỜNG"
+    },
+    {
+      "k": "ENVS",
+      "v": "ENV"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "TINH THẦN"
+    },
+    {
+      "k": "shown",
+      "v": "hiển thị"
+    },
+    {
+      "k": "SHIELD",
+      "v": "LÁ CHẮN"
+    },
+    {
+      "k": "Striker",
+      "v": "Tiền đạo"
+    },
+    {
+      "k": "Tank",
+      "v": "Xe tăng"
+    },
+    {
+      "k": "Barrier",
+      "v": "rào cản"
+    },
+    {
+      "k": "Control",
+      "v": "Điều khiển"
+    },
+    {
+      "k": "FINAL ENVIRONMENT:",
+      "v": "MÔI TRƯỜNG CUỐI CÙNG:"
+    },
+    {
+      "k": "NEXT OPPONENT:",
+      "v": "ĐỐI THỦ TIẾP THEO:"
+    },
+    {
+      "k": "Stable Weather",
+      "v": "Thời tiết ổn định"
+    },
+    {
+      "k": "Champion AI",
+      "v": "AI vô địch"
+    },
+    {
+      "k": "You triumphed over",
+      "v": "Bạn đã chiến thắng"
+    },
+    {
+      "k": "and claimed dominion over the arena.",
+      "v": "và tuyên bố thống trị đấu trường."
+    },
+    {
+      "k": "prevailed in battle. Regroup your forces and strike back.",
+      "v": "đã chiếm ưu thế trong trận chiến. Tập hợp lại lực lượng của bạn và tấn công trở lại."
+    },
+    {
+      "k": "FILTER RESULTS:",
+      "v": "KẾT QUẢ LỌC:"
+    },
+    {
+      "k": "HAS ART:",
+      "v": "CÓ NGHỆ THUẬT:"
+    },
+    {
+      "k": "MISSING ART:",
+      "v": "MẤT NGHỆ THUẬT:"
+    },
+    {
+      "k": "READY TO BATTLE",
+      "v": "SẴN SÀNG CHIẾN ĐẤU"
+    },
+    {
+      "k": "MORE NEEDED",
+      "v": "CẦN HƠN"
+    },
+    {
+      "k": "NEEDED",
+      "v": "CẦN"
+    },
+    {
+      "k": "EXCEEDED",
+      "v": "VƯỢT QUÁ"
+    },
+    {
+      "k": "Average Mana Cost:",
+      "v": "Chi phí mana trung bình:"
+    },
+    {
+      "k": "Avg Mana:",
+      "v": "Mana trung bình:"
+    },
+    {
+      "k": "40-Card Settled Deck",
+      "v": "Bộ bài 40 lá"
+    },
+    {
+      "k": "Your 40-Card Deck:",
+      "v": "Bộ bài 40 lá của bạn:"
+    },
+    {
+      "k": "Selected Deck:",
+      "v": "Bộ bài đã chọn:"
+    },
+    {
+      "k": "Active Opponent:",
+      "v": "Đối thủ tích cực:"
+    },
+    {
+      "k": "Activate Environment",
+      "v": "Kích hoạt môi trường"
+    },
+    {
+      "k": "Activate Covenant",
+      "v": "Kích hoạt giao ước"
+    },
+    {
+      "k": "Summon Spirit",
+      "v": "Triệu hồi tinh thần"
+    },
+    {
+      "k": "Commander Spirit",
+      "v": "Tinh thần chỉ huy"
+    },
+    {
+      "k": "Altar Covenant",
+      "v": "Bàn Thờ Giao Ước"
+    },
+    {
+      "k": "Passive Pact",
+      "v": "Hiệp ước thụ động"
+    },
+    {
+      "k": "Magic Spell",
+      "v": "Phép thuật"
+    },
+    {
+      "k": "Shared Permanent Environment",
+      "v": "Môi trường cố định chung"
+    },
+    {
+      "k": "Shared Environment",
+      "v": "Môi trường chia sẻ"
+    },
+    {
+      "k": "Target Scope:",
+      "v": "Phạm vi mục tiêu:"
+    },
+    {
+      "k": "Active Level",
+      "v": "Cấp độ hoạt động"
+    },
+    {
+      "k": "Permanent Climate",
+      "v": "Khí hậu thường trực"
+    },
+    {
+      "k": "Level 1-3 Escalation",
+      "v": "Leo thang cấp 1-3"
+    },
+    {
+      "k": "Base ATK:",
+      "v": "ATK cơ bản:"
+    },
+    {
+      "k": "Base DEF:",
+      "v": "DEF cơ sở:"
+    },
+    {
+      "k": "Ready to Attack!",
+      "v": "Sẵn sàng tấn công!"
+    },
+    {
+      "k": "Attacked this turn",
+      "v": "Bị tấn công ở lượt này"
+    },
+    {
+      "k": "Marching to battle (Ready next turn)",
+      "v": "Hành quân ra trận (Sẵn sàng lượt tiếp theo)"
+    },
+    {
+      "k": "In your hand — Ready to summon.",
+      "v": "Trong tay bạn — Sẵn sàng triệu hồi."
+    },
+    {
+      "k": "Skill 1 Ready",
+      "v": "Kỹ năng 1 đã sẵn sàng"
+    },
+    {
+      "k": "Skill 2 Ready",
+      "v": "Kỹ năng 2 đã sẵn sàng"
+    },
+    {
+      "k": "Skill 1 Used",
+      "v": "Kỹ năng 1 đã sử dụng"
+    },
+    {
+      "k": "Skill 2 Used",
+      "v": "Kỹ năng 2 được sử dụng"
+    },
+    {
+      "k": "Arm Stance A",
+      "v": "Tư thế cánh tay A"
+    },
+    {
+      "k": "Arm Stance B",
+      "v": "Thế đứng cánh tay B"
+    },
+    {
+      "k": "Stance A ARMED",
+      "v": "Lập trường A"
+    },
+    {
+      "k": "Stance B ARMED",
+      "v": "Thế B B VÒI"
+    },
+    {
+      "k": "Stance A",
+      "v": "Lập trường A"
+    },
+    {
+      "k": "Stance B",
+      "v": "Lập trường B"
+    },
+    {
+      "k": "YOUR TURN",
+      "v": "LƯỢT CỦA BẠN"
+    },
+    {
+      "k": "ENEMY TURN",
+      "v": "LƯỢT ĐỐI THỦ"
+    },
+    {
+      "k": "PASS TURN",
+      "v": "VƯỢT Rẽ"
+    },
+    {
+      "k": "END TURN",
+      "v": "CUỐI LƯỢT"
+    },
+    {
+      "k": "DRAW",
+      "v": "VẼ TRANH"
+    },
+    {
+      "k": "DECK",
+      "v": "SÀN"
+    },
+    {
+      "k": "GRAVEYARD",
+      "v": "Nghĩa trang"
+    },
+    {
+      "k": "LOCKED",
+      "v": "ĐÃ KHÓA"
+    },
+    {
+      "k": "Showing",
+      "v": "Đang hiển thị"
+    },
+    {
+      "k": "Page",
+      "v": "Trang"
+    },
+    {
+      "k": "TURN",
+      "v": "XOAY"
+    },
+    {
+      "k": "Turn",
+      "v": "Xoay"
+    },
+    {
+      "k": "Level",
+      "v": "Mức độ"
+    },
+    {
+      "k": "Stage",
+      "v": "Sân khấu"
+    },
+    {
+      "k": "CARDS",
+      "v": "THẺ"
+    },
+    {
+      "k": "Cards",
+      "v": "Thẻ"
+    },
+    {
+      "k": "cards",
+      "v": "thẻ"
+    },
+    {
+      "k": "CARD",
+      "v": "THẺ"
+    },
+    {
+      "k": "Card",
+      "v": "Thẻ"
+    },
+    {
+      "k": "Monsters:",
+      "v": "Quái vật:"
+    },
+    {
+      "k": "Spells:",
+      "v": "Phép thuật:"
+    },
+    {
+      "k": "Envs:",
+      "v": "Env:"
+    },
+    {
+      "k": "Spirits:",
+      "v": "Rượu mạnh:"
+    },
+    {
+      "k": "Monsters",
+      "v": "Quái vật"
+    },
+    {
+      "k": "Spells",
+      "v": "Phép thuật"
+    },
+    {
+      "k": "Covenants",
+      "v": "giao ước"
+    },
+    {
+      "k": "Environments",
+      "v": "Môi trường"
+    },
+    {
+      "k": "Leaders",
+      "v": "Lãnh đạo"
+    },
+    {
+      "k": "Element:",
+      "v": "Yếu tố:"
+    },
+    {
+      "k": "Faction:",
+      "v": "Phe:"
+    },
+    {
+      "k": "FACTION",
+      "v": "PHÂN TÍCH"
+    },
+    {
+      "k": "Tier:",
+      "v": "Bậc:"
+    },
+    {
+      "k": "Role:",
+      "v": "Vai trò:"
+    },
+    {
+      "k": "Cost:",
+      "v": "Trị giá:"
+    },
+    {
+      "k": "AETHER",
+      "v": "AETHER"
+    },
+    {
+      "k": "Aether",
+      "v": "Ether"
+    },
+    {
+      "k": "Queue",
+      "v": "Hàng đợi"
+    },
+    {
+      "k": "Testing:",
+      "v": "Kiểm tra:"
+    },
+    {
+      "k": "Issues:",
+      "v": "Vấn đề:"
+    },
+    {
+      "k": "OK:",
+      "v": "ĐƯỢC RỒI:"
+    },
+    {
+      "k": "Mana",
+      "v": "mana"
+    },
+    {
+      "k": "ATK",
+      "v": "ATK"
+    },
+    {
+      "k": "DEF",
+      "v": "DEF"
+    },
+    {
+      "k": "HP",
+      "v": "HP"
+    },
+    {
+      "k": "Allied",
+      "v": "đồng minh"
+    },
+    {
+      "k": "Enemy",
+      "v": "Kẻ thù"
+    },
+    {
+      "k": "Neutral",
+      "v": "Trung lập"
+    },
+    {
+      "k": "Universal",
+      "v": "Phổ quát"
+    },
+    {
+      "k": "Unique:",
+      "v": "Độc nhất:"
+    },
+    {
+      "k": "Frozen",
+      "v": "đông lạnh"
+    },
+    {
+      "k": "Burn",
+      "v": "Đốt cháy"
+    },
+    {
+      "k": "Poison",
+      "v": "chất độc"
+    },
+    {
+      "k": "Bleed",
+      "v": "chảy máu"
+    },
+    {
+      "k": "Silenced",
+      "v": "Im lặng"
+    },
+    {
+      "k": "Rooted",
+      "v": "Đã root"
+    },
+    {
+      "k": "Weakened",
+      "v": "suy yếu"
+    },
+    {
+      "k": "Taunted",
+      "v": "bị chế nhạo"
+    },
+    {
+      "k": "Stealth",
+      "v": "tàng hình"
+    },
+    {
+      "k": "Status Immune",
+      "v": "Trạng thái miễn dịch"
+    },
+    {
+      "k": "Spell Immune",
+      "v": "Miễn nhiễm bùa phép"
+    },
+    {
+      "k": "Reflect",
+      "v": "Phản ánh"
+    },
+    {
+      "k": "Evade",
+      "v": "trốn tránh"
+    },
+    {
+      "k": "Leech",
+      "v": "Đỉa"
+    },
+    {
+      "k": "Pierce",
+      "v": "Khoan"
+    },
+    {
+      "k": "Cleave",
+      "v": "Tách"
+    },
+    {
+      "k": "Enrage",
+      "v": "tức giận"
+    },
+    {
+      "k": "Double",
+      "v": "Gấp đôi"
+    },
+    {
+      "k": "Buffed",
+      "v": "được tăng sức mạnh"
+    },
+    {
+      "k": "Debuffed",
+      "v": "Đã gỡ lỗi"
+    },
+    {
+      "k": "Fire",
+      "v": "Ngọn lửa"
+    },
+    {
+      "k": "Water",
+      "v": "Nước"
+    },
+    {
+      "k": "Ice",
+      "v": "Đá"
+    },
+    {
+      "k": "Electric",
+      "v": "Điện"
+    },
+    {
+      "k": "Earth",
+      "v": "Trái đất"
+    },
+    {
+      "k": "Nature",
+      "v": "Thiên nhiên"
+    },
+    {
+      "k": "Air",
+      "v": "Không khí"
+    },
+    {
+      "k": "Light",
+      "v": "Ánh sáng"
+    },
+    {
+      "k": "Dark",
+      "v": "Tối tăm"
+    },
+    {
+      "k": "Desert",
+      "v": "Sa mạc"
+    }
+  ]
+}

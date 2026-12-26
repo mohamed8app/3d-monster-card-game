@@ -718,6 +718,15 @@ class ArenaTrainerApp:
                     # When Continue-After-Graduation is checked, keep training through all requested cycles!
             except Exception as exc:
                 err_obj = exc
+                try:
+                    import traceback as _tb
+                    _crash_dir = os.path.join(ROOT_DIR, "logs", "v3_master")
+                    os.makedirs(_crash_dir, exist_ok=True)
+                    with open(os.path.join(_crash_dir, "trainer_crash.log"), "a", encoding="utf-8") as _cf:
+                        _cf.write(f"\n=== CRASH {time.strftime('%Y-%m-%d %H:%M:%S')} ===\n")
+                        _cf.write(_tb.format_exc())
+                except Exception:
+                    pass
             finally:
                 if trainer is not None:
                     try:
@@ -817,6 +826,15 @@ class ArenaTrainerApp:
                     gc.collect()
             except Exception as exc:
                 err_obj = exc
+                try:
+                    import traceback as _tb
+                    _crash_dir = os.path.join(ROOT_DIR, "logs", "v3_master")
+                    os.makedirs(_crash_dir, exist_ok=True)
+                    with open(os.path.join(_crash_dir, "trainer_crash.log"), "a", encoding="utf-8") as _cf:
+                        _cf.write(f"\n=== CRASH {time.strftime('%Y-%m-%d %H:%M:%S')} ===\n")
+                        _cf.write(_tb.format_exc())
+                except Exception:
+                    pass
             self.root.after(0, lambda: self._on_local_done("Core 30 League", done_g, False, err_obj))
 
         self.worker_thread = threading.Thread(target=_worker, daemon=True)
@@ -896,6 +914,15 @@ class ArenaTrainerApp:
                     raise RuntimeError(f"Meta-Breaker 10 exited with code {rc}")
             except Exception as exc:
                 err_obj = exc
+                try:
+                    import traceback as _tb
+                    _crash_dir = os.path.join(ROOT_DIR, "logs", "v3_master")
+                    os.makedirs(_crash_dir, exist_ok=True)
+                    with open(os.path.join(_crash_dir, "trainer_crash.log"), "a", encoding="utf-8") as _cf:
+                        _cf.write(f"\n=== CRASH {time.strftime('%Y-%m-%d %H:%M:%S')} ===\n")
+                        _cf.write(_tb.format_exc())
+                except Exception:
+                    pass
             self.root.after(0, lambda: self._on_local_done("Meta-Breaker 10 Red-Team League", done_g, False, err_obj))
 
         self.worker_thread = threading.Thread(target=_worker, daemon=True)
@@ -927,6 +954,15 @@ class ArenaTrainerApp:
                 out_msg = proc.stdout.strip()
             except Exception as exc:
                 err_obj = exc
+                try:
+                    import traceback as _tb
+                    _crash_dir = os.path.join(ROOT_DIR, "logs", "v3_master")
+                    os.makedirs(_crash_dir, exist_ok=True)
+                    with open(os.path.join(_crash_dir, "trainer_crash.log"), "a", encoding="utf-8") as _cf:
+                        _cf.write(f"\n=== CRASH {time.strftime('%Y-%m-%d %H:%M:%S')} ===\n")
+                        _cf.write(_tb.format_exc())
+                except Exception:
+                    pass
 
             def _done() -> None:
                 self._set_controls_state(False)

@@ -22,6 +22,171 @@
       "fontScale": 1.05,
       "uiFile": "Localization/ui_ar",
       "cardsFile": "Data/cards_ar"
+    },
+    {
+      "code": "zh-CN",
+      "nameEn": "Simplified Chinese",
+      "nativeName": "简体中文",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSansSC-Bold",
+      "bodyFontResource": "Fonts/NotoSansSC-Bold",
+      "fontScale": 1.0,
+      "uiFile": "Localization/ui_zh-CN",
+      "cardsFile": "Data/cards_zh-CN"
+    },
+    {
+      "code": "zh-TW",
+      "nameEn": "Traditional Chinese",
+      "nativeName": "繁體中文",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSansTC-Bold",
+      "bodyFontResource": "Fonts/NotoSansTC-Bold",
+      "fontScale": 1.0,
+      "uiFile": "Localization/ui_zh-TW",
+      "cardsFile": "Data/cards_zh-TW"
+    },
+    {
+      "code": "ja",
+      "nameEn": "Japanese",
+      "nativeName": "日本語",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSansJP-Bold",
+      "bodyFontResource": "Fonts/NotoSansJP-Bold",
+      "fontScale": 1.0,
+      "uiFile": "Localization/ui_ja",
+      "cardsFile": "Data/cards_ja"
+    },
+    {
+      "code": "ko",
+      "nameEn": "Korean",
+      "nativeName": "한국어",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSansKR-Bold",
+      "bodyFontResource": "Fonts/NotoSansKR-Bold",
+      "fontScale": 1.0,
+      "uiFile": "Localization/ui_ko",
+      "cardsFile": "Data/cards_ko"
+    },
+    {
+      "code": "ru",
+      "nameEn": "Russian",
+      "nativeName": "Русский",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSerif-Bold",
+      "bodyFontResource": "Fonts/NotoSerif-Bold",
+      "fontScale": 0.96,
+      "uiFile": "Localization/ui_ru",
+      "cardsFile": "Data/cards_ru"
+    },
+    {
+      "code": "es",
+      "nameEn": "Spanish",
+      "nativeName": "Español",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSerif-Bold",
+      "bodyFontResource": "Fonts/NotoSerif-Bold",
+      "fontScale": 0.98,
+      "uiFile": "Localization/ui_es",
+      "cardsFile": "Data/cards_es"
+    },
+    {
+      "code": "pt-BR",
+      "nameEn": "Portuguese (Brazil)",
+      "nativeName": "Português (BR)",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSerif-Bold",
+      "bodyFontResource": "Fonts/NotoSerif-Bold",
+      "fontScale": 0.98,
+      "uiFile": "Localization/ui_pt-BR",
+      "cardsFile": "Data/cards_pt-BR"
+    },
+    {
+      "code": "de",
+      "nameEn": "German",
+      "nativeName": "Deutsch",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSerif-Bold",
+      "bodyFontResource": "Fonts/NotoSerif-Bold",
+      "fontScale": 0.95,
+      "uiFile": "Localization/ui_de",
+      "cardsFile": "Data/cards_de"
+    },
+    {
+      "code": "fr",
+      "nameEn": "French",
+      "nativeName": "Français",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSerif-Bold",
+      "bodyFontResource": "Fonts/NotoSerif-Bold",
+      "fontScale": 0.96,
+      "uiFile": "Localization/ui_fr",
+      "cardsFile": "Data/cards_fr"
+    },
+    {
+      "code": "it",
+      "nameEn": "Italian",
+      "nativeName": "Italiano",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSerif-Bold",
+      "bodyFontResource": "Fonts/NotoSerif-Bold",
+      "fontScale": 0.98,
+      "uiFile": "Localization/ui_it",
+      "cardsFile": "Data/cards_it"
+    },
+    {
+      "code": "tr",
+      "nameEn": "Turkish",
+      "nativeName": "Türkçe",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSerif-Bold",
+      "bodyFontResource": "Fonts/NotoSerif-Bold",
+      "fontScale": 0.98,
+      "uiFile": "Localization/ui_tr",
+      "cardsFile": "Data/cards_tr"
+    },
+    {
+      "code": "pl",
+      "nameEn": "Polish",
+      "nativeName": "Polski",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSerif-Bold",
+      "bodyFontResource": "Fonts/NotoSerif-Bold",
+      "fontScale": 0.96,
+      "uiFile": "Localization/ui_pl",
+      "cardsFile": "Data/cards_pl"
+    },
+    {
+      "code": "id",
+      "nameEn": "Indonesian",
+      "nativeName": "Bahasa Indonesia",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSerif-Bold",
+      "bodyFontResource": "Fonts/NotoSerif-Bold",
+      "fontScale": 0.98,
+      "uiFile": "Localization/ui_id",
+      "cardsFile": "Data/cards_id"
+    },
+    {
+      "code": "th",
+      "nameEn": "Thai",
+      "nativeName": "ไทย",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSansThai-Bold",
+      "bodyFontResource": "Fonts/NotoSansThai-Bold",
+      "fontScale": 1.02,
+      "uiFile": "Localization/ui_th",
+      "cardsFile": "Data/cards_th"
+    },
+    {
+      "code": "vi",
+      "nameEn": "Vietnamese",
+      "nativeName": "Tiếng Việt",
+      "isRtl": false,
+      "fontResource": "Fonts/NotoSerif-Bold",
+      "bodyFontResource": "Fonts/NotoSerif-Bold",
+      "fontScale": 0.98,
+      "uiFile": "Localization/ui_vi",
+      "cardsFile": "Data/cards_vi"
     }
   ]
 }

@@ -1,0 +1,2261 @@
+{
+  "code": "ko",
+  "keys": [
+    {
+      "k": "PLAY",
+      "v": "놀다"
+    },
+    {
+      "k": "RESUME_DUEL",
+      "v": "결투 재개"
+    },
+    {
+      "k": "CAMPAIGN",
+      "v": "운동"
+    },
+    {
+      "k": "MULTIPLAYER",
+      "v": "멀티플레이어"
+    },
+    {
+      "k": "TOURNAMENTS",
+      "v": "토너먼트"
+    },
+    {
+      "k": "DECK_BUILDER",
+      "v": "덱 빌더"
+    },
+    {
+      "k": "COLLECTION",
+      "v": "수집"
+    },
+    {
+      "k": "SHOP",
+      "v": "가게"
+    },
+    {
+      "k": "REPLAYS",
+      "v": "리플레이"
+    },
+    {
+      "k": "QUESTS",
+      "v": "퀘스트"
+    },
+    {
+      "k": "LEADERBOARDS",
+      "v": "리더보드"
+    },
+    {
+      "k": "CODEX",
+      "v": "사본"
+    },
+    {
+      "k": "SETTINGS",
+      "v": "설정"
+    },
+    {
+      "k": "QUIT",
+      "v": "그만두다"
+    },
+    {
+      "k": "SETTINGS_TITLE",
+      "v": "설정"
+    },
+    {
+      "k": "MENU_MUSIC",
+      "v": "메뉴 음악"
+    },
+    {
+      "k": "SOUND_EFFECTS",
+      "v": "음향 효과"
+    },
+    {
+      "k": "ARENA_AMBIENCE",
+      "v": "아레나 분위기"
+    },
+    {
+      "k": "ON",
+      "v": "에"
+    },
+    {
+      "k": "MUTED",
+      "v": "음소거됨"
+    },
+    {
+      "k": "DISPLAY_FS",
+      "v": "디스플레이: 전체 화면"
+    },
+    {
+      "k": "DISPLAY_WIN",
+      "v": "디스플레이: 창"
+    },
+    {
+      "k": "LANG_LABEL",
+      "v": "언어: 한국어"
+    },
+    {
+      "k": "SUPPORT",
+      "v": "지원하다"
+    },
+    {
+      "k": "SUPPORT_TITLE",
+      "v": "기술 지원"
+    },
+    {
+      "k": "SUPPORT_BODY",
+      "v": "도움이 필요하거나, 버그를 발견했거나, 제안사항이 있으신가요?\n직접 게임 내 지원 티켓, 버그 신고자 및 헬프 데스크\n곧 출시될 예정이며 향후 업데이트에서 확장될 예정입니다!"
+    },
+    {
+      "k": "SUPPORT_BUG",
+      "v": "버그 신고 - 곧"
+    },
+    {
+      "k": "SUPPORT_TICKET",
+      "v": "지원팀에 문의하세요 - 곧"
+    },
+    {
+      "k": "SUPPORT_FAQ",
+      "v": "FAQ 및 문제 해결 — 곧"
+    },
+    {
+      "k": "CLOSE",
+      "v": "닫다"
+    },
+    {
+      "k": "BACK_TO_MENU",
+      "v": "메뉴로 돌아가기"
+    },
+    {
+      "k": "CAMPAIGN_TITLE",
+      "v": "캠페인 — 장막의 연대기"
+    },
+    {
+      "k": "CAMPAIGN_BODY",
+      "v": "10대 원소의 수호자에게 도전하고 신성한 경기장을 정복하세요.\n스토리 챕터 전반에 걸쳐 고대 성약의 잠금을 해제하세요."
+    },
+    {
+      "k": "CAMP_CH1",
+      "v": "1장: 첫 번째 장막의 시험(지금 플레이)"
+    },
+    {
+      "k": "CAMP_CH2",
+      "v": "2장: 재와 서리의 성채(곧)"
+    },
+    {
+      "k": "CAMP_CH3",
+      "v": "챕터 III: 일식 보호구역(곧)"
+    },
+    {
+      "k": "MULTI_TITLE",
+      "v": "멀티플레이어"
+    },
+    {
+      "k": "MULTI_BODY",
+      "v": "온라인 랭크 및 협동 태그 서버 출시를 준비 중입니다.\n지금 당장 챔피언 AI를 상대로 40장 덱을 강화하세요!"
+    },
+    {
+      "k": "MULTI_1V1",
+      "v": "1대1 랭크 결투 — 곧"
+    },
+    {
+      "k": "MULTI_2V2",
+      "v": "2v2 태그 결투(랭킹) — 곧"
+    },
+    {
+      "k": "MULTI_FRIEND",
+      "v": "개인 친구 결투 — 곧"
+    },
+    {
+      "k": "MULTI_AI",
+      "v": "연습 VS 챔피언 AI"
+    },
+    {
+      "k": "TOURN_TITLE",
+      "v": "그랜드 토너먼트"
+    },
+    {
+      "k": "TOURN_BODY",
+      "v": "8인 및 64인 엘리미네이션 컵에서 경쟁하세요.\n커맨더 스피릿, 금빛 성약의 단 프레임, 챔피언십 타이틀."
+    },
+    {
+      "k": "SHOP_TITLE",
+      "v": "신비한 금고 — 쇼핑"
+    },
+    {
+      "k": "SHOP_BODY",
+      "v": "원소 카드 팩, 성약의 성물 VFX, 사령관 영혼,\n그리고 생츄어리 화장품. 제로 페이투윈 — 1,500장의 카드를 모두 획득할 수 있습니다!"
+    },
+    {
+      "k": "QUESTS_TITLE",
+      "v": "퀘스트 및 업적"
+    },
+    {
+      "k": "QUESTS_BODY",
+      "v": "일일 시험:\n• 전술 결투 1회 승리(0 / 1) — 보상: 에테르 파편 250개\n• 전투에서 성약의 단 2개 활성화(0 / 2) — 보상: 에테르 파편 150개\n• 몬스터를 3단계로 진화시키세요(0 / 1) — 보상: 에테르 파편 300개"
+    },
+    {
+      "k": "LEADERS_TITLE",
+      "v": "글로벌 리더보드"
+    },
+    {
+      "k": "LEADERS_BODY",
+      "v": "시즌 0 출시 전 순위:\n#1 마스터 파이터 V4(Apex 신경 챔피언) — 2,850 MMR\n2위 Gora(공격적인 전투 AI) — 2,420 MMR\n3위 Navi(전술 제어 AI) — 2,390 MMR"
+    },
+    {
+      "k": "CODEX_TITLE",
+      "v": "코덱스 — 베일의 규칙"
+    },
+    {
+      "k": "CODEX_BODY",
+      "v": "• AETHER MANA: 손에 있는 카드를 희생하여 영구 마나를 생성합니다.\n• 성약: 엄격한 규칙으로 자신을 결속하여 막대한 힘을 잠금 해제하세요.\n• 진화: 1단계 -> 2단계 -> 3단계에서 진화하는 몬스터를 승천시키세요.\n• 숨겨진 자세(A/B): 충돌 시 작동하는 무기의 비밀 전술 함정입니다."
+    },
+    {
+      "k": "MAIN_MENU",
+      "v": "메인 메뉴"
+    },
+    {
+      "k": "PLAY_DUEL",
+      "v": "결투를 플레이하세요"
+    },
+    {
+      "k": "ARCANE_COLLECTION",
+      "v": "아케인 컬렉션"
+    },
+    {
+      "k": "HAND_AND_FIELD",
+      "v": "핸드 & 필드"
+    },
+    {
+      "k": "HAND_ONLY",
+      "v": "손만"
+    },
+    {
+      "k": "FIELD_ONLY",
+      "v": "필드 전용"
+    },
+    {
+      "k": "ALL",
+      "v": "모두"
+    },
+    {
+      "k": "MONSTERS",
+      "v": "몬스터"
+    },
+    {
+      "k": "SPELLS",
+      "v": "주문"
+    },
+    {
+      "k": "COVENANTS",
+      "v": "성약"
+    },
+    {
+      "k": "ARENAS",
+      "v": "경기장"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "주정"
+    },
+    {
+      "k": "ALL_ELEMENTS",
+      "v": "모든 요소"
+    },
+    {
+      "k": "ALL_CLANS",
+      "v": "모든 세력"
+    },
+    {
+      "k": "ALL_TIERS",
+      "v": "모든 계층"
+    },
+    {
+      "k": "FIRST",
+      "v": "첫 번째"
+    },
+    {
+      "k": "PREV",
+      "v": "이전"
+    },
+    {
+      "k": "NEXT",
+      "v": "다음"
+    },
+    {
+      "k": "LAST",
+      "v": "마지막"
+    },
+    {
+      "k": "HAND_VIEW",
+      "v": "손으로 보기"
+    },
+    {
+      "k": "BATTLEFIELD_VIEW",
+      "v": "전장 보기"
+    },
+    {
+      "k": "TRAITS_HEADER",
+      "v": "특성, 패시브, 액티브 스킬"
+    },
+    {
+      "k": "CARD_SHOWCASE",
+      "v": "카드 쇼케이스"
+    },
+    {
+      "k": "Fire",
+      "v": "불"
+    },
+    {
+      "k": "Water",
+      "v": "물"
+    },
+    {
+      "k": "Ice",
+      "v": "얼음"
+    },
+    {
+      "k": "Electric",
+      "v": "전기 같은"
+    },
+    {
+      "k": "Earth",
+      "v": "지구"
+    },
+    {
+      "k": "Nature",
+      "v": "자연"
+    },
+    {
+      "k": "Air",
+      "v": "공기"
+    },
+    {
+      "k": "Light",
+      "v": "빛"
+    },
+    {
+      "k": "Dark",
+      "v": "어두운"
+    },
+    {
+      "k": "Desert",
+      "v": "사막"
+    },
+    {
+      "k": "Beasts",
+      "v": "수류"
+    },
+    {
+      "k": "Undead",
+      "v": "언데드"
+    },
+    {
+      "k": "Abyssals",
+      "v": "심연"
+    },
+    {
+      "k": "Hybrids",
+      "v": "하이브리드"
+    },
+    {
+      "k": "Warriors",
+      "v": "전사"
+    },
+    {
+      "k": "Giants",
+      "v": "자이언츠"
+    },
+    {
+      "k": "Insects",
+      "v": "곤충"
+    },
+    {
+      "k": "Mages",
+      "v": "마법사"
+    },
+    {
+      "k": "Demons",
+      "v": "악마"
+    },
+    {
+      "k": "Celestials",
+      "v": "천체"
+    },
+    {
+      "k": "END_TURN",
+      "v": "턴 종료"
+    },
+    {
+      "k": "DRAW",
+      "v": "그리다"
+    },
+    {
+      "k": "COMBAT",
+      "v": "전투"
+    },
+    {
+      "k": "YOUR_TURN",
+      "v": "당신의 차례"
+    },
+    {
+      "k": "ENEMY_TURN",
+      "v": "적의 차례"
+    },
+    {
+      "k": "VICTORY",
+      "v": "승리"
+    },
+    {
+      "k": "DEFEAT",
+      "v": "패배시키다"
+    },
+    {
+      "k": "LOADING_INIT",
+      "v": "성소를 깨우다..."
+    },
+    {
+      "k": "OFF",
+      "v": "끄다"
+    },
+    {
+      "k": "RANDOM_AI_DUEL",
+      "v": "무작위 AI 결투"
+    },
+    {
+      "k": "RESUME_AI_DUEL",
+      "v": "AI 결투 재개"
+    },
+    {
+      "k": "ACTIVE_DECK_RANDOM",
+      "v": "활성 데크: 무작위 데크"
+    },
+    {
+      "k": "AI_DUEL",
+      "v": "AI 결투"
+    },
+    {
+      "k": "RANKED",
+      "v": "순위"
+    },
+    {
+      "k": "ALLIED",
+      "v": "결연한"
+    },
+    {
+      "k": "ENEMY",
+      "v": "적"
+    },
+    {
+      "k": "MANA",
+      "v": "마나"
+    },
+    {
+      "k": "COST_LABEL",
+      "v": "비용"
+    },
+    {
+      "k": "TYPE_MONSTER",
+      "v": "괴물"
+    },
+    {
+      "k": "TYPE_SPELL",
+      "v": "주문"
+    },
+    {
+      "k": "TYPE_COVENANT",
+      "v": "제단 언약"
+    },
+    {
+      "k": "TYPE_LEADER",
+      "v": "사령관 정신"
+    },
+    {
+      "k": "TYPE_ENVIRONMENT",
+      "v": "영구 공유 경기장"
+    },
+    {
+      "k": "READY_TO_CAST",
+      "v": "전송 준비 완료"
+    },
+    {
+      "k": "CANNOT_CAST_SPELL",
+      "v": "지금은 주문을 시전할 수 없습니다(마나가 부족하거나 유효한 대상이 없음)."
+    },
+    {
+      "k": "READY_TO_PLAY",
+      "v": "플레이 준비 완료"
+    },
+    {
+      "k": "INSUFFICIENT_MANA_FMT",
+      "v": "마나 부족 ({0} 필요)"
+    },
+    {
+      "k": "VICTORY_SUBTITLE",
+      "v": "당신은 {0}를 이기고 경기장의 지배권을 주장했습니다."
+    },
+    {
+      "k": "DEFEAT_SUBTITLE",
+      "v": "{0}가 전투에서 승리했습니다. 병력을 재편성하고 반격하세요."
+    },
+    {
+      "k": "EVO_MAX_TITLE",
+      "v": "진화: 3단계(최대 진화)"
+    },
+    {
+      "k": "EVO_STAGE_FMT",
+      "v": "진화(단계 {0} -> {1}): 진행 {2} / {3}"
+    },
+    {
+      "k": "EVO_COND_LABEL",
+      "v": "상태"
+    }
+  ],
+  "exact": [
+    {
+      "k": "PLAY",
+      "v": "놀다"
+    },
+    {
+      "k": "RESUME DUEL",
+      "v": "결투 재개"
+    },
+    {
+      "k": "CAMPAIGN",
+      "v": "운동"
+    },
+    {
+      "k": "MULTIPLAYER",
+      "v": "멀티플레이어"
+    },
+    {
+      "k": "TOURNAMENTS",
+      "v": "토너먼트"
+    },
+    {
+      "k": "DECK BUILDER",
+      "v": "덱 빌더"
+    },
+    {
+      "k": "COLLECTION",
+      "v": "수집"
+    },
+    {
+      "k": "SHOP",
+      "v": "가게"
+    },
+    {
+      "k": "REPLAYS",
+      "v": "리플레이"
+    },
+    {
+      "k": "QUESTS",
+      "v": "퀘스트"
+    },
+    {
+      "k": "LEADERBOARDS",
+      "v": "리더보드"
+    },
+    {
+      "k": "CODEX",
+      "v": "사본"
+    },
+    {
+      "k": "SETTINGS",
+      "v": "설정"
+    },
+    {
+      "k": "QUIT",
+      "v": "그만두다"
+    },
+    {
+      "k": "QUIT GAME",
+      "v": "게임 종료"
+    },
+    {
+      "k": "CLOSE",
+      "v": "닫다"
+    },
+    {
+      "k": "CLOSE / MENU",
+      "v": "닫기 / 메뉴"
+    },
+    {
+      "k": "BACK TO MENU",
+      "v": "메뉴로 돌아가기"
+    },
+    {
+      "k": "MAIN MENU",
+      "v": "메인 메뉴"
+    },
+    {
+      "k": "PLAY DUEL",
+      "v": "결투를 플레이하세요"
+    },
+    {
+      "k": "PLAY AGAIN",
+      "v": "다시 플레이"
+    },
+    {
+      "k": "BATTLE SETTINGS",
+      "v": "전투 설정"
+    },
+    {
+      "k": "RESUME BATTLE",
+      "v": "전투 재개"
+    },
+    {
+      "k": "RESTART MATCH",
+      "v": "경기 다시 시작"
+    },
+    {
+      "k": "MENU MUSIC",
+      "v": "메뉴 음악"
+    },
+    {
+      "k": "SOUND EFFECTS",
+      "v": "음향 효과"
+    },
+    {
+      "k": "ARENA AMBIENCE",
+      "v": "아레나 분위기"
+    },
+    {
+      "k": "ON",
+      "v": "에"
+    },
+    {
+      "k": "OFF",
+      "v": "끄다"
+    },
+    {
+      "k": "MUTED",
+      "v": "음소거됨"
+    },
+    {
+      "k": "DISPLAY: FULLSCREEN",
+      "v": "디스플레이: 전체 화면"
+    },
+    {
+      "k": "DISPLAY: WINDOWED",
+      "v": "디스플레이: 창"
+    },
+    {
+      "k": "FULLSCREEN",
+      "v": "전체 화면"
+    },
+    {
+      "k": "WINDOWED",
+      "v": "창문이 있는"
+    },
+    {
+      "k": "SUPPORT",
+      "v": "지원하다"
+    },
+    {
+      "k": "TECHNICAL SUPPORT",
+      "v": "기술 지원"
+    },
+    {
+      "k": "REPORT A BUG  —  SOON",
+      "v": "버그 신고 - 곧"
+    },
+    {
+      "k": "CONTACT SUPPORT TEAM  —  SOON",
+      "v": "지원팀에 문의하세요 - 곧"
+    },
+    {
+      "k": "FAQ & TROUBLESHOOTING  —  SOON",
+      "v": "FAQ 및 문제 해결 — 곧"
+    },
+    {
+      "k": "ENTER TRIAL GAUNTLET VS CHAMPION AI",
+      "v": "Gauntlett VS Champion AI 체험판을 시작하세요"
+    },
+    {
+      "k": "WEEKLY VEIL CUP  (OPENING SEASON 1)",
+      "v": "주간 베일 컵(오픈 시즌 1)"
+    },
+    {
+      "k": "GRAND CHAMPIONSHIP BRACKET  (OPENING SEASON 1)",
+      "v": "그랜드 챔피언십 대진표(오픈 시즌 1)"
+    },
+    {
+      "k": "BROWSE ALL 1,500 CARDS IN COLLECTION",
+      "v": "컬렉션에 있는 1,500장의 카드를 모두 찾아보세요"
+    },
+    {
+      "k": "ELEMENTAL BOOSTER PACKS  (SEASON 1)",
+      "v": "원소 부스터 팩(시즌 1)"
+    },
+    {
+      "k": "COMMANDER SPIRITS & RELICS  (SEASON 1)",
+      "v": "사령관 영혼 및 유물(시즌 1)"
+    },
+    {
+      "k": "PLAY A DUEL TO PROGRESS QUESTS",
+      "v": "퀘스트를 진행하기 위해 결투를 플레이하세요"
+    },
+    {
+      "k": "CHALLENGE THE LADDER NOW",
+      "v": "지금 사다리에 도전하세요"
+    },
+    {
+      "k": "THE ARCANE COLLECTION",
+      "v": "아케인 컬렉션"
+    },
+    {
+      "k": "CUSTOM 40-CARD DECK BUILDER",
+      "v": "맞춤형 40장 카드 덱 빌더"
+    },
+    {
+      "k": "CUSTOM DECK BUILDER • CRAFT YOUR 40-CARD BATTLE DECK",
+      "v": "맞춤형 덱 빌더 • 40장 카드로 배틀 덱을 제작하세요"
+    },
+    {
+      "k": "Scroll through monsters and cards • Click (+) to add, (−) to remove • Max 2 copies per card • Exactly 40 cards required",
+      "v": "몬스터와 카드를 스크롤하세요. • 추가하려면 (+)를 클릭하고, 제거하려면 (−)를 클릭하세요. • 카드당 최대 2개 사본 • 정확히 40장의 카드가 필요합니다."
+    },
+    {
+      "k": "Passives and Active Skills will appear here cleanly while building your 40-card deck.",
+      "v": "40장 덱을 구성하는 동안 패시브 및 액티브 스킬이 여기에 깔끔하게 표시됩니다."
+    },
+    {
+      "k": "SELECT OR CLICK ANY CARD (👁️) TO INSPECT ITS TRAITS & ABILITIES",
+      "v": "카드(👁️)를 선택하거나 클릭하여 특성과 능력을 검사하세요."
+    },
+    {
+      "k": "Tap any Monster, Spell, Covenant, Environment, or Spirit to inspect full abilities and effects.",
+      "v": "몬스터, 주문, 성약의 단, 환경, 영혼을 탭하여 전체 능력과 효과를 살펴보세요."
+    },
+    {
+      "k": "HAND & FIELD",
+      "v": "핸드 & 필드"
+    },
+    {
+      "k": "HAND ONLY",
+      "v": "손만"
+    },
+    {
+      "k": "FIELD ONLY",
+      "v": "필드 전용"
+    },
+    {
+      "k": "HAND VIEW",
+      "v": "손으로 보기"
+    },
+    {
+      "k": "BATTLEFIELD VIEW",
+      "v": "전장 보기"
+    },
+    {
+      "k": "HAND",
+      "v": "손"
+    },
+    {
+      "k": "FIELD",
+      "v": "필드"
+    },
+    {
+      "k": "ALL",
+      "v": "모두"
+    },
+    {
+      "k": "ALL TYPES",
+      "v": "모든 유형"
+    },
+    {
+      "k": "MONSTERS",
+      "v": "몬스터"
+    },
+    {
+      "k": "SPELLS",
+      "v": "주문"
+    },
+    {
+      "k": "COVENANTS",
+      "v": "성약"
+    },
+    {
+      "k": "ENVIRONMENTS",
+      "v": "환경"
+    },
+    {
+      "k": "ENVS & SPIRITS",
+      "v": "환경과 영혼"
+    },
+    {
+      "k": "ARENAS",
+      "v": "경기장"
+    },
+    {
+      "k": "LEADERS",
+      "v": "리더"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "주정"
+    },
+    {
+      "k": "ALL ELEMENTS",
+      "v": "모든 요소"
+    },
+    {
+      "k": "ALL FACTIONS",
+      "v": "모든 세력"
+    },
+    {
+      "k": "ALL FACTIONS",
+      "v": "모든 세력"
+    },
+    {
+      "k": "ALL TIERS",
+      "v": "모든 계층"
+    },
+    {
+      "k": "ALL ART",
+      "v": "모든 예술"
+    },
+    {
+      "k": "HAS ART",
+      "v": "예술이 있다"
+    },
+    {
+      "k": "MISSING ART",
+      "v": "누락된 예술"
+    },
+    {
+      "k": "HAS 2.5D",
+      "v": "2.5D가 있습니다"
+    },
+    {
+      "k": "FIRST",
+      "v": "첫 번째"
+    },
+    {
+      "k": "PREV",
+      "v": "이전"
+    },
+    {
+      "k": "NEXT",
+      "v": "다음"
+    },
+    {
+      "k": "LAST",
+      "v": "마지막"
+    },
+    {
+      "k": "AUTO-FILL",
+      "v": "자동 채우기"
+    },
+    {
+      "k": "AUTO-FILL 40",
+      "v": "자동 채우기 40"
+    },
+    {
+      "k": "AUTO-FILL TO 40",
+      "v": "40까지 자동 채우기"
+    },
+    {
+      "k": "CLEAR",
+      "v": "분명한"
+    },
+    {
+      "k": "CLEAR ALL",
+      "v": "모두 지우기"
+    },
+    {
+      "k": "CLEAR DECK",
+      "v": "클리어 데크"
+    },
+    {
+      "k": "SAVE & EQUIP",
+      "v": "저장하고 장비하세요"
+    },
+    {
+      "k": "SAVE DECK",
+      "v": "덱 저장"
+    },
+    {
+      "k": "SAVE & EQUIP CUSTOM DECK (40)",
+      "v": "커스텀 덱 저장 및 장착(40)"
+    },
+    {
+      "k": "NO CARD SELECTED",
+      "v": "선택한 카드가 없습니다."
+    },
+    {
+      "k": "NO MATCHING CARD",
+      "v": "일치하는 카드가 없습니다."
+    },
+    {
+      "k": "No cards match the selected filters.",
+      "v": "선택한 필터와 일치하는 카드가 없습니다."
+    },
+    {
+      "k": "CARD SHOWCASE",
+      "v": "카드 쇼케이스"
+    },
+    {
+      "k": "CARD TRAITS & ABILITIES",
+      "v": "카드 특성 및 능력"
+    },
+    {
+      "k": "TRAITS, PASSIVES & ACTIVE SKILLS",
+      "v": "특성, 패시브, 액티브 스킬"
+    },
+    {
+      "k": "MONSTER TRAITS, PASSIVES & ACTIVE SKILLS",
+      "v": "몬스터 특성, 패시브, 액티브 스킬"
+    },
+    {
+      "k": "SPELL EFFECT & TARGETING",
+      "v": "주문 효과 및 타겟팅"
+    },
+    {
+      "k": "SHARED PERMANENT ARENA RULES",
+      "v": "공유 영구 경기장 규칙"
+    },
+    {
+      "k": "RIGHT-WING ALTAR COVENANT RULES",
+      "v": "우익 제단 언약 규칙"
+    },
+    {
+      "k": "RIGHT-WING ALTAR COVENANT",
+      "v": "우익 제단 언약"
+    },
+    {
+      "k": "COMMANDER SPIRIT AURA",
+      "v": "커맨더 스피릿 오라"
+    },
+    {
+      "k": "CARD FEATURES & EFFECT",
+      "v": "카드 특징 및 효과"
+    },
+    {
+      "k": "END TURN",
+      "v": "턴 종료"
+    },
+    {
+      "k": "PASS TURN",
+      "v": "패스 턴"
+    },
+    {
+      "k": "DRAW",
+      "v": "그리다"
+    },
+    {
+      "k": "DRAW CARD",
+      "v": "드로우 카드"
+    },
+    {
+      "k": "COMBAT",
+      "v": "전투"
+    },
+    {
+      "k": "YOUR TURN",
+      "v": "당신의 차례"
+    },
+    {
+      "k": "ENEMY TURN",
+      "v": "적의 차례"
+    },
+    {
+      "k": "AI THINKING...",
+      "v": "AI 생각..."
+    },
+    {
+      "k": "VICTORY",
+      "v": "승리"
+    },
+    {
+      "k": "DEFEAT",
+      "v": "패배시키다"
+    },
+    {
+      "k": "AETHER",
+      "v": "에테르"
+    },
+    {
+      "k": "+1 Aether",
+      "v": "+1 에테르"
+    },
+    {
+      "k": "MANA",
+      "v": "마나"
+    },
+    {
+      "k": "SPIRIT",
+      "v": "영혼"
+    },
+    {
+      "k": "SACRIFICE",
+      "v": "희생"
+    },
+    {
+      "k": "SUMMON",
+      "v": "소환"
+    },
+    {
+      "k": "ATTACK",
+      "v": "공격"
+    },
+    {
+      "k": "SKILL",
+      "v": "기능"
+    },
+    {
+      "k": "GRAVEYARD",
+      "v": "묘소"
+    },
+    {
+      "k": "DECK",
+      "v": "갑판"
+    },
+    {
+      "k": "SURRENDER",
+      "v": "항복"
+    },
+    {
+      "k": "PAUSE",
+      "v": "정지시키다"
+    },
+    {
+      "k": "LOCKED",
+      "v": "잠김"
+    },
+    {
+      "k": "Ready",
+      "v": "준비가 된"
+    },
+    {
+      "k": "MARCHING",
+      "v": "행진"
+    },
+    {
+      "k": "ATTACKED",
+      "v": "공격당함"
+    },
+    {
+      "k": "BURNED ✓",
+      "v": "연소됨 ✓"
+    },
+    {
+      "k": "Select a Card",
+      "v": "카드를 선택하세요"
+    },
+    {
+      "k": "Tap any card",
+      "v": "아무 카드나 탭하세요."
+    },
+    {
+      "k": "Select Slot to Summon",
+      "v": "소환할 슬롯 선택"
+    },
+    {
+      "k": "Activate Card / Spell",
+      "v": "카드/주문 활성화"
+    },
+    {
+      "k": "Click Enemy Target (Cancel)",
+      "v": "적 대상 클릭(취소)"
+    },
+    {
+      "k": "BATTLEFIELD SPELL CAST",
+      "v": "BATTLEFIELD 주문 시전"
+    },
+    {
+      "k": "ALTAR COVENANT ACTIVE",
+      "v": "제단 성약 활성화"
+    },
+    {
+      "k": "SPIRIT ALTAR ON BOARD",
+      "v": "선상의 영혼 제단"
+    },
+    {
+      "k": "PLAYER SPIRIT & COVENANT",
+      "v": "플레이어 정신과 언약"
+    },
+    {
+      "k": "ENEMY SPIRIT & COVENANT",
+      "v": "적의 영과 언약"
+    },
+    {
+      "k": "BATTLE CHRONICLE",
+      "v": "배틀 크로니클"
+    },
+    {
+      "k": "NEUTRAL ARENA",
+      "v": "중립 경기장"
+    },
+    {
+      "k": "Stable Arena",
+      "v": "마구간 경기장"
+    },
+    {
+      "k": "All Elements Balanced",
+      "v": "모든 요소의 균형"
+    },
+    {
+      "k": "No Active Weather",
+      "v": "활성 날씨 없음"
+    },
+    {
+      "k": "No Active Buffs",
+      "v": "활성 버프 없음"
+    },
+    {
+      "k": "Shared Arena (Neutral)",
+      "v": "공유 경기장(중립)"
+    },
+    {
+      "k": "Shared Arena • Neutral Ground",
+      "v": "공유 아레나 • 중립 그라운드"
+    },
+    {
+      "k": "Permanent until countered • Shared",
+      "v": "반론이 제기될 때까지 영구적 • 공유"
+    },
+    {
+      "k": "Permanent • Active Until Countered",
+      "v": "영구적 • 반론이 제기될 때까지 활성"
+    },
+    {
+      "k": "Permanent Battlefield Climate (∞) • Boundless Stats (ATK: ∞ / DEF: ∞)",
+      "v": "영구적인 전장 기후(무한대) • 무한한 능력치(ATK: / DEF: 0)"
+    },
+    {
+      "k": "Restriction First (Red)  |  Covenant Blessing (Green)",
+      "v": "제한 우선(빨간색) |  언약의 축복(녹색)"
+    },
+    {
+      "k": "Circular Spirit Altar • Passive Aura",
+      "v": "원형 정령 제단 • 패시브 오라"
+    },
+    {
+      "k": "READY TO ATTACK!",
+      "v": "공격 준비 완료!"
+    },
+    {
+      "k": "ATTACKED THIS TURN",
+      "v": "이번 턴에 공격함"
+    },
+    {
+      "k": "MARCHING TO BATTLE (READY NEXT TURN)",
+      "v": "전투를 위한 행진(다음 차례 준비)"
+    },
+    {
+      "k": "IN YOUR HAND — READY TO SUMMON.",
+      "v": "당신의 손에 — 소환 준비가 완료되었습니다."
+    },
+    {
+      "k": "MAGIC SPELL",
+      "v": "마법 주문"
+    },
+    {
+      "k": "MAGIC SPELL EFFECT",
+      "v": "마법 주문 효과"
+    },
+    {
+      "k": "You triumphed over the enemy warlord and claimed supreme dominion over the arena.",
+      "v": "당신은 적의 군벌을 물리치고 경기장에 대한 절대적인 지배권을 주장했습니다."
+    },
+    {
+      "k": "Awakening the Sanctuary...",
+      "v": "성소를 깨우다..."
+    },
+    {
+      "k": "Loading V2 card catalog and neural AI roster...",
+      "v": "V2 카드 카탈로그 및 신경 AI 명단 로드 중..."
+    },
+    {
+      "k": "Loading Master Fighter V4 Neural Brain & Roster...",
+      "v": "Master Fighter V4 신경 두뇌 및 명단 로드 중..."
+    },
+    {
+      "k": "Scanning card database and artwork assets...",
+      "v": "카드 데이터베이스 및 예술작품 자산을 스캔하는 중..."
+    },
+    {
+      "k": "Ready for Battle!",
+      "v": "전투 준비 완료!"
+    },
+    {
+      "k": "Ready to play (Enough Mana available).",
+      "v": "플레이 준비 완료(충분한 마나 사용 가능)"
+    },
+    {
+      "k": "Insufficient Mana to play this card.",
+      "v": "이 카드를 사용하기에는 마나가 부족합니다."
+    },
+    {
+      "k": "Ready to cast (Auto-targets sole target or select on board).",
+      "v": "시전 준비가 완료되었습니다(단일 대상을 자동으로 타겟팅하거나 온보드에서 선택)."
+    },
+    {
+      "k": "QA Tester (You)",
+      "v": "QA 테스터(귀하)"
+    },
+    {
+      "k": "Sandbox Opponent [Simulator]",
+      "v": "샌드박스 상대 [시뮬레이터]"
+    },
+    {
+      "k": "Sandbox Test Dummy Monster.",
+      "v": "샌드박스 테스트 더미 몬스터."
+    },
+    {
+      "k": "Ally Dummy #1",
+      "v": "동맹 더미 #1"
+    },
+    {
+      "k": "Ally Dummy #2",
+      "v": "동맹 더미 #2"
+    },
+    {
+      "k": "Ally Dummy #3",
+      "v": "동맹 더미 #3"
+    },
+    {
+      "k": "Sacrifice unused cards from your hand to forge permanent Aether Mana.",
+      "v": "손에 있는 사용하지 않은 카드를 희생하여 영구적인 에테르 마나를 생성하세요."
+    },
+    {
+      "k": "Covenants bind both strength and sacrifice — master their restriction to dominate.",
+      "v": "성약은 힘과 희생을 모두 묶습니다. 지배하려면 제한을 숙지하세요."
+    },
+    {
+      "k": "Hidden Dual-Stances conceal your true intent until the exact moment of clash.",
+      "v": "숨겨진 이중 자세는 정확한 충돌 순간까지 진정한 의도를 숨깁니다."
+    },
+    {
+      "k": "Barriers hold the line with zero Attack — shatter them before striking the Commander.",
+      "v": "장벽은 공격력이 전혀 없는 상태로 방어선을 유지합니다. 사령관을 공격하기 전에 장벽을 깨뜨려야 합니다."
+    },
+    {
+      "k": "Evolving Monsters ascend from Stage I to Stage III, unlocking devastating forms.",
+      "v": "진화하는 몬스터는 1단계에서 3단계로 올라가며 파괴적인 형태를 잠금 해제합니다."
+    },
+    {
+      "k": "Ten Elements and Ten Factions clash beneath the Veil — build a 40-card synergy.",
+      "v": "10개의 요소와 10개의 세력이 장막 아래에서 충돌합니다. 40장의 카드로 시너지 효과를 구축하세요."
+    },
+    {
+      "k": "+10 AETHER",
+      "v": "+10 에테르"
+    },
+    {
+      "k": "SETUP BOARD",
+      "v": "설정 보드"
+    },
+    {
+      "k": "FILL 3v3",
+      "v": "3대3 채우기"
+    },
+    {
+      "k": "EVOLVE +1",
+      "v": "진화 +1"
+    },
+    {
+      "k": "EVOLVING SET",
+      "v": "진화 세트"
+    },
+    {
+      "k": "+ DEBUFFS",
+      "v": "+ 디버프"
+    },
+    {
+      "k": "+ ALLY DUMMY",
+      "v": "+ 동맹 더미"
+    },
+    {
+      "k": "RE-DEAL 1",
+      "v": "재거래 1"
+    },
+    {
+      "k": "NEXT PENDING",
+      "v": "다음 보류 중"
+    },
+    {
+      "k": "REPORT ISSUE",
+      "v": "문제 신고"
+    },
+    {
+      "k": "APPROVE (OK)",
+      "v": "승인(확인)"
+    },
+    {
+      "k": "UNREVIEWED",
+      "v": "검토되지 않음"
+    },
+    {
+      "k": "EXIT SIM",
+      "v": "SIM 종료"
+    },
+    {
+      "k": "ISSUES",
+      "v": "문제"
+    },
+    {
+      "k": "PENDING",
+      "v": "보류 중"
+    },
+    {
+      "k": "EVOLVING",
+      "v": "진화하다"
+    },
+    {
+      "k": "ANIMATED",
+      "v": "생기 있는"
+    },
+    {
+      "k": "SAVE ONLY",
+      "v": "저장만 가능"
+    },
+    {
+      "k": "SAVE ISSUE & NEXT",
+      "v": "문제 및 다음 항목 저장"
+    },
+    {
+      "k": "CLEAR SIDE BOARD",
+      "v": "클리어 사이드 보드"
+    },
+    {
+      "k": "CLEAR SIDE HAND",
+      "v": "클리어 사이드 핸드"
+    },
+    {
+      "k": "CLEAR SIDE SLOTS",
+      "v": "클리어 사이드 슬롯"
+    },
+    {
+      "k": "CLEAR SHARED ENV",
+      "v": "공유 환경 지우기"
+    },
+    {
+      "k": "RESET ROUND -> 1",
+      "v": "라운드 재설정 -> 1"
+    },
+    {
+      "k": "CLEANSE ALL DEBUFFS",
+      "v": "모든 디버프를 정화하세요"
+    },
+    {
+      "k": "APPLY ALL 7 DEBUFFS",
+      "v": "7가지 디버프를 모두 적용하세요."
+    },
+    {
+      "k": "SET ARENA LV 1",
+      "v": "세트 아레나 LV 1"
+    },
+    {
+      "k": "SET ARENA LV 2",
+      "v": "세트 아레나 LV 2"
+    },
+    {
+      "k": "SET ARENA LV 3",
+      "v": "세트 아레나 LV 3"
+    },
+    {
+      "k": "TARGET: ALLY SIDE",
+      "v": "대상: 동맹국"
+    },
+    {
+      "k": "TARGET: ALLY (YOU)",
+      "v": "대상: 동맹국(당신)"
+    },
+    {
+      "k": "CUR -> SIDE HAND",
+      "v": "현재 -> 사이드 핸드"
+    },
+    {
+      "k": "Switch filter tab above",
+      "v": "위의 필터 탭 전환"
+    },
+    {
+      "k": "ALL (1500)",
+      "v": "전체 (1500)"
+    },
+    {
+      "k": "ALL MODELS (42)",
+      "v": "모든 모델 (42)"
+    },
+    {
+      "k": "FREE MODELS (10)",
+      "v": "무료 모델 (10)"
+    },
+    {
+      "k": "PLAYSTYLE (10)",
+      "v": "플레이스타일 (10)"
+    },
+    {
+      "k": "FACTIONS (10)",
+      "v": "세력 (10)"
+    },
+    {
+      "k": "Visual/UI Bug",
+      "v": "시각적/UI 버그"
+    },
+    {
+      "k": "Wrong Stats/Cost",
+      "v": "잘못된 통계/비용"
+    },
+    {
+      "k": "Targeting Bug",
+      "v": "타겟팅 버그"
+    },
+    {
+      "k": "Spell Effect Wrong",
+      "v": "맞춤법 효과가 잘못되었습니다."
+    },
+    {
+      "k": "Active Skill Broken",
+      "v": "액티브 스킬이 깨졌습니다"
+    },
+    {
+      "k": "Passive Broken",
+      "v": "패시브 브로큰"
+    },
+    {
+      "k": "Wrong Description",
+      "v": "잘못된 설명"
+    },
+    {
+      "k": "SELECT ISSUE TYPE TAGS (OPTIONAL):",
+      "v": "문제 유형 태그 선택(선택 사항):"
+    },
+    {
+      "k": "Write what did not match or what failed on the battlefield...",
+      "v": "전장에서 무엇이 맞지 않았는지, 무엇이 실패했는지 적어보세요..."
+    },
+    {
+      "k": "DESCRIBE THE ISSUE (ENGLISH OR ARABIC — LIVE CONNECTED ARABIC PREVIEW BELOW):",
+      "v": "문제를 설명하세요(영어 또는 아랍어 - 아래에서 실시간으로 연결된 아랍어 미리보기):"
+    },
+    {
+      "k": "FINAL AETHER",
+      "v": "최종 에테르"
+    },
+    {
+      "k": "TURNS ELAPSED",
+      "v": "경과된 턴"
+    },
+    {
+      "k": "PLAYER COMMANDER",
+      "v": "플레이어 커맨더"
+    },
+    {
+      "k": "ENEMY COMMANDER",
+      "v": "적 사령관"
+    },
+    {
+      "k": "CANCEL",
+      "v": "취소"
+    },
+    {
+      "k": "EXIT",
+      "v": "출구"
+    },
+    {
+      "k": "NEXT ▶",
+      "v": "다음 ▶"
+    },
+    {
+      "k": "NEXT AI ▶",
+      "v": "넥스트 AI ▶"
+    },
+    {
+      "k": "CLICK TARGET",
+      "v": "클릭 타겟"
+    },
+    {
+      "k": "ALL ELEM",
+      "v": "모든 요소"
+    },
+    {
+      "k": "Elec",
+      "v": "전자"
+    },
+    {
+      "k": "2 / 2 (MAX)",
+      "v": "2 / 2 (최대)"
+    },
+    {
+      "k": "Filter by #ID, Name, Element, Faction, or Effect...",
+      "v": "#ID, 이름, 요소, 진영 또는 효과별로 필터링..."
+    },
+    {
+      "k": "NEW DEAL",
+      "v": "뉴딜"
+    },
+    {
+      "k": "SAME DEAL",
+      "v": "동일한 거래"
+    },
+    {
+      "k": "AUTO",
+      "v": "자동"
+    },
+    {
+      "k": "FEATURED",
+      "v": "추천"
+    },
+    {
+      "k": "NEXT STEP   [SPACE]",
+      "v": "다음 단계 [스페이스]"
+    },
+    {
+      "k": "AI COACH REPLAY READY — Press NEXT STEP [Space] to execute action-by-action",
+      "v": "AI COACH REPLAY READY — 작업별로 실행하려면 NEXT STEP [Space]를 누르세요."
+    },
+    {
+      "k": "DEV LAB",
+      "v": "개발 연구실"
+    },
+    {
+      "k": "AUDIO SOUND LAB",
+      "v": "오디오 사운드 연구실"
+    },
+    {
+      "k": "CARD SIMULATOR",
+      "v": "카드 시뮬레이터"
+    },
+    {
+      "k": "AI REPLAY COACH",
+      "v": "AI 리플레이 코치"
+    },
+    {
+      "k": "SPELL VFX LAB",
+      "v": "주문 VFX 연구소"
+    },
+    {
+      "k": "RANDOM DUEL (V4)",
+      "v": "무작위 결투 (V4)"
+    },
+    {
+      "k": "FRESH MATCH",
+      "v": "신선한 매치"
+    },
+    {
+      "k": "SYNC ARENA_LAB_V2",
+      "v": "동기화 ARENA_LAB_V2"
+    },
+    {
+      "k": "CHOOSE AI OPPONENT (42 BRAINS)",
+      "v": "AI 상대 선택(42 브레인)"
+    },
+    {
+      "k": "CHOOSE FROM 42 AI DECKS",
+      "v": "42개의 AI 덱 중에서 선택하세요"
+    },
+    {
+      "k": "MIRROR OPPONENT DECK",
+      "v": "미러 상대 덱"
+    },
+    {
+      "k": "BALANCED DRAFT",
+      "v": "균형잡힌 초안"
+    },
+    {
+      "k": "CUSTOM BUILDER",
+      "v": "맞춤형 빌더"
+    },
+    {
+      "k": "CONFIRM SELECTION",
+      "v": "선택 확인"
+    },
+    {
+      "k": "MODEL DECK INSPECTOR",
+      "v": "모델 데크 검사관"
+    },
+    {
+      "k": "PREV AI",
+      "v": "이전 AI"
+    },
+    {
+      "k": "NEXT AI",
+      "v": "넥스트 AI"
+    },
+    {
+      "k": "PROJECT CARD & ARTWORK COMPLETION STATUS",
+      "v": "프로젝트 카드 및 작품 완성 상태"
+    },
+    {
+      "k": "Select any model on the left to inspect its 40-card settled deck.",
+      "v": "40장의 카드로 구성된 데크를 검사하려면 왼쪽에서 모델을 선택하세요."
+    },
+    {
+      "k": "FIRE",
+      "v": "불"
+    },
+    {
+      "k": "WATER",
+      "v": "물"
+    },
+    {
+      "k": "ICE",
+      "v": "얼음"
+    },
+    {
+      "k": "ELECTRIC",
+      "v": "전기 같은"
+    },
+    {
+      "k": "EARTH",
+      "v": "지구"
+    },
+    {
+      "k": "NATURE",
+      "v": "자연"
+    },
+    {
+      "k": "AIR",
+      "v": "공기"
+    },
+    {
+      "k": "LIGHT",
+      "v": "빛"
+    },
+    {
+      "k": "DARK",
+      "v": "어두운"
+    },
+    {
+      "k": "DESERT",
+      "v": "사막"
+    },
+    {
+      "k": "NEUTRAL",
+      "v": "중립적"
+    },
+    {
+      "k": "BEASTS",
+      "v": "수류"
+    },
+    {
+      "k": "UNDEAD",
+      "v": "언데드"
+    },
+    {
+      "k": "ABYSSALS",
+      "v": "심연"
+    },
+    {
+      "k": "HYBRIDS",
+      "v": "하이브리드"
+    },
+    {
+      "k": "WARRIORS",
+      "v": "전사"
+    },
+    {
+      "k": "GIANTS",
+      "v": "자이언츠"
+    },
+    {
+      "k": "INSECTS",
+      "v": "곤충"
+    },
+    {
+      "k": "MAGES",
+      "v": "마법사"
+    },
+    {
+      "k": "DEMONS",
+      "v": "악마"
+    },
+    {
+      "k": "CELESTIALS",
+      "v": "천체"
+    }
+  ],
+  "terms": [
+    {
+      "k": "Restriction First (Red)",
+      "v": "제한 사항 우선(빨간색)"
+    },
+    {
+      "k": "Covenant Blessing (Green)",
+      "v": "언약의 축복(녹색)"
+    },
+    {
+      "k": "ENVIRONMENT EFFECT:",
+      "v": "환경에 미치는 영향:"
+    },
+    {
+      "k": "SPELL EFFECT:",
+      "v": "주문 효과:"
+    },
+    {
+      "k": "COMMANDER AURA:",
+      "v": "커맨더 아우라:"
+    },
+    {
+      "k": "EFFECT:",
+      "v": "효과:"
+    },
+    {
+      "k": "Artwork READY",
+      "v": "작품 준비됨"
+    },
+    {
+      "k": "Artwork MISSING",
+      "v": "작품 누락"
+    },
+    {
+      "k": "Static Art",
+      "v": "정적 예술"
+    },
+    {
+      "k": "2.5D Ready",
+      "v": "2.5D 준비"
+    },
+    {
+      "k": "ENVIRONMENT",
+      "v": "환경"
+    },
+    {
+      "k": "ENVS",
+      "v": "환경"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "주정"
+    },
+    {
+      "k": "shown",
+      "v": "표시됨"
+    },
+    {
+      "k": "SHIELD",
+      "v": "방패"
+    },
+    {
+      "k": "Striker",
+      "v": "리시버"
+    },
+    {
+      "k": "Tank",
+      "v": "탱크"
+    },
+    {
+      "k": "Barrier",
+      "v": "장벽"
+    },
+    {
+      "k": "Control",
+      "v": "제어"
+    },
+    {
+      "k": "FINAL ENVIRONMENT:",
+      "v": "최종 환경:"
+    },
+    {
+      "k": "NEXT OPPONENT:",
+      "v": "다음 상대:"
+    },
+    {
+      "k": "Stable Weather",
+      "v": "안정적인 날씨"
+    },
+    {
+      "k": "Champion AI",
+      "v": "챔피언 AI"
+    },
+    {
+      "k": "You triumphed over",
+      "v": "당신은 승리했습니다"
+    },
+    {
+      "k": "and claimed dominion over the arena.",
+      "v": "그리고 경기장에 대한 지배권을 주장했습니다."
+    },
+    {
+      "k": "prevailed in battle. Regroup your forces and strike back.",
+      "v": "전투에서 승리했습니다. 병력을 재편성하고 반격하세요."
+    },
+    {
+      "k": "FILTER RESULTS:",
+      "v": "필터 결과:"
+    },
+    {
+      "k": "HAS ART:",
+      "v": "예술품 있음:"
+    },
+    {
+      "k": "MISSING ART:",
+      "v": "누락된 예술품:"
+    },
+    {
+      "k": "READY TO BATTLE",
+      "v": "전투 준비 완료"
+    },
+    {
+      "k": "MORE NEEDED",
+      "v": "더 필요한 것"
+    },
+    {
+      "k": "NEEDED",
+      "v": "필요"
+    },
+    {
+      "k": "EXCEEDED",
+      "v": "초과됨"
+    },
+    {
+      "k": "Average Mana Cost:",
+      "v": "평균 마나 비용:"
+    },
+    {
+      "k": "Avg Mana:",
+      "v": "평균 마나:"
+    },
+    {
+      "k": "40-Card Settled Deck",
+      "v": "40장 카드 세트 덱"
+    },
+    {
+      "k": "Your 40-Card Deck:",
+      "v": "40장짜리 덱:"
+    },
+    {
+      "k": "Selected Deck:",
+      "v": "선택한 덱:"
+    },
+    {
+      "k": "Active Opponent:",
+      "v": "활성 상대:"
+    },
+    {
+      "k": "Activate Environment",
+      "v": "환경 활성화"
+    },
+    {
+      "k": "Activate Covenant",
+      "v": "언약 활성화"
+    },
+    {
+      "k": "Summon Spirit",
+      "v": "영혼 소환"
+    },
+    {
+      "k": "Commander Spirit",
+      "v": "사령관 정신"
+    },
+    {
+      "k": "Altar Covenant",
+      "v": "제단 언약"
+    },
+    {
+      "k": "Passive Pact",
+      "v": "수동적 조약"
+    },
+    {
+      "k": "Magic Spell",
+      "v": "마법 주문"
+    },
+    {
+      "k": "Shared Permanent Environment",
+      "v": "공유 영구 환경"
+    },
+    {
+      "k": "Shared Environment",
+      "v": "공유 환경"
+    },
+    {
+      "k": "Target Scope:",
+      "v": "대상 범위:"
+    },
+    {
+      "k": "Active Level",
+      "v": "활성 수준"
+    },
+    {
+      "k": "Permanent Climate",
+      "v": "영구 기후"
+    },
+    {
+      "k": "Level 1-3 Escalation",
+      "v": "레벨 1-3 에스컬레이션"
+    },
+    {
+      "k": "Base ATK:",
+      "v": "기본 공격력:"
+    },
+    {
+      "k": "Base DEF:",
+      "v": "기본 방어력:"
+    },
+    {
+      "k": "Ready to Attack!",
+      "v": "공격 준비!"
+    },
+    {
+      "k": "Attacked this turn",
+      "v": "이번 턴에 공격함"
+    },
+    {
+      "k": "Marching to battle (Ready next turn)",
+      "v": "전투를 위한 행진(다음 턴 준비)"
+    },
+    {
+      "k": "In your hand — Ready to summon.",
+      "v": "당신의 손에 — 소환 준비가 완료되었습니다."
+    },
+    {
+      "k": "Skill 1 Ready",
+      "v": "스킬 1 준비"
+    },
+    {
+      "k": "Skill 2 Ready",
+      "v": "스킬 2 준비"
+    },
+    {
+      "k": "Skill 1 Used",
+      "v": "스킬 1 사용"
+    },
+    {
+      "k": "Skill 2 Used",
+      "v": "스킬 2 사용"
+    },
+    {
+      "k": "Arm Stance A",
+      "v": "팔 자세 A"
+    },
+    {
+      "k": "Arm Stance B",
+      "v": "팔 자세 B"
+    },
+    {
+      "k": "Stance A ARMED",
+      "v": "스탠스 A ARMED"
+    },
+    {
+      "k": "Stance B ARMED",
+      "v": "스탠스 B 무장"
+    },
+    {
+      "k": "Stance A",
+      "v": "스탠스 A"
+    },
+    {
+      "k": "Stance B",
+      "v": "스탠스 B"
+    },
+    {
+      "k": "YOUR TURN",
+      "v": "당신의 차례"
+    },
+    {
+      "k": "ENEMY TURN",
+      "v": "적의 차례"
+    },
+    {
+      "k": "PASS TURN",
+      "v": "패스 턴"
+    },
+    {
+      "k": "END TURN",
+      "v": "턴 종료"
+    },
+    {
+      "k": "DRAW",
+      "v": "그리다"
+    },
+    {
+      "k": "DECK",
+      "v": "갑판"
+    },
+    {
+      "k": "GRAVEYARD",
+      "v": "묘소"
+    },
+    {
+      "k": "LOCKED",
+      "v": "잠김"
+    },
+    {
+      "k": "Showing",
+      "v": "전시"
+    },
+    {
+      "k": "Page",
+      "v": "페이지"
+    },
+    {
+      "k": "TURN",
+      "v": "회전하다"
+    },
+    {
+      "k": "Turn",
+      "v": "회전하다"
+    },
+    {
+      "k": "Level",
+      "v": "수준"
+    },
+    {
+      "k": "Stage",
+      "v": "단계"
+    },
+    {
+      "k": "CARDS",
+      "v": "카드"
+    },
+    {
+      "k": "Cards",
+      "v": "카드"
+    },
+    {
+      "k": "cards",
+      "v": "카드"
+    },
+    {
+      "k": "CARD",
+      "v": "카드"
+    },
+    {
+      "k": "Card",
+      "v": "카드"
+    },
+    {
+      "k": "Monsters:",
+      "v": "몬스터:"
+    },
+    {
+      "k": "Spells:",
+      "v": "주문:"
+    },
+    {
+      "k": "Envs:",
+      "v": "환경:"
+    },
+    {
+      "k": "Spirits:",
+      "v": "주정:"
+    },
+    {
+      "k": "Monsters",
+      "v": "몬스터"
+    },
+    {
+      "k": "Spells",
+      "v": "주문"
+    },
+    {
+      "k": "Covenants",
+      "v": "성약"
+    },
+    {
+      "k": "Environments",
+      "v": "환경"
+    },
+    {
+      "k": "Leaders",
+      "v": "리더"
+    },
+    {
+      "k": "Element:",
+      "v": "요소:"
+    },
+    {
+      "k": "Faction:",
+      "v": "당파:"
+    },
+    {
+      "k": "FACTION",
+      "v": "당파"
+    },
+    {
+      "k": "Tier:",
+      "v": "층:"
+    },
+    {
+      "k": "Role:",
+      "v": "역할:"
+    },
+    {
+      "k": "Cost:",
+      "v": "비용:"
+    },
+    {
+      "k": "AETHER",
+      "v": "에테르"
+    },
+    {
+      "k": "Aether",
+      "v": "에테르"
+    },
+    {
+      "k": "Queue",
+      "v": "대기줄"
+    },
+    {
+      "k": "Testing:",
+      "v": "테스트:"
+    },
+    {
+      "k": "Issues:",
+      "v": "문제:"
+    },
+    {
+      "k": "OK:",
+      "v": "좋아요:"
+    },
+    {
+      "k": "Mana",
+      "v": "마나"
+    },
+    {
+      "k": "ATK",
+      "v": "공격력"
+    },
+    {
+      "k": "DEF",
+      "v": "데프"
+    },
+    {
+      "k": "HP",
+      "v": "HP"
+    },
+    {
+      "k": "Allied",
+      "v": "결연한"
+    },
+    {
+      "k": "Enemy",
+      "v": "적"
+    },
+    {
+      "k": "Neutral",
+      "v": "중립적"
+    },
+    {
+      "k": "Universal",
+      "v": "만능인"
+    },
+    {
+      "k": "Unique:",
+      "v": "고유한:"
+    },
+    {
+      "k": "Frozen",
+      "v": "언"
+    },
+    {
+      "k": "Burn",
+      "v": "불타다"
+    },
+    {
+      "k": "Poison",
+      "v": "독"
+    },
+    {
+      "k": "Bleed",
+      "v": "출혈"
+    },
+    {
+      "k": "Silenced",
+      "v": "무음"
+    },
+    {
+      "k": "Rooted",
+      "v": "루팅됨"
+    },
+    {
+      "k": "Weakened",
+      "v": "약해진"
+    },
+    {
+      "k": "Taunted",
+      "v": "도발됨"
+    },
+    {
+      "k": "Stealth",
+      "v": "몰래 하기"
+    },
+    {
+      "k": "Status Immune",
+      "v": "상태 면역"
+    },
+    {
+      "k": "Spell Immune",
+      "v": "주문 면역"
+    },
+    {
+      "k": "Reflect",
+      "v": "반영하다"
+    },
+    {
+      "k": "Evade",
+      "v": "피하다"
+    },
+    {
+      "k": "Leech",
+      "v": "거머리"
+    },
+    {
+      "k": "Pierce",
+      "v": "내뚫다"
+    },
+    {
+      "k": "Cleave",
+      "v": "쪼개다"
+    },
+    {
+      "k": "Enrage",
+      "v": "성나게 하다"
+    },
+    {
+      "k": "Double",
+      "v": "더블"
+    },
+    {
+      "k": "Buffed",
+      "v": "버프됨"
+    },
+    {
+      "k": "Debuffed",
+      "v": "디버프됨"
+    },
+    {
+      "k": "Fire",
+      "v": "불"
+    },
+    {
+      "k": "Water",
+      "v": "물"
+    },
+    {
+      "k": "Ice",
+      "v": "얼음"
+    },
+    {
+      "k": "Electric",
+      "v": "전기 같은"
+    },
+    {
+      "k": "Earth",
+      "v": "지구"
+    },
+    {
+      "k": "Nature",
+      "v": "자연"
+    },
+    {
+      "k": "Air",
+      "v": "공기"
+    },
+    {
+      "k": "Light",
+      "v": "빛"
+    },
+    {
+      "k": "Dark",
+      "v": "어두운"
+    },
+    {
+      "k": "Desert",
+      "v": "사막"
+    }
+  ]
+}

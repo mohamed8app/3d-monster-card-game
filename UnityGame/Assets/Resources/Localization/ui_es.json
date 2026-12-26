@@ -1,0 +1,2261 @@
+{
+  "code": "es",
+  "keys": [
+    {
+      "k": "PLAY",
+      "v": "JUGAR"
+    },
+    {
+      "k": "RESUME_DUEL",
+      "v": "REANUDAR EL DUELO"
+    },
+    {
+      "k": "CAMPAIGN",
+      "v": "CAMPAÑA"
+    },
+    {
+      "k": "MULTIPLAYER",
+      "v": "MULTIJUGADOR"
+    },
+    {
+      "k": "TOURNAMENTS",
+      "v": "TORNEOS"
+    },
+    {
+      "k": "DECK_BUILDER",
+      "v": "CONSTRUCTOR DE CUBIERTAS"
+    },
+    {
+      "k": "COLLECTION",
+      "v": "RECOPILACIÓN"
+    },
+    {
+      "k": "SHOP",
+      "v": "COMERCIO"
+    },
+    {
+      "k": "REPLAYS",
+      "v": "REPETICIONES"
+    },
+    {
+      "k": "QUESTS",
+      "v": "MISIONES"
+    },
+    {
+      "k": "LEADERBOARDS",
+      "v": "TABLAS DE CLASIFICACIÓN"
+    },
+    {
+      "k": "CODEX",
+      "v": "CÓDICE"
+    },
+    {
+      "k": "SETTINGS",
+      "v": "AJUSTES"
+    },
+    {
+      "k": "QUIT",
+      "v": "ABANDONAR"
+    },
+    {
+      "k": "SETTINGS_TITLE",
+      "v": "AJUSTES"
+    },
+    {
+      "k": "MENU_MUSIC",
+      "v": "MENÚ MÚSICA"
+    },
+    {
+      "k": "SOUND_EFFECTS",
+      "v": "EFECTOS SONOROS"
+    },
+    {
+      "k": "ARENA_AMBIENCE",
+      "v": "AMBIENTE DE ARENA"
+    },
+    {
+      "k": "ON",
+      "v": "EN"
+    },
+    {
+      "k": "MUTED",
+      "v": "APAGADO"
+    },
+    {
+      "k": "DISPLAY_FS",
+      "v": "PANTALLA: PANTALLA COMPLETA"
+    },
+    {
+      "k": "DISPLAY_WIN",
+      "v": "PANTALLA: EN VENTANA"
+    },
+    {
+      "k": "LANG_LABEL",
+      "v": "IDIOMA: ESPAÑOL"
+    },
+    {
+      "k": "SUPPORT",
+      "v": "APOYO"
+    },
+    {
+      "k": "SUPPORT_TITLE",
+      "v": "APOYO TÉCNICO"
+    },
+    {
+      "k": "SUPPORT_BODY",
+      "v": "¿Necesita ayuda, encontró un error o tiene alguna sugerencia?\nTickets de soporte directo en el juego, informe de errores y mesa de ayuda\n¡Próximamente y se ampliarán en futuras actualizaciones!"
+    },
+    {
+      "k": "SUPPORT_BUG",
+      "v": "INFORMAR UN ERROR - PRONTO"
+    },
+    {
+      "k": "SUPPORT_TICKET",
+      "v": "CONTACTE AL EQUIPO DE SOPORTE - PRONTO"
+    },
+    {
+      "k": "SUPPORT_FAQ",
+      "v": "Preguntas frecuentes y solución de problemas: pronto"
+    },
+    {
+      "k": "CLOSE",
+      "v": "CERCA"
+    },
+    {
+      "k": "BACK_TO_MENU",
+      "v": "VOLVER AL MENÚ"
+    },
+    {
+      "k": "CAMPAIGN_TITLE",
+      "v": "CAMPAÑA — CRÓNICAS DEL VELO"
+    },
+    {
+      "k": "CAMPAIGN_BODY",
+      "v": "Desafía a los Guardianes de los 10 Elementos, conquista arenas sagradas,\ny desbloquea antiguos Pactos a lo largo de los capítulos de la historia."
+    },
+    {
+      "k": "CAMP_CH1",
+      "v": "CAPITULO I: JUICIO DEL PRIMER VELO (JUEGA AHORA)"
+    },
+    {
+      "k": "CAMP_CH2",
+      "v": "CAPÍTULO II: CIUDADELA DE CENIZAS Y HELADA (PRONTO)"
+    },
+    {
+      "k": "CAMP_CH3",
+      "v": "CAPÍTULO III: EL SANTUARIO DEL ECLIPSE (PRONTO)"
+    },
+    {
+      "k": "MULTI_TITLE",
+      "v": "MULTIJUGADOR"
+    },
+    {
+      "k": "MULTI_BODY",
+      "v": "Los servidores de etiquetas cooperativas y de clasificación en línea se están preparando para su lanzamiento.\n¡Perfecciona tu mazo de 40 cartas contra nuestra IA campeona ahora mismo!"
+    },
+    {
+      "k": "MULTI_1V1",
+      "v": "DUELO CLASIFICADO 1v1 – PRONTO"
+    },
+    {
+      "k": "MULTI_2V2",
+      "v": "DUELO DE ETIQUETAS 2v2 (CLASIFICADO) – PRONTO"
+    },
+    {
+      "k": "MULTI_FRIEND",
+      "v": "DUELO PRIVADO DE AMIGOS - PRONTO"
+    },
+    {
+      "k": "MULTI_AI",
+      "v": "PRÁCTICA VS CAMPEÓN AI"
+    },
+    {
+      "k": "TOURN_TITLE",
+      "v": "GRANDES TORNEOS"
+    },
+    {
+      "k": "TOURN_BODY",
+      "v": "Compite en copas eliminatorias de 8 y 64 jugadores para obtener\nEspíritus comandantes, marcos dorados de Covenant y títulos de campeonato."
+    },
+    {
+      "k": "SHOP_TITLE",
+      "v": "LA BÓVEDA ARCANA — TIENDA"
+    },
+    {
+      "k": "SHOP_BODY",
+      "v": "Adquirir paquetes de cartas elementales, efectos visuales de reliquias del Pacto, espíritus comandantes,\ny Cosméticos Santuario. Cero pago para ganar: ¡se pueden ganar las 1500 tarjetas!"
+    },
+    {
+      "k": "QUESTS_TITLE",
+      "v": "MISIONES Y LOGROS"
+    },
+    {
+      "k": "QUESTS_BODY",
+      "v": "PRUEBAS DIARIAS:\n• Gana 1 duelo táctico (0/1) — Recompensa: 250 fragmentos de éter\n• Activa 2 Pactos en batalla (0/2) — Recompensa: 150 fragmentos de éter\n• Evoluciona un monstruo a la etapa 3 (0 / 1) — Recompensa: 300 fragmentos de éter"
+    },
+    {
+      "k": "LEADERS_TITLE",
+      "v": "LÍDERES MUNDIALES"
+    },
+    {
+      "k": "LEADERS_BODY",
+      "v": "CLASIFICACIÓN PRE-LANZAMIENTO DE LA TEMPORADA 0:\n#1 Master Fighter V4 (Campeón Neural Apex) – 2,850 MMR\n#2 Gora (IA de combate agresivo) – 2,420 MMR\n#3 Navi (IA de control táctico): 2390 MMR"
+    },
+    {
+      "k": "CODEX_TITLE",
+      "v": "CODEX – REGLAS DEL VELO"
+    },
+    {
+      "k": "CODEX_BODY",
+      "v": "• AETHER MANA: Sacrifica cartas de la mano para generar maná permanente.\n• PACTOS: cíñete a una regla estricta para desbloquear un poder enorme.\n• EVOLUCIÓN: Asciende a los monstruos en evolución desde la Etapa 1 -> Etapa 2 -> Etapa 3.\n• POSTURAS OCULTAS (A/B): Arma trampas tácticas secretas que se activan en caso de choque."
+    },
+    {
+      "k": "MAIN_MENU",
+      "v": "MENÚ PRINCIPAL"
+    },
+    {
+      "k": "PLAY_DUEL",
+      "v": "JUGAR DUELO"
+    },
+    {
+      "k": "ARCANE_COLLECTION",
+      "v": "LA COLECCIÓN ARCANA"
+    },
+    {
+      "k": "HAND_AND_FIELD",
+      "v": "MANO Y CAMPO"
+    },
+    {
+      "k": "HAND_ONLY",
+      "v": "SÓLO MANO"
+    },
+    {
+      "k": "FIELD_ONLY",
+      "v": "SOLO CAMPO"
+    },
+    {
+      "k": "ALL",
+      "v": "TODO"
+    },
+    {
+      "k": "MONSTERS",
+      "v": "MONSTRUOS"
+    },
+    {
+      "k": "SPELLS",
+      "v": "HECHIZOS"
+    },
+    {
+      "k": "COVENANTS",
+      "v": "PACTOS"
+    },
+    {
+      "k": "ARENAS",
+      "v": "ARENA"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "ESPÍRITU"
+    },
+    {
+      "k": "ALL_ELEMENTS",
+      "v": "TODOS LOS ELEMENTOS"
+    },
+    {
+      "k": "ALL_CLANS",
+      "v": "TODAS LAS FACCIONES"
+    },
+    {
+      "k": "ALL_TIERS",
+      "v": "TODOS LOS NIVELES"
+    },
+    {
+      "k": "FIRST",
+      "v": "PRIMERO"
+    },
+    {
+      "k": "PREV",
+      "v": "ANTERIOR"
+    },
+    {
+      "k": "NEXT",
+      "v": "PRÓXIMO"
+    },
+    {
+      "k": "LAST",
+      "v": "ÚLTIMO"
+    },
+    {
+      "k": "HAND_VIEW",
+      "v": "VISTA DE MANO"
+    },
+    {
+      "k": "BATTLEFIELD_VIEW",
+      "v": "VISTA DEL CAMPO DE BATALLA"
+    },
+    {
+      "k": "TRAITS_HEADER",
+      "v": "RASGOS, HABILIDADES PASIVAS Y ACTIVAS"
+    },
+    {
+      "k": "CARD_SHOWCASE",
+      "v": "MUESTRA DE TARJETAS"
+    },
+    {
+      "k": "Fire",
+      "v": "FUEGO"
+    },
+    {
+      "k": "Water",
+      "v": "AGUA"
+    },
+    {
+      "k": "Ice",
+      "v": "HIELO"
+    },
+    {
+      "k": "Electric",
+      "v": "ELÉCTRICO"
+    },
+    {
+      "k": "Earth",
+      "v": "TIERRA"
+    },
+    {
+      "k": "Nature",
+      "v": "NATURALEZA"
+    },
+    {
+      "k": "Air",
+      "v": "AIRE"
+    },
+    {
+      "k": "Light",
+      "v": "LUZ"
+    },
+    {
+      "k": "Dark",
+      "v": "OSCURO"
+    },
+    {
+      "k": "Desert",
+      "v": "DESIERTO"
+    },
+    {
+      "k": "Beasts",
+      "v": "GANADO"
+    },
+    {
+      "k": "Undead",
+      "v": "NO MUERTOS"
+    },
+    {
+      "k": "Abyssals",
+      "v": "ABISALES"
+    },
+    {
+      "k": "Hybrids",
+      "v": "HÍBRIDOS"
+    },
+    {
+      "k": "Warriors",
+      "v": "GUERREROS"
+    },
+    {
+      "k": "Giants",
+      "v": "GIGANTES"
+    },
+    {
+      "k": "Insects",
+      "v": "INSECTOS"
+    },
+    {
+      "k": "Mages",
+      "v": "MAGOS"
+    },
+    {
+      "k": "Demons",
+      "v": "DEMONIOS"
+    },
+    {
+      "k": "Celestials",
+      "v": "CELESTE"
+    },
+    {
+      "k": "END_TURN",
+      "v": "GIRO FINAL"
+    },
+    {
+      "k": "DRAW",
+      "v": "DIBUJAR"
+    },
+    {
+      "k": "COMBAT",
+      "v": "COMBATIR"
+    },
+    {
+      "k": "YOUR_TURN",
+      "v": "TU TURNO"
+    },
+    {
+      "k": "ENEMY_TURN",
+      "v": "TURNO ENEMIGO"
+    },
+    {
+      "k": "VICTORY",
+      "v": "VICTORIA"
+    },
+    {
+      "k": "DEFEAT",
+      "v": "FRACASO"
+    },
+    {
+      "k": "LOADING_INIT",
+      "v": "Despertando el Santuario..."
+    },
+    {
+      "k": "OFF",
+      "v": "APAGADO"
+    },
+    {
+      "k": "RANDOM_AI_DUEL",
+      "v": "DUELO ALEATORIO DE IA"
+    },
+    {
+      "k": "RESUME_AI_DUEL",
+      "v": "REANUDAR EL DUELO AI"
+    },
+    {
+      "k": "ACTIVE_DECK_RANDOM",
+      "v": "BARAJA ACTIVA: BARAJA ALEATORIA"
+    },
+    {
+      "k": "AI_DUEL",
+      "v": "DUELO DE IA"
+    },
+    {
+      "k": "RANKED",
+      "v": "CLASIFICADO"
+    },
+    {
+      "k": "ALLIED",
+      "v": "Aliado"
+    },
+    {
+      "k": "ENEMY",
+      "v": "Enemigo"
+    },
+    {
+      "k": "MANA",
+      "v": "maná"
+    },
+    {
+      "k": "COST_LABEL",
+      "v": "Costo"
+    },
+    {
+      "k": "TYPE_MONSTER",
+      "v": "Monstruo"
+    },
+    {
+      "k": "TYPE_SPELL",
+      "v": "Deletrear"
+    },
+    {
+      "k": "TYPE_COVENANT",
+      "v": "Pacto del altar"
+    },
+    {
+      "k": "TYPE_LEADER",
+      "v": "Espíritu comandante"
+    },
+    {
+      "k": "TYPE_ENVIRONMENT",
+      "v": "Arena compartida permanente"
+    },
+    {
+      "k": "READY_TO_CAST",
+      "v": "Listo para lanzar"
+    },
+    {
+      "k": "CANNOT_CAST_SPELL",
+      "v": "No se puede lanzar un hechizo en este momento (maná insuficiente o ningún objetivo válido)."
+    },
+    {
+      "k": "READY_TO_PLAY",
+      "v": "Listo para jugar"
+    },
+    {
+      "k": "INSUFFICIENT_MANA_FMT",
+      "v": "Maná insuficiente (necesita {0})"
+    },
+    {
+      "k": "VICTORY_SUBTITLE",
+      "v": "Triunfaste sobre {0} y reclamaste el dominio de la arena."
+    },
+    {
+      "k": "DEFEAT_SUBTITLE",
+      "v": "{0} prevaleció en la batalla. Reagrupa tus fuerzas y contraataca."
+    },
+    {
+      "k": "EVO_MAX_TITLE",
+      "v": "Evolución: Etapa 3 (Max Evolucionado)"
+    },
+    {
+      "k": "EVO_STAGE_FMT",
+      "v": "Evolución (Etapa {0} -> {1}): Progreso {2} / {3}"
+    },
+    {
+      "k": "EVO_COND_LABEL",
+      "v": "Condición"
+    }
+  ],
+  "exact": [
+    {
+      "k": "PLAY",
+      "v": "JUGAR"
+    },
+    {
+      "k": "RESUME DUEL",
+      "v": "REANUDAR EL DUELO"
+    },
+    {
+      "k": "CAMPAIGN",
+      "v": "CAMPAÑA"
+    },
+    {
+      "k": "MULTIPLAYER",
+      "v": "MULTIJUGADOR"
+    },
+    {
+      "k": "TOURNAMENTS",
+      "v": "TORNEOS"
+    },
+    {
+      "k": "DECK BUILDER",
+      "v": "CONSTRUCTOR DE CUBIERTAS"
+    },
+    {
+      "k": "COLLECTION",
+      "v": "RECOPILACIÓN"
+    },
+    {
+      "k": "SHOP",
+      "v": "COMERCIO"
+    },
+    {
+      "k": "REPLAYS",
+      "v": "REPETICIONES"
+    },
+    {
+      "k": "QUESTS",
+      "v": "MISIONES"
+    },
+    {
+      "k": "LEADERBOARDS",
+      "v": "TABLAS DE CLASIFICACIÓN"
+    },
+    {
+      "k": "CODEX",
+      "v": "CÓDICE"
+    },
+    {
+      "k": "SETTINGS",
+      "v": "AJUSTES"
+    },
+    {
+      "k": "QUIT",
+      "v": "ABANDONAR"
+    },
+    {
+      "k": "QUIT GAME",
+      "v": "SALIR DEL JUEGO"
+    },
+    {
+      "k": "CLOSE",
+      "v": "CERCA"
+    },
+    {
+      "k": "CLOSE / MENU",
+      "v": "CERRAR / MENÚ"
+    },
+    {
+      "k": "BACK TO MENU",
+      "v": "VOLVER AL MENÚ"
+    },
+    {
+      "k": "MAIN MENU",
+      "v": "MENÚ PRINCIPAL"
+    },
+    {
+      "k": "PLAY DUEL",
+      "v": "JUGAR DUELO"
+    },
+    {
+      "k": "PLAY AGAIN",
+      "v": "JUGAR DE NUEVO"
+    },
+    {
+      "k": "BATTLE SETTINGS",
+      "v": "AJUSTES DE BATALLA"
+    },
+    {
+      "k": "RESUME BATTLE",
+      "v": "REANUDAR LA BATALLA"
+    },
+    {
+      "k": "RESTART MATCH",
+      "v": "REINICIAR EL PARTIDO"
+    },
+    {
+      "k": "MENU MUSIC",
+      "v": "MENÚ MÚSICA"
+    },
+    {
+      "k": "SOUND EFFECTS",
+      "v": "EFECTOS SONOROS"
+    },
+    {
+      "k": "ARENA AMBIENCE",
+      "v": "AMBIENTE DE ARENA"
+    },
+    {
+      "k": "ON",
+      "v": "EN"
+    },
+    {
+      "k": "OFF",
+      "v": "APAGADO"
+    },
+    {
+      "k": "MUTED",
+      "v": "APAGADO"
+    },
+    {
+      "k": "DISPLAY: FULLSCREEN",
+      "v": "PANTALLA: PANTALLA COMPLETA"
+    },
+    {
+      "k": "DISPLAY: WINDOWED",
+      "v": "PANTALLA: EN VENTANA"
+    },
+    {
+      "k": "FULLSCREEN",
+      "v": "PANTALLA COMPLETA"
+    },
+    {
+      "k": "WINDOWED",
+      "v": "CON VENTANA"
+    },
+    {
+      "k": "SUPPORT",
+      "v": "APOYO"
+    },
+    {
+      "k": "TECHNICAL SUPPORT",
+      "v": "APOYO TÉCNICO"
+    },
+    {
+      "k": "REPORT A BUG  —  SOON",
+      "v": "INFORMAR UN ERROR - PRONTO"
+    },
+    {
+      "k": "CONTACT SUPPORT TEAM  —  SOON",
+      "v": "CONTACTE AL EQUIPO DE SOPORTE - PRONTO"
+    },
+    {
+      "k": "FAQ & TROUBLESHOOTING  —  SOON",
+      "v": "Preguntas frecuentes y solución de problemas: pronto"
+    },
+    {
+      "k": "ENTER TRIAL GAUNTLET VS CHAMPION AI",
+      "v": "ENTRA EN EL GUANTELETE DE PRUEBA CONTRA EL CAMPEÓN AI"
+    },
+    {
+      "k": "WEEKLY VEIL CUP  (OPENING SEASON 1)",
+      "v": "COPA VELO SEMANAL (TEMPORADA DE APERTURA 1)"
+    },
+    {
+      "k": "GRAND CHAMPIONSHIP BRACKET  (OPENING SEASON 1)",
+      "v": "GRAN SOPORTE DEL CAMPEONATO (TEMPORADA DE APERTURA 1)"
+    },
+    {
+      "k": "BROWSE ALL 1,500 CARDS IN COLLECTION",
+      "v": "EXPLORA LAS 1500 TARJETAS DE LA COLECCIÓN"
+    },
+    {
+      "k": "ELEMENTAL BOOSTER PACKS  (SEASON 1)",
+      "v": "PAQUETES DE AMPLIACIÓN ELEMENTALES (TEMPORADA 1)"
+    },
+    {
+      "k": "COMMANDER SPIRITS & RELICS  (SEASON 1)",
+      "v": "ESPÍRITUS Y RELIQUIAS DEL COMANDANTE (TEMPORADA 1)"
+    },
+    {
+      "k": "PLAY A DUEL TO PROGRESS QUESTS",
+      "v": "JUEGA UN DUELO PARA PROGRESAR MISIONES"
+    },
+    {
+      "k": "CHALLENGE THE LADDER NOW",
+      "v": "DESAFÍA LA ESCALERA AHORA"
+    },
+    {
+      "k": "THE ARCANE COLLECTION",
+      "v": "LA COLECCIÓN ARCANA"
+    },
+    {
+      "k": "CUSTOM 40-CARD DECK BUILDER",
+      "v": "CONSTRUCTOR DE MAZO DE 40 CARTAS PERSONALIZADO"
+    },
+    {
+      "k": "CUSTOM DECK BUILDER • CRAFT YOUR 40-CARD BATTLE DECK",
+      "v": "CREADOR DE MAZO PERSONALIZADO • CREA TU MAZO DE BATALLA DE 40 CARTAS"
+    },
+    {
+      "k": "Scroll through monsters and cards • Click (+) to add, (−) to remove • Max 2 copies per card • Exactly 40 cards required",
+      "v": "Desplácese por los monstruos y las cartas • Haga clic en (+) para agregar, (-) para eliminar • Máximo 2 copias por tarjeta • Se requieren exactamente 40 tarjetas"
+    },
+    {
+      "k": "Passives and Active Skills will appear here cleanly while building your 40-card deck.",
+      "v": "Las habilidades pasivas y activas aparecerán aquí claramente mientras construyes tu mazo de 40 cartas."
+    },
+    {
+      "k": "SELECT OR CLICK ANY CARD (👁️) TO INSPECT ITS TRAITS & ABILITIES",
+      "v": "SELECCIONA O HAZ CLIC EN CUALQUIER TARJETA (👁️) PARA INSPECCIONAR SUS RASGOS Y HABILIDADES"
+    },
+    {
+      "k": "Tap any Monster, Spell, Covenant, Environment, or Spirit to inspect full abilities and effects.",
+      "v": "Toca cualquier monstruo, hechizo, pacto, entorno o espíritu para inspeccionar todas las habilidades y efectos."
+    },
+    {
+      "k": "HAND & FIELD",
+      "v": "MANO Y CAMPO"
+    },
+    {
+      "k": "HAND ONLY",
+      "v": "SÓLO MANO"
+    },
+    {
+      "k": "FIELD ONLY",
+      "v": "SOLO CAMPO"
+    },
+    {
+      "k": "HAND VIEW",
+      "v": "VISTA DE MANO"
+    },
+    {
+      "k": "BATTLEFIELD VIEW",
+      "v": "VISTA DEL CAMPO DE BATALLA"
+    },
+    {
+      "k": "HAND",
+      "v": "MANO"
+    },
+    {
+      "k": "FIELD",
+      "v": "CAMPO"
+    },
+    {
+      "k": "ALL",
+      "v": "TODO"
+    },
+    {
+      "k": "ALL TYPES",
+      "v": "TODO TIPO"
+    },
+    {
+      "k": "MONSTERS",
+      "v": "MONSTRUOS"
+    },
+    {
+      "k": "SPELLS",
+      "v": "HECHIZOS"
+    },
+    {
+      "k": "COVENANTS",
+      "v": "PACTOS"
+    },
+    {
+      "k": "ENVIRONMENTS",
+      "v": "AMBIENTES"
+    },
+    {
+      "k": "ENVS & SPIRITS",
+      "v": "ENVIOS Y LICORES"
+    },
+    {
+      "k": "ARENAS",
+      "v": "ARENA"
+    },
+    {
+      "k": "LEADERS",
+      "v": "LÍDERES"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "ESPÍRITU"
+    },
+    {
+      "k": "ALL ELEMENTS",
+      "v": "TODOS LOS ELEMENTOS"
+    },
+    {
+      "k": "ALL FACTIONS",
+      "v": "TODAS LAS FACCIONES"
+    },
+    {
+      "k": "ALL FACTIONS",
+      "v": "TODAS LAS FACCIONES"
+    },
+    {
+      "k": "ALL TIERS",
+      "v": "TODOS LOS NIVELES"
+    },
+    {
+      "k": "ALL ART",
+      "v": "TODO EL ARTE"
+    },
+    {
+      "k": "HAS ART",
+      "v": "TIENE ARTE"
+    },
+    {
+      "k": "MISSING ART",
+      "v": "ARTE FALTANTE"
+    },
+    {
+      "k": "HAS 2.5D",
+      "v": "TIENE 2.5D"
+    },
+    {
+      "k": "FIRST",
+      "v": "PRIMERO"
+    },
+    {
+      "k": "PREV",
+      "v": "ANTERIOR"
+    },
+    {
+      "k": "NEXT",
+      "v": "PRÓXIMO"
+    },
+    {
+      "k": "LAST",
+      "v": "ÚLTIMO"
+    },
+    {
+      "k": "AUTO-FILL",
+      "v": "LLENADO AUTOMÁTICO"
+    },
+    {
+      "k": "AUTO-FILL 40",
+      "v": "AUTOLLENADO 40"
+    },
+    {
+      "k": "AUTO-FILL TO 40",
+      "v": "LLENAR AUTOMÁTICAMENTE HASTA 40"
+    },
+    {
+      "k": "CLEAR",
+      "v": "CLARO"
+    },
+    {
+      "k": "CLEAR ALL",
+      "v": "BORRAR TODO"
+    },
+    {
+      "k": "CLEAR DECK",
+      "v": "CUBIERTA LIMPIA"
+    },
+    {
+      "k": "SAVE & EQUIP",
+      "v": "GUARDAR Y EQUIPAR"
+    },
+    {
+      "k": "SAVE DECK",
+      "v": "GUARDAR CUBIERTA"
+    },
+    {
+      "k": "SAVE & EQUIP CUSTOM DECK (40)",
+      "v": "GUARDAR Y EQUIPAR CUBIERTA PERSONALIZADA (40)"
+    },
+    {
+      "k": "NO CARD SELECTED",
+      "v": "NO HAY TARJETA SELECCIONADA"
+    },
+    {
+      "k": "NO MATCHING CARD",
+      "v": "NO HAY TARJETA COINCIDENTE"
+    },
+    {
+      "k": "No cards match the selected filters.",
+      "v": "Ninguna tarjeta coincide con los filtros seleccionados."
+    },
+    {
+      "k": "CARD SHOWCASE",
+      "v": "MUESTRA DE TARJETAS"
+    },
+    {
+      "k": "CARD TRAITS & ABILITIES",
+      "v": "RASGOS Y HABILIDADES DE LAS TARJETAS"
+    },
+    {
+      "k": "TRAITS, PASSIVES & ACTIVE SKILLS",
+      "v": "RASGOS, HABILIDADES PASIVAS Y ACTIVAS"
+    },
+    {
+      "k": "MONSTER TRAITS, PASSIVES & ACTIVE SKILLS",
+      "v": "RASGOS DE MONSTRUO, HABILIDADES PASIVAS Y ACTIVAS"
+    },
+    {
+      "k": "SPELL EFFECT & TARGETING",
+      "v": "EFECTO DEL HECHIZO Y OBJETIVO"
+    },
+    {
+      "k": "SHARED PERMANENT ARENA RULES",
+      "v": "REGLAS DE LA ARENA PERMANENTE COMPARTIDA"
+    },
+    {
+      "k": "RIGHT-WING ALTAR COVENANT RULES",
+      "v": "REGLAS DEL PACTO DEL ALTAR DE DERECHA"
+    },
+    {
+      "k": "RIGHT-WING ALTAR COVENANT",
+      "v": "PACTO DEL ALTAR DE DERECHA"
+    },
+    {
+      "k": "COMMANDER SPIRIT AURA",
+      "v": "AURA DEL ESPÍRITU DEL COMANDANTE"
+    },
+    {
+      "k": "CARD FEATURES & EFFECT",
+      "v": "CARACTERÍSTICAS Y EFECTOS DE LA TARJETA"
+    },
+    {
+      "k": "END TURN",
+      "v": "GIRO FINAL"
+    },
+    {
+      "k": "PASS TURN",
+      "v": "PASO GIRO"
+    },
+    {
+      "k": "DRAW",
+      "v": "DIBUJAR"
+    },
+    {
+      "k": "DRAW CARD",
+      "v": "TARJETA DE SORTEO"
+    },
+    {
+      "k": "COMBAT",
+      "v": "COMBATIR"
+    },
+    {
+      "k": "YOUR TURN",
+      "v": "TU TURNO"
+    },
+    {
+      "k": "ENEMY TURN",
+      "v": "TURNO ENEMIGO"
+    },
+    {
+      "k": "AI THINKING...",
+      "v": "IA PENSANDO..."
+    },
+    {
+      "k": "VICTORY",
+      "v": "VICTORIA"
+    },
+    {
+      "k": "DEFEAT",
+      "v": "FRACASO"
+    },
+    {
+      "k": "AETHER",
+      "v": "ÉTER"
+    },
+    {
+      "k": "+1 Aether",
+      "v": "+1 Éter"
+    },
+    {
+      "k": "MANA",
+      "v": "MANÁ"
+    },
+    {
+      "k": "SPIRIT",
+      "v": "ESPÍRITU"
+    },
+    {
+      "k": "SACRIFICE",
+      "v": "SACRIFICIO"
+    },
+    {
+      "k": "SUMMON",
+      "v": "CONVOCAR"
+    },
+    {
+      "k": "ATTACK",
+      "v": "ATAQUE"
+    },
+    {
+      "k": "SKILL",
+      "v": "HABILIDAD"
+    },
+    {
+      "k": "GRAVEYARD",
+      "v": "CEMENTERIO"
+    },
+    {
+      "k": "DECK",
+      "v": "CUBIERTA"
+    },
+    {
+      "k": "SURRENDER",
+      "v": "RENDIRSE"
+    },
+    {
+      "k": "PAUSE",
+      "v": "PAUSA"
+    },
+    {
+      "k": "LOCKED",
+      "v": "BLOQUEADO"
+    },
+    {
+      "k": "Ready",
+      "v": "Listo"
+    },
+    {
+      "k": "MARCHING",
+      "v": "DE MARCHA"
+    },
+    {
+      "k": "ATTACKED",
+      "v": "ATACADO"
+    },
+    {
+      "k": "BURNED ✓",
+      "v": "QUEMADO ✓"
+    },
+    {
+      "k": "Select a Card",
+      "v": "Seleccione una tarjeta"
+    },
+    {
+      "k": "Tap any card",
+      "v": "Toca cualquier tarjeta"
+    },
+    {
+      "k": "Select Slot to Summon",
+      "v": "Seleccione la ranura para invocar"
+    },
+    {
+      "k": "Activate Card / Spell",
+      "v": "Activar carta/hechizo"
+    },
+    {
+      "k": "Click Enemy Target (Cancel)",
+      "v": "Haga clic en Objetivo enemigo (Cancelar)"
+    },
+    {
+      "k": "BATTLEFIELD SPELL CAST",
+      "v": "LANZAMIENTO DE HECHIZOS DEL CAMPO DE BATALLA"
+    },
+    {
+      "k": "ALTAR COVENANT ACTIVE",
+      "v": "PACTO DEL ALTAR ACTIVO"
+    },
+    {
+      "k": "SPIRIT ALTAR ON BOARD",
+      "v": "ALTAR DEL ESPÍRITU A BORDO"
+    },
+    {
+      "k": "PLAYER SPIRIT & COVENANT",
+      "v": "ESPÍRITU Y PACTO DEL JUGADOR"
+    },
+    {
+      "k": "ENEMY SPIRIT & COVENANT",
+      "v": "ESPÍRITU Y PACTO DEL ENEMIGO"
+    },
+    {
+      "k": "BATTLE CHRONICLE",
+      "v": "CRÓNICA DE BATALLA"
+    },
+    {
+      "k": "NEUTRAL ARENA",
+      "v": "ARENA NEUTRA"
+    },
+    {
+      "k": "Stable Arena",
+      "v": "Arena estable"
+    },
+    {
+      "k": "All Elements Balanced",
+      "v": "Todos los elementos equilibrados"
+    },
+    {
+      "k": "No Active Weather",
+      "v": "Sin clima activo"
+    },
+    {
+      "k": "No Active Buffs",
+      "v": "Sin mejoras activas"
+    },
+    {
+      "k": "Shared Arena (Neutral)",
+      "v": "Arena compartida (neutral)"
+    },
+    {
+      "k": "Shared Arena • Neutral Ground",
+      "v": "Arena compartida • Terreno neutral"
+    },
+    {
+      "k": "Permanent until countered • Shared",
+      "v": "Permanente hasta que se contrarreste • Compartido"
+    },
+    {
+      "k": "Permanent • Active Until Countered",
+      "v": "Permanente • Activo hasta que sea contrarrestado"
+    },
+    {
+      "k": "Permanent Battlefield Climate (∞) • Boundless Stats (ATK: ∞ / DEF: ∞)",
+      "v": "Clima de campo de batalla permanente (∞) • Estadísticas ilimitadas (ATK: ∞ / DEF: ∞)"
+    },
+    {
+      "k": "Restriction First (Red)  |  Covenant Blessing (Green)",
+      "v": "Restricción primero (rojo) |  Bendición del Pacto (Verde)"
+    },
+    {
+      "k": "Circular Spirit Altar • Passive Aura",
+      "v": "Altar espiritual circular • Aura pasiva"
+    },
+    {
+      "k": "READY TO ATTACK!",
+      "v": "¡LISTO PARA ATACAR!"
+    },
+    {
+      "k": "ATTACKED THIS TURN",
+      "v": "ATACADO ESTE TURNO"
+    },
+    {
+      "k": "MARCHING TO BATTLE (READY NEXT TURN)",
+      "v": "MARCHANDO A LA BATALLA (LISTO EN EL PRÓXIMO TURNO)"
+    },
+    {
+      "k": "IN YOUR HAND — READY TO SUMMON.",
+      "v": "EN TU MANO - LISTO PARA CONVOCAR."
+    },
+    {
+      "k": "MAGIC SPELL",
+      "v": "HECHIZO MÁGICO"
+    },
+    {
+      "k": "MAGIC SPELL EFFECT",
+      "v": "EFECTO DE HECHIZO MÁGICO"
+    },
+    {
+      "k": "You triumphed over the enemy warlord and claimed supreme dominion over the arena.",
+      "v": "Triunfaste sobre el señor de la guerra enemigo y reclamaste el dominio supremo sobre la arena."
+    },
+    {
+      "k": "Awakening the Sanctuary...",
+      "v": "Despertando el Santuario..."
+    },
+    {
+      "k": "Loading V2 card catalog and neural AI roster...",
+      "v": "Cargando el catálogo de tarjetas V2 y la lista de IA neuronal..."
+    },
+    {
+      "k": "Loading Master Fighter V4 Neural Brain & Roster...",
+      "v": "Cargando lista y cerebro neuronal de Master Fighter V4..."
+    },
+    {
+      "k": "Scanning card database and artwork assets...",
+      "v": "Escaneo de base de datos de tarjetas y recursos artísticos..."
+    },
+    {
+      "k": "Ready for Battle!",
+      "v": "¡Listo para la batalla!"
+    },
+    {
+      "k": "Ready to play (Enough Mana available).",
+      "v": "Listo para jugar (suficiente maná disponible)."
+    },
+    {
+      "k": "Insufficient Mana to play this card.",
+      "v": "Maná insuficiente para jugar esta carta."
+    },
+    {
+      "k": "Ready to cast (Auto-targets sole target or select on board).",
+      "v": "Listo para lanzar (apunta automáticamente al único objetivo o selecciona a bordo)."
+    },
+    {
+      "k": "QA Tester (You)",
+      "v": "Probador de control de calidad (usted)"
+    },
+    {
+      "k": "Sandbox Opponent [Simulator]",
+      "v": "Oponente Sandbox [Simulador]"
+    },
+    {
+      "k": "Sandbox Test Dummy Monster.",
+      "v": "Monstruo simulado de prueba Sandbox."
+    },
+    {
+      "k": "Ally Dummy #1",
+      "v": "Maniquí aliado #1"
+    },
+    {
+      "k": "Ally Dummy #2",
+      "v": "Maniquí aliado #2"
+    },
+    {
+      "k": "Ally Dummy #3",
+      "v": "Maniquí aliado #3"
+    },
+    {
+      "k": "Sacrifice unused cards from your hand to forge permanent Aether Mana.",
+      "v": "Sacrifica cartas no utilizadas de tu mano para forjar Aether Mana permanente."
+    },
+    {
+      "k": "Covenants bind both strength and sacrifice — master their restriction to dominate.",
+      "v": "Los pactos vinculan tanto la fuerza como el sacrificio: domina su restricción para dominar."
+    },
+    {
+      "k": "Hidden Dual-Stances conceal your true intent until the exact moment of clash.",
+      "v": "Las posturas duales ocultas ocultan tu verdadera intención hasta el momento exacto del choque."
+    },
+    {
+      "k": "Barriers hold the line with zero Attack — shatter them before striking the Commander.",
+      "v": "Las barreras mantienen la línea con ataque cero: destrozalas antes de golpear al comandante."
+    },
+    {
+      "k": "Evolving Monsters ascend from Stage I to Stage III, unlocking devastating forms.",
+      "v": "Los monstruos en evolución ascienden de la etapa I a la etapa III, desbloqueando formas devastadoras."
+    },
+    {
+      "k": "Ten Elements and Ten Factions clash beneath the Veil — build a 40-card synergy.",
+      "v": "Diez Elementos y Diez Facciones chocan bajo el Velo: crea una sinergia de 40 cartas."
+    },
+    {
+      "k": "+10 AETHER",
+      "v": "+10 ÉTER"
+    },
+    {
+      "k": "SETUP BOARD",
+      "v": "TABLERO DE CONFIGURACIÓN"
+    },
+    {
+      "k": "FILL 3v3",
+      "v": "LLENAR 3v3"
+    },
+    {
+      "k": "EVOLVE +1",
+      "v": "EVOLUCIONAR +1"
+    },
+    {
+      "k": "EVOLVING SET",
+      "v": "CONJUNTO EN EVOLUCIÓN"
+    },
+    {
+      "k": "+ DEBUFFS",
+      "v": "+ DESPERFICIACIONES"
+    },
+    {
+      "k": "+ ALLY DUMMY",
+      "v": "+ ALIADO DUMMY"
+    },
+    {
+      "k": "RE-DEAL 1",
+      "v": "RE-NEGOCIO 1"
+    },
+    {
+      "k": "NEXT PENDING",
+      "v": "PRÓXIMO PENDIENTE"
+    },
+    {
+      "k": "REPORT ISSUE",
+      "v": "INFORMAR EDICIÓN"
+    },
+    {
+      "k": "APPROVE (OK)",
+      "v": "APROBAR (OK)"
+    },
+    {
+      "k": "UNREVIEWED",
+      "v": "SIN REVISAR"
+    },
+    {
+      "k": "EXIT SIM",
+      "v": "SALIR SIM"
+    },
+    {
+      "k": "ISSUES",
+      "v": "ASUNTOS"
+    },
+    {
+      "k": "PENDING",
+      "v": "PENDIENTE"
+    },
+    {
+      "k": "EVOLVING",
+      "v": "EVOLUCIONANDO"
+    },
+    {
+      "k": "ANIMATED",
+      "v": "ANIMADO"
+    },
+    {
+      "k": "SAVE ONLY",
+      "v": "GUARDAR SÓLO"
+    },
+    {
+      "k": "SAVE ISSUE & NEXT",
+      "v": "GUARDAR EDICIÓN Y SIGUIENTE"
+    },
+    {
+      "k": "CLEAR SIDE BOARD",
+      "v": "TABLERO LATERAL TRANSPARENTE"
+    },
+    {
+      "k": "CLEAR SIDE HAND",
+      "v": "MANO LATERAL CLARO"
+    },
+    {
+      "k": "CLEAR SIDE SLOTS",
+      "v": "RANURAS LATERALES CLARAS"
+    },
+    {
+      "k": "CLEAR SHARED ENV",
+      "v": "BORRAR ENTORNO COMPARTIDO"
+    },
+    {
+      "k": "RESET ROUND -> 1",
+      "v": "RESTABLECER RONDA -> 1"
+    },
+    {
+      "k": "CLEANSE ALL DEBUFFS",
+      "v": "LIMPIAR TODAS LAS DESPERFICIACIONES"
+    },
+    {
+      "k": "APPLY ALL 7 DEBUFFS",
+      "v": "APLICAR LAS 7 DESVENTAJAS"
+    },
+    {
+      "k": "SET ARENA LV 1",
+      "v": "CONJUNTO ARENA LV 1"
+    },
+    {
+      "k": "SET ARENA LV 2",
+      "v": "CONJUNTO ARENA LV 2"
+    },
+    {
+      "k": "SET ARENA LV 3",
+      "v": "CONJUNTO ARENA LV 3"
+    },
+    {
+      "k": "TARGET: ALLY SIDE",
+      "v": "OBJETIVO: LADO ALIADO"
+    },
+    {
+      "k": "TARGET: ALLY (YOU)",
+      "v": "OBJETIVO: ALIADO (TÚ)"
+    },
+    {
+      "k": "CUR -> SIDE HAND",
+      "v": "CUR -> MANO LATERAL"
+    },
+    {
+      "k": "Switch filter tab above",
+      "v": "Cambiar pestaña de filtro arriba"
+    },
+    {
+      "k": "ALL (1500)",
+      "v": "TODOS (1500)"
+    },
+    {
+      "k": "ALL MODELS (42)",
+      "v": "TODOS LOS MODELOS (42)"
+    },
+    {
+      "k": "FREE MODELS (10)",
+      "v": "MODELOS GRATIS (10)"
+    },
+    {
+      "k": "PLAYSTYLE (10)",
+      "v": "ESTILO DE JUEGO (10)"
+    },
+    {
+      "k": "FACTIONS (10)",
+      "v": "FACCIONES (10)"
+    },
+    {
+      "k": "Visual/UI Bug",
+      "v": "Error visual/UI"
+    },
+    {
+      "k": "Wrong Stats/Cost",
+      "v": "Estadísticas/Costo incorrectos"
+    },
+    {
+      "k": "Targeting Bug",
+      "v": "Error de orientación"
+    },
+    {
+      "k": "Spell Effect Wrong",
+      "v": "Efecto del hechizo incorrecto"
+    },
+    {
+      "k": "Active Skill Broken",
+      "v": "Habilidad activa rota"
+    },
+    {
+      "k": "Passive Broken",
+      "v": "Pasivo Roto"
+    },
+    {
+      "k": "Wrong Description",
+      "v": "Descripción incorrecta"
+    },
+    {
+      "k": "SELECT ISSUE TYPE TAGS (OPTIONAL):",
+      "v": "SELECCIONE ETIQUETAS DE TIPO DE PROBLEMA (OPCIONAL):"
+    },
+    {
+      "k": "Write what did not match or what failed on the battlefield...",
+      "v": "Escribe lo que no coincidió o lo que falló en el campo de batalla..."
+    },
+    {
+      "k": "DESCRIBE THE ISSUE (ENGLISH OR ARABIC — LIVE CONNECTED ARABIC PREVIEW BELOW):",
+      "v": "DESCRIBA EL EDICIÓN (INGLÉS O ÁRABE – VISTA PREVIA EN ÁRABE CONECTADO EN VIVO A CONTINUACIÓN):"
+    },
+    {
+      "k": "FINAL AETHER",
+      "v": "ÉTER FINAL"
+    },
+    {
+      "k": "TURNS ELAPSED",
+      "v": "TURNOS TRANSCURRIDOS"
+    },
+    {
+      "k": "PLAYER COMMANDER",
+      "v": "COMANDANTE DEL JUGADOR"
+    },
+    {
+      "k": "ENEMY COMMANDER",
+      "v": "COMANDANTE ENEMIGO"
+    },
+    {
+      "k": "CANCEL",
+      "v": "CANCELAR"
+    },
+    {
+      "k": "EXIT",
+      "v": "SALIDA"
+    },
+    {
+      "k": "NEXT ▶",
+      "v": "SIGUIENTE ▶"
+    },
+    {
+      "k": "NEXT AI ▶",
+      "v": "SIGUIENTE IA ▶"
+    },
+    {
+      "k": "CLICK TARGET",
+      "v": "HAGA CLIC EN OBJETIVO"
+    },
+    {
+      "k": "ALL ELEM",
+      "v": "TODOS ELEM"
+    },
+    {
+      "k": "Elec",
+      "v": "eléctrico"
+    },
+    {
+      "k": "2 / 2 (MAX)",
+      "v": "2 / 2 (MÁXIMO)"
+    },
+    {
+      "k": "Filter by #ID, Name, Element, Faction, or Effect...",
+      "v": "Filtrar por #ID, Nombre, Elemento, Facción o Efecto..."
+    },
+    {
+      "k": "NEW DEAL",
+      "v": "NUEVA OFERTA"
+    },
+    {
+      "k": "SAME DEAL",
+      "v": "MISMA OFERTA"
+    },
+    {
+      "k": "AUTO",
+      "v": "AUTO"
+    },
+    {
+      "k": "FEATURED",
+      "v": "PRESENTADO"
+    },
+    {
+      "k": "NEXT STEP   [SPACE]",
+      "v": "SIGUIENTE PASO [ESPACIO]"
+    },
+    {
+      "k": "AI COACH REPLAY READY — Press NEXT STEP [Space] to execute action-by-action",
+      "v": "REPETICIÓN DEL ENTRENADOR DE IA LISTA: presione SIGUIENTE PASO [Espacio] para ejecutar acción por acción"
+    },
+    {
+      "k": "DEV LAB",
+      "v": "LABORATORIO DE DESARROLLO"
+    },
+    {
+      "k": "AUDIO SOUND LAB",
+      "v": "LABORATORIO DE SONIDO DE AUDIO"
+    },
+    {
+      "k": "CARD SIMULATOR",
+      "v": "SIMULADOR DE TARJETAS"
+    },
+    {
+      "k": "AI REPLAY COACH",
+      "v": "ENTRENADOR DE REPETICIÓN DE IA"
+    },
+    {
+      "k": "SPELL VFX LAB",
+      "v": "LABORATORIO DE HECHIZOS VFX"
+    },
+    {
+      "k": "RANDOM DUEL (V4)",
+      "v": "DUELO ALEATORIO (V4)"
+    },
+    {
+      "k": "FRESH MATCH",
+      "v": "PARTIDO NUEVO"
+    },
+    {
+      "k": "SYNC ARENA_LAB_V2",
+      "v": "SINCRONIZACIÓN ARENA_LAB_V2"
+    },
+    {
+      "k": "CHOOSE AI OPPONENT (42 BRAINS)",
+      "v": "ELIGE OPONENTE AI (42 CEREBROS)"
+    },
+    {
+      "k": "CHOOSE FROM 42 AI DECKS",
+      "v": "ELIGE ENTRE 42 MAZO AI"
+    },
+    {
+      "k": "MIRROR OPPONENT DECK",
+      "v": "ESPEJO DE LA CUBIERTA DEL OPONENTE"
+    },
+    {
+      "k": "BALANCED DRAFT",
+      "v": "TIRO EQUILIBRADO"
+    },
+    {
+      "k": "CUSTOM BUILDER",
+      "v": "CONSTRUCTOR PERSONALIZADO"
+    },
+    {
+      "k": "CONFIRM SELECTION",
+      "v": "CONFIRMAR SELECCIÓN"
+    },
+    {
+      "k": "MODEL DECK INSPECTOR",
+      "v": "INSPECTOR DE CUBIERTA MODELO"
+    },
+    {
+      "k": "PREV AI",
+      "v": "ANTERIOR IA"
+    },
+    {
+      "k": "NEXT AI",
+      "v": "SIGUIENTE IA"
+    },
+    {
+      "k": "PROJECT CARD & ARTWORK COMPLETION STATUS",
+      "v": "TARJETA DE PROYECTO Y ESTADO DE TERMINACIÓN DE LA OBRA DE ARTE"
+    },
+    {
+      "k": "Select any model on the left to inspect its 40-card settled deck.",
+      "v": "Selecciona cualquier modelo de la izquierda para inspeccionar su mazo de 40 cartas."
+    },
+    {
+      "k": "FIRE",
+      "v": "FUEGO"
+    },
+    {
+      "k": "WATER",
+      "v": "AGUA"
+    },
+    {
+      "k": "ICE",
+      "v": "HIELO"
+    },
+    {
+      "k": "ELECTRIC",
+      "v": "ELÉCTRICO"
+    },
+    {
+      "k": "EARTH",
+      "v": "TIERRA"
+    },
+    {
+      "k": "NATURE",
+      "v": "NATURALEZA"
+    },
+    {
+      "k": "AIR",
+      "v": "AIRE"
+    },
+    {
+      "k": "LIGHT",
+      "v": "LUZ"
+    },
+    {
+      "k": "DARK",
+      "v": "OSCURO"
+    },
+    {
+      "k": "DESERT",
+      "v": "DESIERTO"
+    },
+    {
+      "k": "NEUTRAL",
+      "v": "NEUTRAL"
+    },
+    {
+      "k": "BEASTS",
+      "v": "GANADO"
+    },
+    {
+      "k": "UNDEAD",
+      "v": "NO MUERTOS"
+    },
+    {
+      "k": "ABYSSALS",
+      "v": "ABISALES"
+    },
+    {
+      "k": "HYBRIDS",
+      "v": "HÍBRIDOS"
+    },
+    {
+      "k": "WARRIORS",
+      "v": "GUERREROS"
+    },
+    {
+      "k": "GIANTS",
+      "v": "GIGANTES"
+    },
+    {
+      "k": "INSECTS",
+      "v": "INSECTOS"
+    },
+    {
+      "k": "MAGES",
+      "v": "MAGOS"
+    },
+    {
+      "k": "DEMONS",
+      "v": "DEMONIOS"
+    },
+    {
+      "k": "CELESTIALS",
+      "v": "CELESTE"
+    }
+  ],
+  "terms": [
+    {
+      "k": "Restriction First (Red)",
+      "v": "Restricción primero (rojo)"
+    },
+    {
+      "k": "Covenant Blessing (Green)",
+      "v": "Bendición del Pacto (Verde)"
+    },
+    {
+      "k": "ENVIRONMENT EFFECT:",
+      "v": "EFECTO AMBIENTAL:"
+    },
+    {
+      "k": "SPELL EFFECT:",
+      "v": "EFECTO DEL HECHIZO:"
+    },
+    {
+      "k": "COMMANDER AURA:",
+      "v": "AURA DE COMANDANTE:"
+    },
+    {
+      "k": "EFFECT:",
+      "v": "EFECTO:"
+    },
+    {
+      "k": "Artwork READY",
+      "v": "Obra LISTO"
+    },
+    {
+      "k": "Artwork MISSING",
+      "v": "Obra DESAPARECIDA"
+    },
+    {
+      "k": "Static Art",
+      "v": "Arte estático"
+    },
+    {
+      "k": "2.5D Ready",
+      "v": "Listo para 2.5D"
+    },
+    {
+      "k": "ENVIRONMENT",
+      "v": "AMBIENTE"
+    },
+    {
+      "k": "ENVS",
+      "v": "ENVES"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "ESPÍRITU"
+    },
+    {
+      "k": "shown",
+      "v": "mostrado"
+    },
+    {
+      "k": "SHIELD",
+      "v": "BLINDAJE"
+    },
+    {
+      "k": "Striker",
+      "v": "Huelguista"
+    },
+    {
+      "k": "Tank",
+      "v": "Tanque"
+    },
+    {
+      "k": "Barrier",
+      "v": "Barrera"
+    },
+    {
+      "k": "Control",
+      "v": "Control"
+    },
+    {
+      "k": "FINAL ENVIRONMENT:",
+      "v": "AMBIENTE FINAL:"
+    },
+    {
+      "k": "NEXT OPPONENT:",
+      "v": "PRÓXIMO OPONENTE:"
+    },
+    {
+      "k": "Stable Weather",
+      "v": "Clima estable"
+    },
+    {
+      "k": "Champion AI",
+      "v": "IA campeona"
+    },
+    {
+      "k": "You triumphed over",
+      "v": "tu triunfaste"
+    },
+    {
+      "k": "and claimed dominion over the arena.",
+      "v": "y reclamó el dominio sobre la arena."
+    },
+    {
+      "k": "prevailed in battle. Regroup your forces and strike back.",
+      "v": "prevaleció en la batalla. Reagrupa tus fuerzas y contraataca."
+    },
+    {
+      "k": "FILTER RESULTS:",
+      "v": "RESULTADOS DEL FILTRO:"
+    },
+    {
+      "k": "HAS ART:",
+      "v": "TIENE ARTE:"
+    },
+    {
+      "k": "MISSING ART:",
+      "v": "ARTE FALTANTE:"
+    },
+    {
+      "k": "READY TO BATTLE",
+      "v": "LISTO PARA LA BATALLA"
+    },
+    {
+      "k": "MORE NEEDED",
+      "v": "MÁS NECESARIO"
+    },
+    {
+      "k": "NEEDED",
+      "v": "NECESARIO"
+    },
+    {
+      "k": "EXCEEDED",
+      "v": "EXCEDIDO"
+    },
+    {
+      "k": "Average Mana Cost:",
+      "v": "Costo promedio de maná:"
+    },
+    {
+      "k": "Avg Mana:",
+      "v": "Maná promedio:"
+    },
+    {
+      "k": "40-Card Settled Deck",
+      "v": "Mazo resuelto de 40 cartas"
+    },
+    {
+      "k": "Your 40-Card Deck:",
+      "v": "Tu mazo de 40 cartas:"
+    },
+    {
+      "k": "Selected Deck:",
+      "v": "Mazo seleccionado:"
+    },
+    {
+      "k": "Active Opponent:",
+      "v": "Oponente activo:"
+    },
+    {
+      "k": "Activate Environment",
+      "v": "Activar entorno"
+    },
+    {
+      "k": "Activate Covenant",
+      "v": "Activar Pacto"
+    },
+    {
+      "k": "Summon Spirit",
+      "v": "Invocar espíritu"
+    },
+    {
+      "k": "Commander Spirit",
+      "v": "Espíritu comandante"
+    },
+    {
+      "k": "Altar Covenant",
+      "v": "Pacto del altar"
+    },
+    {
+      "k": "Passive Pact",
+      "v": "Pacto Pasivo"
+    },
+    {
+      "k": "Magic Spell",
+      "v": "Hechizo mágico"
+    },
+    {
+      "k": "Shared Permanent Environment",
+      "v": "Entorno permanente compartido"
+    },
+    {
+      "k": "Shared Environment",
+      "v": "Entorno compartido"
+    },
+    {
+      "k": "Target Scope:",
+      "v": "Alcance objetivo:"
+    },
+    {
+      "k": "Active Level",
+      "v": "Nivel activo"
+    },
+    {
+      "k": "Permanent Climate",
+      "v": "Clima permanente"
+    },
+    {
+      "k": "Level 1-3 Escalation",
+      "v": "Escalada de nivel 1-3"
+    },
+    {
+      "k": "Base ATK:",
+      "v": "ATK base:"
+    },
+    {
+      "k": "Base DEF:",
+      "v": "DEF base:"
+    },
+    {
+      "k": "Ready to Attack!",
+      "v": "¡Listo para atacar!"
+    },
+    {
+      "k": "Attacked this turn",
+      "v": "Atacado este turno"
+    },
+    {
+      "k": "Marching to battle (Ready next turn)",
+      "v": "Marchando a la batalla (Listo el próximo turno)"
+    },
+    {
+      "k": "In your hand — Ready to summon.",
+      "v": "En tu mano: listo para convocar."
+    },
+    {
+      "k": "Skill 1 Ready",
+      "v": "Habilidad 1 Listo"
+    },
+    {
+      "k": "Skill 2 Ready",
+      "v": "Habilidad 2 Listo"
+    },
+    {
+      "k": "Skill 1 Used",
+      "v": "Habilidad 1 utilizada"
+    },
+    {
+      "k": "Skill 2 Used",
+      "v": "Habilidad 2 usada"
+    },
+    {
+      "k": "Arm Stance A",
+      "v": "Posición del brazo A"
+    },
+    {
+      "k": "Arm Stance B",
+      "v": "Posición del brazo B"
+    },
+    {
+      "k": "Stance A ARMED",
+      "v": "Postura A ARMADO"
+    },
+    {
+      "k": "Stance B ARMED",
+      "v": "Posición B ARMADO"
+    },
+    {
+      "k": "Stance A",
+      "v": "Postura A"
+    },
+    {
+      "k": "Stance B",
+      "v": "Postura B"
+    },
+    {
+      "k": "YOUR TURN",
+      "v": "TU TURNO"
+    },
+    {
+      "k": "ENEMY TURN",
+      "v": "TURNO ENEMIGO"
+    },
+    {
+      "k": "PASS TURN",
+      "v": "PASO GIRO"
+    },
+    {
+      "k": "END TURN",
+      "v": "GIRO FINAL"
+    },
+    {
+      "k": "DRAW",
+      "v": "DIBUJAR"
+    },
+    {
+      "k": "DECK",
+      "v": "CUBIERTA"
+    },
+    {
+      "k": "GRAVEYARD",
+      "v": "CEMENTERIO"
+    },
+    {
+      "k": "LOCKED",
+      "v": "BLOQUEADO"
+    },
+    {
+      "k": "Showing",
+      "v": "Demostración"
+    },
+    {
+      "k": "Page",
+      "v": "Página"
+    },
+    {
+      "k": "TURN",
+      "v": "DOBLAR"
+    },
+    {
+      "k": "Turn",
+      "v": "Doblar"
+    },
+    {
+      "k": "Level",
+      "v": "Nivel"
+    },
+    {
+      "k": "Stage",
+      "v": "Escenario"
+    },
+    {
+      "k": "CARDS",
+      "v": "TARJETAS"
+    },
+    {
+      "k": "Cards",
+      "v": "Tarjetas"
+    },
+    {
+      "k": "cards",
+      "v": "tarjetas"
+    },
+    {
+      "k": "CARD",
+      "v": "TARJETA"
+    },
+    {
+      "k": "Card",
+      "v": "Tarjeta"
+    },
+    {
+      "k": "Monsters:",
+      "v": "Monstruos:"
+    },
+    {
+      "k": "Spells:",
+      "v": "Hechizos:"
+    },
+    {
+      "k": "Envs:",
+      "v": "Sobres:"
+    },
+    {
+      "k": "Spirits:",
+      "v": "Espíritu:"
+    },
+    {
+      "k": "Monsters",
+      "v": "monstruos"
+    },
+    {
+      "k": "Spells",
+      "v": "Hechizos"
+    },
+    {
+      "k": "Covenants",
+      "v": "Pactos"
+    },
+    {
+      "k": "Environments",
+      "v": "Ambientes"
+    },
+    {
+      "k": "Leaders",
+      "v": "Líderes"
+    },
+    {
+      "k": "Element:",
+      "v": "Elemento:"
+    },
+    {
+      "k": "Faction:",
+      "v": "Facción:"
+    },
+    {
+      "k": "FACTION",
+      "v": "FACCIÓN"
+    },
+    {
+      "k": "Tier:",
+      "v": "Nivel:"
+    },
+    {
+      "k": "Role:",
+      "v": "Role:"
+    },
+    {
+      "k": "Cost:",
+      "v": "Costo:"
+    },
+    {
+      "k": "AETHER",
+      "v": "ÉTER"
+    },
+    {
+      "k": "Aether",
+      "v": "Éter"
+    },
+    {
+      "k": "Queue",
+      "v": "Cola"
+    },
+    {
+      "k": "Testing:",
+      "v": "Pruebas:"
+    },
+    {
+      "k": "Issues:",
+      "v": "Asuntos:"
+    },
+    {
+      "k": "OK:",
+      "v": "DE ACUERDO:"
+    },
+    {
+      "k": "Mana",
+      "v": "maná"
+    },
+    {
+      "k": "ATK",
+      "v": "ATK"
+    },
+    {
+      "k": "DEF",
+      "v": "DEF"
+    },
+    {
+      "k": "HP",
+      "v": "caballos de fuerza"
+    },
+    {
+      "k": "Allied",
+      "v": "Aliado"
+    },
+    {
+      "k": "Enemy",
+      "v": "Enemigo"
+    },
+    {
+      "k": "Neutral",
+      "v": "Neutral"
+    },
+    {
+      "k": "Universal",
+      "v": "Universal"
+    },
+    {
+      "k": "Unique:",
+      "v": "Único:"
+    },
+    {
+      "k": "Frozen",
+      "v": "Congelado"
+    },
+    {
+      "k": "Burn",
+      "v": "Quemar"
+    },
+    {
+      "k": "Poison",
+      "v": "Veneno"
+    },
+    {
+      "k": "Bleed",
+      "v": "Sangrar"
+    },
+    {
+      "k": "Silenced",
+      "v": "Silenciado"
+    },
+    {
+      "k": "Rooted",
+      "v": "Arraigado"
+    },
+    {
+      "k": "Weakened",
+      "v": "debilitado"
+    },
+    {
+      "k": "Taunted",
+      "v": "burlado"
+    },
+    {
+      "k": "Stealth",
+      "v": "Sigilo"
+    },
+    {
+      "k": "Status Immune",
+      "v": "Estado inmune"
+    },
+    {
+      "k": "Spell Immune",
+      "v": "Inmune a hechizos"
+    },
+    {
+      "k": "Reflect",
+      "v": "Reflejar"
+    },
+    {
+      "k": "Evade",
+      "v": "Evadir"
+    },
+    {
+      "k": "Leech",
+      "v": "Sanguijuela"
+    },
+    {
+      "k": "Pierce",
+      "v": "Atravesar"
+    },
+    {
+      "k": "Cleave",
+      "v": "Adherirse"
+    },
+    {
+      "k": "Enrage",
+      "v": "Enfurecer"
+    },
+    {
+      "k": "Double",
+      "v": "Doble"
+    },
+    {
+      "k": "Buffed",
+      "v": "Pulido"
+    },
+    {
+      "k": "Debuffed",
+      "v": "Debilitado"
+    },
+    {
+      "k": "Fire",
+      "v": "Fuego"
+    },
+    {
+      "k": "Water",
+      "v": "Agua"
+    },
+    {
+      "k": "Ice",
+      "v": "Hielo"
+    },
+    {
+      "k": "Electric",
+      "v": "Eléctrico"
+    },
+    {
+      "k": "Earth",
+      "v": "Tierra"
+    },
+    {
+      "k": "Nature",
+      "v": "Naturaleza"
+    },
+    {
+      "k": "Air",
+      "v": "Aire"
+    },
+    {
+      "k": "Light",
+      "v": "Luz"
+    },
+    {
+      "k": "Dark",
+      "v": "Oscuro"
+    },
+    {
+      "k": "Desert",
+      "v": "Desierto"
+    }
+  ]
+}

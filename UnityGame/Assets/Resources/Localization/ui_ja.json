@@ -1,0 +1,2261 @@
+{
+  "code": "ja",
+  "keys": [
+    {
+      "k": "PLAY",
+      "v": "遊ぶ"
+    },
+    {
+      "k": "RESUME_DUEL",
+      "v": "デュエルを再開する"
+    },
+    {
+      "k": "CAMPAIGN",
+      "v": "キャンペーン"
+    },
+    {
+      "k": "MULTIPLAYER",
+      "v": "マルチプレイヤー"
+    },
+    {
+      "k": "TOURNAMENTS",
+      "v": "トーナメント"
+    },
+    {
+      "k": "DECK_BUILDER",
+      "v": "デッキビルダー"
+    },
+    {
+      "k": "COLLECTION",
+      "v": "コレクション"
+    },
+    {
+      "k": "SHOP",
+      "v": "店"
+    },
+    {
+      "k": "REPLAYS",
+      "v": "リプレイ"
+    },
+    {
+      "k": "QUESTS",
+      "v": "クエスト"
+    },
+    {
+      "k": "LEADERBOARDS",
+      "v": "リーダーボード"
+    },
+    {
+      "k": "CODEX",
+      "v": "コーデックス"
+    },
+    {
+      "k": "SETTINGS",
+      "v": "設定"
+    },
+    {
+      "k": "QUIT",
+      "v": "やめる"
+    },
+    {
+      "k": "SETTINGS_TITLE",
+      "v": "設定"
+    },
+    {
+      "k": "MENU_MUSIC",
+      "v": "メニューミュージック"
+    },
+    {
+      "k": "SOUND_EFFECTS",
+      "v": "効果音"
+    },
+    {
+      "k": "ARENA_AMBIENCE",
+      "v": "アリーナの雰囲気"
+    },
+    {
+      "k": "ON",
+      "v": "の上"
+    },
+    {
+      "k": "MUTED",
+      "v": "ミュート"
+    },
+    {
+      "k": "DISPLAY_FS",
+      "v": "ディスプレイ: フルスクリーン"
+    },
+    {
+      "k": "DISPLAY_WIN",
+      "v": "ディスプレイ: ウィンドウ表示"
+    },
+    {
+      "k": "LANG_LABEL",
+      "v": "言語: 日本語"
+    },
+    {
+      "k": "SUPPORT",
+      "v": "サポート"
+    },
+    {
+      "k": "SUPPORT_TITLE",
+      "v": "テクニカルサポート"
+    },
+    {
+      "k": "SUPPORT_BODY",
+      "v": "ヘルプが必要な場合、バグが見つかった場合、または提案がありますか?\nゲーム内直接サポート チケット、バグ レポーター、ヘルプ デスク\nは間もなく登場し、将来のアップデートで拡張される予定です。"
+    },
+    {
+      "k": "SUPPORT_BUG",
+      "v": "バグを報告してください — 近日中に"
+    },
+    {
+      "k": "SUPPORT_TICKET",
+      "v": "サポート チームにお問い合わせください — すぐに"
+    },
+    {
+      "k": "SUPPORT_FAQ",
+      "v": "よくある質問とトラブルシューティング - 近日公開"
+    },
+    {
+      "k": "CLOSE",
+      "v": "近い"
+    },
+    {
+      "k": "BACK_TO_MENU",
+      "v": "メニューに戻る"
+    },
+    {
+      "k": "CAMPAIGN_TITLE",
+      "v": "キャンペーン — ベールのクロニクル"
+    },
+    {
+      "k": "CAMPAIGN_BODY",
+      "v": "10 の要素の守護者に挑戦し、神聖なアリーナを征服し、\nストーリーの各章にわたって古代の契約のロックを解除します。"
+    },
+    {
+      "k": "CAMP_CH1",
+      "v": "第 1 章: 最初のベールの試練 (今すぐプレイ)"
+    },
+    {
+      "k": "CAMP_CH2",
+      "v": "第 II 章: 灰とフロストの城塞 (近日公開)"
+    },
+    {
+      "k": "CAMP_CH3",
+      "v": "第 3 章: 日食の聖域 (近日公開)"
+    },
+    {
+      "k": "MULTI_TITLE",
+      "v": "マルチプレイヤー"
+    },
+    {
+      "k": "MULTI_BODY",
+      "v": "オンラインのランクサーバーと協力タグサーバーは開始に向けて準備中です。\n今すぐチャンピオン AI に対して 40 枚のカード デッキを強化しましょう!"
+    },
+    {
+      "k": "MULTI_1V1",
+      "v": "1v1 ランクデュエル — 近日開催"
+    },
+    {
+      "k": "MULTI_2V2",
+      "v": "2v2 タッグデュエル (ランク戦) — 近日開催"
+    },
+    {
+      "k": "MULTI_FRIEND",
+      "v": "プライベートフレンドデュエル — 近日開催"
+    },
+    {
+      "k": "MULTI_AI",
+      "v": "プラクティス VS チャンピオン AI"
+    },
+    {
+      "k": "TOURN_TITLE",
+      "v": "グランドトーナメント"
+    },
+    {
+      "k": "TOURN_BODY",
+      "v": "限定の 8 プレイヤーおよび 64 プレイヤーエリミネーション カップで競い合います\nコマンダースピリッツ、金色のコヴナントフレーム、そしてチャンピオンシップタイトル。"
+    },
+    {
+      "k": "SHOP_TITLE",
+      "v": "秘術の金庫 — ショップ"
+    },
+    {
+      "k": "SHOP_BODY",
+      "v": "エレメンタルカードパック、コヴナントレリックVFX、コマンダースピリッツを入手、\nそしてサンクチュアリ化粧品。ペイ・ツー・ウィンはゼロ — 1,500 枚のカードすべてを獲得可能です!"
+    },
+    {
+      "k": "QUESTS_TITLE",
+      "v": "クエストと実績"
+    },
+    {
+      "k": "QUESTS_BODY",
+      "v": "毎日のトライアル:\n• 戦術決闘で 1 回勝利 (0 / 1) — 報酬: 250 エーテルの破片\n• 戦闘で 2 つの誓約をアクティブにする (0 / 2) — 報酬: 150 エーテルの破片\n• モンスターをステージ 3 (0 / 1) に進化させる — 報酬: 300 エーテルの破片"
+    },
+    {
+      "k": "LEADERS_TITLE",
+      "v": "グローバルリーダーボード"
+    },
+    {
+      "k": "LEADERS_BODY",
+      "v": "シーズン 0 開始前の順位:\n#1 マスターファイター V4 (Apex Neural Champion) — 2,850 MMR\n#2 ゴーラ (攻撃的な戦闘 AI) — 2,420 MMR\n#3 ナビ (戦術制御 AI) — 2,390 MMR"
+    },
+    {
+      "k": "CODEX_TITLE",
+      "v": "コーデックス — ベールのルール"
+    },
+    {
+      "k": "CODEX_BODY",
+      "v": "• AETHER MANA: 手札のカードを生け贄に捧げて永続的なマナを生成します。\n• 誓約: 巨大な力を解放するには、厳格なルールで自分を縛りましょう。\n• 進化: 進化するモンスターをステージ 1 -> ステージ 2 -> ステージ 3 に進化させます。\n• 隠しスタンス (A/B): 衝突時に発動する秘密の戦術トラップを装備します。"
+    },
+    {
+      "k": "MAIN_MENU",
+      "v": "メインメニュー"
+    },
+    {
+      "k": "PLAY_DUEL",
+      "v": "デュエルをプレイする"
+    },
+    {
+      "k": "ARCANE_COLLECTION",
+      "v": "難解なコレクション"
+    },
+    {
+      "k": "HAND_AND_FIELD",
+      "v": "ハンド＆フィールド"
+    },
+    {
+      "k": "HAND_ONLY",
+      "v": "手持ちのみ"
+    },
+    {
+      "k": "FIELD_ONLY",
+      "v": "フィールドのみ"
+    },
+    {
+      "k": "ALL",
+      "v": "全て"
+    },
+    {
+      "k": "MONSTERS",
+      "v": "モンスター"
+    },
+    {
+      "k": "SPELLS",
+      "v": "呪文"
+    },
+    {
+      "k": "COVENANTS",
+      "v": "規約"
+    },
+    {
+      "k": "ARENAS",
+      "v": "アリーナ"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "スピリッツ"
+    },
+    {
+      "k": "ALL_ELEMENTS",
+      "v": "すべての要素"
+    },
+    {
+      "k": "ALL_CLANS",
+      "v": "すべての派閥"
+    },
+    {
+      "k": "ALL_TIERS",
+      "v": "すべての階層"
+    },
+    {
+      "k": "FIRST",
+      "v": "初め"
+    },
+    {
+      "k": "PREV",
+      "v": "前へ"
+    },
+    {
+      "k": "NEXT",
+      "v": "次"
+    },
+    {
+      "k": "LAST",
+      "v": "最後"
+    },
+    {
+      "k": "HAND_VIEW",
+      "v": "ハンドビュー"
+    },
+    {
+      "k": "BATTLEFIELD_VIEW",
+      "v": "戦場ビュー"
+    },
+    {
+      "k": "TRAITS_HEADER",
+      "v": "特性、パッシブスキル、アクティブスキル"
+    },
+    {
+      "k": "CARD_SHOWCASE",
+      "v": "カードショーケース"
+    },
+    {
+      "k": "Fire",
+      "v": "火"
+    },
+    {
+      "k": "Water",
+      "v": "水"
+    },
+    {
+      "k": "Ice",
+      "v": "氷"
+    },
+    {
+      "k": "Electric",
+      "v": "電気"
+    },
+    {
+      "k": "Earth",
+      "v": "地球"
+    },
+    {
+      "k": "Nature",
+      "v": "自然"
+    },
+    {
+      "k": "Air",
+      "v": "空気"
+    },
+    {
+      "k": "Light",
+      "v": "ライト"
+    },
+    {
+      "k": "Dark",
+      "v": "暗い"
+    },
+    {
+      "k": "Desert",
+      "v": "砂漠"
+    },
+    {
+      "k": "Beasts",
+      "v": "野獣"
+    },
+    {
+      "k": "Undead",
+      "v": "アンデッド"
+    },
+    {
+      "k": "Abyssals",
+      "v": "アビスサルズ"
+    },
+    {
+      "k": "Hybrids",
+      "v": "ハイブリッド"
+    },
+    {
+      "k": "Warriors",
+      "v": "戦士たち"
+    },
+    {
+      "k": "Giants",
+      "v": "ジャイアンツ"
+    },
+    {
+      "k": "Insects",
+      "v": "昆虫"
+    },
+    {
+      "k": "Mages",
+      "v": "魔術師"
+    },
+    {
+      "k": "Demons",
+      "v": "悪魔"
+    },
+    {
+      "k": "Celestials",
+      "v": "天体"
+    },
+    {
+      "k": "END_TURN",
+      "v": "ターン終了"
+    },
+    {
+      "k": "DRAW",
+      "v": "描く"
+    },
+    {
+      "k": "COMBAT",
+      "v": "戦闘"
+    },
+    {
+      "k": "YOUR_TURN",
+      "v": "あなたの番です"
+    },
+    {
+      "k": "ENEMY_TURN",
+      "v": "敵のターン"
+    },
+    {
+      "k": "VICTORY",
+      "v": "勝利"
+    },
+    {
+      "k": "DEFEAT",
+      "v": "敗北"
+    },
+    {
+      "k": "LOADING_INIT",
+      "v": "サンクチュアリの目覚め…"
+    },
+    {
+      "k": "OFF",
+      "v": "オフ"
+    },
+    {
+      "k": "RANDOM_AI_DUEL",
+      "v": "ランダムAIデュエル"
+    },
+    {
+      "k": "RESUME_AI_DUEL",
+      "v": "AIデュエルを再開する"
+    },
+    {
+      "k": "ACTIVE_DECK_RANDOM",
+      "v": "アクティブなデッキ: ランダムなデッキ"
+    },
+    {
+      "k": "AI_DUEL",
+      "v": "AIデュエル"
+    },
+    {
+      "k": "RANKED",
+      "v": "ランク付け"
+    },
+    {
+      "k": "ALLIED",
+      "v": "同盟国"
+    },
+    {
+      "k": "ENEMY",
+      "v": "敵"
+    },
+    {
+      "k": "MANA",
+      "v": "マナ"
+    },
+    {
+      "k": "COST_LABEL",
+      "v": "料金"
+    },
+    {
+      "k": "TYPE_MONSTER",
+      "v": "モンスター"
+    },
+    {
+      "k": "TYPE_SPELL",
+      "v": "スペル"
+    },
+    {
+      "k": "TYPE_COVENANT",
+      "v": "祭壇の契約"
+    },
+    {
+      "k": "TYPE_LEADER",
+      "v": "コマンダースピリット"
+    },
+    {
+      "k": "TYPE_ENVIRONMENT",
+      "v": "常設の共有アリーナ"
+    },
+    {
+      "k": "READY_TO_CAST",
+      "v": "キャストの準備ができました"
+    },
+    {
+      "k": "CANNOT_CAST_SPELL",
+      "v": "今は呪文を唱えることができません（マナが不足しているか、有効な対象がありません）。"
+    },
+    {
+      "k": "READY_TO_PLAY",
+      "v": "遊ぶ準備ができました"
+    },
+    {
+      "k": "INSUFFICIENT_MANA_FMT",
+      "v": "マナが足りない（{0}が必要）"
+    },
+    {
+      "k": "VICTORY_SUBTITLE",
+      "v": "あなたは {0} に勝利し、アリーナの支配権を主張しました。"
+    },
+    {
+      "k": "DEFEAT_SUBTITLE",
+      "v": "{0} が戦闘に勝利しました。部隊を再編成して反撃してください。"
+    },
+    {
+      "k": "EVO_MAX_TITLE",
+      "v": "進化: ステージ 3 (最大進化)"
+    },
+    {
+      "k": "EVO_STAGE_FMT",
+      "v": "進化（ステージ{0}→{1}）：進行状況{2} / {3}"
+    },
+    {
+      "k": "EVO_COND_LABEL",
+      "v": "状態"
+    }
+  ],
+  "exact": [
+    {
+      "k": "PLAY",
+      "v": "遊ぶ"
+    },
+    {
+      "k": "RESUME DUEL",
+      "v": "デュエルを再開する"
+    },
+    {
+      "k": "CAMPAIGN",
+      "v": "キャンペーン"
+    },
+    {
+      "k": "MULTIPLAYER",
+      "v": "マルチプレイヤー"
+    },
+    {
+      "k": "TOURNAMENTS",
+      "v": "トーナメント"
+    },
+    {
+      "k": "DECK BUILDER",
+      "v": "デッキビルダー"
+    },
+    {
+      "k": "COLLECTION",
+      "v": "コレクション"
+    },
+    {
+      "k": "SHOP",
+      "v": "店"
+    },
+    {
+      "k": "REPLAYS",
+      "v": "リプレイ"
+    },
+    {
+      "k": "QUESTS",
+      "v": "クエスト"
+    },
+    {
+      "k": "LEADERBOARDS",
+      "v": "リーダーボード"
+    },
+    {
+      "k": "CODEX",
+      "v": "コーデックス"
+    },
+    {
+      "k": "SETTINGS",
+      "v": "設定"
+    },
+    {
+      "k": "QUIT",
+      "v": "やめる"
+    },
+    {
+      "k": "QUIT GAME",
+      "v": "ゲームを終了する"
+    },
+    {
+      "k": "CLOSE",
+      "v": "近い"
+    },
+    {
+      "k": "CLOSE / MENU",
+      "v": "閉じる / メニュー"
+    },
+    {
+      "k": "BACK TO MENU",
+      "v": "メニューに戻る"
+    },
+    {
+      "k": "MAIN MENU",
+      "v": "メインメニュー"
+    },
+    {
+      "k": "PLAY DUEL",
+      "v": "デュエルをプレイする"
+    },
+    {
+      "k": "PLAY AGAIN",
+      "v": "もう一度プレイする"
+    },
+    {
+      "k": "BATTLE SETTINGS",
+      "v": "戦闘設定"
+    },
+    {
+      "k": "RESUME BATTLE",
+      "v": "バトルを再開する"
+    },
+    {
+      "k": "RESTART MATCH",
+      "v": "リスタートマッチ"
+    },
+    {
+      "k": "MENU MUSIC",
+      "v": "メニューミュージック"
+    },
+    {
+      "k": "SOUND EFFECTS",
+      "v": "効果音"
+    },
+    {
+      "k": "ARENA AMBIENCE",
+      "v": "アリーナの雰囲気"
+    },
+    {
+      "k": "ON",
+      "v": "の上"
+    },
+    {
+      "k": "OFF",
+      "v": "オフ"
+    },
+    {
+      "k": "MUTED",
+      "v": "ミュート"
+    },
+    {
+      "k": "DISPLAY: FULLSCREEN",
+      "v": "ディスプレイ: フルスクリーン"
+    },
+    {
+      "k": "DISPLAY: WINDOWED",
+      "v": "ディスプレイ: ウィンドウ表示"
+    },
+    {
+      "k": "FULLSCREEN",
+      "v": "全画面表示"
+    },
+    {
+      "k": "WINDOWED",
+      "v": "窓付き"
+    },
+    {
+      "k": "SUPPORT",
+      "v": "サポート"
+    },
+    {
+      "k": "TECHNICAL SUPPORT",
+      "v": "テクニカルサポート"
+    },
+    {
+      "k": "REPORT A BUG  —  SOON",
+      "v": "バグを報告してください — 近日中に"
+    },
+    {
+      "k": "CONTACT SUPPORT TEAM  —  SOON",
+      "v": "サポート チームにお問い合わせください — すぐに"
+    },
+    {
+      "k": "FAQ & TROUBLESHOOTING  —  SOON",
+      "v": "よくある質問とトラブルシューティング - 近日公開"
+    },
+    {
+      "k": "ENTER TRIAL GAUNTLET VS CHAMPION AI",
+      "v": "トライアルガントレット VS チャンピオン AI に参加しよう"
+    },
+    {
+      "k": "WEEKLY VEIL CUP  (OPENING SEASON 1)",
+      "v": "ウィークリーベールカップ (オープニングシーズン1)"
+    },
+    {
+      "k": "GRAND CHAMPIONSHIP BRACKET  (OPENING SEASON 1)",
+      "v": "グランドチャンピオンシップブラケット（オープニングシーズン1）"
+    },
+    {
+      "k": "BROWSE ALL 1,500 CARDS IN COLLECTION",
+      "v": "コレクション内の 1,500 枚のカードをすべて閲覧する"
+    },
+    {
+      "k": "ELEMENTAL BOOSTER PACKS  (SEASON 1)",
+      "v": "エレメンタルブースターパック（シーズン1）"
+    },
+    {
+      "k": "COMMANDER SPIRITS & RELICS  (SEASON 1)",
+      "v": "コマンダー スピリッツ & レリック (シーズン 1)"
+    },
+    {
+      "k": "PLAY A DUEL TO PROGRESS QUESTS",
+      "v": "デュエルをプレイしてクエストを進めよう"
+    },
+    {
+      "k": "CHALLENGE THE LADDER NOW",
+      "v": "今すぐはしごに挑戦してください"
+    },
+    {
+      "k": "THE ARCANE COLLECTION",
+      "v": "難解なコレクション"
+    },
+    {
+      "k": "CUSTOM 40-CARD DECK BUILDER",
+      "v": "カスタム 40 カード デッキ ビルダー"
+    },
+    {
+      "k": "CUSTOM DECK BUILDER • CRAFT YOUR 40-CARD BATTLE DECK",
+      "v": "カスタムデッキビルダー • 40 枚のカードからなるバトルデッキを作成"
+    },
+    {
+      "k": "Scroll through monsters and cards • Click (+) to add, (−) to remove • Max 2 copies per card • Exactly 40 cards required",
+      "v": "モンスターとカードをスクロールします • (+) をクリックして追加し、(-) をクリックして削除します • カードごとに最大 2 枚まで • 必要なカードはちょうど 40 枚です"
+    },
+    {
+      "k": "Passives and Active Skills will appear here cleanly while building your 40-card deck.",
+      "v": "40 枚のカードのデッキを構築する際に、パッシブスキルとアクティブスキルがここにきれいに表示されます。"
+    },
+    {
+      "k": "SELECT OR CLICK ANY CARD (👁️) TO INSPECT ITS TRAITS & ABILITIES",
+      "v": "カード (👁️) を選択またはクリックして、その特性と能力を調べてください"
+    },
+    {
+      "k": "Tap any Monster, Spell, Covenant, Environment, or Spirit to inspect full abilities and effects.",
+      "v": "モンスター、呪文、誓約、環境、またはスピリットをタップして、すべての能力と効果を調べます。"
+    },
+    {
+      "k": "HAND & FIELD",
+      "v": "ハンド＆フィールド"
+    },
+    {
+      "k": "HAND ONLY",
+      "v": "手持ちのみ"
+    },
+    {
+      "k": "FIELD ONLY",
+      "v": "フィールドのみ"
+    },
+    {
+      "k": "HAND VIEW",
+      "v": "ハンドビュー"
+    },
+    {
+      "k": "BATTLEFIELD VIEW",
+      "v": "戦場ビュー"
+    },
+    {
+      "k": "HAND",
+      "v": "手"
+    },
+    {
+      "k": "FIELD",
+      "v": "分野"
+    },
+    {
+      "k": "ALL",
+      "v": "全て"
+    },
+    {
+      "k": "ALL TYPES",
+      "v": "全種類"
+    },
+    {
+      "k": "MONSTERS",
+      "v": "モンスター"
+    },
+    {
+      "k": "SPELLS",
+      "v": "呪文"
+    },
+    {
+      "k": "COVENANTS",
+      "v": "規約"
+    },
+    {
+      "k": "ENVIRONMENTS",
+      "v": "環境"
+    },
+    {
+      "k": "ENVS & SPIRITS",
+      "v": "エンヴィス＆スピリッツ"
+    },
+    {
+      "k": "ARENAS",
+      "v": "アリーナ"
+    },
+    {
+      "k": "LEADERS",
+      "v": "リーダー"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "スピリッツ"
+    },
+    {
+      "k": "ALL ELEMENTS",
+      "v": "すべての要素"
+    },
+    {
+      "k": "ALL FACTIONS",
+      "v": "すべての派閥"
+    },
+    {
+      "k": "ALL FACTIONS",
+      "v": "すべての派閥"
+    },
+    {
+      "k": "ALL TIERS",
+      "v": "すべての階層"
+    },
+    {
+      "k": "ALL ART",
+      "v": "すべてのアート"
+    },
+    {
+      "k": "HAS ART",
+      "v": "アートがある"
+    },
+    {
+      "k": "MISSING ART",
+      "v": "欠けているアート"
+    },
+    {
+      "k": "HAS 2.5D",
+      "v": "2.5D あり"
+    },
+    {
+      "k": "FIRST",
+      "v": "初め"
+    },
+    {
+      "k": "PREV",
+      "v": "前へ"
+    },
+    {
+      "k": "NEXT",
+      "v": "次"
+    },
+    {
+      "k": "LAST",
+      "v": "最後"
+    },
+    {
+      "k": "AUTO-FILL",
+      "v": "オートフィル"
+    },
+    {
+      "k": "AUTO-FILL 40",
+      "v": "オートフィル40"
+    },
+    {
+      "k": "AUTO-FILL TO 40",
+      "v": "40までオートフィル"
+    },
+    {
+      "k": "CLEAR",
+      "v": "クリア"
+    },
+    {
+      "k": "CLEAR ALL",
+      "v": "すべてクリア"
+    },
+    {
+      "k": "CLEAR DECK",
+      "v": "クリアデッキ"
+    },
+    {
+      "k": "SAVE & EQUIP",
+      "v": "保存して装備する"
+    },
+    {
+      "k": "SAVE DECK",
+      "v": "デッキを保存"
+    },
+    {
+      "k": "SAVE & EQUIP CUSTOM DECK (40)",
+      "v": "カスタムデッキを保存して装備する (40)"
+    },
+    {
+      "k": "NO CARD SELECTED",
+      "v": "カードが選択されていません"
+    },
+    {
+      "k": "NO MATCHING CARD",
+      "v": "一致するカードがありません"
+    },
+    {
+      "k": "No cards match the selected filters.",
+      "v": "選択したフィルターに一致するカードはありません。"
+    },
+    {
+      "k": "CARD SHOWCASE",
+      "v": "カードショーケース"
+    },
+    {
+      "k": "CARD TRAITS & ABILITIES",
+      "v": "カードの特性と能力"
+    },
+    {
+      "k": "TRAITS, PASSIVES & ACTIVE SKILLS",
+      "v": "特性、パッシブスキル、アクティブスキル"
+    },
+    {
+      "k": "MONSTER TRAITS, PASSIVES & ACTIVE SKILLS",
+      "v": "モンスターの特性、パッシブスキル、アクティブスキル"
+    },
+    {
+      "k": "SPELL EFFECT & TARGETING",
+      "v": "呪文の効果とターゲット設定"
+    },
+    {
+      "k": "SHARED PERMANENT ARENA RULES",
+      "v": "共有常設アリーナルール"
+    },
+    {
+      "k": "RIGHT-WING ALTAR COVENANT RULES",
+      "v": "右翼の祭壇規約の規則"
+    },
+    {
+      "k": "RIGHT-WING ALTAR COVENANT",
+      "v": "右翼の祭壇規約"
+    },
+    {
+      "k": "COMMANDER SPIRIT AURA",
+      "v": "コマンダースピリットオーラ"
+    },
+    {
+      "k": "CARD FEATURES & EFFECT",
+      "v": "カードの特徴と効果"
+    },
+    {
+      "k": "END TURN",
+      "v": "ターン終了"
+    },
+    {
+      "k": "PASS TURN",
+      "v": "パスターン"
+    },
+    {
+      "k": "DRAW",
+      "v": "描く"
+    },
+    {
+      "k": "DRAW CARD",
+      "v": "カードを引く"
+    },
+    {
+      "k": "COMBAT",
+      "v": "戦闘"
+    },
+    {
+      "k": "YOUR TURN",
+      "v": "あなたの番です"
+    },
+    {
+      "k": "ENEMY TURN",
+      "v": "敵のターン"
+    },
+    {
+      "k": "AI THINKING...",
+      "v": "AIの思考..."
+    },
+    {
+      "k": "VICTORY",
+      "v": "勝利"
+    },
+    {
+      "k": "DEFEAT",
+      "v": "敗北"
+    },
+    {
+      "k": "AETHER",
+      "v": "エーテル"
+    },
+    {
+      "k": "+1 Aether",
+      "v": "+1 エーテル"
+    },
+    {
+      "k": "MANA",
+      "v": "マナ"
+    },
+    {
+      "k": "SPIRIT",
+      "v": "精神"
+    },
+    {
+      "k": "SACRIFICE",
+      "v": "犠牲"
+    },
+    {
+      "k": "SUMMON",
+      "v": "召喚"
+    },
+    {
+      "k": "ATTACK",
+      "v": "攻撃"
+    },
+    {
+      "k": "SKILL",
+      "v": "スキル"
+    },
+    {
+      "k": "GRAVEYARD",
+      "v": "墓地"
+    },
+    {
+      "k": "DECK",
+      "v": "デッキ"
+    },
+    {
+      "k": "SURRENDER",
+      "v": "降伏"
+    },
+    {
+      "k": "PAUSE",
+      "v": "一時停止"
+    },
+    {
+      "k": "LOCKED",
+      "v": "ロック済み"
+    },
+    {
+      "k": "Ready",
+      "v": "準備ができて"
+    },
+    {
+      "k": "MARCHING",
+      "v": "マーチング"
+    },
+    {
+      "k": "ATTACKED",
+      "v": "攻撃されました"
+    },
+    {
+      "k": "BURNED ✓",
+      "v": "焼けた ✓"
+    },
+    {
+      "k": "Select a Card",
+      "v": "カードを選択してください"
+    },
+    {
+      "k": "Tap any card",
+      "v": "任意のカードをタップします"
+    },
+    {
+      "k": "Select Slot to Summon",
+      "v": "召喚するスロットを選択してください"
+    },
+    {
+      "k": "Activate Card / Spell",
+      "v": "カード/魔法を発動する"
+    },
+    {
+      "k": "Click Enemy Target (Cancel)",
+      "v": "敵ターゲットをクリック（キャンセル）"
+    },
+    {
+      "k": "BATTLEFIELD SPELL CAST",
+      "v": "戦場の呪文詠唱"
+    },
+    {
+      "k": "ALTAR COVENANT ACTIVE",
+      "v": "祭壇の契約が有効です"
+    },
+    {
+      "k": "SPIRIT ALTAR ON BOARD",
+      "v": "船上の精霊の祭壇"
+    },
+    {
+      "k": "PLAYER SPIRIT & COVENANT",
+      "v": "プレイヤーのスピリットと誓約"
+    },
+    {
+      "k": "ENEMY SPIRIT & COVENANT",
+      "v": "敵のスピリットと契約"
+    },
+    {
+      "k": "BATTLE CHRONICLE",
+      "v": "バトルクロニクル"
+    },
+    {
+      "k": "NEUTRAL ARENA",
+      "v": "ニュートラルアリーナ"
+    },
+    {
+      "k": "Stable Arena",
+      "v": "安定のアリーナ"
+    },
+    {
+      "k": "All Elements Balanced",
+      "v": "すべての要素のバランスが取れている"
+    },
+    {
+      "k": "No Active Weather",
+      "v": "活発な天候ではありません"
+    },
+    {
+      "k": "No Active Buffs",
+      "v": "アクティブなバフはありません"
+    },
+    {
+      "k": "Shared Arena (Neutral)",
+      "v": "共有アリーナ (中立)"
+    },
+    {
+      "k": "Shared Arena • Neutral Ground",
+      "v": "共有アリーナ – 中立地"
+    },
+    {
+      "k": "Permanent until countered • Shared",
+      "v": "対抗されるまで永続的 • 共有"
+    },
+    {
+      "k": "Permanent • Active Until Countered",
+      "v": "永続的 • カウンターされるまでアクティブ"
+    },
+    {
+      "k": "Permanent Battlefield Climate (∞) • Boundless Stats (ATK: ∞ / DEF: ∞)",
+      "v": "永続戦場気候（∞）• 無限ステータス（ATK：∞ / DEF：∞）"
+    },
+    {
+      "k": "Restriction First (Red)  |  Covenant Blessing (Green)",
+      "v": "制限優先 (赤) |  契約の祝福（緑）"
+    },
+    {
+      "k": "Circular Spirit Altar • Passive Aura",
+      "v": "円形の精霊の祭壇 • パッシブオーラ"
+    },
+    {
+      "k": "READY TO ATTACK!",
+      "v": "攻撃準備完了!"
+    },
+    {
+      "k": "ATTACKED THIS TURN",
+      "v": "このターンに攻撃した"
+    },
+    {
+      "k": "MARCHING TO BATTLE (READY NEXT TURN)",
+      "v": "戦闘への行進 (次のターンの準備完了)"
+    },
+    {
+      "k": "IN YOUR HAND — READY TO SUMMON.",
+      "v": "あなたの手に — すぐに召喚できます。"
+    },
+    {
+      "k": "MAGIC SPELL",
+      "v": "魔法の呪文"
+    },
+    {
+      "k": "MAGIC SPELL EFFECT",
+      "v": "魔法の呪文の効果"
+    },
+    {
+      "k": "You triumphed over the enemy warlord and claimed supreme dominion over the arena.",
+      "v": "あなたは敵の将軍に勝利し、アリーナの最高の支配権を主張しました。"
+    },
+    {
+      "k": "Awakening the Sanctuary...",
+      "v": "サンクチュアリの目覚め…"
+    },
+    {
+      "k": "Loading V2 card catalog and neural AI roster...",
+      "v": "V2 カード カタログとニューラル AI 名簿をロードしています..."
+    },
+    {
+      "k": "Loading Master Fighter V4 Neural Brain & Roster...",
+      "v": "マスターファイター V4 ニューラルブレインと名簿をロード中..."
+    },
+    {
+      "k": "Scanning card database and artwork assets...",
+      "v": "カード データベースとアートワーク アセットをスキャンしています..."
+    },
+    {
+      "k": "Ready for Battle!",
+      "v": "戦闘準備完了！"
+    },
+    {
+      "k": "Ready to play (Enough Mana available).",
+      "v": "プレイする準備ができました (十分なマナが利用可能です)。"
+    },
+    {
+      "k": "Insufficient Mana to play this card.",
+      "v": "このカードをプレイするにはマナが不足しています。"
+    },
+    {
+      "k": "Ready to cast (Auto-targets sole target or select on board).",
+      "v": "キャストする準備ができています (唯一のターゲットを自動ターゲットにするか、ボード上で選択します)。"
+    },
+    {
+      "k": "QA Tester (You)",
+      "v": "QA テスター (あなた)"
+    },
+    {
+      "k": "Sandbox Opponent [Simulator]",
+      "v": "サンドボックス対戦相手[シミュレーター]"
+    },
+    {
+      "k": "Sandbox Test Dummy Monster.",
+      "v": "サンドボックス テストのダミー モンスター。"
+    },
+    {
+      "k": "Ally Dummy #1",
+      "v": "アリーダミー #1"
+    },
+    {
+      "k": "Ally Dummy #2",
+      "v": "アリーダミー #2"
+    },
+    {
+      "k": "Ally Dummy #3",
+      "v": "アリーダミー #3"
+    },
+    {
+      "k": "Sacrifice unused cards from your hand to forge permanent Aether Mana.",
+      "v": "手札の未使用のカードを生け贄に捧げて、永続的なエーテル・マナを生成します。"
+    },
+    {
+      "k": "Covenants bind both strength and sacrifice — master their restriction to dominate.",
+      "v": "規約は強さと犠牲の両方を結び付けます。その制約を克服して支配します。"
+    },
+    {
+      "k": "Hidden Dual-Stances conceal your true intent until the exact moment of clash.",
+      "v": "隠されたデュアルスタンスは、衝突の瞬間まで真の意図を隠します。"
+    },
+    {
+      "k": "Barriers hold the line with zero Attack — shatter them before striking the Commander.",
+      "v": "バリアは攻撃力ゼロでラインを維持します。コマンダーを攻撃する前にバリアを粉砕します。"
+    },
+    {
+      "k": "Evolving Monsters ascend from Stage I to Stage III, unlocking devastating forms.",
+      "v": "進化するモンスターはステージ I からステージ III に上昇し、破壊的な形態のロックを解除します。"
+    },
+    {
+      "k": "Ten Elements and Ten Factions clash beneath the Veil — build a 40-card synergy.",
+      "v": "10 の要素と 10 の派閥がベールの下で衝突します。40 枚のカードのシナジーを構築します。"
+    },
+    {
+      "k": "+10 AETHER",
+      "v": "+10エーテル"
+    },
+    {
+      "k": "SETUP BOARD",
+      "v": "セットアップボード"
+    },
+    {
+      "k": "FILL 3v3",
+      "v": "フィル 3v3"
+    },
+    {
+      "k": "EVOLVE +1",
+      "v": "進化+1"
+    },
+    {
+      "k": "EVOLVING SET",
+      "v": "進化するセット"
+    },
+    {
+      "k": "+ DEBUFFS",
+      "v": "+デバフ"
+    },
+    {
+      "k": "+ ALLY DUMMY",
+      "v": "+ アリーダミー"
+    },
+    {
+      "k": "RE-DEAL 1",
+      "v": "再取引1"
+    },
+    {
+      "k": "NEXT PENDING",
+      "v": "次の保留中"
+    },
+    {
+      "k": "REPORT ISSUE",
+      "v": "レポート発行"
+    },
+    {
+      "k": "APPROVE (OK)",
+      "v": "承認（OK）"
+    },
+    {
+      "k": "UNREVIEWED",
+      "v": "未レビュー"
+    },
+    {
+      "k": "EXIT SIM",
+      "v": "SIMを終了する"
+    },
+    {
+      "k": "ISSUES",
+      "v": "問題"
+    },
+    {
+      "k": "PENDING",
+      "v": "保留中"
+    },
+    {
+      "k": "EVOLVING",
+      "v": "進化する"
+    },
+    {
+      "k": "ANIMATED",
+      "v": "アニメーション化"
+    },
+    {
+      "k": "SAVE ONLY",
+      "v": "保存のみ"
+    },
+    {
+      "k": "SAVE ISSUE & NEXT",
+      "v": "問題を保存して次へ"
+    },
+    {
+      "k": "CLEAR SIDE BOARD",
+      "v": "クリアサイドボード"
+    },
+    {
+      "k": "CLEAR SIDE HAND",
+      "v": "クリアサイドハンド"
+    },
+    {
+      "k": "CLEAR SIDE SLOTS",
+      "v": "サイドスロットをクリア"
+    },
+    {
+      "k": "CLEAR SHARED ENV",
+      "v": "共有環境をクリア"
+    },
+    {
+      "k": "RESET ROUND -> 1",
+      "v": "ラウンドをリセット -> 1"
+    },
+    {
+      "k": "CLEANSE ALL DEBUFFS",
+      "v": "すべてのデバフを浄化する"
+    },
+    {
+      "k": "APPLY ALL 7 DEBUFFS",
+      "v": "7つのデバフをすべて適用する"
+    },
+    {
+      "k": "SET ARENA LV 1",
+      "v": "アリーナセット LV1"
+    },
+    {
+      "k": "SET ARENA LV 2",
+      "v": "アリーナセット LV2"
+    },
+    {
+      "k": "SET ARENA LV 3",
+      "v": "アリーナセット LV3"
+    },
+    {
+      "k": "TARGET: ALLY SIDE",
+      "v": "ターゲット: 味方側"
+    },
+    {
+      "k": "TARGET: ALLY (YOU)",
+      "v": "ターゲット：味方（あなた）"
+    },
+    {
+      "k": "CUR -> SIDE HAND",
+      "v": "カー -> サイドハンド"
+    },
+    {
+      "k": "Switch filter tab above",
+      "v": "上のフィルタータブを切り替えます"
+    },
+    {
+      "k": "ALL (1500)",
+      "v": "すべて (1500)"
+    },
+    {
+      "k": "ALL MODELS (42)",
+      "v": "全モデル (42)"
+    },
+    {
+      "k": "FREE MODELS (10)",
+      "v": "無料モデル (10)"
+    },
+    {
+      "k": "PLAYSTYLE (10)",
+      "v": "プレイスタイル (10)"
+    },
+    {
+      "k": "FACTIONS (10)",
+      "v": "派閥 (10)"
+    },
+    {
+      "k": "Visual/UI Bug",
+      "v": "ビジュアル/UIのバグ"
+    },
+    {
+      "k": "Wrong Stats/Cost",
+      "v": "間違った統計/コスト"
+    },
+    {
+      "k": "Targeting Bug",
+      "v": "ターゲットバグ"
+    },
+    {
+      "k": "Spell Effect Wrong",
+      "v": "魔法の効果が間違っています"
+    },
+    {
+      "k": "Active Skill Broken",
+      "v": "アクティブスキルが壊れた"
+    },
+    {
+      "k": "Passive Broken",
+      "v": "パッシブブロークン"
+    },
+    {
+      "k": "Wrong Description",
+      "v": "間違った説明"
+    },
+    {
+      "k": "SELECT ISSUE TYPE TAGS (OPTIONAL):",
+      "v": "問題タイプのタグを選択してください (オプション):"
+    },
+    {
+      "k": "Write what did not match or what failed on the battlefield...",
+      "v": "戦場で何が合わなかったのか、失敗したのかを書き出す…。"
+    },
+    {
+      "k": "DESCRIBE THE ISSUE (ENGLISH OR ARABIC — LIVE CONNECTED ARABIC PREVIEW BELOW):",
+      "v": "問題について説明してください (英語またはアラビア語 — 以下のライブ接続アラビア語プレビュー):"
+    },
+    {
+      "k": "FINAL AETHER",
+      "v": "ファイナルエーテル"
+    },
+    {
+      "k": "TURNS ELAPSED",
+      "v": "経過ターン数"
+    },
+    {
+      "k": "PLAYER COMMANDER",
+      "v": "プレイヤーコマンダー"
+    },
+    {
+      "k": "ENEMY COMMANDER",
+      "v": "敵の司令官"
+    },
+    {
+      "k": "CANCEL",
+      "v": "キャンセル"
+    },
+    {
+      "k": "EXIT",
+      "v": "出口"
+    },
+    {
+      "k": "NEXT ▶",
+      "v": "次へ ▶"
+    },
+    {
+      "k": "NEXT AI ▶",
+      "v": "ネクストAI ▶"
+    },
+    {
+      "k": "CLICK TARGET",
+      "v": "ターゲットをクリックしてください"
+    },
+    {
+      "k": "ALL ELEM",
+      "v": "オールエレム"
+    },
+    {
+      "k": "Elec",
+      "v": "エレック"
+    },
+    {
+      "k": "2 / 2 (MAX)",
+      "v": "2/2(MAX)"
+    },
+    {
+      "k": "Filter by #ID, Name, Element, Faction, or Effect...",
+      "v": "#ID、名前、要素、派閥、または効果でフィルターします..."
+    },
+    {
+      "k": "NEW DEAL",
+      "v": "新しい取引"
+    },
+    {
+      "k": "SAME DEAL",
+      "v": "同じ取引"
+    },
+    {
+      "k": "AUTO",
+      "v": "オート"
+    },
+    {
+      "k": "FEATURED",
+      "v": "注目の"
+    },
+    {
+      "k": "NEXT STEP   [SPACE]",
+      "v": "次のステップ [スペース]"
+    },
+    {
+      "k": "AI COACH REPLAY READY — Press NEXT STEP [Space] to execute action-by-action",
+      "v": "AI COACH REPLAY READY — 次のステップ [スペース] を押してアクションごとに実行します"
+    },
+    {
+      "k": "DEV LAB",
+      "v": "開発ラボ"
+    },
+    {
+      "k": "AUDIO SOUND LAB",
+      "v": "オーディオサウンドラボ"
+    },
+    {
+      "k": "CARD SIMULATOR",
+      "v": "カードシミュレーター"
+    },
+    {
+      "k": "AI REPLAY COACH",
+      "v": "AIリプレイコーチ"
+    },
+    {
+      "k": "SPELL VFX LAB",
+      "v": "スペル VFX ラボ"
+    },
+    {
+      "k": "RANDOM DUEL (V4)",
+      "v": "ランダムデュエル(V4)"
+    },
+    {
+      "k": "FRESH MATCH",
+      "v": "フレッシュマッチ"
+    },
+    {
+      "k": "SYNC ARENA_LAB_V2",
+      "v": "同期アリーナ_LAB_V2"
+    },
+    {
+      "k": "CHOOSE AI OPPONENT (42 BRAINS)",
+      "v": "AI の対戦相手を選択 (42 個の頭脳)"
+    },
+    {
+      "k": "CHOOSE FROM 42 AI DECKS",
+      "v": "42 の AI デッキから選択"
+    },
+    {
+      "k": "MIRROR OPPONENT DECK",
+      "v": "相手のデッキをミラーリングする"
+    },
+    {
+      "k": "BALANCED DRAFT",
+      "v": "バランスの取れたドラフト"
+    },
+    {
+      "k": "CUSTOM BUILDER",
+      "v": "カスタムビルダー"
+    },
+    {
+      "k": "CONFIRM SELECTION",
+      "v": "選択の確認"
+    },
+    {
+      "k": "MODEL DECK INSPECTOR",
+      "v": "モデルデッキインスペクター"
+    },
+    {
+      "k": "PREV AI",
+      "v": "前のAI"
+    },
+    {
+      "k": "NEXT AI",
+      "v": "ネクストAI"
+    },
+    {
+      "k": "PROJECT CARD & ARTWORK COMPLETION STATUS",
+      "v": "プロジェクトカードとアートワークの完了ステータス"
+    },
+    {
+      "k": "Select any model on the left to inspect its 40-card settled deck.",
+      "v": "左側のモデルを選択して、その 40 枚のカードが入ったデッキを調べます。"
+    },
+    {
+      "k": "FIRE",
+      "v": "火"
+    },
+    {
+      "k": "WATER",
+      "v": "水"
+    },
+    {
+      "k": "ICE",
+      "v": "氷"
+    },
+    {
+      "k": "ELECTRIC",
+      "v": "電気"
+    },
+    {
+      "k": "EARTH",
+      "v": "地球"
+    },
+    {
+      "k": "NATURE",
+      "v": "自然"
+    },
+    {
+      "k": "AIR",
+      "v": "空気"
+    },
+    {
+      "k": "LIGHT",
+      "v": "ライト"
+    },
+    {
+      "k": "DARK",
+      "v": "暗い"
+    },
+    {
+      "k": "DESERT",
+      "v": "砂漠"
+    },
+    {
+      "k": "NEUTRAL",
+      "v": "中性"
+    },
+    {
+      "k": "BEASTS",
+      "v": "野獣"
+    },
+    {
+      "k": "UNDEAD",
+      "v": "アンデッド"
+    },
+    {
+      "k": "ABYSSALS",
+      "v": "アビスサルズ"
+    },
+    {
+      "k": "HYBRIDS",
+      "v": "ハイブリッド"
+    },
+    {
+      "k": "WARRIORS",
+      "v": "戦士たち"
+    },
+    {
+      "k": "GIANTS",
+      "v": "ジャイアンツ"
+    },
+    {
+      "k": "INSECTS",
+      "v": "昆虫"
+    },
+    {
+      "k": "MAGES",
+      "v": "魔術師"
+    },
+    {
+      "k": "DEMONS",
+      "v": "悪魔"
+    },
+    {
+      "k": "CELESTIALS",
+      "v": "天体"
+    }
+  ],
+  "terms": [
+    {
+      "k": "Restriction First (Red)",
+      "v": "制限優先 (赤)"
+    },
+    {
+      "k": "Covenant Blessing (Green)",
+      "v": "契約の祝福（緑）"
+    },
+    {
+      "k": "ENVIRONMENT EFFECT:",
+      "v": "環境への影響:"
+    },
+    {
+      "k": "SPELL EFFECT:",
+      "v": "呪文の効果:"
+    },
+    {
+      "k": "COMMANDER AURA:",
+      "v": "オーラ司令官:"
+    },
+    {
+      "k": "EFFECT:",
+      "v": "効果："
+    },
+    {
+      "k": "Artwork READY",
+      "v": "アートワーク準備完了"
+    },
+    {
+      "k": "Artwork MISSING",
+      "v": "アートワークがありません"
+    },
+    {
+      "k": "Static Art",
+      "v": "静的アート"
+    },
+    {
+      "k": "2.5D Ready",
+      "v": "2.5D対応"
+    },
+    {
+      "k": "ENVIRONMENT",
+      "v": "環境"
+    },
+    {
+      "k": "ENVS",
+      "v": "ENVS"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "スピリッツ"
+    },
+    {
+      "k": "shown",
+      "v": "示されている"
+    },
+    {
+      "k": "SHIELD",
+      "v": "シールド"
+    },
+    {
+      "k": "Striker",
+      "v": "ストライカー"
+    },
+    {
+      "k": "Tank",
+      "v": "タンク"
+    },
+    {
+      "k": "Barrier",
+      "v": "バリア"
+    },
+    {
+      "k": "Control",
+      "v": "コントロール"
+    },
+    {
+      "k": "FINAL ENVIRONMENT:",
+      "v": "最終環境:"
+    },
+    {
+      "k": "NEXT OPPONENT:",
+      "v": "次の対戦相手:"
+    },
+    {
+      "k": "Stable Weather",
+      "v": "安定した天候"
+    },
+    {
+      "k": "Champion AI",
+      "v": "チャンピオンAI"
+    },
+    {
+      "k": "You triumphed over",
+      "v": "あなたはそれに勝利しました"
+    },
+    {
+      "k": "and claimed dominion over the arena.",
+      "v": "そしてアリーナの支配権を主張した。"
+    },
+    {
+      "k": "prevailed in battle. Regroup your forces and strike back.",
+      "v": "戦いに勝利した。部隊を再編成して反撃してください。"
+    },
+    {
+      "k": "FILTER RESULTS:",
+      "v": "フィルタ結果:"
+    },
+    {
+      "k": "HAS ART:",
+      "v": "アートがあります:"
+    },
+    {
+      "k": "MISSING ART:",
+      "v": "不足しているアート:"
+    },
+    {
+      "k": "READY TO BATTLE",
+      "v": "戦闘準備完了"
+    },
+    {
+      "k": "MORE NEEDED",
+      "v": "もっと必要なもの"
+    },
+    {
+      "k": "NEEDED",
+      "v": "必要です"
+    },
+    {
+      "k": "EXCEEDED",
+      "v": "超えました"
+    },
+    {
+      "k": "Average Mana Cost:",
+      "v": "平均マナコスト:"
+    },
+    {
+      "k": "Avg Mana:",
+      "v": "平均マナ:"
+    },
+    {
+      "k": "40-Card Settled Deck",
+      "v": "40 枚のカードがセットされたデッキ"
+    },
+    {
+      "k": "Your 40-Card Deck:",
+      "v": "40 枚のカード デッキ:"
+    },
+    {
+      "k": "Selected Deck:",
+      "v": "選択したデッキ:"
+    },
+    {
+      "k": "Active Opponent:",
+      "v": "アクティブな対戦相手:"
+    },
+    {
+      "k": "Activate Environment",
+      "v": "環境のアクティブ化"
+    },
+    {
+      "k": "Activate Covenant",
+      "v": "誓約をアクティブにする"
+    },
+    {
+      "k": "Summon Spirit",
+      "v": "精霊召喚"
+    },
+    {
+      "k": "Commander Spirit",
+      "v": "コマンダースピリット"
+    },
+    {
+      "k": "Altar Covenant",
+      "v": "祭壇の契約"
+    },
+    {
+      "k": "Passive Pact",
+      "v": "パッシブ協定"
+    },
+    {
+      "k": "Magic Spell",
+      "v": "魔法の呪文"
+    },
+    {
+      "k": "Shared Permanent Environment",
+      "v": "共有永続環境"
+    },
+    {
+      "k": "Shared Environment",
+      "v": "共有環境"
+    },
+    {
+      "k": "Target Scope:",
+      "v": "対象範囲:"
+    },
+    {
+      "k": "Active Level",
+      "v": "アクティブレベル"
+    },
+    {
+      "k": "Permanent Climate",
+      "v": "恒久的な気候"
+    },
+    {
+      "k": "Level 1-3 Escalation",
+      "v": "レベル 1 ～ 3 のエスカレーション"
+    },
+    {
+      "k": "Base ATK:",
+      "v": "基本攻撃力:"
+    },
+    {
+      "k": "Base DEF:",
+      "v": "基本防御力:"
+    },
+    {
+      "k": "Ready to Attack!",
+      "v": "攻撃準備完了!"
+    },
+    {
+      "k": "Attacked this turn",
+      "v": "このターンに攻撃した"
+    },
+    {
+      "k": "Marching to battle (Ready next turn)",
+      "v": "戦闘への行進 (次のターンの準備完了)"
+    },
+    {
+      "k": "In your hand — Ready to summon.",
+      "v": "あなたの手に — 召喚する準備ができています。"
+    },
+    {
+      "k": "Skill 1 Ready",
+      "v": "スキル1準備完了"
+    },
+    {
+      "k": "Skill 2 Ready",
+      "v": "スキル2準備完了"
+    },
+    {
+      "k": "Skill 1 Used",
+      "v": "スキル1使用時"
+    },
+    {
+      "k": "Skill 2 Used",
+      "v": "スキル2使用時"
+    },
+    {
+      "k": "Arm Stance A",
+      "v": "アームスタンスA"
+    },
+    {
+      "k": "Arm Stance B",
+      "v": "アームスタンスB"
+    },
+    {
+      "k": "Stance A ARMED",
+      "v": "スタンスA ARMED"
+    },
+    {
+      "k": "Stance B ARMED",
+      "v": "スタンスBアームド"
+    },
+    {
+      "k": "Stance A",
+      "v": "スタンスA"
+    },
+    {
+      "k": "Stance B",
+      "v": "スタンスB"
+    },
+    {
+      "k": "YOUR TURN",
+      "v": "あなたの番です"
+    },
+    {
+      "k": "ENEMY TURN",
+      "v": "敵のターン"
+    },
+    {
+      "k": "PASS TURN",
+      "v": "パスターン"
+    },
+    {
+      "k": "END TURN",
+      "v": "ターン終了"
+    },
+    {
+      "k": "DRAW",
+      "v": "描く"
+    },
+    {
+      "k": "DECK",
+      "v": "デッキ"
+    },
+    {
+      "k": "GRAVEYARD",
+      "v": "墓地"
+    },
+    {
+      "k": "LOCKED",
+      "v": "ロック済み"
+    },
+    {
+      "k": "Showing",
+      "v": "表示中"
+    },
+    {
+      "k": "Page",
+      "v": "ページ"
+    },
+    {
+      "k": "TURN",
+      "v": "振り向く"
+    },
+    {
+      "k": "Turn",
+      "v": "振り向く"
+    },
+    {
+      "k": "Level",
+      "v": "レベル"
+    },
+    {
+      "k": "Stage",
+      "v": "ステージ"
+    },
+    {
+      "k": "CARDS",
+      "v": "カード"
+    },
+    {
+      "k": "Cards",
+      "v": "カード"
+    },
+    {
+      "k": "cards",
+      "v": "カード"
+    },
+    {
+      "k": "CARD",
+      "v": "カード"
+    },
+    {
+      "k": "Card",
+      "v": "カード"
+    },
+    {
+      "k": "Monsters:",
+      "v": "モンスター:"
+    },
+    {
+      "k": "Spells:",
+      "v": "呪文:"
+    },
+    {
+      "k": "Envs:",
+      "v": "環境:"
+    },
+    {
+      "k": "Spirits:",
+      "v": "スピリッツ:"
+    },
+    {
+      "k": "Monsters",
+      "v": "モンスター"
+    },
+    {
+      "k": "Spells",
+      "v": "呪文"
+    },
+    {
+      "k": "Covenants",
+      "v": "規約"
+    },
+    {
+      "k": "Environments",
+      "v": "環境"
+    },
+    {
+      "k": "Leaders",
+      "v": "リーダー"
+    },
+    {
+      "k": "Element:",
+      "v": "要素："
+    },
+    {
+      "k": "Faction:",
+      "v": "派："
+    },
+    {
+      "k": "FACTION",
+      "v": "派"
+    },
+    {
+      "k": "Tier:",
+      "v": "階層:"
+    },
+    {
+      "k": "Role:",
+      "v": "役割："
+    },
+    {
+      "k": "Cost:",
+      "v": "料金："
+    },
+    {
+      "k": "AETHER",
+      "v": "エーテル"
+    },
+    {
+      "k": "Aether",
+      "v": "エーテル"
+    },
+    {
+      "k": "Queue",
+      "v": "列"
+    },
+    {
+      "k": "Testing:",
+      "v": "テスト:"
+    },
+    {
+      "k": "Issues:",
+      "v": "問題："
+    },
+    {
+      "k": "OK:",
+      "v": "わかりました："
+    },
+    {
+      "k": "Mana",
+      "v": "マナ"
+    },
+    {
+      "k": "ATK",
+      "v": "攻撃力"
+    },
+    {
+      "k": "DEF",
+      "v": "守備"
+    },
+    {
+      "k": "HP",
+      "v": "HP"
+    },
+    {
+      "k": "Allied",
+      "v": "同盟国"
+    },
+    {
+      "k": "Enemy",
+      "v": "敵"
+    },
+    {
+      "k": "Neutral",
+      "v": "中性"
+    },
+    {
+      "k": "Universal",
+      "v": "ユニバーサル"
+    },
+    {
+      "k": "Unique:",
+      "v": "個性的："
+    },
+    {
+      "k": "Frozen",
+      "v": "凍った"
+    },
+    {
+      "k": "Burn",
+      "v": "やけど"
+    },
+    {
+      "k": "Poison",
+      "v": "毒"
+    },
+    {
+      "k": "Bleed",
+      "v": "ブリード"
+    },
+    {
+      "k": "Silenced",
+      "v": "沈黙した"
+    },
+    {
+      "k": "Rooted",
+      "v": "根付いた"
+    },
+    {
+      "k": "Weakened",
+      "v": "弱体化した"
+    },
+    {
+      "k": "Taunted",
+      "v": "挑発された"
+    },
+    {
+      "k": "Stealth",
+      "v": "ステルス"
+    },
+    {
+      "k": "Status Immune",
+      "v": "状態異常耐性"
+    },
+    {
+      "k": "Spell Immune",
+      "v": "呪文耐性"
+    },
+    {
+      "k": "Reflect",
+      "v": "反映する"
+    },
+    {
+      "k": "Evade",
+      "v": "回避する"
+    },
+    {
+      "k": "Leech",
+      "v": "ヒル"
+    },
+    {
+      "k": "Pierce",
+      "v": "ピアス"
+    },
+    {
+      "k": "Cleave",
+      "v": "クリーブ"
+    },
+    {
+      "k": "Enrage",
+      "v": "激怒"
+    },
+    {
+      "k": "Double",
+      "v": "ダブル"
+    },
+    {
+      "k": "Buffed",
+      "v": "バフ済み"
+    },
+    {
+      "k": "Debuffed",
+      "v": "デバフ済み"
+    },
+    {
+      "k": "Fire",
+      "v": "火"
+    },
+    {
+      "k": "Water",
+      "v": "水"
+    },
+    {
+      "k": "Ice",
+      "v": "氷"
+    },
+    {
+      "k": "Electric",
+      "v": "電気"
+    },
+    {
+      "k": "Earth",
+      "v": "地球"
+    },
+    {
+      "k": "Nature",
+      "v": "自然"
+    },
+    {
+      "k": "Air",
+      "v": "空気"
+    },
+    {
+      "k": "Light",
+      "v": "ライト"
+    },
+    {
+      "k": "Dark",
+      "v": "暗い"
+    },
+    {
+      "k": "Desert",
+      "v": "砂漠"
+    }
+  ]
+}

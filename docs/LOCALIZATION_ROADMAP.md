@@ -22,33 +22,33 @@
 |---|---|---|---|---|---|
 | 1 | **English** | `en` | LTR | `Metamorphous-Regular.ttf` | ✅ **Live (Default)** |
 | 2 | **Arabic** | `ar` | RTL | `NotoNaskhArabic-Bold.ttf` (`105%`) | ✅ **Live (100% UI + 1,500 Cards)** |
-| 3 | **Simplified Chinese** | `zh-CN` | LTR | `NotoSansSC-Bold` | ⏳ Planned (Batch 1) |
-| 4 | **Japanese** | `ja` | LTR | `NotoSansJP-Bold` | ⏳ Planned (Batch 1) |
-| 5 | **Korean** | `ko` | LTR | `NotoSansKR-Bold` | ⏳ Planned (Batch 1) |
-| 6 | **Russian** | `ru` | LTR | `NotoSerif-Bold` (Cyrillic) | ⏳ Planned (Batch 1) |
+| 3 | **Simplified Chinese** | `zh-CN` | LTR | `NotoSansSC-Bold.otf` | ✅ **Live (100% UI + 1,500 Cards)** |
+| 4 | **Japanese** | `ja` | LTR | `NotoSansJP-Bold.otf` | ✅ **Live (100% UI + 1,500 Cards)** |
+| 5 | **Korean** | `ko` | LTR | `NotoSansKR-Bold.otf` | ✅ **Live (100% UI + 1,500 Cards)** |
+| 6 | **Russian** | `ru` | LTR | `NotoSerif-Bold.ttf` (Cyrillic) | ✅ **Live (100% UI + 1,500 Cards)** |
 
 ### Tier 2 — Europe & Latin America Heavyweights (Batch 1 Completion → ~90% Market)
 | # | Language | Code | Direction | Recommended Font | Status |
 |---|---|---|---|---|---|
-| 7 | **Spanish** | `es` | LTR | Latin Extended (`NotoSerif-Bold` / `Metamorphous`) | ⏳ Planned (Batch 1) |
-| 8 | **Portuguese (Brazil)** | `pt-BR` | LTR | Latin Extended | ⏳ Planned (Batch 1) |
-| 9 | **German** | `de` | LTR | Latin Extended (uses BestFit for longer words) | ⏳ Planned (Batch 1) |
-| 10 | **French** | `fr` | LTR | Latin Extended | ⏳ Planned (Batch 1) |
-| 11 | **Italian** | `it` | LTR | Latin Extended | ⏳ Planned (Batch 2) |
+| 7 | **Spanish** | `es` | LTR | `NotoSerif-Bold.ttf` (Latin Extended) | ✅ **Live (100% UI + 1,500 Cards)** |
+| 8 | **Portuguese (Brazil)** | `pt-BR` | LTR | `NotoSerif-Bold.ttf` (Latin Extended) | ✅ **Live (100% UI + 1,500 Cards)** |
+| 9 | **German** | `de` | LTR | `NotoSerif-Bold.ttf` (Latin Extended) | ✅ **Live (100% UI + 1,500 Cards)** |
+| 10 | **French** | `fr` | LTR | `NotoSerif-Bold.ttf` (Latin Extended) | ✅ **Live (100% UI + 1,500 Cards)** |
+| 11 | **Italian** | `it` | LTR | `NotoSerif-Bold.ttf` (Latin Extended) | ✅ **Live (100% UI + 1,500 Cards)** |
 
 ### Tier 3 — High-Growth Emerging & Mobile Markets (Batch 2)
 | # | Language | Code | Direction | Recommended Font | Status |
 |---|---|---|---|---|---|
-| 12 | **Turkish** | `tr` | LTR | Latin Extended (Turkish glyphs: `ğ ş ı İ`) | ⏳ Planned (Batch 2) |
-| 13 | **Traditional Chinese** | `zh-TW` | LTR | `NotoSansTC-Bold` | ⏳ Planned (Batch 2) |
-| 14 | **Polish** | `pl` | LTR | Latin Extended | ⏳ Planned (Batch 2) |
-| 15 | **Indonesian** | `id` | LTR | Standard Latin (`Metamorphous-Regular`) | ⏳ Planned (Batch 2) |
-| 16 | **Thai** | `th` | LTR | `NotoSansThai-Bold` | ⏳ Planned (Batch 2) |
+| 12 | **Turkish** | `tr` | LTR | `NotoSerif-Bold.ttf` (Turkish glyphs: `ğ ş ı İ`) | ✅ **Live (100% UI + 1,500 Cards)** |
+| 13 | **Traditional Chinese** | `zh-TW` | LTR | `NotoSansTC-Bold.otf` | ✅ **Live (100% UI + 1,500 Cards)** |
+| 14 | **Polish** | `pl` | LTR | `NotoSerif-Bold.ttf` (Latin Extended) | ✅ **Live (100% UI + 1,500 Cards)** |
+| 15 | **Indonesian** | `id` | LTR | `NotoSerif-Bold.ttf` (Latin Extended) | ✅ **Live (100% UI + 1,500 Cards)** |
+| 16 | **Thai** | `th` | LTR | `NotoSansThai-Bold.ttf` | ✅ **Live (100% UI + 1,500 Cards)** |
 
 ### Tier 4 — Full 20-Language Global Expansion (Batch 2)
 | # | Language | Code | Direction | Recommended Font | Status |
 |---|---|---|---|---|---|
-| 17 | **Vietnamese** | `vi` | LTR | `NotoSerif-Bold` (Vietnamese diacritics) | ⏳ Planned (Batch 2) |
+| 17 | **Vietnamese** | `vi` | LTR | `NotoSerif-Bold.ttf` (Vietnamese diacritics) | ✅ **Live (100% UI + 1,500 Cards)** |
 | 18 | **Ukrainian** | `uk` | LTR | `NotoSerif-Bold` (Cyrillic) | ⏳ Planned (Batch 2) |
 | 19 | **Hindi** | `hi` | LTR | `NotoSansDevanagari-Bold` | ⏳ Planned (Batch 2) |
 | 20 | **Dutch** *(or Persian `fa`)* | `nl` / `fa` | LTR / RTL | Latin / `NotoNaskhArabic-Bold` (RTL) | ⏳ Planned (Batch 2) |

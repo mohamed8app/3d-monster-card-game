@@ -1677,7 +1677,7 @@ class BattleEngine:
 
         # 1..7: Sacrifice hand card h for +1 permanent Aether & +1 Mana (1x/turn, UNBOUNDED Aether — never locks at 6/7/10!)
         if not p.sacrificed_this_turn and p.no_draw_turns <= 0 and p.no_sac_turns <= 0 and p.max_mana < p.mana_cap() and not (cov and cov.get("ban_self_sacrifice")):
-            for h in range(len(p.hand)):
+            for h in range(min(len(p.hand), MAX_HAND)):
                 mask[1 + h] = True
 
         # 8..49: Play hand card h at slot slot_idx
@@ -1691,7 +1691,7 @@ class BattleEngine:
         bm_hp_cost = int(cov.get("cov_blood_mana_hp_per_mana", 0)) if cov else 0
 
         if p.cards_played_turn < max_plays:
-            for h, hc in enumerate(p.hand):
+            for h, hc in enumerate(p.hand[:MAX_HAND]):
                 c = self.db.get(hc.card_id)
                 cost = self._effective_card_cost(s, hc)
                 if cost > avail_mana:
@@ -2669,7 +2669,7 @@ class BattleEngine:
                                 self._damage_commander(1 - side, int(_sp_sp.get("v2", 5)), source_side=side)
                     elif _sp_sp.get("kind") == "sf_spell_ping_debuffed_enemies_once" and p.leader_sf_spell_ping_deb_turn != self.turn:
                         if any(self._unit_matches_leader_sf(side, au) for au in p.board_units()):
-                            deb_eus = [eu for eu in list(self.players[1 - side].board_units()) if not eu.is_spy and eu.deff > 0 and (eu.frozen_turns > 0 or eu.silenced_turns > 0 or eu.rooted_turns > 0 or eu.blind_turns > 0 or eu.sleep_turns > 0 or eu.anti_heal_turns > 0 or eu.poison > 0 or eu.bleed > 0 or eu.burn_turns > 0 or eu.contagion_turns > 0)]
+                            deb_eus = [eu for eu in list(self.players[1 - side].board_units()) if not eu.is_spy and eu.deff > 0 and (eu.frozen > 0 or eu.silenced > 0 or eu.rooted > 0 or eu.blind_turns > 0 or eu.sleep_turns > 0 or eu.anti_heal_turns > 0 or eu.poison > 0 or eu.bleed > 0 or eu.burn_turns > 0 or eu.contagion_turns > 0)]
                             if deb_eus:
                                 p.leader_sf_spell_ping_deb_turn = self.turn
                                 d_deb = int(_sp_sp.get("v1", 4))
@@ -6886,18 +6886,20 @@ class BattleEngine:
         elif k == "hive_evolution_sac_weakest_summon_top_deck":
             cap_he = int(op.get("cap", 6))
             allies_he = list(p.board_units())
-            idxs_he = [i for i, cid in enumerate(p.deck) if self.db.get(cid).type == "monster" and not self.db.get(cid).is_barrier and self.db.get(cid).tier <= cap_he]
-            if allies_he and idxs_he:
+            has_he = any(self.db.get(cid).type == "monster" and not self.db.get(cid).is_barrier and self.db.get(cid).tier <= cap_he for cid in p.deck)
+            if allies_he and has_he:
                 wk = min(allies_he, key=lambda x: (x.tier, x.atk + x.deff))
                 sl_wk = wk.slot
                 self._destroy_unit(side, wk, killer_side=side, cause="spell")
-                best_i = max(idxs_he, key=lambda i: (self.db.get(p.deck[i]).tier, self.db.get(p.deck[i]).atk + self.db.get(p.deck[i]).deff))
-                cid_top = p.deck.pop(best_i)
-                dst_sl = sl_wk if p.board[sl_wk] is None else (p.empty_slots()[0] if p.empty_slots() else -1)
-                if 0 <= dst_sl < BOARD_SLOTS:
-                    u_top = self._summon_monster(side, self.db.get(cid_top), dst_sl)
-                    if u_top is not None:
-                        u_top.can_attack = u_top.can_ever_attack()
+                idxs_he = [i for i, cid in enumerate(p.deck) if self.db.get(cid).type == "monster" and not self.db.get(cid).is_barrier and self.db.get(cid).tier <= cap_he]
+                if idxs_he:
+                    best_i = max(idxs_he, key=lambda i: (self.db.get(p.deck[i]).tier, self.db.get(p.deck[i]).atk + self.db.get(p.deck[i]).deff))
+                    cid_top = p.deck.pop(best_i)
+                    dst_sl = sl_wk if p.board[sl_wk] is None else (p.empty_slots()[0] if p.empty_slots() else -1)
+                    if 0 <= dst_sl < BOARD_SLOTS:
+                        u_top = self._summon_monster(side, self.db.get(cid_top), dst_sl)
+                        if u_top is not None:
+                            u_top.can_attack = u_top.can_ever_attack()
         elif k == "omni_swarm_tutor_3_disc1":
             cnt_os = int(op.get("cnt", 3))
             drawn_os = 0

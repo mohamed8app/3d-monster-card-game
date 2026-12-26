@@ -1312,7 +1312,7 @@ namespace MonsterCardGame.UI
                 nameRt.offsetMax = Vector2.zero;
                 ui.detailNameText = nameObj.AddComponent<Text>();
                 ui.detailNameText.font = LocalizationManager.GetActiveFont(true);
-                ui.detailNameText.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
+                ui.detailNameText.fontStyle = LocalizationManager.RecommendedBoldStyle;
                 ui.detailNameText.text = "Select a Card";
                 ui.detailNameText.fontSize = 18;
                 ui.detailNameText.color = new Color(0.96f, 0.97f, 0.99f);
@@ -1517,7 +1517,7 @@ namespace MonsterCardGame.UI
             nameRt.offsetMax = Vector2.zero;
             ui.detailNameText = nameObj.AddComponent<Text>();
             ui.detailNameText.font = LocalizationManager.GetActiveFont(true);
-            ui.detailNameText.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
+            ui.detailNameText.fontStyle = LocalizationManager.RecommendedBoldStyle;
             ui.detailNameText.text = "Select a Card";
             ui.detailNameText.fontSize = 28;
             ui.detailNameText.color = new Color(0.96f, 0.97f, 0.99f);

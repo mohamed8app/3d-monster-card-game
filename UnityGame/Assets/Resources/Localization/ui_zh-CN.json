@@ -1,0 +1,2261 @@
+{
+  "code": "zh-CN",
+  "keys": [
+    {
+      "k": "PLAY",
+      "v": "玩"
+    },
+    {
+      "k": "RESUME_DUEL",
+      "v": "继续决斗"
+    },
+    {
+      "k": "CAMPAIGN",
+      "v": "活动"
+    },
+    {
+      "k": "MULTIPLAYER",
+      "v": "多人游戏"
+    },
+    {
+      "k": "TOURNAMENTS",
+      "v": "锦标赛"
+    },
+    {
+      "k": "DECK_BUILDER",
+      "v": "甲板建造者"
+    },
+    {
+      "k": "COLLECTION",
+      "v": "收藏"
+    },
+    {
+      "k": "SHOP",
+      "v": "店铺"
+    },
+    {
+      "k": "REPLAYS",
+      "v": "重播"
+    },
+    {
+      "k": "QUESTS",
+      "v": "任务"
+    },
+    {
+      "k": "LEADERBOARDS",
+      "v": "排行榜"
+    },
+    {
+      "k": "CODEX",
+      "v": "法典"
+    },
+    {
+      "k": "SETTINGS",
+      "v": "设置"
+    },
+    {
+      "k": "QUIT",
+      "v": "辞职"
+    },
+    {
+      "k": "SETTINGS_TITLE",
+      "v": "设置"
+    },
+    {
+      "k": "MENU_MUSIC",
+      "v": "菜单音乐"
+    },
+    {
+      "k": "SOUND_EFFECTS",
+      "v": "音效"
+    },
+    {
+      "k": "ARENA_AMBIENCE",
+      "v": "竞技场氛围"
+    },
+    {
+      "k": "ON",
+      "v": "在"
+    },
+    {
+      "k": "MUTED",
+      "v": "静音"
+    },
+    {
+      "k": "DISPLAY_FS",
+      "v": "显示：全屏"
+    },
+    {
+      "k": "DISPLAY_WIN",
+      "v": "显示：窗口式"
+    },
+    {
+      "k": "LANG_LABEL",
+      "v": "语言: 简体中文"
+    },
+    {
+      "k": "SUPPORT",
+      "v": "支持"
+    },
+    {
+      "k": "SUPPORT_TITLE",
+      "v": "技术支援"
+    },
+    {
+      "k": "SUPPORT_BODY",
+      "v": "需要帮助、发现错误或有建议？\n直接游戏内支持票证、错误报告者和帮助台\n即将推出并将在未来的更新中扩展！"
+    },
+    {
+      "k": "SUPPORT_BUG",
+      "v": "报告错误 - 尽快"
+    },
+    {
+      "k": "SUPPORT_TICKET",
+      "v": "联系支持团队 — 很快"
+    },
+    {
+      "k": "SUPPORT_FAQ",
+      "v": "常见问题解答和故障排除 — 即将推出"
+    },
+    {
+      "k": "CLOSE",
+      "v": "关闭"
+    },
+    {
+      "k": "BACK_TO_MENU",
+      "v": "返回菜单"
+    },
+    {
+      "k": "CAMPAIGN_TITLE",
+      "v": "战役——面纱编年史"
+    },
+    {
+      "k": "CAMPAIGN_BODY",
+      "v": "挑战十种元素的守护者，征服神圣的竞技场，\n并在故事章节中解锁古老的契约。"
+    },
+    {
+      "k": "CAMP_CH1",
+      "v": "第一章：第一面纱的试炼（立即播放）"
+    },
+    {
+      "k": "CAMP_CH2",
+      "v": "第二章：灰与霜堡垒（即将推出）"
+    },
+    {
+      "k": "CAMP_CH3",
+      "v": "第三章：日食庇护所（即将推出）"
+    },
+    {
+      "k": "MULTI_TITLE",
+      "v": "多人游戏"
+    },
+    {
+      "k": "MULTI_BODY",
+      "v": "在线排名和合作标签服务器正在准备启动。\n立即与我们的冠军 AI 对抗，磨练您的 40 张牌牌组！"
+    },
+    {
+      "k": "MULTI_1V1",
+      "v": "1v1 排名决斗 — 即将推出"
+    },
+    {
+      "k": "MULTI_2V2",
+      "v": "2v2 标签决斗（排名）——即将推出"
+    },
+    {
+      "k": "MULTI_FRIEND",
+      "v": "私人好友决斗——即将到来"
+    },
+    {
+      "k": "MULTI_AI",
+      "v": "练习 VS 冠军 AI"
+    },
+    {
+      "k": "TOURN_TITLE",
+      "v": "大赛"
+    },
+    {
+      "k": "TOURN_BODY",
+      "v": "参加 8 人和 64 人淘汰赛，获得独家奖励\n指挥官烈酒、镀金圣约框架和冠军头衔。"
+    },
+    {
+      "k": "SHOP_TITLE",
+      "v": "奥术金库 — 商店"
+    },
+    {
+      "k": "SHOP_BODY",
+      "v": "获取元素卡包、圣约遗物视觉特效、指挥官精神、\n和圣所化妆品。零付费获胜 — 所有 1,500 张卡均可赚取！"
+    },
+    {
+      "k": "QUESTS_TITLE",
+      "v": "任务与成就"
+    },
+    {
+      "k": "QUESTS_BODY",
+      "v": "每日试验：\n• 赢得 1 场战术决斗 (0 / 1) — 奖励：250 以太碎片\n• 在战斗中激活 2 个契约 (0 / 2) — 奖励：150 个以太碎片\n• 将怪物进化至第 3 阶段 (0 / 1) — 奖励：300 以太碎片"
+    },
+    {
+      "k": "LEADERS_TITLE",
+      "v": "全球排行榜"
+    },
+    {
+      "k": "LEADERS_BODY",
+      "v": "第 0 赛季启动前排名：\n#1 Master Fighter V4（Apex 神经冠军）— 2,850 MMR\n#2 Gora（侵略性战斗 AI）— 2,420 MMR\n#3 Navi（战术控制人工智能）——2,390 MMR"
+    },
+    {
+      "k": "CODEX_TITLE",
+      "v": "法典 — 面纱规则"
+    },
+    {
+      "k": "CODEX_BODY",
+      "v": "• 以太法力：牺牲手牌以产生永久法力。\n• 契约：用严格的规则约束自己，以释放巨大的力量。\n• 进化：从阶段 1 -> 阶段 2 -> 阶段 3 提升进化怪物。\n• 隐藏姿态(A/B)：武装秘密战术陷阱，在冲突时触发。"
+    },
+    {
+      "k": "MAIN_MENU",
+      "v": "主菜单"
+    },
+    {
+      "k": "PLAY_DUEL",
+      "v": "决斗"
+    },
+    {
+      "k": "ARCANE_COLLECTION",
+      "v": "神秘系列"
+    },
+    {
+      "k": "HAND_AND_FIELD",
+      "v": "手牌与场地"
+    },
+    {
+      "k": "HAND_ONLY",
+      "v": "仅限手动"
+    },
+    {
+      "k": "FIELD_ONLY",
+      "v": "仅限现场"
+    },
+    {
+      "k": "ALL",
+      "v": "全部"
+    },
+    {
+      "k": "MONSTERS",
+      "v": "怪物"
+    },
+    {
+      "k": "SPELLS",
+      "v": "咒语"
+    },
+    {
+      "k": "COVENANTS",
+      "v": "契约"
+    },
+    {
+      "k": "ARENAS",
+      "v": "竞技场"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "烈酒"
+    },
+    {
+      "k": "ALL_ELEMENTS",
+      "v": "所有元素"
+    },
+    {
+      "k": "ALL_CLANS",
+      "v": "所有派系"
+    },
+    {
+      "k": "ALL_TIERS",
+      "v": "所有级别"
+    },
+    {
+      "k": "FIRST",
+      "v": "第一的"
+    },
+    {
+      "k": "PREV",
+      "v": "上一篇"
+    },
+    {
+      "k": "NEXT",
+      "v": "下一个"
+    },
+    {
+      "k": "LAST",
+      "v": "最后的"
+    },
+    {
+      "k": "HAND_VIEW",
+      "v": "手视图"
+    },
+    {
+      "k": "BATTLEFIELD_VIEW",
+      "v": "战场视图"
+    },
+    {
+      "k": "TRAITS_HEADER",
+      "v": "特质、被动技能和主动技能"
+    },
+    {
+      "k": "CARD_SHOWCASE",
+      "v": "卡片展示柜"
+    },
+    {
+      "k": "Fire",
+      "v": "火"
+    },
+    {
+      "k": "Water",
+      "v": "水"
+    },
+    {
+      "k": "Ice",
+      "v": "冰"
+    },
+    {
+      "k": "Electric",
+      "v": "电的"
+    },
+    {
+      "k": "Earth",
+      "v": "地球"
+    },
+    {
+      "k": "Nature",
+      "v": "自然"
+    },
+    {
+      "k": "Air",
+      "v": "空气"
+    },
+    {
+      "k": "Light",
+      "v": "光"
+    },
+    {
+      "k": "Dark",
+      "v": "黑暗的"
+    },
+    {
+      "k": "Desert",
+      "v": "沙漠"
+    },
+    {
+      "k": "Beasts",
+      "v": "野兽"
+    },
+    {
+      "k": "Undead",
+      "v": "亡灵"
+    },
+    {
+      "k": "Abyssals",
+      "v": "深渊"
+    },
+    {
+      "k": "Hybrids",
+      "v": "混合动力"
+    },
+    {
+      "k": "Warriors",
+      "v": "勇士队"
+    },
+    {
+      "k": "Giants",
+      "v": "巨人队"
+    },
+    {
+      "k": "Insects",
+      "v": "昆虫"
+    },
+    {
+      "k": "Mages",
+      "v": "法师"
+    },
+    {
+      "k": "Demons",
+      "v": "恶魔"
+    },
+    {
+      "k": "Celestials",
+      "v": "仙人"
+    },
+    {
+      "k": "END_TURN",
+      "v": "结束转弯"
+    },
+    {
+      "k": "DRAW",
+      "v": "画"
+    },
+    {
+      "k": "COMBAT",
+      "v": "战斗"
+    },
+    {
+      "k": "YOUR_TURN",
+      "v": "轮到你了"
+    },
+    {
+      "k": "ENEMY_TURN",
+      "v": "敌人转身"
+    },
+    {
+      "k": "VICTORY",
+      "v": "胜利"
+    },
+    {
+      "k": "DEFEAT",
+      "v": "击败"
+    },
+    {
+      "k": "LOADING_INIT",
+      "v": "觉醒圣域……"
+    },
+    {
+      "k": "OFF",
+      "v": "离开"
+    },
+    {
+      "k": "RANDOM_AI_DUEL",
+      "v": "随机人工智能决斗"
+    },
+    {
+      "k": "RESUME_AI_DUEL",
+      "v": "继续人工智能决斗"
+    },
+    {
+      "k": "ACTIVE_DECK_RANDOM",
+      "v": "活动牌组：随机牌组"
+    },
+    {
+      "k": "AI_DUEL",
+      "v": "人工智能决斗"
+    },
+    {
+      "k": "RANKED",
+      "v": "排名"
+    },
+    {
+      "k": "ALLIED",
+      "v": "盟军"
+    },
+    {
+      "k": "ENEMY",
+      "v": "敌人"
+    },
+    {
+      "k": "MANA",
+      "v": "法力"
+    },
+    {
+      "k": "COST_LABEL",
+      "v": "成本"
+    },
+    {
+      "k": "TYPE_MONSTER",
+      "v": "怪物"
+    },
+    {
+      "k": "TYPE_SPELL",
+      "v": "拼写"
+    },
+    {
+      "k": "TYPE_COVENANT",
+      "v": "祭坛契约"
+    },
+    {
+      "k": "TYPE_LEADER",
+      "v": "指挥官精神"
+    },
+    {
+      "k": "TYPE_ENVIRONMENT",
+      "v": "永久共享竞技场"
+    },
+    {
+      "k": "READY_TO_CAST",
+      "v": "准备投射"
+    },
+    {
+      "k": "CANNOT_CAST_SPELL",
+      "v": "现在无法施展法术（法力不足或没有有效目标）。"
+    },
+    {
+      "k": "READY_TO_PLAY",
+      "v": "准备玩了"
+    },
+    {
+      "k": "INSUFFICIENT_MANA_FMT",
+      "v": "法力不足（需要{0}）"
+    },
+    {
+      "k": "VICTORY_SUBTITLE",
+      "v": "您战胜了 {0}，并取得了竞技场的统治权。"
+    },
+    {
+      "k": "DEFEAT_SUBTITLE",
+      "v": "{0}在战斗中获胜。重新集结你的力量并反击。"
+    },
+    {
+      "k": "EVO_MAX_TITLE",
+      "v": "进化：第 3 阶段（最大进化）"
+    },
+    {
+      "k": "EVO_STAGE_FMT",
+      "v": "进化（阶段{0} -> {1}）：进度{2} / {3}"
+    },
+    {
+      "k": "EVO_COND_LABEL",
+      "v": "健康）状况"
+    }
+  ],
+  "exact": [
+    {
+      "k": "PLAY",
+      "v": "玩"
+    },
+    {
+      "k": "RESUME DUEL",
+      "v": "继续决斗"
+    },
+    {
+      "k": "CAMPAIGN",
+      "v": "活动"
+    },
+    {
+      "k": "MULTIPLAYER",
+      "v": "多人游戏"
+    },
+    {
+      "k": "TOURNAMENTS",
+      "v": "锦标赛"
+    },
+    {
+      "k": "DECK BUILDER",
+      "v": "甲板建造者"
+    },
+    {
+      "k": "COLLECTION",
+      "v": "收藏"
+    },
+    {
+      "k": "SHOP",
+      "v": "店铺"
+    },
+    {
+      "k": "REPLAYS",
+      "v": "重播"
+    },
+    {
+      "k": "QUESTS",
+      "v": "任务"
+    },
+    {
+      "k": "LEADERBOARDS",
+      "v": "排行榜"
+    },
+    {
+      "k": "CODEX",
+      "v": "法典"
+    },
+    {
+      "k": "SETTINGS",
+      "v": "设置"
+    },
+    {
+      "k": "QUIT",
+      "v": "辞职"
+    },
+    {
+      "k": "QUIT GAME",
+      "v": "退出游戏"
+    },
+    {
+      "k": "CLOSE",
+      "v": "关闭"
+    },
+    {
+      "k": "CLOSE / MENU",
+      "v": "关闭/菜单"
+    },
+    {
+      "k": "BACK TO MENU",
+      "v": "返回菜单"
+    },
+    {
+      "k": "MAIN MENU",
+      "v": "主菜单"
+    },
+    {
+      "k": "PLAY DUEL",
+      "v": "决斗"
+    },
+    {
+      "k": "PLAY AGAIN",
+      "v": "再玩一次"
+    },
+    {
+      "k": "BATTLE SETTINGS",
+      "v": "战斗设定"
+    },
+    {
+      "k": "RESUME BATTLE",
+      "v": "继续战斗"
+    },
+    {
+      "k": "RESTART MATCH",
+      "v": "重新开始比赛"
+    },
+    {
+      "k": "MENU MUSIC",
+      "v": "菜单音乐"
+    },
+    {
+      "k": "SOUND EFFECTS",
+      "v": "音效"
+    },
+    {
+      "k": "ARENA AMBIENCE",
+      "v": "竞技场氛围"
+    },
+    {
+      "k": "ON",
+      "v": "在"
+    },
+    {
+      "k": "OFF",
+      "v": "离开"
+    },
+    {
+      "k": "MUTED",
+      "v": "静音"
+    },
+    {
+      "k": "DISPLAY: FULLSCREEN",
+      "v": "显示：全屏"
+    },
+    {
+      "k": "DISPLAY: WINDOWED",
+      "v": "显示：窗口式"
+    },
+    {
+      "k": "FULLSCREEN",
+      "v": "全屏"
+    },
+    {
+      "k": "WINDOWED",
+      "v": "窗口式"
+    },
+    {
+      "k": "SUPPORT",
+      "v": "支持"
+    },
+    {
+      "k": "TECHNICAL SUPPORT",
+      "v": "技术支援"
+    },
+    {
+      "k": "REPORT A BUG  —  SOON",
+      "v": "报告错误 - 尽快"
+    },
+    {
+      "k": "CONTACT SUPPORT TEAM  —  SOON",
+      "v": "联系支持团队 — 很快"
+    },
+    {
+      "k": "FAQ & TROUBLESHOOTING  —  SOON",
+      "v": "常见问题解答和故障排除 — 即将推出"
+    },
+    {
+      "k": "ENTER TRIAL GAUNTLET VS CHAMPION AI",
+      "v": "进入试炼挑战赛 VS 冠军 AI"
+    },
+    {
+      "k": "WEEKLY VEIL CUP  (OPENING SEASON 1)",
+      "v": "每周面纱杯（第一季开幕）"
+    },
+    {
+      "k": "GRAND CHAMPIONSHIP BRACKET  (OPENING SEASON 1)",
+      "v": "总冠军赛分组（第一赛季）"
+    },
+    {
+      "k": "BROWSE ALL 1,500 CARDS IN COLLECTION",
+      "v": "浏览收藏中的所有 1,500 张卡片"
+    },
+    {
+      "k": "ELEMENTAL BOOSTER PACKS  (SEASON 1)",
+      "v": "元素补充包（第一季）"
+    },
+    {
+      "k": "COMMANDER SPIRITS & RELICS  (SEASON 1)",
+      "v": "指挥官之魂与遗物（第一季）"
+    },
+    {
+      "k": "PLAY A DUEL TO PROGRESS QUESTS",
+      "v": "进行决斗以完成任务"
+    },
+    {
+      "k": "CHALLENGE THE LADDER NOW",
+      "v": "立即挑战天梯"
+    },
+    {
+      "k": "THE ARCANE COLLECTION",
+      "v": "神秘系列"
+    },
+    {
+      "k": "CUSTOM 40-CARD DECK BUILDER",
+      "v": "定制 40 张牌套牌构建器"
+    },
+    {
+      "k": "CUSTOM DECK BUILDER • CRAFT YOUR 40-CARD BATTLE DECK",
+      "v": "自定义套牌构建器 • 制作您的 40 张卡牌战斗套牌"
+    },
+    {
+      "k": "Scroll through monsters and cards • Click (+) to add, (−) to remove • Max 2 copies per card • Exactly 40 cards required",
+      "v": "滚动浏览怪物和卡牌 • 单击 (+) 添加，单击 (−) 删除 • 每张卡最多 2 个副本 • 正好需要 40 张卡"
+    },
+    {
+      "k": "Passives and Active Skills will appear here cleanly while building your 40-card deck.",
+      "v": "在构建 40 卡牌组时，被动技能和主动技能将清晰地显示在此处。"
+    },
+    {
+      "k": "SELECT OR CLICK ANY CARD (👁️) TO INSPECT ITS TRAITS & ABILITIES",
+      "v": "选择或单击任何卡牌 (👁️) 以检查其特征和能力"
+    },
+    {
+      "k": "Tap any Monster, Spell, Covenant, Environment, or Spirit to inspect full abilities and effects.",
+      "v": "点击任何怪物、法术、契约、环境或灵魂来检查全部能力和效果。"
+    },
+    {
+      "k": "HAND & FIELD",
+      "v": "手牌与场地"
+    },
+    {
+      "k": "HAND ONLY",
+      "v": "仅限手动"
+    },
+    {
+      "k": "FIELD ONLY",
+      "v": "仅限现场"
+    },
+    {
+      "k": "HAND VIEW",
+      "v": "手视图"
+    },
+    {
+      "k": "BATTLEFIELD VIEW",
+      "v": "战场视图"
+    },
+    {
+      "k": "HAND",
+      "v": "手"
+    },
+    {
+      "k": "FIELD",
+      "v": "场地"
+    },
+    {
+      "k": "ALL",
+      "v": "全部"
+    },
+    {
+      "k": "ALL TYPES",
+      "v": "所有类型"
+    },
+    {
+      "k": "MONSTERS",
+      "v": "怪物"
+    },
+    {
+      "k": "SPELLS",
+      "v": "咒语"
+    },
+    {
+      "k": "COVENANTS",
+      "v": "契约"
+    },
+    {
+      "k": "ENVIRONMENTS",
+      "v": "环境"
+    },
+    {
+      "k": "ENVS & SPIRITS",
+      "v": "环境与烈酒"
+    },
+    {
+      "k": "ARENAS",
+      "v": "竞技场"
+    },
+    {
+      "k": "LEADERS",
+      "v": "领导者"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "烈酒"
+    },
+    {
+      "k": "ALL ELEMENTS",
+      "v": "所有元素"
+    },
+    {
+      "k": "ALL FACTIONS",
+      "v": "所有派系"
+    },
+    {
+      "k": "ALL FACTIONS",
+      "v": "所有派系"
+    },
+    {
+      "k": "ALL TIERS",
+      "v": "所有级别"
+    },
+    {
+      "k": "ALL ART",
+      "v": "所有艺术"
+    },
+    {
+      "k": "HAS ART",
+      "v": "有艺术"
+    },
+    {
+      "k": "MISSING ART",
+      "v": "缺失的艺术"
+    },
+    {
+      "k": "HAS 2.5D",
+      "v": "有2.5D"
+    },
+    {
+      "k": "FIRST",
+      "v": "第一的"
+    },
+    {
+      "k": "PREV",
+      "v": "上一篇"
+    },
+    {
+      "k": "NEXT",
+      "v": "下一个"
+    },
+    {
+      "k": "LAST",
+      "v": "最后的"
+    },
+    {
+      "k": "AUTO-FILL",
+      "v": "自动填充"
+    },
+    {
+      "k": "AUTO-FILL 40",
+      "v": "自动填充 40"
+    },
+    {
+      "k": "AUTO-FILL TO 40",
+      "v": "自动填充至 40"
+    },
+    {
+      "k": "CLEAR",
+      "v": "清除"
+    },
+    {
+      "k": "CLEAR ALL",
+      "v": "全部清除"
+    },
+    {
+      "k": "CLEAR DECK",
+      "v": "透明甲板"
+    },
+    {
+      "k": "SAVE & EQUIP",
+      "v": "保存并装备"
+    },
+    {
+      "k": "SAVE DECK",
+      "v": "保存套牌"
+    },
+    {
+      "k": "SAVE & EQUIP CUSTOM DECK (40)",
+      "v": "保存并装备自定义套牌 (40)"
+    },
+    {
+      "k": "NO CARD SELECTED",
+      "v": "未选择卡"
+    },
+    {
+      "k": "NO MATCHING CARD",
+      "v": "没有匹配的卡"
+    },
+    {
+      "k": "No cards match the selected filters.",
+      "v": "没有卡片与所选过滤器匹配。"
+    },
+    {
+      "k": "CARD SHOWCASE",
+      "v": "卡片展示柜"
+    },
+    {
+      "k": "CARD TRAITS & ABILITIES",
+      "v": "卡牌特征和能力"
+    },
+    {
+      "k": "TRAITS, PASSIVES & ACTIVE SKILLS",
+      "v": "特质、被动技能和主动技能"
+    },
+    {
+      "k": "MONSTER TRAITS, PASSIVES & ACTIVE SKILLS",
+      "v": "怪物特质、被动技能和主动技能"
+    },
+    {
+      "k": "SPELL EFFECT & TARGETING",
+      "v": "法术效果和目标"
+    },
+    {
+      "k": "SHARED PERMANENT ARENA RULES",
+      "v": "共享永久竞技场规则"
+    },
+    {
+      "k": "RIGHT-WING ALTAR COVENANT RULES",
+      "v": "右翼祭坛盟约规则"
+    },
+    {
+      "k": "RIGHT-WING ALTAR COVENANT",
+      "v": "右翼祭坛盟约"
+    },
+    {
+      "k": "COMMANDER SPIRIT AURA",
+      "v": "指挥官精神光环"
+    },
+    {
+      "k": "CARD FEATURES & EFFECT",
+      "v": "卡牌特点及效果"
+    },
+    {
+      "k": "END TURN",
+      "v": "结束转弯"
+    },
+    {
+      "k": "PASS TURN",
+      "v": "通行转弯"
+    },
+    {
+      "k": "DRAW",
+      "v": "画"
+    },
+    {
+      "k": "DRAW CARD",
+      "v": "抽卡"
+    },
+    {
+      "k": "COMBAT",
+      "v": "战斗"
+    },
+    {
+      "k": "YOUR TURN",
+      "v": "轮到你了"
+    },
+    {
+      "k": "ENEMY TURN",
+      "v": "敌人转身"
+    },
+    {
+      "k": "AI THINKING...",
+      "v": "人工智能思维..."
+    },
+    {
+      "k": "VICTORY",
+      "v": "胜利"
+    },
+    {
+      "k": "DEFEAT",
+      "v": "击败"
+    },
+    {
+      "k": "AETHER",
+      "v": "醚"
+    },
+    {
+      "k": "+1 Aether",
+      "v": "+1 以太"
+    },
+    {
+      "k": "MANA",
+      "v": "玛娜"
+    },
+    {
+      "k": "SPIRIT",
+      "v": "精神"
+    },
+    {
+      "k": "SACRIFICE",
+      "v": "牺牲"
+    },
+    {
+      "k": "SUMMON",
+      "v": "召唤"
+    },
+    {
+      "k": "ATTACK",
+      "v": "攻击"
+    },
+    {
+      "k": "SKILL",
+      "v": "技能"
+    },
+    {
+      "k": "GRAVEYARD",
+      "v": "墓地"
+    },
+    {
+      "k": "DECK",
+      "v": "甲板"
+    },
+    {
+      "k": "SURRENDER",
+      "v": "投降"
+    },
+    {
+      "k": "PAUSE",
+      "v": "暂停"
+    },
+    {
+      "k": "LOCKED",
+      "v": "锁定"
+    },
+    {
+      "k": "Ready",
+      "v": "准备好"
+    },
+    {
+      "k": "MARCHING",
+      "v": "行军"
+    },
+    {
+      "k": "ATTACKED",
+      "v": "受到攻击"
+    },
+    {
+      "k": "BURNED ✓",
+      "v": "烧毁 ✓"
+    },
+    {
+      "k": "Select a Card",
+      "v": "选择一张卡"
+    },
+    {
+      "k": "Tap any card",
+      "v": "点击任意卡"
+    },
+    {
+      "k": "Select Slot to Summon",
+      "v": "选择要召唤的槽位"
+    },
+    {
+      "k": "Activate Card / Spell",
+      "v": "激活卡/咒语"
+    },
+    {
+      "k": "Click Enemy Target (Cancel)",
+      "v": "单击敌人目标（取消）"
+    },
+    {
+      "k": "BATTLEFIELD SPELL CAST",
+      "v": "战场施法"
+    },
+    {
+      "k": "ALTAR COVENANT ACTIVE",
+      "v": "祭坛契约活跃"
+    },
+    {
+      "k": "SPIRIT ALTAR ON BOARD",
+      "v": "船上的灵魂祭坛"
+    },
+    {
+      "k": "PLAYER SPIRIT & COVENANT",
+      "v": "球员精神与盟约"
+    },
+    {
+      "k": "ENEMY SPIRIT & COVENANT",
+      "v": "敌灵与盟约"
+    },
+    {
+      "k": "BATTLE CHRONICLE",
+      "v": "战斗编年史"
+    },
+    {
+      "k": "NEUTRAL ARENA",
+      "v": "中立竞技场"
+    },
+    {
+      "k": "Stable Arena",
+      "v": "马厩竞技场"
+    },
+    {
+      "k": "All Elements Balanced",
+      "v": "所有元素平衡"
+    },
+    {
+      "k": "No Active Weather",
+      "v": "无活跃天气"
+    },
+    {
+      "k": "No Active Buffs",
+      "v": "没有活跃的增益"
+    },
+    {
+      "k": "Shared Arena (Neutral)",
+      "v": "共享竞技场（中立）"
+    },
+    {
+      "k": "Shared Arena • Neutral Ground",
+      "v": "共享竞技场 • 中立地"
+    },
+    {
+      "k": "Permanent until countered • Shared",
+      "v": "永久有效，直至遭到反击 • 共享"
+    },
+    {
+      "k": "Permanent • Active Until Countered",
+      "v": "永久 • 活跃直至被反击"
+    },
+    {
+      "k": "Permanent Battlefield Climate (∞) • Boundless Stats (ATK: ∞ / DEF: ∞)",
+      "v": "永久的战场气候（∞）•无限的统计数据（攻击力：无穷大/防御力：无穷大）"
+    },
+    {
+      "k": "Restriction First (Red)  |  Covenant Blessing (Green)",
+      "v": "限制优先（红色）|  契约祝福（绿色）"
+    },
+    {
+      "k": "Circular Spirit Altar • Passive Aura",
+      "v": "圆形灵魂祭坛•被动光环"
+    },
+    {
+      "k": "READY TO ATTACK!",
+      "v": "准备进攻！"
+    },
+    {
+      "k": "ATTACKED THIS TURN",
+      "v": "本回合受到攻击"
+    },
+    {
+      "k": "MARCHING TO BATTLE (READY NEXT TURN)",
+      "v": "进军战斗（准备好下一个回合）"
+    },
+    {
+      "k": "IN YOUR HAND — READY TO SUMMON.",
+      "v": "在你的手中——准备召唤。"
+    },
+    {
+      "k": "MAGIC SPELL",
+      "v": "魔法咒语"
+    },
+    {
+      "k": "MAGIC SPELL EFFECT",
+      "v": "魔法咒语效果"
+    },
+    {
+      "k": "You triumphed over the enemy warlord and claimed supreme dominion over the arena.",
+      "v": "你战胜了敌方军阀，取得了竞技场的最高统治权。"
+    },
+    {
+      "k": "Awakening the Sanctuary...",
+      "v": "觉醒圣域……"
+    },
+    {
+      "k": "Loading V2 card catalog and neural AI roster...",
+      "v": "正在加载 V2 卡目录和神经 AI 名册..."
+    },
+    {
+      "k": "Loading Master Fighter V4 Neural Brain & Roster...",
+      "v": "正在加载 Master Fighter V4 神经大脑和名册..."
+    },
+    {
+      "k": "Scanning card database and artwork assets...",
+      "v": "扫描卡数据库和艺术品资产..."
+    },
+    {
+      "k": "Ready for Battle!",
+      "v": "准备战斗！"
+    },
+    {
+      "k": "Ready to play (Enough Mana available).",
+      "v": "准备开始玩（有足够的法力）。"
+    },
+    {
+      "k": "Insufficient Mana to play this card.",
+      "v": "法力不足，无法打出这张卡。"
+    },
+    {
+      "k": "Ready to cast (Auto-targets sole target or select on board).",
+      "v": "准备施放（自动瞄准唯一目标或在船上选择）。"
+    },
+    {
+      "k": "QA Tester (You)",
+      "v": "质量检查测试员（你）"
+    },
+    {
+      "k": "Sandbox Opponent [Simulator]",
+      "v": "沙盒对手【模拟器】"
+    },
+    {
+      "k": "Sandbox Test Dummy Monster.",
+      "v": "沙盒测试虚拟怪物。"
+    },
+    {
+      "k": "Ally Dummy #1",
+      "v": "盟友假人 #1"
+    },
+    {
+      "k": "Ally Dummy #2",
+      "v": "盟友假人 #2"
+    },
+    {
+      "k": "Ally Dummy #3",
+      "v": "盟友假人 #3"
+    },
+    {
+      "k": "Sacrifice unused cards from your hand to forge permanent Aether Mana.",
+      "v": "牺牲手中未使用的卡牌来锻造永久的以太法力。"
+    },
+    {
+      "k": "Covenants bind both strength and sacrifice — master their restriction to dominate.",
+      "v": "契约既束缚了力量，也束缚了牺牲——掌握它们的限制，就能占据主导地位。"
+    },
+    {
+      "k": "Hidden Dual-Stances conceal your true intent until the exact moment of clash.",
+      "v": "隐藏的双重立场会隐藏你的真实意图，直到冲突的那一刻。"
+    },
+    {
+      "k": "Barriers hold the line with zero Attack — shatter them before striking the Commander.",
+      "v": "障碍物以零攻击力坚守阵地——在攻击指挥官之前将其击碎。"
+    },
+    {
+      "k": "Evolving Monsters ascend from Stage I to Stage III, unlocking devastating forms.",
+      "v": "进化的怪物从第一阶段上升到第三阶段，解锁毁灭性的形态。"
+    },
+    {
+      "k": "Ten Elements and Ten Factions clash beneath the Veil — build a 40-card synergy.",
+      "v": "十个元素和十个派别在面纱下发生冲突——建立 40 张卡牌的协同效应。"
+    },
+    {
+      "k": "+10 AETHER",
+      "v": "+10 以太"
+    },
+    {
+      "k": "SETUP BOARD",
+      "v": "设置板"
+    },
+    {
+      "k": "FILL 3v3",
+      "v": "填充 3v3"
+    },
+    {
+      "k": "EVOLVE +1",
+      "v": "进化+1"
+    },
+    {
+      "k": "EVOLVING SET",
+      "v": "进化套装"
+    },
+    {
+      "k": "+ DEBUFFS",
+      "v": "+ 减益"
+    },
+    {
+      "k": "+ ALLY DUMMY",
+      "v": "+ 盟友假人"
+    },
+    {
+      "k": "RE-DEAL 1",
+      "v": "重新交易 1"
+    },
+    {
+      "k": "NEXT PENDING",
+      "v": "下一个待定"
+    },
+    {
+      "k": "REPORT ISSUE",
+      "v": "报告问题"
+    },
+    {
+      "k": "APPROVE (OK)",
+      "v": "批准（确定）"
+    },
+    {
+      "k": "UNREVIEWED",
+      "v": "未经审查"
+    },
+    {
+      "k": "EXIT SIM",
+      "v": "退出SIM卡"
+    },
+    {
+      "k": "ISSUES",
+      "v": "问题"
+    },
+    {
+      "k": "PENDING",
+      "v": "待办的"
+    },
+    {
+      "k": "EVOLVING",
+      "v": "不断发展"
+    },
+    {
+      "k": "ANIMATED",
+      "v": "动画"
+    },
+    {
+      "k": "SAVE ONLY",
+      "v": "仅保存"
+    },
+    {
+      "k": "SAVE ISSUE & NEXT",
+      "v": "保存问题并下一个"
+    },
+    {
+      "k": "CLEAR SIDE BOARD",
+      "v": "透明侧板"
+    },
+    {
+      "k": "CLEAR SIDE HAND",
+      "v": "透明侧手"
+    },
+    {
+      "k": "CLEAR SIDE SLOTS",
+      "v": "透明侧槽"
+    },
+    {
+      "k": "CLEAR SHARED ENV",
+      "v": "清除共享环境"
+    },
+    {
+      "k": "RESET ROUND -> 1",
+      "v": "重置回合 -> 1"
+    },
+    {
+      "k": "CLEANSE ALL DEBUFFS",
+      "v": "清除所有减益"
+    },
+    {
+      "k": "APPLY ALL 7 DEBUFFS",
+      "v": "应用全部 7 个减益效果"
+    },
+    {
+      "k": "SET ARENA LV 1",
+      "v": "设置竞技场 LV 1"
+    },
+    {
+      "k": "SET ARENA LV 2",
+      "v": "设置竞技场 LV 2"
+    },
+    {
+      "k": "SET ARENA LV 3",
+      "v": "设置竞技场 LV 3"
+    },
+    {
+      "k": "TARGET: ALLY SIDE",
+      "v": "目标：盟友一方"
+    },
+    {
+      "k": "TARGET: ALLY (YOU)",
+      "v": "目标：盟友（你）"
+    },
+    {
+      "k": "CUR -> SIDE HAND",
+      "v": "当前 -> 侧手"
+    },
+    {
+      "k": "Switch filter tab above",
+      "v": "切换上面的过滤器选项卡"
+    },
+    {
+      "k": "ALL (1500)",
+      "v": "全部 (1500)"
+    },
+    {
+      "k": "ALL MODELS (42)",
+      "v": "所有型号 (42)"
+    },
+    {
+      "k": "FREE MODELS (10)",
+      "v": "免费模型 (10)"
+    },
+    {
+      "k": "PLAYSTYLE (10)",
+      "v": "游戏风格 (10)"
+    },
+    {
+      "k": "FACTIONS (10)",
+      "v": "派系 (10)"
+    },
+    {
+      "k": "Visual/UI Bug",
+      "v": "视觉/用户界面错误"
+    },
+    {
+      "k": "Wrong Stats/Cost",
+      "v": "错误的统计/成本"
+    },
+    {
+      "k": "Targeting Bug",
+      "v": "针对错误"
+    },
+    {
+      "k": "Spell Effect Wrong",
+      "v": "法术效果错误"
+    },
+    {
+      "k": "Active Skill Broken",
+      "v": "主动技能破损"
+    },
+    {
+      "k": "Passive Broken",
+      "v": "被动破碎"
+    },
+    {
+      "k": "Wrong Description",
+      "v": "错误描述"
+    },
+    {
+      "k": "SELECT ISSUE TYPE TAGS (OPTIONAL):",
+      "v": "选择问题类型标签（可选）："
+    },
+    {
+      "k": "Write what did not match or what failed on the battlefield...",
+      "v": "写下那些不匹配或在战场上失败的事情......"
+    },
+    {
+      "k": "DESCRIBE THE ISSUE (ENGLISH OR ARABIC — LIVE CONNECTED ARABIC PREVIEW BELOW):",
+      "v": "描述问题（英语或阿拉伯语 — 下面是实时连接的阿拉伯语预览）："
+    },
+    {
+      "k": "FINAL AETHER",
+      "v": "最后的以太"
+    },
+    {
+      "k": "TURNS ELAPSED",
+      "v": "已过去的时间"
+    },
+    {
+      "k": "PLAYER COMMANDER",
+      "v": "玩家指挥官"
+    },
+    {
+      "k": "ENEMY COMMANDER",
+      "v": "敌方指挥官"
+    },
+    {
+      "k": "CANCEL",
+      "v": "取消"
+    },
+    {
+      "k": "EXIT",
+      "v": "出口"
+    },
+    {
+      "k": "NEXT ▶",
+      "v": "下一篇 ▶"
+    },
+    {
+      "k": "NEXT AI ▶",
+      "v": "下一个人工智能 ▶"
+    },
+    {
+      "k": "CLICK TARGET",
+      "v": "单击目标"
+    },
+    {
+      "k": "ALL ELEM",
+      "v": "所有元素"
+    },
+    {
+      "k": "Elec",
+      "v": "电气"
+    },
+    {
+      "k": "2 / 2 (MAX)",
+      "v": "2 / 2（最大）"
+    },
+    {
+      "k": "Filter by #ID, Name, Element, Faction, or Effect...",
+      "v": "按#ID、名称、元素、派系或效果过滤..."
+    },
+    {
+      "k": "NEW DEAL",
+      "v": "新政"
+    },
+    {
+      "k": "SAME DEAL",
+      "v": "同样优惠"
+    },
+    {
+      "k": "AUTO",
+      "v": "汽车"
+    },
+    {
+      "k": "FEATURED",
+      "v": "精选"
+    },
+    {
+      "k": "NEXT STEP   [SPACE]",
+      "v": "下一步 [空间]"
+    },
+    {
+      "k": "AI COACH REPLAY READY — Press NEXT STEP [Space] to execute action-by-action",
+      "v": "AI COACH 重播就绪 — 按下一步 [空格] 执行逐个操作"
+    },
+    {
+      "k": "DEV LAB",
+      "v": "开发实验室"
+    },
+    {
+      "k": "AUDIO SOUND LAB",
+      "v": "音频实验室"
+    },
+    {
+      "k": "CARD SIMULATOR",
+      "v": "卡片模拟器"
+    },
+    {
+      "k": "AI REPLAY COACH",
+      "v": "AI重播教练"
+    },
+    {
+      "k": "SPELL VFX LAB",
+      "v": "法术视觉特效实验室"
+    },
+    {
+      "k": "RANDOM DUEL (V4)",
+      "v": "随机决斗 (V4)"
+    },
+    {
+      "k": "FRESH MATCH",
+      "v": "新鲜搭配"
+    },
+    {
+      "k": "SYNC ARENA_LAB_V2",
+      "v": "同步ARENA_LAB_V2"
+    },
+    {
+      "k": "CHOOSE AI OPPONENT (42 BRAINS)",
+      "v": "选择人工智能对手（42 个大脑）"
+    },
+    {
+      "k": "CHOOSE FROM 42 AI DECKS",
+      "v": "从 42 个 AI 牌组中进行选择"
+    },
+    {
+      "k": "MIRROR OPPONENT DECK",
+      "v": "镜像对手牌组"
+    },
+    {
+      "k": "BALANCED DRAFT",
+      "v": "平衡吃水"
+    },
+    {
+      "k": "CUSTOM BUILDER",
+      "v": "定制建造者"
+    },
+    {
+      "k": "CONFIRM SELECTION",
+      "v": "确认选择"
+    },
+    {
+      "k": "MODEL DECK INSPECTOR",
+      "v": "模型甲板检查员"
+    },
+    {
+      "k": "PREV AI",
+      "v": "上一篇 人工智能"
+    },
+    {
+      "k": "NEXT AI",
+      "v": "下一个人工智能"
+    },
+    {
+      "k": "PROJECT CARD & ARTWORK COMPLETION STATUS",
+      "v": "项目卡和艺术品完成状态"
+    },
+    {
+      "k": "Select any model on the left to inspect its 40-card settled deck.",
+      "v": "选择左侧的任意模型来检查其 40 张牌的固定牌组。"
+    },
+    {
+      "k": "FIRE",
+      "v": "火"
+    },
+    {
+      "k": "WATER",
+      "v": "水"
+    },
+    {
+      "k": "ICE",
+      "v": "冰"
+    },
+    {
+      "k": "ELECTRIC",
+      "v": "电的"
+    },
+    {
+      "k": "EARTH",
+      "v": "地球"
+    },
+    {
+      "k": "NATURE",
+      "v": "自然"
+    },
+    {
+      "k": "AIR",
+      "v": "空气"
+    },
+    {
+      "k": "LIGHT",
+      "v": "光"
+    },
+    {
+      "k": "DARK",
+      "v": "黑暗的"
+    },
+    {
+      "k": "DESERT",
+      "v": "沙漠"
+    },
+    {
+      "k": "NEUTRAL",
+      "v": "中性的"
+    },
+    {
+      "k": "BEASTS",
+      "v": "野兽"
+    },
+    {
+      "k": "UNDEAD",
+      "v": "亡灵"
+    },
+    {
+      "k": "ABYSSALS",
+      "v": "深渊"
+    },
+    {
+      "k": "HYBRIDS",
+      "v": "混合动力"
+    },
+    {
+      "k": "WARRIORS",
+      "v": "勇士队"
+    },
+    {
+      "k": "GIANTS",
+      "v": "巨人队"
+    },
+    {
+      "k": "INSECTS",
+      "v": "昆虫"
+    },
+    {
+      "k": "MAGES",
+      "v": "法师"
+    },
+    {
+      "k": "DEMONS",
+      "v": "恶魔"
+    },
+    {
+      "k": "CELESTIALS",
+      "v": "仙人"
+    }
+  ],
+  "terms": [
+    {
+      "k": "Restriction First (Red)",
+      "v": "限制优先（红色）"
+    },
+    {
+      "k": "Covenant Blessing (Green)",
+      "v": "契约祝福（绿色）"
+    },
+    {
+      "k": "ENVIRONMENT EFFECT:",
+      "v": "环境影响："
+    },
+    {
+      "k": "SPELL EFFECT:",
+      "v": "法术效果："
+    },
+    {
+      "k": "COMMANDER AURA:",
+      "v": "指挥官光环："
+    },
+    {
+      "k": "EFFECT:",
+      "v": "影响："
+    },
+    {
+      "k": "Artwork READY",
+      "v": "艺术品准备好了"
+    },
+    {
+      "k": "Artwork MISSING",
+      "v": "艺术品失踪"
+    },
+    {
+      "k": "Static Art",
+      "v": "静态艺术"
+    },
+    {
+      "k": "2.5D Ready",
+      "v": "2.5D 就绪"
+    },
+    {
+      "k": "ENVIRONMENT",
+      "v": "环境"
+    },
+    {
+      "k": "ENVS",
+      "v": "环境监测系统"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "烈酒"
+    },
+    {
+      "k": "shown",
+      "v": "显示"
+    },
+    {
+      "k": "SHIELD",
+      "v": "盾"
+    },
+    {
+      "k": "Striker",
+      "v": "前锋"
+    },
+    {
+      "k": "Tank",
+      "v": "坦克"
+    },
+    {
+      "k": "Barrier",
+      "v": "障碍"
+    },
+    {
+      "k": "Control",
+      "v": "控制"
+    },
+    {
+      "k": "FINAL ENVIRONMENT:",
+      "v": "最终环境："
+    },
+    {
+      "k": "NEXT OPPONENT:",
+      "v": "下一个对手："
+    },
+    {
+      "k": "Stable Weather",
+      "v": "天气稳定"
+    },
+    {
+      "k": "Champion AI",
+      "v": "冠军人工智能"
+    },
+    {
+      "k": "You triumphed over",
+      "v": "你战胜了"
+    },
+    {
+      "k": "and claimed dominion over the arena.",
+      "v": "并声称统治了竞技场。"
+    },
+    {
+      "k": "prevailed in battle. Regroup your forces and strike back.",
+      "v": "在战斗中取得了胜利。重新集结你的力量并反击。"
+    },
+    {
+      "k": "FILTER RESULTS:",
+      "v": "过滤结果："
+    },
+    {
+      "k": "HAS ART:",
+      "v": "有艺术："
+    },
+    {
+      "k": "MISSING ART:",
+      "v": "缺失的艺术："
+    },
+    {
+      "k": "READY TO BATTLE",
+      "v": "准备战斗"
+    },
+    {
+      "k": "MORE NEEDED",
+      "v": "还需要更多"
+    },
+    {
+      "k": "NEEDED",
+      "v": "需要"
+    },
+    {
+      "k": "EXCEEDED",
+      "v": "超越"
+    },
+    {
+      "k": "Average Mana Cost:",
+      "v": "平均法力消耗："
+    },
+    {
+      "k": "Avg Mana:",
+      "v": "平均法力："
+    },
+    {
+      "k": "40-Card Settled Deck",
+      "v": "40 张固定牌组"
+    },
+    {
+      "k": "Your 40-Card Deck:",
+      "v": "您的 40 张牌："
+    },
+    {
+      "k": "Selected Deck:",
+      "v": "选定的牌组："
+    },
+    {
+      "k": "Active Opponent:",
+      "v": "主动对手："
+    },
+    {
+      "k": "Activate Environment",
+      "v": "激活环境"
+    },
+    {
+      "k": "Activate Covenant",
+      "v": "激活契约"
+    },
+    {
+      "k": "Summon Spirit",
+      "v": "召唤灵魂"
+    },
+    {
+      "k": "Commander Spirit",
+      "v": "指挥官精神"
+    },
+    {
+      "k": "Altar Covenant",
+      "v": "祭坛契约"
+    },
+    {
+      "k": "Passive Pact",
+      "v": "被动契约"
+    },
+    {
+      "k": "Magic Spell",
+      "v": "魔法咒语"
+    },
+    {
+      "k": "Shared Permanent Environment",
+      "v": "共享永久环境"
+    },
+    {
+      "k": "Shared Environment",
+      "v": "共享环境"
+    },
+    {
+      "k": "Target Scope:",
+      "v": "目标范围："
+    },
+    {
+      "k": "Active Level",
+      "v": "活跃程度"
+    },
+    {
+      "k": "Permanent Climate",
+      "v": "永久气候"
+    },
+    {
+      "k": "Level 1-3 Escalation",
+      "v": "1-3 级升级"
+    },
+    {
+      "k": "Base ATK:",
+      "v": "基础攻击力："
+    },
+    {
+      "k": "Base DEF:",
+      "v": "基础防御："
+    },
+    {
+      "k": "Ready to Attack!",
+      "v": "准备进攻！"
+    },
+    {
+      "k": "Attacked this turn",
+      "v": "本回合受到攻击"
+    },
+    {
+      "k": "Marching to battle (Ready next turn)",
+      "v": "进军战斗（下回合准备就绪）"
+    },
+    {
+      "k": "In your hand — Ready to summon.",
+      "v": "在你手中——准备召唤。"
+    },
+    {
+      "k": "Skill 1 Ready",
+      "v": "技能1准备好"
+    },
+    {
+      "k": "Skill 2 Ready",
+      "v": "技能2准备就绪"
+    },
+    {
+      "k": "Skill 1 Used",
+      "v": "使用技能1"
+    },
+    {
+      "k": "Skill 2 Used",
+      "v": "使用技能2"
+    },
+    {
+      "k": "Arm Stance A",
+      "v": "手臂姿势A"
+    },
+    {
+      "k": "Arm Stance B",
+      "v": "手臂姿势B"
+    },
+    {
+      "k": "Stance A ARMED",
+      "v": "姿势A 武装"
+    },
+    {
+      "k": "Stance B ARMED",
+      "v": "B 姿态 武装"
+    },
+    {
+      "k": "Stance A",
+      "v": "立场A"
+    },
+    {
+      "k": "Stance B",
+      "v": "立场B"
+    },
+    {
+      "k": "YOUR TURN",
+      "v": "轮到你了"
+    },
+    {
+      "k": "ENEMY TURN",
+      "v": "敌人转身"
+    },
+    {
+      "k": "PASS TURN",
+      "v": "通行转弯"
+    },
+    {
+      "k": "END TURN",
+      "v": "结束转弯"
+    },
+    {
+      "k": "DRAW",
+      "v": "画"
+    },
+    {
+      "k": "DECK",
+      "v": "甲板"
+    },
+    {
+      "k": "GRAVEYARD",
+      "v": "墓地"
+    },
+    {
+      "k": "LOCKED",
+      "v": "锁定"
+    },
+    {
+      "k": "Showing",
+      "v": "显示中"
+    },
+    {
+      "k": "Page",
+      "v": "页"
+    },
+    {
+      "k": "TURN",
+      "v": "转动"
+    },
+    {
+      "k": "Turn",
+      "v": "转动"
+    },
+    {
+      "k": "Level",
+      "v": "等级"
+    },
+    {
+      "k": "Stage",
+      "v": "阶段"
+    },
+    {
+      "k": "CARDS",
+      "v": "牌"
+    },
+    {
+      "k": "Cards",
+      "v": "牌"
+    },
+    {
+      "k": "cards",
+      "v": "牌"
+    },
+    {
+      "k": "CARD",
+      "v": "卡片"
+    },
+    {
+      "k": "Card",
+      "v": "卡片"
+    },
+    {
+      "k": "Monsters:",
+      "v": "怪物："
+    },
+    {
+      "k": "Spells:",
+      "v": "法术："
+    },
+    {
+      "k": "Envs:",
+      "v": "环境："
+    },
+    {
+      "k": "Spirits:",
+      "v": "烈酒："
+    },
+    {
+      "k": "Monsters",
+      "v": "怪物"
+    },
+    {
+      "k": "Spells",
+      "v": "法术"
+    },
+    {
+      "k": "Covenants",
+      "v": "契约"
+    },
+    {
+      "k": "Environments",
+      "v": "环境"
+    },
+    {
+      "k": "Leaders",
+      "v": "领导者"
+    },
+    {
+      "k": "Element:",
+      "v": "元素："
+    },
+    {
+      "k": "Faction:",
+      "v": "派："
+    },
+    {
+      "k": "FACTION",
+      "v": "派"
+    },
+    {
+      "k": "Tier:",
+      "v": "等级："
+    },
+    {
+      "k": "Role:",
+      "v": "角色："
+    },
+    {
+      "k": "Cost:",
+      "v": "成本："
+    },
+    {
+      "k": "AETHER",
+      "v": "醚"
+    },
+    {
+      "k": "Aether",
+      "v": "醚"
+    },
+    {
+      "k": "Queue",
+      "v": "队列"
+    },
+    {
+      "k": "Testing:",
+      "v": "测试："
+    },
+    {
+      "k": "Issues:",
+      "v": "问题："
+    },
+    {
+      "k": "OK:",
+      "v": "好的："
+    },
+    {
+      "k": "Mana",
+      "v": "法力"
+    },
+    {
+      "k": "ATK",
+      "v": "攻击力"
+    },
+    {
+      "k": "DEF",
+      "v": "DEF"
+    },
+    {
+      "k": "HP",
+      "v": "惠普"
+    },
+    {
+      "k": "Allied",
+      "v": "盟军"
+    },
+    {
+      "k": "Enemy",
+      "v": "敌人"
+    },
+    {
+      "k": "Neutral",
+      "v": "中性的"
+    },
+    {
+      "k": "Universal",
+      "v": "普遍的"
+    },
+    {
+      "k": "Unique:",
+      "v": "独特的："
+    },
+    {
+      "k": "Frozen",
+      "v": "冷冻"
+    },
+    {
+      "k": "Burn",
+      "v": "烧伤"
+    },
+    {
+      "k": "Poison",
+      "v": "毒"
+    },
+    {
+      "k": "Bleed",
+      "v": "流血"
+    },
+    {
+      "k": "Silenced",
+      "v": "静音"
+    },
+    {
+      "k": "Rooted",
+      "v": "根"
+    },
+    {
+      "k": "Weakened",
+      "v": "削弱"
+    },
+    {
+      "k": "Taunted",
+      "v": "嘲讽"
+    },
+    {
+      "k": "Stealth",
+      "v": "隐身"
+    },
+    {
+      "k": "Status Immune",
+      "v": "免疫状态"
+    },
+    {
+      "k": "Spell Immune",
+      "v": "技能免疫"
+    },
+    {
+      "k": "Reflect",
+      "v": "反映"
+    },
+    {
+      "k": "Evade",
+      "v": "逃避"
+    },
+    {
+      "k": "Leech",
+      "v": "水蛭"
+    },
+    {
+      "k": "Pierce",
+      "v": "刺穿"
+    },
+    {
+      "k": "Cleave",
+      "v": "劈开"
+    },
+    {
+      "k": "Enrage",
+      "v": "激怒"
+    },
+    {
+      "k": "Double",
+      "v": "双倍的"
+    },
+    {
+      "k": "Buffed",
+      "v": "抛光"
+    },
+    {
+      "k": "Debuffed",
+      "v": "减益"
+    },
+    {
+      "k": "Fire",
+      "v": "火"
+    },
+    {
+      "k": "Water",
+      "v": "水"
+    },
+    {
+      "k": "Ice",
+      "v": "冰"
+    },
+    {
+      "k": "Electric",
+      "v": "电的"
+    },
+    {
+      "k": "Earth",
+      "v": "地球"
+    },
+    {
+      "k": "Nature",
+      "v": "自然"
+    },
+    {
+      "k": "Air",
+      "v": "空气"
+    },
+    {
+      "k": "Light",
+      "v": "光"
+    },
+    {
+      "k": "Dark",
+      "v": "黑暗的"
+    },
+    {
+      "k": "Desert",
+      "v": "沙漠"
+    }
+  ]
+}

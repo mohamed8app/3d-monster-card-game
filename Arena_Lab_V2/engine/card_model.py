@@ -1394,6 +1394,8 @@ class PlayerState:
 
     def add_to_hand(self, card_id: int, cost_mod: int = 0, drawn_turn: int = 0, is_copied: bool = False) -> Optional[int]:
         """Adds card to hand. If hand is already at limit (Max 7), burns OLDEST card to graveyard."""
+        if not card_id or int(card_id) <= 0:
+            return None
         burned: Optional[int] = None
         cap = self.hand_limit()
         while len(self.hand) >= cap and self.hand:

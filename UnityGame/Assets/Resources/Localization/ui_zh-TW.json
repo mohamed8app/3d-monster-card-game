@@ -1,0 +1,2261 @@
+{
+  "code": "zh-TW",
+  "keys": [
+    {
+      "k": "PLAY",
+      "v": "玩"
+    },
+    {
+      "k": "RESUME_DUEL",
+      "v": "繼續決鬥"
+    },
+    {
+      "k": "CAMPAIGN",
+      "v": "活動"
+    },
+    {
+      "k": "MULTIPLAYER",
+      "v": "多人遊戲"
+    },
+    {
+      "k": "TOURNAMENTS",
+      "v": "錦標賽"
+    },
+    {
+      "k": "DECK_BUILDER",
+      "v": "甲板建造者"
+    },
+    {
+      "k": "COLLECTION",
+      "v": "收藏"
+    },
+    {
+      "k": "SHOP",
+      "v": "店鋪"
+    },
+    {
+      "k": "REPLAYS",
+      "v": "重播"
+    },
+    {
+      "k": "QUESTS",
+      "v": "任務"
+    },
+    {
+      "k": "LEADERBOARDS",
+      "v": "排行榜"
+    },
+    {
+      "k": "CODEX",
+      "v": "法典"
+    },
+    {
+      "k": "SETTINGS",
+      "v": "設定"
+    },
+    {
+      "k": "QUIT",
+      "v": "辭職"
+    },
+    {
+      "k": "SETTINGS_TITLE",
+      "v": "設定"
+    },
+    {
+      "k": "MENU_MUSIC",
+      "v": "選單音樂"
+    },
+    {
+      "k": "SOUND_EFFECTS",
+      "v": "音效"
+    },
+    {
+      "k": "ARENA_AMBIENCE",
+      "v": "競技場氛圍"
+    },
+    {
+      "k": "ON",
+      "v": "在"
+    },
+    {
+      "k": "MUTED",
+      "v": "靜音"
+    },
+    {
+      "k": "DISPLAY_FS",
+      "v": "顯示：全螢幕"
+    },
+    {
+      "k": "DISPLAY_WIN",
+      "v": "顯示：視窗式"
+    },
+    {
+      "k": "LANG_LABEL",
+      "v": "語言: 繁體中文"
+    },
+    {
+      "k": "SUPPORT",
+      "v": "支援"
+    },
+    {
+      "k": "SUPPORT_TITLE",
+      "v": "技術支援"
+    },
+    {
+      "k": "SUPPORT_BODY",
+      "v": "需要帮助、发现错误或有建议？\n直接遊戲內支援票、錯誤報告者和幫助台\n即将推出并将在未来的更新中扩展！"
+    },
+    {
+      "k": "SUPPORT_BUG",
+      "v": "報告錯誤 - 盡快"
+    },
+    {
+      "k": "SUPPORT_TICKET",
+      "v": "聯絡支援團隊 — 很快"
+    },
+    {
+      "k": "SUPPORT_FAQ",
+      "v": "常見問題與故障排除 — 即將推出"
+    },
+    {
+      "k": "CLOSE",
+      "v": "關閉"
+    },
+    {
+      "k": "BACK_TO_MENU",
+      "v": "返回選單"
+    },
+    {
+      "k": "CAMPAIGN_TITLE",
+      "v": "戰役－面紗編年史"
+    },
+    {
+      "k": "CAMPAIGN_BODY",
+      "v": "挑戰十種元素的守護者，征服神聖的競技場，\n并在故事章节中解锁古老的契约。"
+    },
+    {
+      "k": "CAMP_CH1",
+      "v": "第一章：第一面紗的試煉（立即播放）"
+    },
+    {
+      "k": "CAMP_CH2",
+      "v": ""
+    },
+    {
+      "k": "CAMP_CH3",
+      "v": ""
+    },
+    {
+      "k": "MULTI_TITLE",
+      "v": "多人遊戲"
+    },
+    {
+      "k": "MULTI_BODY",
+      "v": "線上排名和合作標籤伺服器正在準備啟動。\n立即與我們的冠軍 AI 對抗，磨練您的 40 張牌組！"
+    },
+    {
+      "k": "MULTI_1V1",
+      "v": "1v1 排名決鬥 — 即將推出"
+    },
+    {
+      "k": "MULTI_2V2",
+      "v": "2v2 標籤決鬥（排名）－即將推出"
+    },
+    {
+      "k": "MULTI_FRIEND",
+      "v": "私人好友決鬥－即將到來"
+    },
+    {
+      "k": "MULTI_AI",
+      "v": "練習 VS 冠軍 AI"
+    },
+    {
+      "k": "TOURN_TITLE",
+      "v": "比賽"
+    },
+    {
+      "k": "TOURN_BODY",
+      "v": "參加 8 人和 64 人淘汰賽，獲得獨家獎勵\n指揮官烈酒、鍍金聖約框架和冠軍頭銜。"
+    },
+    {
+      "k": "SHOP_TITLE",
+      "v": "奧術金庫 — 商店"
+    },
+    {
+      "k": "SHOP_BODY",
+      "v": "取得元素卡包、聖約遺物視覺特效、指揮官精神、\n和聖所化妝品。零付費獲勝 — 所有 1,500 張卡牌均可賺取！"
+    },
+    {
+      "k": "QUESTS_TITLE",
+      "v": "任務與成就"
+    },
+    {
+      "k": "QUESTS_BODY",
+      "v": "每日試驗：\n• 贏得 1 場戰術決鬥 (0 / 1) — 獎勵：250 以太碎片\n• 在戰鬥中啟動 2 個契約 (0 / 2) — 獎勵：150 以太碎片\n• 將怪物進化至第 3 階段 (0 / 1) — 獎勵：300 以太碎片"
+    },
+    {
+      "k": "LEADERS_TITLE",
+      "v": "全球排行榜"
+    },
+    {
+      "k": "LEADERS_BODY",
+      "v": "第 0 季啟動前排名：\n#1 Master Fighter V4（Apex 神經冠軍）— 2,850 MMR\n#2 Gora（侵略性戰鬥 AI）— 2,420 MMR\n#3 Navi（戰術控制人工智慧）－2,390 MMR"
+    },
+    {
+      "k": "CODEX_TITLE",
+      "v": "法典 — 面紗規則"
+    },
+    {
+      "k": "CODEX_BODY",
+      "v": "• 以太法力：犧牲手牌以產生永久法力。\n• 契約：用嚴格的規則約束自己，以釋放巨大的力量。\n• 進化：從階段 1 -> 階段 2 -> 階段 3 提升進化怪物。\n• 隱藏姿態(A/B)：武裝秘密戰術陷阱，在衝突時觸發。"
+    },
+    {
+      "k": "MAIN_MENU",
+      "v": "主選單"
+    },
+    {
+      "k": "PLAY_DUEL",
+      "v": "決鬥"
+    },
+    {
+      "k": "ARCANE_COLLECTION",
+      "v": "神秘系列"
+    },
+    {
+      "k": "HAND_AND_FIELD",
+      "v": "手牌與場地"
+    },
+    {
+      "k": "HAND_ONLY",
+      "v": "限手動"
+    },
+    {
+      "k": "FIELD_ONLY",
+      "v": "限現場"
+    },
+    {
+      "k": "ALL",
+      "v": "全部"
+    },
+    {
+      "k": "MONSTERS",
+      "v": "怪物"
+    },
+    {
+      "k": "SPELLS",
+      "v": "咒語"
+    },
+    {
+      "k": "COVENANTS",
+      "v": "契約"
+    },
+    {
+      "k": "ARENAS",
+      "v": "競技場"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "烈酒"
+    },
+    {
+      "k": "ALL_ELEMENTS",
+      "v": "所有元素"
+    },
+    {
+      "k": "ALL_CLANS",
+      "v": "所有派系"
+    },
+    {
+      "k": "ALL_TIERS",
+      "v": "所有等級"
+    },
+    {
+      "k": "FIRST",
+      "v": "第一的"
+    },
+    {
+      "k": "PREV",
+      "v": "上一篇"
+    },
+    {
+      "k": "NEXT",
+      "v": "下一個"
+    },
+    {
+      "k": "LAST",
+      "v": "最後的"
+    },
+    {
+      "k": "HAND_VIEW",
+      "v": "手視圖"
+    },
+    {
+      "k": "BATTLEFIELD_VIEW",
+      "v": "戰場視圖"
+    },
+    {
+      "k": "TRAITS_HEADER",
+      "v": "特質、被動技能​​和主動技能"
+    },
+    {
+      "k": "CARD_SHOWCASE",
+      "v": "卡片展示櫃"
+    },
+    {
+      "k": "Fire",
+      "v": "火"
+    },
+    {
+      "k": "Water",
+      "v": "水"
+    },
+    {
+      "k": "Ice",
+      "v": "冰"
+    },
+    {
+      "k": "Electric",
+      "v": "電的"
+    },
+    {
+      "k": "Earth",
+      "v": "地球"
+    },
+    {
+      "k": "Nature",
+      "v": "自然"
+    },
+    {
+      "k": "Air",
+      "v": "空氣"
+    },
+    {
+      "k": "Light",
+      "v": "光"
+    },
+    {
+      "k": "Dark",
+      "v": "黑暗的"
+    },
+    {
+      "k": "Desert",
+      "v": "沙漠"
+    },
+    {
+      "k": "Beasts",
+      "v": "野獸"
+    },
+    {
+      "k": "Undead",
+      "v": "亡靈"
+    },
+    {
+      "k": "Abyssals",
+      "v": "深淵"
+    },
+    {
+      "k": "Hybrids",
+      "v": "混合動力"
+    },
+    {
+      "k": "Warriors",
+      "v": "勇士隊"
+    },
+    {
+      "k": "Giants",
+      "v": "巨人隊"
+    },
+    {
+      "k": "Insects",
+      "v": "昆蟲"
+    },
+    {
+      "k": "Mages",
+      "v": "法師"
+    },
+    {
+      "k": "Demons",
+      "v": "惡魔"
+    },
+    {
+      "k": "Celestials",
+      "v": "仙人"
+    },
+    {
+      "k": "END_TURN",
+      "v": "結束轉彎"
+    },
+    {
+      "k": "DRAW",
+      "v": "畫"
+    },
+    {
+      "k": "COMBAT",
+      "v": "戰鬥"
+    },
+    {
+      "k": "YOUR_TURN",
+      "v": "輪到你了"
+    },
+    {
+      "k": "ENEMY_TURN",
+      "v": "敵人轉身"
+    },
+    {
+      "k": "VICTORY",
+      "v": "勝利"
+    },
+    {
+      "k": "DEFEAT",
+      "v": "擊敗"
+    },
+    {
+      "k": "LOADING_INIT",
+      "v": "覺醒聖域…"
+    },
+    {
+      "k": "OFF",
+      "v": "離開"
+    },
+    {
+      "k": "RANDOM_AI_DUEL",
+      "v": "隨機人工智慧決鬥"
+    },
+    {
+      "k": "RESUME_AI_DUEL",
+      "v": "繼續人工智慧決鬥"
+    },
+    {
+      "k": "ACTIVE_DECK_RANDOM",
+      "v": "活動牌組：隨機牌組"
+    },
+    {
+      "k": "AI_DUEL",
+      "v": "人工智慧決鬥"
+    },
+    {
+      "k": "RANKED",
+      "v": "排名"
+    },
+    {
+      "k": "ALLIED",
+      "v": "盟軍"
+    },
+    {
+      "k": "ENEMY",
+      "v": "敵人"
+    },
+    {
+      "k": "MANA",
+      "v": "法力"
+    },
+    {
+      "k": "COST_LABEL",
+      "v": "成本"
+    },
+    {
+      "k": "TYPE_MONSTER",
+      "v": "怪物"
+    },
+    {
+      "k": "TYPE_SPELL",
+      "v": "拼字"
+    },
+    {
+      "k": "TYPE_COVENANT",
+      "v": "祭壇契約"
+    },
+    {
+      "k": "TYPE_LEADER",
+      "v": "指揮官精神"
+    },
+    {
+      "k": "TYPE_ENVIRONMENT",
+      "v": "永久共享競技場"
+    },
+    {
+      "k": "READY_TO_CAST",
+      "v": "準備投射"
+    },
+    {
+      "k": "CANNOT_CAST_SPELL",
+      "v": "現在無法施展法術（法力不足或沒有有效目標）。"
+    },
+    {
+      "k": "READY_TO_PLAY",
+      "v": "準備玩了"
+    },
+    {
+      "k": "INSUFFICIENT_MANA_FMT",
+      "v": "法力不足（需{0}）"
+    },
+    {
+      "k": "VICTORY_SUBTITLE",
+      "v": "您戰勝了 {0}，並取得了競技場的統治權。"
+    },
+    {
+      "k": "DEFEAT_SUBTITLE",
+      "v": "{0}在戰鬥中獲勝。重新集結你的力量並反擊。"
+    },
+    {
+      "k": "EVO_MAX_TITLE",
+      "v": "進化：第 3 階段（最大進化）"
+    },
+    {
+      "k": "EVO_STAGE_FMT",
+      "v": "演化（階段{0} -> {1}）：進度{2} / {3}"
+    },
+    {
+      "k": "EVO_COND_LABEL",
+      "v": "狀態"
+    }
+  ],
+  "exact": [
+    {
+      "k": "PLAY",
+      "v": "玩"
+    },
+    {
+      "k": "RESUME DUEL",
+      "v": "繼續決鬥"
+    },
+    {
+      "k": "CAMPAIGN",
+      "v": "活動"
+    },
+    {
+      "k": "MULTIPLAYER",
+      "v": "多人遊戲"
+    },
+    {
+      "k": "TOURNAMENTS",
+      "v": "錦標賽"
+    },
+    {
+      "k": "DECK BUILDER",
+      "v": "甲板建造者"
+    },
+    {
+      "k": "COLLECTION",
+      "v": "收藏"
+    },
+    {
+      "k": "SHOP",
+      "v": "店鋪"
+    },
+    {
+      "k": "REPLAYS",
+      "v": "重播"
+    },
+    {
+      "k": "QUESTS",
+      "v": "任務"
+    },
+    {
+      "k": "LEADERBOARDS",
+      "v": "排行榜"
+    },
+    {
+      "k": "CODEX",
+      "v": "法典"
+    },
+    {
+      "k": "SETTINGS",
+      "v": "設定"
+    },
+    {
+      "k": "QUIT",
+      "v": "辭職"
+    },
+    {
+      "k": "QUIT GAME",
+      "v": "退出遊戲"
+    },
+    {
+      "k": "CLOSE",
+      "v": "關閉"
+    },
+    {
+      "k": "CLOSE / MENU",
+      "v": "關閉/選單"
+    },
+    {
+      "k": "BACK TO MENU",
+      "v": "返回選單"
+    },
+    {
+      "k": "MAIN MENU",
+      "v": "主選單"
+    },
+    {
+      "k": "PLAY DUEL",
+      "v": "決鬥"
+    },
+    {
+      "k": "PLAY AGAIN",
+      "v": "再玩一次"
+    },
+    {
+      "k": "BATTLE SETTINGS",
+      "v": "戰鬥設定"
+    },
+    {
+      "k": "RESUME BATTLE",
+      "v": "繼續戰鬥"
+    },
+    {
+      "k": "RESTART MATCH",
+      "v": "重新開始比賽"
+    },
+    {
+      "k": "MENU MUSIC",
+      "v": "選單音樂"
+    },
+    {
+      "k": "SOUND EFFECTS",
+      "v": "音效"
+    },
+    {
+      "k": "ARENA AMBIENCE",
+      "v": "競技場氛圍"
+    },
+    {
+      "k": "ON",
+      "v": "在"
+    },
+    {
+      "k": "OFF",
+      "v": "離開"
+    },
+    {
+      "k": "MUTED",
+      "v": "靜音"
+    },
+    {
+      "k": "DISPLAY: FULLSCREEN",
+      "v": "顯示：全螢幕"
+    },
+    {
+      "k": "DISPLAY: WINDOWED",
+      "v": "顯示：視窗式"
+    },
+    {
+      "k": "FULLSCREEN",
+      "v": "全螢幕"
+    },
+    {
+      "k": "WINDOWED",
+      "v": "視窗式"
+    },
+    {
+      "k": "SUPPORT",
+      "v": "支援"
+    },
+    {
+      "k": "TECHNICAL SUPPORT",
+      "v": "技術支援"
+    },
+    {
+      "k": "REPORT A BUG  —  SOON",
+      "v": "報告錯誤 - 盡快"
+    },
+    {
+      "k": "CONTACT SUPPORT TEAM  —  SOON",
+      "v": "聯絡支援團隊 — 很快"
+    },
+    {
+      "k": "FAQ & TROUBLESHOOTING  —  SOON",
+      "v": "常見問題與故障排除 — 即將推出"
+    },
+    {
+      "k": "ENTER TRIAL GAUNTLET VS CHAMPION AI",
+      "v": "進入試煉挑戰賽 VS 冠軍 AI"
+    },
+    {
+      "k": "WEEKLY VEIL CUP  (OPENING SEASON 1)",
+      "v": ""
+    },
+    {
+      "k": "GRAND CHAMPIONSHIP BRACKET  (OPENING SEASON 1)",
+      "v": ""
+    },
+    {
+      "k": "BROWSE ALL 1,500 CARDS IN COLLECTION",
+      "v": "瀏覽收藏中的所有 1,500 張卡片"
+    },
+    {
+      "k": "ELEMENTAL BOOSTER PACKS  (SEASON 1)",
+      "v": "元素補充包（第一季）"
+    },
+    {
+      "k": "COMMANDER SPIRITS & RELICS  (SEASON 1)",
+      "v": "指揮官之魂與聖物（第一季）"
+    },
+    {
+      "k": "PLAY A DUEL TO PROGRESS QUESTS",
+      "v": "進行決鬥以完成任務"
+    },
+    {
+      "k": "CHALLENGE THE LADDER NOW",
+      "v": ""
+    },
+    {
+      "k": "THE ARCANE COLLECTION",
+      "v": "神秘系列"
+    },
+    {
+      "k": "CUSTOM 40-CARD DECK BUILDER",
+      "v": "客製化 40 張牌組建構器"
+    },
+    {
+      "k": "CUSTOM DECK BUILDER • CRAFT YOUR 40-CARD BATTLE DECK",
+      "v": "自訂套牌構建器 • 製作您的 40 張卡牌戰鬥套牌"
+    },
+    {
+      "k": "Scroll through monsters and cards • Click (+) to add, (−) to remove • Max 2 copies per card • Exactly 40 cards required",
+      "v": "捲動瀏覽怪物與卡片 • 點選 (+) 新增，點選 (−) 刪除 • 每張卡片最多 2 個副本 • 剛好需要 40 張卡"
+    },
+    {
+      "k": "Passives and Active Skills will appear here cleanly while building your 40-card deck.",
+      "v": "在建立 40 卡牌組時，被動技能和主動技能將清晰地顯示在此。"
+    },
+    {
+      "k": "SELECT OR CLICK ANY CARD (👁️) TO INSPECT ITS TRAITS & ABILITIES",
+      "v": "選擇或點擊任何卡片 (👁️) 以檢查其特徵和能力"
+    },
+    {
+      "k": "Tap any Monster, Spell, Covenant, Environment, or Spirit to inspect full abilities and effects.",
+      "v": "點擊任何怪物、法術、契約、環境或靈魂來檢查全部能力和效果。"
+    },
+    {
+      "k": "HAND & FIELD",
+      "v": "手牌與場地"
+    },
+    {
+      "k": "HAND ONLY",
+      "v": "限手動"
+    },
+    {
+      "k": "FIELD ONLY",
+      "v": "限現場"
+    },
+    {
+      "k": "HAND VIEW",
+      "v": "手視圖"
+    },
+    {
+      "k": "BATTLEFIELD VIEW",
+      "v": "戰場視圖"
+    },
+    {
+      "k": "HAND",
+      "v": "手"
+    },
+    {
+      "k": "FIELD",
+      "v": "場地"
+    },
+    {
+      "k": "ALL",
+      "v": "全部"
+    },
+    {
+      "k": "ALL TYPES",
+      "v": "所有類型"
+    },
+    {
+      "k": "MONSTERS",
+      "v": "怪物"
+    },
+    {
+      "k": "SPELLS",
+      "v": "咒語"
+    },
+    {
+      "k": "COVENANTS",
+      "v": "契約"
+    },
+    {
+      "k": "ENVIRONMENTS",
+      "v": "環境"
+    },
+    {
+      "k": "ENVS & SPIRITS",
+      "v": "環境與烈酒"
+    },
+    {
+      "k": "ARENAS",
+      "v": "競技場"
+    },
+    {
+      "k": "LEADERS",
+      "v": "領導者"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "烈酒"
+    },
+    {
+      "k": "ALL ELEMENTS",
+      "v": "所有元素"
+    },
+    {
+      "k": "ALL FACTIONS",
+      "v": "所有派系"
+    },
+    {
+      "k": "ALL FACTIONS",
+      "v": "所有派系"
+    },
+    {
+      "k": "ALL TIERS",
+      "v": "所有等級"
+    },
+    {
+      "k": "ALL ART",
+      "v": "所有藝術"
+    },
+    {
+      "k": "HAS ART",
+      "v": "有藝術"
+    },
+    {
+      "k": "MISSING ART",
+      "v": "缺失的藝術"
+    },
+    {
+      "k": "HAS 2.5D",
+      "v": "有2.5D"
+    },
+    {
+      "k": "FIRST",
+      "v": "第一的"
+    },
+    {
+      "k": "PREV",
+      "v": "上一篇"
+    },
+    {
+      "k": "NEXT",
+      "v": "下一個"
+    },
+    {
+      "k": "LAST",
+      "v": "最後的"
+    },
+    {
+      "k": "AUTO-FILL",
+      "v": "自動填充"
+    },
+    {
+      "k": "AUTO-FILL 40",
+      "v": "自動填充 40"
+    },
+    {
+      "k": "AUTO-FILL TO 40",
+      "v": "自動填充至 40"
+    },
+    {
+      "k": "CLEAR",
+      "v": "清除"
+    },
+    {
+      "k": "CLEAR ALL",
+      "v": "全部清除"
+    },
+    {
+      "k": "CLEAR DECK",
+      "v": "透明甲板"
+    },
+    {
+      "k": "SAVE & EQUIP",
+      "v": "保存並裝備"
+    },
+    {
+      "k": "SAVE DECK",
+      "v": "儲存套牌"
+    },
+    {
+      "k": "SAVE & EQUIP CUSTOM DECK (40)",
+      "v": "儲存並裝備自訂套牌 (40)"
+    },
+    {
+      "k": "NO CARD SELECTED",
+      "v": "未選擇卡"
+    },
+    {
+      "k": "NO MATCHING CARD",
+      "v": "沒有匹配的卡"
+    },
+    {
+      "k": "No cards match the selected filters.",
+      "v": "沒有卡片與所選過濾器相符。"
+    },
+    {
+      "k": "CARD SHOWCASE",
+      "v": "卡片展示櫃"
+    },
+    {
+      "k": "CARD TRAITS & ABILITIES",
+      "v": "卡牌特徵和能力"
+    },
+    {
+      "k": "TRAITS, PASSIVES & ACTIVE SKILLS",
+      "v": "特質、被動技能​​和主動技能"
+    },
+    {
+      "k": "MONSTER TRAITS, PASSIVES & ACTIVE SKILLS",
+      "v": ""
+    },
+    {
+      "k": "SPELL EFFECT & TARGETING",
+      "v": "法術效果和目標"
+    },
+    {
+      "k": "SHARED PERMANENT ARENA RULES",
+      "v": ""
+    },
+    {
+      "k": "RIGHT-WING ALTAR COVENANT RULES",
+      "v": "右翼祭壇盟約規則"
+    },
+    {
+      "k": "RIGHT-WING ALTAR COVENANT",
+      "v": "右翼祭壇盟約"
+    },
+    {
+      "k": "COMMANDER SPIRIT AURA",
+      "v": "指揮官精神光環"
+    },
+    {
+      "k": "CARD FEATURES & EFFECT",
+      "v": "卡牌特徵及效果"
+    },
+    {
+      "k": "END TURN",
+      "v": "結束轉彎"
+    },
+    {
+      "k": "PASS TURN",
+      "v": "通行轉彎"
+    },
+    {
+      "k": "DRAW",
+      "v": "畫"
+    },
+    {
+      "k": "DRAW CARD",
+      "v": "抽卡"
+    },
+    {
+      "k": "COMBAT",
+      "v": "戰鬥"
+    },
+    {
+      "k": "YOUR TURN",
+      "v": "輪到你了"
+    },
+    {
+      "k": "ENEMY TURN",
+      "v": "敵人轉身"
+    },
+    {
+      "k": "AI THINKING...",
+      "v": "人工智慧思維..."
+    },
+    {
+      "k": "VICTORY",
+      "v": "勝利"
+    },
+    {
+      "k": "DEFEAT",
+      "v": "擊敗"
+    },
+    {
+      "k": "AETHER",
+      "v": "醚"
+    },
+    {
+      "k": "+1 Aether",
+      "v": "+1 以太"
+    },
+    {
+      "k": "MANA",
+      "v": "瑪娜"
+    },
+    {
+      "k": "SPIRIT",
+      "v": "精神"
+    },
+    {
+      "k": "SACRIFICE",
+      "v": "犧牲"
+    },
+    {
+      "k": "SUMMON",
+      "v": "召喚"
+    },
+    {
+      "k": "ATTACK",
+      "v": "攻擊"
+    },
+    {
+      "k": "SKILL",
+      "v": "技能"
+    },
+    {
+      "k": "GRAVEYARD",
+      "v": "墓園"
+    },
+    {
+      "k": "DECK",
+      "v": "甲板"
+    },
+    {
+      "k": "SURRENDER",
+      "v": "投降"
+    },
+    {
+      "k": "PAUSE",
+      "v": "暫停"
+    },
+    {
+      "k": "LOCKED",
+      "v": "鎖定"
+    },
+    {
+      "k": "Ready",
+      "v": "準備好"
+    },
+    {
+      "k": "MARCHING",
+      "v": "行軍"
+    },
+    {
+      "k": "ATTACKED",
+      "v": "受到攻擊"
+    },
+    {
+      "k": "BURNED ✓",
+      "v": "燒毀 ✓"
+    },
+    {
+      "k": "Select a Card",
+      "v": "選擇一張卡"
+    },
+    {
+      "k": "Tap any card",
+      "v": "點擊任卡"
+    },
+    {
+      "k": "Select Slot to Summon",
+      "v": "選擇要召喚的插槽"
+    },
+    {
+      "k": "Activate Card / Spell",
+      "v": "啟動卡片/咒語"
+    },
+    {
+      "k": "Click Enemy Target (Cancel)",
+      "v": "點選敵人目標（取消）"
+    },
+    {
+      "k": "BATTLEFIELD SPELL CAST",
+      "v": "戰場施法"
+    },
+    {
+      "k": "ALTAR COVENANT ACTIVE",
+      "v": "祭壇契約活躍"
+    },
+    {
+      "k": "SPIRIT ALTAR ON BOARD",
+      "v": "船上的靈魂祭壇"
+    },
+    {
+      "k": "PLAYER SPIRIT & COVENANT",
+      "v": "球員精神與盟約"
+    },
+    {
+      "k": "ENEMY SPIRIT & COVENANT",
+      "v": "敵靈與盟約"
+    },
+    {
+      "k": "BATTLE CHRONICLE",
+      "v": "戰鬥編年史"
+    },
+    {
+      "k": "NEUTRAL ARENA",
+      "v": "中立競技場"
+    },
+    {
+      "k": "Stable Arena",
+      "v": "馬厩競技場"
+    },
+    {
+      "k": "All Elements Balanced",
+      "v": "所有元素平衡"
+    },
+    {
+      "k": "No Active Weather",
+      "v": "無活躍天氣"
+    },
+    {
+      "k": "No Active Buffs",
+      "v": "沒有活躍的增益"
+    },
+    {
+      "k": "Shared Arena (Neutral)",
+      "v": "共享競技場（中立）"
+    },
+    {
+      "k": "Shared Arena • Neutral Ground",
+      "v": "共享競技場 • 中立地"
+    },
+    {
+      "k": "Permanent until countered • Shared",
+      "v": "永久有效，直至遭到反擊 • 共享"
+    },
+    {
+      "k": "Permanent • Active Until Countered",
+      "v": "永久 • 活躍至反擊"
+    },
+    {
+      "k": "Permanent Battlefield Climate (∞) • Boundless Stats (ATK: ∞ / DEF: ∞)",
+      "v": "永久的戰場氣候（∞）•無限的統計（攻擊力：無窮大/防禦力：無窮大）"
+    },
+    {
+      "k": "Restriction First (Red)  |  Covenant Blessing (Green)",
+      "v": "限制優先（紅色）| 契約祝福（綠色）"
+    },
+    {
+      "k": "Circular Spirit Altar • Passive Aura",
+      "v": "圓形靈魂祭壇•被動光環"
+    },
+    {
+      "k": "READY TO ATTACK!",
+      "v": "準備進攻！"
+    },
+    {
+      "k": "ATTACKED THIS TURN",
+      "v": "本回合受到攻擊"
+    },
+    {
+      "k": "MARCHING TO BATTLE (READY NEXT TURN)",
+      "v": "進軍戰鬥（準備好下一個回合）"
+    },
+    {
+      "k": "IN YOUR HAND — READY TO SUMMON.",
+      "v": "在你的手中－準備召喚。"
+    },
+    {
+      "k": "MAGIC SPELL",
+      "v": "魔法咒語"
+    },
+    {
+      "k": "MAGIC SPELL EFFECT",
+      "v": "魔法咒語效果"
+    },
+    {
+      "k": "You triumphed over the enemy warlord and claimed supreme dominion over the arena.",
+      "v": "你戰勝了敵方軍閥，取得了競技場的最高統治權。"
+    },
+    {
+      "k": "Awakening the Sanctuary...",
+      "v": "覺醒聖域…"
+    },
+    {
+      "k": "Loading V2 card catalog and neural AI roster...",
+      "v": "正在加載 V2 卡目錄和神經 AI 名冊..."
+    },
+    {
+      "k": "Loading Master Fighter V4 Neural Brain & Roster...",
+      "v": "正在載入 Master Fighter V4 神經大腦和名冊..."
+    },
+    {
+      "k": "Scanning card database and artwork assets...",
+      "v": "掃描卡片資料庫和藝術品資產..."
+    },
+    {
+      "k": "Ready for Battle!",
+      "v": "準備戰鬥！"
+    },
+    {
+      "k": "Ready to play (Enough Mana available).",
+      "v": "準備開始玩（有足夠的法力）。"
+    },
+    {
+      "k": "Insufficient Mana to play this card.",
+      "v": "法力不足，無法打出這張卡。"
+    },
+    {
+      "k": "Ready to cast (Auto-targets sole target or select on board).",
+      "v": ""
+    },
+    {
+      "k": "QA Tester (You)",
+      "v": "品質檢查測試員（你）"
+    },
+    {
+      "k": "Sandbox Opponent [Simulator]",
+      "v": "沙盒對手【模擬器】"
+    },
+    {
+      "k": "Sandbox Test Dummy Monster.",
+      "v": "沙盒測試虛擬怪物。"
+    },
+    {
+      "k": "Ally Dummy #1",
+      "v": "盟友假人 #1"
+    },
+    {
+      "k": "Ally Dummy #2",
+      "v": "盟友假人 #2"
+    },
+    {
+      "k": "Ally Dummy #3",
+      "v": "盟友假人 #3"
+    },
+    {
+      "k": "Sacrifice unused cards from your hand to forge permanent Aether Mana.",
+      "v": ""
+    },
+    {
+      "k": "Covenants bind both strength and sacrifice — master their restriction to dominate.",
+      "v": ""
+    },
+    {
+      "k": "Hidden Dual-Stances conceal your true intent until the exact moment of clash.",
+      "v": ""
+    },
+    {
+      "k": "Barriers hold the line with zero Attack — shatter them before striking the Commander.",
+      "v": ""
+    },
+    {
+      "k": "Evolving Monsters ascend from Stage I to Stage III, unlocking devastating forms.",
+      "v": ""
+    },
+    {
+      "k": "Ten Elements and Ten Factions clash beneath the Veil — build a 40-card synergy.",
+      "v": ""
+    },
+    {
+      "k": "+10 AETHER",
+      "v": "+10 以太"
+    },
+    {
+      "k": "SETUP BOARD",
+      "v": "設定板"
+    },
+    {
+      "k": "FILL 3v3",
+      "v": "填充 3v3"
+    },
+    {
+      "k": "EVOLVE +1",
+      "v": "進化+1"
+    },
+    {
+      "k": "EVOLVING SET",
+      "v": "進化套裝"
+    },
+    {
+      "k": "+ DEBUFFS",
+      "v": "+ 減益"
+    },
+    {
+      "k": "+ ALLY DUMMY",
+      "v": "+ 盟友假人"
+    },
+    {
+      "k": "RE-DEAL 1",
+      "v": "重新交易 1"
+    },
+    {
+      "k": "NEXT PENDING",
+      "v": "下一個待定"
+    },
+    {
+      "k": "REPORT ISSUE",
+      "v": "報告問題"
+    },
+    {
+      "k": "APPROVE (OK)",
+      "v": "批准（確定）"
+    },
+    {
+      "k": "UNREVIEWED",
+      "v": "未經審查"
+    },
+    {
+      "k": "EXIT SIM",
+      "v": "退出SIM卡"
+    },
+    {
+      "k": "ISSUES",
+      "v": "問題"
+    },
+    {
+      "k": "PENDING",
+      "v": "待辦的"
+    },
+    {
+      "k": "EVOLVING",
+      "v": "不斷發展"
+    },
+    {
+      "k": "ANIMATED",
+      "v": "動畫"
+    },
+    {
+      "k": "SAVE ONLY",
+      "v": "僅保存"
+    },
+    {
+      "k": "SAVE ISSUE & NEXT",
+      "v": "保存問題並下一個"
+    },
+    {
+      "k": "CLEAR SIDE BOARD",
+      "v": "透明側板"
+    },
+    {
+      "k": "CLEAR SIDE HAND",
+      "v": "透明側手"
+    },
+    {
+      "k": "CLEAR SIDE SLOTS",
+      "v": "透明側槽"
+    },
+    {
+      "k": "CLEAR SHARED ENV",
+      "v": "清除共享環境"
+    },
+    {
+      "k": "RESET ROUND -> 1",
+      "v": "重置回合 -> 1"
+    },
+    {
+      "k": "CLEANSE ALL DEBUFFS",
+      "v": "清除所有減益"
+    },
+    {
+      "k": "APPLY ALL 7 DEBUFFS",
+      "v": ""
+    },
+    {
+      "k": "SET ARENA LV 1",
+      "v": "設置競技場 LV 1"
+    },
+    {
+      "k": "SET ARENA LV 2",
+      "v": "設定競技場 LV 2"
+    },
+    {
+      "k": "SET ARENA LV 3",
+      "v": "設置競技場 LV 3"
+    },
+    {
+      "k": "TARGET: ALLY SIDE",
+      "v": "目標：盟友一方"
+    },
+    {
+      "k": "TARGET: ALLY (YOU)",
+      "v": "目標：盟友（你）"
+    },
+    {
+      "k": "CUR -> SIDE HAND",
+      "v": "目前 -> 側手"
+    },
+    {
+      "k": "Switch filter tab above",
+      "v": ""
+    },
+    {
+      "k": "ALL (1500)",
+      "v": "全部 (1500)"
+    },
+    {
+      "k": "ALL MODELS (42)",
+      "v": "所有型號 (42)"
+    },
+    {
+      "k": "FREE MODELS (10)",
+      "v": "免費模型 (10)"
+    },
+    {
+      "k": "PLAYSTYLE (10)",
+      "v": "遊戲風格 (10)"
+    },
+    {
+      "k": "FACTIONS (10)",
+      "v": "派系 (10)"
+    },
+    {
+      "k": "Visual/UI Bug",
+      "v": "視覺/使用者介面錯誤"
+    },
+    {
+      "k": "Wrong Stats/Cost",
+      "v": "錯誤的統計/成本"
+    },
+    {
+      "k": "Targeting Bug",
+      "v": "針對錯誤"
+    },
+    {
+      "k": "Spell Effect Wrong",
+      "v": "法術效果錯誤"
+    },
+    {
+      "k": "Active Skill Broken",
+      "v": "主動技能破損"
+    },
+    {
+      "k": "Passive Broken",
+      "v": "被動破碎"
+    },
+    {
+      "k": "Wrong Description",
+      "v": "錯誤描述"
+    },
+    {
+      "k": "SELECT ISSUE TYPE TAGS (OPTIONAL):",
+      "v": "選擇問題類型標籤（可選）："
+    },
+    {
+      "k": "Write what did not match or what failed on the battlefield...",
+      "v": ""
+    },
+    {
+      "k": "DESCRIBE THE ISSUE (ENGLISH OR ARABIC — LIVE CONNECTED ARABIC PREVIEW BELOW):",
+      "v": ""
+    },
+    {
+      "k": "FINAL AETHER",
+      "v": "最後的以太"
+    },
+    {
+      "k": "TURNS ELAPSED",
+      "v": "已過去的時間"
+    },
+    {
+      "k": "PLAYER COMMANDER",
+      "v": "玩家指揮官"
+    },
+    {
+      "k": "ENEMY COMMANDER",
+      "v": "敵方指揮官"
+    },
+    {
+      "k": "CANCEL",
+      "v": "取消"
+    },
+    {
+      "k": "EXIT",
+      "v": "出口"
+    },
+    {
+      "k": "NEXT ▶",
+      "v": "下一篇 ▶"
+    },
+    {
+      "k": "NEXT AI ▶",
+      "v": "下一個人工智慧 ▶"
+    },
+    {
+      "k": "CLICK TARGET",
+      "v": "點擊目標"
+    },
+    {
+      "k": "ALL ELEM",
+      "v": "所有元素"
+    },
+    {
+      "k": "Elec",
+      "v": "電力"
+    },
+    {
+      "k": "2 / 2 (MAX)",
+      "v": "2 / 2（最大）"
+    },
+    {
+      "k": "Filter by #ID, Name, Element, Faction, or Effect...",
+      "v": "按#ID、名稱、元素、派系或效果過濾..."
+    },
+    {
+      "k": "NEW DEAL",
+      "v": "新政"
+    },
+    {
+      "k": "SAME DEAL",
+      "v": "同樣優惠"
+    },
+    {
+      "k": "AUTO",
+      "v": "汽車"
+    },
+    {
+      "k": "FEATURED",
+      "v": "精選"
+    },
+    {
+      "k": "NEXT STEP   [SPACE]",
+      "v": "下一步 [空間]"
+    },
+    {
+      "k": "AI COACH REPLAY READY — Press NEXT STEP [Space] to execute action-by-action",
+      "v": "AI COACH 重播就緒 — 按下一步 [空格] 執行逐一操作"
+    },
+    {
+      "k": "DEV LAB",
+      "v": "開發實驗室"
+    },
+    {
+      "k": "AUDIO SOUND LAB",
+      "v": "音頻實驗室"
+    },
+    {
+      "k": "CARD SIMULATOR",
+      "v": "卡片模擬器"
+    },
+    {
+      "k": "AI REPLAY COACH",
+      "v": "AI重播教練"
+    },
+    {
+      "k": "SPELL VFX LAB",
+      "v": "法術視覺特效實驗室"
+    },
+    {
+      "k": "RANDOM DUEL (V4)",
+      "v": "隨機決鬥 (V4)"
+    },
+    {
+      "k": "FRESH MATCH",
+      "v": "新鮮搭配"
+    },
+    {
+      "k": "SYNC ARENA_LAB_V2",
+      "v": "同步ARENA_LAB_V2"
+    },
+    {
+      "k": "CHOOSE AI OPPONENT (42 BRAINS)",
+      "v": "選擇人工智慧對手（42 個大腦）"
+    },
+    {
+      "k": "CHOOSE FROM 42 AI DECKS",
+      "v": "從 42 個 AI 牌組中進行選擇"
+    },
+    {
+      "k": "MIRROR OPPONENT DECK",
+      "v": "鏡像對手牌組"
+    },
+    {
+      "k": "BALANCED DRAFT",
+      "v": "平衡吃水"
+    },
+    {
+      "k": "CUSTOM BUILDER",
+      "v": "客製化建造者"
+    },
+    {
+      "k": "CONFIRM SELECTION",
+      "v": "確認選擇"
+    },
+    {
+      "k": "MODEL DECK INSPECTOR",
+      "v": "模型甲板檢查員"
+    },
+    {
+      "k": "PREV AI",
+      "v": "上一篇 人工智慧"
+    },
+    {
+      "k": "NEXT AI",
+      "v": "下一個人工智慧"
+    },
+    {
+      "k": "PROJECT CARD & ARTWORK COMPLETION STATUS",
+      "v": "項目卡和藝術品完成狀態"
+    },
+    {
+      "k": "Select any model on the left to inspect its 40-card settled deck.",
+      "v": "選擇左側的任意模型來檢查其 40 張牌的固定牌組。"
+    },
+    {
+      "k": "FIRE",
+      "v": "火"
+    },
+    {
+      "k": "WATER",
+      "v": "水"
+    },
+    {
+      "k": "ICE",
+      "v": "冰"
+    },
+    {
+      "k": "ELECTRIC",
+      "v": "電的"
+    },
+    {
+      "k": "EARTH",
+      "v": "地球"
+    },
+    {
+      "k": "NATURE",
+      "v": "自然"
+    },
+    {
+      "k": "AIR",
+      "v": "空氣"
+    },
+    {
+      "k": "LIGHT",
+      "v": "光"
+    },
+    {
+      "k": "DARK",
+      "v": "黑暗的"
+    },
+    {
+      "k": "DESERT",
+      "v": "沙漠"
+    },
+    {
+      "k": "NEUTRAL",
+      "v": "中性的"
+    },
+    {
+      "k": "BEASTS",
+      "v": "野獸"
+    },
+    {
+      "k": "UNDEAD",
+      "v": "亡靈"
+    },
+    {
+      "k": "ABYSSALS",
+      "v": "深淵"
+    },
+    {
+      "k": "HYBRIDS",
+      "v": "混合動力"
+    },
+    {
+      "k": "WARRIORS",
+      "v": "勇士隊"
+    },
+    {
+      "k": "GIANTS",
+      "v": "巨人隊"
+    },
+    {
+      "k": "INSECTS",
+      "v": "昆蟲"
+    },
+    {
+      "k": "MAGES",
+      "v": "法師"
+    },
+    {
+      "k": "DEMONS",
+      "v": "惡魔"
+    },
+    {
+      "k": "CELESTIALS",
+      "v": "仙人"
+    }
+  ],
+  "terms": [
+    {
+      "k": "Restriction First (Red)",
+      "v": "限制優先（紅色）"
+    },
+    {
+      "k": "Covenant Blessing (Green)",
+      "v": "契約祝福（綠色）"
+    },
+    {
+      "k": "ENVIRONMENT EFFECT:",
+      "v": "環境影響："
+    },
+    {
+      "k": "SPELL EFFECT:",
+      "v": "法術效果："
+    },
+    {
+      "k": "COMMANDER AURA:",
+      "v": "指揮官光環："
+    },
+    {
+      "k": "EFFECT:",
+      "v": "影響："
+    },
+    {
+      "k": "Artwork READY",
+      "v": "藝術品準備好了"
+    },
+    {
+      "k": "Artwork MISSING",
+      "v": "藝術品失踪"
+    },
+    {
+      "k": "Static Art",
+      "v": "靜態藝術"
+    },
+    {
+      "k": "2.5D Ready",
+      "v": "2.5D 就緒"
+    },
+    {
+      "k": "ENVIRONMENT",
+      "v": "環境"
+    },
+    {
+      "k": "ENVS",
+      "v": "環境監測系統"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "烈酒"
+    },
+    {
+      "k": "shown",
+      "v": "顯示"
+    },
+    {
+      "k": "SHIELD",
+      "v": "盾"
+    },
+    {
+      "k": "Striker",
+      "v": "前鋒"
+    },
+    {
+      "k": "Tank",
+      "v": "坦克"
+    },
+    {
+      "k": "Barrier",
+      "v": "障礙"
+    },
+    {
+      "k": "Control",
+      "v": "控制"
+    },
+    {
+      "k": "FINAL ENVIRONMENT:",
+      "v": "最終環境："
+    },
+    {
+      "k": "NEXT OPPONENT:",
+      "v": "下一個對手："
+    },
+    {
+      "k": "Stable Weather",
+      "v": "天氣穩定"
+    },
+    {
+      "k": "Champion AI",
+      "v": "冠軍人工智慧"
+    },
+    {
+      "k": "You triumphed over",
+      "v": "你戰勝了"
+    },
+    {
+      "k": "and claimed dominion over the arena.",
+      "v": "並聲稱統治了競技場。"
+    },
+    {
+      "k": "prevailed in battle. Regroup your forces and strike back.",
+      "v": "在戰鬥中取得了勝利。重新集結你的力量並反擊。"
+    },
+    {
+      "k": "FILTER RESULTS:",
+      "v": "過濾結果："
+    },
+    {
+      "k": "HAS ART:",
+      "v": "有藝術："
+    },
+    {
+      "k": "MISSING ART:",
+      "v": "缺失的藝術："
+    },
+    {
+      "k": "READY TO BATTLE",
+      "v": "準備戰鬥"
+    },
+    {
+      "k": "MORE NEEDED",
+      "v": "還需要更多"
+    },
+    {
+      "k": "NEEDED",
+      "v": "需要"
+    },
+    {
+      "k": "EXCEEDED",
+      "v": "超越"
+    },
+    {
+      "k": "Average Mana Cost:",
+      "v": "平均法力消耗："
+    },
+    {
+      "k": "Avg Mana:",
+      "v": "平均法力："
+    },
+    {
+      "k": "40-Card Settled Deck",
+      "v": "40 張固定牌組"
+    },
+    {
+      "k": "Your 40-Card Deck:",
+      "v": "您的 40 張牌："
+    },
+    {
+      "k": "Selected Deck:",
+      "v": "選定的牌組："
+    },
+    {
+      "k": "Active Opponent:",
+      "v": "主動對手："
+    },
+    {
+      "k": "Activate Environment",
+      "v": "啟動環境"
+    },
+    {
+      "k": "Activate Covenant",
+      "v": "啟動契約"
+    },
+    {
+      "k": "Summon Spirit",
+      "v": "召喚靈魂"
+    },
+    {
+      "k": "Commander Spirit",
+      "v": "指揮官精神"
+    },
+    {
+      "k": "Altar Covenant",
+      "v": "祭壇契約"
+    },
+    {
+      "k": "Passive Pact",
+      "v": "被動契約"
+    },
+    {
+      "k": "Magic Spell",
+      "v": "魔法咒語"
+    },
+    {
+      "k": "Shared Permanent Environment",
+      "v": "共享永久環境"
+    },
+    {
+      "k": "Shared Environment",
+      "v": "共享環境"
+    },
+    {
+      "k": "Target Scope:",
+      "v": "目標範圍："
+    },
+    {
+      "k": "Active Level",
+      "v": "活躍程度"
+    },
+    {
+      "k": "Permanent Climate",
+      "v": "永久氣候"
+    },
+    {
+      "k": "Level 1-3 Escalation",
+      "v": "1-3 級升級"
+    },
+    {
+      "k": "Base ATK:",
+      "v": "基礎攻擊力："
+    },
+    {
+      "k": "Base DEF:",
+      "v": "基礎防禦："
+    },
+    {
+      "k": "Ready to Attack!",
+      "v": "準備進攻！"
+    },
+    {
+      "k": "Attacked this turn",
+      "v": "本回合受到攻擊"
+    },
+    {
+      "k": "Marching to battle (Ready next turn)",
+      "v": ""
+    },
+    {
+      "k": "In your hand — Ready to summon.",
+      "v": ""
+    },
+    {
+      "k": "Skill 1 Ready",
+      "v": "技能1準備好"
+    },
+    {
+      "k": "Skill 2 Ready",
+      "v": "技能2準備就緒"
+    },
+    {
+      "k": "Skill 1 Used",
+      "v": "使用技能1"
+    },
+    {
+      "k": "Skill 2 Used",
+      "v": "使用技能2"
+    },
+    {
+      "k": "Arm Stance A",
+      "v": "手臂姿勢A"
+    },
+    {
+      "k": "Arm Stance B",
+      "v": "手臂姿勢B"
+    },
+    {
+      "k": "Stance A ARMED",
+      "v": "姿勢A 武裝"
+    },
+    {
+      "k": "Stance B ARMED",
+      "v": "B 姿態 武裝"
+    },
+    {
+      "k": "Stance A",
+      "v": "立場A"
+    },
+    {
+      "k": "Stance B",
+      "v": "立場B"
+    },
+    {
+      "k": "YOUR TURN",
+      "v": "輪到你了"
+    },
+    {
+      "k": "ENEMY TURN",
+      "v": "敵人轉身"
+    },
+    {
+      "k": "PASS TURN",
+      "v": "通行轉彎"
+    },
+    {
+      "k": "END TURN",
+      "v": "結束轉彎"
+    },
+    {
+      "k": "DRAW",
+      "v": "畫"
+    },
+    {
+      "k": "DECK",
+      "v": "甲板"
+    },
+    {
+      "k": "GRAVEYARD",
+      "v": "墓園"
+    },
+    {
+      "k": "LOCKED",
+      "v": "鎖定"
+    },
+    {
+      "k": "Showing",
+      "v": "顯示中"
+    },
+    {
+      "k": "Page",
+      "v": "頁"
+    },
+    {
+      "k": "TURN",
+      "v": "轉動"
+    },
+    {
+      "k": "Turn",
+      "v": "轉動"
+    },
+    {
+      "k": "Level",
+      "v": "等級"
+    },
+    {
+      "k": "Stage",
+      "v": "階段"
+    },
+    {
+      "k": "CARDS",
+      "v": "牌"
+    },
+    {
+      "k": "Cards",
+      "v": "牌"
+    },
+    {
+      "k": "cards",
+      "v": "牌"
+    },
+    {
+      "k": "CARD",
+      "v": "卡片"
+    },
+    {
+      "k": "Card",
+      "v": "卡片"
+    },
+    {
+      "k": "Monsters:",
+      "v": "怪物："
+    },
+    {
+      "k": "Spells:",
+      "v": "法術："
+    },
+    {
+      "k": "Envs:",
+      "v": "環境："
+    },
+    {
+      "k": "Spirits:",
+      "v": "烈酒："
+    },
+    {
+      "k": "Monsters",
+      "v": "怪物"
+    },
+    {
+      "k": "Spells",
+      "v": "法術"
+    },
+    {
+      "k": "Covenants",
+      "v": "契約"
+    },
+    {
+      "k": "Environments",
+      "v": "環境"
+    },
+    {
+      "k": "Leaders",
+      "v": "領導者"
+    },
+    {
+      "k": "Element:",
+      "v": "元素："
+    },
+    {
+      "k": "Faction:",
+      "v": "派："
+    },
+    {
+      "k": "FACTION",
+      "v": "派"
+    },
+    {
+      "k": "Tier:",
+      "v": "等級："
+    },
+    {
+      "k": "Role:",
+      "v": "角色："
+    },
+    {
+      "k": "Cost:",
+      "v": "成本："
+    },
+    {
+      "k": "AETHER",
+      "v": "醚"
+    },
+    {
+      "k": "Aether",
+      "v": "醚"
+    },
+    {
+      "k": "Queue",
+      "v": "佇列"
+    },
+    {
+      "k": "Testing:",
+      "v": "測試："
+    },
+    {
+      "k": "Issues:",
+      "v": "問題："
+    },
+    {
+      "k": "OK:",
+      "v": "好的："
+    },
+    {
+      "k": "Mana",
+      "v": "法力"
+    },
+    {
+      "k": "ATK",
+      "v": "攻擊力"
+    },
+    {
+      "k": "DEF",
+      "v": "DEF"
+    },
+    {
+      "k": "HP",
+      "v": "惠普"
+    },
+    {
+      "k": "Allied",
+      "v": "盟軍"
+    },
+    {
+      "k": "Enemy",
+      "v": "敵人"
+    },
+    {
+      "k": "Neutral",
+      "v": "中性的"
+    },
+    {
+      "k": "Universal",
+      "v": "普遍的"
+    },
+    {
+      "k": "Unique:",
+      "v": "獨特的："
+    },
+    {
+      "k": "Frozen",
+      "v": "冷凍"
+    },
+    {
+      "k": "Burn",
+      "v": "燒傷"
+    },
+    {
+      "k": "Poison",
+      "v": "毒"
+    },
+    {
+      "k": "Bleed",
+      "v": "流血"
+    },
+    {
+      "k": "Silenced",
+      "v": "靜音"
+    },
+    {
+      "k": "Rooted",
+      "v": "根"
+    },
+    {
+      "k": "Weakened",
+      "v": "削弱"
+    },
+    {
+      "k": "Taunted",
+      "v": "嘲諷"
+    },
+    {
+      "k": "Stealth",
+      "v": "隱身"
+    },
+    {
+      "k": "Status Immune",
+      "v": "免疫狀態"
+    },
+    {
+      "k": "Spell Immune",
+      "v": "技能免疫"
+    },
+    {
+      "k": "Reflect",
+      "v": "反映"
+    },
+    {
+      "k": "Evade",
+      "v": "逃避"
+    },
+    {
+      "k": "Leech",
+      "v": "水蛭"
+    },
+    {
+      "k": "Pierce",
+      "v": "刺穿"
+    },
+    {
+      "k": "Cleave",
+      "v": "劈開"
+    },
+    {
+      "k": "Enrage",
+      "v": "激怒"
+    },
+    {
+      "k": "Double",
+      "v": "雙倍的"
+    },
+    {
+      "k": "Buffed",
+      "v": "拋光"
+    },
+    {
+      "k": "Debuffed",
+      "v": "減益"
+    },
+    {
+      "k": "Fire",
+      "v": "火"
+    },
+    {
+      "k": "Water",
+      "v": "水"
+    },
+    {
+      "k": "Ice",
+      "v": "冰"
+    },
+    {
+      "k": "Electric",
+      "v": "電的"
+    },
+    {
+      "k": "Earth",
+      "v": "地球"
+    },
+    {
+      "k": "Nature",
+      "v": "自然"
+    },
+    {
+      "k": "Air",
+      "v": "空氣"
+    },
+    {
+      "k": "Light",
+      "v": "光"
+    },
+    {
+      "k": "Dark",
+      "v": "黑暗的"
+    },
+    {
+      "k": "Desert",
+      "v": "沙漠"
+    }
+  ]
+}

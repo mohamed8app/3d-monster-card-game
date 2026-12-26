@@ -40,7 +40,7 @@ DOCS_DIR = r"d:\deck game\Docs"
 BY_FAMILY_DIR = os.path.join(DOCS_DIR, "شيتات_الوحوش_حسب_الفصيلة")
 EVOLVING_INDEPENDENT_DIR = os.path.join(DOCS_DIR, "شيت_الوحوش_المتطورة_المستقل")
 MANIFEST_JSON = os.path.join(DOCS_DIR, "monster_visual_manifest.json")
-PROMPT_VERSION = "v3.6-zero-chains-bridges-studs"
+PROMPT_VERSION = "v3.8-upright-electric-variety-no-torches-no-rearwalk"
 
 LEGACY_MONOLITHIC_FILES = (
     os.path.join(DOCS_DIR, "Monsters_Visual_DNA_880_Replace.xlsx"),
@@ -117,16 +117,16 @@ CLAN_ANCHORS: dict[str, dict[str, str]] = {
         "face_rule": "hollow glowing eye-sockets or funerary iron mask",
     },
     "Mages": {
-        "anchor": "arcane spellcaster draped in layered rune-stitched ceremonial vestments, wielding magical implements only (never battleaxes, heavy plate, or knight shields)",
-        "face_rule": "deep shadowed cowl with pupil-less glowing eyes or enigmatic arcane mask",
+        "anchor": "arcane spellcaster dressed in varied dark-fantasy ceremonial attire (high-collared coats, draped temple stoles, fur-trimmed shaman mantles, or bare-headed scholar tunics — NEVER repetitive tall pointy/miter hats, NEVER always holding a wooden staff)",
+        "face_rule": "distinctive arcane visage — either bare-headed mature adult features, low draped cowl, or metallic brow-circlet",
     },
     "Demons": {
         "anchor": "asymmetric infernal fiend anatomy with twisted blackened horns, clawed or cloven limbs, and fissured dark hide (NO hanging chains or shackles)",
         "face_rule": "horned infernal visage or forged iron mask with glowing slit eyes",
     },
     "Celestials": {
-        "anchor": "majestic symmetrical astral figure with sculpted ivory-gold star-forged plates, radiant geometric wings, and astrolabe rings",
-        "face_rule": "serene featureless celestial mask or luminous pupil-less eyes beneath an astral crown",
+        "anchor": "majestic symmetrical astral figure with sculpted ivory-gold star-forged plates, radiant feathered or geometric wings, and astrolabe rings",
+        "face_rule": "uncovered serene mature adult celestial visage with radiant pupil-less eyes and a slender astral circlet (NOT hidden behind a full mask)",
     },
     "Giants": {
         "anchor": "monumental broad-shouldered colossus with architectural mass, pillar-like limbs, and raw stone, ancient bark, or archaic bronze (no demonic horns)",
@@ -591,15 +591,15 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
         "drifting nightmare-echo apparition", "colossal sovereign void-shadow", "split-torso billowing dusk-fiend", "tendril-cloaked eclipse poltergeist",
     ],
     ("Mages", 1): [
-        "astrolabe-wielding astral sorcerer in star-stitched robes", "hooded constellation-orb mage", "masked celestial-staff stargazer",
-        "floating-rings zodiac arcanist", "robed eclipse-scepter mage", "veiled comet-crystal conjurer",
-        "tall-collared observatory sorcerer", "orbital-prism astral sage", "crowned star-chart arch-sorcerer",
-        "ancient cosmic-orrery mage", "hooded zenith-pendulum arcanist", "masked nebula-globe diviner",
+        "astrolabe-wielding bare-headed astral sorcerer in star-stitched high-collared coat", "constellation-orb weaving mage with bare glowing palms", "celestial stargazer with orbiting brass rings",
+        "floating-rings zodiac arcanist in asymmetrical shoulder-cape", "eclipse-mirror conjurer in draped dark tunic", "veiled comet-crystal conjurer with floating prism",
+        "tall-collared observatory sorcerer channeling raw starlight", "orbital-prism astral sage with bare outstretched hands", "crowned star-chart arch-sorcerer in brocade mantle",
+        "cosmic-orrery mage surrounded by hovering brass spheres", "zenith-pendulum arcanist in open-neck scholar coat", "nebula-globe diviner with glowing fingertips",
     ],
     ("Mages", 2): [
-        "iron-clasped grimoire rune-scribe mage", "floating-scrolls arcane scholar", "hooded quill-and-tome hex-writer", "masked forbidden-codex warlock",
-        "robed sigil-tablet binder", "lantern-and-tome archivist mage", "scroll-mantled glyph-weaver", "rune-circle inscription conjurer",
-        "armored-cuff codex keeper", "ancient grand-librarian archmage", "wax-seal parchment binder mage", "masked obsidian-slate rune-reader",
+        "iron-clasped hovering grimoire rune-scribe mage", "floating-scrolls bare-headed arcane scholar", "quill-and-tome hex-writer in dark archivist coat", "forbidden-codex warlock channeling ink-energy from bare hands",
+        "sigil-tablet binder in layered temple stole", "lantern-and-tome archivist mage with bare weathered brow", "scroll-mantled glyph-weaver with orbiting parchment strips", "arcane inscription conjurer tracing glyphs in mid-air",
+        "runed-cuff codex keeper with open floating ledger", "grand-librarian archmage in bronze-gorget mantle", "wax-seal parchment binder mage in draped wool shawl", "obsidian-slate rune-reader with hovering carved tablets",
     ],
     ("Mages", 3): [
         "antler-masked tribal bone-shaman", "hooded elven moon-druid with gnarled staff", "tusked orc totem-shaman in hide vestments",
@@ -622,10 +622,10 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
         "hooded dwarven glyph-anvil mystic", "masked vitriol-flask arcanist",
     ],
     ("Mages", 6): [
-        "blindfolded-mask temple oracle in ceremonial vestments", "golden-masked element high-priest with censer-staff",
-        "veiled prophecy-mirror seer", "tall-mitered masked sanctum-cleric", "incense-wielding hooded diviner",
-        "porcelain-masked ritual-chanter", "staff-and-chalice element hierophant", "ringed-mask astral augur",
-        "robed relic-bearer high-priest", "supreme masked grand-oracle", "halo-masked chime-staff liturgical mage", "veiled altar-keeper mystic",
+        "ceremonial temple oracle with slender brow-circlet and hovering crystal prism", "element high-priest in wide embroidered stole raising bare hands in invocation",
+        "prophecy-mirror seer holding a polished obsidian mirror-disc", "sanctum-cleric in draped silk shoulder-mantle with glowing chalice", "diviner in sculpted bronze mantle reading floating stone runes",
+        "ritual-chanter in ornate bronze collar-gorget with hovering crystal", "chalice-bearing element hierophant in dark brocade vestments", "astral augur with floating geometric chimes around bare shoulders",
+        "relic-bearer high-priest cradling a luminous ancient reliquary", "grand-oracle in open-collared gilded temple coat", "chime-relic liturgical mage channeling radiant energy from open palms", "altar-keeper mystic with floating sacred prism",
     ],
     ("Mages", 7): [
         "sandglass-staff chronomancer in layered robes", "portal-ring weaving rift-mage", "masked mirror-illusion weaver",
@@ -672,7 +672,7 @@ FAMILY_SUBSPECIES: dict[tuple[str, int], list[str]] = {
         "graceful mature adult demon-queen in horned regal vestments", "robed horned infernal warlock with cursed staff",
         "crowned mature adult curse-empress with floating hex-sigils", "masked blood-pact hell-sorcerer",
         "mature adult infernal matriarch wielding a jagged obsidian scepter", "horned skull-scepter demon-warlock",
-        "veiled mature adult dark-pact demoness-queen", "ritual-brazier infernal hex-priest",
+        "veiled mature adult dark-pact demoness-queen", "obsidian-orb infernal hex-priest",
         "crowned mature adult sovereign demon-enchantress", "ancient grand-warlock of the pit",
         "graceful mature adult horned hex-princess in dark silk", "masked infernal pact-hierophant",
     ],
@@ -997,22 +997,22 @@ INDIVIDUAL_FEATURES_BY_PLAN: dict[str, list[str]] = {
         "reinforced vambrace fitted with a hooked parrying-spur",
     ],
     "HUMANOID_CASTER": [
-        "tall staff crowned with an orbiting fractured geometric prism-ring",
-        "high-collared ceremonial mantle lined with non-readable runic embroidery",
-        "heavy iron-clasped grimoire hovering open beside one robed arm",
-        "split porcelain-and-metal mask radiating light from one eye-slit",
-        "layered ritual stole weighted with swinging crystal censers",
-        "triad of carved rune-tablets orbiting slowly above the shoulders",
+        "orbiting fractured geometric prism-ring hovering above one open palm (NO staff)",
+        "high-collared asymmetrical scholar coat lined with non-readable metallic embroidery",
+        "heavy iron-clasped grimoire hovering open beside outstretched bare casting hands (NO staff)",
+        "slender forged bronze brow-circlet resting on a bare head with glowing eyes",
+        "layered ceremonial stole weighted with a swinging smoky crystal censer (NO staff)",
+        "triad of carved stone rune-tablets orbiting slowly around the shoulders (NO staff)",
         "gnarled catalyst-scepter built around a suspended pulsing core",
-        "deep hooded cloak whose hem frays into drifting elemental wisps",
-        "concentric brass astrolabe rings rotating around the casting wrist",
-        "tall asymmetrical miter-cowl shadowing twin pupil-less glowing eyes",
-        "belt of sealed glass phials and ancient scroll-cylinders",
-        "floating geometric pendulum suspended before the chest",
-        "carved bone-and-metal talisman collar resting over layered robes",
-        "twin ribbon-like parchment strips orbiting the staff shaft",
-        "ornate shoulder-epaulets shaped like crescent astrolabe arcs",
-        "long ceremonial sleeves weighted with engraved metallic seals",
+        "draped asymmetrical dark-wool shoulder-cape frayed at the hem",
+        "concentric brass astrolabe rings spinning around bare raised wrists (NO staff)",
+        "ornate sculpted bronze collar-gorget over an open-necked battle-tunic",
+        "satchel of ancient scroll-cylinders and a hovering glowing crystal orb (NO staff)",
+        "floating geometric pendulum suspended between two poised bare hands (NO staff)",
+        "carved bone-and-metal talisman mantle over layered dark robes",
+        "twin ribbon-like parchment strips drifting around bare outstretched fingers (NO staff)",
+        "sculpted crescent-metal shoulder-epaulets framing a commanding bare-headed silhouette",
+        "long ceremonial cuffs channeling raw elemental light directly from bare palms (NO staff)",
     ],
     "NOBLE_VISAGE": [
         "sculpted high-collared regal regalia with delicate filigree shoulder-guards",
@@ -1125,20 +1125,69 @@ INDIVIDUAL_FEATURES_BY_PLAN: dict[str, list[str]] = {
 }
 
 MOTIONS_BY_PLAN_ROLE: dict[tuple[str, str], list[str]] = {
-    ("HUMANOID_ARMED", "Attacker"): ["lunging forward in a decisive two-handed weapon cleave", "charging diagonally with weapon poised for a killing strike", "leaping off shattered stone in a downward crashing blow"],
-    ("HUMANOID_ARMED", "Defender"): ["braced unyieldingly on fractured ground in a counter-parry stance", "holding the lane with heavy armored posture and planted weapon", "anchoring low as an immovable iron bulwark ready to strike back"],
-    ("HUMANOID_ARMED", "Assassin"): ["coiled low in a shadow-ambush crouch with blades drawn back", "vaulting silently sideways in a lethal flanking strike", "emerging from shadow with twin blades poised at striking angle"],
-    ("HUMANOID_ARMED", "Support"): ["striking a heavy weapon butt into cracked stone to radiate a commanding battle-oath", "holding an ancient glowing iron war-brazier aloft to rally nearby allies", "standing in commanding vanguard vigil while channeling an empowering war-cry"],
-    ("HUMANOID_ARMED", "Disruptor"): ["shattering the stone floor with a heavy weapon blow to break enemy footing", "sweeping a hooked weapon low to snare and unbalance a foe", "springing a sudden tactical counter-maneuver across the lane"],
+    ("HUMANOID_ARMED", "Attacker"): [
+        "standing tall and upright at full commanding stature, shoulders squared in poised lethal readiness",
+        "lunging forward in a decisive close-quarters strike",
+        "charging diagonally with raw kinetic momentum",
+        "striding upright with heavy armored fists clenched and weapon sheathed across the back",
+    ],
+    ("HUMANOID_ARMED", "Defender"): [
+        "standing tall and completely upright like an immovable iron sentinel at full height",
+        "braced firmly on fractured ground in a commanding immovable stance",
+        "holding the pass upright with squared armored shoulders and calm martial authority",
+    ],
+    ("HUMANOID_ARMED", "Assassin"): [
+        "standing upright and motionless in deep shadow, cloak draped calmly before a sudden strike",
+        "coiled low in a shadow-ambush crouch ready to spring",
+        "vaulting silently sideways in a lethal flanking lunge",
+    ],
+    ("HUMANOID_ARMED", "Support"): [
+        "standing tall and upright in dignified vanguard vigil radiating calm battlefield authority",
+        "raising a clenched armored gauntlet in a commanding upright battle-oath gesture",
+        "standing straight on weathered stone with one hand resting calmly on a forged pommel",
+    ],
+    ("HUMANOID_ARMED", "Disruptor"): [
+        "standing upright and imposing as a sudden shockwave fractures the stone ahead",
+        "sweeping forward in a violent formation-breaking charge",
+        "pivoting sharply in a calculated tactical counter-maneuver",
+    ],
 
-    ("HUMANOID_CASTER", "Attacker"): ["unleashing a concentrated offensive spell-lance from an outstretched staff", "sweeping a glowing scepter forward in a violent arcane discharge", "driving a catalyst-staff downward to detonate elemental force"],
-    ("HUMANOID_CASTER", "Defender"): ["weaving an interlocking geometric ward-barrier before its robes", "planting a tall ritual staff to anchor a protective sanctum dome", "standing immovable inside swirling runic ward-rings"],
-    ("HUMANOID_CASTER", "Assassin"): ["stepping silently out of drifting mist with a poised hex-focus", "releasing a precision lethal curse-needle from beneath a dark cowl", "pivoting in flowing robes to deliver an unseen close-range hex"],
-    ("HUMANOID_CASTER", "Support"): ["channeling a serene ritual surge aloft from an ornate staff or grimoire", "raising a luminous censer or crystal orb to sanctify allies", "tracing a glowing non-readable sigil arc in mid-air"],
-    ("HUMANOID_CASTER", "Disruptor"): ["snapping a binding hex-gesture forward to silence and seal enemy magic", "shattering a floating glass-or-rune focus to warp the battlefield", "projecting constricting arcane rings from an outstretched palm"],
+    ("HUMANOID_CASTER", "Attacker"): [
+        "standing tall and completely upright in commanding arcane poise as elemental power gathers around bare hands (NO wooden staff)",
+        "unleashing a concentrated offensive spell directly from bare outstretched palms (NO wooden staff)",
+        "standing straight with poised sovereign presence above a hovering arcane relic",
+    ],
+    ("HUMANOID_CASTER", "Defender"): [
+        "standing tall and upright in serene immovable sanctum stillness as translucent ward-planes crystallize",
+        "standing straight with both palms calmly raised in dignified protective focus (NO staff)",
+        "anchoring a solemn upright posture beside an open hovering grimoire",
+    ],
+    ("HUMANOID_CASTER", "Assassin"): [
+        "standing tall and motionless in shadowed dark vestments with one poised hand half-raised",
+        "stepping silently out of drifting mist with a poised bare-hand hex gesture",
+        "pivoting in flowing dark attire to deliver an unseen close-range spell",
+    ],
+    ("HUMANOID_CASTER", "Support"): [
+        "standing tall and upright in calm dignified ritual poise with open palms raised (NO torch or brazier)",
+        "standing straight in serene arcane contemplation beside a hovering crystal prism",
+        "tracing a faint luminous arc in mid-air from an upright composed stance",
+    ],
+    ("HUMANOID_CASTER", "Disruptor"): [
+        "standing tall and upright while snapping a cold silencing gesture with bare fingers",
+        "shattering a floating glass prism between poised palms to warp the battlefield",
+        "projecting an unsettling spatial distortion from one raised bare hand",
+    ],
 
-    ("NOBLE_VISAGE", "Attacker"): ["advancing in a regal sweeping strike with effortless lethal grace", "delivering a poised sovereign thrust from a commanding stance", "descending in an aristocratic finishing flourish"],
-    ("NOBLE_VISAGE", "Defender"): ["standing in serene unshakable royal guard with weapon angled cleanly", "anchoring the court line with composed sovereign authority", "parrying effortlessly with one raised blade and regal stillness"],
+    ("NOBLE_VISAGE", "Attacker"): [
+        "standing tall and upright in effortless aristocratic lethality before delivering a decisive strike",
+        "advancing in a regal sweeping strike with effortless lethal grace",
+        "delivering a poised sovereign thrust from a commanding upright stance",
+    ],
+    ("NOBLE_VISAGE", "Defender"): [
+        "standing tall and completely upright in serene unshakable royal guard",
+        "anchoring the court line upright with composed sovereign authority",
+        "parrying effortlessly with regal stillness and squared shoulders",
+    ],
     ("NOBLE_VISAGE", "Assassin"): ["gliding out of shadow in velvet-and-steel poise for a precise heart-strike", "pivoting gracefully mid-step with a poised dueling blade", "emerging from twilight mist with lethal aristocratic calm"],
     ("NOBLE_VISAGE", "Support"): ["raising a royal scepter or chalice to bestow a sovereign blessing", "extending one gloved hand as a radiant court-ward blooms outward", "presiding calmly from an elevated step while empowering allies"],
     ("NOBLE_VISAGE", "Disruptor"): ["gesturing with cold royal disdain to seal and cripple an enemy advance", "snapping a sovereign signet-ward that shatters incoming spells", "projecting a chilling sovereign command-wave with a subtle flick of the hand"],
@@ -1359,7 +1408,7 @@ WILD_NATURAL_CONTRAST_SETTINGS: list[str] = [
 
 ELEMENT_NOUN_BY_TYPE: dict[str, tuple[str, str, str]] = {
     "Fire": ("dry searing embers and licks of bright flame", "rising dry heat-shimmer and drifting ash sparks", "faint glowing furnace-heat"),
-    "Water": ("swirling pressurized water spray and droplets", "cool drifting sea-mist and wet sheen", "wet iridescent bioluminescence"),
+    "Water": ("rain-slicked wet sheen, sea-salt crust, and cold coastal mist", "crashing dark tidal surf and cold ocean fog", "wet iridescent shell patina and deep-sea bioluminescent markings"),
     "Nature": ("trailing thorny vines and drifting pollen-spores", "wind-blown autumn leaves and drifting forest spores", "creeping moss and luminous spore-dust"),
     "Earth": ("flying rough stone chips and raw mineral grit", "swirling dust and tumbling loose pebbles", "raw mineral ore-veins"),
     "Ice": ("sharp crystalline frost rime and freezing mist", "drifting snow flurries and cold breath-vapor", "delicate crystalline frost-glaze"),
@@ -1447,24 +1496,60 @@ def build_element_placement(
         picked = modes[(slot_idx + fid + tier) % len(modes)]
 
     if picked == "Strike Focus Only":
+        if element == "Water":
+            return (
+                "Water-Drenched Realism",
+                f"Element Placement (Wet Storm-Drenched Realism): heavy driving rain, drenched dark surfaces, salt-weathered coral/shell patina, and cold tidal mist surrounding the figure (NEVER a silly floating splash of water stuck beside a dry weapon)",
+                elem_bg,
+            )
+        if element == "Electric":
+            return (
+                "Magnetic Levitation Field",
+                f"Element Placement (Magnetic Storm-Field): raw electromagnetic pressure levitating jagged dark iron pebbles and vitrified fulgurite shards weightlessly in the air around its stance, static-charged hair or cloak billowing upward under a brooding thunderhead sky (NEVER lazy tiny lightning scribbles pasted beside it)",
+                elem_bg,
+            )
         return (
             picked,
             f"Element Placement (Strike Focus Only): {e_strike} concentrated ONLY along {strike_loc}, while its body and the surrounding terrain remain natural materials",
             neutral_bg,
         )
     if picked == "Motion Trail & Breath":
+        if element == "Electric":
+            return (
+                "Storm-Sky Backlight",
+                f"Element Placement (Distant Tempest Lightning): towering jagged storm-bolts splitting the dark tempest sky far behind the creature, casting dramatic cold silver-blue rim-lighting across its weathered dark metal and hide (NO tiny sparks glued to a weapon)",
+                elem_bg,
+            )
         return (
             picked,
             f"Element Placement (Natural Motion Trail): {e_atmo} trailing naturally in the air behind its movement, while its body remains solid natural anatomy",
             neutral_bg,
         )
     if picked == "Subtle Accent Only":
+        if element == "Electric":
+            return (
+                "Fulgurite & Ozone Patina",
+                f"Element Placement (Vitrified Fulgurite & Static Poise): dark scorched lightning-glass seams inlaid naturally into weathered armor or hide, luminous white-gold storm eyes, and static-lifted edges in crisp ozone air (NO lazy tiny sparks pasted beside it)",
+                neutral_bg,
+            )
         return (
             picked,
             f"Element Placement (Subtle Accent): natural physical textures dominate 85%+ of the creature, with {e_trim} glinting subtly at {trim_loc}",
             neutral_bg,
         )
     if picked == "Action Burst Only":
+        if element == "Water":
+            return (
+                "Tidal Surge Environment",
+                f"Element Placement (Tidal Environment & Wet Materials): surging dark waves breaking dramatically behind the creature, wet glistening armor/hide, and drifting cold sea-spray across the scene (NEVER a floating water-ribbon beside a weapon)",
+                elem_bg,
+            )
+        if element == "Electric":
+            return (
+                "Tempest Thunder-Strike Horizon",
+                f"Element Placement (Tempest Horizon & Charged Air): a massive distant thunderbolt illuminating dark storm clouds behind the silhouette, static hair-and-cloth lift, and glowing ionized air across vitrified black stone (NEVER lazy lightning scribbles)",
+                elem_bg,
+            )
         return (
             picked,
             f"Element Placement (Focused Action Burst): a sharp burst of {e_strike} flares ONLY from {strike_loc} during the action against a contrasting natural backdrop",
@@ -1577,14 +1662,14 @@ def extract_ab_ambush_cue(card: dict[str, Any], body_plan: str) -> str:
 # 8. 10 DIVERSE CINEMATIC CAMERAS, WILD-SAFE TIERS & STAT PROFILES
 # ============================================================================
 APPROVED_CAMERAS = [
+    "classic upright heroic 3/4 full-figure framing facing forward-diagonal with commanding presence",
     "close-up dynamic upper-body 3/4 portrait filling the frame with raw presence",
     "dramatic low-angle heroic perspective looking up against the sky",
     "mid-air leaping or lunging action shot captured at peak momentum",
-    "three-quarter rear-flank twist looking back over its shoulder mid-stride",
-    "elevated cliff-or-canopy vantage looking down as the subject stalks through terrain",
-    "head-on charging perspective rushing diagonally toward the viewer",
-    "emergent framing as the subject pushes out from deep mist, foliage, or shadow",
-    "profile-to-3/4 turning action shot mid-pivot on uneven natural terrain",
+    "elevated cliff-or-canopy vantage looking down as the subject commands the terrain",
+    "head-on advancing perspective facing directly toward the viewer with unmistakable authority",
+    "emergent framing as the subject steps out from deep mist, foliage, or shadow",
+    "clean front-3/4 standing portrait framing the full silhouette against ancient ruins",
     "tight dramatic chiaroscuro framing emphasizing silhouette and upper torso",
     "sweeping diagonal action framing with foreground rocks/foliage adding depth",
 ]
@@ -1747,6 +1832,8 @@ CONCISE_EXCLUSIONS = (
     "NO disgusting cockroaches, houseflies, maggots, or filthy vermin, "
     "NO metal nails, studs, rivets, bolts, screws, or modern tactical fasteners on chests or armor (smooth sculpted fluted antique metalwork only), "
     "NO hanging chains, shackles, or chains wrapped around the creature, NO standing on bridges, "
+    "NO repetitive torch-bearing or glowing-brazier-holding poses, NO walking-away rear-view over-the-shoulder poses, "
+    "NO repetitive tall conical or tall miter wizard hats, NO silly floating water splashes or lazy tiny lightning scribbles pasted beside a sword blade, "
     "NO awkward or goofy flag/banner-holding poses, "
     "NO glowing magic circles, rune rings, pentagrams, or summoning sigils on the ground, "
     "NO leather straps, belts, buckles, saddlebags, pouches, or human harnesses on wild beasts/insects, "
@@ -1815,36 +1902,59 @@ def build_manifest_record(
         element, tribe, fid, tier, slot_idx, stage, mcat, win_path, body_plan, conflict_note, elem_info
     )
 
-    # ~18% Unmasked Mature Adult Warriors & Mages (matching Mature Adult Princesses quota)
+    # ~20% Unmasked Mature Adult Warriors & Mages (rotated across 5 diverse adult archetypes — NOT always old bearded men!)
+    # AND ~50% Unmasked Luminous Celestials (so Celestials aren't all masked!)
     is_unmasked_humanoid = False
+    is_unmasked_celestial = False
     if not is_princess and body_plan in ("HUMANOID_ARMED", "HUMANOID_CASTER"):
         if tribe == "Warriors" and fid in (1, 3, 4, 5, 6, 7) and (cid % 5 == 0):
             is_unmasked_humanoid = True
         elif tribe == "Mages" and fid in (1, 2, 3, 5, 6, 7) and (cid % 5 == 0):
             is_unmasked_humanoid = True
+        elif tribe == "Celestials" and fid in (1, 3, 6, 7, 8) and (cid % 2 == 0):
+            is_unmasked_celestial = True
 
-    if is_unmasked_humanoid:
-        # Remove helm/mask/cowl words from sub_species & distinct feature so there is ZERO contradiction!
+    # 50% of Demons fight UNARMED (monstrous claws, crushing obsidian fists, horned fury — breaking weapon monotony!)
+    is_unarmed_demon = (tribe == "Demons" and body_plan == "HUMANOID_ARMED" and (cid % 2 == 0))
+    if is_unarmed_demon:
         sub_species = re.sub(
-            r"\b(iron-masked|porcelain-masked|horned-mask|blindfolded-helm|horned-helm|winged-helm|crest-helmed|masked|hooded|veiled|golden-masked|ringed-mask|halo-masked|shadow-hooded|antler-masked)\b\s*",
+            r"\b(with great-cleaver|with hooked halberd|greatsword|flail-knight|whip-executioner|poleaxe|halberdier|twin-hooked blade|giant war-maul|twin-cleaver|obsidian greatsword|glaive-wielding)\b\s*",
+            "claw-rending ",
+            sub_species,
+            flags=re.I,
+        ).strip()
+        sub_species = re.sub(r"\s{2,}", " ", sub_species)
+        motion_archetype = "lunging forward UNARMED with monstrous tearing claws and horned predatory fury (holding NO sword, axe, or handheld weapon)"
+
+    if is_unmasked_humanoid or is_unmasked_celestial:
+        sub_species = re.sub(
+            r"\b(iron-masked|porcelain-masked|horned-mask|blindfolded-helm|horned-helm|winged-helm|crest-helmed|masked|hooded|veiled|golden-masked|ringed-mask|halo-masked|shadow-hooded|antler-masked|mask-crowned|crested-helm|blindfolded)\b\s*",
             "",
             sub_species,
             flags=re.I,
         ).strip()
         sub_species = re.sub(r"\s{2,}", " ", sub_species)
         if any(w in individual_identity.lower() for w in ("helm", "mask", "visor", "cowl", "hood")):
-            # Pick a unique non-mask feature from the pool offset by slot_idx
             alt_feats = [f for f in feat_pool if not any(w in f.lower() for w in ("helm", "mask", "visor", "cowl", "hood"))]
             individual_identity = f"{alt_feats[(slot_idx + cid) % len(alt_feats)]} with weathered archaic trim"
+
+    UNMASKED_ADULT_FACES = [
+        "uncovered prime-age mature adult face (early 30s, clean-shaven, sharp determined jaw, dark windswept hair, ZERO beard — strictly mature adult, classic late-90s oil painting, NO modern face or anime)",
+        "uncovered mature adult woman's face (30s, fierce noble bone structure, braided dark hair, intense stoic gaze — strictly mature adult, classic late-90s oil painting, NO modern face or anime)",
+        "uncovered seasoned adult face (late 30s, clean-shaven with a faint cheek scar and swept hair, ZERO long beard — strictly mature adult, classic late-90s oil painting, NO modern face or anime)",
+        "uncovered stern mature adult face (40s, short trimmed dark stubble and intense weathered eyes, ZERO old-man wizard beard — strictly mature adult, classic late-90s oil painting)",
+        "uncovered weathered elder adult face (50s, silver-streaked hair and dignified short beard, deeply etched archaic features — classic late-90s oil painting)",
+    ]
 
     if is_princess:
         face_clause = "graceful mature adult dark-fantasy woman with classic oil-painted noble features and luminous eyes (no anime, no modern or childlike traits)"
     elif body_plan == "NOBLE_VISAGE":
         face_clause = "aristocratic pale-fanged adult dark-fantasy noble visage with luminous eyes (classic oil-painted noble features, no anime or modern traits)"
-    elif is_unmasked_humanoid and tribe == "Warriors":
-        face_clause = "uncovered, weathered mature adult warrior face with battle scars, stern archaic features, and grizzled hair or beard painted in classic late-90s oil style (bare-headed, NO helm or mask covering the face, strictly mature adult, NO modern face or anime)"
-    elif is_unmasked_humanoid and tribe == "Mages":
-        face_clause = "uncovered, stern mature adult elder-or-veteran mage face with deeply etched archaic features, silver-streaked hair or beard, and intense eyes painted in classic late-90s oil style (bare-headed, NO mask or face-hiding cowl, strictly mature adult, NO modern face or anime)"
+    elif is_unmasked_celestial:
+        c_gender = "mature adult radiant woman" if (cid % 4 == 0) else "clean-shaven mature adult ageless man (ZERO beard)"
+        face_clause = f"uncovered luminous mythic face of a {c_gender} with serene sculpted archaic features, glowing pupil-less astral eyes, and a slender golden circlet (bare-faced, NO mask or helm covering the face, classic late-90s oil painting, NO anime)"
+    elif is_unmasked_humanoid:
+        face_clause = UNMASKED_ADULT_FACES[(cid + slot_idx) % len(UNMASKED_ADULT_FACES)]
     else:
         face_clause = clan_info["face_rule"]
 

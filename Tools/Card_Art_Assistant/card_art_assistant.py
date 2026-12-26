@@ -677,6 +677,32 @@ def save_image_to_targets(src_path: str, task: CardTask, targets: list[str]) -> 
         else:
             img.save(dest_path)
         saved_paths.append(dest_path)
+
+    # Extra Desktop reference copy for Evolving monsters (S1 / S2 / S3) so user can easily upload to Gemini!
+    is_evolving_task = (
+        task.card_type == "monster"
+        and (
+            (task.monster_category or "").strip().lower().startswith("evolving")
+            or task.stage >= 2
+        )
+    )
+    if is_evolving_task and saved_paths:
+        try:
+            desktop_dir = os.path.join(os.path.expanduser("~"), "Desktop")
+            try:
+                import winreg
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k:
+                    desktop_dir = os.path.expandvars(winreg.QueryValueEx(k, "Desktop")[0])
+            except Exception:
+                pass
+            evo_desk_dir = os.path.join(desktop_dir, "صور_الوحوش_المتطورة_للمرجع")
+            os.makedirs(evo_desk_dir, exist_ok=True)
+            desk_copy = os.path.join(evo_desk_dir, task.filename)
+            shutil.copy2(saved_paths[0], desk_copy)
+            saved_paths.append(desk_copy)
+        except Exception:
+            pass
+
     return saved_paths
 
 
@@ -1025,7 +1051,7 @@ class CardArtAssistantApp:
                 filetypes=[("Excel Files", "*.xlsx")],
             )
             if path:
-                self._switch_preset_excel(path, force_overwrite=True)
+                self._switch_preset_excel(path, force_overwrite=False)
             return
         messagebox.showwarning(
             "Sheet Not Found",
@@ -1040,12 +1066,12 @@ class CardArtAssistantApp:
                 filetypes=[("Excel Files", "*.xlsx")],
             )
             if path:
-                self._switch_preset_excel(path, force_overwrite=True)
+                self._switch_preset_excel(path, force_overwrite=False)
             return
         if os.path.isfile(DEFAULT_MONSTERS_DNA_EXCEL):
-            self._switch_preset_excel(DEFAULT_MONSTERS_DNA_EXCEL, force_overwrite=True)
+            self._switch_preset_excel(DEFAULT_MONSTERS_DNA_EXCEL, force_overwrite=False)
         elif os.path.isfile(DEFAULT_MONSTERS_PILOT_EXCEL):
-            self._switch_preset_excel(DEFAULT_MONSTERS_PILOT_EXCEL, force_overwrite=True)
+            self._switch_preset_excel(DEFAULT_MONSTERS_PILOT_EXCEL, force_overwrite=False)
         else:
             messagebox.showwarning(
                 "Sheet Not Found",
@@ -1079,13 +1105,8 @@ class CardArtAssistantApp:
             self.start_id_var.set("")
             self.end_id_var.set("")
             self.monster_group_var.set("All")
-            bname = os.path.basename(path).lower()
-            if any(k in bname for k in ("mismatched", "replace", "visual_dna")):
-                self.skip_existing_var.set(False)
-                self.category_var.set("All")
-            else:
-                self.skip_existing_var.set(True)
-                self.category_var.set("All")
+            self.skip_existing_var.set(True)
+            self.category_var.set("All")
             self.session_saved_keys.clear()
             self._load_queue(silent=False, copy_first=self.auto_copy_next_var.get())
 

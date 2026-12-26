@@ -1,0 +1,2261 @@
+{
+  "code": "tr",
+  "keys": [
+    {
+      "k": "PLAY",
+      "v": "OYNAMAK"
+    },
+    {
+      "k": "RESUME_DUEL",
+      "v": "DÜelloya DEVAM ET"
+    },
+    {
+      "k": "CAMPAIGN",
+      "v": "KAMPANYA"
+    },
+    {
+      "k": "MULTIPLAYER",
+      "v": "ÇOK OYUNCULU"
+    },
+    {
+      "k": "TOURNAMENTS",
+      "v": "TURNUVALAR"
+    },
+    {
+      "k": "DECK_BUILDER",
+      "v": "GÜVERTE YAPIMCISI"
+    },
+    {
+      "k": "COLLECTION",
+      "v": "KOLEKSİYON"
+    },
+    {
+      "k": "SHOP",
+      "v": "MAĞAZA"
+    },
+    {
+      "k": "REPLAYS",
+      "v": "TEKRARLAR"
+    },
+    {
+      "k": "QUESTS",
+      "v": "GÖREVLER"
+    },
+    {
+      "k": "LEADERBOARDS",
+      "v": "LİDER TABLOLARI"
+    },
+    {
+      "k": "CODEX",
+      "v": "KODEX"
+    },
+    {
+      "k": "SETTINGS",
+      "v": "AYARLAR"
+    },
+    {
+      "k": "QUIT",
+      "v": "ÇIKIŞ YAPMAK"
+    },
+    {
+      "k": "SETTINGS_TITLE",
+      "v": "AYARLAR"
+    },
+    {
+      "k": "MENU_MUSIC",
+      "v": "MENÜ MÜZİĞİ"
+    },
+    {
+      "k": "SOUND_EFFECTS",
+      "v": "SES EFEKTLERİ"
+    },
+    {
+      "k": "ARENA_AMBIENCE",
+      "v": "ARENA ambiyansı"
+    },
+    {
+      "k": "ON",
+      "v": "AÇIK"
+    },
+    {
+      "k": "MUTED",
+      "v": "SESSİZ"
+    },
+    {
+      "k": "DISPLAY_FS",
+      "v": "EKRAN: TAM EKRAN"
+    },
+    {
+      "k": "DISPLAY_WIN",
+      "v": "EKRAN: PENCERELİ"
+    },
+    {
+      "k": "LANG_LABEL",
+      "v": "DİL: TÜRKÇE"
+    },
+    {
+      "k": "SUPPORT",
+      "v": "DESTEK"
+    },
+    {
+      "k": "SUPPORT_TITLE",
+      "v": "TEKNİK DESTEK"
+    },
+    {
+      "k": "SUPPORT_BODY",
+      "v": "Yardıma mı ihtiyacınız var, bir hata mı buldunuz veya bir öneriniz mi var?\nDoğrudan Oyun İçi Destek Biletleri, Hata Bildiricisi ve Yardım Masası\nyakında geliyor ve gelecekteki güncellemelerle genişletilecek!"
+    },
+    {
+      "k": "SUPPORT_BUG",
+      "v": "BİR HATA BİLDİRİN — YAKINDA"
+    },
+    {
+      "k": "SUPPORT_TICKET",
+      "v": "DESTEK EKİBİYLE İLETİŞİME GEÇİN - YAKINDA"
+    },
+    {
+      "k": "SUPPORT_FAQ",
+      "v": "SSS & SORUN GİDERME — YAKINDA"
+    },
+    {
+      "k": "CLOSE",
+      "v": "KAPALI"
+    },
+    {
+      "k": "BACK_TO_MENU",
+      "v": "MENÜYE GERİ DÖN"
+    },
+    {
+      "k": "CAMPAIGN_TITLE",
+      "v": "KAMPANYA — PEÇENİN KRONİKLERİ"
+    },
+    {
+      "k": "CAMPAIGN_BODY",
+      "v": "10 Elementin Koruyucularına meydan okuyun, kutsal arenaları fethedin,\nve hikaye bölümlerinde eski Antlaşmaların kilidini açın."
+    },
+    {
+      "k": "CAMP_CH1",
+      "v": "BÖLÜM I: İLK PEÇE DENEME (ŞİMDİ OYNA)"
+    },
+    {
+      "k": "CAMP_CH2",
+      "v": "BÖLÜM II: KÜL VE BUZ KALESİ (YAKINDA)"
+    },
+    {
+      "k": "CAMP_CH3",
+      "v": "BÖLÜM III: ECLIPSE Sığınağı (Yakında)"
+    },
+    {
+      "k": "MULTI_TITLE",
+      "v": "ÇOK OYUNCULU"
+    },
+    {
+      "k": "MULTI_BODY",
+      "v": "Çevrimiçi Dereceli ve İşbirliği Etiketi sunucuları lansmana hazırlanıyor.\n40 kartlık destenizi hemen şimdi Şampiyon Yapay Zekamıza karşı geliştirin!"
+    },
+    {
+      "k": "MULTI_1V1",
+      "v": "1v1 SIRALAMALI DÜello - YAKINDA"
+    },
+    {
+      "k": "MULTI_2V2",
+      "v": "2v2 ETİKET DÜellosu (SIRALI) — YAKINDA"
+    },
+    {
+      "k": "MULTI_FRIEND",
+      "v": "ÖZEL ARKADAŞ DÜELESİ — YAKINDA"
+    },
+    {
+      "k": "MULTI_AI",
+      "v": "ALIŞTIRMA VE ŞAMPİYON YZ"
+    },
+    {
+      "k": "TOURN_TITLE",
+      "v": "BÜYÜK TURNUVALAR"
+    },
+    {
+      "k": "TOURN_BODY",
+      "v": "Özel ödüller için 8 Oyunculu ve 64 Oyunculu Eleme Kupalarında yarışın\nKomutan Ruhları, yaldızlı Covenant çerçeveleri ve Şampiyonluk unvanları."
+    },
+    {
+      "k": "SHOP_TITLE",
+      "v": "ARCANE Vault — DÜKKAN"
+    },
+    {
+      "k": "SHOP_BODY",
+      "v": "Elemental Kart Paketlerini, Covenant Relic VFX'ini, Commander Spirits'i edinin,\nve Sanctuary Kozmetik. Kazanmak için sıfır ödeme — 1.500 kartın tümü kazanılabilir!"
+    },
+    {
+      "k": "QUESTS_TITLE",
+      "v": "GÖREVLER VE BAŞARILAR"
+    },
+    {
+      "k": "QUESTS_BODY",
+      "v": "GÜNLÜK DENEMELER:\n• 1 Taktik Düello Kazanın (0 / 1) — Ödül: 250 Eter Parçası\n• Savaşta 2 Covenant'ı etkinleştirin (0 / 2) — Ödül: 150 Eter Parçası\n• 3. Aşamaya Kadar Bir Canavar Geliştirin (0 / 1) — Ödül: 300 Eter Parçası"
+    },
+    {
+      "k": "LEADERS_TITLE",
+      "v": "KÜRESEL LİDERLİK TABLOLARI"
+    },
+    {
+      "k": "LEADERS_BODY",
+      "v": "SEZON 0 LANSMAN ÖNCESİ PUANLAMALAR:\n#1 Master Fighter V4 (Apex Sinir Şampiyonu) — 2.850 MMR\n#2 Gora (Agresif Savaş Yapay Zekası) — 2.420 MMR\n#3 Navi (Taktik Kontrol Yapay Zekası) — 2.390 MMR"
+    },
+    {
+      "k": "CODEX_TITLE",
+      "v": "CODEX — PEÇENİN KURALLARI"
+    },
+    {
+      "k": "CODEX_BODY",
+      "v": "• AETHER MANA: Kalıcı Mana oluşturmak için eldeki kartları feda edin.\n• ANLAŞMALAR: Muazzam bir gücün kilidini açmak için kendinizi katı bir kurala bağlayın.\n• EVRİM: Aşama 1 -> Aşama 2 -> Aşama 3'ten Evrimleşen Canavarlara Yükselin.\n• GİZLİ DURUMLAR (A/B): Çatışma anında tetiklenen gizli taktik tuzakları kurun."
+    },
+    {
+      "k": "MAIN_MENU",
+      "v": "ANA MENÜ"
+    },
+    {
+      "k": "PLAY_DUEL",
+      "v": "DÜELLO OYNA"
+    },
+    {
+      "k": "ARCANE_COLLECTION",
+      "v": "ARCANE KOLEKSİYONU"
+    },
+    {
+      "k": "HAND_AND_FIELD",
+      "v": "EL VE ​​TARLA"
+    },
+    {
+      "k": "HAND_ONLY",
+      "v": "SADECE EL"
+    },
+    {
+      "k": "FIELD_ONLY",
+      "v": "SADECE ALAN"
+    },
+    {
+      "k": "ALL",
+      "v": "TÜM"
+    },
+    {
+      "k": "MONSTERS",
+      "v": "CANAVARLAR"
+    },
+    {
+      "k": "SPELLS",
+      "v": "BÜYÜLER"
+    },
+    {
+      "k": "COVENANTS",
+      "v": "SÖZLEŞMELER"
+    },
+    {
+      "k": "ARENAS",
+      "v": "ARENALAR"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "RUHLAR"
+    },
+    {
+      "k": "ALL_ELEMENTS",
+      "v": "TÜM ELEMANLAR"
+    },
+    {
+      "k": "ALL_CLANS",
+      "v": "TÜM GRUPLAR"
+    },
+    {
+      "k": "ALL_TIERS",
+      "v": "TÜM KADEMELER"
+    },
+    {
+      "k": "FIRST",
+      "v": "BİRİNCİ"
+    },
+    {
+      "k": "PREV",
+      "v": "ÖNCEKİ"
+    },
+    {
+      "k": "NEXT",
+      "v": "SONRAKİ"
+    },
+    {
+      "k": "LAST",
+      "v": "SON"
+    },
+    {
+      "k": "HAND_VIEW",
+      "v": "EL GÖRÜNÜMÜ"
+    },
+    {
+      "k": "BATTLEFIELD_VIEW",
+      "v": "SAVAŞ ALANI GÖRÜNÜMÜ"
+    },
+    {
+      "k": "TRAITS_HEADER",
+      "v": "ÖZELLİKLER, PASİFLER VE AKTİF BECERİLER"
+    },
+    {
+      "k": "CARD_SHOWCASE",
+      "v": "KART VİTRİNİ"
+    },
+    {
+      "k": "Fire",
+      "v": "ATEŞ"
+    },
+    {
+      "k": "Water",
+      "v": "SU"
+    },
+    {
+      "k": "Ice",
+      "v": "BUZ"
+    },
+    {
+      "k": "Electric",
+      "v": "ELEKTRİK"
+    },
+    {
+      "k": "Earth",
+      "v": "TOPRAK"
+    },
+    {
+      "k": "Nature",
+      "v": "DOĞA"
+    },
+    {
+      "k": "Air",
+      "v": "HAVA"
+    },
+    {
+      "k": "Light",
+      "v": "IŞIK"
+    },
+    {
+      "k": "Dark",
+      "v": "KARANLIK"
+    },
+    {
+      "k": "Desert",
+      "v": "ÇÖL"
+    },
+    {
+      "k": "Beasts",
+      "v": "CANAVARLAR"
+    },
+    {
+      "k": "Undead",
+      "v": "ölümsüz"
+    },
+    {
+      "k": "Abyssals",
+      "v": "ABİYSALLER"
+    },
+    {
+      "k": "Hybrids",
+      "v": "HİBRİTLER"
+    },
+    {
+      "k": "Warriors",
+      "v": "SAVAŞÇILAR"
+    },
+    {
+      "k": "Giants",
+      "v": "DEVLER"
+    },
+    {
+      "k": "Insects",
+      "v": "BÖCEKLER"
+    },
+    {
+      "k": "Mages",
+      "v": "BÜYÜCÜLER"
+    },
+    {
+      "k": "Demons",
+      "v": "ŞEYTANLAR"
+    },
+    {
+      "k": "Celestials",
+      "v": "GÖKSELLER"
+    },
+    {
+      "k": "END_TURN",
+      "v": "DÖNÜŞ SONU"
+    },
+    {
+      "k": "DRAW",
+      "v": "ÇİZMEK"
+    },
+    {
+      "k": "COMBAT",
+      "v": "SAVAŞ"
+    },
+    {
+      "k": "YOUR_TURN",
+      "v": "SIRASINIZ"
+    },
+    {
+      "k": "ENEMY_TURN",
+      "v": "DÜŞMAN DÖNÜŞÜ"
+    },
+    {
+      "k": "VICTORY",
+      "v": "ZAFER"
+    },
+    {
+      "k": "DEFEAT",
+      "v": "YENMEK"
+    },
+    {
+      "k": "LOADING_INIT",
+      "v": "Kutsal Alanı Uyandırmak..."
+    },
+    {
+      "k": "OFF",
+      "v": "KAPALI"
+    },
+    {
+      "k": "RANDOM_AI_DUEL",
+      "v": "RASTGELE AI DÜello"
+    },
+    {
+      "k": "RESUME_AI_DUEL",
+      "v": "AI DÜELESİNE DEVAM ET"
+    },
+    {
+      "k": "ACTIVE_DECK_RANDOM",
+      "v": "AKTİF DESTE: RASTGELE DESTE"
+    },
+    {
+      "k": "AI_DUEL",
+      "v": "Yapay Zeka Düellosu"
+    },
+    {
+      "k": "RANKED",
+      "v": "SIRALANMIŞ"
+    },
+    {
+      "k": "ALLIED",
+      "v": "Müttefik"
+    },
+    {
+      "k": "ENEMY",
+      "v": "Düşman"
+    },
+    {
+      "k": "MANA",
+      "v": "mana"
+    },
+    {
+      "k": "COST_LABEL",
+      "v": "Maliyet"
+    },
+    {
+      "k": "TYPE_MONSTER",
+      "v": "Canavar"
+    },
+    {
+      "k": "TYPE_SPELL",
+      "v": "Hecelemek"
+    },
+    {
+      "k": "TYPE_COVENANT",
+      "v": "Sunak Sözleşmesi"
+    },
+    {
+      "k": "TYPE_LEADER",
+      "v": "Komutan Ruhu"
+    },
+    {
+      "k": "TYPE_ENVIRONMENT",
+      "v": "Kalıcı Ortak Arena"
+    },
+    {
+      "k": "READY_TO_CAST",
+      "v": "Yayına hazır"
+    },
+    {
+      "k": "CANNOT_CAST_SPELL",
+      "v": "Şu anda büyü yapılamıyor (yetersiz Mana veya geçerli hedef yok)."
+    },
+    {
+      "k": "READY_TO_PLAY",
+      "v": "Oynamaya hazır"
+    },
+    {
+      "k": "INSUFFICIENT_MANA_FMT",
+      "v": "Yetersiz Mana ({0} Gerekir)"
+    },
+    {
+      "k": "VICTORY_SUBTITLE",
+      "v": "{0}'ye karşı zafer kazandınız ve arenada hakimiyet talep ettiniz."
+    },
+    {
+      "k": "DEFEAT_SUBTITLE",
+      "v": "{0} savaşta galip geldi. Güçlerinizi yeniden toplayın ve karşılık verin."
+    },
+    {
+      "k": "EVO_MAX_TITLE",
+      "v": "Evrim: Aşama 3 (Maksimum Evrimleşti)"
+    },
+    {
+      "k": "EVO_STAGE_FMT",
+      "v": "Evrim (Aşama {0} -> {1}): İlerleme {2} / {3}"
+    },
+    {
+      "k": "EVO_COND_LABEL",
+      "v": "Durum"
+    }
+  ],
+  "exact": [
+    {
+      "k": "PLAY",
+      "v": "OYNAMAK"
+    },
+    {
+      "k": "RESUME DUEL",
+      "v": "DÜelloya DEVAM ET"
+    },
+    {
+      "k": "CAMPAIGN",
+      "v": "KAMPANYA"
+    },
+    {
+      "k": "MULTIPLAYER",
+      "v": "ÇOK OYUNCULU"
+    },
+    {
+      "k": "TOURNAMENTS",
+      "v": "TURNUVALAR"
+    },
+    {
+      "k": "DECK BUILDER",
+      "v": "GÜVERTE YAPIMCISI"
+    },
+    {
+      "k": "COLLECTION",
+      "v": "KOLEKSİYON"
+    },
+    {
+      "k": "SHOP",
+      "v": "MAĞAZA"
+    },
+    {
+      "k": "REPLAYS",
+      "v": "TEKRARLAR"
+    },
+    {
+      "k": "QUESTS",
+      "v": "GÖREVLER"
+    },
+    {
+      "k": "LEADERBOARDS",
+      "v": "LİDER TABLOLARI"
+    },
+    {
+      "k": "CODEX",
+      "v": "KODEX"
+    },
+    {
+      "k": "SETTINGS",
+      "v": "AYARLAR"
+    },
+    {
+      "k": "QUIT",
+      "v": "ÇIKIŞ YAPMAK"
+    },
+    {
+      "k": "QUIT GAME",
+      "v": "OYUNDAN ÇIK"
+    },
+    {
+      "k": "CLOSE",
+      "v": "KAPALI"
+    },
+    {
+      "k": "CLOSE / MENU",
+      "v": "KAPAT / MENÜ"
+    },
+    {
+      "k": "BACK TO MENU",
+      "v": "MENÜYE GERİ DÖN"
+    },
+    {
+      "k": "MAIN MENU",
+      "v": "ANA MENÜ"
+    },
+    {
+      "k": "PLAY DUEL",
+      "v": "DÜELLO OYNA"
+    },
+    {
+      "k": "PLAY AGAIN",
+      "v": "YENİDEN OYNA"
+    },
+    {
+      "k": "BATTLE SETTINGS",
+      "v": "SAVAŞ AYARLARI"
+    },
+    {
+      "k": "RESUME BATTLE",
+      "v": "SAVAŞA DEVAM ET"
+    },
+    {
+      "k": "RESTART MATCH",
+      "v": "MAÇI YENİDEN BAŞLAT"
+    },
+    {
+      "k": "MENU MUSIC",
+      "v": "MENÜ MÜZİĞİ"
+    },
+    {
+      "k": "SOUND EFFECTS",
+      "v": "SES EFEKTLERİ"
+    },
+    {
+      "k": "ARENA AMBIENCE",
+      "v": "ARENA ambiyansı"
+    },
+    {
+      "k": "ON",
+      "v": "AÇIK"
+    },
+    {
+      "k": "OFF",
+      "v": "KAPALI"
+    },
+    {
+      "k": "MUTED",
+      "v": "SESSİZ"
+    },
+    {
+      "k": "DISPLAY: FULLSCREEN",
+      "v": "EKRAN: TAM EKRAN"
+    },
+    {
+      "k": "DISPLAY: WINDOWED",
+      "v": "EKRAN: PENCERELİ"
+    },
+    {
+      "k": "FULLSCREEN",
+      "v": "TAM EKRAN"
+    },
+    {
+      "k": "WINDOWED",
+      "v": "PENCERELİ"
+    },
+    {
+      "k": "SUPPORT",
+      "v": "DESTEK"
+    },
+    {
+      "k": "TECHNICAL SUPPORT",
+      "v": "TEKNİK DESTEK"
+    },
+    {
+      "k": "REPORT A BUG  —  SOON",
+      "v": "BİR HATA BİLDİRİN — YAKINDA"
+    },
+    {
+      "k": "CONTACT SUPPORT TEAM  —  SOON",
+      "v": "DESTEK EKİBİYLE İLETİŞİME GEÇİN - YAKINDA"
+    },
+    {
+      "k": "FAQ & TROUBLESHOOTING  —  SOON",
+      "v": "SSS & SORUN GİDERME — YAKINDA"
+    },
+    {
+      "k": "ENTER TRIAL GAUNTLET VS CHAMPION AI",
+      "v": "ŞAMPİYON AI'YA KARŞI DENEME ELDİVENİNE GİRİN"
+    },
+    {
+      "k": "WEEKLY VEIL CUP  (OPENING SEASON 1)",
+      "v": "HAFTALIK PEÇE KUPASI (AÇILIŞ SEZONU 1)"
+    },
+    {
+      "k": "GRAND CHAMPIONSHIP BRACKET  (OPENING SEASON 1)",
+      "v": "BÜYÜK ŞAMPİYONLUK BRAKETİ (AÇILIŞ SEZONU 1)"
+    },
+    {
+      "k": "BROWSE ALL 1,500 CARDS IN COLLECTION",
+      "v": "KOLEKSİYONDAKİ 1.500 KARTIN HEPSİNE GÖZ ATIN"
+    },
+    {
+      "k": "ELEMENTAL BOOSTER PACKS  (SEASON 1)",
+      "v": "ELEMENTAL GÜÇLENDİRİCİ PAKETLERİ (SEZON 1)"
+    },
+    {
+      "k": "COMMANDER SPIRITS & RELICS  (SEASON 1)",
+      "v": "KOMUTAN RUHLARI VE EMANETLERİ (SEZON 1)"
+    },
+    {
+      "k": "PLAY A DUEL TO PROGRESS QUESTS",
+      "v": "GÖREVLERİ İLERLEMEK İÇİN DÜello OYNA"
+    },
+    {
+      "k": "CHALLENGE THE LADDER NOW",
+      "v": "ŞİMDİ MERDİVENE MEYDAN OKUYUN"
+    },
+    {
+      "k": "THE ARCANE COLLECTION",
+      "v": "ARCANE KOLEKSİYONU"
+    },
+    {
+      "k": "CUSTOM 40-CARD DECK BUILDER",
+      "v": "ÖZEL 40 KARTLI DESTE OLUŞTURUCU"
+    },
+    {
+      "k": "CUSTOM DECK BUILDER • CRAFT YOUR 40-CARD BATTLE DECK",
+      "v": "ÖZEL DESTE OLUŞTURUCU • 40 KARTLI SAVAŞ DESTESİNİ OLUŞTUR"
+    },
+    {
+      "k": "Scroll through monsters and cards • Click (+) to add, (−) to remove • Max 2 copies per card • Exactly 40 cards required",
+      "v": "Canavarlar ve kartlar arasında ilerleyin • Eklemek için (+)'ya, çıkarmak için (-)'ye tıklayın • Kart başına maksimum 2 kopya • ​​Tam olarak 40 kart gereklidir"
+    },
+    {
+      "k": "Passives and Active Skills will appear here cleanly while building your 40-card deck.",
+      "v": "40 kartlık destenizi oluştururken Pasif ve Aktif Beceriler burada temiz bir şekilde görünecektir."
+    },
+    {
+      "k": "SELECT OR CLICK ANY CARD (👁️) TO INSPECT ITS TRAITS & ABILITIES",
+      "v": "ÖZELLİKLERİNİ VE YETENEKLERİNİ KONTROL ETMEK İÇİN HERHANGİ BİR KARTI (👁️) SEÇİN VEYA TIKLAYIN"
+    },
+    {
+      "k": "Tap any Monster, Spell, Covenant, Environment, or Spirit to inspect full abilities and effects.",
+      "v": "Tüm yetenekleri ve efektleri incelemek için herhangi bir Canavara, Büyüye, Sözleşmeye, Çevreye veya Ruha dokunun."
+    },
+    {
+      "k": "HAND & FIELD",
+      "v": "EL VE ​​TARLA"
+    },
+    {
+      "k": "HAND ONLY",
+      "v": "SADECE EL"
+    },
+    {
+      "k": "FIELD ONLY",
+      "v": "SADECE ALAN"
+    },
+    {
+      "k": "HAND VIEW",
+      "v": "EL GÖRÜNÜMÜ"
+    },
+    {
+      "k": "BATTLEFIELD VIEW",
+      "v": "SAVAŞ ALANI GÖRÜNÜMÜ"
+    },
+    {
+      "k": "HAND",
+      "v": "EL"
+    },
+    {
+      "k": "FIELD",
+      "v": "ALAN"
+    },
+    {
+      "k": "ALL",
+      "v": "TÜM"
+    },
+    {
+      "k": "ALL TYPES",
+      "v": "TÜM ÇEŞİTLER"
+    },
+    {
+      "k": "MONSTERS",
+      "v": "CANAVARLAR"
+    },
+    {
+      "k": "SPELLS",
+      "v": "BÜYÜLER"
+    },
+    {
+      "k": "COVENANTS",
+      "v": "SÖZLEŞMELER"
+    },
+    {
+      "k": "ENVIRONMENTS",
+      "v": "ORTAMLAR"
+    },
+    {
+      "k": "ENVS & SPIRITS",
+      "v": "ENV'LER VE RUHLAR"
+    },
+    {
+      "k": "ARENAS",
+      "v": "ARENALAR"
+    },
+    {
+      "k": "LEADERS",
+      "v": "LİDERLER"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "RUHLAR"
+    },
+    {
+      "k": "ALL ELEMENTS",
+      "v": "TÜM ELEMANLAR"
+    },
+    {
+      "k": "ALL FACTIONS",
+      "v": "TÜM GRUPLAR"
+    },
+    {
+      "k": "ALL FACTIONS",
+      "v": "TÜM GRUPLAR"
+    },
+    {
+      "k": "ALL TIERS",
+      "v": "TÜM KADEMELER"
+    },
+    {
+      "k": "ALL ART",
+      "v": "TÜM SANAT"
+    },
+    {
+      "k": "HAS ART",
+      "v": "SANAT VAR"
+    },
+    {
+      "k": "MISSING ART",
+      "v": "ÖZEL SANAT"
+    },
+    {
+      "k": "HAS 2.5D",
+      "v": "2.5D VAR"
+    },
+    {
+      "k": "FIRST",
+      "v": "BİRİNCİ"
+    },
+    {
+      "k": "PREV",
+      "v": "ÖNCEKİ"
+    },
+    {
+      "k": "NEXT",
+      "v": "SONRAKİ"
+    },
+    {
+      "k": "LAST",
+      "v": "SON"
+    },
+    {
+      "k": "AUTO-FILL",
+      "v": "OTOMATİK DOLDUR"
+    },
+    {
+      "k": "AUTO-FILL 40",
+      "v": "OTOMATİK DOLDUR 40"
+    },
+    {
+      "k": "AUTO-FILL TO 40",
+      "v": "40'A KADAR OTOMATİK DOLDUR"
+    },
+    {
+      "k": "CLEAR",
+      "v": "TEMİZLEMEK"
+    },
+    {
+      "k": "CLEAR ALL",
+      "v": "TÜMÜNÜ TEMİZLE"
+    },
+    {
+      "k": "CLEAR DECK",
+      "v": "TEMİZ GÜVERTE"
+    },
+    {
+      "k": "SAVE & EQUIP",
+      "v": "KAYDET & DONAN"
+    },
+    {
+      "k": "SAVE DECK",
+      "v": "GÜVERTEYİ KAYDET"
+    },
+    {
+      "k": "SAVE & EQUIP CUSTOM DECK (40)",
+      "v": "ÖZEL DESTE TASARRUF EDİN VE DONANIN (40)"
+    },
+    {
+      "k": "NO CARD SELECTED",
+      "v": "KART SEÇİLMEDİ"
+    },
+    {
+      "k": "NO MATCHING CARD",
+      "v": "EŞLEŞEN KART YOK"
+    },
+    {
+      "k": "No cards match the selected filters.",
+      "v": "Seçilen filtrelerle eşleşen kart yok."
+    },
+    {
+      "k": "CARD SHOWCASE",
+      "v": "KART VİTRİNİ"
+    },
+    {
+      "k": "CARD TRAITS & ABILITIES",
+      "v": "KART ÖZELLİKLERİ VE YETENEKLERİ"
+    },
+    {
+      "k": "TRAITS, PASSIVES & ACTIVE SKILLS",
+      "v": "ÖZELLİKLER, PASİFLER VE AKTİF BECERİLER"
+    },
+    {
+      "k": "MONSTER TRAITS, PASSIVES & ACTIVE SKILLS",
+      "v": "CANAVAR ÖZELLİKLERİ, PASİFLER VE AKTİF BECERİLER"
+    },
+    {
+      "k": "SPELL EFFECT & TARGETING",
+      "v": "BÜYÜ ETKİSİ VE HEDEFLEME"
+    },
+    {
+      "k": "SHARED PERMANENT ARENA RULES",
+      "v": "PAYLAŞILAN KALICI ARENA KURALLARI"
+    },
+    {
+      "k": "RIGHT-WING ALTAR COVENANT RULES",
+      "v": "SAĞ KANAT ALTAR ANLAŞMASI KURALLARI"
+    },
+    {
+      "k": "RIGHT-WING ALTAR COVENANT",
+      "v": "SAĞCI SUNAK ANLAŞMASI"
+    },
+    {
+      "k": "COMMANDER SPIRIT AURA",
+      "v": "KOMUTAN RUH AURASI"
+    },
+    {
+      "k": "CARD FEATURES & EFFECT",
+      "v": "KART ÖZELLİKLERİ VE ETKİSİ"
+    },
+    {
+      "k": "END TURN",
+      "v": "DÖNÜŞ SONU"
+    },
+    {
+      "k": "PASS TURN",
+      "v": "GEÇ DÖNÜŞ"
+    },
+    {
+      "k": "DRAW",
+      "v": "ÇİZMEK"
+    },
+    {
+      "k": "DRAW CARD",
+      "v": "KART ÇEKİL"
+    },
+    {
+      "k": "COMBAT",
+      "v": "SAVAŞ"
+    },
+    {
+      "k": "YOUR TURN",
+      "v": "SIRASINIZ"
+    },
+    {
+      "k": "ENEMY TURN",
+      "v": "DÜŞMAN DÖNÜŞÜ"
+    },
+    {
+      "k": "AI THINKING...",
+      "v": "AI DÜŞÜNÜYOR..."
+    },
+    {
+      "k": "VICTORY",
+      "v": "ZAFER"
+    },
+    {
+      "k": "DEFEAT",
+      "v": "YENMEK"
+    },
+    {
+      "k": "AETHER",
+      "v": "eter"
+    },
+    {
+      "k": "+1 Aether",
+      "v": "+1 Eter"
+    },
+    {
+      "k": "MANA",
+      "v": "MANA"
+    },
+    {
+      "k": "SPIRIT",
+      "v": "RUH"
+    },
+    {
+      "k": "SACRIFICE",
+      "v": "KURBAN ETMEK"
+    },
+    {
+      "k": "SUMMON",
+      "v": "ÇAĞIR"
+    },
+    {
+      "k": "ATTACK",
+      "v": "SALDIRI"
+    },
+    {
+      "k": "SKILL",
+      "v": "YETENEK"
+    },
+    {
+      "k": "GRAVEYARD",
+      "v": "MEZARLIK"
+    },
+    {
+      "k": "DECK",
+      "v": "GÜVERTE"
+    },
+    {
+      "k": "SURRENDER",
+      "v": "TESLİM OLMAK"
+    },
+    {
+      "k": "PAUSE",
+      "v": "DURAKLAT"
+    },
+    {
+      "k": "LOCKED",
+      "v": "KİLİTLİ"
+    },
+    {
+      "k": "Ready",
+      "v": "Hazır"
+    },
+    {
+      "k": "MARCHING",
+      "v": "YÜRÜYÜŞ"
+    },
+    {
+      "k": "ATTACKED",
+      "v": "SALDIRILDI"
+    },
+    {
+      "k": "BURNED ✓",
+      "v": "YANDI ✓"
+    },
+    {
+      "k": "Select a Card",
+      "v": "Bir Kart Seçin"
+    },
+    {
+      "k": "Tap any card",
+      "v": "Herhangi bir karta dokunun"
+    },
+    {
+      "k": "Select Slot to Summon",
+      "v": "Çağırılacak Yuvayı Seçin"
+    },
+    {
+      "k": "Activate Card / Spell",
+      "v": "Kartı / Büyüyü Etkinleştir"
+    },
+    {
+      "k": "Click Enemy Target (Cancel)",
+      "v": "Düşman Hedefine tıklayın (İptal)"
+    },
+    {
+      "k": "BATTLEFIELD SPELL CAST",
+      "v": "BATTLEFIELD BÜYÜ OYUNLARI"
+    },
+    {
+      "k": "ALTAR COVENANT ACTIVE",
+      "v": "ALTAR ANLAŞMASI AKTİF"
+    },
+    {
+      "k": "SPIRIT ALTAR ON BOARD",
+      "v": "GEMİDE RUH ALTARI"
+    },
+    {
+      "k": "PLAYER SPIRIT & COVENANT",
+      "v": "OYUNCU RUHU VE ANLAŞMASI"
+    },
+    {
+      "k": "ENEMY SPIRIT & COVENANT",
+      "v": "DÜŞMAN RUHU VE ANLAŞMASI"
+    },
+    {
+      "k": "BATTLE CHRONICLE",
+      "v": "SAVAŞ ZAMANI"
+    },
+    {
+      "k": "NEUTRAL ARENA",
+      "v": "NÖTR ARENA"
+    },
+    {
+      "k": "Stable Arena",
+      "v": "Ahır Arenası"
+    },
+    {
+      "k": "All Elements Balanced",
+      "v": "Tüm Unsurlar Dengeli"
+    },
+    {
+      "k": "No Active Weather",
+      "v": "Aktif Hava Durumu Yok"
+    },
+    {
+      "k": "No Active Buffs",
+      "v": "Aktif Takviye Yok"
+    },
+    {
+      "k": "Shared Arena (Neutral)",
+      "v": "Paylaşılan Arena (Nötr)"
+    },
+    {
+      "k": "Shared Arena • Neutral Ground",
+      "v": "Ortak Arena • Tarafsız Saha"
+    },
+    {
+      "k": "Permanent until countered • Shared",
+      "v": "Karşılık gelene kadar kalıcı • Paylaşıldı"
+    },
+    {
+      "k": "Permanent • Active Until Countered",
+      "v": "Kalıcı • Karşılık Verilene Kadar Aktif"
+    },
+    {
+      "k": "Permanent Battlefield Climate (∞) • Boundless Stats (ATK: ∞ / DEF: ∞)",
+      "v": "Kalıcı Savaş Alanı İklimi (∞) • Sınırsız İstatistikler (ATK: ∞ / DEF: ∞)"
+    },
+    {
+      "k": "Restriction First (Red)  |  Covenant Blessing (Green)",
+      "v": "Önce Kısıtlama (Kırmızı) |  Antlaşma Kutsaması (Yeşil)"
+    },
+    {
+      "k": "Circular Spirit Altar • Passive Aura",
+      "v": "Dairesel Ruh Altarı • Pasif Aura"
+    },
+    {
+      "k": "READY TO ATTACK!",
+      "v": "SALDIRIYA HAZIR!"
+    },
+    {
+      "k": "ATTACKED THIS TURN",
+      "v": "BU DÖNÜŞTE SALDIRI OLDU"
+    },
+    {
+      "k": "MARCHING TO BATTLE (READY NEXT TURN)",
+      "v": "SAVAŞA YÜRÜYÜŞ (SONRAKİ DÖNÜŞE HAZIR)"
+    },
+    {
+      "k": "IN YOUR HAND — READY TO SUMMON.",
+      "v": "ELİNİZDE — ÇAĞIRMAYA HAZIR."
+    },
+    {
+      "k": "MAGIC SPELL",
+      "v": "BÜYÜ BÜYÜ"
+    },
+    {
+      "k": "MAGIC SPELL EFFECT",
+      "v": "BÜYÜ BÜYÜ ETKİSİ"
+    },
+    {
+      "k": "You triumphed over the enemy warlord and claimed supreme dominion over the arena.",
+      "v": "Düşman savaş ağasına karşı zafer kazandınız ve arenada üstün hakimiyet iddiasında bulundunuz."
+    },
+    {
+      "k": "Awakening the Sanctuary...",
+      "v": "Kutsal Alanı Uyandırmak..."
+    },
+    {
+      "k": "Loading V2 card catalog and neural AI roster...",
+      "v": "V2 kart kataloğu ve sinirsel yapay zeka listesi yükleniyor..."
+    },
+    {
+      "k": "Loading Master Fighter V4 Neural Brain & Roster...",
+      "v": "Master Fighter V4 Nöral Beyin ve Kadro Yükleniyor..."
+    },
+    {
+      "k": "Scanning card database and artwork assets...",
+      "v": "Kart veritabanı ve sanat eseri varlıkları taranıyor..."
+    },
+    {
+      "k": "Ready for Battle!",
+      "v": "Savaşa Hazır!"
+    },
+    {
+      "k": "Ready to play (Enough Mana available).",
+      "v": "Oynamaya hazır (Yeterli Mana mevcut)."
+    },
+    {
+      "k": "Insufficient Mana to play this card.",
+      "v": "Bu kartı oynamak için yeterli Mana yok."
+    },
+    {
+      "k": "Ready to cast (Auto-targets sole target or select on board).",
+      "v": "Yayına hazır (Tek hedefi otomatik olarak hedefler veya yerleşik olarak seçer)."
+    },
+    {
+      "k": "QA Tester (You)",
+      "v": "QA Test Uzmanı (Siz)"
+    },
+    {
+      "k": "Sandbox Opponent [Simulator]",
+      "v": "Sandbox Rakibi [Simülatör]"
+    },
+    {
+      "k": "Sandbox Test Dummy Monster.",
+      "v": "Sandbox Testi Kukla Canavarı."
+    },
+    {
+      "k": "Ally Dummy #1",
+      "v": "Müttefik Kukla #1"
+    },
+    {
+      "k": "Ally Dummy #2",
+      "v": "Müttefik Kukla #2"
+    },
+    {
+      "k": "Ally Dummy #3",
+      "v": "Müttefik Kukla #3"
+    },
+    {
+      "k": "Sacrifice unused cards from your hand to forge permanent Aether Mana.",
+      "v": "Kalıcı Aether Mana oluşturmak için elinizdeki kullanılmayan kartları feda edin."
+    },
+    {
+      "k": "Covenants bind both strength and sacrifice — master their restriction to dominate.",
+      "v": "Sözleşmeler hem gücü hem de fedakarlığı birbirine bağlar; hükmetmek için kısıtlamalarına hakim olun."
+    },
+    {
+      "k": "Hidden Dual-Stances conceal your true intent until the exact moment of clash.",
+      "v": "Gizli İkili Duruşlar gerçek niyetinizi tam çatışma anına kadar gizler."
+    },
+    {
+      "k": "Barriers hold the line with zero Attack — shatter them before striking the Commander.",
+      "v": "Bariyerler sıfır Saldırı ile hattı tutar; Komutana saldırmadan önce onları parçalayın."
+    },
+    {
+      "k": "Evolving Monsters ascend from Stage I to Stage III, unlocking devastating forms.",
+      "v": "Gelişen Canavarlar Aşama I'den Aşama III'e yükselerek yıkıcı formların kilidini açar."
+    },
+    {
+      "k": "Ten Elements and Ten Factions clash beneath the Veil — build a 40-card synergy.",
+      "v": "On Element ve On Grup, Perdenin altında çatışıyor; 40 kartlık bir sinerji oluşturun."
+    },
+    {
+      "k": "+10 AETHER",
+      "v": "+10 ETER"
+    },
+    {
+      "k": "SETUP BOARD",
+      "v": "KURULUM PANOSU"
+    },
+    {
+      "k": "FILL 3v3",
+      "v": "3v3'ü DOLDURUN"
+    },
+    {
+      "k": "EVOLVE +1",
+      "v": "GELİŞİM +1"
+    },
+    {
+      "k": "EVOLVING SET",
+      "v": "GELİŞEN SET"
+    },
+    {
+      "k": "+ DEBUFFS",
+      "v": "+ DEBuff'lar"
+    },
+    {
+      "k": "+ ALLY DUMMY",
+      "v": "+ MÜTTEFİK KUKLA"
+    },
+    {
+      "k": "RE-DEAL 1",
+      "v": "YENİDEN DAĞITIM 1"
+    },
+    {
+      "k": "NEXT PENDING",
+      "v": "SONRAKİ BEKLEMEDE"
+    },
+    {
+      "k": "REPORT ISSUE",
+      "v": "RAPOR SORUNU"
+    },
+    {
+      "k": "APPROVE (OK)",
+      "v": "ONAYLA (TAMAM)"
+    },
+    {
+      "k": "UNREVIEWED",
+      "v": "İNCELENMEMİŞ"
+    },
+    {
+      "k": "EXIT SIM",
+      "v": "SIM'DEN ÇIK"
+    },
+    {
+      "k": "ISSUES",
+      "v": "SORUNLAR"
+    },
+    {
+      "k": "PENDING",
+      "v": "ASKIDA OLMASI"
+    },
+    {
+      "k": "EVOLVING",
+      "v": "GELİŞEN"
+    },
+    {
+      "k": "ANIMATED",
+      "v": "ANİMASYONLU"
+    },
+    {
+      "k": "SAVE ONLY",
+      "v": "YALNIZCA KAYDET"
+    },
+    {
+      "k": "SAVE ISSUE & NEXT",
+      "v": "SORUNU KAYDET VE SONRAKİ"
+    },
+    {
+      "k": "CLEAR SIDE BOARD",
+      "v": "TEMİZ YAN PANO"
+    },
+    {
+      "k": "CLEAR SIDE HAND",
+      "v": "TEMİZ YAN EL"
+    },
+    {
+      "k": "CLEAR SIDE SLOTS",
+      "v": "YAN YUVALARI TEMİZLEYİN"
+    },
+    {
+      "k": "CLEAR SHARED ENV",
+      "v": "PAYLAŞILAN ORTAMI TEMİZLE"
+    },
+    {
+      "k": "RESET ROUND -> 1",
+      "v": "YUVARLAK SIFIRLAMA -> 1"
+    },
+    {
+      "k": "CLEANSE ALL DEBUFFS",
+      "v": "TÜM DEBuff'ları TEMİZLEYİN"
+    },
+    {
+      "k": "APPLY ALL 7 DEBUFFS",
+      "v": "7 DEBUFF'UN TÜMÜNÜ UYGULA"
+    },
+    {
+      "k": "SET ARENA LV 1",
+      "v": "ARENA SV 1'İ AYARLA"
+    },
+    {
+      "k": "SET ARENA LV 2",
+      "v": "ARENA SV 2'Yİ AYARLA"
+    },
+    {
+      "k": "SET ARENA LV 3",
+      "v": "ARENA SV 3'Ü AYARLA"
+    },
+    {
+      "k": "TARGET: ALLY SIDE",
+      "v": "HEDEF: MÜTTEFİK TARAF"
+    },
+    {
+      "k": "TARGET: ALLY (YOU)",
+      "v": "HEDEF: ALLY (SİZ)"
+    },
+    {
+      "k": "CUR -> SIDE HAND",
+      "v": "CUR -> YAN EL"
+    },
+    {
+      "k": "Switch filter tab above",
+      "v": "Yukarıdaki filtre sekmesini değiştir"
+    },
+    {
+      "k": "ALL (1500)",
+      "v": "HEPSİ (1500)"
+    },
+    {
+      "k": "ALL MODELS (42)",
+      "v": "TÜM MODELLER (42)"
+    },
+    {
+      "k": "FREE MODELS (10)",
+      "v": "ÜCRETSİZ MODELLER (10)"
+    },
+    {
+      "k": "PLAYSTYLE (10)",
+      "v": "OYUN STİLİ (10)"
+    },
+    {
+      "k": "FACTIONS (10)",
+      "v": "GRUPLAR (10)"
+    },
+    {
+      "k": "Visual/UI Bug",
+      "v": "Görsel/Kullanıcı Arayüzü Hatası"
+    },
+    {
+      "k": "Wrong Stats/Cost",
+      "v": "Yanlış İstatistikler/Maliyet"
+    },
+    {
+      "k": "Targeting Bug",
+      "v": "Hedefleme Hatası"
+    },
+    {
+      "k": "Spell Effect Wrong",
+      "v": "Yazım Efekti Yanlış"
+    },
+    {
+      "k": "Active Skill Broken",
+      "v": "Aktif Beceri Kırık"
+    },
+    {
+      "k": "Passive Broken",
+      "v": "Pasif Kırık"
+    },
+    {
+      "k": "Wrong Description",
+      "v": "Yanlış Açıklama"
+    },
+    {
+      "k": "SELECT ISSUE TYPE TAGS (OPTIONAL):",
+      "v": "SORUN TÜRÜ ETİKETLERİNİ SEÇİN (İSTEĞE BAĞLI):"
+    },
+    {
+      "k": "Write what did not match or what failed on the battlefield...",
+      "v": "Neyin eşleşmediğini veya savaş alanında neyin başarısız olduğunu yazın..."
+    },
+    {
+      "k": "DESCRIBE THE ISSUE (ENGLISH OR ARABIC — LIVE CONNECTED ARABIC PREVIEW BELOW):",
+      "v": "SORUNU AÇIKLAYIN (İNGİLİZCE VEYA ARAPÇA — AŞAĞIDA CANLI BAĞLANTILI ARAPÇA ÖNİZLEME):"
+    },
+    {
+      "k": "FINAL AETHER",
+      "v": "NİHAİ ETER"
+    },
+    {
+      "k": "TURNS ELAPSED",
+      "v": "GEÇEN DÖNÜŞLER"
+    },
+    {
+      "k": "PLAYER COMMANDER",
+      "v": "OYUNCU KOMUTAN"
+    },
+    {
+      "k": "ENEMY COMMANDER",
+      "v": "DÜŞMAN KOMUTANI"
+    },
+    {
+      "k": "CANCEL",
+      "v": "İPTAL ETMEK"
+    },
+    {
+      "k": "EXIT",
+      "v": "ÇIKIŞ"
+    },
+    {
+      "k": "NEXT ▶",
+      "v": "SONRAKİ ▶"
+    },
+    {
+      "k": "NEXT AI ▶",
+      "v": "SONRAKİ AI ▶"
+    },
+    {
+      "k": "CLICK TARGET",
+      "v": "HEDEFİ TIKLAYIN"
+    },
+    {
+      "k": "ALL ELEM",
+      "v": "TÜM ELEMLER"
+    },
+    {
+      "k": "Elec",
+      "v": "Elektrikli"
+    },
+    {
+      "k": "2 / 2 (MAX)",
+      "v": "2 / 2 (MAKS.)"
+    },
+    {
+      "k": "Filter by #ID, Name, Element, Faction, or Effect...",
+      "v": "#ID, İsim, Element, Grup veya Etkiye göre filtreleyin..."
+    },
+    {
+      "k": "NEW DEAL",
+      "v": "YENİ ANLAŞMA"
+    },
+    {
+      "k": "SAME DEAL",
+      "v": "AYNI FIRSAT"
+    },
+    {
+      "k": "AUTO",
+      "v": "OTOMATİK"
+    },
+    {
+      "k": "FEATURED",
+      "v": "ÖNE ÇIKANLAR"
+    },
+    {
+      "k": "NEXT STEP   [SPACE]",
+      "v": "SONRAKİ ADIM [BOŞLUK]"
+    },
+    {
+      "k": "AI COACH REPLAY READY — Press NEXT STEP [Space] to execute action-by-action",
+      "v": "AI COACH REPLAY HAZIR — Eylemi eyleme geçirmek için SONRAKİ ADIM [Boşluk] tuşuna basın"
+    },
+    {
+      "k": "DEV LAB",
+      "v": "GELİŞTİRME LABORATUVARI"
+    },
+    {
+      "k": "AUDIO SOUND LAB",
+      "v": "SES SES LABORATUVARI"
+    },
+    {
+      "k": "CARD SIMULATOR",
+      "v": "KART SİMÜLATÖRÜ"
+    },
+    {
+      "k": "AI REPLAY COACH",
+      "v": "AI YENİDEN OYNATMA KOÇU"
+    },
+    {
+      "k": "SPELL VFX LAB",
+      "v": "BÜYÜ VFX LABORATUVARI"
+    },
+    {
+      "k": "RANDOM DUEL (V4)",
+      "v": "RASTGELE DÜello (V4)"
+    },
+    {
+      "k": "FRESH MATCH",
+      "v": "TAZE MAÇ"
+    },
+    {
+      "k": "SYNC ARENA_LAB_V2",
+      "v": "SYNC ARENA_LAB_V2"
+    },
+    {
+      "k": "CHOOSE AI OPPONENT (42 BRAINS)",
+      "v": "AI RAKİBİ SEÇİN (42 BEYİN)"
+    },
+    {
+      "k": "CHOOSE FROM 42 AI DECKS",
+      "v": "42 AI DESTESİ ARASINDAN SEÇİM YAPIN"
+    },
+    {
+      "k": "MIRROR OPPONENT DECK",
+      "v": "AYNA RAKİP DEDESI"
+    },
+    {
+      "k": "BALANCED DRAFT",
+      "v": "DENGELİ TASLAK"
+    },
+    {
+      "k": "CUSTOM BUILDER",
+      "v": "ÖZEL İNŞAATÇI"
+    },
+    {
+      "k": "CONFIRM SELECTION",
+      "v": "SEÇİMİ ONAYLA"
+    },
+    {
+      "k": "MODEL DECK INSPECTOR",
+      "v": "MODEL GÜVERTE DENETÇİSİ"
+    },
+    {
+      "k": "PREV AI",
+      "v": "ÖNCEKİ AI"
+    },
+    {
+      "k": "NEXT AI",
+      "v": "SONRAKİ AI"
+    },
+    {
+      "k": "PROJECT CARD & ARTWORK COMPLETION STATUS",
+      "v": "PROJE KARTI VE ÇİZİM TAMAMLANMA DURUMU"
+    },
+    {
+      "k": "Select any model on the left to inspect its 40-card settled deck.",
+      "v": "40 kartlık yerleşik destesini incelemek için soldaki herhangi bir modeli seçin."
+    },
+    {
+      "k": "FIRE",
+      "v": "ATEŞ"
+    },
+    {
+      "k": "WATER",
+      "v": "SU"
+    },
+    {
+      "k": "ICE",
+      "v": "BUZ"
+    },
+    {
+      "k": "ELECTRIC",
+      "v": "ELEKTRİK"
+    },
+    {
+      "k": "EARTH",
+      "v": "TOPRAK"
+    },
+    {
+      "k": "NATURE",
+      "v": "DOĞA"
+    },
+    {
+      "k": "AIR",
+      "v": "HAVA"
+    },
+    {
+      "k": "LIGHT",
+      "v": "IŞIK"
+    },
+    {
+      "k": "DARK",
+      "v": "KARANLIK"
+    },
+    {
+      "k": "DESERT",
+      "v": "ÇÖL"
+    },
+    {
+      "k": "NEUTRAL",
+      "v": "DOĞAL"
+    },
+    {
+      "k": "BEASTS",
+      "v": "CANAVARLAR"
+    },
+    {
+      "k": "UNDEAD",
+      "v": "ölümsüz"
+    },
+    {
+      "k": "ABYSSALS",
+      "v": "ABİYSALLER"
+    },
+    {
+      "k": "HYBRIDS",
+      "v": "HİBRİTLER"
+    },
+    {
+      "k": "WARRIORS",
+      "v": "SAVAŞÇILAR"
+    },
+    {
+      "k": "GIANTS",
+      "v": "DEVLER"
+    },
+    {
+      "k": "INSECTS",
+      "v": "BÖCEKLER"
+    },
+    {
+      "k": "MAGES",
+      "v": "BÜYÜCÜLER"
+    },
+    {
+      "k": "DEMONS",
+      "v": "ŞEYTANLAR"
+    },
+    {
+      "k": "CELESTIALS",
+      "v": "GÖKSELLER"
+    }
+  ],
+  "terms": [
+    {
+      "k": "Restriction First (Red)",
+      "v": "Önce Kısıtlama (Kırmızı)"
+    },
+    {
+      "k": "Covenant Blessing (Green)",
+      "v": "Antlaşma Kutsaması (Yeşil)"
+    },
+    {
+      "k": "ENVIRONMENT EFFECT:",
+      "v": "ÇEVRE ETKİSİ:"
+    },
+    {
+      "k": "SPELL EFFECT:",
+      "v": "BÜYÜ ETKİSİ:"
+    },
+    {
+      "k": "COMMANDER AURA:",
+      "v": "KOMUTAN AURA:"
+    },
+    {
+      "k": "EFFECT:",
+      "v": "ETKİ:"
+    },
+    {
+      "k": "Artwork READY",
+      "v": "Sanat Eseri HAZIR"
+    },
+    {
+      "k": "Artwork MISSING",
+      "v": "Sanat Eseri EKSİK"
+    },
+    {
+      "k": "Static Art",
+      "v": "Statik Sanat"
+    },
+    {
+      "k": "2.5D Ready",
+      "v": "2.5D'ye Hazır"
+    },
+    {
+      "k": "ENVIRONMENT",
+      "v": "ÇEVRE"
+    },
+    {
+      "k": "ENVS",
+      "v": "ENVS"
+    },
+    {
+      "k": "SPIRITS",
+      "v": "RUHLAR"
+    },
+    {
+      "k": "shown",
+      "v": "gösterilen"
+    },
+    {
+      "k": "SHIELD",
+      "v": "KALKAN"
+    },
+    {
+      "k": "Striker",
+      "v": "Forvet"
+    },
+    {
+      "k": "Tank",
+      "v": "Tankı"
+    },
+    {
+      "k": "Barrier",
+      "v": "Bariyer"
+    },
+    {
+      "k": "Control",
+      "v": "Kontrol"
+    },
+    {
+      "k": "FINAL ENVIRONMENT:",
+      "v": "NİHAİ ORTAM:"
+    },
+    {
+      "k": "NEXT OPPONENT:",
+      "v": "SONRAKİ RAKİP:"
+    },
+    {
+      "k": "Stable Weather",
+      "v": "Sabit Hava"
+    },
+    {
+      "k": "Champion AI",
+      "v": "Şampiyon Yapay Zeka"
+    },
+    {
+      "k": "You triumphed over",
+      "v": "Zafer kazandın"
+    },
+    {
+      "k": "and claimed dominion over the arena.",
+      "v": "ve arenada hakimiyet iddia etti."
+    },
+    {
+      "k": "prevailed in battle. Regroup your forces and strike back.",
+      "v": "savaşta galip geldi. Güçlerinizi yeniden toplayın ve karşılık verin."
+    },
+    {
+      "k": "FILTER RESULTS:",
+      "v": "FİLTRE SONUÇLARI:"
+    },
+    {
+      "k": "HAS ART:",
+      "v": "SANAT VAR:"
+    },
+    {
+      "k": "MISSING ART:",
+      "v": "EKSİK SANAT:"
+    },
+    {
+      "k": "READY TO BATTLE",
+      "v": "SAVAŞA HAZIR"
+    },
+    {
+      "k": "MORE NEEDED",
+      "v": "DAHA FAZLA İHTİYAÇ VAR"
+    },
+    {
+      "k": "NEEDED",
+      "v": "İHTİYAÇ VAR"
+    },
+    {
+      "k": "EXCEEDED",
+      "v": "AŞILDI"
+    },
+    {
+      "k": "Average Mana Cost:",
+      "v": "Ortalama Mana Maliyeti:"
+    },
+    {
+      "k": "Avg Mana:",
+      "v": "Ortalama Mana:"
+    },
+    {
+      "k": "40-Card Settled Deck",
+      "v": "40 Kartlı Yerleşik Deste"
+    },
+    {
+      "k": "Your 40-Card Deck:",
+      "v": "40 Kartlık Desteniz:"
+    },
+    {
+      "k": "Selected Deck:",
+      "v": "Seçilen Deste:"
+    },
+    {
+      "k": "Active Opponent:",
+      "v": "Aktif Rakip:"
+    },
+    {
+      "k": "Activate Environment",
+      "v": "Ortamı Etkinleştir"
+    },
+    {
+      "k": "Activate Covenant",
+      "v": "Sözleşmeyi Etkinleştir"
+    },
+    {
+      "k": "Summon Spirit",
+      "v": "Ruhu Çağır"
+    },
+    {
+      "k": "Commander Spirit",
+      "v": "Komutan Ruhu"
+    },
+    {
+      "k": "Altar Covenant",
+      "v": "Sunak Sözleşmesi"
+    },
+    {
+      "k": "Passive Pact",
+      "v": "Pasif Pakt"
+    },
+    {
+      "k": "Magic Spell",
+      "v": "Büyü Büyüsü"
+    },
+    {
+      "k": "Shared Permanent Environment",
+      "v": "Paylaşılan Kalıcı Ortam"
+    },
+    {
+      "k": "Shared Environment",
+      "v": "Paylaşılan Ortam"
+    },
+    {
+      "k": "Target Scope:",
+      "v": "Hedef Kapsamı:"
+    },
+    {
+      "k": "Active Level",
+      "v": "Aktif Seviye"
+    },
+    {
+      "k": "Permanent Climate",
+      "v": "Kalıcı İklim"
+    },
+    {
+      "k": "Level 1-3 Escalation",
+      "v": "Seviye 1-3 Yükseltme"
+    },
+    {
+      "k": "Base ATK:",
+      "v": "Temel Saldırı:"
+    },
+    {
+      "k": "Base DEF:",
+      "v": "Temel DEF:"
+    },
+    {
+      "k": "Ready to Attack!",
+      "v": "Saldırıya Hazır!"
+    },
+    {
+      "k": "Attacked this turn",
+      "v": "Bu sıra saldırıya uğradı"
+    },
+    {
+      "k": "Marching to battle (Ready next turn)",
+      "v": "Savaşa doğru yürüyoruz (Sonraki tura hazırız)"
+    },
+    {
+      "k": "In your hand — Ready to summon.",
+      "v": "Elinizde — Çağırmaya hazır."
+    },
+    {
+      "k": "Skill 1 Ready",
+      "v": "Beceri 1 Hazır"
+    },
+    {
+      "k": "Skill 2 Ready",
+      "v": "Beceri 2 Hazır"
+    },
+    {
+      "k": "Skill 1 Used",
+      "v": "Beceri 1 Kullanılan"
+    },
+    {
+      "k": "Skill 2 Used",
+      "v": "Beceri 2 Kullanılan"
+    },
+    {
+      "k": "Arm Stance A",
+      "v": "Kol Duruşu A"
+    },
+    {
+      "k": "Arm Stance B",
+      "v": "Kol Duruşu B"
+    },
+    {
+      "k": "Stance A ARMED",
+      "v": "SİLAHLI Duruş"
+    },
+    {
+      "k": "Stance B ARMED",
+      "v": "Duruş B SİLAHLI"
+    },
+    {
+      "k": "Stance A",
+      "v": "Duruş A"
+    },
+    {
+      "k": "Stance B",
+      "v": "Duruş B"
+    },
+    {
+      "k": "YOUR TURN",
+      "v": "SIRASINIZ"
+    },
+    {
+      "k": "ENEMY TURN",
+      "v": "DÜŞMAN DÖNÜŞÜ"
+    },
+    {
+      "k": "PASS TURN",
+      "v": "GEÇ DÖNÜŞ"
+    },
+    {
+      "k": "END TURN",
+      "v": "DÖNÜŞ SONU"
+    },
+    {
+      "k": "DRAW",
+      "v": "ÇİZMEK"
+    },
+    {
+      "k": "DECK",
+      "v": "GÜVERTE"
+    },
+    {
+      "k": "GRAVEYARD",
+      "v": "MEZARLIK"
+    },
+    {
+      "k": "LOCKED",
+      "v": "KİLİTLİ"
+    },
+    {
+      "k": "Showing",
+      "v": "Gösterilen"
+    },
+    {
+      "k": "Page",
+      "v": "Sayfa"
+    },
+    {
+      "k": "TURN",
+      "v": "DÖNÜŞ"
+    },
+    {
+      "k": "Turn",
+      "v": "Dönüş"
+    },
+    {
+      "k": "Level",
+      "v": "Seviye"
+    },
+    {
+      "k": "Stage",
+      "v": "Sahne"
+    },
+    {
+      "k": "CARDS",
+      "v": "KARTLAR"
+    },
+    {
+      "k": "Cards",
+      "v": "Kartlar"
+    },
+    {
+      "k": "cards",
+      "v": "kartlar"
+    },
+    {
+      "k": "CARD",
+      "v": "KART"
+    },
+    {
+      "k": "Card",
+      "v": "Kart"
+    },
+    {
+      "k": "Monsters:",
+      "v": "Canavarlar:"
+    },
+    {
+      "k": "Spells:",
+      "v": "Büyüler:"
+    },
+    {
+      "k": "Envs:",
+      "v": "Çevreler:"
+    },
+    {
+      "k": "Spirits:",
+      "v": "Ruhlar:"
+    },
+    {
+      "k": "Monsters",
+      "v": "Canavarlar"
+    },
+    {
+      "k": "Spells",
+      "v": "Büyüler"
+    },
+    {
+      "k": "Covenants",
+      "v": "Sözleşmeler"
+    },
+    {
+      "k": "Environments",
+      "v": "Ortamlar"
+    },
+    {
+      "k": "Leaders",
+      "v": "Liderler"
+    },
+    {
+      "k": "Element:",
+      "v": "Öğe:"
+    },
+    {
+      "k": "Faction:",
+      "v": "Hizip:"
+    },
+    {
+      "k": "FACTION",
+      "v": "HİZİP"
+    },
+    {
+      "k": "Tier:",
+      "v": "Aşama:"
+    },
+    {
+      "k": "Role:",
+      "v": "Rol:"
+    },
+    {
+      "k": "Cost:",
+      "v": "Maliyet:"
+    },
+    {
+      "k": "AETHER",
+      "v": "eter"
+    },
+    {
+      "k": "Aether",
+      "v": "eter"
+    },
+    {
+      "k": "Queue",
+      "v": "Sıra"
+    },
+    {
+      "k": "Testing:",
+      "v": "Test:"
+    },
+    {
+      "k": "Issues:",
+      "v": "Sorunlar:"
+    },
+    {
+      "k": "OK:",
+      "v": "TAMAM:"
+    },
+    {
+      "k": "Mana",
+      "v": "mana"
+    },
+    {
+      "k": "ATK",
+      "v": "saldırı"
+    },
+    {
+      "k": "DEF",
+      "v": "DEF"
+    },
+    {
+      "k": "HP",
+      "v": "HP"
+    },
+    {
+      "k": "Allied",
+      "v": "Müttefik"
+    },
+    {
+      "k": "Enemy",
+      "v": "Düşman"
+    },
+    {
+      "k": "Neutral",
+      "v": "Doğal"
+    },
+    {
+      "k": "Universal",
+      "v": "Evrensel"
+    },
+    {
+      "k": "Unique:",
+      "v": "Eşsiz:"
+    },
+    {
+      "k": "Frozen",
+      "v": "Dondurulmuş"
+    },
+    {
+      "k": "Burn",
+      "v": "Yakmak"
+    },
+    {
+      "k": "Poison",
+      "v": "Zehir"
+    },
+    {
+      "k": "Bleed",
+      "v": "Kanama"
+    },
+    {
+      "k": "Silenced",
+      "v": "Susturuldu"
+    },
+    {
+      "k": "Rooted",
+      "v": "Köklü"
+    },
+    {
+      "k": "Weakened",
+      "v": "Zayıflamış"
+    },
+    {
+      "k": "Taunted",
+      "v": "Alay edildi"
+    },
+    {
+      "k": "Stealth",
+      "v": "Gizlilik"
+    },
+    {
+      "k": "Status Immune",
+      "v": "Bağışıklık Durumu"
+    },
+    {
+      "k": "Spell Immune",
+      "v": "Büyüye Bağışıklı"
+    },
+    {
+      "k": "Reflect",
+      "v": "Yansıtmak"
+    },
+    {
+      "k": "Evade",
+      "v": "Kaçış"
+    },
+    {
+      "k": "Leech",
+      "v": "Sülük"
+    },
+    {
+      "k": "Pierce",
+      "v": "Delmek"
+    },
+    {
+      "k": "Cleave",
+      "v": "bölünme"
+    },
+    {
+      "k": "Enrage",
+      "v": "öfkelendirmek"
+    },
+    {
+      "k": "Double",
+      "v": "Çift"
+    },
+    {
+      "k": "Buffed",
+      "v": "Güçlendirilmiş"
+    },
+    {
+      "k": "Debuffed",
+      "v": "Zayıflatıldı"
+    },
+    {
+      "k": "Fire",
+      "v": "Ateş"
+    },
+    {
+      "k": "Water",
+      "v": "su"
+    },
+    {
+      "k": "Ice",
+      "v": "Buz"
+    },
+    {
+      "k": "Electric",
+      "v": "Elektrik"
+    },
+    {
+      "k": "Earth",
+      "v": "Toprak"
+    },
+    {
+      "k": "Nature",
+      "v": "Doğa"
+    },
+    {
+      "k": "Air",
+      "v": "Hava"
+    },
+    {
+      "k": "Light",
+      "v": "Işık"
+    },
+    {
+      "k": "Dark",
+      "v": "Karanlık"
+    },
+    {
+      "k": "Desert",
+      "v": "Çöl"
+    }
+  ]
+}

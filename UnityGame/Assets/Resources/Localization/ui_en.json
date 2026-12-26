@@ -412,6 +412,102 @@
     {
       "k": "LOADING_INIT",
       "v": "Awakening the Sanctuary..."
+    },
+    {
+      "k": "OFF",
+      "v": "OFF"
+    },
+    {
+      "k": "RANDOM_AI_DUEL",
+      "v": "RANDOM AI DUEL"
+    },
+    {
+      "k": "RESUME_AI_DUEL",
+      "v": "RESUME AI DUEL"
+    },
+    {
+      "k": "ACTIVE_DECK_RANDOM",
+      "v": "ACTIVE DECK: RANDOM DECK"
+    },
+    {
+      "k": "AI_DUEL",
+      "v": "AI DUEL"
+    },
+    {
+      "k": "RANKED",
+      "v": "RANKED"
+    },
+    {
+      "k": "ALLIED",
+      "v": "Allied"
+    },
+    {
+      "k": "ENEMY",
+      "v": "Enemy"
+    },
+    {
+      "k": "MANA",
+      "v": "Mana"
+    },
+    {
+      "k": "COST_LABEL",
+      "v": "Cost"
+    },
+    {
+      "k": "TYPE_MONSTER",
+      "v": "Monster"
+    },
+    {
+      "k": "TYPE_SPELL",
+      "v": "Spell"
+    },
+    {
+      "k": "TYPE_COVENANT",
+      "v": "Altar Covenant"
+    },
+    {
+      "k": "TYPE_LEADER",
+      "v": "Commander Spirit"
+    },
+    {
+      "k": "TYPE_ENVIRONMENT",
+      "v": "Permanent Shared Arena"
+    },
+    {
+      "k": "READY_TO_CAST",
+      "v": "Ready to cast"
+    },
+    {
+      "k": "CANNOT_CAST_SPELL",
+      "v": "Cannot cast spell right now (insufficient Mana or no valid target)."
+    },
+    {
+      "k": "READY_TO_PLAY",
+      "v": "Ready to play"
+    },
+    {
+      "k": "INSUFFICIENT_MANA_FMT",
+      "v": "Insufficient Mana (Need {0})"
+    },
+    {
+      "k": "VICTORY_SUBTITLE",
+      "v": "You triumphed over {0} and claimed dominion over the arena."
+    },
+    {
+      "k": "DEFEAT_SUBTITLE",
+      "v": "{0} prevailed in battle. Regroup your forces and strike back."
+    },
+    {
+      "k": "EVO_MAX_TITLE",
+      "v": "Evolution: Stage 3 (Max Evolved)"
+    },
+    {
+      "k": "EVO_STAGE_FMT",
+      "v": "Evolution (Stage {0} -> {1}): Progress {2} / {3}"
+    },
+    {
+      "k": "EVO_COND_LABEL",
+      "v": "Condition"
     }
   ],
   "exact": [],

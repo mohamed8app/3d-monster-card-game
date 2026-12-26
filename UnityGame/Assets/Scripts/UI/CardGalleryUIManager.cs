@@ -434,57 +434,30 @@ namespace MonsterCardGame.UI
             }
             if (randomDuelBtnLabelText != null)
             {
-                if (LocalizationManager.IsArabic)
-                {
-                    randomDuelBtnLabelText.font = LocalizationManager.GetActiveFont(true);
-                    randomDuelBtnLabelText.fontStyle = FontStyle.Normal;
-                    randomDuelBtnLabelText.text = LocalizationManager.FormatText(canResume ? "استئناف مبارزة الذكاء الاصطناعي" : "مبارزة عشوائية ضد الذكاء الاصطناعي");
-                }
-                else
-                {
-                    randomDuelBtnLabelText.font = LocalizationManager.GetActiveFont(true);
-                    randomDuelBtnLabelText.fontStyle = FontStyle.Normal;
-                    randomDuelBtnLabelText.text = canResume ? "RESUME AI DUEL" : "RANDOM AI DUEL";
-                }
+                string key = canResume ? "RESUME_AI_DUEL" : "RANDOM_AI_DUEL";
+                LocalizationManager.ApplyToText(randomDuelBtnLabelText, key, canResume ? "RESUME AI DUEL" : "RANDOM AI DUEL", true);
+                randomDuelBtnLabelText.fontStyle = FontStyle.Normal;
             }
             if (activeDeckLabelText != null)
             {
-                if (LocalizationManager.IsArabic)
-                {
-                    activeDeckLabelText.font = LocalizationManager.GetActiveFont(false);
-                    activeDeckLabelText.fontStyle = FontStyle.Normal;
-                    activeDeckLabelText.text = LocalizationManager.FormatText("المجموعة النشطة: عشوائية");
-                }
-                else
-                {
-                    activeDeckLabelText.font = LocalizationManager.GetActiveFont(false);
-                    activeDeckLabelText.fontStyle = FontStyle.Bold;
-                    activeDeckLabelText.text = "ACTIVE DECK: RANDOM DECK";
-                }
+                LocalizationManager.ApplyToText(activeDeckLabelText, "ACTIVE_DECK_RANDOM", "ACTIVE DECK: RANDOM DECK", false);
+                activeDeckLabelText.fontStyle = LocalizationManager.RecommendedBoldStyle;
             }
             if (quickAiDuelLabelText != null)
             {
-                quickAiDuelLabelText.font = LocalizationManager.GetActiveFont(true);
+                string key = canResume ? "RESUME_DUEL" : "AI_DUEL";
+                LocalizationManager.ApplyToText(quickAiDuelLabelText, key, canResume ? "RESUME DUEL" : "AI DUEL", true);
                 quickAiDuelLabelText.fontStyle = FontStyle.Normal;
-                quickAiDuelLabelText.text = LocalizationManager.IsArabic
-                    ? LocalizationManager.FormatText(canResume ? "استئناف المبارزة" : "ضد البوت")
-                    : (canResume ? "RESUME DUEL" : "AI DUEL");
             }
             if (quickCampaignLabelText != null)
             {
-                quickCampaignLabelText.font = LocalizationManager.GetActiveFont(true);
+                LocalizationManager.ApplyToText(quickCampaignLabelText, "CAMPAIGN", "CAMPAIGN", true);
                 quickCampaignLabelText.fontStyle = FontStyle.Normal;
-                quickCampaignLabelText.text = LocalizationManager.IsArabic
-                    ? LocalizationManager.FormatText("الحملة")
-                    : "CAMPAIGN";
             }
             if (quickRankedLabelText != null)
             {
-                quickRankedLabelText.font = LocalizationManager.GetActiveFont(true);
+                LocalizationManager.ApplyToText(quickRankedLabelText, "RANKED", "RANKED", true);
                 quickRankedLabelText.fontStyle = FontStyle.Normal;
-                quickRankedLabelText.text = LocalizationManager.IsArabic
-                    ? LocalizationManager.FormatText("المصنف")
-                    : "RANKED";
             }
         }
 
@@ -1549,24 +1522,27 @@ namespace MonsterCardGame.UI
                 {
                     if (musicSlider != null) musicSlider.SetValueWithoutNotify(cur.bgmVolume);
                     if (musicPct != null) musicPct.text = $"{Mathf.RoundToInt(cur.bgmVolume * 100f)}%";
-                    if (musicBtnLbl != null) musicBtnLbl.text = cur.IsBgmMuted ? "OFF" : "ON";
+                    if (musicBtnLbl != null) LocalizationManager.ApplyToText(musicBtnLbl, cur.IsBgmMuted ? "OFF" : "ON", cur.IsBgmMuted ? "OFF" : "ON", false);
 
                     if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(cur.sfxVolume);
                     if (sfxPct != null) sfxPct.text = $"{Mathf.RoundToInt(cur.sfxVolume * 100f)}%";
-                    if (sfxBtnLbl != null) sfxBtnLbl.text = cur.IsSfxMuted ? "OFF" : "ON";
+                    if (sfxBtnLbl != null) LocalizationManager.ApplyToText(sfxBtnLbl, cur.IsSfxMuted ? "OFF" : "ON", cur.IsSfxMuted ? "OFF" : "ON", false);
 
                     if (ambSlider != null) ambSlider.SetValueWithoutNotify(cur.ambientVolume);
                     if (ambPct != null) ambPct.text = $"{Mathf.RoundToInt(cur.ambientVolume * 100f)}%";
-                    if (ambBtnLbl != null) ambBtnLbl.text = cur.IsAmbientMuted ? "OFF" : "ON";
+                    if (ambBtnLbl != null) LocalizationManager.ApplyToText(ambBtnLbl, cur.IsAmbientMuted ? "OFF" : "ON", cur.IsAmbientMuted ? "OFF" : "ON", false);
                 }
                 if (langLbl != null)
                 {
-                    LocalizationManager.ApplyToText(langLbl, "LANG_LABEL",
-                        LocalizationManager.IsArabic ? "اللغة: العربية" : "LANGUAGE: ENGLISH", true);
+                    string fallbackLang = LocalizationManager.CurrentDef != null
+                        ? $"LANGUAGE: {LocalizationManager.CurrentDef.nativeName}"
+                        : "LANGUAGE: ENGLISH";
+                    LocalizationManager.ApplyToText(langLbl, "LANG_LABEL", fallbackLang, true);
                 }
                 if (fsLbl != null)
                 {
-                    fsLbl.text = Screen.fullScreen ? "DISPLAY: FULLSCREEN" : "DISPLAY: WINDOWED";
+                    string fsKey = Screen.fullScreen ? "DISPLAY_FS" : "DISPLAY_WIN";
+                    LocalizationManager.ApplyToText(fsLbl, fsKey, Screen.fullScreen ? "DISPLAY: FULLSCREEN" : "DISPLAY: WINDOWED", true);
                 }
             };
             refreshSettingsLocalizationHook = refreshUi;

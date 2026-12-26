@@ -766,6 +766,11 @@ namespace MonsterCardGame.UI
 
         public static string FormatEvolutionPrefixAr(CardData data, MonsterInstance instance = null)
         {
+            return FormatEvolutionPrefixLocalized(data, instance);
+        }
+
+        public static string FormatEvolutionPrefixLocalized(CardData data, MonsterInstance instance = null)
+        {
             bool isEvo = (instance != null && instance.isEvolving) || (data != null && data.is_evolving);
             if (!isEvo) return "";
 
@@ -774,35 +779,169 @@ namespace MonsterCardGame.UI
             int s3 = (instance != null && instance.evoTargetS3 > 0) ? instance.evoTargetS3 : (data != null ? data.evo_target_s3 : 0);
             int stage = (instance != null) ? instance.evoStage : 1;
             int prog = (instance != null) ? instance.evoProgress : 0;
-            string condDesc = GetEvoConditionLabel(condKey, true);
+            bool useArCond = LocalizationManager.IsArabic;
+            string condDesc = GetEvoConditionLabel(condKey, useArCond);
+            string condLabel = LocalizationManager.TRaw("EVO_COND_LABEL", "Condition");
 
             if (stage >= 3)
             {
-                return $"التطور: المرحلة 3 (أقصى تطور - مكتمل)\nشرط التطور: {condDesc}";
+                string maxTitle = LocalizationManager.TRaw("EVO_MAX_TITLE", "Evolution: Stage 3 (Max Evolved)");
+                return $"{maxTitle}\n{condLabel}: {condDesc}";
             }
 
             int target = Mathf.Max(1, stage == 1 ? s2 : s3);
             int shownProg = Mathf.Min(prog, target);
-            return $"التطور (المرحلة {stage} إلى {stage + 1}): التقدّم {shownProg} / {target}\nشرط التطور: {condDesc} (م2: {s2} | م3: +{s3})";
+            string stageFmt = LocalizationManager.TRaw("EVO_STAGE_FMT", "Evolution (Stage {0} -> {1}): Progress {2} / {3}");
+            string stageLine = string.Format(stageFmt, stage, stage + 1, shownProg, target);
+            return $"{stageLine}\n{condLabel}: {condDesc} (S2: {s2} | S3: +{s3})";
+        }
+
+        private static bool LooksLikeRawEngineToken(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return false;
+            string t = text.Trim();
+            return !t.Contains(" ") && t.Contains("_");
         }
 
         public static string FormatMonsterAbilityRichText(CardData data, MonsterInstance instance = null)
         {
             if (data == null) return "";
 
+            string evoHeader = FormatEvolutionBlockEn(data, instance);
+            string rawDesc = SanitizeAbilityText(data.description ?? "");
+
+            // Prefer authoritative data.description so players never see stale passives or raw snake_case engine IDs (e.g., bar_on_kill_leader_dmg).
+            if (!string.IsNullOrEmpty(rawDesc))
+            {
+                string work = rawDesc;
+                // Avoid duplicating the Evolution header when FormatEvolutionBlockEn is already shown
+                if (!string.IsNullOrEmpty(evoHeader) && work.StartsWith("[Evolving]", StringComparison.OrdinalIgnoreCase))
+                {
+                    int passIdx = work.IndexOf("Passives:", StringComparison.OrdinalIgnoreCase);
+                    if (passIdx < 0) passIdx = work.IndexOf("Passive:", StringComparison.OrdinalIgnoreCase);
+                    int actIdx = work.IndexOf("Active:", StringComparison.OrdinalIgnoreCase);
+                    int cutIdx = (passIdx >= 0 && actIdx >= 0) ? Mathf.Min(passIdx, actIdx) : Mathf.Max(passIdx, actIdx);
+                    if (cutIdx > 0) work = work.Substring(cutIdx).Trim();
+                }
+
+                var sbDesc = new System.Text.StringBuilder();
+                if (!string.IsNullOrEmpty(evoHeader)) sbDesc.Append(evoHeader);
+
+                string[] majorParts = work.Split(new[] { " || " }, StringSplitOptions.RemoveEmptyEntries);
+                for (int m = 0; m < majorParts.Length; m++)
+                {
+                    string seg = majorParts[m].Trim();
+                    if (string.IsNullOrEmpty(seg)) continue;
+
+                    if (seg.StartsWith("Active:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string body = seg.Substring("Active:".Length).Trim();
+                        string[] subActs = body.Split(new[] { " | " }, StringSplitOptions.RemoveEmptyEntries);
+                        for (int a = 0; a < subActs.Length; a++)
+                        {
+                            string aText = subActs[a].Trim();
+                            if (string.IsNullOrEmpty(aText)) continue;
+                            if (sbDesc.Length > 0) sbDesc.Append("\n\n");
+                            if (aText.StartsWith("Hidden Stance A", StringComparison.OrdinalIgnoreCase) || aText.StartsWith("[Hidden Stance A]", StringComparison.OrdinalIgnoreCase))
+                            {
+                                sbDesc.Append($"<color=#C4B5FD><b>🔒 {aText}</b></color>");
+                            }
+                            else if (aText.StartsWith("Hidden Stance B", StringComparison.OrdinalIgnoreCase) || aText.StartsWith("[Hidden Stance B]", StringComparison.OrdinalIgnoreCase))
+                            {
+                                sbDesc.Append($"<color=#FBBF24><b>🔒 {aText}</b></color>");
+                            }
+                            else if (a == 0)
+                            {
+                                string aLabel = subActs.Length > 1 ? "ACTIVE SKILL 1" : "ACTIVE SKILL";
+                                sbDesc.Append($"<color=#38E1FF><b>⚡ {aLabel}:</b></color> <color=#E2F6FF>{aText}</color>");
+                            }
+                            else
+                            {
+                                sbDesc.Append($"<color=#FF6B81><b>⚡ ACTIVE SKILL {a + 1}:</b></color> <color=#FFEBEF>{aText}</color>");
+                            }
+                        }
+                    }
+                    else
+                    {
+                        bool hadPassivePrefix = false;
+                        if (seg.StartsWith("Passives:", StringComparison.OrdinalIgnoreCase))
+                        {
+                            seg = seg.Substring("Passives:".Length).Trim();
+                            hadPassivePrefix = true;
+                        }
+                        else if (seg.StartsWith("Passive:", StringComparison.OrdinalIgnoreCase))
+                        {
+                            seg = seg.Substring("Passive:".Length).Trim();
+                            hadPassivePrefix = true;
+                        }
+
+                        string[] subParts = seg.Split(new[] { " | " }, StringSplitOptions.RemoveEmptyEntries);
+                        int passiveIdx = 0;
+                        for (int p = 0; p < subParts.Length; p++)
+                        {
+                            string pText = subParts[p].Trim();
+                            if (string.IsNullOrEmpty(pText)) continue;
+                            if (sbDesc.Length > 0) sbDesc.Append("\n\n");
+
+                            if (pText.StartsWith("Hidden Stance A", StringComparison.OrdinalIgnoreCase))
+                            {
+                                string rest = pText.Substring("Hidden Stance A".Length).TrimStart(':', ' ');
+                                sbDesc.Append($"<color=#C4B5FD><b>🔒 HIDDEN STANCE A:</b></color> <color=#F3E8FF>{rest}</color>");
+                            }
+                            else if (pText.StartsWith("Hidden Stance B", StringComparison.OrdinalIgnoreCase))
+                            {
+                                string rest = pText.Substring("Hidden Stance B".Length).TrimStart(':', ' ');
+                                sbDesc.Append($"<color=#FBBF24><b>🔒 HIDDEN STANCE B:</b></color> <color=#FEF3C7>{rest}</color>");
+                            }
+                            else if (pText.StartsWith("Active:", StringComparison.OrdinalIgnoreCase))
+                            {
+                                string rest = pText.Substring("Active:".Length).Trim();
+                                sbDesc.Append($"<color=#38E1FF><b>⚡ ACTIVE SKILL:</b></color> <color=#E2F6FF>{rest}</color>");
+                            }
+                            else
+                            {
+                                passiveIdx++;
+                                string pLabel = (hadPassivePrefix && subParts.Length > 1 && passiveIdx > 1) ? $"PASSIVE {passiveIdx}" : "PASSIVE";
+                                sbDesc.Append($"<color=#FFD866><b>🛡️ {pLabel}:</b></color> <color=#FFFFFF>{pText}</color>");
+                            }
+                        }
+                    }
+                }
+
+                // Append any dynamic runtime passives granted during combat (e.g., Taunt, Mist Veil) that are not in base card data
+                if (instance != null && instance.passives != null)
+                {
+                    foreach (var rp in instance.passives)
+                    {
+                        if (string.IsNullOrWhiteSpace(rp) || LooksLikeRawEngineToken(rp)) continue;
+                        bool inBase = data.passives != null && data.passives.Contains(rp);
+                        if (!inBase && rawDesc.IndexOf(rp, StringComparison.OrdinalIgnoreCase) < 0)
+                        {
+                            if (sbDesc.Length > 0) sbDesc.Append("\n\n");
+                            sbDesc.Append($"<color=#4ADE80><b>✨ GRANTED EFFECT:</b></color> <color=#FFFFFF>{SanitizeAbilityText(rp)}</color>");
+                        }
+                    }
+                }
+
+                if (sbDesc.Length > 0) return sbDesc.ToString();
+            }
+
             List<string> passives = new List<string>();
             List<string> actives = new List<string>();
 
             if (instance != null)
             {
-                if (instance.passives != null) passives.AddRange(instance.passives);
+                if (instance.passives != null)
+                    foreach (var p in instance.passives)
+                        if (!LooksLikeRawEngineToken(p)) passives.Add(p);
                 if (instance.actives != null) actives.AddRange(instance.actives);
             }
             else
             {
                 if (data.passives != null && data.passives.Count > 0)
                 {
-                    passives.AddRange(data.passives);
+                    foreach (var p in data.passives)
+                        if (!LooksLikeRawEngineToken(p)) passives.Add(p);
                 }
                 else if (!string.IsNullOrEmpty(data.passives_text) && !data.passives_text.StartsWith("None"))
                 {
@@ -810,7 +949,7 @@ namespace MonsterCardGame.UI
                     {
                         string clean = p.Trim();
                         if (clean.StartsWith("1. ") || clean.StartsWith("2. ")) clean = clean.Substring(3).Trim();
-                        if (!string.IsNullOrEmpty(clean) && !clean.StartsWith("None")) passives.Add(clean);
+                        if (!string.IsNullOrEmpty(clean) && !clean.StartsWith("None") && !LooksLikeRawEngineToken(clean)) passives.Add(clean);
                     }
                 }
 
@@ -828,8 +967,6 @@ namespace MonsterCardGame.UI
                     }
                 }
             }
-
-            string evoHeader = FormatEvolutionBlockEn(data, instance);
 
             if (passives.Count == 0 && actives.Count == 0)
             {
@@ -3527,13 +3664,13 @@ namespace MonsterCardGame.UI
 
                     var namePanel = GameBootstrapper.CreatePanel(cardObj.transform, "NamePlate", new Color(0.18f, 0.12f, 0.28f, 0.92f),
                         new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(130, 24));
-                    string spellNameStr = LocalizationManager.IsArabic
+                    string spellNameStr = LocalizationManager.IsLocalized
                         ? LocalizationManager.GetCardName(card)
                         : $"{card.name} • T{Mathf.Max(1, card.tier_num)}";
                     var txtName = GameBootstrapper.CreateText(namePanel.transform, "NameText", spellNameStr, 10,
                         new Color(0.88f, 0.92f, 0.98f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(124, 22));
                     txtName.font = LocalizationManager.GetActiveFont(false);
-                    txtName.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
+                    txtName.fontStyle = LocalizationManager.RecommendedBoldStyle;
                     txtName.resizeTextForBestFit = true;
                     txtName.resizeTextMinSize = 7;
                     txtName.resizeTextMaxSize = 10;
@@ -3544,7 +3681,7 @@ namespace MonsterCardGame.UI
                     var descPanel = GameBootstrapper.CreatePanel(cardObj.transform, "DescPanel", new Color(0.06f, 0.05f, 0.10f, 0.85f),
                         new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -44), new Vector2(130, 42));
                     string compactDesc;
-                    if (LocalizationManager.IsArabic)
+                    if (LocalizationManager.IsLocalized)
                     {
                         compactDesc = LocalizationManager.GetCardDescription(card, 22);
                     }
@@ -3790,13 +3927,13 @@ namespace MonsterCardGame.UI
                     }
 
                     // 2. Parchment Box directly above the Red Seal (y = -34f to -54f): Card Name & Pact Summary
-                    string covDisplayName = LocalizationManager.IsArabic
+                    string covDisplayName = LocalizationManager.IsLocalized
                         ? LocalizationManager.GetCardName(card)
                         : (string.IsNullOrEmpty(card.name) ? $"Covenant #{card.id}" : card.name);
                     var txtName = GameBootstrapper.CreateText(cardObj.transform, "NameText", covDisplayName, 9,
                         new Color(0.18f, 0.08f, 0.04f), TextAnchor.MiddleCenter, new Vector2(0f, -35f), new Vector2(78f, 22f));
                     txtName.font = LocalizationManager.GetActiveFont(false);
-                    txtName.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
+                    txtName.fontStyle = LocalizationManager.RecommendedBoldStyle;
                     txtName.resizeTextForBestFit = true;
                     txtName.resizeTextMinSize = 6;
                     txtName.resizeTextMaxSize = 9;
@@ -3805,7 +3942,7 @@ namespace MonsterCardGame.UI
                     txtName.raycastTarget = false;
 
                     string covDesc;
-                    if (LocalizationManager.IsArabic)
+                    if (LocalizationManager.IsLocalized)
                     {
                         covDesc = LocalizationManager.GetCardDescription(card, 20);
                     }
@@ -3817,7 +3954,7 @@ namespace MonsterCardGame.UI
                     var txtDesc = GameBootstrapper.CreateText(cardObj.transform, "DescText", covDesc, 7,
                         new Color(0.32f, 0.14f, 0.08f), TextAnchor.MiddleCenter, new Vector2(0f, -53f), new Vector2(76f, 16f));
                     txtDesc.font = LocalizationManager.GetActiveFont(false);
-                    txtDesc.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
+                    txtDesc.fontStyle = LocalizationManager.RecommendedBoldStyle;
                     txtDesc.resizeTextForBestFit = true;
                     txtDesc.resizeTextMinSize = 5;
                     txtDesc.resizeTextMaxSize = 7;
@@ -4094,7 +4231,7 @@ namespace MonsterCardGame.UI
         private static string FormatCleanInspectorCardName(CardData data, MonsterInstance instance = null)
         {
             if (data == null) return string.Empty;
-            string raw = LocalizationManager.IsArabic
+            string raw = LocalizationManager.IsLocalized
                 ? LocalizationManager.GetCardName(data)
                 : ((instance != null && !string.IsNullOrEmpty(instance.DisplayName)) ? instance.DisplayName : data.name);
 
@@ -4124,20 +4261,13 @@ namespace MonsterCardGame.UI
             if (detailNameText != null)
             {
                 detailNameText.font = LocalizationManager.GetActiveFont(true);
-                detailNameText.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
+                detailNameText.fontStyle = LocalizationManager.RecommendedBoldStyle;
                 detailNameText.alignment = TextAnchor.MiddleCenter;
-                if (LocalizationManager.IsArabic)
-                {
-                    string arName = FormatCleanInspectorCardName(data, instance);
-                    string evoTag = (instance != null && instance.isEvolving && instance.evoStage >= 2) ? $" [S{instance.evoStage}]" : "";
-                    detailNameText.text = $"{arName}{evoTag}";
-                }
-                else
-                {
-                    string displayName = FormatCleanInspectorCardName(data, instance);
-                    string evoTag = (instance != null && instance.isEvolving && instance.evoStage >= 2) ? $" [Stage {instance.evoStage}]" : "";
-                    detailNameText.text = $"{displayName}{evoTag}";
-                }
+                string displayName = FormatCleanInspectorCardName(data, instance);
+                string evoTag = (instance != null && instance.isEvolving && instance.evoStage >= 2)
+                    ? (LocalizationManager.IsLocalized ? $" [S{instance.evoStage}]" : $" [Stage {instance.evoStage}]")
+                    : "";
+                detailNameText.text = $"{displayName}{evoTag}";
                 detailNameText.color = (instance != null && instance.isEvolving && instance.evoStage >= 3)
                     ? new Color(1f, 0.88f, 0.42f)
                     : (isPlayer ? new Color(0.88f, 0.94f, 1f) : new Color(0.95f, 0.62f, 0.64f));
@@ -4147,13 +4277,15 @@ namespace MonsterCardGame.UI
             {
                 detailMetaText.font = LocalizationManager.GetActiveFont(false);
                 detailMetaText.alignment = TextAnchor.MiddleCenter;
-                if (LocalizationManager.IsArabic)
+                if (LocalizationManager.IsLocalized)
                 {
                     detailMetaText.fontStyle = FontStyle.Normal;
-                    string elemAr = LocalizationManager.TRaw(data.element, data.element);
-                    string tribeAr = string.IsNullOrEmpty(data.tribe) ? "" : $" • {LocalizationManager.TRaw(data.tribe, data.tribe)}";
-                    string sideAr = isPlayer ? "حليف" : "عدو";
-                    detailMetaText.text = LocalizationManager.FormatText($"{elemAr}{tribeAr} ({sideAr}) • التكلفة: {data.cost} مانا");
+                    string elemLoc = LocalizationManager.TRaw(data.element, data.element);
+                    string tribeLoc = string.IsNullOrEmpty(data.tribe) ? "" : $" • {LocalizationManager.TRaw(data.tribe, data.tribe)}";
+                    string sideLoc = LocalizationManager.TRaw(isPlayer ? "ALLIED" : "ENEMY", isPlayer ? "Allied" : "Enemy");
+                    string costLbl = LocalizationManager.TRaw("COST_LABEL", "Cost");
+                    string manaLbl = LocalizationManager.TRaw("MANA", "Mana");
+                    detailMetaText.text = LocalizationManager.FormatText($"{elemLoc}{tribeLoc} ({sideLoc}) • {costLbl}: {data.cost} {manaLbl}");
                 }
                 else
                 {
@@ -4186,7 +4318,7 @@ namespace MonsterCardGame.UI
 
             if (detailDescText != null)
             {
-                if (LocalizationManager.IsArabic)
+                if (LocalizationManager.IsLocalized)
                 {
                     LocalizationManager.ApplyAdaptiveCardDescription(detailDescText, data, shortMaxSize: 24, medMaxSize: 19, longMaxSize: 15, minSize: 11, instance: instance);
                 }
@@ -4423,39 +4555,18 @@ namespace MonsterCardGame.UI
             if (detailNameText != null)
             {
                 detailNameText.font = LocalizationManager.GetActiveFont(true);
-                detailNameText.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
+                detailNameText.fontStyle = LocalizationManager.RecommendedBoldStyle;
                 detailNameText.alignment = TextAnchor.MiddleCenter;
                 string cleanCardTitle = FormatCleanInspectorCardName(data);
-                if (LocalizationManager.IsArabic)
-                {
-                    detailNameText.text = cleanCardTitle;
-                    detailNameText.color = data.cardType == CardType.Covenant
-                        ? new Color(0.98f, 0.80f, 0.34f)
-                        : (data.cardType == CardType.Spell ? new Color(0.86f, 0.72f, 1f) : new Color(0.90f, 0.95f, 1f));
-                }
-                else if (data.cardType == CardType.Leader)
-                {
-                    detailNameText.text = cleanCardTitle;
+                detailNameText.text = cleanCardTitle;
+                if (data.cardType == CardType.Leader)
                     detailNameText.color = Color.Lerp(MonsterArtLoader.GetSpiritCategoryColor(data, true), Color.white, 0.48f);
-                }
                 else if (data.cardType == CardType.Spell)
-                {
-                    detailNameText.text = cleanCardTitle;
                     detailNameText.color = new Color(0.86f, 0.72f, 1f);
-                }
                 else if (data.cardType == CardType.Covenant)
-                {
-                    detailNameText.text = cleanCardTitle;
                     detailNameText.color = new Color(0.98f, 0.80f, 0.34f);
-                }
                 else
-                {
-                    detailNameText.text = cleanCardTitle;
                     detailNameText.color = new Color(0.95f, 0.97f, 0.99f);
-                }
-                detailNameText.font = LocalizationManager.GetActiveFont(true);
-                detailNameText.fontStyle = LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
-                detailNameText.alignment = TextAnchor.MiddleCenter;
             }
 
             var gmDetail = GameManager.Instance;
@@ -4466,20 +4577,23 @@ namespace MonsterCardGame.UI
             {
                 detailMetaText.font = LocalizationManager.GetActiveFont(false);
                 detailMetaText.alignment = TextAnchor.MiddleCenter;
-                if (LocalizationManager.IsArabic)
+                if (LocalizationManager.IsLocalized)
                 {
                     detailMetaText.fontStyle = FontStyle.Normal;
-                    string elemAr = LocalizationManager.TRaw(data.element, data.element);
-                    string tribeAr = string.IsNullOrEmpty(data.tribe) ? "" : $" • {LocalizationManager.TRaw(data.tribe, data.tribe)}";
-                    string typeAr = data.cardType switch
+                    string elemLoc = LocalizationManager.TRaw(data.element, data.element);
+                    string tribeLoc = string.IsNullOrEmpty(data.tribe) ? "" : $" • {LocalizationManager.TRaw(data.tribe, data.tribe)}";
+                    string typeKey = data.cardType switch
                     {
-                        CardType.Spell => "سحر",
-                        CardType.Environment => "بيئة مشتركة دائمة",
-                        CardType.Leader => "روح القائد",
-                        CardType.Covenant => "عهد المذبح",
-                        _ => "وحش"
+                        CardType.Spell => "TYPE_SPELL",
+                        CardType.Environment => "TYPE_ENVIRONMENT",
+                        CardType.Leader => "TYPE_LEADER",
+                        CardType.Covenant => "TYPE_COVENANT",
+                        _ => "TYPE_MONSTER"
                     };
-                    detailMetaText.text = LocalizationManager.FormatText($"{elemAr}{tribeAr} • {typeAr} • التكلفة: {effDetailCost} مانا");
+                    string typeLoc = LocalizationManager.TRaw(typeKey, data.cardType.ToString());
+                    string costLbl = LocalizationManager.TRaw("COST_LABEL", "Cost");
+                    string manaLbl = LocalizationManager.TRaw("MANA", "Mana");
+                    detailMetaText.text = LocalizationManager.FormatText($"{elemLoc}{tribeLoc} • {typeLoc} • {costLbl}: {effDetailCost} {manaLbl}");
                     detailMetaText.color = data.cardType == CardType.Spell
                         ? new Color(0.85f, 0.72f, 1f)
                         : (data.cardType == CardType.Covenant ? new Color(0.96f, 0.82f, 0.48f) : LiftForDarkMarble(MonsterArtLoader.GetElementColor(data.element), 0.35f));
@@ -4546,7 +4660,7 @@ namespace MonsterCardGame.UI
 
             if (detailDescText != null)
             {
-                if (LocalizationManager.IsArabic)
+                if (LocalizationManager.IsLocalized)
                 {
                     LocalizationManager.ApplyAdaptiveCardDescription(detailDescText, data, shortMaxSize: 24, medMaxSize: 19, longMaxSize: 15, minSize: 11, instance: null);
                 }
@@ -4618,12 +4732,12 @@ namespace MonsterCardGame.UI
                 if (data.cardType == CardType.Spell && gm != null)
                 {
                     bool spellReady = gm.IsSpellPlayable(gm.humanPlayer, gm.aiPlayer, data, out string spellReason);
-                    if (LocalizationManager.IsArabic)
+                    if (LocalizationManager.IsLocalized)
                     {
                         detailStatusText.fontStyle = FontStyle.Normal;
                         detailStatusText.text = spellReady
-                            ? LocalizationManager.FormatText("جاهز للإلقاء (اختر هدفاً أو ألقِ مباشرة).")
-                            : LocalizationManager.FormatText("لا يمكن إلقاء السحر حالياً (المانا غير كافية أو لا يوجد هدف).");
+                            ? LocalizationManager.T("READY_TO_CAST", "Ready to cast")
+                            : LocalizationManager.T("CANNOT_CAST_SPELL", "Cannot cast spell right now.");
                     }
                     else
                     {
@@ -4636,12 +4750,12 @@ namespace MonsterCardGame.UI
                 }
                 else
                 {
-                    if (LocalizationManager.IsArabic)
+                    if (LocalizationManager.IsLocalized)
                     {
                         detailStatusText.fontStyle = FontStyle.Normal;
                         detailStatusText.text = canAfford
-                            ? LocalizationManager.FormatText("جاهز للعب (المانا المتاحة كافية).")
-                            : LocalizationManager.FormatText("المانا غير كافية للعب هذه البطاقة.");
+                            ? LocalizationManager.T("READY_TO_PLAY", "Ready to play")
+                            : LocalizationManager.FormatText(string.Format(LocalizationManager.TRaw("INSUFFICIENT_MANA_FMT", "Insufficient Mana (Need {0})"), effDetailCost));
                     }
                     else
                     {
@@ -4681,7 +4795,7 @@ namespace MonsterCardGame.UI
             }
             int effectiveLen = len + (lineCount - 1) * 28;
 
-            bool isAr = LocalizationManager.IsArabic;
+            bool isAr = LocalizationManager.IsRtl;
             float m = UILayoutProfile.IsMobile ? 1.42f : 1.0f;
             if (effectiveLen < 125)
             {
@@ -7147,14 +7261,7 @@ namespace MonsterCardGame.UI
             {
                 gameOverTitleText.font = LocalizationManager.GetActiveFont(true);
                 gameOverTitleText.fontStyle = FontStyle.Normal;
-                if (LocalizationManager.IsArabic)
-                {
-                    gameOverTitleText.text = LocalizationManager.FormatText(isVictory ? "انتصار" : "هزيمة");
-                }
-                else
-                {
-                    gameOverTitleText.text = isVictory ? "VICTORY" : "DEFEAT";
-                }
+                gameOverTitleText.text = LocalizationManager.T(isVictory ? "VICTORY" : "DEFEAT", isVictory ? "VICTORY" : "DEFEAT");
                 gameOverTitleText.color = isVictory ? new Color(0.99f, 0.89f, 0.60f) : new Color(0.97f, 0.48f, 0.48f);
             }
 
@@ -7162,18 +7269,11 @@ namespace MonsterCardGame.UI
             {
                 gameOverSubtitleText.font = LocalizationManager.GetActiveFont(false);
                 gameOverSubtitleText.fontStyle = FontStyle.Normal;
-                if (LocalizationManager.IsArabic)
-                {
-                    gameOverSubtitleText.text = LocalizationManager.FormatText(isVictory
-                        ? "انتصرت في المعركة وفرضت سيطرتك على الساحة."
-                        : "انتهت المعركة لصالح الخصم — أعد تنظيم صفوفك وعُد أقوى.");
-                }
-                else
-                {
-                    gameOverSubtitleText.text = isVictory
-                        ? $"You triumphed over {currentOppName} and claimed dominion over the arena."
-                        : $"{currentOppName} prevailed in battle. Regroup your forces and strike back.";
-                }
+                string subFmt = LocalizationManager.TRaw(isVictory ? "VICTORY_SUBTITLE" : "DEFEAT_SUBTITLE",
+                    isVictory
+                        ? "You triumphed over {0} and claimed dominion over the arena."
+                        : "{0} prevailed in battle. Regroup your forces and strike back.");
+                gameOverSubtitleText.text = LocalizationManager.FormatText(string.Format(subFmt, currentOppName));
                 gameOverSubtitleText.color = isVictory ? new Color(0.94f, 0.92f, 0.86f) : new Color(0.95f, 0.86f, 0.86f);
             }
 

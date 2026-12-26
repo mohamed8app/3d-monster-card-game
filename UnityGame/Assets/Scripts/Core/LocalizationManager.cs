@@ -111,8 +111,10 @@ namespace MonsterCardGame.Core
         }
 
         public static bool IsEnglish => string.Equals(CurrentLanguageCode, "en", StringComparison.OrdinalIgnoreCase);
+        public static bool IsLocalized => !IsEnglish;
         public static bool IsArabic => string.Equals(CurrentLanguageCode, "ar", StringComparison.OrdinalIgnoreCase);
         public static bool IsRtl => CurrentDef != null && CurrentDef.isRtl;
+        public static FontStyle RecommendedBoldStyle => IsEnglish ? FontStyle.Bold : FontStyle.Normal;
         public static float ActiveFontScale => (CurrentDef != null && CurrentDef.fontScale > 0.1f) ? CurrentDef.fontScale : 1.0f;
 
         [Serializable]
@@ -434,20 +436,29 @@ namespace MonsterCardGame.Core
             target.resizeTextForBestFit = true;
             target.resizeTextMinSize = minSize;
 
+            string raw = GetCardDescriptionRaw(card);
+            string evoPrefix = MonsterCardGame.UI.BattleUIManager.FormatEvolutionPrefixLocalized(card, instance);
+
             if (!IsRtl)
             {
+                if (!string.IsNullOrEmpty(evoPrefix))
+                {
+                    raw = evoPrefix + "\n" + raw;
+                }
+                int ltrLen = raw.Length;
+                int ltrMaxSize = ltrLen <= 110 ? shortMaxSize : (ltrLen <= 260 ? medMaxSize : longMaxSize);
+                float ltrLineSp = ltrLen <= 110 ? 1.18f : (ltrLen <= 260 ? 1.12f : 1.06f);
                 target.alignment = TextAnchor.UpperLeft;
-                target.lineSpacing = 1.15f;
-                target.resizeTextMaxSize = medMaxSize;
-                target.text = GetCardDescriptionRaw(card);
+                target.lineSpacing = ltrLineSp;
+                target.fontSize = ltrMaxSize;
+                target.resizeTextMaxSize = ltrMaxSize;
+                target.text = raw;
                 return;
             }
 
-            string raw = GetCardDescriptionRaw(card);
             // Collapse unnecessary line breaks after headers so every line uses the full width of the box
             raw = raw.Replace("القدرات الكامنة:\n", "القدرات الكامنة: ")
                      .Replace("المهارات النشطة:\n", "المهارات النشطة: ");
-            string evoPrefix = MonsterCardGame.UI.BattleUIManager.FormatEvolutionPrefixAr(card, instance);
             if (!string.IsNullOrEmpty(evoPrefix))
             {
                 raw = evoPrefix + "\n" + raw;

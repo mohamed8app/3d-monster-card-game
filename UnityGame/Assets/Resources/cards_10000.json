@@ -41397,7 +41397,7 @@
         "[Hidden Stance A] When enemy uses an Active Skill -> Silence caster 1t & deal 8 dmg.",
         "[Hidden Stance B] When enemy summons 2+ units in 1 turn -> Deal 5 AoE dmg to all enemies."
       ],
-      "description": "Passive: On death (after freeing its slot), revives the highest T1-T5 monster from your graveyard (hidden_stance_mode = 0). | Hidden Stance A (Underdog Vengeance): If opponent ends turn with strictly more Commander HP than you, deal 25 Commander damage, heal your Commander +25 HP, and revive up to 2 highest T1-T7 monsters from your graveyard. | Hidden Stance B (Dominion Harvest): If opponent ends turn with equal or less Commander HP than you, execute opponent's strongest monster (normal death, respects Survival Shield), then revive the highest T1-T7 monster from opponent's graveyard (including the executed monster if real & died).",
+      "description": "Passive: On death (after freeing its slot), revives the highest T1-T5 monster from your graveyard. | Hidden Stance A (Underdog Vengeance): If opponent ends turn with strictly more Commander HP than you, deal 25 Commander damage, heal your Commander +25 HP, and revive up to 2 highest T1-T7 monsters from your graveyard. | Hidden Stance B (Dominion Harvest): If opponent ends turn with equal or less Commander HP than you, execute opponent's strongest monster (normal death, respects Survival Shield), then revive the highest T1-T7 monster from opponent's graveyard (including the executed monster if real & died).",
       "spellType": 0,
       "spellTargetMode": 0,
       "spellPower": 0,

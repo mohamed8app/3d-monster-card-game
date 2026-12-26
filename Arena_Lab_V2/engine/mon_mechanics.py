@@ -3832,7 +3832,7 @@ def mon_execute_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any], 
 
     # #612 A2: Tactical Ebb-Recall (one-time -1 Mana discount, min 1, non-stacking)
     elif k == "mon_w_612_ebb_recall":
-        others = [au for au in _living(eng, side) if au is not u and not au.is_barrier]
+        others = [au for au in _living(eng, side) if au is not u and not au.is_barrier and not au.is_token and au.card_id > 0]
         if others:
             tgt = _weakest(others)
             if tgt is not None:

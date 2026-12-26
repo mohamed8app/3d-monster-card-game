@@ -58,7 +58,7 @@ namespace MonsterCardGame.UI
             var txt = GameBootstrapper.CreateText(bannerObj.transform, "BannerText", titleText, fontSize,
                 textColor, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(width * 0.68f, height * 0.72f));
             txt.font = MonsterCardGame.Core.LocalizationManager.GetActiveFont(true);
-            txt.fontStyle = MonsterCardGame.Core.LocalizationManager.IsArabic ? FontStyle.Normal : FontStyle.Bold;
+            txt.fontStyle = MonsterCardGame.Core.LocalizationManager.RecommendedBoldStyle;
             txt.resizeTextForBestFit = true;
             txt.resizeTextMinSize = 11;
             txt.resizeTextMaxSize = fontSize;
