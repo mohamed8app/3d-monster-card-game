@@ -1,9 +1,14 @@
-# 🎨 دليل الهوية الفنية البصرية الرئيسي لتوليد صور الكروت (`ART_STYLE_GUIDE.md` — V4 Master Constitution)
+# 🎨 دليل الهوية الفنية البصرية الرئيسي لتوليد صور الكروت (`ART_STYLE_GUIDE.md` — V4.1 Master Constitution)
 
 > **مبدأ الفصل المعماري الصارم (`Architecture Separation` — إلزامي):**
-> * **هذا الملف (`ART_STYLE_GUIDE.md`) هو القانون الرئيسي الذي يحكم "كيف يُرسم الكارت؟"** فقط: المقاسات، أسلوب الرسم، الملمس والإضاءة، وضوح الكارت الصغير، قواعد الوجوه والأعمار والتشريح، البطل الوحيد، وقائمة الممنوعات الصارمة.
-> * **ملف `MONSTER_VISUAL_DNA_BIBLE.md`** يبني فوق هذا القانون لتفصيل الهوية التشريحية للـ `10` عشائر، تجسيد الـ `10` عناصر، ومصفوفة الـ `100` تقاطع (`10×10`).
+> * **هذا الملف (`ART_STYLE_GUIDE.md`) هو القانون الرئيسي الذي يحكم "كيف يُرسم الكارت؟"** فقط: المقاسات، أسلوب الرسم، الملمس والإضاءة، وضوح الكارت الصغير، قواعد الوجوه والأعمار والتشريح، البطل الوحيد، وقائمة الممنوعات العامة.
+> * **ملفا [FAMILIES_80_VISUAL_DNA.md](./FAMILIES_80_VISUAL_DNA.md) و[MONSTER_VISUAL_DNA_BIBLE.md](./MONSTER_VISUAL_DNA_BIBLE.md)** يبنيان فوق هذا القانون لتفصيل الهوية التشريحية للـ `80` فصيلة (`10` عشائر × `8` فصائل) وتكيّف الـ `10` عناصر.
 > * **ملفات البيانات البصرية المستقلة (`monster_visual_manifest.json`) و[بطاقات اللعبه.xlsx](../بطاقات%20اللعبه.xlsx)** تحكم **"ماذا يُرسم وكم عدده؟"** دون أي مساس ببيانات المحرك (`cards_10000.json`) أو توازن `Master Fighter`.
+
+> **الفلسفة المشتركة المعتمدة — `Deck of Veils: Identity Without Creative Restrictions`:**
+> * **ما يجب أن يكون ثابتًا (Locked Identity):** العشيرة، الفصيلة، العنصر، الشخصية التشريحية، أسلوب الرسم الزيتي العتيق، نسبة الكادر (`3:4`)، وسلامة التصميم.
+> * **ما يجب أن يظل حرًا (Creative Freedom):** الحركة، الوقفة، تعبير الوجه، زاوية التصوير، التكوين، وطريقة عرض الوحش في لحظة قتالية معبّرة.
+> * **ما يقرره الإنسان (Human Curation):** قبول الهوية، رفض التشابه مع الحيوانات الواقعية، اختيار أفضل نتيجة، واعتماد الصورة النهائية. **التنوّع معيار نراجع به الصور بعد إنتاجها، وليس جدول قيود إجباري نُقيّد به المولّد قبل الرسم.**
 
 ---
 
@@ -39,7 +44,9 @@
 * **الاستثناء الصريح المزدوج — الوجوه البالغة المكشوفة (الأميرات/الملكات + نسبة مماثلة من المحاربين والسحرة البالغين):**
   * **الأميرات والملكات البالغات (`Graceful Adult Fantasy Princesses`):** يُسمح ضمن حصتهن برسم أميرات وملكات فانتازيا بالغات بملامح جميلة كلاسيكية مرسومة بالزيت تليق بعالم الفانتازيا المظلمة.
   * **المحاربون والسحرة البالغون ذوو الوجوه المكشوفة (`Unmasked Mature Adult Warriors & Mages` — بنفس نسبة حصة الأميرات `~15–20%`):** يُسمح بنسبة متوازنة من المحاربين والسحرة البالغين بوجوه مكشوفة ذات ملامح فانتازيا كلاسيكية خشنة أو مهيبة مرسومة بالزيت (ندوب معارك، لحى شائبة، وقار العصر القديم، عيون حازمة) لكسر رتابة الأقنعة الكاملة — **مع الحظر الصارم للوجوه العصرية أو الأنيمي أو أي مظهر طفولي/مراهق مطلقًا**.
-* **التشريح الفانتازي الأصيل (`Fantasy-Transformed Anatomy`):** الإلهام التشريحي من أي حيوان أو طائر أو زاحف أو برمائي أو حشرة أو رخوي أو كائن بحري أو نبات/فطر مفترس مسموح **فقط بعد تحويله تشريحيًا إلى كائن فانتازي مظلم أصيل** (صفائح عظمية أو بلورية، قرون غير طبيعية، فكوك مزدوجة، خامات عنصرية، تشريح شرس غامض). **يُمنع نسخ حيوان عادي أو أليف كما يظهر في الطبيعة/حديقة الحيوان** مع مجرد إضافة توهج لوني.
+* **التشريح الفانتازي الأصيل (`Fantasy-Transformed Anatomy`):** الإلهام من تشريح أو حركة أي حيوان أو طائر أو زاحف أو برمائي أو حشرة أو رخوي أو كائن بحري أو نبات/فطر مفترس **مسموح تمامًا كمصدر إلهام لبناء مخلوق فانتازي أصيل**، بينما **يُمنع ظهور حيوان مألوف أو أليف كما هو في الطبيعة/حديقة الحيوان** كتصميم نهائي بمجرد إضافة توهج لوني. ويمكن استلهام سمات فانتازية (مثل الصفائح العظمية أو البلورية، القرون، الفكوك المزدوجة، أو الخامات العنصرية) — **بشرط الالتزام بقاعدة منع القوالب المتكررة:**
+  > *These features are inspirational possibilities, not mandatory design ingredients. Every creature must develop its own coherent anatomy without relying on repeated fantasy embellishments.*
+  *(الوحش قد يتميّز بتكوين جسمه وطريقة حركته وشخصيته، وليس بكثرة الزوائد أو الدروع أو القرون).*
 
 ---
 
@@ -53,7 +60,10 @@
   * **الدعم (`Support`):** مشهد طقوسي، راية أصلية، مبخرة، أو حماية أثرية.
   * **الحواجز بدون هجوم (`ATK == 0 / Barrier`):** بناء معماري أو طبيعي أو سحري جامد `100%` بدون أي كائن حي أو غولم متحرك.
 * **نقاء العنصر وحماية النفي (`Ability Negation Guard`):** التأثيرات البصرية تتبع عنصر البطاقة حصرًا (يُمنع اللهب في الماء، ويُمنع الماء أو الجليد في النار)، وتُستبعد الكلمات المنفية في وصف المهارات (مثل `Immune to Freeze / Burn`) قبل تركيب البرومبت.
-* **منع التكرار والتنوع اللوني:** تدوير إجباري بين `10+` زوايا كاميرا ووضعيات حركية حية (ممنوع وقفات الاستوديو الأمامية المتصلبة)، وتدوير `8+` بيئات مصغرة لكل عنصر، مع لوحات ألوان زيتية غنية تكسر حصر العنصر في لون واحد مستهلك.
+* **حرية الوضعية والتكوين والبيئة (`Creative Pose, Composition & Environment Freedom`):**
+  * **لا نفرض جدول وضعيات أو زوايا كاميرا إجباري قبل التوليد** — نمنح المولّد حرية اختيار أكثر لحظة قتالية ووقفة وحركة وتعبير وجه وزاوية تصوير تعبّر بصدق عن تشريح الوحش وشخصيته، مع الحفاظ على وضوح الـ `Silhouette` والبطل الوحيد (`75–80%`).
+  * **البيئة غير مقيدة بعنصر الوحش وحده:** يُسمح ببيئة عنصرية مناسبة **أو بيئة محايدة/متباينة** تبرز الوحش (فوحش الماء لا يحتاج دائمًا لخلفية بحر، ووحش النار لا يحتاج دائمًا لبركان)، مع الحفاظ على نقاء المؤثرات العنصرية نفسها وتنوّع اللوحة اللونية الزيتية.
+  * **التنوّع قرار مراجعة بشرية بعد الإنتاج:** نُقيّم التنوع البصري عند فرز الصور واعتمادها بدل إجبار المولّد على قواعد تدوير آلية متكلفة.
 
 ---
 
@@ -105,14 +115,17 @@
 
 ---
 
-## 📋 8. القالب الإنجليزي الأساسي للوحوش (`Master Monster Prompt Skeleton — V4`)
-*(يُغذّى هذا القالب مباشرةً من `MONSTER_VISUAL_DNA_BIBLE.md` و`monster_visual_manifest.json`)*:
+## 📋 8. القالب الإنجليزي الأساسي للوحوش (`Master Monster Prompt Skeleton — V4.1`)
+*(يُغذّى هذا القالب مباشرةً من [families_80_visual_dna.json](./families_80_visual_dna.json) و`monster_visual_manifest.json` — البرومبت الأساسي للبطاقة يظل مركّزًا `~120–160` كلمة على الهوية والتشريح والمشهد، بينما تعمل الممنوعات العامة كطبقة استبعاد مشتركة ثابتة لا يُعاد تضخيمها داخل كل وصف)*:
 
+### أ. طبقة البطاقة الأساسية (`Core Card Prompt` — `~120–160` كلمة)
 ```text
-A classic 2D hand-painted dark-fantasy oil and acrylic painting (STRICT Vertical 3:4 portrait, w < h) of [Clan + Subfaction Anatomy + Element-in-Anatomy Matrix Expression + Tier Scale + Mature Adult Princess exception ONLY if designated — NO raw spreadsheet tags].
-Pose & Silhouette: [Role-locked dynamic action pose + Unique Silhouette + Signature action hook from abilities with negated terms stripped], bold readable silhouette at small card thumbnail size.
-Camera & Setting: [Non-repeating dynamic camera angle — NO stiff front studio pose] inside [Element-pure Micro-Biome]; background supports the creature without swallowing it.
-Rendering & Lighting: Late-90s / early-2000s golden-age PC dark-fantasy masterwork (Astral Masters, Spectromancer, HoMM III, classic 1999 MTG spirit), tactile visible oil brushstrokes, authentic physical materials (forged metal, bone, stone, leather, scales, cloth), dramatic cinematic lighting, rich non-cliche palette.
-Framing: Single dominant solo focal subject filling 75-80% of the canvas (NO crowds; any rare secondary lore detail blurred in background and <=15%).
-Strict Exclusions: NO children, NO kids, NO young teens, NO untransformed plain zoo/wildlife animals, NO cheap recolor, NO 3D CGI plastic render, NO photorealism/photography, NO cartoon, NO anime/manga, NO comic black outlines, NO cel-shading, NO modernity or steampunk/industrial tech (NO rails, chimneys, steam pipes, gears, goggles), NO resemblance to any real-world country flags, national/religious/political emblems, or real-world civilizations/historical armor (NO Pharaonic/hieroglyphics, NO Samurai/Katana/Oni, NO Vikings/Hoplites/Gladiators, NO Eastern Chinese dragons), NO competing game logos, icons, or iconic franchise monsters (NO D&D Beholders/Mind-Flayers/Driders, NO Balrog, NO MTG/Yu-Gi-Oh/Hearthstone/Warhammer/Elden Ring/Pokemon/LoL lookalikes), NO text, readable letters, numbers, borders, frames, or watermarks.
+A classic 2D hand-painted dark-fantasy oil and acrylic painting (STRICT Vertical 3:4 portrait, w < h) of [Clan + Family DNA Identity + Coherent Individual Anatomy + Element Expression + Tier Scale + Mature Adult Princess/Unmasked exception ONLY if designated — NO raw spreadsheet tags].
+Creative Pose & Composition Freedom: Let the creature choose its own most expressive and distinctive combat moment. Freely invent its posture, movement, gesture, facial expression and camera perspective according to its anatomy and personality. Avoid repetitive poses and predictable compositions. Prioritize character identity, natural movement and visual impact over predefined pose categories. [Optional single signature hook from abilities with negated terms stripped], bold readable silhouette at small card thumbnail size.
+Setting & Lighting: Inside [a suitable elemental or neutral contrasting environment]; background supports the creature without swallowing it. Late-90s / early-2000s golden-age PC dark-fantasy masterwork (Astral Masters, Spectromancer, HoMM III, classic 1999 MTG spirit), warm antique varnish, tactile visible oil brushstrokes, authentic physical materials, dramatic Rembrandt chiaroscuro lighting, solo focal subject filling 75-80% of the canvas.
+```
+
+### ب. طبقة الاستبعادات العامة المشتركة (`Shared Global Exclusions Layer` — ثابتة ومختصرة)
+```text
+Global Exclusions: no children or teens, no literal familiar Earth wildlife/pets as the final creature, no 3D CGI/photorealism/cartoon/anime, no modernity or steampunk, no real-world country flags/emblems/historical armor or competing game IP, no ground magic circles, no straps/chains/rivets, no text, frames, borders, or watermarks.
 ```

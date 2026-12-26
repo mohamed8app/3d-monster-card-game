@@ -1502,12 +1502,12 @@
     1500
   ],
   "last_tab": "ability_tuning",
-  "last_card_id": 1457,
+  "last_card_id": 570,
   "last_filters": {
-    "type": "monster",
+    "type": "all",
     "playstyle": "all",
-    "tribe": "all",
-    "element": "all",
+    "tribe": "Beasts",
+    "element": "Fire",
     "role": "all",
     "tier": "all",
     "subfaction": "الكل",
