@@ -6009,9 +6009,9 @@
     {
       "id": 859,
       "en": "Electric Abyssals Disruptor #859",
-      "en_hash": "758092f75c",
+      "en_hash": "b75223052d",
       "name": "Elektrikli Uçurum Bozucu #859",
-      "desc": "Pasifler: Çağırıldığında: Electric Arena aktif değilse, Electric Arena Lv1'i etkinleştirin (rakip arenanın yerine); Aksi takdirde < Sv3 ise +1 Sv'yi yükseltin; Aksi takdirde rakip arena mevcutsa onu -1 Lv düşürün. | Hayatta Kalma Savaş Vuruşunda (turda bir kez): Alınan gerçek savaş hasarının %30'unu saldırgana geri yansıtır ve Düşman Komutanına 3 hasar verir (Elektrik Arenası aktifse 5).\nAktif: [3 Mana] En güçlü düşmana (veya en güçlü düşmana) 8 hasar verin ve Sessizlik uygulayın (1 tur); Electric Arena aktifse, Kendini +6 DEF İyileştirir."
+      "desc": "Pasifler: Çağırıldığında: Electric Arena'yı uygulayın (Nötr -> Sv1; aynı -> Sv3'e kadar +1 Sv; karşıt -> Nötr'e doğru -1 Sv). | Hayatta Kalma Savaş Vuruşunda (turda bir kez): Alınan gerçek savaş hasarının %30'unu saldırgana geri yansıtır ve Düşman Komutanına 3 hasar verir (Elektrik Arenası aktifse 5).\nAktif: [3 Mana] En güçlü düşmana (veya en güçlü düşmana) 8 hasar verin ve Sessizlik uygulayın (1 tur); Electric Arena aktifse, Kendini +6 DEF İyileştirir."
     },
     {
       "id": 860,
@@ -8011,9 +8011,9 @@
     {
       "id": 1145,
       "en": "Dark Celestials Support #1145",
-      "en_hash": "262e76c727",
+      "en_hash": "cb75f7fade",
       "name": "Dark Celestials Desteği #1145",
-      "desc": "Pasifler: Çağırıldığında: Karanlık Arena etkin değilse, Karanlık Arena Lv1'i etkinleştirin (rakip arenanın yerine); Aksi takdirde < Sv3 ise +1 Sv'yi yükseltin; Aksi takdirde rakip arena mevcutsa onu -1 Lv düşürün. | Saldırıda (tur başına bir kez): Karanlık Arena aktifken, vurulmadan önce Kara Lanet taşıyan herhangi bir düşmana karşı +4 ilave savaş hasarı kazanın.\nAktif: [2 Mana] En güçlü 2 düşmana 6 hasar verir; Karanlık Arena aktifse, hayatta kalan en güçlü düşmana Savunmasız (1 tur) uygulayın."
+      "desc": "Pasifler: Çağırıldığında: Dark Arena'yı uygulayın (Nötr -> Sv1; aynı -> Sv3'e kadar +1 Sv; karşıt -> Nötr'e doğru -1 Sv). | Saldırıda (tur başına bir kez): Karanlık Arena aktifken, vurulmadan önce Kara Lanet taşıyan herhangi bir düşmana karşı +4 ilave savaş hasarı kazanın.\nAktif: [2 Mana] En güçlü 2 düşmana 6 hasar verir; Karanlık Arena aktifse, hayatta kalan en güçlü düşmana Savunmasız (1 tur) uygulayın."
     },
     {
       "id": 1146,
@@ -8774,9 +8774,9 @@
     {
       "id": 1254,
       "en": "Light Giants Attacker #1254",
-      "en_hash": "30e4cddd58",
+      "en_hash": "63d105a7e3",
       "name": "Hafif Devler Saldırganı #1254",
-      "desc": "Pasifler: Çağırıldığında: Light Arena etkin değilse, Light Arena Lv1'i etkinleştirin (rakip arenanın yerine); Aksi takdirde < Sv3 ise +1 Sv'yi yükseltin; Aksi takdirde rakip arena mevcutsa onu -1 Lv düşürün. | Bitişik Müttefikler: Bitişik müttefikler, istiflenmeyen hasar Azaltma 2 kazanır. Light Arena aktifken, bu canavarın kendisi tarafından alınan gerçek savaş hasarının %30'unu yansıtır (tur başına bir kez).\nAktif: [3 Mana] Kendini +6 DEF ve komşu müttefikleri iyileştirir; Light Arena aktifse ayrıca tüm düşmanlara 6 hasar verir."
+      "desc": "Pasifler: Çağırıldığında: Light Arena'yı uygulayın (Nötr -> Sv1; aynı -> Sv3'e kadar +1 Sv; karşıt -> Nötr'e doğru -1 Sv). | Bitişik Müttefikler: Bitişik müttefikler, istiflenmeyen hasar Azaltma 2 kazanır. Light Arena aktifken, bu canavarın kendisi tarafından alınan gerçek savaş hasarının %30'unu yansıtır (tur başına bir kez).\nAktif: [3 Mana] Kendini +6 DEF ve komşu müttefikleri iyileştirir; Light Arena aktifse ayrıca tüm düşmanlara 6 hasar verir."
     },
     {
       "id": 1255,
@@ -9264,9 +9264,9 @@
     {
       "id": 1324,
       "en": "Air Abyssals Attacker #1324",
-      "en_hash": "3b1a10be0a",
+      "en_hash": "6ebb907396",
       "name": "Hava Abissalleri Saldırganı #1324",
-      "desc": "Pasifler: Çağırıldığında: Air Arena etkin değilse, Air Arena Lv1'i etkinleştirin (rakip arenanın yerine); Aksi takdirde < Sv3 ise +1 Sv'yi yükseltin; Aksi takdirde rakip arena mevcutsa onu -1 Lv düşürün. | Dönüş Sonu (turda bir kez): Air Arena aktifken, Köklenmeyen en güçlü düşmanı bitişikteki boş bir düşman şeridine itin (önce en soldaki, Yer Değiştirmeyi tetikler) ve ona 3 hasar verin (bitişikte boş şerit yoksa bunun yerine 5).\nAktif: [2 Mana] Köklü olmayan en güçlü 2 düşmanın şeritlerini değiştirin (her ikisi için de Yer Değiştirmede tetiklenir), her birine 5 hasar verir ve etkilenen en güçlü hedefin 1 pozitif güçlendirmesini kaldırır (eğer yalnızca 1 Köklü olmayan düşman varsa, 5 hasar verir ve değiştirmeden 1 güçlendirmeyi kaldırır)."
+      "desc": "Pasifler: Çağırıldığında: Air Arena'yı uygulayın (Nötr -> Sv1; aynı -> Sv3'e kadar +1 Sv; karşıt -> Nötr'e doğru -1 Sv). | Dönüş Sonu (turda bir kez): Air Arena aktifken, Köklenmeyen en güçlü düşmanı bitişikteki boş bir düşman şeridine itin (önce en soldaki, Yer Değiştirmeyi tetikler) ve ona 3 hasar verin (bitişikte boş şerit yoksa bunun yerine 5).\nAktif: [2 Mana] Köklü olmayan en güçlü 2 düşmanın şeritlerini değiştirin (her ikisi için de Yer Değiştirmede tetiklenir), her birine 5 hasar verir ve etkilenen en güçlü hedefin 1 pozitif güçlendirmesini kaldırır (eğer yalnızca 1 Köklü olmayan düşman varsa, 5 hasar verir ve değiştirmeden 1 güçlendirmeyi kaldırır)."
     },
     {
       "id": 1325,
@@ -9740,9 +9740,9 @@
     {
       "id": 1392,
       "en": "Sand Celestials Attacker #1392",
-      "en_hash": "52f878b143",
+      "en_hash": "ffbf0ddc42",
       "name": "Kum Gökselleri Saldırganı #1392",
-      "desc": "Pasifler: Çağırıldığında: Kum Arenası etkin değilse, Kum Arenası Lv1'i etkinleştirin (rakip arenanın yerine); Aksi takdirde < Sv3 ise +1 Sv'yi yükseltin; Aksi takdirde rakip arena mevcutsa onu -1 Lv düşürün. | Dönüş Sonu (tur başına bir kez): Kum Arenası aktifken, en güçlü 2 Yaralı düşmana 3 hasar verin; en az 1 düşman vurulursa Düşman Komutanına da 3 hasar verin.\nAktif: [2 Mana] En güçlü 2 düşmana 5 hasar verin ve hayatta kalan, Bariyer olmayan hedeflere Körleştirme (1 tur) uygulayın; Sand Arena aktifken, hayatta kalan en güçlü hedefe de Root (1 tur) uygulayın."
+      "desc": "Pasifler: Çağırıldığında: Kum Arenası'nı uygulayın (Nötr -> Sv1; aynı -> Sv3'e kadar +1 Sv; karşıt -> Nötr'e doğru -1 Sv). | Dönüş Sonu (tur başına bir kez): Kum Arenası aktifken, en güçlü 2 Yaralı düşmana 3 hasar verin; en az 1 düşman vurulursa Düşman Komutanına da 3 hasar verin.\nAktif: [2 Mana] En güçlü 2 düşmana 5 hasar verin ve hayatta kalan, Bariyer olmayan hedeflere Körleştirme (1 tur) uygulayın; Sand Arena aktifken, hayatta kalan en güçlü hedefe de Root (1 tur) uygulayın."
     },
     {
       "id": 1393,

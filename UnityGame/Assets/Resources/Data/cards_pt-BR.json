@@ -6009,9 +6009,9 @@
     {
       "id": 859,
       "en": "Electric Abyssals Disruptor #859",
-      "en_hash": "758092f75c",
+      "en_hash": "b75223052d",
       "name": "Disruptor de Abissais Elétricos #859",
-      "desc": "Passivos: Ao invocar: Se a Arena Elétrica estiver inativa, ative a Arena Elétrica Lv1 (substituindo a arena adversária); caso contrário, se <Lv3, atualize +1 Lv; caso contrário, se existir uma arena adversária, diminua-a em -1 nível. | Ao Sobreviver ao Acerto de Combate (uma vez por turno): Reflete 30% do dano de combate real recebido de volta ao atacante e causa 3 de dano ao Comandante Inimigo (5 se a Arena Elétrica estiver ativa).\nAtivo: [3 Mana] Causa 8 de dano e inflige Silêncio (1 turno) ao inimigo mais forte (ou inimigo mais forte); se Electric Arena estiver ativo, cure-se +6 DEF."
+      "desc": "Passivos: Ao invocar: Aplique Arena Elétrica (Neutro -> Lv1; mesmo -> +1 Lv até Lv3; oponente -> -1 Lv em direção ao Neutro). | Ao Sobreviver ao Acerto de Combate (uma vez por turno): Reflete 30% do dano de combate real recebido de volta ao atacante e causa 3 de dano ao Comandante Inimigo (5 se a Arena Elétrica estiver ativa).\nAtivo: [3 Mana] Causa 8 de dano e inflige Silêncio (1 turno) ao inimigo mais forte (ou inimigo mais forte); se Electric Arena estiver ativo, cure-se +6 DEF."
     },
     {
       "id": 860,
@@ -8011,9 +8011,9 @@
     {
       "id": 1145,
       "en": "Dark Celestials Support #1145",
-      "en_hash": "262e76c727",
+      "en_hash": "cb75f7fade",
       "name": "Suporte para Celestiais Sombrios #1145",
-      "desc": "Passivas: Ao invocar: Se Dark Arena estiver inativa, ative Dark Arena Lv1 (substituindo a arena adversária); caso contrário, se <Lv3, atualize +1 Lv; caso contrário, se existir uma arena adversária, diminua-a em -1 nível. | Ao atacar (uma vez por turno): Enquanto Dark Arena estiver ativa, ganhe +4 de dano de combate adicional contra qualquer inimigo que possua uma Dark Curse antes de ser atingido.\nAtivo: [2 Mana] Causa 6 de dano aos 2 inimigos mais fortes; se Dark Arena estiver ativa, inflija Vulnerável (1 turno) ao inimigo sobrevivente mais forte."
+      "desc": "Passivos: Ao invocar: Aplique Dark Arena (Neutro -> Lv1; mesmo -> +1 Lv até Lv3; oponente -> -1 Lv em direção ao Neutro). | Ao atacar (uma vez por turno): Enquanto Dark Arena estiver ativa, ganhe +4 de dano de combate adicional contra qualquer inimigo que possua uma Dark Curse antes de ser atingido.\nAtivo: [2 Mana] Causa 6 de dano aos 2 inimigos mais fortes; se Dark Arena estiver ativa, inflija Vulnerável (1 turno) ao inimigo sobrevivente mais forte."
     },
     {
       "id": 1146,
@@ -8774,9 +8774,9 @@
     {
       "id": 1254,
       "en": "Light Giants Attacker #1254",
-      "en_hash": "30e4cddd58",
+      "en_hash": "63d105a7e3",
       "name": "Atacante de Gigantes de Luz #1254",
-      "desc": "Passivas: Ao invocar: Se Light Arena estiver inativa, ative Light Arena Lv1 (substituindo a arena adversária); caso contrário, se <Lv3, atualize +1 Lv; caso contrário, se existir uma arena adversária, diminua-a em -1 nível. | Aliados Adjacentes: Aliados adjacentes ganham Redução de dano não acumulável 2. Enquanto a Light Arena estiver ativa, reflita 30% do dano de combate real recebido sofrido pelo próprio monstro (uma vez por turno).\nAtivo: [3 Mana] Cura a si mesmo +6 DEF e aliados adjacentes; se Light Arena estiver ativa, também causa 6 de dano a todos os inimigos."
+      "desc": "Passivos: Ao invocar: Aplique Light Arena (Neutro -> Lv1; mesmo -> +1 Lv até Lv3; oponente -> -1 Lv em direção ao Neutro). | Aliados Adjacentes: Aliados adjacentes ganham Redução de dano não acumulável 2. Enquanto a Light Arena estiver ativa, reflita 30% do dano de combate real recebido sofrido pelo próprio monstro (uma vez por turno).\nAtivo: [3 Mana] Cura a si mesmo +6 DEF e aliados adjacentes; se Light Arena estiver ativa, também causa 6 de dano a todos os inimigos."
     },
     {
       "id": 1255,
@@ -9264,9 +9264,9 @@
     {
       "id": 1324,
       "en": "Air Abyssals Attacker #1324",
-      "en_hash": "3b1a10be0a",
+      "en_hash": "6ebb907396",
       "name": "Atacante dos Abissais Aéreos #1324",
-      "desc": "Passivos: Ao invocar: Se a Arena Aérea estiver inativa, ative a Arena Aérea Lv1 (substituindo a arena adversária); caso contrário, se <Lv3, atualize +1 Lv; caso contrário, se existir uma arena adversária, diminua-a em -1 nível. | Fim do turno (uma vez por turno): Enquanto a Arena Aérea estiver ativa, empurre o inimigo não enraizado mais forte para uma pista inimiga adjacente vazia (mais à esquerda primeiro, aciona ao realocar) e cause 3 de dano a ele (5 em vez disso se não existir nenhuma pista vazia adjacente).\nAtivo: [2 Mana] Troque de pista dos 2 inimigos não enraizados mais fortes (aciona Ao realocar para ambos), cause 5 de dano a cada um e retire 1 buff positivo do alvo mais forte afetado (se existir apenas 1 inimigo não enraizado, cause 5 de dano e retire 1 buff sem trocar)."
+      "desc": "Passivos: Ao invocar: Aplique Arena Aérea (Neutro -> Lv1; mesmo -> +1 Lv até Lv3; oponente -> -1 Lv em direção ao Neutro). | Fim do turno (uma vez por turno): Enquanto a Arena Aérea estiver ativa, empurre o inimigo não enraizado mais forte para uma pista inimiga adjacente vazia (mais à esquerda primeiro, aciona ao realocar) e cause 3 de dano a ele (5 em vez disso se não existir nenhuma pista vazia adjacente).\nAtivo: [2 Mana] Troque de pista dos 2 inimigos não enraizados mais fortes (aciona Ao realocar para ambos), cause 5 de dano a cada um e retire 1 buff positivo do alvo mais forte afetado (se existir apenas 1 inimigo não enraizado, cause 5 de dano e retire 1 buff sem trocar)."
     },
     {
       "id": 1325,
@@ -9740,9 +9740,9 @@
     {
       "id": 1392,
       "en": "Sand Celestials Attacker #1392",
-      "en_hash": "52f878b143",
+      "en_hash": "ffbf0ddc42",
       "name": "Atacante dos Celestiais da Areia #1392",
-      "desc": "Passivos: Ao invocar: Se Sand Arena estiver inativo, ative Sand Arena Lv1 (substituindo a arena adversária); caso contrário, se <Lv3, atualize +1 Lv; caso contrário, se existir uma arena adversária, diminua-a em -1 nível. | Fim do turno (uma vez por turno): Enquanto a Sand Arena estiver ativa, cause 3 de dano aos 2 inimigos feridos mais fortes; se pelo menos 1 inimigo for atingido, cause também 3 de dano ao Comandante Inimigo.\nAtivo: [2 Mana] Causa 5 de dano aos 2 inimigos mais fortes e inflige Cegueira (1 turno) nos alvos sobreviventes fora da Barreira; enquanto Sand Arena estiver ativa, aplique também Root (1 turno) no alvo sobrevivente mais forte."
+      "desc": "Passivos: Ao invocar: Aplique Sand Arena (Neutro -> Lv1; mesmo -> +1 Lv até Lv3; oponente -> -1 Lv em direção ao Neutro). | Fim do turno (uma vez por turno): Enquanto a Sand Arena estiver ativa, cause 3 de dano aos 2 inimigos feridos mais fortes; se pelo menos 1 inimigo for atingido, cause também 3 de dano ao Comandante Inimigo.\nAtivo: [2 Mana] Causa 5 de dano aos 2 inimigos mais fortes e inflige Cegueira (1 turno) nos alvos sobreviventes fora da Barreira; enquanto Sand Arena estiver ativa, aplique também Root (1 turno) no alvo sobrevivente mais forte."
     },
     {
       "id": 1393,

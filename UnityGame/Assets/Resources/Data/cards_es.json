@@ -6009,9 +6009,9 @@
     {
       "id": 859,
       "en": "Electric Abyssals Disruptor #859",
-      "en_hash": "758092f75c",
+      "en_hash": "b75223052d",
       "name": "Disruptor de Abisales Eléctricos #859",
-      "desc": "Pasivos: Al invocar: si Electric Arena está inactivo, activa Electric Arena Lv1 (reemplazando la arena contraria); de lo contrario, si <Lv3, mejora +1 Lv; de lo contrario, si existe la arena contraria, bájela en -1 Lv. | Al sobrevivir al golpe de combate (una vez por turno): refleja el 30% del daño de combate real recibido al atacante e inflige 3 daños al comandante enemigo (5 si Electric Arena está activo).\nActivo: [3 Mana] Inflige 8 daños e inflige Silencio (1 turno) al enemigo más fuerte (o enemigo más fuerte); Si Electric Arena está activo, se cura a sí mismo +6 DEF."
+      "desc": "Pasivos: Al invocar: Aplicar Electric Arena (Neutral -> Lv1; igual -> +1 Lv hasta Lv3; opuesto -> -1 Lv hacia Neutral). | Al sobrevivir al golpe de combate (una vez por turno): refleja el 30% del daño de combate real recibido al atacante e inflige 3 daños al comandante enemigo (5 si Electric Arena está activo).\nActivo: [3 Mana] Inflige 8 daños e inflige Silencio (1 turno) al enemigo más fuerte (o enemigo más fuerte); Si Electric Arena está activo, se cura a sí mismo +6 DEF."
     },
     {
       "id": 860,
@@ -8011,9 +8011,9 @@
     {
       "id": 1145,
       "en": "Dark Celestials Support #1145",
-      "en_hash": "262e76c727",
+      "en_hash": "cb75f7fade",
       "name": "Soporte de Celestiales Oscuros #1145",
-      "desc": "Pasivos: Al invocar: si Dark Arena está inactivo, activa Dark Arena Lv1 (reemplazando la arena opuesta); de lo contrario, si <Lv3, mejora +1 Lv; de lo contrario, si existe la arena contraria, bájela en -1 Lv. | Al atacar (una vez por turno): mientras Dark Arena está activo, obtienes +4 de daño de combate adicional contra cualquier enemigo que tenga una maldición oscura antes de ser golpeado.\nActivo: [2 Mana] Inflige 6 daños a los 2 enemigos más fuertes; si Dark Arena está activo, entonces inflige Vulnerabilidad (1 turno) al enemigo superviviente más fuerte."
+      "desc": "Pasivos: Al invocar: Aplicar Arena Oscura (Neutral -> Lv1; igual -> +1 Lv hasta Lv3; opuesto -> -1 Lv hacia Neutral). | Al atacar (una vez por turno): mientras Dark Arena está activo, obtienes +4 de daño de combate adicional contra cualquier enemigo que tenga una maldición oscura antes de ser golpeado.\nActivo: [2 Mana] Inflige 6 daños a los 2 enemigos más fuertes; si Dark Arena está activo, entonces inflige Vulnerabilidad (1 turno) al enemigo superviviente más fuerte."
     },
     {
       "id": 1146,
@@ -8774,9 +8774,9 @@
     {
       "id": 1254,
       "en": "Light Giants Attacker #1254",
-      "en_hash": "30e4cddd58",
+      "en_hash": "63d105a7e3",
       "name": "Atacante de gigantes ligeros #1254",
-      "desc": "Pasivos: Al invocar: si Light Arena está inactivo, activa Light Arena Lv1 (reemplazando la arena contraria); de lo contrario, si <Lv3, mejora +1 Lv; de lo contrario, si existe la arena contraria, bájela en -1 Lv. | Aliados adyacentes: los aliados adyacentes obtienen una reducción de daño no acumulable 2. Mientras Light Arena está activa, refleja el 30 % del daño de combate real recibido recibido por este monstruo (una vez por turno).\nActivo: [3 Mana] Cura a ti mismo +6 DEF y a los aliados adyacentes; Si Light Arena está activo, también causa 6 daños a todos los enemigos."
+      "desc": "Pasivos: Al invocar: Aplicar Light Arena (Neutral -> Lv1; igual -> +1 Lv hasta Lv3; opuesto -> -1 Lv hacia Neutral). | Aliados adyacentes: los aliados adyacentes obtienen una reducción de daño no acumulable 2. Mientras Light Arena está activa, refleja el 30 % del daño de combate real recibido recibido por este monstruo (una vez por turno).\nActivo: [3 Mana] Cura a ti mismo +6 DEF y a los aliados adyacentes; Si Light Arena está activo, también causa 6 daños a todos los enemigos."
     },
     {
       "id": 1255,
@@ -9264,9 +9264,9 @@
     {
       "id": 1324,
       "en": "Air Abyssals Attacker #1324",
-      "en_hash": "3b1a10be0a",
+      "en_hash": "6ebb907396",
       "name": "Atacante de los Abisales del Aire #1324",
-      "desc": "Pasivos: Al invocar: si Air Arena está inactivo, activa Air Arena Lv1 (reemplazando la arena contraria); de lo contrario, si <Lv3, mejora +1 Lv; de lo contrario, si existe la arena contraria, bájela en -1 Lv. | Fin de turno (una vez por turno): mientras Air Arena está activo, empuja al enemigo no enraizado más fuerte a un carril enemigo vacío adyacente (primero el más a la izquierda, se activa Al reubicarse) y le causa 3 daños (5 en su lugar si no existe un carril vacío adyacente).\nActivo: [2 maná] Intercambia los carriles de los 2 enemigos no enraizados más fuertes (activa la reubicación para ambos), inflige 5 daños a cada uno y elimina 1 beneficio positivo del objetivo afectado más fuerte (si solo existe 1 enemigo no enraizado, causa 5 daños y elimina 1 beneficio sin intercambiar)."
+      "desc": "Pasivos: Al invocar: Aplicar Air Arena (Neutral -> Lv1; igual -> +1 Lv hasta Lv3; opuesto -> -1 Lv hacia Neutral). | Fin de turno (una vez por turno): mientras Air Arena está activo, empuja al enemigo no enraizado más fuerte a un carril enemigo vacío adyacente (primero el más a la izquierda, se activa Al reubicarse) y le causa 3 daños (5 en su lugar si no existe un carril vacío adyacente).\nActivo: [2 maná] Intercambia los carriles de los 2 enemigos no enraizados más fuertes (activa la reubicación para ambos), inflige 5 daños a cada uno y elimina 1 beneficio positivo del objetivo afectado más fuerte (si solo existe 1 enemigo no enraizado, causa 5 daños y elimina 1 beneficio sin intercambiar)."
     },
     {
       "id": 1325,
@@ -9740,9 +9740,9 @@
     {
       "id": 1392,
       "en": "Sand Celestials Attacker #1392",
-      "en_hash": "52f878b143",
+      "en_hash": "ffbf0ddc42",
       "name": "Atacante de los Celestiales de Arena #1392",
-      "desc": "Pasivos: Al invocar: si Sand Arena está inactivo, activa Sand Arena Lv1 (reemplazando la arena contraria); de lo contrario, si <Lv3, mejora +1 Lv; de lo contrario, si existe la arena contraria, bájela en -1 Lv. | Fin de turno (una vez por turno): mientras Sand Arena está activo, inflige 3 daños a los 2 enemigos heridos más fuertes; Si al menos 1 enemigo fue golpeado, también causa 3 daños al comandante enemigo.\nActivo: [2 Mana] Inflige 5 daños a los 2 enemigos más fuertes e inflige Ceguera (1 turno) a los objetivos supervivientes que no sean de Barrera; Mientras Sand Arena está activo, también inflige Root (1 turno) al objetivo superviviente más fuerte."
+      "desc": "Pasivos: Al invocar: Aplicar Sand Arena (Neutral -> Lv1; igual -> +1 Lv hasta Lv3; opuesto -> -1 Lv hacia Neutral). | Fin de turno (una vez por turno): mientras Sand Arena está activo, inflige 3 daños a los 2 enemigos heridos más fuertes; Si al menos 1 enemigo fue golpeado, también causa 3 daños al comandante enemigo.\nActivo: [2 Mana] Inflige 5 daños a los 2 enemigos más fuertes e inflige Ceguera (1 turno) a los objetivos supervivientes que no sean de Barrera; Mientras Sand Arena está activo, también inflige Root (1 turno) al objetivo superviviente más fuerte."
     },
     {
       "id": 1393,

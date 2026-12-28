@@ -60,6 +60,7 @@ DEFAULT_SPELL_REDESIGN_EXCEL = r"d:\deck game\Docs\Spell_Redesign_300_Prompts.xl
 DEFAULT_LEADER_REDESIGN_EXCEL = r"d:\deck game\Docs\Leaders_Redesign_80_Prompts.xlsx"
 DEFAULT_BARRIER_REDESIGN_EXCEL = r"d:\deck game\Barrier_Redesign_200_Prompts.xlsx"
 DEFAULT_UNITY_CARDS_ART = r"d:\deck game\UnityGame\Assets\StreamingAssets\CardsArt"
+DEFAULT_UNITY_TOKENS_DIR = r"d:\deck game\UnityGame\Assets\Resources\Tokens"
 DEFAULT_EXE_CARDS_ART = r"d:\deck game\Builds\Game_Windows_Exe\DeckOfVeils_Data\StreamingAssets\CardsArt"
 CARDS_JSON_PATH = r"d:\deck game\UnityGame\Assets\Resources\cards_10000.json"
 DEFAULT_DOWNLOADS_DIR = os.path.join(os.path.expanduser("~"), "Downloads")
@@ -73,12 +74,14 @@ SUBFOLDER_BY_TYPE = {
     "spell": "Spells",
     "covenant": "Covenants",
     "leader": "Leaders",
+    "token": "Tokens",
 }
 EXT_BY_TYPE = {
     "monster": ".jpg",
     "spell": ".png",
     "covenant": ".jpg",
     "leader": ".png",
+    "token": ".jpg",
 }
 
 
@@ -180,7 +183,7 @@ def scan_unity_installed_stems(unity_cards_art: str) -> dict[str, set[str]]:
     """Scans StreamingAssets/CardsArt/{Monsters,Spells,Covenants,Leaders} for base and _s2/_s3 stage stems."""
     installed: dict[str, set[str]] = {k: set() for k in SUBFOLDER_BY_TYPE}
     for ctype, sub in SUBFOLDER_BY_TYPE.items():
-        folder = os.path.join(unity_cards_art, sub)
+        folder = DEFAULT_UNITY_TOKENS_DIR if ctype == "token" else os.path.join(unity_cards_art, sub)
         if not os.path.isdir(folder):
             continue
         for fn in os.listdir(folder):
@@ -188,7 +191,7 @@ def scan_unity_installed_stems(unity_cards_art: str) -> dict[str, set[str]]:
             if ext not in VALID_EXTS:
                 continue
             stem = os.path.splitext(fn)[0].strip().lower()
-            if re.fullmatch(r"\d+(_s[23])?", stem):
+            if ctype == "token" or re.fullmatch(r"\d+(_s[23])?", stem):
                 fp = os.path.join(folder, fn)
                 if os.path.getsize(fp) > 4096:
                     installed[ctype].add(stem)
@@ -264,7 +267,9 @@ def load_excel_prompts(xlsx_path: str, cards_meta: dict[int, dict]) -> list[Card
         raw_stem = os.path.splitext(raw_fname)[0].strip().lower() if raw_fname else ""
         stage = 1
         m_stage = re.fullmatch(r"(\d+)_s([23])", raw_stem)
-        if m_stage and int(m_stage.group(1)) == cid:
+        if ctype == "token" and raw_stem:
+            base_stem = raw_stem
+        elif m_stage and int(m_stage.group(1)) == cid:
             stage = int(m_stage.group(2))
             base_stem = f"{cid}_s{stage}"
         else:
@@ -718,6 +723,18 @@ def save_image_to_targets(src_path: str, task: CardTask, targets: list[str]) -> 
             saved_paths.append(dest_path)
         return saved_paths
 
+    if task.card_type == "token":
+        os.makedirs(DEFAULT_UNITY_TOKENS_DIR, exist_ok=True)
+        dest_path = os.path.join(DEFAULT_UNITY_TOKENS_DIR, task.filename)
+        dst_ext = os.path.splitext(task.filename)[1].lower()
+        src_ext = os.path.splitext(src_path)[1].lower()
+        if src_ext in (".jpg", ".jpeg") and dst_ext in (".jpg", ".jpeg"):
+            shutil.copy2(src_path, dest_path)
+        else:
+            rgb = img.convert("RGB") if img.mode != "RGB" else img
+            rgb.save(dest_path, format="JPEG", quality=95, subsampling=0)
+        return [dest_path]
+
     dst_ext = os.path.splitext(task.filename)[1].lower()
     src_ext = os.path.splitext(src_path)[1].lower()
     for root_dir in targets:
@@ -912,7 +929,7 @@ class CardArtAssistantApp:
         opts.pack(fill=tk.X, pady=(0, 8))
 
         tk.Label(opts, text="Category:", bg="#1E293B", fg="#CBD5E1", font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
-        cat_combo = ttk.Combobox(opts, textvariable=self.category_var, values=("All", "Monster", "Covenant", "Spell", "Leader"), width=10, state="readonly")
+        cat_combo = ttk.Combobox(opts, textvariable=self.category_var, values=("All", "Monster", "Token", "Covenant", "Spell", "Leader"), width=10, state="readonly")
         cat_combo.pack(side=tk.LEFT, padx=(4, 10))
         cat_combo.bind("<<ComboboxSelected>>", lambda _e: self._load_queue(True, copy_first=self.auto_copy_next_var.get()))
 

@@ -6009,9 +6009,9 @@
     {
       "id": 859,
       "en": "Electric Abyssals Disruptor #859",
-      "en_hash": "758092f75c",
+      "en_hash": "b75223052d",
       "name": "Máy phá hủy vực thẳm điện #859",
-      "desc": "Nội tại: Khi Triệu hồi: Nếu Đấu trường Điện không hoạt động, hãy kích hoạt Đấu trường Điện Lv1 (thay thế đấu trường đối phương); ngược lại nếu < Lv3, nâng cấp +1 Lv; ngược lại nếu đấu trường đối lập tồn tại, hãy hạ nó xuống -1 Lv. | Trong đòn đánh chiến đấu sống sót (một lần mỗi lượt): Phản lại 30% sát thương chiến đấu thực tế nhận được cho kẻ tấn công và gây 3 sát thương cho Chỉ huy kẻ địch (5 nếu Đấu trường điện đang hoạt động).\nKích hoạt: [3 Mana] Gây 8 sát thương và gây Im lặng (1 lượt) lên kẻ địch mạnh nhất (hoặc kẻ địch mạnh nhất); nếu Đấu trường điện đang hoạt động, Tự chữa lành vết thương +6 DEF."
+      "desc": "Nội tại: Khi triệu hồi: Áp dụng Đấu trường điện (Trung lập -> Lv1; tương tự -> +1 Lv lên đến Lv3; đối lập -> -1 Lv về phía Trung lập). | Trong đòn đánh chiến đấu sống sót (một lần mỗi lượt): Phản lại 30% sát thương chiến đấu thực tế nhận được cho kẻ tấn công và gây 3 sát thương cho Chỉ huy kẻ địch (5 nếu Đấu trường điện đang hoạt động).\nKích hoạt: [3 Mana] Gây 8 sát thương và gây Im lặng (1 lượt) lên kẻ địch mạnh nhất (hoặc kẻ địch mạnh nhất); nếu Đấu trường điện đang hoạt động, Tự chữa lành vết thương +6 DEF."
     },
     {
       "id": 860,
@@ -8011,9 +8011,9 @@
     {
       "id": 1145,
       "en": "Dark Celestials Support #1145",
-      "en_hash": "262e76c727",
+      "en_hash": "cb75f7fade",
       "name": "Hỗ trợ thiên thể bóng tối #1145",
-      "desc": "Nội tại: Khi Triệu hồi: Nếu Đấu trường Bóng tối không hoạt động, hãy kích hoạt Đấu trường Bóng tối Lv1 (thay thế đấu trường đối phương); ngược lại nếu < Lv3, nâng cấp +1 Lv; ngược lại nếu đấu trường đối lập tồn tại, hãy hạ nó xuống -1 Lv. | Khi tấn công (một lần mỗi lượt): Khi Đấu trường bóng tối đang hoạt động, nhận thêm +4 sát thương chiến đấu đối với bất kỳ kẻ địch nào đang giữ Lời nguyền bóng tối trước khi tấn công.\nKích hoạt: [2 Mana] Gây 6 sát thương cho 2 kẻ địch mạnh nhất; nếu Đấu trường bóng tối đang hoạt động, sau đó gây trạng thái Dễ bị tổn thương (1 lượt) lên kẻ thù mạnh nhất còn sống sót."
+      "desc": "Nội tại: Khi triệu hồi: Áp dụng Đấu trường bóng tối (Trung lập -> Lv1; tương tự -> +1 Lv lên đến Lv3; đối lập -> -1 Lv về phía Trung lập). | Khi tấn công (một lần mỗi lượt): Khi Đấu trường bóng tối đang hoạt động, nhận thêm +4 sát thương chiến đấu đối với bất kỳ kẻ địch nào đang giữ Lời nguyền bóng tối trước khi tấn công.\nKích hoạt: [2 Mana] Gây 6 sát thương cho 2 kẻ địch mạnh nhất; nếu Đấu trường bóng tối đang hoạt động, sau đó gây trạng thái Dễ bị tổn thương (1 lượt) lên kẻ thù mạnh nhất còn sống sót."
     },
     {
       "id": 1146,
@@ -8774,9 +8774,9 @@
     {
       "id": 1254,
       "en": "Light Giants Attacker #1254",
-      "en_hash": "30e4cddd58",
+      "en_hash": "63d105a7e3",
       "name": "Kẻ tấn công khổng lồ ánh sáng #1254",
-      "desc": "Nội tại: Khi Triệu hồi: Nếu Đấu trường Ánh sáng không hoạt động, hãy kích hoạt Đấu trường Ánh sáng Lv1 (thay thế đấu trường đối phương); ngược lại nếu < Lv3, nâng cấp +1 Lv; ngược lại nếu đấu trường đối lập tồn tại, hãy hạ nó xuống -1 Lv. | Đồng minh lân cận: Các đồng minh liền kề nhận được Giảm sát thương không cộng dồn 2. Trong khi Đấu trường Ánh sáng đang hoạt động, phản ánh 30% sát thương chiến đấu thực tế nhận được bởi chính quái thú này (một lần mỗi lượt).\nKích hoạt: [3 Mana] Hồi máu cho bản thân +6 DEF và đồng minh lân cận; nếu Đấu trường Ánh sáng đang hoạt động, đồng thời gây 6 sát thương cho tất cả kẻ địch."
+      "desc": "Nội tại: Khi triệu hồi: Áp dụng Đấu trường Ánh sáng (Trung lập -> Lv1; tương tự -> +1 Lv lên đến Lv3; đối lập -> -1 Lv về phía Trung lập). | Đồng minh lân cận: Các đồng minh liền kề nhận được Giảm sát thương không cộng dồn 2. Trong khi Đấu trường Ánh sáng đang hoạt động, phản ánh 30% sát thương chiến đấu thực tế nhận được bởi chính quái thú này (một lần mỗi lượt).\nKích hoạt: [3 Mana] Hồi máu cho bản thân +6 DEF và đồng minh lân cận; nếu Đấu trường Ánh sáng đang hoạt động, đồng thời gây 6 sát thương cho tất cả kẻ địch."
     },
     {
       "id": 1255,
@@ -9264,9 +9264,9 @@
     {
       "id": 1324,
       "en": "Air Abyssals Attacker #1324",
-      "en_hash": "3b1a10be0a",
+      "en_hash": "6ebb907396",
       "name": "Kẻ tấn công không khí sâu thẳm #1324",
-      "desc": "Nội tại: Khi Triệu hồi: Nếu Đấu trường Không khí không hoạt động, hãy kích hoạt Đấu trường Không khí Lv1 (thay thế đấu trường đối phương); ngược lại nếu < Lv3, nâng cấp +1 Lv; ngược lại nếu đấu trường đối lập tồn tại, hãy hạ nó xuống -1 Lv. | Lượt kết thúc (một lần mỗi lượt): Trong khi Air Arena đang hoạt động, đẩy kẻ địch không bị Root mạnh nhất vào làn đường trống của kẻ địch liền kề (ngoài cùng bên trái trước, kích hoạt Bật Di dời) và gây 3 sát thương cho kẻ địch (thay vào đó là 5 nếu không có làn trống liền kề nào tồn tại).\nKích hoạt: [2 Mana] Hoán đổi làn đường của 2 kẻ địch không bị Root mạnh nhất (kích hoạt Bật Relocate cho cả hai), gây 5 sát thương cho mỗi kẻ và loại bỏ 1 bùa lợi tích cực khỏi mục tiêu bị ảnh hưởng mạnh nhất (nếu chỉ tồn tại 1 kẻ địch không bị Root, gây 5 sát thương và tước 1 bùa lợi mà không cần hoán đổi)."
+      "desc": "Nội tại: Khi triệu hồi: Áp dụng Air Arena (Trung lập -> Lv1; tương tự -> +1 Lv lên đến Lv3; đối lập -> -1 Lv về phía Trung lập). | Lượt kết thúc (một lần mỗi lượt): Trong khi Air Arena đang hoạt động, đẩy kẻ địch không bị Root mạnh nhất vào làn đường trống của kẻ địch liền kề (ngoài cùng bên trái trước, kích hoạt Bật Di dời) và gây 3 sát thương cho kẻ địch (thay vào đó là 5 nếu không có làn trống liền kề nào tồn tại).\nKích hoạt: [2 Mana] Hoán đổi làn đường của 2 kẻ địch không bị Root mạnh nhất (kích hoạt Bật Relocate cho cả hai), gây 5 sát thương cho mỗi kẻ và loại bỏ 1 bùa lợi tích cực khỏi mục tiêu bị ảnh hưởng mạnh nhất (nếu chỉ tồn tại 1 kẻ địch không bị Root, gây 5 sát thương và tước 1 bùa lợi mà không cần hoán đổi)."
     },
     {
       "id": 1325,
@@ -9740,9 +9740,9 @@
     {
       "id": 1392,
       "en": "Sand Celestials Attacker #1392",
-      "en_hash": "52f878b143",
+      "en_hash": "ffbf0ddc42",
       "name": "Cát Celestials Attacker #1392",
-      "desc": "Nội tại: Khi Triệu hồi: Nếu Đấu trường Cát không hoạt động, hãy kích hoạt Đấu trường Cát Lv1 (thay thế đấu trường đối phương); ngược lại nếu < Lv3, nâng cấp +1 Lv; ngược lại nếu đấu trường đối lập tồn tại, hãy hạ nó xuống -1 Lv. | Turn End (mỗi lượt một lần): Khi Sand Arena đang hoạt động, gây 3 sát thương cho 2 kẻ địch bị thương mạnh nhất; nếu ít nhất 1 kẻ địch bị trúng đòn, đồng thời gây 3 sát thương cho Chỉ huy kẻ địch.\nKích hoạt: [2 Mana] Gây 5 sát thương cho 2 kẻ địch mạnh nhất và gây Mù (1 lượt) lên các mục tiêu còn sống sót không có Rào chắn; trong khi Sand Arena đang hoạt động, đồng thời gây Root (1 lượt) cho mục tiêu sống sót mạnh nhất."
+      "desc": "Nội tại: Khi triệu hồi: Áp dụng Đấu Trường Cát (Trung lập -> Lv1; tương tự -> +1 Lv lên đến Lv3; đối lập -> -1 Lv về phía Trung lập). | Turn End (mỗi lượt một lần): Khi Sand Arena đang hoạt động, gây 3 sát thương cho 2 kẻ địch bị thương mạnh nhất; nếu ít nhất 1 kẻ địch bị trúng đòn, đồng thời gây 3 sát thương cho Chỉ huy kẻ địch.\nKích hoạt: [2 Mana] Gây 5 sát thương cho 2 kẻ địch mạnh nhất và gây Mù (1 lượt) lên các mục tiêu còn sống sót không có Rào chắn; trong khi Sand Arena đang hoạt động, đồng thời gây Root (1 lượt) cho mục tiêu sống sót mạnh nhất."
     },
     {
       "id": 1393,

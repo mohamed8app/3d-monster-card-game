@@ -2137,6 +2137,277 @@ namespace MonsterCardGame.UI
         /// 3-Tier Painted AAA Pyro Spell Cast & Impact Choreography (Zero programmatic shapes):
         /// Phase 1 (0.22s): Actual Spell Card flies smoothly to center battlefield.
         /// Phase 2 (0.32s): Card ignites & burns bottom-to-top into glowing embers via vfx_card_burn_char_frame + CardIncinerate particles.
+        private static Shader s_pyroBurnShader;
+        private static Texture2D s_pyroSparkTex;
+
+        /// <summary>
+        /// Concept 1 — Fast 0.50s Bottom-to-Top Jagged Ember Incineration for Pyro Spell Card Activation.
+        /// Flies the spell card cleanly to center arena, flares its runes molten-gold, incinerates the parchment
+        /// from bottom to top with a GPU jagged burn shader + painted flame seam + curling dark smoke + 16 embers
+        /// that implode into a tight molten fire core ready to launch the spell's impact VFX.
+        /// </summary>
+        public static IEnumerator AnimatePyroCardActivation(
+            GameObject spellCardVisual,
+            Transform fxLayer,
+            Vector3 startPos,
+            Vector3 centerPos,
+            bool casterIsHuman,
+            Action onComplete = null)
+        {
+            Transform layer = fxLayer != null ? fxLayer : (spellCardVisual != null ? spellCardVisual.transform.parent : null);
+            if (layer == null)
+            {
+                if (spellCardVisual != null) GameObject.Destroy(spellCardVisual);
+                onComplete?.Invoke();
+                yield break;
+            }
+
+            if (s_pyroBurnShader == null)
+                s_pyroBurnShader = Resources.Load<Shader>("Shaders/CardPyroBurnUI") ?? Shader.Find("UI/CardPyroBurn");
+            if (s_pyroBurnFrontTex == null)
+                s_pyroBurnFrontTex = Resources.Load<Texture2D>("StatusVFX/vfx_pyro_card_burn_front");
+            if (s_pyroImpactBurstTex == null)
+                s_pyroImpactBurstTex = Resources.Load<Texture2D>("StatusVFX/vfx_spell_pyro_impact_burst");
+            if (s_pyroSparkTex == null)
+                s_pyroSparkTex = Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_spark") ?? Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_bloom");
+            Texture2D smokeTex = Resources.Load<Texture2D>("StatusVFX/vfx_death_veil_smoke");
+            Material addMat = MonsterCardGame.UI.VFX.CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+            var rootObj = new GameObject("PyroCardActivationRoot");
+            rootObj.transform.SetParent(layer, false);
+            var rootRt = rootObj.AddComponent<RectTransform>();
+            rootRt.anchorMin = new Vector2(0.5f, 0.5f);
+            rootRt.anchorMax = new Vector2(0.5f, 0.5f);
+            rootRt.pivot = new Vector2(0.5f, 0.5f);
+            Vector2 cardSize = new Vector2(142f, 200f);
+            rootRt.sizeDelta = cardSize;
+            rootObj.transform.position = startPos;
+            rootObj.transform.localScale = Vector3.one * 0.74f;
+
+            // Attach card visual cleanly inside root
+            Material burnMatInstance = null;
+            List<Text> cardTexts = new List<Text>();
+            if (spellCardVisual != null)
+            {
+                spellCardVisual.transform.SetParent(rootObj.transform, false);
+                var bRt = spellCardVisual.GetComponent<RectTransform>();
+                if (bRt != null)
+                {
+                    bRt.anchorMin = new Vector2(0.5f, 0.5f);
+                    bRt.anchorMax = new Vector2(0.5f, 0.5f);
+                    bRt.pivot = new Vector2(0.5f, 0.5f);
+                    bRt.sizeDelta = cardSize;
+                    bRt.anchoredPosition = Vector2.zero;
+                    bRt.localScale = Vector3.one;
+                    bRt.localRotation = Quaternion.identity;
+                }
+                if (s_pyroBurnShader != null)
+                {
+                    burnMatInstance = new Material(s_pyroBurnShader);
+                    burnMatInstance.SetFloat("_BurnProgress", 0f);
+                    burnMatInstance.SetFloat("_RuneFlare", 0f);
+                    burnMatInstance.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 37.0f));
+                    foreach (var img in spellCardVisual.GetComponentsInChildren<Image>(true))
+                    {
+                        if (img != null && img.sprite != null)
+                            img.material = burnMatInstance;
+                    }
+                    foreach (var rimg in spellCardVisual.GetComponentsInChildren<RawImage>(true))
+                    {
+                        if (rimg != null && rimg.texture != null)
+                            rimg.material = burnMatInstance;
+                    }
+                }
+                spellCardVisual.GetComponentsInChildren<Text>(true, cardTexts);
+            }
+
+            // ---------------- STEP 1: Fast Clean Flight to Center Arena ----------------
+            float flyDur = casterIsHuman ? 0.22f : 0.28f;
+            float baseScale = casterIsHuman ? 1.06f : 1.12f;
+            float t = 0f;
+            while (t < flyDur)
+            {
+                if (rootObj == null) { CleanupPyroMat(burnMatInstance); onComplete?.Invoke(); yield break; }
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / flyDur);
+                float e = EaseOutCubic(p);
+                rootObj.transform.position = Vector3.Lerp(startPos, centerPos, e);
+                rootObj.transform.localScale = Vector3.one * Mathf.Lerp(0.74f, baseScale, EaseOutBack(p));
+                yield return null;
+            }
+            if (rootObj == null) { CleanupPyroMat(burnMatInstance); onComplete?.Invoke(); yield break; }
+            rootObj.transform.position = centerPos;
+            rootObj.transform.localScale = Vector3.one * baseScale;
+
+            // Brief read beat (snappy 0.06s for player, 0.34s for enemy so player clearly sees enemy's spell)
+            float readBeat = casterIsHuman ? 0.06f : 0.34f;
+            if (readBeat > 0f) yield return new WaitForSecondsRealtime(readBeat);
+            if (rootObj == null) { CleanupPyroMat(burnMatInstance); onComplete?.Invoke(); yield break; }
+
+            // ---------------- STEP 2 (0.50s): Bottom-to-Top Jagged Ember Incineration + Implosion Core ----------------
+            // Painted jagged flame & charcoal front riding the burn seam
+            GameObject frontObj = null;
+            RectTransform frontRt = null;
+            RawImage frontImg = null;
+            if (s_pyroBurnFrontTex != null)
+            {
+                frontObj = new GameObject("PyroBurnSeamFront");
+                frontObj.transform.SetParent(rootObj.transform, false);
+                frontRt = frontObj.AddComponent<RectTransform>();
+                frontRt.anchorMin = new Vector2(0.5f, 0.5f);
+                frontRt.anchorMax = new Vector2(0.5f, 0.5f);
+                frontRt.sizeDelta = new Vector2(cardSize.x * 1.24f, cardSize.y * 0.34f);
+                frontRt.anchoredPosition = new Vector2(0f, -cardSize.y * 0.50f);
+                frontImg = frontObj.AddComponent<RawImage>();
+                frontImg.texture = s_pyroBurnFrontTex;
+                frontImg.color = new Color(1f, 0.92f, 0.78f, 0f);
+                frontImg.raycastTarget = false;
+            }
+
+            // 16 glowing painted embers that peel off the rising burn edge and implode inward at 0.34s-0.50s
+            const int emberCount = 16;
+            RectTransform[] emberRts = new RectTransform[emberCount];
+            RawImage[] emberImgs = new RawImage[emberCount];
+            Vector2[] emberStartOffsets = new Vector2[emberCount];
+            Vector2[] emberDriftDirs = new Vector2[emberCount];
+            float[] emberSpawnP = new float[emberCount];
+            float[] emberSizes = new float[emberCount];
+            for (int i = 0; i < emberCount; i++)
+            {
+                var eObj = new GameObject($"PyroEmber_{i}");
+                eObj.transform.SetParent(rootObj.transform, false);
+                var ert = eObj.AddComponent<RectTransform>();
+                ert.anchorMin = new Vector2(0.5f, 0.5f);
+                ert.anchorMax = new Vector2(0.5f, 0.5f);
+                float sz = UnityEngine.Random.Range(10f, 22f);
+                ert.sizeDelta = new Vector2(sz, sz);
+                var eimg = eObj.AddComponent<RawImage>();
+                eimg.texture = s_pyroSparkTex != null ? s_pyroSparkTex : s_pyroImpactBurstTex;
+                eimg.material = addMat;
+                eimg.color = new Color(1f, UnityEngine.Random.Range(0.46f, 0.84f), UnityEngine.Random.Range(0.10f, 0.30f), 0f);
+                eimg.raycastTarget = false;
+                emberRts[i] = ert;
+                emberImgs[i] = eimg;
+                emberSpawnP[i] = Mathf.Lerp(0.05f, 0.66f, (i + UnityEngine.Random.Range(-0.25f, 0.25f)) / emberCount);
+                emberStartOffsets[i] = new Vector2(UnityEngine.Random.Range(-cardSize.x * 0.44f, cardSize.x * 0.44f), 0f);
+                emberDriftDirs[i] = new Vector2(UnityEngine.Random.Range(-48f, 48f), UnityEngine.Random.Range(26f, 76f));
+                emberSizes[i] = sz;
+            }
+
+            // 5 curling dark volcanic smoke wisps rising softly from the scorched parchment
+            const int smokeCount = 5;
+            RectTransform[] smokeRts = new RectTransform[smokeCount];
+            RawImage[] smokeImgs = new RawImage[smokeCount];
+            Vector2[] smokeAnchors = new Vector2[smokeCount];
+            float[] smokeSpawnP = new float[smokeCount];
+            if (smokeTex != null)
+            {
+                for (int i = 0; i < smokeCount; i++)
+                {
+                    var sObj = new GameObject($"PyroAshSmoke_{i}");
+                    sObj.transform.SetParent(rootObj.transform, false);
+                    var srt = sObj.AddComponent<RectTransform>();
+                    srt.anchorMin = new Vector2(0.5f, 0.5f);
+                    srt.anchorMax = new Vector2(0.5f, 0.5f);
+                    float sz = UnityEngine.Random.Range(64f, 96f);
+                    srt.sizeDelta = new Vector2(sz, sz);
+                    var simg = sObj.AddComponent<RawImage>();
+                    simg.texture = smokeTex;
+                    simg.color = new Color(0.11f, 0.07f, 0.06f, 0f);
+                    simg.raycastTarget = false;
+                    smokeRts[i] = srt;
+                    smokeImgs[i] = simg;
+                    smokeSpawnP[i] = 0.08f + i * 0.14f;
+                    smokeAnchors[i] = new Vector2(UnityEngine.Random.Range(-cardSize.x * 0.32f, cardSize.x * 0.32f), 0f);
+                }
+            }
+
+            float burnDur = 2.40f; // Slow-motion inspection mode (will dial back to ~0.50s after visual approval)
+            float bt = 0f;
+            while (bt < burnDur)
+            {
+                if (rootObj == null) { CleanupPyroMat(burnMatInstance); onComplete?.Invoke(); yield break; }
+                bt += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(bt / burnDur);
+
+                // Brief rune flare at ignition + crisp anticipation scale
+                float runeFlare = p < 0.10f ? (p / 0.10f) : Mathf.Clamp01(1f - (p - 0.10f) / 0.22f);
+                float burnP = Mathf.Clamp01((p - 0.05f) / 0.90f);
+                float easedBurn = burnP * burnP * (3f - 2f * burnP);
+
+                float scaleKick = p < 0.12f
+                    ? Mathf.Lerp(baseScale, baseScale * 1.05f, p / 0.12f)
+                    : Mathf.Lerp(baseScale * 1.05f, baseScale * 0.99f, Mathf.Clamp01((p - 0.12f) / 0.80f));
+                rootObj.transform.localScale = Vector3.one * scaleKick;
+
+                if (burnMatInstance != null)
+                {
+                    burnMatInstance.SetFloat("_RuneFlare", runeFlare);
+                    burnMatInstance.SetFloat("_BurnProgress", easedBurn);
+                }
+
+                // Fade numerals cleanly as burn reaches the upper portion of the scroll
+                float textAlpha = 1f - Mathf.Clamp01((easedBurn - 0.45f) / 0.35f);
+                for (int i = 0; i < cardTexts.Count; i++)
+                {
+                    if (cardTexts[i] == null) continue;
+                    Color tc = cardTexts[i].color;
+                    tc.a = textAlpha;
+                    cardTexts[i].color = tc;
+                }
+
+                // Move painted jagged flame seam smoothly bottom-to-top
+                float seamY = Mathf.Lerp(-cardSize.y * 0.52f, cardSize.y * 0.54f, easedBurn);
+                if (frontRt != null && frontImg != null)
+                {
+                    frontRt.anchoredPosition = new Vector2(Mathf.Sin(p * 18f) * 2.5f, seamY);
+                    float frontA = Mathf.Clamp01(burnP / 0.12f) * (1f - Mathf.Clamp01((burnP - 0.84f) / 0.16f));
+                    frontImg.color = new Color(1f, 0.92f, 0.76f, frontA * 0.96f);
+                }
+
+                // Update 16 embers: peel off rising seam and drift upward naturally into ash
+                for (int i = 0; i < emberCount; i++)
+                {
+                    if (emberRts[i] == null || emberImgs[i] == null) continue;
+                    if (p < emberSpawnP[i]) continue;
+                    float age = Mathf.Clamp01((p - emberSpawnP[i]) / (1f - emberSpawnP[i] + 0.001f));
+                    float spawnSeamY = Mathf.Lerp(-cardSize.y * 0.48f, cardSize.y * 0.42f, emberSpawnP[i]);
+                    Vector2 driftedPos = new Vector2(emberStartOffsets[i].x, spawnSeamY) + emberDriftDirs[i] * Mathf.Sqrt(age);
+                    emberRts[i].anchoredPosition = driftedPos;
+                    float emberA = Mathf.Clamp01(age / 0.15f) * (1f - Mathf.Clamp01((age - 0.65f) / 0.35f));
+                    Color ec = emberImgs[i].color;
+                    ec.a = emberA;
+                    emberImgs[i].color = ec;
+                    emberRts[i].localScale = Vector3.one * Mathf.Lerp(1.05f, 0.30f, age);
+                }
+
+                // Update 5 curling volcanic ash smoke wisps
+                for (int i = 0; i < smokeCount; i++)
+                {
+                    if (smokeRts[i] == null || smokeImgs[i] == null) continue;
+                    if (p < smokeSpawnP[i]) continue;
+                    float age = Mathf.Clamp01((p - smokeSpawnP[i]) / 0.68f);
+                    float spawnSeamY = Mathf.Lerp(-cardSize.y * 0.36f, cardSize.y * 0.38f, smokeSpawnP[i]);
+                    smokeRts[i].anchoredPosition = new Vector2(smokeAnchors[i].x + Mathf.Sin(age * 4f + i) * 14f, spawnSeamY + age * 68f);
+                    smokeRts[i].localScale = Vector3.one * Mathf.Lerp(0.55f, 1.35f, age);
+                    smokeRts[i].localRotation = Quaternion.Euler(0f, 0f, age * (i % 2 == 0 ? 28f : -28f));
+                    float sa = Mathf.Sin(age * Mathf.PI) * 0.46f * (1f - Mathf.Clamp01((p - 0.84f) / 0.16f));
+                    smokeImgs[i].color = new Color(0.11f, 0.07f, 0.06f, sa);
+                }
+
+                yield return null;
+            }
+
+            if (rootObj != null) GameObject.Destroy(rootObj);
+            CleanupPyroMat(burnMatInstance);
+            onComplete?.Invoke();
+        }
+
+        private static void CleanupPyroMat(Material mat)
+        {
+            if (mat != null) GameObject.Destroy(mat);
+        }
+
         /// Phase 3 (overlapping last 0.08s of Phase 2):
         ///   - Level 1 (T1-T3 Single Target, ~0.92s total): Blazing fireball bolt -> localized crimson-gold impact burst.
         ///   - Level 2 (T4-T5 / AoE Row Sweep, ~1.18s total): Wide roaring crescent flame wave sweeping enemy row + staggered impact bursts.

@@ -6009,9 +6009,9 @@
     {
       "id": 859,
       "en": "Electric Abyssals Disruptor #859",
-      "en_hash": "758092f75c",
+      "en_hash": "b75223052d",
       "name": "Pengganggu Neraka Listrik #859",
-      "desc": "Pasif: Saat Dipanggil: Jika Electric Arena tidak aktif, aktifkan Electric Arena Lv1 (menggantikan arena lawan); lain jika < Lv3, tingkatkan +1 Lv; jika tidak, jika ada arena lawan, turunkan sebesar -1 Lv. | Saat Serangan Tempur Bertahan (sekali per giliran): Merefleksikan 30% kerusakan tempur aktual yang diterima kembali ke penyerang dan menimbulkan 3 kerusakan pada Komandan Musuh (5 jika Arena Listrik aktif).\nAktif: [3 Mana] Menimbulkan 8 kerusakan dan memberikan Bungkam (1 giliran) pada musuh terkuat (atau musuh terkuat); jika Electric Arena aktif, Sembuhkan diri +6 DEF."
+      "desc": "Pasif: Saat Pemanggilan: Terapkan Arena Listrik (Netral -> Lv1; sama -> +1 Lv hingga Lv3; lawan -> -1 Lv menuju Netral). | Saat Serangan Tempur Bertahan (sekali per giliran): Merefleksikan 30% kerusakan tempur aktual yang diterima kembali ke penyerang dan menimbulkan 3 kerusakan pada Komandan Musuh (5 jika Arena Listrik aktif).\nAktif: [3 Mana] Menimbulkan 8 kerusakan dan memberikan Bungkam (1 giliran) pada musuh terkuat (atau musuh terkuat); jika Electric Arena aktif, Sembuhkan diri +6 DEF."
     },
     {
       "id": 860,
@@ -8011,9 +8011,9 @@
     {
       "id": 1145,
       "en": "Dark Celestials Support #1145",
-      "en_hash": "262e76c727",
+      "en_hash": "cb75f7fade",
       "name": "Dukungan Langit Gelap #1145",
-      "desc": "Pasif: Saat Dipanggil: Jika Dark Arena tidak aktif, aktifkan Dark Arena Lv1 (menggantikan arena lawan); lain jika < Lv3, tingkatkan +1 Lv; jika tidak, jika ada arena lawan, turunkan sebesar -1 Lv. | Saat Menyerang (sekali per giliran): Saat Dark Arena aktif, memperoleh +4 bonus kerusakan tempur melawan musuh yang memegang Kutukan Gelap sebelum terkena.\nAktif: [2 Mana] Memberikan 6 kerusakan pada 2 musuh terkuat; jika Dark Arena aktif, berikan Rentan (1 giliran) pada musuh terkuat yang masih bertahan."
+      "desc": "Pasif: Saat Pemanggilan: Terapkan Dark Arena (Netral -> Lv1; sama -> +1 Lv hingga Lv3; lawan -> -1 Lv menuju Netral). | Saat Menyerang (sekali per giliran): Saat Dark Arena aktif, memperoleh +4 bonus kerusakan tempur melawan musuh yang memegang Kutukan Gelap sebelum terkena.\nAktif: [2 Mana] Memberikan 6 kerusakan pada 2 musuh terkuat; jika Dark Arena aktif, berikan Rentan (1 giliran) pada musuh terkuat yang masih bertahan."
     },
     {
       "id": 1146,
@@ -8774,9 +8774,9 @@
     {
       "id": 1254,
       "en": "Light Giants Attacker #1254",
-      "en_hash": "30e4cddd58",
+      "en_hash": "63d105a7e3",
       "name": "Penyerang Raksasa Ringan #1254",
-      "desc": "Pasif: Saat Dipanggil: Jika Light Arena tidak aktif, aktifkan Light Arena Lv1 (menggantikan arena lawan); lain jika < Lv3, tingkatkan +1 Lv; jika tidak, jika ada arena lawan, turunkan sebesar -1 Lv. | Sekutu yang Berdekatan: Sekutu yang berdekatan mendapatkan Pengurangan kerusakan non-tumpukan 2. Saat Light Arena aktif, mencerminkan 30% dari kerusakan tempur aktual yang diterima yang diterima oleh monster itu sendiri (sekali per giliran).\nAktif: [3 Mana] Menyembuhkan diri sendiri +6 DEF dan sekutu di sekitarnya; jika Light Arena aktif, berikan juga 6 kerusakan ke semua musuh."
+      "desc": "Pasif: Saat Pemanggilan: Terapkan Light Arena (Netral -> Lv1; sama -> +1 Lv hingga Lv3; lawan -> -1 Lv menuju Netral). | Sekutu yang Berdekatan: Sekutu yang berdekatan mendapatkan Pengurangan kerusakan non-tumpukan 2. Saat Light Arena aktif, mencerminkan 30% dari kerusakan tempur aktual yang diterima yang diterima oleh monster itu sendiri (sekali per giliran).\nAktif: [3 Mana] Menyembuhkan diri sendiri +6 DEF dan sekutu di sekitarnya; jika Light Arena aktif, berikan juga 6 kerusakan ke semua musuh."
     },
     {
       "id": 1255,
@@ -9264,9 +9264,9 @@
     {
       "id": 1324,
       "en": "Air Abyssals Attacker #1324",
-      "en_hash": "3b1a10be0a",
+      "en_hash": "6ebb907396",
       "name": "Penyerang Neraka Udara #1324",
-      "desc": "Pasif: Saat Dipanggil: Jika Air Arena tidak aktif, aktifkan Air Arena Lv1 (menggantikan arena lawan); lain jika < Lv3, tingkatkan +1 Lv; jika tidak, jika ada arena lawan, turunkan sebesar -1 Lv. | Belok Akhir (sekali per giliran): Saat Air Arena aktif, dorong musuh terkuat yang belum di-Root ke jalur kosong musuh yang berdekatan (yang paling kiri terlebih dahulu, memicu Saat Relokasi) dan menimbulkan 3 kerusakan padanya (5 kerusakan jika tidak ada jalur kosong yang berdekatan).\nAktif: [2 Mana] Tukar jalur dari 2 musuh terkuat yang belum di-Root (memicu On Relocation untuk keduanya), menimbulkan 5 kerusakan pada masing-masing musuh, dan menghilangkan 1 buff positif dari target yang paling terpengaruh (jika hanya ada 1 musuh yang tidak di-Root, menimbulkan 5 kerusakan dan menghilangkan 1 buff tanpa menukar)."
+      "desc": "Pasif: Saat Pemanggilan: Terapkan Air Arena (Netral -> Lv1; sama -> +1 Lv hingga Lv3; lawan -> -1 Lv menuju Netral). | Belok Akhir (sekali per giliran): Saat Air Arena aktif, dorong musuh terkuat yang belum di-Root ke jalur kosong musuh yang berdekatan (yang paling kiri terlebih dahulu, memicu Saat Relokasi) dan menimbulkan 3 kerusakan padanya (5 kerusakan jika tidak ada jalur kosong yang berdekatan).\nAktif: [2 Mana] Tukar jalur dari 2 musuh terkuat yang belum di-Root (memicu On Relocation untuk keduanya), menimbulkan 5 kerusakan pada masing-masing musuh, dan menghilangkan 1 buff positif dari target yang paling terpengaruh (jika hanya ada 1 musuh yang tidak di-Root, menimbulkan 5 kerusakan dan menghilangkan 1 buff tanpa menukar)."
     },
     {
       "id": 1325,
@@ -9740,9 +9740,9 @@
     {
       "id": 1392,
       "en": "Sand Celestials Attacker #1392",
-      "en_hash": "52f878b143",
+      "en_hash": "ffbf0ddc42",
       "name": "Penyerang Langit Pasir #1392",
-      "desc": "Pasif: Saat Dipanggil: Jika Sand Arena tidak aktif, aktifkan Sand Arena Lv1 (menggantikan arena lawan); lain jika < Lv3, tingkatkan +1 Lv; jika tidak, jika ada arena lawan, turunkan sebesar -1 Lv. | Turn End (sekali per turn): Saat Sand Arena aktif, memberikan 3 damage ke 2 musuh Terluka terkuat; jika setidaknya 1 musuh terkena, berikan juga 3 kerusakan pada Komandan Musuh.\nAktif: [2 Mana] Memberikan 5 damage pada 2 musuh terkuat dan menimbulkan Blind (1 turn) pada target non-Barrier yang masih bertahan; saat Sand Arena aktif, berikan juga Root (1 giliran) pada target terkuat yang masih bertahan."
+      "desc": "Pasif: Saat Pemanggilan: Terapkan Sand Arena (Netral -> Lv1; sama -> +1 Lv hingga Lv3; lawan -> -1 Lv menuju Netral). | Turn End (sekali per turn): Saat Sand Arena aktif, memberikan 3 damage ke 2 musuh Terluka terkuat; jika setidaknya 1 musuh terkena, berikan juga 3 kerusakan pada Komandan Musuh.\nAktif: [2 Mana] Memberikan 5 damage pada 2 musuh terkuat dan menimbulkan Blind (1 turn) pada target non-Barrier yang masih bertahan; saat Sand Arena aktif, berikan juga Root (1 giliran) pada target terkuat yang masih bertahan."
     },
     {
       "id": 1393,

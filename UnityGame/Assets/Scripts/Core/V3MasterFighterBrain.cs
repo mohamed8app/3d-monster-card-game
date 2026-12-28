@@ -22,8 +22,8 @@ namespace MonsterCardGame.Core
     {
         public const int TotalTokens = 39;
         public const int SeqLen = 40; // [CLS] + 39 tokens
-        public const int LiveFeatDim = 56;    // V4.2 Perception (+4 Hidden Dual-Stance anti-leakage live features)
-        public const int GlobalFeatDim = 80;  // V4 Perception (+48 own-deck radar, opp profile, board combat math)
+        public const int LiveFeatDim = 62;    // V4.4 Full Eyes (+6 Charter Statuses: Sleep/Blind/Anti-Heal/Contagion/Cocoon/Berserk)
+        public const int GlobalFeatDim = 84;  // V4.4 Full Eyes (+4 PendingChoice multi-step state)
         public const int BoardSlots = 6;
         public const int MaxHand = 7;
         public const int ActionDim = 123;
@@ -2085,6 +2085,13 @@ namespace MonsterCardGame.Core
                         tokenLive[lo + 55] = (m.hiddenStanceMode == 2) ? 1.0f : 0.0f;
                     }
                 }
+                // --- V4.4 Official Effects Charter Live Statuses (56..61 — 100% PUBLIC) ---
+                tokenLive[lo + 56] = Math.Min(5, m.sleepTurns) / 5.0f;
+                tokenLive[lo + 57] = Math.Min(5, m.blindTurns) / 5.0f;
+                tokenLive[lo + 58] = Math.Min(5, m.antiHealTurns) / 5.0f;
+                tokenLive[lo + 59] = Math.Min(5, m.contagionTurns) / 5.0f;
+                tokenLive[lo + 60] = Math.Min(5, m.cocoonTurns) / 5.0f;
+                tokenLive[lo + 61] = Math.Min(5, m.berserkTurns) / 5.0f;
             }
             return count;
         }

@@ -6009,9 +6009,9 @@
     {
       "id": 859,
       "en": "Electric Abyssals Disruptor #859",
-      "en_hash": "758092f75c",
+      "en_hash": "b75223052d",
       "name": "Elektrischer Abyssals-Disruptor Nr. 859",
-      "desc": "Passive Fähigkeiten: Bei Beschwörung: Wenn die elektrische Arena inaktiv ist, aktivieren Sie die elektrische Arena Lv1 (anstelle der gegnerischen Arena). sonst wenn < Lv3, Upgrade +1 Lv; andernfalls, wenn eine gegnerische Arena vorhanden ist, wird sie um -1 Lv gesenkt. | Bei überlebendem Kampftreffer (einmal pro Spielzug): Wirf 30 % des tatsächlich erlittenen Kampfschadens an den Angreifer zurück und füge dem feindlichen Kommandanten 3 Schaden zu (5, wenn die elektrische Arena aktiv ist).\nAktiv: [3 Mana] Verursache 8 Schaden und füge dem stärksten Feind (oder dem stärksten Feind) Stille zu (1 Runde); Wenn Electric Arena aktiv ist, heilt man sich selbst um +6 DEF."
+      "desc": "Passive Fähigkeiten: Bei Beschwörung: Elektrische Arena anwenden (Neutral -> Lv1; gleich -> +1 Lv bis Lv3; gegnerisch -> -1 Lv in Richtung Neutral). | Bei überlebendem Kampftreffer (einmal pro Spielzug): Wirf 30 % des tatsächlich erlittenen Kampfschadens an den Angreifer zurück und füge dem feindlichen Kommandanten 3 Schaden zu (5, wenn die elektrische Arena aktiv ist).\nAktiv: [3 Mana] Verursache 8 Schaden und füge dem stärksten Feind (oder dem stärksten Feind) Stille zu (1 Runde); Wenn Electric Arena aktiv ist, heilt man sich selbst um +6 DEF."
     },
     {
       "id": 860,
@@ -8011,9 +8011,9 @@
     {
       "id": 1145,
       "en": "Dark Celestials Support #1145",
-      "en_hash": "262e76c727",
+      "en_hash": "cb75f7fade",
       "name": "Dunkle Himmlische Unterstützung #1145",
-      "desc": "Passive Fähigkeiten: Bei Beschwörung: Wenn die Dunkle Arena inaktiv ist, aktivieren Sie die Dunkle Arena Lv1 (anstelle der gegnerischen Arena); sonst wenn < Lv3, Upgrade +1 Lv; andernfalls, wenn eine gegnerische Arena vorhanden ist, wird sie um -1 Lv gesenkt. | Bei Angriff (einmal pro Spielzug): Während die Dunkle Arena aktiv ist, erhältst du vor dem Treffer +4 zusätzlichen Kampfschaden gegen jeden Feind, der einen Dunklen Fluch trägt.\nAktiv: [2 Mana] Füge den 2 stärksten Feinden 6 Schaden zu; Wenn die Dunkle Arena aktiv ist, füge dem stärksten überlebenden Feind „Verwundbar“ (1 Runde) zu."
+      "desc": "Passive Fähigkeiten: Bei Beschwörung: Dunkle Arena anwenden (Neutral -> Lv1; gleich -> +1 Lv bis Lv3; gegnerisch -> -1 Lv in Richtung Neutral). | Bei Angriff (einmal pro Spielzug): Während die Dunkle Arena aktiv ist, erhältst du vor dem Treffer +4 zusätzlichen Kampfschaden gegen jeden Feind, der einen Dunklen Fluch trägt.\nAktiv: [2 Mana] Füge den 2 stärksten Feinden 6 Schaden zu; Wenn die Dunkle Arena aktiv ist, füge dem stärksten überlebenden Feind „Verwundbar“ (1 Runde) zu."
     },
     {
       "id": 1146,
@@ -8774,9 +8774,9 @@
     {
       "id": 1254,
       "en": "Light Giants Attacker #1254",
-      "en_hash": "30e4cddd58",
+      "en_hash": "63d105a7e3",
       "name": "Light Giants Angreifer #1254",
-      "desc": "Passive Fähigkeiten: Bei Beschwörung: Wenn die Lichtarena inaktiv ist, aktivieren Sie die Lichtarena Lv1 (anstelle der gegnerischen Arena); sonst wenn < Lv3, Upgrade +1 Lv; andernfalls, wenn eine gegnerische Arena vorhanden ist, wird sie um -1 Lv gesenkt. | Benachbarte Verbündete: Benachbarte Verbündete erhalten eine nicht stapelbare Schadensreduzierung von 2. Während die Lichtarena aktiv ist, werden 30 % des tatsächlich von diesem Monster selbst erlittenen Kampfschadens reflektiert (einmal pro Spielzug).\nAktiv: [3 Mana] Heilt sich selbst +6 DEF und benachbarte Verbündete; Wenn die Lichtarena aktiv ist, füge außerdem allen Feinden 6 Schaden zu."
+      "desc": "Passive Fähigkeiten: Bei Beschwörung: Leichte Arena anwenden (Neutral -> Lv1; gleich -> +1 Lv bis Lv3; gegnerisch -> -1 Lv in Richtung Neutral). | Benachbarte Verbündete: Benachbarte Verbündete erhalten eine nicht stapelbare Schadensreduzierung von 2. Während die Lichtarena aktiv ist, werden 30 % des tatsächlich von diesem Monster selbst erlittenen Kampfschadens reflektiert (einmal pro Spielzug).\nAktiv: [3 Mana] Heilt sich selbst +6 DEF und benachbarte Verbündete; Wenn die Lichtarena aktiv ist, füge außerdem allen Feinden 6 Schaden zu."
     },
     {
       "id": 1255,
@@ -9264,9 +9264,9 @@
     {
       "id": 1324,
       "en": "Air Abyssals Attacker #1324",
-      "en_hash": "3b1a10be0a",
+      "en_hash": "6ebb907396",
       "name": "Air Abyssals-Angreifer Nr. 1324",
-      "desc": "Passive Fähigkeiten: Bei Beschwörung: Wenn die Luftarena inaktiv ist, aktivieren Sie die Luftarena Stufe 1 (anstelle der gegnerischen Arena). sonst wenn < Lv3, Upgrade +1 Lv; andernfalls, wenn eine gegnerische Arena vorhanden ist, wird sie um -1 Lv gesenkt. | Rundenende (einmal pro Runde): Während die Luftarena aktiv ist, schieben Sie den stärksten, nicht verwurzelten Feind in eine angrenzende leere Feindreihe (ganz links zuerst, wird bei Verlagerung ausgelöst) und fügen Sie ihm 3 Schaden zu (stattdessen 5, wenn keine angrenzende leere Reihe vorhanden ist).\nAktiv: [2 Mana] Vertauscht die Spuren der 2 stärksten nicht-verwurzelten Feinde (wird bei „Verschieben“ für beide ausgelöst), fügt jedem 5 Schaden zu und entzieht dem am stärksten betroffenen Ziel 1 positiven Buff (wenn nur 1 nicht-verwurzelter Feind vorhanden ist, verursacht 5 Schaden und entzieht 1 Buff, ohne zu tauschen)."
+      "desc": "Passive Fähigkeiten: Bei Beschwörung: Air Arena anwenden (Neutral -> Lv1; gleich -> +1 Lv bis Lv3; gegnerisch -> -1 Lv in Richtung Neutral). | Rundenende (einmal pro Runde): Während die Luftarena aktiv ist, schieben Sie den stärksten, nicht verwurzelten Feind in eine angrenzende leere Feindreihe (ganz links zuerst, wird bei Verlagerung ausgelöst) und fügen Sie ihm 3 Schaden zu (stattdessen 5, wenn keine angrenzende leere Reihe vorhanden ist).\nAktiv: [2 Mana] Vertauscht die Spuren der 2 stärksten nicht-verwurzelten Feinde (wird bei „Verschieben“ für beide ausgelöst), fügt jedem 5 Schaden zu und entzieht dem am stärksten betroffenen Ziel 1 positiven Buff (wenn nur 1 nicht-verwurzelter Feind vorhanden ist, verursacht 5 Schaden und entzieht 1 Buff, ohne zu tauschen)."
     },
     {
       "id": 1325,
@@ -9740,9 +9740,9 @@
     {
       "id": 1392,
       "en": "Sand Celestials Attacker #1392",
-      "en_hash": "52f878b143",
+      "en_hash": "ffbf0ddc42",
       "name": "Sand-Cestials-Angreifer #1392",
-      "desc": "Passive Fähigkeiten: Bei Beschwörung: Wenn die Sandarena inaktiv ist, aktiviere die Sandarena Lv1 (anstelle der gegnerischen Arena). sonst wenn < Lv3, Upgrade +1 Lv; andernfalls, wenn eine gegnerische Arena vorhanden ist, wird sie um -1 Lv gesenkt. | Rundenende (einmal pro Runde): Während die Sandarena aktiv ist, füge den 2 stärksten verwundeten Gegnern 3 Schaden zu; Wenn mindestens 1 Feind getroffen wurde, füge dem gegnerischen Kommandanten außerdem 3 Schaden zu.\nAktiv: [2 Mana] Füge den 2 stärksten Feinden 5 Schaden zu und füge bei überlebenden Zielen, die keine Barriere sind, Blindheit (1 Runde) zu; Während die Sandarena aktiv ist, füge außerdem Root (1 Runde) dem stärksten überlebenden Ziel zu."
+      "desc": "Passive Fähigkeiten: Bei Beschwörung: Sandarena anwenden (Neutral -> Lv1; gleich -> +1 Lv bis Lv3; gegnerisch -> -1 Lv in Richtung Neutral). | Rundenende (einmal pro Runde): Während die Sandarena aktiv ist, füge den 2 stärksten verwundeten Gegnern 3 Schaden zu; Wenn mindestens 1 Feind getroffen wurde, füge dem gegnerischen Kommandanten außerdem 3 Schaden zu.\nAktiv: [2 Mana] Füge den 2 stärksten Feinden 5 Schaden zu und füge bei überlebenden Zielen, die keine Barriere sind, Blindheit (1 Runde) zu; Während die Sandarena aktiv ist, füge außerdem Root (1 Runde) dem stärksten überlebenden Ziel zu."
     },
     {
       "id": 1393,

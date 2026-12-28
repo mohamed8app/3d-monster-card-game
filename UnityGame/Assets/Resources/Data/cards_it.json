@@ -6009,9 +6009,9 @@
     {
       "id": 859,
       "en": "Electric Abyssals Disruptor #859",
-      "en_hash": "758092f75c",
+      "en_hash": "b75223052d",
       "name": "Disgregatore degli Abissali Elettrici #859",
-      "desc": "Passivi: All'evocazione: se l'Electric Arena è inattiva, attiva l'Electric Arena Lv1 (in sostituzione dell'arena avversaria); altrimenti se < Lv3, potenzia +1 Lv; altrimenti se esiste un'arena avversaria, abbassala di -1 Lv. | In caso di Sopravvivi al colpo da combattimento (una volta per turno): riflette il 30% del danno da combattimento effettivo ricevuto sull'attaccante e infligge 3 danni al comandante nemico (5 se l'Arena elettrica è attiva).\nAttivo: [3 Mana] Infligge 8 danni e infligge Silenzio (1 turno) al nemico più forte (o al nemico più forte); se l'Arena Elettrica è attiva, cura se stesso +6 DEF."
+      "desc": "Passivi: All'evocazione: applica Arena Elettrica (Neutro -> Lv1; stesso -> +1 Lv fino a Lv3; avversario -> -1 Lv verso Neutrale). | In caso di Sopravvivi al colpo da combattimento (una volta per turno): riflette il 30% del danno da combattimento effettivo ricevuto sull'attaccante e infligge 3 danni al comandante nemico (5 se l'Arena elettrica è attiva).\nAttivo: [3 Mana] Infligge 8 danni e infligge Silenzio (1 turno) al nemico più forte (o al nemico più forte); se l'Arena Elettrica è attiva, cura se stesso +6 DEF."
     },
     {
       "id": 860,
@@ -8011,9 +8011,9 @@
     {
       "id": 1145,
       "en": "Dark Celestials Support #1145",
-      "en_hash": "262e76c727",
+      "en_hash": "cb75f7fade",
       "name": "Supporto Celestiali Oscuri #1145",
-      "desc": "Passivi: All'evocazione: se l'Arena oscura è inattiva, attiva l'Arena oscura Lv1 (in sostituzione dell'arena avversaria); altrimenti se < Lv3, potenzia +1 Lv; altrimenti se esiste un'arena avversaria, abbassala di -1 Lv. | All'attacco (una volta per turno): mentre l'Arena oscura è attiva, ottieni +4 danni da combattimento bonus contro qualsiasi nemico che possiede una Maledizione oscura prima di essere colpito.\nAttivo: [2 Mana] Infligge 6 danni ai 2 nemici più forti; se l'Arena Oscura è attiva, infligge Vulnerabilità (1 turno) al nemico sopravvissuto più forte."
+      "desc": "Passivi: All'evocazione: applica Arena Oscura (Neutro -> Lv1; stesso -> +1 Lv fino a Lv3; avversario -> -1 Lv verso Neutrale). | All'attacco (una volta per turno): mentre l'Arena oscura è attiva, ottieni +4 danni da combattimento bonus contro qualsiasi nemico che possiede una Maledizione oscura prima di essere colpito.\nAttivo: [2 Mana] Infligge 6 danni ai 2 nemici più forti; se l'Arena Oscura è attiva, infligge Vulnerabilità (1 turno) al nemico sopravvissuto più forte."
     },
     {
       "id": 1146,
@@ -8774,9 +8774,9 @@
     {
       "id": 1254,
       "en": "Light Giants Attacker #1254",
-      "en_hash": "30e4cddd58",
+      "en_hash": "63d105a7e3",
       "name": "Attaccante dei Giganti della Luce n. 1254",
-      "desc": "Passivi: All'evocazione: se l'Arena della Luce è inattiva, attiva l'Arena della Luce Lv1 (in sostituzione dell'arena avversaria); altrimenti se < Lv3, potenzia +1 Lv; altrimenti se esiste un'arena avversaria, abbassala di -1 Lv. | Alleati adiacenti: gli alleati adiacenti ottengono una riduzione del danno non cumulabile 2. Mentre l'Arena della Luce è attiva, riflette il 30% del danno da combattimento effettivo ricevuto da questo mostro stesso (una volta per turno).\nAttivo: [3 Mana] Cura se stesso +6 DEF e gli alleati adiacenti; se Arena della Luce è attiva, infligge inoltre 6 danni a tutti i nemici."
+      "desc": "Passivi: All'evocazione: applica Arena leggera (Neutro -> Lv1; stesso -> +1 Lv fino a Lv3; avversario -> -1 Lv verso Neutrale). | Alleati adiacenti: gli alleati adiacenti ottengono una riduzione del danno non cumulabile 2. Mentre l'Arena della Luce è attiva, riflette il 30% del danno da combattimento effettivo ricevuto da questo mostro stesso (una volta per turno).\nAttivo: [3 Mana] Cura se stesso +6 DEF e gli alleati adiacenti; se Arena della Luce è attiva, infligge inoltre 6 danni a tutti i nemici."
     },
     {
       "id": 1255,
@@ -9264,9 +9264,9 @@
     {
       "id": 1324,
       "en": "Air Abyssals Attacker #1324",
-      "en_hash": "3b1a10be0a",
+      "en_hash": "6ebb907396",
       "name": "Attaccante di Air Abyssals #1324",
-      "desc": "Passivi: All'evocazione: se Air Arena è inattivo, attiva Air Arena Lv1 (in sostituzione dell'arena avversaria); altrimenti se < Lv3, potenzia +1 Lv; altrimenti se esiste un'arena avversaria, abbassala di -1 Lv. | Fine turno (una volta per turno): mentre l'Arena aerea è attiva, spinge il nemico non radicato più forte in una corsia nemica vuota adiacente (prima a sinistra, si attiva al trasferimento) e infliggegli 3 danni (5 invece se non esiste una corsia vuota adiacente).\nAttivo: [2 Mana] Scambia le corsie dei 2 nemici non radicati più forti (si attiva con Riposizionamento per entrambi), infligge 5 danni a ciascuno e rimuove 1 buff positivo dal bersaglio colpito più forte (se esiste solo 1 nemico non radicato, infligge 5 danni e rimuove 1 buff senza scambiare)."
+      "desc": "Passivi: All'evocazione: applica Arena aerea (Neutrale -> Lv1; stesso -> +1 Lv fino a Lv3; avversario -> -1 Lv verso Neutrale). | Fine turno (una volta per turno): mentre l'Arena aerea è attiva, spinge il nemico non radicato più forte in una corsia nemica vuota adiacente (prima a sinistra, si attiva al trasferimento) e infliggegli 3 danni (5 invece se non esiste una corsia vuota adiacente).\nAttivo: [2 Mana] Scambia le corsie dei 2 nemici non radicati più forti (si attiva con Riposizionamento per entrambi), infligge 5 danni a ciascuno e rimuove 1 buff positivo dal bersaglio colpito più forte (se esiste solo 1 nemico non radicato, infligge 5 danni e rimuove 1 buff senza scambiare)."
     },
     {
       "id": 1325,
@@ -9740,9 +9740,9 @@
     {
       "id": 1392,
       "en": "Sand Celestials Attacker #1392",
-      "en_hash": "52f878b143",
+      "en_hash": "ffbf0ddc42",
       "name": "Attaccante dei Celestiali della Sabbia n. 1392",
-      "desc": "Passivi: All'evocazione: se l'Arena di sabbia è inattiva, attiva l'Arena di sabbia Lv1 (in sostituzione dell'arena avversaria); altrimenti se < Lv3, potenzia +1 Lv; altrimenti se esiste un'arena avversaria, abbassala di -1 Lv. | Fine turno (una volta per turno): mentre l'Arena di sabbia è attiva, infligge 3 danni ai 2 nemici feriti più forti; se almeno 1 nemico è stato colpito, infligge 3 danni anche al Comandante nemico.\nAttivo: [2 Mana] Infligge 5 danni ai 2 nemici più forti e infligge Accecamento (1 turno) ai bersagli sopravvissuti non Barriera; mentre Sand Arena è attiva, infligge anche Root (1 turno) al bersaglio sopravvissuto più forte."
+      "desc": "Passivi: All'evocazione: applica Arena di sabbia (Neutro -> Lv1; stesso -> +1 Lv fino a Lv3; avversario -> -1 Lv verso Neutrale). | Fine turno (una volta per turno): mentre l'Arena di sabbia è attiva, infligge 3 danni ai 2 nemici feriti più forti; se almeno 1 nemico è stato colpito, infligge 3 danni anche al Comandante nemico.\nAttivo: [2 Mana] Infligge 5 danni ai 2 nemici più forti e infligge Accecamento (1 turno) ai bersagli sopravvissuti non Barriera; mentre Sand Arena è attiva, infligge anche Root (1 turno) al bersaglio sopravvissuto più forte."
     },
     {
       "id": 1393,

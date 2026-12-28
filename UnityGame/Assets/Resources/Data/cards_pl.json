@@ -6009,9 +6009,9 @@
     {
       "id": 859,
       "en": "Electric Abyssals Disruptor #859",
-      "en_hash": "758092f75c",
+      "en_hash": "b75223052d",
       "name": "Elektryczny zakłócacz Otchłani #859",
-      "desc": "Pasywne: Po przyzwaniu: Jeśli Elektryczna Arena jest nieaktywna, aktywuj Elektryczną Arenę Lv1 (zastępując arenę przeciwnika); w przeciwnym razie, jeśli < Lv3, ulepsz +1 Lv; w przeciwnym razie, jeśli istnieje arena przeciwna, obniż ją o -1 poz. | Przy trafieniu w walce (raz na turę): Odbij 30% faktycznie otrzymanych obrażeń bojowych z powrotem do atakującego i zadaj 3 obrażenia Wrogiemu Dowódcy (5, jeśli Elektryczna Arena jest aktywna).\nAktywne: [3 Mana] Zadaj 8 obrażeń i zadaj Ciszę (1 tura) najsilniejszemu wrogowi (lub najsilniejszemu wrogowi); jeśli Elektryczna Arena jest aktywna, leczy się +6 OBR."
+      "desc": "Pasywne: Przy przyzwaniu: Zastosuj Elektryczną Arenę (neutralny -> Poz. 1; tak samo -> +1 poz. do poz.3; przeciwnik -> -1 poz. w kierunku neutralnym). | Przy trafieniu w walce (raz na turę): Odbij 30% faktycznie otrzymanych obrażeń bojowych z powrotem do atakującego i zadaj 3 obrażenia Wrogiemu Dowódcy (5, jeśli Elektryczna Arena jest aktywna).\nAktywne: [3 Mana] Zadaj 8 obrażeń i zadaj Ciszę (1 tura) najsilniejszemu wrogowi (lub najsilniejszemu wrogowi); jeśli Elektryczna Arena jest aktywna, leczy się +6 OBR."
     },
     {
       "id": 860,
@@ -8011,9 +8011,9 @@
     {
       "id": 1145,
       "en": "Dark Celestials Support #1145",
-      "en_hash": "262e76c727",
+      "en_hash": "cb75f7fade",
       "name": "Wsparcie Dark Celestials #1145",
-      "desc": "Pasywne: Przy wezwaniu: Jeśli Mroczna Arena jest nieaktywna, aktywuj Mroczną Arenę Lv1 (zastępując arenę przeciwnika); w przeciwnym razie, jeśli < Lv3, ulepsz +1 Lv; w przeciwnym razie, jeśli istnieje arena przeciwna, obniż ją o -1 poz. | Podczas ataku (raz na turę): Kiedy Mroczna Arena jest aktywna, zyskujesz +4 dodatkowe obrażenia bojowe przeciwko każdemu wrogowi trzymającemu Mroczną Klątwę przed trafieniem.\nAktywne: [2 Mana] Zadaj 6 obrażeń 2 najsilniejszym wrogom; jeśli Mroczna Arena jest aktywna, zadaj Wrażliwy (1 tura) najsilniejszemu, który przeżył."
+      "desc": "Pasywne: Przy przyzwaniu: Zastosuj Dark Arena (neutralny -> poz. 1; tak samo -> +1 poz. do poz. 3; przeciwnik -> -1 poz. w kierunku neutralnym). | Podczas ataku (raz na turę): Kiedy Mroczna Arena jest aktywna, zyskujesz +4 dodatkowe obrażenia bojowe przeciwko każdemu wrogowi trzymającemu Mroczną Klątwę przed trafieniem.\nAktywne: [2 Mana] Zadaj 6 obrażeń 2 najsilniejszym wrogom; jeśli Mroczna Arena jest aktywna, zadaj Wrażliwy (1 tura) najsilniejszemu, który przeżył."
     },
     {
       "id": 1146,
@@ -8774,9 +8774,9 @@
     {
       "id": 1254,
       "en": "Light Giants Attacker #1254",
-      "en_hash": "30e4cddd58",
+      "en_hash": "63d105a7e3",
       "name": "Lekkich Gigantów Atakujący #1254",
-      "desc": "Pasywne: Po przyzwaniu: Jeśli Light Arena jest nieaktywna, aktywuj Light Arena Lv1 (zastępując arenę przeciwnika); w przeciwnym razie, jeśli < Lv3, ulepsz +1 Lv; w przeciwnym razie, jeśli istnieje arena przeciwna, obniż ją o -1 poz. | Sąsiadujący sojusznicy: Sąsiadujący sojusznicy zyskują redukcję obrażeń niekumulujących się 2. Kiedy Light Arena jest aktywna, odzwierciedlaj 30% faktycznie otrzymanych obrażeń bojowych otrzymanych przez samego tego potwora (raz na turę).\nAktywna: [3 Mana] Uzdrawia siebie +6 DEF i sąsiadujących sojuszników; jeśli Light Arena jest aktywna, zadaj także 6 obrażeń wszystkim wrogom."
+      "desc": "Pasywne: Przy przyzwaniu: Zastosuj Świetlną Arenę (neutralny -> Poz.1; tak samo -> +1 poz. do poz.3; przeciwnik -> -1 poz. w kierunku neutralnym). | Sąsiadujący sojusznicy: Sąsiadujący sojusznicy zyskują redukcję obrażeń niekumulujących się 2. Kiedy Light Arena jest aktywna, odzwierciedlaj 30% faktycznie otrzymanych obrażeń bojowych otrzymanych przez samego tego potwora (raz na turę).\nAktywna: [3 Mana] Uzdrawia siebie +6 DEF i sąsiadujących sojuszników; jeśli Light Arena jest aktywna, zadaj także 6 obrażeń wszystkim wrogom."
     },
     {
       "id": 1255,
@@ -9264,9 +9264,9 @@
     {
       "id": 1324,
       "en": "Air Abyssals Attacker #1324",
-      "en_hash": "3b1a10be0a",
+      "en_hash": "6ebb907396",
       "name": "Atakujący z Otchłani Powietrznej #1324",
-      "desc": "Pasywne: Przy wezwaniu: Jeśli Air Arena jest nieaktywna, aktywuj Air Arena Lv1 (zastępując arenę przeciwnika); w przeciwnym razie, jeśli < Lv3, ulepsz +1 Lv; w przeciwnym razie, jeśli istnieje arena przeciwna, obniż ją o -1 poz. | Koniec tury (raz na turę): Kiedy Air Arena jest aktywna, wypchnij najsilniejszego, niezakorzenionego wroga na sąsiedni pusty pas wroga (najpierw najbardziej na lewo, aktywuje się przy przemieszczeniu) i zadaj mu 3 obrażenia (zamiast tego 5, jeśli nie ma sąsiadującego pustego pasa).\nAktywne: [2 Mana] Zamień linie 2 najsilniejszych nieunieruchomionych wrogów (uruchamia się przy Przemieszczeniu dla obu), zadaj 5 obrażeń każdemu i usuń 1 pozytywne wzmocnienie z najsilniejszego dotkniętego celu (jeśli istnieje tylko 1 nieunieruchomiony wróg, zadaj 5 obrażeń i pozbądź się 1 wzmocnienia bez zamiany)."
+      "desc": "Pasywne: Przy przyzwaniu: Zastosuj Air Arena (neutralny -> poz. 1; tak samo -> +1 poz. do poz. 3; przeciwnik -> -1 poz. w kierunku neutralnym). | Koniec tury (raz na turę): Kiedy Air Arena jest aktywna, wypchnij najsilniejszego, niezakorzenionego wroga na sąsiedni pusty pas wroga (najpierw najbardziej na lewo, aktywuje się przy przemieszczeniu) i zadaj mu 3 obrażenia (zamiast tego 5, jeśli nie ma sąsiadującego pustego pasa).\nAktywne: [2 Mana] Zamień linie 2 najsilniejszych nieunieruchomionych wrogów (uruchamia się przy Przemieszczeniu dla obu), zadaj 5 obrażeń każdemu i usuń 1 pozytywne wzmocnienie z najsilniejszego dotkniętego celu (jeśli istnieje tylko 1 nieunieruchomiony wróg, zadaj 5 obrażeń i pozbądź się 1 wzmocnienia bez zamiany)."
     },
     {
       "id": 1325,
@@ -9740,9 +9740,9 @@
     {
       "id": 1392,
       "en": "Sand Celestials Attacker #1392",
-      "en_hash": "52f878b143",
+      "en_hash": "ffbf0ddc42",
       "name": "Atakujący Piaskowe Niebiańskie #1392",
-      "desc": "Pasywne: Przy wezwaniu: Jeśli Sand Arena jest nieaktywna, aktywuj Sand Arena Lv1 (zastępując arenę przeciwnika); w przeciwnym razie, jeśli < Lv3, ulepsz +1 Lv; w przeciwnym razie, jeśli istnieje arena przeciwna, obniż ją o -1 poz. | Koniec tury (raz na turę): Kiedy Piaskowa Arena jest aktywna, zadaj 3 obrażenia dwóm najsilniejszym Rannym wrogom; jeśli co najmniej 1 wróg został trafiony, zadaj także 3 obrażenia Wrogiemu Dowódcy.\nAktywne: [2 Mana] Zadaj 5 obrażeń dwóm najsilniejszym wrogom i zadaj Oślepienie (1 tura) pozostałym celom niebędącym Barierą; gdy Piaskowa Arena jest aktywna, zadaj także Korzenie (1 tura) najsilniejszemu, który przeżył cel."
+      "desc": "Pasywne: Przy przyzwaniu: Zastosuj Sand Arena (neutralny -> poz. 1; tak samo -> +1 poz. do poz. 3; przeciwnik -> -1 poz. w kierunku neutralnym). | Koniec tury (raz na turę): Kiedy Piaskowa Arena jest aktywna, zadaj 3 obrażenia dwóm najsilniejszym Rannym wrogom; jeśli co najmniej 1 wróg został trafiony, zadaj także 3 obrażenia Wrogiemu Dowódcy.\nAktywne: [2 Mana] Zadaj 5 obrażeń dwóm najsilniejszym wrogom i zadaj Oślepienie (1 tura) pozostałym celom niebędącym Barierą; gdy Piaskowa Arena jest aktywna, zadaj także Korzenie (1 tura) najsilniejszemu, który przeżył cel."
     },
     {
       "id": 1393,

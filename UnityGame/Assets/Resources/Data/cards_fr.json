@@ -6009,9 +6009,9 @@
     {
       "id": 859,
       "en": "Electric Abyssals Disruptor #859",
-      "en_hash": "758092f75c",
+      "en_hash": "b75223052d",
       "name": "Disrupteur des Abyssaux électriques #859",
-      "desc": "Passifs : Lors de l'Invocation : Si l'Arène Électrique est inactive, activez l'Arène Électrique Lv1 (en remplacement de l'arène adverse) ; sinon si < Lv3, améliorez +1 Lv ; sinon si l'arène adverse existe, réduisez-la de -1 Lv. | En cas de coup de combat survivant (une fois par tour) : renvoie 30 % des dégâts de combat réels reçus à l'attaquant et inflige 3 dégâts au commandant ennemi (5 si l'arène électrique est active).\nActif : [3 Mana] Inflige 8 dégâts et inflige Silence (1 tour) à l'ennemi le plus fort (ou ennemi le plus fort) ; si l'arène électrique est active, soignez-vous +6 DEF."
+      "desc": "Passifs : Lors de l'invocation : appliquez l'arène électrique (Neutre -> Lv1 ; identique -> +1 Lv jusqu'au Lv3 ; opposé -> -1 Lv vers Neutre). | En cas de coup de combat survivant (une fois par tour) : renvoie 30 % des dégâts de combat réels reçus à l'attaquant et inflige 3 dégâts au commandant ennemi (5 si l'arène électrique est active).\nActif : [3 Mana] Inflige 8 dégâts et inflige Silence (1 tour) à l'ennemi le plus fort (ou ennemi le plus fort) ; si l'arène électrique est active, soignez-vous +6 DEF."
     },
     {
       "id": 860,
@@ -8011,9 +8011,9 @@
     {
       "id": 1145,
       "en": "Dark Celestials Support #1145",
-      "en_hash": "262e76c727",
+      "en_hash": "cb75f7fade",
       "name": "Soutien aux Célestes Sombres #1145",
-      "desc": "Passifs : Lors de l'Invocation : Si Dark Arena est inactive, activez Dark Arena Lv1 (en remplacement de l'arène adverse) ; sinon si < Lv3, améliorez +1 Lv ; sinon si l'arène adverse existe, réduisez-la de -1 Lv. | En attaque (une fois par tour) : pendant que Dark Arena est active, gagnez +4 dégâts de combat supplémentaires contre tout ennemi titulaire d'une sombre malédiction avant d'être touché.\nActif : [2 Mana] Infliger 6 dégâts aux 2 ennemis les plus puissants ; si Dark Arena est active, alors infligez Vulnérable (1 tour) à l'ennemi survivant le plus puissant."
+      "desc": "Passifs : Lors de l'invocation : appliquez Dark Arena (Neutre -> Lv1 ; identique -> +1 Lv jusqu'au Lv3 ; opposé -> -1 Lv vers Neutre). | En attaque (une fois par tour) : pendant que Dark Arena est active, gagnez +4 dégâts de combat supplémentaires contre tout ennemi titulaire d'une sombre malédiction avant d'être touché.\nActif : [2 Mana] Infliger 6 dégâts aux 2 ennemis les plus puissants ; si Dark Arena est active, alors infligez Vulnérable (1 tour) à l'ennemi survivant le plus puissant."
     },
     {
       "id": 1146,
@@ -8774,9 +8774,9 @@
     {
       "id": 1254,
       "en": "Light Giants Attacker #1254",
-      "en_hash": "30e4cddd58",
+      "en_hash": "63d105a7e3",
       "name": "Attaquant des géants légers #1254",
-      "desc": "Passifs : Lors de l'Invocation : Si Light Arena est inactive, activez Light Arena Lv1 (en remplacement de l'arène adverse) ; sinon si < Lv3, améliorez +1 Lv ; sinon si l'arène adverse existe, réduisez-la de -1 Lv. | Alliés adjacents : les alliés adjacents bénéficient d'une réduction des dégâts non cumulables de 2. Pendant que l'arène lumineuse est active, réfléchissez 30 % des dégâts de combat réels reçus par ce monstre lui-même (une fois par tour).\nActif : [3 Mana] Soignez-vous +6 DEF et les alliés adjacents ; si Light Arena est actif, infligez également 6 dégâts à tous les ennemis."
+      "desc": "Passifs : Lors de l'invocation : appliquez Light Arena (Neutre -> Lv1 ; identique -> +1 Lv jusqu'au Lv3 ; opposé -> -1 Lv vers Neutre). | Alliés adjacents : les alliés adjacents bénéficient d'une réduction des dégâts non cumulables de 2. Pendant que l'arène lumineuse est active, réfléchissez 30 % des dégâts de combat réels reçus par ce monstre lui-même (une fois par tour).\nActif : [3 Mana] Soignez-vous +6 DEF et les alliés adjacents ; si Light Arena est actif, infligez également 6 dégâts à tous les ennemis."
     },
     {
       "id": 1255,
@@ -9264,9 +9264,9 @@
     {
       "id": 1324,
       "en": "Air Abyssals Attacker #1324",
-      "en_hash": "3b1a10be0a",
+      "en_hash": "6ebb907396",
       "name": "Attaquant des Abyssaux de l'Air #1324",
-      "desc": "Passifs : Lors de l'Invocation : Si Air Arena est inactif, activez Air Arena Lv1 (en remplacement de l'arène adverse) ; sinon si < Lv3, améliorez +1 Lv ; sinon si l'arène adverse existe, réduisez-la de -1 Lv. | Fin du tour (une fois par tour) : pendant que l'Arène aérienne est active, poussez l'ennemi non enraciné le plus puissant dans une voie ennemie vide adjacente (la plus à gauche en premier, se déclenche lors de la relocalisation) et infligez-lui 3 dégâts (5 à la place s'il n'existe aucune voie vide adjacente).\nActif : [2 Mana] Échangez les voies des 2 ennemis non enracinés les plus puissants (déclenche la relocalisation pour les deux), infligez 5 dégâts à chacun et supprimez 1 buff positif à la cible affectée la plus puissante (s'il n'y a qu'un seul ennemi non enraciné, infligez 5 dégâts et supprimez 1 buff sans échange)."
+      "desc": "Passifs : Lors de l'invocation : appliquez Air Arena (Neutre -> Lv1 ; identique -> +1 Lv jusqu'au Lv3 ; opposé -> -1 Lv vers Neutre). | Fin du tour (une fois par tour) : pendant que l'Arène aérienne est active, poussez l'ennemi non enraciné le plus puissant dans une voie ennemie vide adjacente (la plus à gauche en premier, se déclenche lors de la relocalisation) et infligez-lui 3 dégâts (5 à la place s'il n'existe aucune voie vide adjacente).\nActif : [2 Mana] Échangez les voies des 2 ennemis non enracinés les plus puissants (déclenche la relocalisation pour les deux), infligez 5 dégâts à chacun et supprimez 1 buff positif à la cible affectée la plus puissante (s'il n'y a qu'un seul ennemi non enraciné, infligez 5 dégâts et supprimez 1 buff sans échange)."
     },
     {
       "id": 1325,
@@ -9740,9 +9740,9 @@
     {
       "id": 1392,
       "en": "Sand Celestials Attacker #1392",
-      "en_hash": "52f878b143",
+      "en_hash": "ffbf0ddc42",
       "name": "Attaquant des Célestes des Sables #1392",
-      "desc": "Passifs : Lors de l'invocation : Si Sand Arena est inactive, activez Sand Arena Lv1 (en remplacement de l'arène adverse) ; sinon si < Lv3, améliorez +1 Lv ; sinon si l'arène adverse existe, réduisez-la de -1 Lv. | Fin de tour (une fois par tour) : pendant que l'arène de sable est active, infligez 3 dégâts aux 2 ennemis blessés les plus puissants ; si au moins 1 ennemi a été touché, infligez également 3 dégâts au commandant ennemi.\nActif : [2 Mana] Inflige 5 dégâts aux 2 ennemis les plus puissants et inflige Aveugle (1 tour) aux cibles survivantes non-Barrière ; pendant que Sand Arena est active, infligez également Racine (1 tour) à la cible survivante la plus forte."
+      "desc": "Passifs : Lors de l'invocation : appliquez Sand Arena (Neutre -> Lv1 ; identique -> +1 Lv jusqu'au Lv3 ; opposé -> -1 Lv vers Neutre). | Fin de tour (une fois par tour) : pendant que l'arène de sable est active, infligez 3 dégâts aux 2 ennemis blessés les plus puissants ; si au moins 1 ennemi a été touché, infligez également 3 dégâts au commandant ennemi.\nActif : [2 Mana] Inflige 5 dégâts aux 2 ennemis les plus puissants et inflige Aveugle (1 tour) aux cibles survivantes non-Barrière ; pendant que Sand Arena est active, infligez également Racine (1 tour) à la cible survivante la plus forte."
     },
     {
       "id": 1393,

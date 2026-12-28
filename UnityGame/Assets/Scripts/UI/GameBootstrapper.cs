@@ -2244,10 +2244,10 @@ namespace MonsterCardGame.UI
             Transform artParent = cardObj.transform;
             if (useMarble)
             {
-                // Exact flush circular mask matching the 74.23% hollow opening [0.1291..0.8714]
-                // with minimal 0.2% anti-alias touch so the Leader's own fine decorative rim stays 100% visible!
+                // Exact flush circular mask tucked 0.7% behind the 74.1% hollow opening [0.1291..0.8703]
+                // so the Leader medallion welds cleanly into SpiritAmuletSocketFrame with zero dark gap!
                 var artMaskObj = CreateAnchoredBox(cardObj.transform, "LeaderArtCircleMask", Color.white,
-                    new Vector2(0.127f, 0.127f), new Vector2(0.873f, 0.873f), false);
+                    new Vector2(0.122f, 0.122f), new Vector2(0.878f, 0.878f), false);
                 artMaskObj.GetComponent<Image>().sprite = GetCircleSprite();
                 var maskComp = artMaskObj.AddComponent<Mask>();
                 maskComp.showMaskGraphic = false;
@@ -2264,12 +2264,14 @@ namespace MonsterCardGame.UI
             var artObj = new GameObject("LeaderCardArt");
             artObj.transform.SetParent(artParent, false);
             var artRt = artObj.AddComponent<RectTransform>();
-            artRt.anchorMin = useMarble ? Vector2.zero : new Vector2(0.01f, 0.01f);
-            artRt.anchorMax = useMarble ? Vector2.one : new Vector2(0.99f, 0.99f);
+            // Expand 4.2% beyond the circular mask (with preserveAspect=true -> 0% stretch) so the outer
+            // dark bevel of the medallion tucks cleanly behind the silver socket rim with zero gap!
+            artRt.anchorMin = useMarble ? new Vector2(-0.042f, -0.042f) : new Vector2(0.01f, 0.01f);
+            artRt.anchorMax = useMarble ? new Vector2(1.042f, 1.042f) : new Vector2(0.99f, 0.99f);
             artRt.offsetMin = Vector2.zero;
             artRt.offsetMax = Vector2.zero;
             var artImg = artObj.AddComponent<Image>();
-            artImg.preserveAspect = !useMarble;
+            artImg.preserveAspect = true;
             artImg.raycastTarget = false;
             artObj.SetActive(false);
 

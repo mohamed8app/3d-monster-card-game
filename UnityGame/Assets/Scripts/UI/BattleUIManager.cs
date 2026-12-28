@@ -3774,12 +3774,12 @@ namespace MonsterCardGame.UI
                     fcRt.sizeDelta = new Vector2(131f, 195f);
 
                     // 1. Exact flush Circular Mask matched to card_frame_commander_spirit.png hollow window
-                    //    Measured hole: X=[0.0822..0.9170], Y=[0.2098..0.7782]; minimal 0.2% touch keeps Leader's own fine circular rim 100% visible!
+                    //    Tucked 0.5% under the silver lip so zero background gap ever shows on any side!
                     var circleMaskObj = new GameObject("SpiritCircleMask");
                     circleMaskObj.transform.SetParent(frameContainer.transform, false);
                     var cmRt = circleMaskObj.AddComponent<RectTransform>();
-                    cmRt.anchorMin = new Vector2(0.080f, 0.208f);
-                    cmRt.anchorMax = new Vector2(0.920f, 0.780f);
+                    cmRt.anchorMin = new Vector2(0.075f, 0.202f);
+                    cmRt.anchorMax = new Vector2(0.925f, 0.784f);
                     cmRt.offsetMin = Vector2.zero;
                     cmRt.offsetMax = Vector2.zero;
                     var cmImg = circleMaskObj.AddComponent<Image>();
@@ -3801,8 +3801,10 @@ namespace MonsterCardGame.UI
                         var artObj = new GameObject("CardArt");
                         artObj.transform.SetParent(circleMaskObj.transform, false);
                         var rectArt = artObj.AddComponent<RectTransform>();
-                        rectArt.anchorMin = Vector2.zero;
-                        rectArt.anchorMax = Vector2.one;
+                        // Expand 4.2% beyond the circular mask (preserveAspect=true -> 0% stretch) so the relic's
+                        // outer bezel tucks 100% flush behind the silver frame lip with zero dark gap!
+                        rectArt.anchorMin = new Vector2(-0.042f, -0.042f);
+                        rectArt.anchorMax = new Vector2(1.042f, 1.042f);
                         rectArt.offsetMin = Vector2.zero;
                         rectArt.offsetMax = Vector2.zero;
                         var artImg = artObj.AddComponent<Image>();
@@ -6490,13 +6492,45 @@ namespace MonsterCardGame.UI
         public void ShowSpellBanner(CardData spellCard, string casterName, bool casterIsHuman = true, int primaryTargetSlot = -1, bool primaryTargetIsAlly = false)
         {
             if (!IsBattleScreenVisible) return;
-            // Clean single-card reveal (zero mirage color cocktail, zero legacy burn/VFX overlay, zero duplicate flights).
+            // Auto-inspect enemy spells in Left-Wing Inspector
             if (spellCard != null && !casterIsHuman)
             {
                 ShowCardDetails(spellCard);
             }
 
+            // Pyro Playstyle: Concept 1 — 0.50s Bottom-to-Top Jagged Ember Incineration + Implosion Core
+            if (spellCard != null && string.Equals(spellCard.playstyle, "Pyro", StringComparison.OrdinalIgnoreCase))
+            {
+                PlayPyroCardActivationVfx(spellCard, casterIsHuman);
+                return;
+            }
+
+            // All other 9 playstyles remain clean zero-VFX reveal until each style is designed
             PlayCleanSpellCardReveal(spellCard, casterIsHuman);
+        }
+
+        private void PlayPyroCardActivationVfx(CardData spellCard, bool casterIsHuman)
+        {
+            if (spellCard == null) return;
+            Transform layer = (cardFlightLayer != null) ? cardFlightLayer : transform;
+            if (layer == null) return;
+
+            Vector3 centerPos = GetCenterArenaWorldPos();
+            Vector3 startPos = casterIsHuman
+                ? GetPlayerHandCardWorldPos(spellCard)
+                : (enemyHandContainer != null ? enemyHandContainer.position : GetDeckOriginWorldPos(false));
+
+            var visual = CreateFlyingCardVisual(spellCard, false, out _);
+            if (visual == null) return;
+            activeFlightVisuals.Add(visual);
+
+            StartCoroutine(BattleAnimations.AnimatePyroCardActivation(
+                visual,
+                layer,
+                startPos,
+                centerPos,
+                casterIsHuman,
+                () => activeFlightVisuals.Remove(visual)));
         }
 
         private void PlayCleanSpellCardReveal(CardData spellCard, bool casterIsHuman)
