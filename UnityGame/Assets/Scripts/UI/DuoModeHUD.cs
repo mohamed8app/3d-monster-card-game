@@ -2,11 +2,40 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using MonsterCardGame.Core;
 using MonsterCardGame.Data;
 
 namespace MonsterCardGame.UI
 {
+    /// <summary>
+    /// Press-and-Hold trigger placed above the Draw Card button in 2v2 Duo Mode:
+    /// Holding displays Partner's hand in the bottom hand bar (zero draw-flight VFX);
+    /// releasing immediately restores your own hand.
+    /// </summary>
+    public class PartnerHandHoldTrigger : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    {
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            BattleUIManager.Instance?.SetPeekingPartnerHand(true);
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            BattleUIManager.Instance?.SetPeekingPartnerHand(false);
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            BattleUIManager.Instance?.SetPeekingPartnerHand(false);
+        }
+
+        private void OnDisable()
+        {
+            BattleUIManager.Instance?.SetPeekingPartnerHand(false);
+        }
+    }
+
     /// <summary>
     /// Compact Open-Arena HUD overlay for 2v2 Tag-Team Duo Mode.
     /// Styled with existing Black Marble & Moon-Silver sprites (zero distortion),
@@ -27,6 +56,8 @@ namespace MonsterCardGame.UI
 
         private GameObject portalPanel;
         private GameObject pingPanel;
+        private GameObject partnerHandHoldBtnObj;
+        private Text partnerHandHoldBtnText;
 
         private float nextRefreshTime = 0f;
 
@@ -64,6 +95,8 @@ namespace MonsterCardGame.UI
                 Instance.rootPanel.SetActive(false);
                 if (Instance.portalPanel != null) Instance.portalPanel.SetActive(false);
                 if (Instance.pingPanel != null) Instance.pingPanel.SetActive(false);
+                if (Instance.partnerHandHoldBtnObj != null) Instance.partnerHandHoldBtnObj.SetActive(false);
+                BattleUIManager.Instance?.SetPeekingPartnerHand(false);
             }
         }
 
@@ -90,7 +123,22 @@ namespace MonsterCardGame.UI
                 {
                     if (portalPanel != null) portalPanel.SetActive(false);
                     if (pingPanel != null) pingPanel.SetActive(false);
+                    if (partnerHandHoldBtnObj != null) partnerHandHoldBtnObj.SetActive(false);
+                    BattleUIManager.Instance?.SetPeekingPartnerHand(false);
                 }
+                else
+                {
+                    EnsurePartnerHandHoldButton();
+                }
+            }
+
+            if (shouldShow && partnerHandHoldBtnObj == null)
+            {
+                EnsurePartnerHandHoldButton();
+            }
+            else if (partnerHandHoldBtnObj != null && partnerHandHoldBtnObj.activeSelf != shouldShow)
+            {
+                partnerHandHoldBtnObj.SetActive(shouldShow);
             }
 
             if (shouldShow && Time.unscaledTime >= nextRefreshTime)
@@ -110,64 +158,45 @@ namespace MonsterCardGame.UI
             rootRt.offsetMin = Vector2.zero;
             rootRt.offsetMax = Vector2.zero;
 
-            // 1. Ultra-Compact Top-Right Partner Strip (public counts only — hands stay private!)
-            var bar = CreateMarbleBox(rootPanel.transform, "PartnerStatusBar",
-                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-18f, -14f), new Vector2(460f, 88f));
+            // Top bar removed per user request — keep screen clean until next Duo HUD adjustments.
+            // Only the Press-and-Hold Partner Hand button above the Draw Card button remains active.
+            EnsurePartnerHandHoldButton();
+        }
 
-            partnerStatusText = CreateLabel(bar.transform, "PartnerStatusText",
-                "🤝 ALLY AI (A2)  |  💧 0  |  ✦ 0  |  🃏 0/7",
-                14, new Color(0.86f, 0.94f, 1.0f), TextAnchor.MiddleLeft,
-                new Vector2(14f, 20f), new Vector2(310f, 26f));
+        private void EnsurePartnerHandHoldButton()
+        {
+            if (partnerHandHoldBtnObj != null) return;
+            var ui = BattleUIManager.Instance;
+            if (ui == null || ui.aetherDrawButton == null) return;
 
-            envLockBadgeText = CreateLabel(bar.transform, "EnvLockBadge",
-                "", 12, new Color(0.98f, 0.84f, 0.44f), TextAnchor.MiddleRight,
-                new Vector2(-14f, 20f), new Vector2(140f, 24f));
+            var btnGo = new GameObject("PartnerHandHoldButton", typeof(RectTransform), typeof(Image), typeof(PartnerHandHoldTrigger));
+            btnGo.transform.SetParent(ui.aetherDrawButton.transform, false);
+            var rt = btnGo.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(-0.08f, 1.04f);
+            rt.anchorMax = new Vector2(1.08f, 1.26f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
 
-            // 3 Clean Tactical Action Buttons (no hand peeking!)
-            var portalBtn = CreateCompactButton(bar.transform, "BtnPortal", "🌀 PORTAL (2💧)", new Vector2(-142f, -18f), new Vector2(146f, 34f),
-                OnPortalToggleClicked);
-            portalBtnText = portalBtn.GetComponentInChildren<Text>();
+            var img = btnGo.GetComponent<Image>();
+            if (!MarbleUITheme.ApplySprite(img, MarbleUITheme.MenuBtnNormal, false))
+            {
+                img.color = new Color(0.10f, 0.16f, 0.24f, 0.96f);
+            }
+            img.raycastTarget = true;
 
-            var lendBtn = CreateCompactButton(bar.transform, "BtnLend", "🔓 LEND SLOT", new Vector2(8f, -18f), new Vector2(134f, 34f),
-                OnLendSlotClicked);
-            lendSlotBtnText = lendBtn.GetComponentInChildren<Text>();
+            var lbl = CreateLabel(btnGo.transform, "Label", "🤝 ALLY HAND", 12,
+                new Color(0.86f, 0.95f, 1.0f), TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
+            var lrt = lbl.GetComponent<RectTransform>();
+            lrt.anchorMin = Vector2.zero;
+            lrt.anchorMax = Vector2.one;
+            lrt.offsetMin = new Vector2(4f, 2f);
+            lrt.offsetMax = new Vector2(-4f, -2f);
+            lbl.resizeTextForBestFit = true;
+            lbl.resizeTextMinSize = 9;
+            lbl.resizeTextMaxSize = 13;
 
-            CreateCompactButton(bar.transform, "BtnPing", "💬 PING", new Vector2(146f, -18f), new Vector2(118f, 34f),
-                OnPingToggleClicked);
-
-            // 2. Veil Portal Popup (toggled via PORTAL)
-            portalPanel = CreateMarbleBox(rootPanel.transform, "VeilPortalPopup",
-                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-18f, -114f), new Vector2(460f, 118f));
-
-            CreateLabel(portalPanel.transform, "PortalTitle", "🌀 VEIL PORTAL (1x PER TURN — COSTS 2💧)", 13,
-                new Color(0.46f, 0.84f, 1.0f), TextAnchor.MiddleCenter,
-                new Vector2(0f, 36f), new Vector2(430f, 24f));
-
-            CreateCompactButton(portalPanel.transform, "BtnPassCard", "📨 PASS SELECTED CARD (2💧)",
-                new Vector2(-108f, -12f), new Vector2(204f, 40f), OnPassSelectedCardClicked);
-
-            CreateCompactButton(portalPanel.transform, "BtnGrantMana", "⚡ +1 PARTNER MANA (2💧)",
-                new Vector2(108f, -12f), new Vector2(204f, 40f), OnGrantPartnerManaClicked);
-            portalPanel.SetActive(false);
-
-            // 4. Tactical Marble Ping Strip (5 Non-Toxic Pings)
-            pingPanel = CreateMarbleBox(rootPanel.transform, "PingWheelPopup",
-                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-18f, -114f), new Vector2(540f, 78f));
-
-            CreateCompactButton(pingPanel.transform, "PingFocus", "🎯 FOCUS", new Vector2(-212f, 0f), new Vector2(98f, 40f),
-                () => SendPingAndClose(DuoPingType.FocusTarget));
-            CreateCompactButton(pingPanel.transform, "PingGuard", "🛡️ GUARD", new Vector2(-106f, 0f), new Vector2(98f, 40f),
-                () => SendPingAndClose(DuoPingType.GuardHere));
-            CreateCompactButton(pingPanel.transform, "PingAssist", "🔮 ASSIST", new Vector2(0f, 0f), new Vector2(98f, 40f),
-                () => SendPingAndClose(DuoPingType.NeedAssist));
-            CreateCompactButton(pingPanel.transform, "PingTrap", "⏳ TRAP", new Vector2(106f, 0f), new Vector2(98f, 40f),
-                () => SendPingAndClose(DuoPingType.HoldTrap));
-            CreateCompactButton(pingPanel.transform, "PingGG", "👏 GG", new Vector2(212f, 0f), new Vector2(98f, 40f),
-                () => SendPingAndClose(DuoPingType.Respect));
-            pingPanel.SetActive(false);
+            partnerHandHoldBtnObj = btnGo;
+            partnerHandHoldBtnText = lbl;
         }
 
         public void RefreshNow()
@@ -201,6 +230,11 @@ namespace MonsterCardGame.UI
                 portalBtnText.text = duo.veilPortalUsedThisTurn
                     ? "🌀 PORTAL USED"
                     : "🌀 PORTAL (2💧)";
+            }
+
+            if (partnerHandHoldBtnText != null)
+            {
+                partnerHandHoldBtnText.text = $"🤝 ALLY ({p.hand.Count})";
             }
         }
 

@@ -1,6 +1,7 @@
-// Bottom-to-Top Jagged Ember Incineration shader for Pyro Spell Card Activation (Concept 1).
-// Physically scorches & burns the dark parchment from bottom to top with incandescent molten gold-orange
-// flame seam, glowing red charcoal border, and brief initial rune ignition flare (zero purple, zero flat crop).
+// Unified Screen-UV Bottom-to-Top Jagged Ember Incineration shader for Pyro Spell Card Activation.
+// Projects vertices through clip-space normalized screen UV (0..1, bottom=0, top=1) matching
+// RectTransformUtility.WorldToScreenPoint / Screen.size so frame + inner art + backdrop burn along
+// the EXACT same pixel-locked jagged fire front with ZERO gap across all Canvas modes & GPUs.
 Shader "UI/CardPyroBurn"
 {
     Properties
@@ -11,6 +12,7 @@ Shader "UI/CardPyroBurn"
         _BurnProgress ("Burn Progress", Range(0, 1)) = 0
         _RuneFlare ("Rune Ignition Flare", Range(0, 1)) = 0
         _Seed ("Seed", Float) = 0
+        _CardScreenUV ("Card Screen UV Bounds (minX, minY, maxX, maxY)", Vector) = (0, 0, 1, 1)
 
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
@@ -73,10 +75,11 @@ Shader "UI/CardPyroBurn"
 
             struct v2f
             {
-                float4 vertex   : SV_POSITION;
-                fixed4 color    : COLOR;
-                float2 texcoord : TEXCOORD0;
-                float4 worldPosition : TEXCOORD1;
+                float4 vertex        : SV_POSITION;
+                fixed4 color         : COLOR;
+                float2 texcoord      : TEXCOORD0;
+                float4 localPosition : TEXCOORD1;
+                float4 clipPos       : TEXCOORD2;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -89,6 +92,7 @@ Shader "UI/CardPyroBurn"
             float _BurnProgress;
             float _RuneFlare;
             float _Seed;
+            float4 _CardScreenUV;
 
             float hash21(float2 p)
             {
@@ -125,8 +129,9 @@ Shader "UI/CardPyroBurn"
                 v2f OUT;
                 UNITY_SETUP_INSTANCE_ID(v);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
-                OUT.worldPosition = v.vertex;
-                OUT.vertex = UnityObjectToClipPos(OUT.worldPosition);
+                OUT.localPosition = v.vertex;
+                OUT.vertex = UnityObjectToClipPos(v.vertex);
+                OUT.clipPos = OUT.vertex;
                 OUT.texcoord = TRANSFORM_TEX(v.texcoord, _MainTex);
                 OUT.color = v.color * _Color;
                 return OUT;
@@ -138,7 +143,7 @@ Shader "UI/CardPyroBurn"
                 half4 col = (tex2D(_MainTex, uv) + _TextureSampleAdd) * IN.color;
 
                 #ifdef UNITY_UI_CLIP_RECT
-                col.a *= UnityGet2DClipping(IN.worldPosition.xy, _ClipRect);
+                col.a *= UnityGet2DClipping(IN.localPosition.xy, _ClipRect);
                 #endif
 
                 if (col.a <= 0.002)
@@ -149,52 +154,70 @@ Shader "UI/CardPyroBurn"
                     return half4(0, 0, 0, 0);
                 }
 
-                // 1. Brief initial molten-gold Rune Ignition Flare on bright ink/sigil pixels
+                // Normalized screen UV (0..1, bottom=0, top=1) -> unified card-space UV (0..1)
+                float2 ndc = IN.clipPos.xy / max(0.0001, IN.clipPos.w);
+                float2 screenUV = float2(
+                    ndc.x * 0.5 + 0.5,
+                    (ndc.y * _ProjectionParams.x) * 0.5 + 0.5
+                );
+                float cardW = max(0.0001, _CardScreenUV.z - _CardScreenUV.x);
+                float cardH = max(0.0001, _CardScreenUV.w - _CardScreenUV.y);
+                float2 cardUV = float2(
+                    saturate((screenUV.x - _CardScreenUV.x) / cardW),
+                    saturate((screenUV.y - _CardScreenUV.y) / cardH)
+                );
+
+                // 1. Brief initial molten-gold Rune Ignition Flare on bright sigil/ink pixels
                 if (_RuneFlare > 0.001)
                 {
                     float lum = dot(col.rgb, float3(0.299, 0.587, 0.114));
                     float runeMask = smoothstep(0.28, 0.72, lum);
-                    float3 moltenGold = float3(1.0, 0.74, 0.24);
-                    col.rgb += moltenGold * runeMask * (_RuneFlare * 0.78);
-                    // Subtle warm edge illumination on border
-                    float edgeDist = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
-                    float borderGlow = (1.0 - smoothstep(0.0, 0.09, edgeDist)) * _RuneFlare * 0.55;
-                    col.rgb += float3(1.0, 0.45, 0.10) * borderGlow;
+                    col.rgb += float3(1.0, 0.74, 0.24) * runeMask * (_RuneFlare * 0.72);
+                    float edgeDist = min(min(cardUV.x, 1.0 - cardUV.x), min(cardUV.y, 1.0 - cardUV.y));
+                    float borderGlow = (1.0 - smoothstep(0.0, 0.08, edgeDist)) * _RuneFlare * 0.48;
+                    col.rgb += float3(1.0, 0.44, 0.08) * borderGlow;
                 }
 
-                // 2. Bottom-to-Top jagged parchment ember incineration
+                // 2. Unified Bottom-to-Top jagged parchment ember incineration (pixel-locked, zero gap)
                 if (_BurnProgress > 0.001)
                 {
-                    float nLarge = fbm4(uv * float2(4.4, 5.2) + float2(_Seed, -_BurnProgress * 1.1));
-                    float nFine  = vnoise(uv * float2(24.0, 28.0) + float2(_Seed * 2.3, -_BurnProgress * 5.2));
-                    // Slight center-faster arc so flames lick upward organically
-                    float centerBoost = (1.0 - abs(uv.x - 0.5) * 2.0) * 0.055;
-                    float burnField = uv.y - centerBoost + (nLarge - 0.5) * 0.22 + (nFine - 0.5) * 0.055;
+                    float timeScroll = _Time.y * 2.4;
+                    float nLarge = fbm4(cardUV * float2(4.6, 5.4) + float2(_Seed, -timeScroll * 0.18));
+                    float nMid   = fbm4(cardUV * float2(11.0, 14.0) + float2(_Seed * 1.7, -timeScroll * 0.55));
+                    float nFine  = vnoise(cardUV * float2(28.0, 32.0) + float2(_Seed * 2.9, -timeScroll * 1.1));
 
-                    float cutoff = lerp(-0.18, 1.24, _BurnProgress);
+                    // Organic jagged paper-burn contour slightly faster in center & corners
+                    float arch = (1.0 - abs(cardUV.x - 0.5) * 2.0) * 0.045;
+                    float burnField = cardUV.y - arch + (nLarge - 0.5) * 0.20 + (nMid - 0.5) * 0.075;
+
+                    float cutoff = lerp(-0.16, 1.22, _BurnProgress);
                     float d = burnField - cutoff;
 
-                    // Crisp ragged cutout below the flame front
-                    float alphaMask = smoothstep(0.0, 0.014, d);
+                    // Razor-crisp ragged burn cutout (zero blurry smudge)
+                    float alphaMask = smoothstep(0.0, 0.010, d);
                     col.a *= alphaMask;
 
-                    if (col.a > 0.002 && d < 0.19)
+                    if (col.a > 0.002 && d < 0.22)
                     {
-                        // Scorched dark charcoal band ahead of the fire seam
-                        float charBand = 1.0 - smoothstep(0.045, 0.155, d);
-                        float3 scorchedChar = float3(0.09, 0.035, 0.025);
-                        col.rgb = lerp(col.rgb, scorchedChar, charBand * 0.88);
+                        // Outer warm scorched parchment singe (0.11..0.22)
+                        float singeBand = 1.0 - smoothstep(0.09, 0.21, d);
+                        col.rgb = lerp(col.rgb, col.rgb * float3(0.42, 0.22, 0.14), singeBand * 0.65);
 
-                        // Glowing crimson charcoal crackle
-                        float redGlow = (1.0 - smoothstep(0.022, 0.095, d)) * smoothstep(0.004, 0.022, d);
-                        float crackle = smoothstep(0.32, 0.78, nFine);
-                        col.rgb += float3(0.95, 0.18, 0.03) * redGlow * (0.65 + 0.75 * crackle);
+                        // Deep charred black-brown burnt paper band (0.045..0.14)
+                        float charBand = 1.0 - smoothstep(0.042, 0.135, d);
+                        float3 charredPaper = float3(0.07, 0.028, 0.020);
+                        col.rgb = lerp(col.rgb, charredPaper, charBand * 0.94);
 
-                        // Blinding white-gold -> molten orange razor flame rim right on the burning edge
-                        float hotRim = 1.0 - smoothstep(0.0, 0.038, d);
-                        float coreWhite = 1.0 - smoothstep(0.0, 0.015, d);
-                        float3 fireCol = lerp(float3(1.0, 0.42, 0.06), float3(1.0, 0.94, 0.68), coreWhite);
-                        col.rgb = lerp(col.rgb, fireCol, saturate(hotRim * 1.15));
+                        // Glowing crimson charcoal ember veins cracking inside the burnt paper (0.02..0.10)
+                        float emberZone = (1.0 - smoothstep(0.022, 0.105, d)) * smoothstep(0.006, 0.022, d);
+                        float emberVeins = smoothstep(0.36, 0.78, nFine * 0.65 + nMid * 0.35);
+                        col.rgb += float3(1.0, 0.22, 0.03) * emberZone * (0.45 + 1.15 * emberVeins);
+
+                        // Active white-gold -> molten orange licking flame rim right on the burning edge (0.00..0.042)
+                        float flameRim = 1.0 - smoothstep(0.0, 0.042 + nMid * 0.014, d);
+                        float whiteCore = 1.0 - smoothstep(0.0, 0.016, d);
+                        float3 fireCol = lerp(float3(1.0, 0.42, 0.05), float3(1.0, 0.95, 0.70), whiteCore);
+                        col.rgb = lerp(col.rgb, fireCol, saturate(flameRim * 1.2));
                     }
                 }
 

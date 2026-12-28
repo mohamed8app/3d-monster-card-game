@@ -809,9 +809,9 @@ class MasterFighterTrainerV3:
         self._last_live_write: float = 0.0
         self._recent_kl_stops: List[int] = []
         self._recent_epochs_done: List[float] = []
-        # 60% CPU Thermal Cap: keeps CPU cool (~58-63% load) while running BOTH Rollout & Eval faster in parallel!
+        # Strict 50% CPU Thermal Cap: keeps CPU cool (~45-52% load) while running BOTH Rollout & Eval in parallel!
         cpu_total = os.cpu_count() or 4
-        target_cpu = max(1, int(round(cpu_total * 0.60)))
+        target_cpu = max(1, cpu_total // 2)
         self.eval_workers: int = (
             int(self.cfg.eval_workers)
             if int(self.cfg.eval_workers) > 0
@@ -1177,7 +1177,7 @@ class MasterFighterTrainerV3:
         done_p = 0
         self._emit_live(
             phase_label, 0, total_pairs,
-            f"Running on {self.eval_workers} CPU workers (~60% cap) | {total_pairs} pairs = {2 * total_pairs} games...",
+            f"Running on {self.eval_workers} CPU workers (~50% cap) | {total_pairs} pairs = {2 * total_pairs} games...",
             progress_cb=progress_cb, console_line=console_progress, force=True,
         )
         ex = self._get_pool()
@@ -1292,7 +1292,7 @@ class MasterFighterTrainerV3:
         if num_games >= 8 and self.eval_workers > 1:
             self._emit_live(
                 "Phase 1/4: Rollout", 0, num_games,
-                f"Collecting {num_games} games across {self.eval_workers} CPU workers (~60% cap)...",
+                f"Collecting {num_games} games across {self.eval_workers} CPU workers (~50% cap)...",
                 progress_cb=progress_cb, console_line=console_progress, force=True,
             )
             chal_path, chal_ver = self._write_sync_model("roll_chal", self.challenger)

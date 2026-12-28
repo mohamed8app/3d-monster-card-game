@@ -449,7 +449,70 @@ def make_bar(pct: int, width: int = 32) -> str:
     return "█" * filled + "░" * (width - filled)
 
 
-def build_bottom_up_canvas(tracks):
+def compute_focus_priorities(s: dict):
+    """يحلل الفحص الفعلي من القرص ويختار أهم 5 أولويات فورية بالترتيب الصحيح مع المحادثة المسؤولة."""
+    ext = s.get("ext", {})
+    candidates = []
+
+    # 1. إنذارات عاجلة في الأصول والأساس (بوابة 1)
+    if s["approved_cards"] < 1500:
+        candidates.append((1, "02 -- ستوديو البطاقات", f"إنهاء مراجعة البطاقات ({s['approved_cards']}/1500)"))
+    if s["leaders_art"] < 80:
+        candidates.append((2, "04 -- الجرافيك والأصول", f"إكمال/استرجاع صور القادة (الحالي: {s['leaders_art']}/80)"))
+    if s["monsters_art"] < 1030:
+        candidates.append((3, "04 -- الجرافيك والأصول", f"استرجاع/إكمال صور الوحوش الناقصة (الحالي: {s['monsters_art']}/1030)"))
+    if s["spells_art"] < 300:
+        candidates.append((4, "04 -- الجرافيك والأصول", f"استرجاع/إكمال صور التعاويذ (الحالي: {s['spells_art']}/300)"))
+    if s["evo_s2_s3_art"] < 160:
+        candidates.append((5, "04 -- الجرافيك والأصول", f"إكمال صور التطور S2 و S3 (الحالي: {s['evo_s2_s3_art']}/160)"))
+    if not ext.get("spell_vfx_all_10_styles_done"):
+        candidates.append((6, "04 -- الجرافيك والأصول", "إكمال الـ 9 أساليب المتبقية لمؤثرات السحر (36 صورة — أعلى عائد بصري)"))
+    if s["env_audio_files"] < 30:
+        candidates.append((7, "05 -- الصوتيات والتأثيرات", f"إكمال أصوات البيئات الـ 30 (متبقي {30 - s['env_audio_files']} فقط!)"))
+    if s["bgm_files"] > 0:
+        candidates.append((8, "05 -- الصوتيات والتأثيرات", f"حسم قرار الموسيقى: يوجد {s['bgm_files']} ملفات BGM مقابل قاعدة 0 BGM"))
+    if not ext.get("final_league_balance_pass_done"):
+        candidates.append((9, "03 -- الذكاء والتوازن", "إنهاء تدريب MasterFighterV3 + جولة التوازن النهائية (32+20)"))
+    if not s["has_combo_scanner"] or not s["has_chaos_fuzzer"]:
+        candidates.append((10, "03 -- الذكاء والتوازن", "بناء فاحص الحلقات اللانهائية (Combo Scanner) واختبار الفوضى (Fuzzer)"))
+
+    # 2. بوابة 2: تحويل المحرك للعبة كاملة أوفلاين (تُفتح فور نضوج البطاقات)
+    if not s["has_collection_ui"] or not s["has_deck_builder_ui"]:
+        candidates.append((15, "06 + 07 (واجهات ومنطق)", "بناء شاشة المجموعة (Collection) وباني المجموعات (Deck Builder)"))
+    if not s["has_tutorial"] or not ext.get("starter_core_decks_150_200_done"):
+        candidates.append((16, "02 + 06 + 07", "تحديد مجموعات البداية (150–200 بطاقة) وبناء الدرس التعليمي (3 دقائق)"))
+    if not s["has_campaign"]:
+        candidates.append((17, "02 + 07", "بناء خريطة حملات القادة الـ 80 ووضع الأوفلاين بسلم الـ 6 رتب"))
+    if not s["has_store_ui"] or not ext.get("economy_pricing_sheet_locked"):
+        candidates.append((18, "08 + 09 (اقتصاد ومتجر)", "تثبيت جدول أسعار الجواهر والصناديق وبناء شاشة المتجر (0% P2W)"))
+
+    # 3. إصلاحات Unity الإلزامية قبل أي رفع لجوجل بلاي
+    if not s["pkg_id_clean"] or not s["android_sdk_ok"]:
+        candidates.append((20, "07 -- منطق Unity", f"تغيير Package ID إلى com.deckofveils.game + رفع Target SDK إلى 35+ (حالي: {s['android_target_sdk']})"))
+    if not s["has_pad_or_cdn_assets"]:
+        candidates.append((21, "07 -- منطق Unity", f"حل حد 200MB لجوجل بلاي (الحجم الخام: {s['raw_assets_mb']}MB — PAD أو CDN)"))
+    if not s["app_icon_set"] or not s["scene_registered"]:
+        candidates.append((22, "04 + 07", "تعيين أيقونة التطبيق الرسمية + تسجيل MainBattleScene في Build Settings"))
+
+    # 4. بوابة 3: السيرفر والأمان
+    if not s["has_network_pvp"] or not s["has_cloud_auth"]:
+        candidates.append((30, "10 -- السيرفر والبيانات", "بناء السيرفر المرجعي 1v1 فوق battle_engine.py + الحسابات والحفظ السحابي"))
+    if not s["win_il2cpp"] or not s["asset_encryption"] or not s["keystore_ready"]:
+        candidates.append((31, "11 -- الأمن والحماية", "تحويل الويندوز إلى IL2CPP + تشفير الأصول بالذاكرة + إنشاء Android Keystore"))
+    if not s["has_account_delete"]:
+        candidates.append((32, "07 + 11", "إضافة زر حذف الحساب داخل اللعبة (شرط إلزامي لجوجل بلاي)"))
+
+    # 5. بوابة 4: الجودة والنشر والتسويق
+    if not ext.get("android_4gb_ram_perf_qa_done") or not ext.get("crossplay_and_crossprogression_qa_done"):
+        candidates.append((40, "13 -- ضمان الجودة", "اختبار الأداء على موبايل 4GB + اختبار اللعب المشترك (Cross-Play)"))
+    if not s["android_aab_exists"] or not ext.get("google_play_closed_test_12_testers_14d"):
+        candidates.append((41, "14 -- النشر والتسويق", "استخراج .aab الموقّعة + الاختبار المغلق لجوجل بلاي (12 مختبر × 14 يوم) + الموقع والسوشيال"))
+
+    candidates.sort(key=lambda x: x[0])
+    return candidates[:5]
+
+
+def build_bottom_up_canvas(tracks, focus_items):
     nodes = []
     edges = []
     edge_seq = 1
@@ -579,26 +642,31 @@ def build_bottom_up_canvas(tracks):
         for tk in tkeys:
             add_edge(track_top_task_id[tk], gid)
 
-    # ONE Peak Node at the Very Top with ONE Unified Progress Bar
+    # ONE Peak Node at the Very Top with ONE Unified Progress Bar + Focus Compass
     overall_pct = int(round((total_done / total_all) * 100)) if total_all else 0
     center_x = ((total_tracks - 1) * COL_STEP) // 2 - 480
     peak_id = hex_id(0x9000000000000001)
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+    focus_lines = "\n".join(
+        f"{i}. **[{owner}]** {desc}" for i, (_, owner, desc) in enumerate(focus_items, 1)
+    )
     content_nodes.append(
         {
             "id": peak_id,
             "type": "text",
             "x": center_x,
-            "y": PEAK_Y,
+            "y": PEAK_Y - 190,
             "width": 1360,
-            "height": 410,
+            "height": 600,
             "color": "4" if overall_pct == 100 else "6",
             "text": (
                 "# 🏆 قمة جاهزية الإنتاج والنشر الكامل — Deck of Veils\n\n"
                 f'<progress value="{overall_pct}" max="100" style="width:100%; height:30px;"></progress>\n\n'
                 f"## مستوى التقدم الفعلي: `{make_bar(overall_pct, 34)}` **{overall_pct}%** ({total_done} من {total_all} مهمة محققة)\n\n"
+                "### 🎯 بوصلة التركيز الآن (أهم 5 مهام بالترتيب):\n"
+                f"{focus_lines}\n\n"
                 f"> 🔍 **آخر فحص فعلي من القرص:** `{now_str}`  \n"
-                "> **التصنيف:** `🔍 آلي` = يُفحص تلقائياً من ملفات المشروع والكود | `📝 يدوي` = مراجعة فنية/توازن في `فحص_خارجي.json` | `🌍 خارجي` = جوجل بلاي، الموقع، فيسبوك، يوتيوب، Discord في `فحص_خارجي.json`."
+                "> **التصنيف:** `🔍 آلي` = فحص مباشر من ملفات المشروع | `📝 يدوي` / `🌍 خارجي` = `فحص_خارجي.json`."
             ),
         }
     )
@@ -609,16 +677,22 @@ def build_bottom_up_canvas(tracks):
     return {"nodes": nodes, "edges": edges}, total_done, total_all, overall_pct, track_summary
 
 
-def write_audit_report(s, total_done, total_all, overall_pct, track_summary):
+def write_audit_report(s, total_done, total_all, overall_pct, track_summary, focus_items):
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
     rows = "\n".join(
         f"| {title} | {d} / {t} | **{int(round((d/t)*100))}%** |"
         for title, d, t in track_summary
     )
+    focus_md = "\n".join(
+        f"{i}. **[{owner}]** {desc}" for i, (_, owner, desc) in enumerate(focus_items, 1)
+    )
     report = f"""# 🔍 تقرير الفحص الدقيق للمشروع (بدون مجاملة)
 
 > **تاريخ الفحص:** `{now_str}`  
 > **التقدم الحقيقي المحقق:** **{overall_pct}%** (`{total_done}` من `{total_all}` مهمة)
+
+## 🎯 بوصلة التركيز الآن (ماذا تنجز أولاً؟)
+{focus_md}
 
 ## ملخص المسارات الـ 9
 | المسار | المهام المحققة | النسبة |
@@ -658,7 +732,9 @@ def write_audit_report(s, total_done, total_all, overall_pct, track_summary):
                 f"| فيديوهات البيئات / فيديوهات العهود في Unity | **`{s['envs_vid']}` / `{s['covenant_vfx_vid']}`** | `30 / 20+` |\n"
                 f"| أصوات البيئات / ملفات `BGM` / مؤثرات `SFX` | **`{s['env_audio_files']}` / `{s['bgm_files']}` / `{s['sfx_files']}`** | `30 / 0 (أو معتمد) / موسّع` |\n"
                 f"| الشاشات التجارية (`Collection / DeckBuilder / Profile / Tutorial / Campaign / Store`) | **`{ui_done} / 6`** | `6 / 6` |\n"
-                f"| الأونلاين والأمان (`Online PvP / Cloud Auth / Account Delete / IL2CPP Win / Asset Crypto / .aab`) | **`{ops_done} / 6`** | `6 / 6` |\n"
+                f"| الأونلاين والأمان (`Online PvP / Cloud Auth / Account Delete / IL2CPP Win / Asset Crypto / .aab`) | **`{ops_done} / 6`** | `6 / 6` |\n\n"
+                "### 🎯 بوصلة التركيز الآن (أهم 5 مهام بالترتيب)\n"
+                f"{focus_md}\n"
                 "<!--AUTO_METRICS_END-->"
             )
             new_hub = re.sub(r"<!--AUTO_METRICS_START-->.*?<!--AUTO_METRICS_END-->", block, hub_txt, flags=re.S)
@@ -705,7 +781,8 @@ def sync_and_open_in_obsidian(open_now: bool):
 def main():
     scan = scan_real_project()
     tracks = build_tracks(scan)
-    canvas, done, total, pct, summary = build_bottom_up_canvas(tracks)
+    focus_items = compute_focus_priorities(scan)
+    canvas, done, total, pct, summary = build_bottom_up_canvas(tracks, focus_items)
 
     ids = {n["id"] for n in canvas["nodes"]}
     for e in canvas["edges"]:
@@ -714,8 +791,11 @@ def main():
     with open(CANVAS_PATH, "w", encoding="utf-8") as f:
         json.dump(canvas, f, ensure_ascii=False, indent=2)
 
-    write_audit_report(scan, done, total, pct, summary)
+    write_audit_report(scan, done, total, pct, summary, focus_items)
     print(f"اكتمل الفحص الدقيق وبناء الشبكة الشاملة: {done}/{total} ({pct}%) | العقد: {len(canvas['nodes'])} | الأسهم: {len(canvas['edges'])}")
+    print("\n=== بوصلة التركيز الآن (أهم 5 مهام بالترتيب) ===")
+    for i, (_, owner, desc) in enumerate(focus_items, 1):
+        print(f"  {i}. [{owner}] {desc}")
     sync_and_open_in_obsidian("--open" in sys.argv)
 
 

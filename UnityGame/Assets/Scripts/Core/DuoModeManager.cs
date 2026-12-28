@@ -77,7 +77,9 @@ namespace MonsterCardGame.Core
         [NonSerialized] public int activeTeamASeat = 0; // 0 = Human (A1), 1 = AI Partner (A2)
         [NonSerialized] public int activeTeamBSeat = 2; // 2 = AI Enemy 1 (B1), 3 = AI Enemy 2 (B2)
         [NonSerialized] public bool isPartnerTurnExecuting = false;
+        [NonSerialized] public bool isPartnerAtomicAction = false;
         [NonSerialized] public bool isEnemyDuoTurnExecuting = false;
+        private Coroutine partnerConcurrentRoutine = null;
 
         // 2v2 Exclusive Mechanics State
         [NonSerialized] public int environmentLockTurnsRemaining = 0;
@@ -589,50 +591,149 @@ namespace MonsterCardGame.Core
         // =========================================================================
 
         /// <summary>
-        /// Called when Human clicks End Turn in 2v2:
-        /// 1. Captures Human (Seat 0), loads AI Partner (Seat 1) into humanPlayer (shared 6-slot board + 600 HP).
-        /// 2. Runs MasterFighterV3 for AI Partner restricted to Slots 3..5 (+ lentSlotForPartner).
-        /// 3. Restores Human (Seat 0), then invokes Unified Team A Auto-Combat (0 -> 5).
+        /// Immediately launches the AI Partner's turn concurrently at the START of Team A's turn
+        /// so the partner plays live alongside the human without waiting for End Turn AND without
+        /// ever swapping the human's bottom hand bar.
         /// </summary>
-        public IEnumerator ExecutePartnerPhaseThenCombat(GameManager gm, Action onTeamAActionsFinished)
+        public void StartPartnerConcurrentTurn(GameManager gm)
         {
-            if (gm == null || gm.humanPlayer == null || gm.aiPlayer == null)
+            if (partnerConcurrentRoutine != null)
             {
-                onTeamAActionsFinished?.Invoke();
-                yield break;
+                StopCoroutine(partnerConcurrentRoutine);
+                partnerConcurrentRoutine = null;
             }
+            isPartnerTurnExecuting = false;
+            isPartnerAtomicAction = false;
+            if (gm == null || !gm.isDuoMode || !gm.isPlayerTurn) return;
+            partnerConcurrentRoutine = StartCoroutine(RunPartnerConcurrentTurnCoroutine(gm));
+        }
 
+        public void StopPartnerConcurrentTurn()
+        {
+            if (partnerConcurrentRoutine != null)
+            {
+                StopCoroutine(partnerConcurrentRoutine);
+                partnerConcurrentRoutine = null;
+            }
+            isPartnerTurnExecuting = false;
+            isPartnerAtomicAction = false;
+        }
+
+        private IEnumerator RunPartnerConcurrentTurnCoroutine(GameManager gm)
+        {
             isPartnerTurnExecuting = true;
+            yield return new WaitForSeconds(0.55f);
 
-            // 1. Capture Seat 0 (Human) & swap in Seat 1 (AI Partner)
-            CaptureSeatFromPlayerState(seats[0], gm.humanPlayer);
-            activeTeamASeat = 1;
-            RestoreSeatToPlayerState(seats[1], gm.humanPlayer);
+            int maxSteps = 16;
+            int maxFailedRetries = 4;
+            int successfulSteps = 0;
+            int failedRetries = 0;
+            var rejectedThisTurn = new HashSet<int>();
 
-            BattleUIManager.Instance?.ShowBanner("🤝 AI PARTNER TURN (SLOTS 4–6)", new Color(0.38f, 0.82f, 1.0f), 1.15f);
-            BattleUIManager.Instance?.LogCombatMessage($"🤝 [2v2 Partner] AI Partner (A2) acting with {gm.humanPlayer.currentMana}💧 Mana & {gm.humanPlayer.hand.Count} cards...");
-            BattleUIManager.Instance?.UpdateUI();
-
-            // 2. Run AI Partner's Action Phase using MasterFighterV3
-            if (gm.aiOpponent != null && gm.humanPlayer.IsAlive && gm.aiPlayer.IsAlive && gm.currentPhase != GamePhase.GameOver)
+            while (successfulSteps < maxSteps)
             {
-                yield return gm.aiOpponent.PlayDuoSeatActionsOnlyCoroutine(
-                    acting: gm.humanPlayer,
-                    opp: gm.aiPlayer,
-                    seatLabel: "AI PARTNER (A2)",
-                    isAllySide: true,
-                    currentTurn: gm.currentTurn
-                );
-            }
+                if (gm == null || !gm.isDuoMode || !gm.isPlayerTurn ||
+                    gm.currentPhase != GamePhase.ActionPhase ||
+                    gm.humanPlayer == null || gm.aiPlayer == null ||
+                    !gm.humanPlayer.IsAlive || !gm.aiPlayer.IsAlive)
+                {
+                    break;
+                }
 
-            // 3. Save Seat 1 (AI Partner) & restore Seat 0 (Human) before Combat
-            CaptureSeatFromPlayerState(seats[1], gm.humanPlayer);
-            activeTeamASeat = 0;
-            RestoreSeatToPlayerState(seats[0], gm.humanPlayer);
+                // Never execute a partner action while the human is mid-drag
+                while (BattleUIManager.Instance != null && BattleUIManager.Instance.IsDraggingHandCard)
+                {
+                    yield return null;
+                    if (!gm.isPlayerTurn || gm.currentPhase != GamePhase.ActionPhase) break;
+                }
+                if (!gm.isPlayerTurn || gm.currentPhase != GamePhase.ActionPhase) break;
+
+                // Single-frame atomic swap -> execute 1 partner action -> immediate restore to human seat!
+                bool executed = false;
+                bool stopTurn = false;
+                int summonedSlot = -1;
+
+                isPartnerAtomicAction = true;
+                CaptureSeatFromPlayerState(seats[0], gm.humanPlayer);
+                activeTeamASeat = 1;
+                RestoreSeatToPlayerState(seats[1], gm.humanPlayer);
+
+                try
+                {
+                    if (gm.aiOpponent != null)
+                    {
+                        executed = gm.aiOpponent.ExecuteOneDuoSeatActionImmediate(
+                            acting: gm.humanPlayer,
+                            opp: gm.aiPlayer,
+                            seatLabel: "AI PARTNER (A2)",
+                            currentTurn: gm.currentTurn,
+                            rejectedThisTurn: rejectedThisTurn,
+                            successfulSteps: successfulSteps,
+                            out summonedSlot,
+                            out stopTurn
+                        );
+                    }
+                    else
+                    {
+                        stopTurn = true;
+                    }
+                }
+                finally
+                {
+                    CaptureSeatFromPlayerState(seats[1], gm.humanPlayer);
+                    activeTeamASeat = 0;
+                    RestoreSeatToPlayerState(seats[0], gm.humanPlayer);
+                    isPartnerAtomicAction = false;
+                }
+
+                if (stopTurn) break;
+
+                if (executed)
+                {
+                    successfulSteps++;
+                    var ui = BattleUIManager.Instance;
+                    if (ui != null)
+                    {
+                        ui.UpdateUI();
+                        if (summonedSlot >= 0 && ui.playerSlotViews != null &&
+                            summonedSlot < ui.playerSlotViews.Length && ui.playerSlotViews[summonedSlot] != null)
+                        {
+                            ui.StartCoroutine(BattleAnimations.AnimateCardSettle(ui.playerSlotViews[summonedSlot].transform, 0.16f));
+                        }
+                    }
+                    DuoModeHUD.Instance?.RefreshNow();
+
+                    if (!gm.humanPlayer.IsAlive || !gm.aiPlayer.IsAlive)
+                    {
+                        gm.CheckGameOver();
+                        break;
+                    }
+                    yield return new WaitForSeconds(0.55f);
+                }
+                else
+                {
+                    failedRetries++;
+                    if (failedRetries >= maxFailedRetries) break;
+                    yield return null;
+                }
+            }
 
             isPartnerTurnExecuting = false;
-            BattleUIManager.Instance?.UpdateUI();
+            partnerConcurrentRoutine = null;
+            DuoModeHUD.Instance?.RefreshNow();
+        }
 
+        /// <summary>
+        /// Called when Human clicks End Turn in 2v2:
+        /// Since AI Partner already plays concurrently at the start of the turn, this simply waits
+        /// briefly if Partner still has an action finishing, then starts Unified Team A Auto-Combat (0 -> 5).
+        /// </summary>
+        public IEnumerator WaitForPartnerThenCombat(GameManager gm, Action onTeamAActionsFinished)
+        {
+            while (isPartnerTurnExecuting && gm != null && gm.isPlayerTurn && gm.currentPhase == GamePhase.ActionPhase)
+            {
+                yield return null;
+            }
             onTeamAActionsFinished?.Invoke();
         }
 

@@ -19,7 +19,7 @@ namespace MonsterCardGame.Utils
         private static readonly Dictionary<string, Texture2D> depthTextureCache = new Dictionary<string, Texture2D>();
         private static readonly HashSet<string> missingTextureKeys = new HashSet<string>();
         private static readonly string[] SupportedExtensions = { ".png", ".jpg", ".jpeg", ".webp" };
-        private static readonly string[] SubfolderCandidates = { "", "Monsters", "Spells", "Environments", "Leaders", "Covenants" };
+        private static readonly string[] SubfolderCandidates = { "", "Monsters", "Spells", "Environments", "Leaders", "Covenants", "Tokens" };
 
         // Strict Frame-Only Isolation Mode: card artwork is isolated outside the game structure so only authentic card frames render cleanly.
         public static bool IsolateCardArtwork = true;
@@ -47,6 +47,10 @@ namespace MonsterCardGame.Utils
             }
 
             Texture2D tex = LoadCardTexture(key);
+            if (tex == null && data != null && (data.id <= 0 || data.id >= 9000) && !string.IsNullOrEmpty(data.name))
+            {
+                tex = LoadNamedTokenTexture(data.name);
+            }
             if (tex == null && allowLeaderArt)
             {
                 string fallbackKey = ResolveLeaderFallbackKey(data);
@@ -92,6 +96,45 @@ namespace MonsterCardGame.Utils
                 }
             }
             return GetCardSprite(unit.data);
+        }
+
+        private static Texture2D LoadNamedTokenTexture(string rawName)
+        {
+            if (string.IsNullOrWhiteSpace(rawName)) return null;
+            string norm = rawName.Trim().ToLowerInvariant();
+            // Strip trailing " token" if present
+            if (norm.EndsWith(" token")) norm = norm.Substring(0, norm.Length - 6).Trim();
+            var sb = new System.Text.StringBuilder(norm.Length);
+            bool prevUnderscore = false;
+            foreach (char ch in norm)
+            {
+                if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9'))
+                {
+                    sb.Append(ch);
+                    prevUnderscore = false;
+                }
+                else if (!prevUnderscore)
+                {
+                    sb.Append('_');
+                    prevUnderscore = true;
+                }
+            }
+            string slug = sb.ToString().Trim('_');
+            if (string.IsNullOrEmpty(slug)) return null;
+
+            // Map Polymorph Sheep / Goat / Cursed Hex-Effigy aliases to token_goat
+            string[] candidates = (slug == "sheep" || slug == "goat" || slug == "cursed_ram" || slug == "cursed_hex_effigy")
+                ? new[] { "token_goat" }
+                : new[] { $"token_{slug}", slug };
+
+            foreach (string cand in candidates)
+            {
+                Texture2D resTex = Resources.Load<Texture2D>($"Tokens/{cand}");
+                if (resTex != null) return resTex;
+                Texture2D diskTex = LoadCardTexture(cand);
+                if (diskTex != null) return diskTex;
+            }
+            return null;
         }
 
         private static string ResolveLeaderFallbackKey(CardData data)
@@ -223,6 +266,10 @@ namespace MonsterCardGame.Utils
             }
 
             Texture2D tex = LoadCardTexture(key);
+            if (tex == null && data != null && (data.id <= 0 || data.id >= 9000) && !string.IsNullOrEmpty(data.name))
+            {
+                tex = LoadNamedTokenTexture(data.name);
+            }
             if (tex == null && allowLeaderArt)
             {
                 string fallbackKey = ResolveLeaderFallbackKey(data);

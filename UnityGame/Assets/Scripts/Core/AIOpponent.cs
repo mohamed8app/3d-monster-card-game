@@ -443,6 +443,218 @@ namespace MonsterCardGame.Core
         }
 
         /// <summary>
+        /// Executes a SINGLE synchronous action for a Duo seat (used by AI Partner A2 so it plays
+        /// concurrently with the human player via single-frame atomic seat swaps, never flickering the human hand UI).
+        /// </summary>
+        public bool ExecuteOneDuoSeatActionImmediate(
+            PlayerState acting,
+            PlayerState opp,
+            string seatLabel,
+            int currentTurn,
+            HashSet<int> rejectedThisTurn,
+            int successfulSteps,
+            out int summonedSlot,
+            out bool shouldEndSeatTurn)
+        {
+            summonedSlot = -1;
+            shouldEndSeatTurn = false;
+
+            var gm = GameManager.Instance;
+            var ui = MonsterCardGame.UI.BattleUIManager.Instance;
+            if (gm == null || acting == null || opp == null || !acting.IsAlive || !opp.IsAlive || gm.currentPhase == GamePhase.GameOver)
+            {
+                shouldEndSeatTurn = true;
+                return false;
+            }
+
+            if (useV3MasterBrain && activeV3Brain == null)
+                activeV3Brain = V3MasterFighterBrain.Load(v3TierKey);
+
+            if (activeV3Brain == null)
+            {
+                // Simple fallback if V3 brain is unavailable
+                if (!acting.hasSacrificedThisTurn && acting.hand.Count > 0)
+                {
+                    var sac = acting.hand[acting.hand.Count - 1];
+                    if (acting.SacrificeCard(sac))
+                    {
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardSacrifice();
+                        ui?.LogCombatMessage($"🤝 [{seatLabel}] sacrificed a card (+1 Aether -> {acting.currentMana}/{acting.power}).");
+                        return true;
+                    }
+                }
+                for (int hi = acting.hand.Count - 1; hi >= 0; hi--)
+                {
+                    var handCard = acting.hand[hi];
+                    if (handCard == null || handCard.cardType != CardType.Monster) continue;
+                    if (acting.GetEffectiveCardCost(handCard) > acting.currentMana) continue;
+                    for (int sl = 0; sl < 6; sl++)
+                    {
+                        if (acting.slots[sl] != null && !acting.slots[sl].IsOccupied &&
+                            (DuoModeManager.Instance == null || DuoModeManager.Instance.CanCurrentSeatSummonInSlot(acting, sl, out _)))
+                        {
+                            if (acting.SummonMonster(handCard, sl, currentTurn))
+                            {
+                                summonedSlot = sl;
+                                MonsterCardGame.Audio.SoundManager.Instance?.PlayMonsterSummon(handCard);
+                                ui?.LogCombatMessage($"🤝 [{seatLabel}] summoned [{handCard.name}] in Slot {sl + 1}.", handCard);
+                                return true;
+                            }
+                        }
+                    }
+                }
+                shouldEndSeatTurn = true;
+                return false;
+            }
+
+            bool[] mask123 = V3MasterFighterBrain.BuildLegalActionMask123(acting, opp, gm, successfulSteps);
+            if (rejectedThisTurn != null)
+            {
+                foreach (int badAct in rejectedThisTurn)
+                    if (badAct > 0 && badAct < mask123.Length) mask123[badAct] = false;
+            }
+
+            int act = activeV3Brain.SelectAction(
+                acting, opp, mask123,
+                out float valEst, out float lethalProb, out float confPct, successfulSteps
+            );
+            V3MasterFighterBrain.DecodeActionV3(act, out int actType, out int a, out int b, out int c);
+
+            if (actType == 0)
+            {
+                shouldEndSeatTurn = true;
+                return false;
+            }
+
+            bool executed = false;
+
+            if (actType == 1)
+            {
+                int h = a;
+                if (h < acting.hand.Count && acting.hand[h] != null && !acting.hasSacrificedThisTurn && acting.denyDrawSacTurns <= 0)
+                {
+                    var sacCard = acting.hand[h];
+                    if (acting.SacrificeCard(sacCard))
+                    {
+                        executed = true;
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayCardSacrifice();
+                        ui?.LogCombatMessage($"🤝 [{seatLabel}] sacrificed a card (+1 Aether -> {acting.currentMana}/{acting.power}).");
+                    }
+                }
+            }
+            else if (actType == 2)
+            {
+                int h = a;
+                int slot = b;
+                if (h < acting.hand.Count && acting.hand[h] != null)
+                {
+                    var card = acting.hand[h];
+                    if (card.cardType == CardType.Monster)
+                    {
+                        if (slot >= 0 && slot < 6 && acting.slots[slot] != null && !acting.slots[slot].IsOccupied)
+                        {
+                            int effCost = acting.GetEffectiveCardCost(card);
+                            if (acting.SummonMonster(card, slot, currentTurn))
+                            {
+                                executed = true;
+                                summonedSlot = slot;
+                                MonsterCardGame.Audio.SoundManager.Instance?.PlayMonsterSummon(card);
+                                ui?.LogCombatMessage($"🤝 [{seatLabel}] summoned [{card.name}] in Slot {slot + 1} (-{effCost}💧).", card);
+                            }
+                        }
+                    }
+                    else if (card.cardType == CardType.Environment)
+                    {
+                        if (gm.PlayEnvironmentCard(acting, card))
+                        {
+                            executed = true;
+                            ui?.LogCombatMessage($"🤝 [{seatLabel}] shifted Arena to [{card.name}].", card);
+                        }
+                    }
+                    else if (card.cardType == CardType.Leader)
+                    {
+                        if (gm.PlayLeaderCard(acting, card))
+                        {
+                            executed = true;
+                            ui?.LogCombatMessage($"🤝 [{seatLabel}] invoked Leader [{card.name}].", card);
+                        }
+                    }
+                    else if (card.cardType == CardType.Covenant)
+                    {
+                        if (gm.PlayCovenantCard(acting, card))
+                        {
+                            executed = true;
+                        }
+                    }
+                    else if (card.cardType == CardType.Spell)
+                    {
+                        SpellDatabase.NormalizeSpellMetadata(card);
+                        int ts = V3MasterFighterBrain.GetTargetSideCodeForSpell(card);
+                        SpellTargetMode tmode = SpellDatabase.GetResolvedTargetMode(card);
+                        int priSlot = ts == 0 ? -1 : slot;
+                        int secSlot = -1;
+                        bool priIsAlly = (ts == 1) || (ts == 0 && tmode == SpellTargetMode.Ally);
+                        if (tmode == SpellTargetMode.AllyToEmptySlot)
+                        {
+                            for (int s2 = 0; s2 < 6; s2++)
+                            {
+                                if (acting.slots != null && s2 < acting.slots.Length && acting.slots[s2] != null && !acting.slots[s2].IsOccupied)
+                                {
+                                    secSlot = s2;
+                                    break;
+                                }
+                            }
+                        }
+                        if (gm.CastSpell(acting, opp, card, priSlot, secSlot, priIsAlly))
+                        {
+                            executed = true;
+                            ui?.LogCombatMessage($"🤝 [{seatLabel}] cast [{card.name}].", card);
+                        }
+                    }
+                }
+            }
+            else if (actType == 3 && CombatSystem.Instance != null)
+            {
+                int casterSlot = a;
+                int skillIdx = b;
+                int explicitTarget = c;
+                var pSlot = (casterSlot >= 0 && casterSlot < 6) ? acting.slots[casterSlot] : null;
+                var m = (pSlot != null && pSlot.IsOccupied) ? pSlot.currentMonster : null;
+                if (m != null && m.IsAlive && m.HasActiveSkillAt(skillIdx) && !m.IsActiveSkillUsed(skillIdx, acting))
+                {
+                    string actText = m.actives[skillIdx];
+                    var v2op = V2CardMechanicsEngine.GetV2ActiveOp(m, skillIdx);
+                    int tSide = (v2op != null && !string.IsNullOrEmpty(v2op.kind))
+                        ? V3MasterFighterBrain.GetTargetSideCodeForActive(v2op.kind)
+                        : 0;
+                    int targetSlot = (tSide == 1 || tSide == 2) ? explicitTarget : -1;
+
+                    if (CombatSystem.Instance.ActivateMonsterAbility(acting, opp, casterSlot, skillIdx, targetSlot, out string msg))
+                    {
+                        executed = true;
+                        MonsterCardGame.Audio.SoundManager.Instance?.PlayMonsterSkill(m.data);
+                        ui?.NotifyAIMonsterSkillActivated(acting, casterSlot, m, skillIdx, actText, msg);
+                    }
+                }
+            }
+            else if (actType == 4)
+            {
+                if (acting.TryAetherDraw(out _))
+                {
+                    executed = true;
+                    MonsterCardGame.Audio.SoundManager.Instance?.PlayCardDraw();
+                    ui?.LogCombatMessage($"🤝 [{seatLabel}] channeled Aether Well (-2💧 -> +1 Card).");
+                }
+            }
+
+            if (!executed && rejectedThisTurn != null)
+            {
+                rejectedThisTurn.Add(act);
+            }
+            return executed;
+        }
+
+        /// <summary>
         /// 2v2 Duo Mode: Executes ONLY the Action Phase for a single Duo Seat (AI Partner A2, Enemy B1, or Enemy B2)
         /// using MasterFighterV3 Zero-Shot with Duo slot ownership masking, without triggering Combat.
         /// </summary>

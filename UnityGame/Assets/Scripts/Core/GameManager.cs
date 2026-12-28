@@ -1553,6 +1553,10 @@ namespace MonsterCardGame.Core
                 {
                     BattleUIManager.Instance.ShowBanner("YOUR TURN", new Color(0.42f, 0.94f, 0.68f), 1.10f);
                 }
+                if (isDuoMode && !isSimulatorMode && DuoModeManager.Instance != null)
+                {
+                    DuoModeManager.Instance.StartPartnerConcurrentTurn(this);
+                }
                 EvaluateAutoEndTurn();
             }
             else
@@ -5621,12 +5625,11 @@ namespace MonsterCardGame.Core
         public void OnPlayerEndTurn()
         {
             if (!isPlayerTurn || currentPhase != GamePhase.ActionPhase) return;
-            if (isDuoMode && DuoModeManager.Instance != null && DuoModeManager.Instance.isPartnerTurnExecuting) return;
             CancelAutoEndTurn();
 
-            if (isDuoMode && DuoModeManager.Instance != null)
+            if (isDuoMode && DuoModeManager.Instance != null && DuoModeManager.Instance.isPartnerTurnExecuting)
             {
-                StartCoroutine(DuoModeManager.Instance.ExecutePartnerPhaseThenCombat(this, ExecutePlayerSideCombatAndEndTurn));
+                StartCoroutine(DuoModeManager.Instance.WaitForPartnerThenCombat(this, ExecutePlayerSideCombatAndEndTurn));
                 return;
             }
 
@@ -5670,6 +5673,7 @@ namespace MonsterCardGame.Core
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayTurnEnd();
             }
             CancelAutoEndTurn();
+            DuoModeManager.Instance?.StopPartnerConcurrentTurn();
             currentPhase = GamePhase.TurnEnd;
 
             var activePlayer = isPlayerTurn ? humanPlayer : aiPlayer;
@@ -5787,6 +5791,7 @@ namespace MonsterCardGame.Core
         public void RestartGame()
         {
             CancelAutoEndTurn();
+            DuoModeManager.Instance?.StopPartnerConcurrentTurn();
             for (int i = 0; i < humanPlayer.slots.Length; i++)
             {
                 if (humanPlayer.slots[i] != null) humanPlayer.slots[i].ClearSlot();

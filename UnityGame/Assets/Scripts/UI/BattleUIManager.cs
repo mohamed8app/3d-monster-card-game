@@ -360,6 +360,17 @@ namespace MonsterCardGame.UI
 
         private CardData selectedCardForAction = null;
         public CardData SelectedHandCard => selectedCardForAction;
+        public bool IsDraggingHandCard => activeDraggingCard != null;
+        [NonSerialized] private bool isPeekingPartnerHand = false;
+        [NonSerialized] private bool suppressNextHandDrawFlight = false;
+
+        public void SetPeekingPartnerHand(bool peeking)
+        {
+            if (isPeekingPartnerHand == peeking) return;
+            isPeekingPartnerHand = peeking;
+            if (!peeking) suppressNextHandDrawFlight = true;
+            RefreshPlayerHand();
+        }
         private int selectedBoardSlotIndex = -1;
         [NonSerialized] private int pendingAbilitySourceSlot = -1;
         [NonSerialized] private int pendingAbilitySkillIndex = 0;
@@ -2559,6 +2570,10 @@ namespace MonsterCardGame.UI
 
         public void NotifyCardDrawn(bool isPlayerSide, CardData card)
         {
+            if (isPlayerSide && DuoModeManager.Instance != null && DuoModeManager.Instance.isPartnerAtomicAction)
+            {
+                return; // Never trigger Deck Vault draw-flight VFX for AI Partner's hand!
+            }
             if (isPlayerSide)
             {
                 if (card != null)
@@ -2920,62 +2935,93 @@ namespace MonsterCardGame.UI
             var createdItems = new List<GameObject>();
             var createdCards = new List<CardData>();
 
-            // Universal Draw-Flight Catch-All: ANY card entering the player's hand from ANY effect
-            // (passive, active skill, spell, tutor, copy, steal, grave-to-hand, covenant, leader)
-            // automatically flies out of the Deck Vault button identically to a normal draw — zero sudden pop-ins!
-            if (hasSyncedHumanHandOnce && IsBattleScreenVisible && !gm.isCoachReplayMode && gm.humanPlayer.hand != null)
-            {
-                for (int hi = 0; hi < gm.humanPlayer.hand.Count; hi++)
-                {
-                    var hc = gm.humanPlayer.hand[hi];
-                    if (hc != null && !knownHumanHandCards.Contains(hc) &&
-                        !inFlightPlayerDrawCards.Contains(hc) && !pendingPlayerDrawnCards.Contains(hc))
-                    {
-                        pendingPlayerDrawnCards.Add(hc);
-                        inFlightPlayerDrawCards.Add(hc);
-                    }
-                }
-            }
-            knownHumanHandCards.Clear();
-            if (gm.humanPlayer.hand != null)
-            {
-                for (int hi = 0; hi < gm.humanPlayer.hand.Count; hi++)
-                {
-                    if (gm.humanPlayer.hand[hi] != null) knownHumanHandCards.Add(gm.humanPlayer.hand[hi]);
-                }
-            }
-            hasSyncedHumanHandOnce = true;
+            bool peekPartner = isPeekingPartnerHand
+                && gm.isDuoMode
+                && DuoModeManager.Instance != null
+                && DuoModeManager.Instance.PartnerSeat != null;
+            var displayHand = peekPartner ? DuoModeManager.Instance.PartnerSeat.hand : gm.humanPlayer.hand;
 
-            // Display Right-to-Left Conveyor Belt: Newest card (hand[Count-1]) enters on FAR LEFT beside Deck Vault,
-            // pushing older cards toward FAR RIGHT where oldest card (hand[0]) sits beside the Sacrifice Altar & burns on 7/7 overflow!
-            for (int hi = gm.humanPlayer.hand.Count - 1; hi >= 0; hi--)
+            if (!peekPartner)
             {
-                var card = gm.humanPlayer.hand[hi];
-                var cardObj = CreateDynamicCardUI(playerHandContainer, card);
-                var cg = EnsureCanvasGroup(cardObj);
-                if (!gm.isCoachReplayMode && inFlightPlayerDrawCards.Contains(card))
+                if (suppressNextHandDrawFlight)
                 {
-                    cg.alpha = 0f;
-                }
-                if (gm.isCoachReplayMode)
-                {
-                    AttachCoachInspectClick(cardObj, card);
+                    suppressNextHandDrawFlight = false;
+                    knownHumanHandCards.Clear();
+                    if (gm.humanPlayer.hand != null)
+                    {
+                        for (int hi = 0; hi < gm.humanPlayer.hand.Count; hi++)
+                            if (gm.humanPlayer.hand[hi] != null) knownHumanHandCards.Add(gm.humanPlayer.hand[hi]);
+                    }
+                    hasSyncedHumanHandOnce = true;
                 }
                 else
                 {
-                    var draggable = cardObj.AddComponent<DraggableCard>();
-                    draggable.Setup(card, mainCanvas);
-                    if (gm.isSimulatorMode && CardSimulatorManager.Instance != null)
+                    // Universal Draw-Flight Catch-All: ANY card entering the player's hand from ANY effect
+                    // (passive, active skill, spell, tutor, copy, steal, grave-to-hand, covenant, leader)
+                    // automatically flies out of the Deck Vault button identically to a normal draw — zero sudden pop-ins!
+                    if (hasSyncedHumanHandOnce && IsBattleScreenVisible && !gm.isCoachReplayMode && gm.humanPlayer.hand != null)
                     {
-                        CardSimulatorManager.Instance.AttachHandCardQAButtons(cardObj, card);
+                        for (int hi = 0; hi < gm.humanPlayer.hand.Count; hi++)
+                        {
+                            var hc = gm.humanPlayer.hand[hi];
+                            if (hc != null && !knownHumanHandCards.Contains(hc) &&
+                                !inFlightPlayerDrawCards.Contains(hc) && !pendingPlayerDrawnCards.Contains(hc))
+                            {
+                                pendingPlayerDrawnCards.Add(hc);
+                                inFlightPlayerDrawCards.Add(hc);
+                            }
+                        }
                     }
-                    if (selectedCardForAction != null && selectedCardForAction == card)
+                    knownHumanHandCards.Clear();
+                    if (gm.humanPlayer.hand != null)
                     {
-                        draggable.SetSelected(true);
+                        for (int hi = 0; hi < gm.humanPlayer.hand.Count; hi++)
+                        {
+                            if (gm.humanPlayer.hand[hi] != null) knownHumanHandCards.Add(gm.humanPlayer.hand[hi]);
+                        }
                     }
+                    hasSyncedHumanHandOnce = true;
                 }
-                createdItems.Add(cardObj);
-                createdCards.Add(card);
+            }
+
+            // Display Right-to-Left Conveyor Belt: Newest card (hand[Count-1]) enters on FAR LEFT beside Deck Vault,
+            // pushing older cards toward FAR RIGHT where oldest card (hand[0]) sits beside the Sacrifice Altar & burns on 7/7 overflow!
+            if (displayHand != null)
+            {
+                for (int hi = displayHand.Count - 1; hi >= 0; hi--)
+                {
+                    var card = displayHand[hi];
+                    var cardObj = CreateDynamicCardUI(playerHandContainer, card);
+                    var cg = EnsureCanvasGroup(cardObj);
+                    if (!peekPartner && !gm.isCoachReplayMode && inFlightPlayerDrawCards.Contains(card))
+                    {
+                        cg.alpha = 0f;
+                    }
+                    else
+                    {
+                        cg.alpha = 1f;
+                    }
+
+                    if (peekPartner || gm.isCoachReplayMode)
+                    {
+                        AttachCoachInspectClick(cardObj, card);
+                    }
+                    else
+                    {
+                        var draggable = cardObj.AddComponent<DraggableCard>();
+                        draggable.Setup(card, mainCanvas);
+                        if (gm.isSimulatorMode && CardSimulatorManager.Instance != null)
+                        {
+                            CardSimulatorManager.Instance.AttachHandCardQAButtons(cardObj, card);
+                        }
+                        if (selectedCardForAction != null && selectedCardForAction == card)
+                        {
+                            draggable.SetSelected(true);
+                        }
+                    }
+                    createdItems.Add(cardObj);
+                    createdCards.Add(card);
+                }
             }
 
             ConfigureHandLayout(playerHandContainer);
@@ -2983,7 +3029,7 @@ namespace MonsterCardGame.UI
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(playerHandContainer as RectTransform);
 
-            if (pendingPlayerDrawnCards.Count > 0)
+            if (!peekPartner && pendingPlayerDrawnCards.Count > 0)
             {
                 bool isOpeningBatch = pendingPlayerDrawnCards.Count >= 3;
                 float initialDelay = isOpeningBatch ? 0.32f : 0f;
@@ -6498,10 +6544,10 @@ namespace MonsterCardGame.UI
                 ShowCardDetails(spellCard);
             }
 
-            // Pyro Playstyle: Concept 1 — 0.50s Bottom-to-Top Jagged Ember Incineration + Implosion Core
+            // Pyro Playstyle: Concept 1 (0.50s Ember Incineration) -> seamlessly launches exact symmetric archetype impact!
             if (spellCard != null && string.Equals(spellCard.playstyle, "Pyro", StringComparison.OrdinalIgnoreCase))
             {
-                PlayPyroCardActivationVfx(spellCard, casterIsHuman);
+                PlayPyroCardActivationVfx(spellCard, casterIsHuman, primaryTargetSlot, primaryTargetIsAlly);
                 return;
             }
 
@@ -6509,7 +6555,55 @@ namespace MonsterCardGame.UI
             PlayCleanSpellCardReveal(spellCard, casterIsHuman);
         }
 
-        private void PlayPyroCardActivationVfx(CardData spellCard, bool casterIsHuman)
+        private static BattleAnimations.PyroSpellArchetype ResolvePyroArchetype(CardData spellCard, out bool alsoHitsLeader)
+        {
+            alsoHitsLeader = false;
+            if (spellCard == null) return BattleAnimations.PyroSpellArchetype.SingleFireball;
+            switch (spellCard.id)
+            {
+                // Group 1: Single Target Monster (7 cards)
+                case 231: case 234: case 235: case 237: case 254:
+                    return BattleAnimations.PyroSpellArchetype.SingleFireball;
+                case 233: case 243: // Piercing Bolt & Overkill Cannon (excess carries to leader)
+                    alsoHitsLeader = true;
+                    return BattleAnimations.PyroSpellArchetype.SingleFireball;
+
+                // Group 2: Direct Enemy Commander Fire-Lance (6 cards)
+                case 232: case 238: case 239: case 247: case 248: case 255:
+                    return BattleAnimations.PyroSpellArchetype.CommanderFireLance;
+
+                // Group 3: Explosive Multi-Target / Cleave Blasts (4 cards)
+                case 240: case 244: case 251: case 257:
+                    return BattleAnimations.PyroSpellArchetype.ClusterExplosions;
+
+                // Group 4a: AoE Enemy Row Flame Wave (5 cards)
+                case 245: case 246: case 249:
+                    return BattleAnimations.PyroSpellArchetype.AoEFlameWave;
+                case 250: case 252: // Volcanic Eruption & Solar Sacrifice also hit Enemy Commander
+                    alsoHitsLeader = true;
+                    return BattleAnimations.PyroSpellArchetype.AoEFlameWave;
+
+                // Group 4b: Meteor Rain / Cataclysm (3 cards)
+                case 258: case 259:
+                    return BattleAnimations.PyroSpellArchetype.MeteorCataclysm;
+                case 260: // Starfire Cataclysm hits all enemies + Enemy Commander
+                    alsoHitsLeader = true;
+                    return BattleAnimations.PyroSpellArchetype.MeteorCataclysm;
+
+                // Group 5: Burn Detonate / Fan the Flames (2 cards)
+                case 242: case 253:
+                    return BattleAnimations.PyroSpellArchetype.BurnDetonate;
+
+                // Group 6: Ally Golden Flame Surge (3 cards)
+                case 236: case 241: case 256:
+                    return BattleAnimations.PyroSpellArchetype.AllyGoldenSurge;
+
+                default:
+                    return BattleAnimations.PyroSpellArchetype.SingleFireball;
+            }
+        }
+
+        private void PlayPyroCardActivationVfx(CardData spellCard, bool casterIsHuman, int primaryTargetSlot, bool primaryTargetIsAlly)
         {
             if (spellCard == null) return;
             Transform layer = (cardFlightLayer != null) ? cardFlightLayer : transform;
@@ -6519,6 +6613,151 @@ namespace MonsterCardGame.UI
             Vector3 startPos = casterIsHuman
                 ? GetPlayerHandCardWorldPos(spellCard)
                 : (enemyHandContainer != null ? enemyHandContainer.position : GetDeckOriginWorldPos(false));
+
+            // 100% Symmetric side resolution:
+            //   - Defender side = Enemy when Human casts, Human when Enemy casts
+            //   - Ally side     = Human when Human casts, Enemy when Enemy casts
+            bool defenderIsPlayer = !casterIsHuman;
+            bool allyIsPlayer = casterIsHuman;
+            SlotView[] defenderSlots = defenderIsPlayer ? playerSlotViews : enemySlotViews;
+            SlotView[] allySlots = allyIsPlayer ? playerSlotViews : enemySlotViews;
+            var gm = GameManager.Instance;
+            PlayerState defenderState = defenderIsPlayer ? gm?.humanPlayer : gm?.aiPlayer;
+            PlayerState allyState = allyIsPlayer ? gm?.humanPlayer : gm?.aiPlayer;
+
+            Vector3 rowLeftPos = centerPos + new Vector3(-260f, defenderIsPlayer ? -120f : 120f, 0f);
+            Vector3 rowRightPos = centerPos + new Vector3(260f, defenderIsPlayer ? -120f : 120f, 0f);
+            if (defenderSlots != null && defenderSlots.Length >= 6 && defenderSlots[0] != null && defenderSlots[5] != null)
+            {
+                rowLeftPos = defenderSlots[0].transform.position;
+                rowRightPos = defenderSlots[5].transform.position;
+            }
+            Vector3 rowMidPos = (rowLeftPos + rowRightPos) * 0.5f;
+
+            Transform defLeaderTr = GetLeaderTransform(defenderIsPlayer);
+            Vector3 defenderLeaderPos = defLeaderTr != null ? defLeaderTr.position : (rowMidPos + new Vector3(0f, defenderIsPlayer ? -110f : 110f, 0f));
+
+            BattleAnimations.PyroSpellArchetype archetype = ResolvePyroArchetype(spellCard, out bool alsoHitsLeader);
+            int tier = spellCard.tier_num > 0 ? spellCard.tier_num : spellCard.cost;
+            bool isHeavyTier = tier >= 4;
+
+            // Resolve exact primary target & multi-target world positions symmetrically!
+            Vector3 primaryTargetPos = rowMidPos;
+            List<Vector3> targetPositions = new List<Vector3>();
+
+            if (archetype == BattleAnimations.PyroSpellArchetype.AllyGoldenSurge)
+            {
+                if (spellCard.id == 256) // Supernova Surge: ALL living allied monsters
+                {
+                    if (allyState != null && allyState.slots != null && allySlots != null)
+                    {
+                        for (int i = 0; i < Mathf.Min(allyState.slots.Length, allySlots.Length); i++)
+                        {
+                            if (allyState.slots[i] != null && allyState.slots[i].IsOccupied && allySlots[i] != null)
+                                targetPositions.Add(allySlots[i].transform.position);
+                        }
+                    }
+                    if (targetPositions.Count == 0 && allySlots != null && allySlots.Length >= 4 && allySlots[2] != null)
+                        targetPositions.Add(allySlots[2].transform.position);
+                }
+                else
+                {
+                    int slotIdx = primaryTargetSlot >= 0 ? primaryTargetSlot : FindFirstOccupiedSlot(allyState);
+                    if (slotIdx >= 0 && allySlots != null && slotIdx < allySlots.Length && allySlots[slotIdx] != null)
+                        primaryTargetPos = allySlots[slotIdx].transform.position;
+                    targetPositions.Add(primaryTargetPos);
+                }
+            }
+            else if (archetype == BattleAnimations.PyroSpellArchetype.ClusterExplosions)
+            {
+                if (spellCard.id == 240) // Ember Splash: primary + adjacent neighbors
+                {
+                    int s = primaryTargetSlot >= 0 ? primaryTargetSlot : FindFirstOccupiedSlot(defenderState);
+                    if (s >= 0 && defenderSlots != null)
+                    {
+                        if (s < defenderSlots.Length && defenderSlots[s] != null)
+                            targetPositions.Add(defenderSlots[s].transform.position);
+                        if (s - 1 >= 0 && defenderSlots[s - 1] != null)
+                            targetPositions.Add(defenderSlots[s - 1].transform.position);
+                        if (s + 1 < defenderSlots.Length && defenderSlots[s + 1] != null)
+                            targetPositions.Add(defenderSlots[s + 1].transform.position);
+                    }
+                }
+                else if (spellCard.id == 257) // Epicenter Annihilation: center lanes (Slots 3 & 4 -> indices 2 & 3)
+                {
+                    if (defenderSlots != null && defenderSlots.Length >= 4)
+                    {
+                        if (defenderSlots[2] != null) targetPositions.Add(defenderSlots[2].transform.position);
+                        if (defenderSlots[3] != null) targetPositions.Add(defenderSlots[3].transform.position);
+                    }
+                }
+                else // #244 Chain Firebolt (4 blasts) & #251 Triple Blaze (3 blasts)
+                {
+                    int desired = spellCard.id == 244 ? 4 : 3;
+                    List<Vector3> occupied = CollectOccupiedSlotPositions(defenderState, defenderSlots);
+                    if (occupied.Count == 0)
+                    {
+                        for (int k = 0; k < desired; k++)
+                            targetPositions.Add(defenderLeaderPos + new Vector3(UnityEngine.Random.Range(-22f, 22f), UnityEngine.Random.Range(-18f, 18f), 0f));
+                    }
+                    else
+                    {
+                        for (int k = 0; k < desired; k++)
+                            targetPositions.Add(occupied[k % occupied.Count]);
+                    }
+                }
+                if (targetPositions.Count > 0) primaryTargetPos = targetPositions[0];
+            }
+            else if (archetype == BattleAnimations.PyroSpellArchetype.BurnDetonate)
+            {
+                if (defenderState != null && defenderState.slots != null && defenderSlots != null)
+                {
+                    for (int i = 0; i < Mathf.Min(defenderState.slots.Length, defenderSlots.Length); i++)
+                    {
+                        var m = defenderState.slots[i]?.currentMonster;
+                        if (m != null && m.IsAlive && m.burnTurns > 0 && defenderSlots[i] != null)
+                            targetPositions.Add(defenderSlots[i].transform.position);
+                    }
+                }
+                if (targetPositions.Count == 0)
+                    targetPositions = CollectOccupiedSlotPositions(defenderState, defenderSlots);
+                if (targetPositions.Count > 0) primaryTargetPos = targetPositions[0];
+            }
+            else if (archetype == BattleAnimations.PyroSpellArchetype.MeteorCataclysm)
+            {
+                if (spellCard.id == 259) // Pyro Apocalypse hits BOTH boards!
+                {
+                    targetPositions.Add(Vector3.Lerp(rowLeftPos, rowRightPos, 0.22f));
+                    targetPositions.Add(Vector3.Lerp(rowLeftPos, rowRightPos, 0.78f));
+                    if (allySlots != null && allySlots.Length >= 6 && allySlots[0] != null && allySlots[5] != null)
+                    {
+                        targetPositions.Add(Vector3.Lerp(allySlots[0].transform.position, allySlots[5].transform.position, 0.30f));
+                        targetPositions.Add(Vector3.Lerp(allySlots[0].transform.position, allySlots[5].transform.position, 0.72f));
+                    }
+                    targetPositions.Add(rowMidPos);
+                }
+                else
+                {
+                    int drops = spellCard.id == 260 ? 5 : 4;
+                    for (int k = 0; k < drops; k++)
+                    {
+                        float frac = drops > 1 ? (0.10f + 0.80f * (k / (float)(drops - 1))) : 0.5f;
+                        targetPositions.Add(Vector3.Lerp(rowLeftPos, rowRightPos, frac));
+                    }
+                }
+            }
+            else if (archetype == BattleAnimations.PyroSpellArchetype.AoEFlameWave)
+            {
+                targetPositions = CollectOccupiedSlotPositions(defenderState, defenderSlots);
+            }
+            else // SingleFireball or CommanderFireLance
+            {
+                int slotIdx = primaryTargetSlot >= 0 ? primaryTargetSlot : FindFirstOccupiedSlot(defenderState);
+                if (slotIdx >= 0 && defenderSlots != null && slotIdx < defenderSlots.Length && defenderSlots[slotIdx] != null)
+                    primaryTargetPos = defenderSlots[slotIdx].transform.position;
+                else
+                    primaryTargetPos = defenderLeaderPos;
+            }
 
             var visual = CreateFlyingCardVisual(spellCard, false, out _);
             if (visual == null) return;
@@ -6530,7 +6769,43 @@ namespace MonsterCardGame.UI
                 startPos,
                 centerPos,
                 casterIsHuman,
-                () => activeFlightVisuals.Remove(visual)));
+                () => activeFlightVisuals.Remove(visual),
+                () => StartCoroutine(BattleAnimations.AnimatePyroSpellImpact(
+                    this,
+                    layer,
+                    archetype,
+                    centerPos,
+                    primaryTargetPos,
+                    defenderLeaderPos,
+                    rowLeftPos,
+                    rowRightPos,
+                    targetPositions,
+                    casterIsHuman,
+                    isHeavyTier,
+                    alsoHitsLeader))));
+        }
+
+        private static int FindFirstOccupiedSlot(PlayerState side)
+        {
+            if (side == null || side.slots == null) return -1;
+            for (int i = 0; i < side.slots.Length; i++)
+            {
+                if (side.slots[i] != null && side.slots[i].IsOccupied && side.slots[i].currentMonster != null && side.slots[i].currentMonster.IsAlive)
+                    return i;
+            }
+            return -1;
+        }
+
+        private static List<Vector3> CollectOccupiedSlotPositions(PlayerState side, SlotView[] views)
+        {
+            var pts = new List<Vector3>();
+            if (side == null || side.slots == null || views == null) return pts;
+            for (int i = 0; i < Mathf.Min(side.slots.Length, views.Length); i++)
+            {
+                if (side.slots[i] != null && side.slots[i].IsOccupied && side.slots[i].currentMonster != null && side.slots[i].currentMonster.IsAlive && views[i] != null)
+                    pts.Add(views[i].transform.position);
+            }
+            return pts;
         }
 
         private void PlayCleanSpellCardReveal(CardData spellCard, bool casterIsHuman)
