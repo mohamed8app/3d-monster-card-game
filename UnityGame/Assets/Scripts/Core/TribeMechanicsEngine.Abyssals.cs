@@ -35,7 +35,7 @@ namespace MonsterCardGame.Core
 
         private static bool AbGrantEvade1(MonsterInstance u)
         {
-            if (u == null || !u.IsAlive) return false;
+            if (u == null || !u.IsAlive || u.IsBarrier) return false;
             if (u.trAbEvadeCharges <= 0) { u.trAbEvadeCharges = 1; return true; }
             return false;
         }

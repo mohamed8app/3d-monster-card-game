@@ -1,27 +1,32 @@
 {
-  "schema_version": "duo_2v2_v1.0",
-  "mode_name": "Deck of Veils — 2v2 Tag-Team Duo",
+  "schema_version": "duo_2v2_v2.0_8slot",
+  "mode_name": "Deck of Veils — 2v2 Tag-Team Duo (4+4 = 8 Slots)",
   "zero_card_modification_guarantee": true,
   "board": {
-    "total_slots_per_team": 6,
+    "total_slots_per_team": 8,
     "seat_slot_ranges": {
-      "seat_0_team_a_primary": [0, 1, 2],
-      "seat_1_team_a_partner": [3, 4, 5],
-      "seat_2_team_b_primary": [0, 1, 2],
-      "seat_3_team_b_partner": [3, 4, 5]
+      "seat_0_team_a_primary": [0, 1, 2, 3],
+      "seat_1_team_a_partner": [4, 5, 6, 7],
+      "seat_2_team_b_primary": [0, 1, 2, 3],
+      "seat_3_team_b_partner": [4, 5, 6, 7]
     },
-    "center_seam_adjacent_slots": [2, 3],
-    "lend_slot_enabled": true
+    "center_seam_adjacent_slots": [3, 4],
+    "center_zone_slots": [2, 3, 4, 5],
+    "flank_zone_slots": [0, 1, 6, 7]
   },
   "health": {
-    "shared_team_hp": 600,
-    "max_team_hp_cap": 600,
-    "calibration_candidates": [600, 650]
+    "shared_team_hp": 650,
+    "max_team_hp_cap": 650,
+    "calibration_candidates": [650, 700]
   },
   "turns": {
     "simultaneous_team_turn": true,
     "team_turn_timer_seconds": 45,
-    "unified_auto_combat_order": [0, 1, 2, 3, 4, 5]
+    "unified_auto_combat_order": [0, 1, 2, 3, 4, 5, 6, 7]
+  },
+  "resources": {
+    "hands_strictly_private": true,
+    "public_partner_telemetry_only": ["current_mana", "aether", "hand_count", "active_leader", "active_covenant"]
   },
   "exclusive_mechanics": {
     "veil_portal": {
@@ -50,8 +55,10 @@
     }
   },
   "ai": {
-    "phase_0_zero_shot_master_fighter_v3": true,
+    "trainer_architecture": "MasterFighter_2v2_8Slot_CoopSelfPlay",
+    "warm_start_card_encoder_from_1v1": true,
+    "shared_team_reward": true,
     "disconnect_ai_takeover_seconds": 60,
-    "raid_boss_2ve_hp": 1000
+    "raid_boss_2ve_hp": 1200
   }
 }

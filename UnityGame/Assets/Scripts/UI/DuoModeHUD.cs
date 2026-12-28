@@ -11,7 +11,8 @@ namespace MonsterCardGame.UI
     /// Compact Open-Arena HUD overlay for 2v2 Tag-Team Duo Mode.
     /// Styled with existing Black Marble & Moon-Silver sprites (zero distortion),
     /// auto-activates ONLY when GameManager.Instance.isDuoMode is true.
-    /// Provides: Partner Status Bar, Partner Hand Peek, Veil Portal (Pass Card / +1 Mana),
+    /// Hands remain strictly private & independent per player (public Mana/Aether/Card-Count only).
+    /// Provides: Partner Status Strip, Veil Portal (Pass Card / +1 Mana),
     /// Lend Slot Toggle, Environment Lock Badge, and 5 Tactical Marble Pings.
     /// </summary>
     public class DuoModeHUD : MonoBehaviour
@@ -24,8 +25,6 @@ namespace MonsterCardGame.UI
         private Text lendSlotBtnText;
         private Text portalBtnText;
 
-        private GameObject peekPanel;
-        private Transform peekCardsContainer;
         private GameObject portalPanel;
         private GameObject pingPanel;
 
@@ -63,7 +62,6 @@ namespace MonsterCardGame.UI
             if (Instance != null && Instance.rootPanel != null)
             {
                 Instance.rootPanel.SetActive(false);
-                if (Instance.peekPanel != null) Instance.peekPanel.SetActive(false);
                 if (Instance.portalPanel != null) Instance.portalPanel.SetActive(false);
                 if (Instance.pingPanel != null) Instance.pingPanel.SetActive(false);
             }
@@ -90,7 +88,6 @@ namespace MonsterCardGame.UI
                 rootPanel.SetActive(shouldShow);
                 if (!shouldShow)
                 {
-                    if (peekPanel != null) peekPanel.SetActive(false);
                     if (portalPanel != null) portalPanel.SetActive(false);
                     if (pingPanel != null) pingPanel.SetActive(false);
                 }
@@ -113,62 +110,33 @@ namespace MonsterCardGame.UI
             rootRt.offsetMin = Vector2.zero;
             rootRt.offsetMax = Vector2.zero;
 
-            // 1. Compact Top-Right Partner Strip (never blocks the 6 slots or hand)
+            // 1. Ultra-Compact Top-Right Partner Strip (public counts only — hands stay private!)
             var bar = CreateMarbleBox(rootPanel.transform, "PartnerStatusBar",
                 new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-18f, -14f), new Vector2(540f, 94f));
+                new Vector2(-18f, -14f), new Vector2(460f, 88f));
 
             partnerStatusText = CreateLabel(bar.transform, "PartnerStatusText",
-                "🤝 ALLY AI (A2)  |  💧 0  |  ✦ 0  |  🃏 0/7  |  SLOTS 4–6",
+                "🤝 ALLY AI (A2)  |  💧 0  |  ✦ 0  |  🃏 0/7",
                 14, new Color(0.86f, 0.94f, 1.0f), TextAnchor.MiddleLeft,
-                new Vector2(14f, 22f), new Vector2(510f, 28f));
+                new Vector2(14f, 20f), new Vector2(310f, 26f));
 
             envLockBadgeText = CreateLabel(bar.transform, "EnvLockBadge",
                 "", 12, new Color(0.98f, 0.84f, 0.44f), TextAnchor.MiddleRight,
-                new Vector2(-14f, 22f), new Vector2(190f, 24f));
+                new Vector2(-14f, 20f), new Vector2(140f, 24f));
 
-            // Action Buttons Row inside the Partner Bar
-            CreateCompactButton(bar.transform, "BtnPeek", "👁️ PEEK", new Vector2(-192f, -20f), new Vector2(118f, 34f),
-                OnPeekClicked);
-
-            var portalBtn = CreateCompactButton(bar.transform, "BtnPortal", "🌀 PORTAL (2💧)", new Vector2(-60f, -20f), new Vector2(138f, 34f),
+            // 3 Clean Tactical Action Buttons (no hand peeking!)
+            var portalBtn = CreateCompactButton(bar.transform, "BtnPortal", "🌀 PORTAL (2💧)", new Vector2(-142f, -18f), new Vector2(146f, 34f),
                 OnPortalToggleClicked);
             portalBtnText = portalBtn.GetComponentInChildren<Text>();
 
-            var lendBtn = CreateCompactButton(bar.transform, "BtnLend", "🔓 LEND SLOT", new Vector2(76f, -20f), new Vector2(124f, 34f),
+            var lendBtn = CreateCompactButton(bar.transform, "BtnLend", "🔓 LEND SLOT", new Vector2(8f, -18f), new Vector2(134f, 34f),
                 OnLendSlotClicked);
             lendSlotBtnText = lendBtn.GetComponentInChildren<Text>();
 
-            CreateCompactButton(bar.transform, "BtnPing", "💬 PING", new Vector2(198f, -20f), new Vector2(106f, 34f),
+            CreateCompactButton(bar.transform, "BtnPing", "💬 PING", new Vector2(146f, -18f), new Vector2(118f, 34f),
                 OnPingToggleClicked);
 
-            // 2. Partner Hand Peek Popup (toggled via PEEK)
-            peekPanel = CreateMarbleBox(rootPanel.transform, "PartnerPeekPopup",
-                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-18f, -114f), new Vector2(540f, 168f));
-
-            CreateLabel(peekPanel.transform, "PeekTitle", "🤝 AI PARTNER HAND (CLICK CARD TO INSPECT)", 13,
-                new Color(0.94f, 0.88f, 0.72f), TextAnchor.MiddleCenter,
-                new Vector2(0f, 64f), new Vector2(500f, 24f));
-
-            var cardsHost = new GameObject("PeekCardsRow", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-            cardsHost.transform.SetParent(peekPanel.transform, false);
-            var hrt = cardsHost.GetComponent<RectTransform>();
-            hrt.anchorMin = new Vector2(0.5f, 0.5f);
-            hrt.anchorMax = new Vector2(0.5f, 0.5f);
-            hrt.anchoredPosition = new Vector2(0f, -12f);
-            hrt.sizeDelta = new Vector2(512f, 118f);
-            var hlg = cardsHost.GetComponent<HorizontalLayoutGroup>();
-            hlg.spacing = 6f;
-            hlg.childAlignment = TextAnchor.MiddleCenter;
-            hlg.childControlWidth = true;
-            hlg.childControlHeight = true;
-            hlg.childForceExpandWidth = true;
-            hlg.childForceExpandHeight = true;
-            peekCardsContainer = cardsHost.transform;
-            peekPanel.SetActive(false);
-
-            // 3. Veil Portal Popup (toggled via PORTAL)
+            // 2. Veil Portal Popup (toggled via PORTAL)
             portalPanel = CreateMarbleBox(rootPanel.transform, "VeilPortalPopup",
                 new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
                 new Vector2(-18f, -114f), new Vector2(460f, 118f));
@@ -234,72 +202,16 @@ namespace MonsterCardGame.UI
                     ? "🌀 PORTAL USED"
                     : "🌀 PORTAL (2💧)";
             }
-
-            if (peekPanel != null && peekPanel.activeSelf)
-            {
-                RebuildPartnerPeekCards();
-            }
-        }
-
-        private void RebuildPartnerPeekCards()
-        {
-            if (peekCardsContainer == null) return;
-            for (int i = peekCardsContainer.childCount - 1; i >= 0; i--)
-                Destroy(peekCardsContainer.GetChild(i).gameObject);
-
-            var duo = DuoModeManager.Instance;
-            if (duo == null || duo.PartnerSeat == null || duo.PartnerSeat.hand.Count == 0)
-            {
-                CreateLabel(peekCardsContainer, "EmptyHand", "(Partner hand is empty)", 13,
-                    new Color(0.75f, 0.78f, 0.82f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(240f, 32f));
-                return;
-            }
-
-            foreach (var card in duo.PartnerSeat.hand)
-            {
-                if (card == null) continue;
-                var cRef = card;
-                var item = new GameObject($"PeekCard_{card.id}", typeof(RectTransform), typeof(Image), typeof(Button));
-                item.transform.SetParent(peekCardsContainer, false);
-                var img = item.GetComponent<Image>();
-                img.color = new Color(0.09f, 0.11f, 0.15f, 0.96f);
-
-                var btn = item.GetComponent<Button>();
-                btn.onClick.AddListener(() => BattleUIManager.Instance?.ShowCardDetails(cRef));
-
-                string shortName = card.name != null && card.name.Length > 13 ? card.name.Substring(0, 12) + "…" : (card.name ?? "Card");
-                string typeTag = card.cardType == CardType.Monster ? $"⚔️{card.atk}/🛡️{card.def}" : card.cardType.ToString();
-                var lbl = CreateLabel(item.transform, "Lbl", $"[{card.cost}💧]\n{shortName}\n{typeTag}", 11,
-                    new Color(0.92f, 0.95f, 1.0f), TextAnchor.MiddleCenter, Vector2.zero, Vector2.zero);
-                var lrt = lbl.GetComponent<RectTransform>();
-                lrt.anchorMin = Vector2.zero;
-                lrt.anchorMax = Vector2.one;
-                lrt.offsetMin = new Vector2(3f, 3f);
-                lrt.offsetMax = new Vector2(-3f, -3f);
-            }
-        }
-
-        private void OnPeekClicked()
-        {
-            if (portalPanel != null) portalPanel.SetActive(false);
-            if (pingPanel != null) pingPanel.SetActive(false);
-            if (peekPanel != null)
-            {
-                peekPanel.SetActive(!peekPanel.activeSelf);
-                if (peekPanel.activeSelf) RebuildPartnerPeekCards();
-            }
         }
 
         private void OnPortalToggleClicked()
         {
-            if (peekPanel != null) peekPanel.SetActive(false);
             if (pingPanel != null) pingPanel.SetActive(false);
             if (portalPanel != null) portalPanel.SetActive(!portalPanel.activeSelf);
         }
 
         private void OnPingToggleClicked()
         {
-            if (peekPanel != null) peekPanel.SetActive(false);
             if (portalPanel != null) portalPanel.SetActive(false);
             if (pingPanel != null) pingPanel.SetActive(!pingPanel.activeSelf);
         }

@@ -5803,7 +5803,7 @@ namespace MonsterCardGame.Core
             if (op.imm) m.statusImmune = true;
             if (op.reflect > 0) m.bonusReflectFlat += op.reflect;
             if (op.reflect_pct > 0) m.bonusReflectPct = MonsterInstance.FixedReflectPct;
-            if (op.ev > 0) m.bonusEvasionPct += op.ev;
+            if (op.ev > 0 && !m.IsBarrier) m.bonusEvasionPct += op.ev;
             if (op.leech > 0) m.TryGrantLeech(25);
         }
 
@@ -7886,7 +7886,8 @@ namespace MonsterCardGame.Core
 
                 case "grant_evasion_1r":
                     foreach (var evSl in PickTargetAllies(caster, targetSlotIdx, 1, strictExplicitTarget))
-                        evSl.currentMonster.evasionTurns = Mathf.Max(evSl.currentMonster.evasionTurns, Mathf.Max(1, op.dur > 0 ? op.dur : 1));
+                        if (!evSl.currentMonster.IsBarrier)
+                            evSl.currentMonster.evasionTurns = Mathf.Max(evSl.currentMonster.evasionTurns, Mathf.Max(1, op.dur > 0 ? op.dur : 1));
                     break;
 
                 case "steal_atk_3_to_weakest_ally":
@@ -8224,7 +8225,8 @@ namespace MonsterCardGame.Core
                             {
                                 s.currentMonster.stealthGranted = !IsSelfTauntStealthBanned(caster);
                                 s.currentMonster.stealthTurns = Mathf.Max(s.currentMonster.stealthTurns, durSe);
-                                s.currentMonster.evasionTurns = Mathf.Max(s.currentMonster.evasionTurns, durSe);
+                                if (!s.currentMonster.IsBarrier)
+                                    s.currentMonster.evasionTurns = Mathf.Max(s.currentMonster.evasionTurns, durSe);
                             }
                     }
                     break;
@@ -8281,7 +8283,8 @@ namespace MonsterCardGame.Core
                             int evS = Mathf.Max(topE.bonusEvasionPct, topE.evasionTurns > 0 ? 50 : 0);
                             topE.bonusEvasionPct = 0;
                             topE.evasionTurns = 0;
-                            topA.bonusEvasionPct = Mathf.Max(topA.bonusEvasionPct, evS);
+                            if (!topA.IsBarrier)
+                                topA.bonusEvasionPct = Mathf.Max(topA.bonusEvasionPct, evS);
                         }
                     }
                     break;
@@ -15272,8 +15275,11 @@ namespace MonsterCardGame.Core
                                 if (!anyB)
                                 {
                                     u.hiddenStanceMode = 0; fired = true;
-                                    if (!u.IsBarrier) u.stealthGranted = true;
-                                    u.bonusEvasionPct = Mathf.Min(50, u.bonusEvasionPct + 25);
+                                    if (!u.IsBarrier)
+                                    {
+                                        u.stealthGranted = true;
+                                        u.bonusEvasionPct = Mathf.Min(50, u.bonusEvasionPct + 25);
+                                    }
                                     u.ApplyPermBuff(3, 0);
                                     revealText = "👻 MIRAGE EVADE: STEALTH, +25% EVASION & +3 ATK!";
                                 }

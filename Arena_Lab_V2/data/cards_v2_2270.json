@@ -46122,13 +46122,13 @@
       "a_cnt": 0,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 25
+          "kind": "dmg_reduce",
+          "v1": 2
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "Evasion (25%): 25% chance to dodge incoming combat attacks completely (global cap 65%)."
+      "desc": "Damage Reduction (-2): Reduces incoming combat damage by 2 (min 1)."
     },
     {
       "id": 1286,
@@ -46185,7 +46185,7 @@
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "Adjacent Wind Aura: Directly adjacent allies gain +15% Evasion (global cap 65%) while this Barrier is alive."
+      "desc": "Adjacent Wind Aura: Directly adjacent non-Barrier allies gain +15% Evasion (global cap 65%) while this Barrier is alive."
     },
     {
       "id": 1288,
@@ -48512,13 +48512,13 @@
           "kind": "taunt"
         },
         {
-          "kind": "evasion",
-          "pct": 35
+          "kind": "damage_cap_armor",
+          "v1": 12
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "Taunt. | Evasion (35%): 35% chance to dodge incoming combat attacks (Spells and Active Skills still hit)."
+      "desc": "Taunt. | Damage Cap (12/hit): Cannot take more than 12 damage from any single hit."
     },
     {
       "id": 1348,
@@ -49319,8 +49319,7 @@
       "a_cnt": 2,
       "passives": [
         {
-          "kind": "evasion",
-          "pct": 45
+          "kind": "undying_1def"
         },
         {
           "kind": "bar_on_evade_buff_and_leader",
@@ -49330,7 +49329,7 @@
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "Evasion (45%). | On Evade (Once/turn): Whenever any ally evades a combat attack, grant that ally +3 permanent ATK and deal 4 direct air damage to the enemy Commander."
+      "desc": "Undying (Once per match): Survives its first lethal damage hit at 1 DEF. | On Evade (Once/turn): Whenever any ally evades a combat attack, grant that ally +3 permanent ATK and deal 4 direct air damage to the enemy Commander."
     },
     {
       "id": 1368,

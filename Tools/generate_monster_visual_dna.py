@@ -21,6 +21,8 @@ from typing import Any
 import openpyxl
 from openpyxl.styles import Alignment, Font, PatternFill
 
+from family_80_distinct_forms import ELEMENT_16_SETTINGS, FAMILY_10_FORMS
+
 CARDS_JSON = r"d:\deck game\UnityGame\Assets\Resources\cards_10000.json"
 CARDS_AR_JSON = r"d:\deck game\UnityGame\Assets\Resources\Data\cards_ar.json"
 FAMILIES_DNA_JSON = r"d:\deck game\Docs\families_80_visual_dna.json"
@@ -33,7 +35,7 @@ DESKTOP_DIR = os.path.join(os.path.expanduser("~"), "Desktop")
 DESKTOP_REGULAR_AB_XLSX = os.path.join(DESKTOP_DIR, "شيت_الوحوش_العادية_وAB_المجمع_800_Replace.xlsx")
 DESKTOP_EVOLVING_XLSX = os.path.join(DESKTOP_DIR, "شيت_الوحوش_المتطورة_المجمع_240_Replace.xlsx")
 
-PROMPT_VERSION = "v4.2-8palette-element-diversity-desktop-only"
+PROMPT_VERSION = "v4.3-800-unique-forms-160-settings-8palette"
 
 TRIBE_AR_FOLDER: dict[str, str] = {
     "Beasts": "01_الوحوش",
@@ -55,8 +57,8 @@ STYLE_OPEN = (
 
 CREATIVE_FREEDOM_CLAUSE = (
     "Creative Expression Freedom: choose the most expressive moment for this creature's nature and role—"
-    "freely invent its posture, movement, facial expression, camera perspective, and a suitable elemental or "
-    "neutral contrasting environment; solo focal subject (~75% of frame) with instant small-card silhouette clarity."
+    "freely invent its posture, movement, facial expression, and camera perspective; solo focal subject "
+    "(~75% of frame) with instant small-card silhouette clarity."
 )
 
 GLOBAL_EXCLUSIONS = (
@@ -392,17 +394,27 @@ def build_humanoid_flavor(tribe: str, fam_key: str, element: str, s_idx: int) ->
     return "; ".join(parts)
 
 
-def build_evolving_stage_clause(stage: int) -> str:
+def build_evolving_stage_clause(stage: int) -> tuple[str, str]:
+    """Returns (front_lead_clause, closing_escalation_clause) with explicit pose, camera & demeanor evolution."""
     if stage == 1:
-        return "Stage One incipient form: clean, compact, unmistakable foundational anatomy ready to grow."
+        return (
+            "INCIPIENT STAGE ONE FORM:",
+            "Compact, lean nascent form with modest proportions, minimal ornamentation, and alert, hungry, battle-ready body language eager to prove itself.",
+        )
     if stage == 2:
         return (
-            "Stage Two ascended evolution (maintain clear visual continuity with the Stage One reference creature): "
-            "noticeably larger, more intricate battle-hardened anatomy, richer elemental resonance, and heightened authority."
+            "ASCENDED STAGE TWO EVOLUTION (preserve the recognizable creature lineage from the attached Stage One reference image, "
+            "but COMPLETELY CHANGE THE POSE, WEAPON/LIMB CARRIAGE, AND CAMERA ANGLE—do NOT repeat Stage One's stance):",
+            "Visibly larger, heavier, and battle-hardened—gaining intricate sculpted armor or matured natural plates, sharper elongated crests/horns/wings, "
+            "and a brand-new dynamic, aggressive veteran posture radiating fierce awakened confidence and active battlefield dominance.",
         )
     return (
-        "Stage Three supreme final apex evolution (dramatically ascend the Stage Two reference creature): "
-        "monumental mythic silhouette, crowning ancestral grandeur, awe-inspiring elemental mastery, and unforgettable sovereign presence."
+        "SUPREME FINAL APEX EVOLUTION — STAGE THREE ABSOLUTE SOVEREIGNTY (preserve the ancestral lineage from the attached Stage Two reference image, "
+        "but COMPLETELY TRANSFORM THE POSE, COMPOSITION, AND CAMERA PERSPECTIVE—NEVER copy Stage Two's stance or weapon grip):",
+        "Monumental godlike stature framed from a towering low-angle perspective. Instead of straining or swinging frantically, embody effortless, "
+        "unhurried sovereign stillness and supreme arrogant composure—weapon held casually in one hand, planted effortlessly, or abandoned for sheer "
+        "unbothered dominance—head tilted slightly with a cold, contemptuous downward gaze looking down in quiet imperial disdain upon lesser creatures, "
+        "crowned with grand ancestral regalia or vast towering wings/plates while the surrounding sky and lighting bow to its overwhelming elemental supremacy.",
     )
 
 
@@ -436,11 +448,26 @@ def build_manifest_record(
         fname = f"{cid}.jpg"
 
     avg_atk, avg_def = tier_avgs.get(tier_num, (10.0, 20.0))
-    build_phrase = pick_stat_build_phrase(atk, dfn, avg_atk, avg_def, role)
-    tier_phrase = TIER_VISUAL_PRESENCE.get(tier_num, TIER_VISUAL_PRESENCE[3])
-    role_phrase = ROLE_NATURE.get(role, ROLE_NATURE["Attacker"])
+    if role == "Evolving":
+        if stage == 1:
+            eff_tier = min(2, tier_num)
+            build_phrase = "lean, compact nascent physique with agile unadorned proportions"
+            role_phrase = "raw emerging potential and focused untamed vigor"
+        elif stage == 2:
+            eff_tier = min(5, tier_num + 2)
+            build_phrase = "expanded, formidable battle-hardened physique with heavy matured anatomy and sharpened weapons or claws"
+            role_phrase = "awakened champion power, fierce seasoned dominance, and unmistakable elite authority"
+        else:
+            eff_tier = 7
+            build_phrase = "colossal, awe-inspiring supreme sovereign physique radiating overwhelming apex power and unbothered legendary weight"
+            role_phrase = "absolute serene arrogance, effortless invincibility, and a cold contemptuous gaze looking down on all lesser beings"
+        tier_phrase = TIER_VISUAL_PRESENCE.get(eff_tier, TIER_VISUAL_PRESENCE[7])
+    else:
+        build_phrase = pick_stat_build_phrase(atk, dfn, avg_atk, avg_def, role)
+        tier_phrase = TIER_VISUAL_PRESENCE.get(tier_num, TIER_VISUAL_PRESENCE[3])
+        role_phrase = ROLE_NATURE.get(role, ROLE_NATURE["Attacker"])
 
-    # Level 1 Family DNA (pure positive extraction)
+    # Level 1 Family DNA + Level 2 Unique Creature Archetype (800 distinct forms, zero cross-element recolors!)
     fam_identity_raw = fam_dna["family_identity"].split("—")[0].strip()
     invariants = fam_dna.get("morphological_invariants") or []
     variations = fam_dna.get("allowed_variations") or []
@@ -449,27 +476,36 @@ def build_manifest_record(
     elem_adapt = clean_positive_text(fam_dna.get("element_adaptation", {}).get(element, ""))
     elem_anchor = ELEMENT_MATERIAL_ANCHOR.get(element, "")
 
-    # Refined anatomical soul (uses targeted V4.1 refinement when present)
-    core_anatomy = FAMILY_POSITIVE_REFINEMENTS.get(fam_key, f"{fam_identity_raw} anatomy featuring {inv_pick}")
-    if fam_key in FAMILY_POSITIVE_REFINEMENTS and var_pick:
-        # Take first concise clause of allowed variation for individual uniqueness
-        var_short = var_pick.split(";")[0].split(",")[s_idx % len(var_pick.split(";")[0].split(","))].strip()
-        distinctive_feature = f"{var_short}; {inv_pick.split(';')[0].strip()}"
-    else:
-        distinctive_feature = var_pick.split(";")[0].strip() if var_pick else inv_pick
+    # Unique per-card archetype from FAMILY_10_FORMS (guarantees 10 distinct silhouettes per family across the 10 elements!)
+    forms_pool = FAMILY_10_FORMS.get(fam_key) or []
+    unique_form = clean_positive_text(forms_pool[s_idx % len(forms_pool)]) if forms_pool else ""
+
+    # Concrete non-cliche setting from ELEMENT_16_SETTINGS (prevents 85% rocky-beach / volcano default backgrounds!)
+    settings_pool = ELEMENT_16_SETTINGS.get(element) or []
+    setting_idx = (cid * 5 + fam_id * 3 + s_idx * 7) % len(settings_pool) if settings_pool else 0
+    setting_phrase = clean_positive_text(settings_pool[setting_idx]) if settings_pool else "in an atmospheric dark-fantasy ruin"
+
+    core_anatomy = unique_form if unique_form else FAMILY_POSITIVE_REFINEMENTS.get(fam_key, f"{fam_identity_raw} anatomy featuring {inv_pick}")
+    distinctive_feature = var_pick.split(";")[0].strip() if var_pick else inv_pick
 
     humanoid_flavor = build_humanoid_flavor(tribe, fam_key, element, s_idx)
     skill_echo = extract_safe_skill_echo(card)
 
     # Concise unique Level 2 visual identity summary
     stage_tag = f" (Stage {stage})" if role == "Evolving" else (" [Dual-Intent Ambush]" if is_ab else "")
-    visual_identity_summary = f"{element} {fam_identity_raw} — {role} #{cid}{stage_tag}"
+    form_short = (unique_form[:65] + "…") if len(unique_form) > 65 else (unique_form or fam_identity_raw)
+    visual_identity_summary = f"{element} {form_short} — {role} #{cid}{stage_tag}"
 
     # Assemble clean positive creature description (ZERO raw stats, ZERO negative-priming phrases)
-    subject_sentences: list[str] = [
-        f"A solitary {element.lower()}-infused dark-fantasy {fam_identity_raw} ({tribe} lineage): {core_anatomy}.",
+    evo_lead, evo_tail = build_evolving_stage_clause(stage) if role == "Evolving" else ("", "")
+    subject_sentences: list[str] = []
+    if evo_lead:
+        subject_sentences.append(evo_lead)
+    subject_sentences.extend([
+        f"A solitary {element.lower()}-infused dark-fantasy {core_anatomy} ({tribe} lineage).",
+        f"Setting: {setting_phrase}.",
         f"Built with a {build_phrase} and {tier_phrase}, expressing {role_phrase}.",
-    ]
+    ])
     if humanoid_flavor:
         subject_sentences.append(f"Character detail: {humanoid_flavor}.")
     elif distinctive_feature:
@@ -500,8 +536,8 @@ def build_manifest_record(
         )
     if skill_echo:
         subject_sentences.append(f"Optional atmospheric hint: {skill_echo}.")
-    if role == "Evolving":
-        subject_sentences.append(build_evolving_stage_clause(stage))
+    if evo_tail:
+        subject_sentences.append(evo_tail)
 
     positive_body = " ".join(s.strip() for s in subject_sentences if s.strip())
     final_prompt = f"{STYLE_OPEN} {positive_body} {CREATIVE_FREEDOM_CLAUSE} {GLOBAL_EXCLUSIONS}"

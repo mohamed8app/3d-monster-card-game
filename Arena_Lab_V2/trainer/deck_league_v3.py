@@ -50,6 +50,8 @@ from engine.deck_builder_v3 import (
     DeckBuilderV3,
     _diff_deck_cards,
     _make_match_uid,
+    append_deck_archive,
+    compute_league_diversity_metrics,
     evaluate_deck_vs_field,
     paired_difference_accept,
     validate_deck_40,
@@ -407,7 +409,17 @@ def _atomic_write_json(path: str, payload: Any) -> None:
     tmp = f"{path}.{os.getpid()}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2, ensure_ascii=False)
-    os.replace(tmp, path)
+    for attempt in range(20):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            time.sleep(0.05 + 0.02 * attempt)
+    shutil.copyfile(tmp, path)
+    try:
+        os.remove(tmp)
+    except OSError:
+        pass
 
 
 def load_frozen_master_v3(
@@ -476,7 +488,10 @@ class DeckLeagueConfigV3:
     min_fitness_delta: float = 0.005
     require_ci_positive: bool = True
     patience_to_settle: int = 4
-    min_gen_to_settle: int = 3        # Never lock settled=True prematurely during Gen 1-2 before meta matures
+    min_gen_to_settle: int = 6        # Never lock settled=True before Gen 6 so meta & synergies mature properly
+    auto_unsettle_wr_floor: float = 46.0   # Auto-Unsettle settled model if meta-audit WR drops below 46%
+    auto_unsettle_drop_delta: float = 6.0  # Or drops >= 6% below its settled_wr_pct (with >= 12 games)
+    auto_unsettle_min_games: int = 12
     exclude_holdout: bool = False     # After Master graduation, all 1,500 cards are open for game balance
     model_ids: Optional[List[str]] = None  # None = all 42 models in ROSTER_40
     seed: int = 20261202
@@ -1759,6 +1774,37 @@ class GenerationalDeckLeagueV3:
             builder.history.append(last_rec)
         return last_rec, accepted_cnt, all_candidates, all_dev_matches, all_dev_tuples
 
+    def auto_unsettle_on_meta_shift(
+        self,
+        gen_rows: List[Dict[str, Any]],
+    ) -> List[str]:
+        """
+        Re-opens previously settled models if their empirical win rate against the live meta
+        declines significantly (with minimum sample size & hysteresis to prevent flip-flopping).
+        """
+        unsettled: List[str] = []
+        min_g = max(1, int(self.cfg.auto_unsettle_min_games))
+        wr_floor = float(self.cfg.auto_unsettle_wr_floor)
+        drop_d = float(self.cfg.auto_unsettle_drop_delta)
+        for row in gen_rows:
+            mid = str(row.get("model_id", ""))
+            b = self.builders.get(mid)
+            if b is None or not b.settled:
+                continue
+            cur_wr = float(row.get("mean_wr_pct", 50.0))
+            games_n = int(row.get("base_games_count", 0) or row.get("matches", min_g))
+            if games_n < min_g:
+                continue
+            dropped_below_floor = cur_wr < wr_floor
+            dropped_from_peak = (b.settled_wr_pct > 0.0) and ((b.settled_wr_pct - cur_wr) >= drop_d) and (cur_wr < 50.0)
+            if dropped_below_floor or dropped_from_peak:
+                b.settled = False
+                b.stale_rounds = 0
+                row["settled"] = False
+                row["auto_unsettled"] = True
+                unsettled.append(mid)
+        return unsettled
+
     def _write_balance_report(
         self,
         gen_rows: List[Dict[str, Any]],
@@ -1770,6 +1816,18 @@ class GenerationalDeckLeagueV3:
         candidates_in_gen: int = 0,
         write_overhead_sec: float = 0.0,
     ) -> Dict[str, Any]:
+        unsettled_ids = self.auto_unsettle_on_meta_shift(gen_rows)
+        decks_map = {mid: list(b.deck) for mid, b in self.builders.items()}
+        diversity = compute_league_diversity_metrics(decks_map, self.db)
+        try:
+            append_deck_archive(
+                os.path.join(self.cfg.logs_dir, "deck_archive_history.json"),
+                self.generation,
+                decks_map,
+                {r["model_id"]: {"wr_pct": r.get("mean_wr_pct"), "fitness_pct": r.get("fitness_pct"), "settled": r.get("settled")} for r in gen_rows},
+            )
+        except Exception:
+            pass
         sorted_rows = sorted(gen_rows, key=lambda r: (-r["fitness_pct"], -r["mean_wr_pct"]))
         weak_styles = [r for r in reversed(sorted_rows) if r["mean_wr_pct"] < 45.0]
         strong_styles = [r for r in sorted_rows if r["mean_wr_pct"] > 55.0]
@@ -1779,6 +1837,8 @@ class GenerationalDeckLeagueV3:
             "models_evaluated": len(sorted_rows),
             "accepted_swaps": accepted_total,
             "settled_count": sum(1 for r in sorted_rows if r["settled"]),
+            "auto_unsettled_models": unsettled_ids,
+            "diversity": diversity,
             "analytics_matches_recorded": audit_matches,
             "dev_matches_recorded": int(dev_matches_in_gen),
             "dev_matches_total": int(self.candidate_summary.get("dev_matches_saved", 0)),

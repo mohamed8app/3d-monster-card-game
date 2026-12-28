@@ -40,7 +40,7 @@ namespace MonsterCardGame.Core
 
         private static bool HyGrantEvade1(MonsterInstance u)
         {
-            if (u == null || !u.IsAlive) return false;
+            if (u == null || !u.IsAlive || u.IsBarrier) return false;
             if (u.trHyEvadeCharges <= 0)
             {
                 u.trHyEvadeCharges = 1;

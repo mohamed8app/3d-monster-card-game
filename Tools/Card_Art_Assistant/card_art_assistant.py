@@ -512,6 +512,59 @@ def process_leader_medallion_png(img: Image.Image) -> Image.Image:
     ], axis=0)
     bg_rgb = np.median(c_patches, axis=0).astype(np.float32)
 
+    # Detect whether the input is a FULL-BLEED 1:1 painting (no solid uniform exterior background)
+    # vs a pre-framed circular medallion on solid black/white.
+    corner_std = float(np.std(c_patches))
+    mean_lum = float(bg_rgb.mean())
+    is_solid_bg = (corner_std < 18.0) and (mean_lum <= 24.0 or mean_lum >= 220.0)
+
+    if not is_solid_bg:
+        # FULL-BLEED 1:1 WAR-SPIRIT PAINTING -> Auto-crop into pixel-exact 922x922 circular medallion
+        # centered inside 1024x1024 RGBA PNG with a refined slender beveled antique bronze-silver ring!
+        med_diam = 922
+        cx = cy = target_size / 2.0
+        outer_r = med_diam / 2.0        # 461.0px exact outer diameter = 922px
+        ring_w = 15.0                   # slender refined sculpted metallic ring
+        inner_r = outer_r - ring_w      # 446.0px inner artwork radius
+
+        yy, xx = np.ogrid[:target_size, :target_size]
+        rr = np.sqrt((xx - cx + 0.5) ** 2 + (yy - cy + 0.5) ** 2)
+
+        # Fit full-bleed artwork cleanly inside the 922px diameter
+        art_resized = img.convert("RGBA").resize((med_diam, med_diam), Image.Resampling.LANCZOS)
+        art_canvas = np.zeros((target_size, target_size, 4), dtype=np.float32)
+        off = (target_size - med_diam) // 2
+        art_canvas[off : off + med_diam, off : off + med_diam, :] = np.array(art_resized, dtype=np.float32)
+
+        # Subtle inner rim shadow just inside the ring for authentic oil-medallion depth
+        inner_shadow = np.clip((inner_r - rr) / 14.0, 0.52, 1.0)
+        art_canvas[:, :, :3] *= inner_shadow[:, :, None]
+
+        # Build slender beveled antique tarnished-bronze/moon-silver metallic ring
+        angle = np.arctan2(yy - cy, xx - cx)
+        light_dir = 0.5 + 0.5 * np.cos(angle + 2.35)  # top-left studio rim-light
+        ring_t = np.clip((rr - inner_r) / ring_w, 0.0, 1.0)
+        bevel = np.sin(ring_t * np.pi) ** 0.72
+        # Rich antique dark-bronze / tarnished-gold patina matching late-90s oil aesthetic
+        base_col = np.array([154.0, 134.0, 96.0], dtype=np.float32)
+        spec_col = np.array([232.0, 214.0, 174.0], dtype=np.float32)
+        shade = 0.34 + 0.66 * (0.45 * bevel + 0.55 * light_dir * bevel)
+        ring_rgb = base_col[None, None, :] * shade[:, :, None] + spec_col[None, None, :] * (0.28 * (bevel ** 2) * light_dir)[:, :, None]
+        # Crisp dark engraved inner & outer hairline grooves on the ring
+        groove = (np.abs(rr - (inner_r + 1.5)) < 1.3) | (np.abs(rr - (outer_r - 1.5)) < 1.3)
+        ring_rgb = np.where(groove[:, :, None], ring_rgb * 0.42, ring_rgb)
+
+        # Smooth anti-aliased blending between inner art, ring, and transparent exterior
+        ring_mask = np.clip(rr - (inner_r - 1.0), 0.0, 1.0) * np.clip((outer_r + 1.0) - rr, 0.0, 1.0)
+        out_alpha = np.clip((outer_r + 0.8) - rr, 0.0, 1.0) * 255.0
+
+        final_rgb = art_canvas[:, :, :3] * (1.0 - ring_mask[:, :, None]) + ring_rgb * ring_mask[:, :, None]
+        final_arr = np.zeros((target_size, target_size, 4), dtype=np.uint8)
+        final_arr[:, :, :3] = np.clip(final_rgb, 0, 255).astype(np.uint8)
+        final_arr[:, :, 3] = np.clip(out_alpha, 0, 255).astype(np.uint8)
+        final_arr[final_arr[:, :, 3] == 0, :3] = 0
+        return Image.fromarray(final_arr, mode="RGBA")
+
     # Only run flood-fill removal when exterior background is solid/uniform light (or pure black/white)
     rgb = arr[:, :, :3].astype(np.float32)
     dist = np.linalg.norm(rgb - bg_rgb[None, None, :], axis=-1)
@@ -573,6 +626,10 @@ def process_leader_medallion_png(img: Image.Image) -> Image.Image:
             | np.roll(touch_ext, 1, axis=1) | np.roll(touch_ext, -1, axis=1)
         ) & (~exterior) & (~touch_ext)
         alpha = np.where(touch_2 & (dist < 42.0), np.clip(dist / 42.0, 0.0, 1.0) * 255.0, alpha)
+    else:
+        # Smooth 1px anti-aliased transition on pure #000000 black outer background (eliminates jagged ring edge!)
+        dark_fringe = np.clip((dist - 12.0) / 36.0, 0.0, 1.0) * 255.0
+        alpha = np.where(touch_ext & (dist < 48.0), dark_fringe, alpha)
 
     arr[:, :, 3] = np.clip(alpha, 0, 255).astype(np.uint8)
     arr[arr[:, :, 3] == 0, :3] = 0
@@ -1371,12 +1428,29 @@ class CardArtAssistantApp:
         end_num = self.current_idx + len(batch)
         out_path = os.path.join(desk_dir, f"Batch_{start_num}_to_{end_num}.md")
 
-        md_lines = [
-            f"# Deck of Veils — Batch {len(batch)} Card Art Prompts ({self.current_idx + 1}–{self.current_idx + len(batch)} of {len(self.queue_tasks)})",
-            "",
-            "> **Instructions for AI Image Generator:** Design & generate each card below as an **independent Vertical 3:4 Portrait image**. Print ONLY the exact Filename before each image.",
-            "",
-        ]
+        is_leader_batch = all(t.card_type == "leader" for t in batch)
+        filenames_csv = ", ".join(t.filename for t in batch)
+        zip_name = f"Batch_{start_num}_to_{end_num}.zip"
+        if is_leader_batch:
+            md_lines = [
+                f"# Deck of Veils — Batch {len(batch)} Leader War-Spirit Prompts ({self.current_idx + 1}–{self.current_idx + len(batch)} of {len(self.queue_tasks)})",
+                "",
+                "> **MANDATORY INSTRUCTIONS FOR GEMINI (FULL-BLEED 1:1 LEADER WAR-SPIRITS):**",
+                f"> 1. Generate ALL {len(batch)} separate images in exact order (1 to {len(batch)}) as **full-bleed strictly 1:1 Square (`1024x1024`) dark-fantasy oil paintings** (NO circular border, NO frame — our app applies the uniform circular medallion ring automatically!).",
+                "> 2. Keep head, shoulders, and signature action comfortably centered inside the middle 75% of the square canvas.",
+                f"> 3. Save each generated image using its EXACT filename: `{filenames_csv}` and **PACKAGE ALL {len(batch)} IMAGES INTO ONE DOWNLOADABLE ZIP FILE (`{zip_name}`) AND GIVE ME THE DOWNLOAD LINK**.",
+                "",
+            ]
+        else:
+            md_lines = [
+                f"# Deck of Veils — Batch {len(batch)} Card Art Prompts ({self.current_idx + 1}–{self.current_idx + len(batch)} of {len(self.queue_tasks)})",
+                "",
+                "> **MANDATORY INSTRUCTIONS FOR GEMINI:**",
+                f"> 1. Generate ALL {len(batch)} separate images in exact order (1 to {len(batch)}) as **independent Vertical 3:4 Portrait images** (DO NOT carry over colors, poses, or backgrounds between images).",
+                f"> 2. Save each generated image using its EXACT filename: `{filenames_csv}`.",
+                f"> 3. **PACKAGE ALL {len(batch)} IMAGES INTO ONE DOWNLOADABLE ZIP FILE (`{zip_name}`) AND GIVE ME THE DOWNLOAD LINK** so I can download all {len(batch)} images in a single click!",
+                "",
+            ]
         prompt_blocks = []
         for order_i, t in enumerate(batch, start=1):
             md_lines.append(f"## {order_i}. `{t.filename}` — {t.card_name} (#{t.card_id})")
@@ -1396,16 +1470,19 @@ class CardArtAssistantApp:
         self.batch_expected_ids = [t.stem for t in batch]
 
         aspect_rule = (
-            "1:1 Square aspect ratio"
-            if all(t.card_type == "leader" for t in batch)
+            "full-bleed strictly 1:1 Square aspect ratio (1024x1024, centered inside middle 75%, NO circular border or frame)"
+            if is_leader_batch
             else "Vertical 3:4 Portrait aspect ratio"
         )
+        blueprint_rule = ""
         gemini_prompt = (
-            f"Design and generate {len(batch)} separate images in order (1 to {len(batch)}) for the cards below.\n"
-            "Strict rules:\n"
-            "1. Treat each item (1 to " + str(len(batch)) + ") as a 100% isolated, independent image generation request — DO NOT carry over colors, poses, or backgrounds from previous images.\n"
+            f"Generate ALL {len(batch)} separate card artworks in exact order (1 to {len(batch)}) AND package all {len(batch)} images into ONE single downloadable ZIP file named `{zip_name}`!\n"
+            "STRICT RULES:\n"
+            f"1. Treat each card (1 to {len(batch)}) as a 100% isolated, independent image — DO NOT carry over colors, poses, or backgrounds from previous images.\n"
             f"2. Follow each prompt verbatim in {aspect_rule}.\n"
-            "3. Before generating each image, print ONLY its exact Filename (e.g., " + batch[0].filename + ") so I can verify the exact order.\n\n"
+            f"3. Name every image inside the ZIP using its EXACT Filename: {filenames_csv}.\n"
+            f"4. MANDATORY OUTPUT: Put all {len(batch)} generated images inside `{zip_name}` and give me the direct download link for `{zip_name}` so I can download them all at once!\n"
+            f"{blueprint_rule}\n"
             + "\n\n".join(prompt_blocks)
         )
         self._set_clipboard(gemini_prompt)
@@ -1446,9 +1523,13 @@ class CardArtAssistantApp:
                 zf.extractall(tmp_dir)
             extracted = []
             for root_d, _, fns in os.walk(tmp_dir):
-                for fn in sorted(fns):
+                for fn in fns:
                     if fn.lower().endswith(VALID_EXTS):
                         extracted.append(os.path.join(root_d, fn))
+            # Natural sort so 1.png, 2.png, ..., 10.png stay in exact numeric order (not 1, 10, 2!)
+            def _nat_key(p: str) -> list:
+                return [int(tok) if tok.isdigit() else tok.lower() for tok in re.split(r"(\d+)", os.path.basename(p))]
+            extracted.sort(key=_nat_key)
             return extracted[:max_count], zip_path
 
         if self.batch_export_time:
@@ -1622,7 +1703,7 @@ class CardArtAssistantApp:
 
             for fn in sorted(entries):
                 low = fn.lower()
-                if low.endswith(TEMP_EXTS) or not low.endswith(VALID_EXTS):
+                if low.endswith(TEMP_EXTS) or not (low.endswith(VALID_EXTS) or low.endswith(".zip")):
                     continue
                 full_p = os.path.join(dl_dir, fn)
                 if not os.path.isfile(full_p):
@@ -1646,12 +1727,89 @@ class CardArtAssistantApp:
 
             time.sleep(0.4)
 
+    def _handle_downloaded_zip(self, zip_path: str, key: tuple[str, float, int] | None = None) -> None:
+        """Automatically extracts a downloaded ZIP from Gemini and installs all images into Unity & Exe."""
+        if key:
+            self.processed_file_keys.add(key)
+        targets = self._get_target_roots()
+        if not targets:
+            return
+        tmp_dir = tempfile.mkdtemp(prefix="card_autozip_")
+        try:
+            with zipfile.ZipFile(zip_path, "r") as zf:
+                zf.extractall(tmp_dir)
+        except Exception as exc:
+            self._log(f"ZIP read failed ({os.path.basename(zip_path)}): {exc}")
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+            return
+
+        extracted: list[str] = []
+        for root_d, _, fns in os.walk(tmp_dir):
+            for fn in fns:
+                if fn.lower().endswith(VALID_EXTS):
+                    extracted.append(os.path.join(root_d, fn))
+        if not extracted:
+            self._log(f"ZIP ignored (no card images inside): {os.path.basename(zip_path)}")
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+            return
+
+        def _nat_key(p: str) -> list:
+            return [int(tok) if tok.isdigit() else tok.lower() for tok in re.split(r"(\d+)", os.path.basename(p))]
+        extracted.sort(key=_nat_key)
+
+        remaining = self.queue_tasks[self.current_idx:]
+        by_stem = {t.stem: t for t in remaining}
+        used_keys: set[tuple[str, str]] = set()
+        installed_now = 0
+        last_dest = ""
+        seq_ptr = 0
+
+        for fp in extracted:
+            stem = os.path.splitext(os.path.basename(fp))[0].strip().lower()
+            matched_task: CardTask | None = None
+            if re.fullmatch(r"\d+(_s[23])?", stem) and stem in by_stem and by_stem[stem].task_key not in used_keys:
+                matched_task = by_stem[stem]
+            if matched_task is None:
+                while seq_ptr < len(remaining) and remaining[seq_ptr].task_key in used_keys:
+                    seq_ptr += 1
+                if seq_ptr < len(remaining):
+                    matched_task = remaining[seq_ptr]
+                    seq_ptr += 1
+            if matched_task is None:
+                break
+            used_keys.add(matched_task.task_key)
+            try:
+                saved_paths = save_image_to_targets(fp, matched_task, targets)
+                last_dest = saved_paths[0]
+                self.saved_count += 1
+                self.session_saved_keys.add(matched_task.task_key)
+                installed_now += 1
+                self._log(f"AUTO-ZIP INSTALLED: {os.path.basename(fp)} -> {saved_paths[0]}")
+            except Exception as exc:
+                self._log(f"AUTO-ZIP error on {os.path.basename(fp)}: {exc}")
+
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        if installed_now > 0 and self.remove_dl_var.get():
+            try:
+                os.remove(zip_path)
+            except Exception:
+                pass
+        if last_dest:
+            self._update_preview_widget(last_dest)
+        while self.current_idx < len(self.queue_tasks) and self.queue_tasks[self.current_idx].task_key in self.session_saved_keys:
+            self.current_idx += 1
+        self._refresh_active_card(copy_clip=self.auto_copy_next_var.get())
+        self.status_var.set(f"Auto-extracted ZIP ({os.path.basename(zip_path)}): installed {installed_now} card images!")
+
     def _handle_downloaded_file(self, src_path: str, key: tuple[str, float, int] | None = None, force_even_if_paused: bool = False) -> None:
         if (not self.watching and not force_even_if_paused) or self.current_idx >= len(self.queue_tasks):
             return
         if key and key in self.processed_file_keys:
             return
         if not os.path.isfile(src_path):
+            return
+        if src_path.lower().endswith(".zip"):
+            self._handle_downloaded_zip(src_path, key=key)
             return
 
         task = self.queue_tasks[self.current_idx]

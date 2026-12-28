@@ -1220,10 +1220,12 @@ class BattleEngine:
         return empty
 
     def _effective_evasion(self, side: int, u: MonsterUnit) -> int:
+        if u is None or u.is_barrier:
+            return 0
         opp_cov_te = self.players[1 - side].active_covenant_ops()
         if (opp_cov_te and opp_cov_te.get("opp_disable_taunt_evasion")) or self.players[1 - side].ignore_opp_ref_ev_turn == self.turn:
             return 0
-        ev = 0 if (u.is_silenced() or u.is_barrier) else int(u.evasion_pct)
+        ev = 0 if u.is_silenced() else int(u.evasion_pct)
         if u.evasion_turns > 0:
             ev = max(ev, 50)
         _ocov_ev = self.players[1 - side].active_covenant_ops()
@@ -3769,7 +3771,8 @@ class BattleEngine:
                     u.apply_perm_buff(0, v1)
             elif k == "taunt_evasion":
                 u.taunt = True
-                u.evasion_pct += pct
+                if not u.is_barrier:
+                    u.evasion_pct += pct
             elif k == "taunt":
                 u.taunt = True
                 if v1 > 0:
@@ -3802,7 +3805,8 @@ class BattleEngine:
                 if v1 > 0:
                     u.apply_perm_buff(v1, 0)
             elif k == "evasion":
-                u.evasion_pct += pct
+                if not u.is_barrier:
+                    u.evasion_pct += pct
                 if v1 > 0:
                     u.apply_perm_buff(v1, 0)
             elif k in ("bypass", "pierce", "enrage"):
@@ -4490,7 +4494,7 @@ class BattleEngine:
                     au.can_attack = True
                 if op.get("reflect", 0) > 0:
                     au.reflect_flat += int(op["reflect"])
-                if op.get("ev", 0) > 0:
+                if op.get("ev", 0) > 0 and not au.is_barrier:
                     au.evasion_pct += int(op["ev"])
                 if op.get("leech", 0) > 0:
                     au.grant_leech(25)
@@ -4516,7 +4520,7 @@ class BattleEngine:
                 au.status_immune = True
             if op.get("reflect", 0) > 0:
                 au.reflect_flat += int(op["reflect"])
-            if op.get("ev", 0) > 0:
+            if op.get("ev", 0) > 0 and not au.is_barrier:
                 au.evasion_pct += int(op["ev"])
             if op.get("leech", 0) > 0:
                 au.grant_leech(25)
@@ -6371,7 +6375,7 @@ class BattleEngine:
                 au.stealth_turns = max(au.stealth_turns, max(1, int(op.get("dur", 1))))
         elif k == "grant_evasion_1r":
             au = self._pick_ally_target(side, slot)
-            if au is not None:
+            if au is not None and not au.is_barrier:
                 au.evasion_turns = max(au.evasion_turns, max(1, int(op.get("dur", 1))))
         elif k == "steal_atk_3_to_weakest_ally":
             t = self._pick_enemy_target(side, slot)
@@ -6536,7 +6540,8 @@ class BattleEngine:
             for au in p.board_units():
                 au.stealth = True
                 au.stealth_turns = max(au.stealth_turns, dur_se)
-                au.evasion_turns = max(au.evasion_turns, dur_se)
+                if not au.is_barrier:
+                    au.evasion_turns = max(au.evasion_turns, dur_se)
         elif k == "blood_mind_control_t3_perm":
             cap_bm = int(op.get("cap", 3))
             hp_c = max(1, int(op.get("hp_cost", 30)))
@@ -6569,7 +6574,8 @@ class BattleEngine:
                     ev_s = max(top_e.evasion_pct, 50 if top_e.evasion_turns > 0 else 0)
                     top_e.evasion_pct = 0
                     top_e.evasion_turns = 0
-                    top_a.evasion_pct = max(top_a.evasion_pct, ev_s)
+                    if not top_a.is_barrier:
+                        top_a.evasion_pct = max(top_a.evasion_pct, ev_s)
         elif k == "mirage_army_two_phantoms_t4":
             au = self._pick_ally_target(side, slot)
             cap_ma = int(op.get("cap", 4))

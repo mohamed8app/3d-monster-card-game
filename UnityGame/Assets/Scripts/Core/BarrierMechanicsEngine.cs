@@ -890,6 +890,7 @@ namespace MonsterCardGame.Core
 
         public static int GetEvasionBonus(PlayerState owner, MonsterInstance u)
         {
+            if (u == null || u.IsBarrier) return 0;
             int ev = 0, sl = SlotOf(owner, u);
             foreach (var au in AdjAllies(owner, sl))
                 if (au.silencedTurns <= 0)

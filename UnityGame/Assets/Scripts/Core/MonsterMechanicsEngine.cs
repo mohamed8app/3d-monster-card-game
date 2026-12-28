@@ -543,7 +543,7 @@ namespace MonsterCardGame.Core
 
         public static int GetEvasionBonus(PlayerState owner, MonsterInstance u)
         {
-            if (u == null || !u.IsAlive) return 0;
+            if (u == null || !u.IsAlive || u.IsBarrier) return 0;
             int bon = u.monTempEv;
             if (u.silencedTurns <= 0)
             {

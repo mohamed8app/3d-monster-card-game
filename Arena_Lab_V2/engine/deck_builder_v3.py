@@ -547,8 +547,124 @@ class DeckBuilderV3:
 
         self.stale_rounds: int = 0
         self.settled: bool = False
+        self.settled_wr_pct: float = 0.0
         self.history: List[Dict[str, Any]] = []
         self.card_perf_scores: Dict[int, float] = {}  # EMA empirical performance per card ID in deck
+        # 3-level per-card discovery tracking: seen_in_candidate / entered_match / impacted_match
+        self.card_trial_count: Dict[int, Dict[str, int]] = {}
+
+    def _record_card_trials(
+        self,
+        deck: Sequence[int],
+        card_perf: Optional[Dict[Any, Any]] = None,
+        card_context: Optional[Dict[Any, Any]] = None,
+    ) -> None:
+        """Tracks 3 distinct discovery levels per card: candidate appearance, match entry, and measurable impact."""
+        uniq = set(int(c) for c in deck)
+        perf_keys = {int(k) for k in (card_perf or {}).keys() if str(k).isdigit()}
+        ctx_map = card_context or {}
+        for cid in uniq:
+            ent = self.card_trial_count.setdefault(
+                cid, {"seen_in_candidate": 0, "entered_match": 0, "impacted_match": 0}
+            )
+            ent["seen_in_candidate"] += 1
+            if cid in perf_keys or str(cid) in ctx_map or cid in ctx_map:
+                ent["entered_match"] += 1
+            cinfo = ctx_map.get(cid) or ctx_map.get(str(cid))
+            pinfo = (card_perf or {}).get(cid) or (card_perf or {}).get(str(cid))
+            has_impact = False
+            if isinstance(pinfo, dict) and (int(pinfo.get("played", 0)) > 0 or int(pinfo.get("games", 0)) > 0):
+                has_impact = True
+            elif isinstance(pinfo, (int, float)) and abs(float(pinfo)) > 1e-6:
+                has_impact = True
+            elif isinstance(cinfo, dict) and int(cinfo.get("played", 0)) > 0:
+                has_impact = True
+            if has_impact:
+                ent["impacted_match"] += 1
+
+    def discovery_coverage_summary(self) -> Dict[str, Any]:
+        """Returns independent 3-stage Card Discovery Coverage metrics across this model's legal pool."""
+        tot = max(1, len(self.legal_pool))
+        seen_c = sum(1 for cid in self.legal_pool if self.card_trial_count.get(cid, {}).get("seen_in_candidate", 0) > 0)
+        entered_c = sum(1 for cid in self.legal_pool if self.card_trial_count.get(cid, {}).get("entered_match", 0) > 0)
+        impacted_c = sum(1 for cid in self.legal_pool if self.card_trial_count.get(cid, {}).get("impacted_match", 0) > 0)
+        return {
+            "legal_pool_size": len(self.legal_pool),
+            "seen_in_candidate_count": seen_c,
+            "seen_in_candidate_pct": round(100.0 * seen_c / tot, 2),
+            "entered_match_count": entered_c,
+            "entered_match_pct": round(100.0 * entered_c / tot, 2),
+            "impacted_match_count": impacted_c,
+            "impacted_match_pct": round(100.0 * impacted_c / tot, 2),
+        }
+
+    def propose_package_swap(
+        self,
+        pkg_size: int = 3,
+        ucb_map: Optional[Dict[int, float]] = None,
+    ) -> List[int]:
+        """
+        Cohesive Package Swap (3-4 correlated cards sharing an element, tribe, or playstyle)
+        to discover multi-card synergies that single-card swaps miss during cold start.
+        Prioritizes under-trialed cards in `self.card_trial_count` while strictly preserving deck legality.
+        """
+        pkg_size = max(2, min(4, int(pkg_size)))
+        cand = list(self.deck)
+        cnts = Counter(cand)
+
+        # Choose a synergy axis (element, tribe, or playstyle) that has >= pkg_size legal candidates not maxed out
+        axis_choices = ["element", "tribe", "playstyle"]
+        self.rng.shuffle(axis_choices)
+        chosen_pkg: List[int] = []
+        for axis in axis_choices:
+            buckets: Dict[int, List[int]] = {}
+            for cid in self.legal_pool:
+                if cnts.get(cid, 0) >= MAX_COPIES:
+                    continue
+                cd = self.db.get(cid)
+                if cd.type not in ("monster", "spell", "covenant"):
+                    continue
+                key_val = int(getattr(cd, axis, -1))
+                if key_val < 0:
+                    continue
+                buckets.setdefault(key_val, []).append(cid)
+            viable = [cards for cards in buckets.values() if len(cards) >= pkg_size]
+            if not viable:
+                continue
+            pool_cards = self.rng.choice(viable)
+            # Prioritize under-explored cards using card_trial_count + optional ucb_map
+            pool_cards.sort(
+                key=lambda cid: (
+                    self.card_trial_count.get(cid, {}).get("seen_in_candidate", 0),
+                    -(float(ucb_map.get(cid, 0.0)) if ucb_map else 0.0),
+                    self.rng.random(),
+                )
+            )
+            chosen_pkg = pool_cards[:pkg_size]
+            break
+
+        if not chosen_pkg:
+            return self.propose_mutation(num_swaps=pkg_size, allow_free_ratios=True, ucb_map=ucb_map)
+
+        # Evict lowest-performing replaceable non-leader/non-env slots first
+        evict_idxs = [
+            i for i, cid in enumerate(cand)
+            if self.db.get(cid).type in ("monster", "spell", "covenant")
+        ]
+        if len(evict_idxs) < len(chosen_pkg):
+            return self.propose_mutation(num_swaps=pkg_size, allow_free_ratios=True, ucb_map=ucb_map)
+        evict_idxs.sort(key=lambda i: (self.card_perf_scores.get(cand[i], 0.5), self.rng.random()))
+        for slot_i, new_cid in zip(evict_idxs[: len(chosen_pkg)], chosen_pkg):
+            old_cid = cand[slot_i]
+            if cnts.get(new_cid, 0) < MAX_COPIES:
+                cnts[old_cid] -= 1
+                cand[slot_i] = new_cid
+                cnts[new_cid] = cnts.get(new_cid, 0) + 1
+
+        ok, _ = validate_deck_40(cand, self.spec, self.db, self.forbidden_ids, self.free_excluded_ids)
+        if ok:
+            return cand
+        return self.propose_mutation(num_swaps=pkg_size, allow_free_ratios=True, ucb_map=ucb_map)
 
     def _rebuild_legal_pool(self) -> None:
         mask = build_legal_card_mask(self.spec, self.db, free_excluded_ids=self.free_excluded_ids)
@@ -853,20 +969,20 @@ class DeckBuilderV3:
                 seen.add(sig)
                 cands.append((m_kind, dk))
 
-        # Portfolio of mutation operators: 1-swap, 2-4 correlated combo swaps,
+        # Portfolio of mutation operators: 1-swap, cohesive 3-4 card package swaps, 2-4 correlated combo swaps,
         # framework solo/joint (Leader/Env/Cov), 2-copy consolidation, and UCB exploration.
         plan = [
             ("single_guided", 1),
             ("single_guided", 1),
+            ("package_swap", 3),
             ("combo_2_4", 2),
-            ("combo_2_4", 3),
-            ("combo_2_4", 4),
+            ("package_swap", 4),
             ("fw_solo", 1),
             ("fw_joint", 1),
             ("copy_consol", 1),
             ("explore_free", 2),
             ("explore_free", 1),
-            ("combo_2_4", 2),
+            ("combo_2_4", 3),
             ("fw_joint", 1),
         ]
         if struggling:
@@ -881,6 +997,8 @@ class DeckBuilderV3:
             idx += 1
             if kind == "rescue":
                 dk = self.propose_redraft_rescue(num_weak_swaps=arg)
+            elif kind == "package_swap":
+                dk = self.propose_package_swap(pkg_size=arg, ucb_map=ucb_map)
             elif kind == "single_guided":
                 dk = self.propose_mutation(
                     num_swaps=1, allow_free_ratios=True,
@@ -1031,6 +1149,7 @@ class DeckBuilderV3:
                 )
                 dev_match_records.extend(s_ev.get("match_records") or [])
                 dev_stats_tuples.extend(s_ev.get("stats_tuples") or [])
+                self._record_card_trials(dk, s_ev.get("card_perf"), s_ev.get("card_context"))
                 scr_results.append((float(s_ev["fitness"]), ci, m_kind, dk, s_ev))
 
             scr_results.sort(key=lambda x: -x[0])
@@ -1217,6 +1336,7 @@ class DeckBuilderV3:
             self.stale_rounds += 1
             if allow_settle and self.stale_rounds >= eff_patience:
                 self.settled = True
+                self.settled_wr_pct = float(base_eval["mean_wr_pct"])
             final_eval = base_eval
             accepted = False
             best_decision = {"accepted": False, "fitness_delta_pct": 0.0, "wr_delta_pct": 0.0}
@@ -1249,6 +1369,7 @@ class DeckBuilderV3:
             "base_wr": float(base_eval["mean_wr"]),
             "base_card_perf": dict(base_eval.get("card_perf") or {}),
             "base_card_context": dict(base_eval.get("card_context") or {}),
+            "card_discovery_coverage": self.discovery_coverage_summary(),
             "stage1_observations": stage1_observations,
             "swap_observations": swap_observations,
             "candidate_records": candidate_records,
@@ -1257,3 +1378,124 @@ class DeckBuilderV3:
         }
         self.history.append(rec)
         return rec
+
+
+# ======================================================================
+# League Diversity Metrics & Historical Best-Deck Archive
+# ======================================================================
+def compute_league_diversity_metrics(
+    decks_by_model: Dict[str, Sequence[int]],
+    db: CardDB,
+    similarity_cluster_threshold: float = 0.65,
+) -> Dict[str, Any]:
+    """
+    Measures real diversity across evolved league models:
+      - Deck Similarity (mean & max pairwise Jaccard over card multisets)
+      - Card Diversity (unique cards used across all models)
+      - Archetype Diversity (unique Leaders, Covenants, Environments, and distinct deck clusters)
+    """
+    mids = sorted(decks_by_model.keys())
+    if not mids:
+        return {
+            "models_count": 0,
+            "avg_deck_similarity_pct": 0.0,
+            "max_deck_similarity_pct": 0.0,
+            "unique_cards_used": 0,
+            "card_diversity_pct": 0.0,
+            "unique_leaders_used": 0,
+            "unique_covenants_used": 0,
+            "unique_environments_used": 0,
+            "effective_distinct_archetypes": 0,
+        }
+
+    sets_by_m = {m: set(int(c) for c in decks_by_model[m]) for m in mids}
+    all_used: Set[int] = set()
+    leaders_u: Set[int] = set()
+    covs_u: Set[int] = set()
+    envs_u: Set[int] = set()
+    for s in sets_by_m.values():
+        all_used.update(s)
+        for cid in s:
+            if 0 < cid <= db.num_cards:
+                ct = db.get(cid).type
+                if ct == "leader":
+                    leaders_u.add(cid)
+                elif ct == "covenant":
+                    covs_u.add(cid)
+                elif ct == "environment":
+                    envs_u.add(cid)
+
+    jaccards: List[float] = []
+    for i in range(len(mids)):
+        si = sets_by_m[mids[i]]
+        for j in range(i + 1, len(mids)):
+            sj = sets_by_m[mids[j]]
+            union = len(si | sj)
+            jaccards.append((len(si & sj) / union) if union > 0 else 0.0)
+
+    # Greedy distinct archetype clusters (decks with Jaccard >= threshold merge into same cluster)
+    cluster_reps: List[Set[int]] = []
+    for m in mids:
+        sm = sets_by_m[m]
+        merged = False
+        for rep in cluster_reps:
+            u_sz = len(sm | rep)
+            if u_sz > 0 and (len(sm & rep) / u_sz) >= similarity_cluster_threshold:
+                merged = True
+                break
+        if not merged:
+            cluster_reps.append(sm)
+
+    return {
+        "models_count": len(mids),
+        "avg_deck_similarity_pct": round(100.0 * float(np.mean(jaccards)), 2) if jaccards else 0.0,
+        "max_deck_similarity_pct": round(100.0 * float(np.max(jaccards)), 2) if jaccards else 0.0,
+        "unique_cards_used": len(all_used),
+        "card_diversity_pct": round(100.0 * len(all_used) / max(1, db.num_cards), 2),
+        "unique_leaders_used": len(leaders_u),
+        "unique_covenants_used": len(covs_u),
+        "unique_environments_used": len(envs_u),
+        "effective_distinct_archetypes": len(cluster_reps),
+    }
+
+
+def append_deck_archive(
+    archive_path: str,
+    generation: int,
+    decks_by_model: Dict[str, Sequence[int]],
+    metrics_by_model: Optional[Dict[str, Dict[str, Any]]] = None,
+    max_generations_kept: int = 50,
+) -> None:
+    """Persists a historical archive of each generation's best decks across models without overwriting prior gens."""
+    import time as _t
+    os.makedirs(os.path.dirname(os.path.abspath(archive_path)), exist_ok=True)
+    history: List[Dict[str, Any]] = []
+    if os.path.isfile(archive_path):
+        try:
+            with open(archive_path, "r", encoding="utf-8") as f:
+                loaded = json.load(f)
+            if isinstance(loaded, list):
+                history = loaded
+        except Exception:
+            history = []
+
+    entry = {
+        "generation": int(generation),
+        "timestamp": _t.strftime("%Y-%m-%d %H:%M:%S"),
+        "decks": {
+            mid: {
+                "deck": [int(c) for c in dk],
+                "hash": compute_deck_hash(dk),
+                "metrics": dict((metrics_by_model or {}).get(mid) or {}),
+            }
+            for mid, dk in sorted(decks_by_model.items())
+        },
+    }
+    history = [h for h in history if int(h.get("generation", -1)) != int(generation)]
+    history.append(entry)
+    if len(history) > max_generations_kept:
+        history = history[-max_generations_kept:]
+    tmp = f"{archive_path}.{os.getpid()}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(history, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, archive_path)

@@ -800,6 +800,8 @@ def bar_get_dmg_reduce(eng: Any, side: int, u: MonsterUnit) -> int:
 
 
 def bar_get_evasion_bonus(eng: Any, side: int, u: MonsterUnit) -> int:
+    if u is None or u.is_barrier:
+        return 0
     ev = 0
     for au in _adj_allies(eng, side, u.slot):
         if not au.is_silenced():

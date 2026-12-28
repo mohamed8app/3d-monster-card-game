@@ -38,7 +38,13 @@ if ROOT_DIR not in sys.path:
 
 from engine.battle_engine import BattleEngine
 from engine.card_model import DECK_SIZE, MAX_COPIES, CardDB, get_card_db
-from engine.deck_builder_v3 import DeckBuilderV3, evaluate_deck_vs_field, play_single_game_v3
+from engine.deck_builder_v3 import (
+    DeckBuilderV3,
+    append_deck_archive,
+    compute_league_diversity_metrics,
+    evaluate_deck_vs_field,
+    play_single_game_v3,
+)
 from engine.deck_synergy_net import (
     DeckExperienceStore,
     DeckSynergyNet,
@@ -130,11 +136,12 @@ class MetaBreakerConfig:
     generations: int = 15
     candidates_per_round: int = 10
     opponents_per_eval: int = 5
-    pairs_per_opponent: int = 2
-    screen_pairs_per_opponent: int = 1
+    pairs_per_opponent: int = 4          # Stage-2 Confirmation (40 games/finalist, up from 20 for higher statistical power)
+    screen_pairs_per_opponent: int = 1   # Stage-1 Discovery fast screen
     top_k_confirm: int = 2
+    exploit_confirm_pairs: int = 6       # Independent confirmation pairs for flagged exploit decks (WR >= 62%)
     audit_pairs_per_gen: int = 1
-    final_audit_pairs: int = 2
+    final_audit_pairs: int = 3
     seed: int = 20261222
     fresh_start: bool = False
     master_ckpt: str = ""
@@ -347,6 +354,16 @@ class MetaBreaker10League:
                     "matches": int(s["matches"]),
                 })
             standings.sort(key=lambda x: -x["winrate_pct"])
+            diversity = compute_league_diversity_metrics(self.decks, self.db)
+            try:
+                append_deck_archive(
+                    os.path.join(self.league_logs_dir, "deck_archive_history.json"),
+                    gen,
+                    self.decks,
+                    {s["model_id"]: {"wr_pct": s["winrate_pct"], "turn40_wins": s["turn40_wins"]} for s in standings},
+                )
+            except Exception:
+                pass
             _atomic_write_json(
                 self.report_path,
                 {
@@ -354,6 +371,7 @@ class MetaBreaker10League:
                     "total_generations": self.cfg.generations,
                     "audit_matches": rec_matches,
                     "swaps_accepted": swaps,
+                    "diversity": diversity,
                     "standings": standings,
                 },
             )

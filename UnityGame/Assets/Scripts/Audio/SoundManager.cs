@@ -60,6 +60,7 @@ namespace MonsterCardGame.Audio
         private Coroutine bgmFadeCoroutine;
         private Coroutine bgmDelayCoroutine;
         private string activeBgmKey = "";
+        private string lastMainMenuBgmKey = "";
         private string lastBattleBgmKey = "";
         private string lastClimaxBgmKey = "";
         private bool hasPlayedInitialMenuBgm = false;
@@ -625,8 +626,33 @@ namespace MonsterCardGame.Audio
             bgmDelayCoroutine = null;
             if (!isBattleBgmActive)
             {
-                PlayBGM("bgm_main_menu", fadeInDuration);
+                string chosenKey = PickRandomMainMenuBgmKey();
+                PlayBGM(chosenKey, fadeInDuration);
             }
+        }
+
+        private string PickRandomMainMenuBgmKey()
+        {
+            var pool = new List<string>();
+            foreach (var kv in bgmClips)
+            {
+                if (kv.Value == null) continue;
+                if (kv.Key.StartsWith("bgm_main_menu")) pool.Add(kv.Key);
+            }
+
+            if (pool.Count == 0) return "bgm_main_menu";
+            if (pool.Count == 1)
+            {
+                lastMainMenuBgmKey = pool[0];
+                return pool[0];
+            }
+
+            var filtered = pool.FindAll(k => k != lastMainMenuBgmKey);
+            if (filtered.Count == 0) filtered = pool;
+
+            string chosen = filtered[Random.Range(0, filtered.Count)];
+            lastMainMenuBgmKey = chosen;
+            return chosen;
         }
 
         private string PickRandomBattleBgmKey(bool isClimax)
@@ -672,7 +698,22 @@ namespace MonsterCardGame.Audio
                 return;
             }
 
-            PlayBGM("bgm_main_menu", fadeInDuration);
+            // If a main-menu track is already playing cleanly, keep it going instead of cutting it mid-phrase
+            if (bgmSource != null && bgmSource.isPlaying && !bgmStopping && activeBgmKey.StartsWith("bgm_main_menu"))
+            {
+                if (bgmBaseMix < 0.98f)
+                {
+                    StartBgmFade(1f, Mathf.Max(0.25f, fadeInDuration * 0.5f), stopOnZero: false);
+                }
+                else
+                {
+                    ApplyBgmChannelVolumes();
+                }
+                return;
+            }
+
+            string chosenKey = PickRandomMainMenuBgmKey();
+            PlayBGM(chosenKey, fadeInDuration);
         }
 
         public void StartBattleBgm(float fadeInDuration = 1.6f)

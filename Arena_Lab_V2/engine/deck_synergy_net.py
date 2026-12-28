@@ -72,11 +72,13 @@ _STABLE_LEGACY_IDX: Dict[str, int] = {
     "breaker_greed": 36,
     "breaker_ab": 37,
     "breaker_antimeta": 38,
+    # Open Meta 20 independent per-model conditioning IDs (46..65) so each open_XX develops a distinct archetype
+    **{f"open_{i + 1:02d}": 46 + i for i in range(20)},
 }
 SPEC_ID_TO_IDX: Dict[str, int] = {
     mid: idx for mid, idx in _STABLE_LEGACY_IDX.items()
 }
-NUM_SPECS = 46  # Frozen V4 checkpoint spec embedding table size (zero-drift compatible!)
+NUM_SPECS = 68  # Expanded cleanly from 46 -> 68 with zero-loss row migration in load_synergy_net_compat()
 
 
 def resolve_model_context_indices(model_id: Optional[str], category: Optional[str] = None) -> Tuple[int, int]:
@@ -437,6 +439,17 @@ def load_synergy_net_compat(net: DeckSynergyNet, ckpt_path: str) -> Dict[str, An
     sd = raw.get("state_dict") if isinstance(raw, dict) else None
     if not isinstance(sd, dict):
         return {"loaded": False}
+    # Zero-loss embedding row migration when loading legacy checkpoints (e.g. NUM_SPECS 44/46 -> 68)
+    sd = dict(sd)
+    migrated_keys: List[str] = []
+    if "spec_emb.weight" in sd and hasattr(net, "spec_emb"):
+        old_w = sd["spec_emb.weight"]
+        cur_w = net.spec_emb.weight
+        if isinstance(old_w, torch.Tensor) and old_w.ndim == 2 and old_w.shape[1] == cur_w.shape[1] and old_w.shape[0] < cur_w.shape[0]:
+            new_w = cur_w.detach().clone()
+            new_w[: old_w.shape[0]].copy_(old_w)
+            sd["spec_emb.weight"] = new_w
+            migrated_keys.append(f"spec_emb.weight:{old_w.shape[0]}->{cur_w.shape[0]}")
     missing, unexpected = net.load_state_dict(sd, strict=False)
     net.eval()
     net.refresh_card_cache()
@@ -446,6 +459,7 @@ def load_synergy_net_compat(net: DeckSynergyNet, ckpt_path: str) -> Dict[str, An
         "explore_rate": float(raw.get("explore_rate", 0.35)),
         "stats": dict(raw.get("stats") or {}),
         "warm_started_new_keys": list(missing),
+        "migrated_keys": migrated_keys,
         "unexpected_keys": list(unexpected),
     }
 

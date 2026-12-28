@@ -65,7 +65,7 @@ def _has_any_dr(u: Optional[MonsterUnit]) -> bool:
 
 def _grant_evade_1(u: Optional[MonsterUnit]) -> bool:
     """Grant Evade 1 charge if unit currently has 0 evade charges (non-stacking). Does NOT trigger evade passives."""
-    if u is None or u.deff <= 0:
+    if u is None or u.deff <= 0 or u.is_barrier:
         return False
     if int(getattr(u, "_tr_hy_evade_charges", 0)) <= 0:
         u._tr_hy_evade_charges = 1
@@ -946,7 +946,7 @@ def hy_on_combat_defended(eng: Any, def_side: int, defender: MonsterUnit, atk_si
 
 
 def hy_get_evasion_bonus(u: MonsterUnit) -> int:
-    if u is None or u.deff <= 0:
+    if u is None or u.deff <= 0 or u.is_barrier:
         return 0
     if int(getattr(u, "_tr_hy_evade_charges", 0)) > 0:
         return 100

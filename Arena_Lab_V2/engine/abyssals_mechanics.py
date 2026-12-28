@@ -49,7 +49,7 @@ def _has_positive_buff(u: Optional[MonsterUnit]) -> bool:
 
 
 def _grant_evade_1(u: Optional[MonsterUnit]) -> bool:
-    if u is None or u.deff <= 0:
+    if u is None or u.deff <= 0 or u.is_barrier:
         return False
     if int(getattr(u, "_tr_ab_evade_charges", 0)) <= 0:
         u._tr_ab_evade_charges = 1

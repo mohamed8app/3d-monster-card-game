@@ -12,7 +12,8 @@
 ### الملفات المعتمدة حالياً في المشروع (`UnityGame/Assets/Resources/Audio/BGM/`):
 | الملف | الدور في اللعبة | المدة |
 | :--- | :--- | :---: |
-| `bgm_main_menu.ogg` | هوية الشاشة الرئيسية (**Lift the Veil**) — تعمل بعد `2.5` ثانية من فتح اللعبة | `3:31` |
+| `bgm_main_menu.ogg` | الشاشة الرئيسية (عشوائي #1 — **Lift the Veil** الحماسية المهيبة، تعمل بعد `2.5` ثانية) | `3:31` |
+| `bgm_main_menu_2.ogg` | الشاشة الرئيسية (عشوائي #2 — **النسخة الحزينة الهادئة** بروح معبد التماثيل) | `3:22` |
 | `bgm_battle_1.ogg` | المعركة العادية (عشوائي #1 — طبول حربية وقبلية + أوبرا) | `3:08` |
 | `bgm_battle_2.ogg` | المعركة العادية (عشوائي #2 — طبول شمالية `Nordic` + كورال رهبان) | `3:09` |
 | `bgm_battle_climax_1.ogg` | مرحلة الحسم `<= 120 HP` (عشوائي #1) | `2:12` |
@@ -138,6 +139,75 @@ Mmm... Ooooh... Mmm...
 
 ---
 
+## 🗿 3.5. أغاني الشاشة الرئيسية الحزينة الهادئة (`bgm_main_menu_2.ogg`, ...) — روح معبد التماثيل (`Solo Leveling`)
+*(صوت أوبرا ملائكي غريب وحزين + كورال معبد قديم بصدى واسع + دقّات طبول تايكو عميقة وبطيئة — 100% أصوات بشرية وطبول فقط بدون آلات)*
+
+### 🕯️ النسخة 1 — `The Silent Temple` *(الأقرب لجو التماثيل الهادئ الغريب)*
+* **`Styles`:**
+```text
+Strictly a cappella eerie otherworldly dark fantasy temple vocal lament and sparse cavernous deep taiko drums only, zero melodic instruments, haunting ethereal cold angelic female operatic soprano singing slow gliding mysterious minor harmonies, vast echoing stone cathedral reverb, solemn ghostly ancient choir humming softly in the shadows, slow heavy distant booming bass drum hits with long atmospheric silence between beats, chilling sacred awe and quiet noble sorrow, NO strings, NO violin, NO cello, NO organ, NO piano, NO harp, NO guitar, NO flute, NO brass, NO synth, NO orchestra, pure human voices and deep drums only
+```
+* **`Lyrics`:**
+```text
+[Intro - Vast hollow stone temple silence, single slow echoing deep taiko drum strike, ghostly soft choir humming, zero instruments]
+Mmm... Ooooh... Mmm...
+
+[Eerie Angelic Aria - Cold haunting ethereal female soprano singing slow mysterious sustained wordless notes, cavernous reverb]
+Aaaah... Ooooh... Eeeeh...
+Ooooh... Aaaah...
+
+[Whispered Verse - Slow fragile echoing soprano over deep distant humming]
+Still stand the watchers carved in grace,
+Cold is the hush in this sacred place...
+
+[Mysterious Temple Choir - Eerie ancient layered wordless choir harmonies rising gently with slow booming taiko drums, zero instruments]
+Ooooh... Aaaah... Ooooh...
+Mmm... Eeeeh... Ooooh...
+
+[Refrain - Haunting serene sorrowful soprano floating high above silent shadows]
+Bow to the stillness... hear the Veil...
+Where silent prayers never fail.
+
+[Extended Otherworldly Vocalise - Long mesmerizing eerie angelic soprano glides and ghostly choir echoes over sparse heavy drum pulses]
+Aaaah... Eeeeh... Ooooh...
+Ooooh... Mmm... Aaaah...
+
+[Outro - Final distant booming drum echo, cold angelic soprano fading slowly into empty temple stillness]
+Mmm... Ooooh... Mmm...
+```
+
+### 🌘 النسخة 2 — `Veil of the Ancients` *(نفس الأوبرا الغريبة + تصاعد درامي مهيب ثم عودة للهدوء)*
+* **`Styles`:**
+```text
+Strictly a cappella chilling anime style sacred tragic operatic aria and resonant deep echoing taiko war drums only, zero melodic instruments, mesmerizing ghostly female operatic soprano floating over dark mysterious low male temple choir humming, slow hypnotic ritual bass drum cadence building into one breathtaking tragic choral swell then falling back into eerie quiet sorrow, vast ancient hall acoustics, haunting supernatural melancholy, NO strings, NO violin, NO cello, NO organ, NO piano, NO guitar, NO brass, NO synth, NO orchestra, pure human voices and drums only
+```
+* **`Lyrics`:**
+```text
+[Intro - Deep low male temple humming with vast echo, slow distant taiko heartbeat, zero instruments]
+Mmm... Ooooh... Mmm...
+
+[Ghostly Soprano Entry - Slow haunting otherworldly wordless female soprano floating in eerie stillness]
+Aaaah... Eeeeh... Ooooh...
+
+[Verse - Solemn quiet soprano over deep shadowy male hum]
+No voice remains to name the cost,
+Only the echo of what was lost...
+
+[Breathtaking Tragic Swell - Soaring haunting operatic soprano and full ancient choir rising with heavy echoing taiko drums, zero instruments]
+Aaaah... Ooooh... Aaaah!
+Ooooh... Eeeeh... Aaaah!
+
+[Quiet Descent - Drums slow down to soft distant pulses, serene tragic soprano]
+Beneath the Veil, the statues keep...
+The quiet oaths we dare not speak.
+
+[Long Eerie Outro - Mesmerizing wordless angelic soprano and fading low choir humming dissolving into silence]
+Aaaah... Ooooh...
+Mmm... Ooooh... Mmm...
+```
+
+---
+
 ## ⚔️ 4. أصوات المعركة العادية (`bgm_battle_1`, `bgm_battle_2`, ...)
 
 ### 🥁 النمط 1 — `bgm_battle_1` (طبول تايكو وقبلية + أوبرا)
@@ -227,5 +297,6 @@ ffmpeg -y -i "input.mp3" -vn -ar 44100 -ac 2 \
 ```
 * **مسار التركيب:** `UnityGame/Assets/Resources/Audio/BGM/`
 * **آلية التشغيل التلقائي في `SoundManager.cs`:**
+  * أي ملف باسم `bgm_main_menu.ogg`, `bgm_main_menu_2.ogg`, `bgm_main_menu_3.ogg`... يُضاف تلقائياً لقائمة الشاشة الرئيسية العشوائية بدون تكرار متتالي (مع الحفاظ على التأخير السينمائي `2.5` ثانية عند فتح اللعبة).
   * أي ملف باسم `bgm_battle_1.ogg`, `bgm_battle_2.ogg`, `bgm_battle_3.ogg`... يُضاف تلقائياً لقائمة المعركة العشوائية بدون تكرار متتالي.
   * أي ملف باسم `bgm_battle_climax_1.ogg`, `bgm_battle_climax_2.ogg`... يُضاف تلقائياً لقائمة مرحلة الحسم (`<= 120 HP`).

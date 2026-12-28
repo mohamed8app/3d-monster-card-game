@@ -60,6 +60,8 @@ from engine.battle_engine import BattleEngine
 from engine.card_model import DECK_SIZE, MAX_COPIES, CardDB, get_card_db
 from engine.deck_builder_v3 import (
     DeckBuilderV3,
+    append_deck_archive,
+    compute_league_diversity_metrics,
     evaluate_deck_vs_field,
     play_single_game_v3,
 )
@@ -711,12 +713,24 @@ class OpenMeta20League:
 
     def _write_balance_report(self, gen: int, extra: Optional[Dict[str, Any]] = None) -> None:
         density = self._compute_pick_density()
+        decks_map = {mid: list(self.decks[mid]) for mid in OPEN_META_IDS if mid in self.decks}
+        diversity = compute_league_diversity_metrics(decks_map, self.db)
+        try:
+            append_deck_archive(
+                os.path.join(self.league_logs_dir, "deck_archive_history.json"),
+                int(gen),
+                decks_map,
+                {mid: {"elo": round(float(self.stats.roster.get(mid, {}).get("elo", 1000.0)), 1)} for mid in decks_map},
+            )
+        except Exception:
+            pass
         report = {
             "league": "open_meta_20",
             "generation": int(gen),
             "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
             "master_sha256": self.master_sha,
             "avg_pairwise_jaccard_pct": self._compute_avg_pairwise_jaccard(),
+            "diversity": diversity,
             "unique_cards_used": len(density),
             "top_30_staples": density[:30],
             "all_picked_cards_count": len(density),

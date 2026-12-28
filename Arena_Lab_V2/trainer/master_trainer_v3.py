@@ -84,19 +84,33 @@ DIFFICULTY_LADDER_DIR = os.path.join(ROOT_DIR, "benchmarks", "difficulty_ladder"
 V3_LOGS_DIR = os.path.join(ROOT_DIR, "logs", "v3_master")
 
 
+def _atomic_replace_retry(tmp: str, path: str, retries: int = 20) -> None:
+    for attempt in range(retries):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            time.sleep(0.05 + 0.02 * attempt)
+    shutil.copyfile(tmp, path)
+    try:
+        os.remove(tmp)
+    except OSError:
+        pass
+
+
 def _atomic_write_json(path: str, payload: Any) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = f"{path}.{os.getpid()}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2, ensure_ascii=False)
-    os.replace(tmp, path)
+    _atomic_replace_retry(tmp, path)
 
 
 def _atomic_save_pt(path: str, payload: Dict[str, Any]) -> str:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = f"{path}.{os.getpid()}.tmp"
     torch.save(payload, tmp)
-    os.replace(tmp, path)
+    _atomic_replace_retry(tmp, path)
     return compute_file_sha256(path)
 
 
@@ -689,21 +703,23 @@ class TrainerConfigV3:
     games_per_cycle: int = 64
     ppo_epochs: int = 3
     minibatch_size: int = 256
-    lr: float = 3e-4
+    lr: float = 1.0e-4                # Sharp Cooling (was 1.5e-4; reduces clip_fraction into 6-10% sweet spot)
     gamma: float = 0.99
     gae_lambda: float = 0.95
     clip_eps: float = 0.2
-    target_kl: float = 0.025          # PPO KL early stopping threshold (prevents sudden challenger collapse!)
+    target_kl: float = 0.025          # PPO KL early stopping threshold (unchanged)
     card_id_l2_coef: float = 1e-3     # Replaces mismatched card_id_dropout so old_logp == new_logp at step 0!
     vf_coef: float = 0.5
-    ent_coef: float = 0.015
-    hs_ab_ent_coef: float = 0.060     # V4.3 Hidden Dual-Stance A/B conditional binary entropy bonus (prevents B-only collapse!)
+    ent_coef: float = 0.004           # Sharp Cooling (was 0.010; stops NormH inflation from ~0.70 and sharpens decisions)
+    hs_ab_ent_coef: float = 0.060     # V4.3 Hidden Dual-Stance A/B conditional binary entropy bonus (unchanged)
     apex_ent_start: float = 0.0080
     apex_ent_floor: float = 0.0025
     apex_lr_start: float = 1.5e-4
     apex_lr_floor: float = 6.0e-5
-    challenger_patience_cycles: int = 10    # Multi-cycle camp for Challenger (10 cycles to adapt to V4.3 mechanics!) while Champion stays strictly protected!
-    challenger_collapse_wr_pct: float = 42.0  # Immediate rollback safety guard if a camp drifts
+    challenger_patience_cycles: int = 15    # Extended Camp (15 cycles, was 10) while Champion stays strictly protected!
+    challenger_collapse_wr_pct: float = 42.0  # Immediate rollback safety guard (unchanged)
+    champion_det_share: float = 0.65          # Controlled experiment: 65% Deterministic / 35% Stochastic Champion in Rollout
+    run_id: str = "sharp_cool_v1"             # Dedicated run log namespace (preserves det_champ_65_v1 history intact)
     enable_discipline_shaping: bool = True    # Style-neutral board/SD potential + anti-blunder discipline
     aux_threat_coef: float = 0.15
     aux_lethal_coef: float = 0.10
@@ -772,16 +788,18 @@ class MasterFighterTrainerV3:
         self.last_ruler_metrics: Dict[str, Any] = {}
         self.last_holdout_metrics: Dict[str, Any] = {}
         self._last_live_write: float = 0.0
-        # Strict 50% CPU Thermal Cap: keeps CPU cool (~45-52% load) while running BOTH Rollout & Eval in parallel!
+        self._recent_kl_stops: List[int] = []
+        self._recent_epochs_done: List[float] = []
+        # 60% CPU Thermal Cap: keeps CPU cool (~58-63% load) while running BOTH Rollout & Eval faster in parallel!
         cpu_total = os.cpu_count() or 4
-        half_cpu = max(1, cpu_total // 2)
+        target_cpu = max(1, int(round(cpu_total * 0.60)))
         self.eval_workers: int = (
             int(self.cfg.eval_workers)
             if int(self.cfg.eval_workers) > 0
-            else half_cpu
+            else target_cpu
         )
         try:
-            torch.set_num_threads(max(1, min(half_cpu, self.eval_workers)))
+            torch.set_num_threads(max(1, min(target_cpu, self.eval_workers)))
         except Exception:
             pass
         _set_below_normal_priority_windows()
@@ -977,6 +995,10 @@ class MasterFighterTrainerV3:
                 raw_f = json.load(open(fp, "r", encoding="utf-8")).get("raw")
                 if isinstance(raw_f, dict):
                     self.funnel.load_state_dict(raw_f)
+            # Apply configured LR to resumed optimizer param_groups WITHOUT resetting AdamW momentum/variance buffers!
+            if not (self.graduated and self.cfg.continue_after_graduation):
+                for pg in self.optimizer.param_groups:
+                    pg["lr"] = float(self.cfg.lr)
             return True
         except Exception as exc:
             print(f"[V3 Master] WARNING: _try_resume failed ({exc}); starting fresh.", flush=True)
@@ -1128,7 +1150,7 @@ class MasterFighterTrainerV3:
         done_p = 0
         self._emit_live(
             phase_label, 0, total_pairs,
-            f"Running on {self.eval_workers} CPU workers (~50% cap) | {total_pairs} pairs = {2 * total_pairs} games...",
+            f"Running on {self.eval_workers} CPU workers (~60% cap) | {total_pairs} pairs = {2 * total_pairs} games...",
             progress_cb=progress_cb, console_line=console_progress, force=True,
         )
         ex = self._get_pool()
@@ -1160,7 +1182,19 @@ class MasterFighterTrainerV3:
             stats["_ordered_scores"] = ordered_scores
         return stats
 
-    def _plan_rollout_game_spec(self, g_i: int) -> Tuple[Tuple[Any, ...], Optional[Dict[str, Any]]]:
+    def _non_champion_pfsp_entries(self) -> List[Dict[str, Any]]:
+        """Returns PFSP pool entries strictly excluding the current Champion snapshot (prevents double-counting)."""
+        if not self.pfsp.entries:
+            return []
+        champ_sha = getattr(self, "champion_ram_sha256", "") or compute_model_state_sha256(self.champion)
+        filtered = [e for e in self.pfsp.entries if str(e.get("sha256", "")) != champ_sha]
+        # If sha256 isn't stored in legacy entries, exclude the newest entry (most recent champion snapshot) when >1 entries exist
+        if len(filtered) == len(self.pfsp.entries) and len(self.pfsp.entries) > 1:
+            max_cyc = max(int(e.get("cycle", -1)) for e in self.pfsp.entries)
+            filtered = [e for e in self.pfsp.entries if int(e.get("cycle", -1)) < max_cyc]
+        return filtered
+
+    def _plan_rollout_game_spec(self, g_i: int, forced_bucket: Optional[str] = None) -> Tuple[Tuple[Any, ...], Optional[Dict[str, Any]]]:
         """Pre-plans one rollout game (decks, seed, opponent spec) for multi-core execution."""
         d_train = self.deck_sampler.sample_training_deck()
         d_opp = self.deck_sampler.sample_training_deck() if self.rng.random() < 0.7 else list(d_train)
@@ -1168,25 +1202,43 @@ class MasterFighterTrainerV3:
         game_seed = self.rng.randint(1, 1 << 30)
 
         pfsp_entry: Optional[Dict[str, Any]] = None
+        pfsp_pool = self._non_champion_pfsp_entries()
         r = self.rng.random()
         if self.graduated and self.cfg.continue_after_graduation:
             if r < 0.35:
                 sharp = self.rng.random() < 0.60
                 opp_spec: Tuple[Any, ...] = ("champion", sharp)
-            elif r < 0.65 and self.pfsp.entries:
-                weights = self.pfsp.sampling_weights()
-                pfsp_entry = self.rng.choices(self.pfsp.entries, weights=weights, k=1)[0]
+            elif r < 0.65 and pfsp_pool:
+                weights = [max(0.05, 1.0 - float(e.get("ema_wr", 0.5))) for e in pfsp_pool]
+                pfsp_entry = self.rng.choices(pfsp_pool, weights=weights, k=1)[0]
                 sharp = self.rng.random() < 0.50
                 opp_spec = ("pfsp", pfsp_entry["id"], pfsp_entry["path"], sharp)
             else:
                 opp_spec = ("1ply", 28)
         else:
-            if r < 0.35:
+            bucket = forced_bucket
+            if bucket is None:
+                if r < 0.60:
+                    bucket = "champion"
+                elif r < 0.85:
+                    bucket = "pfsp"
+                else:
+                    bucket = "ruler"
+
+            if bucket == "champion_det":
+                opp_spec = ("champion", True)
+            elif bucket == "champion_stoch":
                 opp_spec = ("champion", False)
-            elif r < 0.70 and self.pfsp.entries:
-                weights = self.pfsp.sampling_weights()
-                pfsp_entry = self.rng.choices(self.pfsp.entries, weights=weights, k=1)[0]
+            elif bucket == "champion":
+                sharp = self.rng.random() < float(self.cfg.champion_det_share)
+                opp_spec = ("champion", sharp)
+            elif bucket == "pfsp" and pfsp_pool:
+                weights = [max(0.05, 1.0 - float(e.get("ema_wr", 0.5))) for e in pfsp_pool]
+                pfsp_entry = self.rng.choices(pfsp_pool, weights=weights, k=1)[0]
                 opp_spec = ("pfsp", pfsp_entry["id"], pfsp_entry["path"], False)
+            elif bucket == "pfsp":
+                sharp = self.rng.random() < float(self.cfg.champion_det_share)
+                opp_spec = ("champion", sharp)
             else:
                 rr = self.rng.random()
                 if rr < 0.45:
@@ -1213,16 +1265,33 @@ class MasterFighterTrainerV3:
         if num_games >= 8 and self.eval_workers > 1:
             self._emit_live(
                 "Phase 1/4: Rollout", 0, num_games,
-                f"Collecting {num_games} games across {self.eval_workers} CPU workers (~50% cap)...",
+                f"Collecting {num_games} games across {self.eval_workers} CPU workers (~60% cap)...",
                 progress_cb=progress_cb, console_line=console_progress, force=True,
             )
             chal_path, chal_ver = self._write_sync_model("roll_chal", self.challenger)
             champ_path, champ_ver = self._write_sync_model("roll_champ", self.champion)
 
             pfsp_by_id: Dict[str, Dict[str, Any]] = {e["id"]: e for e in self.pfsp.entries}
+            # Stratified exact 60/25/15 opponent quotas + exact 65%/35% Deterministic/Stochastic Champion split
+            # At 128 games: 77 Champion (50 deterministic + 27 stochastic = 64.94%) / 32 PFSP / 19 Rulers
+            buckets: Optional[List[str]] = None
+            if not (self.graduated and self.cfg.continue_after_graduation):
+                n_champ = int(round(num_games * 0.60))
+                n_champ_det = int(round(n_champ * float(self.cfg.champion_det_share)))
+                n_champ_stoch = max(0, n_champ - n_champ_det)
+                n_pfsp = int(round(num_games * 0.25))
+                n_rulers = max(0, num_games - n_champ - n_pfsp)
+                buckets = (
+                    (["champion_det"] * n_champ_det)
+                    + (["champion_stoch"] * n_champ_stoch)
+                    + (["pfsp"] * n_pfsp)
+                    + (["ruler"] * n_rulers)
+                )
+                self.rng.shuffle(buckets)
             all_specs: List[Tuple[Any, ...]] = []
             for g_i in range(num_games):
-                spec, _ = self._plan_rollout_game_spec(g_i)
+                fb = buckets[g_i] if buckets is not None else None
+                spec, _ = self._plan_rollout_game_spec(g_i, forced_bucket=fb)
                 all_specs.append(spec)
 
             # Chunk size 4 -> smooth live progress bar + balanced load across 1-Ply & neural games!
@@ -1261,6 +1330,7 @@ class MasterFighterTrainerV3:
             ep_list = []
             wins = 0.0
             opp_counts: Dict[str, int] = {}
+            opp_wins: Dict[str, float] = {}
             disc_tot = {
                 "bloated_draw": 0,
                 "overramp_discard": 0,
@@ -1278,6 +1348,7 @@ class MasterFighterTrainerV3:
                 self.total_games += 1
                 ok = rec["opp_key"]
                 opp_counts[ok] = opp_counts.get(ok, 0) + 1
+                opp_wins[ok] = opp_wins.get(ok, 0.0) + float(rec["score"])
                 pid = rec["pfsp_id"]
                 if pid is not None and pid in pfsp_by_id:
                     self.pfsp.record_result(pfsp_by_id[pid], float(rec["score"]))
@@ -1328,10 +1399,32 @@ class MasterFighterTrainerV3:
             }
             passes = max(1, disc_tot["pass_count"])
             g_div = max(1, num_games)
+            def _bucket_wr(k_name: str) -> float:
+                cnt = opp_counts.get(k_name, 0)
+                return round(100.0 * opp_wins.get(k_name, 0.0) / cnt, 2) if cnt > 0 else 0.0
+            c_det_g = int(opp_counts.get("champion_det", 0))
+            c_sto_g = int(opp_counts.get("champion", 0))
+            c_tot_g = c_det_g + c_sto_g
+            c_det_wr = _bucket_wr("champion_det")
+            c_sto_wr = _bucket_wr("champion")
+            wr_champ = round(100.0 * (opp_wins.get("champion_det", 0.0) + opp_wins.get("champion", 0.0)) / c_tot_g, 2) if c_tot_g > 0 else 0.0
+            c_det_share = round(c_det_g / c_tot_g, 4) if c_tot_g > 0 else 0.0
+            wr_pfsp = _bucket_wr("pfsp")
+            wr_rulers = _bucket_wr("ruler")
+            wr_weighted = round(100.0 * wins / g_div, 2)
             info = {
                 "steps": T,
                 "games": num_games,
-                "rollout_wr_pct": round(100.0 * wins / g_div, 2),
+                "rollout_wr_pct": wr_weighted,
+                "rollout_wr_champion": wr_champ,
+                "rollout_wr_pfsp": wr_pfsp,
+                "rollout_wr_rulers": wr_rulers,
+                "rollout_wr_weighted": wr_weighted,
+                "champion_deterministic_games": c_det_g,
+                "champion_deterministic_wr": c_det_wr,
+                "champion_stochastic_games": c_sto_g,
+                "champion_stochastic_wr": c_sto_wr,
+                "champion_deterministic_share_actual": c_det_share,
                 "opp_mix": opp_counts,
                 "discipline": {
                     "avg_unspent_mana_on_pass": round(disc_tot["pass_unspent_mana"] / passes, 2),
@@ -1557,8 +1650,19 @@ class MasterFighterTrainerV3:
 
         mb = min(self.cfg.minibatch_size, N)
         indices = np.arange(N)
-        pol_losses, val_losses, ent_vals, aux_losses, kl_vals = [], [], [], [], []
+        pol_losses, val_losses, ent_vals, norm_ent_vals, aux_losses, kl_vals, clip_fracs = [], [], [], [], [], [], []
         kl_stopped = False
+        epochs_completed = 0.0
+        # Compute pre-update explained variance on rollout values vs returns
+        try:
+            _ret_all = batch["returns"].astype(np.float64)
+            _val_all = (_ret_all - batch["advantages"].astype(np.float64)) if "advantages" in batch else None
+            _var_y = float(np.var(_ret_all))
+            # Exact pre-update value predictions via quick no-grad pass over returns/advantages isn't needed if we compute post-pass; compute during epoch 0
+            _ev_preds: List[np.ndarray] = []
+            _ev_targs: List[np.ndarray] = []
+        except Exception:
+            _ev_preds, _ev_targs = [], []
         self._emit_live(
             "Phase 2/4: PPO Update", 0, self.cfg.ppo_epochs,
             f"Training on {N:,} steps ({self.cfg.ppo_epochs} epochs, mb={mb})...",
@@ -1599,6 +1703,10 @@ class MasterFighterTrainerV3:
                 approx_kl = float(((ratio - 1.0) - log_ratio).mean().item())
                 ep_kls.append(approx_kl)
                 kl_vals.append(approx_kl)
+                clip_fracs.append(float(((ratio - 1.0).abs() > self.cfg.clip_eps).float().mean().item()))
+                if ep_i == 0:
+                    _ev_preds.append(out["value"].detach().cpu().numpy())
+                    _ev_targs.append(ret_t.detach().cpu().numpy())
 
                 surr1 = ratio * adv_t
                 surr2 = torch.clamp(ratio, 1.0 - self.cfg.clip_eps, 1.0 + self.cfg.clip_eps) * adv_t
@@ -1610,9 +1718,15 @@ class MasterFighterTrainerV3:
                 else:
                     value_loss = pub_v_loss
 
-                # Legal-action entropy (zero out illegal entries cleanly)
+                # Legal-action entropy & legal-count normalized entropy H / log(|A_legal|)
                 lm_f = torch.from_numpy(batch["legal_mask"][sl]).float()
-                ent = -(probs_all * log_probs_all * lm_f).sum(dim=-1).mean()
+                ent_per_s = -(probs_all * log_probs_all * lm_f).sum(dim=-1)
+                ent = ent_per_s.mean()
+                n_legal = lm_f.sum(dim=-1)
+                multi_m = n_legal > 1.5
+                if multi_m.any():
+                    norm_h = (ent_per_s[multi_m] / torch.log(n_legal[multi_m])).mean()
+                    norm_ent_vals.append(float(norm_h.item()))
 
                 # V4.3 Hidden Dual-Stance A/B Conditional Binary Entropy Bonus:
                 # Whenever a board slot has BOTH none-target skills legal (k=0 Stance A @ 50+12s, k=1 Stance B @ 56+12s),
@@ -1659,6 +1773,7 @@ class MasterFighterTrainerV3:
                 ent_vals.append(float(ent.item()))
                 aux_losses.append(float(aux_loss.item()))
 
+            epochs_completed = float(ep_i + 1)
             mean_ep_kl = float(np.mean(ep_kls)) if ep_kls else 0.0
             self._emit_live(
                 "Phase 2/4: PPO Update", ep_i + 1, self.cfg.ppo_epochs,
@@ -1669,13 +1784,35 @@ class MasterFighterTrainerV3:
                 kl_stopped = True
                 break
 
+        self._recent_kl_stops.append(1 if kl_stopped else 0)
+        if len(self._recent_kl_stops) > 10:
+            self._recent_kl_stops = self._recent_kl_stops[-10:]
+        self._recent_epochs_done.append(epochs_completed)
+        if len(self._recent_epochs_done) > 10:
+            self._recent_epochs_done = self._recent_epochs_done[-10:]
+
+        exp_var = 0.0
+        if _ev_preds and _ev_targs:
+            y_pred = np.concatenate(_ev_preds, axis=0).astype(np.float64)
+            y_true = np.concatenate(_ev_targs, axis=0).astype(np.float64)
+            vy = float(np.var(y_true))
+            if vy > 1e-8:
+                exp_var = float(1.0 - float(np.var(y_true - y_pred)) / vy)
+
         return {
             "policy_loss": round(float(np.mean(pol_losses)), 4),
             "value_loss": round(float(np.mean(val_losses)), 4),
             "entropy": round(float(np.mean(ent_vals)), 4),
+            "normalized_entropy": round(float(np.mean(norm_ent_vals)) if norm_ent_vals else 0.0, 4),
             "aux_loss": round(float(np.mean(aux_losses)), 4),
             "approx_kl": round(float(np.mean(kl_vals)) if kl_vals else 0.0, 5),
+            "kl_max_minibatch": round(float(np.max(kl_vals)) if kl_vals else 0.0, 5),
             "kl_stopped": kl_stopped,
+            "kl_stop_fraction": round(float(np.mean(self._recent_kl_stops)), 3),
+            "epochs_completed": epochs_completed,
+            "epochs_completed_avg": round(float(np.mean(self._recent_epochs_done)), 2),
+            "clip_fraction": round(float(np.mean(clip_fracs)) if clip_fracs else 0.0, 4),
+            "explained_variance": round(exp_var, 4),
         }
 
     def evaluate_promotion_gate(
@@ -2040,9 +2177,42 @@ class MasterFighterTrainerV3:
 
         self._save_champion_checkpoint()
         dt = round(time.time() - t0, 1)
+        funnel_sum = self.funnel.summary()
+        # Card exposure coverage: fraction of trainable cards played >= 5 times in training
+        try:
+            _f_raw = self.funnel.state_dict()
+            _tr_tot = max(1, int(funnel_sum.get("trainable_total", 1480)))
+            _played_arr = _f_raw.get("played") or []
+            _exp_cnt = sum(1 for cid in range(1, len(_played_arr)) if int(_played_arr[cid]) >= 5)
+            card_exp_cov = round(100.0 * _exp_cnt / _tr_tot, 2)
+        except Exception:
+            card_exp_cov = float(funnel_sum.get("stage4_pct", 0.0))
+        cur_lr_val = float(self.optimizer.param_groups[0]["lr"]) if self.optimizer.param_groups else float(self.cfg.lr)
+        opp_ckpt_hash = str(getattr(self, "champion_ram_sha256", "") or compute_model_state_sha256(self.champion))
         summary = {
+            "run_id": str(self.cfg.run_id),
             "cycle": self.cycle,
             "elapsed_sec": dt,
+            "lr": cur_lr_val,
+            "ent_coef": round(float(self.cfg.ent_coef), 5),
+            "rollout_wr_champion": roll_info.get("rollout_wr_champion", 0.0),
+            "rollout_wr_pfsp": roll_info.get("rollout_wr_pfsp", 0.0),
+            "rollout_wr_rulers": roll_info.get("rollout_wr_rulers", 0.0),
+            "rollout_wr_weighted": roll_info.get("rollout_wr_weighted", roll_info.get("rollout_wr_pct", 0.0)),
+            "champion_deterministic_games": int(roll_info.get("champion_deterministic_games", 0)),
+            "champion_deterministic_wr": float(roll_info.get("champion_deterministic_wr", 0.0)),
+            "champion_stochastic_games": int(roll_info.get("champion_stochastic_games", 0)),
+            "champion_stochastic_wr": float(roll_info.get("champion_stochastic_wr", 0.0)),
+            "champion_deterministic_share_actual": float(roll_info.get("champion_deterministic_share_actual", 0.0)),
+            "promotion_champion_wr": float(promo_info["wr_pct"]),
+            "opponent_checkpoint_hash": opp_ckpt_hash,
+            "kl_stop_fraction": ppo_info.get("kl_stop_fraction", 0.0),
+            "kl_max_minibatch": ppo_info.get("kl_max_minibatch", 0.0),
+            "epochs_completed_avg": ppo_info.get("epochs_completed_avg", 0.0),
+            "clip_fraction": ppo_info.get("clip_fraction", 0.0),
+            "explained_variance": ppo_info.get("explained_variance", 0.0),
+            "normalized_entropy": ppo_info.get("normalized_entropy", 0.0),
+            "card_exposure_coverage": card_exp_cov,
             "rollout": roll_info,
             "ppo": ppo_info,
             "promotion": {
@@ -2054,14 +2224,21 @@ class MasterFighterTrainerV3:
                 "camp_status": camp_note,
             },
             "challenger_streak": self.challenger_streak,
-            "ent_coef": round(float(self.cfg.ent_coef), 5),
             "promotions_total": self.promotions,
             "rejections_total": self.rejections,
             "graduated": self.graduated,
             "captured_tiers": captured_tiers,
-            "funnel": self.funnel.summary(),
+            "funnel": funnel_sum,
         }
         _atomic_write_json(os.path.join(self.cfg.logs_dir, "status.json"), summary)
+        # Dedicated Run ID history log (never overwrites previous run logs!)
+        try:
+            run_dir = os.path.join(self.cfg.logs_dir, "runs", str(self.cfg.run_id))
+            os.makedirs(run_dir, exist_ok=True)
+            with open(os.path.join(run_dir, "cycles.jsonl"), "a", encoding="utf-8") as rf:
+                rf.write(json.dumps(summary, ensure_ascii=False) + "\n")
+        except Exception:
+            pass
         if log_fn:
             status_tag = "PROMOTED" if promo_info["promoted"] else f"REJECTED [{camp_note}]"
             disc = roll_info.get("discipline") or {}
