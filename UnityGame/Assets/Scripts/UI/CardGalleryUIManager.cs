@@ -28,6 +28,8 @@ namespace MonsterCardGame.UI
         private GameObject mainMenuOverlay;
         private GameObject playModesModal;
         private GameObject settingsModal;
+        private GameObject languagePickerModal;
+        private readonly List<(LanguageDefinition def, Image bg, Text lbl)> languagePickerItems = new List<(LanguageDefinition, Image, Text)>();
         private GameObject devLabModal;
         private Image transitionCurtainImage;
         private Coroutine transitionCoroutine;
@@ -149,6 +151,7 @@ namespace MonsterCardGame.UI
             transform.SetAsLastSibling();
             if (playModesModal != null) playModesModal.SetActive(false);
             if (settingsModal != null) settingsModal.SetActive(false);
+            if (languagePickerModal != null) languagePickerModal.SetActive(false);
             if (devLabModal != null) devLabModal.SetActive(false);
 
             if (mainMenuOverlay != null)
@@ -295,6 +298,7 @@ namespace MonsterCardGame.UI
 
             if (playModesModal != null) playModesModal.SetActive(false);
             if (settingsModal != null) settingsModal.SetActive(false);
+            if (languagePickerModal != null) languagePickerModal.SetActive(false);
             if (devLabModal != null) devLabModal.SetActive(false);
             if (mainMenuOverlay != null) mainMenuOverlay.SetActive(false);
 
@@ -361,6 +365,7 @@ namespace MonsterCardGame.UI
 
             if (playModesModal != null) playModesModal.SetActive(false);
             if (settingsModal != null) settingsModal.SetActive(false);
+            if (languagePickerModal != null) languagePickerModal.SetActive(false);
             if (devLabModal != null) devLabModal.SetActive(false);
             if (mainMenuOverlay != null) mainMenuOverlay.SetActive(false);
             if (battleScreenRoot != null) battleScreenRoot.SetActive(true);
@@ -396,6 +401,7 @@ namespace MonsterCardGame.UI
 
             if (playModesModal != null) playModesModal.SetActive(false);
             if (settingsModal != null) settingsModal.SetActive(false);
+            if (languagePickerModal != null) languagePickerModal.SetActive(false);
             if (devLabModal != null) devLabModal.SetActive(false);
             if (mainMenuOverlay != null) mainMenuOverlay.SetActive(false);
             if (battleScreenRoot != null) battleScreenRoot.SetActive(true);
@@ -1588,11 +1594,7 @@ namespace MonsterCardGame.UI
             // Right Column: Language & Display
             var langBtn = GameBootstrapper.CreateMenuPlaqueButton(modalBox.transform, "BtnMenuLanguage",
                 "LANGUAGE: ENGLISH", new Vector2(236f, 44f), new Vector2(344f, 42f), 16, false,
-                () =>
-                {
-                    LocalizationManager.ToggleLanguage();
-                    RefreshAllLocalizedUI();
-                });
+                () => OpenLanguagePickerModal(parent));
             langLbl = langBtn.GetComponentInChildren<Text>();
 
             var fsBtn = GameBootstrapper.CreateMenuPlaqueButton(modalBox.transform, "BtnMenuDisplay",
@@ -1608,11 +1610,126 @@ namespace MonsterCardGame.UI
 
             var closeBtn = GameBootstrapper.CreateMenuPlaqueButton(modalBox.transform, "BtnMenuSettingsClose", "CLOSE",
                 new Vector2(0f, -196f), new Vector2(244f, 48f), 18, true,
-                () => settingsModal.SetActive(false), playBackSfx: true);
+                () =>
+                {
+                    if (languagePickerModal != null) languagePickerModal.SetActive(false);
+                    settingsModal.SetActive(false);
+                }, playBackSfx: true);
             RegisterLoc(closeBtn.GetComponentInChildren<Text>(), "CLOSE", true);
 
             refreshUi();
             settingsModal.SetActive(false);
+        }
+
+        private void OpenLanguagePickerModal(Transform parent)
+        {
+            if (languagePickerModal == null)
+            {
+                BuildLanguagePickerModal(parent);
+            }
+            RefreshLanguagePickerHighlights();
+            languagePickerModal.SetActive(true);
+            languagePickerModal.transform.SetAsLastSibling();
+        }
+
+        private void BuildLanguagePickerModal(Transform parent)
+        {
+            languagePickerModal = GameBootstrapper.CreatePanel(parent, "LanguagePickerOverlay",
+                new Color(0.01f, 0.014f, 0.024f, 0.88f),
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+
+            var modalBox = GameBootstrapper.CreatePanel(languagePickerModal.transform, "LanguagePickerBox", Color.white,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1060f, 590f));
+            var modalImg = modalBox.GetComponent<Image>();
+            if (MarbleUITheme.ApplySprite(modalImg, MarbleUITheme.ModalWindow, false))
+            {
+                modalImg.type = Image.Type.Simple;
+                modalImg.preserveAspect = false;
+            }
+            else
+            {
+                modalImg.color = new Color(0.03f, 0.04f, 0.06f, 0.98f);
+            }
+
+            var title = GameBootstrapper.CreateText(modalBox.transform, "LangPickerTitle", "LANGUAGE", 26,
+                new Color(0.95f, 0.97f, 1.0f), TextAnchor.MiddleCenter, new Vector2(0f, 212f), new Vector2(560f, 38f));
+            title.font = LocalizationManager.GetActiveFont(true);
+            title.fontStyle = FontStyle.Normal;
+            title.raycastTarget = false;
+            GameBootstrapper.AddTextShadow(title);
+            RegisterLoc(title, "LANG_LABEL", true);
+
+            languagePickerItems.Clear();
+            var langs = LocalizationManager.AvailableLanguages;
+            const int cols = 3;
+            const float btnW = 282f;
+            const float btnH = 44f;
+            const float colGap = 18f;
+            const float rowGap = 10f;
+            float startX = -((cols - 1) * (btnW + colGap)) * 0.5f;
+            float startY = 148f;
+
+            for (int i = 0; i < langs.Count; i++)
+            {
+                var def = langs[i];
+                int col = i % cols;
+                int row = i / cols;
+                float px = startX + col * (btnW + colGap);
+                float py = startY - row * (btnH + rowGap);
+
+                string capturedCode = def.code;
+                var btn = GameBootstrapper.CreateMenuPlaqueButton(modalBox.transform, $"BtnLang_{def.code}",
+                    LocalizationManager.FormatNativeName(def),
+                    new Vector2(px, py), new Vector2(btnW, btnH), 16, false,
+                    () =>
+                    {
+                        LocalizationManager.SetLanguageCode(capturedCode);
+                        RefreshAllLocalizedUI();
+                        RefreshLanguagePickerHighlights();
+                        languagePickerModal.SetActive(false);
+                    });
+
+                var lbl = btn.GetComponentInChildren<Text>();
+                if (lbl != null)
+                {
+                    lbl.font = LocalizationManager.GetFontForLanguage(def, true);
+                    lbl.fontStyle = FontStyle.Normal;
+                    lbl.resizeTextForBestFit = true;
+                    lbl.resizeTextMinSize = 11;
+                    lbl.resizeTextMaxSize = 17;
+                }
+                languagePickerItems.Add((def, btn.GetComponent<Image>(), lbl));
+            }
+
+            var closeBtn = GameBootstrapper.CreateMenuPlaqueButton(modalBox.transform, "BtnLangPickerClose", "CLOSE",
+                new Vector2(0f, -218f), new Vector2(244f, 46f), 18, true,
+                () => languagePickerModal.SetActive(false), playBackSfx: true);
+            RegisterLoc(closeBtn.GetComponentInChildren<Text>(), "CLOSE", true);
+
+            RefreshLanguagePickerHighlights();
+            languagePickerModal.SetActive(false);
+        }
+
+        private void RefreshLanguagePickerHighlights()
+        {
+            string activeCode = LocalizationManager.CurrentLanguageCode;
+            for (int i = 0; i < languagePickerItems.Count; i++)
+            {
+                var (def, bg, lbl) = languagePickerItems[i];
+                bool isSel = string.Equals(def.code, activeCode, StringComparison.OrdinalIgnoreCase);
+                if (bg != null)
+                {
+                    bg.color = isSel ? new Color(1.0f, 0.90f, 0.62f, 1f) : Color.white;
+                }
+                if (lbl != null)
+                {
+                    lbl.font = LocalizationManager.GetFontForLanguage(def, true);
+                    lbl.fontStyle = FontStyle.Normal;
+                    string nativeText = LocalizationManager.FormatNativeName(def);
+                    lbl.text = isSel ? $"✓  {nativeText}" : nativeText;
+                    lbl.color = isSel ? new Color(1.0f, 0.92f, 0.52f) : new Color(0.92f, 0.95f, 1.0f);
+                }
+            }
         }
 
         private static void BuildAudioRow(Transform parent, string label, float centerX, float rowY, float initVal,

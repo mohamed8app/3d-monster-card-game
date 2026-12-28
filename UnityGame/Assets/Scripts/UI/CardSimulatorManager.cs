@@ -122,6 +122,7 @@ namespace MonsterCardGame.UI
         public enum SpawnPickerCategory
         {
             Monsters,
+            Spells,
             Environments,
             Leaders,
             Covenants
@@ -1843,10 +1844,11 @@ namespace MonsterCardGame.UI
             // Row A (y = +238): Category Tabs
             var cats = new (SpawnPickerCategory cat, string lbl, float x, float w)[]
             {
-                (SpawnPickerCategory.Monsters, "MONSTERS", -270f, 160f),
-                (SpawnPickerCategory.Environments, "ENVIRONMENTS", -92f, 172f),
-                (SpawnPickerCategory.Leaders, "COMMANDER SPIRITS", 96f, 184f),
-                (SpawnPickerCategory.Covenants, "COVENANTS", 276f, 152f),
+                (SpawnPickerCategory.Monsters, "MONSTERS", -308f, 134f),
+                (SpawnPickerCategory.Spells, "CAST SPELL", -166f, 136f),
+                (SpawnPickerCategory.Environments, "ENVIRONMENTS", -16f, 148f),
+                (SpawnPickerCategory.Leaders, "SPIRITS", 136f, 140f),
+                (SpawnPickerCategory.Covenants, "COVENANTS", 284f, 140f),
             };
             foreach (var item in cats)
             {
@@ -2070,6 +2072,7 @@ namespace MonsterCardGame.UI
 
             CardType targetType = spawnCategory switch
             {
+                SpawnPickerCategory.Spells => CardType.Spell,
                 SpawnPickerCategory.Environments => CardType.Environment,
                 SpawnPickerCategory.Leaders => CardType.Leader,
                 SpawnPickerCategory.Covenants => CardType.Covenant,
@@ -2079,7 +2082,7 @@ namespace MonsterCardGame.UI
             string q = spawnSearchInput != null ? spawnSearchInput.text.Trim().ToLowerInvariant() : "";
             int totalMatches = 0;
             int shown = 0;
-            const int MaxVisibleRows = 250;
+            const int MaxVisibleRows = 320;
 
             foreach (var c in orderedCatalog)
             {
@@ -2090,8 +2093,9 @@ namespace MonsterCardGame.UI
                     bool nameMatch = !string.IsNullOrEmpty(c.name) && c.name.ToLowerInvariant().Contains(q);
                     bool elemMatch = !string.IsNullOrEmpty(c.element) && c.element.ToLowerInvariant().Contains(q);
                     bool tribeMatch = !string.IsNullOrEmpty(c.tribe) && c.tribe.ToLowerInvariant().Contains(q);
+                    bool playMatch = !string.IsNullOrEmpty(c.playstyle) && c.playstyle.ToLowerInvariant().Contains(q);
                     bool descMatch = !string.IsNullOrEmpty(c.description) && c.description.ToLowerInvariant().Contains(q);
-                    if (!idMatch && !nameMatch && !elemMatch && !tribeMatch && !descMatch) continue;
+                    if (!idMatch && !nameMatch && !elemMatch && !tribeMatch && !playMatch && !descMatch) continue;
                 }
 
                 totalMatches++;
@@ -2102,6 +2106,13 @@ namespace MonsterCardGame.UI
                 if (targetType == CardType.Monster)
                 {
                     label = $"#{c.id}  {c.name}  |  {c.element} {c.tribe}  |  Cost {c.cost}  •  ATK {c.atk} / DEF {c.def}";
+                }
+                else if (targetType == CardType.Spell)
+                {
+                    string ps = string.IsNullOrEmpty(c.playstyle) ? c.element : c.playstyle;
+                    string briefDesc = string.IsNullOrEmpty(c.description) ? "" : c.description.Replace("\n", " ");
+                    if (briefDesc.Length > 52) briefDesc = briefDesc.Substring(0, 52) + "...";
+                    label = $"#{c.id}  {c.name}  |  {ps} • {c.cost}M  |  {briefDesc}";
                 }
                 else
                 {
@@ -2120,6 +2131,11 @@ namespace MonsterCardGame.UI
                         if (gm == null) return;
                         if (captured.cardType == CardType.Monster)
                             gm.SimulatorSpawnMonster(spawnTargetPlayerSide, captured, spawnTargetSlot);
+                        else if (captured.cardType == CardType.Spell)
+                        {
+                            if (spawnModalRoot != null) spawnModalRoot.SetActive(false);
+                            gm.SimulatorCastSpellAsSide(spawnTargetPlayerSide, captured, spawnTargetSlot);
+                        }
                         else if (captured.cardType == CardType.Environment)
                             gm.SimulatorSetEnvironment(captured, spawnEnvLevel);
                         else if (captured.cardType == CardType.Leader)

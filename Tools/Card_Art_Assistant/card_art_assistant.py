@@ -1433,11 +1433,11 @@ class CardArtAssistantApp:
         zip_name = f"Batch_{start_num}_to_{end_num}.zip"
         if is_leader_batch:
             md_lines = [
-                f"# Deck of Veils — Batch {len(batch)} Leader War-Spirit Prompts ({self.current_idx + 1}–{self.current_idx + len(batch)} of {len(self.queue_tasks)})",
+                f"# Deck of Veils — Batch {len(batch)} Leader War-Relic Prompts ({self.current_idx + 1}–{self.current_idx + len(batch)} of {len(self.queue_tasks)})",
                 "",
-                "> **MANDATORY INSTRUCTIONS FOR GEMINI (FULL-BLEED 1:1 LEADER WAR-SPIRITS):**",
-                f"> 1. Generate ALL {len(batch)} separate images in exact order (1 to {len(batch)}) as **full-bleed strictly 1:1 Square (`1024x1024`) dark-fantasy oil paintings** (NO circular border, NO frame — our app applies the uniform circular medallion ring automatically!).",
-                "> 2. Keep head, shoulders, and signature action comfortably centered inside the middle 75% of the square canvas.",
+                "> **MANDATORY INSTRUCTIONS FOR GEMINI (LEADER RELIC BLUEPRINT ALIGNMENT):**",
+                f"> 1. Generate ALL {len(batch)} separate images in exact order (1 to {len(batch)}) as **strictly 1:1 Square (`1024x1024`) circular relic medallions** following the EXACT circle diameter (`922px`), center, and slender ring thickness of the attached **`LEADER_BLUEPRINT_1024x1024.png`** template.",
+                "> 2. Each card has its own Tribe-matched slender circular medallion frame; 100% of every relic and glow MUST stay strictly INSIDE the ring (ZERO pop-out), with pure flat `#000000` pitch-black outside the circle.",
                 f"> 3. Save each generated image using its EXACT filename: `{filenames_csv}` and **PACKAGE ALL {len(batch)} IMAGES INTO ONE DOWNLOADABLE ZIP FILE (`{zip_name}`) AND GIVE ME THE DOWNLOAD LINK**.",
                 "",
             ]
@@ -1470,11 +1470,15 @@ class CardArtAssistantApp:
         self.batch_expected_ids = [t.stem for t in batch]
 
         aspect_rule = (
-            "full-bleed strictly 1:1 Square aspect ratio (1024x1024, centered inside middle 75%, NO circular border or frame)"
+            "strictly 1:1 Square aspect ratio (1024x1024) matching the exact circular diameter and slender ring thickness of the attached LEADER_BLUEPRINT_1024x1024.png"
             if is_leader_batch
             else "Vertical 3:4 Portrait aspect ratio"
         )
-        blueprint_rule = ""
+        blueprint_rule = (
+            "5. BLUEPRINT ALIGNMENT (MANDATORY): Follow the attached `LEADER_BLUEPRINT_1024x1024.png` for the EXACT circular diameter (922px), center, and slender ring width on EVERY image — 100% of the relic and glow strictly INSIDE the ring (ZERO pop-out), pure flat #000000 pitch-black outside!\n"
+            if is_leader_batch
+            else ""
+        )
         gemini_prompt = (
             f"Generate ALL {len(batch)} separate card artworks in exact order (1 to {len(batch)}) AND package all {len(batch)} images into ONE single downloadable ZIP file named `{zip_name}`!\n"
             "STRICT RULES:\n"

@@ -29247,7 +29247,7 @@
       "visual_family": "Ocular Relics & Astral Gaze-Spheres",
       "visual_family_ar": "الأجرام المحدّقة وهالات العيون الكونية",
       "win_path": "Element",
-      "desc": "Passives: Electric Domain Herald (On Summon): If Electric Arena is inactive, activate Electric Arena Lv1 (replacing opposing arena); else if < Lv3, upgrade +1 Lv; else if opposing arena exists, lower it by -1 Lv. | Ocular Arc-Ward (On Survive Combat Hit, Once/turn): Reflect 30% of actual received combat damage back to the attacker and deal 3 direct electric damage to enemy Commander (5 if Electric Arena is active). || Active: [3 Mana] Astral Eye Beam: Deal 8 electric damage and inflict Silence (1 turn) on the strongest non-Status Immune enemy (fallback: strongest enemy); if Electric Arena is active, restore +6 missing DEF to self."
+      "desc": "Passives: Electric Domain Herald (On Summon): Apply Electric Arena (Neutral -> Lv1; same -> +1 Lv up to Lv3; opposing -> -1 Lv toward Neutral). | Ocular Arc-Ward (On Survive Combat Hit, Once/turn): Reflect 30% of actual received combat damage back to the attacker and deal 3 direct electric damage to enemy Commander (5 if Electric Arena is active). || Active: [3 Mana] Astral Eye Beam: Deal 8 electric damage and inflict Silence (1 turn) on the strongest non-Status Immune enemy (fallback: strongest enemy); if Electric Arena is active, restore +6 missing DEF to self."
     },
     {
       "id": 860,
@@ -40580,7 +40580,7 @@
       "visual_family": "Constellation Wardens & Star-Forged Avatars",
       "visual_family_ar": "حراس الأبراج والكواكب النجمية",
       "win_path": "Element",
-      "desc": "Passives: Dark Domain Herald (On Summon): If Dark Arena is inactive, activate Dark Arena Lv1 (replacing opposing arena); else if < Lv3, upgrade +1 Lv; else if opposing arena exists, lower it by -1 Lv. | Void-Star Momentum (On Attack, Once/turn): While Dark Arena is active, gain +4 bonus combat damage against any enemy holding a Dark Curse before hit. || Active: [2 Mana] Eclipse Flare: Deal 6 dark damage to the 2 strongest enemies; if Dark Arena is active, then inflict Vulnerable (1 turn) on the strongest surviving non-Status Immune enemy."
+      "desc": "Passives: Dark Domain Herald (On Summon): Apply Dark Arena (Neutral -> Lv1; same -> +1 Lv up to Lv3; opposing -> -1 Lv toward Neutral). | Void-Star Momentum (On Attack, Once/turn): While Dark Arena is active, gain +4 bonus combat damage against any enemy holding a Dark Curse before hit. || Active: [2 Mana] Eclipse Flare: Deal 6 dark damage to the 2 strongest enemies; if Dark Arena is active, then inflict Vulnerable (1 turn) on the strongest surviving non-Status Immune enemy."
     },
     {
       "id": 1146,
@@ -44875,7 +44875,7 @@
       "visual_family": "Siege Behemoths & Fortress-Bearers",
       "visual_family_ar": "عمالقة القلاع والحصار",
       "win_path": "Element",
-      "desc": "Passives: Light Domain Herald (On Summon): If Light Arena is inactive, activate Light Arena Lv1 (replacing opposing arena); else if < Lv3, upgrade +1 Lv; else if opposing arena exists, lower it by -1 Lv. | Citadel of Radiance (Adjacent Allies): Adjacent allies gain non-stacking Damage Reduction 2. While Light Arena is active, reflect 30% of actual received combat damage taken by this monster itself (Once/turn). || Active: [3 Mana] Bastion Dawn-Pulse: Restore +6 missing DEF to self and adjacent allies (Slot ± 1); if Light Arena is active, also deal 6 AoE light damage to all enemies."
+      "desc": "Passives: Light Domain Herald (On Summon): Apply Light Arena (Neutral -> Lv1; same -> +1 Lv up to Lv3; opposing -> -1 Lv toward Neutral). | Citadel of Radiance (Adjacent Allies): Adjacent allies gain non-stacking Damage Reduction 2. While Light Arena is active, reflect 30% of actual received combat damage taken by this monster itself (Once/turn). || Active: [3 Mana] Bastion Dawn-Pulse: Restore +6 missing DEF to self and adjacent allies (Slot ± 1); if Light Arena is active, also deal 6 AoE light damage to all enemies."
     },
     {
       "id": 1255,
@@ -47590,7 +47590,7 @@
       "visual_family": "Tentacled Deep Horrors & Kraken-Kin",
       "visual_family_ar": "وحوش المجسّات والأخطبوطات الكونية",
       "win_path": "Element",
-      "desc": "Passives: Air Domain Herald (On Summon): If Air Arena is inactive, activate Air Arena Lv1 (replacing opposing arena); else if < Lv3, upgrade +1 Lv; else if opposing arena exists, lower it by -1 Lv. | Tentacle Cyclone (End of Turn, Once/turn): While Air Arena is active, push the strongest non-Rooted enemy into an adjacent empty enemy lane (leftmost first, triggers On Relocate) and deal 3 air damage to it (5 instead if no adjacent empty lane exists). || Active: [2 Mana] Abyssal Current-Snatch: Swap lanes of the 2 strongest non-Rooted enemies (triggers On Relocate for both), deal 5 air damage to each, and strip 1 positive buff from the strongest affected target (if only 1 non-Rooted enemy exists, deal 5 air damage and strip 1 buff without swapping)."
+      "desc": "Passives: Air Domain Herald (On Summon): Apply Air Arena (Neutral -> Lv1; same -> +1 Lv up to Lv3; opposing -> -1 Lv toward Neutral). | Tentacle Cyclone (End of Turn, Once/turn): While Air Arena is active, push the strongest non-Rooted enemy into an adjacent empty enemy lane (leftmost first, triggers On Relocate) and deal 3 air damage to it (5 instead if no adjacent empty lane exists). || Active: [2 Mana] Abyssal Current-Snatch: Swap lanes of the 2 strongest non-Rooted enemies (triggers On Relocate for both), deal 5 air damage to each, and strip 1 positive buff from the strongest affected target (if only 1 non-Rooted enemy exists, deal 5 air damage and strip 1 buff without swapping)."
     },
     {
       "id": 1325,
@@ -50289,7 +50289,7 @@
       "visual_family": "Astral Dragons & Celestial Steeds",
       "visual_family_ar": "التنانين النجمية والمخلوقات السماوية",
       "win_path": "Element",
-      "desc": "Passives: Sand Domain Herald (On Summon): If Sand Arena is inactive, activate Sand Arena Lv1 (replacing opposing arena); else if < Lv3, upgrade +1 Lv; else if opposing arena exists, lower it by -1 Lv. | Star Desiccation (End of Turn, Once/turn): While Sand Arena is active, deal 3 sand damage to the 2 strongest Wounded enemies; if at least 1 enemy was hit, also deal 3 direct sand damage to enemy Commander. || Active: [2 Mana] Sandstorm Breath: Deal 5 sand damage to the 2 strongest enemies and inflict Blind (1 turn) on surviving non-Barrier non-Status Immune targets; while Sand Arena is active, also inflict Root (1 turn) on the strongest surviving target."
+      "desc": "Passives: Sand Domain Herald (On Summon): Apply Sand Arena (Neutral -> Lv1; same -> +1 Lv up to Lv3; opposing -> -1 Lv toward Neutral). | Star Desiccation (End of Turn, Once/turn): While Sand Arena is active, deal 3 sand damage to the 2 strongest Wounded enemies; if at least 1 enemy was hit, also deal 3 direct sand damage to enemy Commander. || Active: [2 Mana] Sandstorm Breath: Deal 5 sand damage to the 2 strongest enemies and inflict Blind (1 turn) on surviving non-Barrier non-Status Immune targets; while Sand Arena is active, also inflict Root (1 turn) on the strongest surviving target."
     },
     {
       "id": 1393,

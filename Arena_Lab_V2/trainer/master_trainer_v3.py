@@ -75,6 +75,8 @@ from engine.master_fighter_v3 import (
     compute_file_sha256,
     compute_model_state_sha256,
     freeze_master_fighter,
+    load_master_state_dict_compat,
+    load_optimizer_state_compat,
 )
 
 MASTER_V3_DIR = os.path.join(ROOT_DIR, "benchmarks", "master_fighter_v3")
@@ -103,13 +105,30 @@ def _atomic_write_json(path: str, payload: Any) -> None:
     tmp = f"{path}.{os.getpid()}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2, ensure_ascii=False)
+        f.flush()
+        try:
+            os.fsync(f.fileno())
+        except OSError:
+            pass
+    # Keep a verified .bak copy before replacing so sudden power cuts can never wipe trainer_state.json
+    if os.path.isfile(path) and path.endswith("trainer_state.json"):
+        try:
+            shutil.copyfile(path, path + ".bak")
+        except OSError:
+            pass
     _atomic_replace_retry(tmp, path)
 
 
 def _atomic_save_pt(path: str, payload: Dict[str, Any]) -> str:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = f"{path}.{os.getpid()}.tmp"
-    torch.save(payload, tmp)
+    with open(tmp, "wb") as f:
+        torch.save(payload, f)
+        f.flush()
+        try:
+            os.fsync(f.fileno())
+        except OSError:
+            pass
     _atomic_replace_retry(tmp, path)
     return compute_file_sha256(path)
 
@@ -178,7 +197,7 @@ def _worker_load_model(slot: str, path: str, ver: int) -> MasterFighterV3:
     if m is None:
         m = MasterFighterV3(_W_CTX["cat"])
         models[slot] = m
-    m.load_state_dict(sd)
+    load_master_state_dict_compat(m, sd)
     freeze_master_fighter(m)
     vers[slot] = ver
     return m
@@ -194,7 +213,7 @@ def _worker_load_pfsp(snap_id: str, snap_path: str, fallback_model: MasterFighte
     try:
         ckpt = torch.load(snap_path, map_location="cpu", weights_only=False)
         m = MasterFighterV3(_W_CTX["cat"])
-        m.load_state_dict(ckpt["state_dict"])
+        load_master_state_dict_compat(m, ckpt["state_dict"])
         freeze_master_fighter(m)
         if len(cache) >= 6:
             cache.pop(next(iter(cache)))
@@ -565,7 +584,7 @@ class SmoothedPFSPPool:
                 return None
             ckpt = torch.load(chosen["path"], map_location="cpu", weights_only=False)
             m = MasterFighterV3(catalog)
-            m.load_state_dict(ckpt["state_dict"])
+            load_master_state_dict_compat(m, ckpt["state_dict"])
             freeze_master_fighter(m)
             # Limit in-RAM historical cache to 6 models
             if len(self._loaded_cache) >= 6:
@@ -574,8 +593,8 @@ class SmoothedPFSPPool:
         return chosen, self._loaded_cache[sid]
 
     def record_result(self, entry: Dict[str, Any], challenger_score: float) -> None:
-        entry["wins"] = float(entry["wins"]) + float(challenger_score)
-        entry["games"] = int(entry["games"]) + 1
+        entry["wins"] = float(entry.get("wins", 0.0)) + float(challenger_score)
+        entry["games"] = int(entry.get("games", 0)) + 1
 
     def state_dict(self) -> List[Dict[str, Any]]:
         return [dict(e) for e in self.entries]
@@ -956,12 +975,20 @@ class MasterFighterTrainerV3:
                     ckpt = torch.load(cp, map_location="cpu", weights_only=False)
                 if ckpt.get("schema_hash") != self.champion.schema_hash:
                     return False
-            self.champion.load_state_dict(ckpt["state_dict"])
-            self.challenger.load_state_dict(ckpt["state_dict"])
+            load_master_state_dict_compat(self.champion, ckpt["state_dict"])
+            load_master_state_dict_compat(self.challenger, ckpt["state_dict"])
             freeze_master_fighter(self.champion)
             if "optimizer_state" in ckpt:
-                self.optimizer.load_state_dict(ckpt["optimizer_state"])
-            st = json.load(open(sp, "r", encoding="utf-8"))
+                load_optimizer_state_compat(self.optimizer, ckpt["optimizer_state"])
+            try:
+                st = json.load(open(sp, "r", encoding="utf-8"))
+            except Exception:
+                bak_sp = sp + ".bak"
+                if os.path.isfile(bak_sp):
+                    print("[V3 Master] Primary trainer_state.json damaged; recovering automatically from .bak!", flush=True)
+                    st = json.load(open(bak_sp, "r", encoding="utf-8"))
+                else:
+                    raise
             self.cycle = int(st.get("cycle", 0))
             self.total_games = int(st.get("total_games", 0))
             self.promotions = int(st.get("promotions", 0))
@@ -980,9 +1007,9 @@ class MasterFighterTrainerV3:
                 try:
                     c_ckpt = torch.load(chal_path, map_location="cpu", weights_only=False)
                     if c_ckpt.get("schema_hash") == self.challenger.schema_hash:
-                        self.challenger.load_state_dict(c_ckpt["state_dict"])
+                        load_master_state_dict_compat(self.challenger, c_ckpt["state_dict"])
                         if "optimizer_state" in c_ckpt:
-                            self.optimizer.load_state_dict(c_ckpt["optimizer_state"])
+                            load_optimizer_state_compat(self.optimizer, c_ckpt["optimizer_state"])
                     else:
                         self.challenger_streak = 0
                 except Exception:
@@ -1999,7 +2026,7 @@ class MasterFighterTrainerV3:
             if ckpt.get("schema_hash") != self.champion.schema_hash:
                 return None
             prev_frozen = MasterFighterV3(self.catalog)
-            prev_frozen.load_state_dict(ckpt["state_dict"])
+            load_master_state_dict_compat(prev_frozen, ckpt["state_dict"])
             freeze_master_fighter(prev_frozen)
         except Exception:
             return None

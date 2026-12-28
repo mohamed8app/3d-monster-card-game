@@ -328,16 +328,16 @@ namespace MonsterCardGame.Core
             return f;
         }
 
-        public static Font GetActiveFont(bool preferFantasy = true)
+        public static Font GetFontForLanguage(LanguageDefinition def, bool preferFantasy = true)
         {
             EnsureInitialized();
-            if (currentDef != null)
+            if (def != null)
             {
                 if (preferFantasy)
                 {
-                    string path = !string.IsNullOrEmpty(currentDef.fontResource)
-                        ? currentDef.fontResource
-                        : currentDef.bodyFontResource;
+                    string path = !string.IsNullOrEmpty(def.fontResource)
+                        ? def.fontResource
+                        : def.bodyFontResource;
                     if (!string.IsNullOrEmpty(path))
                     {
                         Font f = LoadFontCached(path);
@@ -346,11 +346,9 @@ namespace MonsterCardGame.Core
                 }
                 else
                 {
-                    // Body/description font: use explicit bodyFontResource (e.g., NotoNaskhArabic-Bold for Arabic);
-                    // if empty (e.g., English), return clean normal LegacyRuntime.ttf instead of ornate display font!
-                    if (!string.IsNullOrEmpty(currentDef.bodyFontResource))
+                    if (!string.IsNullOrEmpty(def.bodyFontResource))
                     {
-                        Font f = LoadFontCached(currentDef.bodyFontResource);
+                        Font f = LoadFontCached(def.bodyFontResource);
                         if (f != null) return f;
                     }
                     return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -362,6 +360,19 @@ namespace MonsterCardGame.Core
                 if (fan != null) return fan;
             }
             return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        }
+
+        public static string FormatNativeName(LanguageDefinition def)
+        {
+            if (def == null) return "";
+            string raw = string.IsNullOrEmpty(def.nativeName) ? def.nameEn : def.nativeName;
+            return def.isRtl ? ShapeArabicMultiline(raw) : raw;
+        }
+
+        public static Font GetActiveFont(bool preferFantasy = true)
+        {
+            EnsureInitialized();
+            return GetFontForLanguage(currentDef, preferFantasy);
         }
 
         public static string TRaw(string key, string fallbackEn = null)
@@ -896,6 +907,8 @@ namespace MonsterCardGame.Core
             {
                 Text t = allTexts[i];
                 if (t == null || !t.gameObject.scene.IsValid()) continue;
+                // Preserve each Language Picker option's own native font & native name across all language switches
+                if (t.transform.parent != null && t.transform.parent.name.StartsWith("BtnLang_", StringComparison.Ordinal)) continue;
 
                 if (!snapshots.TryGetValue(t, out var snap))
                 {

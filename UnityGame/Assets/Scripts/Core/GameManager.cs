@@ -6331,7 +6331,52 @@ namespace MonsterCardGame.Core
             BattleUIManager.Instance?.UpdateUI();
         }
 
-        public void SimulatorCastCardAsEnemy(CardData proto)
+        public void SimulatorCastSpellAsSide(bool casterIsHuman, CardData proto, int preferredTargetSlot = -1)
+        {
+            if (proto == null || aiPlayer == null || humanPlayer == null) return;
+            var clone = CloneCardById(proto.id) ?? proto;
+            PlayerState caster = casterIsHuman ? humanPlayer : aiPlayer;
+            PlayerState opp = casterIsHuman ? aiPlayer : humanPlayer;
+
+            caster.currentMana = Mathf.Max(20, caster.currentMana);
+            caster.power = Mathf.Max(20, caster.power);
+
+            SpellDatabase.NormalizeSpellMetadata(clone);
+            SpellTargetMode tmode = SpellDatabase.GetResolvedTargetMode(clone);
+            bool primaryIsAlly = (tmode == SpellTargetMode.Ally || tmode == SpellTargetMode.TwoAllies ||
+                                  tmode == SpellTargetMode.AllyToEmptySlot);
+
+            int priSlot = preferredTargetSlot;
+            if (priSlot < 0 && tmode != SpellTargetMode.Global)
+            {
+                PlayerState scanSide = primaryIsAlly ? caster : opp;
+                bool needEmpty = (tmode == SpellTargetMode.EmptySlot);
+                if (scanSide != null && scanSide.slots != null)
+                {
+                    for (int i = 0; i < scanSide.slots.Length; i++)
+                    {
+                        var sl = scanSide.slots[i];
+                        if (sl == null) continue;
+                        if (needEmpty ? !sl.IsOccupied : (sl.IsOccupied && sl.currentMonster != null && sl.currentMonster.IsAlive))
+                        {
+                            priSlot = i;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            bool ok = CastSpell(caster, opp, clone, priSlot, -1, primaryIsAlly);
+            string sideTag = casterIsHuman ? "YOU" : "ENEMY";
+            string targetTag = casterIsHuman ? "ENEMY" : "YOU";
+            BattleUIManager.Instance?.LogCombatMessage(
+                ok ? $"🧪 [SIM] {sideTag} cast Spell [{clone.name}] (#{clone.id}) against {targetTag}!"
+                   : $"🧪 [SIM] {sideTag} could not cast Spell [{clone.name}] (no valid targets on board).",
+                clone);
+            BattleUIManager.Instance?.UpdateUI();
+        }
+
+        public void SimulatorCastCardAsEnemy(CardData proto, int preferredTargetSlot = -1)
         {
             if (proto == null || aiPlayer == null || humanPlayer == null) return;
             var clone = CloneCardById(proto.id) ?? proto;
@@ -6339,11 +6384,8 @@ namespace MonsterCardGame.Core
             aiPlayer.power = Mathf.Max(20, aiPlayer.power);
             if (clone.cardType == CardType.Spell)
             {
-                bool ok = CastSpell(aiPlayer, humanPlayer, clone);
-                BattleUIManager.Instance?.LogCombatMessage(
-                    ok ? $"🧪 [SIM] ENEMY cast Spell [{clone.name}] (#{clone.id}) against YOU!"
-                       : $"🧪 [SIM] ENEMY could not cast Spell [{clone.name}] (no valid targets on board).",
-                    clone);
+                SimulatorCastSpellAsSide(false, clone, preferredTargetSlot);
+                return;
             }
             else if (clone.cardType == CardType.Monster)
             {

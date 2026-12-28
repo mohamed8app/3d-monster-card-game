@@ -1,20 +1,18 @@
 # -*- coding: utf-8 -*-
 """
-Leader Summoned War-Spirit Visual DNA Generator — Deck of Veils (V4.2)
-Built on the approved #11 Dawnkeeper Celestia breakthrough:
-  1. Full-bleed 1:1 Square late-1990s dark-fantasy oil paintings (NO blueprint attachment, NO circular border
-     choking Gemini — Card_Art_Assistant automatically crops every 1:1 image into an exact 922px circular
-     medallion with a uniform slender beveled antique-metal ring inside 1024x1024 RGBA PNG!).
-  2. Summoned Ancestral War-Spirit soul: every Leader is a fallen legendary war-commander invoked from
-     a talisman (lower armor/mantle dissolves softly into rising embers, ash, mist, or spirit-wisps;
-     glowing spirit-eyes break realistic photography).
-  3. 80 COMPLETELY UNIQUE Playstyle Command & Support Actions (10 Playstyles x 8 distinct actions each = 0 repeats!)
-     so every Leader's buff and battlefield role is instantly readable at a glance.
-  4. Zero royal museum king portraits, zero screaming open-mouth clones, zero literal Earth animals,
-     zero word 'portrait' (strict 1:1 square aspect ratio).
+Leader Legendary War-Relics Visual DNA & Clean Blueprint Generator — Deck of Veils (V5.0)
+80 Epic, High-Craft Dark-Fantasy War-Relic Artifacts (10 Tribes x 8 completely unique relics = 0 repeats!)
+Strictly grounded physical craftsmanship:
+  - ZERO living creatures, hands, or faces
+  - ZERO goofy/trivial parts (no beaks, plain feathers, tiny pebbles)
+  - ZERO sword-in-the-stone (Arthurian cliche)
+  - ZERO illogical floating haloes/crowns
+  - Exact 1024x1024 (1:1) clean geometric Blueprint (922px medallion diameter) + Tribe-matched slender
+    sculpted circular medallion frame + pure flat #000000 pitch-black exterior + ZERO pop-out.
 
 Outputs:
-  - C:\\Users\\mohamed\\Desktop\\شيت_القادة_80_V4_Replace.xlsx (80 rows, sorted by numeric ID, Card_Art_Assistant ready)
+  - C:\\Users\\mohamed\\Desktop\\LEADER_BLUEPRINT_1024x1024.png
+  - C:\\Users\\mohamed\\Desktop\\شيت_القادة_80_V4_Replace.xlsx (80 rows, Card_Art_Assistant ready)
   - d:\\deck game\\Docs\\leaders_visual_manifest.json
 """
 
@@ -28,208 +26,212 @@ from typing import Any
 
 import openpyxl
 from openpyxl.styles import Alignment, Font, PatternFill
-
-from family_80_distinct_forms import FAMILY_10_FORMS
+from PIL import Image, ImageDraw
 
 CARDS_JSON = r"d:\deck game\UnityGame\Assets\Resources\cards_10000.json"
 CARDS_AR_JSON = r"d:\deck game\UnityGame\Assets\Resources\Data\cards_ar.json"
 FAMILIES_DNA_JSON = r"d:\deck game\Docs\families_80_visual_dna.json"
 MANIFEST_JSON = r"d:\deck game\Docs\leaders_visual_manifest.json"
-DESKTOP_LEADERS_XLSX = os.path.join(os.path.expanduser("~"), "Desktop", "شيت_القادة_80_V4_Replace.xlsx")
 
-PROMPT_VERSION = "v4.2-leaders-80-unique-war-spirit-actions"
+DESKTOP_DIR = os.path.join(os.path.expanduser("~"), "Desktop")
+BLUEPRINT_PNG = os.path.join(DESKTOP_DIR, "LEADER_BLUEPRINT_1024x1024.png")
+DESKTOP_LEADERS_XLSX = os.path.join(DESKTOP_DIR, "شيت_القادة_80_V4_Replace.xlsx")
 
-# 10 Playstyles x 8 COMPLETELY DISTINCT, instantly readable battlefield command & support actions (80 unique!)
-PLAYSTYLE_8_ACTIONS: dict[str, list[tuple[str, str]]] = {
-    "Pyro": [
-        ("Blazing Charge Spear", "raising a blazing ember-tipped war-spear diagonally forward as dry fire-sparks stream from its tip, rallying the clan to an incendiary charge"),
-        ("Ignited War-Banner", "hoisting a scorched tattered war-banner whose edges erupt in roaring crimson-gold embers to ignite battlefield fury"),
-        ("Molten Blade Tempering", "running a gauntleted hand along a heavy war-blade as intense white-gold forge-heat ignites down its steel edge"),
-        ("Incendiary Strike Launch", "thrusting an outstretched hand forward to hurl a focused spear of dry crimson flame directly toward enemy lines"),
-        ("Burning War-Drum Signal", "striking a scarred iron war-gong with a glowing gauntlet, sending a shockwave of dry orange cinders across the air"),
-        ("Solar Fire-Pillar Call", "raising one arm skyward as a dramatic narrow column of blazing golden-crimson fire descends behind their shoulder"),
-        ("Crushed Ember-Relic", "crushing a glowing raw ember-crystal inside a clenched armored fist, showering intense dry sparks outward"),
-        ("Flaming War-Bow Aim", "drawing back a heavy dark-iron war-bow nocked with a blazing fiery arrow aimed decisively at the enemy commander"),
-    ],
-    "Alpha": [
-        ("Vanguard Charge Point", "leaning forward in explosive momentum while pointing a heavy notched blade straight ahead to lead a crushing assault"),
-        ("War-Horn Rally Call", "raising an ancient carved bone war-horn in one hand while gesturing forward with fierce rallying urgency"),
-        ("Twin-Weapon Breakthrough", "crossing then sweeping twin heavy combat blades outward as if smashing straight through an enemy frontline"),
-        ("Crashing Gauntlet Slam", "driving a massive battle-scarred fist downward onto cracked stone, unleashing a surge of raw kinetic shock-dust"),
-        ("Fierce Banner Thrust", "planting a heavy iron war-standard angled sharply forward as a rallying point for an unstoppable charge"),
-        ("Predator Leap Command", "crouching slightly forward with claws or weapon primed in coiled athletic momentum, signaling an immediate pounce"),
-        ("Overhead Cleave Rally", "lifting a heavy battle-axe high above one shoulder in a decisive, commanding strike-signal to the vanguard"),
-        ("Unstoppable Stride Lead", "stepping boldly forward through swirling battlefield dust with weapon leveled and eyes locked fiercely on the target"),
-    ],
-    "Bastion": [
-        ("Aegis Shield-Wall Raise", "bracing a massive battle-scarred kite-shield forward as a luminous golden-blue protective ward-arc ripples across its face"),
-        ("Planted Greatsword Anchor", "planting a heavy greatsword upright before their chest with both gauntlets, projecting an immovable defensive aura"),
-        ("Warding Barrier Projection", "extending one armored palm forward to project a crisp translucent curved energy-shield deflecting incoming sparks"),
-        ("Fortress Horn Stand", "standing like an unshakeable bulwark with heavy shoulder-plates braced and a broad iron buckler angled defensively"),
-        ("Sanctuary Ring Invocation", "holding a glowing antique bronze ward-seal aloft as a subtle protective ring of warm light encircles their shoulders"),
-        ("Iron Portcullis Stance", "gripping a heavy war-halberd horizontally across their torso in a resolute, unyielding line-holding guard"),
-        ("Stone-Armor Empowerment", "clenching both gauntleted fists at chest height as glowing mineral armor-reinforcement seams harden across their plates"),
-        ("Tower-Shield Bulwark", "anchoring behind a towering engraved metal tower-shield scarred by deflected arrows, sheltering the army behind them"),
-    ],
-    "Sparta": [
-        ("Phalanx Spear Salute", "holding a long leaf-bladed war-spear upright at a disciplined sharp angle, uniting the legion into an iron formation"),
-        ("Shield-and-Spear Lock", "locking a heavy round embossed war-shield tightly beside a leveled bronze-tipped pike in strict martial poise"),
-        ("Iron-Axe Discipline", "gripping a heavy double-edged war-axe diagonally across scarred steel plate with cold, unshakeable military focus"),
-        ("Commander's Baton Order", "holding a heavy forged-iron marshal's mace upright against their shoulder in austere veteran command"),
-        ("Crossed-Blades Readiness", "holding twin straight tempered steel blades in a tight, disciplined defensive-offensive guard before their chest"),
-        ("Battle-Standard Bearing", "grasping a tall iron-ringed legion standard pole firmly upright amid drifting cold grey battle-smoke"),
-        ("Gauntlet-on-Hilt Resolve", "resting one armored gauntlet firmly on a broadsword pommel while signaling tactical formation with the other hand"),
-        ("Halberd Line-Hold", "planting a towering crescent steel halberd solidly into the ground beside them in cold, fearless phalanx resolve"),
-    ],
-    "Viper": [
-        ("Venom-Blade Coating", "slowly drawing a curved dark-iron dagger across a glowing vial of toxic emerald-amber venom to coat the edge"),
-        ("Toxin-Vial Crushing", "tilting a cracked antique glass alchemical flask that pours a thin smoking ribbon of pale olive-green poison vapor"),
-        ("Bleeding-Mark Point", "pointing a serrated crimson-stained hunting blade sharply forward to single out a wounded, bleeding target"),
-        ("Poisoned Arrow Preparation", "holding a barbed dark-metal arrow whose tip glistens with a bright drop of luminous green-gold toxin"),
-        ("Serrated Hook Brandish", "raising paired curved rending-hooks dripping with faint dark crimson bleed-ichor in cold predatory focus"),
-        ("Corrosive Mist Channel", "cupping one clawed hand where a curling wisp of eerie toxic-jade poison smoke rises cleanly from dark herbs"),
-        ("Ambush Snare Trigger", "holding taut a wicked jagged iron ambush-blade gleaming with subtle caustic sheen in deep shadow"),
-        ("Venomous Chalice Pour", "tilting an antique tarnished-copper poison chalice releasing a drifting trail of toxic amber-green vapor"),
-    ],
-    "Tactician": [
-        ("Battlefield Command Gesture", "extending one gloved hand forward in a sharp, calm two-finger tactical directive guiding troops with precision"),
-        ("War-Map Scroll Study", "unrolling a weathered parchment tactical battle-map illuminated by faint golden geometric lines between both hands"),
-        ("Hourglass Timing Control", "holding an antique brass battlefield hourglass upright, controlling the exact tempo and turn of combat"),
-        ("Astrolabe Calculation", "turning the gleaming brass rings of a hovering antique war-astrolabe with calm, calculating strategic focus"),
-        ("Chess-Piece Strategy", "holding a carved antique iron war-piece between thumb and forefinger with a cool, knowing strategist's gaze"),
-        ("Compass & Blade Alignment", "aligning a slender antique bronze divider-compass above a leveled steel blade in sharp tactical poise"),
-        ("Signal-Lantern Directive", "raising a shuttered antique brass signal-lantern casting a sharp beam of golden light to direct flanking squads"),
-        ("Sealed Orders Presentation", "holding forth a wax-sealed iron-bound war-decree glowing faintly with amber tactical runes"),
-    ],
-    "Arcane": [
-        ("Twin-Palm Spell Surge", "raising both bare hands apart as crisp glacial sky-blue runic geometry crackles cleanly between their fingertips"),
-        ("Open Grimoire Invocation", "holding open a heavy antique leather-bound grimoire from which luminous silver-blue arcane glyphs rise upward"),
-        ("Crystal Prism Focus", "channeling a sharp concentrated beam of pale cerulean arcane energy through a hovering multifaceted crystal prism"),
-        ("Ritual Staff Discharge", "thrusting a slender gnarled antique ritual staff forward as its metallic finial blazes with electric-blue starlight"),
-        ("Orbiting Rune-Stones", "guiding three carved antique stone rune-tablets orbiting smoothly around their raised casting hand"),
-        ("Arcane Censer Surge", "swinging a pierced antique brass censer that trails glowing pale-cyan runic mist across the air"),
-        ("Geometric Sigil Weave", "tracing a crisp luminous silver-blue geometric spell-arc in mid-air with two outstretched fingers"),
-        ("Spell-Orb Condensation", "condensing a bright swirling sphere of pure glacial-blue arcane energy cleanly above one open upturned palm"),
-    ],
-    "Reaper": [
-        ("War-Scythe Harvest Sweep", "raising a long curved dark-steel war-scythe gleaming with cold ghostly-teal soul-mist along its crescent edge"),
-        ("Soul-Lantern Summoning", "lifting a corroded iron funeral-lantern from which pale bone-white and teal spirit-wisps stream upward"),
-        ("Tolling Doom-Bell", "gripping a cracked antique bronze funeral-bell whose silent toll releases drifting waves of cold graveyard mist"),
-        ("Grave-Tome Awakening", "holding open a blackened bone-clasped necromantic ledger as faint skeletal spirit-trails rise from its pages"),
-        ("Executioner's Verdict", "resting a broad notched dark-iron executioner's blade across one shoulder in chilling, serene finality"),
-        ("Hourglass of Mortality", "tilting a fractured bone-framed hourglass pouring pale glowing ash-sand into swirling dark spirit-smoke"),
-        ("Reaping Sickle Command", "holding twin curved bone-handled reaping sickles poised downward as ghostly teal embers drift upward"),
-        ("Funeral Banner Call", "hoisting a shredded ink-black memorial war-standard rallying fallen souls back from the grave"),
-    ],
-    "Mirage": [
-        ("Ghostly Double-Echo", "extending one open hand calmly as a faint translucent silver phantom-echo of their own silhouette splits slightly behind them"),
-        ("Shattered Mirror Trick", "holding a fractured antique silver mirror-shard that reflects pale moonlight and confusing illusory glints"),
-        ("Silver Mist Veil-Part", "sweeping one arm gracefully through swirling pearl-silver fog that parts to reveal deceptive shifting outlines"),
-        ("Phantom Mask Shift", "lifting a sleek sculpted silver theater-of-war half-mask beside their face with an enigmatic, unreadable expression"),
-        ("Illusion Prism Refract", "turning a pale translucent moonstone prism between their fingers, splitting cold light into twin ghostly reflections"),
-        ("Vanishing Cloak Sweep", "drawing a tattered silver-trimmed cloak half across their lower face as their edges dissolve into pearl mist"),
-        ("Decoy Blade Feint", "holding a gleaming silver dueling-blade angled so its pale ghostly afterimage trails cleanly in mid-air"),
-        ("Moonlit Ripple Conjure", "dipping fingertips into a hovering vertical ripple of liquid silver mirror-mist that distorts the dark background"),
-    ],
-    "Hive": [
-        ("Swarm-Banner Rally", "hoisting a heavy chitin-and-bronze swarm war-standard glowing with warm honey-amber light as tiny glowing motes gather behind it"),
-        ("Brood-Horn Call", "lifting a ribbed dark-chitin summoning horn as warm amber resin-sparks swarm densely in the smoky background"),
-        ("Hive-Lantern Beacon", "raising a glowing amber-glass hive-beacon that draws dozens of tiny distant luminous swarm-sparks toward the frontline"),
-        ("Overlord Pincer Command", "raising sharp armored claws or weapon forward as a dense golden-amber rallying aura pulses outward"),
-        ("Queen-Scepter Directive", "pointing a carved amber-and-obsidian hive-scepter forward to unleash a coordinated wave of allied troops"),
-        ("Resin-Relic Invocation", "cradling a glowing raw honey-amber brood-crystal whose warm radiance echoes with tiny gathering silhouettes in the mist"),
-        ("Chitin Drum-Signal", "striking an antique ribbed bronze-and-chitin war-drum sending warm golden acoustic ripples through the dark air"),
-        ("Swarm-Cloak Unfurl", "spreading arms wide as tattered dark-gold war-mantle billows amid swirling warm amber swarm-embers"),
-    ],
+PROMPT_VERSION = "v5.1-leaders-80-legendary-war-relics-upgraded-27"
+
+# Bespoke dramatic upgrades for the 27 regenerated Leader Relics (ZERO lying on broken walls, ZERO flat head-on shields, ZERO duplicate hammers/swords!)
+UPGRADED_27_RELICS: dict[int, tuple[str, str]] = {
+    11: ("Sun-Forged Seraphim War-Standard", "a grand upright gilded-bronze seraphim legion-standard topped with a radiant sculpted solar-spearhead and draped in scorched ivory-and-crimson battle-silk mounted proudly in an ornate dark-marble sanctuary socket, glowing with dry golden dawn embers"),
+    16: ("Eclipsed Cathedral War-Reliquary", "an upright ornate blackened-silver and alabaster gothic reliquary-shrine housing a gleaming vertical lunar-steel relic-blade behind an open crescent eclipse-arch, framed in dramatic three-quarter perspective"),
+    18: ("Winged Gargoyle War-Brazier", "a formidable sculpted black-iron and basalt demon-wing war-brazier mounted on an ornate clawed iron pedestal, its deep forged bowl glowing with intense dry furnace coals in dramatic three-quarter angle"),
+    19: ("Serrated Obsidian Demon-Blade Trophy", "a majestic jagged black-iron and gold-inlaid infernal greatsword mounted vertically inside an ornate horned bronze war-rack with rising silver-grey illusion mist, dramatic low three-quarter perspective"),
+    22: ("Horned Pit-Lord's War-Drum", "a colossal scarred dark-iron and stretched primeval-hide infernal war-drum framed by curved bronze horn-struts and glowing amber ember-studs, viewed in dramatic three-quarter perspective"),
+    26: ("Skeletal Crypt-Lord's Scepter-Relic", "an ornate upright blackened-silver and carved pale-bone necromantic war-scepter crowned with a caged glacial-blue spirit-crystal, mounted vertically in a dark gothic iron chalice-stand"),
+    35: ("Imperial Marshal's Winged Breastplate", "a masterwork battle-scarred dark-steel and gilded-bronze war-marshal's cuirass mounted proudly upright on an antique iron armor-stand with a flowing crimson-gold command cape draped over one pauldron, three-quarter heroic angle"),
+    36: ("Tusked Warlord's Iron War-Trophy", "a ferocious heavy antique-bronze and forged-iron warlord's horned shoulder-pauldron and curved double-axe trophy mounted proudly upright on a carved dark-iron war-rack, dramatic three-quarter perspective"),
+    38: ("Dwarven Rune-Forged War-Horn & Anvil-Crest", "a monumental octagonal dwarven war-anvil inlaid with glowing antique-bronze geometric runes and crowned by a sculpted iron-banded mountain battle-horn, heroic three-quarter angle"),
+    41: ("Abyssal Void-Dragon Rib-Reliquary", "an eerie sculptural vertical obsidian-and-pewter war-reliquary shaped like interlocking swept void-dragon spine-blades cradling a glowing glacial-blue rift-shard, dramatic three-quarter angle"),
+    47: ("Primeval Crag-Titan's War-Totem", "a towering carved dark-granite and oxidized-bronze ancient giant war-totem monolith etched with glowing sapphire-blue bastion-glyphs, dramatic low three-quarter perspective"),
+    50: ("Living Ironwood Canopy-Crown Relic", "a monumental gnarled dark-ironwood and hammered-bronze druidic war-crown entwined with sculpted metallic roots and gleaming silver-steel trim mounted proudly on an ornate carved plinth, three-quarter angle"),
+    53: ("Labyrinth Minotaur War-Brazier & Horns", "an imposing hammered-bronze labyrinth altar-brazier flanked by twin massive curved dark-iron minotaur horn-crests glowing with warm honey-amber hive-embers, heroic three-quarter view"),
+    55: ("Gilded Serpent-Queen's Coiled Crown-Urn", "an exquisite tall antique-bronze and jade-inlaid naga war-urn wrapped in sculpted golden metallic serpent coils crowned by a gleaming curved ceremonial crest, dramatic three-quarter perspective"),
+    56: ("Cataphract War-Centaur's Chamfron Helm", "a magnificent articulated antique-steel and gilded-bronze armored war-steed chamfron head-armor mounted proudly upright on an ornate iron cavalry display-stand, dramatic three-quarter angle"),
+    58: ("Sovereign Abyssal Triton War-Trident", "a majestic towering ceremonial ocean-sovereign war-trident forged from gilded coral-bronze, glowing pale pearl-ivory, and dark-steel wave-prongs rising heroically upright from a sculpted bronze sea-crest pedestal amidst luminous silver-teal mist, dramatic low three-quarter angle"),
+    60: ("Gilded Basilisk-Crest War-Helm", "an intimidating sculpted antique-bronze and dark-slate scaled basilisk war-helm with flaring ribbed hood-crests mounted proudly upright on a dark iron stand, dramatic three-quarter angle"),
+    63: ("Leviathan-Bone Abyssal Compass-Beacon", "an imposing ancient nautical deep-sea war-beacon forged from carved fossilized leviathan-bone ribs and oxidized verdigris-bronze housing a luminous cold steel-blue depth-crystal, dramatic three-quarter angle"),
+    64: ("Primeval Apex-Fang War-Totem", "a fierce upright dark-bronze and carved bone tribal hunting-totem crowned by three curved primeval predator fangs dripping with eerie emerald-amber alchemical venom-mist, dramatic three-quarter angle"),
+    67: ("Gilded Scarab-Carapace War-Pauldron", "a monumental sculpted antique-gold and charred-bronze layered scarab-chitin shoulder-pauldron mounted proudly upright on a dark iron armor-stand, dramatic three-quarter perspective"),
+    68: ("Ivory-Chitin Hive-Knight's Crest-Helm", "an aristocratic sleek polished ivory-chitin and tarnished-brass winged insectoid knight-helm mounted proudly upright on a carved dark pedestal surrounded by crisp sky-blue arcane sparks, dramatic three-quarter angle"),
+    73: ("Tectonic Siege-Titan's Iron Gauntlet-Fist", "a colossal clenched hammered-iron and raw-granite armored siege-gauntlet rising monumentally upright from a bronze plinth with glowing golden bastion-seams, dramatic low three-quarter angle"),
+    95: ("Imperial Iron Legion Eagle-Free War-Standard", "a formidable upright blackened-steel and silver-trimmed legion war-standard topped with an angular forged-iron sunburst-axe finial and tattered dark-navy banner, dramatic three-quarter angle"),
+    109: ("Primordial Storm-Titan's Rune-Lantern", "a monumental chiseled-granite and oxidized-bronze giant's storm-lantern glowing intensely with crisp glacial sky-blue arcane lightning-light inside heavy carved stone ribs, dramatic three-quarter angle"),
+    143: ("Vampire Blood-Lord's Crimson Chalice-Reliquary", "an ornate towering gothic blackened-silver chalice-reliquary set with a glowing deep-amber and oxblood crystal heart, framed by delicate sculpted metallic thorn-arches, dramatic three-quarter angle"),
+    154: ("Obsidian Scorpion-Taur's Poisoned Censer", "a sinister segmented dark-chitin and forged-silver war-censer shaped like an arched scorpion-tail crest venting pale moon-silver mirage mist, dramatic three-quarter angle"),
+    165: ("Cathedral Gate-Guardian's Great Golden Key-Relic", "a monumental masterwork antique-gold and polished-steel ceremonial sanctuary war-key mounted upright on an ornate velvet-free alabaster pedestal bathed in warm amber battle-light, dramatic three-quarter angle"),
 }
 
-# Playstyle color & lighting palettes (ZERO purple/violet!)
-PLAYSTYLE_PALETTE: dict[str, str] = {
-    "Pyro": "burnished antique bronze, deep crimson-umber, and dry golden-orange ember glow",
-    "Alpha": "weathered bronze, deep forest-emerald accents, and dramatic warm amber battle-light",
-    "Bastion": "polished ivory-stone, antique cathedral gold trim, and cool sapphire-slate shadows",
-    "Sparta": "forged dark steel, crisp silver highlights, and austere cold slate-blue chiaroscuro",
-    "Viper": "dark olive-jade patina, tarnished copper, and eerie toxic-emerald or crimson rim-light",
-    "Tactician": "deep iron-navy steel, antique war-gold accents, and crisp directional moonlight",
-    "Arcane": "glacial sky-blue runic gleam, oxidized brass, and deep midnight-indigo shadows",
-    "Reaper": "bleached bone-ivory, cold ghostly teal spirit-mist, and velvety ink-black chiaroscuro",
-    "Mirage": "pale moon-silver, cool pearl-grey mist, and stark luminous chiaroscuro contrast",
-    "Hive": "dark obsidian-bronze, warm glowing honey-amber resin, and rich subterranean chiaroscuro",
+# Slender sculpted circular medallion frame tailored to each Tribe's material (NEVER thick/bulky!)
+TRIBE_FRAME_STYLE: dict[str, str] = {
+    "Beasts": "slender sculpted antique-bronze and carved primeval-bone circular medallion ring with subtle fang-notch engravings",
+    "Warriors": "slender fluted forged dark-steel and tarnished-gold circular medallion ring with battle-worn bevels",
+    "Insects": "slender sculpted polished obsidian-chitin and antique-copper circular medallion ring with fine segmented ridges",
+    "Undead": "slender corroded blackened-silver and cracked crypt-iron circular medallion ring with gothic filigree notches",
+    "Mages": "slender engraved antique-brass and arcane-silver circular medallion ring etched with tiny non-readable runic bands",
+    "Demons": "slender scorched black-iron and dull burnished-bronze circular medallion ring with subtle angular horn-fluting",
+    "Celestials": "slender refined cathedral-gold and pale ivory-silver circular medallion ring with delicate sun-bevel trim",
+    "Giants": "slender chiseled dark-granite and oxidized-bronze circular medallion ring with heavy monolithic carved bands",
+    "Hybrids": "slender hammered antique-copper and carved mineral-stone circular medallion ring blending organic and forged textures",
+    "Abyssals": "slender matte dark-obsidian and tarnished pale-pewter circular medallion ring with uncanny geometric fissures",
 }
 
-# Tribe-appropriate spirit face/expression variety (NO forced masks on everyone, NO screaming open mouths!)
-TRIBE_EXPRESSION_POOL: dict[str, list[str]] = {
-    "Warriors": [
-        "austere stylized oil-painted veteran face with battle-scarred brow, glowing pale spirit-eyes, and firm closed-mouth resolve",
-        "enclosed fluted antique war-helm with calm blazing spirit-eyes gleaming inside the dark visor slit",
-        "weathered dark-iron half-visor revealing a resolute scarred jaw and luminous spectral eyes",
-        "solemn stylized mature adult war-captain visage with windswept grey-streaked hair and glowing spirit-eyes",
-    ],
-    "Mages": [
-        "stylized gaunt oil-painted archmage face beneath a deep shadowed cowl, glowing pupil-less spirit-eyes, calm closed mouth",
-        "sculpted antique tarnished-silver arcane half-mask with piercing luminous spirit-eyes and austere composure",
-        "hooded solemn occult visage half-veiled in shadow with bright glowing eyes and quiet commanding focus",
-        "weathered elder rune-master stylized oil-painted face with intense glowing eyes and serene authority",
-    ],
-    "Celestials": [
-        "austere stylized oil-painted celestial visage with glowing pupil-less dawn-gold eyes and calm fierce closed-mouth resolve",
-        "sculpted radiant antique-gold war-visor helm with luminous white-gold eyes shining calmly from within",
-        "serene weathered celestial-commander face with luminous spectral eyes, cracked tarnished halo, and firm heroic poise",
-        "hooded veiled eclipse-angel visage with glowing pale-silver eyes and solemn tragic dignity",
-    ],
+# 10 Tribes x 8 EPIC, HIGH-CRAFT, GROUNDED War-Relics (80 completely unique legendary artifacts!)
+# ZERO sword-in-stone, ZERO floating haloes, ZERO beaks/feathers/goofy items!
+TRIBE_8_RELICS: dict[str, list[tuple[str, str]]] = {
     "Beasts": [
-        "archaic bone-ridged primeval predator skull with sunken blazing spirit-eyes and closed-jaw lethal stillness",
-        "scarred horned mythic beast visage with fierce cold narrow eyes and imposing silent predatory authority",
+        ("Bronze-Bound Primal War-Horn", "a colossal curved primeval apex-predator war-horn bound in intricately hammered antique bronze bands and dark iron rings resting across weathered dark stone"),
+        ("Gilded Basilisk-Scale Buckler", "an ancient round war-buckler forged from overlapping dark petrified reptile-scales riveted inside a heavy burnished-bronze rim, scarred by deep claw-marks"),
+        ("Carved Sky-Talon War-Gauntlet", "a masterwork armored bronze-and-bone war-gauntlet forged with three sweeping obsidian talon-blades mounted over darkened leather and weathered plates"),
+        ("Siege-Horn Battering Crown", "an imposing heavy battle-crown forged from twin sweeping fossilized siege-beast horns bolted seamlessly to an antique hammered-iron war-band"),
+        ("Abyssal Leviathan-Bone Harpoon", "an ornate ceremonial deep-sea war-harpoon crafted from dark fossilized leviathan bone and oxidized verdigris-bronze resting atop a carved stone pedestal"),
+        ("Nocturnal Fang-Crest Amulet", "a heavy hexagonal dark-iron and antique-gold war-medallion encasing three curved primeval predator fangs arranged in a fierce symmetrical crest"),
+        ("Tectonic Burrow-Claw Maul", "a brutal prehistoric war-maul whose massive head is forged from fused obsidian stone and bronze-capped excavation-claws resting on shattered slate"),
+        ("Primordial Drake-Scale Standard", "a grand tattered war-standard topped with a sculpted bronze dragon-crest and draped in heavy overlapping scale-armored crimson-umber cloth"),
+    ],
+    "Warriors": [
+        ("Battle-Scarred Marshal's Greatsword", "an ancient masterwork dark-steel greatsword with an ornate tarnished-bronze crossguard resting horizontally across a weathered stone war-altar draped in a tattered crimson pennant"),
+        ("Notched Warlord's Cleaver-Axe", "a massive double-beveled iron war-cleaver with braided leather grip and heavy bronze-banded cheek-plates leaning resolutely against a cracked stone parapet"),
+        ("Crossed Duelist Sabers & Gauntlets", "a pair of masterwork curved dark-steel war-sabers crossed cleanly over a pair of articulated fluted steel battle-gauntlets upon dark slate"),
+        ("Dwarven Rune-Forged War-Hammer", "a monumental angular dwarven forge-hammer of brushed dark steel and antique bronze inlays resting solidly atop a scarred granite block"),
+        ("Fortress Halberd & Kite-Shield", "a towering fluted steel war-halberd resting diagonally behind a heavily battle-dented iron-and-brass kite-shield wedged with snapped arrow shafts"),
+        ("Elven Silver-Filigree War-Bow", "an exquisite tall recurved dark-wood and tarnished-silver war-bow resting beside a leather quiver of silver-fletched war-arrows on mossy stone"),
+        ("Visored Vanguard Greathelm", "a noble battle-scarred full-plate steel greathelm with a swept gilded visor-crest and deep sword-gouges resting solidly upon an antique iron pedestal"),
+        ("Imperial Siege-Breaker Flail", "a formidable masterwork blackened-steel spiked war-flail and embossed iron bracer resting across a heavy weathered stone plinth"),
     ],
     "Insects": [
-        "sculpted horned obsidian-chitin head-crest with luminous faceted predator eyes and menacing closed mandibles",
-        "commanding angular armored insectoid visor-head with glowing compound eyes and cold disciplined stillness",
+        ("Obsidian Dread-Scorpion Blade", "a lethal curved dark-chitin and forged-bronze war-blade modeled after a segmented scorpion-stinger, resting across a carved volcanic stone cradle"),
+        ("Silver-Web Arachnid Signet-Ring", "an oversized monumental dark-silver and obsidian war-seal ring inlaid with geometric silver web-filigree and a faceted dark crystal core"),
+        ("Gilded Siege-Scarab Shield", "a domed heavy war-shield crafted from fluted antique-bronze and charred-umber scarab carapace plates rimmed with hammered gold"),
+        ("Chitin Knight's Gilded Lance", "a sleek aristocratic war-lance forged from polished ivory-chitin and tarnished antique brass resting diagonally across a dark carved pedestal"),
+        ("Twin Scythe-Mantis War-Sickles", "a pair of razor-edged serrated obsidian-chitin war-sickles crossed symmetrically atop a weathered moss-stained slate altar"),
+        ("Sovereign Moth-Crest Lantern", "an ornate gothic antique-bronze war-lantern whose pierced metal shutters form symmetrical dark-moth wing-patterns glowing softly from within"),
+        ("Amber-Encased Hive-Heart Relic", "a monumental faceted chunk of raw glowing honey-amber encased in a heavy sculpted antique-bronze cage-pedestal pulsing with ancient swarm-vitality"),
+        ("Cambrian Trilobite War-Helm", "an ancient three-lobed dark-iron and sea-jade fossil-plate battle-helm sculpted with sweeping ribbed carapace flanges resting on wet basalt"),
     ],
     "Undead": [
-        "gaunt hooded skeletal death-visage with quiet glowing spirit-fire burning inside hollow eye-sockets",
-        "cracked tarnished-metal funeral death-mask with cold spectral eyes gleaming silently from behind it",
-        "pale stylized ash-tinted revenant face with glowing spirit-eyes and chilling serene composure",
+        ("Corroded Reaper's War-Scythe", "a tall weathered dark-steel war-scythe with a crescent blade etched in faded antique scrollwork resting diagonally against a mossy stone crypt-plinth"),
+        ("Tarnished Funeral Queen's Tiara & Dagger", "a cracked blackened-silver gothic war-coronet resting solidly upon dark velvet-free stone beside an ornate slender silver-hilted ritual dagger"),
+        ("Hollow Sepulcher Greathelm", "an ancient blackened full-plate knight's helmet with deep battle-cracks and faint cold spirit-light glowing strictly inside its dark visor-slit"),
+        ("Bone-Bound Crypt-Lord's Mace", "a heavy flanged blackened-iron war-mace wrapped in tarnished silver wire and carved pale bone inlays resting across a cracked marble slab"),
+        ("Gilded Death-Mask Reliquary", "a solemn antique hammered-gold and weathered-bronze funeral war-mask (pure fantasy, zero Egyptian motifs) mounted upright on a dark iron stand"),
+        ("Obsidian Soul-Lantern Cage", "an ornate centuries-old corroded wrought-iron soul-lantern resting on a cracked stone altar, cradling a cold ghostly flame inside its gothic bars"),
+        ("Crimson-Ruby Vampire Rapier", "an aristocratic blackened-steel dueling rapier with an intricate gothic swept-hilt inlaid with a single deep oxblood garnet resting on dark stone"),
+        ("Cracked Bronze Doom-Bell", "a heavy ancient tarnished-bronze funeral war-bell with a deep jagged fracture down its side suspended solidly within a short dark-iron yoke"),
+    ],
+    "Mages": [
+        ("Iron-Clasped Battle-Grimoire", "a heavy ancient leather-bound arcane war-grimoire resting open on a carved stone lectern with glowing geometric parchment diagrams rising faintly off its pages"),
+        ("Elemental Crystal Prism-Reliquary", "a multifaceted raw mineral crystal prism mounted securely inside a heavy carved antique-bronze cradle pulsing with restrained elemental light"),
+        ("Carved Elder Rune-Stone Tablet", "an ancient weathered slate-and-bronze rune-tablet deeply etched with glowing archaic non-readable glyphs resting upright in a heavy granite base"),
+        ("Skeletal Lich's Phylactery Chalice", "an ornate blackened-silver and carved-bone arcane vessel capped with a pierced metal lid leaking thin wisps of cold luminous spirit-mist"),
+        ("Master Alchemist's Brass Alembic", "an intricate antique hammered-brass and thick blown-glass alchemical war-flask resting in an iron tripod-cradle glowing with volatile golden-emerald elixir"),
+        ("Pierced Temple War-Censer", "an ornate antique gilded-bronze ceremonial war-censer resting on a carved marble dish, venting delicate curling ribbons of luminous incense-smoke"),
+        ("Gilded Brass Armillary Astrolabe", "a masterwork concentric antique-brass celestial astrolabe mounted firmly on a dark marble pedestal with fine engraved geometric rings"),
+        ("Gnarled Archmage's Ritual Scepter", "a short commanding scepter of petrified dark ironwood wrapped in tarnished silver wire and crowned by a firmly set multifaceted star-crystal"),
     ],
     "Demons": [
-        "scarred horned demon general with closed mouth, cold stoic iron determination, and blazing furnace spirit-eyes",
-        "sinister mature horned demoness/warlock with swept obsidian horns, stylized ash-tinted features, glowing slit eyes, and a cold sly closed-mouth half-smile",
-        "cracked antique iron half-masked horned demon commander with calm blazing eyes and menacing quiet authority",
-        "ancient horned obsidian-browed abyssal fiend with firm shut jaws and intimidating unblinking spectral gaze",
+        ("Horned Black-Iron Demon War-Helm", "a terrifying masterwork forged black-iron war-helm crowned with massive sweeping ribbed obsidian horns and fierce furnace glow inside its dark visor-slit"),
+        ("Scorched Gargoyle-Wing Buckler", "a heavy angular dark-iron and cracked-basalt war-shield sculpted with folded stone-wing ridges and dull glowing copper seams"),
+        ("Serrated Hell-Knight's Greatsword", "a brutal notched dark-iron greatsword with an angular bronze horn-crossguard resting diagonally across a scorched basalt stone altar"),
+        ("Cracked Iron Nightmare-Mask", "a sinister sculpted blackened-bronze demon war-mask with swept temple-horns and glowing recessed eye-slits mounted on an iron stand"),
+        ("Obsidian Blood-Pact Chalice", "a heavy gothic dark-obsidian and burnished-copper war-chalice engraved with angular infernal bands resting solidly on dark volcanic stone"),
+        ("Spiked Pit-Lord's War-Maul", "a colossal hammered dark-iron siege-maul with brutal flanged faces and scorched bronze binding resting heavily upon fractured obsidian rock"),
+        ("Triple-Fang Hellhound Collar-Crest", "a heavy forged black-iron and bronze war-gorget studded with three massive curved obsidian fangs resting solidly on cracked slate"),
+        ("Charred Infernal War-Standard", "a towering scorched blackened-iron legion standard bearing an angular horned bronze emblem and tattered ember-edged dark cloth"),
+    ],
+    "Celestials": [
+        ("Dawn-Forged Seraphim War-Spear", "a noble gleaming tarnished-gold and polished-steel war-spear resting diagonally across a carved white-alabaster sanctuary plinth with faint warm dawn-gleam"),
+        ("Gilded Cathedral Sun-Mirror Shield", "a magnificent round antique-ivory and cathedral-gold war-shield with an embossed sunburst boss resting firmly against a fluted marble column"),
+        ("Balanced Brass Arbiter's Scales", "a grand antique tarnished-gold and steel judicial war-scale standing firmly on a carved alabaster base, perfectly balanced with glowing light-weights"),
+        ("Astral Dragon-Crest War-Helm", "an exquisite fluted antique-gold and ivory-steel war-helm sculpted with swept stylized draconic wing-crests resting solidly on white stone"),
+        ("Ivory-and-Gold Sanctuary War-Banner", "a majestic weathered ivory-linen war-banner hung from a gilded brass crossbar with antique gold embroidery and subtle dawn illumination"),
+        ("Eclipsed Ash-Silver Greatsword", "a solemn tarnished moon-silver greatsword with a dark-iron solar-eclipse crossguard resting cleanly across a cracked slate temple step"),
+        ("Engraved Gate-Guardian's Key-Halberd", "a towering ceremonial antique-bronze and silver gate-halberd whose ornate shaft resembles a massive sanctuary key resting against carved stone"),
+        ("Six-Pointed Seraphic Reliquary Crown", "an ornate masterwork antique-gold and alabaster battle-diadem resting solidly upon a dark-stone cathedral cushion-altar bathed in warm dawn light"),
     ],
     "Giants": [
-        "craggy stone-scarred titan commander brow with deep glowing ancient spirit-eyes and stoic closed-mouth resolve",
-        "horned antique iron-masked colossus war-chief with blazing eyes gleaming through carved metal slits",
+        ("Colossal Crag-Troll War-Club", "a massive iron-banded petrified ironwood and raw-granite war-maul resting heavily across fractured mountain boulders"),
+        ("Cyclops Forge-Master's Anvil-Hammer", "a monumental hammered dark-iron smithing war-hammer resting solidly atop a scarred antique bronze-rimmed stone anvil"),
+        ("Rune-Carved Granite Monolith-Shield", "a massive slab-like shield carved from solid grey granite inlaid with oxidized verdigris-copper runes resting upright against a rocky outcrop"),
+        ("Ancient Ironwood Root-Scepter", "a colossal gnarled staff-relic of petrified dark ironwood wrapped in thick hammered bronze bands and weathered emerald moss"),
+        ("Crowned Storm-Giant's War-Helm", "a huge battered fluted steel-and-bronze titan helmet with heavy brow-guards resting solidly on a stepped stone quarry ledge"),
+        ("Four-Ringed Titan Battle-Gauntlet", "a monumental sculpted dark-iron and granite-plated siege-gauntlet resting upright on cracked stone, radiating immense crushing weight"),
+        ("Fortress-Keystone Citadel Seal", "a heavy hexagonal carved limestone-and-bronze fortress keystone etched with architectural bastion-reliefs resting on weathered masonry"),
+        ("Primordial Elder-Titan's Greataxe", "a legendary colossal double-headed dark-bronze and granite-edged greataxe resting across a massive cracked mountain boulder"),
     ],
     "Hybrids": [
-        "fierce mythic horned/crested hybrid war-commander with intense glowing spirit-eyes and firm closed-jaw focus",
-        "armored monstrous hybrid champion with scarred archaic features, luminous eyes, and calm deadly poise",
+        ("Bronze-Capped Minotaur Labyrinth-Axe", "a massive curved double-headed dark-bronze battle-axe wrapped in scarred hide resting across a weathered stone labyrinth-block"),
+        ("Triple-Crest Chimera War-Shield", "an ornate heavy antique-copper and dark-steel war-shield embossed with a fierce three-crested mythic hybrid relief resting on dark rock"),
+        ("Gilded Naga Serpent-Glaive", "a sinuous wavy-bladed antique-bronze and steel war-glaive coiled with sculpted metallic scale-filigree resting on mossy carved stone"),
+        ("Armored War-Centaur's Barded Lance", "a formidable fluted steel cavalry war-lance and heavy bronze shoulder-pauldron resting diagonally across a ruined stone wall"),
+        ("Griffin-Crest Sky-Hunter's Helm", "a sleek sculpted dark-bronze and steel winged war-helm with an angular curved visor-crest resting solidly on a cliffside stone plinth"),
+        ("Forged Abyssal Triton War-Trident", "a menacing three-pronged oxidized-bronze and dark-steel sea-trident inlaid with pale pearl-ivory resting across wet coastal basalt"),
+        ("Obsidian Scorpion-Taur War-Halberd", "a wicked serrated dark-chitin and forged-iron polearm with curved pincer-guards resting cleanly across a dark sandstone block"),
+        ("Sovereign Apex-Hybrid Battle-Standard", "a commanding heavy bronze-and-iron war-standard crowned with an intricate horned-and-winged metallic crest draped in weathered dark cloth"),
     ],
     "Abyssals": [
-        "eerie alien carapace-crested void-commander with luminous uncanny sensory eyes and silent cosmic stillness",
-        "faceless hooded eldritch war-specter with faint glowing star-pinpoints shining inside a shadowed void-cowl",
+        ("Void-Dragon Obsidian Fang-Blade", "an eerie jagged dark-obsidian and pale-pewter ceremonial war-blade etched with uncanny geometric fractures resting on black basalt"),
+        ("Sunken Kraken-Bronze Nautilus-Relic", "a monumental coiled deep-sea nautilus-shell encased in corroded antique bronze bands and dark steel rivets resting on wet dark stone"),
+        ("Cosmic Monolith Optical-Astrolabe", "an unsettling asymmetrical dark-basalt and tarnished-pewter eldritch compass-frame holding a deeply embedded iridescent glass lens"),
+        ("Cracked Rift-Mirror Talisman", "an ornate blackened-silver gothic hand-mirror with a web of luminous pale cracks across its dark reflective glass resting on a stone stand"),
+        ("Quicksilver Chalice of the Void", "a heavy matte-obsidian vessel brimming with still, mirror-bright dark liquid mercury reflecting eerie pale starlight upon a carved plinth"),
+        ("Carapace-Forged Rift War-Gauntlet", "an alien asymmetrical dark-chitin and oxidized-pewter armored gauntlet with elongated geometric plates resting on fractured stone"),
+        ("Tattered Voidwing Iron Lantern", "a gaunt angular black-iron eldritch lantern sculpted with sharp geometric wing-fins radiating cold pale star-white light from its core"),
+        ("Shattered Star-Stone Obelisk-Seal", "a compact monumental dark-quartz and iron monolith-relic split by luminous golden-white gravitational seams resting solidly in a bronze base"),
     ],
 }
 
-FORBIDDEN_WORDS = [
-    "portrait", "portraits", "royal", "regal", "king", "queen", "emperor", "empress",
-    "monarch", "velvet", "renaissance", "wolf", "wolves", "dog", "dogs", "cat", "cats",
-    "lion", "tiger", "panther", "hyena", "eagle", "owl", "hawk", "falcon", "buffalo",
-    "cow", "pig", "boar", "gorilla", "deer", "stag", "rhino", "cockroach", "housefly",
-    "tick", "frog", "lizard", "wasp", "beholder",
+# Playstyle atmospheric signature around the Relic (ZERO purple/violet!)
+PLAYSTYLE_RELIC_AURA: dict[str, str] = {
+    "Pyro": "subtle dry crimson-gold embers and faint furnace heat-shimmer rising gently around the relic",
+    "Alpha": "fierce warm amber-bronze battle-light and swirling dust-sparks evoking an unstoppable frontline charge",
+    "Bastion": "steady warm gold and cool sapphire-slate protective light rimming the relic's sturdy contours",
+    "Sparta": "crisp cold forged-steel silver glints and disciplined slate-blue chiaroscuro lighting",
+    "Viper": "faint curling wisps of eerie toxic emerald-amber alchemical vapor or dark crimson gleam along the relic's edges",
+    "Tactician": "sharp calculating directional moonlight and subtle antique war-gold highlights across engraved details",
+    "Arcane": "delicate crisp glacial sky-blue runic sparks and luminous silver starlight orbiting quietly near the relic",
+    "Reaper": "chilling ribbons of pale bone-white and ghostly teal spirit-mist drifting softly upward from the relic",
+    "Mirage": "enigmatic pale moon-silver mist and subtle mirror-like phantom light reflections around the relic",
+    "Hive": "warm glowing honey-amber resin light with tiny distant luminous swarm-motes drifting softly in the dark backdrop",
+}
+
+FORBIDDEN_POSITIVE = [
+    "portrait", "portraits", "beak", "feather", "feathers", "driven into", "stuck in a stone",
+    "sword in stone", "floating halo", "floating crown", "hovering halo", "hovering crown",
+    "wolf", "dog", "cat", "lion", "tiger", "eagle", "owl", "boar", "pig", "buffalo", "gorilla",
+    "cockroach", "wasp", "beholder",
 ]
 
 
-def clean_form(text: str) -> str:
-    t = re.sub(r"\(\s*(?:zero|no|never|pure\s+fantasy)[^)]*\)", "", text or "", flags=re.IGNORECASE)
-    t = re.sub(r"\b(?:crowned|crown|royal|regal|sovereign|monarch|emperor|empress|king|queen|princess|duchess|baroness)\b", "veteran", t, flags=re.IGNORECASE)
-    t = re.sub(r"\b(?:velvet|brocade|silk|renaissance)\b", "tattered war-cloth", t, flags=re.IGNORECASE)
-    for fw in FORBIDDEN_WORDS:
-        t = re.sub(rf"\b{re.escape(fw)}s?\b", "mythic war-entity", t, flags=re.IGNORECASE)
-    t = re.sub(r"\s{2,}", " ", t).strip(" ,;-.")
-    return t
+def generate_clean_blueprint_png(out_path: str) -> None:
+    """Generates a razor-clean 1024x1024 geometric circle blueprint (NO cluttered text!) for Gemini."""
+    size = 1024
+    cx, cy = 512, 512
+    outer_r = 461   # Exact 922px diameter matching process_leader_medallion_png!
+    inner_r = 439   # Clean 22px slender sculpted medallion ring band
+
+    img = Image.new("RGB", (size, size), (0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    # Pure #000000 black exterior; subtle warm-grey metallic band showing exact ring width; clean dark slate interior
+    draw.ellipse([cx - outer_r, cy - outer_r, cx + outer_r, cy + outer_r], fill=(72, 64, 52), outline=(210, 182, 122), width=3)
+    draw.ellipse([cx - inner_r, cy - inner_r, cx + inner_r, cy + inner_r], fill=(20, 22, 26), outline=(140, 124, 92), width=2)
+
+    img.save(out_path, format="PNG")
+    print(f"CLEAN_BLUEPRINT_SAVED: {out_path} ({size}x{size}, outer_diam=922px, ring=22px, zero text clutter)")
 
 
 def main() -> None:
+    generate_clean_blueprint_png(BLUEPRINT_PNG)
+
     cards = json.load(open(CARDS_JSON, encoding="utf-8"))["cards"]
     ar_map = {int(c["id"]): c for c in json.load(open(CARDS_AR_JSON, encoding="utf-8"))["cards"]}
     fam_dna_map = {f["family_key"]: f for f in json.load(open(FAMILIES_DNA_JSON, encoding="utf-8"))["families"]}
@@ -241,7 +243,6 @@ def main() -> None:
     assert len(leaders) == 80, f"Expected 80 leaders, got {len(leaders)}"
 
     tribe_counters: dict[str, int] = collections.defaultdict(int)
-    ps_counters: dict[str, int] = collections.defaultdict(int)
     records: list[dict[str, Any]] = []
 
     for c in leaders:
@@ -252,51 +253,40 @@ def main() -> None:
         ar_name = ar_map.get(cid, {}).get("name", "")
         raw_desc = str(c.get("description") or c.get("active_skill") or "").strip()
 
-        # Use real visualFamilyId from cards_10000.json if present, else sequential 1..8 per Tribe
         tribe_counters[tribe] += 1
         fid = int(c.get("visualFamilyId") or tribe_counters[tribe])
         fam_key = f"{tribe}_F{fid}"
         fam_dna = fam_dna_map[fam_key]
 
-        # Unique 1-of-8 action inside this Playstyle (0 repeats across all 80 leaders!)
-        ps_idx = ps_counters[ps]
-        ps_counters[ps] += 1
-        action_title, action_desc = PLAYSTYLE_8_ACTIONS[ps][ps_idx % 8]
+        if cid in UPGRADED_27_RELICS:
+            relic_title, relic_desc = UPGRADED_27_RELICS[cid]
+        else:
+            relic_title, relic_desc = TRIBE_8_RELICS[tribe][(tribe_counters[tribe] - 1) % 8]
+        frame_style = TRIBE_FRAME_STYLE[tribe]
+        ps_aura = PLAYSTYLE_RELIC_AURA.get(ps, PLAYSTYLE_RELIC_AURA["Alpha"])
 
-        # Pick distinct creature/armor silhouette from FAMILY_10_FORMS
-        forms = FAMILY_10_FORMS.get(fam_key) or []
-        base_form = clean_form(forms[(fid + ps_idx) % len(forms)] if forms else fam_dna["family_identity"].split("—")[0])
-
-        expr_pool = TRIBE_EXPRESSION_POOL[tribe]
-        expr_desc = expr_pool[(tribe_counters[tribe] - 1) % len(expr_pool)]
-        pal_desc = PLAYSTYLE_PALETTE.get(ps, PLAYSTYLE_PALETTE["Alpha"])
-
-        # Summoned ancestral war-spirit framing (approved #11 Dawnkeeper Celestia formula!)
-        safe_cname = clean_form(cname)
-        safe_fam_lbl = clean_form(fam_dna["family_identity"].split("—")[0].strip())
         final_prompt = (
-            "Generate a strictly 1:1 square image (equal width and height, aspect ratio 1:1). "
-            "Late-1990s aged dark-fantasy 2D oil and acrylic painting on textured linen canvas (HoMM III / 1998 "
-            "tabletop card-game spirit), heavy visible brushwork, warm antique varnish, dramatic Rembrandt chiaroscuro. "
-            f"Summoned Ancestral War-Spirit: {safe_cname}, the invoked battlefield ghost of a fallen {tribe} commander "
-            f"({safe_fam_lbl}): {base_form}, with {expr_desc}. "
-            f"Signature {ps} War-Action: {action_desc}. "
-            "The lower edges of their battle-scarred armor and tattered mantle dissolve softly into rising embers, "
-            "ash, or spectral mist—unmistakably an ancient fallen commander invoked back into war. "
-            f"Color & lighting palette: {pal_desc}. "
-            "Centered composition keeping head, shoulders, and signature action comfortably inside the middle 75% "
-            "of the square canvas against a dark atmospheric smoky void (so it crops cleanly into a circular medallion). "
-            "Exclusions: no circular border or frame, no open screaming mouth, no realistic human photography, "
-            "no historical king portrait, no children/teens, no literal Earth wildlife/pets, no purple/violet, "
-            "no 3D CGI/cartoon/anime, no modernity/steampunk, no real-world flags/emblems/Egyptian motifs, no text or watermarks. "
+            "Generate a strictly 1:1 square image (equal width and height, aspect ratio 1:1) following the EXACT "
+            "circular medallion diameter, center, and slender ring thickness of the attached 1024x1024 Blueprint template. "
+            "Late-1990s aged dark-fantasy 2D oil and acrylic painting on textured linen canvas (HoMM III / classic 1998 "
+            "RPG legendary artifact spirit), heavy visible brushwork, warm antique varnish, dramatic Rembrandt chiaroscuro. "
+            f"Legendary Fallen-Commander War-Relic ({tribe} lineage): {relic_desc}. "
+            f"Playstyle Atmosphere ({ps}): {ps_aura}, set against a deep dark atmospheric interior backdrop. "
+            f"Custom Circular Frame: enclosed cleanly inside a {frame_style} matching the exact ring size and position "
+            "of the attached Blueprint (slender, refined, NOT thick or bulky). "
+            "Strict Containment & Background: 100% of the relic, weapon tips, bases, mist, and glow MUST stay strictly "
+            "INSIDE the circular medallion ring with ZERO pop-out; the entire exterior outside the circular ring MUST be "
+            "pure flat #000000 pitch-black with zero smoke, zero glow, and zero gradient. "
+            "Exclusions: 100% inanimate relic artifact only—no living creatures, no humans, no faces, no hands, "
+            "no floating disconnected crowns or haloes, no purple/violet, no 3D CGI/photo/cartoon/anime, "
+            "no modernity/steampunk, no real-world flags/emblems/Egyptian motifs, no text, numbers, or watermarks. "
             "Strictly 1:1 square aspect ratio."
         )
         final_prompt = re.sub(r"\s{2,}", " ", final_prompt).strip()
 
-        # Hard QA audit on positive portion
         pos_part = final_prompt.split("Exclusions:")[0].lower()
-        for fw in FORBIDDEN_WORDS:
-            assert not re.search(rf"\b{re.escape(fw)}\b", pos_part), f"Forbidden word '{fw}' leaked in #{cid}"
+        for fw in FORBIDDEN_POSITIVE:
+            assert not re.search(rf"\b{re.escape(fw)}\b", pos_part), f"Forbidden term '{fw}' leaked in #{cid}"
 
         records.append({
             "card_id": cid,
@@ -308,20 +298,20 @@ def main() -> None:
             "tribe": tribe,
             "family_key": fam_key,
             "playstyle": ps,
-            "action_title": action_title,
-            "status_note": f"War-Spirit | {fam_key} | {ps}: {action_title}",
-            "visual_identity_summary": f"{cname} ({tribe} / {ps}) — {action_title}",
-            "internal_design_spec": f"Tribe={tribe} | SubFaction={fam_key} | Playstyle={ps} ({action_title})\nGame Ability: {raw_desc[:180]}\nSpirit Form: {base_form}",
+            "relic_title": relic_title,
+            "status_note": f"War-Relic | {fam_key} | {ps} | {relic_title}",
+            "visual_identity_summary": f"{tribe} Relic: {relic_title} — {cname} [{ps}]",
+            "internal_design_spec": f"Tribe={tribe} | SubFaction={fam_key} | Playstyle={ps}\nRelic: {relic_desc}\nFrame: {frame_style}\nAbility: {raw_desc[:160]}",
             "word_count": len(final_prompt.split()),
             "final_image_prompt": final_prompt,
         })
 
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.title = "Leaders_80_V4_2"
+    ws.title = "Leaders_80_Relics_V5"
     headers = [
         "ID", "Filename", "Card Name", "Type", "Monster Category", "Status",
-        "Tribe", "Sub-Faction", "Playstyle", "Unique War-Action",
+        "Tribe", "Sub-Faction", "Playstyle", "Relic Artifact",
         "Visual Identity Summary", "Internal Design Spec", "Word Count", "Final Art Prompt",
     ]
     ws.append(headers)
@@ -336,14 +326,14 @@ def main() -> None:
     for r in records:
         ws.append([
             r["card_id"], r["filename"], r["card_name"], r["card_type"], r["monster_category"],
-            r["status_note"], r["tribe"], r["family_key"], r["playstyle"], r["action_title"],
+            r["status_note"], r["tribe"], r["family_key"], r["playstyle"], r["relic_title"],
             r["visual_identity_summary"], r["internal_design_spec"], r["word_count"], r["final_image_prompt"],
         ])
 
     ws.freeze_panes = "A2"
     widths = {
         "A": 8, "B": 12, "C": 26, "D": 10, "E": 12, "F": 40, "G": 12,
-        "H": 14, "I": 12, "J": 24, "K": 38, "L": 48, "M": 11, "N": 95,
+        "H": 14, "I": 12, "J": 28, "K": 40, "L": 48, "M": 11, "N": 95,
     }
     for col, w in widths.items():
         ws.column_dimensions[col].width = w
@@ -357,8 +347,9 @@ def main() -> None:
         json.dump(
             {
                 "prompt_version": PROMPT_VERSION,
+                "blueprint_png": BLUEPRINT_PNG,
                 "total_leaders": len(records),
-                "unique_actions": len({(r["playstyle"], r["action_title"]) for r in records}),
+                "unique_relics": len({(r["tribe"], r["relic_title"]) for r in records}),
                 "desktop_xlsx": DESKTOP_LEADERS_XLSX,
                 "records": records,
             },
@@ -368,7 +359,7 @@ def main() -> None:
         )
 
     wcs = [r["word_count"] for r in records]
-    print(f"LEADERS_V4_2_GENERATED: {len(records)}/80 | UNIQUE_PLAYSTYLE_ACTIONS: {len({(r['playstyle'], r['action_title']) for r in records})}/80")
+    print(f"LEADER_RELICS_V5_GENERATED: {len(records)}/80 | UNIQUE_RELICS: {len({(r['tribe'], r['relic_title']) for r in records})}/80")
     print(f"WORD_COUNT: min={min(wcs)}, avg={sum(wcs)/len(wcs):.1f}, max={max(wcs)}")
     print(f"SAVED_XLSX: {DESKTOP_LEADERS_XLSX}")
 

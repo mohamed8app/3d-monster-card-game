@@ -341,7 +341,7 @@ namespace MonsterCardGame.Core
                                     }
                                 }
                             }
-                            if (ui != null) yield return ui.AnimateEnemyCardPlayRoutine(card, ui.GetCenterArenaWorldPos(), 0.45f, 0.80f, 1.12f);
+                            // Enemy spell card reveal is handled once inside ShowSpellBanner (no duplicate flight).
                             if (gm.CastSpell(aiPlayer, humanPlayer, card, priSlot, secSlot, priIsAlly))
                             {
                                 executed = true;
@@ -828,7 +828,7 @@ namespace MonsterCardGame.Core
                             {
                                 PickTargetsForSpell(card, out priSlot, out secSlot, out priIsAlly);
                             }
-                            if (ui != null) yield return ui.AnimateEnemyCardPlayRoutine(card, ui.GetCenterArenaWorldPos(), 0.45f, 0.80f, 1.12f);
+                            // Enemy spell card reveal is handled once inside ShowSpellBanner (no duplicate flight).
                             if (gm.CastSpell(aiPlayer, humanPlayer, card, priSlot, secSlot, priIsAlly))
                             {
                                 executed = true;
@@ -1478,11 +1478,7 @@ namespace MonsterCardGame.Core
                 PickTargetsForSpell(spell, out int priSlot, out int secSlot, out bool priIsAlly);
 
                 var ui = MonsterCardGame.UI.BattleUIManager.Instance;
-                if (ui != null)
-                {
-                    yield return ui.AnimateEnemyCardPlayRoutine(spell, ui.GetCenterArenaWorldPos(), 0.48f, 0.80f, 1.12f);
-                }
-
+                // Enemy spell card reveal is handled once inside ShowSpellBanner (no duplicate flight).
                 if (GameManager.Instance.CastSpell(aiPlayer, humanPlayer, spell, priSlot, secSlot, priIsAlly))
                 {
                     if (ui != null) ui.UpdateUI();

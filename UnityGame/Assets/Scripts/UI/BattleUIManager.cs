@@ -827,6 +827,7 @@ namespace MonsterCardGame.UI
 
                 var sbDesc = new System.Text.StringBuilder();
                 if (!string.IsNullOrEmpty(evoHeader)) sbDesc.Append(evoHeader);
+                string blockSep = work.Length > 240 ? "\n" : "\n\n";
 
                 string[] majorParts = work.Split(new[] { " || " }, StringSplitOptions.RemoveEmptyEntries);
                 for (int m = 0; m < majorParts.Length; m++)
@@ -834,31 +835,34 @@ namespace MonsterCardGame.UI
                     string seg = majorParts[m].Trim();
                     if (string.IsNullOrEmpty(seg)) continue;
 
-                    if (seg.StartsWith("Active:", StringComparison.OrdinalIgnoreCase))
+                    if (seg.StartsWith("Active:", StringComparison.OrdinalIgnoreCase) || seg.StartsWith("Actives:", StringComparison.OrdinalIgnoreCase))
                     {
-                        string body = seg.Substring("Active:".Length).Trim();
+                        int colon = seg.IndexOf(':');
+                        string body = seg.Substring(colon + 1).Trim();
                         string[] subActs = body.Split(new[] { " | " }, StringSplitOptions.RemoveEmptyEntries);
                         for (int a = 0; a < subActs.Length; a++)
                         {
                             string aText = subActs[a].Trim();
                             if (string.IsNullOrEmpty(aText)) continue;
-                            if (sbDesc.Length > 0) sbDesc.Append("\n\n");
+                            if (sbDesc.Length > 0) sbDesc.Append(blockSep);
                             if (aText.StartsWith("Hidden Stance A", StringComparison.OrdinalIgnoreCase) || aText.StartsWith("[Hidden Stance A]", StringComparison.OrdinalIgnoreCase))
                             {
-                                sbDesc.Append($"<color=#C4B5FD><b>🔒 {aText}</b></color>");
+                                string rest = aText.Substring(aText.IndexOf('A') + 1).TrimStart(']', ':', ' ');
+                                sbDesc.Append($"<color=#C4B5FD><b>🔒 STANCE A:</b></color> <color=#F3E8FF>{rest}</color>");
                             }
                             else if (aText.StartsWith("Hidden Stance B", StringComparison.OrdinalIgnoreCase) || aText.StartsWith("[Hidden Stance B]", StringComparison.OrdinalIgnoreCase))
                             {
-                                sbDesc.Append($"<color=#FBBF24><b>🔒 {aText}</b></color>");
+                                string rest = aText.Substring(aText.IndexOf('B') + 1).TrimStart(']', ':', ' ');
+                                sbDesc.Append($"<color=#FBBF24><b>🔒 STANCE B:</b></color> <color=#FEF3C7>{rest}</color>");
                             }
                             else if (a == 0)
                             {
-                                string aLabel = subActs.Length > 1 ? "ACTIVE SKILL 1" : "ACTIVE SKILL";
+                                string aLabel = subActs.Length > 1 ? "ACTIVE 1" : "ACTIVE";
                                 sbDesc.Append($"<color=#38E1FF><b>⚡ {aLabel}:</b></color> <color=#E2F6FF>{aText}</color>");
                             }
                             else
                             {
-                                sbDesc.Append($"<color=#FF6B81><b>⚡ ACTIVE SKILL {a + 1}:</b></color> <color=#FFEBEF>{aText}</color>");
+                                sbDesc.Append($"<color=#FF6B81><b>⚡ ACTIVE {a + 1}:</b></color> <color=#FFEBEF>{aText}</color>");
                             }
                         }
                     }
@@ -882,22 +886,22 @@ namespace MonsterCardGame.UI
                         {
                             string pText = subParts[p].Trim();
                             if (string.IsNullOrEmpty(pText)) continue;
-                            if (sbDesc.Length > 0) sbDesc.Append("\n\n");
+                            if (sbDesc.Length > 0) sbDesc.Append(blockSep);
 
                             if (pText.StartsWith("Hidden Stance A", StringComparison.OrdinalIgnoreCase))
                             {
                                 string rest = pText.Substring("Hidden Stance A".Length).TrimStart(':', ' ');
-                                sbDesc.Append($"<color=#C4B5FD><b>🔒 HIDDEN STANCE A:</b></color> <color=#F3E8FF>{rest}</color>");
+                                sbDesc.Append($"<color=#C4B5FD><b>🔒 STANCE A:</b></color> <color=#F3E8FF>{rest}</color>");
                             }
                             else if (pText.StartsWith("Hidden Stance B", StringComparison.OrdinalIgnoreCase))
                             {
                                 string rest = pText.Substring("Hidden Stance B".Length).TrimStart(':', ' ');
-                                sbDesc.Append($"<color=#FBBF24><b>🔒 HIDDEN STANCE B:</b></color> <color=#FEF3C7>{rest}</color>");
+                                sbDesc.Append($"<color=#FBBF24><b>🔒 STANCE B:</b></color> <color=#FEF3C7>{rest}</color>");
                             }
                             else if (pText.StartsWith("Active:", StringComparison.OrdinalIgnoreCase))
                             {
                                 string rest = pText.Substring("Active:".Length).Trim();
-                                sbDesc.Append($"<color=#38E1FF><b>⚡ ACTIVE SKILL:</b></color> <color=#E2F6FF>{rest}</color>");
+                                sbDesc.Append($"<color=#38E1FF><b>⚡ ACTIVE:</b></color> <color=#E2F6FF>{rest}</color>");
                             }
                             else
                             {
@@ -5690,7 +5694,7 @@ namespace MonsterCardGame.UI
                 return false;
 
             CancelPendingSpellTargeting();
-            LaunchPlayerUtilityCardFlight(spellCard, startPos);
+            // Spell card flight/reveal is handled once inside ShowSpellBanner (no duplicate flight).
             DeselectHandCards();
             UpdateUI();
             return true;
@@ -6499,26 +6503,45 @@ namespace MonsterCardGame.UI
         public void ShowSpellBanner(CardData spellCard, string casterName, bool casterIsHuman = true, int primaryTargetSlot = -1, bool primaryTargetIsAlly = false)
         {
             if (!IsBattleScreenVisible) return;
-            // Zero popup banner spam — auto-inspect enemy spells in Left-Wing Inspector + play playstyle spell VFX!
+            // Clean single-card reveal (zero mirage color cocktail, zero legacy burn/VFX overlay, zero duplicate flights).
             if (spellCard != null && !casterIsHuman)
             {
                 ShowCardDetails(spellCard);
             }
 
-            if (spellCard != null && string.Equals(spellCard.playstyle, "Pyro", StringComparison.OrdinalIgnoreCase))
-            {
-                PlayPyroSpellSequenceVfx(spellCard, casterIsHuman, primaryTargetSlot, primaryTargetIsAlly);
-            }
-            else
-            {
-                PlayBattlefieldSpellMirage(spellCard);
-            }
+            PlayCleanSpellCardReveal(spellCard, casterIsHuman);
+        }
 
-            if (BattlefieldAtmosphereEngine.Instance != null && spellCard != null)
-            {
-                Color c = MonsterArtLoader.GetElementColor(spellCard.element);
-                BattlefieldAtmosphereEngine.Instance.TriggerActionPulse(c, 1.35f);
-            }
+        private void PlayCleanSpellCardReveal(CardData spellCard, bool casterIsHuman)
+        {
+            if (spellCard == null) return;
+            Transform layer = (cardFlightLayer != null) ? cardFlightLayer : transform;
+            if (layer == null) return;
+
+            Vector3 centerPos = GetCenterArenaWorldPos();
+            Vector3 startPos = casterIsHuman
+                ? GetPlayerHandCardWorldPos(spellCard)
+                : (enemyHandContainer != null ? enemyHandContainer.position : GetDeckOriginWorldPos(false));
+
+            var visual = CreateFlyingCardVisual(spellCard, false, out _);
+            if (visual == null) return;
+            activeFlightVisuals.Add(visual);
+
+            float flyDur = casterIsHuman ? 0.30f : 0.38f;
+            float holdDur = casterIsHuman ? 0.22f : 0.65f;
+            float endScale = casterIsHuman ? 1.04f : 1.12f;
+
+            StartCoroutine(BattleAnimations.AnimateBoardCardFlight(
+                visual,
+                startPos,
+                centerPos,
+                flyDur,
+                0.76f,
+                endScale,
+                casterIsHuman ? 28f : -28f,
+                null,
+                holdDur,
+                () => activeFlightVisuals.Remove(visual)));
         }
 
         private void PlayPyroSpellSequenceVfx(CardData spellCard, bool casterIsHuman, int primaryTargetSlot, bool primaryTargetIsAlly)

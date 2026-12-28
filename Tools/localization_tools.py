@@ -16,6 +16,7 @@ Commands:
 
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import os
 import re
@@ -159,6 +160,62 @@ _SESSION = requests.Session()
 _SESSION.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
 
 
+def card_en_hash(en_name: str, en_desc: str) -> str:
+    return hashlib.md5(f"{en_name}\n{en_desc}".encode("utf-8")).hexdigest()[:10]
+
+
+def _pre_mt_normalize_en(text: str) -> str:
+    """Expand ambiguous TCG abbreviations before MT so '2T' is never '2 tons' and '1/T' is never '1 damage/turn'."""
+    if not text:
+        return text
+    s = text
+    # Order matters: (1/T) MUST run before (\d+)/T!
+    s = re.sub(r"\(1/T\)", "(once per turn)", s)
+    s = re.sub(r"\(1/Match\)", "(once per match)", s)
+    s = re.sub(r"\((\d+)/T,\s*(\d+)T\)", r"(\1 damage per turn for \2 turns)", s)
+    s = re.sub(r"\((\d+)/T\)", r"(\1 damage per turn)", s)
+    s = re.sub(r"\bmax\s+(\d+)T\b", r"max \1 turns", s, flags=re.IGNORECASE)
+    s = re.sub(r"\(1T\)", "(1 turn)", s)
+    s = re.sub(r"\((\d+)T\)", r"(\1 turns)", s)
+    s = re.sub(r"\+1T\s+on\b", "by +1 turn for", s, flags=re.IGNORECASE)
+    s = re.sub(r"\+1T\b", "by +1 turn", s)
+    s = re.sub(r"\btemp ATK\b", "temporary ATK", s)
+    s = re.sub(r"\btemp DEF\b", "temporary DEF", s)
+    s = re.sub(r"\bDMG\b", "damage", s)
+    s = re.sub(r"\s*\|\|\s*", "\n", s)
+    return s
+
+
+def _post_mt_polish(text: str, code: str) -> str:
+    """Professional TCG glossary & concise formatting polish per language."""
+    if not text:
+        return text
+    s = text.strip()
+    if code == "ar":
+        # Normalize Arabic TCG headers & terms cleanly
+        s = re.sub(r"\bPassives?\s*:", "القدرات الكامنة:", s, flags=re.IGNORECASE)
+        s = re.sub(r"\bActives?\s*:", "المهارة النشطة:", s, flags=re.IGNORECASE)
+        s = re.sub(r"\bTurn Start\s*:", "بداية الدور:", s, flags=re.IGNORECASE)
+        s = re.sub(r"\bTurn End\s*:", "نهاية الدور:", s, flags=re.IGNORECASE)
+        s = re.sub(r"(?:السلبيات|السلبي|القدرات السلبية|سلبي)\s*:", "القدرات الكامنة:", s)
+        s = re.sub(r"(?:نشط|نشطة|المهارات النشطة|الفعالة)\s*:", "المهارة النشطة:", s)
+        s = re.sub(r"(?:الموقف|الوضع)\s*(?:الخفي|المخفي)\s*(?:أ|A)\s*:", "الموقف المخفي أ:", s)
+        s = re.sub(r"(?:الموقف|الوضع)\s*(?:الخفي|المخفي)\s*(?:ب|B)\s*:", "الموقف المخفي ب:", s)
+        s = re.sub(r"\(مرة واحدة في الدور\)|\(مرة واحدة لكل دور\)|\(مرة واحدة في كل دور\)", "(1/دور)", s)
+        s = re.sub(r"\(مرة واحدة في المباراة\)|\(مرة واحدة لكل مباراة\)", "(1/مباراة)", s)
+        s = re.sub(r"\(دور واحد\)|\(دورة واحدة\)|\(1 دور\)|\(لمدة دور واحد\)", "(1د)", s)
+        s = re.sub(r"\(دوران\)|\(دورين\)|\(دورتين\)|\(2 دور\)|\(2 أدوار\)|\(لمدة دورين\)", "(2د)", s)
+        s = re.sub(r"\((\d+)\s*(?:أدوار|دور|دورات)\)", r"(\1د)", s)
+        s = re.sub(r"\bقائد العدو\b", "قائد الخصم", s)
+        s = re.sub(r"\bتلف\b", "ضرر", s)
+        s = re.sub(r"\bالتلف\b", "الضرر", s)
+        s = re.sub(r"\bحاجز غير\b", "غير حاجز", s)
+        s = re.sub(r"\s{2,}", " ", s)
+    else:
+        s = re.sub(r"[ \t]{2,}", " ", s)
+    return s.strip()
+
+
 def _protect_placeholders(text: str) -> Tuple[str, List[Tuple[str, str]]]:
     """Protect format placeholders like {0}, {1}, {2} from being mangled by MT."""
     tokens = []
@@ -297,42 +354,50 @@ def cmd_fonts() -> None:
 
 
 def cmd_sync_ar() -> None:
-    """Re-sync cards_ar.json for all cards whose English name changed or #1068."""
+    """Re-sync cards_ar.json for any card whose English name OR description changed (via en_hash)."""
     with open(CARDS_MASTER, "r", encoding="utf-8") as f:
         en_cards = json.load(f)["cards"]
-    with open(CARDS_AR_PATH, "r", encoding="utf-8") as f:
-        ar_data = json.load(f)
-    ar_map = {c["id"]: c for c in ar_data.get("cards", [])}
+    ar_map: Dict[int, dict] = {}
+    if CARDS_AR_PATH.exists():
+        with open(CARDS_AR_PATH, "r", encoding="utf-8") as f:
+            for c in json.load(f).get("cards", []):
+                ar_map[c["id"]] = c
 
     to_update = []
     for c in en_cards:
         cid = c["id"]
         en_name = c.get("name") or ""
         en_desc = c.get("description") or ""
+        h = card_en_hash(en_name, en_desc)
         existing = ar_map.get(cid)
         needs_sync = (
             existing is None
+            or existing.get("en_hash") != h
             or existing.get("en", "") != en_name
             or not (existing.get("name") or "").strip()
             or not (existing.get("desc") or "").strip()
-            or cid == 1068
         )
         if needs_sync:
-            to_update.append((cid, en_name, en_desc))
+            to_update.append((cid, en_name, en_desc, h))
 
     print(f"[sync-ar] {len(to_update)} cards need Arabic re-sync out of {len(en_cards)}")
-    if to_update:
-        names_en = [x[1] for x in to_update]
-        descs_en = [x[2] for x in to_update]
-        names_ar = translate_batch(names_en, "ar")
-        descs_ar = translate_batch(descs_en, "ar")
-        for i, (cid, en_name, _) in enumerate(to_update):
+    batch_size = 150
+    for start in range(0, len(to_update), batch_size):
+        sl = to_update[start:start + batch_size]
+        names_ar = translate_batch([x[1] for x in sl], "ar")
+        descs_ar = translate_batch([_pre_mt_normalize_en(x[2]) for x in sl], "ar")
+        for i, (cid, en_name, _, h) in enumerate(sl):
             ar_map[cid] = {
                 "id": cid,
                 "en": en_name,
-                "name": names_ar[i],
-                "desc": descs_ar[i],
+                "en_hash": h,
+                "name": _post_mt_polish(names_ar[i], "ar"),
+                "desc": _post_mt_polish(descs_ar[i], "ar"),
             }
+        ordered = [ar_map[c["id"]] for c in en_cards if c["id"] in ar_map]
+        with open(CARDS_AR_PATH, "w", encoding="utf-8") as f:
+            json.dump({"cards": ordered}, f, ensure_ascii=False, indent=2)
+        print(f"    [ar] progress: {min(start + batch_size, len(to_update))}/{len(to_update)}")
 
     ordered = [ar_map[c["id"]] for c in en_cards]
     with open(CARDS_AR_PATH, "w", encoding="utf-8") as f:
@@ -435,9 +500,10 @@ def build_cards_for_lang(spec: dict, en_cards: List[dict]) -> None:
         cid = c["id"]
         en_name = c.get("name") or ""
         en_desc = c.get("description") or ""
+        h = card_en_hash(en_name, en_desc)
         ex = existing_map.get(cid)
-        if ex is None or ex.get("en", "") != en_name:
-            pending.append((cid, en_name, en_desc))
+        if ex is None or ex.get("en_hash") != h or ex.get("en", "") != en_name:
+            pending.append((cid, en_name, en_desc, h))
 
     if not pending:
         print(f"  [CARDS] {code:6s}: already 100% up-to-date ({len(existing_map)}/1500)")
@@ -448,13 +514,14 @@ def build_cards_for_lang(spec: dict, en_cards: List[dict]) -> None:
     for start in range(0, len(pending), batch_size):
         slice_items = pending[start:start + batch_size]
         names_tr = translate_batch([x[1] for x in slice_items], tl)
-        descs_tr = translate_batch([x[2] for x in slice_items], tl)
-        for i, (cid, en_name, _) in enumerate(slice_items):
+        descs_tr = translate_batch([_pre_mt_normalize_en(x[2]) for x in slice_items], tl)
+        for i, (cid, en_name, _, h) in enumerate(slice_items):
             existing_map[cid] = {
                 "id": cid,
                 "en": en_name,
-                "name": names_tr[i],
-                "desc": descs_tr[i],
+                "en_hash": h,
+                "name": _post_mt_polish(names_tr[i], code),
+                "desc": _post_mt_polish(descs_tr[i], code),
             }
         # Checkpoint save
         ordered = [existing_map[c["id"]] for c in en_cards if c["id"] in existing_map]
@@ -510,7 +577,7 @@ def cmd_verify() -> int:
         en_cards = json.load(f)["cards"]
 
     en_keys = {x["k"]: x["v"] for x in ui_en["keys"]}
-    en_card_ids = {c["id"]: c["name"] for c in en_cards}
+    en_card_meta = {c["id"]: (c["name"], card_en_hash(c.get("name") or "", c.get("description") or "")) for c in en_cards}
     errors = 0
 
     print(f"\n=== VERIFYING {len(manifest['languages'])} LANGUAGES ===")
@@ -550,13 +617,14 @@ def cmd_verify() -> int:
             else:
                 cdata = json.load(open(cpath, "r", encoding="utf-8"))
                 cmap = {c["id"]: c for c in cdata.get("cards", [])}
-                if len(cmap) != len(en_card_ids):
-                    lang_errs.append(f"Card count {len(cmap)} != {len(en_card_ids)}")
+                if len(cmap) != len(en_card_meta):
+                    lang_errs.append(f"Card count {len(cmap)} != {len(en_card_meta)}")
                 empty_n = sum(1 for c in cmap.values() if not (c.get("name") or "").strip())
                 empty_d = sum(1 for c in cmap.values() if not (c.get("desc") or "").strip())
-                en_mismatch = sum(1 for cid, ename in en_card_ids.items() if cid in cmap and cmap[cid].get("en") != ename)
-                if empty_n or empty_d or en_mismatch:
-                    lang_errs.append(f"empty_name={empty_n}, empty_desc={empty_d}, en_mismatch={en_mismatch}")
+                en_mismatch = sum(1 for cid, (ename, _) in en_card_meta.items() if cid in cmap and cmap[cid].get("en") != ename)
+                hash_mismatch = sum(1 for cid, (_, eh) in en_card_meta.items() if cid in cmap and cmap[cid].get("en_hash") != eh)
+                if empty_n or empty_d or en_mismatch or hash_mismatch:
+                    lang_errs.append(f"empty_name={empty_n}, empty_desc={empty_d}, en_mismatch={en_mismatch}, hash_mismatch={hash_mismatch}")
 
         status = "OK" if not lang_errs else "FAIL: " + "; ".join(lang_errs)
         if lang_errs:

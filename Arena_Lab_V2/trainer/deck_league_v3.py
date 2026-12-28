@@ -70,6 +70,7 @@ from engine.master_fighter_v3 import (
     assert_frozen_unchanged,
     compute_file_sha256,
     compute_model_state_sha256,
+    load_master_state_dict_compat,
 )
 from engine.roster_40 import ROSTER_40, ROSTER_MAP, compute_style_score
 from trainer.stats_store import StatsStore
@@ -409,6 +410,11 @@ def _atomic_write_json(path: str, payload: Any) -> None:
     tmp = f"{path}.{os.getpid()}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2, ensure_ascii=False)
+        f.flush()
+        try:
+            os.fsync(f.fileno())
+        except OSError:
+            pass
     for attempt in range(20):
         try:
             os.replace(tmp, path)
@@ -460,7 +466,7 @@ def load_frozen_master_v3(
 
     ckpt = torch.load(pt_p, map_location="cpu", weights_only=False)
     model = MasterFighterV3(catalog)
-    model.load_state_dict(ckpt["state_dict"])
+    load_master_state_dict_compat(model, ckpt["state_dict"])
     loaded_ram = compute_model_state_sha256(model)
     if expected_ram and loaded_ram != expected_ram:
         raise RuntimeError(f"RAM SHA-256 mismatch: expected={expected_ram[:16]} got={loaded_ram[:16]}")

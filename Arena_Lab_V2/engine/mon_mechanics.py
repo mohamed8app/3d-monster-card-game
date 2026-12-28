@@ -100,20 +100,31 @@ def _apply_temp_def(u: MonsterUnit, amt: int) -> None:
 
 
 def _escalate_element_arena(eng: Any, side: int, elem_id: int) -> None:
-    """Deterministic priority (#539/#484 Fire=0, #603/#615 Water=1):
-    1) If target Arena not active -> activate Lv 1.
-    2) Else if target Arena < Max Lv (3) -> +1 Lv.
-    3) Else if opposing env active -> weaken -1 Lv.
+    """Unified Shared Arena State Transition (matches Unity GameManager.ApplySharedEnvironmentChange):
+    1) Neutral (no active arena) -> activate elem_id at Lv 1.
+    2) Same Element -> escalate +1 Lv (1 -> 2 -> 3).
+    3) Opposing Element -> downgrade -1 Lv (3 -> 2 -> 1 -> Neutral).
     """
-    if eng.env_id != elem_id or eng.env_level <= 0:
+    if eng.env_id < 0 or eng.env_level <= 0:
         eng.env_id = elem_id
         eng.env_level = 1
+        eng.env_turns = 10
         eng.env_owner = side
-    elif eng.env_level < 3:
-        eng.env_level += 1
+    elif eng.env_id == elem_id:
+        if eng.env_level < 3:
+            eng.env_level += 1
+        eng.env_turns = 10
         eng.env_owner = side
-    elif eng.env_id != elem_id and eng.env_level > 0:
-        eng.env_level = max(0, eng.env_level - 1)
+    else:
+        if eng.env_level > 1:
+            eng.env_level -= 1
+            eng.env_turns = 10
+        else:
+            eng.env_id = -1
+            eng.env_level = 0
+            eng.env_turns = 0
+    if hasattr(eng, "_sync_env_def_aura"):
+        eng._sync_env_def_aura()
 
 
 def _escalate_fire_arena(eng: Any, side: int) -> None:

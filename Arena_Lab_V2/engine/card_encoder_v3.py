@@ -90,10 +90,10 @@ TOKEN_ZONE_IDS_V3 = np.array(
     dtype=np.int64,
 )
 
-# Dimensions (V4.2 Hidden Dual-Stance & Mythic Evolution Perception: +4 live stance features, +4 priv stance critic features)
+# Dimensions (V4.4 Full Eyes: +6 Charter Statuses [Sleep/Blind/Anti-Heal/Contagion/Cocoon/Berserk] + 4 PendingChoice)
 BASE_CARD_DIM_V3 = 68
-LIVE_FEAT_DIM_V3 = 56
-GLOBAL_FEAT_DIM_V3 = 80
+LIVE_FEAT_DIM_V3 = 62
+GLOBAL_FEAT_DIM_V3 = 84
 PRIVILEGED_FEAT_DIM_V4 = 36  # Training-only Asymmetric Privileged Critic (NEVER seen by Actor or Unity!)
 
 # String enum vocabularies (index 0 = empty/none)
@@ -899,6 +899,13 @@ class StateTokenizerV3:
             if is_ally:
                 v[54] = 1.0 if u.hidden_stance_mode == 1 else 0.0   # OWNER ONLY: Stance A
                 v[55] = 1.0 if u.hidden_stance_mode == 2 else 0.0   # OWNER ONLY: Stance B
+        # --- V4.4 Official Effects Charter Live Statuses (56..61 — 100% PUBLIC) ---
+        v[56] = min(5, int(getattr(u, "sleep_turns", 0))) / 5.0
+        v[57] = min(5, int(getattr(u, "blind_turns", 0))) / 5.0
+        v[58] = min(5, int(getattr(u, "anti_heal_turns", 0))) / 5.0
+        v[59] = min(5, int(getattr(u, "contagion_turns", 0))) / 5.0
+        v[60] = min(5, int(getattr(u, "cocoon_turns", 0))) / 5.0
+        v[61] = min(5, int(getattr(u, "berserk_turns", 0))) / 5.0
         return cid, v
 
     def extract(self, eng: BattleEngine, side: Optional[int] = None) -> Dict[str, np.ndarray]:
@@ -1258,6 +1265,15 @@ class StateTokenizerV3:
         g[77] = (min(playable_costs) / 10.0) if playable_costs else 1.0
         g[78] = max(0.0, float(40 - eng.turn)) / 40.0
         g[79] = 1.0 if (eng.turn >= 34 and p.hp <= 120) else 0.0
+        # --- V4.4 Multi-Step PendingChoice State (80..83) ---
+        pc = getattr(eng, "pending_choice", None)
+        if isinstance(pc, dict):
+            g[80] = 1.0
+            ct = str(pc.get("choice_type", ""))
+            g[81] = 1.0 if ct == "board_slot" else 0.0
+            g[82] = 1.0 if ct == "hand_idx" else 0.0
+            req_n = max(1.0, float(pc.get("count", 1)))
+            g[83] = min(1.0, float(len(pc.get("chosen") or [])) / req_n)
 
         return {
             "token_card_ids": token_card_ids,
