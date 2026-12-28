@@ -431,12 +431,156 @@ namespace MonsterCardGame.Core
             return card.description ?? "";
         }
 
+        private static string WrapColoredSection(string header, string body, string headerHex, string bodyHex, bool rtl, int wrapChars)
+        {
+            var sb = new StringBuilder();
+            if (!string.IsNullOrEmpty(header))
+            {
+                string hOut = rtl ? ShapeArabicLine(header) : header;
+                sb.Append($"<color={headerHex}><b>{hOut}</b></color>");
+            }
+            if (!string.IsNullOrEmpty(body))
+            {
+                if (sb.Length > 0) sb.Append('\n');
+                string shaped = rtl ? WrapAndShapeRtl(body, wrapChars) : body;
+                string[] lines = shaped.Split('\n');
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    if (i > 0) sb.Append('\n');
+                    sb.Append($"<color={bodyHex}>{lines[i]}</color>");
+                }
+            }
+            return sb.ToString();
+        }
+
+        private static string FormatLocalizedCardRichText(CardData card, string raw, string evoPrefix, bool rtl, int wrapChars)
+        {
+            var sections = new List<string>();
+            bool isAr = IsArabic;
+
+            if (!string.IsNullOrEmpty(evoPrefix))
+            {
+                string[] evoLines = evoPrefix.Replace("\r\n", "\n").Split('\n');
+                string evoHdr = evoLines.Length > 0 ? evoLines[0].Trim() : "";
+                string evoBody = evoLines.Length > 1 ? string.Join("\n", evoLines, 1, evoLines.Length - 1).Trim() : "";
+                sections.Add(WrapColoredSection(evoHdr, evoBody, "#FDE047", "#CBD5E1", rtl, wrapChars));
+            }
+
+            string text = (raw ?? "").Replace("\r\n", "\n").Trim();
+            if (card.cardType == CardType.Covenant)
+            {
+                // Split Restriction vs Covenant cleanly
+                string covMarker = isAr ? "العهد:" : "Covenant:";
+                int covIdx = text.IndexOf(covMarker, StringComparison.OrdinalIgnoreCase);
+                if (covIdx > 0)
+                {
+                    string restPart = text.Substring(0, covIdx).Trim();
+                    restPart = Regex.Replace(restPart, @"^(?:القيد|القيود|Restriction|Self-Restriction)\s*:\s*", "", RegexOptions.IgnoreCase).Trim();
+                    string covPart = text.Substring(covIdx + covMarker.Length).Trim();
+                    sections.Add(WrapColoredSection(isAr ? "القيد:" : "RESTRICTION:", restPart, "#FF5C5C", "#FFE4E4", rtl, wrapChars));
+                    sections.Add(WrapColoredSection(isAr ? "العهد:" : "COVENANT:", covPart, "#F2CE7E", "#FFF8E1", rtl, wrapChars));
+                    return string.Join("\n", sections);
+                }
+                sections.Add(WrapColoredSection(isAr ? "عهد المذبح:" : "COVENANT:", text, "#F2CE7E", "#FFF8E1", rtl, wrapChars));
+                return string.Join("\n", sections);
+            }
+            if (card.cardType == CardType.Spell)
+            {
+                sections.Add(WrapColoredSection(isAr ? "تأثير التعويذة:" : "SPELL:", text, "#D8B8FF", "#EEF2F7", rtl, wrapChars));
+                return string.Join("\n", sections);
+            }
+            if (card.cardType == CardType.Leader)
+            {
+                sections.Add(WrapColoredSection(isAr ? "هالة القائد:" : "COMMANDER AURA:", text, "#F2CE7E", "#EEF2F7", rtl, wrapChars));
+                return string.Join("\n", sections);
+            }
+            if (card.cardType == CardType.Environment)
+            {
+                sections.Add(WrapColoredSection(isAr ? "ساحة المعركة:" : "ARENA:", text, "#68E89B", "#EEF2F7", rtl, wrapChars));
+                return string.Join("\n", sections);
+            }
+
+            // Monster / Barrier / Evolver: split Passive 1, Passive 2, Active 1, Active 2, Stance A, Stance B with distinct colors!
+            string norm = text.Replace(" || ", "\n");
+            string[] linesRaw = norm.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            int passiveCount = 0;
+            int activeCount = 0;
+
+            for (int li = 0; li < linesRaw.Length; li++)
+            {
+                string line = linesRaw[li].Trim();
+                if (string.IsNullOrEmpty(line)) continue;
+
+                bool isActiveBlock = Regex.IsMatch(line, @"^(?:المهارة النشطة|المهارات النشطة|Active|Actives)\s*:", RegexOptions.IgnoreCase)
+                                     || line.StartsWith("[");
+                if (isActiveBlock)
+                {
+                    string body = Regex.Replace(line, @"^(?:المهارة النشطة|المهارات النشطة|Active|Actives)\s*:\s*", "", RegexOptions.IgnoreCase).Trim();
+                    string[] subActs = body.Split(new[] { " | " }, StringSplitOptions.RemoveEmptyEntries);
+                    for (int a = 0; a < subActs.Length; a++)
+                    {
+                        string seg = subActs[a].Trim();
+                        if (string.IsNullOrEmpty(seg)) continue;
+                        activeCount++;
+                        string hdrHex = activeCount == 1 ? "#38E1FF" : "#FF6B81";
+                        string bodyHex = activeCount == 1 ? "#E2F6FF" : "#FFEBEF";
+                        string lbl = isAr
+                            ? (subActs.Length > 1 || activeCount > 1 ? $"المهارة النشطة {activeCount}:" : "المهارة النشطة:")
+                            : (subActs.Length > 1 || activeCount > 1 ? $"ACTIVE {activeCount}:" : "ACTIVE:");
+                        sections.Add(WrapColoredSection(lbl, seg, hdrHex, bodyHex, rtl, wrapChars));
+                    }
+                    continue;
+                }
+
+                string pBody = Regex.Replace(line, @"^(?:القدرات الكامنة|القدرة الكامنة|القدرات السلبية|Passives?)\s*:\s*", "", RegexOptions.IgnoreCase).Trim();
+                string[] subParts = pBody.Split(new[] { " | " }, StringSplitOptions.RemoveEmptyEntries);
+                for (int p = 0; p < subParts.Length; p++)
+                {
+                    string seg = subParts[p].Trim();
+                    if (string.IsNullOrEmpty(seg)) continue;
+
+                    if (Regex.IsMatch(seg, @"^(?:الخيار المخفي|الموقف المخفي|Hidden Stance)\s*(?:A|أ)\s*:", RegexOptions.IgnoreCase))
+                    {
+                        string rest = Regex.Replace(seg, @"^(?:الخيار المخفي|الموقف المخفي|Hidden Stance)\s*(?:A|أ)\s*:\s*", "", RegexOptions.IgnoreCase).Trim();
+                        sections.Add(WrapColoredSection(isAr ? "الخيار المخفي A:" : "STANCE A:", rest, "#C4B5FD", "#F3E8FF", rtl, wrapChars));
+                    }
+                    else if (Regex.IsMatch(seg, @"^(?:الخيار المخفي|الموقف المخفي|Hidden Stance)\s*(?:B|ب)\s*:", RegexOptions.IgnoreCase))
+                    {
+                        string rest = Regex.Replace(seg, @"^(?:الخيار المخفي|الموقف المخفي|Hidden Stance)\s*(?:B|ب)\s*:\s*", "", RegexOptions.IgnoreCase).Trim();
+                        sections.Add(WrapColoredSection(isAr ? "الخيار المخفي B:" : "STANCE B:", rest, "#FBBF24", "#FEF3C7", rtl, wrapChars));
+                    }
+                    else if (Regex.IsMatch(seg, @"^(?:المهارة النشطة|Active)\s*:", RegexOptions.IgnoreCase))
+                    {
+                        string rest = Regex.Replace(seg, @"^(?:المهارة النشطة|Active)\s*:\s*", "", RegexOptions.IgnoreCase).Trim();
+                        activeCount++;
+                        string hdrHex = activeCount == 1 ? "#38E1FF" : "#FF6B81";
+                        string bodyHex = activeCount == 1 ? "#E2F6FF" : "#FFEBEF";
+                        string lbl = isAr
+                            ? (activeCount > 1 ? $"المهارة النشطة {activeCount}:" : "المهارة النشطة:")
+                            : (activeCount > 1 ? $"ACTIVE {activeCount}:" : "ACTIVE:");
+                        sections.Add(WrapColoredSection(lbl, rest, hdrHex, bodyHex, rtl, wrapChars));
+                    }
+                    else
+                    {
+                        passiveCount++;
+                        string hdrHex = passiveCount == 1 ? "#FFD866" : "#F59E0B";
+                        string lbl = isAr
+                            ? (passiveCount > 1 ? $"القدرة الكامنة {passiveCount}:" : "القدرة الكامنة 1:")
+                            : (passiveCount > 1 ? $"PASSIVE {passiveCount}:" : "PASSIVE 1:");
+                        sections.Add(WrapColoredSection(lbl, seg, hdrHex, "#FFFFFF", rtl, wrapChars));
+                    }
+                }
+            }
+
+            return string.Join("\n", sections);
+        }
+
         /// <summary>
-        /// Adaptive card description formatter: chooses clean wrap width & BestFit max font size
-        /// based on actual text length so short spells look big & clear while long evolving monsters
-        /// fit cleanly inside the inspector box with zero overflow!
+        /// Adaptive card description formatter: color-codes Passive 1/2, Active 1/2, Stance A/B,
+        /// Covenant & Spell sections in ALL languages (LTR & RTL) and scales font size cleanly
+        /// to fit available space up to a crisp, comfortable maximum cap.
         /// </summary>
-        public static void ApplyAdaptiveCardDescription(Text target, CardData card, int shortMaxSize = 26, int medMaxSize = 22, int longMaxSize = 20, int minSize = 11, MonsterInstance instance = null)
+        public static void ApplyAdaptiveCardDescription(Text target, CardData card, int shortMaxSize = 20, int medMaxSize = 19, int longMaxSize = 18, int minSize = 11, MonsterInstance instance = null)
         {
             if (target == null || card == null) return;
             target.font = GetActiveFont(false);
@@ -445,63 +589,24 @@ namespace MonsterCardGame.Core
             target.horizontalOverflow = HorizontalWrapMode.Wrap;
             target.verticalOverflow = VerticalWrapMode.Truncate;
             target.resizeTextForBestFit = true;
-            target.resizeTextMinSize = minSize;
+
+            bool isMobile = MonsterCardGame.UI.UILayoutProfile.IsMobile;
+            int capMax = isMobile ? 26 : 19;
+            int capMin = isMobile ? 14 : Mathf.Max(10, minSize);
 
             string raw = GetCardDescriptionRaw(card);
             string evoPrefix = MonsterCardGame.UI.BattleUIManager.FormatEvolutionPrefixLocalized(card, instance);
+            int totalLen = raw.Length + (evoPrefix != null ? evoPrefix.Length : 0);
 
-            if (!IsRtl)
-            {
-                if (!string.IsNullOrEmpty(evoPrefix))
-                {
-                    raw = evoPrefix + "\n" + raw;
-                }
-                int ltrLen = raw.Length;
-                int ltrMaxSize = ltrLen <= 110 ? shortMaxSize : (ltrLen <= 260 ? medMaxSize : longMaxSize);
-                float ltrLineSp = ltrLen <= 110 ? 1.18f : (ltrLen <= 260 ? 1.12f : 1.06f);
-                target.alignment = TextAnchor.UpperLeft;
-                target.lineSpacing = ltrLineSp;
-                target.fontSize = ltrMaxSize;
-                target.resizeTextMaxSize = ltrMaxSize;
-                target.text = raw;
-                return;
-            }
+            int wrapChars = totalLen <= 140 ? 40 : (totalLen <= 280 ? 48 : 56);
+            string rich = FormatLocalizedCardRichText(card, raw, evoPrefix, IsRtl, wrapChars);
 
-            // Collapse unnecessary line breaks after headers so every line uses the full width of the box
-            raw = raw.Replace("القدرات الكامنة:\n", "القدرات الكامنة: ")
-                     .Replace("المهارات النشطة:\n", "المهارات النشطة: ");
-            if (!string.IsNullOrEmpty(evoPrefix))
-            {
-                raw = evoPrefix + "\n" + raw;
-            }
-            int len = raw.Length;
-            int wrapChars;
-            int maxSize;
-            float lineSp;
-            if (len <= 95)
-            {
-                wrapChars = 34;
-                maxSize = shortMaxSize;
-                lineSp = 0.92f;
-            }
-            else if (len <= 200)
-            {
-                wrapChars = 48;
-                maxSize = medMaxSize;
-                lineSp = 0.88f;
-            }
-            else
-            {
-                wrapChars = 60;
-                maxSize = longMaxSize;
-                lineSp = 0.84f;
-            }
-
-            target.alignment = TextAnchor.UpperRight;
-            target.lineSpacing = lineSp;
-            target.fontSize = maxSize;
-            target.resizeTextMaxSize = maxSize;
-            target.text = WrapAndShapeRtl(raw, wrapChars);
+            target.alignment = IsRtl ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
+            target.lineSpacing = IsRtl ? 0.96f : 1.10f;
+            target.resizeTextMinSize = capMin;
+            target.resizeTextMaxSize = capMax;
+            target.fontSize = capMax;
+            target.text = rich;
         }
 
         public static string GetCardDescription(CardData card, int maxCharsPerLine = 42)

@@ -906,8 +906,9 @@ namespace MonsterCardGame.UI
                             else
                             {
                                 passiveIdx++;
-                                string pLabel = (hadPassivePrefix && subParts.Length > 1 && passiveIdx > 1) ? $"PASSIVE {passiveIdx}" : "PASSIVE";
-                                sbDesc.Append($"<color=#FFD866><b>🛡️ {pLabel}:</b></color> <color=#FFFFFF>{pText}</color>");
+                                string pHex = passiveIdx == 1 ? "#FFD866" : "#F59E0B";
+                                string pLabel = (hadPassivePrefix && subParts.Length > 1) || passiveIdx > 1 ? $"PASSIVE {passiveIdx}" : "PASSIVE";
+                                sbDesc.Append($"<color={pHex}><b>🛡️ {pLabel}:</b></color> <color=#FFFFFF>{pText}</color>");
                             }
                         }
                     }
@@ -4801,31 +4802,17 @@ namespace MonsterCardGame.UI
             int effectiveLen = len + (lineCount - 1) * 28;
 
             bool isAr = LocalizationManager.IsRtl;
-            float m = UILayoutProfile.IsMobile ? 1.42f : 1.0f;
-            if (effectiveLen < 125)
-            {
-                txt.resizeTextMinSize = Mathf.RoundToInt(15 * m);
-                txt.resizeTextMaxSize = Mathf.RoundToInt(23 * m);
-                txt.fontSize = Mathf.RoundToInt(21 * m);
-                txt.lineSpacing = 1.24f;
-                txt.alignment = isAr ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
-            }
-            else if (effectiveLen < 280)
-            {
-                txt.resizeTextMinSize = Mathf.RoundToInt(13 * m);
-                txt.resizeTextMaxSize = Mathf.RoundToInt(18 * m);
-                txt.fontSize = Mathf.RoundToInt(17 * m);
-                txt.lineSpacing = 1.18f;
-                txt.alignment = isAr ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
-            }
-            else
-            {
-                txt.resizeTextMinSize = Mathf.RoundToInt(11 * m);
-                txt.resizeTextMaxSize = Mathf.RoundToInt(15 * m);
-                txt.fontSize = Mathf.RoundToInt(14 * m);
-                txt.lineSpacing = 1.12f;
-                txt.alignment = isAr ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
-            }
+            bool isMobile = UILayoutProfile.IsMobile;
+            // Unified BestFit with comfortable maximum cap: scales cleanly to fill available space without ever looking oversized
+            int minSz = isMobile ? 14 : 11;
+            int maxSz = isMobile ? 26 : 19;
+            txt.resizeTextMinSize = minSz;
+            txt.resizeTextMaxSize = maxSz;
+            txt.fontSize = maxSz;
+            txt.lineSpacing = effectiveLen < 160 ? 1.18f : 1.10f;
+            txt.alignment = effectiveLen < 110
+                ? (isAr ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft)
+                : (isAr ? TextAnchor.UpperRight : TextAnchor.UpperLeft);
             txt.text = richText ?? "";
         }
 
