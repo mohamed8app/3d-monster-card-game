@@ -3633,7 +3633,7 @@
         "cov_dmg_spell_double_cast": true
       },
       "effect_text": "Binding: You cannot activate any monster Active Skills for the rest of the match. Covenant: Every damaging Spell you cast automatically triggers twice (2x).",
-      "desc": "Restriction: You cannot activate any monster Active Skills for the rest of the match. Covenant: Every damage Spell you cast automatically triggers twice (x2).",
+      "desc": "Restriction: You cannot activate any monster Active Skills for the rest of the match. Covenant: Every damage Spell you cast automatically triggers twice (x2) and draws 1 card.",
       "win_path": "Playstyle"
     },
     {
@@ -4186,7 +4186,7 @@
         "cov_double_counter_and_barrier_ref50": true
       },
       "effect_text": "Binding: Your monsters can never initiate normal attacks (defense only). Covenant: Enemies attacking your monsters take 2x counter-attack damage, and your Barriers reflect 50% damage to both attacker and enemy Commander.",
-      "desc": "Restriction: Your monsters can never perform normal attacks. Covenant: Enemies attacking your monsters suffer double counter-damage (x2), and your Barriers reflect 50% to both the attacker and enemy Commander.",
+      "desc": "Restriction: At the start of your turn, 1 random allied non-Barrier monster is Disarmed and cannot attack this turn. Covenant: Enemies attacking your monsters suffer double counter-damage (x2), and your Barriers reflect 50% to both the attacker and enemy Commander.",
       "win_path": "Playstyle"
     },
     {
@@ -5386,7 +5386,7 @@
         "self_hp_cap": 150,
         "cov_lich_king_fill_revive_50pct_boost": true
       },
-      "desc": "Restriction: Your Commander's Max HP is reduced to 150 for the rest of the match. Covenant: Immediately fill your empty slots with the strongest monsters from your graveyard with Haste, and all revived monsters gain +50% permanent ATK and DEF.",
+      "desc": "Restriction: Your Commander's Max HP is reduced to 150 for the rest of the match. Covenant: Immediately fill your empty slots with the strongest monsters from your graveyard (attack starting next turn), and all revived monsters gain +20% permanent ATK and DEF.",
       "win_path": "Playstyle"
     },
     {
@@ -7565,9 +7565,9 @@
       "a_cnt": 0,
       "spell_ops": {
         "kind": "lock_enemy_mana_3",
-        "v1": 3
+        "v1": 2
       },
-      "desc": "Lock 3 Mana on the opponent's next turn and prevent them from sacrificing a card for Aether on their next turn.",
+      "desc": "Lock 2 Mana on the opponent's next turn and prevent them from sacrificing a card for Aether on their next turn.",
       "win_path": "Playstyle"
     },
     {
@@ -9549,10 +9549,10 @@
       "a_cnt": 0,
       "spell_ops": {
         "kind": "def_slam_single_50",
-        "pct": 50,
-        "cap": 22
+        "pct": 75,
+        "cap": 34
       },
-      "desc": "Deal damage to a target enemy monster equal to 50% of the highest current DEF among your monsters/Barriers (max 22).",
+      "desc": "Deal damage to a target enemy monster equal to 75% of the highest current DEF among your monsters/Barriers (max 34).",
       "win_path": "Playstyle"
     },
     {
@@ -12311,9 +12311,9 @@
       "a_cnt": 0,
       "spell_ops": {
         "kind": "soul_cataclysm_wipe_revive_2",
-        "cnt": 2
+        "cnt": 1
       },
-      "desc": "Destroy all non-spell-immune monsters on both boards, then immediately revive the 2 highest-Tier monsters from your graveyard onto your board (attack starting next turn).",
+      "desc": "Destroy all non-spell-immune monsters on both boards, then immediately revive the 1 highest-Tier monster from your graveyard onto your board (attack starting next turn).",
       "win_path": "Playstyle"
     },
     {
@@ -15195,12 +15195,12 @@
       "passives": [
         {
           "kind": "bar_eot_burn_leader_ping",
-          "v1": 4
+          "v1": 8
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "End of Turn: If at least 1 enemy monster is Burning, deal 4 direct damage to the enemy Commander."
+      "desc": "End of Turn: If at least 1 enemy monster is Burning, deal 8 direct damage to the enemy Commander; otherwise ignite the strongest enemy with Burn for 2 rounds."
     },
     {
       "id": 504,
@@ -17853,27 +17853,27 @@
       "passives": [
         {
           "kind": "barrier_pyro_lb_inferno",
-          "v1": 18,
+          "v1": 12,
           "v2": 4
         }
       ],
       "actives": [
         {
           "kind": "arm_stance_a",
-          "cost": 0,
+          "cost": 2,
           "stance_id": 130,
-          "v1": 30,
-          "v2": 12
+          "v1": 18,
+          "v2": 8
         },
         {
           "kind": "arm_stance_b",
-          "cost": 0,
+          "cost": 2,
           "stance_id": 130,
-          "v1": 30,
-          "v2": 12
+          "v1": 18,
+          "v2": 8
         }
       ],
-      "desc": "Passive: On death, deals 18 AoE damage to all enemies (+4 bonus damage to each enemy already Burning). | Hidden Stance A (Core Meltdown): When this Barrier dies during opponent's turn (alongside its 18 AoE passive), deal 30 direct damage to enemy Commander and Burn all surviving enemies for 3 rounds (6 dmg/turn). | Hidden Stance B (Hellfire Pulse): If this Barrier survives opponent's turn, deal 12 damage to all enemies (rising to 27 on each enemy already Burning) and 24 damage to enemy Commander.",
+      "desc": "Passive: On death, deals 12 AoE damage to all enemies (+4 bonus damage to each enemy already Burning). | Hidden Stance A [2 Mana] (Core Meltdown): When this Barrier dies during opponent's turn (alongside its 12 AoE passive), deal 18 direct damage to enemy Commander and Burn all surviving enemies for 2 rounds (6 dmg/turn). | Hidden Stance B [2 Mana] (Hellfire Pulse): If this Barrier survives opponent's turn, deal 8 damage to all enemies (rising to 16 on each enemy already Burning) and 12 damage to enemy Commander.",
       "win_path": "Playstyle"
     },
     {
@@ -23004,13 +23004,13 @@
       "passives": [
         {
           "kind": "bar_lb_spawn_sprout",
-          "atk": 4,
-          "def": 8
+          "atk": 10,
+          "def": 16
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "Last Breath: On death (unless Silenced), summon a 4/8 Nature Sprout Token in this slot."
+      "desc": "Last Breath: On death (unless Silenced), summon a 10/16 Nature Sprout Token in this slot."
     },
     {
       "id": 703,
@@ -23832,13 +23832,13 @@
       "passives": [
         {
           "kind": "bar_retaliate_root_thorns",
-          "dur": 1,
-          "v1": 4
+          "dur": 2,
+          "v1": 10
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "On Combat Retaliate (Once/turn): Root the combat attacker for 1 turn and deal 4 thorn damage to it."
+      "desc": "On Combat Retaliate (Once/turn): Root the combat attacker for 2 turns and deal 10 thorn damage to it."
     },
     {
       "id": 725,
@@ -25671,20 +25671,20 @@
       "actives": [
         {
           "kind": "arm_stance_a",
-          "cost": 0,
+          "cost": 2,
           "stance_id": 150,
-          "v1": 15,
-          "v2": 22
+          "v1": 10,
+          "v2": 12
         },
         {
           "kind": "arm_stance_b",
-          "cost": 0,
+          "cost": 2,
           "stance_id": 150,
-          "v1": 15,
-          "v2": 22
+          "v1": 10,
+          "v2": 12
         }
       ],
-      "desc": "Passive: At start of your turn, grants your weakest other living ally +5 permanent DEF. | Hidden Stance A (Break All-Out): As soon as opponent both makes a combat attack (unit or Commander) AND plays at least 1 accepted card in the same turn (any order), grant all allies +10 permanent DEF and Survival Shield (non-stacking), deal 15 AoE damage to all enemies (25 total to units that attacked this turn), and Disarm strongest non-Barrier enemy through its next turn. | Hidden Stance B (Iron Citadel): If opponent does not do both, summon up to 2 Stone Walls (0/18 Taunt) into empty slots, grant all allies 50% Reflect and Spell Immunity (1r), and deal 22 Commander damage.",
+      "desc": "Passive: At start of your turn, grants your weakest other living ally +5 permanent DEF. | Hidden Stance A [2 Mana] (Break All-Out): As soon as opponent both makes a combat attack AND plays at least 1 accepted card in the same turn, grant all allies +6 permanent DEF and your weakest ally Survival Shield, deal 10 AoE damage to all enemies (16 to units that attacked this turn), and Disarm strongest non-Barrier enemy through its next turn. | Hidden Stance B [2 Mana] (Iron Citadel): If opponent does not do both, summon 1 Stone Wall (0/14 Taunt) into an empty slot, grant all allies 30% Reflect and Spell Immunity (1r), and deal 12 Commander damage.",
       "win_path": "Playstyle"
     },
     {
@@ -29651,20 +29651,20 @@
       "actives": [
         {
           "kind": "arm_stance_a",
-          "cost": 0,
+          "cost": 2,
           "stance_id": 160,
           "v1": 3,
-          "v2": 2
+          "v2": 1
         },
         {
           "kind": "arm_stance_b",
-          "cost": 0,
+          "cost": 2,
           "stance_id": 160,
           "v1": 3,
-          "v2": 2
+          "v2": 1
         }
       ],
-      "desc": "Passive: At start of your turn, grants Stealth to your weakest non-Barrier ally that does not already have Stealth. | Hidden Stance A (Arsenal Theft): When opponent casts a Spell with base cost 3+ OR activates an Active Skill with cost 3+, steal 1 real random card from opponent's hand (priority 1) and copy that Spell (or the monster card that activated the skill) twice to your hand at 1 Mana. | Hidden Stance B (Grand Labyrinth): If opponent uses 0 3+ Spells/Skills all turn, take permanent board control of opponent's strongest non-barrier enemy into your first empty slot (or steal 2 real cards at -2m if board full) and grant Stealth to all living non-barrier allies.",
+      "desc": "Passive: At start of your turn, grants Stealth to your weakest non-Barrier ally that does not already have Stealth. | Hidden Stance A [2 Mana] (Arsenal Theft): When opponent casts a Spell with base cost 3+ OR activates an Active Skill with cost 3+, steal 1 real random card from opponent's hand and copy that Spell (or the monster card that activated the skill) once to your hand at -2 Mana. | Hidden Stance B [2 Mana] (Grand Labyrinth): If opponent uses 0 3+ Spells/Skills all turn, return opponent's strongest non-Barrier enemy to their hand (or steal 1 real card at -2m if empty) and grant Stealth to your 2 weakest living non-Barrier allies.",
       "win_path": "Playstyle"
     },
     {
@@ -36791,26 +36791,26 @@
       "passives": [
         {
           "kind": "mon_e_1050_world_burrower",
-          "self_def": 6,
-          "face": 6,
+          "self_def": 4,
+          "face": 3,
           "v1": 4
         }
       ],
       "actives": [
         {
-          "cost": 3,
+          "cost": 4,
           "kind": "mon_e_1050_seismic_devour",
           "pct": 45,
-          "cap": 22,
+          "cap": 16,
           "exec_below": 10
         },
         {
-          "cost": 4,
+          "cost": 6,
           "kind": "mon_e_1050_great_upheaval",
-          "self_def": 10,
-          "hp": 10,
+          "self_def": 6,
+          "hp": 6,
           "pct": 30,
-          "cap": 15,
+          "cap": 10,
           "v1": 3
         }
       ],
@@ -36818,7 +36818,7 @@
       "visual_family": "Great Worms, Subterranean Burrowers & Bramble-Beasts",
       "visual_family_ar": "الديدان العملاقة ومفترسات الأنفاق والأشواك",
       "win_path": "Element",
-      "desc": "Passives: World-Burrower Titan: Spell Immune. End of Turn (Once/turn): Attempt to restore +6 missing DEF to self (triggers On Actual Heal if >0); then if current DEF >= 35 (even if already full), deal 6 direct rock damage to enemy Commander and 4 rock damage to the strongest enemy. || Active: [3 Mana] Seismic Devour Slam: Deal min(22, floor(45% of current DEF)) rock damage to the strongest enemy; if it survives (including via Undying) with current DEF <= 10, Execute it immediately (bypasses Undying, Law #41). | [4 Mana] Great Tectonic Upheaval: Restore +10 missing DEF to self and heal your Commander +10 HP, then compute min(15, floor(30% of current DEF after restore)) once and deal it to ALL enemies with Weaken (-3 ATK for 1 turn)."
+      "desc": "Passives: World-Burrower Titan: Spell Immune. End of Turn (Once/turn): Attempt to restore +4 missing DEF to self (triggers On Actual Heal if >0); then if current DEF >= 35 (even if already full), deal 3 direct rock damage to enemy Commander and 4 rock damage to the strongest enemy. || Active: [4 Mana] Seismic Devour Slam: Deal min(16, floor(45% of current DEF)) rock damage to the strongest enemy; if it survives (including via Undying) with current DEF <= 10, Execute it immediately (bypasses Undying, Law #41). | [6 Mana] Great Tectonic Upheaval: Restore +6 missing DEF to self and heal your Commander +6 HP, then compute min(10, floor(30% of current DEF after restore)) once and deal it to ALL enemies with Weaken (-3 ATK for 1 turn)."
     },
     {
       "id": 1051,
@@ -37551,20 +37551,20 @@
       "actives": [
         {
           "kind": "arm_stance_a",
-          "cost": 0,
+          "cost": 2,
           "stance_id": 180,
-          "v1": 25,
-          "v2": 7
+          "v1": 15,
+          "v2": 5
         },
         {
           "kind": "arm_stance_b",
-          "cost": 0,
+          "cost": 2,
           "stance_id": 180,
-          "v1": 25,
-          "v2": 7
+          "v1": 15,
+          "v2": 5
         }
       ],
-      "desc": "Passive: On death (after freeing its slot), revives the highest T1-T5 monster from your graveyard (hidden_stance_mode = 0). | Hidden Stance A (Underdog Vengeance): If opponent ends turn with strictly more Commander HP than you, deal 25 Commander damage, heal your Commander +25 HP, and revive up to 2 highest T1-T7 monsters from your graveyard. | Hidden Stance B (Dominion Harvest): If opponent ends turn with equal or less Commander HP than you, execute opponent's strongest monster (normal death, respects Survival Shield), then revive the highest T1-T7 monster from opponent's graveyard (including the executed monster if real & died).",
+      "desc": "Passive: On death (after freeing its slot), revives the highest T1-T5 monster from your graveyard (hidden_stance_mode = 0). | Hidden Stance A [2 Mana] (Underdog Vengeance): If opponent ends turn with strictly more Commander HP than you, deal 15 Commander damage, heal your Commander +15 HP, and revive the highest T1-T5 monster from your graveyard. | Hidden Stance B [2 Mana] (Dominion Harvest): If opponent ends turn with equal or less Commander HP than you, execute opponent's strongest monster (normal death, respects Survival Shield), then revive the highest T1-T4 monster from opponent's graveyard.",
       "win_path": "Playstyle"
     },
     {
@@ -41212,8 +41212,8 @@
       "actives": [
         {
           "kind": "tr_ab_1160_a1",
-          "mana": 5,
-          "text": "Supreme Option Collapse [5 Mana]: 1) Inflict Silence (1T) and Vulnerable (2T) on all living non-Barrier enemies; 2) Mill 4 from opponent's deck (deal 3 direct Dark damage to enemy Commander per card that could not be milled); 3) deal 6 Dark AoE to all enemy monsters (9 effective on Vulnerable non-Barriers, 6 on Barriers); 4) Copy 1 random T3-T6 card from opponent's graveyard into your hand."
+          "mana": 7,
+          "text": "Supreme Option Collapse [7 Mana]: 1) Inflict Silence (1T) and Vulnerable (2T) on all living non-Barrier enemies; 2) Mill 2 from opponent's deck (deal 3 direct Dark damage to enemy Commander per card that could not be milled); 3) deal 4 Dark AoE to all enemy monsters (6 effective on Vulnerable non-Barriers, 4 on Barriers); 4) Copy 1 random T3-T6 card from opponent's graveyard into your hand."
         }
       ],
       "visual_family_id": 1,
@@ -41542,16 +41542,16 @@
       "actives": [
         {
           "kind": "arm_stance_a",
-          "cost": 0,
+          "cost": 2,
           "stance_id": 190
         },
         {
           "kind": "arm_stance_b",
-          "cost": 0,
+          "cost": 2,
           "stance_id": 190
         }
       ],
-      "desc": "Passive: Commander's Will (Last Breath): On death, tutor the strongest Active-Skill monster from your deck at -2 Mana (fallback: +1 temp Mana next turn). | Secret Stance A [Supreme Lock]: When opp plays BOTH a Spell AND an Active Skill in the same turn -> Silence all enemies through next turn, cap your Active Skill costs at 1 Mana next turn, and deal 18 dmg to opp Commander. / Secret Stance B [Grand Mobilization]: At EOT without opp combining Spell + Active Skill -> summon up to 2 strongest T1-T4 Active-Skill monsters from deck (tutor at -2 Mana for any unsummoned) and all allies gain +4/+4 perm.",
+      "desc": "Passive: Commander's Will (Last Breath): On death, tutor the strongest Active-Skill monster from your deck at -2 Mana (fallback: +1 temp Mana next turn). | Secret Stance A [2 Mana] (Supreme Lock): When opp plays BOTH a Spell AND an Active Skill in the same turn -> Silence all enemies through next turn, cap your Active Skill costs at 1 Mana next turn, and deal 10 dmg to opp Commander. | Secret Stance B [2 Mana] (Grand Mobilization): At EOT without opp combining Spell + Active Skill -> summon 1 strongest T1-T4 Active-Skill monster from deck (tutor at -2 Mana if unsummoned) and all allies gain +2/+2 perm.",
       "win_path": "Playstyle"
     },
     {
@@ -41963,8 +41963,8 @@
       "passives": [
         {
           "kind": "evo_turn_blood_tribe_atk",
-          "self_hp": 8,
-          "v1": 2
+          "self_hp": 3,
+          "v1": 3
         }
       ],
       "actives": [],
@@ -42009,7 +42009,7 @@
       "visual_family": "Archdemons & Infernal Overlords",
       "visual_family_ar": "أسياد وأباطرة الجحيم",
       "win_path": "Tribe",
-      "desc": "Passive: Infernal Radiance — at the start of your turn, pay 8 Commander HP to grant all allied Demons +2 permanent ATK (S2: +4 | S3: +7)."
+      "desc": "Passive: Infernal Radiance — at the start of your turn, pay 3 Commander HP to grant all allied Demons +3 permanent ATK (S2: +5 | S3: +8)."
     },
     {
       "id": 1181,
@@ -47361,7 +47361,7 @@
       "passives": [
         {
           "kind": "tr_ab_1318_p1",
-          "text": "Evasive Rift-Membrane: Evade 1. Once per turn total when this evades or survives an enemy combat attack, inflict Contagion (4T) on surviving non-Barrier attacker and restore +3 missing DEF to weakest other allied Abyssal."
+          "text": "Evasive Rift-Membrane: Evade 1. Once per turn total when this evades or survives an enemy combat attack, inflict Contagion (4T) and deal 4 damage to the surviving attacker, and restore +7 missing DEF to the weakest other living ally."
         }
       ],
       "actives": [],
@@ -48624,12 +48624,12 @@
       "passives": [
         {
           "kind": "bar_adj_bypass_aura",
-          "pct": 35
+          "pct": 65
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "Adjacent Gale Aura: Directly adjacent non-Barrier allies gain Bypass (35% of combat damage pierces through Barriers to the enemy Commander; respects Taunt)."
+      "desc": "Adjacent Gale Aura: Directly adjacent non-Barrier allies gain Bypass (65% of combat damage pierces through Barriers to the enemy Commander; respects Taunt)."
     },
     {
       "id": 1350,
@@ -50679,12 +50679,12 @@
       "passives": [
         {
           "kind": "bar_elem_ally_summon_zap_weakest",
-          "v1": 3
+          "v1": 7
         }
       ],
       "actives": [],
       "win_path": "Element",
-      "desc": "On Sand Ally Summon (Once/turn): Whenever you summon a Sand ally, deal 3 direct sand damage to the weakest living enemy."
+      "desc": "On Sand Ally Summon: Whenever you summon a Sand ally, deal 7 direct sand damage to the weakest living enemy."
     },
     {
       "id": 1404,

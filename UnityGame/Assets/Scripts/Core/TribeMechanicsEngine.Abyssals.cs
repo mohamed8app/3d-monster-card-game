@@ -814,9 +814,13 @@ namespace MonsterCardGame.Core
             if (V2CardMechanicsEngine.GetMonsterOps(evader)?.passives?.Exists(pa => pa != null && pa.kind == "tr_ab_1318_p1") == true &&
                 OnceTurn(evader, "tr_ab_1318_p1"))
             {
-                if (attacker != null && attacker.IsAlive) AbApplyContagion(defSide, atkSide, attacker, 4);
-                var others = LivingAbyssals(defSide, evader);
-                if (others.Count > 0) RestoreDef(defSide, Weakest(others), 3);
+                if (attacker != null && attacker.IsAlive)
+                {
+                    AbApplyContagion(defSide, atkSide, attacker, 4);
+                    if (attacker.IsAlive) DamageUnit(atkSide, defSide, attacker, 4, evader);
+                }
+                var others = Living(defSide).FindAll(a => a != evader);
+                if (others.Count > 0) RestoreDef(defSide, Weakest(others), 7);
             }
         }
 
@@ -1124,10 +1128,10 @@ namespace MonsterCardGame.Core
             else if (k == "tr_ab_1160_a1")
             {
                 foreach (var e in enemies) if (!e.IsBarrier) { AbApplySilence(player, opponent, e, 1); ApplyVulnerable(opponent, e, 2); }
-                int milled = AbMillOpp(player, opponent, 4);
-                int missing = 4 - milled;
+                int milled = AbMillOpp(player, opponent, 2);
+                int missing = 2 - milled;
                 if (missing > 0) DamageLeader(opponent, player, missing * 3);
-                foreach (var e in Living(opponent)) if (e.IsAlive) DamageUnit(opponent, player, e, 6, u);
+                foreach (var e in Living(opponent)) if (e.IsAlive) DamageUnit(opponent, player, e, 4, u);
                 AbCopyFromOpp(player, opponent, 3, 6, "grave");
             }
             else return false;

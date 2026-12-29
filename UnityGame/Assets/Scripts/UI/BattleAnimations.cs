@@ -2143,6 +2143,8 @@ namespace MonsterCardGame.UI
         private static Shader s_pyroShockwaveShader;
         private static Shader s_pyroVolOrbShader;
         private static Shader s_pyroVolBlastShader;
+        private static Shader s_pyroFlameWaveShader;
+        private static Shader s_pyroMeteorCometShader;
         private static Texture2D s_pyroSparkTex;
         private static Texture2D s_pyroBloomTex;
         private static Texture2D s_pyroLanceTex;
@@ -2456,6 +2458,10 @@ namespace MonsterCardGame.UI
                 s_pyroVolOrbShader = Resources.Load<Shader>("Shaders/PyroVolumetricOrbUI") ?? Shader.Find("UI/PyroVolumetricOrb");
             if (s_pyroVolBlastShader == null)
                 s_pyroVolBlastShader = Resources.Load<Shader>("Shaders/PyroVolumetricBlastUI") ?? Shader.Find("UI/PyroVolumetricBlast");
+            if (s_pyroFlameWaveShader == null)
+                s_pyroFlameWaveShader = Resources.Load<Shader>("Shaders/PyroFlameWaveUI") ?? Shader.Find("UI/PyroFlameWave");
+            if (s_pyroMeteorCometShader == null)
+                s_pyroMeteorCometShader = Resources.Load<Shader>("Shaders/PyroMeteorCometUI") ?? Shader.Find("UI/PyroMeteorComet");
             if (s_pyroFireballTex == null)
                 s_pyroFireballTex = Resources.Load<Texture2D>("StatusVFX/vfx_spell_pyro_fireball");
             if (s_pyroImpactBurstTex == null)
@@ -2538,32 +2544,42 @@ namespace MonsterCardGame.UI
 
                 case PyroSpellArchetype.AoEFlameWave:
                 {
-                    // Group 4a: Living turbulent flame wave sweeping row + continuous ember/smoke wake + shockwave hits!
+                    // Group 4a: Classic surging crescent flame wave launching from under the spell card
+                    // outward across all 6 defender slots (symmetric upward/downward) + exact-hit luminous bursts!
+                    float sc = isHeavyTier ? 1.08f : 0.96f;
+                    Vector3 rowMid = (rowLeftPos + rowRightPos) * 0.5f;
+                    float rowWidth = Mathf.Max(720f, Vector3.Distance(rowLeftPos, rowRightPos) + 340f);
                     coroutineHost.StartCoroutine(
-                        SpawnPyroRowWave(coroutineHost, fxLayer, s_pyroWaveTex, smokeTex, addMat, rowLeftPos, rowRightPos, casterIsHuman, isHeavyTier ? 1.18f : 1.0f));
-                    coroutineHost.StartCoroutine(TriggerPyroBoardTremor(fxLayer, isHeavyTier ? 6.0f : 4.0f, 0.24f));
+                        AnimatePyroFlameWave(fxLayer, originPos, rowMid, rowWidth, casterIsHuman, 0.44f, addMat));
+                    coroutineHost.StartCoroutine(TriggerPyroBoardTremor(fxLayer, isHeavyTier ? 4.4f : 3.0f, 0.18f));
+
                     List<Vector3> hitPts = (targetPositions != null && targetPositions.Count > 0)
-                        ? targetPositions
-                        : new List<Vector3> { Vector3.Lerp(rowLeftPos, rowRightPos, 0.25f), Vector3.Lerp(rowLeftPos, rowRightPos, 0.5f), Vector3.Lerp(rowLeftPos, rowRightPos, 0.75f) };
-                    yield return new WaitForSecondsRealtime(0.10f);
+                        ? new List<Vector3>(targetPositions)
+                        : new List<Vector3>();
+                    float halfRowW = Mathf.Max(1f, Vector3.Distance(rowLeftPos, rowRightPos) * 0.5f);
+
+                    // Ignite exact-hit luminous bursts on every damaged/killed card as the wave washes over it!
                     for (int i = 0; i < hitPts.Count; i++)
                     {
+                        float centerDistFrac = Mathf.Clamp01(Mathf.Abs(hitPts[i].x - rowMid.x) / halfRowW);
+                        float arriveDelay = Mathf.Lerp(0.14f, 0.21f, centerDistFrac * centerDistFrac);
                         coroutineHost.StartCoroutine(
-                            SpawnPyroImpactPop(coroutineHost, fxLayer, s_pyroImpactBurstTex, smokeTex, addMat, hitPts[i], isHeavyTier ? 1.10f : 0.92f, 0.42f));
-                        yield return new WaitForSecondsRealtime(0.06f);
+                            SpawnDelayedVolumetricBlast(coroutineHost, fxLayer, addMat, hitPts[i], arriveDelay, sc * 0.82f, 0.34f, 9));
                     }
                     if (alsoHitsLeader)
                     {
+                        // #250 Volcanic Eruption & #252 Solar Sacrifice: sleek fire lance surges past the row into Commander HP bar!
+                        yield return new WaitForSecondsRealtime(0.16f);
                         coroutineHost.StartCoroutine(
-                            SpawnPyroClusterBlast(coroutineHost, fxLayer, s_pyroClusterBlastTex != null ? s_pyroClusterBlastTex : s_pyroImpactBurstTex,
-                                smokeTex, addMat, defenderLeaderPos, 1.05f, 0.48f));
+                            SpawnVolumetricFireLanceAndBlast(coroutineHost, fxLayer, addMat, rowMid, defenderLeaderPos, 0.20f, 0.88f));
                     }
                     break;
                 }
 
                 case PyroSpellArchetype.MeteorCataclysm:
                 {
-                    // Group 4b: Cascading volcanic meteors with roaring smoke-and-ember trails + shockwave blasts + tremor!
+                    // Group 4b: 100% Real-Time GPU Falling Solar-Meteor Comets with fiery bow-shock arcs
+                    // + clean luminous explosions (zero static clipart, zero black soot!)
                     List<Vector3> dropPts = (targetPositions != null && targetPositions.Count > 0)
                         ? targetPositions
                         : new List<Vector3>
@@ -2573,23 +2589,22 @@ namespace MonsterCardGame.UI
                             Vector3.Lerp(rowLeftPos, rowRightPos, 0.84f)
                         };
                     int count = Mathf.Clamp(dropPts.Count, 3, 6);
+                    float sc = isHeavyTier ? 1.08f : 0.96f;
                     for (int i = 0; i < count; i++)
                     {
                         Vector3 landPos = dropPts[i % dropPts.Count];
                         coroutineHost.StartCoroutine(
-                            SpawnPyroFallingMeteor(coroutineHost, fxLayer, s_pyroMeteorTex != null ? s_pyroMeteorTex : s_pyroFireballTex,
-                                s_pyroClusterBlastTex != null ? s_pyroClusterBlastTex : s_pyroImpactBurstTex,
-                                smokeTex, addMat, landPos, isHeavyTier ? 1.18f : 1.0f));
+                            SpawnVolumetricMeteorCometAndBlast(coroutineHost, fxLayer, addMat, landPos, 0.24f, sc, 1.04f));
                         if (i < count - 1)
-                            yield return new WaitForSecondsRealtime(0.105f);
+                            yield return new WaitForSecondsRealtime(0.065f);
                     }
+                    yield return new WaitForSecondsRealtime(0.22f);
+                    coroutineHost.StartCoroutine(TriggerPyroBoardTremor(fxLayer, 5.2f, 0.18f));
                     if (alsoHitsLeader)
                     {
-                        yield return new WaitForSecondsRealtime(0.11f);
+                        // #260 Starfire Cataclysm: focused blazing comet drops onto Enemy Commander with compact burst!
                         coroutineHost.StartCoroutine(
-                            SpawnPyroFallingMeteor(coroutineHost, fxLayer, s_pyroMeteorTex != null ? s_pyroMeteorTex : s_pyroFireballTex,
-                                s_pyroClusterBlastTex != null ? s_pyroClusterBlastTex : s_pyroImpactBurstTex,
-                                smokeTex, addMat, defenderLeaderPos, 1.25f));
+                            SpawnVolumetricMeteorCometAndBlast(coroutineHost, fxLayer, addMat, defenderLeaderPos, 0.22f, 0.86f, 0.68f));
                     }
                     break;
                 }
@@ -3198,6 +3213,125 @@ namespace MonsterCardGame.UI
         {
             // Clean Luminous Additive GPU Impact Burst (ZERO static clipart, ZERO black soot!)
             yield return SpawnVolumetricBlast(host, layer, null, addMat, pos, scale * 0.98f, 0.40f, 12);
+        }
+
+        private static IEnumerator SpawnDelayedVolumetricBlast(
+            MonoBehaviour host, Transform layer, Material addMat, Vector3 pos, float delay, float scale, float dur, int sparkCount)
+        {
+            if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+            yield return SpawnVolumetricBlast(host, layer, null, addMat, pos, scale, dur, sparkCount);
+        }
+
+        private static IEnumerator SpawnVolumetricRowFlameWave(
+            MonoBehaviour host, Transform layer, Material addMat, Vector3 originPos, Vector3 rowLeftPos, Vector3 rowRightPos, bool casterIsHuman, float scale)
+        {
+            if (layer == null) yield break;
+            Vector3 rowMid = (rowLeftPos + rowRightPos) * 0.5f;
+            float rowSpan = Mathf.Max(760f, Vector3.Distance(rowLeftPos, rowRightPos) + 240f);
+            float travelDist = Mathf.Max(210f, Mathf.Abs(rowMid.y - originPos.y) + 150f);
+
+            var obj = new GameObject("PyroVolumetricFlameWave");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(rowSpan, travelDist * scale);
+
+            // Position the wave canvas spanning from the burning spell card forward past the entire defender row!
+            float dirSign = casterIsHuman ? 1f : -1f;
+            obj.transform.position = new Vector3(rowMid.x, Mathf.Lerp(originPos.y, rowMid.y, 0.58f) + dirSign * 26f, rowMid.z);
+            rt.localScale = new Vector3(1f, dirSign, 1f);
+
+            Material waveMat = s_pyroFlameWaveShader != null ? new Material(s_pyroFlameWaveShader) : null;
+            if (waveMat != null)
+            {
+                waveMat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 43f));
+                waveMat.SetFloat("_Progress", 0f);
+            }
+            var img = obj.AddComponent<RawImage>();
+            if (waveMat != null) img.material = waveMat;
+            img.color = Color.white;
+            img.raycastTarget = false;
+
+            float dur = 0.42f;
+            float t = 0f;
+            float sparkAccum = 0f;
+            while (t < dur)
+            {
+                if (obj == null) { CleanupPyroMat(waveMat); yield break; }
+                float dt = Time.unscaledDeltaTime;
+                t += dt;
+                sparkAccum += dt;
+                float p = Mathf.Clamp01(t / dur);
+                if (waveMat != null) waveMat.SetFloat("_Progress", p);
+
+                if (sparkAccum >= 0.022f && p > 0.06f && p < 0.85f)
+                {
+                    sparkAccum = 0f;
+                    float rx = UnityEngine.Random.Range(-0.46f, 0.46f) * rowSpan * Mathf.Lerp(0.35f, 1.0f, p);
+                    float ease = 1f - Mathf.Pow(1f - p, 2.3f);
+                    float ry = Mathf.Lerp(originPos.y, rowMid.y + dirSign * 65f, ease);
+                    Vector3 sparkPos = new Vector3(rowMid.x + rx, ry, rowMid.z);
+                    host.StartCoroutine(SpawnPyroTrailPuff(layer, null, addMat, sparkPos, new Vector2(rx * 0.08f, dirSign * 38f), scale * 0.48f, false));
+                }
+                yield return null;
+            }
+            if (obj != null) GameObject.Destroy(obj);
+            CleanupPyroMat(waveMat);
+        }
+
+        private static IEnumerator SpawnVolumetricMeteorCometAndBlast(
+            MonoBehaviour host, Transform layer, Material addMat, Vector3 landPos, float fallDur, float scale, float blastScaleMult)
+        {
+            if (layer == null) yield break;
+            Vector3 skyOrigin = landPos + new Vector3(UnityEngine.Random.Range(-175f, -105f), 430f, 0f);
+
+            var obj = new GameObject("PyroVolumetricMeteorComet");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(152f * scale, 72f * scale);
+            obj.transform.position = skyOrigin;
+
+            Material cometMat = s_pyroMeteorCometShader != null ? new Material(s_pyroMeteorCometShader) : null;
+            if (cometMat != null) cometMat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 47f));
+            var img = obj.AddComponent<RawImage>();
+            if (cometMat != null) img.material = cometMat;
+            img.color = new Color(1f, 0.98f, 0.90f, 0f);
+            img.raycastTarget = false;
+
+            Vector3 dir = landPos - skyOrigin;
+            float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            rt.localRotation = Quaternion.Euler(0f, 0f, ang);
+
+            float t = 0f;
+            float trailAccum = 0f;
+            while (t < fallDur)
+            {
+                if (obj == null) { CleanupPyroMat(cometMat); yield break; }
+                float dt = Time.unscaledDeltaTime;
+                t += dt;
+                trailAccum += dt;
+                float p = Mathf.Clamp01(t / fallDur);
+                float ease = p * p * (1.75f - 0.75f * p); // accelerating gravity slam
+                Vector3 curPos = Vector3.Lerp(skyOrigin, landPos, ease);
+                obj.transform.position = curPos;
+                rt.localScale = Vector3.one * Mathf.Lerp(0.76f, 1.06f, p);
+                img.color = new Color(1f, 0.98f, 0.90f, Mathf.Clamp01(p / 0.14f));
+
+                if (trailAccum >= 0.022f)
+                {
+                    trailAccum = 0f;
+                    Vector2 backDrift = dir.sqrMagnitude > 0.01f ? -((Vector2)dir.normalized * 22f) : Vector2.zero;
+                    host.StartCoroutine(SpawnPyroTrailPuff(layer, null, addMat, curPos, backDrift, scale * 0.50f, false));
+                }
+                yield return null;
+            }
+            if (obj != null) GameObject.Destroy(obj);
+            CleanupPyroMat(cometMat);
+
+            yield return SpawnVolumetricBlast(host, layer, null, addMat, landPos, scale * blastScaleMult, 0.38f, 12);
         }
 
         private static IEnumerator SpawnPyroRowWave(

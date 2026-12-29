@@ -1183,7 +1183,7 @@ namespace MonsterCardGame.Core
             if (IsCovenantActiveForPlayer(p))
             {
                 var cov = GetCovenantOps(p.activeCovenant);
-                if (cov != null && (cov.ban_normal_attack || (cov.skip_every_3rd && GetCurrentFullRound() % 3 == 0) || (cov.ban_attack_if_no_skill_turn && p.leaderAllSkillsTurn <= 0)))
+                if (cov != null && ((cov.skip_every_3rd && GetCurrentFullRound() % 3 == 0) || (cov.ban_attack_if_no_skill_turn && p.leaderAllSkillsTurn <= 0)))
                     return true;
             }
             return false;
@@ -5595,9 +5595,9 @@ namespace MonsterCardGame.Core
                     foreach (var gmLk in gMonsLk)
                     {
                         if (FindEmptySlotRespectingCap(player) == null) break;
-                        var spLk = SpawnRealCatalogMonster(player, oppLk, gmLk.id, haste: true,
+                        var spLk = SpawnRealCatalogMonster(player, oppLk, gmLk.id, haste: false,
                             fallbackAtk: gmLk.atk, fallbackDef: gmLk.def, fallbackName: gmLk.name, fallbackTribe: gmLk.tribe ?? "Undead", overrideStats: false);
-                        if (spLk != null) OnMonsterRevivedFromGrave(player, spLk);
+                        if (spLk != null) { spLk.canAttack = false; OnMonsterRevivedFromGrave(player, spLk); }
                     }
                 }
                 if (ops.max_mana_self > 0 && ops.max_mana_self < 10)
@@ -11135,6 +11135,18 @@ namespace MonsterCardGame.Core
                         activePlayer.power++;
                         activePlayer.currentMana++;
                     }
+                    if (cov.ban_normal_attack && activePlayer.slots != null)
+                    {
+                        var nonBar = new List<MonsterInstance>();
+                        foreach (var ds in activePlayer.slots)
+                            if (ds != null && ds.IsOccupied && ds.currentMonster != null && ds.currentMonster.IsAlive && !ds.currentMonster.IsBarrier)
+                                nonBar.Add(ds.currentMonster);
+                        if (nonBar.Count > 0)
+                        {
+                            var picked = nonBar[UnityEngine.Random.Range(0, nonBar.Count)];
+                            picked.disarmTurns = Mathf.Max(picked.disarmTurns, 1);
+                        }
+                    }
                     if (cov.cov_copy_opp_hand_and_steal_3t > 0 && activePlayer.covenantPlayedRound > 0 && fullRound > activePlayer.covenantPlayedRound &&
                         ((fullRound - activePlayer.covenantPlayedRound) % cov.cov_copy_opp_hand_and_steal_3t == 0) &&
                         otherPlayer != null && otherPlayer.hand != null && otherPlayer.hand.Count > 0 && activePlayer.hand != null && activePlayer.hand.Count < activePlayer.maxHandSize)
@@ -12200,7 +12212,7 @@ namespace MonsterCardGame.Core
                     }
                     if (covRv.cov_lich_king_fill_revive_50pct_boost)
                     {
-                        u.ApplyPermBuff(StrictRoundPct(u.OrigBaseAtk, 50), StrictRoundPct(u.OrigBaseDef, 50));
+                        u.ApplyPermBuff(StrictRoundPct(u.OrigBaseAtk, 20), StrictRoundPct(u.OrigBaseDef, 20));
                     }
                     if (covRv.self_hp_on_revive > 0)
                     {
@@ -14436,12 +14448,12 @@ namespace MonsterCardGame.Core
                             if (mode == 1 && eventKind == "self_died_hs" && deadUnit == u)
                             {
                                 u.hiddenStanceMode = 0; fired = true;
-                                attacker.TakeLeaderDamage(30);
+                                attacker.TakeLeaderDamage(18);
                                 if (attacker.slots != null)
                                     foreach (var es in attacker.slots)
                                         if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsSpy && !es.currentMonster.statusImmune && es.currentMonster.HasPassiveSubstr("Immunity to Fire") == null)
-                                        { es.currentMonster.burnDmg = 6; es.currentMonster.burnTurns = Mathf.Max(es.currentMonster.burnTurns, 3); }
-                                revealText = "💥 T7 CORE DETONATION -30 HP & BURN ALL 3R!";
+                                        { es.currentMonster.burnDmg = 6; es.currentMonster.burnTurns = Mathf.Max(es.currentMonster.burnTurns, 2); }
+                                revealText = "💥 T7 CORE DETONATION -18 HP & BURN ALL 2R!";
                             }
                             else if (mode == 2 && eventKind == "opp_end_turn" && u.IsAlive)
                             {
@@ -14450,12 +14462,12 @@ namespace MonsterCardGame.Core
                                     foreach (var es in attacker.slots)
                                         if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsSpy)
                                         {
-                                            int hitB = es.currentMonster.burnTurns > 0 ? 27 : 12;
+                                            int hitB = es.currentMonster.burnTurns > 0 ? 16 : 8;
                                             ApplyTargetDamageWithReduction(attacker, es.currentMonster, hitB, isAoe: true);
                                             if (!es.currentMonster.IsAlive) HandleSpellMonsterDeath(attacker, defender, es);
                                         }
-                                attacker.TakeLeaderDamage(24);
-                                revealText = "🔥 T7 INFERNO PULSE 12/27 AoE & -24 HP!";
+                                attacker.TakeLeaderDamage(12);
+                                revealText = "🔥 T7 INFERNO PULSE 8/16 AoE & -12 HP!";
                             }
                             break;
 
@@ -15206,23 +15218,28 @@ namespace MonsterCardGame.Core
                             if (mode == 1 && (eventKind == "attack_unit" || eventKind == "attack_face" || eventKind == "summon_unit" || eventKind == "spell_cast" || eventKind == "special_card") && defender.hsOppAnyAttackTurn && defender.hsOppPlayedCardTurn)
                             {
                                 u.hiddenStanceMode = 0; fired = true;
+                                MonsterInstance wk150 = null;
                                 if (defender.slots != null)
                                     foreach (var ds in defender.slots)
                                         if (ds != null && ds.IsOccupied && ds.currentMonster != null && ds.currentMonster.IsAlive)
-                                        { ds.currentMonster.ApplyPermBuff(0, 10); ds.currentMonster.undyingTurns = Mathf.Max(ds.currentMonster.undyingTurns, 1); }
+                                        {
+                                            ds.currentMonster.ApplyPermBuff(0, 6);
+                                            if (wk150 == null || ds.currentMonster.currentDef < wk150.currentDef) wk150 = ds.currentMonster;
+                                        }
+                                if (wk150 != null) wk150.undyingTurns = Mathf.Max(wk150.undyingTurns, 1);
                                 MonsterInstance topNb = null;
                                 if (attacker.slots != null)
                                     foreach (var es in attacker.slots)
                                         if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsSpy)
                                         {
-                                            int hit150 = es.currentMonster.hsDidAttackTurn ? 25 : 15;
+                                            int hit150 = es.currentMonster.hsDidAttackTurn ? 16 : 10;
                                             ApplyTargetDamageWithReduction(attacker, es.currentMonster, hit150, isAoe: true);
                                             if (!es.currentMonster.IsAlive) HandleSpellMonsterDeath(attacker, defender, es);
                                             else if (!es.currentMonster.IsBarrier && (topNb == null || es.currentMonster.data.tier_num > topNb.data.tier_num || (es.currentMonster.data.tier_num == topNb.data.tier_num && es.currentMonster.GetEffectiveAtk(null) > topNb.GetEffectiveAtk(null))))
                                                 topNb = es.currentMonster;
                                         }
                                 if (topNb != null) topNb.disarmTurns = Mathf.Max(topNb.disarmTurns, 2);
-                                revealText = "🏰 T7 BREAK ALL-OUT: ALL +10 DEF/SURV, 15/25 AoE & DISARM!";
+                                revealText = "🏰 T7 BREAK ALL-OUT: ALL +6 DEF, 10/16 AoE & DISARM!";
                             }
                             else if (mode == 2 && eventKind == "opp_end_turn" && !(defender.hsOppAnyAttackTurn && defender.hsOppPlayedCardTurn))
                             {
@@ -15230,9 +15247,9 @@ namespace MonsterCardGame.Core
                                 int spawned = 0;
                                 if (defender.slots != null)
                                     foreach (var ds in defender.slots)
-                                        if (ds != null && !ds.IsOccupied && spawned < 2)
+                                        if (ds != null && !ds.IsOccupied && spawned < 1)
                                         {
-                                            var wd = new CardData { id = 9901, name = "Stone Wall", cardType = CardType.Monster, card_type = "barrier", element = "Earth", tribe = "Neutral", role = "Barrier", is_barrier = true, atk = 0, def = 18, cost = 1 };
+                                            var wd = new CardData { id = 9901, name = "Stone Wall", cardType = CardType.Monster, card_type = "barrier", element = "Earth", tribe = "Neutral", role = "Barrier", is_barrier = true, atk = 0, def = 14, cost = 1 };
                                             var wi = new MonsterInstance(wd, GameManager.Instance != null ? GameManager.Instance.currentTurn : 1) { spyArtResource = "Tokens/token_stone_wall", tauntGranted = true };
                                             ds.PlaceMonster(wi);
                                             spawned++;
@@ -15240,9 +15257,9 @@ namespace MonsterCardGame.Core
                                 if (defender.slots != null)
                                     foreach (var ds in defender.slots)
                                         if (ds != null && ds.IsOccupied && ds.currentMonster != null && ds.currentMonster.IsAlive)
-                                        { ds.currentMonster.bonusReflectPct = Mathf.Max(ds.currentMonster.bonusReflectPct, 50); ds.currentMonster.spellImmuneTempTurns = Mathf.Max(ds.currentMonster.spellImmuneTempTurns, 1); }
-                                attacker.TakeLeaderDamage(22);
-                                revealText = "🏰 T7 IRON CITADEL: 2 WALLS, ALL 50% REF/SPELL IMM & -22 HP!";
+                                        { ds.currentMonster.bonusReflectPct = Mathf.Max(ds.currentMonster.bonusReflectPct, 30); ds.currentMonster.spellImmuneTempTurns = Mathf.Max(ds.currentMonster.spellImmuneTempTurns, 1); }
+                                attacker.TakeLeaderDamage(12);
+                                revealText = "🏰 T7 IRON CITADEL: 1 WALL, ALL 30% REF/SPELL IMM & -12 HP!";
                             }
                             break;
 
@@ -15666,10 +15683,14 @@ namespace MonsterCardGame.Core
                                     if (st != null) { defender.AddCardToHandWithBurnLimit(st); defender.copiedHandCards.Add(st); }
                                 }
                                 CardData srcCp = (eventKind == "spell_cast") ? spellCard : (attackerUnit != null ? attackerUnit.data : null);
-                                if (srcCp != null && srcCp.id > 0 && srcCp.id < 9000 && defender.hand != null)
-                                    for (int k = 0; k < 2 && defender.hand.Count < defender.maxHandSize; k++)
-                                    { var cp = srcCp.Clone(); cp.cost = 1; defender.AddCardToHandWithBurnLimit(cp); defender.copiedHandCards.Add(cp); }
-                                revealText = "🪞 T7 ARSENAL THEFT: STOLE 1 & COPIED TWICE (1M)!";
+                                if (srcCp != null && srcCp.id > 0 && srcCp.id < 9000 && defender.hand != null && defender.hand.Count < defender.maxHandSize)
+                                {
+                                    var cp = srcCp.Clone();
+                                    cp.cost = Mathf.Max(cp.cardType == CardType.Spell ? 0 : 1, cp.cost - 2);
+                                    defender.AddCardToHandWithBurnLimit(cp);
+                                    defender.copiedHandCards.Add(cp);
+                                }
+                                revealText = "🪞 T7 ARSENAL THEFT: STOLE 1 & COPIED ONCE (-2M)!";
                             }
                             else if (mode == 2 && eventKind == "opp_end_turn" && !defender.hsOpp3PlusSsTurn)
                             {
@@ -15680,25 +15701,26 @@ namespace MonsterCardGame.Core
                                         if (es != null && es.IsOccupied && es.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsSpy && !es.currentMonster.IsBarrier)
                                             if (topE == null || es.currentMonster.data.tier_num > topE.data.tier_num || (es.currentMonster.data.tier_num == topE.data.tier_num && es.currentMonster.GetEffectiveAtk(null) > topE.GetEffectiveAtk(null)))
                                                 topE = es.currentMonster;
-                                BoardSlot emp = null;
-                                if (defender.slots != null) foreach (var ds in defender.slots) if (ds != null && !ds.IsOccupied) { emp = ds; break; }
-                                if (topE != null && emp != null)
+                                if (topE != null)
                                 {
                                     if (topE.currentSlot != null) topE.currentSlot.ClearSlot();
-                                    emp.PlaceMonster(topE);
+                                    if (topE.data != null && topE.data.id > 0 && topE.data.id < 9000 && attacker.hand != null && attacker.hand.Count < attacker.maxHandSize)
+                                        attacker.AddCardToHandWithBurnLimit(topE.data.Clone());
                                 }
-                                else if (attacker.hand != null && defender.hand != null)
-                                    for (int k = 0; k < 2 && attacker.hand.Count > 0 && defender.hand.Count < defender.maxHandSize; k++)
-                                    {
-                                        int rIdx = UnityEngine.Random.Range(0, attacker.hand.Count);
-                                        var st = attacker.hand[rIdx]; attacker.hand.RemoveAt(rIdx);
-                                        if (st != null) { st.cost = Mathf.Max(st.cardType == CardType.Spell ? 0 : 1, st.cost - 2); defender.AddCardToHandWithBurnLimit(st); defender.copiedHandCards.Add(st); }
-                                    }
+                                else if (attacker.hand != null && attacker.hand.Count > 0 && defender.hand != null && defender.hand.Count < defender.maxHandSize)
+                                {
+                                    int rIdx = UnityEngine.Random.Range(0, attacker.hand.Count);
+                                    var st = attacker.hand[rIdx]; attacker.hand.RemoveAt(rIdx);
+                                    if (st != null) { st.cost = Mathf.Max(st.cardType == CardType.Spell ? 0 : 1, st.cost - 2); defender.AddCardToHandWithBurnLimit(st); defender.copiedHandCards.Add(st); }
+                                }
+                                var nbAllies160 = new List<MonsterInstance>();
                                 if (defender.slots != null)
                                     foreach (var ds in defender.slots)
                                         if (ds != null && ds.IsOccupied && ds.currentMonster != null && ds.currentMonster.IsAlive && !ds.currentMonster.IsBarrier)
-                                            ds.currentMonster.stealthGranted = true;
-                                revealText = "🎭 T7 GRAND LABYRINTH: STOLE TOP ENEMY & ALL STEALTH!";
+                                            nbAllies160.Add(ds.currentMonster);
+                                nbAllies160.Sort((a, b) => a.currentDef.CompareTo(b.currentDef));
+                                for (int k = 0; k < Mathf.Min(2, nbAllies160.Count); k++) nbAllies160[k].stealthGranted = true;
+                                revealText = "🎭 T7 GRAND LABYRINTH: BOUNCED TOP ENEMY & STEALTH 2!";
                             }
                             break;
 
@@ -16231,11 +16253,10 @@ namespace MonsterCardGame.Core
                             if (mode == 1 && eventKind == "opp_end_turn" && attacker.currentHp > defender.currentHp)
                             {
                                 u.hiddenStanceMode = 0; fired = true;
-                                attacker.TakeLeaderDamage(25);
-                                defender.HealLeader(25, attacker);
-                                HsReviveFromGrave(defender, defender, 1, 7, latest: false);
-                                HsReviveFromGrave(defender, defender, 1, 7, latest: false);
-                                revealText = "💀 T7 VENGEANCE: -25/+25 HP & 2x T1-T7 REVIVE!";
+                                attacker.TakeLeaderDamage(15);
+                                defender.HealLeader(15, attacker);
+                                HsReviveFromGrave(defender, defender, 1, 5, latest: false);
+                                revealText = "💀 T7 VENGEANCE: -15/+15 HP & 1x T1-T5 REVIVE!";
                             }
                             else if (mode == 2 && eventKind == "opp_end_turn" && attacker.currentHp <= defender.currentHp)
                             {
@@ -16248,8 +16269,8 @@ namespace MonsterCardGame.Core
                                     ApplyTargetDamageWithReduction(attacker, topE, Mathf.Max(topE.currentDef, topE.baseDef, 999));
                                     if (!topE.IsAlive && tSl != null) HandleSpellMonsterDeath(attacker, defender, tSl);
                                 }
-                                HsReviveFromGrave(defender, attacker, 1, 7, latest: false);
-                                revealText = "💀 T7 DOMINION HARVEST: EXECUTED TOP & REVIVED FROM OPP GRAVE!";
+                                HsReviveFromGrave(defender, attacker, 1, 4, latest: false);
+                                revealText = "💀 T7 DOMINION HARVEST: EXECUTED TOP & REVIVED T1-T4!";
                             }
                             break;
 
@@ -16519,17 +16540,16 @@ namespace MonsterCardGame.Core
                                         if (es?.currentMonster != null && es.currentMonster.IsAlive && !es.currentMonster.IsSpy && !es.currentMonster.statusImmune && es.currentMonster.statusImmuneTurns <= 0 && !IsUnitBarrierSilenceImmune(attacker, es.currentMonster))
                                             es.currentMonster.silencedTurns = Mathf.Max(es.currentMonster.silencedTurns, 2);
                                 defender.hsNextSkillCap1 = true;
-                                attacker.TakeLeaderDamage(18);
-                                revealText = "🛡️ T7 SUPREME LOCK: SILENCE ALL, SKILLS CAP 1 MANA & 18 FACE!";
+                                attacker.TakeLeaderDamage(10);
+                                revealText = "🛡️ T7 SUPREME LOCK: SILENCE ALL, SKILLS CAP 1 MANA & 10 FACE!";
                             }
                             else if (mode == 2 && eventKind == "opp_end_turn" && !(attacker.spellsPlayedThisTurn > 0 && defender.hsOppUsedSkillTurn))
                             {
                                 u.hiddenStanceMode = 0; fired = true;
-                                for (int k = 0; k < 2; k++)
-                                    if (HsSummonSkillFromDeck(defender, 1, 4) == null)
-                                        HsTutorSkillMonster(defender, 1, 4, costMod: -2);
-                                if (defender.slots != null) foreach (var ds in defender.slots) if (ds?.currentMonster != null && ds.currentMonster.IsAlive) ds.currentMonster.ApplyPermBuff(ds.currentMonster.IsBarrier ? 0 : 4, 4);
-                                revealText = "🛡️ T7 GRAND MOBILIZATION: SUMMONED 2x SKILL MONSTERS & ALLIES +4/+4!";
+                                if (HsSummonSkillFromDeck(defender, 1, 4) == null)
+                                    HsTutorSkillMonster(defender, 1, 4, costMod: -2);
+                                if (defender.slots != null) foreach (var ds in defender.slots) if (ds?.currentMonster != null && ds.currentMonster.IsAlive) ds.currentMonster.ApplyPermBuff(ds.currentMonster.IsBarrier ? 0 : 2, 2);
+                                revealText = "🛡️ T7 GRAND MOBILIZATION: SUMMONED 1 SKILL MONSTER & ALLIES +2/+2!";
                             }
                             break;
 

@@ -437,6 +437,11 @@ class BattleEngine:
         cov_ts0 = p.active_covenant_ops()
         if cov_ts0 and cov_ts0.get("cov_double_mana_ramp"):
             p.max_mana = min(p.mana_cap(), p.max_mana + 1)
+        if cov_ts0 and cov_ts0.get("ban_normal_attack"):
+            non_bar = [au for au in p.board_units() if au.deff > 0 and not au.is_barrier]
+            if non_bar:
+                picked_dis = self.rng.choice(non_bar)
+                picked_dis.disarm_turns = max(picked_dis.disarm_turns, 1)
         if p.max_mana > p.mana_cap():
             p.max_mana = p.mana_cap()
         if p.max_mana >= min(10, p.mana_cap()) and p.telemetry.re_reach_cap_turn == 0:
@@ -2715,6 +2720,8 @@ class BattleEngine:
                     _sp_k_dc = str(_sp_op_dc.get("kind", ""))
                     if _sp_k_dc.startswith("dmg_") or _sp_k_dc in ("vuln_shot", "contagion_shot", "life_drain", "corpse_explosion") or int(_sp_op_dc.get("dmg", 0)) > 0:
                         self._cast_spell(side, card, slot)
+                        if not self.done and p.no_draw_turns <= 0 and not _sp_cov_s.get("ban_self_extra_draw") and len(p.hand) < p.hand_limit():
+                            self._draw_card(side, check_deckout=False)
                 if not self.done and _sp_cov_s:
                     if int(_sp_cov_s.get("self_spell_weakens_weakest_ally_1atk", 0)) > 0:
                         w_al = min([au for au in p.board_units() if not au.is_barrier and au.atk > 1], key=lambda x: (x.atk, x.deff), default=None)
@@ -3312,19 +3319,23 @@ class BattleEngine:
             p.max_hp = min(p.max_hp, hp_cap)
             p.hp = min(p.hp, p.max_hp)
         if ops.get("cov_lich_king_fill_revive_50pct_boost"):
-            # Fill all empty slots with strongest monsters in graveyard (with Haste + 50% boost via is_resurrected)
+            # Fill empty slots with strongest monsters in graveyard (no Haste, +20% boost via is_resurrected)
             g_mons = [cid for cid in p.graveyard if 0 < cid < 9000 and self.db.get(cid).type == "monster"]
             g_mons.sort(key=lambda cid: (self.db.get(cid).mana, self.db.get(cid).atk + self.db.get(cid).deff), reverse=True)
             for cid_lk in g_mons:
                 if not p.empty_slots() or p.board_count() >= p.board_limit():
                     break
                 nu_lk = self._summon_monster(side, self.db.get(cid_lk), p.empty_slots()[0], is_resurrected=True)
-                if nu_lk is not None and nu_lk.can_ever_attack():
-                    nu_lk.haste = True
-                    nu_lk.can_attack = True
+                if nu_lk is not None:
+                    nu_lk.can_attack = False
         cov_ts0 = p.active_covenant_ops()
         if cov_ts0 and cov_ts0.get("cov_double_mana_ramp"):
             p.max_mana = min(p.mana_cap(), p.max_mana + 1)
+        if cov_ts0 and cov_ts0.get("ban_normal_attack"):
+            non_bar = [au for au in p.board_units() if au.deff > 0 and not au.is_barrier]
+            if non_bar:
+                picked_dis = self.rng.choice(non_bar)
+                picked_dis.disarm_turns = max(picked_dis.disarm_turns, 1)
         if p.max_mana > p.mana_cap():
             p.max_mana = p.mana_cap()
             p.mana = min(p.mana, p.mana_cap())
@@ -3539,7 +3550,7 @@ class BattleEngine:
                 u.haste = True
                 u.can_attack = True
             if cov.get("cov_lich_king_fill_revive_50pct_boost"):
-                u.apply_perm_buff(pct_of(u.base_atk, 50), pct_of(u.base_def, 50))
+                u.apply_perm_buff(pct_of(u.base_atk, 20), pct_of(u.base_def, 20))
             if int(cov.get("self_hp_on_revive", 0)) > 0 and not self.done:
                 self._damage_commander(side, int(cov["self_hp_on_revive"]), source_side=-1)
 
@@ -7981,7 +7992,7 @@ class BattleEngine:
                     _fu.apply_perm_buff(_fu.unspent_mana_atk * n_forge, _fu.unspent_mana_def * n_forge)
 
         cov = p.active_covenant_ops()
-        ban_normal = bool(cov and cov.get("ban_normal_attack")) or bool(cov and cov.get("skip_every_3rd") and self.turn % 3 == 0) or bool(cov and cov.get("ban_attack_if_no_skill_turn") and p.leader_all_skills_turn <= 0)
+        ban_normal = bool(cov and cov.get("skip_every_3rd") and self.turn % 3 == 0) or bool(cov and cov.get("ban_attack_if_no_skill_turn") and p.leader_all_skills_turn <= 0)
         ban_face = bool(cov and (cov.get("ban_face_attack") or (int(cov.get("ban_face_attack_lt3_board", 0)) > 0 and p.board_count() < int(cov["ban_face_attack_lt3_board"]))))
         hp_on_atk = int(cov.get("self_hp_on_attack", 0)) if cov else 0
         single_atk = bool(cov and cov.get("single_attacker_turn"))
@@ -10022,23 +10033,23 @@ class BattleEngine:
                                     if ap.board[asl] is not None and ap.board[asl].deff > 0:
                                         self._apply_status(1 - defender_side, ap.board[asl], "burn", 2, source_side=defender_side)
 
-                # HS-130 (#569 T7 Bar): A=self_died_hs on opp turn -> +30 face dmg & Burn 3r all surviving enemies | B=opp_end_turn self alive -> 12 AoE all enemies (27 total to enemies burning before blast) + 24 face dmg
+                # HS-130 (#569 T7 Bar): A=self_died_hs on opp turn -> +18 face dmg & Burn 2r all surviving enemies | B=opp_end_turn self alive -> 8 AoE all enemies (16 total to enemies burning before blast) + 12 face dmg
                 elif sid == 130:
                     if mode == 1 and event == "self_died_hs" and ctx.get("dead_unit") is u:
                         u.hidden_stance_mode = 0
                         fired = True
-                        self._damage_commander(1 - defender_side, 30, source_side=defender_side)
+                        self._damage_commander(1 - defender_side, 18, source_side=defender_side)
                         for eu in list(ap.board_units()):
                             if not eu.is_spy and eu.deff > 0:
-                                self._apply_status(1 - defender_side, eu, "burn", 3, source_side=defender_side)
+                                self._apply_status(1 - defender_side, eu, "burn", 2, source_side=defender_side)
                     elif mode == 2 and event == "opp_end_turn" and u.deff > 0:
                         u.hidden_stance_mode = 0
                         fired = True
                         for eu in list(ap.board_units()):
                             if not eu.is_spy and eu.deff > 0:
-                                hit_b = 27 if eu.burn_turns > 0 else 12
+                                hit_b = 16 if eu.burn_turns > 0 else 8
                                 self._damage_unit(1 - defender_side, eu, hit_b, source_side=defender_side, is_aoe=True)
-                        self._damage_commander(1 - defender_side, 24, source_side=defender_side)
+                        self._damage_commander(1 - defender_side, 12, source_side=defender_side)
 
                 # ===== V5.0 VIPER A/B STANCES (131..140) =====
                 elif sid == 131:
@@ -10577,18 +10588,20 @@ class BattleEngine:
                             self._damage_unit(1 - defender_side, tgt, 12, source_side=defender_side)
 
                 elif sid == 150:
-                    # #768 (T7 Bar) A: Opp BOTH makes combat attack AND plays >=1 card in same turn -> all allies +10 perm DEF & Survival Shield, 15 AoE (25 total on units that attacked), Disarm strongest non-barrier enemy (dur=2)
-                    # B: EOT without both -> spawn up to 2 Stone Walls (0/18 Taunt), all allies 50% Reflect & Spell Immune 1r, 22 face dmg
+                    # #768 (T7 Bar) A: Opp BOTH makes combat attack AND plays >=1 card -> all allies +6 perm DEF, weakest ally Survival Shield, 10 AoE (16 on attackers), Disarm strongest non-barrier enemy (dur=2)
+                    # B: EOT without both -> spawn 1 Stone Wall (0/14 Taunt), all allies 30% Reflect & Spell Immune 1r, 12 face dmg
                     if mode == 1 and event in ("attack_unit", "attack_face", "summon_unit", "spell_cast", "special_card") and dp.hs_opp_any_attack_turn and dp.hs_opp_played_card_turn:
                         u.hidden_stance_mode = 0
                         fired = True
-                        for a in dp.board_units():
-                            if a.deff > 0:
-                                a.apply_perm_buff(0, 10)
-                                a.undying_ready = True
+                        living_allies_150 = [a for a in dp.board_units() if a.deff > 0]
+                        for a in living_allies_150:
+                            a.apply_perm_buff(0, 6)
+                        if living_allies_150:
+                            wk150 = min(living_allies_150, key=lambda x: (x.deff, x.atk, x.slot))
+                            wk150.undying_ready = True
                         for eu in list(ap.board_units()):
                             if not eu.is_spy and eu.deff > 0:
-                                hit150 = 25 if eu.hs_did_attack_turn else 15
+                                hit150 = 16 if eu.hs_did_attack_turn else 10
                                 self._damage_unit(1 - defender_side, eu, hit150, source_side=defender_side, is_aoe=True)
                         nb_cand = [eu for eu in ap.board_units() if not eu.is_spy and not eu.is_barrier and eu.deff > 0]
                         if nb_cand:
@@ -10597,20 +10610,19 @@ class BattleEngine:
                     elif mode == 2 and event == "opp_end_turn" and not (dp.hs_opp_any_attack_turn and dp.hs_opp_played_card_turn):
                         u.hidden_stance_mode = 0
                         fired = True
-                        for _w in range(2):
-                            empties = dp.empty_slots()
-                            if empties and dp.board_count() < dp.board_limit():
-                                tok = self._spawn_token(defender_side, 0, 18, name="Stone Wall", slot=empties[0])
-                                if tok is not None:
-                                    tok.is_barrier = True
-                                    tok.atk_locked = True
-                                    tok.atk = 0
-                                    tok.taunt = True
+                        empties = dp.empty_slots()
+                        if empties and dp.board_count() < dp.board_limit():
+                            tok = self._spawn_token(defender_side, 0, 14, name="Stone Wall", slot=empties[0])
+                            if tok is not None:
+                                tok.is_barrier = True
+                                tok.atk_locked = True
+                                tok.atk = 0
+                                tok.taunt = True
                         for a in dp.board_units():
                             if a.deff > 0:
-                                a.reflect_pct = max(a.reflect_pct, 50)
+                                a.reflect_pct = max(a.reflect_pct, 30)
                                 a.spell_immune_temp_turns = max(a.spell_immune_temp_turns, 1)
-                        self._damage_commander(1 - defender_side, 22, source_side=defender_side)
+                        self._damage_commander(1 - defender_side, 12, source_side=defender_side)
 
                 # ===== V5.0 MIRAGE A/B STANCES (151..160) =====
                 elif sid == 151:
@@ -10901,8 +10913,8 @@ class BattleEngine:
                             dp.telemetry.clones_made += 1
 
                 elif sid == 160:
-                    # #869 (T7 Bar) A: Opp casts 3+ Spell OR activates 3+ Active Skill -> steal 1 real card (priority 1) + copy that Spell/Monster twice at 1 Mana (clean 2 pillars)
-                    # B: 0 3+ Spells/Skills at EOT -> Control-Steal strongest non-barrier enemy (or steal 2 real cards -2m if full) & Stealth all non-barrier allies
+                    # #869 (T7 Bar) A: Opp casts 3+ Spell OR activates 3+ Active Skill -> steal 1 real card + copy that Spell/Monster once at -2 Mana
+                    # B: 0 3+ Spells/Skills at EOT -> Bounce strongest non-barrier enemy to opp hand (or steal 1 real card -2m if empty) & Stealth 2 weakest non-barrier allies
                     if mode == 1 and ((event == "spell_cast" and ctx.get("spell_card") is not None and int(ctx.get("spell_card").mana) >= 3) or (event == "active_skill" and int(ctx.get("cost", 0)) >= 3)):
                         u.hidden_stance_mode = 0
                         fired = True
@@ -10915,33 +10927,25 @@ class BattleEngine:
                             cp_id = int(ctx["spell_card"].id)
                         elif event == "active_skill" and ctx.get("caster") is not None and ctx["caster"].card_id > 0:
                             cp_id = int(ctx["caster"].card_id)
-                        if cp_id > 0:
-                            base_m = int(self.db.get(cp_id).mana)
-                            for _ in range(2):
-                                if len(dp.hand) < dp.hand_limit():
-                                    dp.add_to_hand(cp_id, cost_mod=min(0, 1 - base_m), is_copied=True)
-                                    dp.telemetry.clones_made += 1
+                        if cp_id > 0 and len(dp.hand) < dp.hand_limit():
+                            dp.add_to_hand(cp_id, cost_mod=-2, is_copied=True)
+                            dp.telemetry.clones_made += 1
                     elif mode == 2 and event == "opp_end_turn" and not dp.hs_opp_3plus_ss_turn:
                         u.hidden_stance_mode = 0
                         fired = True
                         nb_e = [e for e in ap.board_units() if not e.is_spy and not e.is_barrier and e.deff > 0]
-                        empties = dp.empty_slots()
-                        if nb_e and empties and dp.board_count() < dp.board_limit():
+                        if nb_e:
                             tgt = max(nb_e, key=lambda x: (x.tier, x.atk, -x.slot))
                             ap.board[tgt.slot] = None
-                            tgt.slot = empties[0]
-                            tgt.owner = defender_side
-                            tgt.summoned_turn = self.turn
-                            dp.board[empties[0]] = tgt
-                        else:
-                            for _ in range(2):
-                                if ap.hand and len(dp.hand) < dp.hand_limit():
-                                    st = ap.hand.pop(self.rng.randrange(len(ap.hand)))
-                                    dp.add_to_hand(st.card_id, cost_mod=-2, is_copied=True)
-                                    dp.telemetry.clones_made += 1
-                        for a in dp.board_units():
-                            if a.deff > 0 and not a.is_barrier:
-                                a.stealth = True
+                            if not tgt.is_token and 0 < tgt.card_id < 9000 and len(ap.hand) < ap.hand_limit():
+                                ap.add_to_hand(tgt.card_id, cost_mod=0, is_copied=False)
+                        elif ap.hand and len(dp.hand) < dp.hand_limit():
+                            st = ap.hand.pop(self.rng.randrange(len(ap.hand)))
+                            dp.add_to_hand(st.card_id, cost_mod=-2, is_copied=True)
+                            dp.telemetry.clones_made += 1
+                        nb_allies = sorted([a for a in dp.board_units() if a.deff > 0 and not a.is_barrier], key=lambda x: (x.deff, x.atk, x.slot))
+                        for a in nb_allies[:2]:
+                            a.stealth = True
 
                 # ===== V5.0 HIVE A/B STANCES (161..170) =====
                 elif sid == 161:
@@ -11396,15 +11400,14 @@ class BattleEngine:
                                     a.apply_perm_buff(0, 3)
 
                 elif sid == 180:
-                    # #1068 (T7 Bar) A: EOT opp.hp > own.hp -> 25 face dmg, heal +25 HP & revive up to 2 highest T1-T7 from own grave
-                    # B: EOT opp.hp <= own.hp -> execute strongest enemy (natural death), then revive highest T1-T7 from opp grave (incl. executed enemy if real & died)
+                    # #1068 (T7 Bar) A: EOT opp.hp > own.hp -> 15 face dmg, heal +15 HP & revive 1 highest T1-T5 from own grave
+                    # B: EOT opp.hp <= own.hp -> execute strongest enemy (natural death), then revive highest T1-T4 from opp grave
                     if mode == 1 and event == "opp_end_turn" and ap.hp > dp.hp:
                         u.hidden_stance_mode = 0
                         fired = True
-                        self._damage_commander(1 - defender_side, 25, source_side=defender_side)
-                        self._heal_commander_with_hooks(defender_side, 25)
-                        for _ in range(2):
-                            self._hs_revive_from_grave(defender_side, defender_side, 1, 7, latest=False)
+                        self._damage_commander(1 - defender_side, 15, source_side=defender_side)
+                        self._heal_commander_with_hooks(defender_side, 15)
+                        self._hs_revive_from_grave(defender_side, defender_side, 1, 5, latest=False)
                     elif mode == 2 and event == "opp_end_turn" and ap.hp <= dp.hp:
                         u.hidden_stance_mode = 0
                         fired = True
@@ -11412,7 +11415,7 @@ class BattleEngine:
                         if cand:
                             tgt = max(cand, key=lambda x: (x.tier, x.atk, -x.slot))
                             self._damage_unit(1 - defender_side, tgt, max(tgt.deff, tgt.max_def, 999), source_side=defender_side)
-                        self._hs_revive_from_grave(defender_side, 1 - defender_side, 1, 7, latest=False)
+                        self._hs_revive_from_grave(defender_side, 1 - defender_side, 1, 4, latest=False)
 
                 # ===== V5.0 TACTICIAN A/B STANCES (181..190) =====
                 elif sid == 181:
@@ -11635,16 +11638,15 @@ class BattleEngine:
                             if not eu.is_spy and eu.deff > 0:
                                 self._apply_status(1 - defender_side, eu, "silence", 2, source_side=defender_side)
                         dp.hs_next_skill_cap1 = True
-                        self._damage_commander(1 - defender_side, 18, source_side=defender_side)
+                        self._damage_commander(1 - defender_side, 10, source_side=defender_side)
                     elif mode == 2 and event == "opp_end_turn" and not (ap.spells_played_turn > 0 and dp.hs_opp_used_skill_turn):
                         u.hidden_stance_mode = 0
                         fired = True
-                        for _ in range(2):
-                            if self._hs_summon_skill_from_deck(defender_side, 1, 4) is None:
-                                self._hs_tutor_skill_monster(defender_side, 1, 4, cost_mod=-2)
+                        if self._hs_summon_skill_from_deck(defender_side, 1, 4) is None:
+                            self._hs_tutor_skill_monster(defender_side, 1, 4, cost_mod=-2)
                         for a in dp.board_units():
                             if a.deff > 0:
-                                a.apply_perm_buff(0 if a.is_barrier else 4, 4)
+                                a.apply_perm_buff(0 if a.is_barrier else 2, 2)
 
                 # ===== V5.0 ARCANE A/B STANCES (191..200) =====
                 elif sid == 191:

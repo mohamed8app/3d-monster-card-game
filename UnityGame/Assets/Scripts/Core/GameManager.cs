@@ -1948,7 +1948,11 @@ namespace MonsterCardGame.Core
                     v2Repeats += 1;
                 if (covArcCast != null && covArcCast.cov_dmg_spell_double_cast && v2Op != null &&
                     ((v2Op.kind != null && (v2Op.kind.StartsWith("dmg_") || v2Op.kind == "vuln_shot" || v2Op.kind == "contagion_shot" || v2Op.kind == "life_drain" || v2Op.kind == "corpse_explosion")) || v2Op.dmg > 0))
+                {
                     v2Repeats += 1;
+                    if (!V2CardMechanicsEngine.IsExtraDrawBanned(caster) && caster.hand != null && caster.hand.Count < caster.maxHandSize)
+                        caster.DrawCard();
+                }
                 var strippedSi = new List<MonsterInstance>();
                 if (covArcCast != null && covArcCast.cov_spells_pierce_spell_immune && target != null && target.slots != null)
                 {

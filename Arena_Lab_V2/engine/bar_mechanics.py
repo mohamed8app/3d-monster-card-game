@@ -223,10 +223,9 @@ def bar_on_summon(eng: Any, side: int, u: MonsterUnit) -> None:
             continue
         for pa in b.passives:
             if pa.get("kind") == "bar_elem_ally_summon_zap_weakest" and u.element == b.element:
-                if _once_turn(b, "elem_sum", eng.turn):
-                    wk = _weakest(_living(eng, opp_side))
-                    if wk is not None:
-                        eng._damage_unit(opp_side, wk, int(pa.get("v1", 3)), source_side=side, killer_unit=b)
+                wk = _weakest(_living(eng, opp_side))
+                if wk is not None:
+                    eng._damage_unit(opp_side, wk, int(pa.get("v1", 7)), source_side=side, killer_unit=b)
 
     # C. On Enemy Summon (opponent barriers watching this summon)
     if u.deff > 0 and not u.is_spy:
@@ -331,8 +330,12 @@ def bar_on_turn_end(eng: Any, side: int, unspent_mana: int) -> None:
             cap = int(pa.get("cap", 3))
 
             if k == "bar_eot_burn_leader_ping":
-                if any(eu.burn_turns > 0 for eu in _living(eng, opp_side)):
-                    eng._damage_commander(opp_side, v1 or 4, source_side=side)
+                living_e = _living(eng, opp_side)
+                if any(eu.burn_turns > 0 for eu in living_e):
+                    eng._damage_commander(opp_side, v1 or 8, source_side=side)
+                elif living_e:
+                    st_e = max(living_e, key=lambda x: (x.atk + x.deff, x.tier, -x.slot))
+                    eng._apply_status(opp_side, st_e, "burn", 2, source_side=side)
             elif k == "bar_eot_burn_extra_dmg":
                 brn = [eu for eu in _living(eng, opp_side) if eu.burn_turns > 0]
                 brn.sort(key=lambda x: (x.atk + x.deff, x.tier, -x.slot), reverse=True)

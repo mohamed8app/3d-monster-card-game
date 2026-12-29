@@ -336,10 +336,10 @@ namespace MonsterCardGame.Core
             {
                 if (b == u || b.silencedTurns > 0) continue;
                 foreach (var pa in EvoMechanicsEngine.GetPassives(b))
-                    if (pa != null && pa.kind == "bar_elem_ally_summon_zap_weakest" && SameElement(u, b) && OnceTurn(b, "elem_sum"))
+                    if (pa != null && pa.kind == "bar_elem_ally_summon_zap_weakest" && SameElement(u, b))
                     {
                         var wk = Weakest(Living(opp));
-                        if (wk != null) DealDmg(opp, p, wk, pa.v1 > 0 ? pa.v1 : 3, b);
+                        if (wk != null) DealDmg(opp, p, wk, pa.v1 > 0 ? pa.v1 : 7, b);
                     }
             }
 
@@ -454,7 +454,15 @@ namespace MonsterCardGame.Core
                     switch (pa.kind)
                     {
                         case "bar_eot_burn_leader_ping":
-                            if (Living(opp).Exists(e => e.burnTurns > 0)) opp?.TakeLeaderDamage(v1 > 0 ? v1 : 4);
+                            {
+                                var livE = Living(opp);
+                                if (livE.Exists(e => e.burnTurns > 0)) opp?.TakeLeaderDamage(v1 > 0 ? v1 : 8);
+                                else if (livE.Count > 0)
+                                {
+                                    livE.Sort((a, c) => (c.GetEffectiveAtk(null) + c.currentDef).CompareTo(a.GetEffectiveAtk(null) + a.currentDef));
+                                    ApplyStatus(opp, p, livE[0], "burn", 2);
+                                }
+                            }
                             break;
                         case "bar_eot_burn_extra_dmg":
                             {
@@ -657,7 +665,9 @@ namespace MonsterCardGame.Core
                         case "bar_lb_spawn_sprout":
                             if (deadOwner != null && deadOwner.slots != null && dSlot >= 0 && dSlot < deadOwner.slots.Length && !deadOwner.slots[dSlot].IsOccupied)
                             {
-                                var tokD = new CardData { id = 0, name = "Nature Sprout", cardType = CardType.Monster, card_type = "monster", element = "Nature", tribe = "Beasts", cost = 1, atk = 4, def = 8 };
+                                int spAtk = pa.atk > 0 ? pa.atk : 10;
+                                int spDef = pa.deff > 0 ? pa.deff : 16;
+                                var tokD = new CardData { id = 0, name = "Nature Sprout", cardType = CardType.Monster, card_type = "monster", element = "Nature", tribe = "Beasts", cost = 1, atk = spAtk, def = spDef };
                                 var tok = new MonsterInstance(tokD, CurrentTurn) { isSummonedSpawn = true };
                                 deadOwner.slots[dSlot].PlaceMonster(tok);
                             }

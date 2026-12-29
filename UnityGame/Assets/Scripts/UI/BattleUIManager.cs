@@ -6695,8 +6695,8 @@ namespace MonsterCardGame.UI
             bool isConditionalOverkillToLeader = (spellCard.id == 233 || spellCard.id == 243);
             int preCastDefenderLeaderHp = defenderState != null ? defenderState.currentHp : 0;
 
-            // Snapshot every defender slot BEFORE CastSpell applies damage so multi-target & random spells
-            // (ClusterExplosions #240/#244/#251/#257, AoE, BurnDetonate) hit 100% EXACTLY the cards that took damage!
+            // Snapshot every defender slot (and ally slots for #259 Pyro Apocalypse) BEFORE CastSpell applies damage
+            // so multi-target & AoE spells hit 100% EXACTLY the cards that took damage!
             MonsterInstance[] preDefMonsters = new MonsterInstance[6];
             int[] preDefHealth = new int[6];
             if (defenderState != null && defenderState.slots != null)
@@ -6708,6 +6708,20 @@ namespace MonsterCardGame.UI
                     {
                         preDefMonsters[si] = m;
                         preDefHealth[si] = m.currentDef;
+                    }
+                }
+            }
+            MonsterInstance[] preAllyMonsters = new MonsterInstance[6];
+            int[] preAllyHealth = new int[6];
+            if (spellCard.id == 259 && allyState != null && allyState.slots != null)
+            {
+                for (int si = 0; si < Mathf.Min(6, allyState.slots.Length); si++)
+                {
+                    var m = allyState.slots[si]?.currentMonster;
+                    if (m != null && m.IsAlive)
+                    {
+                        preAllyMonsters[si] = m;
+                        preAllyHealth[si] = m.currentDef;
                     }
                 }
             }
@@ -6881,10 +6895,11 @@ namespace MonsterCardGame.UI
                         finalAlsoHitsLeader = (defenderState != null && defenderState.currentHp < preCastDefenderLeaderHp);
                     }
 
-                    // Resolve 100% EXACT damaged/killed defender slots for multi-target spells so NO card dies without a fireball!
+                    // Resolve 100% EXACT damaged/killed slots for multi-target/AoE/Meteor spells so NO card dies without a hit!
                     List<Vector3> finalTargets = targetPositions;
                     if ((archetype == BattleAnimations.PyroSpellArchetype.ClusterExplosions
                          || archetype == BattleAnimations.PyroSpellArchetype.AoEFlameWave
+                         || archetype == BattleAnimations.PyroSpellArchetype.MeteorCataclysm
                          || archetype == BattleAnimations.PyroSpellArchetype.BurnDetonate)
                         && defenderState != null && defenderState.slots != null && defenderSlots != null)
                     {
@@ -6898,6 +6913,20 @@ namespace MonsterCardGame.UI
                             if (killed || damaged)
                             {
                                 exactHits.Add(defenderSlots[si].transform.position);
+                            }
+                        }
+                        if (spellCard.id == 259 && allyState != null && allyState.slots != null && allySlots != null)
+                        {
+                            for (int si = 0; si < Mathf.Min(6, Mathf.Min(allyState.slots.Length, allySlots.Length)); si++)
+                            {
+                                if (preAllyMonsters[si] == null || allySlots[si] == null) continue;
+                                var nowM = allyState.slots[si]?.currentMonster;
+                                bool killed = (nowM == null || nowM != preAllyMonsters[si] || !nowM.IsAlive);
+                                bool damaged = (!killed && nowM.currentDef < preAllyHealth[si]);
+                                if (killed || damaged)
+                                {
+                                    exactHits.Add(allySlots[si].transform.position);
+                                }
                             }
                         }
                         if (exactHits.Count > 0)

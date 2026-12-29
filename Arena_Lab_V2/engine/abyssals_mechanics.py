@@ -889,9 +889,11 @@ def ab_on_evade(eng: Any, def_side: int, evader: MonsterUnit, atk_side: int, att
     if any(pa.get("kind") == "tr_ab_1318_p1" for pa in evader.passives) and _m._once_turn(evader, "tr_ab_1318_p1", eng.turn):
         if attacker is not None and attacker.deff > 0:
             _apply_contagion(eng, def_side, attacker, 4)
-        others = _living_abyssals(eng, def_side, exclude=evader)
+            if attacker.deff > 0 and not eng.done:
+                eng._damage_unit(1 - def_side, attacker, 4, source_side=def_side, killer_unit=evader)
+        others = [au for au in _m._living(eng, def_side) if au is not evader]
         if others:
-            _restore_missing_def(_m._weakest(others), 3)
+            _restore_missing_def(_m._weakest(others), 7)
 
 
 # =====================================================================
@@ -1257,13 +1259,13 @@ def ab_execute_active(eng: Any, side: int, u: MonsterUnit, op: Dict[str, Any], t
             if not e.is_barrier:
                 _apply_silence(eng, side, e, 1)
                 _apply_vulnerable(e, 2)
-        milled = _mill_opp(eng, side, 4)
-        missing = 4 - milled
+        milled = _mill_opp(eng, side, 2)
+        missing = 2 - milled
         if missing > 0:
             eng._damage_commander(opp_side, missing * 3, source_side=side)
         for e in list(_m._living(eng, opp_side)):
             if e.deff > 0 and not eng.done:
-                eng._damage_unit(opp_side, e, 6, source_side=side, killer_unit=u, is_aoe=True)
+                eng._damage_unit(opp_side, e, 4, source_side=side, killer_unit=u, is_aoe=True)
         _copy_from_opp(eng, side, 3, 6, source="grave")
         return True
 
