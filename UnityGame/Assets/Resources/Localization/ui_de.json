@@ -1666,6 +1666,62 @@
     {
       "k": "CELESTIALS",
       "v": "Himmlische"
+    },
+    {
+      "k": "COMMANDER",
+      "v": "KOMMANDANT"
+    },
+    {
+      "k": "RANK  —",
+      "v": "RANG –"
+    },
+    {
+      "k": "SELECT BATTLE MODE",
+      "v": "WÄHLEN SIE DEN KAMPFMODUS"
+    },
+    {
+      "k": "2v2 DUO  vs  AI",
+      "v": "2v2 DUO gegen KI"
+    },
+    {
+      "k": "BACK",
+      "v": "ZURÜCK"
+    },
+    {
+      "k": "LANGUAGE",
+      "v": "SPRACHE"
+    },
+    {
+      "k": "Permanent Shared Battlefield Arena • Level 1-3 Escalation",
+      "v": "Permanente gemeinsame Schlachtfeldarena • Eskalation der Stufen 1–3"
+    },
+    {
+      "k": "Click Empty Slot to Move (Cancel)",
+      "v": "Klicken Sie auf „Leerer Steckplatz zum Verschieben“ (Abbrechen)."
+    },
+    {
+      "k": "Supreme Commander (You)",
+      "v": "Oberbefehlshaber (Sie)"
+    },
+    {
+      "k": "Sandbox Test Dummy",
+      "v": "Sandbox-Test-Dummy"
+    },
+    {
+      "k": "DEVELOPER LAB",
+      "v": "ENTWICKLERLABOR"
+    },
+    {
+      "k": "CARD QA SIMULATOR",
+      "v": "KARTEN-QA-SIMULATOR"
+    },
+    {
+      "k": "AI COACH REPLAY",
+      "v": "KI-COACH-WIEDERHOLUNG"
+    },
+    {
+      "k": "START FRESH RANDOM MATCH",
+      "v": "STARTEN SIE EIN NEUES ZUFÄLLIGES SPIEL"
     }
   ],
   "terms": [
@@ -2256,6 +2312,14 @@
     {
       "k": "Desert",
       "v": "Wüste"
+    },
+    {
+      "k": "Permanent Shared Arena • Level 1-3 Escalation",
+      "v": "Permanente gemeinsame Arena • Eskalation der Stufen 1–3"
+    },
+    {
+      "k": "ALLY",
+      "v": "VERBÜNDETE"
     }
   ]
 }

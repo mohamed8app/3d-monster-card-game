@@ -15,6 +15,7 @@ namespace MonsterCardGame.UI
     public class DraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler
     {
         public CardData cardData;
+        [NonSerialized] public int renderedEffectiveCost = -1;
         private Transform originalParent;
         private int originalSiblingIndex;
         private Canvas rootCanvas;
@@ -373,7 +374,7 @@ namespace MonsterCardGame.UI
         public void OnBeginDrag(PointerEventData eventData)
         {
             var gm = GameManager.Instance;
-            if (cardData == null || gm == null || !gm.isPlayerTurn || gm.currentPhase != GamePhase.ActionPhase)
+            if (cardData == null || gm == null || !gm.CanHumanTakeAction)
                 return;
 
             isDragging = true;
@@ -680,7 +681,7 @@ namespace MonsterCardGame.UI
         private bool TrySummonToSlot(int slotIndex)
         {
             var gm = GameManager.Instance;
-            if (gm == null || !gm.isPlayerTurn) return false;
+            if (gm == null || !gm.CanHumanTakeAction) return false;
 
             Vector3 dropPos = transform.position;
             if (gm.humanPlayer.SummonMonster(cardData, slotIndex, gm.currentTurn))
@@ -709,7 +710,7 @@ namespace MonsterCardGame.UI
         private bool TryCastSpell(int explicitSlot = -1, bool explicitIsAlly = false)
         {
             var gm = GameManager.Instance;
-            if (gm == null || !gm.isPlayerTurn) return false;
+            if (gm == null || !gm.CanHumanTakeAction) return false;
 
             if (BattleUIManager.Instance != null)
             {
@@ -721,7 +722,7 @@ namespace MonsterCardGame.UI
         private bool TryActivateEnvironment()
         {
             var gm = GameManager.Instance;
-            if (gm == null || !gm.isPlayerTurn) return false;
+            if (gm == null || !gm.CanHumanTakeAction) return false;
 
             Vector3 startPos = transform.position;
             bool success = gm.PlayEnvironmentCard(gm.humanPlayer, cardData);
@@ -736,7 +737,7 @@ namespace MonsterCardGame.UI
         private bool TrySummonLeader()
         {
             var gm = GameManager.Instance;
-            if (gm == null || !gm.isPlayerTurn) return false;
+            if (gm == null || !gm.CanHumanTakeAction) return false;
 
             Vector3 startPos = transform.position;
             bool success = gm.PlayLeaderCard(gm.humanPlayer, cardData);
@@ -751,7 +752,7 @@ namespace MonsterCardGame.UI
         private bool TryActivateCovenant()
         {
             var gm = GameManager.Instance;
-            if (gm == null || !gm.isPlayerTurn) return false;
+            if (gm == null || !gm.CanHumanTakeAction) return false;
 
             Vector3 startPos = transform.position;
             bool success = gm.PlayCovenantCard(gm.humanPlayer, cardData);

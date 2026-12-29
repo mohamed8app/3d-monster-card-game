@@ -1569,11 +1569,11 @@
     },
     {
       "k": "PREV AI",
-      "v": ""
+      "v": "PRECEDENTE AI"
     },
     {
       "k": "NEXT AI",
-      "v": ""
+      "v": "AVANTI AI"
     },
     {
       "k": "PROJECT CARD & ARTWORK COMPLETION STATUS",
@@ -1666,6 +1666,62 @@
     {
       "k": "CELESTIALS",
       "v": "CELESTI"
+    },
+    {
+      "k": "COMMANDER",
+      "v": "COMANDANTE"
+    },
+    {
+      "k": "RANK  —",
+      "v": "RANGO  -"
+    },
+    {
+      "k": "SELECT BATTLE MODE",
+      "v": "SELEZIONA LA MODALITÀ BATTAGLIA"
+    },
+    {
+      "k": "2v2 DUO  vs  AI",
+      "v": "DUO 2v2 contro IA"
+    },
+    {
+      "k": "BACK",
+      "v": "INDIETRO"
+    },
+    {
+      "k": "LANGUAGE",
+      "v": "LINGUA"
+    },
+    {
+      "k": "Permanent Shared Battlefield Arena • Level 1-3 Escalation",
+      "v": "Arena di battaglia condivisa permanente • Escalation di livello 1-3"
+    },
+    {
+      "k": "Click Empty Slot to Move (Cancel)",
+      "v": "Fare clic sullo slot vuoto per spostare (Annulla)"
+    },
+    {
+      "k": "Supreme Commander (You)",
+      "v": "Comandante Supremo (Tu)"
+    },
+    {
+      "k": "Sandbox Test Dummy",
+      "v": "Manichino per test sandbox"
+    },
+    {
+      "k": "DEVELOPER LAB",
+      "v": "LABORATORIO SVILUPPATORI"
+    },
+    {
+      "k": "CARD QA SIMULATOR",
+      "v": "SIMULATORE QA SCHEDA"
+    },
+    {
+      "k": "AI COACH REPLAY",
+      "v": "REPLAY ALLENATORE AI"
+    },
+    {
+      "k": "START FRESH RANDOM MATCH",
+      "v": "INIZIA UNA NUOVA PARTITA CASUALE"
     }
   ],
   "terms": [
@@ -1775,7 +1831,7 @@
     },
     {
       "k": "FILTER RESULTS:",
-      "v": ""
+      "v": "RISULTATI FILTRA:"
     },
     {
       "k": "HAS ART:",
@@ -1783,15 +1839,15 @@
     },
     {
       "k": "MISSING ART:",
-      "v": ""
+      "v": "ARTE MANCANTE:"
     },
     {
       "k": "READY TO BATTLE",
-      "v": ""
+      "v": "PRONTO A COMBATTERE"
     },
     {
       "k": "MORE NEEDED",
-      "v": ""
+      "v": "PIÙ NECESSARIO"
     },
     {
       "k": "NEEDED",
@@ -1803,31 +1859,31 @@
     },
     {
       "k": "Average Mana Cost:",
-      "v": ""
+      "v": "Costo medio di mana:"
     },
     {
       "k": "Avg Mana:",
-      "v": ""
+      "v": "Mana medio:"
     },
     {
       "k": "40-Card Settled Deck",
-      "v": ""
+      "v": "Mazzo da 40 carte stabilite"
     },
     {
       "k": "Your 40-Card Deck:",
-      "v": ""
+      "v": "Il tuo mazzo da 40 carte:"
     },
     {
       "k": "Selected Deck:",
-      "v": ""
+      "v": "Mazzo selezionato:"
     },
     {
       "k": "Active Opponent:",
-      "v": ""
+      "v": "Avversario attivo:"
     },
     {
       "k": "Activate Environment",
-      "v": ""
+      "v": "Attiva l'ambiente"
     },
     {
       "k": "Activate Covenant",
@@ -1835,7 +1891,7 @@
     },
     {
       "k": "Summon Spirit",
-      "v": ""
+      "v": "Evoca Spirito"
     },
     {
       "k": "Commander Spirit",
@@ -1851,7 +1907,7 @@
     },
     {
       "k": "Magic Spell",
-      "v": ""
+      "v": "Incantesimo magico"
     },
     {
       "k": "Shared Permanent Environment",
@@ -1859,7 +1915,7 @@
     },
     {
       "k": "Shared Environment",
-      "v": ""
+      "v": "Ambiente condiviso"
     },
     {
       "k": "Target Scope:",
@@ -2256,6 +2312,14 @@
     {
       "k": "Desert",
       "v": "Deserto"
+    },
+    {
+      "k": "Permanent Shared Arena • Level 1-3 Escalation",
+      "v": "Arena condivisa permanente • Escalation di livello 1-3"
+    },
+    {
+      "k": "ALLY",
+      "v": "ALLEATO"
     }
   ]
 }

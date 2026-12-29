@@ -1,0 +1,11 @@
+{
+  "breaker_anomaly|breaker_blitz": {
+    "a": "breaker_anomaly",
+    "b": "breaker_blitz",
+    "m": 1,
+    "wa": 0,
+    "wb": 1,
+    "d": 0,
+    "turns": 29
+  }
+}

@@ -532,8 +532,18 @@ namespace MonsterCardGame.Core
                     continue;
                 }
 
-                string pBody = Regex.Replace(line, @"^(?:القدرات الكامنة|القدرة الكامنة|القدرات السلبية|Passives?)\s*:\s*", "", RegexOptions.IgnoreCase).Trim();
+                string pBody = Regex.Replace(line, @"^(?:القدرات الكامنة|القدرة الكامنة|القدرات السلبية|المهارات الأساسية|العناصر السلبية|السلبيين|Passives?)\s*:\s*", "", RegexOptions.IgnoreCase).Trim();
                 string[] subParts = pBody.Split(new[] { " | " }, StringSplitOptions.RemoveEmptyEntries);
+                int totalPassivesInLine = 0;
+                for (int k = 0; k < subParts.Length; k++)
+                {
+                    string tk = subParts[k].Trim();
+                    if (!string.IsNullOrEmpty(tk)
+                        && !Regex.IsMatch(tk, @"^(?:الخيار المخفي|الموقف المخفي|Hidden Stance)\s*(?:A|B|أ|ب)\s*:", RegexOptions.IgnoreCase)
+                        && !Regex.IsMatch(tk, @"^(?:المهارة النشطة|Active)\s*:", RegexOptions.IgnoreCase))
+                        totalPassivesInLine++;
+                }
+
                 for (int p = 0; p < subParts.Length; p++)
                 {
                     string seg = subParts[p].Trim();
@@ -564,10 +574,12 @@ namespace MonsterCardGame.Core
                     {
                         passiveCount++;
                         string hdrHex = passiveCount == 1 ? "#FFD866" : "#F59E0B";
+                        string bodyHex = passiveCount == 1 ? "#FFFFFF" : "#F8FAFC";
+                        bool multiPassive = totalPassivesInLine > 1 || passiveCount > 1;
                         string lbl = isAr
-                            ? (passiveCount > 1 ? $"القدرة الكامنة {passiveCount}:" : "القدرة الكامنة 1:")
-                            : (passiveCount > 1 ? $"PASSIVE {passiveCount}:" : "PASSIVE 1:");
-                        sections.Add(WrapColoredSection(lbl, seg, hdrHex, "#FFFFFF", rtl, wrapChars));
+                            ? (multiPassive ? $"القدرة الكامنة {passiveCount}:" : "القدرة الكامنة:")
+                            : (multiPassive ? $"PASSIVE {passiveCount}:" : "PASSIVE:");
+                        sections.Add(WrapColoredSection(lbl, seg, hdrHex, bodyHex, rtl, wrapChars));
                     }
                 }
             }
@@ -577,10 +589,10 @@ namespace MonsterCardGame.Core
 
         /// <summary>
         /// Adaptive card description formatter: color-codes Passive 1/2, Active 1/2, Stance A/B,
-        /// Covenant & Spell sections in ALL languages (LTR & RTL) and scales font size cleanly
-        /// to fit available space up to a crisp, comfortable maximum cap.
+        /// Covenant & Spell sections in ALL languages (LTR & RTL), measures real box width for
+        /// full-width RTL wrapping, and scales font size smoothly up to a clear comfortable cap.
         /// </summary>
-        public static void ApplyAdaptiveCardDescription(Text target, CardData card, int shortMaxSize = 20, int medMaxSize = 19, int longMaxSize = 18, int minSize = 11, MonsterInstance instance = null)
+        public static void ApplyAdaptiveCardDescription(Text target, CardData card, int shortMaxSize = 20, int medMaxSize = 19, int longMaxSize = 18, int minSize = 12, MonsterInstance instance = null)
         {
             if (target == null || card == null) return;
             target.font = GetActiveFont(false);
@@ -591,18 +603,30 @@ namespace MonsterCardGame.Core
             target.resizeTextForBestFit = true;
 
             bool isMobile = MonsterCardGame.UI.UILayoutProfile.IsMobile;
-            int capMax = isMobile ? 26 : 19;
-            int capMin = isMobile ? 14 : Mathf.Max(10, minSize);
+            int capMax = isMobile ? 27 : 20;
+            int capMin = isMobile ? 15 : 12;
 
             string raw = GetCardDescriptionRaw(card);
             string evoPrefix = MonsterCardGame.UI.BattleUIManager.FormatEvolutionPrefixLocalized(card, instance);
             int totalLen = raw.Length + (evoPrefix != null ? evoPrefix.Length : 0);
 
-            int wrapChars = totalLen <= 140 ? 40 : (totalLen <= 280 ? 48 : 56);
+            // Compute exact RTL wrap width from the actual pixel width of the reading box so text ALWAYS spans 100% width!
+            float boxW = target.rectTransform != null ? target.rectTransform.rect.width : 0f;
+            float estFont = totalLen <= 160 ? capMax : (totalLen <= 320 ? (capMax + capMin) * 0.55f : capMin + 2f);
+            int wrapChars;
+            if (boxW > 80f)
+            {
+                wrapChars = Mathf.Clamp(Mathf.FloorToInt(boxW / (0.47f * estFont)), 40, 74);
+            }
+            else
+            {
+                wrapChars = totalLen <= 160 ? 48 : (totalLen <= 320 ? 58 : 68);
+            }
+
             string rich = FormatLocalizedCardRichText(card, raw, evoPrefix, IsRtl, wrapChars);
 
             target.alignment = IsRtl ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
-            target.lineSpacing = IsRtl ? 0.96f : 1.10f;
+            target.lineSpacing = IsRtl ? 0.98f : 1.12f;
             target.resizeTextMinSize = capMin;
             target.resizeTextMaxSize = capMax;
             target.fontSize = capMax;
@@ -1014,6 +1038,8 @@ namespace MonsterCardGame.Core
                 if (t == null || !t.gameObject.scene.IsValid()) continue;
                 // Preserve each Language Picker option's own native font & native name across all language switches
                 if (t.transform.parent != null && t.transform.parent.name.StartsWith("BtnLang_", StringComparison.Ordinal)) continue;
+                // NEVER strip RichText <color> tags or overwrite typography on managed Card Inspector description boxes!
+                if (t.name == "DetailDesc") continue;
 
                 if (!snapshots.TryGetValue(t, out var snap))
                 {

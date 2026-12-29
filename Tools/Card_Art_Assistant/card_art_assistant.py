@@ -752,12 +752,16 @@ def save_image_to_targets(src_path: str, task: CardTask, targets: list[str]) -> 
             img.save(dest_path)
         saved_paths.append(dest_path)
 
-    # Extra Desktop reference copy for Evolving monsters (S1 / S2 / S3) so user can easily upload to Gemini!
+    # Extra Desktop reference copy + auto-cleanup for Evolving monsters (S1 / S2 / S3):
+    # - Stage 1 saved -> copy {id}.jpg to Desktop reference folder (needed to generate S2)
+    # - Stage 2 saved -> delete {id}.* (S1) from Desktop folder immediately, copy {id}_s2.jpg (needed for S3)
+    # - Stage 3 saved -> delete {id}.*, {id}_s2.*, and {id}_s3.* from Desktop folder (evolution complete!)
     is_evolving_task = (
         task.card_type == "monster"
         and (
             (task.monster_category or "").strip().lower().startswith("evolving")
             or task.stage >= 2
+            or task.stem.endswith(("_s2", "_s3"))
         )
     )
     if is_evolving_task and saved_paths:
@@ -770,10 +774,39 @@ def save_image_to_targets(src_path: str, task: CardTask, targets: list[str]) -> 
             except Exception:
                 pass
             evo_desk_dir = os.path.join(desktop_dir, "صور_الوحوش_المتطورة_للمرجع")
-            os.makedirs(evo_desk_dir, exist_ok=True)
-            desk_copy = os.path.join(evo_desk_dir, task.filename)
-            shutil.copy2(saved_paths[0], desk_copy)
-            saved_paths.append(desk_copy)
+
+            effective_stage = task.stage
+            if task.stem.endswith("_s3"):
+                effective_stage = 3
+            elif task.stem.endswith("_s2"):
+                effective_stage = 2
+
+            def _remove_desk_refs(stems_to_del: list[str]) -> None:
+                if not os.path.isdir(evo_desk_dir):
+                    return
+                for st in stems_to_del:
+                    for ext in VALID_EXTS:
+                        ref_p = os.path.join(evo_desk_dir, f"{st}{ext}")
+                        if os.path.isfile(ref_p):
+                            try:
+                                os.remove(ref_p)
+                            except Exception:
+                                pass
+
+            cid_str = str(task.card_id)
+            if effective_stage == 1:
+                os.makedirs(evo_desk_dir, exist_ok=True)
+                desk_copy = os.path.join(evo_desk_dir, task.filename)
+                shutil.copy2(saved_paths[0], desk_copy)
+                saved_paths.append(desk_copy)
+            elif effective_stage == 2:
+                _remove_desk_refs([cid_str])
+                os.makedirs(evo_desk_dir, exist_ok=True)
+                desk_copy = os.path.join(evo_desk_dir, task.filename)
+                shutil.copy2(saved_paths[0], desk_copy)
+                saved_paths.append(desk_copy)
+            elif effective_stage >= 3:
+                _remove_desk_refs([cid_str, f"{cid_str}_s2", f"{cid_str}_s3"])
         except Exception:
             pass
 

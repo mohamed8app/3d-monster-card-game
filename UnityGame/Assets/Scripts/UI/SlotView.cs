@@ -38,6 +38,10 @@ namespace MonsterCardGame.UI
         private Text tokenCostText;
         private Text tokenAtkText;
         private Text tokenDefText;
+        public string DisplayedAtkText => tokenAtkText != null ? tokenAtkText.text : null;
+        public string DisplayedDefText => tokenDefText != null ? tokenDefText.text : null;
+        public Color DisplayedDefColor => tokenDefText != null ? tokenDefText.color : Color.white;
+        public RectTransform TokenRectTransform => fieldCardToken != null ? fieldCardToken.GetComponent<RectTransform>() : GetComponent<RectTransform>();
         private RectTransform hpBarFillRect;
         private Image hpBarFillImage;
         private CardPulseEffect pulseEffect;

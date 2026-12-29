@@ -533,24 +533,31 @@ class ArenaAnalyticsApp:
         layer_box = tk.Frame(st_bar, bg=BG_SUB, highlightbackground="#2A3346", highlightthickness=1, padx=8, pady=2)
         layer_box.pack(side="left")
         tk.Label(
-            layer_box, text=rtl("طبقة التحليل:"), bg=BG_SUB, fg=ACCENT_GOLD, font=(FONT_UI, 8, "bold"),
+            layer_box, text=rtl("الدوري:"), bg=BG_SUB, fg=ACCENT_GOLD, font=(FONT_UI, 8, "bold"),
         ).pack(side="right", padx=(4, 2))
         tk.Radiobutton(
-            layer_box, text=rtl("🏆 التقييم التنافسي النهائي (logs_v3)"),
+            layer_box, text=rtl("⭐ الكل (مجمّع)"),
+            variable=self.layer_var, value="combined",
+            command=lambda: self._apply_data_source(silent=True),
+            bg=BG_SUB, fg="#FACC15", selectcolor=BG_INPUT, activebackground=BG_SUB, activeforeground="#FACC15",
+            font=(FONT_UI, 8, "bold"), cursor="hand2",
+        ).pack(side="right", padx=4)
+        tk.Radiobutton(
+            layer_box, text=rtl("⚔️ دوري الـ 30"),
             variable=self.layer_var, value="competitive",
             command=lambda: self._apply_data_source(silent=True),
             bg=BG_SUB, fg="#4ADE80", selectcolor=BG_INPUT, activebackground=BG_SUB, activeforeground="#4ADE80",
             font=(FONT_UI, 8, "bold"), cursor="hand2",
         ).pack(side="right", padx=4)
         tk.Radiobutton(
-            layer_box, text=rtl("🔬 تحليلات التطوير الشاملة (logs_v3_dev)"),
+            layer_box, text=rtl("🧪 تجارب الـ 30"),
             variable=self.layer_var, value="dev",
             command=lambda: self._apply_data_source(silent=True),
             bg=BG_SUB, fg="#38BDF8", selectcolor=BG_INPUT, activebackground=BG_SUB, activeforeground="#38BDF8",
             font=(FONT_UI, 8, "bold"), cursor="hand2",
         ).pack(side="right", padx=4)
         tk.Radiobutton(
-            layer_box, text=rtl("🌐 الدوري الحر (20 نموذجاً)"),
+            layer_box, text=rtl("🌐 الحر (20)"),
             variable=self.layer_var, value="open_meta",
             command=lambda: self._apply_data_source(silent=True),
             bg=BG_SUB, fg="#F59E0B", selectcolor=BG_INPUT, activebackground=BG_SUB, activeforeground="#F59E0B",
@@ -564,7 +571,7 @@ class ArenaAnalyticsApp:
             font=(FONT_UI, 8, "bold"), cursor="hand2",
         ).pack(side="right", padx=4)
         tk.Button(
-            layer_box, text=rtl("🧬 المرشحون والتعلّم (Tab 22)"),
+            layer_box, text=rtl("🧬 التعلّم (Tab 22)"),
             command=lambda: self.nb.select(len(self._all_tabs) - 1),
             bg="#4C1D95", fg="#FFFFFF", relief="flat", font=(FONT_UI, 8, "bold"), padx=7, pady=1, cursor="hand2",
         ).pack(side="left", padx=(6, 0))
@@ -842,27 +849,47 @@ class ArenaAnalyticsApp:
     def _apply_data_source(self, silent: bool = False) -> None:
         mode = self.mode_var.get()
         layer = self.layer_var.get()
-        if layer == "meta_breaker":
+        if layer == "combined":
+            layer_folder = "logs_v3"
+            models_folder = "saved_models_v3_decks"
+            layer_badge = "⭐ All Leagues Combined (Core30 + Open20 + Breaker10)"
+            badge_color = "#FACC15"
+        elif layer == "meta_breaker":
             layer_folder = "logs_meta_breaker_10"
             models_folder = "saved_models_meta_breaker_10"
-            layer_badge = "🔴 Meta-Breaker 10 (logs_meta_breaker_10)"
+            layer_badge = "🔴 كاسرو الميتا (10)"
             badge_color = "#EF4444"
         elif layer == "open_meta":
             layer_folder = "logs_open_meta"
             models_folder = "saved_models_open_meta"
-            layer_badge = "🌐 Open Meta 20 (logs_open_meta)"
+            layer_badge = "🌐 الحر (20)"
             badge_color = "#F59E0B"
         elif layer == "dev":
             layer_folder = "logs_v3_dev"
             models_folder = "saved_models_v3_decks"
-            layer_badge = "🔬 Development (logs_v3_dev)"
+            layer_badge = "🧪 تجارب الـ 30"
             badge_color = "#38BDF8"
         else:
             layer_folder = "logs_v3"
             models_folder = "saved_models_v3_decks"
-            layer_badge = "🏆 Competitive (logs_v3)"
+            layer_badge = "⚔️ دوري الـ 30"
             badge_color = "#4ADE80"
-        local_models_target = os.path.join(ROOT_DIR, models_folder)
+
+        def _bind_store(base_root: str) -> None:
+            if layer == "combined":
+                sources = [
+                    (os.path.join(base_root, "logs_v3"), os.path.join(base_root, "saved_models_v3_decks")),
+                    (os.path.join(base_root, "logs_open_meta"), os.path.join(base_root, "saved_models_open_meta")),
+                    (os.path.join(base_root, "logs_meta_breaker_10"), os.path.join(base_root, "saved_models_meta_breaker_10")),
+                ]
+                self.store.set_combined_sources(sources, read_only=True)
+            else:
+                self.store.set_source(
+                    logs_dir=os.path.join(base_root, layer_folder),
+                    saved_models_dir=os.path.join(base_root, models_folder),
+                    read_only=True,
+                )
+
         self._save_current_config()
         if mode == "remote":
             raw_p = self.remote_path_var.get().strip()
@@ -879,37 +906,32 @@ class ArenaAnalyticsApp:
                         self.remote_path_var.set(alt_root)
                         self._save_current_config()
                     else:
-                        local_target = os.path.join(ROOT_DIR, layer_folder)
-                        self.store.set_source(logs_dir=local_target, saved_models_dir=local_models_target, read_only=True)
+                        _bind_store(ROOT_DIR)
                         self.active_source_label = f"Warning: Remote path points to this PC! [{layer_badge}]"
                         self.sync_status_lbl.config(fg=ACCENT_RED)
                         self.sync_status_var.set(f"Remote path {raw_p} points to this PC — reconnect Y:\\ to PC #2!")
                         self.refresh_all()
                         return
 
-                rem_target = os.path.join(rem_root, layer_folder)
-                rem_models_target = os.path.join(rem_root, models_folder)
-                self.store.set_source(logs_dir=rem_target, saved_models_dir=rem_models_target, read_only=True)
+                _bind_store(rem_root)
                 self.active_source_label = f"PC #2 Live [{layer_badge}] ({rem_root})"
                 self.sync_status_lbl.config(fg=badge_color)
-                self.sync_status_var.set(f"LIVE PC #2 ({layer_badge}): {rem_target}")
+                self.sync_status_var.set(f"LIVE PC #2 ({layer_badge}): {rem_root}")
             else:
-                local_target = os.path.join(ROOT_DIR, layer_folder)
-                self.store.set_source(logs_dir=local_target, saved_models_dir=local_models_target, read_only=True)
+                _bind_store(ROOT_DIR)
                 self.active_source_label = f"Local [{layer_badge}] (PC #2 unreachable)"
                 self.sync_status_lbl.config(fg=ACCENT_RED)
-                self.sync_status_var.set(f"Cannot reach PC #2 ({raw_p}) — showing Local ({layer_badge}): {local_target}")
+                self.sync_status_var.set(f"Cannot reach PC #2 ({raw_p}) — showing Local ({layer_badge})")
                 if not silent:
                     messagebox.showwarning(
                         "PC #2 Unreachable",
                         f"Cannot access PC #2 share:\n{raw_p}\n\nMake sure PC #2 is on and Y:\\ is connected.",
                     )
         else:
-            local_target = os.path.join(ROOT_DIR, layer_folder)
-            self.store.set_source(logs_dir=local_target, saved_models_dir=local_models_target, read_only=True)
+            _bind_store(ROOT_DIR)
             self.active_source_label = f"Local [{layer_badge}]"
             self.sync_status_lbl.config(fg=badge_color)
-            self.sync_status_var.set(f"Local ({layer_badge}): {local_target}")
+            self.sync_status_var.set(f"Local ({layer_badge}): {ROOT_DIR}")
 
         self.refresh_all()
 

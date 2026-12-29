@@ -673,7 +673,7 @@ namespace MonsterCardGame.UI
                                 if (acting.slots[s2] != null && !acting.slots[s2].IsOccupied) { secSlot = s2; break; }
                             }
                         }
-                        if (ui != null) yield return ui.AnimateEnemyCardPlayRoutine(card, ui.GetCenterArenaWorldPos(), 0.34f * animScale, 0.10f, 1.05f);
+                        // Enemy spell card reveal is handled once inside ShowSpellBanner (no duplicate flight).
                         if (gm.CastSpell(acting, opp, card, priSlot, secSlot, priIsAlly))
                         {
                             executed = true;

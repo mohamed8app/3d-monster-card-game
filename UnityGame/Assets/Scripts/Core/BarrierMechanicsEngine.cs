@@ -657,7 +657,7 @@ namespace MonsterCardGame.Core
                         case "bar_lb_spawn_sprout":
                             if (deadOwner != null && deadOwner.slots != null && dSlot >= 0 && dSlot < deadOwner.slots.Length && !deadOwner.slots[dSlot].IsOccupied)
                             {
-                                var tokD = new CardData { id = 0, name = "Nature Sprout", cardType = CardType.Monster, card_type = "monster", element = "Nature", tribe = "None", cost = 1, atk = 4, def = 8 };
+                                var tokD = new CardData { id = 0, name = "Nature Sprout", cardType = CardType.Monster, card_type = "monster", element = "Nature", tribe = "Beasts", cost = 1, atk = 4, def = 8 };
                                 var tok = new MonsterInstance(tokD, CurrentTurn) { isSummonedSpawn = true };
                                 deadOwner.slots[dSlot].PlaceMonster(tok);
                             }

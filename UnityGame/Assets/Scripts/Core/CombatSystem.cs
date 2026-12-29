@@ -1706,6 +1706,13 @@ namespace MonsterCardGame.Core
                 return AbilityReadyState.NoAbility;
             }
 
+            if (GameManager.Instance != null && GameManager.Instance.isDuoMode && DuoModeManager.Instance != null &&
+                !DuoModeManager.Instance.CanCurrentSeatActivateSlot(owner, slotIndex))
+            {
+                reason = "🤝 This monster belongs to your Partner — only they can activate its skills!";
+                return AbilityReadyState.NoAbility;
+            }
+
             var slot = owner.slots[slotIndex];
             var m = (slot != null && slot.IsOccupied) ? slot.currentMonster : null;
             if (m == null || !m.IsAlive || !m.HasActiveSkill)
@@ -1737,6 +1744,13 @@ namespace MonsterCardGame.Core
             if (owner == null || slotIndex < 0 || slotIndex >= owner.slots.Length)
             {
                 reason = "Invalid board slot.";
+                return AbilityReadyState.NoAbility;
+            }
+
+            if (GameManager.Instance != null && GameManager.Instance.isDuoMode && DuoModeManager.Instance != null &&
+                !DuoModeManager.Instance.CanCurrentSeatActivateSlot(owner, slotIndex))
+            {
+                reason = "🤝 This monster belongs to your Partner — only they can activate its skills!";
                 return AbilityReadyState.NoAbility;
             }
 

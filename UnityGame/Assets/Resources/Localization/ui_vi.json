@@ -1666,6 +1666,62 @@
     {
       "k": "CELESTIALS",
       "v": "thiên thể"
+    },
+    {
+      "k": "COMMANDER",
+      "v": "chỉ huy"
+    },
+    {
+      "k": "RANK  —",
+      "v": "THỨ HẠNG  -"
+    },
+    {
+      "k": "SELECT BATTLE MODE",
+      "v": "CHỌN CHẾ ĐỘ CHIẾN"
+    },
+    {
+      "k": "2v2 DUO  vs  AI",
+      "v": "2v2 DUO vs AI"
+    },
+    {
+      "k": "BACK",
+      "v": "MẶT SAU"
+    },
+    {
+      "k": "LANGUAGE",
+      "v": "NGÔN NGỮ"
+    },
+    {
+      "k": "Permanent Shared Battlefield Arena • Level 1-3 Escalation",
+      "v": "Đấu trường chiến trường chung vĩnh viễn • Thăng cấp cấp 1-3"
+    },
+    {
+      "k": "Click Empty Slot to Move (Cancel)",
+      "v": "Bấm vào ô trống để di chuyển (Hủy)"
+    },
+    {
+      "k": "Supreme Commander (You)",
+      "v": "Chỉ huy tối cao (Bạn)"
+    },
+    {
+      "k": "Sandbox Test Dummy",
+      "v": "Thử nghiệm hộp cát giả"
+    },
+    {
+      "k": "DEVELOPER LAB",
+      "v": "PHÒNG THÍ NGHIỆM PHÁT TRIỂN"
+    },
+    {
+      "k": "CARD QA SIMULATOR",
+      "v": "THẺ QA MÔ PHỎNG"
+    },
+    {
+      "k": "AI COACH REPLAY",
+      "v": "PHÁT LẠI COACH AI"
+    },
+    {
+      "k": "START FRESH RANDOM MATCH",
+      "v": "BẮT ĐẦU TRẬN ĐẤU NGẪU NHIÊN MỚI"
     }
   ],
   "terms": [
@@ -2256,6 +2312,14 @@
     {
       "k": "Desert",
       "v": "Sa mạc"
+    },
+    {
+      "k": "Permanent Shared Arena • Level 1-3 Escalation",
+      "v": "Đấu trường chung vĩnh viễn • Thăng cấp cấp 1-3"
+    },
+    {
+      "k": "ALLY",
+      "v": "đồng minh"
     }
   ]
 }

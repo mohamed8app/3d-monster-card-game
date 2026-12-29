@@ -1666,6 +1666,62 @@
     {
       "k": "CELESTIALS",
       "v": "السماويون"
+    },
+    {
+      "k": "COMMANDER",
+      "v": "القائد"
+    },
+    {
+      "k": "RANK  —",
+      "v": "الرتبة —"
+    },
+    {
+      "k": "SELECT BATTLE MODE",
+      "v": "اختر طور المعركة"
+    },
+    {
+      "k": "2v2 DUO  vs  AI",
+      "v": "ثنائي 2 ضد 2 (ضد الذكاء الاصطناعي)"
+    },
+    {
+      "k": "BACK",
+      "v": "رجوع"
+    },
+    {
+      "k": "LANGUAGE",
+      "v": "اللغة"
+    },
+    {
+      "k": "Permanent Shared Battlefield Arena • Level 1-3 Escalation",
+      "v": "ساحة معركة مشتركة دائمة • تصاعد المستوى 1-3"
+    },
+    {
+      "k": "Click Empty Slot to Move (Cancel)",
+      "v": "اختر خانة فارغة للنقل (إلغاء)"
+    },
+    {
+      "k": "Supreme Commander (You)",
+      "v": "القائد الأعلى (أنت)"
+    },
+    {
+      "k": "Sandbox Test Dummy",
+      "v": "دمية التدريب"
+    },
+    {
+      "k": "DEVELOPER LAB",
+      "v": "مختبر المطور"
+    },
+    {
+      "k": "CARD QA SIMULATOR",
+      "v": "محاكي فحص البطاقات"
+    },
+    {
+      "k": "AI COACH REPLAY",
+      "v": "إعادة مدرب الذكاء"
+    },
+    {
+      "k": "START FRESH RANDOM MATCH",
+      "v": "بدء مباراة عشوائية جديدة"
     }
   ],
   "terms": [
@@ -2256,6 +2312,14 @@
     {
       "k": "Desert",
       "v": "صحراء"
+    },
+    {
+      "k": "Permanent Shared Arena • Level 1-3 Escalation",
+      "v": "ساحة مشتركة دائمة • تصاعد المستوى 1-3"
+    },
+    {
+      "k": "ALLY",
+      "v": "الحليف"
     }
   ]
 }

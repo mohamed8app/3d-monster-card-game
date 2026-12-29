@@ -3356,30 +3356,30 @@
     {
       "id": 480,
       "en": "Fire Minotaurs Evolver #480",
-      "en_hash": "e360be997f",
+      "en_hash": "6b2ba54d74",
       "name": "Ognisty Minotaur Ewoluujący #480",
-      "desc": "Ewolucja (S2: 3 | S3: +3): Przyzywaj sojuszników/żetony za życia. Pasywne: Wysysanie Krwi: Przywraca 40% obrażeń bojowych zadanych bezpośrednio do DEF tego potwora (skaluje się do 50%/60% w ewolucji)."
+      "desc": "Pasywne: Wysysanie Krwi: Przywraca 40% obrażeń bojowych zadanych bezpośrednio do DEF tego potwora (skaluje się do 50%/60% w ewolucji)."
     },
     {
       "id": 481,
       "en": "Fire Barrier #481",
-      "en_hash": "322b9b4a44",
+      "en_hash": "6520eadef3",
       "name": "Bariera ogniowa nr 481",
-      "desc": "Podczas Odwetu w Walce: Atakujący doznaje poparzenia (6 obrażeń na turę przez 2 tury)."
+      "desc": "Pasywne: Podczas Walki Odwet: Atakujący doznaje poparzenia (6 obrażeń na turę przez 2 tury)."
     },
     {
       "id": 482,
       "en": "Fire Barrier #482",
-      "en_hash": "d2fe438b92",
+      "en_hash": "f0f349f7b5",
       "name": "Bariera ogniowa nr 482",
-      "desc": "Przy przyzwaniu: Daj sąsiadującym sojusznikom spoza Bariery +3 do ataku (maks. +100%)."
+      "desc": "Pasywne: Przy wezwaniu: Daj sąsiadującym sojusznikom spoza Bariery +3 do ataku (maks. +100%)."
     },
     {
       "id": 483,
       "en": "Fire Barrier #483",
-      "en_hash": "92e51b44ae",
+      "en_hash": "e435673347",
       "name": "Bariera ogniowa nr 483",
-      "desc": "Ostatnie Tchnienie: Po śmierci zadaj 8 obrażeń przeciwnemu wrogowi (lub 5 obrażeń Wrogiemu Dowódcy, jeśli jest pusty)."
+      "desc": "Pasywne: Ostatnie Tchnienie: Po śmierci zadaj 8 obrażeń przeciwnemu wrogowi (lub 5 obrażeń Wrogiemu Dowódcy, jeśli jest pusty)."
     },
     {
       "id": 484,
@@ -3496,30 +3496,30 @@
     {
       "id": 500,
       "en": "Fire Barrier #500",
-      "en_hash": "774607fdef",
+      "en_hash": "988053d201",
       "name": "Bariera ogniowa nr 500",
-      "desc": "Przy przyzwaniu: Zadaj spalenie (6 obrażeń na turę przez 2 tury) przeciwnemu wrogowi."
+      "desc": "Pasywne: Po przyzwaniu: Zadaj spalenie (6 obrażeń na turę przez 2 tury) przeciwnemu wrogowi."
     },
     {
       "id": 501,
       "en": "Fire Nightmare Fiends Evolver #501",
-      "en_hash": "94d98a3e59",
-      "name": "Ewolucja Ognistych Koszmarów Fiendów #501",
-      "desc": "[Ewolucja] Ewolucja (S2: 2 | S3: +2): Atakuj i przetrwaj walkę. Pasywne: Ukąszenie Jadu (przy trafieniu): Zadaje 2 trucizny trafionym wrogom. | Etap 2 (Chrząszcz Kwaśnoszczękowy 15/29) -> Etap 3 (Nektoniczny Niszczyciel Jadu 21/43)."
+      "en_hash": "0764cfb06b",
+      "name": "Ognisty Koszmar Fiends Evolver #501",
+      "desc": "Pasywne: Ukąszenie Jadu (przy trafieniu): Zadaje 2 trucizny trafionym wrogom. | Etap 2 (Żuk Kwaśnoszczękowy 15/29) -> Etap 3 (Nektoniczny Niszczyciel Jadu 21/43)."
     },
     {
       "id": 502,
       "en": "Fire Barrier #502",
-      "en_hash": "8ef7072005",
+      "en_hash": "857c6d56b0",
       "name": "Bariera ogniowa nr 502",
-      "desc": "Po zabiciu wroga (raz na turę): Kiedy sojusznik zabije wroga, zadaj 3 obrażenia wrogiemu dowódcy."
+      "desc": "Pasywne: Po zabiciu wroga (raz na turę): Kiedy sojusznik zabije wroga, zadaj 3 obrażenia wrogiemu dowódcy."
     },
     {
       "id": 503,
       "en": "Fire Barrier #503",
-      "en_hash": "35de61d8f5",
+      "en_hash": "bfbb5db481",
       "name": "Bariera ogniowa nr 503",
-      "desc": "Koniec tury: Jeśli co najmniej 1 wróg płonie, zadaj 4 obrażenia wrogiemu dowódcy."
+      "desc": "Pasywne: Koniec tury: Jeśli co najmniej 1 wróg płonie, zadaj 4 obrażenia wrogiemu dowódcy."
     },
     {
       "id": 504,
@@ -3615,9 +3615,9 @@
     {
       "id": 517,
       "en": "Fire Mages Defender #517",
-      "en_hash": "b93ac8d39c",
+      "en_hash": "3a1d65ec3a",
       "name": "Obrońca Magów Ognia #517",
-      "desc": "Tajna postawa A [Wyprzedzające rozproszenie]: Kiedy przeciwnik rzuci zaklęcie przed jakimkolwiek atakiem bojowym -> zastosuj +1 podatku od zaklęć do następnej tury przeciwnika i zadaj 8 obrażeń najsilniejszemu wrogowi (lub twarzy). / Tajna postawa B [Opóźniony rezonans]: Jeśli przeciwnik rzuci 0 zaklęć przed atakiem przez EOT -> odzyskaj ostatnie zaklęcie ze swojego grobu przy -1 many (lub najsilniejsze zaklęcie tutora przy -1 many), a to zyskuje +3/+4 trwałej."
+      "desc": "Pasywne: Tajna postawa A [Wyprzedzające rozproszenie]: Kiedy przeciwnik rzuca zaklęcie przed jakimkolwiek atakiem bojowym -> zastosuj +1 podatku od zaklęć w następnej turze przeciwnika i zadaj 8 obrażeń najsilniejszemu wrogowi (lub twarzy). / Tajna postawa B [Opóźniony rezonans]: Jeśli przeciwnik rzuci 0 zaklęć przed atakiem przez EOT -> odzyskaj ostatnie zaklęcie ze swojego grobu przy -1 many (lub najsilniejsze zaklęcie tutora przy -1 many), a to zyskuje +3/+4 trwałej."
     },
     {
       "id": 518,
@@ -3678,23 +3678,23 @@
     {
       "id": 526,
       "en": "Fire Barrier #526",
-      "en_hash": "3eb0271d88",
+      "en_hash": "a1d1455258",
       "name": "Bariera ogniowa nr 526",
-      "desc": "Początek tury: Zadaj spalenie (6 obrażeń na turę przez 2 tury) przeciwnemu wrogowi."
+      "desc": "Pasywne: Początek tury: Zadaj spalenie (6 obrażeń na turę przez 2 tury) przeciwnemu wrogowi."
     },
     {
       "id": 527,
       "en": "Fire Barrier #527",
-      "en_hash": "49a35f73d8",
+      "en_hash": "41da5d580b",
       "name": "Bariera ogniowa nr 527",
-      "desc": "1/T: Ilekroć płonący wróg umrze, zadaj 5 obrażeń wrogiemu dowódcy."
+      "desc": "Pasywne: 1/T: Ilekroć płonący wróg umrze, zadaj 5 obrażeń wrogiemu dowódcy."
     },
     {
       "id": 528,
       "en": "Fire Hybrids Support #528",
-      "en_hash": "536b0f3839",
-      "name": "Obsługa hybryd ogniowych nr 528",
-      "desc": "Tajna postawa A [Straż taktyczna]: Kiedy przeciwnik atakuje sojusznika za pomocą umiejętności aktywnej -> ten sojusznik zyskuje +4 trwałego obrony i odporność na status (1 tura) oraz zadaje atakującemu 4 obrażenia. / Tajna postawa B [Rozkaz otwarty]: Jeśli przeciwnik wykona 0 ataków na twoich sojuszników z umiejętnością aktywną przez EOT -> najsilniejszy sojusznik z umiejętnością aktywną (lub siebie) zyskuje +3 trwałego ataku, a twoja pierwsza umiejętność aktywna w następnej turze kosztuje -1 Mana."
+      "en_hash": "126954dad9",
+      "name": "Wsparcie dla hybryd ogniowych nr 528",
+      "desc": "Pasywne: Tajna postawa A [Straż taktyczna]: Kiedy przeciwnik atakuje sojusznika za pomocą umiejętności aktywnej -> ten sojusznik zyskuje +4 trwałego obrony i odporność na status (1 tura) oraz zadaje atakującemu 4 obrażenia. / Tajna postawa B [Rozkaz otwarty]: Jeśli przeciwnik wykona 0 ataków na twoich sojuszników z umiejętnością aktywną przez EOT -> najsilniejszy sojusznik z umiejętnością aktywną (lub siebie) zyskuje +3 trwałego ataku, a twoja pierwsza umiejętność aktywna w następnej turze kosztuje -1 Mana."
     },
     {
       "id": 529,
@@ -3804,9 +3804,9 @@
     {
       "id": 544,
       "en": "Fire Barrier #544",
-      "en_hash": "ccb22485d0",
+      "en_hash": "4fa5206636",
       "name": "Bariera ogniowa nr 544",
-      "desc": "Kpina. | Przy trafieniu przetrwania (raz na turę): Zadaj 5 obrażeń wrogiemu dowódcy."
+      "desc": "Pasywne: Prowokacja. | Przy trafieniu przetrwania (raz na turę): Zadaj 5 obrażeń wrogiemu dowódcy."
     },
     {
       "id": 545,
@@ -3818,9 +3818,9 @@
     {
       "id": 546,
       "en": "Fire Barrier #546",
-      "en_hash": "84059cecd3",
+      "en_hash": "2f27bc981d",
       "name": "Bariera ogniowa nr 546",
-      "desc": "sąsiadujący sojusznicy niebędący Barierą zyskują +4 do ataku, gdy Bariera jest żywa."
+      "desc": "Pasywne: sąsiadujący sojusznicy niebędący Barierą zyskują +4 do ataku, gdy Bariera jest żywa."
     },
     {
       "id": 547,
@@ -3874,9 +3874,9 @@
     {
       "id": 554,
       "en": "Fire Barrier #554",
-      "en_hash": "a822575e39",
+      "en_hash": "8ba8afd72c",
       "name": "Bariera ogniowa nr 554",
-      "desc": "Przy przyzwaniu: Zadaj oparzenie (6 obrażeń na turę przez 2 tury) wszystkim wrogom."
+      "desc": "Pasywne: Po przyzwaniu: Zadaj oparzenie (6 obrażeń na turę przez 2 tury) wszystkim wrogom."
     },
     {
       "id": 555,
@@ -3937,9 +3937,9 @@
     {
       "id": 563,
       "en": "Fire Barrier #563",
-      "en_hash": "bd82e36760",
+      "en_hash": "4447dcaa9d",
       "name": "Bariera ogniowa nr 563",
-      "desc": "Niewrażliwość na zaklęcia | Koniec tury: Każdy z maksymalnie 3 płonących wrogów otrzymuje +4 dodatkowe obrażenia (łącznie maksymalnie 12)."
+      "desc": "Pasywne: Niewrażliwość na czary | Koniec tury: Każdy z maksymalnie 3 płonących wrogów otrzymuje +4 dodatkowe obrażenia (łącznie maksymalnie 12)."
     },
     {
       "id": 564,
@@ -4042,30 +4042,30 @@
     {
       "id": 578,
       "en": "Water Hornets Evolver #578",
-      "en_hash": "ad9abbc6a7",
-      "name": "Wodny Hornets Evolver #578",
-      "desc": "Ewolucja (S2: 1 | S3: +2): Zakończ swoją turę z 2+ niewydaną Maną. Pasywne: Wysysanie Krwi: Przywraca 40% obrażeń bojowych zadanych bezpośrednio do DEF tego potwora (skaluje się do 50%/60% w ewolucji)."
+      "en_hash": "68f4d6e683",
+      "name": "Wodny Szerszeń Ewoluujący #578",
+      "desc": "Pasywne: Wysysanie Krwi: Przywraca 40% obrażeń bojowych zadanych bezpośrednio do DEF tego potwora (skaluje się do 50%/60% w ewolucji)."
     },
     {
       "id": 579,
       "en": "Water Barrier #579",
-      "en_hash": "034cbfd529",
+      "en_hash": "2923cd13d9",
       "name": "Bariera wodna #579",
-      "desc": "Po przyzwaniu: Zbierz +1 tymczasowej many na początek twojej następnej tury (wygasa z końcem tej tury)."
+      "desc": "Pasywne: Przy wezwaniu: Zbierz +1 tymczasowej many na początek twojej następnej tury (wygasa z końcem tej tury)."
     },
     {
       "id": 580,
       "en": "Water Barrier #580",
-      "en_hash": "59262f20c8",
+      "en_hash": "2039d43030",
       "name": "Bariera wodna #580",
-      "desc": "Koniec tury: Jeśli zakończysz swoją turę z 1+ niewydaną Maną, przywróć +5 brakującego DEF do tej Bariery."
+      "desc": "Pasywne: Koniec tury: Jeśli zakończysz swoją turę z 1+ niewydaną Maną, przywróć +5 brakującego DEF do tej Bariery."
     },
     {
       "id": 581,
       "en": "Water Barrier #581",
-      "en_hash": "7636fb6561",
+      "en_hash": "4fdbe4070e",
       "name": "Bariera wodna #581",
-      "desc": "Ostatnie Tchnienie: W chwili śmierci dobierz 1 kartę ze swojej talii."
+      "desc": "Pasywne: Ostatni oddech: Po śmierci dobierz 1 kartę ze swojej talii."
     },
     {
       "id": 582,
@@ -4175,30 +4175,30 @@
     {
       "id": 597,
       "en": "Water Barrier #597",
-      "en_hash": "6a0868bb65",
+      "en_hash": "83ce63f84a",
       "name": "Bariera wodna #597",
-      "desc": "Przy trafieniu w walce przetrwania (raz na turę): Zbierz +1 tymczasowej many na początek twojej następnej tury (wygasa na koniec tej tury)."
+      "desc": "Pasywne: Przy trafieniu w walce przetrwania (raz na turę): Zbierz +1 tymczasowej many na początek twojej następnej tury (wygasa na koniec tej tury)."
     },
     {
       "id": 598,
       "en": "Water Avian Hybrids Evolver #598",
-      "en_hash": "d5afc89420",
+      "en_hash": "e326d22771",
       "name": "Wodne hybrydy ptaków Evolver #598",
-      "desc": "[Ewolucja] Ewolucja (S2: 1 | S3: +2): Uderz rannego wroga (poniżej maksymalnego DEF). Pasywne: Ząbkowane Kły (Przy Trafieniu): Zadaje 2 Krwawienia trafionym wrogom. | Etap 2 (Sand-Razor Stalker 15/17) -> Etap 3 (Crimson Sirocco Predator 21/23)."
+      "desc": "Pasywne: Ząbkowane Kły (Przy Trafieniu): Zadaje 2 Krwawienia trafionym wrogom. | Etap 2 (Sand-Razor Stalker 15/17) -> Etap 3 (Crimson Sirocco Predator 21/23)."
     },
     {
       "id": 599,
       "en": "Water Barrier #599",
-      "en_hash": "f8dd8159d7",
+      "en_hash": "e732f0a5fa",
       "name": "Bariera wodna #599",
-      "desc": "1/T: leczy dowódcę +3 HP."
+      "desc": "Pasywne: 1/T: leczy dowódcę +3 HP."
     },
     {
       "id": 600,
       "en": "Water Barrier #600",
-      "en_hash": "82ff2f023e",
+      "en_hash": "ff921590cb",
       "name": "Bariera wodna #600",
-      "desc": "Przy odbiciu wroga (raz na turę): Za każdym razem, gdy wróg zostanie odrzucony do ręki, uzdrów dowódcę +5 punktów zdrowia i przywróć +4 brakujące obronę najsłabszemu rannemu sojusznikowi."
+      "desc": "Pasywne: Przy odbiciu wroga (raz na turę): Za każdym razem, gdy wróg zostanie odrzucony do ręki, ulecz dowódcę +5 HP i przywróć +4 brakujące DEF najsłabszemu rannemu sojusznikowi."
     },
     {
       "id": 601,
@@ -4350,16 +4350,16 @@
     {
       "id": 622,
       "en": "Water Barrier #622",
-      "en_hash": "2b4915aaad",
+      "en_hash": "dcc89e8ec2",
       "name": "Bariera wodna #622",
-      "desc": "Podczas Odbicia Wroga (raz na turę): Zablokuj 1 Manę przeciwnika w następnej turze."
+      "desc": "Pasywne: Przy odbiciu wroga (raz na turę): Zablokuj 1 manę przeciwnika w następnej turze."
     },
     {
       "id": 623,
       "en": "Water Barrier #623",
-      "en_hash": "13ececef2a",
+      "en_hash": "c33864c762",
       "name": "Bariera wodna #623",
-      "desc": "1/T: Uzdrawia siebie +5 OBR."
+      "desc": "Pasywne: 1/T: Uzdrowienie +5 OBR."
     },
     {
       "id": 624,
@@ -4476,23 +4476,23 @@
     {
       "id": 640,
       "en": "Water Barrier #640",
-      "en_hash": "eeb15da7b2",
+      "en_hash": "9b73a334df",
       "name": "Bariera wodna #640",
-      "desc": "Kpina. | Raz na mecz: Przechwytuje i anuluje pierwsze ofensywne zaklęcie wroga, zamiast tego otrzymuje 6 stałych obrażeń."
+      "desc": "Pasywne: Prowokacja. | Raz na mecz: Przechwytuje i anuluje pierwsze ofensywne zaklęcie wroga, zamiast tego otrzymuje 6 stałych obrażeń."
     },
     {
       "id": 641,
       "en": "Water Alchemists Evolver #641",
-      "en_hash": "005db562c4",
-      "name": "Wodny Alchemik Ewoluuje #641",
-      "desc": "[Ewolucja] Ewolucja (S2: 2 | S3: +2): Zabij wrogów atakami lub aktywnymi umiejętnościami. Pasywne: Słoneczny Szał: Gdy nie ma maksymalnego OBR, zyskuje +4 ATK. | Przy trafieniu: zadaje 2 oparzenia trafionym wrogom. | Etap 2 (Mag Bitewny Rozbłysku Słonecznego 17/36) -> Etap 3 (Armag Palącego Horyzontu 25/52)."
+      "en_hash": "dde663bfb4",
+      "name": "Wodni alchemicy ewoluują #641",
+      "desc": "Pasywne: Słoneczny Szał: Gdy nie ma maksymalnego OBR, zyskuje +4 ATK. | Przy trafieniu: zadaje 2 oparzenia trafionym wrogom. | Etap 2 (Mag Bitewny Rozbłysku Słonecznego 17/36) -> Etap 3 (Armag Gorącego Horyzontu 25/52)."
     },
     {
       "id": 642,
       "en": "Water Barrier #642",
-      "en_hash": "2a1471e7cb",
+      "en_hash": "4df41bbfcd",
       "name": "Bariera wodna #642",
-      "desc": "Koniec tury (2+ niewykorzystanej many): Dobierz 1 kartę ze swojej talii."
+      "desc": "Pasywne: Koniec tury (ponad 2 niewydane Mana): Dobierz 1 kartę ze swojej talii."
     },
     {
       "id": 643,
@@ -4574,9 +4574,9 @@
     {
       "id": 654,
       "en": "Water Barrier #654",
-      "en_hash": "f3ddd8a931",
+      "en_hash": "9962e0dc9b",
       "name": "Bariera wodna #654",
-      "desc": "Podczas odbicia wroga (raz na turę): Zadaj 6 obrażeń wrogiemu dowódcy."
+      "desc": "Pasywne: Przy odbiciu wroga (raz na turę): Zadaj 6 obrażeń wrogiemu dowódcy."
     },
     {
       "id": 655,
@@ -4637,9 +4637,9 @@
     {
       "id": 663,
       "en": "Water Barrier #663",
-      "en_hash": "c290bf7c73",
+      "en_hash": "b80695d3f5",
       "name": "Bariera wodna #663",
-      "desc": "Odporność na zdolność | Początek tury (DEF >= 50%): Zyskaj +1 tymczasowej many w tej turze."
+      "desc": "Pasywne: Odporność na umiejętności | Początek tury (DEF >= 50%): Zyskaj +1 tymczasowej many w tej turze."
     },
     {
       "id": 664,
@@ -4735,30 +4735,30 @@
     {
       "id": 677,
       "en": "Nature Primordial World-Titans Evolver #677",
-      "en_hash": "b8decef56b",
+      "en_hash": "f104903e99",
       "name": "Natura Pierwotny Świat-Titans Evolver #677",
-      "desc": "[Ewolucja] Ewolucja (S2: 3 | S3: +3): Przyzywaj sojuszników/żetony za życia. Pasywne: Aura Stada: Zyskuje +1 ATK i +2 DEF dla każdego sojusznika na pokładzie. | Etap 2 (Strażnik Roju Wrzosów 8/28) -> Etap 3 (Władca Zielonego Baldachimu 12/40)."
+      "desc": "Pasywne: Aura Stada: Zyskuje +1 ATK i +2 DEF dla każdego sojusznika na pokładzie. | Etap 2 (Strażnik Roju Wrzosów 8/28) -> Etap 3 (Władca Zielonego Baldachimu 12/40)."
     },
     {
       "id": 678,
       "en": "Nature Barrier #678",
-      "en_hash": "cc84e3fd18",
+      "en_hash": "6fbeb79536",
       "name": "Bariera Natury #678",
-      "desc": "Podczas Odwetu w Walce: Każdy wróg niebędący Barierą, który zaatakuje tę Barierę, otrzymuje Truciznę (3 obrażenia na turę)."
+      "desc": "Pasywne: Podczas Walki Odwet: Każdy wróg niebędący Barierą, który zaatakuje tę Barierę, otrzymuje Truciznę (3 obrażenia na turę)."
     },
     {
       "id": 679,
       "en": "Nature Barrier #679",
-      "en_hash": "a1272cebb5",
+      "en_hash": "48e2ad8c49",
       "name": "Bariera Natury #679",
-      "desc": "Po przyzwaniu: Unieruchom przeciwnika (2 tury) (nie można go przenieść ani odbić)."
+      "desc": "Pasywne: Przy wezwaniu: Unieruchom przeciwnika (2 tury) (nie można go przenieść ani odbić)."
     },
     {
       "id": 680,
       "en": "Nature Barrier #680",
-      "en_hash": "ee9e81c61d",
+      "en_hash": "a40594f308",
       "name": "Bariera Natury #680",
-      "desc": "Przy przyzwaniu: Daj sąsiadującym sojusznikom +3 do obrony (maks. +100%)."
+      "desc": "Pasywne: Przy wezwaniu: Daj sąsiadującym sojusznikom +3 do obrony (maks. +100%)."
     },
     {
       "id": 681,
@@ -4889,30 +4889,30 @@
     {
       "id": 699,
       "en": "Nature Barrier #699",
-      "en_hash": "63a2396c53",
+      "en_hash": "57f44409cc",
       "name": "Bariera Natury #699",
-      "desc": "Koniec tury: Przywróć +5 brakującej obrony tej barierze."
+      "desc": "Pasywne: Koniec tury: Przywróć +5 brakującej obrony tej barierze."
     },
     {
       "id": 700,
       "en": "Nature Shrouded Revenants Evolver #700",
-      "en_hash": "5f328e6398",
+      "en_hash": "fca456c076",
       "name": "Nature Shrouded Revenants Evolver #700",
-      "desc": "Ewoluuj (S2: 2 | S3: +2): Atakuj i przetrwaj walkę. Pasywne: Wysysanie Krwi: Przywraca 40% obrażeń bojowych zadanych bezpośrednio do DEF tego potwora (skaluje się do 50%/60% w ewolucji)."
+      "desc": "Pasywne: Wysysanie Krwi: Przywraca 40% obrażeń bojowych zadanych bezpośrednio do DEF tego potwora (skaluje się do 50%/60% w ewolucji)."
     },
     {
       "id": 701,
       "en": "Nature Barrier #701",
-      "en_hash": "568ae1351c",
+      "en_hash": "4f5b94e616",
       "name": "Bariera Natury #701",
-      "desc": "W przypadku śmierci sojusznika (raz na turę): Kiedy sojusznik umrze, przywróć +6 brakującego OBR tej barierze."
+      "desc": "Pasywne: W przypadku śmierci sojusznika (raz na turę): Kiedy sojusznik umrze, przywróć +6 brakującego OBR tej barierze."
     },
     {
       "id": 702,
       "en": "Nature Barrier #702",
-      "en_hash": "461de84359",
+      "en_hash": "639f7762bb",
       "name": "Bariera Natury #702",
-      "desc": "Ostatnie Tchnienie: Po śmierci przyzwij w tym slocie Żeton Kiełków Natury 4/8."
+      "desc": "Pasywne: Ostatni Tchnienie: Po śmierci przyzwij Żeton Kiełków Natury 4/8 w tym gnieździe."
     },
     {
       "id": 703,
@@ -5057,16 +5057,16 @@
     {
       "id": 723,
       "en": "Nature Barrier #723",
-      "en_hash": "00f16d7b0c",
+      "en_hash": "10b4c0ccef",
       "name": "Bariera Natury #723",
-      "desc": "1/T: Kiedy jakikolwiek sojusznik zostanie faktycznie wyleczony (>0), daj swojemu najsłabszemu sojusznikowi niebędącemu Barierą +2 do ataku."
+      "desc": "Pasywne: 1/T: Kiedy jakikolwiek sojusznik zostanie faktycznie wyleczony (>0), daj swojemu najsłabszemu sojusznikowi niebędącemu Barierą +2 do ataku."
     },
     {
       "id": 724,
       "en": "Nature Barrier #724",
-      "en_hash": "0dbf467c7c",
+      "en_hash": "0d77d056c8",
       "name": "Bariera Natury #724",
-      "desc": "Podczas Odwetu w Walce (raz na turę): Unieruchom atakującego w walce (1 tura) i zadaj mu 4 obrażenia od cierni."
+      "desc": "Pasywne: Podczas Odwetu w Walce (raz na turę): Unieruchom atakującego w walce (1 tura) i zadaj mu 4 obrażenia od cierni."
     },
     {
       "id": 725,
@@ -5176,9 +5176,9 @@
     {
       "id": 740,
       "en": "Nature Barrier #740",
-      "en_hash": "546d66cf50",
+      "en_hash": "23df4533f5",
       "name": "Bariera Natury #740",
-      "desc": "Kpina. | Początek tury: Przywróć +6 brakującej obrony tej barierze."
+      "desc": "Pasywne: Prowokacja. | Początek tury: Przywróć +6 brakującej obrony tej barierze."
     },
     {
       "id": 741,
@@ -5190,9 +5190,9 @@
     {
       "id": 742,
       "en": "Nature Barrier #742",
-      "en_hash": "f10597a475",
+      "en_hash": "f2f8641eec",
       "name": "Bariera Natury #742",
-      "desc": "Ostatnie Tchnienie: Po śmierci zadaj Truciznę (3 obrażenia na turę) dwóm najsilniejszym wrogom niebędącym Barierą."
+      "desc": "Pasywne: Ostatnie Tchnienie: Po śmierci zadaj Truciznę (3 obrażenia na turę) dwóm najsilniejszym wrogom niebędącym Barierą."
     },
     {
       "id": 743,
@@ -5281,9 +5281,9 @@
     {
       "id": 755,
       "en": "Nature Barrier #755",
-      "en_hash": "7350d8cff6",
+      "en_hash": "9616e5f24f",
       "name": "Bariera Natury #755",
-      "desc": "Początek tury: Daj sąsiadującym sojusznikom +3 DEF i przywróć im +4 brakujące DEF."
+      "desc": "Pasywne: Początek tury: Daj sąsiadującym sojusznikom +3 DEF i przywróć im +4 brakujące DEF."
     },
     {
       "id": 756,
@@ -5337,9 +5337,9 @@
     {
       "id": 763,
       "en": "Nature Barrier #763",
-      "en_hash": "4af267331d",
+      "en_hash": "65fa0d5c73",
       "name": "Bariera Natury #763",
-      "desc": "Stan Odporny. | Koniec tury: Przywróć +5 brakującego OBR wszystkim rannym sojusznikom i uzdrów Dowódcę +5 HP."
+      "desc": "Pasywne: Odporność na Status. | Koniec tury: Przywróć +5 brakującego OBR wszystkim rannym sojusznikom i uzdrów Dowódcę +5 HP."
     },
     {
       "id": 764,
@@ -5379,9 +5379,9 @@
     {
       "id": 769,
       "en": "Nature Warriors Attacker #769",
-      "en_hash": "44ff0230ab",
+      "en_hash": "00d74d0e5a",
       "name": "Atakujący Wojownicy Natury nr 769",
-      "desc": "Tajna postawa A [Wielki Przechwyt]: Gdy przeciwnik osiągnie co najmniej 2 całkowite ataki i aktywne umiejętności w jednej turze -> Ucisz 2 górnych wrogów bez bariery w następnej turze, zadaj wrogom 14 obszarowych obrażeń i zgromadz +2 tymczasowej many w następnej turze. / Tajna postawa B [Pełne dowodzenie]: W EOT, jeśli przeciwnik wykonał <=1 całkowity atak/aktywna umiejętność -> wszyscy sojusznicy z aktywną umiejętnością zyskują +6/+6 perm i podwójną umiejętność w następnej turze (maks. 2) i zadają 18 obrażeń dowódcy przeciwnika."
+      "desc": "Pasywne: Tajna postawa A [Wielki Przechwyt]: Gdy przeciwnik osiągnie co najmniej 2 całkowite ataki i aktywne umiejętności w jednej turze -> Ucisz 2 górnych wrogów bez bariery w następnej turze, zadaj wrogom 14 obszarowych obrażeń i zgromadz +2 tymczasowej many w następnej turze. / Tajna postawa B [Pełne dowodzenie]: W EOT, jeśli przeciwnik wykonał <=1 całkowity atak/aktywna umiejętność -> wszyscy sojusznicy z aktywną umiejętnością zyskują +6/+6 perm i podwójną umiejętność w następnej turze (maks. 2) i zadają 18 obrażeń dowódcy przeciwnika."
     },
     {
       "id": 770,
@@ -5491,23 +5491,23 @@
     {
       "id": 785,
       "en": "Electric Barrier #785",
-      "en_hash": "2a17949d8f",
+      "en_hash": "513bbff304",
       "name": "Bariera elektryczna nr 785",
-      "desc": "1/T: Kiedy jakikolwiek sojusznik aktywuje ręczną umiejętność aktywną, zadaj 3 obrażenia najsłabszemu wrogowi."
+      "desc": "Pasywne: 1/T: Kiedy jakikolwiek sojusznik aktywuje ręczną umiejętność aktywną, zadaj 3 obrażenia najsłabszemu wrogowi."
     },
     {
       "id": 786,
       "en": "Electric Barrier #786",
-      "en_hash": "0e76efbcef",
+      "en_hash": "3a7a98fb2b",
       "name": "Bariera elektryczna nr 786",
-      "desc": "Przy przyzwaniu: Zastosuj blokadę umiejętności (1 tura) na przeciwległym wrogu."
+      "desc": "Pasywne: Po przyzwaniu: Zastosuj blokadę umiejętności (1 tura) na przeciwległym wrogu."
     },
     {
       "id": 787,
       "en": "Electric Barrier #787",
-      "en_hash": "dc7fbc4487",
+      "en_hash": "9e2b07f59e",
       "name": "Bariera elektryczna #787",
-      "desc": "Podczas Odwetu w Walce (raz na turę): Zastosuj Ciszę (1 tura) pierwszemu wrogowi, który zaatakuje tę Barierę w walce."
+      "desc": "Pasywne: Podczas Odwetu w Walce (raz na turę): Zastosuj Ciszę (1 tura) pierwszemu wrogowi, który zaatakuje tę Barierę w walce."
     },
     {
       "id": 788,
@@ -5603,30 +5603,30 @@
     {
       "id": 801,
       "en": "Electric Barrier #801",
-      "en_hash": "ab64074454",
+      "en_hash": "d4cf7a11f5",
       "name": "Bariera elektryczna nr 801",
-      "desc": "1/T: Ilekroć elektryczny sojusznik aktywuje ręczną umiejętność aktywną, zadaj 3 obrażenia wrogiemu dowódcy."
+      "desc": "Pasywne: 1/T: Ilekroć elektryczny sojusznik aktywuje ręczną umiejętność aktywną, zadaj 3 obrażenia wrogiemu dowódcy."
     },
     {
       "id": 802,
       "en": "Electric Heavy Cavalry Evolver #802",
-      "en_hash": "98a93a13e9",
+      "en_hash": "da4aed954a",
       "name": "Elektryczny ewolutor ciężkiej kawalerii nr 802",
-      "desc": "[Ewolucja] Ewolucja (S2: 2 | S3: +2): Zakończ swoją turę przy 100% pełnej obronie. Pasywne: Tide Pijawka (Walka): Przywraca 30% obrażeń bojowych zadanych jako DEF/HP Dowódcy. | Etap 2 (Tide-Paladin Seraph 12/23) -> Etap 3 (Abyssal Tide-Valkyrie 17/35)."
+      "desc": "Pasywne: Tide Pijawka (Walka): Przywraca 30% obrażeń bojowych zadanych jako DEF/HP Dowódcy. | Etap 2 (Tide-Paladin Seraph 12/23) -> Etap 3 (Abyssal Tide-Valkyrie 17/35)."
     },
     {
       "id": 803,
       "en": "Electric Barrier #803",
-      "en_hash": "b5bfee808b",
+      "en_hash": "6e25b5f7c4",
       "name": "Bariera elektryczna nr 803",
-      "desc": "1/T: Pierwsza aktywna umiejętność sojusznicza, którą aktywujesz w każdej turze, zapewnia +1 tymczasowej many w tej turze."
+      "desc": "Pasywne: 1/T: Pierwsza aktywna umiejętność sojusznicza, którą aktywujesz w każdej turze, zapewnia +1 tymczasowej many w tej turze."
     },
     {
       "id": 804,
       "en": "Electric Barrier #804",
-      "en_hash": "17c3bf303c",
+      "en_hash": "d16d3037ba",
       "name": "Bariera elektryczna nr 804",
-      "desc": "Ostatnie Tchnienie: Po śmierci zaatakuj 2 najsłabszych wrogów, zadając każdemu 5 obrażeń."
+      "desc": "Pasywne: Ostatnie Tchnienie: Po śmierci zaatakuj 2 najsłabszych wrogów, zadając każdemu 5 obrażeń."
     },
     {
       "id": 805,
@@ -5757,9 +5757,9 @@
     {
       "id": 823,
       "en": "Electric Organic Sea Beasts Evolver #823",
-      "en_hash": "c697b66243",
+      "en_hash": "1350ecc105",
       "name": "Elektryczny organiczny Evolver morskich bestii #823",
-      "desc": "[Ewolucja] Ewolucja (S2: 1 | S3: +2): Przenieś tę jednostkę na inny pas. Pasywne: Uderzenie z flanki (miejsca na flance): Zyskuje +3 do ataku, gdy znajdujesz się na flankach.\nAktywna: [1 Mana] Aktualny krok: Przenosi tę jednostkę na otwarty sojuszniczy pas. | Etap 2 (bieżący etap pojedynku 18/20) -> Etap 3 (dowódca Maelstrom Blade 25/28)."
+      "desc": "Pasywne: Uderzenie z flanki (miejsca na flance): Zyskuje +3 do ataku, gdy znajdujesz się na flankach.\nAktywna: [1 Mana] Aktualny krok: Przenosi tę jednostkę na otwarty sojuszniczy pas. | Etap 2 (bieżący etap pojedynku 18/20) -> Etap 3 (dowódca Maelstrom Blade 25/28)."
     },
     {
       "id": 824,
@@ -5771,16 +5771,16 @@
     {
       "id": 825,
       "en": "Electric Barrier #825",
-      "en_hash": "2e65215c29",
+      "en_hash": "49a360a7d8",
       "name": "Bariera elektryczna nr 825",
-      "desc": "1/T: Kiedy sojusznik aktywuje ręczną umiejętność aktywną, daj temu sojusznikowi +2 do ataku (aż do +100% podstawowego ataku)."
+      "desc": "Pasywne: 1/T: Kiedy sojusznik aktywuje ręczną umiejętność aktywną, daj temu sojusznikowi +2 do ataku (do +100% podstawowego ataku)."
     },
     {
       "id": 826,
       "en": "Electric Barrier #826",
-      "en_hash": "2ccf8df012",
+      "en_hash": "c45238140a",
       "name": "Bariera elektryczna nr 826",
-      "desc": "Przy trafieniu w walce przetrwania (raz na turę): Zastosuj blokadę umiejętności (1 tura) i zadaj 3 obrażenia atakującemu."
+      "desc": "Pasywne: Przy trafieniu w walce przetrwania (raz na turę): Zastosuj blokadę umiejętności (1 tura) i zadaj 3 obrażenia atakującemu w walce."
     },
     {
       "id": 827,
@@ -5876,9 +5876,9 @@
     {
       "id": 840,
       "en": "Electric Barrier #840",
-      "en_hash": "afbd5dcc7f",
+      "en_hash": "18387519ed",
       "name": "Bariera elektryczna nr 840",
-      "desc": "Kpina. | Podczas Odwetu w Walce (raz na turę): Piorun Łańcuchowy uderza atakującego i 1 sąsiadującego wroga, zadając każdemu 4 obrażenia."
+      "desc": "Pasywne: Prowokacja. | Podczas Odwetu w Walce (raz na turę): Piorun Łańcuchowy uderza atakującego i 1 sąsiadującego wroga, zadając każdemu 4 obrażenia."
     },
     {
       "id": 841,
@@ -5890,9 +5890,9 @@
     {
       "id": 842,
       "en": "Electric Barrier #842",
-      "en_hash": "3cea3d65de",
+      "en_hash": "f65ace20b3",
       "name": "Bariera elektryczna nr 842",
-      "desc": "1/T: Kiedy aktywujesz drugą ręczną aktywną umiejętność w tej samej turze, dobierz 1 kartę."
+      "desc": "Pasywne: 1/T: Kiedy aktywujesz drugą ręczną umiejętność aktywną w tej samej turze, dobierz 1 kartę."
     },
     {
       "id": 843,
@@ -6002,9 +6002,9 @@
     {
       "id": 858,
       "en": "Electric Barrier #858",
-      "en_hash": "17df8109fc",
+      "en_hash": "8221a7ea21",
       "name": "Bariera elektryczna nr 858",
-      "desc": "Początek tury: Zastosuj blokadę umiejętności (1 tura) i zadaj 4 obrażenia najsilniejszemu wrogowi, który ma aktywną umiejętność."
+      "desc": "Pasywne: Początek tury: Zastosuj blokadę umiejętności (1 tura) i zadaj 4 obrażenia najsilniejszemu wrogowi, który ma aktywną umiejętność."
     },
     {
       "id": 859,
@@ -6030,9 +6030,9 @@
     {
       "id": 862,
       "en": "Electric Hybrids Defender #862",
-      "en_hash": "59a177c52a",
+      "en_hash": "7af2e7cc3c",
       "name": "Obrońca hybryd elektrycznych #862",
-      "desc": "Tajna postawa A [Tajemna suwerenność]: Przy pierwszym zaklęciu przeciwnika -> ANULUJ je, dodaj kopię o wartości 0 punktów many do swojej ręki, zastosuj podatek od zaklęć +2 do następnej tury przeciwnika i daj 3 najlepszym sojusznikom odporność na czary przez następną turę przeciwnika. / Sekretna postawa B [Wielkie Dominowanie Echa]: Jeśli przeciwnik rzuci 0 zaklęć przez EOT -> zyskaj Echo w następnej turze, +5 tymczasowej mocy zaklęć w następnej turze i odzyskaj najsilniejsze zaklęcie ze swojego grobu (lub najsilniejsze zaklęcie nauczyciela)."
+      "desc": "Pasywne: Tajna postawa A [Tajemna suwerenność]: Przy pierwszym zaklęciu przeciwnika -> ANULUJ je, dodaj kopię o wartości 0 punktów many do swojej ręki, zastosuj +2 podatku od zaklęć w następnej turze przeciwnika i daj 3 najlepszym sojusznikom niewrażliwość na czary w następnej turze przeciwnika. / Sekretna postawa B [Wielkie Dominowanie Echa]: Jeśli przeciwnik rzuci 0 zaklęć przez EOT -> zyskaj Echo w następnej turze, +5 tymczasowej mocy zaklęć w następnej turze i odzyskaj najsilniejsze zaklęcie ze swojego grobu (lub najsilniejsze zaklęcie nauczyciela)."
     },
     {
       "id": 863,
@@ -6051,9 +6051,9 @@
     {
       "id": 865,
       "en": "Electric Barrier #865",
-      "en_hash": "dd2b96a7ad",
+      "en_hash": "9892ba421d",
       "name": "Bariera elektryczna nr 865",
-      "desc": "Niewrażliwość na zaklęcia. | Koniec tury: Zadaj 3 bezpośrednie obrażenia wszystkim wrogom na każdą aktywną umiejętność ręczną użytą w tej turze (maks. 3 umiejętności = 9 obszarowych)."
+      "desc": "Pasywne: Niewrażliwość na czary. | Koniec tury: Zadaj 3 bezpośrednie obrażenia wszystkim wrogom na każdą aktywną umiejętność ręczną użytą w tej turze (maks. 3 umiejętności = 9 obszarowych)."
     },
     {
       "id": 866,
@@ -6163,23 +6163,23 @@
     {
       "id": 881,
       "en": "Ice Barrier #881",
-      "en_hash": "7daa41c4e4",
+      "en_hash": "b05ba7ef3a",
       "name": "Bariera Lodowa #881",
-      "desc": "Podczas Odwetu w Walce (raz na turę): Zamroź pierwszego wroga, który zaatakuje tę Barierę w walce (1 tura)."
+      "desc": "Pasywne: Odwet podczas walki (raz na turę): Zamroź pierwszego wroga, który zaatakuje tę Barierę w walce (1 tura)."
     },
     {
       "id": 882,
       "en": "Ice Barrier #882",
-      "en_hash": "f284ca1fa3",
+      "en_hash": "8e8988cd6e",
       "name": "Bariera Lodowa #882",
-      "desc": "Przy przyzwaniu: Zastosuj Rozbrojenie (1 tura) na przeciwległym wrogu (blokuje tylko atak bojowy)."
+      "desc": "Pasywne: Przy wezwaniu: Zastosuj rozbrojenie (1 tura) na przeciwległym wrogu (blokuje tylko atak bojowy)."
     },
     {
       "id": 883,
       "en": "Ice Barrier #883",
-      "en_hash": "3a3eacea6c",
+      "en_hash": "f3c16db010",
       "name": "Bariera Lodowa #883",
-      "desc": "Ostatnie Tchnienie: Po śmierci Zamroź najsilniejszego wroga (1 tura)."
+      "desc": "Pasywne: Ostatni oddech: Po śmierci Zamroź najsilniejszego wroga (1 tura)."
     },
     {
       "id": 884,
@@ -6317,23 +6317,23 @@
     {
       "id": 903,
       "en": "Ice Barrier #903",
-      "en_hash": "092166c2c8",
+      "en_hash": "fdd6ef1d4c",
       "name": "Bariera Lodowa #903",
-      "desc": "Przy przyzwaniu: zmniejsz atak przeciwnika o -3."
+      "desc": "Pasywne: Przy przyzwaniu: zmniejsz atak przeciwnika o -3."
     },
     {
       "id": 904,
       "en": "Ice Barrier #904",
-      "en_hash": "e6201e43a5",
+      "en_hash": "64f6e3e260",
       "name": "Bariera Lodowa #904",
-      "desc": "Koniec tury: Jeśli co najmniej 1 wróg jest zamrożony, zadaj 3 bezpośrednie obrażenia od mrozu wrogiemu dowódcy."
+      "desc": "Pasywne: Koniec tury: Jeśli co najmniej 1 wróg jest zamrożony, zadaj 3 bezpośrednie obrażenia od mrozu wrogiemu dowódcy."
     },
     {
       "id": 905,
       "en": "Ice Barrier #905",
-      "en_hash": "8e558aec08",
+      "en_hash": "abdb235685",
       "name": "Bariera Lodowa #905",
-      "desc": "Początek tury: Trzej najsilniejsi Zamrożeni wrogowie otrzymują po 4 obrażenia (łącznie maksymalnie 12)."
+      "desc": "Pasywne: Początek tury: Trzej najsilniejsi Zamrożeni wrogowie otrzymują po 4 obrażenia (łącznie maksymalnie 12)."
     },
     {
       "id": 906,
@@ -6394,9 +6394,9 @@
     {
       "id": 914,
       "en": "Ice Mages Attacker #914",
-      "en_hash": "a9442fbc7b",
+      "en_hash": "e1b93a9dfa",
       "name": "Atakujący Magowie Lodu nr 914",
-      "desc": "Tajna postawa A [Blokada flanki]: W EOT, jeśli przeciwnik ma wroga w zewnętrznym slocie 1 lub 6 -> zadaje 10 obrażeń i zamraża każdego w następnej turze, a twoi środkowi sojusznicy (miejsca 3-4) zyskują +3/+3 perm. / Tajna postawa B [Wewnętrzny ostrzał]: W EOT, jeśli oba zewnętrzne miejsca przeciwnika (1 i 6) są puste -> zablokuj miejsce 1 przeciwnika do następnej tury i zadaj 8 obrażeń każdemu wewnętrznemu wrogowi (miejsca 2-5)."
+      "desc": "Pasywne: Tajna postawa A [Blokada flanki]: W EOT, jeśli przeciwnik ma wroga w zewnętrznym slocie 1 lub 6 -> zadaje 10 obrażeń i zamraża każdego do następnej tury, a twoi środkowi sojusznicy (miejsca 3-4) zyskują +3/+3 perm. / Tajna postawa B [Wewnętrzny ostrzał]: W EOT, jeśli oba zewnętrzne miejsca przeciwnika (1 i 6) są puste -> zablokuj miejsce 1 przeciwnika do następnej tury i zadaj 8 obrażeń każdemu wewnętrznemu wrogowi (miejsca 2-5)."
     },
     {
       "id": 915,
@@ -6492,16 +6492,16 @@
     {
       "id": 928,
       "en": "Ice Barrier #928",
-      "en_hash": "86c8aeb002",
+      "en_hash": "0ef934d044",
       "name": "Bariera Lodowa #928",
-      "desc": "Po przyzwaniu: Zamroź najsłabszego wroga (1 tura)."
+      "desc": "Pasywne: Przy wezwaniu: Zamroź najsłabszego wroga (1 tura)."
     },
     {
       "id": 929,
       "en": "Ice Barrier #929",
-      "en_hash": "8c6fa19dc8",
+      "en_hash": "9ae665a812",
       "name": "Bariera Lodowa #929",
-      "desc": "Koniec tury (przed zaznaczeniem statusu): Ulecz siebie +4 DEF za każdego zamrożonego wroga (maks. +8)."
+      "desc": "Pasywne: Koniec tury (przed zaznaczeniem statusu): Ulecz siebie +4 DEF za każdego zamrożonego wroga (maks. +8)."
     },
     {
       "id": 930,
@@ -6583,23 +6583,23 @@
     {
       "id": 941,
       "en": "Ice Barrier #941",
-      "en_hash": "1318762db2",
+      "en_hash": "4288883255",
       "name": "Bariera Lodowa #941",
-      "desc": "Początek tury: Jeśli przeciwny wróg jest zamrożony, zmniejsz jego atak o -3 (raz na cykl zamrożenia)."
+      "desc": "Pasywne: Początek tury: Jeśli przeciwny wróg jest zamrożony, zmniejsz jego atak o -3 (raz na cykl zamrożenia)."
     },
     {
       "id": 942,
       "en": "Ice Barrier #942",
-      "en_hash": "1fe5cb1570",
+      "en_hash": "60a9e79453",
       "name": "Bariera Lodowa #942",
-      "desc": "Kpina. | Przy trafieniu w walce (raz na turę): Rozbrój atakującego (1 tura)."
+      "desc": "Pasywne: Prowokacja. | Przy trafieniu w walce (raz na turę): Rozbrój atakującego (1 tura)."
     },
     {
       "id": 943,
       "en": "Ice Valkyries Evolver #943",
-      "en_hash": "efc08a4b85",
+      "en_hash": "c65aaa78bd",
       "name": "Lodowy Walkiria Evolver #943",
-      "desc": "[Ewolucja] Ewolucja (S2: 2 | S3: +2): Zakończ swoją turę z 3 lub mniej kartami na ręce. Pasywne: Pośpiech (Walka): Może zaatakować natychmiast w turze, w której został wezwany. | Zyskuje +1 ATK i +1 DEF za każdego innego sojusznika. | Etap 2 (Sky-Gale Raptor 15/29) -> Etap 3 (Cyclone Roc Alpha 21/43)."
+      "desc": "Pasywne: Pośpiech (Walka): Może zaatakować natychmiast w turze, w której został wezwany. | Zyskuje +1 ATK i +1 DEF za każdego innego sojusznika. | Etap 2 (Sky-Gale Raptor 15/29) -> Etap 3 (Cyclone Roc Alpha 21/43)."
     },
     {
       "id": 944,
@@ -6625,9 +6625,9 @@
     {
       "id": 947,
       "en": "Ice Giants Support #947",
-      "en_hash": "5488ea6d58",
+      "en_hash": "032ba32bf9",
       "name": "Wsparcie Lodowych Gigantów #947",
-      "desc": "Tajna postawa A [Odwrócenie zaklęcia]: Przy pierwszym zaklęciu nie zadającym obrażeń -> Zamroź najsilniejszego wroga niebędącego Barierą do następnej tury, zadaj mu 12 obrażeń (lub twarzy), a ten + najsilniejszy inny sojusznik zyskuje +4/+4 perm. / Tajna postawa B [Mroźny czar]: Jeśli przeciwnik rzuci 0 zaklęć nie zadających obrażeń przez EOT -> ten i 2 innych sojuszników na górze zyskują odporność na czary w następnej turze przeciwnika, a to zyskuje +4/+6 perm."
+      "desc": "Pasywne: Tajna postawa A [Odwrócenie zaklęcia]: Przy pierwszym zaklęciu nie zadającym obrażeń przeciwnika -> Zamroź najsilniejszego wroga niebędącego Barierą do następnej tury, zadaj mu 12 obrażeń (lub twarzy), a ten + najsilniejszy inny sojusznik zyskuje +4/+4 trwałej. / Tajna postawa B [Mroźny czar]: Jeśli przeciwnik rzuci 0 zaklęć nie zadających obrażeń przez EOT -> ten i 2 innych sojuszników na górze zyskują odporność na czary w następnej turze przeciwnika, a to zyskuje +4/+6 perm."
     },
     {
       "id": 948,
@@ -6702,9 +6702,9 @@
     {
       "id": 958,
       "en": "Ice Barrier #958",
-      "en_hash": "6aed9e086d",
+      "en_hash": "b75579eee4",
       "name": "Bariera Lodowa #958",
-      "desc": "Start tury: zmniejsz atak najsilniejszego wroga o -3 (min. 1 atak; zablokowany przez Niewrażliwość na Status)."
+      "desc": "Pasywne: Start tury: zmniejsz atak najsilniejszego wroga o -3 (min. 1 atak; blokowany przez Niewrażliwość na Status)."
     },
     {
       "id": 959,
@@ -6751,9 +6751,9 @@
     {
       "id": 965,
       "en": "Ice Barrier #965",
-      "en_hash": "65ba4e4ad6",
+      "en_hash": "c197c889d4",
       "name": "Bariera Lodowa #965",
-      "desc": "Redukcja obrażeń (-4) | 1/T: Dobierz 1 kartę i ulecz siebie +6 OBR."
+      "desc": "Pasywne: redukcja obrażeń (-4) | 1/T: Dobierz 1 kartę i ulecz siebie +6 OBR."
     },
     {
       "id": 966,
@@ -6842,9 +6842,9 @@
     {
       "id": 978,
       "en": "Earth Demons Attacker #978",
-      "en_hash": "46b01a5447",
+      "en_hash": "97ce582438",
       "name": "Atakujący Demony Ziemi nr 978",
-      "desc": "Tajna postawa A [Nullify Target]: Kiedy przeciwnik obiera za cel sojusznika zaklęciem pojedynczego celu -> ANULUJ to zaklęcie (zużyte do grobu przeciwnika), a ten sojusznik zyskuje +4 trwałej obrony. / Sekretna postawa B [Tajemny kanał]: Jeśli przeciwnik rzuci 0 zaklęć na pojedynczy cel na sojuszników przez EOT -> zyskaj +3 temp. Moc zaklęć w następnej turze i wyszkol najsilniejsze zaklęcie T1-T3 z talii (lub dobierz 1)."
+      "desc": "Pasywne: Tajna postawa A [Nullify Target]: Kiedy przeciwnik obiera za cel sojusznika zaklęciem skupiającym pojedynczy cel -> ANULUJ to zaklęcie (zużyte do grobu przeciwnika), a sojusznik zyskuje +4 trwałej obrony. / Sekretna postawa B [Tajemny kanał]: Jeśli przeciwnik rzuci 0 zaklęć na pojedynczy cel na sojuszników przez EOT -> zyskaj +3 temp. Moc zaklęć w następnej turze i wyszkol najsilniejsze zaklęcie T1-T3 z talii (lub dobierz 1)."
     },
     {
       "id": 979,
@@ -6863,23 +6863,23 @@
     {
       "id": 981,
       "en": "Earth Barrier #981",
-      "en_hash": "22f2364ba5",
+      "en_hash": "796311ab68",
       "name": "Bariera Ziemia #981",
-      "desc": "Prowokacja: Zmusza wszystkie ataki bojowe wroga, aby najpierw celowały w tę Barierę."
+      "desc": "Pasywne: Prowokacja: Zmusza wszystkie ataki bojowe wroga, aby najpierw celowały w tę Barierę."
     },
     {
       "id": 982,
       "en": "Earth Barrier #982",
-      "en_hash": "26e05233dd",
+      "en_hash": "9feefd9f05",
       "name": "Bariera Ziemska #982",
-      "desc": "sąsiadujący sojusznicy otrzymują -2 zmniejszone obrażenia od nadchodzących trafień, gdy Bariera jest żywa."
+      "desc": "Pasywne: sąsiadujący sojusznicy otrzymują -2 zmniejszone obrażenia od nadchodzących trafień, gdy Bariera jest żywa."
     },
     {
       "id": 983,
       "en": "Earth Barrier #983",
-      "en_hash": "88a0fae21a",
+      "en_hash": "d09ea4fa31",
       "name": "Bariera Ziemska #983",
-      "desc": "Podczas Odwetu w Walce: Każdy wróg, który zaatakuje tę Barierę w walce, traci -2 do ataku."
+      "desc": "Pasywne: Odwet podczas walki: Każdy wróg, który zaatakuje tę Barierę w walce, traci -2 do ataku."
     },
     {
       "id": 984,
@@ -7010,9 +7010,9 @@
     {
       "id": 1002,
       "en": "Earth Barrier #1002",
-      "en_hash": "6d482e1b6d",
+      "en_hash": "c6af3e7503",
       "name": "Bariera Ziemska #1002",
-      "desc": "Redukcja obrażeń (-3): Zmniejsza każde nadchodzące trafienie o 3 obrażenia."
+      "desc": "Pasywne: redukcja obrażeń (-3): Zmniejsza każde nadchodzące trafienie o 3 obrażenia."
     },
     {
       "id": 1003,
@@ -7024,16 +7024,16 @@
     {
       "id": 1004,
       "en": "Earth Barrier #1004",
-      "en_hash": "d2fb9a8e10",
+      "en_hash": "d0b4017a59",
       "name": "Bariera Ziemska #1004",
-      "desc": "Podczas Odwetu w Walce: Każdy wróg, który zaatakuje tę Barierę w walce, otrzymuje 5 obrażeń od płaskich kamieni."
+      "desc": "Pasywne: Odwet podczas walki: Każdy wróg, który zaatakuje tę Barierę w walce, otrzymuje 5 płaskich obrażeń od skał."
     },
     {
       "id": 1005,
       "en": "Earth Barrier #1005",
-      "en_hash": "da7195fb83",
+      "en_hash": "c03b4fb747",
       "name": "Bariera Ziemska #1005",
-      "desc": "Ostatnie Tchnienie: W przypadku śmierci daj swojemu najsłabszemu sojusznikowi +6 DEF i uzdrów Dowódcę +5 HP."
+      "desc": "Pasywne: Ostatnie Tchnienie: W przypadku śmierci daj swojemu najsłabszemu sojusznikowi +6 DEF i uzdrów Dowódcę +5 HP."
     },
     {
       "id": 1006,
@@ -7185,16 +7185,16 @@
     {
       "id": 1027,
       "en": "Earth Barrier #1027",
-      "en_hash": "d4abd2f7c4",
+      "en_hash": "278c898665",
       "name": "Bariera Ziemska #1027",
-      "desc": "Po przyzwaniu: Zablokuj pierwszą pustą linię wroga (Frozen Lane) (2 tury)."
+      "desc": "Pasywne: Przy wezwaniu: Zablokuj pierwszą pustą linię wroga (Frozen Lane) (2 tury)."
     },
     {
       "id": 1028,
       "en": "Earth Barrier #1028",
-      "en_hash": "561569c51c",
+      "en_hash": "9aebe3fd52",
       "name": "Bariera Ziemska #1028",
-      "desc": "Początek tury: Przywróć +5 brakującego OBR sąsiadującym sojusznikom."
+      "desc": "Pasywne: Początek tury: Przywróć +5 brakującego OBR sąsiadującym sojusznikom."
     },
     {
       "id": 1029,
@@ -7248,9 +7248,9 @@
     {
       "id": 1036,
       "en": "Earth Abyssals Support #1036",
-      "en_hash": "15fa7addfa",
+      "en_hash": "6ab5ad6186",
       "name": "Wsparcie Otchłani Ziemi #1036",
-      "desc": "Tajna postawa A [Licznik Przeciążenia]: Kiedy przeciwnik wyda 4+ Many w turze -> w następnej turze twoje Aktywne Umiejętności zyskują +4 mocy i -1 koszt (min. 1 na 2+ koszcie) i zadają 10 obrażeń najsilniejszemu wrogowi. / Tajna postawa B [Podwójne polecenie]: W EOT, jeśli przeciwnik wydał <=3 Many -> najsilniejszy sojusznik z Aktywną Umiejętnością może użyć swojej Aktywnej Umiejętności dwa razy w następnej turze (maks. 2), a wszyscy sojusznicy z Aktywnymi Umiejętnościami zyskują +4/+2 perm."
+      "desc": "Pasywne: Tajna postawa A [Licznik Przeciążenia]: Kiedy przeciwnik wyda 4+ Many w turze -> w następnej turze twoje Aktywne Umiejętności zyskują +4 mocy i -1 koszt (min. 1 na 2+ kosztu) i zadają 10 obrażeń najsilniejszemu wrogowi. / Tajna postawa B [Podwójne polecenie]: W EOT, jeśli przeciwnik wydał <=3 Many -> najsilniejszy sojusznik z Aktywną Umiejętnością może użyć swojej Aktywnej Umiejętności dwa razy w następnej turze (maks. 2), a wszyscy sojusznicy z Aktywnymi Umiejętnościami zyskują +4/+2 perm."
     },
     {
       "id": 1037,
@@ -7290,9 +7290,9 @@
     {
       "id": 1042,
       "en": "Earth Barrier #1042",
-      "en_hash": "0d00b0b075",
+      "en_hash": "726bd6e1fb",
       "name": "Bariera Ziemska #1042",
-      "desc": "1/T, Przy wezwaniu wroga: Przyciąga nowo przyzwanego, niezakorzenionego wroga na pusty, odblokowany przeciwległy pas."
+      "desc": "Pasywne: 1/T, Przy przyzwaniu wroga: Przyciąga nowo przyzwanego, niezakorzenionego wroga na pustą, odblokowaną przeciwną linię."
     },
     {
       "id": 1043,
@@ -7304,9 +7304,9 @@
     {
       "id": 1044,
       "en": "Earth Barrier #1044",
-      "en_hash": "25594a5d92",
+      "en_hash": "1654f994a9",
       "name": "Bariera Ziemska #1044",
-      "desc": "Kpina. | Przy trafieniu w przetrwanie (raz na turę): Daj sąsiadującym sojusznikom +3 do obrony (maks. +100%)."
+      "desc": "Pasywne: Prowokacja. | Przy trafieniu w przetrwanie (raz na turę): Daj sąsiadującym sojusznikom +3 do obrony (maks. +100%)."
     },
     {
       "id": 1045,
@@ -7381,9 +7381,9 @@
     {
       "id": 1055,
       "en": "Earth Barrier #1055",
-      "en_hash": "28d4c974ba",
+      "en_hash": "8e5f4939ab",
       "name": "Bariera Ziemska #1055",
-      "desc": "12/trafienie: Nie może przyjąć więcej niż 12 obrażeń od pojedynczego trafienia."
+      "desc": "Pasywne: 12/trafienie: Nie może przyjąć więcej niż 12 obrażeń od pojedynczego trafienia."
     },
     {
       "id": 1056,
@@ -7430,9 +7430,9 @@
     {
       "id": 1062,
       "en": "Earth Barrier #1062",
-      "en_hash": "a568a54f8a",
+      "en_hash": "05d6bec4d4",
       "name": "Bariera Ziemska #1062",
-      "desc": "Odbija 50% zadanych obrażeń bojowych z powrotem do atakującego. | Nieśmiertelny (raz na mecz): Przeżywa pierwsze śmiertelne obrażenia przy 1 DEF."
+      "desc": "Pasywne: Odbijają 50% nadchodzących obrażeń bojowych z powrotem do atakującego. | Nieśmiertelny (raz na mecz): Przeżywa pierwsze śmiertelne obrażenia przy 1 DEF."
     },
     {
       "id": 1063,
@@ -7549,23 +7549,23 @@
     {
       "id": 1079,
       "en": "Dark Barrier #1079",
-      "en_hash": "031eccc960",
+      "en_hash": "07cee4e4b4",
       "name": "Ciemna bariera #1079",
-      "desc": "Przy przyzwaniu: Zastosuj Wrażliwy (+50% otrzymywanych obrażeń, 1 tura) na przeciwnego wroga."
+      "desc": "Pasywne: Przy przyzwaniu: Zastosuj Wrażliwy (+50% otrzymywanych obrażeń, 1 tura) na przeciwnego wroga."
     },
     {
       "id": 1080,
       "en": "Dark Barrier #1080",
-      "en_hash": "8ad3d0d79e",
+      "en_hash": "5352bc4267",
       "name": "Ciemna bariera #1080",
-      "desc": "Podczas Odwetu w Walce: Atakujący otrzymuje efekt Anti-Heal (2 tury)."
+      "desc": "Pasywne: Podczas Odwetu w Walce: Atakujący otrzymuje efekt Anti-Heal (2 tury)."
     },
     {
       "id": 1081,
       "en": "Dark Barrier #1081",
-      "en_hash": "dd2b0df393",
+      "en_hash": "ebe2f5bbb6",
       "name": "Ciemna bariera #1081",
-      "desc": "Ostatnie Tchnienie: W przypadku śmierci zastosuj Wrażliwy (1 tura) i zadaj 4 obrażenia najsilniejszemu wrogowi."
+      "desc": "Pasywne: Ostatni oddech: Po śmierci zastosuj Wrażliwy (1 tura) i zadaj 4 obrażenia najsilniejszemu wrogowi."
     },
     {
       "id": 1082,
@@ -7696,9 +7696,9 @@
     {
       "id": 1100,
       "en": "Dark Barrier #1100",
-      "en_hash": "f2f0201d1c",
+      "en_hash": "34e0c137bc",
       "name": "Ciemna bariera #1100",
-      "desc": "Na wezwanie: Spal 2 wierzchnie karty z talii wroga (Deck Mill 2)."
+      "desc": "Pasywne: Przy wezwaniu: Spal 2 wierzchnie karty z talii wroga (Deck Mill 2)."
     },
     {
       "id": 1101,
@@ -7710,16 +7710,16 @@
     {
       "id": 1102,
       "en": "Dark Barrier #1102",
-      "en_hash": "105fd5b68a",
+      "en_hash": "10c045c976",
       "name": "Ciemna bariera #1102",
-      "desc": "Przeciwnik ma -4 do ataku, gdy ta Bariera znajduje się naprzeciwko niego."
+      "desc": "Pasywne: Przeciwnik ma -4 do ataku, gdy ta Bariera znajduje się naprzeciwko niego."
     },
     {
       "id": 1103,
       "en": "Dark Barrier #1103",
-      "en_hash": "4671d7d081",
+      "en_hash": "2abddd93be",
       "name": "Ciemna bariera #1103",
-      "desc": "1/T: Kiedy celowo płacisz HP dowódcy jako koszt, zadaj 4 obrażenia najsilniejszemu wrogowi."
+      "desc": "Pasywne: 1/T: Kiedy celowo płacisz HP dowódcy jako koszt, zadaj 4 obrażenia najsilniejszemu wrogowi."
     },
     {
       "id": 1104,
@@ -7822,9 +7822,9 @@
     {
       "id": 1118,
       "en": "Dark Celestials Defender #1118",
-      "en_hash": "ca73114ff2",
+      "en_hash": "912f7047ac",
       "name": "Obrońca Mrocznych Niebiańskich #1118",
-      "desc": "Tajna postawa A [Odbicie zaklęcia]: Kiedy przeciwnik rzuca swoje pierwsze zaklęcie zadające obrażenia (po jego rozpatrzeniu) -> zadaj 5 obrażeń dowódcy przeciwnika i zyskaj +2 tymczasowej mocy zaklęć w następnej turze. / Sekretna Postawa B [Przewiń Żniwa]: Jeśli przeciwnik rzuci 0 obrażeń Zaklęć przez EOT -> naucz najtańszego Zaklęcia ze swojej talii (lub dobierz 1), a to zyskuje +2/+2 perm."
+      "desc": "Pasywne: Tajna postawa A [Odbicie zaklęcia]: Kiedy przeciwnik rzuca swoje pierwsze obrażenia Zaklęcie (po jego rozpatrzeniu) -> zadaj 5 obrażeń dowódcy przeciwnika i zyskaj +2 tymczasowej mocy zaklęć w następnej turze. / Sekretna Postawa B [Przewiń Żniwa]: Jeśli przeciwnik rzuci 0 obrażeń Zaklęć przez EOT -> naucz najtańszego Zaklęcia ze swojej talii (lub dobierz 1), a to zyskuje +2/+2 perm."
     },
     {
       "id": 1119,
@@ -7871,16 +7871,16 @@
     {
       "id": 1125,
       "en": "Dark Barrier #1125",
-      "en_hash": "4c89b9b01a",
+      "en_hash": "39eb3d41a7",
       "name": "Ciemna bariera #1125",
-      "desc": "Koniec tury: Trzej najsilniejsi wrogowie dotknięci Mroczną Klątwą (Wrażliwi/Nieleczący/Zaraza/Osłabienie/Wyciszenie) otrzymują po 3 obrażenia (maksymalnie 9)."
+      "desc": "Pasywne: Koniec tury: Trzej najsilniejsi wrogowie dotknięci Mroczną Klątwą (Wrażliwi/Antyleczący/Zarażenie/Osłabienie/Uciszenie) otrzymują po 3 obrażenia (maksymalnie 9)."
     },
     {
       "id": 1126,
       "en": "Dark Barrier #1126",
-      "en_hash": "cd46a5a96a",
+      "en_hash": "393f9fbe41",
       "name": "Ciemna bariera #1126",
-      "desc": "Podczas Odwetu w Walce (raz na turę): Zadaj zarazę (3 tury) pierwszemu wrogowi niebędącemu Barierą, który zaatakuje tę Barierę."
+      "desc": "Pasywne: Podczas Odwetu w Walce (raz na turę): Zadaj zarazę (3 tury) pierwszemu wrogowi niebędącemu Barierą, który zaatakuje tę Barierę."
     },
     {
       "id": 1127,
@@ -7983,9 +7983,9 @@
     {
       "id": 1141,
       "en": "Dark Barrier #1141",
-      "en_hash": "4a09820c86",
+      "en_hash": "070804db3f",
       "name": "Ciemna bariera #1141",
-      "desc": "Kpina. | Podczas Odwetu w Walce (raz na turę): Zastosuj Wrażliwość (1 tura) na atakującego."
+      "desc": "Pasywne: Prowokacja. | Podczas Odwetu w Walce (raz na turę): Zastosuj Wrażliwość (1 tura) na atakującego."
     },
     {
       "id": 1142,
@@ -7997,9 +7997,9 @@
     {
       "id": 1143,
       "en": "Dark Barrier #1143",
-      "en_hash": "a80ca40b5e",
+      "en_hash": "f825b40ace",
       "name": "Ciemna bariera #1143",
-      "desc": "1/T: Kiedy wróg dotknięty Mroczną Klątwą umrze, ulecz Dowódcę +5 PŻ i daj najsłabszemu sojusznikowi niebędącemu Barierą +2 do ataku."
+      "desc": "Pasywne: 1/T: Kiedy wróg dotknięty Mroczną Klątwą umrze, ulecz Dowódcę +5 PŻ i daj najsłabszemu sojusznikowi niebędącemu Barierą +2 do ataku."
     },
     {
       "id": 1144,
@@ -8081,9 +8081,9 @@
     {
       "id": 1155,
       "en": "Dark Barrier #1155",
-      "en_hash": "c0a4961966",
+      "en_hash": "aec5bea403",
       "name": "Ciemna bariera #1155",
-      "desc": "Początek tury: Zastosuj Anti-Heal (1 tura, wygasa na koniec tury wroga; można go oczyścić) na wszystkich wrogów."
+      "desc": "Pasywne: Początek tury: Zastosuj Anti-Heal (1 tura, wygasa na koniec tury wroga; można oczyścić) na wszystkich wrogów."
     },
     {
       "id": 1156,
@@ -8095,9 +8095,9 @@
     {
       "id": 1157,
       "en": "Dark Demons Support #1157",
-      "en_hash": "909eb8b3f3",
+      "en_hash": "05fa7b9cde",
       "name": "Wsparcie Mrocznych Demonów #1157",
-      "desc": "Tajna postawa A [Zasadzka umiejętności]: Kiedy przeciwnik atakuje potworem z umiejętnością aktywną -> Ucisz atakującego w jego następnej turze (ukończenie trafienia), zadaj mu 8 obrażeń, a najsilniejszy sojusznik z umiejętnością aktywną (lub siebie) zyskuje +3/+3 perm. / Tajna postawa B [Walka taktyczna]: Jeśli przeciwnik wykona 0 ataków potworami z umiejętnością aktywną przez EOT -> wszyscy sojusznicy z umiejętnością aktywną zyskują +2/+2 trwałej (lub siebie +4/+2) i zadają 6 obrażeń najsilniejszemu wrogowi (lub twarzy)."
+      "desc": "Pasywne: Tajna postawa A [Zasadzka umiejętności]: Kiedy przeciwnik atakuje potworem z umiejętnością aktywną -> Ucisz atakującego w następnej turze (trafienie zakończy się), zadaj mu 8 obrażeń, a najsilniejszy sojusznik z umiejętnością aktywną (lub siebie) zyskuje +3/+3 perm. / Tajna postawa B [Walka taktyczna]: Jeśli przeciwnik wykona 0 ataków potworami z umiejętnością aktywną przez EOT -> wszyscy sojusznicy z umiejętnością aktywną zyskują +2/+2 trwałej (lub siebie +4/+2) i zadają 6 obrażeń najsilniejszemu wrogowi (lub twarzy)."
     },
     {
       "id": 1158,
@@ -8137,9 +8137,9 @@
     {
       "id": 1163,
       "en": "Dark Barrier #1163",
-      "en_hash": "0040f820a7",
+      "en_hash": "8f838ac955",
       "name": "Ciemna bariera #1163",
-      "desc": "Odporność na zdolność. | Koniec tury: Jeśli jakikolwiek wróg posiada co najmniej 2 Mroczne Klątwy, zadaj 6 obrażeń Wrogiemu Dowódcy i dobierz 1 kartę."
+      "desc": "Pasywne: Niewrażliwość na umiejętności. | Koniec tury: Jeśli jakikolwiek wróg posiada co najmniej 2 Mroczne Klątwy, zadaj 6 obrażeń Wrogiemu Dowódcy i dobierz 1 kartę."
     },
     {
       "id": 1164,
@@ -8235,9 +8235,9 @@
     {
       "id": 1177,
       "en": "Light Undead Defender #1177",
-      "en_hash": "b735fda1fa",
+      "en_hash": "0e76f3d29c",
       "name": "Lekki Nieumarły Obrońca #1177",
-      "desc": "Tajna postawa A [Licznik umiejętności]: Przy pierwszej aktywnej umiejętności przeciwnika -> zablokuj aktywne umiejętności tej jednostki do następnej tury przeciwnika (ukończenie bieżącej umiejętności), zadaj jej 6 obrażeń i zgromadz +1 tymczasowej many w następnej turze. / Tajna postawa B [Ciche przygotowanie]: Jeśli przeciwnik użyje 0 aktywnych umiejętności przez EOT -> naucz najsilniejszego potwora z umiejętnością aktywną ze swojej talii (lub dobierz 1), a ten zyskuje +3/+3 perm."
+      "desc": "Pasywne: Tajna postawa A [Licznik umiejętności]: Przy pierwszej aktywnej umiejętności przeciwnika -> zablokuj aktywne umiejętności tej jednostki do następnej tury przeciwnika (ukończenie bieżącej umiejętności), zadaj jej 6 obrażeń i zgromadz +1 tymczasowej many w następnej turze. / Tajna postawa B [Ciche przygotowanie]: Jeśli przeciwnik użyje 0 aktywnych umiejętności przez EOT -> naucz najsilniejszego potwora z umiejętnością aktywną ze swojej talii (lub dobierz 1), a ten zyskuje +3/+3 perm."
     },
     {
       "id": 1178,
@@ -8256,30 +8256,30 @@
     {
       "id": 1180,
       "en": "Light Archdemons Evolver #1180",
-      "en_hash": "c09e264f87",
+      "en_hash": "2171408b65",
       "name": "Lekki Archdemons Evolver #1180",
-      "desc": "[Ewolucja] Ewolucja (S2: 1 | S3: +2): Zakończ swoją turę z 2+ niewydaną Maną. Pasywne: Hołd Lodu (Przy Przyzwaniu): Zmusza przeciwnika do odrzucenia 1 karty (lub otrzymania 6 obrażeń twarzy). | Etap 2 (Frost-Siege Juggernaut 17/36) -> Etap 3 (Winter Siege Colossus 25/52)."
+      "desc": "Pasywne: Hołd Lodu (Przy Przyzwaniu): Zmusza przeciwnika do odrzucenia 1 karty (lub otrzymania 6 obrażeń twarzy). | Etap 2 (Frost-Siege Juggernaut 17/36) -> Etap 3 (Winter Siege Colossus 25/52)."
     },
     {
       "id": 1181,
       "en": "Light Barrier #1181",
-      "en_hash": "756d6080cc",
+      "en_hash": "3659f72597",
       "name": "Bariera świetlna #1181",
-      "desc": "Po przyzwaniu: Oczyść najsłabszego dotkniętego sojusznika i przywróć mu +4 brakujące DEF."
+      "desc": "Pasywne: Przy przyzwaniu: Oczyść najsłabszego dotkniętego sojusznika i przywróć mu +4 brakującego DEF."
     },
     {
       "id": 1182,
       "en": "Light Barrier #1182",
-      "en_hash": "cf7c075bc4",
+      "en_hash": "4e4529a9df",
       "name": "Bariera świetlna #1182",
-      "desc": "Po przyzwaniu: ulecz dowódcę +6 HP."
+      "desc": "Pasywne: Przy wezwaniu: uzdrów dowódcę +6 HP."
     },
     {
       "id": 1183,
       "en": "Light Barrier #1183",
-      "en_hash": "075c427239",
+      "en_hash": "1503dc69c2",
       "name": "Bariera świetlna #1183",
-      "desc": "Ostatnie Tchnienie: Po śmierci ulecz Dowódcę +10 HP."
+      "desc": "Pasywne: Ostatni oddech: Po śmierci uzdrów dowódcę +10 HP."
     },
     {
       "id": 1184,
@@ -8326,30 +8326,30 @@
     {
       "id": 1190,
       "en": "Light Barrier #1190",
-      "en_hash": "bc3e67d396",
+      "en_hash": "69ebcd565a",
       "name": "Bariera świetlna #1190",
-      "desc": "Przy wezwaniu: Daj swojemu dowódcy Przywódcy Sanktuarium (1 tura — blokuje tylko obrażenia zaklęć wroga)."
+      "desc": "Pasywne: Przy wezwaniu: Daj swojemu dowódcy Przywódcy Sanktuarium (1 tura — blokuje tylko obrażenia zaklęć wroga)."
     },
     {
       "id": 1191,
       "en": "Light Great Worms Evolver #1191",
-      "en_hash": "f696c5672b",
+      "en_hash": "a131c78eac",
       "name": "Lekki ewolutor wielkich robaków #1191",
-      "desc": "[Ewolucja] Ewolucja (S2: 1 | S3: +2): Uderz rannego wroga (poniżej maksymalnego DEF). Pasywne: Ząbkowane Kły (Przy Trafieniu): Zadaje 2 Krwawienia trafionym wrogom. | Etap 2 (Sand-Razor Stalker 15/17) -> Etap 3 (Crimson Sirocco Predator 21/23)."
+      "desc": "Pasywne: Ząbkowane Kły (Przy Trafieniu): Zadaje 2 Krwawienia trafionym wrogom. | Etap 2 (Sand-Razor Stalker 15/17) -> Etap 3 (Crimson Sirocco Predator 21/23)."
     },
     {
       "id": 1192,
       "en": "Light Barrier #1192",
-      "en_hash": "84900403fe",
+      "en_hash": "873cbaeb15",
       "name": "Bariera świetlna #1192",
-      "desc": "Początek tury: Usuń wszystkie negatywne efekty statusu z sąsiednich sojuszników."
+      "desc": "Pasywne: Początek tury: Oczyść wszystkie negatywne efekty statusu z sąsiednich sojuszników."
     },
     {
       "id": 1193,
       "en": "Light Barrier #1193",
-      "en_hash": "0b85781ba9",
+      "en_hash": "9cf62c123a",
       "name": "Bariera świetlna #1193",
-      "desc": "1/T: Ilekroć negatywny status zostanie usunięty z dowolnego sojusznika, zadaj 4 obrażenia najsilniejszemu wrogowi."
+      "desc": "Pasywne: 1/T: Ilekroć negatywny status zostanie usunięty z dowolnego sojusznika, zadaj 4 obrażenia najsilniejszemu wrogowi."
     },
     {
       "id": 1194,
@@ -8508,16 +8508,16 @@
     {
       "id": 1216,
       "en": "Light Barrier #1216",
-      "en_hash": "ac955e68a5",
+      "en_hash": "6e40990654",
       "name": "Bariera świetlna #1216",
-      "desc": "Koniec tury: Jeśli twoje HP Dowódcy wynosi >= 70%, zadaj Podpalenie (6x2T) najsilniejszemu, niepłonącemu wrogowi."
+      "desc": "Pasywne: Koniec tury: Jeśli twoje HP dowódcy wynosi >= 70%, zadaj Burn (6x2T) najsilniejszemu, niepłonącemu wrogowi."
     },
     {
       "id": 1217,
       "en": "Light Barrier #1217",
-      "en_hash": "cf7f702ac6",
+      "en_hash": "cc3ed6ab75",
       "name": "Bariera świetlna #1217",
-      "desc": "1/T: Pierwsze trafienie bojowe wymierzone w sąsiedniego sojusznika przenosi 50% jego obrażeń na tę Barierę (bez wyzwalacza podwójnego trafienia)."
+      "desc": "Pasywne: 1/T: Pierwsze trafienie bojowe wymierzone w sąsiadującego sojusznika przenosi 50% jego obrażeń na tę Barierę (bez wyzwalacza podwójnego trafienia)."
     },
     {
       "id": 1218,
@@ -8648,23 +8648,23 @@
     {
       "id": 1236,
       "en": "Light Barrier #1236",
-      "en_hash": "b80ebb5d74",
+      "en_hash": "bbd164d6af",
       "name": "Bariera świetlna #1236",
-      "desc": "Kpina. | Początek tury: ulecz dowódcę +4 HP."
+      "desc": "Pasywne: Prowokacja. | Początek tury: ulecz dowódcę +4 HP."
     },
     {
       "id": 1237,
       "en": "Light Spectral Beasts Evolver #1237",
-      "en_hash": "2e66f47354",
+      "en_hash": "46fa48b78a",
       "name": "Ewolucja jasnych widmowych bestii #1237",
-      "desc": "[Ewolucja] Ewolucja (S2: 2 | S3: +2): Zabij wrogów atakami lub aktywnymi umiejętnościami. Pasywne: Słoneczny Szał: Gdy nie ma maksymalnego OBR, zyskuje +4 ATK. | Przy trafieniu: zadaje 2 oparzenia trafionym wrogom. | Etap 2 (Mag Bitewny Rozbłysku Słonecznego 17/36) -> Etap 3 (Armag Palącego Horyzontu 25/52)."
+      "desc": "Pasywne: Słoneczny Szał: Gdy nie ma maksymalnego OBR, zyskuje +4 ATK. | Przy trafieniu: zadaje 2 oparzenia trafionym wrogom. | Etap 2 (Mag Bitewny Rozbłysku Słonecznego 17/36) -> Etap 3 (Armag Gorącego Horyzontu 25/52)."
     },
     {
       "id": 1238,
       "en": "Light Barrier #1238",
-      "en_hash": "316ec50e19",
+      "en_hash": "023df3f53d",
       "name": "Bariera świetlna #1238",
-      "desc": "sąsiadujący sojusznicy zyskują odporność na statusy (blokuje tylko nowe negatywne statusy; nie oczyszcza istniejących), dopóki ta bariera jest żywa."
+      "desc": "Pasywne: sąsiadujący sojusznicy zyskują niewrażliwość na statusy (blokuje tylko nowe negatywne statusy; nie oczyszcza istniejących), dopóki ta bariera jest żywa."
     },
     {
       "id": 1239,
@@ -8704,9 +8704,9 @@
     {
       "id": 1244,
       "en": "Light Insects Attacker #1244",
-      "en_hash": "c97d50b2c6",
+      "en_hash": "4bf0dca78c",
       "name": "Lekki atakujący owady #1244",
-      "desc": "Tajna Postawa A [Łapacz Burzy]: Przy drugim Zaklęciu przeciwnika w tej samej turze -> ANULUJ je, zadaj wrogom 10 obrażeń obszarowych i dodaj kopię tego Zaklęcia do swojej ręki z -1 Mana. / Sekretna Postawa B [Tajemny Przypływ]: Jeśli przeciwnik rzuci <=1 Zaklęcie przez EOT -> zyskaj Echo w następnej turze (pierwsze zaklęcie rzucone dwa razy) i +3 tymczasowej Mocy Zaklęć w następnej turze."
+      "desc": "Pasywne: Tajna postawa A [Łapacz Burzy]: Przy drugim Zaklęciu przeciwnika w tej samej turze -> ANULUJ je, zadaj wrogom 10 obrażeń obszarowych i dodaj kopię tego Zaklęcia do swojej ręki z -1 Mana. / Sekretna Postawa B [Tajemny Przypływ]: Jeśli przeciwnik rzuci <=1 Zaklęcie przez EOT -> zyskaj Echo w następnej turze (pierwsze zaklęcie rzucone dwa razy) i +3 tymczasowej Mocy Zaklęć w następnej turze."
     },
     {
       "id": 1245,
@@ -8760,9 +8760,9 @@
     {
       "id": 1252,
       "en": "Light Barrier #1252",
-      "en_hash": "38b8a65dd0",
+      "en_hash": "a52a06e276",
       "name": "Bariera świetlna #1252",
-      "desc": "Przy przyzwaniu: Daj najsilniejszemu żyjącemu sojusznikowi niebędącemu Barierą, bez Nieumarłego, cechę Nieśmiertelność (raz na mecz przy 1 DEF; pomijane przez Wykonanie/Przepowiednię Śmierci)."
+      "desc": "Pasywne: Przy przyzwaniu: Daj najsilniejszemu żyjącemu sojusznikowi niebędącemu Barierą, bez Nieumarłego, cechę Nieśmiertelność (raz na mecz przy 1 DEF; pomijane przez Wykonanie/Przepowiednię Śmierci)."
     },
     {
       "id": 1253,
@@ -8844,9 +8844,9 @@
     {
       "id": 1264,
       "en": "Light Barrier #1264",
-      "en_hash": "43b4454305",
+      "en_hash": "4df6ad3b3c",
       "name": "Bariera świetlna #1264",
-      "desc": "Nieśmiertelny (raz na mecz). | Koniec tury: Jeśli wszyscy sojusznicy mają 0 negatywnych statusów, daj swoim 2 najsilniejszym sojusznikom spoza Bariery +2 do ataku i +2 do obrony (maks. +100%)."
+      "desc": "Pasywne: Nieśmiertelność (raz na mecz). | Koniec tury: Jeśli wszyscy sojusznicy mają 0 negatywnych statusów, daj swoim 2 najsilniejszym sojusznikom spoza Bariery +2 do ataku i +2 do obrony (maks. +100%)."
     },
     {
       "id": 1265,
@@ -8991,23 +8991,23 @@
     {
       "id": 1285,
       "en": "Air Barrier #1285",
-      "en_hash": "1fd107df7e",
+      "en_hash": "f844518a8a",
       "name": "Bariera powietrzna nr 1285",
-      "desc": "Redukcja obrażeń (-2): Zmniejsza nadchodzące obrażenia bojowe o 2."
+      "desc": "Pasywne: redukcja obrażeń (-2): Zmniejsza nadchodzące obrażenia bojowe o 2."
     },
     {
       "id": 1286,
       "en": "Air Barrier #1286",
-      "en_hash": "a8fd84c495",
+      "en_hash": "a4a77580e8",
       "name": "Bariera powietrzna nr 1286",
-      "desc": "Przy przyzwaniu: Daj Przyspieszenie swojemu najsłabszemu sojusznikowi niebędącemu Barierą, przywołanemu w tej turze, który nie może jeszcze atakować (nigdy nie zapewnia drugiego ataku)."
+      "desc": "Pasywne: Przy przyzwaniu: Daj Przyspieszenie swojemu najsłabszemu sojusznikowi niebędącemu Barierą, przywołanemu w tej turze, który nie może jeszcze atakować (nigdy nie zapewnia drugiego ataku)."
     },
     {
       "id": 1287,
       "en": "Air Barrier #1287",
-      "en_hash": "bc2bb2845c",
+      "en_hash": "6303c8213d",
       "name": "Bariera powietrzna nr 1287",
-      "desc": "sąsiadujący sojusznicy niebędący Barierą zyskują +15% Uniku, gdy Bariera jest żywa."
+      "desc": "Pasywne: sąsiadujący sojusznicy niebędący Barierą zyskują +15% Unikania, gdy Bariera jest żywa."
     },
     {
       "id": 1288,
@@ -9124,9 +9124,9 @@
     {
       "id": 1304,
       "en": "Air Barrier #1304",
-      "en_hash": "88e4bc5270",
+      "en_hash": "8e5c80a869",
       "name": "Bariera powietrzna nr 1304",
-      "desc": "Przy uniku (raz na turę): Kiedy którykolwiek sojusznik pomyślnie uniknie ataku w walce, zadaj atakującemu 4 obrażenia."
+      "desc": "Pasywne: Przy uniku (raz na turę): Kiedy któremukolwiek sojusznikowi uda się uniknąć ataku w walce, zadaj atakującemu 4 obrażenia."
     },
     {
       "id": 1305,
@@ -9138,16 +9138,16 @@
     {
       "id": 1306,
       "en": "Air Barrier #1306",
-      "en_hash": "7732dd78e2",
+      "en_hash": "f366cecfb2",
       "name": "Bariera powietrzna nr 1306",
-      "desc": "Przy przyzwaniu: Odepchnij przeciwnego, niezakorzenionego wroga na sąsiedni pusty pas (deterministycznie, najpierw od lewej; jeśli żaden, zadaj 4 obrażenia)."
+      "desc": "Pasywne: Przy przyzwaniu: Odepchnij przeciwnego, niezakorzenionego wroga na sąsiedni pusty pas (deterministycznie najpierw lewa strona; jeśli żaden, zadaj 4 obrażenia)."
     },
     {
       "id": 1307,
       "en": "Air Barrier #1307",
-      "en_hash": "84766b9434",
+      "en_hash": "05b6b72a3c",
       "name": "Bariera powietrzna nr 1307",
-      "desc": "Ostatnie Tchnienie: W przypadku śmierci daj swojemu najsilniejszemu żyjącemu sojusznikowi niebędącemu Barierą bez Prowokacji Ukrycia (1 tura)."
+      "desc": "Pasywne: Ostatni Tchnienie: W przypadku śmierci daj swojemu najsilniejszemu żyjącemu sojusznikowi niebędącemu Barierą bez Prowokacji Ukrycia (1 tura)."
     },
     {
       "id": 1308,
@@ -9285,16 +9285,16 @@
     {
       "id": 1327,
       "en": "Air Barrier #1327",
-      "en_hash": "29844d1c56",
+      "en_hash": "ce4a313edb",
       "name": "Bariera powietrzna nr 1327",
-      "desc": "Po przeniesieniu (raz na turę): Kiedy dowolny sojusznik zmieni pas (w tym natarcie wroga), daj temu sojusznikowi +3 do ataku (aż do +100% podstawowego ataku)."
+      "desc": "Pasywne: Po przeniesieniu (raz na turę): Kiedy dowolny sojusznik zmieni pas (w tym natarcie wroga), daj temu sojusznikowi +3 do ataku (aż do +100% podstawowego ataku)."
     },
     {
       "id": 1328,
       "en": "Air Barrier #1328",
-      "en_hash": "2a6ffd011c",
+      "en_hash": "42d9b8f763",
       "name": "Bariera powietrzna nr 1328",
-      "desc": "Przy trafieniu przywódcy (raz na turę): Kiedy sojusznik zadaje bezpośrednie obrażenia bojowe wrogiemu dowódcy, dobierz 1 kartę."
+      "desc": "Pasywne: Po trafieniu przywódcy (raz na turę): Kiedy sojusznik zadaje bezpośrednie obrażenia bojowe wrogiemu dowódcy, dobierz 1 kartę."
     },
     {
       "id": 1329,
@@ -9369,9 +9369,9 @@
     {
       "id": 1339,
       "en": "Air Insects Defender #1339",
-      "en_hash": "d07ae7bef7",
+      "en_hash": "76e7c66c2b",
       "name": "Obrońca owadów powietrznych #1339",
-      "desc": "Tajna postawa A [Licznik oczyszczenia]: Przy pierwszym debuffie CC przeciwnika na dowolnym sojuszniku -> Oczyść wszystkich sojuszników, wszyscy sojusznicy zyskują +3/+3 perm i zadają 12 obrażeń najsilniejszemu wrogowi. / Tajna postawa B [Nieprzerwane skupienie]: Jeśli przeciwnik zastosuje 0 debuffów CC dla sojuszników przez EOT -> wszyscy sojusznicy z aktywnymi umiejętnościami zyskują +4/+4 trwałej (lub siebie +4/+4) i banku +2 tymczasowej many w następnej turze."
+      "desc": "Pasywne: Tajna postawa A [Licznik oczyszczenia]: Przy pierwszym debuffie CC przeciwnika na dowolnym sojuszniku -> Oczyść wszystkich sojuszników, wszyscy sojusznicy zyskują +3/+3 perm i zadają 12 obrażeń najsilniejszemu wrogowi. / Tajna postawa B [Nieprzerwane skupienie]: Jeśli przeciwnik zastosuje 0 debuffów CC dla sojuszników przez EOT -> wszyscy sojusznicy z aktywnymi umiejętnościami zyskują +4/+4 trwałej (lub siebie +4/+4) i banku +2 tymczasowej many w następnej turze."
     },
     {
       "id": 1340,
@@ -9425,9 +9425,9 @@
     {
       "id": 1347,
       "en": "Air Barrier #1347",
-      "en_hash": "f437bed3df",
+      "en_hash": "a3b141b785",
       "name": "Bariera powietrzna nr 1347",
-      "desc": "Kpina. | 12/trafienie: Nie może przyjąć więcej niż 12 obrażeń od pojedynczego trafienia."
+      "desc": "Pasywne: Prowokacja. | 12/trafienie: Nie może przyjąć więcej niż 12 obrażeń od pojedynczego trafienia."
     },
     {
       "id": 1348,
@@ -9439,9 +9439,9 @@
     {
       "id": 1349,
       "en": "Air Barrier #1349",
-      "en_hash": "f7af87de63",
+      "en_hash": "8937c68a94",
       "name": "Bariera powietrzna nr 1349",
-      "desc": "sąsiadujący sojusznicy niebędący Barierą zyskują Obejście (35% obrażeń bojowych przenika przez Bariery do Wrogiego Dowódcy; szanuje Prowokację)."
+      "desc": "Pasywne: sąsiadujący sojusznicy niebędący Barierą zyskują Obejście (35% obrażeń bojowych przenika przez Bariery do Wrogiego Dowódcy; uwzględnia Prowokację)."
     },
     {
       "id": 1350,
@@ -9502,9 +9502,9 @@
     {
       "id": 1358,
       "en": "Air Barrier #1358",
-      "en_hash": "8d7f5c7405",
+      "en_hash": "18c1ddeaf7",
       "name": "Bariera powietrzna nr 1358",
-      "desc": "Podczas Odwetu w Walce (raz na mecz): Pierwszy niezakorzeniony wróg (Poziom <= 5), który zaatakuje tę Barierę w walce, zostaje natychmiast przerzucony do ręki właściciela."
+      "desc": "Pasywne: Odwet podczas walki (raz na mecz): Pierwszy niezakorzeniony wróg (Poziom <= 5), który zaatakuje tę Barierę w walce, natychmiast odbija się do ręki właściciela."
     },
     {
       "id": 1359,
@@ -9565,9 +9565,9 @@
     {
       "id": 1367,
       "en": "Air Barrier #1367",
-      "en_hash": "453635303b",
+      "en_hash": "78b44192bf",
       "name": "Bariera powietrzna nr 1367",
-      "desc": "Nieśmiertelny (raz na mecz): Przeżywa pierwsze śmiertelne obrażenia przy 1 DEF. | Podczas uniku (raz na turę): Kiedy jakikolwiek sojusznik uniknie ataku bojowego, daj temu sojusznikowi +3 do ataku i zadaj 4 obrażenia wrogiemu dowódcy."
+      "desc": "Pasywne: Nieumarły (raz na mecz): Przetrwa pierwsze śmiertelne obrażenia przy 1 DEF. | Podczas uniku (raz na turę): Kiedy jakikolwiek sojusznik uniknie ataku bojowego, daj temu sojusznikowi +3 do ataku i zadaj 4 obrażenia wrogiemu dowódcy."
     },
     {
       "id": 1368,
@@ -9656,23 +9656,23 @@
     {
       "id": 1380,
       "en": "Sand Barrier #1380",
-      "en_hash": "e184405fdb",
+      "en_hash": "436a500191",
       "name": "Bariera piaskowa #1380",
-      "desc": "Przy przyzwaniu: Zastosuj Oślepienie (1 tura — przekierowuje atak bojowy do losowego miejsca) na przeciwnego wroga niebędącego Barierą."
+      "desc": "Pasywne: Przy przyzwaniu: Zastosuj Oślepienie (1 tura — przekierowuje atak bojowy do losowego miejsca) na przeciwnego wroga niebędącego Barierą."
     },
     {
       "id": 1381,
       "en": "Sand Barrier #1381",
-      "en_hash": "cede4b6eef",
+      "en_hash": "ccbd07d9de",
       "name": "Bariera piaskowa #1381",
-      "desc": "Podczas Odwetu w Walce (raz na turę): Zadaj krwawienie (5 obrażeń przy ataku x 3 tury) pierwszemu wrogowi niebędącemu Barierą, który zaatakuje tę Barierę."
+      "desc": "Pasywne: Podczas Odwetu w Walce (raz na turę): Zadaj Krwawienie (5 obrażeń przy ataku x 3 tury) pierwszemu wrogowi niebędącemu Barierą, który zaatakuje tę Barierę."
     },
     {
       "id": 1382,
       "en": "Sand Barrier #1382",
-      "en_hash": "ead0963463",
+      "en_hash": "333e88d9f3",
       "name": "Bariera piaskowa #1382",
-      "desc": "Ostatnie Tchnienie: W przypadku śmierci zastosuj Oślepienie (1 tura) i zadaj 4 obrażenia najsilniejszemu żyjącemu wrogowi niebędącemu Barierą."
+      "desc": "Pasywne: Ostatni Tchnienie: Po śmierci zastosuj Oślepienie (1 tura) i zadaj 4 obrażenia najsilniejszemu żyjącemu wrogowi niebędącemu Barierą."
     },
     {
       "id": 1383,
@@ -9796,9 +9796,9 @@
     {
       "id": 1400,
       "en": "Sand Barrier #1400",
-      "en_hash": "e4b4cf8005",
+      "en_hash": "411e97e56b",
       "name": "Bariera piaskowa #1400",
-      "desc": "Koniec tury: Jeśli przeciwny wróg zostanie ranny (DEF < maksymalny DEF), zadaj mu 4 obrażenia."
+      "desc": "Pasywne: Koniec tury: Jeśli przeciwny wróg zostanie ranny (DEF < Max DEF), zadaj mu 4 obrażenia."
     },
     {
       "id": 1401,
@@ -9810,16 +9810,16 @@
     {
       "id": 1402,
       "en": "Sand Barrier #1402",
-      "en_hash": "1ed7f0d35d",
+      "en_hash": "0e829212ca",
       "name": "Bariera piaskowa #1402",
-      "desc": "Początek tury: Trzej najsilniejsi oślepieni wrogowie otrzymują po 4 obrażenia (maksymalnie 12)."
+      "desc": "Pasywne: Początek tury: Trzej najsilniejsi oślepieni wrogowie otrzymują po 4 obrażenia (maksymalnie 12)."
     },
     {
       "id": 1403,
       "en": "Sand Barrier #1403",
-      "en_hash": "6197b01deb",
+      "en_hash": "2a4f84fab6",
       "name": "Bariera piaskowa #1403",
-      "desc": "1/T: Kiedy przyzywasz sojusznika Piasku, zadaj 3 obrażenia najsłabszemu wrogowi."
+      "desc": "Pasywne: 1/T: Kiedy przyzywasz sojusznika Piasku, zadaj 3 obrażenia najsłabszemu wrogowi."
     },
     {
       "id": 1404,
@@ -9971,16 +9971,16 @@
     {
       "id": 1425,
       "en": "Sand Barrier #1425",
-      "en_hash": "aeba051597",
+      "en_hash": "f70ee88b53",
       "name": "Bariera piaskowa #1425",
-      "desc": "Podczas Odwetu w Walce (raz na turę): Zastosuj Oślepienie (1 tura) i zmniejsz atak atakującego o -2."
+      "desc": "Pasywne: Podczas Odwetu w Walce (raz na turę): Zastosuj Oślepienie (1 tura) i zmniejsz atak atakującego o -2."
     },
     {
       "id": 1426,
       "en": "Sand Barrier #1426",
-      "en_hash": "a83b73d79d",
+      "en_hash": "a77de9c414",
       "name": "Bariera piaskowa #1426",
-      "desc": "Koniec tury: 2 najsilniejszych rannych wrogów (DEF < Max DEF) otrzymuje po 3 obrażenia (maksymalnie 6)."
+      "desc": "Pasywne: Koniec tury: 2 najsilniejszych rannych wrogów (DEF < Max DEF) otrzymuje po 3 obrażenia (maksymalnie 6)."
     },
     {
       "id": 1427,
@@ -10090,9 +10090,9 @@
     {
       "id": 1442,
       "en": "Sand Barrier #1442",
-      "en_hash": "9a0ed4e717",
+      "en_hash": "4b0c609b6f",
       "name": "Bariera piaskowa #1442",
-      "desc": "Kpina. | Po trafieniu w przetrwanie (raz na turę): Zastosuj Oślepienie (1 tura) na atakującego niebędącego Barierą i zadaj 3 obrażenia Wrogiemu Dowódcy."
+      "desc": "Pasywne: Prowokacja. | Po trafieniu w przetrwanie (raz na turę): Zastosuj Oślepienie (1 tura) na atakującego niebędącego Barierą i zadaj 3 obrażenia Wrogiemu Dowódcy."
     },
     {
       "id": 1443,
@@ -10104,9 +10104,9 @@
     {
       "id": 1444,
       "en": "Sand Barrier #1444",
-      "en_hash": "b942398898",
+      "en_hash": "e9ff3c9bde",
       "name": "Bariera piaskowa #1444",
-      "desc": "Przy wezwaniu wroga (raz na turę): Unieruchom pierwszego wroga przywołanego podczas tury wroga (1 tura) i zadaj mu 4 obrażenia."
+      "desc": "Pasywne: Przy wezwaniu wroga (raz na turę): Unieruchom pierwszego wroga przywołanego podczas tury wroga (1 tura) i zadaj mu 4 obrażenia."
     },
     {
       "id": 1445,
@@ -10181,9 +10181,9 @@
     {
       "id": 1455,
       "en": "Sand Barrier #1455",
-      "en_hash": "8a584741dd",
+      "en_hash": "3f08cd9c1b",
       "name": "Bariera piaskowa #1455",
-      "desc": "Po przyzwaniu: Zastosuj Oślepienie (1 tura) i zadaj 4 obrażenia 3 najsilniejszym wrogom niebędącym Barierą."
+      "desc": "Pasywne: Po przyzwaniu: Zastosuj Oślepienie (1 tura) i zadaj 4 obrażenia 3 najsilniejszym wrogom niebędącym Barierą."
     },
     {
       "id": 1456,
@@ -10230,9 +10230,9 @@
     {
       "id": 1462,
       "en": "Sand Barrier #1462",
-      "en_hash": "209149876e",
+      "en_hash": "ae3dfe05c6",
       "name": "Bariera piaskowa #1462",
-      "desc": "Niewrażliwość na zaklęcia. | Koniec tury: Trzej najsilniejsi wrogowie z Oślepieniem lub Krwawieniem otrzymują po 4 obrażenia (maksymalnie 12), a jeśli co najmniej 1 został trafiony, daj najsłabszemu sojusznikowi spoza Piasku Barierowego +2 do ataku."
+      "desc": "Pasywne: Niewrażliwość na czary. | Koniec tury: Trzej najsilniejsi wrogowie z Oślepieniem lub Krwawieniem otrzymują po 4 obrażenia (maksymalnie 12), a jeśli co najmniej 1 został trafiony, daj najsłabszemu sojusznikowi spoza Piasku Barierowego +2 do ataku."
     },
     {
       "id": 1463,
@@ -10265,9 +10265,9 @@
     {
       "id": 1467,
       "en": "Sand Abyssals Defender #1467",
-      "en_hash": "dd091eb938",
+      "en_hash": "17beeca881",
       "name": "Obrońca Piaskowej Otchłani #1467",
-      "desc": "Tajna postawa A [Odwrócenie Maelstrom]: Kiedy przeciwnik rzuci zaklęcie obszarowe lub skierowane bezpośrednio w twarz -> ANULUJ je, uzdrów dowódcę +15 HP, zadaj wrogom 12 obrażeń obszarowych, a to zyskuje Tarczę odbijającą zaklęcia. / Tajna Postawa B [Nadpęd Grimoire]: Jeśli przeciwnik rzuci 0 zaklęć obszarowych/bezpośredniej twarzy przez EOT -> tutor, 2 zaklęcia z talii z -1 many każde (lub dobierz 1 za każde brakujące) i zyskasz +4 tymczasowej mocy zaklęć w następnej turze."
+      "desc": "Pasywne: Tajna postawa A [Odwrócenie Wiru]: Kiedy przeciwnik rzuca zaklęcie obszarowe lub skierowane bezpośrednio w twarz -> ANULUJ je, uzdrów dowódcę +15 HP, zadaj wrogom 12 obrażeń obszarowych, a to zyskuje Tarczę odbijającą zaklęcia. / Tajna Postawa B [Nadpęd Grimoire]: Jeśli przeciwnik rzuci 0 zaklęć obszarowych/bezpośredniej twarzy przez EOT -> tutor, 2 zaklęcia z talii z -1 many każde (lub dobierz 1 za każde brakujące) i zyskasz +4 tymczasowej mocy zaklęć w następnej turze."
     },
     {
       "id": 1468,
@@ -10398,9 +10398,9 @@
     {
       "id": 1486,
       "en": "Vault-Chain Jailer",
-      "en_hash": "53722e3198",
+      "en_hash": "c941bbdb7e",
       "name": "Strażnik Krypty-Łańcucha",
-      "desc": "[Ewolucja] Ewolucja (S2: 1 | S3: +2): Aktywuj umiejętność blokady many tej jednostki. Pasywne: Prowokacja: Zmusza przeciwne ataki bojowe do wybrania tego obrońcy.\nAktywne: [1 Mana] Blokada Krypty (wrogi dowódca): Blokuje 1 manę wroga w następnej turze i zadaje 3 obrażenia dowódcy. | Etap 2 (Obsydianowy Strażnik Poboru 7/33) -> Etap 3 (Abyssal Tithe Bastion 11/48)."
+      "desc": "Pasywne: Prowokacja: Zmusza przeciwne ataki bojowe do wybrania tego obrońcy.\nAktywne: [1 Mana] Blokada Krypty (wrogi dowódca): Blokuje 1 manę wroga w następnej turze i zadaje 3 obrażenia dowódcy. | Etap 2 (Obsydianowy Strażnik Poboru 7/33) -> Etap 3 (Abyssal Tithe Bastion 11/48)."
     },
     {
       "id": 1487,

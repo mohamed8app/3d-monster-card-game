@@ -91,6 +91,7 @@ class ArenaTrainerApp:
         self.cycles_var = tk.StringVar(value="150")
         self.games_per_cycle_var = tk.StringVar(value="128")
         self.promo_pairs_var = tk.StringVar(value="400")
+        self.camp_var = tk.StringVar(value="15")
         self.continue_grad_var = tk.BooleanVar(value=True)
 
         # Phase 3 (Core 30 / Meta-Breaker 10 League) parameters
@@ -234,6 +235,12 @@ class ArenaTrainerApp:
         tk.Label(r1, text="  Promo:", bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(8, 3))
         tk.Entry(
             r1, textvariable=self.promo_pairs_var, width=4, bg=BG_INPUT, fg=FG_TEXT,
+            insertbackground=FG_TEXT, font=("Segoe UI", 10, "bold"), relief="flat", justify="center",
+        ).pack(side="left")
+
+        tk.Label(r1, text="  Camp:", bg=BG_PANEL, fg=FG_TEXT, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(8, 3))
+        tk.Entry(
+            r1, textvariable=self.camp_var, width=3, bg=BG_INPUT, fg=FG_TEXT,
             insertbackground=FG_TEXT, font=("Segoe UI", 10, "bold"), relief="flat", justify="center",
         ).pack(side="left")
 
@@ -631,7 +638,8 @@ class ArenaTrainerApp:
             cycles = 999999
         gpc = self._parse_int(self.games_per_cycle_var, 8, 512, "Games/Cycle")
         pp = self._parse_int(self.promo_pairs_var, 20, 2000, "Promo Pairs")
-        if cycles is None or gpc is None or pp is None:
+        camp_max = self._parse_int(self.camp_var, 1, 60, "Camp")
+        if cycles is None or gpc is None or pp is None or camp_max is None:
             return
 
         cont_grad = bool(self.continue_grad_var.get())
@@ -664,6 +672,7 @@ class ArenaTrainerApp:
                     cycles=cycles,
                     games_per_cycle=gpc,
                     promo_pairs=pp,
+                    challenger_patience_cycles=camp_max,
                     continue_after_graduation=cont_grad,
                     resume=True,
                 )

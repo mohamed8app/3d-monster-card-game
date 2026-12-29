@@ -1666,6 +1666,62 @@
     {
       "k": "CELESTIALS",
       "v": "CÉLESTES"
+    },
+    {
+      "k": "COMMANDER",
+      "v": "COMMANDANT"
+    },
+    {
+      "k": "RANK  —",
+      "v": "RANG –"
+    },
+    {
+      "k": "SELECT BATTLE MODE",
+      "v": "SÉLECTIONNER LE MODE DE BATAILLE"
+    },
+    {
+      "k": "2v2 DUO  vs  AI",
+      "v": "DUO 2v2 contre IA"
+    },
+    {
+      "k": "BACK",
+      "v": "DOS"
+    },
+    {
+      "k": "LANGUAGE",
+      "v": "LANGUE"
+    },
+    {
+      "k": "Permanent Shared Battlefield Arena • Level 1-3 Escalation",
+      "v": "Arène de champ de bataille partagée permanente • Escalade de niveau 1 à 3"
+    },
+    {
+      "k": "Click Empty Slot to Move (Cancel)",
+      "v": "Cliquez sur Emplacement vide pour déplacer (Annuler)"
+    },
+    {
+      "k": "Supreme Commander (You)",
+      "v": "Commandant suprême (vous)"
+    },
+    {
+      "k": "Sandbox Test Dummy",
+      "v": "Factice de test de bac à sable"
+    },
+    {
+      "k": "DEVELOPER LAB",
+      "v": "LABO DE DÉVELOPPEUR"
+    },
+    {
+      "k": "CARD QA SIMULATOR",
+      "v": "SIMULATEUR QA CARTE"
+    },
+    {
+      "k": "AI COACH REPLAY",
+      "v": "REPLAY DU COACH IA"
+    },
+    {
+      "k": "START FRESH RANDOM MATCH",
+      "v": "COMMENCER UN NOUVEAU MATCH ALÉATOIRE"
     }
   ],
   "terms": [
@@ -2256,6 +2312,14 @@
     {
       "k": "Desert",
       "v": "Désert"
+    },
+    {
+      "k": "Permanent Shared Arena • Level 1-3 Escalation",
+      "v": "Arène partagée permanente • Escalade de niveau 1 à 3"
+    },
+    {
+      "k": "ALLY",
+      "v": "ALLIÉ"
     }
   ]
 }

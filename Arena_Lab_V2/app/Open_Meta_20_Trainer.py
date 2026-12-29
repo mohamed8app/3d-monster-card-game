@@ -312,6 +312,22 @@ class OpenMeta20TrainerApp:
             cursor="hand2",
         ).pack(side="left", padx=(0, 8))
 
+        self.btn_sync_pc2 = tk.Button(
+            btn_row,
+            text="📤 Sync Results → PC2 (Y:\\)",
+            command=self._on_sync_to_pc2,
+            bg=ACCENT_CYAN,
+            fg="#06202B",
+            activebackground="#0891B2",
+            activeforeground="#FFFFFF",
+            relief="flat",
+            font=("Segoe UI", 9, "bold"),
+            padx=12,
+            pady=6,
+            cursor="hand2",
+        )
+        self.btn_sync_pc2.pack(side="left", padx=(0, 8))
+
         self.btn_reset = tk.Button(
             btn_row,
             text="🗑 Wipe Open Meta Only",
@@ -554,6 +570,90 @@ class OpenMeta20TrainerApp:
         script = os.path.join(ROOT_DIR, "app", "Arena_Analytics.py")
         if os.path.isfile(script):
             subprocess.Popen([py_exe, script], cwd=ROOT_DIR)
+
+    def _on_sync_to_pc2(self) -> None:
+        if self.is_running:
+            messagebox.showwarning("Training Active", "Please stop Open Meta 20 training before syncing to PC2 (Y:\\).")
+            return
+        remote_root = "Y:\\"
+        if not os.path.isdir(os.path.join(remote_root, "engine")):
+            messagebox.showerror(
+                "PC2 (Y:\\) Not Connected",
+                "Drive Y:\\ is not reachable right now.\n\n"
+                "Please run 'Reconnect PC2 (Drive Y)' on your Desktop, then try again.",
+            )
+            return
+
+        folders = ("logs_open_meta", "logs_open_meta_league", "saved_models_open_meta")
+        existing = [f for f in folders if os.path.isdir(os.path.join(ROOT_DIR, f))]
+        if not existing:
+            messagebox.showinfo("Nothing to Sync", "No Open Meta 20 results found locally yet.")
+            return
+
+        local_st = _read_json_safe(self.state_path)
+        remote_st = _read_json_safe(os.path.join(remote_root, "logs_open_meta_league", "open_meta_state.json"))
+        local_gen = int(local_st.get("completed_gen", 0))
+        remote_gen = int(remote_st.get("completed_gen", 0))
+
+        ok = messagebox.askyesno(
+            "Sync Open Meta 20 → PC2 (Y:\\)",
+            f"Copy all Open Meta 20 results, SynergyNet, state, and 20 settled decks to PC2 (Y:\\)?\n\n"
+            f"  • Local (PC1):  Gen {local_gen}\n"
+            f"  • Remote (PC2): Gen {remote_gen}\n\n"
+            "Folders synced:\n"
+            "  • logs_open_meta/ (Analytics)\n"
+            "  • logs_open_meta_league/ (Resume State, Reports, SynergyNet)\n"
+            "  • saved_models_open_meta/ (20 Settled Decks)\n\n"
+            "(PC2 Core 30, Meta-Breaker 10, and Master Fighter files are 100% untouched.)",
+        )
+        if not ok:
+            return
+
+        self.btn_sync_pc2.configure(state="disabled", text="⏳ Syncing to PC2...")
+        self._append_log(f"\n[{time.strftime('%H:%M:%S')}] Syncing Open Meta 20 (Gen {local_gen}) → PC2 (Y:\\)...\n")
+
+        def _worker() -> None:
+            copied_files = 0
+            copied_bytes = 0
+            err_msg: Optional[str] = None
+            try:
+                for folder in existing:
+                    src_dir = os.path.join(ROOT_DIR, folder)
+                    dst_dir = os.path.join(remote_root, folder)
+                    for dirpath, _, filenames in os.walk(src_dir):
+                        rel_dir = os.path.relpath(dirpath, src_dir)
+                        target_dir = dst_dir if rel_dir == "." else os.path.join(dst_dir, rel_dir)
+                        os.makedirs(target_dir, exist_ok=True)
+                        for fn in filenames:
+                            src_f = os.path.join(dirpath, fn)
+                            dst_f = os.path.join(target_dir, fn)
+                            shutil.copy2(src_f, dst_f)
+                            copied_files += 1
+                            copied_bytes += os.path.getsize(src_f)
+            except Exception as exc:
+                err_msg = str(exc)
+
+            def _done() -> None:
+                self.btn_sync_pc2.configure(state="normal", text="📤 Sync Results → PC2 (Y:\\)")
+                if err_msg:
+                    self._append_log(f"[{time.strftime('%H:%M:%S')}] [ERROR] Sync to PC2 failed: {err_msg}\n")
+                    messagebox.showerror("Sync Failed", f"Error syncing to PC2 (Y:\\):\n{err_msg}")
+                else:
+                    mb = copied_bytes / (1024.0 * 1024.0)
+                    self._append_log(
+                        f"[{time.strftime('%H:%M:%S')}] [OK] Synced {copied_files} files ({mb:.2f} MB, Gen {local_gen}) → PC2 (Y:\\)!\n"
+                    )
+                    messagebox.showinfo(
+                        "Sync Complete",
+                        f"Successfully synced Open Meta 20 (Gen {local_gen}) to PC2 (Y:\\)!\n\n"
+                        f"  • Files copied: {copied_files}\n"
+                        f"  • Total size: {mb:.2f} MB\n\n"
+                        "You can now view Open Meta 20 in Arena_Analytics_PC2_Live or resume training directly on PC2.",
+                    )
+
+            self.root.after(0, _done)
+
+        threading.Thread(target=_worker, daemon=True).start()
 
     def _on_wipe_open_meta(self) -> None:
         if self.is_running:

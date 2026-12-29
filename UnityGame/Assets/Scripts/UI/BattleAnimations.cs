@@ -1595,6 +1595,7 @@ namespace MonsterCardGame.UI
             }
 
             CanvasGroup cardCg = deathCardVisual != null ? deathCardVisual.GetComponent<CanvasGroup>() : null;
+            Vector3 deathBaseScale = deathCardVisual != null ? deathCardVisual.transform.localScale : Vector3.one;
             float t = 0f;
             float dissolveStart = 0.06f;
             float dissolveEnd = duration * 0.74f;
@@ -1612,7 +1613,7 @@ namespace MonsterCardGame.UI
                     float shakeX = (t < 0.12f) ? Mathf.Sin(t * 74f) * 3.8f * (1f - t / 0.12f) : 0f;
                     deathCardVisual.transform.position = worldPos + new Vector3(shakeX, dEase * 20f, 0f);
                     float sc = Mathf.Lerp(1.00f, 0.95f, dEase);
-                    deathCardVisual.transform.localScale = new Vector3(sc, sc, 1f);
+                    deathCardVisual.transform.localScale = deathBaseScale * sc;
 
                     if (dissolveMat != null)
                     {
@@ -2138,7 +2139,12 @@ namespace MonsterCardGame.UI
         /// Phase 1 (0.22s): Actual Spell Card flies smoothly to center battlefield.
         /// Phase 2 (0.32s): Card ignites & burns bottom-to-top into glowing embers via vfx_card_burn_char_frame + CardIncinerate particles.
         private static Shader s_pyroBurnShader;
+        private static Shader s_pyroLiveFlameShader;
+        private static Shader s_pyroShockwaveShader;
+        private static Shader s_pyroVolOrbShader;
+        private static Shader s_pyroVolBlastShader;
         private static Texture2D s_pyroSparkTex;
+        private static Texture2D s_pyroBloomTex;
         private static Texture2D s_pyroLanceTex;
         private static Texture2D s_pyroClusterBlastTex;
         private static Texture2D s_pyroMeteorTex;
@@ -2442,6 +2448,14 @@ namespace MonsterCardGame.UI
         {
             if (fxLayer == null || coroutineHost == null) yield break;
 
+            if (s_pyroLiveFlameShader == null)
+                s_pyroLiveFlameShader = Resources.Load<Shader>("Shaders/PyroLiveFlameUI") ?? Shader.Find("UI/PyroLiveFlame");
+            if (s_pyroShockwaveShader == null)
+                s_pyroShockwaveShader = Resources.Load<Shader>("Shaders/PyroShockwaveRingUI") ?? Shader.Find("UI/PyroShockwaveRing");
+            if (s_pyroVolOrbShader == null)
+                s_pyroVolOrbShader = Resources.Load<Shader>("Shaders/PyroVolumetricOrbUI") ?? Shader.Find("UI/PyroVolumetricOrb");
+            if (s_pyroVolBlastShader == null)
+                s_pyroVolBlastShader = Resources.Load<Shader>("Shaders/PyroVolumetricBlastUI") ?? Shader.Find("UI/PyroVolumetricBlast");
             if (s_pyroFireballTex == null)
                 s_pyroFireballTex = Resources.Load<Texture2D>("StatusVFX/vfx_spell_pyro_fireball");
             if (s_pyroImpactBurstTex == null)
@@ -2456,6 +2470,8 @@ namespace MonsterCardGame.UI
                 s_pyroMeteorTex = Resources.Load<Texture2D>("StatusVFX/vfx_spell_pyro_meteor");
             if (s_pyroSparkTex == null)
                 s_pyroSparkTex = Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_spark") ?? Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_bloom");
+            if (s_pyroBloomTex == null)
+                s_pyroBloomTex = Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_bloom") ?? s_pyroSparkTex;
             if (s_pyroEvoWrapTex == null)
                 s_pyroEvoWrapTex = Resources.Load<Texture2D>("StatusVFX/vfx_evo_edge_wrap");
             if (s_pyroEvoRimTex == null)
@@ -2467,54 +2483,65 @@ namespace MonsterCardGame.UI
             {
                 case PyroSpellArchetype.SingleFireball:
                 {
+                    // 100% Real-Time GPU Volumetric Fireball + Volumetric Explosion (ZERO static clipart!)
+                    float fbScale = isHeavyTier ? 1.22f : 1.0f;
+                    coroutineHost.StartCoroutine(SpawnPyroLaunchFlash(fxLayer, addMat, originPos, 1.05f));
                     yield return coroutineHost.StartCoroutine(
-                        SpawnPyroProjectileAndBurst(fxLayer, s_pyroFireballTex, s_pyroImpactBurstTex, addMat,
-                            originPos, primaryTargetPos, new Vector2(150f, 150f), 0.24f, isHeavyTier ? 1.22f : 1.0f, true));
+                        SpawnVolumetricFireballAndBlast(coroutineHost, fxLayer, smokeTex, addMat,
+                            originPos, primaryTargetPos, 0.26f, fbScale, 52f));
                     if (alsoHitsLeader)
                     {
+                        // Carry over the EXACT same fireball size from the dying monster straight to the Commander!
                         coroutineHost.StartCoroutine(
-                            SpawnPyroProjectileAndBurst(fxLayer, s_pyroFireballTex, s_pyroImpactBurstTex, addMat,
-                                primaryTargetPos, defenderLeaderPos, new Vector2(108f, 108f), 0.20f, 0.85f, true));
+                            SpawnVolumetricFireballAndBlast(coroutineHost, fxLayer, smokeTex, addMat,
+                                primaryTargetPos, defenderLeaderPos, 0.22f, fbScale, 34f, 0.62f));
                     }
                     break;
                 }
 
                 case PyroSpellArchetype.CommanderFireLance:
                 {
-                    // Native aspect of vfx_spell_pyro_lance.png is 1290x558 (~2.31:1) -> zero stretching!
-                    float sc = isHeavyTier ? 1.28f : 1.02f;
-                    Vector2 lanceSize = new Vector2(254f * sc, 110f * sc);
+                    // Group 2: Sleek 100% GPU Luminous Fire Lance + compact restrained burst on Commander HP bar (ZERO clipart, ZERO soot!)
+                    float sc = isHeavyTier ? 1.05f : 0.90f;
+                    coroutineHost.StartCoroutine(SpawnPyroLaunchFlash(fxLayer, addMat, originPos, 0.85f));
                     yield return coroutineHost.StartCoroutine(
-                        SpawnPyroProjectileAndBurst(fxLayer, s_pyroLanceTex != null ? s_pyroLanceTex : s_pyroFireballTex,
-                            s_pyroClusterBlastTex != null ? s_pyroClusterBlastTex : s_pyroImpactBurstTex,
-                            addMat, originPos, defenderLeaderPos, lanceSize, 0.25f, sc * 1.08f, false));
+                        SpawnVolumetricFireLanceAndBlast(coroutineHost, fxLayer, addMat,
+                            originPos, defenderLeaderPos, 0.22f, sc));
+                    if (isHeavyTier)
+                        coroutineHost.StartCoroutine(TriggerPyroBoardTremor(fxLayer, 4.0f, 0.14f));
                     break;
                 }
 
                 case PyroSpellArchetype.ClusterExplosions:
                 {
-                    // Group 3: Volcanic fire-bomb explosions directly on each targeted slot!
+                    // Group 3: Falling GPU volumetric fireballs descending from the sky onto EVERY EXACT hit card
+                    // + clean luminous additive explosion on impact (zero missed cards, zero soot!)
                     List<Vector3> blastPts = (targetPositions != null && targetPositions.Count > 0)
                         ? targetPositions
                         : new List<Vector3> { primaryTargetPos };
-                    float scale = isHeavyTier ? 1.18f : 0.96f;
+                    float scale = isHeavyTier ? 1.04f : 0.92f;
+                    float skyDirY = casterIsHuman ? 340f : 340f;
                     for (int i = 0; i < blastPts.Count; i++)
                     {
                         Vector3 pt = blastPts[i];
+                        Vector3 skyOrigin = pt + new Vector3(UnityEngine.Random.Range(-115f, -55f), skyDirY, 0f);
                         coroutineHost.StartCoroutine(
-                            SpawnPyroClusterBlast(fxLayer, s_pyroClusterBlastTex != null ? s_pyroClusterBlastTex : s_pyroImpactBurstTex,
-                                smokeTex, addMat, pt, scale, 0.44f));
+                            SpawnVolumetricFireballAndBlast(coroutineHost, fxLayer, null, addMat,
+                                skyOrigin, pt, 0.24f, scale, 18f, 0.92f));
                         if (i < blastPts.Count - 1)
-                            yield return new WaitForSecondsRealtime(0.085f);
+                            yield return new WaitForSecondsRealtime(0.035f);
                     }
+                    yield return new WaitForSecondsRealtime(0.24f);
+                    coroutineHost.StartCoroutine(TriggerPyroBoardTremor(fxLayer, isHeavyTier ? 4.8f : 3.4f, 0.14f));
                     break;
                 }
 
                 case PyroSpellArchetype.AoEFlameWave:
                 {
-                    // Group 4a: Wide sweeping flame wave across defending row + staggered bursts
+                    // Group 4a: Living turbulent flame wave sweeping row + continuous ember/smoke wake + shockwave hits!
                     coroutineHost.StartCoroutine(
-                        SpawnPyroRowWave(fxLayer, s_pyroWaveTex, addMat, rowLeftPos, rowRightPos, casterIsHuman, isHeavyTier ? 1.18f : 1.0f));
+                        SpawnPyroRowWave(coroutineHost, fxLayer, s_pyroWaveTex, smokeTex, addMat, rowLeftPos, rowRightPos, casterIsHuman, isHeavyTier ? 1.18f : 1.0f));
+                    coroutineHost.StartCoroutine(TriggerPyroBoardTremor(fxLayer, isHeavyTier ? 6.0f : 4.0f, 0.24f));
                     List<Vector3> hitPts = (targetPositions != null && targetPositions.Count > 0)
                         ? targetPositions
                         : new List<Vector3> { Vector3.Lerp(rowLeftPos, rowRightPos, 0.25f), Vector3.Lerp(rowLeftPos, rowRightPos, 0.5f), Vector3.Lerp(rowLeftPos, rowRightPos, 0.75f) };
@@ -2522,21 +2549,21 @@ namespace MonsterCardGame.UI
                     for (int i = 0; i < hitPts.Count; i++)
                     {
                         coroutineHost.StartCoroutine(
-                            SpawnPyroImpactPop(fxLayer, s_pyroImpactBurstTex, addMat, hitPts[i], isHeavyTier ? 1.12f : 0.92f, 0.34f));
-                        yield return new WaitForSecondsRealtime(0.055f);
+                            SpawnPyroImpactPop(coroutineHost, fxLayer, s_pyroImpactBurstTex, smokeTex, addMat, hitPts[i], isHeavyTier ? 1.10f : 0.92f, 0.42f));
+                        yield return new WaitForSecondsRealtime(0.06f);
                     }
                     if (alsoHitsLeader)
                     {
                         coroutineHost.StartCoroutine(
-                            SpawnPyroImpactPop(fxLayer, s_pyroClusterBlastTex != null ? s_pyroClusterBlastTex : s_pyroImpactBurstTex,
-                                addMat, defenderLeaderPos, 1.05f, 0.40f));
+                            SpawnPyroClusterBlast(coroutineHost, fxLayer, s_pyroClusterBlastTex != null ? s_pyroClusterBlastTex : s_pyroImpactBurstTex,
+                                smokeTex, addMat, defenderLeaderPos, 1.05f, 0.48f));
                     }
                     break;
                 }
 
                 case PyroSpellArchetype.MeteorCataclysm:
                 {
-                    // Group 4b: Falling volcanic obsidian meteors streaking diagonally down + volcanic blasts!
+                    // Group 4b: Cascading volcanic meteors with roaring smoke-and-ember trails + shockwave blasts + tremor!
                     List<Vector3> dropPts = (targetPositions != null && targetPositions.Count > 0)
                         ? targetPositions
                         : new List<Vector3>
@@ -2550,19 +2577,19 @@ namespace MonsterCardGame.UI
                     {
                         Vector3 landPos = dropPts[i % dropPts.Count];
                         coroutineHost.StartCoroutine(
-                            SpawnPyroFallingMeteor(fxLayer, s_pyroMeteorTex != null ? s_pyroMeteorTex : s_pyroFireballTex,
+                            SpawnPyroFallingMeteor(coroutineHost, fxLayer, s_pyroMeteorTex != null ? s_pyroMeteorTex : s_pyroFireballTex,
                                 s_pyroClusterBlastTex != null ? s_pyroClusterBlastTex : s_pyroImpactBurstTex,
                                 smokeTex, addMat, landPos, isHeavyTier ? 1.18f : 1.0f));
                         if (i < count - 1)
-                            yield return new WaitForSecondsRealtime(0.095f);
+                            yield return new WaitForSecondsRealtime(0.105f);
                     }
                     if (alsoHitsLeader)
                     {
-                        yield return new WaitForSecondsRealtime(0.10f);
+                        yield return new WaitForSecondsRealtime(0.11f);
                         coroutineHost.StartCoroutine(
-                            SpawnPyroFallingMeteor(fxLayer, s_pyroMeteorTex != null ? s_pyroMeteorTex : s_pyroFireballTex,
+                            SpawnPyroFallingMeteor(coroutineHost, fxLayer, s_pyroMeteorTex != null ? s_pyroMeteorTex : s_pyroFireballTex,
                                 s_pyroClusterBlastTex != null ? s_pyroClusterBlastTex : s_pyroImpactBurstTex,
-                                smokeTex, addMat, defenderLeaderPos, 1.24f));
+                                smokeTex, addMat, defenderLeaderPos, 1.25f));
                     }
                     break;
                 }
@@ -2576,10 +2603,11 @@ namespace MonsterCardGame.UI
                     for (int i = 0; i < detPts.Count; i++)
                     {
                         coroutineHost.StartCoroutine(
-                            SpawnPyroBurnDetonation(fxLayer, s_pyroClusterBlastTex != null ? s_pyroClusterBlastTex : s_pyroImpactBurstTex,
-                                s_pyroBurnFrontTex, smokeTex, addMat, detPts[i], isHeavyTier ? 1.20f : 0.96f));
+                            SpawnPyroBurnDetonation(coroutineHost, fxLayer, s_pyroClusterBlastTex != null ? s_pyroClusterBlastTex : s_pyroImpactBurstTex,
+                                s_pyroBurnFrontTex, smokeTex, addMat, detPts[i], isHeavyTier ? 1.20f : 0.98f));
+                        coroutineHost.StartCoroutine(TriggerPyroBoardTremor(fxLayer, 5.5f, 0.16f));
                         if (i < detPts.Count - 1)
-                            yield return new WaitForSecondsRealtime(0.06f);
+                            yield return new WaitForSecondsRealtime(0.065f);
                     }
                     break;
                 }
@@ -2593,7 +2621,7 @@ namespace MonsterCardGame.UI
                     for (int i = 0; i < allyPts.Count; i++)
                     {
                         coroutineHost.StartCoroutine(
-                            SpawnPyroAllyGoldenSurge(fxLayer, s_pyroEvoWrapTex, s_pyroEvoRimTex, s_pyroSparkTex, addMat, allyPts[i], isHeavyTier ? 1.14f : 1.0f));
+                            SpawnPyroAllyGoldenSurge(coroutineHost, fxLayer, s_pyroEvoWrapTex, s_pyroEvoRimTex, s_pyroSparkTex, addMat, allyPts[i], isHeavyTier ? 1.14f : 1.0f));
                         if (i < allyPts.Count - 1)
                             yield return new WaitForSecondsRealtime(0.055f);
                     }
@@ -2602,9 +2630,296 @@ namespace MonsterCardGame.UI
             }
         }
 
+        private static Material CreateLiveFlameMat(float distortAmp, float flowSpeed, Vector2 flowDir, float heatBoost)
+        {
+            if (s_pyroLiveFlameShader == null) return null;
+            var m = new Material(s_pyroLiveFlameShader);
+            m.SetFloat("_Dissolve", 0f);
+            m.SetFloat("_DistortAmp", distortAmp);
+            m.SetFloat("_FlowSpeed", flowSpeed);
+            m.SetVector("_FlowDir", new Vector4(flowDir.x, flowDir.y, 0f, 0f));
+            m.SetFloat("_HeatBoost", heatBoost);
+            m.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 41.0f));
+            return m;
+        }
+
+        private static IEnumerator TriggerPyroBoardTremor(Transform fxLayer, float amplitude, float duration)
+        {
+            var ui = BattleUIManager.Instance;
+            RectTransform board = ui != null ? ui.centerBoardRect : null;
+            if (board == null) yield break;
+            Vector2 orig = board.anchoredPosition;
+            float t = 0f;
+            while (t < duration)
+            {
+                if (board == null) yield break;
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / duration);
+                float damp = (1f - p) * (1f - p);
+                float ox = Mathf.Sin(t * 74f) * amplitude * damp;
+                float oy = Mathf.Cos(t * 62f) * amplitude * 0.72f * damp;
+                board.anchoredPosition = orig + new Vector2(ox, oy);
+                yield return null;
+            }
+            if (board != null) board.anchoredPosition = orig;
+        }
+
+        private static IEnumerator SpawnPyroLaunchFlash(Transform layer, Material addMat, Vector3 pos, float scale)
+        {
+            if (layer == null || s_pyroBloomTex == null) yield break;
+            var obj = new GameObject("PyroLaunchFlash");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(145f * scale, 145f * scale);
+            obj.transform.position = pos;
+            var img = obj.AddComponent<RawImage>();
+            img.texture = s_pyroBloomTex;
+            img.material = addMat;
+            img.color = new Color(1f, 0.80f, 0.34f, 0.95f);
+            img.raycastTarget = false;
+
+            float dur = 0.16f;
+            float t = 0f;
+            while (t < dur)
+            {
+                if (obj == null) yield break;
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                rt.localScale = Vector3.one * Mathf.Lerp(0.35f, 1.35f, EaseOutCubic(p));
+                img.color = new Color(1f, 0.72f, 0.24f, (1f - p) * (1f - p) * 0.92f);
+                yield return null;
+            }
+            if (obj != null) GameObject.Destroy(obj);
+        }
+
+        private static IEnumerator SpawnPyroShockwaveRing(Transform layer, Vector3 pos, Color tint, float maxSize, float dur)
+        {
+            if (layer == null || s_pyroShockwaveShader == null) yield break;
+            var obj = new GameObject("PyroShockwaveRing");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(maxSize, maxSize);
+            obj.transform.position = pos;
+
+            var mat = new Material(s_pyroShockwaveShader);
+            mat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 35f));
+            mat.SetFloat("_Progress", 0f);
+            var img = obj.AddComponent<RawImage>();
+            img.material = mat;
+            img.color = tint;
+            img.raycastTarget = false;
+
+            float t = 0f;
+            while (t < dur)
+            {
+                if (obj == null) { CleanupPyroMat(mat); yield break; }
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                mat.SetFloat("_Progress", p);
+                yield return null;
+            }
+            if (obj != null) GameObject.Destroy(obj);
+            CleanupPyroMat(mat);
+        }
+
+        private static IEnumerator SpawnPyroTrailPuff(Transform layer, Texture2D smokeTex, Material addMat, Vector3 pos, Vector2 driftVel, float scale, bool withSmoke)
+        {
+            if (layer == null) yield break;
+            // 1. Glowing molten ember trail puff
+            if (s_pyroBloomTex != null)
+            {
+                var obj = new GameObject("PyroTrailEmber");
+                obj.transform.SetParent(layer, false);
+                var rt = obj.AddComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0.5f, 0.5f);
+                rt.anchorMax = new Vector2(0.5f, 0.5f);
+                float sz = UnityEngine.Random.Range(24f, 44f) * scale;
+                rt.sizeDelta = new Vector2(sz, sz);
+                obj.transform.position = pos + new Vector3(UnityEngine.Random.Range(-10f, 10f), UnityEngine.Random.Range(-10f, 10f), 0f);
+                var img = obj.AddComponent<RawImage>();
+                img.texture = UnityEngine.Random.value > 0.45f ? s_pyroSparkTex : s_pyroBloomTex;
+                img.material = addMat;
+                Color cStart = new Color(1f, UnityEngine.Random.Range(0.55f, 0.85f), 0.18f, 0.85f);
+                Color cEnd = new Color(0.85f, 0.16f, 0.02f, 0f);
+                img.color = cStart;
+                img.raycastTarget = false;
+
+                // Optional curling volcanic smoke puff alongside the ember
+                RectTransform srt = null;
+                RawImage simg = null;
+                GameObject sObj = null;
+                if (withSmoke && smokeTex != null)
+                {
+                    sObj = new GameObject("PyroTrailSmoke");
+                    sObj.transform.SetParent(layer, false);
+                    srt = sObj.AddComponent<RectTransform>();
+                    srt.anchorMin = new Vector2(0.5f, 0.5f);
+                    srt.anchorMax = new Vector2(0.5f, 0.5f);
+                    float ssz = UnityEngine.Random.Range(42f, 68f) * scale;
+                    srt.sizeDelta = new Vector2(ssz, ssz);
+                    sObj.transform.position = pos;
+                    simg = sObj.AddComponent<RawImage>();
+                    simg.texture = smokeTex;
+                    simg.color = new Color(0.11f, 0.065f, 0.055f, 0.36f);
+                    simg.raycastTarget = false;
+                }
+
+                float dur = UnityEngine.Random.Range(0.22f, 0.36f);
+                float t = 0f;
+                Vector3 p0 = obj.transform.position;
+                float rotDir = UnityEngine.Random.value > 0.5f ? 1f : -1f;
+                while (t < dur)
+                {
+                    if (obj == null) break;
+                    t += Time.unscaledDeltaTime;
+                    float p = Mathf.Clamp01(t / dur);
+                    Vector3 offset = new Vector3(driftVel.x * p, driftVel.y * p + p * 18f, 0f);
+                    obj.transform.position = p0 + offset;
+                    rt.localScale = Vector3.one * Mathf.Lerp(1.0f, 0.22f, p);
+                    img.color = Color.Lerp(cStart, cEnd, p);
+                    if (sObj != null && srt != null && simg != null)
+                    {
+                        sObj.transform.position = p0 + offset * 0.75f + new Vector3(0f, p * 22f, 0f);
+                        srt.localScale = Vector3.one * Mathf.Lerp(0.55f, 1.35f, p);
+                        srt.localRotation = Quaternion.Euler(0f, 0f, p * 42f * rotDir);
+                        simg.color = new Color(0.11f, 0.065f, 0.055f, (1f - p) * 0.36f);
+                    }
+                    yield return null;
+                }
+                if (obj != null) GameObject.Destroy(obj);
+                if (sObj != null) GameObject.Destroy(sObj);
+            }
+        }
+
+        private static IEnumerator SpawnPyroImpactSparksAndSmoke(
+            Transform layer, Texture2D smokeTex, Material addMat, Vector3 pos, int sparkCount, int smokeCount, float scale)
+        {
+            if (layer == null) yield break;
+            var root = new GameObject("PyroImpactDebris");
+            root.transform.SetParent(layer, false);
+            var rrt = root.AddComponent<RectTransform>();
+            rrt.anchorMin = new Vector2(0.5f, 0.5f);
+            rrt.anchorMax = new Vector2(0.5f, 0.5f);
+            rrt.sizeDelta = new Vector2(10f, 10f);
+            root.transform.position = pos;
+
+            // Ground illumination flash (0.12s)
+            RawImage flashImg = null;
+            RectTransform flashRt = null;
+            if (s_pyroBloomTex != null)
+            {
+                var fObj = new GameObject("ImpactFlash");
+                fObj.transform.SetParent(root.transform, false);
+                flashRt = fObj.AddComponent<RectTransform>();
+                flashRt.anchorMin = new Vector2(0.5f, 0.5f);
+                flashRt.anchorMax = new Vector2(0.5f, 0.5f);
+                flashRt.sizeDelta = new Vector2(215f * scale, 215f * scale);
+                flashImg = fObj.AddComponent<RawImage>();
+                flashImg.texture = s_pyroBloomTex;
+                flashImg.material = addMat;
+                flashImg.color = new Color(1f, 0.88f, 0.52f, 1f);
+                flashImg.raycastTarget = false;
+            }
+
+            // Physics sparks bursting outward with drag + upward thermal lift
+            RectTransform[] spRts = new RectTransform[sparkCount];
+            RawImage[] spImgs = new RawImage[sparkCount];
+            Vector2[] spVel = new Vector2[sparkCount];
+            for (int i = 0; i < sparkCount; i++)
+            {
+                var sObj = new GameObject($"ImpSpark_{i}");
+                sObj.transform.SetParent(root.transform, false);
+                var srt = sObj.AddComponent<RectTransform>();
+                srt.anchorMin = new Vector2(0.5f, 0.5f);
+                srt.anchorMax = new Vector2(0.5f, 0.5f);
+                float sz = UnityEngine.Random.Range(9f, 21f) * scale;
+                srt.sizeDelta = new Vector2(sz, sz);
+                var simg = sObj.AddComponent<RawImage>();
+                simg.texture = s_pyroSparkTex;
+                simg.material = addMat;
+                simg.color = new Color(1f, UnityEngine.Random.Range(0.42f, 0.88f), UnityEngine.Random.Range(0.08f, 0.28f), 1f);
+                simg.raycastTarget = false;
+                float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+                float spd = UnityEngine.Random.Range(110f, 290f) * scale;
+                spVel[i] = new Vector2(Mathf.Cos(ang) * spd, Mathf.Sin(ang) * spd);
+                spRts[i] = srt;
+                spImgs[i] = simg;
+            }
+
+            // Rising dark volcanic smoke plumes
+            RectTransform[] smRts = new RectTransform[smokeCount];
+            RawImage[] smImgs = new RawImage[smokeCount];
+            Vector2[] smOff = new Vector2[smokeCount];
+            if (smokeTex != null)
+            {
+                for (int i = 0; i < smokeCount; i++)
+                {
+                    var mObj = new GameObject($"ImpSmoke_{i}");
+                    mObj.transform.SetParent(root.transform, false);
+                    var mrt = mObj.AddComponent<RectTransform>();
+                    mrt.anchorMin = new Vector2(0.5f, 0.5f);
+                    mrt.anchorMax = new Vector2(0.5f, 0.5f);
+                    float sz = UnityEngine.Random.Range(72f, 118f) * scale;
+                    mrt.sizeDelta = new Vector2(sz, sz);
+                    var mimg = mObj.AddComponent<RawImage>();
+                    mimg.texture = smokeTex;
+                    mimg.color = new Color(0.11f, 0.065f, 0.055f, 0f);
+                    mimg.raycastTarget = false;
+                    smOff[i] = new Vector2(UnityEngine.Random.Range(-42f, 42f) * scale, UnityEngine.Random.Range(-18f, 18f) * scale);
+                    smRts[i] = mrt;
+                    smImgs[i] = mimg;
+                }
+            }
+
+            float dur = 0.56f;
+            float t = 0f;
+            while (t < dur)
+            {
+                if (root == null) yield break;
+                float dt = Time.unscaledDeltaTime;
+                t += dt;
+                float p = Mathf.Clamp01(t / dur);
+
+                if (flashRt != null && flashImg != null)
+                {
+                    float fp = Mathf.Clamp01(t / 0.14f);
+                    flashRt.localScale = Vector3.one * Mathf.Lerp(0.45f, 1.38f, EaseOutCubic(fp));
+                    flashImg.color = new Color(1f, 0.84f, 0.44f, (1f - fp) * (1f - fp));
+                }
+
+                for (int i = 0; i < sparkCount; i++)
+                {
+                    if (spRts[i] == null || spImgs[i] == null) continue;
+                    spVel[i] *= Mathf.Pow(0.12f, dt); // strong air drag
+                    spVel[i].y += 65f * dt; // warm thermal lift
+                    spRts[i].anchoredPosition += spVel[i] * dt;
+                    spRts[i].localScale = Vector3.one * Mathf.Lerp(1.1f, 0.2f, p);
+                    Color sc = spImgs[i].color;
+                    sc.a = 1f - Mathf.Pow(p, 1.4f);
+                    spImgs[i].color = sc;
+                }
+
+                for (int i = 0; i < smokeCount; i++)
+                {
+                    if (smRts[i] == null || smImgs[i] == null) continue;
+                    smRts[i].anchoredPosition = smOff[i] + new Vector2(Mathf.Sin(p * 3.5f + i) * 16f, p * 74f * scale);
+                    smRts[i].localScale = Vector3.one * Mathf.Lerp(0.55f, 1.45f, p);
+                    smRts[i].localRotation = Quaternion.Euler(0f, 0f, p * (i % 2 == 0 ? 32f : -32f));
+                    smImgs[i].color = new Color(0.11f, 0.065f, 0.055f, Mathf.Sin(p * Mathf.PI) * 0.42f);
+                }
+
+                yield return null;
+            }
+            if (root != null) GameObject.Destroy(root);
+        }
+
         private static IEnumerator SpawnPyroProjectileAndBurst(
-            Transform layer, Texture2D projTex, Texture2D burstTex, Material addMat,
-            Vector3 fromPos, Vector3 toPos, Vector2 size, float flyDur, float burstScale, bool spinSlightly)
+            MonoBehaviour host, Transform layer, Texture2D projTex, Texture2D burstTex, Texture2D smokeTex, Material addMat,
+            Vector3 fromPos, Vector3 toPos, Vector2 size, float flyDur, float burstScale, bool spinSlightly, float arcHeight)
         {
             if (layer == null) yield break;
             var obj = new GameObject("PyroProjectile");
@@ -2615,140 +2930,278 @@ namespace MonsterCardGame.UI
             rt.sizeDelta = size;
             obj.transform.position = fromPos;
 
-            Vector3 dir = toPos - fromPos;
-            float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-            rt.localRotation = Quaternion.Euler(0f, 0f, angle);
-
+            Material liveMat = CreateLiveFlameMat(0.030f, 4.5f, new Vector2(-1.4f, 0f), 1.15f);
             var img = obj.AddComponent<RawImage>();
             img.texture = projTex;
+            if (liveMat != null) img.material = liveMat;
             img.color = new Color(1f, 0.96f, 0.88f, 0f);
             img.raycastTarget = false;
 
+            Vector3 dirTotal = toPos - fromPos;
+            Vector3 perp = new Vector3(-dirTotal.y, dirTotal.x, 0f).normalized;
+            float sideSign = (UnityEngine.Random.value > 0.5f ? 1f : -1f);
+            Vector3 ctrlPt = (fromPos + toPos) * 0.5f + perp * (arcHeight * sideSign);
+
             float t = 0f;
+            float trailAccum = 0f;
+            Vector3 prevPos = fromPos;
             while (t < flyDur)
             {
-                if (obj == null) yield break;
-                t += Time.unscaledDeltaTime;
+                if (obj == null) { CleanupPyroMat(liveMat); yield break; }
+                float dt = Time.unscaledDeltaTime;
+                t += dt;
+                trailAccum += dt;
                 float p = Mathf.Clamp01(t / flyDur);
-                float ease = p * p * (2f - p);
-                obj.transform.position = Vector3.Lerp(fromPos, toPos, ease);
-                float sc = Mathf.Lerp(0.65f, 1.12f, p);
-                rt.localScale = Vector3.one * sc;
-                if (spinSlightly)
-                    rt.localRotation = Quaternion.Euler(0f, 0f, angle + Mathf.Sin(p * 18f) * 6f);
-                img.color = new Color(1f, 0.96f, 0.88f, Mathf.Clamp01(p / 0.14f));
+                float ease = p * p * (1.85f - 0.85f * p); // snappy acceleration into impact
+                // Quadratic Bezier curve for dynamic organic flight (zero robotic straight line!)
+                Vector3 a = Vector3.Lerp(fromPos, ctrlPt, ease);
+                Vector3 b = Vector3.Lerp(ctrlPt, toPos, ease);
+                Vector3 curPos = Vector3.Lerp(a, b, ease);
+                obj.transform.position = curPos;
+
+                Vector3 vel = curPos - prevPos;
+                if (vel.sqrMagnitude > 0.01f)
+                {
+                    float ang = Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg;
+                    rt.localRotation = Quaternion.Euler(0f, 0f, ang + (spinSlightly ? Mathf.Sin(p * 22f) * 5f : 0f));
+                }
+                rt.localScale = Vector3.one * Mathf.Lerp(0.68f, 1.16f, p);
+                img.color = new Color(1f, 0.96f, 0.88f, Mathf.Clamp01(p / 0.12f));
+
+                if (trailAccum >= 0.018f)
+                {
+                    trailAccum = 0f;
+                    Vector2 backDrift = vel.sqrMagnitude > 0.01f ? -((Vector2)vel.normalized * 24f) : Vector2.zero;
+                    host.StartCoroutine(SpawnPyroTrailPuff(layer, smokeTex, addMat, curPos, backDrift, burstScale * 0.85f, true));
+                }
+                prevPos = curPos;
                 yield return null;
             }
             if (obj != null) GameObject.Destroy(obj);
+            CleanupPyroMat(liveMat);
 
-            yield return SpawnPyroImpactPop(layer, burstTex, addMat, toPos, burstScale, 0.36f);
+            yield return SpawnPyroImpactPop(host, layer, burstTex, smokeTex, addMat, toPos, burstScale, 0.44f);
         }
 
         private static IEnumerator SpawnPyroImpactPop(
-            Transform layer, Texture2D burstTex, Material addMat, Vector3 pos, float scale, float dur)
+            MonoBehaviour host, Transform layer, Texture2D burstTex, Texture2D smokeTex, Material addMat, Vector3 pos, float scale, float dur)
         {
             if (layer == null || burstTex == null) yield break;
+            host.StartCoroutine(SpawnPyroShockwaveRing(layer, pos, new Color(1f, 0.56f, 0.12f, 0.95f), 260f * scale, 0.28f));
+            host.StartCoroutine(SpawnPyroImpactSparksAndSmoke(layer, smokeTex, addMat, pos, 14, 4, scale));
+
             var obj = new GameObject("PyroImpactBurst");
             obj.transform.SetParent(layer, false);
             var rt = obj.AddComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(188f * scale, 188f * scale);
+            rt.sizeDelta = new Vector2(196f * scale, 196f * scale);
             obj.transform.position = pos;
             rt.localScale = Vector3.one * 0.25f;
             float baseRot = UnityEngine.Random.Range(0f, 360f);
 
+            Material liveMat = CreateLiveFlameMat(0.036f, 3.8f, new Vector2(0f, -1f), 1.35f);
             var img = obj.AddComponent<RawImage>();
             img.texture = burstTex;
-            img.color = new Color(1f, 0.94f, 0.80f, 1f);
+            if (liveMat != null) img.material = liveMat;
+            img.color = new Color(1f, 0.96f, 0.84f, 1f);
             img.raycastTarget = false;
 
             float t = 0f;
             while (t < dur)
             {
-                if (obj == null) yield break;
+                if (obj == null) { CleanupPyroMat(liveMat); yield break; }
                 t += Time.unscaledDeltaTime;
                 float p = Mathf.Clamp01(t / dur);
-                float sc = p < 0.32f
-                    ? Mathf.Lerp(0.25f, 1.08f, EaseOutBack(p / 0.32f))
-                    : Mathf.Lerp(1.08f, 1.24f, (p - 0.32f) / 0.68f);
-                float alpha = p < 0.30f ? 1f : (1f - Mathf.Pow((p - 0.30f) / 0.70f, 1.5f));
+                float sc = p < 0.26f
+                    ? Mathf.Lerp(0.22f, 1.12f, EaseOutBack(p / 0.26f))
+                    : Mathf.Lerp(1.12f, 1.32f, (p - 0.26f) / 0.74f);
                 rt.localScale = Vector3.one * sc;
-                rt.localRotation = Quaternion.Euler(0f, 0f, baseRot + p * 26f);
-                img.color = new Color(1f, 0.94f, 0.80f, Mathf.Clamp01(alpha));
+                rt.localRotation = Quaternion.Euler(0f, 0f, baseRot + p * 34f);
+                if (liveMat != null)
+                {
+                    float diss = Mathf.Clamp01((p - 0.22f) / 0.78f);
+                    liveMat.SetFloat("_Dissolve", diss * diss);
+                    liveMat.SetFloat("_HeatBoost", Mathf.Lerp(1.6f, 0.4f, p));
+                }
                 yield return null;
             }
             if (obj != null) GameObject.Destroy(obj);
+            CleanupPyroMat(liveMat);
         }
 
-        private static IEnumerator SpawnPyroClusterBlast(
-            Transform layer, Texture2D blastTex, Texture2D smokeTex, Material addMat, Vector3 pos, float scale, float dur)
+        private static IEnumerator SpawnVolumetricFireballAndBlast(
+            MonoBehaviour host, Transform layer, Texture2D smokeTex, Material addMat,
+            Vector3 fromPos, Vector3 toPos, float flyDur, float scale, float arcHeight, float blastScaleMultiplier = 0.95f)
         {
-            if (layer == null || blastTex == null) yield break;
-            var root = new GameObject("PyroClusterBlast");
-            root.transform.SetParent(layer, false);
-            var rrt = root.AddComponent<RectTransform>();
-            rrt.anchorMin = new Vector2(0.5f, 0.5f);
-            rrt.anchorMax = new Vector2(0.5f, 0.5f);
-            rrt.sizeDelta = new Vector2(210f * scale, 210f * scale);
-            root.transform.position = pos;
+            if (layer == null) yield break;
+            var obj = new GameObject("PyroVolumetricFireball");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(118f * scale, 56f * scale);
+            obj.transform.position = fromPos;
 
-            // Dark ash puff behind the volcanic bomb blast
-            RawImage smokeImg = null;
-            RectTransform smokeRt = null;
-            if (smokeTex != null)
+            Material orbMat = s_pyroVolOrbShader != null ? new Material(s_pyroVolOrbShader) : null;
+            if (orbMat != null) orbMat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 41f));
+            var img = obj.AddComponent<RawImage>();
+            if (orbMat != null) img.material = orbMat;
+            img.color = new Color(1f, 1f, 1f, 0f);
+            img.raycastTarget = false;
+
+            Vector3 dirTotal = toPos - fromPos;
+            Vector3 perp = new Vector3(-dirTotal.y, dirTotal.x, 0f).normalized;
+            float sideSign = (UnityEngine.Random.value > 0.5f ? 1f : -1f);
+            Vector3 ctrlPt = (fromPos + toPos) * 0.5f + perp * (arcHeight * sideSign);
+
+            float t = 0f;
+            float trailAccum = 0f;
+            Vector3 prevPos = fromPos;
+            while (t < flyDur)
             {
-                var sObj = new GameObject("BlastSmoke");
-                sObj.transform.SetParent(root.transform, false);
-                smokeRt = sObj.AddComponent<RectTransform>();
-                smokeRt.anchorMin = new Vector2(0.5f, 0.5f);
-                smokeRt.anchorMax = new Vector2(0.5f, 0.5f);
-                smokeRt.sizeDelta = new Vector2(180f * scale, 180f * scale);
-                smokeImg = sObj.AddComponent<RawImage>();
-                smokeImg.texture = smokeTex;
-                smokeImg.color = new Color(0.12f, 0.07f, 0.05f, 0f);
-                smokeImg.raycastTarget = false;
-            }
+                if (obj == null) { CleanupPyroMat(orbMat); yield break; }
+                float dt = Time.unscaledDeltaTime;
+                t += dt;
+                trailAccum += dt;
+                float p = Mathf.Clamp01(t / flyDur);
+                float ease = p * p * (1.85f - 0.85f * p);
+                Vector3 a = Vector3.Lerp(fromPos, ctrlPt, ease);
+                Vector3 b = Vector3.Lerp(ctrlPt, toPos, ease);
+                Vector3 curPos = Vector3.Lerp(a, b, ease);
+                obj.transform.position = curPos;
 
-            var bObj = new GameObject("BlastCore");
-            bObj.transform.SetParent(root.transform, false);
-            var brt = bObj.AddComponent<RectTransform>();
-            brt.anchorMin = new Vector2(0.5f, 0.5f);
-            brt.anchorMax = new Vector2(0.5f, 0.5f);
-            brt.sizeDelta = new Vector2(210f * scale, 210f * scale);
-            var bimg = bObj.AddComponent<RawImage>();
-            bimg.texture = blastTex;
-            bimg.color = Color.white;
-            bimg.raycastTarget = false;
-            float baseRot = UnityEngine.Random.Range(-25f, 25f);
+                Vector3 vel = curPos - prevPos;
+                if (vel.sqrMagnitude > 0.01f)
+                {
+                    float ang = Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg;
+                    rt.localRotation = Quaternion.Euler(0f, 0f, ang);
+                }
+                rt.localScale = Vector3.one * Mathf.Lerp(0.82f, 1.0f, p);
+                img.color = new Color(1f, 1f, 1f, Mathf.Clamp01(p / 0.12f));
+
+                if (trailAccum >= 0.024f)
+                {
+                    trailAccum = 0f;
+                    Vector2 backDrift = vel.sqrMagnitude > 0.01f ? -((Vector2)vel.normalized * 18f) : Vector2.zero;
+                    host.StartCoroutine(SpawnPyroTrailPuff(layer, null, addMat, curPos, backDrift, scale * 0.45f, false));
+                }
+                prevPos = curPos;
+                yield return null;
+            }
+            if (obj != null) GameObject.Destroy(obj);
+            CleanupPyroMat(orbMat);
+
+            yield return SpawnVolumetricBlast(host, layer, null, addMat, toPos, scale * blastScaleMultiplier, 0.36f, 10);
+        }
+
+        private static IEnumerator SpawnVolumetricFireLanceAndBlast(
+            MonoBehaviour host, Transform layer, Material addMat,
+            Vector3 fromPos, Vector3 toPos, float flyDur, float scale)
+        {
+            if (layer == null) yield break;
+            var obj = new GameObject("PyroVolumetricLance");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            // Sleek, piercing straight fire-lance proportions (distinct from curved SingleFireball)
+            rt.sizeDelta = new Vector2(138f * scale, 34f * scale);
+            obj.transform.position = fromPos;
+
+            Material orbMat = s_pyroVolOrbShader != null ? new Material(s_pyroVolOrbShader) : null;
+            if (orbMat != null) orbMat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 41f));
+            var img = obj.AddComponent<RawImage>();
+            if (orbMat != null) img.material = orbMat;
+            img.color = new Color(1f, 0.94f, 0.72f, 0f);
+            img.raycastTarget = false;
+
+            Vector3 dirTotal = toPos - fromPos;
+            float baseAng = Mathf.Atan2(dirTotal.y, dirTotal.x) * Mathf.Rad2Deg;
+            rt.localRotation = Quaternion.Euler(0f, 0f, baseAng);
+
+            float t = 0f;
+            float trailAccum = 0f;
+            while (t < flyDur)
+            {
+                if (obj == null) { CleanupPyroMat(orbMat); yield break; }
+                float dt = Time.unscaledDeltaTime;
+                t += dt;
+                trailAccum += dt;
+                float p = Mathf.Clamp01(t / flyDur);
+                float ease = p * p * (1.8f - 0.8f * p);
+                Vector3 curPos = Vector3.Lerp(fromPos, toPos, ease);
+                obj.transform.position = curPos;
+                rt.localScale = Vector3.one * Mathf.Lerp(0.85f, 1.0f, p);
+                img.color = new Color(1f, 0.94f, 0.72f, Mathf.Clamp01(p / 0.10f));
+
+                if (trailAccum >= 0.026f)
+                {
+                    trailAccum = 0f;
+                    Vector2 backDrift = dirTotal.sqrMagnitude > 0.01f ? -((Vector2)dirTotal.normalized * 16f) : Vector2.zero;
+                    host.StartCoroutine(SpawnPyroTrailPuff(layer, null, addMat, curPos, backDrift, scale * 0.34f, false));
+                }
+                yield return null;
+            }
+            if (obj != null) GameObject.Destroy(obj);
+            CleanupPyroMat(orbMat);
+
+            // Compact, restrained luminous burst directly on the Commander HP bar (never oversized!)
+            yield return SpawnVolumetricBlast(host, layer, null, addMat, toPos, scale * 0.60f, 0.30f, 8);
+        }
+
+        private static IEnumerator SpawnVolumetricBlast(
+            MonoBehaviour host, Transform layer, Texture2D smokeTex, Material addMat,
+            Vector3 pos, float scale, float dur, int sparkCount)
+        {
+            if (layer == null) yield break;
+            host.StartCoroutine(SpawnPyroShockwaveRing(layer, pos, new Color(1f, 0.62f, 0.16f, 0.85f), 178f * scale, 0.22f));
+            host.StartCoroutine(SpawnPyroImpactSparksAndSmoke(layer, null, addMat, pos, Mathf.Clamp(sparkCount, 8, 12), 0, scale * 0.72f));
+
+            var obj = new GameObject("PyroVolumetricBlast");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(162f * scale, 162f * scale);
+            obj.transform.position = pos;
+            float baseRot = UnityEngine.Random.Range(0f, 360f);
+            rt.localRotation = Quaternion.Euler(0f, 0f, baseRot);
+
+            Material blastMat = s_pyroVolBlastShader != null ? new Material(s_pyroVolBlastShader) : null;
+            if (blastMat != null)
+            {
+                blastMat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 47f));
+                blastMat.SetFloat("_Progress", 0f);
+            }
+            var img = obj.AddComponent<RawImage>();
+            if (blastMat != null) img.material = blastMat;
+            img.color = Color.white;
+            img.raycastTarget = false;
 
             float t = 0f;
             while (t < dur)
             {
-                if (root == null) yield break;
+                if (obj == null) { CleanupPyroMat(blastMat); yield break; }
                 t += Time.unscaledDeltaTime;
                 float p = Mathf.Clamp01(t / dur);
-                float sc = p < 0.28f
-                    ? Mathf.Lerp(0.18f, 1.12f, EaseOutBack(p / 0.28f))
-                    : Mathf.Lerp(1.12f, 1.28f, (p - 0.28f) / 0.72f);
-                float alpha = p < 0.34f ? 1f : (1f - Mathf.Pow((p - 0.34f) / 0.66f, 1.6f));
-                brt.localScale = Vector3.one * sc;
-                brt.localRotation = Quaternion.Euler(0f, 0f, baseRot + p * 18f);
-                bimg.color = new Color(1f, 0.96f, 0.88f, Mathf.Clamp01(alpha));
-
-                if (smokeRt != null && smokeImg != null)
-                {
-                    smokeRt.localScale = Vector3.one * Mathf.Lerp(0.5f, 1.45f, p);
-                    smokeRt.anchoredPosition = new Vector2(0f, p * 26f);
-                    smokeImg.color = new Color(0.12f, 0.07f, 0.05f, Mathf.Sin(p * Mathf.PI) * 0.45f);
-                }
+                if (blastMat != null) blastMat.SetFloat("_Progress", p);
+                rt.localRotation = Quaternion.Euler(0f, 0f, baseRot + p * 16f);
                 yield return null;
             }
-            if (root != null) GameObject.Destroy(root);
+            if (obj != null) GameObject.Destroy(obj);
+            CleanupPyroMat(blastMat);
+        }
+
+        private static IEnumerator SpawnPyroClusterBlast(
+            MonoBehaviour host, Transform layer, Texture2D blastTex, Texture2D smokeTex, Material addMat, Vector3 pos, float scale, float dur)
+        {
+            // Clean Luminous Additive GPU Impact Burst (ZERO static clipart, ZERO black soot!)
+            yield return SpawnVolumetricBlast(host, layer, null, addMat, pos, scale * 0.98f, 0.40f, 12);
         }
 
         private static IEnumerator SpawnPyroRowWave(
-            Transform layer, Texture2D waveTex, Material addMat, Vector3 rowLeftPos, Vector3 rowRightPos, bool casterIsHuman, float scale)
+            MonoBehaviour host, Transform layer, Texture2D waveTex, Texture2D smokeTex, Material addMat, Vector3 rowLeftPos, Vector3 rowRightPos, bool casterIsHuman, float scale)
         {
             if (layer == null || waveTex == null) yield break;
             var obj = new GameObject("PyroRowFlameWave");
@@ -2756,74 +3209,106 @@ namespace MonsterCardGame.UI
             var rt = obj.AddComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
-            float rowSpan = Mathf.Max(420f, Vector3.Distance(rowLeftPos, rowRightPos) * 0.58f);
-            rt.sizeDelta = new Vector2(rowSpan, 210f * scale);
-            // Flip vertically if Enemy casts downward onto Player's row so flames always sweep forward!
+            float rowSpan = Mathf.Max(430f, Vector3.Distance(rowLeftPos, rowRightPos) * 0.62f);
+            rt.sizeDelta = new Vector2(rowSpan, 224f * scale);
             rt.localScale = new Vector3(1f, casterIsHuman ? 1f : -1f, 1f);
 
+            Material liveMat = CreateLiveFlameMat(0.044f, 5.2f, new Vector2(-1.5f, -0.6f), 1.30f);
             var img = obj.AddComponent<RawImage>();
             img.texture = waveTex;
-            img.color = new Color(1f, 0.92f, 0.78f, 0f);
+            if (liveMat != null) img.material = liveMat;
+            img.color = new Color(1f, 0.94f, 0.80f, 0f);
             img.raycastTarget = false;
 
-            Vector3 startP = rowLeftPos - (rowRightPos - rowLeftPos).normalized * 90f;
-            Vector3 endP = rowRightPos + (rowRightPos - rowLeftPos).normalized * 90f;
-            float dur = 0.48f;
+            Vector3 startP = rowLeftPos - (rowRightPos - rowLeftPos).normalized * 95f;
+            Vector3 endP = rowRightPos + (rowRightPos - rowLeftPos).normalized * 95f;
+            float dur = 0.54f;
             float t = 0f;
+            float trailAccum = 0f;
             while (t < dur)
             {
-                if (obj == null) yield break;
-                t += Time.unscaledDeltaTime;
+                if (obj == null) { CleanupPyroMat(liveMat); yield break; }
+                float dt = Time.unscaledDeltaTime;
+                t += dt;
+                trailAccum += dt;
                 float p = Mathf.Clamp01(t / dur);
-                obj.transform.position = Vector3.Lerp(startP, endP, EaseOutCubic(p));
-                float alpha = Mathf.Clamp01(p / 0.16f) * (1f - Mathf.Clamp01((p - 0.72f) / 0.28f));
-                img.color = new Color(1f, 0.92f, 0.78f, alpha * 0.95f);
+                Vector3 curPos = Vector3.Lerp(startP, endP, EaseOutCubic(p));
+                obj.transform.position = curPos;
+                float fadeIn = Mathf.Clamp01(p / 0.14f);
+                img.color = new Color(1f, 0.94f, 0.80f, fadeIn);
+                if (liveMat != null)
+                {
+                    float diss = Mathf.Clamp01((p - 0.58f) / 0.42f);
+                    liveMat.SetFloat("_Dissolve", diss * diss);
+                }
+                if (trailAccum >= 0.025f && p < 0.85f)
+                {
+                    trailAccum = 0f;
+                    Vector3 spawnPt = curPos + new Vector3(UnityEngine.Random.Range(-70f, 70f), UnityEngine.Random.Range(-32f, 32f), 0f);
+                    host.StartCoroutine(SpawnPyroTrailPuff(layer, smokeTex, addMat, spawnPt, new Vector2(-38f, 24f), scale, true));
+                }
                 yield return null;
             }
             if (obj != null) GameObject.Destroy(obj);
+            CleanupPyroMat(liveMat);
         }
 
         private static IEnumerator SpawnPyroFallingMeteor(
-            Transform layer, Texture2D meteorTex, Texture2D blastTex, Texture2D smokeTex, Material addMat, Vector3 landPos, float scale)
+            MonoBehaviour host, Transform layer, Texture2D meteorTex, Texture2D blastTex, Texture2D smokeTex, Material addMat, Vector3 landPos, float scale)
         {
             if (layer == null) yield break;
-            // Native art is angled from top-right -> bottom-left! So start top-right of landPos and streak straight down-left!
-            Vector3 startPos = landPos + new Vector3(260f, 320f, 0f);
+            Vector3 startPos = landPos + new Vector3(290f, 360f, 0f);
             var obj = new GameObject("PyroFallingMeteor");
             obj.transform.SetParent(layer, false);
             var rt = obj.AddComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(195f * scale, 204f * scale);
+            rt.sizeDelta = new Vector2(204f * scale, 214f * scale);
             obj.transform.position = startPos;
 
+            Material liveMat = CreateLiveFlameMat(0.026f, 4.8f, new Vector2(0.8f, 1.0f), 1.10f);
             var img = obj.AddComponent<RawImage>();
             img.texture = meteorTex;
+            if (liveMat != null) img.material = liveMat;
             img.color = new Color(1f, 0.96f, 0.90f, 0f);
             img.raycastTarget = false;
 
-            float fallDur = 0.26f;
+            float fallDur = 0.28f;
             float t = 0f;
+            float trailAccum = 0f;
             while (t < fallDur)
             {
-                if (obj == null) yield break;
-                t += Time.unscaledDeltaTime;
+                if (obj == null) { CleanupPyroMat(liveMat); yield break; }
+                float dt = Time.unscaledDeltaTime;
+                t += dt;
+                trailAccum += dt;
                 float p = Mathf.Clamp01(t / fallDur);
-                float accel = p * p;
-                obj.transform.position = Vector3.Lerp(startPos, landPos, accel);
-                rt.localScale = Vector3.one * Mathf.Lerp(0.70f, 1.12f, p);
-                img.color = new Color(1f, 0.96f, 0.90f, Mathf.Clamp01(p / 0.18f));
+                Vector3 curPos = Vector3.Lerp(startPos, landPos, p * p);
+                obj.transform.position = curPos;
+                rt.localScale = Vector3.one * Mathf.Lerp(0.72f, 1.15f, p);
+                img.color = new Color(1f, 0.96f, 0.90f, Mathf.Clamp01(p / 0.16f));
+
+                if (trailAccum >= 0.018f)
+                {
+                    trailAccum = 0f;
+                    host.StartCoroutine(SpawnPyroTrailPuff(layer, smokeTex, addMat, curPos + new Vector3(26f, 32f, 0f), new Vector2(36f, 48f), scale * 1.15f, true));
+                }
                 yield return null;
             }
             if (obj != null) GameObject.Destroy(obj);
+            CleanupPyroMat(liveMat);
 
-            yield return SpawnPyroClusterBlast(layer, blastTex, smokeTex, addMat, landPos, scale * 1.06f, 0.44f);
+            host.StartCoroutine(TriggerPyroBoardTremor(layer, 8.0f * scale, 0.18f));
+            yield return SpawnPyroClusterBlast(host, layer, blastTex, smokeTex, addMat, landPos, scale * 1.08f, 0.50f);
         }
 
         private static IEnumerator SpawnPyroBurnDetonation(
-            Transform layer, Texture2D blastTex, Texture2D frontTex, Texture2D smokeTex, Material addMat, Vector3 pos, float scale)
+            MonoBehaviour host, Transform layer, Texture2D blastTex, Texture2D frontTex, Texture2D smokeTex, Material addMat, Vector3 pos, float scale)
         {
             if (layer == null) yield break;
+            host.StartCoroutine(SpawnPyroShockwaveRing(layer, pos, new Color(1f, 0.34f, 0.04f, 1f), 285f * scale, 0.28f));
+            host.StartCoroutine(SpawnPyroImpactSparksAndSmoke(layer, smokeTex, addMat, pos, 20, 5, scale * 1.05f));
+
             var root = new GameObject("PyroBurnDetonation");
             root.transform.SetParent(layer, false);
             var rrt = root.AddComponent<RectTransform>();
@@ -2832,7 +3317,7 @@ namespace MonsterCardGame.UI
             rrt.sizeDelta = new Vector2(180f * scale, 220f * scale);
             root.transform.position = pos;
 
-            // Upward erupting flame crown + internal volcanic blast
+            Material liveMat = CreateLiveFlameMat(0.045f, 5.0f, new Vector2(0f, -1.6f), 1.50f);
             RawImage crownImg = null;
             RectTransform crownRt = null;
             if (frontTex != null)
@@ -2842,10 +3327,11 @@ namespace MonsterCardGame.UI
                 crownRt = cObj.AddComponent<RectTransform>();
                 crownRt.anchorMin = new Vector2(0.5f, 0.5f);
                 crownRt.anchorMax = new Vector2(0.5f, 0.5f);
-                crownRt.sizeDelta = new Vector2(175f * scale, 88f * scale);
+                crownRt.sizeDelta = new Vector2(182f * scale, 94f * scale);
                 crownImg = cObj.AddComponent<RawImage>();
                 crownImg.texture = frontTex;
-                crownImg.color = new Color(1f, 0.88f, 0.65f, 1f);
+                if (liveMat != null) crownImg.material = liveMat;
+                crownImg.color = new Color(1f, 0.90f, 0.68f, 1f);
                 crownImg.raycastTarget = false;
             }
 
@@ -2858,52 +3344,57 @@ namespace MonsterCardGame.UI
                 burstRt = bObj.AddComponent<RectTransform>();
                 burstRt.anchorMin = new Vector2(0.5f, 0.5f);
                 burstRt.anchorMax = new Vector2(0.5f, 0.5f);
-                burstRt.sizeDelta = new Vector2(186f * scale, 186f * scale);
+                burstRt.sizeDelta = new Vector2(198f * scale, 198f * scale);
                 burstImg = bObj.AddComponent<RawImage>();
                 burstImg.texture = blastTex;
+                if (liveMat != null) burstImg.material = liveMat;
                 burstImg.color = Color.white;
                 burstImg.raycastTarget = false;
             }
 
-            float dur = 0.46f;
+            float dur = 0.52f;
             float t = 0f;
             while (t < dur)
             {
-                if (root == null) yield break;
+                if (root == null) { CleanupPyroMat(liveMat); yield break; }
                 t += Time.unscaledDeltaTime;
                 float p = Mathf.Clamp01(t / dur);
-                if (burstRt != null && burstImg != null)
+                if (liveMat != null)
                 {
-                    float sc = p < 0.30f ? Mathf.Lerp(0.15f, 1.15f, EaseOutBack(p / 0.30f)) : Mathf.Lerp(1.15f, 1.30f, (p - 0.30f) / 0.70f);
-                    float a = p < 0.35f ? 1f : (1f - Mathf.Pow((p - 0.35f) / 0.65f, 1.5f));
-                    burstRt.localScale = Vector3.one * sc;
-                    burstRt.anchoredPosition = new Vector2(0f, p * 28f);
-                    burstImg.color = new Color(1f, 0.85f, 0.62f, Mathf.Clamp01(a));
+                    float diss = Mathf.Clamp01((p - 0.28f) / 0.72f);
+                    liveMat.SetFloat("_Dissolve", diss * diss);
                 }
-                if (crownRt != null && crownImg != null)
+                if (burstRt != null)
                 {
-                    crownRt.anchoredPosition = new Vector2(0f, Mathf.Lerp(-52f, 58f, EaseOutCubic(p)));
-                    crownRt.localScale = new Vector3(Mathf.Lerp(0.85f, 1.25f, p), Mathf.Lerp(0.75f, 1.45f, p), 1f);
-                    float a = Mathf.Sin(p * Mathf.PI);
-                    crownImg.color = new Color(1f, 0.88f, 0.62f, a * 0.95f);
+                    float sc = p < 0.26f ? Mathf.Lerp(0.15f, 1.18f, EaseOutBack(p / 0.26f)) : Mathf.Lerp(1.18f, 1.36f, (p - 0.26f) / 0.74f);
+                    burstRt.localScale = Vector3.one * sc;
+                    burstRt.anchoredPosition = new Vector2(0f, p * 34f);
+                }
+                if (crownRt != null)
+                {
+                    crownRt.anchoredPosition = new Vector2(0f, Mathf.Lerp(-54f, 68f, EaseOutCubic(p)));
+                    crownRt.localScale = new Vector3(Mathf.Lerp(0.85f, 1.30f, p), Mathf.Lerp(0.75f, 1.55f, p), 1f);
                 }
                 yield return null;
             }
             if (root != null) GameObject.Destroy(root);
+            CleanupPyroMat(liveMat);
         }
 
         private static IEnumerator SpawnPyroAllyGoldenSurge(
-            Transform layer, Texture2D wrapTex, Texture2D rimTex, Texture2D sparkTex, Material addMat, Vector3 pos, float scale)
+            MonoBehaviour host, Transform layer, Texture2D wrapTex, Texture2D rimTex, Texture2D sparkTex, Material addMat, Vector3 pos, float scale)
         {
             if (layer == null) yield break;
+            host.StartCoroutine(SpawnPyroShockwaveRing(layer, pos, new Color(1f, 0.84f, 0.30f, 0.90f), 220f * scale, 0.32f));
             var root = new GameObject("PyroAllyGoldenSurge");
             root.transform.SetParent(layer, false);
             var rrt = root.AddComponent<RectTransform>();
             rrt.anchorMin = new Vector2(0.5f, 0.5f);
             rrt.anchorMax = new Vector2(0.5f, 0.5f);
-            rrt.sizeDelta = new Vector2(168f * scale, 212f * scale);
+            rrt.sizeDelta = new Vector2(174f * scale, 218f * scale);
             root.transform.position = pos;
 
+            Material liveMat = CreateLiveFlameMat(0.032f, 3.6f, new Vector2(0f, -1.5f), 1.25f);
             RawImage wrapImg = null;
             RectTransform wrapRt = null;
             if (wrapTex != null || rimTex != null)
@@ -2913,15 +3404,16 @@ namespace MonsterCardGame.UI
                 wrapRt = wObj.AddComponent<RectTransform>();
                 wrapRt.anchorMin = new Vector2(0.5f, 0.5f);
                 wrapRt.anchorMax = new Vector2(0.5f, 0.5f);
-                wrapRt.sizeDelta = new Vector2(168f * scale, 212f * scale);
+                wrapRt.sizeDelta = new Vector2(174f * scale, 218f * scale);
                 wrapImg = wObj.AddComponent<RawImage>();
                 wrapImg.texture = wrapTex != null ? wrapTex : rimTex;
-                wrapImg.material = addMat;
-                wrapImg.color = new Color(1f, 0.80f, 0.30f, 0f);
+                if (liveMat != null) wrapImg.material = liveMat;
+                else wrapImg.material = addMat;
+                wrapImg.color = new Color(1f, 0.84f, 0.32f, 0.95f);
                 wrapImg.raycastTarget = false;
             }
 
-            const int spCount = 10;
+            const int spCount = 14;
             RectTransform[] spRts = new RectTransform[spCount];
             RawImage[] spImgs = new RawImage[spCount];
             float[] spX = new float[spCount];
@@ -2933,44 +3425,50 @@ namespace MonsterCardGame.UI
                 var srt = sObj.AddComponent<RectTransform>();
                 srt.anchorMin = new Vector2(0.5f, 0.5f);
                 srt.anchorMax = new Vector2(0.5f, 0.5f);
-                float sz = UnityEngine.Random.Range(10f, 20f);
+                float sz = UnityEngine.Random.Range(10f, 22f);
                 srt.sizeDelta = new Vector2(sz, sz);
                 var simg = sObj.AddComponent<RawImage>();
                 simg.texture = sparkTex;
                 simg.material = addMat;
-                simg.color = new Color(1f, 0.86f, 0.38f, 0f);
+                simg.color = new Color(1f, 0.88f, 0.42f, 0f);
                 simg.raycastTarget = false;
                 spRts[i] = srt;
                 spImgs[i] = simg;
-                spX[i] = UnityEngine.Random.Range(-56f, 56f);
+                spX[i] = UnityEngine.Random.Range(-58f, 58f);
                 spPhase[i] = i / (float)spCount;
             }
 
-            float dur = 0.56f;
+            float dur = 0.58f;
             float t = 0f;
             while (t < dur)
             {
-                if (root == null) yield break;
+                if (root == null) { CleanupPyroMat(liveMat); yield break; }
                 t += Time.unscaledDeltaTime;
                 float p = Mathf.Clamp01(t / dur);
+                if (liveMat != null)
+                {
+                    float diss = Mathf.Clamp01((p - 0.45f) / 0.55f);
+                    liveMat.SetFloat("_Dissolve", diss * diss);
+                }
                 if (wrapRt != null && wrapImg != null)
                 {
-                    wrapRt.anchoredPosition = new Vector2(0f, Mathf.Lerp(-24f, 26f, EaseOutCubic(p)));
-                    wrapRt.localScale = Vector3.one * Mathf.Lerp(0.84f, 1.14f, p);
-                    wrapImg.color = new Color(1f, 0.80f, 0.30f, Mathf.Sin(p * Mathf.PI) * 0.92f);
+                    wrapRt.anchoredPosition = new Vector2(0f, Mathf.Lerp(-28f, 34f, EaseOutCubic(p)));
+                    wrapRt.localScale = Vector3.one * Mathf.Lerp(0.84f, 1.16f, p);
+                    wrapImg.color = new Color(1f, 0.84f, 0.32f, Mathf.Clamp01(p / 0.16f));
                 }
                 for (int i = 0; i < spCount; i++)
                 {
                     if (spRts[i] == null || spImgs[i] == null) continue;
-                    float lp = Mathf.Clamp01((p - spPhase[i] * 0.35f) / 0.65f);
-                    float y = Mathf.Lerp(-72f, 92f, lp);
-                    float x = spX[i] + Mathf.Sin(lp * 6.28f + i) * 14f;
+                    float lp = Mathf.Clamp01((p - spPhase[i] * 0.32f) / 0.68f);
+                    float y = Mathf.Lerp(-76f, 98f, lp);
+                    float x = spX[i] + Mathf.Sin(lp * 7.2f + i) * 16f;
                     spRts[i].anchoredPosition = new Vector2(x, y);
-                    spImgs[i].color = new Color(1f, 0.86f, 0.38f, Mathf.Sin(lp * Mathf.PI));
+                    spImgs[i].color = new Color(1f, 0.88f, 0.42f, Mathf.Sin(lp * Mathf.PI));
                 }
                 yield return null;
             }
             if (root != null) GameObject.Destroy(root);
+            CleanupPyroMat(liveMat);
         }
 
         /// Phase 3 (overlapping last 0.08s of Phase 2):

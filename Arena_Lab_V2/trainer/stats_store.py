@@ -461,6 +461,7 @@ class StatsStore:
         self.saved_models_dir = saved_models_dir or os.path.abspath(os.path.join(logs_dir, "..", "saved_models_v3_decks"))
         self.read_only = bool(read_only)
         self.roster_ids = list(roster_ids) if roster_ids else None
+        self._combined_sources: Optional[List[Tuple[str, str]]] = None
         self.roster_path = os.path.join(logs_dir, "roster_stats.json")
         self.free10_path = os.path.join(logs_dir, "free10_latest_decks.json")
         self.card_stats_path = os.path.join(logs_dir, "card_stats.json")
@@ -474,7 +475,148 @@ class StatsStore:
             os.makedirs(self.logs_dir, exist_ok=True)
         self.reload()
 
+    def set_combined_sources(
+        self,
+        sources: List[Tuple[str, str]],
+        read_only: bool = True,
+    ) -> None:
+        """Read-only in-memory merge across multiple league log folders (e.g. Core 30 + Open Meta 20 + Meta-Breaker 10)."""
+        self._combined_sources = [(str(ld), str(sd)) for ld, sd in sources if ld]
+        primary_logs = self._combined_sources[0][0] if self._combined_sources else LOGS_DIR
+        primary_models = self._combined_sources[0][1] if self._combined_sources else SAVED_MODELS_DIR
+        self.logs_dir = primary_logs
+        self.saved_models_dir = primary_models
+        self.read_only = True
+        self.roster_ids = None
+        self.roster_path = os.path.join(primary_logs, "roster_stats.json")
+        self.free10_path = os.path.join(primary_logs, "free10_latest_decks.json")
+        self.card_stats_path = os.path.join(primary_logs, "card_stats.json")
+        self.model_card_stats_path = os.path.join(primary_logs, "model_card_stats.json")
+        self.h2h_path = os.path.join(primary_logs, "head_to_head.json")
+        self.history_path = os.path.join(primary_logs, "match_history.jsonl")
+        self.excitement_path = os.path.join(primary_logs, "excitement_anomalies.json")
+        self.deep_mechanics_path = os.path.join(primary_logs, "deep_mechanics_stats.json")
+        self.uids_path = os.path.join(primary_logs, "recorded_match_uids.txt.gz")
+        self.reload()
+
+    @staticmethod
+    def _merge_nested_stats(dst: Dict[str, Any], src: Dict[str, Any]) -> None:
+        for k, v in src.items():
+            if isinstance(v, dict):
+                cur = dst.get(k)
+                if not isinstance(cur, dict):
+                    cur = {}
+                    dst[k] = cur
+                StatsStore._merge_nested_stats(cur, v)
+            elif isinstance(v, bool):
+                dst[k] = bool(dst.get(k, False) or v)
+            elif isinstance(v, (int, float)):
+                prev = dst.get(k, 0)
+                if isinstance(prev, (int, float)) and not isinstance(prev, bool):
+                    dst[k] = prev + v
+                else:
+                    dst[k] = v
+            elif isinstance(v, list):
+                cur = dst.get(k)
+                if isinstance(cur, list) and len(cur) == len(v) and all(isinstance(x, (int, float)) for x in v) and all(isinstance(x, (int, float)) for x in cur):
+                    dst[k] = [a + b for a, b in zip(cur, v)]
+                elif not isinstance(cur, list):
+                    dst[k] = list(v)
+            else:
+                if k not in dst:
+                    dst[k] = v
+
+    def _reload_combined(self) -> None:
+        sources = self._combined_sources or []
+        self.roster = {}
+        self.free10_decks = {}
+        self.card_stats = {}
+        self.model_card_stats = {}
+        self.head_to_head = {}
+        self.deep_mechanics = _default_deep_mechanics_data()
+        self.excitement = _default_excitement_data()
+        self.recorded_uids = set()
+        self._uids_dirty = False
+
+        ex_weighted = {"avg_excitement": 0.0, "avg_hand_start": 0.0, "avg_hand_end": 0.0, "empty_hand_pct": 0.0}
+        ex_weight_total = 0.0
+        ex_scalar_sums = ("total_matches", "total_turns_sum", "p1_games", "p1_wins", "comeback_wins", "clutch_wins", "total_lead_swings")
+        ex_dict_keys = (
+            "match_len_bins", "monster_survival", "kill_causes", "dmg_sources",
+            "game_pace", "combat_quality", "card_utilization", "resource_economy",
+            "mechanics_perf", "victory_cond", "strategic_intel", "enjoyment",
+            "comp_fairness", "master_fun", "skill_pricing", "evo_stats",
+        )
+
+        for ld, _sd in sources:
+            if not os.path.isdir(ld):
+                continue
+
+            raw_roster = _read_json(os.path.join(ld, "roster_stats.json"), {})
+            if isinstance(raw_roster, dict):
+                for mid, rdata in raw_roster.items():
+                    if not isinstance(rdata, dict):
+                        continue
+                    rec = _default_model_record(mid)
+                    rec.update(rdata)
+                    if isinstance(rec.get("settled_deck"), list) and len(rec["settled_deck"]) != DECK_SIZE:
+                        rec["settled_deck"] = []
+                    if mid not in self.roster or int(rec.get("matches", 0)) > int(self.roster[mid].get("matches", 0)):
+                        self.roster[mid] = rec
+
+            raw_cs = _read_json(os.path.join(ld, "card_stats.json"), {})
+            if isinstance(raw_cs, dict):
+                self._merge_nested_stats(self.card_stats, raw_cs)
+
+            raw_mcs = _read_json(os.path.join(ld, "model_card_stats.json"), {})
+            if isinstance(raw_mcs, dict):
+                self._merge_nested_stats(self.model_card_stats, raw_mcs)
+
+            raw_h2h = _read_json(os.path.join(ld, "head_to_head.json"), {})
+            if isinstance(raw_h2h, dict):
+                self._merge_nested_stats(self.head_to_head, raw_h2h)
+
+            raw_dm = _read_json(os.path.join(ld, "deep_mechanics_stats.json"), {})
+            if isinstance(raw_dm, dict):
+                self.deep_mechanics["matches_tracked"] = int(self.deep_mechanics.get("matches_tracked", 0)) + int(raw_dm.get("matches_tracked", 0))
+                for dk in ("hidden_stance", "covenant_balance", "card_context", "coplay_pairs", "status_effects"):
+                    if isinstance(raw_dm.get(dk), dict):
+                        self._merge_nested_stats(self.deep_mechanics[dk], raw_dm[dk])
+                if isinstance(raw_dm.get("turn_mana_curve"), dict):
+                    tmc = self.deep_mechanics["turn_mana_curve"]
+                    for tk in ("avail", "spent", "aether", "hand", "cnt"):
+                        arr = raw_dm["turn_mana_curve"].get(tk)
+                        if isinstance(arr, list) and len(arr) == 20:
+                            tmc[tk] = [int(a) + int(b) for a, b in zip(tmc[tk], arr)]
+
+            raw_ex = _read_json(os.path.join(ld, "excitement_anomalies.json"), {})
+            if isinstance(raw_ex, dict):
+                m_cnt = float(raw_ex.get("total_matches", 0) or 0)
+                if m_cnt > 0:
+                    ex_weight_total += m_cnt
+                    for wk in ex_weighted:
+                        ex_weighted[wk] += float(raw_ex.get(wk, 0.0) or 0.0) * m_cnt
+                for sk in ex_scalar_sums:
+                    self.excitement[sk] = (self.excitement.get(sk, 0) or 0) + (raw_ex.get(sk, 0) or 0)
+                for lk in ("highlights", "anomalies"):
+                    if isinstance(raw_ex.get(lk), list):
+                        self.excitement[lk] = (list(self.excitement.get(lk, [])) + list(raw_ex[lk]))[-60:]
+                for dk in ex_dict_keys:
+                    if isinstance(raw_ex.get(dk), dict):
+                        self._merge_nested_stats(self.excitement[dk], raw_ex[dk])
+                if isinstance(raw_ex.get("turn_curve"), dict):
+                    for tk_str, tv in raw_ex["turn_curve"].items():
+                        if tk_str in self.excitement["turn_curve"] and isinstance(tv, dict):
+                            self._merge_nested_stats(self.excitement["turn_curve"][tk_str], tv)
+
+        if ex_weight_total > 0:
+            for wk, wsum in ex_weighted.items():
+                self.excitement[wk] = round(wsum / ex_weight_total, 4)
+
     def reload(self) -> None:
+        if getattr(self, "_combined_sources", None):
+            self._reload_combined()
+            return
         raw_roster = _read_json(self.roster_path, {})
         self.roster = {}
         is_open_meta = (

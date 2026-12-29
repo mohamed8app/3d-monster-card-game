@@ -149,6 +149,9 @@ namespace MonsterCardGame.Core
         [NonSerialized] public bool isSimulatorMode = false;
         [NonSerialized] public bool isCoachReplayMode = false;
         [NonSerialized] public bool isDuoMode = false;
+        [NonSerialized] private bool isEndingPlayerTurnPending = false;
+        public bool IsEndingPlayerTurnPending => isEndingPlayerTurnPending;
+        public bool CanHumanTakeAction => isPlayerTurn && currentPhase == GamePhase.ActionPhase && !isEndingPlayerTurnPending;
         public bool IsEnvironmentLocked() => isDuoMode && DuoModeManager.Instance != null && DuoModeManager.Instance.IsEnvironmentLocked;
         [NonSerialized] public bool simulatorEnemyAttacks = false;
         /// <summary>0 = PASS, 1 = ATTACK ONLY, 2 = FULL AI TURN</summary>
@@ -1484,6 +1487,7 @@ namespace MonsterCardGame.Core
 
         public void StartTurn()
         {
+            isEndingPlayerTurnPending = false;
             currentPhase = GamePhase.TurnStart;
             var activePlayer = isPlayerTurn ? humanPlayer : aiPlayer;
             var otherPlayer = isPlayerTurn ? aiPlayer : humanPlayer;
@@ -5562,7 +5566,7 @@ namespace MonsterCardGame.Core
         {
             CancelAutoEndTurn();
             if (isSimulatorMode || isCoachReplayMode) return;
-            if (!isPlayerTurn || currentPhase != GamePhase.ActionPhase) return;
+            if (!isPlayerTurn || currentPhase != GamePhase.ActionPhase || isEndingPlayerTurnPending) return;
             if (!HasAnyRemainingPlayerAction())
             {
                 autoEndTurnCoroutine = StartCoroutine(AutoEndTurnCoroutine(delay));
@@ -5598,7 +5602,7 @@ namespace MonsterCardGame.Core
 
         public bool OnPlayerAetherDrawClicked()
         {
-            if (!isPlayerTurn || currentPhase != GamePhase.ActionPhase || humanPlayer == null)
+            if (!CanHumanTakeAction || humanPlayer == null)
                 return false;
 
             if (!humanPlayer.TryAetherDraw(out string reason))
@@ -5625,7 +5629,11 @@ namespace MonsterCardGame.Core
         public void OnPlayerEndTurn()
         {
             if (!isPlayerTurn || currentPhase != GamePhase.ActionPhase) return;
+            if (isEndingPlayerTurnPending) return;
+            isEndingPlayerTurnPending = true;
             CancelAutoEndTurn();
+            BattleUIManager.Instance?.DeselectHandCards();
+            BattleUIManager.Instance?.UpdateUI();
 
             if (isDuoMode && DuoModeManager.Instance != null && DuoModeManager.Instance.isPartnerTurnExecuting)
             {
@@ -5638,7 +5646,7 @@ namespace MonsterCardGame.Core
 
         private void ExecutePlayerSideCombatAndEndTurn()
         {
-            if (currentPhase == GamePhase.GameOver) return;
+            if (currentPhase != GamePhase.ActionPhase || !isPlayerTurn) return;
             bool hasReadyAttackers = CombatSystem.Instance != null && CombatSystem.Instance.HasAnyLegalAttacker(humanPlayer, aiPlayer, activeEnvironment);
 
             if (hasReadyAttackers)
@@ -5673,7 +5681,8 @@ namespace MonsterCardGame.Core
                 MonsterCardGame.Audio.SoundManager.Instance?.PlayTurnEnd();
             }
             CancelAutoEndTurn();
-            DuoModeManager.Instance?.StopPartnerConcurrentTurn();
+            isEndingPlayerTurnPending = false;
+            DuoModeManager.Instance?.StopAllDuoTurnCoroutines();
             currentPhase = GamePhase.TurnEnd;
 
             var activePlayer = isPlayerTurn ? humanPlayer : aiPlayer;
@@ -5791,7 +5800,8 @@ namespace MonsterCardGame.Core
         public void RestartGame()
         {
             CancelAutoEndTurn();
-            DuoModeManager.Instance?.StopPartnerConcurrentTurn();
+            isEndingPlayerTurnPending = false;
+            DuoModeManager.Instance?.StopAllDuoTurnCoroutines();
             for (int i = 0; i < humanPlayer.slots.Length; i++)
             {
                 if (humanPlayer.slots[i] != null) humanPlayer.slots[i].ClearSlot();

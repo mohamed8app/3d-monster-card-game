@@ -1481,18 +1481,26 @@ namespace MonsterCardGame.UI
 
         public void UpdateUI()
         {
+            if (DuoModeManager.Instance != null && DuoModeManager.Instance.isPartnerAtomicAction) return;
             var gm = GameManager.Instance;
             if (gm == null) return;
 
-            // 1. Update Leader HP & Title Badges
+            // 1. Update Leader HP & Title Badges (respect visual impact hold so Commander HP drops on impact!)
+            int displayPlayerHp = (Time.unscaledTime < playerHpVisualHoldUntil && playerHpVisualHoldValue >= 0)
+                ? playerHpVisualHoldValue
+                : gm.humanPlayer.currentHp;
+            int displayEnemyHp = (Time.unscaledTime < enemyHpVisualHoldUntil && enemyHpVisualHoldValue >= 0)
+                ? enemyHpVisualHoldValue
+                : gm.aiPlayer.currentHp;
+
             if (playerHpText != null) playerHpText.text = MarbleUITheme.IsAvailable
-                ? $"{gm.humanPlayer.currentHp} / {gm.humanPlayer.maxHp}"
-                : $"❤️ {gm.humanPlayer.currentHp} / {gm.humanPlayer.maxHp} HP";
-            if (playerHpSlider != null) playerHpSlider.value = (float)gm.humanPlayer.currentHp / gm.humanPlayer.maxHp;
-            playerHudVfx?.SyncStats(gm.humanPlayer.currentHp, gm.humanPlayer.maxHp, gm.humanPlayer.currentMana, gm.humanPlayer.power);
+                ? $"{displayPlayerHp} / {gm.humanPlayer.maxHp}"
+                : $"❤️ {displayPlayerHp} / {gm.humanPlayer.maxHp} HP";
+            if (playerHpSlider != null) playerHpSlider.value = (float)displayPlayerHp / gm.humanPlayer.maxHp;
+            playerHudVfx?.SyncStats(displayPlayerHp, gm.humanPlayer.maxHp, gm.humanPlayer.currentMana, gm.humanPlayer.power);
             if (lastTrackedPlayerHp >= 0 && playerHpText != null)
             {
-                int hpDiff = gm.humanPlayer.currentHp - lastTrackedPlayerHp;
+                int hpDiff = displayPlayerHp - lastTrackedPlayerHp;
                 if (hpDiff > 0)
                 {
                     SpawnStatDeltaNumber(playerHpText.transform.position + new Vector3(28f, 8f, 0f),
@@ -1504,14 +1512,14 @@ namespace MonsterCardGame.UI
                         hpDiff, BattleAnimations.CombatNumKind.LeaderDamage);
                 }
             }
-            lastTrackedPlayerHp = gm.humanPlayer.currentHp;
+            lastTrackedPlayerHp = displayPlayerHp;
 
             if (enemyHpText != null) enemyHpText.text = MarbleUITheme.IsAvailable
-                ? $"{gm.aiPlayer.currentHp} / {gm.aiPlayer.maxHp}"
-                : $"❤️ {gm.aiPlayer.currentHp} / {gm.aiPlayer.maxHp} HP";
+                ? $"{displayEnemyHp} / {gm.aiPlayer.maxHp}"
+                : $"❤️ {displayEnemyHp} / {gm.aiPlayer.maxHp} HP";
             if (lastTrackedEnemyHp >= 0 && enemyHpText != null)
             {
-                int eHpDiff = gm.aiPlayer.currentHp - lastTrackedEnemyHp;
+                int eHpDiff = displayEnemyHp - lastTrackedEnemyHp;
                 bool mobEnemyDown = UILayoutProfile.IsMobile;
                 Vector3 eOff = mobEnemyDown ? new Vector3(28f, -12f, 0f) : new Vector3(28f, 8f, 0f);
                 if (eHpDiff > 0)
@@ -1525,9 +1533,9 @@ namespace MonsterCardGame.UI
                         eHpDiff, BattleAnimations.CombatNumKind.LeaderDamage, mobEnemyDown);
                 }
             }
-            lastTrackedEnemyHp = gm.aiPlayer.currentHp;
-            if (enemyHpSlider != null) enemyHpSlider.value = (float)gm.aiPlayer.currentHp / gm.aiPlayer.maxHp;
-            enemyHudVfx?.SyncStats(gm.aiPlayer.currentHp, gm.aiPlayer.maxHp, gm.aiPlayer.currentMana, gm.aiPlayer.power);
+            lastTrackedEnemyHp = displayEnemyHp;
+            if (enemyHpSlider != null) enemyHpSlider.value = (float)displayEnemyHp / gm.aiPlayer.maxHp;
+            enemyHudVfx?.SyncStats(displayEnemyHp, gm.aiPlayer.maxHp, gm.aiPlayer.currentMana, gm.aiPlayer.power);
 
             if (enemyTitleText != null && gm.aiPlayer != null) enemyTitleText.text = gm.aiPlayer.playerName;
             if (playerTitleText != null && gm.humanPlayer != null) playerTitleText.text = gm.humanPlayer.playerName;
@@ -2905,16 +2913,67 @@ namespace MonsterCardGame.UI
             }
         }
 
+        [NonSerialized] private bool lastRenderedHandSimMode = false;
+
         private void RefreshPlayerHand()
         {
+            if (DuoModeManager.Instance != null && DuoModeManager.Instance.isPartnerAtomicAction) return;
             var gm = GameManager.Instance;
             if (gm == null || playerHandContainer == null) return;
 
+            bool peekPartner = isPeekingPartnerHand
+                && gm.isDuoMode
+                && DuoModeManager.Instance != null
+                && DuoModeManager.Instance.PartnerSeat != null;
+            var displayHand = peekPartner ? DuoModeManager.Instance.PartnerSeat.hand : gm.humanPlayer.hand;
+
+            // Fast-path: if the player's hand cards & effective costs haven't changed at all (e.g., during Enemy turn
+            // when AIOpponent calls UpdateUI() repeatedly), NEVER destroy & recreate the hand UI!
+            // Rebuilding identical hand cards resets VisualRoot to y=0 and causes hovered cards to shudder/jitter.
+            if (!peekPartner && !gm.isCoachReplayMode && activeDraggingCard == null
+                && !suppressNextHandDrawFlight && hasSyncedHumanHandOnce
+                && pendingPlayerDrawnCards.Count == 0 && inFlightPlayerDrawCards.Count == 0
+                && lastRenderedHandSimMode == gm.isSimulatorMode
+                && displayHand != null && playerHandContainer.childCount == displayHand.Count)
+            {
+                bool handIdentical = true;
+                for (int i = 0; i < displayHand.Count; i++)
+                {
+                    var card = displayHand[displayHand.Count - 1 - i];
+                    var drag = playerHandContainer.GetChild(i)?.GetComponent<DraggableCard>();
+                    if (drag == null || drag.cardData != card)
+                    {
+                        handIdentical = false;
+                        break;
+                    }
+                    int effCost = gm.humanPlayer != null ? gm.humanPlayer.GetEffectiveCardCost(card) : card.cost;
+                    if (drag.renderedEffectiveCost != effCost)
+                    {
+                        handIdentical = false;
+                        break;
+                    }
+                }
+                if (handIdentical)
+                {
+                    for (int i = 0; i < playerHandContainer.childCount; i++)
+                    {
+                        var drag = playerHandContainer.GetChild(i)?.GetComponent<DraggableCard>();
+                        if (drag != null)
+                        {
+                            drag.SetSelected(selectedCardForAction != null && selectedCardForAction == drag.cardData);
+                        }
+                    }
+                    RefreshHandBurnRiskVisuals();
+                    return;
+                }
+            }
+
+            lastRenderedHandSimMode = gm.isSimulatorMode;
             HandRenderGeneration++;
 
             if (activeDraggingCard != null)
             {
-                if (!gm.isPlayerTurn || gm.currentPhase != GamePhase.ActionPhase
+                if (!gm.CanHumanTakeAction
                     || gm.humanPlayer.hand == null || !gm.humanPlayer.hand.Contains(activeDraggingCard.cardData))
                 {
                     Destroy(activeDraggingCard.gameObject);
@@ -2934,12 +2993,6 @@ namespace MonsterCardGame.UI
             var mainCanvas = GetComponentInParent<Canvas>();
             var createdItems = new List<GameObject>();
             var createdCards = new List<CardData>();
-
-            bool peekPartner = isPeekingPartnerHand
-                && gm.isDuoMode
-                && DuoModeManager.Instance != null
-                && DuoModeManager.Instance.PartnerSeat != null;
-            var displayHand = peekPartner ? DuoModeManager.Instance.PartnerSeat.hand : gm.humanPlayer.hand;
 
             if (!peekPartner)
             {
@@ -3010,6 +3063,7 @@ namespace MonsterCardGame.UI
                     {
                         var draggable = cardObj.AddComponent<DraggableCard>();
                         draggable.Setup(card, mainCanvas);
+                        draggable.renderedEffectiveCost = gm.humanPlayer != null ? gm.humanPlayer.GetEffectiveCardCost(card) : card.cost;
                         if (gm.isSimulatorMode && CardSimulatorManager.Instance != null)
                         {
                             CardSimulatorManager.Instance.AttachHandCardQAButtons(cardObj, card);
@@ -4851,16 +4905,14 @@ namespace MonsterCardGame.UI
 
             bool isAr = LocalizationManager.IsRtl;
             bool isMobile = UILayoutProfile.IsMobile;
-            // Unified BestFit with comfortable maximum cap: scales cleanly to fill available space without ever looking oversized
-            int minSz = isMobile ? 14 : 11;
-            int maxSz = isMobile ? 26 : 19;
+            // Unified BestFit with comfortable maximum cap: ALWAYS top-aligned & full-width so every card looks consistent!
+            int minSz = isMobile ? 15 : 12;
+            int maxSz = isMobile ? 27 : 20;
             txt.resizeTextMinSize = minSz;
             txt.resizeTextMaxSize = maxSz;
             txt.fontSize = maxSz;
-            txt.lineSpacing = effectiveLen < 160 ? 1.18f : 1.10f;
-            txt.alignment = effectiveLen < 110
-                ? (isAr ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft)
-                : (isAr ? TextAnchor.UpperRight : TextAnchor.UpperLeft);
+            txt.lineSpacing = 1.12f;
+            txt.alignment = isAr ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
             txt.text = richText ?? "";
         }
 
@@ -5360,7 +5412,7 @@ namespace MonsterCardGame.UI
             }
 
             // 2. If the slot is empty and the player has selected a monster card during their turn:
-            if (!isPlayerSide || selectedCardForAction == null || !gm.isPlayerTurn) return;
+            if (!isPlayerSide || selectedCardForAction == null || !gm.CanHumanTakeAction) return;
 
             if (selectedCardForAction.cardType != CardType.Monster)
             {
@@ -6640,6 +6692,55 @@ namespace MonsterCardGame.UI
             BattleAnimations.PyroSpellArchetype archetype = ResolvePyroArchetype(spellCard, out bool alsoHitsLeader);
             int tier = spellCard.tier_num > 0 ? spellCard.tier_num : spellCard.cost;
             bool isHeavyTier = tier >= 4;
+            bool isConditionalOverkillToLeader = (spellCard.id == 233 || spellCard.id == 243);
+            int preCastDefenderLeaderHp = defenderState != null ? defenderState.currentHp : 0;
+
+            // Snapshot every defender slot BEFORE CastSpell applies damage so multi-target & random spells
+            // (ClusterExplosions #240/#244/#251/#257, AoE, BurnDetonate) hit 100% EXACTLY the cards that took damage!
+            MonsterInstance[] preDefMonsters = new MonsterInstance[6];
+            int[] preDefHealth = new int[6];
+            if (defenderState != null && defenderState.slots != null)
+            {
+                for (int si = 0; si < Mathf.Min(6, defenderState.slots.Length); si++)
+                {
+                    var m = defenderState.slots[si]?.currentMonster;
+                    if (m != null && m.IsAlive)
+                    {
+                        preDefMonsters[si] = m;
+                        preDefHealth[si] = m.currentDef;
+                    }
+                }
+            }
+
+            // Sync monster death dissolve to the exact moment the Pyro impact arrives (never before!)
+            float cardLaunchTime = (casterIsHuman ? 0.22f : 0.28f) + (casterIsHuman ? 0.06f : 0.34f) + 0.36f;
+            float impactTravel = 0.05f;
+            switch (archetype)
+            {
+                case BattleAnimations.PyroSpellArchetype.SingleFireball:    impactTravel = 0.26f; break;
+                case BattleAnimations.PyroSpellArchetype.CommanderFireLance: impactTravel = 0.22f; break;
+                case BattleAnimations.PyroSpellArchetype.ClusterExplosions: impactTravel = 0.24f; break;
+                case BattleAnimations.PyroSpellArchetype.AoEFlameWave:      impactTravel = 0.16f; break;
+                case BattleAnimations.PyroSpellArchetype.MeteorCataclysm:   impactTravel = 0.24f; break;
+                case BattleAnimations.PyroSpellArchetype.BurnDetonate:      impactTravel = 0.04f; break;
+            }
+            pendingSpellDeathDelay = cardLaunchTime + impactTravel;
+            pendingSpellDeathFrame = Time.frameCount;
+
+            // Sync Commander HP bar drop & damage number to the exact moment the blast reaches the Commander!
+            bool hitsDefenderLeader = archetype == BattleAnimations.PyroSpellArchetype.CommanderFireLance
+                || alsoHitsLeader
+                || ((archetype == BattleAnimations.PyroSpellArchetype.SingleFireball || archetype == BattleAnimations.PyroSpellArchetype.ClusterExplosions)
+                    && FindFirstOccupiedSlot(defenderState) < 0);
+            if (hitsDefenderLeader)
+            {
+                float leaderImpactDelay = cardLaunchTime + impactTravel;
+                if (archetype == BattleAnimations.PyroSpellArchetype.SingleFireball && alsoHitsLeader)
+                    leaderImpactDelay += 0.20f; // excess lance flies after primary impact
+                else if (archetype == BattleAnimations.PyroSpellArchetype.MeteorCataclysm && alsoHitsLeader)
+                    leaderImpactDelay += 0.35f;
+                HoldLeaderHpVisualUntilImpact(defenderIsPlayer, leaderImpactDelay);
+            }
 
             // Resolve exact primary target & multi-target world positions symmetrically!
             Vector3 primaryTargetPos = rowMidPos;
@@ -6770,19 +6871,56 @@ namespace MonsterCardGame.UI
                 centerPos,
                 casterIsHuman,
                 () => activeFlightVisuals.Remove(visual),
-                () => StartCoroutine(BattleAnimations.AnimatePyroSpellImpact(
-                    this,
-                    layer,
-                    archetype,
-                    centerPos,
-                    primaryTargetPos,
-                    defenderLeaderPos,
-                    rowLeftPos,
-                    rowRightPos,
-                    targetPositions,
-                    casterIsHuman,
-                    isHeavyTier,
-                    alsoHitsLeader))));
+                () =>
+                {
+                    // For conditional overkill spells (#233 Piercing Bolt, #243 Overkill Cannon),
+                    // ONLY fire the secondary bolt to the Commander if excess damage ACTUALLY hit the Commander!
+                    bool finalAlsoHitsLeader = alsoHitsLeader;
+                    if (isConditionalOverkillToLeader)
+                    {
+                        finalAlsoHitsLeader = (defenderState != null && defenderState.currentHp < preCastDefenderLeaderHp);
+                    }
+
+                    // Resolve 100% EXACT damaged/killed defender slots for multi-target spells so NO card dies without a fireball!
+                    List<Vector3> finalTargets = targetPositions;
+                    if ((archetype == BattleAnimations.PyroSpellArchetype.ClusterExplosions
+                         || archetype == BattleAnimations.PyroSpellArchetype.AoEFlameWave
+                         || archetype == BattleAnimations.PyroSpellArchetype.BurnDetonate)
+                        && defenderState != null && defenderState.slots != null && defenderSlots != null)
+                    {
+                        var exactHits = new List<Vector3>();
+                        for (int si = 0; si < Mathf.Min(6, Mathf.Min(defenderState.slots.Length, defenderSlots.Length)); si++)
+                        {
+                            if (preDefMonsters[si] == null || defenderSlots[si] == null) continue;
+                            var nowM = defenderState.slots[si]?.currentMonster;
+                            bool killed = (nowM == null || nowM != preDefMonsters[si] || !nowM.IsAlive);
+                            bool damaged = (!killed && nowM.currentDef < preDefHealth[si]);
+                            if (killed || damaged)
+                            {
+                                exactHits.Add(defenderSlots[si].transform.position);
+                            }
+                        }
+                        if (exactHits.Count > 0)
+                        {
+                            finalTargets = exactHits;
+                            primaryTargetPos = exactHits[0];
+                        }
+                    }
+
+                    StartCoroutine(BattleAnimations.AnimatePyroSpellImpact(
+                        this,
+                        layer,
+                        archetype,
+                        centerPos,
+                        primaryTargetPos,
+                        defenderLeaderPos,
+                        rowLeftPos,
+                        rowRightPos,
+                        finalTargets,
+                        casterIsHuman,
+                        isHeavyTier,
+                        finalAlsoHitsLeader));
+                }));
         }
 
         private static int FindFirstOccupiedSlot(PlayerState side)
@@ -6913,9 +7051,13 @@ namespace MonsterCardGame.UI
             StartCoroutine(BattleAnimations.AnimateBattlefieldMirage(centerBoardRect, elemColor, 1.55f));
         }
 
+        [NonSerialized] private float pendingSpellDeathDelay = 0f;
+        [NonSerialized] private int pendingSpellDeathFrame = -1;
+
         /// <summary>
         /// Detaches a clean visual snapshot of a dying monster at its board slot and plays the &lt;2s death dissolution VFX,
         /// allowing the real board slot to clear cleanly right away without leaving any red or stale boxes behind.
+        /// If a spell VFX was just launched on this exact frame, holds the card visibly in its slot until impact arrives!
         /// </summary>
         public void PlayMonsterDeathEffect(PlayerState owner, int slotIndex, MonsterInstance deadMonster)
         {
@@ -6931,24 +7073,151 @@ namespace MonsterCardGame.UI
             if (visual != null)
             {
                 var rt = visual.GetComponent<RectTransform>();
+                var srcRt = sv.TokenRectTransform;
                 if (rt != null)
                 {
-                    rt.sizeDelta = new Vector2(148f, 184f);
+                    Vector2 exactSize = (srcRt != null && srcRt.rect.width > 10f && srcRt.rect.height > 10f)
+                        ? srcRt.rect.size
+                        : new Vector2(148f, 184f);
+                    rt.sizeDelta = exactSize;
                 }
+                if (srcRt != null && layer != null)
+                {
+                    Vector3 srcLs = srcRt.lossyScale;
+                    Vector3 dstLs = layer.lossyScale;
+                    float sx = Mathf.Abs(dstLs.x) > 0.0001f ? (srcLs.x / dstLs.x) : 1f;
+                    float sy = Mathf.Abs(dstLs.y) > 0.0001f ? (srcLs.y / dstLs.y) : 1f;
+                    visual.transform.localScale = new Vector3(sx, sy, 1f);
+                }
+                visual.transform.position = sv.transform.position;
                 activeFlightVisuals.Add(visual);
             }
 
+            bool isBarrier = deadMonster.data.is_barrier;
             Color elemColor = MonsterArtLoader.GetElementColor(deadMonster.data.element);
-            StartCoroutine(BattleAnimations.AnimateMonsterDeath(
+            float impactDelay = (pendingSpellDeathFrame == Time.frameCount && pendingSpellDeathDelay > 0f)
+                ? pendingSpellDeathDelay
+                : 0f;
+
+            // Find ATK & DEF numerals on the detached dying card visual so it NEVER shows stale full base DEF!
+            Text visualAtkTxt = null;
+            Text visualDefTxt = null;
+            if (visual != null)
+            {
+                foreach (var txt in visual.GetComponentsInChildren<Text>(true))
+                {
+                    if (txt == null) continue;
+                    if (txt.name == "AtkText") visualAtkTxt = txt;
+                    else if (txt.name == "DefText") visualDefTxt = txt;
+                }
+            }
+            if (visualAtkTxt != null)
+            {
+                string liveAtk = !string.IsNullOrEmpty(sv.DisplayedAtkText)
+                    ? sv.DisplayedAtkText
+                    : Mathf.Max(0, deadMonster.baseAtk + deadMonster.bonusAtk).ToString();
+                CardNumeralStyler.ApplyFormattedNumber(visualAtkTxt, liveAtk, CardNumeralStyler.SlotKind.StatSocket);
+            }
+
+            if (impactDelay > 0f)
+            {
+                // While spell projectile is in flight, show the monster's real pre-hit DEF (never reset to full base DEF!)
+                if (visualDefTxt != null && !string.IsNullOrEmpty(sv.DisplayedDefText))
+                {
+                    CardNumeralStyler.ApplyFormattedNumber(visualDefTxt, sv.DisplayedDefText, CardNumeralStyler.SlotKind.StatSocket);
+                    visualDefTxt.color = sv.DisplayedDefColor;
+                }
+                if (visual != null) visual.transform.SetAsFirstSibling();
+                StartCoroutine(DelayedMonsterDeathRoutine(
+                    visual,
+                    visualDefTxt,
+                    layer,
+                    sv.transform,
+                    slotIndex,
+                    isPlayerSide,
+                    isBarrier,
+                    elemColor,
+                    impactDelay,
+                    1.05f,
+                    () =>
+                    {
+                        if (visual != null) activeFlightVisuals.Remove(visual);
+                    }));
+            }
+            else
+            {
+                // Immediate death: snap DEF to 0 (crimson) so dying monster never shows full DEF!
+                if (visualDefTxt != null)
+                {
+                    CardNumeralStyler.ApplyFormattedNumber(visualDefTxt, "0", CardNumeralStyler.SlotKind.StatSocket);
+                    visualDefTxt.color = new Color(1f, 0.30f, 0.28f, 1f);
+                }
+                StartCoroutine(BattleAnimations.AnimateMonsterDeath(
+                    visual,
+                    layer,
+                    sv.transform.position,
+                    elemColor,
+                    1.05f,
+                    () =>
+                    {
+                        if (visual != null) activeFlightVisuals.Remove(visual);
+                    }));
+            }
+        }
+
+        private System.Collections.IEnumerator DelayedMonsterDeathRoutine(
+            GameObject visual,
+            Text visualDefTxt,
+            Transform layer,
+            Transform slotTransform,
+            int slotIndex,
+            bool isPlayerSide,
+            bool isBarrier,
+            Color elemColor,
+            float delaySeconds,
+            float deathDuration,
+            Action onComplete)
+        {
+            float phase = slotIndex * 1.37f + (isPlayerSide ? 0.0f : 2.15f);
+            bool shouldFloat = SlotView.EnableMonsterHoverFloat && !isBarrier;
+            Vector3 currentPos = slotTransform != null ? slotTransform.position : Vector3.zero;
+            float elapsed = 0f;
+
+            while (elapsed < delaySeconds)
+            {
+                if (visual == null)
+                {
+                    onComplete?.Invoke();
+                    yield break;
+                }
+                Vector3 basePos = slotTransform != null ? slotTransform.position : currentPos;
+                float liftY = 0f;
+                if (shouldFloat)
+                {
+                    float wave = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 1.65f + phase);
+                    float scaleY = slotTransform != null ? slotTransform.lossyScale.y : 1f;
+                    liftY = (0.6f + wave * 4.6f) * scaleY;
+                }
+                currentPos = basePos + new Vector3(0f, liftY, 0f);
+                visual.transform.position = currentPos;
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            // At exact moment of lethal impact: drop DEF to 0 (crimson) right as the death dissolve begins!
+            if (visualDefTxt != null)
+            {
+                CardNumeralStyler.ApplyFormattedNumber(visualDefTxt, "0", CardNumeralStyler.SlotKind.StatSocket);
+                visualDefTxt.color = new Color(1f, 0.30f, 0.28f, 1f);
+            }
+
+            yield return StartCoroutine(BattleAnimations.AnimateMonsterDeath(
                 visual,
                 layer,
-                sv.transform.position,
+                currentPos,
                 elemColor,
-                1.05f,
-                () =>
-                {
-                    if (visual != null) activeFlightVisuals.Remove(visual);
-                }));
+                deathDuration,
+                onComplete));
         }
 
         public void ShowAbilityBanner(CardData monsterData, string abilityText)
@@ -6977,6 +7246,56 @@ namespace MonsterCardGame.UI
         [NonSerialized] private int lastTrackedEnemyHp = -1;
         [NonSerialized] private float lastExplicitPlayerLeaderDmgTime = -10f;
         [NonSerialized] private float lastExplicitEnemyLeaderDmgTime = -10f;
+        [NonSerialized] private float playerHpVisualHoldUntil = -1f;
+        [NonSerialized] private int playerHpVisualHoldValue = -1;
+        [NonSerialized] private float enemyHpVisualHoldUntil = -1f;
+        [NonSerialized] private int enemyHpVisualHoldValue = -1;
+        private Coroutine playerHpHoldReleaseCo;
+        private Coroutine enemyHpHoldReleaseCo;
+
+        /// <summary>
+        /// Freezes the target Commander's displayed HP bar &amp; damage popup at its pre-hit value
+        /// until the spell projectile/blast visually arrives at the Commander HP bar.
+        /// </summary>
+        private void HoldLeaderHpVisualUntilImpact(bool isPlayerSide, float delaySeconds)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || delaySeconds <= 0f) return;
+            if (isPlayerSide && gm.humanPlayer != null)
+            {
+                if (Time.unscaledTime >= playerHpVisualHoldUntil)
+                    playerHpVisualHoldValue = gm.humanPlayer.currentHp;
+                playerHpVisualHoldUntil = Mathf.Max(playerHpVisualHoldUntil, Time.unscaledTime + delaySeconds);
+                if (playerHpHoldReleaseCo != null) StopCoroutine(playerHpHoldReleaseCo);
+                playerHpHoldReleaseCo = StartCoroutine(ReleaseLeaderHpVisualHoldRoutine(true, delaySeconds));
+            }
+            else if (!isPlayerSide && gm.aiPlayer != null)
+            {
+                if (Time.unscaledTime >= enemyHpVisualHoldUntil)
+                    enemyHpVisualHoldValue = gm.aiPlayer.currentHp;
+                enemyHpVisualHoldUntil = Mathf.Max(enemyHpVisualHoldUntil, Time.unscaledTime + delaySeconds);
+                if (enemyHpHoldReleaseCo != null) StopCoroutine(enemyHpHoldReleaseCo);
+                enemyHpHoldReleaseCo = StartCoroutine(ReleaseLeaderHpVisualHoldRoutine(false, delaySeconds));
+            }
+        }
+
+        private System.Collections.IEnumerator ReleaseLeaderHpVisualHoldRoutine(bool isPlayerSide, float delaySeconds)
+        {
+            yield return new WaitForSecondsRealtime(delaySeconds);
+            if (isPlayerSide)
+            {
+                playerHpVisualHoldUntil = -1f;
+                playerHpVisualHoldValue = -1;
+                playerHpHoldReleaseCo = null;
+            }
+            else
+            {
+                enemyHpVisualHoldUntil = -1f;
+                enemyHpVisualHoldValue = -1;
+                enemyHpHoldReleaseCo = null;
+            }
+            UpdateUI();
+        }
 
         public struct BoardDiffSnapshot
         {

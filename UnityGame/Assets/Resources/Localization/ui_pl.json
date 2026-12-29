@@ -1666,6 +1666,62 @@
     {
       "k": "CELESTIALS",
       "v": "NIEBIAŃSKIE"
+    },
+    {
+      "k": "COMMANDER",
+      "v": "DOWÓDCA"
+    },
+    {
+      "k": "RANK  —",
+      "v": "RANGA —"
+    },
+    {
+      "k": "SELECT BATTLE MODE",
+      "v": "WYBIERZ TRYB BITWY"
+    },
+    {
+      "k": "2v2 DUO  vs  AI",
+      "v": "DUO 2 na 2 kontra AI"
+    },
+    {
+      "k": "BACK",
+      "v": "Z POWROTEM"
+    },
+    {
+      "k": "LANGUAGE",
+      "v": "JĘZYK"
+    },
+    {
+      "k": "Permanent Shared Battlefield Arena • Level 1-3 Escalation",
+      "v": "Stała wspólna arena pola bitwy • Eskalacja poziomu 1-3"
+    },
+    {
+      "k": "Click Empty Slot to Move (Cancel)",
+      "v": "Kliknij Puste miejsce, aby przenieść (Anuluj)"
+    },
+    {
+      "k": "Supreme Commander (You)",
+      "v": "Najwyższy Dowódca (Ty)"
+    },
+    {
+      "k": "Sandbox Test Dummy",
+      "v": "Manekin testowy piaskownicy"
+    },
+    {
+      "k": "DEVELOPER LAB",
+      "v": "PRACOWNIA DEWELOPERSKA"
+    },
+    {
+      "k": "CARD QA SIMULATOR",
+      "v": "SYMULATOR QA KARTY"
+    },
+    {
+      "k": "AI COACH REPLAY",
+      "v": "POWTÓRKA TRENERA AI"
+    },
+    {
+      "k": "START FRESH RANDOM MATCH",
+      "v": "ROZPOCZNIJ ŚWIEŻY LOSOWY MECZ"
     }
   ],
   "terms": [
@@ -2256,6 +2312,14 @@
     {
       "k": "Desert",
       "v": "Pustynia"
+    },
+    {
+      "k": "Permanent Shared Arena • Level 1-3 Escalation",
+      "v": "Stała wspólna arena • Eskalacja na poziomie 1-3"
+    },
+    {
+      "k": "ALLY",
+      "v": "SPRZYMIERZYĆ"
     }
   ]
 }

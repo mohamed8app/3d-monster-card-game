@@ -3356,30 +3356,30 @@
     {
       "id": 480,
       "en": "Fire Minotaurs Evolver #480",
-      "en_hash": "e360be997f",
+      "en_hash": "6b2ba54d74",
       "name": "Evolver Minotauros de Fogo #480",
-      "desc": "Evoluir (S2: 3 | S3: +3): Convoca aliados/tokens enquanto estiver vivo. Passivos: Sifão de Sangue: Restaura 40% do dano de combate causado diretamente à DEF deste monstro (escala para 50% / 60% na Evolução)."
+      "desc": "Passivos: Sifão de Sangue: Restaura 40% do dano de combate causado diretamente à DEF deste monstro (escala para 50% / 60% na Evolução)."
     },
     {
       "id": 481,
       "en": "Fire Barrier #481",
-      "en_hash": "322b9b4a44",
+      "en_hash": "6520eadef3",
       "name": "Barreira de Fogo #481",
-      "desc": "Em Combate Retaliar: O atacante sofre Queimadura (6 de dano por turno durante 2 turnos)."
+      "desc": "Passivos: Retaliação em Combate: O atacante sofre Queimadura (6 de dano por turno durante 2 turnos)."
     },
     {
       "id": 482,
       "en": "Fire Barrier #482",
-      "en_hash": "d2fe438b92",
+      "en_hash": "f0f349f7b5",
       "name": "Barreira de Fogo #482",
-      "desc": "Ao invocar: Conceda +3 ATK aos aliados adjacentes sem barreira (máx. +100%)."
+      "desc": "Passivos: Ao invocar: concede +3 de ATK aos aliados adjacentes sem barreira (máx. +100%)."
     },
     {
       "id": 483,
       "en": "Fire Barrier #483",
-      "en_hash": "92e51b44ae",
+      "en_hash": "e435673347",
       "name": "Barreira de Fogo #483",
-      "desc": "Último Suspiro: Ao morrer, causa 8 de dano ao inimigo oposto (ou 5 de dano ao Comandante Inimigo se estiver vazio)."
+      "desc": "Passivos: Último Suspiro: Ao morrer, causa 8 de dano ao inimigo oposto (ou 5 de dano ao Comandante Inimigo se estiver vazio)."
     },
     {
       "id": 484,
@@ -3496,30 +3496,30 @@
     {
       "id": 500,
       "en": "Fire Barrier #500",
-      "en_hash": "774607fdef",
+      "en_hash": "988053d201",
       "name": "Barreira de Fogo #500",
-      "desc": "Ao invocar: inflija Queimadura (6 de dano por turno durante 2 turnos) no inimigo oposto."
+      "desc": "Passivos: Ao invocar: inflige Queimadura (6 de dano por turno durante 2 turnos) no inimigo oposto."
     },
     {
       "id": 501,
       "en": "Fire Nightmare Fiends Evolver #501",
-      "en_hash": "94d98a3e59",
+      "en_hash": "0764cfb06b",
       "name": "Fire Nightmare Fiends Evolver #501",
-      "desc": "[Evoluindo] Evoluir (S2: 2 | S3: +2): Ataque e sobreviva ao combate. Passivos: Venom Bite (Ao acertar): Inflige 2 de veneno aos inimigos atingidos. | Estágio 2 (Besouro de mandíbula ácida 15/29) -> Estágio 3 (Devastador de veneno tectônico 21/43)."
+      "desc": "Passivos: Venom Bite (Ao acertar): Inflige 2 de veneno aos inimigos atingidos. | Estágio 2 (Besouro de mandíbula ácida 15/29) -> Estágio 3 (Devastador de veneno tectônico 21/43)."
     },
     {
       "id": 502,
       "en": "Fire Barrier #502",
-      "en_hash": "8ef7072005",
+      "en_hash": "857c6d56b0",
       "name": "Barreira de Fogo #502",
-      "desc": "Ao matar um inimigo (uma vez por turno): Quando um aliado mata um inimigo, causa 3 de dano ao Comandante Inimigo."
+      "desc": "Passivos: Ao matar um inimigo (uma vez por turno): Quando um aliado mata um inimigo, causa 3 de dano ao Comandante Inimigo."
     },
     {
       "id": 503,
       "en": "Fire Barrier #503",
-      "en_hash": "35de61d8f5",
+      "en_hash": "bfbb5db481",
       "name": "Barreira de Fogo #503",
-      "desc": "Fim do Turno: Se pelo menos 1 inimigo estiver em Chamas, cause 4 de dano ao Comandante Inimigo."
+      "desc": "Passivas: Fim do Turno: Se pelo menos 1 inimigo estiver em Chamas, causa 4 de dano ao Comandante Inimigo."
     },
     {
       "id": 504,
@@ -3615,9 +3615,9 @@
     {
       "id": 517,
       "en": "Fire Mages Defender #517",
-      "en_hash": "b93ac8d39c",
+      "en_hash": "3a1d65ec3a",
       "name": "Defensor dos Magos de Fogo #517",
-      "desc": "Postura Secreta A [Dissipar Preemptivo]: Quando o opp lança um Feitiço antes de qualquer ataque de combate -> aplica +1 de Taxa de Feitiço no próximo turno do opp e causa 8 de dano ao inimigo mais forte (ou face). / Postura Secreta B [Ressonância Atrasada]: Se o opp lançar 0 feitiços pré-ataque por EOT -> recupere o último feitiço de seu túmulo com -1 Mana (ou o feitiço mais forte do tutor com -1 Mana) e isso ganha +3/+4 permanente."
+      "desc": "Passivos: Postura Secreta A [Dissipar Preemptivo]: Quando o opp lança um Feitiço antes de qualquer ataque de combate -> aplica +1 de Taxa de Feitiço no próximo turno do opp e causa 8 de dano ao inimigo mais forte (ou rosto). / Postura Secreta B [Ressonância Atrasada]: Se o opp lançar 0 feitiços pré-ataque por EOT -> recupere o último feitiço de seu túmulo com -1 Mana (ou o feitiço mais forte do tutor com -1 Mana) e isso ganha +3/+4 permanente."
     },
     {
       "id": 518,
@@ -3678,23 +3678,23 @@
     {
       "id": 526,
       "en": "Fire Barrier #526",
-      "en_hash": "3eb0271d88",
+      "en_hash": "a1d1455258",
       "name": "Barreira de Fogo #526",
-      "desc": "Turn Start: Inflige Burn (6 de dano por turno durante 2 turnos) no inimigo oposto."
+      "desc": "Passivos: Início do Turno: Inflige Queimadura (6 de dano por turno durante 2 turnos) no inimigo oposto."
     },
     {
       "id": 527,
       "en": "Fire Barrier #527",
-      "en_hash": "49a35f73d8",
+      "en_hash": "41da5d580b",
       "name": "Barreira de Fogo #527",
-      "desc": "1/T: Sempre que um inimigo em Chamas morre, causa 5 de dano ao Comandante Inimigo."
+      "desc": "Passivas: 1/T: Sempre que um inimigo em Chamas morre, causa 5 de dano ao Comandante Inimigo."
     },
     {
       "id": 528,
       "en": "Fire Hybrids Support #528",
-      "en_hash": "536b0f3839",
+      "en_hash": "126954dad9",
       "name": "Suporte para Híbridos de Fogo #528",
-      "desc": "Postura Secreta A [Guarda Tática]: Quando o oponente ataca um aliado com uma Habilidade Ativa -> esse aliado ganha +4 de DEF permanente e imunidade de status (1 turno), e causa 4 de dano ao atacante. / Postura Secreta B [Comando Aberto]: Se o opp fizer 0 ataques em seus aliados de Habilidade Ativa por EOT -> o aliado de Habilidade Ativa mais forte (ou ele mesmo) ganha +3 de ATK permanente e sua primeira Habilidade Ativa no próximo turno custa -1 Mana."
+      "desc": "Passivos: Postura Secreta A [Guarda Tática]: Quando o oponente ataca um aliado com uma Habilidade Ativa -> esse aliado ganha +4 de DEF permanente e imunidade de status (1 turno), e causa 4 de dano ao atacante. / Postura Secreta B [Comando Aberto]: Se o opp fizer 0 ataques em seus aliados de Habilidade Ativa por EOT -> o aliado de Habilidade Ativa mais forte (ou ele mesmo) ganha +3 de ATK permanente e sua primeira Habilidade Ativa no próximo turno custa -1 Mana."
     },
     {
       "id": 529,
@@ -3804,9 +3804,9 @@
     {
       "id": 544,
       "en": "Fire Barrier #544",
-      "en_hash": "ccb22485d0",
+      "en_hash": "4fa5206636",
       "name": "Barreira de Fogo #544",
-      "desc": "Provocação. | Ao Sobreviver ao Acerto (uma vez por turno): Cause 5 de dano ao Comandante Inimigo."
+      "desc": "Passivas: provocação. | Ao Sobreviver ao Acerto (uma vez por turno): Cause 5 de dano ao Comandante Inimigo."
     },
     {
       "id": 545,
@@ -3818,9 +3818,9 @@
     {
       "id": 546,
       "en": "Fire Barrier #546",
-      "en_hash": "84059cecd3",
+      "en_hash": "2f27bc981d",
       "name": "Barreira de Fogo #546",
-      "desc": "aliados adjacentes não-Barreira ganham +4 ATK enquanto esta Barreira estiver viva."
+      "desc": "Passivos: aliados adjacentes não-Barreira ganham +4 de ATK enquanto esta Barreira estiver viva."
     },
     {
       "id": 547,
@@ -3874,9 +3874,9 @@
     {
       "id": 554,
       "en": "Fire Barrier #554",
-      "en_hash": "a822575e39",
+      "en_hash": "8ba8afd72c",
       "name": "Barreira de Fogo #554",
-      "desc": "Ao invocar: inflija queimadura (6 de dano por turno durante 2 turnos) em todos os inimigos."
+      "desc": "Passivos: Ao invocar: inflige Queimadura (6 de dano por turno durante 2 turnos) em todos os inimigos."
     },
     {
       "id": 555,
@@ -3937,9 +3937,9 @@
     {
       "id": 563,
       "en": "Fire Barrier #563",
-      "en_hash": "bd82e36760",
+      "en_hash": "4447dcaa9d",
       "name": "Barreira de Fogo #563",
-      "desc": "Feitiço Imune | Fim do turno: até 3 inimigos em chamas recebem +4 de dano extra cada (máximo de 12 no total)."
+      "desc": "Passivos: Imune a feitiços | Fim do turno: até 3 inimigos em chamas recebem +4 de dano extra cada (máximo de 12 no total)."
     },
     {
       "id": 564,
@@ -4042,30 +4042,30 @@
     {
       "id": 578,
       "en": "Water Hornets Evolver #578",
-      "en_hash": "ad9abbc6a7",
+      "en_hash": "68f4d6e683",
       "name": "Evolver Vespas Aquáticas #578",
-      "desc": "Evoluir (S2: 1 | S3: +2): Termine seu turno com 2+ Mana não gasto. Passivos: Sifão de Sangue: Restaura 40% do dano de combate causado diretamente à DEF deste monstro (escala para 50% / 60% na Evolução)."
+      "desc": "Passivos: Sifão de Sangue: Restaura 40% do dano de combate causado diretamente à DEF deste monstro (escala para 50% / 60% na Evolução)."
     },
     {
       "id": 579,
       "en": "Water Barrier #579",
-      "en_hash": "034cbfd529",
+      "en_hash": "2923cd13d9",
       "name": "Barreira de Água #579",
-      "desc": "Ao invocar: Acumule +1 de Mana temporária para o início do seu próximo turno (expira no final desse turno)."
+      "desc": "Passivas: Ao invocar: Acumule +1 de Mana temporária para o início do seu próximo turno (expira no final desse turno)."
     },
     {
       "id": 580,
       "en": "Water Barrier #580",
-      "en_hash": "59262f20c8",
+      "en_hash": "2039d43030",
       "name": "Barreira de Água #580",
-      "desc": "Fim do Turno: Se você terminar seu turno com 1+ Mana não gasto, restaure +5 de DEF faltantes nesta Barreira."
+      "desc": "Passivos: Fim do Turno: Se você terminar seu turno com 1+ Mana não gasto, restaure +5 de DEF faltante nesta Barreira."
     },
     {
       "id": 581,
       "en": "Water Barrier #581",
-      "en_hash": "7636fb6561",
+      "en_hash": "4fdbe4070e",
       "name": "Barreira de Água #581",
-      "desc": "Último Suspiro: Ao morrer, compre 1 carta do seu baralho."
+      "desc": "Passivas: Último Suspiro: Ao morrer, compre 1 carta do seu baralho."
     },
     {
       "id": 582,
@@ -4175,30 +4175,30 @@
     {
       "id": 597,
       "en": "Water Barrier #597",
-      "en_hash": "6a0868bb65",
+      "en_hash": "83ce63f84a",
       "name": "Barreira de Água #597",
-      "desc": "Ao Sobreviver ao Acerto de Combate (uma vez por turno): Acumule +1 de Mana temporária para o início do seu próximo turno (expira no final desse turno)."
+      "desc": "Passivos: Ao sobreviver ao golpe de combate (uma vez por turno): Acumule +1 de Mana temporária para o início do seu próximo turno (expira no final desse turno)."
     },
     {
       "id": 598,
       "en": "Water Avian Hybrids Evolver #598",
-      "en_hash": "d5afc89420",
+      "en_hash": "e326d22771",
       "name": "Híbridos Aviários Aquáticos Evolver #598",
-      "desc": "[Evoluindo] Evoluir (S2: 1 | S3: +2): Atinge um inimigo ferido (abaixo da DEF máxima). Passivas: Presas Serrilhadas (Ao acertar): Causa 2 de Sangramento aos inimigos atingidos. | Estágio 2 (Sand-Razor Stalker 15/17) -> Estágio 3 (Crimson Sirocco Predator 21/23)."
+      "desc": "Passivas: Presas Serrilhadas (Ao acertar): Causa 2 de Sangramento aos inimigos atingidos. | Estágio 2 (Sand-Razor Stalker 15/17) -> Estágio 3 (Crimson Sirocco Predator 21/23)."
     },
     {
       "id": 599,
       "en": "Water Barrier #599",
-      "en_hash": "f8dd8159d7",
+      "en_hash": "e732f0a5fa",
       "name": "Barreira de Água #599",
-      "desc": "1/T: cura +3 HP do Comandante."
+      "desc": "Passivos: 1/T: cura +3 HP do Comandante."
     },
     {
       "id": 600,
       "en": "Water Barrier #600",
-      "en_hash": "82ff2f023e",
+      "en_hash": "ff921590cb",
       "name": "Barreira de Água #600",
-      "desc": "Ao saltar do inimigo (uma vez por turno): sempre que um inimigo for devolvido à mão, cure +5 HP do Comandante e restaure +4 de DEF faltante para seu aliado ferido mais fraco."
+      "desc": "Passivos: Ao saltar do inimigo (uma vez por turno): sempre que um inimigo for saltado para a mão, cure +5 HP do Comandante e restaure +4 de DEF faltante para seu aliado ferido mais fraco."
     },
     {
       "id": 601,
@@ -4350,16 +4350,16 @@
     {
       "id": 622,
       "en": "Water Barrier #622",
-      "en_hash": "2b4915aaad",
+      "en_hash": "dcc89e8ec2",
       "name": "Barreira de Água #622",
-      "desc": "Ao saltar do inimigo (uma vez por turno): Bloqueie 1 Mana do oponente no próximo turno."
+      "desc": "Passivas: Ao saltar do inimigo (uma vez por turno): Bloqueie 1 Mana do oponente no próximo turno."
     },
     {
       "id": 623,
       "en": "Water Barrier #623",
-      "en_hash": "13ececef2a",
+      "en_hash": "c33864c762",
       "name": "Barreira de Água #623",
-      "desc": "1/T: Cura-se +5 DEF."
+      "desc": "Passivos: 1/T: Cura a si mesmo +5 DEF."
     },
     {
       "id": 624,
@@ -4476,23 +4476,23 @@
     {
       "id": 640,
       "en": "Water Barrier #640",
-      "en_hash": "eeb15da7b2",
+      "en_hash": "9b73a334df",
       "name": "Barreira de Água #640",
-      "desc": "Provocação. | Uma vez por partida: intercepta e cancela o primeiro feitiço ofensivo do inimigo, sofrendo 6 de dano fixo."
+      "desc": "Passivas: provocação. | Uma vez por partida: intercepta e cancela o primeiro feitiço ofensivo do inimigo, sofrendo 6 de dano fixo."
     },
     {
       "id": 641,
       "en": "Water Alchemists Evolver #641",
-      "en_hash": "005db562c4",
+      "en_hash": "dde663bfb4",
       "name": "Evolver Alquimistas da Água #641",
-      "desc": "[Evoluindo] Evoluir (S2: 2 | S3: +2): Mate inimigos com ataques ou habilidades ativas. Passivos: Fúria Solar: Enquanto estiver abaixo da DEF máxima, ganha +4 ATK. | Ao acertar: causa 2 queimaduras nos inimigos atingidos. | Estágio 2 (Solar-Flare Battlemage 17/36) -> Estágio 3 (Scorching Horizon Archmage 25/52)."
+      "desc": "Passivos: Fúria Solar: Enquanto estiver abaixo da DEF máxima, ganha +4 ATK. | Ao acertar: causa 2 queimaduras nos inimigos atingidos. | Estágio 2 (Solar-Flare Battlemage 17/36) -> Estágio 3 (Scorching Horizon Archmage 25/52)."
     },
     {
       "id": 642,
       "en": "Water Barrier #642",
-      "en_hash": "2a1471e7cb",
+      "en_hash": "4df41bbfcd",
       "name": "Barreira de Água #642",
-      "desc": "Fim do Turno (2+ Mana não gasto): Compre 1 carta do seu baralho."
+      "desc": "Passivos: Fim do Turno (2+ Mana não gasto): Compre 1 carta do seu baralho."
     },
     {
       "id": 643,
@@ -4574,9 +4574,9 @@
     {
       "id": 654,
       "en": "Water Barrier #654",
-      "en_hash": "f3ddd8a931",
+      "en_hash": "9962e0dc9b",
       "name": "Barreira de Água #654",
-      "desc": "Ao saltar do inimigo (uma vez por turno): causa 6 de dano ao Comandante Inimigo."
+      "desc": "Passivas: Ao saltar do inimigo (uma vez por turno): causa 6 de dano ao Comandante Inimigo."
     },
     {
       "id": 655,
@@ -4637,9 +4637,9 @@
     {
       "id": 663,
       "en": "Water Barrier #663",
-      "en_hash": "c290bf7c73",
+      "en_hash": "b80695d3f5",
       "name": "Barreira de Água #663",
-      "desc": "Capacidade Imune | Início do turno (DEF >= 50%): Ganhe +1 de Mana temporária neste turno."
+      "desc": "Passivos: Habilidade Imune | Início do turno (DEF >= 50%): Ganhe +1 de Mana temporária neste turno."
     },
     {
       "id": 664,
@@ -4735,30 +4735,30 @@
     {
       "id": 677,
       "en": "Nature Primordial World-Titans Evolver #677",
-      "en_hash": "b8decef56b",
+      "en_hash": "f104903e99",
       "name": "Natureza Primordial Mundial-Titãs Evolver #677",
-      "desc": "[Evoluindo] Evoluir (S2: 3 | S3: +3): Convoca aliados/tokens enquanto estiver vivo. Passivos: Pack Aura: ganha +1 ATK e +2 DEF para cada outro aliado a bordo. | Estágio 2 (Briar-Swarm Warden 8/28) -> Estágio 3 (Verdant Canopy Sovereign 12/40)."
+      "desc": "Passivos: Pack Aura: ganha +1 ATK e +2 DEF para cada outro aliado a bordo. | Estágio 2 (Briar-Swarm Warden 8/28) -> Estágio 3 (Verdant Canopy Sovereign 12/40)."
     },
     {
       "id": 678,
       "en": "Nature Barrier #678",
-      "en_hash": "cc84e3fd18",
+      "en_hash": "6fbeb79536",
       "name": "Barreira Natural #678",
-      "desc": "On Combat Retaliate: Qualquer inimigo não-Barreira que ataque esta Barreira sofre Veneno (3 de dano por turno)."
+      "desc": "Passivos: Retaliação em Combate: Qualquer inimigo não-Barreira que ataque esta Barreira sofre Veneno (3 de dano por turno)."
     },
     {
       "id": 679,
       "en": "Nature Barrier #679",
-      "en_hash": "a1272cebb5",
+      "en_hash": "48e2ad8c49",
       "name": "Barreira Natural #679",
-      "desc": "Ao invocar: enraíza o inimigo oposto (2 turnos) (não pode ser realocado ou rebatido)."
+      "desc": "Passivos: Ao invocar: enraíza o inimigo oposto (2 turnos) (não pode ser realocado ou rebatido)."
     },
     {
       "id": 680,
       "en": "Nature Barrier #680",
-      "en_hash": "ee9e81c61d",
+      "en_hash": "a40594f308",
       "name": "Barreira Natural #680",
-      "desc": "Ao invocar: Conceda +3 DEF aos aliados adjacentes (máx. +100%)."
+      "desc": "Passivos: Ao invocar: concede +3 DEF aos aliados adjacentes (máx. +100%)."
     },
     {
       "id": 681,
@@ -4889,30 +4889,30 @@
     {
       "id": 699,
       "en": "Nature Barrier #699",
-      "en_hash": "63a2396c53",
+      "en_hash": "57f44409cc",
       "name": "Barreira Natural #699",
-      "desc": "Fim do Turno: Restaure +5 de DEF faltante nesta Barreira."
+      "desc": "Passivos: Fim do Turno: Restaura +5 de DEF faltante nesta Barreira."
     },
     {
       "id": 700,
       "en": "Nature Shrouded Revenants Evolver #700",
-      "en_hash": "5f328e6398",
+      "en_hash": "fca456c076",
       "name": "Natureza Encolhida Revenants Evolver #700",
-      "desc": "Evoluir (S2: 2 | S3: +2): Ataque e sobreviva ao combate. Passivos: Sifão de Sangue: Restaura 40% do dano de combate causado diretamente à DEF deste monstro (escala para 50% / 60% na Evolução)."
+      "desc": "Passivos: Sifão de Sangue: Restaura 40% do dano de combate causado diretamente à DEF deste monstro (escala para 50% / 60% na Evolução)."
     },
     {
       "id": 701,
       "en": "Nature Barrier #701",
-      "en_hash": "568ae1351c",
+      "en_hash": "4f5b94e616",
       "name": "Barreira Natural #701",
-      "desc": "Na morte de um aliado (uma vez por turno): quando um aliado morrer, restaure +6 de DEF faltante nesta barreira."
+      "desc": "Passivos: Ao morrer um aliado (uma vez por turno): quando um aliado morre, restaure +6 de DEF faltante nesta barreira."
     },
     {
       "id": 702,
       "en": "Nature Barrier #702",
-      "en_hash": "461de84359",
+      "en_hash": "639f7762bb",
       "name": "Barreira Natural #702",
-      "desc": "Último suspiro: Ao morrer, evoque um Nature Sprout Token 4/8 neste slot."
+      "desc": "Passivos: Último Suspiro: Ao morrer, evoque uma Ficha de Broto da Natureza 4/8 neste slot."
     },
     {
       "id": 703,
@@ -5057,16 +5057,16 @@
     {
       "id": 723,
       "en": "Nature Barrier #723",
-      "en_hash": "00f16d7b0c",
+      "en_hash": "10b4c0ccef",
       "name": "Barreira Natural #723",
-      "desc": "1/T: Quando qualquer aliado estiver realmente curado (>0), dê ao seu aliado sem barreira mais fraco +2 de ATK."
+      "desc": "Passivos: 1/T: Quando qualquer aliado estiver realmente curado (>0), dê ao seu aliado sem barreira mais fraco +2 de ATK."
     },
     {
       "id": 724,
       "en": "Nature Barrier #724",
-      "en_hash": "0dbf467c7c",
+      "en_hash": "0d77d056c8",
       "name": "Barreira Natural #724",
-      "desc": "Em Combat Retaliate (uma vez por turno): Enraíze o atacante de combate (1 turno) e cause 4 espinhos de dano a ele."
+      "desc": "Passivos: Em Combate Retaliar (uma vez por turno): Enraíza o atacante de combate (1 turno) e causa 4 espinhos de dano a ele."
     },
     {
       "id": 725,
@@ -5176,9 +5176,9 @@
     {
       "id": 740,
       "en": "Nature Barrier #740",
-      "en_hash": "546d66cf50",
+      "en_hash": "23df4533f5",
       "name": "Barreira Natural #740",
-      "desc": "Provocação. | Turn Start: Restaura +6 de DEF faltante nesta barreira."
+      "desc": "Passivas: provocação. | Turn Start: Restaura +6 de DEF faltante nesta barreira."
     },
     {
       "id": 741,
@@ -5190,9 +5190,9 @@
     {
       "id": 742,
       "en": "Nature Barrier #742",
-      "en_hash": "f10597a475",
+      "en_hash": "f2f8641eec",
       "name": "Barreira Natural #742",
-      "desc": "Último Suspiro: Ao morrer, inflija Veneno (3 de dano por turno) aos 2 inimigos mais fortes fora da Barreira."
+      "desc": "Passivos: Último Suspiro: Ao morrer, inflija Veneno (3 de dano por turno) aos 2 inimigos mais fortes fora da Barreira."
     },
     {
       "id": 743,
@@ -5281,9 +5281,9 @@
     {
       "id": 755,
       "en": "Nature Barrier #755",
-      "en_hash": "7350d8cff6",
+      "en_hash": "9616e5f24f",
       "name": "Barreira Natural #755",
-      "desc": "Início do turno: Conceda +3 DEF aos aliados adjacentes e restaure +4 de DEF faltante para eles."
+      "desc": "Passivos: Turn Start: Concede +3 DEF aos aliados adjacentes e restaura +4 de DEF faltante para eles."
     },
     {
       "id": 756,
@@ -5337,9 +5337,9 @@
     {
       "id": 763,
       "en": "Nature Barrier #763",
-      "en_hash": "4af267331d",
+      "en_hash": "65fa0d5c73",
       "name": "Barreira Natural #763",
-      "desc": "Status Imune. | Fim do Turno: Restaure +5 de DEF faltantes para todos os aliados feridos e cure +5 HP do Comandante."
+      "desc": "Passivos: Status Imune. | Fim do Turno: Restaure +5 de DEF faltantes para todos os aliados feridos e cure +5 HP do Comandante."
     },
     {
       "id": 764,
@@ -5379,9 +5379,9 @@
     {
       "id": 769,
       "en": "Nature Warriors Attacker #769",
-      "en_hash": "44ff0230ab",
+      "en_hash": "00d74d0e5a",
       "name": "Atacante dos Guerreiros da Natureza #769",
-      "desc": "Postura Secreta A [Grande Interceptação]: Quando o opp atinge 2+ ataques totais e Habilidades Ativas em um turno -> Silenciar os 2 principais inimigos não-Barreira no próximo turno, causar 14 AoE aos inimigos e acumular +2 de Mana temporária no próximo turno. / Postura Secreta B [Comando Completo]: No EOT se o opp fizer <= 1 ataque total/Habilidade Ativa -> todos os aliados com Habilidade Ativa ganham +6/+6 de perm e Habilidade Dupla no próximo turno (máx. 2), e causam 18 dmg ao Comandante opp."
+      "desc": "Passivos: Postura Secreta A [Grande Interceptação]: Quando o opp atinge 2+ ataques totais e Habilidades Ativas em um turno -> Silenciar os 2 principais inimigos não-Barreira no próximo turno, causar 14 AoE aos inimigos e acumular +2 de Mana temporária no próximo turno. / Postura Secreta B [Comando Completo]: No EOT se o opp fizer <= 1 ataque total/Habilidade Ativa -> todos os aliados com Habilidade Ativa ganham +6/+6 de perm e Habilidade Dupla no próximo turno (máx. 2), e causam 18 dmg ao Comandante opp."
     },
     {
       "id": 770,
@@ -5491,23 +5491,23 @@
     {
       "id": 785,
       "en": "Electric Barrier #785",
-      "en_hash": "2a17949d8f",
+      "en_hash": "513bbff304",
       "name": "Barreira Elétrica #785",
-      "desc": "1/T: Quando qualquer aliado ativa uma Habilidade Ativa manual, atinge o inimigo mais fraco, causando 3 de dano."
+      "desc": "Passivos: 1/T: Quando qualquer aliado ativa uma Habilidade Ativa manual, atinge o inimigo mais fraco, causando 3 de dano."
     },
     {
       "id": 786,
       "en": "Electric Barrier #786",
-      "en_hash": "0e76efbcef",
+      "en_hash": "3a7a98fb2b",
       "name": "Barreira Elétrica #786",
-      "desc": "Ao invocar: aplica Skill Lock (1 turno) ao inimigo oposto."
+      "desc": "Passivos: Ao invocar: aplica Skill Lock (1 turno) ao inimigo oposto."
     },
     {
       "id": 787,
       "en": "Electric Barrier #787",
-      "en_hash": "dc7fbc4487",
+      "en_hash": "9e2b07f59e",
       "name": "Barreira Elétrica #787",
-      "desc": "Em Combat Retaliate (uma vez por turno): Aplique Silence (1 turno) ao primeiro inimigo que atacar esta Barreira em combate."
+      "desc": "Passivos: Retaliar em Combate (uma vez por turno): Aplique Silêncio (1 turno) ao primeiro inimigo que atacar esta Barreira em combate."
     },
     {
       "id": 788,
@@ -5603,30 +5603,30 @@
     {
       "id": 801,
       "en": "Electric Barrier #801",
-      "en_hash": "ab64074454",
+      "en_hash": "d4cf7a11f5",
       "name": "Barreira Elétrica #801",
-      "desc": "1/T: Sempre que um aliado Elétrico ativar uma Habilidade Ativa manual, causa 3 de dano ao Comandante Inimigo."
+      "desc": "Passivos: 1/T: Sempre que um aliado Elétrico ativa uma Habilidade Ativa manual, causa 3 de dano ao Comandante Inimigo."
     },
     {
       "id": 802,
       "en": "Electric Heavy Cavalry Evolver #802",
-      "en_hash": "98a93a13e9",
+      "en_hash": "da4aed954a",
       "name": "Evolver de Cavalaria Pesada Elétrica #802",
-      "desc": "[Evoluindo] Evoluir (S2: 2 | S3: +2): Termine seu turno com 100% de DEF total. Passivos: Tide Leech (Combat): Restaura 30% do dano de combate causado como DEF/HP do Comandante. | Estágio 2 (Maré-Paladino Serafim 23/12) -> Estágio 3 (Maré Abissal-Valquíria 17/35)."
+      "desc": "Passivos: Tide Leech (Combat): Restaura 30% do dano de combate causado como DEF/HP do Comandante. | Estágio 2 (Maré-Paladino Serafim 23/12) -> Estágio 3 (Maré Abissal-Valquíria 17/35)."
     },
     {
       "id": 803,
       "en": "Electric Barrier #803",
-      "en_hash": "b5bfee808b",
+      "en_hash": "6e25b5f7c4",
       "name": "Barreira Elétrica #803",
-      "desc": "1/T: A primeira Habilidade Ativa aliada manual que você ativa em cada turno concede +1 de Mana temporária neste turno."
+      "desc": "Passivos: 1/T: A primeira Habilidade Ativa aliada manual que você ativa em cada turno concede +1 de Mana temporária neste turno."
     },
     {
       "id": 804,
       "en": "Electric Barrier #804",
-      "en_hash": "17c3bf303c",
+      "en_hash": "d16d3037ba",
       "name": "Barreira Elétrica #804",
-      "desc": "Último suspiro: Ao morrer, acerte os 2 inimigos mais fracos, causando 5 de dano cada."
+      "desc": "Passivos: Último Suspiro: Ao morrer, atinge os 2 inimigos mais fracos, causando 5 de dano cada."
     },
     {
       "id": 805,
@@ -5757,9 +5757,9 @@
     {
       "id": 823,
       "en": "Electric Organic Sea Beasts Evolver #823",
-      "en_hash": "c697b66243",
+      "en_hash": "1350ecc105",
       "name": "Evolver de feras marinhas orgânicas elétricas #823",
-      "desc": "[Evoluindo] Evoluir (S2: 1 | S3: +2): Realoque esta unidade para outra pista. Passivos: Flank Strike (Flank Slots): ganha +3 ATK enquanto posicionado nas pistas de flanco.\nAtivo: [1 Mana] Etapa Atual: Reloca esta unidade para uma rota aliada aberta. | Estágio 2 (Duelista da Etapa Atual 18/20) -> Estágio 3 (Maelstrom Blade-Commander 25/28)."
+      "desc": "Passivos: Flank Strike (Flank Slots): ganha +3 ATK enquanto posicionado nas pistas de flanco.\nAtivo: [1 Mana] Etapa Atual: Reloca esta unidade para uma rota aliada aberta. | Estágio 2 (Duelista da Etapa Atual 18/20) -> Estágio 3 (Maelstrom Blade-Commander 25/28)."
     },
     {
       "id": 824,
@@ -5771,16 +5771,16 @@
     {
       "id": 825,
       "en": "Electric Barrier #825",
-      "en_hash": "2e65215c29",
+      "en_hash": "49a360a7d8",
       "name": "Barreira Elétrica #825",
-      "desc": "1/T: Quando um aliado ativa uma Habilidade Ativa manual, dê a esse aliado +2 ATK (até +100% do ATK base)."
+      "desc": "Passivos: 1/T: Quando um aliado ativa uma Habilidade Ativa manual, dê a esse aliado +2 ATK (até +100% do ATK base)."
     },
     {
       "id": 826,
       "en": "Electric Barrier #826",
-      "en_hash": "2ccf8df012",
+      "en_hash": "c45238140a",
       "name": "Barreira Elétrica #826",
-      "desc": "Em Survive Combat Hit (uma vez por turno): Aplique Skill Lock (1 turno) e cause 3 de dano ao atacante de combate."
+      "desc": "Passivos: Ao Sobreviver ao Acerto de Combate (uma vez por turno): Aplique Bloqueio de Habilidade (1 turno) e cause 3 de dano ao atacante de combate."
     },
     {
       "id": 827,
@@ -5876,9 +5876,9 @@
     {
       "id": 840,
       "en": "Electric Barrier #840",
-      "en_hash": "afbd5dcc7f",
+      "en_hash": "18387519ed",
       "name": "Barreira Elétrica #840",
-      "desc": "Provocação. | Em Combat Retaliate (uma vez por turno): um raio em cadeia atinge o atacante e 1 inimigo adjacente, causando 4 de dano cada."
+      "desc": "Passivas: provocação. | Em Combat Retaliate (uma vez por turno): um raio em cadeia atinge o atacante e 1 inimigo adjacente, causando 4 de dano cada."
     },
     {
       "id": 841,
@@ -5890,9 +5890,9 @@
     {
       "id": 842,
       "en": "Electric Barrier #842",
-      "en_hash": "3cea3d65de",
+      "en_hash": "f65ace20b3",
       "name": "Barreira Elétrica #842",
-      "desc": "1/T: Ao ativar sua 2ª Habilidade Ativa manual no mesmo turno, compre 1 carta."
+      "desc": "Passivas: 1/T: Ao ativar sua 2ª Habilidade Ativa manual no mesmo turno, compre 1 carta."
     },
     {
       "id": 843,
@@ -6002,9 +6002,9 @@
     {
       "id": 858,
       "en": "Electric Barrier #858",
-      "en_hash": "17df8109fc",
+      "en_hash": "8221a7ea21",
       "name": "Barreira Elétrica #858",
-      "desc": "Turn Start: Aplique Skill Lock (1 turno) e cause 4 de dano ao inimigo mais forte que tiver uma habilidade ativa."
+      "desc": "Passivos: Início do Turno: Aplique Bloqueio de Habilidade (1 turno) e cause 4 de dano ao inimigo mais forte que tiver uma Habilidade Ativa."
     },
     {
       "id": 859,
@@ -6030,9 +6030,9 @@
     {
       "id": 862,
       "en": "Electric Hybrids Defender #862",
-      "en_hash": "59a177c52a",
+      "en_hash": "7af2e7cc3c",
       "name": "Defensor Híbrido Elétrico #862",
-      "desc": "Postura Secreta A [Soberania Arcana]: No primeiro feitiço do opp -> CANCELAR, adicione uma cópia de 0-Mana à sua mão, aplique +2 de Taxa de Feitiço no próximo turno do opp e conceda Imunidade a Feitiço aos 3 principais aliados no próximo turno do opp. / Postura Secreta B [Grand Echo Dominion]: Se o opp lançar 0 feitiços por EOT -> ganhe Eco no próximo turno, +5 de poder mágico temporário no próximo turno e recupere o feitiço mais forte de seu túmulo (ou o feitiço mais forte do tutor)."
+      "desc": "Passivos: Postura Secreta A [Soberania Arcana]: No primeiro feitiço do opp -> CANCELAR, adicione uma cópia de 0-Mana à sua mão, aplique +2 de Taxa de Feitiço no próximo turno do opp e conceda Imunidade a Feitiço aos 3 principais aliados no próximo turno do opp. / Postura Secreta B [Grand Echo Dominion]: Se o opp lançar 0 feitiços por EOT -> ganhe Eco no próximo turno, +5 de poder mágico temporário no próximo turno e recupere o feitiço mais forte de seu túmulo (ou o feitiço mais forte do tutor)."
     },
     {
       "id": 863,
@@ -6051,9 +6051,9 @@
     {
       "id": 865,
       "en": "Electric Barrier #865",
-      "en_hash": "dd2b96a7ad",
+      "en_hash": "9892ba421d",
       "name": "Barreira Elétrica #865",
-      "desc": "Feitiço Imune. | Fim do turno: causa 3 danos diretos a todos os inimigos por habilidade ativa manual usada neste turno (máximo de 3 habilidades = 9 AoE)."
+      "desc": "Passivos: Feitiço Imune. | Fim do turno: causa 3 danos diretos a todos os inimigos por habilidade ativa manual usada neste turno (máximo de 3 habilidades = 9 AoE)."
     },
     {
       "id": 866,
@@ -6163,23 +6163,23 @@
     {
       "id": 881,
       "en": "Ice Barrier #881",
-      "en_hash": "7daa41c4e4",
+      "en_hash": "b05ba7ef3a",
       "name": "Barreira de Gelo #881",
-      "desc": "Em Combat Retaliate (uma vez por turno): Congele o primeiro inimigo que atacar esta Barreira em combate (1 turno)."
+      "desc": "Passivos: Retaliar em Combate (uma vez por turno): Congela o primeiro inimigo que atacar esta Barreira em combate (1 turno)."
     },
     {
       "id": 882,
       "en": "Ice Barrier #882",
-      "en_hash": "f284ca1fa3",
+      "en_hash": "8e8988cd6e",
       "name": "Barreira de Gelo #882",
-      "desc": "Ao invocar: aplique Desarmar (1 turno) ao inimigo oposto (bloqueia apenas o ataque de combate)."
+      "desc": "Passivos: Ao invocar: aplica Desarmar (1 turno) ao inimigo oposto (bloqueia apenas o ataque de combate)."
     },
     {
       "id": 883,
       "en": "Ice Barrier #883",
-      "en_hash": "3a3eacea6c",
+      "en_hash": "f3c16db010",
       "name": "Barreira de Gelo #883",
-      "desc": "Último suspiro: Ao morrer, congele o inimigo mais forte (1 turno)."
+      "desc": "Passivas: Último Suspiro: Ao morrer, Congele o inimigo mais forte (1 turno)."
     },
     {
       "id": 884,
@@ -6317,23 +6317,23 @@
     {
       "id": 903,
       "en": "Ice Barrier #903",
-      "en_hash": "092166c2c8",
+      "en_hash": "fdd6ef1d4c",
       "name": "Barreira de Gelo #903",
-      "desc": "Ao invocar: reduz o ATK do inimigo oposto em -3."
+      "desc": "Passivos: Ao invocar: reduz o ATK do inimigo oposto em -3."
     },
     {
       "id": 904,
       "en": "Ice Barrier #904",
-      "en_hash": "e6201e43a5",
+      "en_hash": "64f6e3e260",
       "name": "Barreira de Gelo #904",
-      "desc": "Fim do Turno: Se pelo menos 1 inimigo estiver Congelado, cause 3 danos diretos de gelo ao Comandante Inimigo."
+      "desc": "Passivos: Fim do Turno: Se pelo menos 1 inimigo estiver Congelado, causa 3 danos diretos de gelo ao Comandante Inimigo."
     },
     {
       "id": 905,
       "en": "Ice Barrier #905",
-      "en_hash": "8e558aec08",
+      "en_hash": "abdb235685",
       "name": "Barreira de Gelo #905",
-      "desc": "Início do turno: Os 3 inimigos Congelados mais fortes recebem 4 de dano cada (máximo de 12 no total)."
+      "desc": "Passivos: Início do Turno: Os 3 inimigos Congelados mais fortes recebem 4 de dano cada (máximo de 12 no total)."
     },
     {
       "id": 906,
@@ -6394,9 +6394,9 @@
     {
       "id": 914,
       "en": "Ice Mages Attacker #914",
-      "en_hash": "a9442fbc7b",
+      "en_hash": "e1b93a9dfa",
       "name": "Atacante dos Magos de Gelo #914",
-      "desc": "Postura Secreta A [Flank Lockdown]: No EOT se o opp tiver um inimigo no slot externo 1 ou 6 -> causa 10 dmg e Congela cada um durante seu próximo turno, e seus aliados centrais (slots 3-4) ganham +3/+3 permanente. / Postura Secreta B [Barragem Interior]: No EOT se ambos os slots externos do oponente (1 e 6) estiverem vazios -> bloqueie o slot 1 do oponente até o próximo turno e cause 8 de dano a cada inimigo interno (slots 2-5)."
+      "desc": "Passivos: Postura Secreta A [Bloqueio de Flanco]: No EOT se o oponente tiver um inimigo no slot externo 1 ou 6 -> causa 10 de dano e Congelamento cada um durante seu próximo turno, e seus aliados centrais (slots 3-4) ganham +3/+3 permanente. / Postura Secreta B [Barragem Interior]: No EOT se ambos os slots externos do oponente (1 e 6) estiverem vazios -> bloqueie o slot 1 do oponente até o próximo turno e cause 8 de dano a cada inimigo interno (slots 2-5)."
     },
     {
       "id": 915,
@@ -6492,16 +6492,16 @@
     {
       "id": 928,
       "en": "Ice Barrier #928",
-      "en_hash": "86c8aeb002",
+      "en_hash": "0ef934d044",
       "name": "Barreira de Gelo #928",
-      "desc": "Ao invocar: Congele o inimigo mais fraco (1 turno)."
+      "desc": "Passivas: Ao invocar: Congela o inimigo mais fraco (1 turno)."
     },
     {
       "id": 929,
       "en": "Ice Barrier #929",
-      "en_hash": "8c6fa19dc8",
+      "en_hash": "9ae665a812",
       "name": "Barreira de Gelo #929",
-      "desc": "Fim do Turno (antes do status tick): Cura a si mesmo +4 DEF por inimigo Congelado (máx. +8)."
+      "desc": "Passivos: Fim do Turno (antes do status tick): Cura a si mesmo +4 DEF por inimigo Congelado (máx. +8)."
     },
     {
       "id": 930,
@@ -6583,23 +6583,23 @@
     {
       "id": 941,
       "en": "Ice Barrier #941",
-      "en_hash": "1318762db2",
+      "en_hash": "4288883255",
       "name": "Barreira de Gelo #941",
-      "desc": "Início do Turno: Se o inimigo oposto estiver Congelado, reduza seu ATK em -3 (uma vez por ciclo de congelamento)."
+      "desc": "Passivos: Turn Start: Se o inimigo oposto estiver Congelado, reduza seu ATK em -3 (uma vez por ciclo de congelamento)."
     },
     {
       "id": 942,
       "en": "Ice Barrier #942",
-      "en_hash": "1fe5cb1570",
+      "en_hash": "60a9e79453",
       "name": "Barreira de Gelo #942",
-      "desc": "Provocação. | Em Survive Combat Hit (uma vez por turno): Desarme o atacante de combate (1 turno)."
+      "desc": "Passivas: provocação. | Em Survive Combat Hit (uma vez por turno): Desarme o atacante de combate (1 turno)."
     },
     {
       "id": 943,
       "en": "Ice Valkyries Evolver #943",
-      "en_hash": "efc08a4b85",
+      "en_hash": "c65aaa78bd",
       "name": "Evolver Valquírias de Gelo #943",
-      "desc": "[Evoluindo] Evoluir (S2: 2 | S3: +2): Termine seu turno com 3 ou menos cartas na mão. Passivos: Aceleração (Combate): Pode atacar imediatamente no turno em que é invocado. | Ganha +1 ATK e +1 DEF por outro aliado. | Estágio 2 (Sky-Gale Raptor 15/29) -> Estágio 3 (Cyclone Roc Alpha 21/43)."
+      "desc": "Passivos: Aceleração (Combate): Pode atacar imediatamente no turno em que é invocado. | Ganha +1 ATK e +1 DEF por outro aliado. | Estágio 2 (Sky-Gale Raptor 15/29) -> Estágio 3 (Cyclone Roc Alpha 21/43)."
     },
     {
       "id": 944,
@@ -6625,9 +6625,9 @@
     {
       "id": 947,
       "en": "Ice Giants Support #947",
-      "en_hash": "5488ea6d58",
+      "en_hash": "032ba32bf9",
       "name": "Suporte para Gigantes de Gelo #947",
-      "desc": "Postura Secreta A [Inversão de Feitiço]: No primeiro feitiço sem dano do opp -> Congele o inimigo sem barreira mais forte no próximo turno, cause 12 de dano a ele (ou enfrente), e este + outro aliado mais forte ganha +4/+4 perm. / Postura Secreta B [Frost Spellward]: Se o opp lançar 0 feitiços sem dano por EOT -> este e os 2 primeiros aliados ganham Imunidade a Feitiços durante o próximo turno do opp e este ganha +4/+6 perm."
+      "desc": "Passivos: Postura Secreta A [Inversão de Feitiço]: No primeiro feitiço sem dano do opp -> Congele o inimigo mais forte sem barreira no próximo turno, cause 12 de dano a ele (ou enfrente), e este + outro aliado mais forte ganha +4/+4 perm. / Postura Secreta B [Frost Spellward]: Se o opp lançar 0 feitiços sem dano por EOT -> este e os 2 primeiros aliados ganham Imunidade a Feitiços durante o próximo turno do opp e este ganha +4/+6 perm."
     },
     {
       "id": 948,
@@ -6702,9 +6702,9 @@
     {
       "id": 958,
       "en": "Ice Barrier #958",
-      "en_hash": "6aed9e086d",
+      "en_hash": "b75579eee4",
       "name": "Barreira de Gelo #958",
-      "desc": "Turn Start: reduz o ATK do inimigo mais forte em -3 (min 1 ATK; bloqueado por Status Immune)."
+      "desc": "Passivos: Turn Start: reduz o ATK do inimigo mais forte em -3 (min 1 ATK; bloqueado por Status Immune)."
     },
     {
       "id": 959,
@@ -6751,9 +6751,9 @@
     {
       "id": 965,
       "en": "Ice Barrier #965",
-      "en_hash": "65ba4e4ad6",
+      "en_hash": "c197c889d4",
       "name": "Barreira de Gelo #965",
-      "desc": "Redução de danos (-4) | 1/T: Compre 1 carta e cure-se +6 DEF."
+      "desc": "Passivos: Redução de danos (-4) | 1/T: Compre 1 carta e cure-se +6 DEF."
     },
     {
       "id": 966,
@@ -6842,9 +6842,9 @@
     {
       "id": 978,
       "en": "Earth Demons Attacker #978",
-      "en_hash": "46b01a5447",
+      "en_hash": "97ce582438",
       "name": "Atacante dos Demônios da Terra #978",
-      "desc": "Postura Secreta A [Nulificar Alvo]: Quando o oponente tem como alvo um aliado com um Feitiço de alvo único -> CANCELAR aquele Feitiço (consumido no túmulo do oponente) e esse aliado ganha +4 de DEF permanente. / Postura Secreta B [Conduíte Arcano]: Se o opp lançar 0 feitiços de alvo único em aliados por EOT -> ganhe +3 de poder mágico temporário no próximo turno e tutore o feitiço T1-T3 mais forte do baralho (ou compre 1)."
+      "desc": "Passivos: Postura Secreta A [Nulificar Alvo]: Quando o oponente atinge um aliado com um Feitiço de alvo único -> CANCELA aquele Feitiço (consumido no túmulo do oponente) e esse aliado ganha +4 de DEF permanente. / Postura Secreta B [Conduíte Arcano]: Se o opp lançar 0 feitiços de alvo único em aliados por EOT -> ganhe +3 de poder mágico temporário no próximo turno e tutore o feitiço T1-T3 mais forte do baralho (ou compre 1)."
     },
     {
       "id": 979,
@@ -6863,23 +6863,23 @@
     {
       "id": 981,
       "en": "Earth Barrier #981",
-      "en_hash": "22f2364ba5",
+      "en_hash": "796311ab68",
       "name": "Barreira Terrestre #981",
-      "desc": "Provocação: Força todos os ataques de combate inimigos a atingirem esta Barreira primeiro."
+      "desc": "Passivas: Provocação: Força todos os ataques de combate inimigos a atingirem esta Barreira primeiro."
     },
     {
       "id": 982,
       "en": "Earth Barrier #982",
-      "en_hash": "26e05233dd",
+      "en_hash": "9feefd9f05",
       "name": "Barreira Terrestre #982",
-      "desc": "aliados adjacentes recebem -2 de dano reduzido de ataques recebidos enquanto esta Barreira estiver viva."
+      "desc": "Passivos: aliados adjacentes recebem -2 de dano reduzido de ataques recebidos enquanto esta Barreira estiver viva."
     },
     {
       "id": 983,
       "en": "Earth Barrier #983",
-      "en_hash": "88a0fae21a",
+      "en_hash": "d09ea4fa31",
       "name": "Barreira Terrestre #983",
-      "desc": "Em Combate Retaliar: Qualquer inimigo que atacar esta Barreira em combate perde -2 ATK."
+      "desc": "Passivos: Retaliação em Combate: Qualquer inimigo que atacar esta Barreira em combate perde -2 de ATK."
     },
     {
       "id": 984,
@@ -7010,9 +7010,9 @@
     {
       "id": 1002,
       "en": "Earth Barrier #1002",
-      "en_hash": "6d482e1b6d",
+      "en_hash": "c6af3e7503",
       "name": "Barreira Terrestre #1002",
-      "desc": "Redução de dano (-3): Reduz cada golpe recebido em 3 de dano."
+      "desc": "Passivos: Redução de dano (-3): Reduz cada golpe recebido em 3 de dano."
     },
     {
       "id": 1003,
@@ -7024,16 +7024,16 @@
     {
       "id": 1004,
       "en": "Earth Barrier #1004",
-      "en_hash": "d2fb9a8e10",
+      "en_hash": "d0b4017a59",
       "name": "Barreira Terrestre #1004",
-      "desc": "Em Combate Retaliar: Qualquer inimigo que atacar esta Barreira em combate sofre 5 de dano de rocha plana."
+      "desc": "Passivas: Retaliação em Combate: Qualquer inimigo que atacar esta Barreira em combate sofre 5 de dano de rocha plana."
     },
     {
       "id": 1005,
       "en": "Earth Barrier #1005",
-      "en_hash": "da7195fb83",
+      "en_hash": "c03b4fb747",
       "name": "Barreira Terrestre #1005",
-      "desc": "Último suspiro: Ao morrer, dê ao seu aliado mais fraco +6 DEF e cure o Comandante +5 HP."
+      "desc": "Passivos: Último Suspiro: Ao morrer, dê ao seu aliado mais fraco +6 DEF e cure o Comandante +5 HP."
     },
     {
       "id": 1006,
@@ -7185,16 +7185,16 @@
     {
       "id": 1027,
       "en": "Earth Barrier #1027",
-      "en_hash": "d4abd2f7c4",
+      "en_hash": "278c898665",
       "name": "Barreira Terrestre #1027",
-      "desc": "Ao convocar: bloqueie a primeira pista inimiga vazia (Frozen Lane) (2 turnos)."
+      "desc": "Passivos: Ao invocar: bloqueia a primeira pista inimiga vazia (Frozen Lane) (2 turnos)."
     },
     {
       "id": 1028,
       "en": "Earth Barrier #1028",
-      "en_hash": "561569c51c",
+      "en_hash": "9aebe3fd52",
       "name": "Barreira Terrestre #1028",
-      "desc": "Turn Start: Restaura +5 de DEF faltante para aliados adjacentes."
+      "desc": "Passivos: Turn Start: Restaura +5 de DEF faltante para aliados adjacentes."
     },
     {
       "id": 1029,
@@ -7248,9 +7248,9 @@
     {
       "id": 1036,
       "en": "Earth Abyssals Support #1036",
-      "en_hash": "15fa7addfa",
+      "en_hash": "6ab5ad6186",
       "name": "Suporte aos Abissais da Terra #1036",
-      "desc": "Postura Secreta A [Contador de Sobrecarga]: Quando o oponente gasta 4+ Mana no turno -> próximo turno, suas Habilidades Ativas ganham +4 de poder e -1 de custo (min 1 em 2+ custo) e causam 10 de dano ao inimigo mais forte. / Postura Secreta B [Comando Duplo]: No EOT se o oponente gastar <=3 Mana -> o aliado de Habilidade Ativa mais forte pode usar sua Habilidade Ativa duas vezes no próximo turno (máx. 2) e todos os aliados de Habilidade Ativa ganham +4/+2 perm."
+      "desc": "Passivos: Postura Secreta A [Contador de Sobrecarga]: Quando o oponente gasta 4+ Mana no turno -> próximo turno, suas Habilidades Ativas ganham +4 de poder e -1 de custo (min 1 em 2+ custo) e causam 10 de dano ao inimigo mais forte. / Postura Secreta B [Comando Duplo]: No EOT se o oponente gastar <=3 Mana -> o aliado de Habilidade Ativa mais forte pode usar sua Habilidade Ativa duas vezes no próximo turno (máx. 2) e todos os aliados de Habilidade Ativa ganham +4/+2 perm."
     },
     {
       "id": 1037,
@@ -7290,9 +7290,9 @@
     {
       "id": 1042,
       "en": "Earth Barrier #1042",
-      "en_hash": "0d00b0b075",
+      "en_hash": "726bd6e1fb",
       "name": "Barreira Terrestre #1042",
-      "desc": "1/T, On Enemy Summon: Puxa o inimigo não enraizado recém-convocado para a pista oposta desbloqueada e vazia."
+      "desc": "Passivos: 1/T, Ao invocar o inimigo: Puxa o inimigo não enraizado recém-convocado para a pista oposta desbloqueada e vazia."
     },
     {
       "id": 1043,
@@ -7304,9 +7304,9 @@
     {
       "id": 1044,
       "en": "Earth Barrier #1044",
-      "en_hash": "25594a5d92",
+      "en_hash": "1654f994a9",
       "name": "Barreira Terrestre #1044",
-      "desc": "Provocação. | Ao sobreviver ao golpe (uma vez por turno): Conceda +3 DEF aos aliados adjacentes (máx. +100%)."
+      "desc": "Passivas: provocação. | Ao sobreviver ao golpe (uma vez por turno): Conceda +3 DEF aos aliados adjacentes (máx. +100%)."
     },
     {
       "id": 1045,
@@ -7381,9 +7381,9 @@
     {
       "id": 1055,
       "en": "Earth Barrier #1055",
-      "en_hash": "28d4c974ba",
+      "en_hash": "8e5f4939ab",
       "name": "Barreira Terrestre #1055",
-      "desc": "12/acerto: Não pode sofrer mais de 12 de dano em um único acerto."
+      "desc": "Passivos: 12/acerto: Não pode sofrer mais de 12 de dano em um único acerto."
     },
     {
       "id": 1056,
@@ -7430,9 +7430,9 @@
     {
       "id": 1062,
       "en": "Earth Barrier #1062",
-      "en_hash": "a568a54f8a",
+      "en_hash": "05d6bec4d4",
       "name": "Barreira Terrestre #1062",
-      "desc": "Reflete 50% do dano de combate recebido de volta ao atacante. | Imortal (uma vez por partida): sobrevive ao primeiro dano letal com 1 DEF."
+      "desc": "Passivos: Reflete 50% do dano de combate recebido de volta ao atacante. | Imortal (uma vez por partida): sobrevive ao primeiro dano letal com 1 DEF."
     },
     {
       "id": 1063,
@@ -7549,23 +7549,23 @@
     {
       "id": 1079,
       "en": "Dark Barrier #1079",
-      "en_hash": "031eccc960",
+      "en_hash": "07cee4e4b4",
       "name": "Barreira Negra #1079",
-      "desc": "Ao invocar: Aplique Vulnerável (+50% do dano recebido, 1 turno) ao inimigo oposto."
+      "desc": "Passivos: Ao invocar: Aplique Vulnerável (+50% do dano recebido, 1 turno) ao inimigo oposto."
     },
     {
       "id": 1080,
       "en": "Dark Barrier #1080",
-      "en_hash": "8ad3d0d79e",
+      "en_hash": "5352bc4267",
       "name": "Barreira Negra #1080",
-      "desc": "Em Combate Retaliar: O atacante sofre Anticura (2 turnos)."
+      "desc": "Passivos: Retaliação em Combate: O atacante sofre Anticura (2 turnos)."
     },
     {
       "id": 1081,
       "en": "Dark Barrier #1081",
-      "en_hash": "dd2b0df393",
+      "en_hash": "ebe2f5bbb6",
       "name": "Barreira Negra #1081",
-      "desc": "Último Suspiro: Ao morrer, aplique Vulnerável (1 turno) e cause 4 de dano ao inimigo mais forte."
+      "desc": "Passivos: Último Suspiro: Ao morrer, aplique Vulnerável (1 turno) e cause 4 de dano ao inimigo mais forte."
     },
     {
       "id": 1082,
@@ -7696,9 +7696,9 @@
     {
       "id": 1100,
       "en": "Dark Barrier #1100",
-      "en_hash": "f2f0201d1c",
+      "en_hash": "34e0c137bc",
       "name": "Barreira Negra #1100",
-      "desc": "Ao invocar: queime as 2 primeiras cartas do baralho inimigo (Deck Mill 2)."
+      "desc": "Passivas: Ao invocar: Queime as 2 primeiras cartas do deck do inimigo (Deck Mill 2)."
     },
     {
       "id": 1101,
@@ -7710,16 +7710,16 @@
     {
       "id": 1102,
       "en": "Dark Barrier #1102",
-      "en_hash": "105fd5b68a",
+      "en_hash": "10c045c976",
       "name": "Barreira Negra #1102",
-      "desc": "O inimigo adversário tem -4 de ATK enquanto esta barreira estiver ativa em frente a ele."
+      "desc": "Passivas: O inimigo oponente tem -4 de ATK enquanto esta Barreira estiver ativa em frente a ele."
     },
     {
       "id": 1103,
       "en": "Dark Barrier #1103",
-      "en_hash": "4671d7d081",
+      "en_hash": "2abddd93be",
       "name": "Barreira Negra #1103",
-      "desc": "1/T: Quando você paga intencionalmente o HP do Comandante como custo, causa 4 de dano ao inimigo mais forte."
+      "desc": "Passivos: 1/T: Quando você paga intencionalmente o HP do Comandante como custo, causa 4 de dano ao inimigo mais forte."
     },
     {
       "id": 1104,
@@ -7822,9 +7822,9 @@
     {
       "id": 1118,
       "en": "Dark Celestials Defender #1118",
-      "en_hash": "ca73114ff2",
+      "en_hash": "912f7047ac",
       "name": "Defensor dos Celestiais Sombrios #1118",
-      "desc": "Postura Secreta A [Spell Rebound]: Quando o opp lança seu primeiro feitiço de dano (depois de resolvido) -> causa 5 dmg ao comandante opp e ganha +2 de poder mágico temporário no próximo turno. / Postura Secreta B [Scroll Harvest]: Se o opp lançar 0 feitiços de dano por EOT -> tutore o feitiço mais barato do seu baralho (ou compre 1) e este ganha +2/+2 permanente."
+      "desc": "Passivos: Postura Secreta A [Spell Rebound]: Quando o opp lança seu primeiro feitiço de dano (depois de resolvido) -> causa 5 dmg ao Comandante opp e ganha +2 de poder mágico temporário no próximo turno. / Postura Secreta B [Scroll Harvest]: Se o opp lançar 0 feitiços de dano por EOT -> tutore o feitiço mais barato do seu baralho (ou compre 1) e este ganha +2/+2 permanente."
     },
     {
       "id": 1119,
@@ -7871,16 +7871,16 @@
     {
       "id": 1125,
       "en": "Dark Barrier #1125",
-      "en_hash": "4c89b9b01a",
+      "en_hash": "39eb3d41a7",
       "name": "Barreira Negra #1125",
-      "desc": "Fim do Turno: Os 3 inimigos mais fortes afetados por uma Maldição Negra (Vulnerável/Anti-Cura/Contágio/Enfraquecido/Silêncio) recebem 3 de dano cada (máximo 9)."
+      "desc": "Passivos: Fim do Turno: Os 3 inimigos mais fortes afetados por uma Maldição Negra (Vulnerável/Anti-Cura/Contágio/Enfraquecido/Silêncio) recebem 3 de dano cada (máximo 9)."
     },
     {
       "id": 1126,
       "en": "Dark Barrier #1126",
-      "en_hash": "cd46a5a96a",
+      "en_hash": "393f9fbe41",
       "name": "Barreira Negra #1126",
-      "desc": "Em Combat Retaliate (uma vez por turno): Inflija Contágio (3 turnos) no primeiro inimigo não-Barreira que atacar esta Barreira."
+      "desc": "Passivos: Retaliação em Combate (uma vez por turno): Inflija Contágio (3 turnos) ao primeiro inimigo não-Barreira que atacar esta Barreira."
     },
     {
       "id": 1127,
@@ -7983,9 +7983,9 @@
     {
       "id": 1141,
       "en": "Dark Barrier #1141",
-      "en_hash": "4a09820c86",
+      "en_hash": "070804db3f",
       "name": "Barreira Negra #1141",
-      "desc": "Provocação. | Em Combat Retaliate (uma vez por turno): Aplique Vulnerável (1 turno) ao atacante de combate."
+      "desc": "Passivas: provocação. | Em Combat Retaliate (uma vez por turno): Aplique Vulnerável (1 turno) ao atacante de combate."
     },
     {
       "id": 1142,
@@ -7997,9 +7997,9 @@
     {
       "id": 1143,
       "en": "Dark Barrier #1143",
-      "en_hash": "a80ca40b5e",
+      "en_hash": "f825b40ace",
       "name": "Barreira Negra #1143",
-      "desc": "1/T: Quando um inimigo afetado por uma Dark Curse morre, cure o Comandante +5 HP e dê ao seu aliado não-Barreira mais fraco +2 ATK."
+      "desc": "Passivos: 1/T: Quando um inimigo afetado por uma Dark Curse morre, cure o Comandante +5 HP e dê ao seu aliado mais fraco sem Barreira +2 ATK."
     },
     {
       "id": 1144,
@@ -8081,9 +8081,9 @@
     {
       "id": 1155,
       "en": "Dark Barrier #1155",
-      "en_hash": "c0a4961966",
+      "en_hash": "aec5bea403",
       "name": "Barreira Negra #1155",
-      "desc": "Turn Start: Aplique Anti-Heal (1 turno, expira no final do turno do inimigo; pode ser limpo) a todos os inimigos."
+      "desc": "Passivos: Início do Turno: Aplique Anti-Cura (1 turno, expira no final do turno do inimigo; pode ser limpo) a todos os inimigos."
     },
     {
       "id": 1156,
@@ -8095,9 +8095,9 @@
     {
       "id": 1157,
       "en": "Dark Demons Support #1157",
-      "en_hash": "909eb8b3f3",
+      "en_hash": "05fa7b9cde",
       "name": "Suporte para Demônios das Trevas #1157",
-      "desc": "Postura Secreta A [Emboscada de Habilidade]: Quando o oponente ataca com um monstro de Habilidade Ativa -> Silenciar o atacante em seu próximo turno (acerto concluído), causa 8 de dano a ele, e o aliado de Habilidade Ativa mais forte (ou ele mesmo) ganha +3/+3 permanente. / Postura Secreta B [Reunião Tática]: Se o opp fizer 0 ataques com monstros de Habilidade Ativa por EOT -> todos os aliados de Habilidade Ativa ganham +2/+2 de perm (ou auto +4/+2) e causam 6 de dano ao inimigo mais forte (ou face)."
+      "desc": "Passivos: Postura Secreta A [Emboscada de Habilidade]: Quando o oponente ataca com um monstro de Habilidade Ativa -> Silenciar o atacante em seu próximo turno (acerto concluído), causa 8 de dano a ele, e o aliado de Habilidade Ativa mais forte (ou ele mesmo) ganha +3/+3 permanente. / Postura Secreta B [Reunião Tática]: Se o opp fizer 0 ataques com monstros de Habilidade Ativa por EOT -> todos os aliados de Habilidade Ativa ganham +2/+2 de perm (ou auto +4/+2) e causam 6 de dano ao inimigo mais forte (ou rosto)."
     },
     {
       "id": 1158,
@@ -8137,9 +8137,9 @@
     {
       "id": 1163,
       "en": "Dark Barrier #1163",
-      "en_hash": "0040f820a7",
+      "en_hash": "8f838ac955",
       "name": "Barreira Negra #1163",
-      "desc": "Capacidade Imune. | Fim do Turno: Se algum inimigo possuir 2+ Dark Curses, cause 6 de dano ao Enemy Commander e compre 1 carta."
+      "desc": "Passivos: Habilidade Imune. | Fim do Turno: Se algum inimigo possuir 2+ Dark Curses, cause 6 de dano ao Enemy Commander e compre 1 carta."
     },
     {
       "id": 1164,
@@ -8235,9 +8235,9 @@
     {
       "id": 1177,
       "en": "Light Undead Defender #1177",
-      "en_hash": "b735fda1fa",
+      "en_hash": "0e76f3d29c",
       "name": "Defensor Morto-Vivo Leve #1177",
-      "desc": "Postura Secreta A [Contador de Habilidades]: Na primeira Habilidade Ativa do oponente -> bloqueia as Habilidades Ativas daquela unidade no próximo turno do oponente (a habilidade atual é concluída), causa 6 de dano a ela e acumula +1 de Mana temporária no próximo turno. / Postura Secreta B [Preparação Silenciosa]: Se o oponente usar 0 Habilidades Ativas por EOT -> tutore o monstro de Habilidade Ativa mais forte do seu deck (ou compre 1) e este ganha +3/+3 permanente."
+      "desc": "Passivos: Postura Secreta A [Contador de Habilidades]: Na primeira Habilidade Ativa do oponente -> bloqueia as Habilidades Ativas daquela unidade no próximo turno do oponente (a habilidade atual é concluída), causa 6 de dano a ela e acumula +1 de Mana temporária no próximo turno. / Postura Secreta B [Preparação Silenciosa]: Se o oponente usar 0 Habilidades Ativas por EOT -> tutore o monstro de Habilidade Ativa mais forte do seu deck (ou compre 1) e este ganha +3/+3 permanente."
     },
     {
       "id": 1178,
@@ -8256,30 +8256,30 @@
     {
       "id": 1180,
       "en": "Light Archdemons Evolver #1180",
-      "en_hash": "c09e264f87",
+      "en_hash": "2171408b65",
       "name": "Evolver dos Arquidemônios da Luz #1180",
-      "desc": "[Evoluindo] Evoluir (S2: 1 | S3: +2): Termine seu turno com 2+ Mana não gasto. Passivos: Frost Tribute (On Summon): Força o oponente a descartar 1 carta (ou sofrer 6 de dano facial). | Estágio 2 (Frost-Siege Juggernaut 17/36) -> Estágio 3 (Winter Siege Colossus 25/52)."
+      "desc": "Passivas: Frost Tribute (On Summon): Força o oponente a descartar 1 carta (ou sofrer 6 de dano facial). | Estágio 2 (Frost-Siege Juggernaut 17/36) -> Estágio 3 (Winter Siege Colossus 25/52)."
     },
     {
       "id": 1181,
       "en": "Light Barrier #1181",
-      "en_hash": "756d6080cc",
+      "en_hash": "3659f72597",
       "name": "Barreira de Luz #1181",
-      "desc": "Ao invocar: limpe o aliado mais fraco afetado e restaure +4 de DEF faltante para ele."
+      "desc": "Passivos: Ao invocar: Purifica o aliado mais fraco afetado e restaura +4 de DEF faltante para ele."
     },
     {
       "id": 1182,
       "en": "Light Barrier #1182",
-      "en_hash": "cf7c075bc4",
+      "en_hash": "4e4529a9df",
       "name": "Barreira de Luz #1182",
-      "desc": "Ao invocar: cure o Comandante +6 HP."
+      "desc": "Passivos: Ao invocar: cura +6 HP do Comandante."
     },
     {
       "id": 1183,
       "en": "Light Barrier #1183",
-      "en_hash": "075c427239",
+      "en_hash": "1503dc69c2",
       "name": "Barreira de Luz #1183",
-      "desc": "Última Respiração: Ao morrer, cure o Comandante +10 HP."
+      "desc": "Passivos: Último Suspiro: Ao morrer, cure +10 HP do Comandante."
     },
     {
       "id": 1184,
@@ -8326,30 +8326,30 @@
     {
       "id": 1190,
       "en": "Light Barrier #1190",
-      "en_hash": "bc3e67d396",
+      "en_hash": "69ebcd565a",
       "name": "Barreira Leve #1190",
-      "desc": "Ao convocar: Conceda Santuário ao seu Comandante Líder (1 turno – bloqueia apenas o dano mágico do inimigo)."
+      "desc": "Passivos: Ao invocar: Conceda Santuário ao seu Comandante Líder (1 turno – bloqueia apenas o dano mágico do inimigo)."
     },
     {
       "id": 1191,
       "en": "Light Great Worms Evolver #1191",
-      "en_hash": "f696c5672b",
+      "en_hash": "a131c78eac",
       "name": "Evolver Light Great Worms #1191",
-      "desc": "[Evoluindo] Evoluir (S2: 1 | S3: +2): Atinge um inimigo ferido (abaixo da DEF máxima). Passivas: Presas Serrilhadas (Ao acertar): Causa 2 de Sangramento aos inimigos atingidos. | Estágio 2 (Sand-Razor Stalker 15/17) -> Estágio 3 (Crimson Sirocco Predator 21/23)."
+      "desc": "Passivas: Presas Serrilhadas (Ao acertar): Causa 2 de Sangramento aos inimigos atingidos. | Estágio 2 (Sand-Razor Stalker 15/17) -> Estágio 3 (Crimson Sirocco Predator 21/23)."
     },
     {
       "id": 1192,
       "en": "Light Barrier #1192",
-      "en_hash": "84900403fe",
+      "en_hash": "873cbaeb15",
       "name": "Barreira de Luz #1192",
-      "desc": "Turn Start: Limpa todos os efeitos de status negativos de aliados adjacentes."
+      "desc": "Passivos: Turn Start: Limpa todos os efeitos de status negativos de aliados adjacentes."
     },
     {
       "id": 1193,
       "en": "Light Barrier #1193",
-      "en_hash": "0b85781ba9",
+      "en_hash": "9cf62c123a",
       "name": "Barreira de Luz #1193",
-      "desc": "1/T: Sempre que um status negativo for eliminado de qualquer aliado, cause 4 de dano ao inimigo mais forte."
+      "desc": "Passivos: 1/T: Sempre que um status negativo é eliminado de qualquer aliado, causa 4 de dano ao inimigo mais forte."
     },
     {
       "id": 1194,
@@ -8508,16 +8508,16 @@
     {
       "id": 1216,
       "en": "Light Barrier #1216",
-      "en_hash": "ac955e68a5",
+      "en_hash": "6e40990654",
       "name": "Barreira Leve #1216",
-      "desc": "Fim do Turno: Se o HP do seu Comandante for >= 70%, inflija Burn (6x2T) no inimigo mais forte que não seja Burning."
+      "desc": "Passivos: Fim do Turno: Se o HP do seu Comandante for >= 70%, inflija Queimadura (6x2T) no inimigo mais forte que não seja Queimado."
     },
     {
       "id": 1217,
       "en": "Light Barrier #1217",
-      "en_hash": "cf7f702ac6",
+      "en_hash": "cc3ed6ab75",
       "name": "Barreira de Luz #1217",
-      "desc": "1/T: O primeiro golpe de combate contra um aliado adjacente transfere 50% de seu dano para esta Barreira (sem disparo de golpe duplo)."
+      "desc": "Passivos: 1/T: O primeiro golpe de combate contra um aliado adjacente transfere 50% de seu dano para esta Barreira (sem acionamento de golpe duplo)."
     },
     {
       "id": 1218,
@@ -8648,23 +8648,23 @@
     {
       "id": 1236,
       "en": "Light Barrier #1236",
-      "en_hash": "b80ebb5d74",
+      "en_hash": "bbd164d6af",
       "name": "Barreira Leve #1236",
-      "desc": "Provocação. | Turn Start: cura o Comandante +4 HP."
+      "desc": "Passivas: provocação. | Turn Start: cura o Comandante +4 HP."
     },
     {
       "id": 1237,
       "en": "Light Spectral Beasts Evolver #1237",
-      "en_hash": "2e66f47354",
+      "en_hash": "46fa48b78a",
       "name": "Evolver de Bestas Espectrais de Luz #1237",
-      "desc": "[Evoluindo] Evoluir (S2: 2 | S3: +2): Mate inimigos com ataques ou habilidades ativas. Passivos: Fúria Solar: Enquanto estiver abaixo da DEF máxima, ganha +4 ATK. | Ao acertar: causa 2 queimaduras nos inimigos atingidos. | Estágio 2 (Solar-Flare Battlemage 17/36) -> Estágio 3 (Scorching Horizon Archmage 25/52)."
+      "desc": "Passivos: Fúria Solar: Enquanto estiver abaixo da DEF máxima, ganha +4 ATK. | Ao acertar: causa 2 queimaduras nos inimigos atingidos. | Estágio 2 (Solar-Flare Battlemage 17/36) -> Estágio 3 (Scorching Horizon Archmage 25/52)."
     },
     {
       "id": 1238,
       "en": "Light Barrier #1238",
-      "en_hash": "316ec50e19",
+      "en_hash": "023df3f53d",
       "name": "Barreira de Luz #1238",
-      "desc": "aliados adjacentes ganham Status Imune (bloqueia apenas novos status negativos; não limpa os existentes) enquanto esta Barreira estiver viva."
+      "desc": "Passivos: aliados adjacentes ganham Status Imune (bloqueia apenas novos status negativos; não limpa os existentes) enquanto esta Barreira estiver viva."
     },
     {
       "id": 1239,
@@ -8704,9 +8704,9 @@
     {
       "id": 1244,
       "en": "Light Insects Attacker #1244",
-      "en_hash": "c97d50b2c6",
+      "en_hash": "4bf0dca78c",
       "name": "Atacante de insetos leves #1244",
-      "desc": "Postura Secreta A [Stormbreaker]: No 2º Feitiço do opp no ​​mesmo turno -> CANCELAR, cause 10 AoE dmg aos inimigos e adicione uma cópia desse Feitiço à sua mão com -1 Mana. / Postura Secreta B [Arcane Surge]: Se o oponente lançar <= 1 Feitiço por EOT -> ganhe Eco no próximo turno (o primeiro feitiço é lançado duas vezes) e +3 de poder mágico temporário no próximo turno."
+      "desc": "Passivos: Postura Secreta A [Stormbreaker]: No 2º Feitiço do opp no ​​mesmo turno -> CANCELAR, causa 10 dano AoE aos inimigos e adiciona uma cópia desse Feitiço à sua mão com -1 Mana. / Postura Secreta B [Arcane Surge]: Se o oponente lançar <= 1 Feitiço por EOT -> ganhe Eco no próximo turno (o primeiro feitiço é lançado duas vezes) e +3 de poder mágico temporário no próximo turno."
     },
     {
       "id": 1245,
@@ -8760,9 +8760,9 @@
     {
       "id": 1252,
       "en": "Light Barrier #1252",
-      "en_hash": "38b8a65dd0",
+      "en_hash": "a52a06e276",
       "name": "Barreira Leve #1252",
-      "desc": "Ao convocar: Conceda ao aliado vivo mais forte sem Barreira sem Imortal a característica Imortal (uma vez por partida com 1 DEF; ignorado por Executar/Profecia de Morte)."
+      "desc": "Passivos: Ao convocar: Concede ao aliado vivo mais forte sem Barreira sem Imortal a característica Imortal (uma vez por partida com 1 DEF; ignorado por Profecia de Execução/Morte)."
     },
     {
       "id": 1253,
@@ -8844,9 +8844,9 @@
     {
       "id": 1264,
       "en": "Light Barrier #1264",
-      "en_hash": "43b4454305",
+      "en_hash": "4df6ad3b3c",
       "name": "Barreira de Luz #1264",
-      "desc": "Imortal (uma vez por partida). | Fim do Turno: Se todos os aliados tiverem 0 status negativos, dê aos seus 2 aliados mais fortes sem Barreira +2 ATK e +2 DEF (máx. +100%)."
+      "desc": "Passivos: Imortal (uma vez por partida). | Fim do Turno: Se todos os aliados tiverem 0 status negativos, dê aos seus 2 aliados mais fortes sem Barreira +2 ATK e +2 DEF (máx. +100%)."
     },
     {
       "id": 1265,
@@ -8991,23 +8991,23 @@
     {
       "id": 1285,
       "en": "Air Barrier #1285",
-      "en_hash": "1fd107df7e",
+      "en_hash": "f844518a8a",
       "name": "Barreira Aérea #1285",
-      "desc": "Redução de dano (-2): Reduz o dano de combate recebido em 2."
+      "desc": "Passivos: Redução de dano (-2): Reduz em 2 o dano de combate recebido."
     },
     {
       "id": 1286,
       "en": "Air Barrier #1286",
-      "en_hash": "a8fd84c495",
+      "en_hash": "a4a77580e8",
       "name": "Barreira Aérea #1286",
-      "desc": "Ao invocar: conceda aceleração ao seu aliado mais fraco, sem barreira, convocado neste turno e que ainda não pode atacar (nunca concede um segundo ataque)."
+      "desc": "Passivos: Ao invocar: conceda aceleração ao seu aliado mais fraco, sem barreira, convocado neste turno e que ainda não pode atacar (nunca concede um segundo ataque)."
     },
     {
       "id": 1287,
       "en": "Air Barrier #1287",
-      "en_hash": "bc2bb2845c",
+      "en_hash": "6303c8213d",
       "name": "Barreira Aérea #1287",
-      "desc": "aliados adjacentes não-Barreira ganham +15% de Evasão enquanto esta Barreira estiver viva."
+      "desc": "Passivos: aliados adjacentes não-Barreira ganham +15% de Evasão enquanto esta Barreira estiver viva."
     },
     {
       "id": 1288,
@@ -9124,9 +9124,9 @@
     {
       "id": 1304,
       "en": "Air Barrier #1304",
-      "en_hash": "88e4bc5270",
+      "en_hash": "8e5c80a869",
       "name": "Barreira Aérea #1304",
-      "desc": "Ao Evadir (uma vez por turno): Quando qualquer aliado evita com sucesso um ataque de combate, causa 4 de dano ao atacante."
+      "desc": "Passivos: Ao Evadir (uma vez por turno): Quando qualquer aliado evita com sucesso um ataque de combate, causa 4 de dano ao atacante."
     },
     {
       "id": 1305,
@@ -9138,16 +9138,16 @@
     {
       "id": 1306,
       "en": "Air Barrier #1306",
-      "en_hash": "7732dd78e2",
+      "en_hash": "f366cecfb2",
       "name": "Barreira Aérea #1306",
-      "desc": "Ao convocar: Empurre o inimigo oposto não enraizado para uma pista vazia adjacente (determinística esquerda primeiro; se não houver, causa 4 de dano)."
+      "desc": "Passivos: Ao invocar: Empurre o inimigo oposto não enraizado para uma pista vazia adjacente (determinística esquerda primeiro; se não houver, causa 4 de dano)."
     },
     {
       "id": 1307,
       "en": "Air Barrier #1307",
-      "en_hash": "84766b9434",
+      "en_hash": "05b6b72a3c",
       "name": "Barreira Aérea #1307",
-      "desc": "Último Suspiro: Ao morrer, dê ao seu aliado vivo mais forte sem Barreira sem Taunt Stealth (1 turno)."
+      "desc": "Passivos: Último Suspiro: Ao morrer, dê ao seu aliado vivo mais forte sem Barreira sem Taunt Stealth (1 turno)."
     },
     {
       "id": 1308,
@@ -9285,16 +9285,16 @@
     {
       "id": 1327,
       "en": "Air Barrier #1327",
-      "en_hash": "29844d1c56",
+      "en_hash": "ce4a313edb",
       "name": "Barreira Aérea #1327",
-      "desc": "Ao realocar (uma vez por turno): quando qualquer aliado mudar de rota (incluindo ataques inimigos), conceda a esse aliado +3 de ATK (até +100% do ATK base)."
+      "desc": "Passivos: Ao realocar (uma vez por turno): quando qualquer aliado mudar de rota (incluindo ataques inimigos), conceda a esse aliado +3 de ATK (até +100% do ATK base)."
     },
     {
       "id": 1328,
       "en": "Air Barrier #1328",
-      "en_hash": "2a6ffd011c",
+      "en_hash": "42d9b8f763",
       "name": "Barreira Aérea #1328",
-      "desc": "Ao atingir o Líder (uma vez por turno): Quando um aliado causar dano direto de combate ao Comandante Inimigo, compre 1 carta."
+      "desc": "Passivos: Líder ao acertar (uma vez por turno): Quando um aliado causar dano de combate direto ao Comandante Inimigo, compre 1 carta."
     },
     {
       "id": 1329,
@@ -9369,9 +9369,9 @@
     {
       "id": 1339,
       "en": "Air Insects Defender #1339",
-      "en_hash": "d07ae7bef7",
+      "en_hash": "76e7c66c2b",
       "name": "Defensor de Insetos Aéreos #1339",
-      "desc": "Postura Secreta A [Purge Counter]: No primeiro debuff de CC do oponente em qualquer aliado -> Limpar todos os aliados, todos os aliados ganham +3/+3 permanente e causam 12 de dano ao inimigo mais forte. / Postura Secreta B [Foco Ininterrupto]: Se o opp aplicar 0 debuffs de CC aos aliados por EOT -> todos os aliados de Habilidade Ativa ganham +4/+4 permanente (ou auto +4/+4) e acumulam +2 de Mana temporária no próximo turno."
+      "desc": "Passivos: Postura Secreta A [Purge Counter]: No primeiro debuff de CC do oponente em qualquer aliado -> Limpa todos os aliados, todos os aliados ganham +3/+3 permanente e causam 12 de dano ao inimigo mais forte. / Postura Secreta B [Foco Ininterrupto]: Se o opp aplicar 0 debuffs de CC aos aliados por EOT -> todos os aliados de Habilidade Ativa ganham +4/+4 permanente (ou auto +4/+4) e acumulam +2 de Mana temporária no próximo turno."
     },
     {
       "id": 1340,
@@ -9425,9 +9425,9 @@
     {
       "id": 1347,
       "en": "Air Barrier #1347",
-      "en_hash": "f437bed3df",
+      "en_hash": "a3b141b785",
       "name": "Barreira Aérea #1347",
-      "desc": "Provocação. | 12/acerto: Não pode sofrer mais de 12 de dano em um único acerto."
+      "desc": "Passivas: provocação. | 12/acerto: Não pode sofrer mais de 12 de dano em um único acerto."
     },
     {
       "id": 1348,
@@ -9439,9 +9439,9 @@
     {
       "id": 1349,
       "en": "Air Barrier #1349",
-      "en_hash": "f7af87de63",
+      "en_hash": "8937c68a94",
       "name": "Barreira Aérea #1349",
-      "desc": "aliados adjacentes não-Barreira ganham Desvio (35% do dano de combate atravessa Barreiras até o Comandante Inimigo; respeita Provocação)."
+      "desc": "Passivos: aliados adjacentes sem Barreira ganham Desvio (35% do dano de combate atravessa Barreiras até o Comandante Inimigo; respeita Provocação)."
     },
     {
       "id": 1350,
@@ -9502,9 +9502,9 @@
     {
       "id": 1358,
       "en": "Air Barrier #1358",
-      "en_hash": "8d7f5c7405",
+      "en_hash": "18c1ddeaf7",
       "name": "Barreira Aérea #1358",
-      "desc": "Em Retaliação de Combate (Uma vez por partida): O primeiro inimigo não enraizado (Nível <= 5) que atacar esta Barreira em combate é imediatamente devolvido para a mão de seu dono."
+      "desc": "Passivos: Retaliação em Combate (Uma vez por partida): O primeiro inimigo não enraizado (Nível <= 5) que atacar esta Barreira em combate é imediatamente devolvido para a mão de seu dono."
     },
     {
       "id": 1359,
@@ -9565,9 +9565,9 @@
     {
       "id": 1367,
       "en": "Air Barrier #1367",
-      "en_hash": "453635303b",
+      "en_hash": "78b44192bf",
       "name": "Barreira Aérea #1367",
-      "desc": "Imortal (uma vez por partida): sobrevive ao primeiro dano letal com 1 DEF. | Ao Evadir (uma vez por turno): Quando qualquer aliado evita um ataque de combate, conceda a esse aliado +3 de ATK e cause 4 de dano ao Comandante Inimigo."
+      "desc": "Passivos: Imortal (Uma vez por partida): Sobrevive ao primeiro dano letal atingido com 1 DEF. | Ao Evadir (uma vez por turno): Quando qualquer aliado evita um ataque de combate, conceda a esse aliado +3 de ATK e cause 4 de dano ao Comandante Inimigo."
     },
     {
       "id": 1368,
@@ -9656,23 +9656,23 @@
     {
       "id": 1380,
       "en": "Sand Barrier #1380",
-      "en_hash": "e184405fdb",
+      "en_hash": "436a500191",
       "name": "Barreira de Areia #1380",
-      "desc": "Ao invocar: Aplique Blind (1 turno – redireciona o ataque de combate para um slot aleatório) ao inimigo oposto que não esteja na Barreira."
+      "desc": "Passivos: Ao invocar: Aplique Blind (1 turno – redireciona o ataque de combate para um slot aleatório) ao inimigo oposto que não esteja na Barreira."
     },
     {
       "id": 1381,
       "en": "Sand Barrier #1381",
-      "en_hash": "cede4b6eef",
+      "en_hash": "ccbd07d9de",
       "name": "Barreira de Areia #1381",
-      "desc": "Em Combat Retaliate (uma vez por turno): Inflija Sangramento (5 de dano no ataque x 3 turnos) no primeiro inimigo não-Barreira que atacar esta Barreira."
+      "desc": "Passivos: Retaliar em Combate (uma vez por turno): Inflija Sangramento (5 de dano no ataque x 3 turnos) no primeiro inimigo não-Barreira que atacar esta Barreira."
     },
     {
       "id": 1382,
       "en": "Sand Barrier #1382",
-      "en_hash": "ead0963463",
+      "en_hash": "333e88d9f3",
       "name": "Barreira de Areia #1382",
-      "desc": "Última Respiração: Ao morrer, aplique Blind (1 turno) e cause 4 de dano ao inimigo vivo mais forte fora da Barreira."
+      "desc": "Passivos: Último Suspiro: Ao morrer, aplique Blind (1 turno) e cause 4 de dano ao inimigo vivo mais forte fora da Barreira."
     },
     {
       "id": 1383,
@@ -9796,9 +9796,9 @@
     {
       "id": 1400,
       "en": "Sand Barrier #1400",
-      "en_hash": "e4b4cf8005",
+      "en_hash": "411e97e56b",
       "name": "Barreira de Areia #1400",
-      "desc": "Fim do Turno: Se o inimigo oposto estiver ferido (DEF < DEF Máx), cause 4 de dano a ele."
+      "desc": "Passivos: Fim do Turno: Se o inimigo oposto estiver ferido (DEF <DEF Máx), cause 4 de dano a ele."
     },
     {
       "id": 1401,
@@ -9810,16 +9810,16 @@
     {
       "id": 1402,
       "en": "Sand Barrier #1402",
-      "en_hash": "1ed7f0d35d",
+      "en_hash": "0e829212ca",
       "name": "Barreira de Areia #1402",
-      "desc": "Início do turno: Os 3 inimigos cegos mais fortes recebem 4 de dano cada (máximo de 12)."
+      "desc": "Passivos: Início do Turno: Os 3 inimigos Cegos mais fortes recebem 4 de dano cada (máximo de 12)."
     },
     {
       "id": 1403,
       "en": "Sand Barrier #1403",
-      "en_hash": "6197b01deb",
+      "en_hash": "2a4f84fab6",
       "name": "Barreira de Areia #1403",
-      "desc": "1/T: Ao invocar um aliado da Areia, causa 3 de dano ao inimigo mais fraco."
+      "desc": "Passivos: 1/T: Ao invocar um aliado da Areia, causa 3 de dano ao inimigo mais fraco."
     },
     {
       "id": 1404,
@@ -9971,16 +9971,16 @@
     {
       "id": 1425,
       "en": "Sand Barrier #1425",
-      "en_hash": "aeba051597",
+      "en_hash": "f70ee88b53",
       "name": "Barreira de Areia #1425",
-      "desc": "Em Combat Retaliate (uma vez por turno): Aplique Blind (1 turno) e reduza o ATK do atacante em -2."
+      "desc": "Passivos: Em Combate Retaliar (uma vez por turno): Aplique Blind (1 turno) e reduza o ATK do atacante em -2."
     },
     {
       "id": 1426,
       "en": "Sand Barrier #1426",
-      "en_hash": "a83b73d79d",
+      "en_hash": "a77de9c414",
       "name": "Barreira de Areia #1426",
-      "desc": "Fim do turno: Os 2 inimigos feridos mais fortes (DEF < DEF máx.) recebem 3 de dano cada (máx. 6)."
+      "desc": "Passivos: Fim do Turno: Os 2 inimigos feridos mais fortes (DEF <DEF Máx) recebem 3 de dano cada (máximo 6)."
     },
     {
       "id": 1427,
@@ -10090,9 +10090,9 @@
     {
       "id": 1442,
       "en": "Sand Barrier #1442",
-      "en_hash": "9a0ed4e717",
+      "en_hash": "4b0c609b6f",
       "name": "Barreira de Areia #1442",
-      "desc": "Provocação. | Em Survive Combat Hit (uma vez por turno): Aplique Blind (1 turno) ao atacante que não seja a Barreira e cause 3 de dano ao Comandante Inimigo."
+      "desc": "Passivas: provocação. | Em Survive Combat Hit (uma vez por turno): Aplique Blind (1 turno) ao atacante que não seja a Barreira e cause 3 de dano ao Comandante Inimigo."
     },
     {
       "id": 1443,
@@ -10104,9 +10104,9 @@
     {
       "id": 1444,
       "en": "Sand Barrier #1444",
-      "en_hash": "b942398898",
+      "en_hash": "e9ff3c9bde",
       "name": "Barreira de Areia #1444",
-      "desc": "Ao invocar o inimigo (uma vez por turno): enraíze o primeiro inimigo invocado durante o turno do inimigo (1 turno) e cause 4 de dano a ele."
+      "desc": "Passivas: Ao invocar o inimigo (uma vez por turno): Enraíza o primeiro inimigo invocado durante o turno do inimigo (1 turno) e causa 4 de dano a ele."
     },
     {
       "id": 1445,
@@ -10181,9 +10181,9 @@
     {
       "id": 1455,
       "en": "Sand Barrier #1455",
-      "en_hash": "8a584741dd",
+      "en_hash": "3f08cd9c1b",
       "name": "Barreira de Areia #1455",
-      "desc": "Ao invocar: aplique Blind (1 turno) e cause 4 de dano aos 3 inimigos mais fortes fora da barreira."
+      "desc": "Passivas: Ao invocar: aplica Blind (1 turno) e causa 4 de dano aos 3 inimigos mais fortes fora da barreira."
     },
     {
       "id": 1456,
@@ -10230,9 +10230,9 @@
     {
       "id": 1462,
       "en": "Sand Barrier #1462",
-      "en_hash": "209149876e",
+      "en_hash": "ae3dfe05c6",
       "name": "Barreira de Areia #1462",
-      "desc": "Feitiço Imune. | Fim do turno: Os 3 inimigos mais fortes com Cegueira ou Sangramento recebem 4 de dano cada (máximo de 12) e, se pelo menos 1 for atingido, dê ao seu aliado mais fraco, sem Barreira de Areia, +2 de ATK."
+      "desc": "Passivos: Feitiço Imune. | Fim do turno: Os 3 inimigos mais fortes com Cegueira ou Sangramento recebem 4 de dano cada (máximo de 12) e, se pelo menos 1 for atingido, dê ao seu aliado mais fraco, sem Barreira de Areia, +2 de ATK."
     },
     {
       "id": 1463,
@@ -10265,9 +10265,9 @@
     {
       "id": 1467,
       "en": "Sand Abyssals Defender #1467",
-      "en_hash": "dd091eb938",
+      "en_hash": "17beeca881",
       "name": "Defensor dos Abissais de Areia #1467",
-      "desc": "Postura Secreta A [Reversão do Redemoinho]: Quando o opp lança um AoE ou Feitiço de face direta -> CANCELAR, cura o Comandante +15 HP, causa 12 AoE dmg aos inimigos, e isso ganha Spell Reflect Shield. / Postura Secreta B [Grimoire Overdrive]: Se o opp lançar 0 feitiços AoE/face direta por EOT -> tutor top 2 feitiços do deck com -1 Mana cada (ou comprar 1 por falta) e ganhar +4 de poder mágico temporário no próximo turno."
+      "desc": "Passivos: Postura Secreta A [Reversão do Redemoinho]: Quando o opp lança um AoE ou Feitiço de face direta -> CANCELAR, cura o Comandante +15 HP, causa 12 AoE dmg aos inimigos, e isso ganha Escudo de Reflexão de Feitiço. / Postura Secreta B [Grimoire Overdrive]: Se o opp lançar 0 feitiços AoE/face direta por EOT -> tutor top 2 feitiços do deck com -1 Mana cada (ou comprar 1 por falta) e ganhar +4 de poder mágico temporário no próximo turno."
     },
     {
       "id": 1468,
@@ -10398,9 +10398,9 @@
     {
       "id": 1486,
       "en": "Vault-Chain Jailer",
-      "en_hash": "53722e3198",
+      "en_hash": "c941bbdb7e",
       "name": "Carcereiro de Vault-Chain",
-      "desc": "[Evoluindo] Evoluir (S2: 1 | S3: +2): Ative a habilidade Mana Lock desta unidade. Passivos: Provocação: Força os ataques de combate adversários a atingir este defensor.\nAtivo: [1 Mana] Vault Lock (Enemy Commander): Bloqueia 1 Mana inimigo no próximo turno e causa 3 de dano ao Comandante. | Estágio 2 (Obsidian Toll-Warden 7/33) -> Estágio 3 (Abyssal Tithe Balwark 11/48)."
+      "desc": "Passivos: Provocação: Força os ataques de combate adversários a atingir este defensor.\nAtivo: [1 Mana] Vault Lock (Enemy Commander): Bloqueia 1 Mana inimigo no próximo turno e causa 3 de dano ao Comandante. | Estágio 2 (Obsidian Toll-Warden 7/33) -> Estágio 3 (Abyssal Tithe Balwark 11/48)."
     },
     {
       "id": 1487,

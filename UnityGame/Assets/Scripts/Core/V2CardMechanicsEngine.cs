@@ -1979,6 +1979,8 @@ namespace MonsterCardGame.Core
             EvoMechanicsEngine.OnSummon(player, opponent, instance);
             BarrierMechanicsEngine.OnSummon(player, opponent, instance);
             MonsterMechanicsEngine.OnSummon(player, opponent, instance);
+            if (UnitHasPassiveKind(instance, "undying_1def"))
+                instance.barUndyingReady = true;
             // Gravity Pull (On Enemy Summon): once/turn, opponent unit with `gravity_pull_enemy_summon`
             // pulls newly summoned enemy into its empty opposite lane (respects Root & lane lock)
             if (instance.IsAlive && instance.rootedTurns <= 0 && !instance.IsSpy && opponent != null && opponent.slots != null && player.slots != null)
@@ -4447,7 +4449,7 @@ namespace MonsterCardGame.Core
                             var mTok = SpawnRealCatalogMonster(defenderOwner, attackerOwner, 0, haste: false,
                                 fallbackAtk: dlops.sf_passive.v1 > 0 ? dlops.sf_passive.v1 : 1,
                                 fallbackDef: dlops.sf_passive.v2 > 0 ? dlops.sf_passive.v2 : 3,
-                                fallbackName: "Illusion Twin", fallbackTribe: "Abyssals", overrideStats: true);
+                                fallbackName: "Illusion Twin", fallbackTribe: "Abyssals", overrideStats: true, fallbackElement: "Dark");
                             if (mTok != null) defenderOwner.leaderSfMirrorTokTurn = curR;
                         }
                     }
@@ -7993,9 +7995,13 @@ namespace MonsterCardGame.Core
                         var srcM = pcAs.currentMonster;
                         int pa = srcM.IsBarrier ? 0 : Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(0, srcM.baseAtk + srcM.bonusAtk) * pctC / 100f));
                         int pd = Mathf.Max(1, Mathf.RoundToInt(srcM.currentDef * pctC / 100f));
-                        var spPh = SpawnRealCatalogMonster(caster, target, 0, haste: false,
+                        var spPh = SpawnRealCatalogMonster(caster, target, srcM.data.id, haste: false,
                             fallbackAtk: pa, fallbackDef: pd, fallbackName: "Phantom " + srcM.data.name, fallbackTribe: srcM.data.tribe ?? "Spirits", overrideStats: true);
-                        if (spPh != null) spPh.isSummonedSpawn = true;
+                        if (spPh != null)
+                        {
+                            spPh.isSummonedSpawn = true;
+                            if (spPh.data != null) spPh.data.name = "Phantom " + srcM.data.name;
+                        }
                     }
                     break;
                 }
@@ -8036,7 +8042,7 @@ namespace MonsterCardGame.Core
                     {
                         int spyDef = Mathf.Max(1, op.deff > 0 ? op.deff : 4);
                         var spyM = SpawnRealCatalogMonster(target, caster, 0, haste: false,
-                            fallbackAtk: 0, fallbackDef: spyDef, fallbackName: "Mirage Spy", fallbackTribe: "Spirits", overrideStats: true);
+                            fallbackAtk: 0, fallbackDef: spyDef, fallbackName: "Mirage Spy", fallbackTribe: "Undead", overrideStats: true, fallbackElement: "Air");
                         if (spyM != null)
                         {
                             spyM.isSummonedSpawn = true;
@@ -8105,9 +8111,13 @@ namespace MonsterCardGame.Core
                         var srcE = dgEs.currentMonster;
                         int da = srcE.IsBarrier ? 0 : srcE.data.atk;
                         int dd = Mathf.Max(1, srcE.data.def);
-                        var spDg = SpawnRealCatalogMonster(caster, target, 0, haste: false,
+                        var spDg = SpawnRealCatalogMonster(caster, target, srcE.data.id, haste: false,
                             fallbackAtk: da, fallbackDef: dd, fallbackName: "Doppel " + srcE.data.name, fallbackTribe: srcE.data.tribe ?? "Spirits", overrideStats: true);
-                        if (spDg != null) spDg.isSummonedSpawn = true;
+                        if (spDg != null)
+                        {
+                            spDg.isSummonedSpawn = true;
+                            if (spDg.data != null) spDg.data.name = "Doppel " + srcE.data.name;
+                        }
                     }
                     break;
                 }
@@ -8206,7 +8216,7 @@ namespace MonsterCardGame.Core
                         int savedFateLink = pmEs.currentMonster.fateLinkSlot;
                         pmEs.ClearSlot();
                         var sheepM = SpawnRealCatalogMonster(target, caster, 0, haste: false,
-                            fallbackAtk: 1, fallbackDef: 1, fallbackName: "Sheep Token", fallbackTribe: "Beasts", overrideStats: true);
+                            fallbackAtk: 1, fallbackDef: 1, fallbackName: "Sheep Token", fallbackTribe: "Beasts", overrideStats: true, fallbackElement: "Dark");
                         if (sheepM != null)
                         {
                             sheepM.isSummonedSpawn = true;
@@ -8305,9 +8315,13 @@ namespace MonsterCardGame.Core
                         for (int mi = 0; mi < cntMa; mi++)
                         {
                             if (FindEmptySlotRespectingCap(caster) == null) break;
-                            var spMa = SpawnRealCatalogMonster(caster, target, 0, haste: false,
+                            var spMa = SpawnRealCatalogMonster(caster, target, srcM.data.id, haste: false,
                                 fallbackAtk: pa, fallbackDef: pd, fallbackName: "Mirage " + srcM.data.name, fallbackTribe: srcM.data.tribe ?? "Spirits", overrideStats: true);
-                            if (spMa != null) spMa.isSummonedSpawn = true;
+                            if (spMa != null)
+                            {
+                                spMa.isSummonedSpawn = true;
+                                if (spMa.data != null) spMa.data.name = "Mirage " + srcM.data.name;
+                            }
                         }
                     }
                     break;
@@ -9200,9 +9214,14 @@ namespace MonsterCardGame.Core
                         {
                             if (caster.graveyard[gi] is MonsterData md && md.cost <= capWs)
                             {
-                                var spWs = SpawnRealCatalogMonster(caster, target, 0, haste: !md.is_barrier,
+                                var spWs = SpawnRealCatalogMonster(caster, target, md.id, haste: !md.is_barrier,
                                     fallbackAtk: md.is_barrier ? 0 : md.atk, fallbackDef: Mathf.Max(1, md.def), fallbackName: "Wraith " + md.name, fallbackTribe: md.tribe ?? "Undead", overrideStats: true);
-                                if (spWs != null) { spWs.isSummonedSpawn = true; spWs.ephemeralDieEot = true; }
+                                if (spWs != null)
+                                {
+                                    spWs.isSummonedSpawn = true;
+                                    spWs.ephemeralDieEot = true;
+                                    if (spWs.data != null) spWs.data.name = "Wraith " + md.name;
+                                }
                                 break;
                             }
                         }
@@ -10492,8 +10511,8 @@ namespace MonsterCardGame.Core
                                     name = "Sheep Token",
                                     cardType = CardType.Monster,
                                     card_type = "monster",
-                                    element = "None",
-                                    tribe = "None",
+                                    element = "Dark",
+                                    tribe = "Beasts",
                                     cost = 1,
                                     atk = 1,
                                     def = 1
@@ -12220,6 +12239,24 @@ namespace MonsterCardGame.Core
             return inst;
         }
 
+        private static string InferTokenElement(string fallbackElement, string fallbackTribe)
+        {
+            if (!string.IsNullOrEmpty(fallbackElement) && !string.Equals(fallbackElement, "None", StringComparison.OrdinalIgnoreCase))
+                return fallbackElement;
+            switch ((fallbackTribe ?? "").Trim())
+            {
+                case "Celestials": return "Light";
+                case "Mages": return "Air";
+                case "Giants":
+                case "Warriors":
+                case "Neutral": return "Earth";
+                case "Beasts":
+                case "Hybrids":
+                case "Insects": return "Nature";
+                default: return "Dark";
+            }
+        }
+
         public static MonsterInstance SpawnRealCatalogMonster(
             PlayerState owner,
             PlayerState opponent,
@@ -12231,7 +12268,8 @@ namespace MonsterCardGame.Core
             string fallbackTribe = "Insects",
             bool overrideStats = false,
             BoardSlot forcedSlot = null,
-            bool keepAbilities = false)
+            bool keepAbilities = false,
+            string fallbackElement = "")
         {
             if (owner == null) return null;
             var emp = forcedSlot ?? FindEmptySlotRespectingCap(owner);
@@ -12245,14 +12283,17 @@ namespace MonsterCardGame.Core
             }
             if (cardData == null)
             {
+                string safeTribe = string.IsNullOrEmpty(fallbackTribe) || fallbackTribe == "None" || fallbackTribe == "Spirits"
+                    ? "Undead"
+                    : fallbackTribe;
                 cardData = new CardData
                 {
                     id = 0,
                     name = fallbackName,
                     cardType = CardType.Monster,
                     card_type = "monster",
-                    element = "None",
-                    tribe = fallbackTribe,
+                    element = InferTokenElement(fallbackElement, safeTribe),
+                    tribe = safeTribe,
                     cost = 1,
                     atk = Mathf.Max(0, fallbackAtk),
                     def = Mathf.Max(1, fallbackDef)
@@ -14955,7 +14996,7 @@ namespace MonsterCardGame.Core
                                     foreach (var ds in defender.slots)
                                         if (ds != null && !ds.IsOccupied)
                                         {
-                                            var wd = new CardData { id = 9901, name = "Stone Wall", cardType = CardType.Monster, role = "Barrier", is_barrier = true, atk = 0, def = 14, cost = 1 };
+                                            var wd = new CardData { id = 9901, name = "Stone Wall", cardType = CardType.Monster, card_type = "barrier", element = "Earth", tribe = "Neutral", role = "Barrier", is_barrier = true, atk = 0, def = 14, cost = 1 };
                                             var wi = new MonsterInstance(wd, GameManager.Instance != null ? GameManager.Instance.currentTurn : 1) { spyArtResource = "Tokens/token_stone_wall", tauntGranted = true };
                                             ds.PlaceMonster(wi);
                                             break;
@@ -15191,7 +15232,7 @@ namespace MonsterCardGame.Core
                                     foreach (var ds in defender.slots)
                                         if (ds != null && !ds.IsOccupied && spawned < 2)
                                         {
-                                            var wd = new CardData { id = 9901, name = "Stone Wall", cardType = CardType.Monster, role = "Barrier", is_barrier = true, atk = 0, def = 18, cost = 1 };
+                                            var wd = new CardData { id = 9901, name = "Stone Wall", cardType = CardType.Monster, card_type = "barrier", element = "Earth", tribe = "Neutral", role = "Barrier", is_barrier = true, atk = 0, def = 18, cost = 1 };
                                             var wi = new MonsterInstance(wd, GameManager.Instance != null ? GameManager.Instance.currentTurn : 1) { spyArtResource = "Tokens/token_stone_wall", tauntGranted = true };
                                             ds.PlaceMonster(wi);
                                             spawned++;

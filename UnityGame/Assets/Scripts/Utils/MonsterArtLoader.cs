@@ -32,6 +32,14 @@ namespace MonsterCardGame.Utils
             return string.Empty;
         }
 
+        private static string BuildArtCacheKey(CardData data, string key, bool allowLeaderArt)
+        {
+            if (allowLeaderArt) return $"leader_{key}";
+            if (data != null && (data.id <= 0 || data.id >= 9000) && !string.IsNullOrEmpty(data.name))
+                return $"tok_{data.id}_{data.name.Trim().ToLowerInvariant()}";
+            return key;
+        }
+
         public static Sprite GetCardSprite(CardData data)
         {
             bool allowCustomArt = (data != null && (data.cardType == CardType.Leader || data.cardType == CardType.Monster || data.cardType == CardType.Covenant || data.cardType == CardType.Spell));
@@ -40,7 +48,7 @@ namespace MonsterCardGame.Utils
             if (string.IsNullOrEmpty(key)) return null;
 
             bool allowLeaderArt = (data != null && data.cardType == CardType.Leader);
-            string cacheKey = allowLeaderArt ? $"leader_{key}" : key;
+            string cacheKey = BuildArtCacheKey(data, key, allowLeaderArt);
             if (spriteCache.TryGetValue(cacheKey, out Sprite cached) && cached != null)
             {
                 return cached;
@@ -123,9 +131,35 @@ namespace MonsterCardGame.Utils
             if (string.IsNullOrEmpty(slug)) return null;
 
             // Map Polymorph Sheep / Goat / Cursed Hex-Effigy aliases to token_goat
-            string[] candidates = (slug == "sheep" || slug == "goat" || slug == "cursed_ram" || slug == "cursed_hex_effigy")
-                ? new[] { "token_goat" }
-                : new[] { $"token_{slug}", slug };
+            var candidates = new List<string>();
+            if (slug == "sheep" || slug == "goat" || slug == "cursed_ram" || slug == "cursed_hex_effigy")
+            {
+                candidates.Add("token_goat");
+            }
+            else
+            {
+                candidates.Add($"token_{slug}");
+                candidates.Add(slug);
+                // If a clone spell copied a token (e.g. "Phantom Wild Cub"), strip clone prefix as fallback
+                string[] clonePrefixes = { "phantom_", "doppel_", "mirage_", "wraith_" };
+                foreach (string pfx in clonePrefixes)
+                {
+                    if (slug.StartsWith(pfx) && slug.Length > pfx.Length)
+                    {
+                        string baseSlug = slug.Substring(pfx.Length);
+                        if (baseSlug == "sheep" || baseSlug == "goat" || baseSlug == "cursed_ram" || baseSlug == "cursed_hex_effigy")
+                        {
+                            candidates.Add("token_goat");
+                        }
+                        else
+                        {
+                            candidates.Add($"token_{baseSlug}");
+                            candidates.Add(baseSlug);
+                        }
+                        break;
+                    }
+                }
+            }
 
             foreach (string cand in candidates)
             {
@@ -249,7 +283,7 @@ namespace MonsterCardGame.Utils
             if (string.IsNullOrEmpty(key)) return null;
 
             bool allowLeaderArt = (data != null && data.cardType == CardType.Leader);
-            string cacheKey = allowLeaderArt ? $"leader_{key}" : key;
+            string cacheKey = BuildArtCacheKey(data, key, allowLeaderArt);
             if (inspectorSpriteCache.TryGetValue(cacheKey, out Sprite cached) && cached != null)
             {
                 return cached;

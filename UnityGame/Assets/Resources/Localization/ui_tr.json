@@ -1666,6 +1666,62 @@
     {
       "k": "CELESTIALS",
       "v": "GÖKSELLER"
+    },
+    {
+      "k": "COMMANDER",
+      "v": "KOMUTAN"
+    },
+    {
+      "k": "RANK  —",
+      "v": "RÜTBE  -"
+    },
+    {
+      "k": "SELECT BATTLE MODE",
+      "v": "SAVAŞ MODUNU SEÇİN"
+    },
+    {
+      "k": "2v2 DUO  vs  AI",
+      "v": "2v2 DUO ve AI"
+    },
+    {
+      "k": "BACK",
+      "v": "GERİ"
+    },
+    {
+      "k": "LANGUAGE",
+      "v": "DİL"
+    },
+    {
+      "k": "Permanent Shared Battlefield Arena • Level 1-3 Escalation",
+      "v": "Kalıcı Paylaşımlı Battlefield Arenası • Seviye 1-3 Yükseltme"
+    },
+    {
+      "k": "Click Empty Slot to Move (Cancel)",
+      "v": "Taşımak için Boş Yuvayı Tıklayın (İptal)"
+    },
+    {
+      "k": "Supreme Commander (You)",
+      "v": "Yüce Komutan (Sen)"
+    },
+    {
+      "k": "Sandbox Test Dummy",
+      "v": "Sandbox Test Kuklası"
+    },
+    {
+      "k": "DEVELOPER LAB",
+      "v": "GELİŞTİRİCİ LABORATUVARI"
+    },
+    {
+      "k": "CARD QA SIMULATOR",
+      "v": "KART QA SİMÜLATÖRÜ"
+    },
+    {
+      "k": "AI COACH REPLAY",
+      "v": "AI KOÇ TEKRARI"
+    },
+    {
+      "k": "START FRESH RANDOM MATCH",
+      "v": "YENİ RASTGELE MAÇA BAŞLAYIN"
     }
   ],
   "terms": [
@@ -2256,6 +2312,14 @@
     {
       "k": "Desert",
       "v": "Çöl"
+    },
+    {
+      "k": "Permanent Shared Arena • Level 1-3 Escalation",
+      "v": "Kalıcı Paylaşılan Arena • Seviye 1-3 Yükseltme"
+    },
+    {
+      "k": "ALLY",
+      "v": "müttefik"
     }
   ]
 }

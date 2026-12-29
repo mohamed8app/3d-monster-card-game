@@ -176,16 +176,27 @@ class MetaBreaker10League:
         self.store.reload()
 
         # Load frozen MasterFighterV3
-        self.master_model, self.master_meta = load_frozen_master_v3(
-            ckpt_path=cfg.master_ckpt or None
+        frozen_dir = cfg.master_ckpt
+        if frozen_dir and os.path.isfile(frozen_dir):
+            frozen_dir = os.path.dirname(frozen_dir)
+        if not frozen_dir:
+            frozen_dir = os.path.join(ROOT_DIR, "benchmarks", "master_fighter_v3_frozen")
+        self.pilot, self.master_meta = load_frozen_master_v3(
+            db=self.db,
+            frozen_dir=frozen_dir,
         )
+        self.master_model = self.pilot.model
         self.master_sha = compute_model_state_sha256(self.master_model)
-        self.catalog_enc = CardCatalogEncoderV3(self.db)
-        self.pilot = FrozenMasterPlayerV3(self.master_model, self.catalog_enc, device="cpu")
 
         # Isolated DeckSynergyNet & experience store
-        self.exp_store = DeckExperienceStore(self.exp_path)
-        self.syn_net = DeckSynergyNet(self.db.num_cards)
+        self.catalog_enc = CardCatalogEncoderV3(self.db)
+        self.exp_store = DeckExperienceStore()
+        if os.path.isfile(self.exp_path) and not cfg.fresh_start:
+            try:
+                self.exp_store.load_compressed(self.exp_path)
+            except Exception:
+                pass
+        self.syn_net = DeckSynergyNet(self.catalog_enc)
         if os.path.isfile(self.syn_ckpt_path) and not cfg.fresh_start:
             load_synergy_net_compat(self.syn_net, self.syn_ckpt_path)
 
@@ -211,7 +222,7 @@ class MetaBreaker10League:
                 init_deck = _build_initial_breaker_deck(spec, self.db, rng)
             b = DeckBuilderV3(spec=spec, db=self.db, initial_deck=list(init_deck), seed=self.cfg.seed + idx * 131)
             self.builders[spec.model_id] = b
-            self._persist_deck_file(spec.model_id, b.current_deck)
+            self._persist_deck_file(spec.model_id, b.deck)
 
     def _persist_deck_file(self, model_id: str, deck: List[int]) -> None:
         mdir = os.path.join(self.saved_models_dir, model_id)
@@ -225,7 +236,7 @@ class MetaBreaker10League:
             {
                 "completed_gen": self.completed_gen,
                 "master_sha256": self.master_sha,
-                "decks": {mid: list(b.current_deck) for mid, b in self.builders.items()},
+                "decks": {mid: list(b.deck) for mid, b in self.builders.items()},
                 "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
             },
         )
@@ -237,11 +248,12 @@ class MetaBreaker10League:
             for mid in META_BREAKER_IDS
         }
         matches_done = 0
+        pending_hist: List[str] = []
         for i, m1 in enumerate(META_BREAKER_IDS):
             for j in range(i + 1, len(META_BREAKER_IDS)):
                 m2 = META_BREAKER_IDS[j]
-                d1 = self.builders[m1].current_deck
-                d2 = self.builders[m2].current_deck
+                d1 = self.builders[m1].deck
+                d2 = self.builders[m2].deck
                 s1, s2 = META_BREAKER_MAP[m1], META_BREAKER_MAP[m2]
                 for p in range(pairs):
                     base_seed = self.cfg.seed + gen * 100000 + i * 1000 + j * 50 + p * 2
@@ -249,12 +261,17 @@ class MetaBreaker10League:
                         a_id, b_id = (m1, m2) if swap == 0 else (m2, m1)
                         da, db_ = (d1, d2) if swap == 0 else (d2, d1)
                         sa, sb = (s1, s2) if swap == 0 else (s2, s1)
-                        res = play_single_game_v3(
-                            self.db, self.pilot, da, db_, seed=base_seed + swap, eng=self.eng
+                        play_single_game_v3(
+                            self.eng, da, db_, self.pilot, self.pilot, base_seed + swap
                         )
+                        res = self.eng.get_result()
                         _, st_a = compute_match_reward(sa, res, 0)
                         _, st_b = compute_match_reward(sb, res, 1)
-                        self.store.record_match(a_id, b_id, res, da, db_)
+                        uid = f"mb10_g{gen:02d}_{a_id}_{b_id}_p{p}_s{swap}"
+                        self.store.record_match(
+                            a_id, b_id, res, (st_a, st_b), pending_hist,
+                            match_uid=uid, meta={"league": "meta_breaker_10", "gen": gen},
+                        )
                         matches_done += 1
 
                         for side_idx, mid_cur, st_val in ((0, a_id, st_a), (1, b_id, st_b)):
@@ -267,6 +284,8 @@ class MetaBreaker10League:
                                 if res.turns >= 40:
                                     rec["turn40_wins"] += 1.0
 
+        if pending_hist:
+            self.store.flush_history(pending_hist)
         self.store.save_all()
         return matches_done, stats
 
@@ -289,7 +308,7 @@ class MetaBreaker10League:
                 opp_pool = [m for m in META_BREAKER_IDS if m != mid]
                 rng.shuffle(opp_pool)
                 chosen_opps = opp_pool[: min(self.cfg.opponents_per_eval, len(opp_pool))]
-                field_decks = [(om, self.builders[om].current_deck) for om in chosen_opps]
+                field_decks = [(om, self.builders[om].deck) for om in chosen_opps]
 
                 out = self.builders[mid].evolve_one_round(
                     frozen_pilot=self.pilot,
@@ -306,16 +325,17 @@ class MetaBreaker10League:
                 )
                 if out.get("accepted"):
                     swaps += 1
-                    self._persist_deck_file(mid, self.builders[mid].current_deck)
+                    self._persist_deck_file(mid, self.builders[mid].deck)
 
                 # Record deck fitness in isolated experience store
                 try:
-                    self.exp_store.record(
-                        deck_ids=self.builders[mid].current_deck,
-                        win_rate=float(out.get("best_wr", 0.5)),
+                    self.exp_store.record_deck_eval(
+                        deck_ids=self.builders[mid].deck,
                         fitness=float(out.get("best_fitness", 0.0)),
+                        mean_wr=float(out.get("best_wr", 0.5)),
                         model_id=mid,
                         category=spec.category,
+                        generation=gen,
                     )
                 except Exception:
                     pass
@@ -323,11 +343,14 @@ class MetaBreaker10League:
             # Train isolated DeckSynergyNet if enough experience collected
             if len(self.exp_store.deck_records) >= 40:
                 try:
-                    train_synergy_net(self.syn_net, self.exp_store, epochs=6)
+                    train_synergy_net(self.syn_net, self.exp_store, self.db, epochs=6)
                     torch.save(self.syn_net.state_dict(), self.syn_ckpt_path)
                 except Exception:
                     pass
-            self.exp_store.save()
+            try:
+                self.exp_store.save_compressed(self.exp_path)
+            except Exception:
+                pass
 
             is_final = (gen == self.cfg.generations)
             audit_pairs = self.cfg.final_audit_pairs if is_final else self.cfg.audit_pairs_per_gen
@@ -354,12 +377,13 @@ class MetaBreaker10League:
                     "matches": int(s["matches"]),
                 })
             standings.sort(key=lambda x: -x["winrate_pct"])
-            diversity = compute_league_diversity_metrics(self.decks, self.db)
+            cur_decks = {mid: list(b.deck) for mid, b in self.builders.items()}
+            diversity = compute_league_diversity_metrics(cur_decks, self.db)
             try:
                 append_deck_archive(
                     os.path.join(self.league_logs_dir, "deck_archive_history.json"),
                     gen,
-                    self.decks,
+                    cur_decks,
                     {s["model_id"]: {"wr_pct": s["winrate_pct"], "turn40_wins": s["turn40_wins"]} for s in standings},
                 )
             except Exception:

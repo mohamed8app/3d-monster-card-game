@@ -969,9 +969,11 @@ namespace MonsterCardGame.Core
                 currentDef = 1;
                 covFirstLethalUsed = true;
             }
-            else if (damage >= currentDef && GameManager.Instance != null &&
-                     CommanderSpiritEffects.TryResolveOwner(this, out PlayerState euOwner, out _, out _) &&
-                     EvoMechanicsEngine.CheckUndyingSave(euOwner, this) || BarrierMechanicsEngine.CheckUndyingSave(this))
+            else if (damage >= currentDef &&
+                     ((GameManager.Instance != null &&
+                       CommanderSpiritEffects.TryResolveOwner(this, out PlayerState euOwner, out _, out _) &&
+                       EvoMechanicsEngine.CheckUndyingSave(euOwner, this)) ||
+                      BarrierMechanicsEngine.CheckUndyingSave(this)))
             {
                 currentDef = 1;
             }

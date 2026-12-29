@@ -863,14 +863,14 @@ namespace MonsterCardGame.Core
             return u.tauntGranted || (u.silencedTurns <= 0 && (V2CardMechanicsEngine.UnitHasPassiveKind(u, "taunt") || u.HasPassiveSubstr("Taunt") != null));
         }
 
-        private static MonsterInstance SpawnNatureToken(PlayerState p, string name, int atk, int def)
+        private static MonsterInstance SpawnNatureToken(PlayerState p, string name, int atk, int def, string tribe = "Beasts")
         {
             if (p == null || p.slots == null) return null;
             for (int sl = 0; sl < p.slots.Length; sl++)
             {
                 if (p.slots[sl] != null && !p.slots[sl].IsOccupied && !p.IsSlotLocked(sl))
                 {
-                    var tokD = new CardData { id = 0, name = name, cardType = CardType.Monster, card_type = "monster", element = "Nature", tribe = "None", cost = 1, atk = atk, def = def };
+                    var tokD = new CardData { id = 0, name = name, cardType = CardType.Monster, card_type = "monster", element = "Nature", tribe = string.IsNullOrEmpty(tribe) ? "Beasts" : tribe, cost = 1, atk = atk, def = def };
                     var tok = new MonsterInstance(tokD, CurrentTurn) { isSummonedSpawn = true };
                     p.slots[sl].PlaceMonster(tok);
                     return tok;
@@ -3081,7 +3081,7 @@ namespace MonsterCardGame.Core
                             if (defSide.slots[sl] != null && !defSide.slots[sl].IsOccupied && !defSide.IsSlotLocked(sl)) { hasEmpty = true; break; }
                         if (hasEmpty && OnceMatch(defender, "718_split"))
                         {
-                            SpawnNatureToken(defSide, "Toxic Ooze", 4, 9);
+                            SpawnNatureToken(defSide, "Toxic Ooze", 4, 9, "Abyssals");
                             ApplyPoison(attacker, pa.v1 > 0 ? pa.v1 : 3);
                         }
                     }

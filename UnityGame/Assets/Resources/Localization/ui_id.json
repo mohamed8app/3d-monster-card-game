@@ -1666,6 +1666,62 @@
     {
       "k": "CELESTIALS",
       "v": "SELESTIAL"
+    },
+    {
+      "k": "COMMANDER",
+      "v": "KOMANDAN"
+    },
+    {
+      "k": "RANK  —",
+      "v": "PERINGKAT —"
+    },
+    {
+      "k": "SELECT BATTLE MODE",
+      "v": "PILIH MODE PERTEMPURAN"
+    },
+    {
+      "k": "2v2 DUO  vs  AI",
+      "v": "DUO 2v2 vs AI"
+    },
+    {
+      "k": "BACK",
+      "v": "KEMBALI"
+    },
+    {
+      "k": "LANGUAGE",
+      "v": "BAHASA"
+    },
+    {
+      "k": "Permanent Shared Battlefield Arena • Level 1-3 Escalation",
+      "v": "Arena Pertempuran Bersama Permanen • Eskalasi Level 1-3"
+    },
+    {
+      "k": "Click Empty Slot to Move (Cancel)",
+      "v": "Klik Slot Kosong untuk Memindahkan (Batal)"
+    },
+    {
+      "k": "Supreme Commander (You)",
+      "v": "Panglima Tertinggi (Anda)"
+    },
+    {
+      "k": "Sandbox Test Dummy",
+      "v": "Boneka Uji Kotak Pasir"
+    },
+    {
+      "k": "DEVELOPER LAB",
+      "v": "LAB PENGEMBANG"
+    },
+    {
+      "k": "CARD QA SIMULATOR",
+      "v": "SIMULATOR KARTU QA"
+    },
+    {
+      "k": "AI COACH REPLAY",
+      "v": "PUTAR ULANG PELATIH AI"
+    },
+    {
+      "k": "START FRESH RANDOM MATCH",
+      "v": "MULAI PERTANDINGAN ACAK SEGAR"
     }
   ],
   "terms": [
@@ -2256,6 +2312,14 @@
     {
       "k": "Desert",
       "v": "Gurun"
+    },
+    {
+      "k": "Permanent Shared Arena • Level 1-3 Escalation",
+      "v": "Arena Bersama Permanen • Eskalasi Level 1-3"
+    },
+    {
+      "k": "ALLY",
+      "v": "SEKUTU"
     }
   ]
 }

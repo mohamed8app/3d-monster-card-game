@@ -1666,6 +1666,62 @@
     {
       "k": "CELESTIALS",
       "v": "สวรรค์"
+    },
+    {
+      "k": "COMMANDER",
+      "v": "ผู้บัญชาการ"
+    },
+    {
+      "k": "RANK  —",
+      "v": "อันดับ —"
+    },
+    {
+      "k": "SELECT BATTLE MODE",
+      "v": "เลือกโหมดการต่อสู้"
+    },
+    {
+      "k": "2v2 DUO  vs  AI",
+      "v": "2v2 DUO กับ AI"
+    },
+    {
+      "k": "BACK",
+      "v": "กลับ"
+    },
+    {
+      "k": "LANGUAGE",
+      "v": "ภาษา"
+    },
+    {
+      "k": "Permanent Shared Battlefield Arena • Level 1-3 Escalation",
+      "v": "ลานประลองสนามรบที่ใช้ร่วมกันถาวร • การยกระดับระดับ 1-3"
+    },
+    {
+      "k": "Click Empty Slot to Move (Cancel)",
+      "v": "คลิกช่องว่างเพื่อย้าย (ยกเลิก)"
+    },
+    {
+      "k": "Supreme Commander (You)",
+      "v": "ผู้บัญชาการทหารสูงสุด (คุณ)"
+    },
+    {
+      "k": "Sandbox Test Dummy",
+      "v": "หุ่นทดสอบแซนด์บ็อกซ์"
+    },
+    {
+      "k": "DEVELOPER LAB",
+      "v": "ห้องปฏิบัติการนักพัฒนา"
+    },
+    {
+      "k": "CARD QA SIMULATOR",
+      "v": "เครื่องจำลองการ์ด QA"
+    },
+    {
+      "k": "AI COACH REPLAY",
+      "v": "เล่นซ้ำโค้ช AI"
+    },
+    {
+      "k": "START FRESH RANDOM MATCH",
+      "v": "เริ่มการแข่งขันแบบสุ่มสด"
     }
   ],
   "terms": [
@@ -2256,6 +2312,14 @@
     {
       "k": "Desert",
       "v": "ทะเลทราย"
+    },
+    {
+      "k": "Permanent Shared Arena • Level 1-3 Escalation",
+      "v": "สนามกีฬาที่ใช้ร่วมกันถาวร • การยกระดับระดับ 1-3"
+    },
+    {
+      "k": "ALLY",
+      "v": "พันธมิตร"
     }
   ]
 }

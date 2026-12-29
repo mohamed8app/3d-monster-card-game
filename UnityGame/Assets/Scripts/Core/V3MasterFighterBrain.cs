@@ -1965,7 +1965,7 @@ namespace MonsterCardGame.Core
                 tokenLive[lo + 16] = m.doubleSkillOneTurn ? 1.0f : 0.0f;
                 tokenLive[lo + 17] = V2CardMechanicsEngine.UnitHasPassiveKind(m, "spell_immune") ? 1.0f : 0.0f;
                 tokenLive[lo + 18] = m.statusImmune ? 1.0f : 0.0f;
-                tokenLive[lo + 19] = (V2CardMechanicsEngine.UnitHasPassiveKind(m, "undying_1def") && !m.salvationUsed) ? 1.0f : 0.0f;
+                tokenLive[lo + 19] = (m.barUndyingReady || (V2CardMechanicsEngine.UnitHasPassiveKind(m, "undying_1def") && !m.salvationUsed)) ? 1.0f : 0.0f;
                 tokenLive[lo + 20] = Math.Min(3, m.frozenTurns) / 3.0f;
                 tokenLive[lo + 21] = Math.Min(3, m.silencedTurns) / 3.0f;
                 tokenLive[lo + 22] = Math.Min(3, m.rootedTurns) / 3.0f;

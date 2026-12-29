@@ -139,11 +139,11 @@
     },
     {
       "k": "CAMP_CH2",
-      "v": ""
+      "v": "第二章：灰與霜堡壘（即將推出）"
     },
     {
       "k": "CAMP_CH3",
-      "v": ""
+      "v": "第三章：日食庇護所（即將推出）"
     },
     {
       "k": "MULTI_TITLE",
@@ -673,11 +673,11 @@
     },
     {
       "k": "WEEKLY VEIL CUP  (OPENING SEASON 1)",
-      "v": ""
+      "v": "每週面紗杯（第一季開幕）"
     },
     {
       "k": "GRAND CHAMPIONSHIP BRACKET  (OPENING SEASON 1)",
-      "v": ""
+      "v": "總冠軍賽分組（第一季）"
     },
     {
       "k": "BROWSE ALL 1,500 CARDS IN COLLECTION",
@@ -697,7 +697,7 @@
     },
     {
       "k": "CHALLENGE THE LADDER NOW",
-      "v": ""
+      "v": "立即挑戰天梯"
     },
     {
       "k": "THE ARCANE COLLECTION",
@@ -905,7 +905,7 @@
     },
     {
       "k": "MONSTER TRAITS, PASSIVES & ACTIVE SKILLS",
-      "v": ""
+      "v": "怪物特質、被動技能​​與主動技能"
     },
     {
       "k": "SPELL EFFECT & TARGETING",
@@ -913,7 +913,7 @@
     },
     {
       "k": "SHARED PERMANENT ARENA RULES",
-      "v": ""
+      "v": "共享永久競技場規則"
     },
     {
       "k": "RIGHT-WING ALTAR COVENANT RULES",
@@ -1189,7 +1189,7 @@
     },
     {
       "k": "Ready to cast (Auto-targets sole target or select on board).",
-      "v": ""
+      "v": "準備施放（自動瞄準唯一目標或在船上選擇）。"
     },
     {
       "k": "QA Tester (You)",
@@ -1217,27 +1217,27 @@
     },
     {
       "k": "Sacrifice unused cards from your hand to forge permanent Aether Mana.",
-      "v": ""
+      "v": "犧牲手中未使用的卡牌來鍛造永久的以太法力。"
     },
     {
       "k": "Covenants bind both strength and sacrifice — master their restriction to dominate.",
-      "v": ""
+      "v": "契約既束縛了力量，也束縛了犧牲──掌握它們的限制，就能佔據主導地位。"
     },
     {
       "k": "Hidden Dual-Stances conceal your true intent until the exact moment of clash.",
-      "v": ""
+      "v": "隱藏的雙重立場會隱藏你的真實意圖，直到衝突的那一刻。"
     },
     {
       "k": "Barriers hold the line with zero Attack — shatter them before striking the Commander.",
-      "v": ""
+      "v": "障礙物以零攻擊力堅守陣地－在攻擊指揮官之前將其擊碎。"
     },
     {
       "k": "Evolving Monsters ascend from Stage I to Stage III, unlocking devastating forms.",
-      "v": ""
+      "v": "進化的怪物從第一階段上升到第三階段，解鎖毀滅性的形態。"
     },
     {
       "k": "Ten Elements and Ten Factions clash beneath the Veil — build a 40-card synergy.",
-      "v": ""
+      "v": "十個元素和十個派別在面紗下發生衝突——建立 40 張卡牌的協同效應。"
     },
     {
       "k": "+10 AETHER",
@@ -1341,7 +1341,7 @@
     },
     {
       "k": "APPLY ALL 7 DEBUFFS",
-      "v": ""
+      "v": "應用全部 7 個減益效果"
     },
     {
       "k": "SET ARENA LV 1",
@@ -1369,7 +1369,7 @@
     },
     {
       "k": "Switch filter tab above",
-      "v": ""
+      "v": "切換上面的過濾器選項卡"
     },
     {
       "k": "ALL (1500)",
@@ -1425,11 +1425,11 @@
     },
     {
       "k": "Write what did not match or what failed on the battlefield...",
-      "v": ""
+      "v": "寫下那些不匹配或在戰場上失敗的事情......"
     },
     {
       "k": "DESCRIBE THE ISSUE (ENGLISH OR ARABIC — LIVE CONNECTED ARABIC PREVIEW BELOW):",
-      "v": ""
+      "v": "描述問題（英語或阿拉伯語 — 下面是即時連接的阿拉伯語預覽）："
     },
     {
       "k": "FINAL AETHER",
@@ -1666,6 +1666,62 @@
     {
       "k": "CELESTIALS",
       "v": "仙人"
+    },
+    {
+      "k": "COMMANDER",
+      "v": "指揮官"
+    },
+    {
+      "k": "RANK  —",
+      "v": "排名—"
+    },
+    {
+      "k": "SELECT BATTLE MODE",
+      "v": "選擇戰鬥模式"
+    },
+    {
+      "k": "2v2 DUO  vs  AI",
+      "v": "2v2 雙人 vs 人工智慧"
+    },
+    {
+      "k": "BACK",
+      "v": "後退"
+    },
+    {
+      "k": "LANGUAGE",
+      "v": "語言"
+    },
+    {
+      "k": "Permanent Shared Battlefield Arena • Level 1-3 Escalation",
+      "v": "永久共享戰場競技場•1-3級升級"
+    },
+    {
+      "k": "Click Empty Slot to Move (Cancel)",
+      "v": "點選空槽進行移動（取消）"
+    },
+    {
+      "k": "Supreme Commander (You)",
+      "v": "最高統帥（你）"
+    },
+    {
+      "k": "Sandbox Test Dummy",
+      "v": "沙盒測試假人"
+    },
+    {
+      "k": "DEVELOPER LAB",
+      "v": "開發實驗室"
+    },
+    {
+      "k": "CARD QA SIMULATOR",
+      "v": "卡QA模擬器"
+    },
+    {
+      "k": "AI COACH REPLAY",
+      "v": "人工智慧教練重播"
+    },
+    {
+      "k": "START FRESH RANDOM MATCH",
+      "v": "開始新的隨機比賽"
     }
   ],
   "terms": [
@@ -1895,11 +1951,11 @@
     },
     {
       "k": "Marching to battle (Ready next turn)",
-      "v": ""
+      "v": "進軍戰鬥（下回合準備就緒）"
     },
     {
       "k": "In your hand — Ready to summon.",
-      "v": ""
+      "v": "在你手中－準備召喚。"
     },
     {
       "k": "Skill 1 Ready",
@@ -2256,6 +2312,14 @@
     {
       "k": "Desert",
       "v": "沙漠"
+    },
+    {
+      "k": "Permanent Shared Arena • Level 1-3 Escalation",
+      "v": "永久共享競技場 • 1-3 級升級"
+    },
+    {
+      "k": "ALLY",
+      "v": "盟友"
     }
   ]
 }

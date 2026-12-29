@@ -2099,14 +2099,22 @@ class MasterFighterTrainerV3:
             camp_note = "PROMOTED"
         else:
             self.rejections += 1
-            collapsed = float(promo_info["wr_pct"]) < float(self.cfg.challenger_collapse_wr_pct)
-            expired = self.challenger_streak >= camp_max
+            promo_wr = float(promo_info["wr_pct"])
+            collapsed = promo_wr < float(self.cfg.challenger_collapse_wr_pct)
+            # Grace Extension: if Challenger is actively beating Champion (>=50.0% WR) at camp_max,
+            # extend up to +15 extra cycles instead of wiping a winning camp!
+            hard_cap = camp_max + 15
+            if self.challenger_streak >= camp_max and promo_wr >= 50.0 and self.challenger_streak < hard_cap:
+                expired = False
+                camp_note = f"Camp {self.challenger_streak}/{camp_max}+EXT"
+            else:
+                expired = self.challenger_streak >= camp_max
             if collapsed or expired:
                 self.challenger.load_state_dict(self.champion.state_dict())
                 cur_lr = float(self.optimizer.param_groups[0]["lr"]) if self.optimizer.param_groups else float(self.cfg.lr)
                 self.optimizer = torch.optim.AdamW(self.challenger.parameters(), lr=cur_lr, weight_decay=1e-4)
                 self.challenger_streak = 0
-                camp_note = "ROLLBACK(collapse)" if collapsed else f"ROLLBACK({camp_max}/{camp_max})"
+                camp_note = "ROLLBACK(collapse)" if collapsed else f"ROLLBACK({self.challenger_streak or camp_max}/{camp_max})"
 
         captured_tiers: List[str] = []
         if self.cycle % max(1, self.cfg.ruler_eval_every) == 0:

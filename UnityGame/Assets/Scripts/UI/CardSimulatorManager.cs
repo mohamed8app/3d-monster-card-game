@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using MonsterCardGame.Core;
 using MonsterCardGame.Data;
 using MonsterCardGame.Utils;
@@ -100,6 +101,10 @@ namespace MonsterCardGame.UI
         private bool autoStageSpellScenarios = true;
         private InputField jumpIdInput;
         private readonly Dictionary<SimFilter, Image> filterBtnImages = new Dictionary<SimFilter, Image>();
+        private string activeSpellPlaystyle = "";
+        private GameObject spellPlaystyleBar;
+        private readonly Dictionary<string, Image> spellPlaystyleBtnImages = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        private Image quickPyroBtnImage;
 
         // Issue Report Modal UI
         private GameObject issueModalRoot;
@@ -295,17 +300,10 @@ namespace MonsterCardGame.UI
             if (spawnModalRoot != null) spawnModalRoot.SetActive(false);
             if (debuffModalRoot != null) debuffModalRoot.SetActive(false);
 
-            ApplyFilter(SimFilter.All, keepCurrentCardId: false);
-
-            // Auto-resume at first unreviewed card if some cards were already reviewed
-            if (qaRecords.Count > 0 && filteredQueue.Count > 0)
-            {
-                int firstUnreviewed = filteredQueue.FindIndex(c => !qaRecords.ContainsKey(c.id));
-                if (firstUnreviewed >= 0)
-                {
-                    currentIndex = firstUnreviewed;
-                }
-            }
+            // Start directly on Pyro Spells (#231-#260) every time for fast VFX testing
+            activeSpellPlaystyle = "Pyro";
+            ApplyFilter(SimFilter.Spells, keepCurrentCardId: false);
+            currentIndex = 0;
 
             // Populate an initial balanced 3v3 test arena & deal ONLY 1 sequential card into hand
             FillTestArena(3);
@@ -372,7 +370,9 @@ namespace MonsterCardGame.UI
                 {
                     SimFilter.Monsters => c.cardType == CardType.Monster,
                     SimFilter.Evolving => IsEvolvingMonsterCard(c),
-                    SimFilter.Spells => c.cardType == CardType.Spell,
+                    SimFilter.Spells => c.cardType == CardType.Spell &&
+                        (string.IsNullOrEmpty(activeSpellPlaystyle) ||
+                         string.Equals(c.playstyle, activeSpellPlaystyle, StringComparison.OrdinalIgnoreCase)),
                     SimFilter.Leaders => c.cardType == CardType.Leader,
                     SimFilter.Covenants => c.cardType == CardType.Covenant,
                     SimFilter.Environments => c.cardType == CardType.Environment,
@@ -1454,23 +1454,70 @@ namespace MonsterCardGame.UI
                 root, "SimulatorTopDock",
                 new Color(0.04f, 0.06f, 0.11f, 0.97f),
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -92f), new Vector2(1320f, 174f));
+                new Vector2(0f, -112f), new Vector2(1320f, 174f));
             var dockOut = topBarPanel.AddComponent<Outline>();
             dockOut.effectColor = new Color(0.24f, 0.68f, 0.96f, 0.92f);
             dockOut.effectDistance = new Vector2(2f, 2f);
 
-            // ---------------- ROW 1 (y = +58): Category Filters + Jump ID + Exit ----------------
+            // Make the entire Simulator Top Dock floating & draggable anywhere on screen!
+            var dockRect = topBarPanel.GetComponent<RectTransform>();
+            var dockDrag = topBarPanel.AddComponent<SimulatorDockDragger>();
+            dockDrag.targetRect = dockRect;
+
+            // Dedicated sleek grab handle bar at the top edge of the dock + 1-click Hide/Show toggle
+            var grabBar = GameBootstrapper.CreatePanel(
+                topBarPanel.transform, "SimDockDragHandle",
+                new Color(0.10f, 0.16f, 0.26f, 0.96f),
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, 11f), new Vector2(460f, 22f));
+            var grabOut = grabBar.AddComponent<Outline>();
+            grabOut.effectColor = new Color(0.28f, 0.72f, 0.98f, 0.85f);
+            var grabDrag = grabBar.AddComponent<SimulatorDockDragger>();
+            grabDrag.targetRect = dockRect;
+            var grabTxt = GameBootstrapper.CreateText(
+                grabBar.transform, "GrabHandleTxt", ":::  DRAG TO MOVE BAR  :::", 10,
+                new Color(0.76f, 0.90f, 1f), TextAnchor.MiddleCenter,
+                new Vector2(-46f, 0f), new Vector2(340f, 20f));
+            grabTxt.fontStyle = FontStyle.Bold;
+            grabTxt.raycastTarget = false;
+
+            bool dockMinimized = false;
+            Text minBtnTxt = null;
+            var minBtn = GameBootstrapper.CreateBeveledButton(
+                grabBar.transform, "BtnMinimizeSimDock", "HIDE ▲",
+                new Color(0.18f, 0.30f, 0.46f, 0.98f), Color.white,
+                new Vector2(182f, 0f), new Vector2(82f, 20f), 9,
+                () =>
+                {
+                    dockMinimized = !dockMinimized;
+                    var dockImg = topBarPanel.GetComponent<Image>();
+                    if (dockImg != null) dockImg.enabled = !dockMinimized;
+                    if (dockOut != null) dockOut.enabled = !dockMinimized;
+                    for (int ci = 0; ci < topBarPanel.transform.childCount; ci++)
+                    {
+                        var ch = topBarPanel.transform.GetChild(ci).gameObject;
+                        if (ch == grabBar) continue;
+                        if (ch == spellPlaystyleBar)
+                            ch.SetActive(!dockMinimized && activeFilter == SimFilter.Spells);
+                        else
+                            ch.SetActive(!dockMinimized);
+                    }
+                    if (minBtnTxt != null) minBtnTxt.text = dockMinimized ? "SHOW ▼" : "HIDE ▲";
+                });
+            minBtnTxt = minBtn.GetComponentInChildren<Text>();
+
+            // ---------------- ROW 1 (y = +58): Category Filters + Quick PYRO + Jump ID + Exit ----------------
             var filters = new (SimFilter f, string lbl, float x, float w)[]
             {
-                (SimFilter.All, "ALL", -612f, 52f),
-                (SimFilter.Monsters, "MONSTERS", -542f, 80f),
-                (SimFilter.Evolving, "EVOLVING", -454f, 84f),
-                (SimFilter.Spells, "SPELLS", -374f, 66f),
-                (SimFilter.Leaders, "LEADERS", -300f, 72f),
-                (SimFilter.Covenants, "COVENANTS", -214f, 88f),
-                (SimFilter.Environments, "ENVS", -138f, 54f),
-                (SimFilter.PendingOnly, "PENDING", -66f, 74f),
-                (SimFilter.IssuesOnly, "ISSUES", 10f, 68f),
+                (SimFilter.All, "ALL", -622f, 44f),
+                (SimFilter.Monsters, "MONSTERS", -556f, 74f),
+                (SimFilter.Evolving, "EVOLVING", -476f, 74f),
+                (SimFilter.Spells, "SPELLS", -404f, 58f),
+                (SimFilter.Leaders, "LEADERS", -274f, 66f),
+                (SimFilter.Covenants, "COVENANTS", -194f, 80f),
+                (SimFilter.Environments, "ENVS", -124f, 48f),
+                (SimFilter.PendingOnly, "PENDING", -58f, 68f),
+                (SimFilter.IssuesOnly, "ISSUES", 12f, 60f),
             };
             foreach (var item in filters)
             {
@@ -1481,11 +1528,60 @@ namespace MonsterCardGame.UI
                     new Vector2(item.x, 58f), new Vector2(item.w, 28f), 10,
                     () =>
                     {
+                        if (captured == SimFilter.Spells)
+                            activeSpellPlaystyle = "";
+                        currentIndex = 0;
                         ApplyFilter(captured, keepCurrentCardId: false);
                         DealSingleCardSequential(filteredQueue.Count > 0 ? filteredQueue[currentIndex] : null);
                     });
                 filterBtnImages[captured] = b.GetComponent<Image>();
             }
+
+            // 1-Click Direct Jump to Pyro Spells (#231-#260) right next to SPELLS
+            var pyroQuickBtn = GameBootstrapper.CreateBeveledButton(
+                topBarPanel.transform, "SimFilter_QuickPyro", "PYRO",
+                new Color(0.68f, 0.24f, 0.06f, 0.98f), new Color(1f, 0.94f, 0.78f),
+                new Vector2(-342f, 58f), new Vector2(56f, 28f), 10,
+                () =>
+                {
+                    activeSpellPlaystyle = "Pyro";
+                    currentIndex = 0;
+                    ApplyFilter(SimFilter.Spells, keepCurrentCardId: false);
+                    DealSingleCardSequential(filteredQueue.Count > 0 ? filteredQueue[currentIndex] : null);
+                });
+            quickPyroBtnImage = pyroQuickBtn.GetComponent<Image>();
+
+            // Sub-Bar directly below Top Dock (visible ONLY when SPELLS filter is active) for 1-click jump to ANY of the 10 Spell Playstyles
+            spellPlaystyleBar = GameBootstrapper.CreatePanel(
+                topBarPanel.transform, "SpellPlaystyleSubBar",
+                new Color(0.05f, 0.07f, 0.12f, 0.95f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -104f), new Vector2(1140f, 30f));
+            var psOut = spellPlaystyleBar.AddComponent<Outline>();
+            psOut.effectColor = new Color(0.75f, 0.42f, 0.16f, 0.75f);
+            string[] playstyles = { "", "Pyro", "Arcane", "Alpha", "Sparta", "Viper", "Bastion", "Mirage", "Hive", "Reaper", "Tactician" };
+            string[] psLabels   = { "ALL SPELLS", "PYRO", "ARCANE", "ALPHA", "SPARTA", "VIPER", "BASTION", "MIRAGE", "HIVE", "REAPER", "TACTICIAN" };
+            float psW = 96f;
+            float psGap = 6f;
+            float psStartX = -((playstyles.Length - 1) * (psW + psGap)) * 0.5f;
+            for (int i = 0; i < playstyles.Length; i++)
+            {
+                string capturedPs = playstyles[i];
+                float bx = psStartX + i * (psW + psGap);
+                var pb = GameBootstrapper.CreateBeveledButton(
+                    spellPlaystyleBar.transform, $"BtnSpellPS_{psLabels[i]}", psLabels[i],
+                    new Color(0.14f, 0.18f, 0.28f, 0.98f), Color.white,
+                    new Vector2(bx, 0f), new Vector2(psW, 24f), 9,
+                    () =>
+                    {
+                        activeSpellPlaystyle = capturedPs;
+                        currentIndex = 0;
+                        ApplyFilter(SimFilter.Spells, keepCurrentCardId: false);
+                        DealSingleCardSequential(filteredQueue.Count > 0 ? filteredQueue[currentIndex] : null);
+                    });
+                spellPlaystyleBtnImages[capturedPs] = pb.GetComponent<Image>();
+            }
+            spellPlaystyleBar.SetActive(false);
 
             progressText = GameBootstrapper.CreateText(
                 topBarPanel.transform, "SimProgressText",
@@ -2245,6 +2341,29 @@ namespace MonsterCardGame.UI
                             : new Color(0.12f, 0.18f, 0.28f, 0.96f));
                 }
             }
+
+            bool isPyroActive = activeFilter == SimFilter.Spells &&
+                string.Equals(activeSpellPlaystyle, "Pyro", StringComparison.OrdinalIgnoreCase);
+            if (quickPyroBtnImage != null)
+            {
+                quickPyroBtnImage.color = isPyroActive
+                    ? new Color(0.95f, 0.36f, 0.06f, 1f)
+                    : new Color(0.56f, 0.20f, 0.06f, 0.96f);
+            }
+            if (spellPlaystyleBar != null)
+            {
+                spellPlaystyleBar.SetActive(activeFilter == SimFilter.Spells);
+            }
+            foreach (var kv in spellPlaystyleBtnImages)
+            {
+                if (kv.Value == null) continue;
+                bool activePs = string.Equals(kv.Key, activeSpellPlaystyle ?? "", StringComparison.OrdinalIgnoreCase);
+                kv.Value.color = activePs
+                    ? (string.Equals(kv.Key, "Pyro", StringComparison.OrdinalIgnoreCase)
+                        ? new Color(0.92f, 0.34f, 0.06f, 1f)
+                        : new Color(0.20f, 0.50f, 0.82f, 1f))
+                    : new Color(0.13f, 0.18f, 0.28f, 0.96f);
+            }
         }
 
         private void RefreshIssueTagButtonColors()
@@ -2735,6 +2854,33 @@ namespace MonsterCardGame.UI
             input.placeholder = phTxt;
             input.lineType = multiLine ? InputField.LineType.MultiLineNewline : InputField.LineType.SingleLine;
             return input;
+        }
+    }
+
+    /// <summary>
+    /// Allows dragging the floating Simulator Top Dock anywhere on screen so it never blocks battlefield VFX.
+    /// </summary>
+    public class SimulatorDockDragger : MonoBehaviour, IPointerDownHandler, IDragHandler
+    {
+        public RectTransform targetRect;
+        private Canvas parentCanvas;
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (parentCanvas == null) parentCanvas = GetComponentInParent<Canvas>();
+            if (targetRect != null) targetRect.SetAsLastSibling();
+        }
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            if (targetRect == null) return;
+            if (parentCanvas == null) parentCanvas = GetComponentInParent<Canvas>();
+            float scale = (parentCanvas != null && parentCanvas.scaleFactor > 0.01f) ? parentCanvas.scaleFactor : 1f;
+            Vector2 pos = targetRect.anchoredPosition + (eventData.delta / scale);
+            // Keep safely inside the canvas bounds so the grab handle is always reachable
+            pos.x = Mathf.Clamp(pos.x, -860f, 860f);
+            pos.y = Mathf.Clamp(pos.y, -920f, 10f);
+            targetRect.anchoredPosition = pos;
         }
     }
 }

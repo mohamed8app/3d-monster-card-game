@@ -127,7 +127,17 @@ namespace MonsterCardGame.Editor
             Debug.Log("🚀 Building Windows Executable (DeckOfVeils.exe)...");
 
             ApplyDeckOfVeilsBranding();
-            BuildScene();
+
+            // Create a clean minimal boot scene (GameBootstrapper.AutoInitializeGame destroys pre-baked objects on Frame 1 anyway).
+            // Keeping MainBattleScene minimal eliminates Unity 6's serialized 'level0 is corrupted! Position out of bounds!' crash
+            // and removes ~437 MB of duplicate pre-baked sharedassets0 bloat!
+            var bootScene = UnityEditor.SceneManagement.EditorSceneManager.NewScene(
+                UnityEditor.SceneManagement.NewSceneSetup.DefaultGameObjects,
+                UnityEditor.SceneManagement.NewSceneMode.Single);
+            if (!AssetDatabase.IsValidFolder("Assets/Scenes"))
+                AssetDatabase.CreateFolder("Assets", "Scenes");
+            string scenePath = "Assets/Scenes/MainBattleScene.unity";
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(bootScene, scenePath);
 
             string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
             string buildFolder = Path.Combine(projectRoot, "Builds", "Game_Windows_Exe");
@@ -137,7 +147,7 @@ namespace MonsterCardGame.Editor
             }
 
             string exePath = buildFolder + "/DeckOfVeils.exe";
-            string[] scenes = new string[] { "Assets/Scenes/MainBattleScene.unity" };
+            string[] scenes = new string[] { scenePath };
 
             BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions();
             buildPlayerOptions.scenes = scenes;
@@ -145,11 +155,11 @@ namespace MonsterCardGame.Editor
             buildPlayerOptions.target = BuildTarget.StandaloneWindows64;
             buildPlayerOptions.options = BuildOptions.CleanBuildCache;
 
-            // Remove stale serialized level/asset files before building to prevent Unity 6 incremental corruption ("level0 is corrupted! Position out of bounds!")
+            // Remove stale serialized level/asset/json files before building to prevent Unity 6 incremental corruption
             string dataDir = Path.Combine(buildFolder, "DeckOfVeils_Data");
             if (Directory.Exists(dataDir))
             {
-                string[] stalePatterns = new string[] { "level*", "sharedassets*", "globalgamemanagers*", "resources.*" };
+                string[] stalePatterns = new string[] { "level*", "sharedassets*", "globalgamemanagers*", "resources.*", "RuntimeInitializeOnLoads.json", "ScriptingAssemblies.json" };
                 foreach (string pattern in stalePatterns)
                 {
                     foreach (string staleFile in Directory.GetFiles(dataDir, pattern))

@@ -645,6 +645,109 @@ def cmd_init(code: str, native_name: str, is_rtl: bool) -> None:
     print(f"[init] Created template {out_ui} (isRtl={is_rtl}, nativeName={native_name})")
 
 
+def cmd_audit_ar() -> None:
+    """Comprehensive 4-layer audit of EVERY English/Latin string that can appear in Arabic mode."""
+    from collections import Counter
+
+    print("=== 1. ENGLISH LEAKS IN cards_ar.json (1,500 cards) ===")
+    with open(CARDS_AR_PATH, "r", encoding="utf-8") as f:
+        ar_cards = json.load(f)["cards"]
+
+    word_counts = Counter()
+    word_examples = {}
+    cards_with_en_name = []
+    cards_with_en_desc = []
+    # Ignore pure single-letter stance/tier/Roman markers like A, B, S2, S3, T1, T7, I, II, III
+    ignore_tokens = {"A", "B", "S1", "S2", "S3", "T1", "T2", "T3", "T4", "T5", "T6", "T7", "I", "II", "III", "1v1", "2v2"}
+
+    for c in ar_cards:
+        cid = c["id"]
+        nm = c.get("name") or ""
+        ds = c.get("desc") or ""
+        nm_hits = [w for w in re.findall(r"[A-Za-z][A-Za-z0-9'\-]*", nm) if w not in ignore_tokens]
+        ds_hits = [w for w in re.findall(r"[A-Za-z][A-Za-z0-9'\-]*", ds) if w not in ignore_tokens]
+        if nm_hits:
+            cards_with_en_name.append((cid, nm, nm_hits))
+        if ds_hits:
+            cards_with_en_desc.append((cid, nm, ds_hits))
+        for w in nm_hits + ds_hits:
+            word_counts[w] += 1
+            if w not in word_examples:
+                word_examples[w] = f"#{cid} ({nm[:35]})"
+
+    print(f"  Cards with English in NAME: {len(cards_with_en_name)} / {len(ar_cards)}")
+    print(f"  Cards with English in DESC: {len(cards_with_en_desc)} / {len(ar_cards)}")
+    print("  Top 40 leaked English words in cards_ar.json:")
+    for w, cnt in word_counts.most_common(40):
+        print(f"    {cnt:4d}x  {w:22s} | ex: {word_examples[w]}")
+
+    print("\n=== 2. ENGLISH LEAKS IN ui_ar.json ===")
+    with open(UI_AR_PATH, "r", encoding="utf-8") as f:
+        ui_ar = json.load(f)
+    ui_leaks = []
+    for sec in ("keys", "exact", "terms"):
+        for item in ui_ar.get(sec, []):
+            v = item.get("v") or ""
+            hits = [w for w in re.findall(r"[A-Za-z][A-Za-z0-9'\-]*", v) if w not in ignore_tokens]
+            if hits:
+                ui_leaks.append((sec, item.get("k", ""), v, hits))
+    print(f"  ui_ar entries containing English words: {len(ui_leaks)}")
+    for sec, k, v, hits in ui_leaks[:25]:
+        print(f"    [{sec}] {k} -> {v}  ({hits})")
+
+    print("\n=== 3. HARDCODED ENGLISH UI STRINGS IN C# SCRIPTS NOT IN ui_ar.json ===")
+    ar_exact_set = {x["k"].strip().lower() for x in ui_ar.get("exact", []) if x.get("k")}
+    ar_key_vals_en = set()
+    with open(UI_EN_PATH, "r", encoding="utf-8") as f:
+        for x in json.load(f).get("keys", []):
+            ar_key_vals_en.add((x.get("v") or "").strip().lower())
+    ar_terms_low = [x["k"].strip().lower() for x in ui_ar.get("terms", []) if x.get("k")]
+
+    scripts_dir = ROOT / "UnityGame" / "Assets" / "Scripts" / "UI"
+    uncovered = []
+    seen_str = set()
+    ui_assign_re = re.compile(
+        r'(?:\.text\s*=\s*\$?"([^"\n]{3,90})"|CreateText\([^,]+,\s*"[^"]+",\s*\$?"([^"\n]{3,90})"|CreateMenuPlaqueButton\([^,]+,\s*"[^"]+",\s*\$?"([^"\n]{3,90})")'
+    )
+    for cs in sorted(scripts_dir.rglob("*.cs")):
+        text = cs.read_text(encoding="utf-8", errors="ignore")
+        for ln_no, line in enumerate(text.splitlines(), 1):
+            if "LocalizationManager." in line or "Debug.Log" in line:
+                continue
+            for m in ui_assign_re.finditer(line):
+                val = next((g for g in m.groups() if g), "").strip()
+                clean = re.sub(r"<[^>]+>", "", val).strip()
+                if not re.search(r"[A-Za-z]{3,}", clean):
+                    continue
+                if clean.lower() in ar_exact_set or clean.lower() in ar_key_vals_en:
+                    continue
+                # Skip pure format placeholders or code-like tokens
+                if clean.startswith("{") and clean.endswith("}"):
+                    continue
+                if any(tok in clean for tok in ("Fonts/", "Assets/", "StreamingAssets/", ".png", ".json")):
+                    continue
+                if clean.lower() in seen_str:
+                    continue
+                seen_str.add(clean.lower())
+                uncovered.append((cs.name, ln_no, clean))
+
+    print(f"  Potentially uncovered hardcoded C# UI strings: {len(uncovered)}")
+    for fn, ln, val in uncovered[:50]:
+        print(f"    {fn}:{ln} -> {val}")
+
+    print("\n=== 4. UNITY RUNTIME LOGGED MISSING STRINGS (missing_ar.txt) ===")
+    locallow = Path(os.path.expandvars(r"%USERPROFILE%\AppData\LocalLow"))
+    found_logs = list(locallow.rglob("missing_ar.txt")) if locallow.exists() else []
+    if not found_logs:
+        print("  No runtime missing_ar.txt found in AppData\\LocalLow yet.")
+    else:
+        for lp in found_logs:
+            lines = [x.strip() for x in lp.read_text(encoding="utf-8", errors="ignore").splitlines() if x.strip()]
+            print(f"  Found {lp} ({len(lines)} logged missing strings):")
+            for s in lines[:40]:
+                print(f"    • {s}")
+
+
 def main():
     try:
         sys.stdout.reconfigure(line_buffering=True)
@@ -660,6 +763,7 @@ def main():
     p_cards.add_argument("codes", nargs="*")
     sub.add_parser("register")
     sub.add_parser("verify")
+    sub.add_parser("audit-ar")
     sub.add_parser("build-all")
     p_init = sub.add_parser("init")
     p_init.add_argument("code")
@@ -679,6 +783,8 @@ def main():
         cmd_register()
     elif args.cmd == "verify":
         sys.exit(cmd_verify())
+    elif args.cmd == "audit-ar":
+        cmd_audit_ar()
     elif args.cmd == "build-all":
         cmd_fonts()
         cmd_sync_ar()

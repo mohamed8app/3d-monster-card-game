@@ -1666,6 +1666,62 @@
     {
       "k": "CELESTIALS",
       "v": "天体"
+    },
+    {
+      "k": "COMMANDER",
+      "v": "コマンダー"
+    },
+    {
+      "k": "RANK  —",
+      "v": "ランク —"
+    },
+    {
+      "k": "SELECT BATTLE MODE",
+      "v": "バトルモードを選択"
+    },
+    {
+      "k": "2v2 DUO  vs  AI",
+      "v": "2v2 DUO vs AI"
+    },
+    {
+      "k": "BACK",
+      "v": "戻る"
+    },
+    {
+      "k": "LANGUAGE",
+      "v": "言語"
+    },
+    {
+      "k": "Permanent Shared Battlefield Arena • Level 1-3 Escalation",
+      "v": "永続的な共有戦場アリーナ • レベル 1 ～ 3 のエスカレーション"
+    },
+    {
+      "k": "Click Empty Slot to Move (Cancel)",
+      "v": "空のスロットをクリックして移動（キャンセル）"
+    },
+    {
+      "k": "Supreme Commander (You)",
+      "v": "最高司令官（あなた）"
+    },
+    {
+      "k": "Sandbox Test Dummy",
+      "v": "サンドボックステストダミー"
+    },
+    {
+      "k": "DEVELOPER LAB",
+      "v": "開発者ラボ"
+    },
+    {
+      "k": "CARD QA SIMULATOR",
+      "v": "カードQAシミュレーター"
+    },
+    {
+      "k": "AI COACH REPLAY",
+      "v": "AIコーチリプレイ"
+    },
+    {
+      "k": "START FRESH RANDOM MATCH",
+      "v": "新たなランダムマッチを開始する"
     }
   ],
   "terms": [
@@ -2256,6 +2312,14 @@
     {
       "k": "Desert",
       "v": "砂漠"
+    },
+    {
+      "k": "Permanent Shared Arena • Level 1-3 Escalation",
+      "v": "永続的な共有アリーナ • レベル 1 ～ 3 のエスカレーション"
+    },
+    {
+      "k": "ALLY",
+      "v": "アリー"
     }
   ]
 }

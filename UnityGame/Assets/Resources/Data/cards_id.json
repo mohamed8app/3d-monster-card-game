@@ -3356,30 +3356,30 @@
     {
       "id": 480,
       "en": "Fire Minotaurs Evolver #480",
-      "en_hash": "e360be997f",
+      "en_hash": "6b2ba54d74",
       "name": "Evolusi Minotaur Api #480",
-      "desc": "Evolve (S2:3 | S3: +3): Memanggil sekutu/token saat masih hidup. Pasif: Blood Siphon: Memulihkan 40% kerusakan pertempuran yang diberikan langsung ke DEF monster ini (berskala menjadi 50% / 60% pada Evolusi)."
+      "desc": "Pasif: Blood Siphon: Memulihkan 40% kerusakan pertempuran yang diberikan langsung ke DEF monster ini (berskala menjadi 50% / 60% pada Evolusi)."
     },
     {
       "id": 481,
       "en": "Fire Barrier #481",
-      "en_hash": "322b9b4a44",
+      "en_hash": "6520eadef3",
       "name": "Penghalang Api #481",
-      "desc": "Saat Combat Retaliate: Penyerang menderita Burn (6 damage per turn selama 2 turn)."
+      "desc": "Pasif: On Combat Retaliate: Penyerang menderita Burn (6 damage per turn selama 2 turn)."
     },
     {
       "id": 482,
       "en": "Fire Barrier #482",
-      "en_hash": "d2fe438b92",
+      "en_hash": "f0f349f7b5",
       "name": "Penghalang Api #482",
-      "desc": "Saat Pemanggilan: Memberi sekutu non-Penghalang di dekatnya +3 ATK (maks +100%)."
+      "desc": "Pasif: Saat Dipanggil: Memberi sekutu non-Penghalang di dekatnya +3 ATK (maks +100%)."
     },
     {
       "id": 483,
       "en": "Fire Barrier #483",
-      "en_hash": "92e51b44ae",
+      "en_hash": "e435673347",
       "name": "Penghalang Api #483",
-      "desc": "Nafas Terakhir: Saat mati, berikan 8 kerusakan pada musuh lawan (atau 5 kerusakan pada Komandan Musuh jika kosong)."
+      "desc": "Pasif: Nafas Terakhir: Saat mati, menimbulkan 8 kerusakan pada musuh lawan (atau 5 kerusakan pada Komandan Musuh jika kosong)."
     },
     {
       "id": 484,
@@ -3496,30 +3496,30 @@
     {
       "id": 500,
       "en": "Fire Barrier #500",
-      "en_hash": "774607fdef",
+      "en_hash": "988053d201",
       "name": "Penghalang Api #500",
-      "desc": "Saat Summon: Menimbulkan Pembakaran (6 kerusakan per putaran selama 2 putaran) pada musuh lawan."
+      "desc": "Pasif: On Summon: Inflict Burn (6 damage per turn selama 2 turn) pada musuh lawan."
     },
     {
       "id": 501,
       "en": "Fire Nightmare Fiends Evolver #501",
-      "en_hash": "94d98a3e59",
+      "en_hash": "0764cfb06b",
       "name": "Evolver Iblis Mimpi Buruk Api #501",
-      "desc": "[Evolving] Evolve (S2: 2 | S3: +2): Menyerang dan bertahan dalam pertempuran. Pasif: Venom Bite (Saat Hit): Menimbulkan 2 Racun pada musuh yang terkena. | Tahap 2 (Kumbang Rahang Asam 15/29) -> Tahap 3 (Pemburu Racun Tektonik 21/43)."
+      "desc": "Pasif: Venom Bite (Saat Hit): Menimbulkan 2 Racun pada musuh yang terkena. | Tahap 2 (Kumbang Rahang Asam 15/29) -> Tahap 3 (Pemburu Racun Tektonik 21/43)."
     },
     {
       "id": 502,
       "en": "Fire Barrier #502",
-      "en_hash": "8ef7072005",
+      "en_hash": "857c6d56b0",
       "name": "Penghalang Api #502",
-      "desc": "Saat Membunuh Musuh (sekali per giliran): Saat sekutu membunuh musuh, menimbulkan 3 kerusakan pada Komandan Musuh."
+      "desc": "Pasif: Saat Membunuh Musuh (sekali per giliran): Saat sekutu membunuh musuh, menimbulkan 3 kerusakan pada Komandan Musuh."
     },
     {
       "id": 503,
       "en": "Fire Barrier #503",
-      "en_hash": "35de61d8f5",
+      "en_hash": "bfbb5db481",
       "name": "Penghalang Api #503",
-      "desc": "Turn End: Jika setidaknya 1 musuh Terbakar, menimbulkan 4 kerusakan pada Komandan Musuh."
+      "desc": "Pasif: Turn End: Jika setidaknya 1 musuh Terbakar, menimbulkan 4 kerusakan pada Komandan Musuh."
     },
     {
       "id": 504,
@@ -3615,9 +3615,9 @@
     {
       "id": 517,
       "en": "Fire Mages Defender #517",
-      "en_hash": "b93ac8d39c",
+      "en_hash": "3a1d65ec3a",
       "name": "Pembela Penyihir Api #517",
-      "desc": "Posisi Rahasia A [Penghilangan Preemptive]: Ketika lawan mengeluarkan Mantra sebelum serangan tempur apa pun -> terapkan +1 Pajak Mantra pada giliran berikutnya dan berikan 8 dmg ke musuh (atau wajah) terkuat. / Posisi Rahasia B [Resonansi Tertunda]: Jika lawan menggunakan 0 Mantra pra-serangan dengan EOT -> pulihkan Mantra terbaru dari kuburan Anda pada -1 Mana (atau Mantra terkuat tutor pada -1 Mana) dan ini memperoleh +3/+4 perm."
+      "desc": "Pasif: Posisi Rahasia A [Penghilangan Preemptive]: Ketika lawan mengeluarkan Mantra sebelum serangan tempur apa pun -> terapkan +1 Pajak Mantra pada giliran berikutnya dan berikan 8 dmg ke musuh (atau wajah) terkuat. / Posisi Rahasia B [Resonansi Tertunda]: Jika lawan menggunakan 0 Mantra pra-serangan dengan EOT -> pulihkan Mantra terbaru dari kuburan Anda pada -1 Mana (atau Mantra terkuat tutor pada -1 Mana) dan ini memperoleh +3/+4 perm."
     },
     {
       "id": 518,
@@ -3678,23 +3678,23 @@
     {
       "id": 526,
       "en": "Fire Barrier #526",
-      "en_hash": "3eb0271d88",
+      "en_hash": "a1d1455258",
       "name": "Penghalang Api #526",
-      "desc": "Turn Start: Inflict Burn (6 damage per turn selama 2 turn) pada musuh lawan."
+      "desc": "Pasif: Turn Start: Inflict Burn (6 damage per turn selama 2 turn) pada musuh lawan."
     },
     {
       "id": 527,
       "en": "Fire Barrier #527",
-      "en_hash": "49a35f73d8",
+      "en_hash": "41da5d580b",
       "name": "Penghalang Api #527",
-      "desc": "1/T: Setiap kali musuh yang Terbakar mati, menimbulkan 5 kerusakan pada Komandan Musuh."
+      "desc": "Pasif: 1/T: Setiap kali musuh yang Terbakar mati, menimbulkan 5 kerusakan pada Komandan Musuh."
     },
     {
       "id": 528,
       "en": "Fire Hybrids Support #528",
-      "en_hash": "536b0f3839",
+      "en_hash": "126954dad9",
       "name": "Dukungan Hibrida Api #528",
-      "desc": "Posisi Rahasia A [Penjaga Taktis]: Saat opp menyerang sekutu dengan Skill Aktif -> sekutu tersebut memperoleh +4 perm DEF dan kekebalan status (1 putaran), dan menimbulkan 4 dmg kepada penyerang. / Posisi Rahasia B [Perintah Terbuka]: Jika opp melakukan 0 serangan pada sekutu Keterampilan Aktif Anda dengan EOT -> sekutu Keterampilan Aktif terkuat (atau diri sendiri) memperoleh +3 perm ATK dan Keterampilan Aktif pertama Anda pada giliran berikutnya dikenakan biaya -1 Mana."
+      "desc": "Pasif: Posisi Rahasia A [Penjaga Taktis]: Saat opp menyerang sekutu dengan Skill Aktif -> sekutu tersebut memperoleh +4 perm DEF dan kekebalan status (1 putaran), dan menimbulkan 4 dmg kepada penyerang. / Posisi Rahasia B [Perintah Terbuka]: Jika opp melakukan 0 serangan pada sekutu Keterampilan Aktif Anda dengan EOT -> sekutu Keterampilan Aktif terkuat (atau diri sendiri) memperoleh +3 perm ATK dan Keterampilan Aktif pertama Anda pada giliran berikutnya dikenakan biaya -1 Mana."
     },
     {
       "id": 529,
@@ -3804,9 +3804,9 @@
     {
       "id": 544,
       "en": "Fire Barrier #544",
-      "en_hash": "ccb22485d0",
+      "en_hash": "4fa5206636",
       "name": "Penghalang Api #544",
-      "desc": "Mengejek. | Saat Survive Hit (sekali per giliran): Memberikan 5 kerusakan pada Komandan Musuh."
+      "desc": "Pasif: Mengejek. | Saat Survive Hit (sekali per giliran): Memberikan 5 kerusakan pada Komandan Musuh."
     },
     {
       "id": 545,
@@ -3818,9 +3818,9 @@
     {
       "id": 546,
       "en": "Fire Barrier #546",
-      "en_hash": "84059cecd3",
+      "en_hash": "2f27bc981d",
       "name": "Penghalang Api #546",
-      "desc": "sekutu non-Penghalang yang berdekatan memperoleh +4 ATK selama Penghalang ini masih hidup."
+      "desc": "Pasif: sekutu non-Penghalang yang berdekatan memperoleh +4 ATK saat Penghalang ini masih hidup."
     },
     {
       "id": 547,
@@ -3874,9 +3874,9 @@
     {
       "id": 554,
       "en": "Fire Barrier #554",
-      "en_hash": "a822575e39",
+      "en_hash": "8ba8afd72c",
       "name": "Penghalang Api #554",
-      "desc": "Saat Summon: Menimbulkan Pembakaran (6 kerusakan per putaran selama 2 putaran) pada semua musuh."
+      "desc": "Pasif: Saat Memanggil: Menimbulkan Pembakaran (6 kerusakan per putaran selama 2 putaran) pada semua musuh."
     },
     {
       "id": 555,
@@ -3937,9 +3937,9 @@
     {
       "id": 563,
       "en": "Fire Barrier #563",
-      "en_hash": "bd82e36760",
+      "en_hash": "4447dcaa9d",
       "name": "Penghalang Api #563",
-      "desc": "Kekebalan Mantra | Turn End: Hingga 3 musuh yang terbakar masing-masing menerima +4 kerusakan ekstra (total maksimal 12)."
+      "desc": "Pasif: Spell Immune | Turn End: Hingga 3 musuh yang terbakar masing-masing menerima +4 kerusakan ekstra (total maksimal 12)."
     },
     {
       "id": 564,
@@ -4042,30 +4042,30 @@
     {
       "id": 578,
       "en": "Water Hornets Evolver #578",
-      "en_hash": "ad9abbc6a7",
+      "en_hash": "68f4d6e683",
       "name": "Evolusi Lebah Air #578",
-      "desc": "Evolve (S2:1 | S3: +2): Akhiri giliranmu dengan 2+ Mana yang belum terpakai. Pasif: Blood Siphon: Memulihkan 40% kerusakan pertempuran yang diberikan langsung ke DEF monster ini (berskala menjadi 50% / 60% pada Evolusi)."
+      "desc": "Pasif: Blood Siphon: Memulihkan 40% kerusakan pertempuran yang diberikan langsung ke DEF monster ini (berskala menjadi 50% / 60% pada Evolusi)."
     },
     {
       "id": 579,
       "en": "Water Barrier #579",
-      "en_hash": "034cbfd529",
+      "en_hash": "2923cd13d9",
       "name": "Penghalang Air #579",
-      "desc": "Saat Pemanggilan: Simpan +1 Temperatur Mana untuk awal giliran berikutnya (berakhir pada akhir giliran itu)."
+      "desc": "Pasif: Saat Dipanggil: Menyimpan +1 Temperatur Mana untuk memulai giliran berikutnya (berakhir pada akhir giliran itu)."
     },
     {
       "id": 580,
       "en": "Water Barrier #580",
-      "en_hash": "59262f20c8",
+      "en_hash": "2039d43030",
       "name": "Penghalang Air #580",
-      "desc": "Turn End: Jika kamu mengakhiri turn dengan 1+ Mana yang belum terpakai, pulihkan +5 DEF yang hilang pada Barrier ini."
+      "desc": "Pasif: Turn End: Jika kamu mengakhiri turn dengan 1+ Mana yang belum terpakai, pulihkan +5 DEF yang hilang pada Barrier ini."
     },
     {
       "id": 581,
       "en": "Water Barrier #581",
-      "en_hash": "7636fb6561",
+      "en_hash": "4fdbe4070e",
       "name": "Penghalang Air #581",
-      "desc": "Nafas Terakhir: Saat mati, ambil 1 kartu dari dek Anda."
+      "desc": "Pasif: Nafas Terakhir: Saat mati, ambil 1 kartu dari dek Anda."
     },
     {
       "id": 582,
@@ -4175,30 +4175,30 @@
     {
       "id": 597,
       "en": "Water Barrier #597",
-      "en_hash": "6a0868bb65",
+      "en_hash": "83ce63f84a",
       "name": "Penghalang Air #597",
-      "desc": "Saat Survive Combat Hit (sekali per giliran): Simpan +1 temp Mana untuk awal giliran berikutnya (berakhir pada akhir giliran itu)."
+      "desc": "Pasif: Saat Survive Combat Hit (sekali per giliran): Simpan +1 temp Mana untuk awal giliran berikutnya (berakhir pada akhir giliran itu)."
     },
     {
       "id": 598,
       "en": "Water Avian Hybrids Evolver #598",
-      "en_hash": "d5afc89420",
+      "en_hash": "e326d22771",
       "name": "Evolver Hibrida Burung Air #598",
-      "desc": "[Evolving] Evolve (S2:1 | S3: +2): Menyerang musuh yang terluka (di bawah DEF maksimal). Pasif: Taring Bergerigi (Saat Terkena): Menimbulkan 2 Darah pada musuh yang terkena. | Tahap 2 (Penguntit Pisau Cukur Pasir 15/17) -> Tahap 3 (Crimson Sirocco Predator 23/21)."
+      "desc": "Pasif: Taring Bergerigi (Saat Terkena): Menimbulkan 2 Darah pada musuh yang terkena. | Tahap 2 (Penguntit Pisau Cukur Pasir 15/17) -> Tahap 3 (Crimson Sirocco Predator 23/21)."
     },
     {
       "id": 599,
       "en": "Water Barrier #599",
-      "en_hash": "f8dd8159d7",
+      "en_hash": "e732f0a5fa",
       "name": "Penghalang Air #599",
-      "desc": "1/T: menyembuhkan Komandan +3 HP."
+      "desc": "Pasif: 1/T: menyembuhkan Komandan +3 HP."
     },
     {
       "id": 600,
       "en": "Water Barrier #600",
-      "en_hash": "82ff2f023e",
+      "en_hash": "ff921590cb",
       "name": "Penghalang Air #600",
-      "desc": "Saat Musuh Terpental (sekali per giliran): Setiap kali musuh terpental ke tangan, sembuhkan Komandan +5 HP dan pulihkan +4 DEF yang hilang ke sekutu Anda yang terluka paling lemah."
+      "desc": "Pasif: Saat Musuh Terpental (sekali per giliran): Setiap kali musuh terpental ke tangan, sembuhkan Komandan +5 HP dan pulihkan +4 DEF yang hilang ke sekutu Anda yang terluka paling lemah."
     },
     {
       "id": 601,
@@ -4350,16 +4350,16 @@
     {
       "id": 622,
       "en": "Water Barrier #622",
-      "en_hash": "2b4915aaad",
+      "en_hash": "dcc89e8ec2",
       "name": "Penghalang Air #622",
-      "desc": "Saat Musuh Memantul (sekali per giliran): Mengunci 1 Mana dari lawan pada giliran berikutnya."
+      "desc": "Pasif: Saat Musuh Memantul (sekali per giliran): Mengunci 1 Mana dari lawan pada giliran berikutnya."
     },
     {
       "id": 623,
       "en": "Water Barrier #623",
-      "en_hash": "13ececef2a",
+      "en_hash": "c33864c762",
       "name": "Penghalang Air #623",
-      "desc": "1/T: Menyembuhkan diri sendiri +5 DEF."
+      "desc": "Pasif: 1/T: Menyembuhkan diri sendiri +5 DEF."
     },
     {
       "id": 624,
@@ -4476,23 +4476,23 @@
     {
       "id": 640,
       "en": "Water Barrier #640",
-      "en_hash": "eeb15da7b2",
+      "en_hash": "9b73a334df",
       "name": "Penghalang Air #640",
-      "desc": "Mengejek. | Sekali per pertandingan: Mencegat dan membatalkan Mantra ofensif pertama musuh, dan menerima 6 kerusakan tetap."
+      "desc": "Pasif: Mengejek. | Sekali per pertandingan: Mencegat dan membatalkan Mantra ofensif pertama musuh, dan menerima 6 kerusakan tetap."
     },
     {
       "id": 641,
       "en": "Water Alchemists Evolver #641",
-      "en_hash": "005db562c4",
+      "en_hash": "dde663bfb4",
       "name": "Evolver Alkemis Air #641",
-      "desc": "[Evolving] Evolve (S2: 2 | S3: +2): Bunuh musuh dengan serangan atau skill aktif. Pasif: Solar Enrage: Saat DEF di bawah maksimal, memperoleh +4 ATK. | Saat Terkena: Menimbulkan 2 Luka bakar pada musuh yang terkena. | Tahap 2 (Penyihir Suar Matahari 17/36) -> Tahap 3 (Penyihir Cakrawala Terik 25/52)."
+      "desc": "Pasif: Solar Enrage: Saat DEF di bawah maksimal, memperoleh +4 ATK. | Saat Terkena: Menimbulkan 2 Luka bakar pada musuh yang terkena. | Tahap 2 (Penyihir Suar Matahari 17/36) -> Tahap 3 (Penyihir Cakrawala Terik 25/52)."
     },
     {
       "id": 642,
       "en": "Water Barrier #642",
-      "en_hash": "2a1471e7cb",
+      "en_hash": "4df41bbfcd",
       "name": "Penghalang Air #642",
-      "desc": "Turn End (2+ Mana yang tidak terpakai): Ambil 1 kartu dari dek Anda."
+      "desc": "Pasif: Turn End (2+ Mana yang belum terpakai): Ambil 1 kartu dari dek Anda."
     },
     {
       "id": 643,
@@ -4574,9 +4574,9 @@
     {
       "id": 654,
       "en": "Water Barrier #654",
-      "en_hash": "f3ddd8a931",
+      "en_hash": "9962e0dc9b",
       "name": "Penghalang Air #654",
-      "desc": "Saat Musuh Terpental (sekali per giliran): Menimbulkan 6 kerusakan pada Komandan Musuh."
+      "desc": "Pasif: Saat Musuh Terpental (sekali per giliran): Memberikan 6 kerusakan pada Komandan Musuh."
     },
     {
       "id": 655,
@@ -4637,9 +4637,9 @@
     {
       "id": 663,
       "en": "Water Barrier #663",
-      "en_hash": "c290bf7c73",
+      "en_hash": "b80695d3f5",
       "name": "Penghalang Air #663",
-      "desc": "Kemampuan Kekebalan Tubuh | Turn Start (DEF >= 50%): Mendapatkan +1 temp Mana pada turn ini."
+      "desc": "Pasif: Kemampuan Imun | Turn Start (DEF >= 50%): Mendapatkan +1 temp Mana pada turn ini."
     },
     {
       "id": 664,
@@ -4735,30 +4735,30 @@
     {
       "id": 677,
       "en": "Nature Primordial World-Titans Evolver #677",
-      "en_hash": "b8decef56b",
+      "en_hash": "f104903e99",
       "name": "Alam Primordial Dunia-Titans Evolver #677",
-      "desc": "[Berkembang] Evolve (S2: 3 | S3: +3): Panggil sekutu/token saat masih hidup. Pasif: Paket Aura: Mendapat +1 ATK dan +2 DEF untuk setiap sekutu di kapal. | Tahap 2 (Briar-Swarm Warden 28/8) -> Tahap 3 (Verdant Canopy Sovereign 12/40)."
+      "desc": "Pasif: Paket Aura: Mendapat +1 ATK dan +2 DEF untuk setiap sekutu di kapal. | Tahap 2 (Briar-Swarm Warden 28/8) -> Tahap 3 (Verdant Canopy Sovereign 12/40)."
     },
     {
       "id": 678,
       "en": "Nature Barrier #678",
-      "en_hash": "cc84e3fd18",
+      "en_hash": "6fbeb79536",
       "name": "Penghalang Alam #678",
-      "desc": "Saat Pembalasan Tempur: Musuh non-Penghalang mana pun yang menyerang Penghalang ini akan terkena Racun (3 kerusakan per giliran)."
+      "desc": "Pasif: Saat Tempur Membalas: Setiap musuh non-Barrier yang menyerang Barrier ini akan menderita Poison (3 kerusakan per giliran)."
     },
     {
       "id": 679,
       "en": "Nature Barrier #679",
-      "en_hash": "a1272cebb5",
+      "en_hash": "48e2ad8c49",
       "name": "Penghalang Alam #679",
-      "desc": "Saat Summon: Rooting musuh lawan (2 putaran) (tidak dapat berpindah tempat atau terpental)."
+      "desc": "Pasif: Saat Memanggil: Melakukan root pada musuh lawan (2 giliran) (tidak dapat berpindah tempat atau terpental)."
     },
     {
       "id": 680,
       "en": "Nature Barrier #680",
-      "en_hash": "ee9e81c61d",
+      "en_hash": "a40594f308",
       "name": "Penghalang Alam #680",
-      "desc": "Saat Pemanggilan: Memberikan sekutu yang berdekatan +3 DEF (maks +100%)."
+      "desc": "Pasif: Saat Dipanggil: Memberi sekutu di sekitar +3 DEF (maks +100%)."
     },
     {
       "id": 681,
@@ -4889,30 +4889,30 @@
     {
       "id": 699,
       "en": "Nature Barrier #699",
-      "en_hash": "63a2396c53",
+      "en_hash": "57f44409cc",
       "name": "Penghalang Alam #699",
-      "desc": "Turn End: Memulihkan +5 DEF yang hilang pada Barrier ini."
+      "desc": "Pasif: Turn End: Memulihkan +5 DEF yang hilang pada Barrier ini."
     },
     {
       "id": 700,
       "en": "Nature Shrouded Revenants Evolver #700",
-      "en_hash": "5f328e6398",
+      "en_hash": "fca456c076",
       "name": "Revenant Evolver yang Terselubung Alam #700",
-      "desc": "Evolve (S2:2 | S3:+2): Menyerang dan bertahan dalam pertempuran. Pasif: Blood Siphon: Memulihkan 40% kerusakan pertempuran yang diberikan langsung ke DEF monster ini (berskala menjadi 50% / 60% pada Evolusi)."
+      "desc": "Pasif: Blood Siphon: Memulihkan 40% kerusakan pertempuran yang diberikan langsung ke DEF monster ini (berskala menjadi 50% / 60% pada Evolusi)."
     },
     {
       "id": 701,
       "en": "Nature Barrier #701",
-      "en_hash": "568ae1351c",
+      "en_hash": "4f5b94e616",
       "name": "Penghalang Alam #701",
-      "desc": "Saat Sekutu Mati (sekali per giliran): Saat sekutu mati, pulihkan +6 DEF yang hilang pada Penghalang ini."
+      "desc": "Pasif: Saat Sekutu Mati (sekali per giliran): Saat sekutu mati, pulihkan +6 DEF yang hilang pada Penghalang ini."
     },
     {
       "id": 702,
       "en": "Nature Barrier #702",
-      "en_hash": "461de84359",
+      "en_hash": "639f7762bb",
       "name": "Penghalang Alam #702",
-      "desc": "Nafas Terakhir: Saat mati, panggil Token Kecambah Alam 4/8 di slot ini."
+      "desc": "Pasif: Nafas Terakhir: Saat mati, panggil 4/8 Nature Sprout Token di slot ini."
     },
     {
       "id": 703,
@@ -5057,16 +5057,16 @@
     {
       "id": 723,
       "en": "Nature Barrier #723",
-      "en_hash": "00f16d7b0c",
+      "en_hash": "10b4c0ccef",
       "name": "Penghalang Alam #723",
-      "desc": "1/T: Saat sekutu mana pun benar-benar disembuhkan (>0), berikan sekutu non-Penghalang terlemahmu +2 ATK."
+      "desc": "Pasif: 1/T: Saat sekutu mana pun benar-benar disembuhkan (>0), berikan sekutu non-Penghalang terlemah Anda +2 ATK."
     },
     {
       "id": 724,
       "en": "Nature Barrier #724",
-      "en_hash": "0dbf467c7c",
+      "en_hash": "0d77d056c8",
       "name": "Penghalang Alam #724",
-      "desc": "Pada Combat Retaliate (sekali per giliran): Rooting penyerang tempur (1 putaran) dan berikan 4 kerusakan duri padanya."
+      "desc": "Pasif: On Combat Retaliate (sekali per giliran): Rooting penyerang tempur (1 putaran) dan berikan 4 kerusakan duri padanya."
     },
     {
       "id": 725,
@@ -5176,9 +5176,9 @@
     {
       "id": 740,
       "en": "Nature Barrier #740",
-      "en_hash": "546d66cf50",
+      "en_hash": "23df4533f5",
       "name": "Penghalang Alam #740",
-      "desc": "Mengejek. | Putar Mulai: Pulihkan +6 DEF yang hilang pada Penghalang ini."
+      "desc": "Pasif: Mengejek. | Putar Mulai: Pulihkan +6 DEF yang hilang pada Penghalang ini."
     },
     {
       "id": 741,
@@ -5190,9 +5190,9 @@
     {
       "id": 742,
       "en": "Nature Barrier #742",
-      "en_hash": "f10597a475",
+      "en_hash": "f2f8641eec",
       "name": "Penghalang Alam #742",
-      "desc": "Nafas Terakhir: Saat mati, berikan Poison (3 kerusakan per giliran) pada 2 musuh non-Barrier terkuat."
+      "desc": "Pasif: Nafas Terakhir: Saat mati, menimbulkan Racun (3 kerusakan per giliran) pada 2 musuh non-Barrier terkuat."
     },
     {
       "id": 743,
@@ -5281,9 +5281,9 @@
     {
       "id": 755,
       "en": "Nature Barrier #755",
-      "en_hash": "7350d8cff6",
+      "en_hash": "9616e5f24f",
       "name": "Penghalang Alam #755",
-      "desc": "Putaran Mulai: Berikan +3 DEF kepada sekutu di sekitar dan pulihkan +4 DEF yang hilang kepada mereka."
+      "desc": "Pasif: Putaran Mulai: Berikan +3 DEF kepada sekutu di sekitar dan pulihkan +4 DEF yang hilang kepada mereka."
     },
     {
       "id": 756,
@@ -5337,9 +5337,9 @@
     {
       "id": 763,
       "en": "Nature Barrier #763",
-      "en_hash": "4af267331d",
+      "en_hash": "65fa0d5c73",
       "name": "Penghalang Alam #763",
-      "desc": "Status Kekebalan. | Turn End: Memulihkan +5 DEF yang hilang ke semua sekutu yang terluka dan menyembuhkan Komandan +5 HP."
+      "desc": "Pasif: Status Imun. | Turn End: Memulihkan +5 DEF yang hilang ke semua sekutu yang terluka dan menyembuhkan Komandan +5 HP."
     },
     {
       "id": 764,
@@ -5379,9 +5379,9 @@
     {
       "id": 769,
       "en": "Nature Warriors Attacker #769",
-      "en_hash": "44ff0230ab",
+      "en_hash": "00d74d0e5a",
       "name": "Penyerang Pejuang Alam #769",
-      "desc": "Posisi Rahasia A [Grand Intercept]: Ketika lawan mencapai 2+ total serangan dan Keterampilan Aktif dalam satu giliran -> Bungkam 2 musuh non-Barrier teratas pada giliran berikutnya, berikan 14 AoE kepada musuh, dan simpan +2 temp Mana pada giliran berikutnya. / Posisi Rahasia B [Perintah Penuh]: Pada EOT jika lawan melakukan <=1 total serangan/Skill Aktif -> semua sekutu Skill Aktif mendapatkan +6/+6 perm dan Skill Ganda pada giliran berikutnya (maks 2), dan mengakibatkan 18 dmg ke Komandan lawan."
+      "desc": "Pasif: Posisi Rahasia A [Grand Intercept]: Ketika lawan mencapai 2+ total serangan dan Keterampilan Aktif dalam satu giliran -> Membungkam 2 musuh non-Barrier pada giliran berikutnya, memberikan 14 AoE kepada musuh, dan menyimpan +2 temp Mana pada giliran berikutnya. / Posisi Rahasia B [Perintah Penuh]: Pada EOT jika lawan dilakukan <=1 total serangan/Skill Aktif -> semua sekutu Skill Aktif mendapatkan +6/+6 perm dan Skill Ganda pada giliran berikutnya (maks 2), dan mengakibatkan 18 dmg ke Komandan lawan."
     },
     {
       "id": 770,
@@ -5491,23 +5491,23 @@
     {
       "id": 785,
       "en": "Electric Barrier #785",
-      "en_hash": "2a17949d8f",
+      "en_hash": "513bbff304",
       "name": "Penghalang Listrik #785",
-      "desc": "1/T: Saat sekutu mana pun mengaktifkan Skill Aktif manual, berikan 3 damage pada musuh terlemah."
+      "desc": "Pasif: 1/T: Saat sekutu mana pun mengaktifkan Skill Aktif manual, berikan 3 damage pada musuh terlemah."
     },
     {
       "id": 786,
       "en": "Electric Barrier #786",
-      "en_hash": "0e76efbcef",
+      "en_hash": "3a7a98fb2b",
       "name": "Penghalang Listrik #786",
-      "desc": "Saat Summon: Terapkan Skill Lock (1 giliran) ke musuh lawan."
+      "desc": "Pasif: Saat Memanggil: Menerapkan Skill Lock (1 giliran) ke musuh lawan."
     },
     {
       "id": 787,
       "en": "Electric Barrier #787",
-      "en_hash": "dc7fbc4487",
+      "en_hash": "9e2b07f59e",
       "name": "Penghalang Listrik #787",
-      "desc": "Saat Combat Retaliate (sekali per giliran): Menerapkan Bungkam (1 giliran) ke musuh pertama yang menyerang Penghalang ini dalam pertempuran."
+      "desc": "Pasif: Saat Tempur Membalas (sekali per giliran): Menerapkan Bungkam (1 putaran) ke musuh pertama yang menyerang Penghalang ini dalam pertempuran."
     },
     {
       "id": 788,
@@ -5603,30 +5603,30 @@
     {
       "id": 801,
       "en": "Electric Barrier #801",
-      "en_hash": "ab64074454",
+      "en_hash": "d4cf7a11f5",
       "name": "Penghalang Listrik #801",
-      "desc": "1/T: Setiap kali sekutu Listrik mengaktifkan Skill Aktif manual, menimbulkan 3 kerusakan pada Komandan Musuh."
+      "desc": "Pasif: 1/T: Setiap kali sekutu Listrik mengaktifkan Skill Aktif manual, menimbulkan 3 kerusakan pada Komandan Musuh."
     },
     {
       "id": 802,
       "en": "Electric Heavy Cavalry Evolver #802",
-      "en_hash": "98a93a13e9",
+      "en_hash": "da4aed954a",
       "name": "Evolver Kavaleri Berat Listrik #802",
-      "desc": "[Evolving] Evolve (S2: 2 | S3: +2): Akhiri giliran Anda dengan DEF penuh 100%. Pasif: Tide Leech (Combat): Memulihkan 30% kerusakan pertempuran yang diberikan sebagai DEF/Commander HP. | Tahap 2 (Tide-Paladin Seraph 12/23) -> Tahap 3 (Abyssal Tide-Valkyrie 17/35)."
+      "desc": "Pasif: Tide Leech (Combat): Memulihkan 30% kerusakan pertempuran yang diberikan sebagai DEF/Commander HP. | Tahap 2 (Tide-Paladin Seraph 12/23) -> Tahap 3 (Abyssal Tide-Valkyrie 17/35)."
     },
     {
       "id": 803,
       "en": "Electric Barrier #803",
-      "en_hash": "b5bfee808b",
+      "en_hash": "6e25b5f7c4",
       "name": "Penghalang Listrik #803",
-      "desc": "1/T: Skill Aktif gabungan manual pertama yang Anda aktifkan setiap giliran memberikan +1 Temp Mana pada giliran ini."
+      "desc": "Pasif: 1/T: Skill Aktif gabungan manual pertama yang Anda aktifkan setiap giliran memberikan +1 Temp Mana pada giliran ini."
     },
     {
       "id": 804,
       "en": "Electric Barrier #804",
-      "en_hash": "17c3bf303c",
+      "en_hash": "d16d3037ba",
       "name": "Penghalang Listrik #804",
-      "desc": "Nafas Terakhir: Saat mati, hancurkan 2 musuh terlemah dengan masing-masing 5 kerusakan."
+      "desc": "Pasif: Nafas Terakhir: Saat mati, hancurkan 2 musuh terlemah dengan masing-masing 5 kerusakan."
     },
     {
       "id": 805,
@@ -5757,9 +5757,9 @@
     {
       "id": 823,
       "en": "Electric Organic Sea Beasts Evolver #823",
-      "en_hash": "c697b66243",
+      "en_hash": "1350ecc105",
       "name": "Evolusi Binatang Laut Organik Listrik #823",
-      "desc": "[Evolving] Evolve (S2:1 | S3: +2): Pindahkan unit ini ke jalur lain. Pasif: Flank Strike (Flank Slots): Mendapat +3 ATK saat ditempatkan di jalur Flank.\nAktif: [1 Mana] Langkah Saat Ini: Memindahkan unit ini ke jalur sekutu terbuka. | Tahap 2 (Duel Langkah Saat Ini 18/20) -> Tahap 3 (Komandan Pedang Maelstrom 25/28)."
+      "desc": "Pasif: Flank Strike (Flank Slots): Mendapat +3 ATK saat berada di jalur Flank.\nAktif: [1 Mana] Langkah Saat Ini: Memindahkan unit ini ke jalur sekutu terbuka. | Tahap 2 (Duel Langkah Saat Ini 18/20) -> Tahap 3 (Komandan Pedang Maelstrom 25/28)."
     },
     {
       "id": 824,
@@ -5771,16 +5771,16 @@
     {
       "id": 825,
       "en": "Electric Barrier #825",
-      "en_hash": "2e65215c29",
+      "en_hash": "49a360a7d8",
       "name": "Penghalang Listrik #825",
-      "desc": "1/T: Saat sekutu mengaktifkan Skill Aktif manual, berikan sekutu tersebut +2 ATK (hingga +100% ATK dasar)."
+      "desc": "Pasif: 1/T: Saat sekutu mengaktifkan Skill Aktif manual, berikan sekutu tersebut +2 ATK (hingga +100% ATK dasar)."
     },
     {
       "id": 826,
       "en": "Electric Barrier #826",
-      "en_hash": "2ccf8df012",
+      "en_hash": "c45238140a",
       "name": "Penghalang Listrik #826",
-      "desc": "Saat Survive Combat Hit (sekali per giliran): Terapkan Skill Lock (1 putaran) dan berikan 3 kerusakan pada penyerang tempur."
+      "desc": "Pasif: On Survive Combat Hit (sekali per giliran): Terapkan Skill Lock (1 putaran) dan berikan 3 kerusakan pada penyerang tempur."
     },
     {
       "id": 827,
@@ -5876,9 +5876,9 @@
     {
       "id": 840,
       "en": "Electric Barrier #840",
-      "en_hash": "afbd5dcc7f",
+      "en_hash": "18387519ed",
       "name": "Penghalang Listrik #840",
-      "desc": "Mengejek. | Saat Pembalasan Tempur (sekali per giliran): Petir berantai menyambar penyerang dan 1 musuh di dekatnya dengan masing-masing menimbulkan 4 kerusakan."
+      "desc": "Pasif: Mengejek. | Saat Pembalasan Tempur (sekali per giliran): Petir berantai menyambar penyerang dan 1 musuh di dekatnya dengan masing-masing menimbulkan 4 kerusakan."
     },
     {
       "id": 841,
@@ -5890,9 +5890,9 @@
     {
       "id": 842,
       "en": "Electric Barrier #842",
-      "en_hash": "3cea3d65de",
+      "en_hash": "f65ace20b3",
       "name": "Penghalang Listrik #842",
-      "desc": "1/T: Saat Anda mengaktifkan Skill Aktif manual ke-2 pada giliran yang sama, ambil 1 kartu."
+      "desc": "Pasif: 1/T: Saat Anda mengaktifkan Skill Aktif manual ke-2 di giliran yang sama, ambil 1 kartu."
     },
     {
       "id": 843,
@@ -6002,9 +6002,9 @@
     {
       "id": 858,
       "en": "Electric Barrier #858",
-      "en_hash": "17df8109fc",
+      "en_hash": "8221a7ea21",
       "name": "Penghalang Listrik #858",
-      "desc": "Turn Start: Terapkan Skill Lock (1 giliran) dan berikan 4 damage pada musuh terkuat yang memiliki Skill Aktif."
+      "desc": "Pasif: Turn Start: Menerapkan Skill Lock (1 giliran) dan memberikan 4 damage pada musuh terkuat yang memiliki Skill Aktif."
     },
     {
       "id": 859,
@@ -6030,9 +6030,9 @@
     {
       "id": 862,
       "en": "Electric Hybrids Defender #862",
-      "en_hash": "59a177c52a",
+      "en_hash": "7af2e7cc3c",
       "name": "Pembela Hibrida Listrik #862",
-      "desc": "Posisi Rahasia A [Kedaulatan Misterius]: Pada Mantra ke-1 lawan -> BATAL, tambahkan salinan 0-Mana ke tangan Anda, terapkan +2 Pajak Mantra pada giliran berikutnya, dan berikan Imunitas Mantra kepada 3 sekutu teratas pada giliran berikutnya. / Posisi Rahasia B [Grand Echo Dominion]: Jika lawan menggunakan 0 Mantra dengan EOT -> dapatkan Gema pada giliran berikutnya, +5 suhu Kekuatan Mantra pada giliran berikutnya, dan pulihkan Mantra terkuat dari kuburan Anda (atau tutor Mantra terkuat)."
+      "desc": "Pasif: Posisi Rahasia A [Kedaulatan Misterius]: Pada Mantra ke-1 lawan -> BATAL, tambahkan salinan 0-Mana ke tangan Anda, terapkan +2 Pajak Mantra pada giliran berikutnya, dan berikan Imunitas Mantra kepada 3 sekutu teratas pada giliran berikutnya. / Posisi Rahasia B [Grand Echo Dominion]: Jika lawan menggunakan 0 Mantra dengan EOT -> dapatkan Gema pada giliran berikutnya, +5 suhu Kekuatan Mantra pada giliran berikutnya, dan pulihkan Mantra terkuat dari kuburan Anda (atau tutor Mantra terkuat)."
     },
     {
       "id": 863,
@@ -6051,9 +6051,9 @@
     {
       "id": 865,
       "en": "Electric Barrier #865",
-      "en_hash": "dd2b96a7ad",
+      "en_hash": "9892ba421d",
       "name": "Penghalang Listrik #865",
-      "desc": "Kekebalan Mantra. | Turn End: Memberikan 3 damage langsung ke semua musuh per manual Skill Aktif yang digunakan pada giliran ini (maks 3 skill = 9 AoE)."
+      "desc": "Pasif: Spell Immune. | Turn End: Memberikan 3 damage langsung ke semua musuh per manual Skill Aktif yang digunakan pada giliran ini (maks 3 skill = 9 AoE)."
     },
     {
       "id": 866,
@@ -6163,23 +6163,23 @@
     {
       "id": 881,
       "en": "Ice Barrier #881",
-      "en_hash": "7daa41c4e4",
+      "en_hash": "b05ba7ef3a",
       "name": "Penghalang Es #881",
-      "desc": "Saat Combat Retaliate (sekali per giliran): Bekukan musuh pertama yang menyerang Penghalang ini dalam pertempuran (1 giliran)."
+      "desc": "Pasif: On Combat Retaliate (sekali per giliran): Membekukan musuh pertama yang menyerang Penghalang ini dalam pertempuran (1 giliran)."
     },
     {
       "id": 882,
       "en": "Ice Barrier #882",
-      "en_hash": "f284ca1fa3",
+      "en_hash": "8e8988cd6e",
       "name": "Penghalang Es #882",
-      "desc": "Saat Memanggil: Terapkan Disarm (1 giliran) ke musuh lawan (hanya memblokir serangan tempur)."
+      "desc": "Pasif: Saat Memanggil: Menerapkan Disarm (1 giliran) ke musuh lawan (hanya memblokir serangan tempur)."
     },
     {
       "id": 883,
       "en": "Ice Barrier #883",
-      "en_hash": "3a3eacea6c",
+      "en_hash": "f3c16db010",
       "name": "Penghalang Es #883",
-      "desc": "Nafas Terakhir: Saat mati, Bekukan musuh terkuat (1 giliran)."
+      "desc": "Pasif: Nafas Terakhir: Saat mati, Bekukan musuh terkuat (1 giliran)."
     },
     {
       "id": 884,
@@ -6317,23 +6317,23 @@
     {
       "id": 903,
       "en": "Ice Barrier #903",
-      "en_hash": "092166c2c8",
+      "en_hash": "fdd6ef1d4c",
       "name": "Penghalang Es #903",
-      "desc": "Saat Summon: mengurangi ATK musuh lawan sebanyak -3."
+      "desc": "Pasif: Saat Dipanggil: mengurangi ATK musuh lawan sebanyak -3."
     },
     {
       "id": 904,
       "en": "Ice Barrier #904",
-      "en_hash": "e6201e43a5",
+      "en_hash": "64f6e3e260",
       "name": "Penghalang Es #904",
-      "desc": "Turn End: Jika setidaknya 1 musuh terkena Frozen, berikan 3 frost damage langsung ke Komandan Musuh."
+      "desc": "Pasif: Turn End: Jika setidaknya 1 musuh terkena Frozen, berikan 3 frost damage langsung ke Komandan Musuh."
     },
     {
       "id": 905,
       "en": "Ice Barrier #905",
-      "en_hash": "8e558aec08",
+      "en_hash": "abdb235685",
       "name": "Penghalang Es #905",
-      "desc": "Turn Start: 3 musuh Frozen terkuat masing-masing menerima 4 damage (total maksimal 12)."
+      "desc": "Pasif: Turn Start: 3 musuh Frozen terkuat masing-masing menerima 4 damage (total maksimal 12)."
     },
     {
       "id": 906,
@@ -6394,9 +6394,9 @@
     {
       "id": 914,
       "en": "Ice Mages Attacker #914",
-      "en_hash": "a9442fbc7b",
+      "en_hash": "e1b93a9dfa",
       "name": "Penyerang Penyihir Es #914",
-      "desc": "Posisi Rahasia A [Flank Lockdown]: Di EOT jika lawan memiliki musuh di slot luar 1 atau 6 -> menangani 10 dmg dan Membekukan masing-masing melalui giliran berikutnya, dan sekutu tengah Anda (slot 3-4) mendapatkan +3/+3 perm. / Posisi Rahasia B [Interior Barrage]: Di EOT jika kedua slot luar opp (1 & 6) kosong -> kunci slot opp 1 hingga giliran berikutnya dan berikan 8 dmg ke setiap musuh di dalam (slot 2-5)."
+      "desc": "Pasif: Posisi Rahasia A [Flank Lockdown]: Di EOT jika lawan memiliki musuh di slot luar 1 atau 6 -> menangani 10 dmg dan Membekukan masing-masing pada giliran berikutnya, dan sekutu tengah Anda (slot 3-4) mendapatkan +3/+3 perm. / Posisi Rahasia B [Interior Barrage]: Di EOT jika kedua slot luar opp (1 & 6) kosong -> kunci slot opp 1 hingga giliran berikutnya dan berikan 8 dmg ke setiap musuh di dalam (slot 2-5)."
     },
     {
       "id": 915,
@@ -6492,16 +6492,16 @@
     {
       "id": 928,
       "en": "Ice Barrier #928",
-      "en_hash": "86c8aeb002",
+      "en_hash": "0ef934d044",
       "name": "Penghalang Es #928",
-      "desc": "Saat Panggil: Bekukan musuh terlemah (1 giliran)."
+      "desc": "Pasif: Saat Panggil: Membekukan musuh terlemah (1 giliran)."
     },
     {
       "id": 929,
       "en": "Ice Barrier #929",
-      "en_hash": "8c6fa19dc8",
+      "en_hash": "9ae665a812",
       "name": "Penghalang Es #929",
-      "desc": "Turn End (sebelum status dicentang): Menyembuhkan diri sendiri +4 DEF per musuh yang dibekukan (maks +8)."
+      "desc": "Pasif: Turn End (sebelum status dicentang): Menyembuhkan diri sendiri +4 DEF per musuh yang dibekukan (maks +8)."
     },
     {
       "id": 930,
@@ -6583,23 +6583,23 @@
     {
       "id": 941,
       "en": "Ice Barrier #941",
-      "en_hash": "1318762db2",
+      "en_hash": "4288883255",
       "name": "Penghalang Es #941",
-      "desc": "Turn Start: Jika musuh lawan dalam keadaan Frozen, kurangi ATKnya sebesar -3 (sekali per siklus pembekuan)."
+      "desc": "Pasif: Turn Start: Jika musuh lawan dalam keadaan Frozen, kurangi ATK-nya sebanyak -3 (sekali per siklus pembekuan)."
     },
     {
       "id": 942,
       "en": "Ice Barrier #942",
-      "en_hash": "1fe5cb1570",
+      "en_hash": "60a9e79453",
       "name": "Penghalang Es #942",
-      "desc": "Mengejek. | Saat Survive Combat Hit (sekali per giliran): Melucuti senjata penyerang tempur (1 giliran)."
+      "desc": "Pasif: Mengejek. | Saat Survive Combat Hit (sekali per giliran): Melucuti senjata penyerang tempur (1 giliran)."
     },
     {
       "id": 943,
       "en": "Ice Valkyries Evolver #943",
-      "en_hash": "efc08a4b85",
+      "en_hash": "c65aaa78bd",
       "name": "Evolusi Valkyrie Es #943",
-      "desc": "[Evolving] Evolve (S2: 2 | S3: +2): Akhiri giliran Anda dengan 3 kartu atau kurang di tangan. Pasif: Haste (Combat): Dapat langsung menyerang saat giliran dipanggil. | Mendapatkan +1 ATK dan +1 DEF per sekutu lainnya. | Tahap 2 (Sky-Gale Raptor 15/29) -> Tahap 3 (Topan Roc Alpha 21/43)."
+      "desc": "Pasif: Haste (Combat): Dapat langsung menyerang saat giliran dipanggil. | Mendapatkan +1 ATK dan +1 DEF per sekutu lainnya. | Tahap 2 (Sky-Gale Raptor 15/29) -> Tahap 3 (Topan Roc Alpha 21/43)."
     },
     {
       "id": 944,
@@ -6625,9 +6625,9 @@
     {
       "id": 947,
       "en": "Ice Giants Support #947",
-      "en_hash": "5488ea6d58",
+      "en_hash": "032ba32bf9",
       "name": "Dukungan Raksasa Es #947",
-      "desc": "Posisi Rahasia A [Pembalikan Mantra]: Pada Mantra Tanpa Kerusakan pertama lawan -> Bekukan musuh non-Penghalang terkuat pada giliran berikutnya, berikan 12 dmg padanya (atau wajah), dan + sekutu terkuat lainnya ini mendapatkan +4/+4 perm. / Posisi Rahasia B [Frost Spellward]: Jika opp mengeluarkan 0 Mantra Non-damage oleh EOT -> ini dan 2 sekutu teratas lainnya mendapatkan Kekebalan Mantra melalui giliran opp berikutnya dan ini memperoleh +4/+6 perm."
+      "desc": "Pasif: Posisi Rahasia A [Pembalikan Mantra]: Pada Mantra Non-damage pertama lawan -> Bekukan musuh non-Penghalang terkuat pada giliran berikutnya, berikan 12 dmg padanya (atau wajah), dan + sekutu terkuat lainnya mendapatkan +4/+4 perm. / Posisi Rahasia B [Frost Spellward]: Jika opp mengeluarkan 0 Mantra Non-damage oleh EOT -> ini dan 2 sekutu teratas lainnya mendapatkan Kekebalan Mantra melalui giliran opp berikutnya dan ini memperoleh +4/+6 perm."
     },
     {
       "id": 948,
@@ -6702,9 +6702,9 @@
     {
       "id": 958,
       "en": "Ice Barrier #958",
-      "en_hash": "6aed9e086d",
+      "en_hash": "b75579eee4",
       "name": "Penghalang Es #958",
-      "desc": "Turn Start: mengurangi ATK musuh terkuat sebanyak -3 (min 1 ATK; diblokir oleh Status Immune)."
+      "desc": "Pasif: Turn Start: mengurangi ATK musuh terkuat sebanyak -3 (min 1 ATK; diblokir oleh Status Immune)."
     },
     {
       "id": 959,
@@ -6751,9 +6751,9 @@
     {
       "id": 965,
       "en": "Ice Barrier #965",
-      "en_hash": "65ba4e4ad6",
+      "en_hash": "c197c889d4",
       "name": "Penghalang Es #965",
-      "desc": "Pengurangan kerusakan (-4) | 1/T: Tarik 1 kartu dan Sembuhkan diri +6 DEF."
+      "desc": "Pasif: Pengurangan Kerusakan (-4) | 1/T: Tarik 1 kartu dan Sembuhkan diri +6 DEF."
     },
     {
       "id": 966,
@@ -6842,9 +6842,9 @@
     {
       "id": 978,
       "en": "Earth Demons Attacker #978",
-      "en_hash": "46b01a5447",
+      "en_hash": "97ce582438",
       "name": "Penyerang Setan Bumi #978",
-      "desc": "Posisi Rahasia A [Nullify Target]: Ketika lawan menargetkan sekutu dengan Mantra target tunggal -> BATAL Mantra itu (digunakan ke kuburan lawan) dan sekutu tersebut memperoleh +4 perm DEF. / Posisi Rahasia B [Saluran Misterius]: Jika lawan mengeluarkan 0 Mantra target tunggal pada sekutu dengan EOT -> memperoleh +3 Temperatur Kekuatan Mantra pada giliran berikutnya dan mengajari Mantra T1-T3 terkuat dari dek (atau seri 1)."
+      "desc": "Pasif: Posisi Rahasia A [Nullify Target]: Ketika lawan menargetkan sekutu dengan Mantra target tunggal -> BATAL Mantra itu (digunakan ke kuburan lawan) dan sekutu tersebut memperoleh +4 perm DEF. / Posisi Rahasia B [Saluran Misterius]: Jika lawan mengeluarkan 0 Mantra target tunggal pada sekutu dengan EOT -> memperoleh +3 Temperatur Kekuatan Mantra pada giliran berikutnya dan mengajari Mantra T1-T3 terkuat dari dek (atau seri 1)."
     },
     {
       "id": 979,
@@ -6863,23 +6863,23 @@
     {
       "id": 981,
       "en": "Earth Barrier #981",
-      "en_hash": "22f2364ba5",
+      "en_hash": "796311ab68",
       "name": "Penghalang Bumi #981",
-      "desc": "Taunt: Memaksa semua serangan tempur musuh untuk menargetkan Barrier ini terlebih dahulu."
+      "desc": "Pasif: Taunt: Memaksa semua serangan tempur musuh untuk menargetkan Barrier ini terlebih dahulu."
     },
     {
       "id": 982,
       "en": "Earth Barrier #982",
-      "en_hash": "26e05233dd",
+      "en_hash": "9feefd9f05",
       "name": "Penghalang Bumi #982",
-      "desc": "sekutu yang berdekatan menerima -2 pengurangan kerusakan dari serangan masuk saat Penghalang ini masih hidup."
+      "desc": "Pasif: sekutu yang berdekatan menerima -2 pengurangan damage dari serangan masuk saat Barrier ini masih hidup."
     },
     {
       "id": 983,
       "en": "Earth Barrier #983",
-      "en_hash": "88a0fae21a",
+      "en_hash": "d09ea4fa31",
       "name": "Penghalang Bumi #983",
-      "desc": "Saat Pembalasan Tempur: Musuh mana pun yang menyerang Penghalang ini dalam pertempuran akan kehilangan -2 ATK."
+      "desc": "Pasif: Saat Pertempuran Membalas: Musuh mana pun yang menyerang Penghalang ini dalam pertempuran akan kehilangan -2 ATK."
     },
     {
       "id": 984,
@@ -7010,9 +7010,9 @@
     {
       "id": 1002,
       "en": "Earth Barrier #1002",
-      "en_hash": "6d482e1b6d",
+      "en_hash": "c6af3e7503",
       "name": "Penghalang Bumi #1002",
-      "desc": "Pengurangan Kerusakan (-3): Mengurangi setiap serangan masuk sebanyak 3 kerusakan."
+      "desc": "Pasif: Damage Reduction (-3): Mengurangi setiap serangan yang masuk sebanyak 3 damage."
     },
     {
       "id": 1003,
@@ -7024,16 +7024,16 @@
     {
       "id": 1004,
       "en": "Earth Barrier #1004",
-      "en_hash": "d2fb9a8e10",
+      "en_hash": "d0b4017a59",
       "name": "Penghalang Bumi #1004",
-      "desc": "Saat Pembalasan Tempur: Musuh mana pun yang menyerang Penghalang ini dalam pertempuran akan menerima 5 kerusakan batu datar."
+      "desc": "Pasif: Saat Pembalasan Tempur: Musuh mana pun yang menyerang Penghalang ini dalam pertempuran akan menerima 5 kerusakan batu datar."
     },
     {
       "id": 1005,
       "en": "Earth Barrier #1005",
-      "en_hash": "da7195fb83",
+      "en_hash": "c03b4fb747",
       "name": "Penghalang Bumi #1005",
-      "desc": "Nafas Terakhir: Saat mati, berikan sekutu terlemahmu +6 DEF dan sembuhkan Komandan +5 HP."
+      "desc": "Pasif: Nafas Terakhir: Saat mati, berikan sekutu terlemahmu +6 DEF dan sembuhkan Komandan +5 HP."
     },
     {
       "id": 1006,
@@ -7185,16 +7185,16 @@
     {
       "id": 1027,
       "en": "Earth Barrier #1027",
-      "en_hash": "d4abd2f7c4",
+      "en_hash": "278c898665",
       "name": "Penghalang Bumi #1027",
-      "desc": "Saat Summon: Mengunci jalur musuh pertama yang kosong (Jalur Beku) (2 putaran)."
+      "desc": "Pasif: Saat Memanggil: Mengunci jalur musuh pertama yang kosong (Jalur Beku) (2 giliran)."
     },
     {
       "id": 1028,
       "en": "Earth Barrier #1028",
-      "en_hash": "561569c51c",
+      "en_hash": "9aebe3fd52",
       "name": "Penghalang Bumi #1028",
-      "desc": "Putaran Mulai: Memulihkan +5 DEF yang hilang ke sekutu yang berdekatan."
+      "desc": "Pasif: Turn Start: Memulihkan +5 DEF yang hilang ke sekutu di dekatnya."
     },
     {
       "id": 1029,
@@ -7248,9 +7248,9 @@
     {
       "id": 1036,
       "en": "Earth Abyssals Support #1036",
-      "en_hash": "15fa7addfa",
+      "en_hash": "6ab5ad6186",
       "name": "Dukungan Jurang Bumi #1036",
-      "desc": "Posisi Rahasia A [Penghitung Kelebihan]: Ketika opp menghabiskan 4+ Mana pada giliran -> putaran selanjutnya Keterampilan Aktif Anda mendapatkan +4 kekuatan dan -1 biaya (min 1 pada 2+ biaya) dan menimbulkan 10 dmg ke musuh terkuat. / Posisi Rahasia B [Perintah Ganda]: Pada EOT jika lawan menghabiskan <=3 Mana -> sekutu Keterampilan Aktif terkuat dapat menggunakan Keterampilan Aktifnya dua kali pada giliran berikutnya (maks 2) dan semua sekutu Keterampilan Aktif mendapatkan +4/+2 perm."
+      "desc": "Pasif: Posisi Rahasia A [Penghitung Kelebihan]: Saat opp menghabiskan 4+ Mana di giliran -> putaran selanjutnya Keterampilan Aktif Anda mendapatkan +4 kekuatan dan -1 biaya (min 1 pada 2+ biaya) dan menimbulkan 10 dmg ke musuh terkuat. / Posisi Rahasia B [Perintah Ganda]: Pada EOT jika lawan menghabiskan <=3 Mana -> sekutu Keterampilan Aktif terkuat dapat menggunakan Keterampilan Aktifnya dua kali pada giliran berikutnya (maks 2) dan semua sekutu Keterampilan Aktif mendapatkan +4/+2 perm."
     },
     {
       "id": 1037,
@@ -7290,9 +7290,9 @@
     {
       "id": 1042,
       "en": "Earth Barrier #1042",
-      "en_hash": "0d00b0b075",
+      "en_hash": "726bd6e1fb",
       "name": "Penghalang Bumi #1042",
-      "desc": "1/T, Saat Pemanggilan Musuh: Menarik musuh non-Root yang baru dipanggil ke jalur kosong berlawanan yang tidak terkunci."
+      "desc": "Pasif: 1/T, Saat Pemanggilan Musuh: Menarik musuh non-Root yang baru dipanggil ke jalur kosong berlawanan yang tidak terkunci."
     },
     {
       "id": 1043,
@@ -7304,9 +7304,9 @@
     {
       "id": 1044,
       "en": "Earth Barrier #1044",
-      "en_hash": "25594a5d92",
+      "en_hash": "1654f994a9",
       "name": "Penghalang Bumi #1044",
-      "desc": "Mengejek. | Saat Survive Hit (sekali per giliran): Memberi sekutu di dekatnya +3 DEF (maks +100%)."
+      "desc": "Pasif: Mengejek. | Saat Survive Hit (sekali per giliran): Memberi sekutu di dekatnya +3 DEF (maks +100%)."
     },
     {
       "id": 1045,
@@ -7381,9 +7381,9 @@
     {
       "id": 1055,
       "en": "Earth Barrier #1055",
-      "en_hash": "28d4c974ba",
+      "en_hash": "8e5f4939ab",
       "name": "Penghalang Bumi #1055",
-      "desc": "12/hit: Tidak dapat menerima lebih dari 12 damage dari satu pukulan."
+      "desc": "Pasif: 12/pukulan: Tidak dapat menerima lebih dari 12 damage dari satu pukulan."
     },
     {
       "id": 1056,
@@ -7430,9 +7430,9 @@
     {
       "id": 1062,
       "en": "Earth Barrier #1062",
-      "en_hash": "a568a54f8a",
+      "en_hash": "05d6bec4d4",
       "name": "Penghalang Bumi #1062",
-      "desc": "Mencerminkan 50% kerusakan pertempuran yang masuk kembali ke penyerang. | Abadi (Sekali per pertandingan): Bertahan dari serangan mematikan pertama pada 1 DEF."
+      "desc": "Pasif: Mencerminkan 50% kerusakan tempur yang masuk kembali ke penyerang. | Abadi (Sekali per pertandingan): Bertahan dari serangan mematikan pertama pada 1 DEF."
     },
     {
       "id": 1063,
@@ -7549,23 +7549,23 @@
     {
       "id": 1079,
       "en": "Dark Barrier #1079",
-      "en_hash": "031eccc960",
+      "en_hash": "07cee4e4b4",
       "name": "Penghalang Gelap #1079",
-      "desc": "Saat Summon: Menerapkan Vulnerable (+50% damage yang diterima, 1 giliran) ke musuh lawan."
+      "desc": "Pasif: Saat Memanggil: Menerapkan Vulnerable (+50% kerusakan yang diterima, 1 giliran) ke musuh lawan."
     },
     {
       "id": 1080,
       "en": "Dark Barrier #1080",
-      "en_hash": "8ad3d0d79e",
+      "en_hash": "5352bc4267",
       "name": "Penghalang Gelap #1080",
-      "desc": "Saat Combat Retaliate: Penyerang menerima Anti-Heal (2 putaran)."
+      "desc": "Pasif: Saat Tempur Membalas: Penyerang menerima Anti-Sembuh (2 putaran)."
     },
     {
       "id": 1081,
       "en": "Dark Barrier #1081",
-      "en_hash": "dd2b0df393",
+      "en_hash": "ebe2f5bbb6",
       "name": "Penghalang Gelap #1081",
-      "desc": "Nafas Terakhir: Saat mati, terapkan Rentan (1 putaran) dan berikan 4 kerusakan pada musuh terkuat."
+      "desc": "Pasif: Nafas Terakhir: Saat mati, terapkan Rentan (1 giliran) dan berikan 4 kerusakan pada musuh terkuat."
     },
     {
       "id": 1082,
@@ -7696,9 +7696,9 @@
     {
       "id": 1100,
       "en": "Dark Barrier #1100",
-      "en_hash": "f2f0201d1c",
+      "en_hash": "34e0c137bc",
       "name": "Penghalang Gelap #1100",
-      "desc": "Saat Summon: Bakar 2 kartu teratas dari dek musuh (Deck Mill 2)."
+      "desc": "Pasif: Saat Panggil: Bakar 2 kartu teratas dari dek musuh (Deck Mill 2)."
     },
     {
       "id": 1101,
@@ -7710,16 +7710,16 @@
     {
       "id": 1102,
       "en": "Dark Barrier #1102",
-      "en_hash": "105fd5b68a",
+      "en_hash": "10c045c976",
       "name": "Penghalang Gelap #1102",
-      "desc": "Musuh lawan memiliki -4 ATK saat Barrier ini masih hidup di seberangnya."
+      "desc": "Pasif: Musuh lawan memiliki -4 ATK saat Barrier ini masih hidup di depannya."
     },
     {
       "id": 1103,
       "en": "Dark Barrier #1103",
-      "en_hash": "4671d7d081",
+      "en_hash": "2abddd93be",
       "name": "Penghalang Gelap #1103",
-      "desc": "1/T: Saat Anda dengan sengaja membayar HP Komandan sebagai biaya, menimbulkan 4 kerusakan pada musuh terkuat."
+      "desc": "Pasif: 1/T: Saat Anda dengan sengaja membayar HP Komandan sebagai biaya, menimbulkan 4 kerusakan pada musuh terkuat."
     },
     {
       "id": 1104,
@@ -7822,9 +7822,9 @@
     {
       "id": 1118,
       "en": "Dark Celestials Defender #1118",
-      "en_hash": "ca73114ff2",
+      "en_hash": "912f7047ac",
       "name": "Pembela Langit Gelap #1118",
-      "desc": "Posisi Rahasia A [Spell Rebound]: Saat lawan mengeluarkan Mantra kerusakan pertama mereka (setelah terselesaikan) -> memberikan 5 dmg ke Komandan lawan dan mendapatkan +2 Temp Kekuatan Mantra pada giliran berikutnya. / Posisi Rahasia B [Scroll Harvest]: Jika opp mengeluarkan 0 mantra kerusakan dengan EOT -> pelajari Mantra termurah dari dek Anda (atau seri 1) dan ini menghasilkan +2/+2 perm."
+      "desc": "Pasif: Posisi Rahasia A [Spell Rebound]: Saat lawan mengeluarkan Mantra kerusakan pertama mereka (setelah terselesaikan) -> memberikan 5 dmg ke Komandan lawan dan memperoleh +2 Temperatur Kekuatan Mantra pada giliran berikutnya. / Posisi Rahasia B [Scroll Harvest]: Jika opp mengeluarkan 0 mantra kerusakan dengan EOT -> pelajari Mantra termurah dari dek Anda (atau seri 1) dan ini menghasilkan +2/+2 perm."
     },
     {
       "id": 1119,
@@ -7871,16 +7871,16 @@
     {
       "id": 1125,
       "en": "Dark Barrier #1125",
-      "en_hash": "4c89b9b01a",
+      "en_hash": "39eb3d41a7",
       "name": "Penghalang Gelap #1125",
-      "desc": "Turn End: 3 musuh terkuat yang terkena Dark Curse (Rentan/Anti-Heal/Contagion/Weaken/Silence) masing-masing menerima 3 damage (maks 9)."
+      "desc": "Pasif: Turn End: 3 musuh terkuat yang terkena Dark Curse (Rentan/Anti-Heal/Contagion/Weaken/Silence) masing-masing menerima 3 damage (maks 9)."
     },
     {
       "id": 1126,
       "en": "Dark Barrier #1126",
-      "en_hash": "cd46a5a96a",
+      "en_hash": "393f9fbe41",
       "name": "Penghalang Gelap #1126",
-      "desc": "Saat Combat Retaliate (sekali per giliran): Menimbulkan Penularan (3 giliran) pada musuh non-Barrier pertama yang menyerang Barrier ini."
+      "desc": "Pasif: On Combat Retaliate (sekali per giliran): Menimbulkan Penularan (3 giliran) pada musuh non-Barrier pertama yang menyerang Barrier ini."
     },
     {
       "id": 1127,
@@ -7983,9 +7983,9 @@
     {
       "id": 1141,
       "en": "Dark Barrier #1141",
-      "en_hash": "4a09820c86",
+      "en_hash": "070804db3f",
       "name": "Penghalang Gelap #1141",
-      "desc": "Mengejek. | Pada Combat Retaliate (sekali per giliran): Menerapkan Rentan (1 giliran) ke penyerang tempur."
+      "desc": "Pasif: Mengejek. | Pada Combat Retaliate (sekali per giliran): Menerapkan Rentan (1 giliran) ke penyerang tempur."
     },
     {
       "id": 1142,
@@ -7997,9 +7997,9 @@
     {
       "id": 1143,
       "en": "Dark Barrier #1143",
-      "en_hash": "a80ca40b5e",
+      "en_hash": "f825b40ace",
       "name": "Penghalang Gelap #1143",
-      "desc": "1/T: Saat musuh yang terkena Kutukan Gelap mati, sembuhkan Komandan +5 HP dan berikan sekutu non-Penghalang terlemahmu +2 ATK."
+      "desc": "Pasif: 1/T: Saat musuh yang terkena Kutukan Gelap mati, pulihkan Komandan +5 HP dan berikan sekutu non-Penghalang terlemah +2 ATK."
     },
     {
       "id": 1144,
@@ -8081,9 +8081,9 @@
     {
       "id": 1155,
       "en": "Dark Barrier #1155",
-      "en_hash": "c0a4961966",
+      "en_hash": "aec5bea403",
       "name": "Penghalang Gelap #1155",
-      "desc": "Turn Start: Menerapkan Anti-Heal (1 turn, berakhir di akhir giliran musuh; dapat dibersihkan) ke semua musuh."
+      "desc": "Pasif: Turn Start: Menerapkan Anti-Heal (1 turn, habis masa berlakunya di akhir giliran musuh; dapat dibersihkan) ke semua musuh."
     },
     {
       "id": 1156,
@@ -8095,9 +8095,9 @@
     {
       "id": 1157,
       "en": "Dark Demons Support #1157",
-      "en_hash": "909eb8b3f3",
+      "en_hash": "05fa7b9cde",
       "name": "Dukungan Setan Gelap #1157",
-      "desc": "Posisi Rahasia A [Penyergapan Keterampilan]: Ketika lawan menyerang dengan monster Keterampilan Aktif -> Membungkam penyerang pada giliran berikutnya (pukulan selesai), menimbulkan 8 dmg padanya, dan sekutu Keterampilan Aktif terkuat (atau diri sendiri) memperoleh +3/+3 perm. / Posisi Rahasia B [Reli Taktis]: Jika lawan melakukan 0 serangan dengan monster Keterampilan Aktif dengan EOT -> semua sekutu Keterampilan Aktif mendapatkan +2/+2 perm (atau diri sendiri +4/+2) dan menimbulkan 6 dmg ke musuh (atau wajah) terkuat."
+      "desc": "Pasif: Posisi Rahasia A [Penyergapan Keterampilan]: Ketika lawan menyerang dengan monster Keterampilan Aktif -> Membungkam penyerang pada giliran berikutnya (pukulan selesai), menimbulkan 8 dmg padanya, dan sekutu Keterampilan Aktif terkuat (atau diri sendiri) memperoleh +3/+3 perm. / Posisi Rahasia B [Reli Taktis]: Jika lawan melakukan 0 serangan dengan monster Keterampilan Aktif dengan EOT -> semua sekutu Keterampilan Aktif mendapatkan +2/+2 perm (atau diri sendiri +4/+2) dan menimbulkan 6 dmg ke musuh (atau wajah) terkuat."
     },
     {
       "id": 1158,
@@ -8137,9 +8137,9 @@
     {
       "id": 1163,
       "en": "Dark Barrier #1163",
-      "en_hash": "0040f820a7",
+      "en_hash": "8f838ac955",
       "name": "Penghalang Gelap #1163",
-      "desc": "Kemampuan Imun. | Turn End: Jika ada musuh yang memiliki 2+ Dark Curses, memberikan 6 damage kepada Komandan Musuh dan menarik 1 kartu."
+      "desc": "Pasif: Kemampuan Imun. | Turn End: Jika ada musuh yang memiliki 2+ Dark Curses, memberikan 6 damage kepada Komandan Musuh dan menarik 1 kartu."
     },
     {
       "id": 1164,
@@ -8235,9 +8235,9 @@
     {
       "id": 1177,
       "en": "Light Undead Defender #1177",
-      "en_hash": "b735fda1fa",
+      "en_hash": "0e76f3d29c",
       "name": "Pembela Mayat Hidup Ringan #1177",
-      "desc": "Posisi Rahasia A [Penghitung Keterampilan]: Pada Keterampilan Aktif pertama lawan -> kunci Keterampilan Aktif unit tersebut melalui giliran berikutnya (keterampilan saat ini selesai), berikan 6 dmg padanya, dan simpan +1 temp Mana pada giliran berikutnya. / Posisi Rahasia B [Persiapan Senyap]: Jika lawan menggunakan 0 Keterampilan Aktif dengan EOT -> bimbing monster Keterampilan Aktif terkuat dari dek Anda (atau seri 1) dan ini mendapatkan +3/+3 perm."
+      "desc": "Pasif: Posisi Rahasia A [Penghitung Keterampilan]: Pada Keterampilan Aktif pertama lawan -> kunci Keterampilan Aktif unit tersebut melalui giliran berikutnya (keterampilan saat ini selesai), berikan 6 dmg padanya, dan simpan +1 temp Mana pada giliran berikutnya. / Posisi Rahasia B [Persiapan Senyap]: Jika lawan menggunakan 0 Keterampilan Aktif dengan EOT -> bimbing monster Keterampilan Aktif terkuat dari dek Anda (atau seri 1) dan ini mendapatkan +3/+3 perm."
     },
     {
       "id": 1178,
@@ -8256,30 +8256,30 @@
     {
       "id": 1180,
       "en": "Light Archdemons Evolver #1180",
-      "en_hash": "c09e264f87",
+      "en_hash": "2171408b65",
       "name": "Evolusi Archdemon Ringan #1180",
-      "desc": "[Evolving] Evolve (S2:1 | S3: +2): Akhiri giliranmu dengan 2+ Mana yang belum terpakai. Pasif: Frost Tribute (Saat Memanggil): Memaksa lawan membuang 1 kartu (atau menerima 6 kerusakan wajah). | Tahap 2 (Frost-Siege Juggernaut 17/36) -> Tahap 3 (Winter Siege Colossus 25/52)."
+      "desc": "Pasif: Frost Tribute (Saat Memanggil): Memaksa lawan membuang 1 kartu (atau menerima 6 kerusakan wajah). | Tahap 2 (Frost-Siege Juggernaut 17/36) -> Tahap 3 (Winter Siege Colossus 25/52)."
     },
     {
       "id": 1181,
       "en": "Light Barrier #1181",
-      "en_hash": "756d6080cc",
+      "en_hash": "3659f72597",
       "name": "Penghalang Cahaya #1181",
-      "desc": "Saat Pemanggilan: Bersihkan sekutu terlemah yang terkena dampak dan pulihkan +4 DEF yang hilang."
+      "desc": "Pasif: Saat Dipanggil: Bersihkan sekutu terlemah yang terkena dampak dan pulihkan +4 DEF yang hilang."
     },
     {
       "id": 1182,
       "en": "Light Barrier #1182",
-      "en_hash": "cf7c075bc4",
+      "en_hash": "4e4529a9df",
       "name": "Penghalang Cahaya #1182",
-      "desc": "Saat Pemanggilan: menyembuhkan Komandan +6 HP."
+      "desc": "Pasif: Saat Dipanggil: menyembuhkan Komandan +6 HP."
     },
     {
       "id": 1183,
       "en": "Light Barrier #1183",
-      "en_hash": "075c427239",
+      "en_hash": "1503dc69c2",
       "name": "Penghalang Cahaya #1183",
-      "desc": "Nafas Terakhir: Saat mati, pulihkan Komandan +10 HP."
+      "desc": "Pasif: Nafas Terakhir: Saat mati, sembuhkan Komandan +10 HP."
     },
     {
       "id": 1184,
@@ -8326,30 +8326,30 @@
     {
       "id": 1190,
       "en": "Light Barrier #1190",
-      "en_hash": "bc3e67d396",
+      "en_hash": "69ebcd565a",
       "name": "Penghalang Cahaya #1190",
-      "desc": "Saat Pemanggilan: Berikan Tempat Suci kepada Pemimpin Komandan Anda (1 giliran — hanya memblokir kerusakan Mantra musuh)."
+      "desc": "Pasif: Saat Dipanggil: Memberikan Tempat Suci kepada Pemimpin Komandan Anda (1 giliran — hanya memblokir kerusakan Mantra musuh)."
     },
     {
       "id": 1191,
       "en": "Light Great Worms Evolver #1191",
-      "en_hash": "f696c5672b",
+      "en_hash": "a131c78eac",
       "name": "Evolusi Cacing Besar Ringan #1191",
-      "desc": "[Evolving] Evolve (S2:1 | S3: +2): Menyerang musuh yang terluka (di bawah DEF maksimal). Pasif: Taring Bergerigi (Saat Terkena): Menimbulkan 2 Darah pada musuh yang terkena. | Tahap 2 (Penguntit Pisau Cukur Pasir 15/17) -> Tahap 3 (Crimson Sirocco Predator 23/21)."
+      "desc": "Pasif: Taring Bergerigi (Saat Terkena): Menimbulkan 2 Darah pada musuh yang terkena. | Tahap 2 (Penguntit Pisau Cukur Pasir 15/17) -> Tahap 3 (Crimson Sirocco Predator 23/21)."
     },
     {
       "id": 1192,
       "en": "Light Barrier #1192",
-      "en_hash": "84900403fe",
+      "en_hash": "873cbaeb15",
       "name": "Penghalang Cahaya #1192",
-      "desc": "Turn Start: Membersihkan semua efek status negatif dari sekutu yang berdekatan."
+      "desc": "Pasif: Turn Start: Membersihkan semua efek status negatif dari sekutu yang berdekatan."
     },
     {
       "id": 1193,
       "en": "Light Barrier #1193",
-      "en_hash": "0b85781ba9",
+      "en_hash": "9cf62c123a",
       "name": "Penghalang Cahaya #1193",
-      "desc": "1/T: Setiap kali status negatif dibersihkan dari sekutu mana pun, berikan 4 kerusakan pada musuh terkuat."
+      "desc": "Pasif: 1/T: Setiap kali status negatif dibersihkan dari sekutu mana pun, berikan 4 kerusakan pada musuh terkuat."
     },
     {
       "id": 1194,
@@ -8508,16 +8508,16 @@
     {
       "id": 1216,
       "en": "Light Barrier #1216",
-      "en_hash": "ac955e68a5",
+      "en_hash": "6e40990654",
       "name": "Penghalang Cahaya #1216",
-      "desc": "Turn End: Jika HP Komandanmu >= 70%, berikan Burn (6x2T) pada musuh terkuat yang tidak Burning."
+      "desc": "Pasif: Turn End: Jika HP Komandanmu >= 70%, berikan Burn (6x2T) pada musuh terkuat yang tidak Burning."
     },
     {
       "id": 1217,
       "en": "Light Barrier #1217",
-      "en_hash": "cf7f702ac6",
+      "en_hash": "cc3ed6ab75",
       "name": "Penghalang Cahaya #1217",
-      "desc": "1/T: Serangan tempur pertama terhadap sekutu di dekatnya mentransfer 50% kerusakannya ke Penghalang ini (tidak ada pemicu serangan ganda)."
+      "desc": "Pasif: 1/T: Serangan pertama terhadap sekutu di dekatnya akan mentransfer 50% kerusakannya ke Penghalang ini (tidak ada pemicu serangan ganda)."
     },
     {
       "id": 1218,
@@ -8648,23 +8648,23 @@
     {
       "id": 1236,
       "en": "Light Barrier #1236",
-      "en_hash": "b80ebb5d74",
+      "en_hash": "bbd164d6af",
       "name": "Penghalang Cahaya #1236",
-      "desc": "Mengejek. | Putaran Mulai: menyembuhkan Komandan +4 HP."
+      "desc": "Pasif: Mengejek. | Putaran Mulai: menyembuhkan Komandan +4 HP."
     },
     {
       "id": 1237,
       "en": "Light Spectral Beasts Evolver #1237",
-      "en_hash": "2e66f47354",
+      "en_hash": "46fa48b78a",
       "name": "Evolver Binatang Spektral Cahaya #1237",
-      "desc": "[Evolving] Evolve (S2: 2 | S3: +2): Bunuh musuh dengan serangan atau skill aktif. Pasif: Solar Enrage: Saat DEF di bawah maksimal, memperoleh +4 ATK. | Saat Terkena: Menimbulkan 2 Luka bakar pada musuh yang terkena. | Tahap 2 (Penyihir Suar Matahari 17/36) -> Tahap 3 (Penyihir Cakrawala Terik 25/52)."
+      "desc": "Pasif: Solar Enrage: Saat DEF di bawah maksimal, memperoleh +4 ATK. | Saat Terkena: Menimbulkan 2 Luka bakar pada musuh yang terkena. | Tahap 2 (Penyihir Suar Matahari 17/36) -> Tahap 3 (Penyihir Cakrawala Terik 25/52)."
     },
     {
       "id": 1238,
       "en": "Light Barrier #1238",
-      "en_hash": "316ec50e19",
+      "en_hash": "023df3f53d",
       "name": "Penghalang Cahaya #1238",
-      "desc": "sekutu yang berdekatan mendapatkan Status Kekebalan (hanya memblokir status negatif baru; tidak menghapus status yang sudah ada) selama Penghalang ini masih hidup."
+      "desc": "Pasif: sekutu yang berdekatan mendapatkan Status Kekebalan (hanya memblokir status negatif baru; tidak menghapus status yang sudah ada) saat Penghalang ini masih hidup."
     },
     {
       "id": 1239,
@@ -8704,9 +8704,9 @@
     {
       "id": 1244,
       "en": "Light Insects Attacker #1244",
-      "en_hash": "c97d50b2c6",
+      "en_hash": "4bf0dca78c",
       "name": "Penyerang Serangga Ringan #1244",
-      "desc": "Posisi Rahasia A [Stormbreaker]: Pada Mantra ke-2 lawan pada giliran yang sama -> BATAL, berikan 10 dmg AoE ke musuh, dan tambahkan salinan Mantra itu ke tangan Anda pada -1 Mana. / Posisi Rahasia B [Arcane Surge]: Jika lawan menggunakan <=1 Mantra dengan EOT -> memperoleh Gema pada giliran berikutnya (Mantra pertama digunakan dua kali) dan +3 Temperatur Kekuatan Mantra pada giliran berikutnya."
+      "desc": "Pasif: Posisi Rahasia A [Stormbreaker]: Pada Mantra ke-2 lawan pada giliran yang sama -> BATAL, berikan 10 dmg AoE ke musuh, dan tambahkan salinan Mantra itu ke tangan Anda pada -1 Mana. / Posisi Rahasia B [Arcane Surge]: Jika lawan menggunakan <=1 Mantra dengan EOT -> memperoleh Gema pada giliran berikutnya (Mantra pertama digunakan dua kali) dan +3 Temperatur Kekuatan Mantra pada giliran berikutnya."
     },
     {
       "id": 1245,
@@ -8760,9 +8760,9 @@
     {
       "id": 1252,
       "en": "Light Barrier #1252",
-      "en_hash": "38b8a65dd0",
+      "en_hash": "a52a06e276",
       "name": "Penghalang Cahaya #1252",
-      "desc": "Saat Pemanggilan: Memberikan sekutu non-Penghalang terkuat yang masih hidup tanpa mengabadikan sifat Abadi (sekali per pertandingan pada 1 DEF; dilewati oleh Execute/Death Prophecy)."
+      "desc": "Pasif: Saat Dipanggil: Memberikan sekutu non-Barrier terkuat yang masih hidup tanpa meng-Undying sifat Undying (sekali per pertandingan pada 1 DEF; dilewati oleh Execute/Death Prophecy)."
     },
     {
       "id": 1253,
@@ -8844,9 +8844,9 @@
     {
       "id": 1264,
       "en": "Light Barrier #1264",
-      "en_hash": "43b4454305",
+      "en_hash": "4df6ad3b3c",
       "name": "Penghalang Cahaya #1264",
-      "desc": "Abadi (Sekali per pertandingan). | Turn End: Jika semua sekutu mempunyai 0 status negatif, berikan 2 sekutu non-Barrier terkuatmu +2 ATK dan +2 DEF (maks +100%)."
+      "desc": "Pasif: Abadi (Sekali per pertandingan). | Turn End: Jika semua sekutu mempunyai 0 status negatif, berikan 2 sekutu non-Barrier terkuatmu +2 ATK dan +2 DEF (maks +100%)."
     },
     {
       "id": 1265,
@@ -8991,23 +8991,23 @@
     {
       "id": 1285,
       "en": "Air Barrier #1285",
-      "en_hash": "1fd107df7e",
+      "en_hash": "f844518a8a",
       "name": "Penghalang Udara #1285",
-      "desc": "Pengurangan Kerusakan (-2): Mengurangi kerusakan tempur yang masuk sebanyak 2."
+      "desc": "Pasif: Pengurangan Kerusakan (-2): Mengurangi kerusakan pertempuran yang masuk sebanyak 2."
     },
     {
       "id": 1286,
       "en": "Air Barrier #1286",
-      "en_hash": "a8fd84c495",
+      "en_hash": "a4a77580e8",
       "name": "Penghalang Udara #1286",
-      "desc": "Saat Pemanggilan: Tergesa-gesa kepada sekutu non-Penghalang terlemah Anda yang dipanggil pada giliran ini yang belum dapat menyerang (jangan pernah memberikan serangan ke-2)."
+      "desc": "Pasif: Saat Dipanggil: Tergesa-gesa kepada sekutu non-Penghalang terlemahmu yang dipanggil pada giliran ini yang belum bisa menyerang (jangan pernah memberikan serangan ke-2)."
     },
     {
       "id": 1287,
       "en": "Air Barrier #1287",
-      "en_hash": "bc2bb2845c",
+      "en_hash": "6303c8213d",
       "name": "Penghalang Udara #1287",
-      "desc": "sekutu non-Penghalang yang berdekatan mendapatkan +15% Penghindaran selama Penghalang ini masih hidup."
+      "desc": "Pasif: sekutu non-Penghalang yang berdekatan mendapatkan +15% Penghindaran saat Penghalang ini masih hidup."
     },
     {
       "id": 1288,
@@ -9124,9 +9124,9 @@
     {
       "id": 1304,
       "en": "Air Barrier #1304",
-      "en_hash": "88e4bc5270",
+      "en_hash": "8e5c80a869",
       "name": "Penghalang Udara #1304",
-      "desc": "Saat Menghindar (sekali per giliran): Saat sekutu berhasil menghindari serangan tempur, berikan 4 kerusakan pada penyerang."
+      "desc": "Pasif: Saat Menghindar (sekali per giliran): Saat sekutu mana pun berhasil menghindari serangan tempur, menimbulkan 4 kerusakan pada penyerang."
     },
     {
       "id": 1305,
@@ -9138,16 +9138,16 @@
     {
       "id": 1306,
       "en": "Air Barrier #1306",
-      "en_hash": "7732dd78e2",
+      "en_hash": "f366cecfb2",
       "name": "Penghalang Udara #1306",
-      "desc": "Saat Memanggil: Dorong musuh yang belum di-Root ke jalur kosong yang berdekatan (deterministik kiri-pertama; jika tidak ada, berikan 4 kerusakan)."
+      "desc": "Pasif: Saat Dipanggil: Dorong musuh yang belum di-Root ke jalur kosong yang berdekatan (deterministik kiri-pertama; jika tidak ada, berikan 4 kerusakan)."
     },
     {
       "id": 1307,
       "en": "Air Barrier #1307",
-      "en_hash": "84766b9434",
+      "en_hash": "05b6b72a3c",
       "name": "Penghalang Udara #1307",
-      "desc": "Nafas Terakhir: Saat mati, berikan sekutu non-Penghalang terkuatmu yang masih hidup tanpa Taunt Stealth (1 giliran)."
+      "desc": "Pasif: Nafas Terakhir: Saat mati, berikan sekutu terkuatmu yang bukan Penghalang tanpa Taunt Stealth (1 giliran)."
     },
     {
       "id": 1308,
@@ -9285,16 +9285,16 @@
     {
       "id": 1327,
       "en": "Air Barrier #1327",
-      "en_hash": "29844d1c56",
+      "en_hash": "ce4a313edb",
       "name": "Penghalang Udara #1327",
-      "desc": "Saat Relokasi (sekali per giliran): Saat sekutu berpindah jalur (termasuk dorongan musuh), berikan sekutu tersebut +3 ATK (hingga +100% ATK dasar)."
+      "desc": "Pasif: Saat Berpindah (sekali per giliran): Saat sekutu berpindah jalur (termasuk dorongan musuh), berikan sekutu tersebut +3 ATK (hingga +100% ATK dasar)."
     },
     {
       "id": 1328,
       "en": "Air Barrier #1328",
-      "en_hash": "2a6ffd011c",
+      "en_hash": "42d9b8f763",
       "name": "Penghalang Udara #1328",
-      "desc": "Pada Pemimpin Serangan (sekali per giliran): Saat sekutu memberikan kerusakan tempur langsung ke Komandan Musuh, ambil 1 kartu."
+      "desc": "Pasif: Pada Hit Leader (sekali per giliran): Saat sekutu memberikan damage tempur langsung ke Komandan Musuh, ambil 1 kartu."
     },
     {
       "id": 1329,
@@ -9369,9 +9369,9 @@
     {
       "id": 1339,
       "en": "Air Insects Defender #1339",
-      "en_hash": "d07ae7bef7",
+      "en_hash": "76e7c66c2b",
       "name": "Pembela Serangga Udara #1339",
-      "desc": "Posisi Rahasia A [Purge Counter]: Pada debuff CC pertama lawan pada sekutu mana pun -> Bersihkan semua sekutu, semua sekutu mendapatkan +3/+3 perm, dan menimbulkan 12 dmg ke musuh terkuat. / Posisi Rahasia B [Fokus Tak Terputus]: Jika opp menerapkan 0 debuff CC ke sekutu dengan EOT -> semua sekutu Keterampilan Aktif mendapatkan +4/+4 perm (atau diri sendiri +4/+4) dan menyimpan +2 temp Mana pada giliran berikutnya."
+      "desc": "Pasif: Posisi Rahasia A [Purge Counter]: Pada debuff CC pertama lawan pada sekutu mana pun -> Bersihkan semua sekutu, semua sekutu mendapatkan +3/+3 perm, dan menimbulkan 12 dmg ke musuh terkuat. / Posisi Rahasia B [Fokus Tak Terputus]: Jika opp menerapkan 0 debuff CC ke sekutu dengan EOT -> semua sekutu Keterampilan Aktif mendapatkan +4/+4 perm (atau diri sendiri +4/+4) dan menyimpan +2 temp Mana pada giliran berikutnya."
     },
     {
       "id": 1340,
@@ -9425,9 +9425,9 @@
     {
       "id": 1347,
       "en": "Air Barrier #1347",
-      "en_hash": "f437bed3df",
+      "en_hash": "a3b141b785",
       "name": "Penghalang Udara #1347",
-      "desc": "Mengejek. | 12/hit: Tidak dapat menerima lebih dari 12 damage dari satu pukulan."
+      "desc": "Pasif: Mengejek. | 12/hit: Tidak dapat menerima lebih dari 12 damage dari satu pukulan."
     },
     {
       "id": 1348,
@@ -9439,9 +9439,9 @@
     {
       "id": 1349,
       "en": "Air Barrier #1349",
-      "en_hash": "f7af87de63",
+      "en_hash": "8937c68a94",
       "name": "Penghalang Udara #1349",
-      "desc": "sekutu non-Penghalang yang berdekatan mendapatkan Bypass (35% kerusakan tempur menembus Penghalang ke Komandan Musuh; menghormati Taunt)."
+      "desc": "Pasif: sekutu non-Penghalang yang berdekatan mendapatkan Bypass (35% kerusakan tempur menembus Penghalang ke Komandan Musuh; menghormati Taunt)."
     },
     {
       "id": 1350,
@@ -9502,9 +9502,9 @@
     {
       "id": 1358,
       "en": "Air Barrier #1358",
-      "en_hash": "8d7f5c7405",
+      "en_hash": "18c1ddeaf7",
       "name": "Penghalang Udara #1358",
-      "desc": "Saat Pembalasan Tempur (Sekali per pertandingan): Musuh non-Root pertama (Tingkat <= 5) yang menyerang Penghalang ini dalam pertempuran akan segera terpental ke tangan pemiliknya."
+      "desc": "Pasif: Saat Pembalasan Tempur (Sekali per pertandingan): Musuh non-Root pertama (Tingkat <= 5) yang menyerang Penghalang ini dalam pertempuran akan segera terpental ke tangan pemiliknya."
     },
     {
       "id": 1359,
@@ -9565,9 +9565,9 @@
     {
       "id": 1367,
       "en": "Air Barrier #1367",
-      "en_hash": "453635303b",
+      "en_hash": "78b44192bf",
       "name": "Penghalang Udara #1367",
-      "desc": "Abadi (Sekali per pertandingan): Bertahan dari serangan mematikan pertama pada 1 DEF. | Saat Menghindar (sekali per giliran): Saat sekutu mana pun menghindari serangan tempur, berikan sekutu tersebut +3 ATK dan berikan 4 kerusakan pada Komandan Musuh."
+      "desc": "Pasif: Abadi (Sekali per pertandingan): Bertahan dari serangan mematikan pertama pada 1 DEF. | Saat Menghindar (sekali per giliran): Saat sekutu mana pun menghindari serangan tempur, berikan sekutu tersebut +3 ATK dan berikan 4 kerusakan pada Komandan Musuh."
     },
     {
       "id": 1368,
@@ -9656,23 +9656,23 @@
     {
       "id": 1380,
       "en": "Sand Barrier #1380",
-      "en_hash": "e184405fdb",
+      "en_hash": "436a500191",
       "name": "Penghalang Pasir #1380",
-      "desc": "Saat Pemanggilan: Menerapkan Buta (1 putaran — mengalihkan serangan tempur ke slot acak) ke musuh non-Penghalang lawan."
+      "desc": "Pasif: Saat Memanggil: Menerapkan Buta (1 giliran — mengalihkan serangan tempur ke slot acak) ke musuh non-Barrier lawan."
     },
     {
       "id": 1381,
       "en": "Sand Barrier #1381",
-      "en_hash": "cede4b6eef",
+      "en_hash": "ccbd07d9de",
       "name": "Penghalang Pasir #1381",
-      "desc": "Saat Combat Retaliate (sekali per giliran): Menimbulkan Bleed (5 kerusakan saat serangan x 3 putaran) pada musuh non-Barrier pertama yang menyerang Barrier ini."
+      "desc": "Pasif: On Combat Retaliate (sekali per turn): Inflict Bleed (5 damage saat serangan x 3 turn) pada musuh non-Barrier pertama yang menyerang Barrier ini."
     },
     {
       "id": 1382,
       "en": "Sand Barrier #1382",
-      "en_hash": "ead0963463",
+      "en_hash": "333e88d9f3",
       "name": "Penghalang Pasir #1382",
-      "desc": "Nafas Terakhir: Saat mati, terapkan Blind (1 putaran) dan berikan 4 kerusakan pada musuh non-Barrier terkuat yang masih hidup."
+      "desc": "Pasif: Nafas Terakhir: Saat mati, terapkan Blind (1 putaran) dan berikan 4 kerusakan pada musuh non-Barrier terkuat yang masih hidup."
     },
     {
       "id": 1383,
@@ -9796,9 +9796,9 @@
     {
       "id": 1400,
       "en": "Sand Barrier #1400",
-      "en_hash": "e4b4cf8005",
+      "en_hash": "411e97e56b",
       "name": "Penghalang Pasir #1400",
-      "desc": "Turn End: Jika musuh lawan terluka (DEF < Max DEF), berikan 4 damage padanya."
+      "desc": "Pasif: Turn End: Jika musuh lawan terluka (DEF < Max DEF), berikan 4 damage padanya."
     },
     {
       "id": 1401,
@@ -9810,16 +9810,16 @@
     {
       "id": 1402,
       "en": "Sand Barrier #1402",
-      "en_hash": "1ed7f0d35d",
+      "en_hash": "0e829212ca",
       "name": "Penghalang Pasir #1402",
-      "desc": "Turn Start: 3 musuh Blinded terkuat masing-masing menerima 4 damage (maks 12)."
+      "desc": "Pasif: Turn Start: 3 musuh Terbutakan terkuat masing-masing menerima 4 damage (maks 12)."
     },
     {
       "id": 1403,
       "en": "Sand Barrier #1403",
-      "en_hash": "6197b01deb",
+      "en_hash": "2a4f84fab6",
       "name": "Penghalang Pasir #1403",
-      "desc": "1/T: Saat kamu memanggil sekutu Pasir, menimbulkan 3 kerusakan pada musuh terlemah."
+      "desc": "Pasif: 1/T: Saat Anda memanggil sekutu Pasir, menimbulkan 3 kerusakan pada musuh terlemah."
     },
     {
       "id": 1404,
@@ -9971,16 +9971,16 @@
     {
       "id": 1425,
       "en": "Sand Barrier #1425",
-      "en_hash": "aeba051597",
+      "en_hash": "f70ee88b53",
       "name": "Penghalang Pasir #1425",
-      "desc": "Saat Combat Retaliate (sekali per giliran): Menerapkan Blind (1 giliran) dan mengurangi ATK penyerang tempur sebesar -2."
+      "desc": "Pasif: Saat Tempur Membalas (sekali per giliran): Menerapkan Buta (1 putaran) dan mengurangi ATK penyerang tempur sebesar -2."
     },
     {
       "id": 1426,
       "en": "Sand Barrier #1426",
-      "en_hash": "a83b73d79d",
+      "en_hash": "a77de9c414",
       "name": "Penghalang Pasir #1426",
-      "desc": "Turn End: 2 musuh terkuat yang terluka (DEF < Max DEF) masing-masing menerima 3 damage (maks 6)."
+      "desc": "Pasif: Turn End: 2 musuh yang terluka terkuat (DEF < Maks DEF) masing-masing menerima 3 kerusakan (maks 6)."
     },
     {
       "id": 1427,
@@ -10090,9 +10090,9 @@
     {
       "id": 1442,
       "en": "Sand Barrier #1442",
-      "en_hash": "9a0ed4e717",
+      "en_hash": "4b0c609b6f",
       "name": "Penghalang Pasir #1442",
-      "desc": "Mengejek. | Saat Survive Combat Hit (sekali per giliran): Menerapkan Blind (1 giliran) ke penyerang non-Barrier dan menimbulkan 3 kerusakan pada Komandan Musuh."
+      "desc": "Pasif: Mengejek. | Saat Survive Combat Hit (sekali per giliran): Menerapkan Blind (1 giliran) ke penyerang non-Barrier dan menimbulkan 3 kerusakan pada Komandan Musuh."
     },
     {
       "id": 1443,
@@ -10104,9 +10104,9 @@
     {
       "id": 1444,
       "en": "Sand Barrier #1444",
-      "en_hash": "b942398898",
+      "en_hash": "e9ff3c9bde",
       "name": "Penghalang Pasir #1444",
-      "desc": "Saat Pemanggilan Musuh (sekali per giliran): Rooting musuh pertama yang dipanggil selama giliran musuh (1 giliran) dan berikan 4 kerusakan padanya."
+      "desc": "Pasif: Saat Pemanggilan Musuh (sekali per giliran): Melakukan root pada musuh pertama yang dipanggil selama giliran musuh (1 giliran) dan menimbulkan 4 kerusakan padanya."
     },
     {
       "id": 1445,
@@ -10181,9 +10181,9 @@
     {
       "id": 1455,
       "en": "Sand Barrier #1455",
-      "en_hash": "8a584741dd",
+      "en_hash": "3f08cd9c1b",
       "name": "Penghalang Pasir #1455",
-      "desc": "Saat Memanggil: Terapkan Blind (1 giliran) dan berikan 4 kerusakan pada 3 musuh non-Barrier terkuat."
+      "desc": "Pasif: Saat Memanggil: Menerapkan Blind (1 giliran) dan memberikan 4 kerusakan pada 3 musuh non-Barrier terkuat."
     },
     {
       "id": 1456,
@@ -10230,9 +10230,9 @@
     {
       "id": 1462,
       "en": "Sand Barrier #1462",
-      "en_hash": "209149876e",
+      "en_hash": "ae3dfe05c6",
       "name": "Penghalang Pasir #1462",
-      "desc": "Kekebalan Mantra. | Turn End: 3 musuh terkuat dengan Blind atau Bleed masing-masing menerima 4 damage (maks 12), dan jika setidaknya 1 terkena, berikan sekutu non-Barrier Sand terlemahmu +2 ATK."
+      "desc": "Pasif: Spell Immune. | Turn End: 3 musuh terkuat dengan Blind atau Bleed masing-masing menerima 4 damage (maks 12), dan jika setidaknya 1 terkena, berikan sekutu non-Barrier Sand terlemahmu +2 ATK."
     },
     {
       "id": 1463,
@@ -10265,9 +10265,9 @@
     {
       "id": 1467,
       "en": "Sand Abyssals Defender #1467",
-      "en_hash": "dd091eb938",
+      "en_hash": "17beeca881",
       "name": "Pembela Jurang Pasir #1467",
-      "desc": "Posisi Rahasia A [Maelstrom Reversal]: Saat lawan melancarkan AoE atau Mantra langsung -> BATAL, sembuhkan Komandan +15 HP, berikan 12 dmg AoE ke musuh, dan ini memperoleh Spell Reflect Shield. / Posisi Rahasia B [Grimoire Overdrive]: Jika lawan menggunakan 0 Mantra AoE/hadapan langsung dengan EOT -> tutor teratas 2 Mantra dari dek dengan masing-masing -1 Mana (atau seri 1 jika hilang) dan dapatkan +4 Temp Kekuatan Mantra pada giliran berikutnya."
+      "desc": "Pasif: Posisi Rahasia A [Maelstrom Reversal]: Saat lawan melancarkan AoE atau Mantra langsung -> BATAL, sembuhkan Komandan +15 HP, berikan 12 dmg AoE ke musuh, dan ini menghasilkan Spell Reflect Shield. / Posisi Rahasia B [Grimoire Overdrive]: Jika lawan menggunakan 0 Mantra AoE/hadapan langsung dengan EOT -> tutor teratas 2 Mantra dari dek dengan masing-masing -1 Mana (atau seri 1 jika hilang) dan dapatkan +4 Temp Kekuatan Mantra pada giliran berikutnya."
     },
     {
       "id": 1468,
@@ -10398,9 +10398,9 @@
     {
       "id": 1486,
       "en": "Vault-Chain Jailer",
-      "en_hash": "53722e3198",
+      "en_hash": "c941bbdb7e",
       "name": "Penjara Rantai Vault",
-      "desc": "[Evolving] Evolve (S2:1 | S3: +2): Aktifkan skill Mana Lock unit ini. Pasif: Taunt: Memaksa serangan tempur lawan untuk menargetkan bek ini.\nAktif: [1 Mana] Vault Lock (Enemy Commander): Mengunci 1 Mana musuh pada giliran berikutnya dan memberikan 3 damage kepada Komandan. | Tahap 2 (Penjaga Tol Obsidian 33/7) -> Tahap 3 (Benteng Persepuluhan Abyssal 48/11)."
+      "desc": "Pasif: Taunt: Memaksa serangan tempur lawan untuk menargetkan bek ini.\nAktif: [1 Mana] Vault Lock (Enemy Commander): Mengunci 1 Mana musuh pada giliran berikutnya dan memberikan 3 damage kepada Komandan. | Tahap 2 (Penjaga Tol Obsidian 33/7) -> Tahap 3 (Benteng Persepuluhan Abyssal 48/11)."
     },
     {
       "id": 1487,

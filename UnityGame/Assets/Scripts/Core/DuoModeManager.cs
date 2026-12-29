@@ -608,6 +608,12 @@ namespace MonsterCardGame.Core
             partnerConcurrentRoutine = StartCoroutine(RunPartnerConcurrentTurnCoroutine(gm));
         }
 
+        public void StopAllDuoTurnCoroutines()
+        {
+            StopPartnerConcurrentTurn();
+            isEnemyDuoTurnExecuting = false;
+        }
+
         public void StopPartnerConcurrentTurn()
         {
             if (partnerConcurrentRoutine != null)
@@ -622,7 +628,7 @@ namespace MonsterCardGame.Core
         private IEnumerator RunPartnerConcurrentTurnCoroutine(GameManager gm)
         {
             isPartnerTurnExecuting = true;
-            yield return new WaitForSeconds(0.55f);
+            yield return new WaitForSeconds(1.15f);
 
             int maxSteps = 16;
             int maxFailedRetries = 4;
@@ -652,6 +658,7 @@ namespace MonsterCardGame.Core
                 bool executed = false;
                 bool stopTurn = false;
                 int summonedSlot = -1;
+                float stepDelay = 1.25f;
 
                 isPartnerAtomicAction = true;
                 CaptureSeatFromPlayerState(seats[0], gm.humanPlayer);
@@ -670,7 +677,8 @@ namespace MonsterCardGame.Core
                             rejectedThisTurn: rejectedThisTurn,
                             successfulSteps: successfulSteps,
                             out summonedSlot,
-                            out stopTurn
+                            out stopTurn,
+                            out stepDelay
                         );
                     }
                     else
@@ -708,7 +716,7 @@ namespace MonsterCardGame.Core
                         gm.CheckGameOver();
                         break;
                     }
-                    yield return new WaitForSeconds(0.55f);
+                    yield return new WaitForSeconds(Mathf.Max(1.0f, stepDelay));
                 }
                 else
                 {
@@ -751,12 +759,13 @@ namespace MonsterCardGame.Core
                 yield break;
             }
 
+            int expectedTurn = gm.currentTurn;
             isEnemyDuoTurnExecuting = true;
 
             // Seat 2: Enemy 1 (Slots 0..2)
             activeTeamBSeat = 2;
             BattleUIManager.Instance?.ShowBanner("⚔️ ENEMY DUO — FOE 1 (SLOTS 1–3)", new Color(0.95f, 0.42f, 0.34f), 1.10f);
-            if (gm.aiOpponent != null && gm.aiPlayer.IsAlive && gm.humanPlayer.IsAlive && gm.currentPhase != GamePhase.GameOver)
+            if (gm.aiOpponent != null && gm.aiPlayer.IsAlive && gm.humanPlayer.IsAlive && gm.currentPhase != GamePhase.GameOver && !gm.isPlayerTurn && gm.currentTurn == expectedTurn)
             {
                 yield return gm.aiOpponent.PlayDuoSeatActionsOnlyCoroutine(
                     acting: gm.aiPlayer,
@@ -767,13 +776,24 @@ namespace MonsterCardGame.Core
                 );
             }
             CaptureSeatFromPlayerState(seats[2], gm.aiPlayer);
+            if (gm.isPlayerTurn || gm.currentTurn != expectedTurn || gm.currentPhase == GamePhase.GameOver)
+            {
+                isEnemyDuoTurnExecuting = false;
+                yield break;
+            }
 
             // Seat 3: Enemy 2 (Slots 3..5)
             if (gm.aiPlayer.IsAlive && gm.humanPlayer.IsAlive && gm.currentPhase != GamePhase.GameOver)
             {
+                yield return new WaitForSeconds(0.75f);
+                if (gm.isPlayerTurn || gm.currentTurn != expectedTurn || gm.currentPhase == GamePhase.GameOver)
+                {
+                    isEnemyDuoTurnExecuting = false;
+                    yield break;
+                }
                 activeTeamBSeat = 3;
                 RestoreSeatToPlayerState(seats[3], gm.aiPlayer);
-                BattleUIManager.Instance?.ShowBanner("⚔️ ENEMY DUO — FOE 2 (SLOTS 4–6)", new Color(0.98f, 0.32f, 0.42f), 1.10f);
+                BattleUIManager.Instance?.ShowBanner("⚔️ ENEMY DUO — FOE 2 (SLOTS 4–6)", new Color(0.98f, 0.32f, 0.42f), 1.15f);
                 BattleUIManager.Instance?.UpdateUI();
 
                 if (gm.aiOpponent != null)
@@ -792,15 +812,20 @@ namespace MonsterCardGame.Core
             }
 
             isEnemyDuoTurnExecuting = false;
+            if (gm.isPlayerTurn || gm.currentTurn != expectedTurn || gm.currentPhase == GamePhase.GameOver)
+            {
+                yield break;
+            }
             BattleUIManager.Instance?.UpdateUI();
+            yield return new WaitForSeconds(0.85f);
 
             // Unified Team B Combat Phase (0 -> 5)
-            if (gm.aiPlayer.IsAlive && gm.humanPlayer.IsAlive && gm.currentPhase != GamePhase.GameOver &&
+            if (!gm.isPlayerTurn && gm.currentTurn == expectedTurn && gm.aiPlayer.IsAlive && gm.humanPlayer.IsAlive && gm.currentPhase != GamePhase.GameOver &&
                 CombatSystem.Instance != null && CombatSystem.Instance.HasAnyLegalAttacker(gm.aiPlayer, gm.humanPlayer, gm.activeEnvironment))
             {
                 yield return CombatSystem.Instance.ExecuteCombatPhaseAnimated(gm.aiPlayer, gm.humanPlayer, gm.activeEnvironment, onTurnFinished);
             }
-            else
+            else if (!gm.isPlayerTurn && gm.currentTurn == expectedTurn && gm.currentPhase != GamePhase.GameOver)
             {
                 onTurnFinished?.Invoke();
             }

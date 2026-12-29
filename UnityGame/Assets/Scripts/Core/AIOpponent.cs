@@ -454,10 +454,12 @@ namespace MonsterCardGame.Core
             HashSet<int> rejectedThisTurn,
             int successfulSteps,
             out int summonedSlot,
-            out bool shouldEndSeatTurn)
+            out bool shouldEndSeatTurn,
+            out float recommendedDelay)
         {
             summonedSlot = -1;
             shouldEndSeatTurn = false;
+            recommendedDelay = 1.15f;
 
             var gm = GameManager.Instance;
             var ui = MonsterCardGame.UI.BattleUIManager.Instance;
@@ -537,6 +539,7 @@ namespace MonsterCardGame.Core
                     if (acting.SacrificeCard(sacCard))
                     {
                         executed = true;
+                        recommendedDelay = 1.05f;
                         MonsterCardGame.Audio.SoundManager.Instance?.PlayCardSacrifice();
                         ui?.LogCombatMessage($"🤝 [{seatLabel}] sacrificed a card (+1 Aether -> {acting.currentMana}/{acting.power}).");
                     }
@@ -558,6 +561,7 @@ namespace MonsterCardGame.Core
                             {
                                 executed = true;
                                 summonedSlot = slot;
+                                recommendedDelay = 1.35f;
                                 MonsterCardGame.Audio.SoundManager.Instance?.PlayMonsterSummon(card);
                                 ui?.LogCombatMessage($"🤝 [{seatLabel}] summoned [{card.name}] in Slot {slot + 1} (-{effCost}💧).", card);
                             }
@@ -568,6 +572,7 @@ namespace MonsterCardGame.Core
                         if (gm.PlayEnvironmentCard(acting, card))
                         {
                             executed = true;
+                            recommendedDelay = 1.55f;
                             ui?.LogCombatMessage($"🤝 [{seatLabel}] shifted Arena to [{card.name}].", card);
                         }
                     }
@@ -576,6 +581,7 @@ namespace MonsterCardGame.Core
                         if (gm.PlayLeaderCard(acting, card))
                         {
                             executed = true;
+                            recommendedDelay = 1.55f;
                             ui?.LogCombatMessage($"🤝 [{seatLabel}] invoked Leader [{card.name}].", card);
                         }
                     }
@@ -584,6 +590,7 @@ namespace MonsterCardGame.Core
                         if (gm.PlayCovenantCard(acting, card))
                         {
                             executed = true;
+                            recommendedDelay = 1.65f;
                         }
                     }
                     else if (card.cardType == CardType.Spell)
@@ -608,7 +615,9 @@ namespace MonsterCardGame.Core
                         if (gm.CastSpell(acting, opp, card, priSlot, secSlot, priIsAlly))
                         {
                             executed = true;
+                            recommendedDelay = 1.75f;
                             ui?.LogCombatMessage($"🤝 [{seatLabel}] cast [{card.name}].", card);
+                            ui?.ShowBanner($"🤝 PARTNER CAST: {card.name}", new Color(0.42f, 0.84f, 1.0f), 1.15f);
                         }
                     }
                 }
@@ -632,6 +641,7 @@ namespace MonsterCardGame.Core
                     if (CombatSystem.Instance.ActivateMonsterAbility(acting, opp, casterSlot, skillIdx, targetSlot, out string msg))
                     {
                         executed = true;
+                        recommendedDelay = 1.65f;
                         MonsterCardGame.Audio.SoundManager.Instance?.PlayMonsterSkill(m.data);
                         ui?.NotifyAIMonsterSkillActivated(acting, casterSlot, m, skillIdx, actText, msg);
                     }
@@ -642,6 +652,7 @@ namespace MonsterCardGame.Core
                 if (acting.TryAetherDraw(out _))
                 {
                     executed = true;
+                    recommendedDelay = 1.05f;
                     MonsterCardGame.Audio.SoundManager.Instance?.PlayCardDraw();
                     ui?.LogCombatMessage($"🤝 [{seatLabel}] channeled Aether Well (-2💧 -> +1 Card).");
                 }
@@ -672,7 +683,7 @@ namespace MonsterCardGame.Core
             if (useV3MasterBrain && activeV3Brain == null)
                 activeV3Brain = V3MasterFighterBrain.Load(v3TierKey);
 
-            yield return new WaitForSeconds(0.32f);
+            yield return new WaitForSeconds(0.80f);
 
             if (activeV3Brain == null)
             {
@@ -751,7 +762,7 @@ namespace MonsterCardGame.Core
                             MonsterCardGame.Audio.SoundManager.Instance?.PlayCardSacrifice();
                             ui?.LogCombatMessage($"🤝 [{seatLabel}] sacrificed a card (+1 Aether -> {acting.currentMana}/{acting.power}).");
                             ui?.UpdateUI();
-                            yield return new WaitForSeconds(0.24f);
+                            yield return new WaitForSeconds(0.85f);
                         }
                     }
                 }
@@ -767,7 +778,7 @@ namespace MonsterCardGame.Core
                             if (slot >= 0 && slot < 6 && acting.slots[slot] != null && !acting.slots[slot].IsOccupied)
                             {
                                 if (!isAllySide && ui != null && targetSlots != null && slot < targetSlots.Length && targetSlots[slot] != null)
-                                    yield return ui.AnimateEnemyCardPlayRoutine(card, targetSlots[slot].transform.position, 0.36f, 0f, targetSlots[slot].transform.localScale.x);
+                                    yield return ui.AnimateEnemyCardPlayRoutine(card, targetSlots[slot].transform.position, 0.48f, 0f, targetSlots[slot].transform.localScale.x);
 
                                 int effCost = acting.GetEffectiveCardCost(card);
                                 if (acting.SummonMonster(card, slot, currentTurn))
@@ -781,28 +792,30 @@ namespace MonsterCardGame.Core
                                         if (targetSlots != null && slot < targetSlots.Length && targetSlots[slot] != null)
                                             ui.StartCoroutine(MonsterCardGame.UI.BattleAnimations.AnimateCardSettle(targetSlots[slot].transform, 0.16f));
                                     }
-                                    yield return new WaitForSeconds(0.24f);
+                                    yield return new WaitForSeconds(0.85f);
                                 }
                             }
                         }
                         else if (card.cardType == CardType.Environment)
                         {
+                            if (!isAllySide && ui != null) yield return ui.AnimateEnemyCardPlayRoutine(card, ui.GetEnvironmentTargetWorldPos(), 0.48f, 0.08f, 0.85f);
                             if (gm.PlayEnvironmentCard(acting, card))
                             {
                                 executed = true;
                                 ui?.LogCombatMessage($"🤝 [{seatLabel}] shifted Arena to [{card.name}].", card);
                                 ui?.UpdateUI();
-                                yield return new WaitForSeconds(0.26f);
+                                yield return new WaitForSeconds(1.10f);
                             }
                         }
                         else if (card.cardType == CardType.Leader)
                         {
+                            if (!isAllySide && ui != null) yield return ui.AnimateEnemyCardPlayRoutine(card, ui.GetEnemyLeaderTargetWorldPos(), 0.50f, 0.08f, 0.90f);
                             if (gm.PlayLeaderCard(acting, card))
                             {
                                 executed = true;
                                 ui?.LogCombatMessage($"🤝 [{seatLabel}] invoked Leader [{card.name}].", card);
                                 ui?.UpdateUI();
-                                yield return new WaitForSeconds(0.26f);
+                                yield return new WaitForSeconds(1.10f);
                             }
                         }
                         else if (card.cardType == CardType.Covenant)
@@ -811,7 +824,7 @@ namespace MonsterCardGame.Core
                             {
                                 executed = true;
                                 ui?.UpdateUI();
-                                yield return new WaitForSeconds(0.26f);
+                                yield return new WaitForSeconds(1.20f);
                             }
                         }
                         else if (card.cardType == CardType.Spell)
@@ -833,12 +846,13 @@ namespace MonsterCardGame.Core
                                     }
                                 }
                             }
+                            // Enemy spell card reveal is handled once inside ShowSpellBanner (no duplicate flight).
                             if (gm.CastSpell(acting, opp, card, priSlot, secSlot, priIsAlly))
                             {
                                 executed = true;
                                 ui?.LogCombatMessage($"🤝 [{seatLabel}] cast [{card.name}].", card);
                                 ui?.UpdateUI();
-                                yield return new WaitForSeconds(0.45f);
+                                yield return new WaitForSeconds(1.15f);
                             }
                         }
                     }
@@ -873,7 +887,7 @@ namespace MonsterCardGame.Core
                                 gm.CheckGameOver();
                                 yield break;
                             }
-                            yield return new WaitForSeconds(0.55f);
+                            yield return new WaitForSeconds(1.35f);
                         }
                     }
                 }
@@ -885,7 +899,7 @@ namespace MonsterCardGame.Core
                         MonsterCardGame.Audio.SoundManager.Instance?.PlayCardDraw();
                         ui?.LogCombatMessage($"🤝 [{seatLabel}] channeled Aether Well (-2💧 -> +1 Card).");
                         ui?.UpdateUI();
-                        yield return new WaitForSeconds(0.24f);
+                        yield return new WaitForSeconds(0.85f);
                     }
                 }
 

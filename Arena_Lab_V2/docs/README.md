@@ -37,5 +37,26 @@ Only 4 windowless `.pyw` apps live in the root folder:
 - `benchmarks/Gen20_Benchmark/` — Immutable frozen Gen 20 official benchmark snapshot
 
 ### C. Open Meta 20-Model Free League Results (100% Isolated)
-- `logs_open_meta/` — Open Meta 20 match & card statistics (read by `Arena_Analytics.pyw` -> `Open Meta 20`)
+- `logs_open_meta/` — Open Meta 20 match & card statistics (read by `Arena_Analytics` -> `🌐 الحر (20)`)
 - `logs_open_meta_league/` — `synergy_net_open_meta.pt`, `exp_store_open_meta.json.gz`, `balance_report_open_meta.json`, and **`ablation_top20_report.json`**
+
+### D. Meta-Breaker 10 Red-Team Results (100% Isolated)
+- `logs_meta_breaker_10/` — Meta-Breaker 10 match & card statistics (read by `Arena_Analytics` -> `🔴 كاسرو الميتا (10)`)
+- `logs_meta_breaker_league/` — `meta_breaker_state.json`, `balance_report_meta_breaker.json`, `deck_archive_history.json`
+- `saved_models_meta_breaker_10/` — 10 Red-Team exploit-hunter decks
+
+---
+
+## 4. Official 3-League Balance Charter & PC1/PC2 Division (LOCKED RULE)
+
+| League / Layer | Primary Mission & Balance Role |
+|---|---|
+| **⚔️ `Core 30` (`logs_v3`)** | Discover **30 distinct Playstyle / Element / Tribe decks** and balance all 30 archetypes fairly against each other. |
+| **🧪 `Core 30 Dev` (`logs_v3_dev`)** | Full 1,500-card coverage across all candidate matches — catches **weak, dead, unused, or over-sacrificed cards** (especially Tribe/Element Leaders & Environments). |
+| **🌐 `Open Meta 20` (`logs_open_meta`)** | Unrestricted 1,500-card pool + **Top-20 Ablation Test** — primary detector for **overpowered (`OP` / `BROKEN_CARRY`) standalone cards** and weak picked cards. |
+| **🔴 `Meta-Breaker 10` (`logs_meta_breaker_10`)** | Red-Team exploit hunters — primary detector for **broken strategies, degenerate combos, Zerg aggro, Shock40 stalls, Face-Bypass, Mana-Cheat, and Hidden Stance traps**. |
+| **⭐ `All Combined` (`⭐ الكل مجمّع`)** | Read-only in-memory merge of `logs_v3` + `logs_open_meta` + `logs_meta_breaker_10` in `Arena_Analytics` for global pacing, tempo, excitement, and overall balance health. |
+
+### Dedicated Machine Roles (`PC1` ↔ `PC2`)
+- **`PC1` (Main Dev PC):** Dedicated to **`Open Meta 20`** (`Open_Meta_20_Trainer.lnk`) + syncing results to `PC2 (Y:\)` via the built-in **`📤 Sync Results → PC2 (Y:\)`** button.
+- **`PC2` (Training PC / `Y:\`):** Master hub running **`MasterFighterV3`**, **`Core 30`**, **`Meta-Breaker 10`**, and (when desired) resuming **`Open Meta 20`** from synced state, so **`Arena_Analytics_PC2_Live`** displays all 3 leagues in one place.
