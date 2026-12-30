@@ -74,9 +74,10 @@ namespace MonsterCardGame.UI
         private void ApplyCenterAnchors()
         {
             if (_rootRt == null) return;
-            // Exact dead-center arena clearing scale matching env_air_3.mp4 (~48% height, 0.50, 0.50)
-            _rootRt.anchorMin = new Vector2(0.23f, 0.26f);
-            _rootRt.anchorMax = new Vector2(0.77f, 0.74f);
+            // Outer container 72% height so the delicate high-altitude circle inside the generous black margin
+            // renders at ~42% screen height — matching env_air_3.mp4's exact arena clearing scale!
+            _rootRt.anchorMin = new Vector2(0.14f, 0.14f);
+            _rootRt.anchorMax = new Vector2(0.86f, 0.86f);
             _rootRt.offsetMin = Vector2.zero;
             _rootRt.offsetMax = Vector2.zero;
         }
@@ -159,12 +160,12 @@ namespace MonsterCardGame.UI
             _outerSealImg.raycastTarget = false;
             if (_outerMat != null) _outerSealImg.material = _outerMat;
 
-            // Inner glowing Covenant Rune glyph (dark stone stripped via luminance key)
+            // Inner glowing Covenant Rune glyph seated cleanly inside the high-altitude inner sanctuary
             var runeObj = new GameObject("CenterCovenantRune");
             runeObj.transform.SetParent(sqRt, false);
             var runeRt = runeObj.AddComponent<RectTransform>();
-            runeRt.anchorMin = new Vector2(0.36f, 0.36f);
-            runeRt.anchorMax = new Vector2(0.64f, 0.64f);
+            runeRt.anchorMin = new Vector2(0.425f, 0.425f);
+            runeRt.anchorMax = new Vector2(0.575f, 0.575f);
             runeRt.offsetMin = Vector2.zero;
             runeRt.offsetMax = Vector2.zero;
             _centerRuneImg = runeObj.AddComponent<Image>();

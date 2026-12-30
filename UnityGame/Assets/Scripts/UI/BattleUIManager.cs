@@ -6638,8 +6638,146 @@ namespace MonsterCardGame.UI
                 }
             }
 
+            // Alpha Playstyle: Rising Emerald-Gold Botanical Light Sublimation -> Real-Time GPU Alpha VFX!
+            if (spellCard != null && string.Equals(spellCard.playstyle, "Alpha", StringComparison.OrdinalIgnoreCase))
+            {
+                var alphaArch = ResolveAlphaArchetype(spellCard);
+                if (alphaArch != AlphaSpellVFX.AlphaSpellArchetype.None)
+                {
+                    PlayAlphaCardActivationVfx(spellCard, alphaArch, casterIsHuman, primaryTargetSlot, primaryTargetIsAlly);
+                    return;
+                }
+            }
+
             // All other playstyles remain clean zero-VFX reveal until each style is designed
             PlayCleanSpellCardReveal(spellCard, casterIsHuman);
+        }
+
+        private static AlphaSpellVFX.AlphaSpellArchetype ResolveAlphaArchetype(CardData spellCard)
+        {
+            if (spellCard == null) return AlphaSpellVFX.AlphaSpellArchetype.None;
+            switch (spellCard.id)
+            {
+                // Group 1: AlphaCommanderHeal (7 cards)
+                case 171: case 178: case 182: case 184: case 187: case 189: case 197:
+                    return AlphaSpellVFX.AlphaSpellArchetype.CommanderHeal;
+                // Group 2: AlphaSingleAllyHeal (4 cards)
+                case 172: case 173: case 179: case 198:
+                    return AlphaSpellVFX.AlphaSpellArchetype.SingleAllyHeal;
+                // Group 3: AlphaAllyBlessingWard (5 cards)
+                case 174: case 180: case 186: case 188: case 190:
+                    return AlphaSpellVFX.AlphaSpellArchetype.AllyBlessingWard;
+                default:
+                    return AlphaSpellVFX.AlphaSpellArchetype.None;
+            }
+        }
+
+        private void PlayAlphaCardActivationVfx(
+            CardData spellCard,
+            AlphaSpellVFX.AlphaSpellArchetype archetype,
+            bool casterIsHuman,
+            int primaryTargetSlot,
+            bool primaryTargetIsAlly)
+        {
+            if (spellCard == null) return;
+            Transform layer = (cardFlightLayer != null) ? cardFlightLayer : transform;
+            if (layer == null) return;
+
+            Vector3 centerPos = GetCenterArenaWorldPos();
+            Vector3 startPos = casterIsHuman
+                ? GetPlayerHandCardWorldPos(spellCard)
+                : (enemyHandContainer != null ? enemyHandContainer.position : GetDeckOriginWorldPos(false));
+
+            var gm = GameManager.Instance;
+            PlayerState casterState = gm != null ? (casterIsHuman ? gm.humanPlayer : gm.aiPlayer) : null;
+            SlotView[] allySlots    = casterIsHuman ? playerSlotViews : enemySlotViews;
+
+            Transform casterLeaderTr = GetLeaderTransform(casterIsHuman);
+            Vector3 casterLeaderPos = casterLeaderTr != null
+                ? casterLeaderTr.position
+                : (centerPos + new Vector3(0f, casterIsHuman ? -260f : 260f, 0f));
+
+            // Collect living ally positions (sorted by highest currentDef for #197 Restoring Meteor)
+            List<Vector3> allySourcePts = new List<Vector3>();
+            if (casterState != null && casterState.slots != null && allySlots != null)
+            {
+                var pairs = new List<(int def, Vector3 pos)>();
+                for (int si = 0; si < Mathf.Min(6, Mathf.Min(casterState.slots.Length, allySlots.Length)); si++)
+                {
+                    var m = casterState.slots[si]?.currentMonster;
+                    if (m != null && m.IsAlive && allySlots[si] != null)
+                        pairs.Add((m.currentDef, allySlots[si].transform.position));
+                }
+                if (spellCard.id == 197)
+                    pairs.Sort((a, b) => b.def.CompareTo(a.def));
+                foreach (var pr in pairs) allySourcePts.Add(pr.pos);
+            }
+
+            // Resolve target ally slot (for #179 Gentle Renewal: auto-pick most injured ally!)
+            int resolvedAllySlot = primaryTargetSlot;
+            if (spellCard.id == 179 && casterState != null && casterState.slots != null)
+            {
+                int mostInjuredSlot = -1, maxMissing = -1;
+                for (int si = 0; si < Mathf.Min(6, casterState.slots.Length); si++)
+                {
+                    var m = casterState.slots[si]?.currentMonster;
+                    if (m == null || !m.IsAlive) continue;
+                    int missing = Mathf.Max(0, m.baseDef - m.currentDef);
+                    if (missing > maxMissing) { maxMissing = missing; mostInjuredSlot = si; }
+                }
+                if (mostInjuredSlot >= 0) resolvedAllySlot = mostInjuredSlot;
+            }
+            if (resolvedAllySlot < 0) resolvedAllySlot = FindFirstOccupiedSlot(casterState);
+            Vector3 targetAllyPos = (resolvedAllySlot >= 0 && allySlots != null && resolvedAllySlot < allySlots.Length && allySlots[resolvedAllySlot] != null)
+                ? allySlots[resolvedAllySlot].transform.position
+                : (centerPos + new Vector3(0f, casterIsHuman ? -140f : 140f, 0f));
+
+            int tier = spellCard.tier_num > 0 ? spellCard.tier_num : spellCard.cost;
+
+            var visual = CreateFlyingCardVisual(spellCard, false, out _);
+            if (visual == null) return;
+            activeFlightVisuals.Add(visual);
+
+            StartCoroutine(AlphaSpellVFX.AnimateAlphaCardActivation(
+                this,
+                visual,
+                layer,
+                startPos,
+                centerPos,
+                casterIsHuman,
+                () => activeFlightVisuals.Remove(visual),
+                () =>
+                {
+                    if (archetype == AlphaSpellVFX.AlphaSpellArchetype.CommanderHeal)
+                    {
+                        StartCoroutine(AlphaSpellVFX.AnimateAlphaCommanderHeal(
+                            this,
+                            layer,
+                            centerPos,
+                            casterLeaderPos,
+                            allySourcePts,
+                            spellCard.id,
+                            tier));
+                    }
+                    else if (archetype == AlphaSpellVFX.AlphaSpellArchetype.SingleAllyHeal)
+                    {
+                        StartCoroutine(AlphaSpellVFX.AnimateAlphaSingleAllyHeal(
+                            this,
+                            layer,
+                            casterLeaderPos,
+                            targetAllyPos,
+                            spellCard.id));
+                    }
+                    else if (archetype == AlphaSpellVFX.AlphaSpellArchetype.AllyBlessingWard)
+                    {
+                        StartCoroutine(AlphaSpellVFX.AnimateAlphaAllyBlessingWard(
+                            this,
+                            layer,
+                            casterLeaderPos,
+                            targetAllyPos,
+                            spellCard.id));
+                    }
+                }));
         }
 
         private static ArcaneSpellVFX.ArcaneSpellArchetype ResolveArcaneArchetype(CardData spellCard)

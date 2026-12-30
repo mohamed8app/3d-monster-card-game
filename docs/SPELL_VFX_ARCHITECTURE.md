@@ -28,8 +28,8 @@ Every Spell cast follows one unified, snappy 3-phase flow (**100% painted PNG gr
 
 | # | Playstyle (`playstyle`) | Signature 2-Color Glow | Phase 2: Card Dissolve | Phase 3: Energy Identity | Status |
 | :-: | :--- | :--- | :--- | :--- | :-: |
-| 1 | **`Pyro`** (الحرق المباشر) | Crimson Red + Ember Yellow | Burning charred-parchment edge (`vfx_pyro_card_burn_front.png`) | Fireball / Wide Flame Wave / 7-Meteor Rain | ✅ **Implemented & Approved** |
-| 2 | **`Arcane`** (مطر السحر) | Electric Sky-Blue + Frost Silver | Crackling lightning arcs vaporizing card | Lightning Spear / Row Arc Bolt / 7-Bolt Storm | ⏳ Planned |
+| 1 | **`Pyro`** (الحرق المباشر) | Crimson Red + Ember Yellow | Burning charred-parchment edge (`vfx_pyro_card_burn_front.png`) | Fireball / Wide Flame Wave / 7-Meteor Rain | ✅ **Implemented & Approved (`30/30`)** |
+| 2 | **`Arcane`** (مطر السحر) | Electric Sky-Blue + Frost Silver | Silky Aether-Mist Vaporization (`CardArcaneVaporizeUI.shader`) | Gossamer Mana Threads / Crystal Snowfall / Harmony Wave / Misty Echo Ripples / Branching Lightning / Starfall Comets / Polymorph Vortex (`ArcaneSpellVFX.cs`) | ✅ **Implemented & Approved (`30/30`)** |
 | 3 | **`Alpha`** (الشفاء) | Emerald Green + Warm Gold | Dissolves into rising golden-emerald light petals | Healing Beam / Rising Aura / Radiant Bloom | ⏳ Planned |
 | 4 | **`Sparta`** (حصار الموارد) | Steel Blue + Cold Silver | Clamped & crushed by forged steel plates | Steel Pike / Iron Shockwave / Siege Barrage | ⏳ Planned |
 | 5 | **`Viper`** (السم والنزيف) | Swamp Green + Blood Crimson | Slashed by crimson fangs & dissolving in venom | Venom Fang / Toxic Splash / Plague Rain | ⏳ Planned |

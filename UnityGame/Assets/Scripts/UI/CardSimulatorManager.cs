@@ -300,8 +300,8 @@ namespace MonsterCardGame.UI
             if (spawnModalRoot != null) spawnModalRoot.SetActive(false);
             if (debuffModalRoot != null) debuffModalRoot.SetActive(false);
 
-            // Start directly on Arcane Spells (#441-#470) every time for fast VFX testing
-            activeSpellPlaystyle = "Arcane";
+            // Start directly on Alpha Spells (#171-#200) every time for fast VFX testing
+            activeSpellPlaystyle = "Alpha";
             ApplyFilter(SimFilter.Spells, keepCurrentCardId: false);
             currentIndex = 0;
 
@@ -383,13 +383,22 @@ namespace MonsterCardGame.UI
                 if (match) filteredQueue.Add(c);
             }
 
-            // Order Arcane spells strictly by VFX implementation group (Group 1 -> Group 2 -> ... -> Group 8)
+            // Order Arcane & Alpha spells strictly by VFX implementation group (Group 1 -> Group N)
             if (filter == SimFilter.Spells && string.Equals(activeSpellPlaystyle, "Arcane", StringComparison.OrdinalIgnoreCase))
             {
                 filteredQueue.Sort((a, b) =>
                 {
                     int ga = GetArcaneVfxGroupOrder(a.id);
                     int gb = GetArcaneVfxGroupOrder(b.id);
+                    return ga != gb ? ga.CompareTo(gb) : a.id.CompareTo(b.id);
+                });
+            }
+            else if (filter == SimFilter.Spells && string.Equals(activeSpellPlaystyle, "Alpha", StringComparison.OrdinalIgnoreCase))
+            {
+                filteredQueue.Sort((a, b) =>
+                {
+                    int ga = GetAlphaVfxGroupOrder(a.id);
+                    int gb = GetAlphaVfxGroupOrder(b.id);
                     return ga != gb ? ga.CompareTo(gb) : a.id.CompareTo(b.id);
                 });
             }
@@ -430,6 +439,28 @@ namespace MonsterCardGame.UI
                 case 445: case 464: case 466: case 468: case 470: return 7;
                 // Group 8: ArcaneAllySurge
                 case 449: return 8;
+                default: return 99;
+            }
+        }
+
+        private static int GetAlphaVfxGroupOrder(int cardId)
+        {
+            switch (cardId)
+            {
+                // Group 1: AlphaCommanderHeal
+                case 171: case 178: case 182: case 184: case 187: case 189: case 197: return 1;
+                // Group 2: AlphaSingleAllyHeal
+                case 172: case 173: case 179: case 198: return 2;
+                // Group 3: AlphaAllyBlessingWard
+                case 174: case 180: case 186: case 188: case 190: return 3;
+                // Group 4: AlphaBoardHealCleanse
+                case 175: case 176: case 183: case 185: case 192: case 193: case 199: return 4;
+                // Group 5: AlphaGrandSanctuary
+                case 195: case 196: case 200: return 5;
+                // Group 6: AlphaRadiantSmiteSiphon
+                case 177: case 191: case 194: return 6;
+                // Group 7: AlphaAllyRescue
+                case 181: return 7;
                 default: return 99;
             }
         }

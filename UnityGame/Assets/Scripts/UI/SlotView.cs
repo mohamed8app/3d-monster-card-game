@@ -1384,9 +1384,9 @@ namespace MonsterCardGame.UI
                 if (isLeechVisualActive && leechRingImage != null && leechRingRoot != null && leechRingRoot.activeSelf)
                 {
                     float nowL = Time.unscaledTime;
-                    if (isBloodSiphonVisualMode)
+                    if (!isBloodSiphonVisualMode)
                     {
-                        // Blood Siphon (#30): Always vividly glowing at rest (0.88 alpha), with a subtle crisp 2-beat biting clench!
+                        // Life Leech (#22 — swapped to Siphon visual): Always vividly glowing at rest (0.88 alpha), with a subtle crisp 2-beat biting clench!
                         leechRingImage.transform.localRotation = Quaternion.identity;
                         float cyc = (nowL + slotIndex * 0.43f) % 2.15f;
                         float beat = 0f;
@@ -1407,7 +1407,7 @@ namespace MonsterCardGame.UI
                     }
                     else
                     {
-                        // Leech (#22): Original dark-blood fanged crimson ring rotating clockwise (100% untouched)
+                        // Blood Siphon (#30 — swapped to original Leech visual): Dark-blood fanged crimson ring rotating clockwise
                         leechRingImage.transform.localRotation = Quaternion.Euler(0f, 0f, -nowL * 36f);
                         leechRingImage.transform.localScale = Vector3.one;
                         float pulse = Mathf.Lerp(0.84f, 1.0f, 0.5f + 0.5f * Mathf.Sin(nowL * 4.4f + slotIndex * 1.4f));
@@ -2772,14 +2772,15 @@ namespace MonsterCardGame.UI
             if (s_bloodSiphonRingTex == null)
                 s_bloodSiphonRingTex = Resources.Load<Texture2D>("StatusVFX/vfx_blood_siphon_ring");
 
-            // Lock dead-center onto the Bottom-Left ATK socket (exact match to tokenAtkText at 17.5, 20.5)
+            // Lock dead-center onto the new elemental frame ATK socket (exact match to tokenAtkText anchor 0.089, 0.072!)
             Transform parentTf = fieldCardToken != null ? fieldCardToken.transform : transform;
+            Vector2 atkAnchor = (tokenAtkText != null) ? tokenAtkText.rectTransform.anchorMin : new Vector2(0.089f, 0.072f);
             leechRingRoot = new GameObject("LeechAtkRingVFX");
             leechRingRoot.transform.SetParent(parentTf, false);
             leechRingRect = leechRingRoot.AddComponent<RectTransform>();
-            leechRingRect.anchorMin = new Vector2(0f, 0f);
-            leechRingRect.anchorMax = new Vector2(0f, 0f);
-            leechRingRect.anchoredPosition = new Vector2(17.5f, 20.5f);
+            leechRingRect.anchorMin = atkAnchor;
+            leechRingRect.anchorMax = atkAnchor;
+            leechRingRect.anchoredPosition = Vector2.zero;
             leechRingRect.sizeDelta = new Vector2(44f, 44f);
             leechCanvasGroup = leechRingRoot.AddComponent<CanvasGroup>();
             leechCanvasGroup.blocksRaycasts = false;
@@ -4991,13 +4992,14 @@ namespace MonsterCardGame.UI
                 EnsureLeechRingCreated();
                 if (leechRingImage != null)
                 {
-                    leechRingImage.texture = isBloodSiphon ? s_bloodSiphonRingTex : s_leechCrimsonRingTex;
-                    leechRingImage.rectTransform.sizeDelta = isBloodSiphon ? new Vector2(56f, 56f) : new Vector2(44f, 44f);
-                    leechRingImage.material = isBloodSiphon ? GetOrCreateSlotAdditiveMat() : null;
+                    // Swapped visuals: Life Leech uses Siphon ring; Blood Siphon uses fanged crimson ring + sparks
+                    leechRingImage.texture = isBloodSiphon ? s_leechCrimsonRingTex : s_bloodSiphonRingTex;
+                    leechRingImage.rectTransform.sizeDelta = isBloodSiphon ? new Vector2(44f, 44f) : new Vector2(56f, 56f);
+                    leechRingImage.material = isBloodSiphon ? null : GetOrCreateSlotAdditiveMat();
                 }
                 if (leechParticleVfx != null)
                 {
-                    leechParticleVfx.gameObject.SetActive(!isBloodSiphon);
+                    leechParticleVfx.gameObject.SetActive(isBloodSiphon);
                 }
             }
             if (hasDrainRing != prevLeech)

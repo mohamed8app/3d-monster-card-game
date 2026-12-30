@@ -183,37 +183,37 @@ Shader "UI/CardArcaneVaporize"
                     col.rgb += colSilver * inkGlow * softAura * _RuneFlare * 0.35;
                 }
 
-                // 2. Silky Domain-Warped Aether Mist Sublimation (soft feathered vapor, zero sharp polygons)
+                // 2. Crisp Luminous Electric Sky-Blue & Frost-Silver Crystalline Vaporization (unmistakably Arcane!)
                 if (_VaporProgress > 0.001)
                 {
-                    float t = _Time.y * 1.65;
+                    float t = _Time.y * 2.4;
                     float2 warp = float2(
-                        fbm4(cardUV * 3.2 + float2(_Seed, -t * 0.35)),
-                        fbm4(cardUV * 3.2 + float2(_Seed + 5.7, t * 0.28))
+                        fbm4(cardUV * 3.8 + float2(_Seed, -t * 0.45)),
+                        fbm4(cardUV * 3.8 + float2(_Seed + 5.7, t * 0.35))
                     ) - 0.5;
-                    float mist = fbm4(cardUV * float2(3.8, 4.6) + warp * 0.85 + float2(_Seed * 1.3, -t * 0.5));
-                    float wisps = fbm4(cardUV * float2(8.5, 10.0) + warp * 1.2 - float2(0.0, t * 0.9));
+                    float mist = fbm4(cardUV * float2(4.4, 5.2) + warp * 0.90 + float2(_Seed * 1.3, -t * 0.65));
+                    float wisps = fbm4(cardUV * float2(11.0, 13.0) + warp * 1.3 - float2(0.0, t * 1.2));
 
-                    // Organic soft-billowing radial sublimation field
-                    float vaporField = rad * 0.82 + (mist - 0.5) * 0.52 + (wisps - 0.5) * 0.14;
-                    float cutoff = lerp(-0.22, 0.92, _VaporProgress);
+                    // Center-outward crystal-starlight sublimation field
+                    float vaporField = rad * 0.86 + (mist - 0.5) * 0.42 + (wisps - 0.5) * 0.14;
+                    float cutoff = lerp(-0.18, 0.96, _VaporProgress);
                     float d = vaporField - cutoff;
 
-                    // Soft feathered vapor transition (silky mist fade, not a harsh cut!)
-                    float alphaMask = smoothstep(-0.04, 0.11, d);
+                    // Crisp luminous sublimation cutout (clearly readable electric-frost edge, not plain fade-out!)
+                    float alphaMask = smoothstep(-0.01, 0.035, d);
                     col.a *= alphaMask;
 
-                    if (col.a > 0.002 && d < 0.36)
+                    if (col.a > 0.002 && d < 0.34)
                     {
-                        // Cool velvety celestial wash ahead of the vapor wave
-                        float wash = 1.0 - smoothstep(0.08, 0.35, d);
-                        col.rgb = lerp(col.rgb, col.rgb * float3(0.84, 0.96, 1.12) + colDeepSky * 0.18, wash * 0.65);
+                        // Cool ionized sky-blue wash ahead of the vaporizing ring
+                        float wash = 1.0 - smoothstep(0.06, 0.32, d);
+                        col.rgb = lerp(col.rgb, col.rgb * float3(0.68, 0.92, 1.18) + colDeepSky * 0.32, wash * 0.78);
 
-                        // Soft glowing mist rim turning the parchment smoothly into starlight
-                        float mistRim = 1.0 - smoothstep(-0.02, 0.16 + wisps * 0.05, d);
-                        float silverCore = 1.0 - smoothstep(-0.02, 0.065, d);
-                        float3 rimCol = lerp(colSkyBlue, colSilver, silverCore * (0.65 + 0.35 * wisps));
-                        col.rgb = lerp(col.rgb, rimCol, saturate(mistRim * 1.05));
+                        // Bright glowing electric sky-blue + razor frost-white ionized vapor rim!
+                        float mistRim = 1.0 - smoothstep(-0.01, 0.11 + wisps * 0.035, d);
+                        float silverCore = 1.0 - smoothstep(-0.01, 0.042, d);
+                        float3 rimCol = lerp(colSkyBlue * 1.25, colSilver * 1.35, silverCore * (0.75 + 0.25 * wisps));
+                        col.rgb = lerp(col.rgb, rimCol, saturate(mistRim * 1.35));
                     }
                 }
 
