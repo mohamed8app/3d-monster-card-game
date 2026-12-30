@@ -36,8 +36,10 @@ namespace MonsterCardGame.UI
         private static Shader s_arcaneLightningBoltShader;
         private static Shader s_arcaneShatterCracksShader;
         private static Shader s_arcaneStarfallCometShader;
+        private static Shader s_arcanePolymorphVortexShader;
         private static Texture2D s_sparkTex;
         private static Texture2D s_bloomTex;
+        private static Texture2D s_rimGlowTex;
 
         // Pure Electric Sky-Blue + Frost Silver palette (ZERO purple/violet)
         private static readonly Color ColDeepSky   = new Color(0.08f, 0.52f, 0.98f, 1f);
@@ -64,10 +66,14 @@ namespace MonsterCardGame.UI
                 s_arcaneShatterCracksShader = Resources.Load<Shader>("Shaders/ArcaneShatterCracksUI") ?? Shader.Find("UI/ArcaneShatterCracks");
             if (s_arcaneStarfallCometShader == null)
                 s_arcaneStarfallCometShader = Resources.Load<Shader>("Shaders/ArcaneStarfallCometUI") ?? Shader.Find("UI/ArcaneStarfallComet");
+            if (s_arcanePolymorphVortexShader == null)
+                s_arcanePolymorphVortexShader = Resources.Load<Shader>("Shaders/ArcanePolymorphVortexUI") ?? Shader.Find("UI/ArcanePolymorphVortex");
             if (s_sparkTex == null)
                 s_sparkTex = Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_spark") ?? Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_bloom");
             if (s_bloomTex == null)
                 s_bloomTex = Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_bloom") ?? s_sparkTex;
+            if (s_rimGlowTex == null)
+                s_rimGlowTex = Resources.Load<Texture2D>("StatusVFX/vfx_evo_rim_glow");
         }
 
         private static void SafeDestroyMat(Material m)
@@ -1358,6 +1364,242 @@ namespace MonsterCardGame.UI
             {
                 host.StartCoroutine(SpawnCrystalBurstAtPoint(layer, landPos, 18, 86f * scale, 0.34f, addMat));
                 host.StartCoroutine(SpawnEchoRippleAtPoint(layer, landPos, 175f * scale, 0.40f, 2f, ColFrost, 0.90f));
+            }
+        }
+
+        // =========================================================================
+        // GROUP 7: ArcaneRowTempest (#445 Chain Spark, #470 Infinite Starstorm, #464 Arcane Tempest, #468 Spellbook Nova, #466 Grand Polymorph)
+        // =========================================================================
+        public static IEnumerator AnimateArcaneRowTempest(
+            MonoBehaviour coroutineHost,
+            Transform fxLayer,
+            Vector3 originPos,
+            Vector3 rowMidPos,
+            float rowWidth,
+            Vector3 defenderLeaderPos,
+            Vector3 casterHandPos,
+            List<Vector3> hitPositions,
+            int spellCardId,
+            int spellsCastThisTurn,
+            int killedCount)
+        {
+            if (coroutineHost == null || fxLayer == null) yield break;
+            EnsureAssetsLoaded();
+            Material addMat = CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+            List<Vector3> pts = (hitPositions != null && hitPositions.Count > 0)
+                ? hitPositions
+                : new List<Vector3> { rowMidPos };
+
+            // --- #445 Chain Spark: Jumping Chain Lightning hopping slot -> slot across the enemy row! ---
+            if (spellCardId == 445)
+            {
+                pts.Sort((a, b) => a.x.CompareTo(b.x));
+                Vector3 prev = originPos;
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    Color tint = (i % 2 == 0) ? ColElectric : ColFrost;
+                    coroutineHost.StartCoroutine(SpawnArcaneLightningBolt(
+                        fxLayer, prev, pts[i], 140f, 0.32f, 1.05f, tint, addMat));
+                    coroutineHost.StartCoroutine(SpawnCrystalBurstAtPoint(fxLayer, pts[i], 14, 68f, 0.30f, addMat));
+                    prev = pts[i];
+                    if (i < pts.Count - 1) yield return new WaitForSecondsRealtime(0.045f);
+                }
+                yield break;
+            }
+
+            // --- #470 Infinite Starstorm: Synchronized shooting-star rain across every enemy in the row! ---
+            if (spellCardId == 470)
+            {
+                int waves = spellsCastThisTurn >= 3 ? 2 : 1;
+                for (int w = 0; w < waves; w++)
+                {
+                    for (int i = 0; i < pts.Count; i++)
+                    {
+                        coroutineHost.StartCoroutine(SpawnStarfallComet(
+                            coroutineHost, fxLayer, pts[i], 0.23f, 0.96f + w * 0.12f, addMat));
+                        if (i < pts.Count - 1) yield return new WaitForSecondsRealtime(0.04f);
+                    }
+                    if (w < waves - 1) yield return new WaitForSecondsRealtime(0.09f);
+                }
+                yield break;
+            }
+
+            // --- #466 Grand Polymorph: Twin-Current Rotating Misty Metamorphosis Vortex tightly wrapping EVERY polymorphed card! ---
+            if (spellCardId == 466)
+            {
+                // 1) Twin delicate gossamer currents launch from the spell card straight into EVERY card being polymorphed!
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    coroutineHost.StartCoroutine(SpawnCurvedLightningConduit(
+                        coroutineHost, fxLayer, originPos, pts[i],
+                        62f, 42f, 0.24f, 0.13f, ColElectric, addMat));
+                    coroutineHost.StartCoroutine(SpawnCurvedLightningConduit(
+                        coroutineHost, fxLayer, originPos, pts[i],
+                        -58f, 40f, 0.26f, 0.12f, ColFrost, addMat));
+                }
+
+                yield return new WaitForSecondsRealtime(0.14f);
+
+                // 2) On EVERY polymorphed card: compact, rich rotating twin-current misty vortex + orbiting stardust!
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    coroutineHost.StartCoroutine(SpawnPolymorphVortexOnCard(fxLayer, pts[i], new Vector2(210f, 245f), 0.78f, ColElectric));
+                    coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, pts[i], 195f, 0.62f, 2f, ColFrost, 0.82f));
+                    coroutineHost.StartCoroutine(SpawnRisingAetherMotes(fxLayer, pts[i], 18, 82f, addMat));
+                    if (i < pts.Count - 1) yield return new WaitForSecondsRealtime(0.035f);
+                }
+                yield break;
+            }
+
+            // --- #464 Arcane Tempest & #468 Spellbook Nova (T7 Apex!): Wide Tempest Sweep + Vertical Sky Bolts ---
+            bool isApexNova = (spellCardId == 468);
+            float sweepW = Mathf.Max(960f, rowWidth + 220f);
+
+            coroutineHost.StartCoroutine(SpawnHarmonyWaveOverHand(
+                fxLayer, rowMidPos, new Vector2(sweepW, isApexNova ? 290f : 245f), 0.52f, 1f, ColElectric, 0.98f));
+
+            if (isApexNova)
+            {
+                // #468 Spellbook Nova: Grand dual-layer frost-silver shockwave + direct Commander lightning straight from under the card!
+                coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, originPos, 320f, 0.60f, 3f, ColFrost, 0.95f));
+                coroutineHost.StartCoroutine(SpawnArcaneLightningBolt(
+                    fxLayer, originPos, defenderLeaderPos, 195f, 0.44f, 1.65f, ColElectric, addMat));
+                coroutineHost.StartCoroutine(SpawnArcaneLightningBolt(
+                    fxLayer, originPos, defenderLeaderPos, 210f, 0.40f, 1.35f, ColFrost, addMat));
+                coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, defenderLeaderPos, 255f, 0.54f, 3f, ColFrost, 0.96f));
+                coroutineHost.StartCoroutine(SpawnCrystalBurstAtPoint(fxLayer, defenderLeaderPos, 26, 110f, 0.40f, addMat));
+            }
+
+            yield return new WaitForSecondsRealtime(0.06f);
+            for (int i = 0; i < pts.Count; i++)
+            {
+                Vector3 skyTop = pts[i] + new Vector3(UnityEngine.Random.Range(-22f, 22f), 430f, 0f);
+                Color tint = (i % 2 == 0) ? ColElectric : ColFrost;
+                coroutineHost.StartCoroutine(SpawnArcaneLightningBolt(
+                    fxLayer, skyTop, pts[i], isApexNova ? 190f : 165f, 0.40f, isApexNova ? 1.55f : 1.32f, tint, addMat));
+                coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, pts[i], isApexNova ? 225f : 195f, 0.46f, 2f, ColFrost, 0.92f));
+                coroutineHost.StartCoroutine(SpawnCrystalBurstAtPoint(fxLayer, pts[i], isApexNova ? 24 : 18, 95f, 0.38f, addMat));
+                if (i < pts.Count - 1) yield return new WaitForSecondsRealtime(0.04f);
+            }
+
+            // #464 Arcane Tempest: If any enemy monster was killed, trigger silky crystal snowfall over caster's Hand Bar!
+            if (spellCardId == 464 && killedCount > 0)
+            {
+                yield return new WaitForSecondsRealtime(0.10f);
+                int flakes = Mathf.Clamp(30 + killedCount * 22, 42, 96);
+                coroutineHost.StartCoroutine(SpawnCrystalSnowfallOverHand(
+                    fxLayer, casterHandPos, shardCount: flakes, barSpanX: 740f, fallHeight: 245f, fallDur: 0.44f, rising: false, addMat));
+            }
+        }
+
+        /// <summary>
+        /// Compact, card-hugging GPU Twin-Current Rotating Misty Polymorph Vortex for #466 Grand Polymorph.
+        /// </summary>
+        private static IEnumerator SpawnPolymorphVortexOnCard(
+            Transform layer, Vector3 worldPos, Vector2 size, float dur, Color tint)
+        {
+            if (layer == null) yield break;
+            EnsureAssetsLoaded();
+
+            Vector3 localPos = layer.InverseTransformPoint(worldPos);
+            var obj = new GameObject("ArcanePolymorphVortex");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = size;
+            rt.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+            rt.localScale = Vector3.one;
+
+            Material mat = s_arcanePolymorphVortexShader != null ? new Material(s_arcanePolymorphVortexShader) : null;
+            if (mat != null)
+            {
+                mat.SetFloat("_Progress", 0f);
+                mat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 49.0f));
+            }
+
+            var img = obj.AddComponent<RawImage>();
+            if (mat != null) img.material = mat;
+            else { img.texture = s_bloomTex; img.material = CardStatusParticleVFX.GetAdditiveUIMaterial(); }
+            img.color = tint;
+            img.raycastTarget = false;
+
+            float t = 0f;
+            while (t < dur)
+            {
+                if (obj == null) { SafeDestroyMat(mat); yield break; }
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                if (mat != null) mat.SetFloat("_Progress", p);
+                yield return null;
+            }
+
+            if (obj != null) UnityEngine.Object.Destroy(obj);
+            SafeDestroyMat(mat);
+        }
+
+        // =========================================================================
+        // GROUP 8: ArcaneAllySurge (#449 Mana Recycler)
+        // Ultra-fine gossamer threads from card -> allied monster + misty echo ripple + transparent additive rim glow + rising motes!
+        // =========================================================================
+        public static IEnumerator AnimateArcaneAllySurge(
+            MonoBehaviour coroutineHost,
+            Transform fxLayer,
+            Vector3 originPos,
+            Vector3 allyPos,
+            int spellsCastThisTurn)
+        {
+            if (coroutineHost == null || fxLayer == null) yield break;
+            EnsureAssetsLoaded();
+            Material addMat = CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+            // 1. Two delicate gossamer starlight threads arcing smoothly from card -> allied monster
+            coroutineHost.StartCoroutine(SpawnCurvedLightningConduit(
+                coroutineHost, fxLayer, originPos, allyPos,
+                58f, 46f, 0.24f, 0.13f, ColElectric, addMat));
+            coroutineHost.StartCoroutine(SpawnCurvedLightningConduit(
+                coroutineHost, fxLayer, originPos, allyPos,
+                -48f, 42f, 0.26f, 0.12f, ColFrost, addMat));
+
+            yield return new WaitForSecondsRealtime(0.16f);
+
+            // 2. Ethereal misty Echo Ripple + transparent additive sky-blue rim glow hugging the ally card + rising motes!
+            float sc = Mathf.Clamp(1.0f + Mathf.Max(0, spellsCastThisTurn - 1) * 0.08f, 1.0f, 1.24f);
+            coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, allyPos, 235f * sc, 0.56f, 3f, ColElectric, 0.94f));
+            coroutineHost.StartCoroutine(SpawnRisingAetherMotes(fxLayer, allyPos, 22, 92f * sc, addMat));
+
+            if (s_rimGlowTex != null)
+            {
+                Vector3 localAlly = fxLayer.InverseTransformPoint(allyPos);
+                var rimObj = new GameObject("ArcaneAllyRimAura");
+                rimObj.transform.SetParent(fxLayer, false);
+                var rt = rimObj.AddComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0.5f, 0.5f);
+                rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = new Vector2(170f * sc, 218f * sc);
+                rt.localPosition = new Vector3(localAlly.x, localAlly.y, 0f);
+                rt.localScale = Vector3.one;
+
+                var img = rimObj.AddComponent<RawImage>();
+                img.texture = s_rimGlowTex;
+                img.material = addMat;
+                img.color = new Color(ColElectric.r, ColElectric.g, ColElectric.b, 0f);
+                img.raycastTarget = false;
+
+                float dur = 0.52f;
+                float t = 0f;
+                while (t < dur)
+                {
+                    if (rimObj == null) yield break;
+                    t += Time.unscaledDeltaTime;
+                    float p = Mathf.Clamp01(t / dur);
+                    float env = Mathf.Sin(p * Mathf.PI);
+                    rt.localScale = Vector3.one * Mathf.Lerp(0.94f, 1.08f, EaseOutCubic(p));
+                    img.color = new Color(ColElectric.r, ColElectric.g, ColElectric.b, env * 0.90f);
+                    yield return null;
+                }
+                if (rimObj != null) UnityEngine.Object.Destroy(rimObj);
             }
         }
 

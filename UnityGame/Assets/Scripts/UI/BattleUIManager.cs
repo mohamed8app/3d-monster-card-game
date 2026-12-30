@@ -6665,6 +6665,12 @@ namespace MonsterCardGame.UI
                 // Group 6: ArcaneMultiVolley (4 cards: #450 Arcane Bolt, #458 Arcane Cleave, #461 Starfall Volley, #462 Divine Power Burst)
                 case 450: case 458: case 461: case 462:
                     return ArcaneSpellVFX.ArcaneSpellArchetype.MultiVolley;
+                // Group 7: ArcaneRowTempest (5 cards: #445, #464, #466, #468, #470)
+                case 445: case 464: case 466: case 468: case 470:
+                    return ArcaneSpellVFX.ArcaneSpellArchetype.RowTempest;
+                // Group 8: ArcaneAllySurge (1 card: #449 Mana Recycler)
+                case 449:
+                    return ArcaneSpellVFX.ArcaneSpellArchetype.AllySurge;
                 default:
                     return ArcaneSpellVFX.ArcaneSpellArchetype.None;
             }
@@ -6696,9 +6702,20 @@ namespace MonsterCardGame.UI
 
             bool defenderIsPlayer = !casterIsHuman;
             SlotView[] defenderSlots = defenderIsPlayer ? playerSlotViews : enemySlotViews;
+            SlotView[] allySlots     = casterIsHuman    ? playerSlotViews : enemySlotViews;
             var gm = GameManager.Instance;
             PlayerState defenderState = gm != null ? (defenderIsPlayer ? gm.humanPlayer : gm.aiPlayer) : null;
             PlayerState casterState   = gm != null ? (casterIsHuman ? gm.humanPlayer : gm.aiPlayer) : null;
+
+            Vector3 defRowLeft  = (defenderSlots != null && defenderSlots.Length >= 6 && defenderSlots[0] != null) ? defenderSlots[0].transform.position : (centerPos + new Vector3(-340f, casterIsHuman ? 140f : -140f, 0f));
+            Vector3 defRowRight = (defenderSlots != null && defenderSlots.Length >= 6 && defenderSlots[5] != null) ? defenderSlots[5].transform.position : (centerPos + new Vector3(340f, casterIsHuman ? 140f : -140f, 0f));
+            Vector3 defRowMid   = (defRowLeft + defRowRight) * 0.5f;
+            float defRowWidth   = Mathf.Max(720f, Vector3.Distance(defRowLeft, defRowRight) + 220f);
+
+            int resolvedAllySlot = primaryTargetSlot >= 0 ? primaryTargetSlot : FindFirstOccupiedSlot(casterState);
+            Vector3 targetAllyPos = (resolvedAllySlot >= 0 && allySlots != null && resolvedAllySlot < allySlots.Length && allySlots[resolvedAllySlot] != null)
+                ? allySlots[resolvedAllySlot].transform.position
+                : (centerPos + new Vector3(0f, casterIsHuman ? -140f : 140f, 0f));
 
             // Resolve single-strike enemy target slot (for #444, #469, and #460 highest-Tier T1-5 enemy)
             int resolvedEnemySlot = primaryTargetSlot;
@@ -6807,15 +6824,16 @@ namespace MonsterCardGame.UI
 
             if (archetype == ArcaneSpellVFX.ArcaneSpellArchetype.SingleStrike
                 || archetype == ArcaneSpellVFX.ArcaneSpellArchetype.CommanderBeam
-                || archetype == ArcaneSpellVFX.ArcaneSpellArchetype.MultiVolley)
+                || archetype == ArcaneSpellVFX.ArcaneSpellArchetype.MultiVolley
+                || archetype == ArcaneSpellVFX.ArcaneSpellArchetype.RowTempest)
             {
                 float cardLaunchTime = (casterIsHuman ? 0.20f : 0.26f) + (casterIsHuman ? 0.06f : 0.32f) + 0.31f;
-                float impactOffset = (spellCard.id == 461) ? 0.24f : 0.10f;
+                float impactOffset = (spellCard.id == 461 || spellCard.id == 470) ? 0.24f : 0.10f;
                 pendingSpellDeathDelay = cardLaunchTime + impactOffset;
                 pendingSpellDeathFrame = Time.frameCount;
 
                 if (archetype == ArcaneSpellVFX.ArcaneSpellArchetype.CommanderBeam
-                    || spellCard.id == 450 || spellCard.id == 461 || spellCard.id == 462)
+                    || spellCard.id == 450 || spellCard.id == 461 || spellCard.id == 462 || spellCard.id == 468)
                 {
                     HoldLeaderHpVisualUntilImpact(defenderIsPlayer, cardLaunchTime + impactOffset);
                 }
@@ -6929,6 +6947,51 @@ namespace MonsterCardGame.UI
                             targetEnemyPos,
                             exactVolleyTargets,
                             spellCard.id));
+                    }
+                    else if (archetype == ArcaneSpellVFX.ArcaneSpellArchetype.RowTempest)
+                    {
+                        List<Vector3> rowHitPts = new List<Vector3>();
+                        int killedCnt = 0;
+                        if (defenderState != null && defenderState.slots != null && defenderSlots != null)
+                        {
+                            for (int si = 0; si < Mathf.Min(6, Mathf.Min(defenderState.slots.Length, defenderSlots.Length)); si++)
+                            {
+                                if (preDefMonsters[si] == null || defenderSlots[si] == null) continue;
+                                var nowM = defenderState.slots[si]?.currentMonster;
+                                bool killed = (nowM == null || nowM != preDefMonsters[si] || !nowM.IsAlive);
+                                bool damaged = (!killed && nowM.currentDef < preDefHealth[si]);
+                                bool transformed = (spellCard.id == 466 && nowM != null && nowM != preDefMonsters[si]);
+                                if (killed || damaged || transformed)
+                                {
+                                    rowHitPts.Add(defenderSlots[si].transform.position);
+                                    if (killed && !transformed) killedCnt++;
+                                }
+                            }
+                        }
+                        if (rowHitPts.Count == 0)
+                            rowHitPts = CollectOccupiedSlotPositions(defenderState, defenderSlots);
+
+                        StartCoroutine(ArcaneSpellVFX.AnimateArcaneRowTempest(
+                            this,
+                            layer,
+                            centerPos,
+                            defRowMid,
+                            defRowWidth,
+                            defenderLeaderPos,
+                            handPos,
+                            rowHitPts,
+                            spellCard.id,
+                            spellsCastThisTurn,
+                            killedCnt));
+                    }
+                    else if (archetype == ArcaneSpellVFX.ArcaneSpellArchetype.AllySurge)
+                    {
+                        StartCoroutine(ArcaneSpellVFX.AnimateArcaneAllySurge(
+                            this,
+                            layer,
+                            centerPos,
+                            targetAllyPos,
+                            spellsCastThisTurn));
                     }
                 }));
         }
