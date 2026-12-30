@@ -1564,9 +1564,9 @@
     {
       "id": 224,
       "en": "Titan Banish Bounce",
-      "en_hash": "8aff981de6",
-      "name": "Titan xua đuổi Bounce",
-      "desc": "Đưa 2 kẻ thù không kháng bùa chú mạnh nhất ở bất kỳ Cấp nào trực tiếp vào bộ bài của kẻ thù."
+      "en_hash": "ae2250de8c",
+      "name": "Titan xua đuổi thư bị trả lại",
+      "desc": "Đưa 2 kẻ thù không miễn nhiễm bùa chú mạnh nhất ở bất kỳ Cấp nào vào tay kẻ thù."
     },
     {
       "id": 225,
@@ -3216,9 +3216,9 @@
     {
       "id": 460,
       "en": "Archive of Wisdom",
-      "en_hash": "70ffb01dc7",
+      "en_hash": "b10db40a59",
       "name": "Lưu trữ trí tuệ",
-      "desc": "Đưa kẻ địch Cấp 1-5 cao nhất (theo Cấp rồi ATK) về bộ bài của kẻ địch, sau đó rút 1 lá bài Phép từ bộ bài của bạn."
+      "desc": "Đưa kẻ địch Cấp 1-5 cao nhất (theo Cấp rồi ATK) về tay kẻ địch, sau đó rút 1 lá bài Phép từ bộ bài của bạn."
     },
     {
       "id": 461,
@@ -8186,9 +8186,9 @@
     {
       "id": 1170,
       "en": "Dark Beasts Defender #1170",
-      "en_hash": "ae68151794",
+      "en_hash": "e0007b29cb",
       "name": "Hậu vệ Quái vật Bóng tối #1170",
-      "desc": "Thế ẩn giấu A: Nếu đối thủ kết thúc lượt với ít nhất 1 kẻ địch còn sống không có rào chắn không tấn công (không bao gồm quái vật được triệu hồi ở lượt này), hãy kiểm soát bàn cờ vĩnh viễn của kẻ địch không có rào chắn mạnh nhất (nếu bàn cờ đầy, tung nó lên bộ bài đối phương — mã thông báo biến mất — và cướp 1 lá bài tay ở mức -1m) và sao chép lá bài có giá cao nhất của kẻ địch ở mức 1 Mana. | Thế ẩn giấu B: Nếu tất cả kẻ địch còn sống không có rào chắn bị tấn công (hoặc 0 không có rào chắn), cho tất cả các đồng minh còn sống không có rào chắn Tàng hình và +30% Né tránh (giới hạn 50%), đồng thời triệu hồi tối đa 2 bản sao sạch khác biệt của quái vật thực mạnh nhất của kẻ thù (hoặc cướp tối đa 2 lá bài tay ở mức -2m nếu không được triệu hồi)."
+      "desc": "Thế ẩn giấu A: Nếu đối thủ kết thúc lượt với ít nhất 1 kẻ địch còn sống không có rào chắn không tấn công (không bao gồm quái vật được triệu hồi ở lượt này), hãy kiểm soát bàn cờ vĩnh viễn của kẻ địch không có rào chắn mạnh nhất nhàn rỗi (nếu bàn cờ đầy, tung nó vào tay kẻ địch — mã thông báo biến mất — và cướp 1 lá bài tay ở mức -1m) và sao chép lá bài có giá cao nhất của kẻ thù ở mức 1 Mana. | Thế ẩn giấu B: Nếu tất cả kẻ địch còn sống không có rào chắn bị tấn công (hoặc 0 không có rào chắn), cho tất cả các đồng minh còn sống không có rào chắn Tàng hình và +30% Né tránh (giới hạn 50%), đồng thời triệu hồi tối đa 2 bản sao sạch khác biệt của quái vật thực mạnh nhất của kẻ thù (hoặc cướp tối đa 2 lá bài tay ở mức -2m nếu không được triệu hồi)."
     },
     {
       "id": 1171,
@@ -8711,9 +8711,9 @@
     {
       "id": 1245,
       "en": "Light Undead Support #1245",
-      "en_hash": "28ab287ebf",
+      "en_hash": "0502e13f81",
       "name": "Hỗ trợ Undead nhẹ #1245",
-      "desc": "Thế bí ẩn A: Trên lá bài thứ 2 của kẻ địch được chơi trong cùng một lượt (Quái vật/Phép thuật/Đặc biệt), khóa 3 Mana ở lượt tiếp theo, Câm lặng tất cả kẻ địch trong lượt tiếp theo và chặn Aether Sacrifice ở lượt tiếp theo. | Thế bí ẩn B: Nếu đối thủ chơi 0-1 lá bài trong lượt, họ loại bỏ 2 lá bài ngẫu nhiên, mất -1 Max Aether vĩnh viễn và đưa kẻ thù mạnh nhất về bộ bài của họ."
+      "desc": "Thế ẩn giấu A: Trên lá bài thứ 2 của kẻ địch được chơi trong cùng một lượt (Quái vật/Phép thuật/Đặc biệt), khóa 3 Mana ở lượt tiếp theo, Câm lặng tất cả kẻ địch trong lượt tiếp theo và chặn Aether Sacrifice ở lượt tiếp theo. | Thế bí ẩn B: Nếu đối thủ chơi 0-1 lá bài trong lượt, họ loại bỏ 2 lá bài ngẫu nhiên, mất -1 Max Aether vĩnh viễn và đưa kẻ thù mạnh nhất về tay họ."
     },
     {
       "id": 1246,

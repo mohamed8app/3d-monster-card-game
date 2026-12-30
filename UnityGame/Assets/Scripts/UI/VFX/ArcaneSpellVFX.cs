@@ -30,6 +30,12 @@ namespace MonsterCardGame.UI
         private static Shader s_arcaneVaporizeShader;
         private static Shader s_arcaneConduitShader;
         private static Shader s_arcaneRuneBloomShader;
+        private static Shader s_arcaneCrystalShardShader;
+        private static Shader s_arcaneHarmonySweepShader;
+        private static Shader s_arcaneEchoRippleShader;
+        private static Shader s_arcaneLightningBoltShader;
+        private static Shader s_arcaneShatterCracksShader;
+        private static Shader s_arcaneStarfallCometShader;
         private static Texture2D s_sparkTex;
         private static Texture2D s_bloomTex;
 
@@ -46,6 +52,18 @@ namespace MonsterCardGame.UI
                 s_arcaneConduitShader = Resources.Load<Shader>("Shaders/ArcaneLightningConduitUI") ?? Shader.Find("UI/ArcaneLightningConduit");
             if (s_arcaneRuneBloomShader == null)
                 s_arcaneRuneBloomShader = Resources.Load<Shader>("Shaders/ArcaneRuneBloomUI") ?? Shader.Find("UI/ArcaneRuneBloom");
+            if (s_arcaneCrystalShardShader == null)
+                s_arcaneCrystalShardShader = Resources.Load<Shader>("Shaders/ArcaneCrystalShardUI") ?? Shader.Find("UI/ArcaneCrystalShard");
+            if (s_arcaneHarmonySweepShader == null)
+                s_arcaneHarmonySweepShader = Resources.Load<Shader>("Shaders/ArcaneHarmonySweepUI") ?? Shader.Find("UI/ArcaneHarmonySweep");
+            if (s_arcaneEchoRippleShader == null)
+                s_arcaneEchoRippleShader = Resources.Load<Shader>("Shaders/ArcaneEchoRippleUI") ?? Shader.Find("UI/ArcaneEchoRipple");
+            if (s_arcaneLightningBoltShader == null)
+                s_arcaneLightningBoltShader = Resources.Load<Shader>("Shaders/ArcaneLightningBoltUI") ?? Shader.Find("UI/ArcaneLightningBolt");
+            if (s_arcaneShatterCracksShader == null)
+                s_arcaneShatterCracksShader = Resources.Load<Shader>("Shaders/ArcaneShatterCracksUI") ?? Shader.Find("UI/ArcaneShatterCracks");
+            if (s_arcaneStarfallCometShader == null)
+                s_arcaneStarfallCometShader = Resources.Load<Shader>("Shaders/ArcaneStarfallCometUI") ?? Shader.Find("UI/ArcaneStarfallComet");
             if (s_sparkTex == null)
                 s_sparkTex = Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_spark") ?? Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_bloom");
             if (s_bloomTex == null)
@@ -347,6 +365,649 @@ namespace MonsterCardGame.UI
             }
         }
 
+        // =========================================================================
+        // GROUP 2: ArcaneDrawTutor (#442, #446, #447, #453, #463)
+        // ORIGINAL CONCEPT — Prismatic Crystal Shards falling rapidly like sparkling frost-snow
+        // right down across the Hand Card Bar! (ZERO fake cards, ZERO recycled threads!)
+        //   - #442 (1 card): Crisp flurry of 28 fast crystal shards cascading onto Hand Bar
+        //   - #447 (2 cards): Rich 44-shard prismatic crystal snowfall + Deck Vault prism burst
+        //   - #453 (3 cards): Full 60-shard dazzling crystal blizzard across the entire Hand Bar
+        //   - #446 Quick Conversion: Upward crystal shatter pop from Hand -> fast 44-shard snowfall
+        //   - #463 Grand Arcane Well: Upward crystal lift off Hand Bar -> brisk 56-shard fresh snowfall
+        // =========================================================================
+        public static IEnumerator AnimateArcaneDrawTutor(
+            MonoBehaviour coroutineHost,
+            Transform fxLayer,
+            Vector3 originPos,
+            Vector3 deckPos,
+            Vector3 handPos,
+            int spellCardId)
+        {
+            if (coroutineHost == null || fxLayer == null) yield break;
+            EnsureAssetsLoaded();
+            Material addMat = CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+            // Crisp prismatic crystal burst at Deck Vault to signal draw source
+            coroutineHost.StartCoroutine(SpawnCrystalBurstAtPoint(fxLayer, deckPos, 24, 78f, 0.36f, addMat));
+
+            if (spellCardId == 463)
+            {
+                // #463 Grand Arcane Well: Dense silky snowfall of 115 fine crystal flakes cascading down onto Hand Bar!
+                coroutineHost.StartCoroutine(SpawnCrystalSnowfallOverHand(
+                    fxLayer, handPos, shardCount: 115, barSpanX: 860f, fallHeight: 295f, fallDur: 0.48f, rising: false, addMat));
+                yield break;
+            }
+
+            if (spellCardId == 446)
+            {
+                // #446 Quick Conversion: Crisp prism shatter burst at center/hand (discard) -> silky 95-flake snowfall!
+                coroutineHost.StartCoroutine(SpawnCrystalBurstAtPoint(fxLayer, Vector3.Lerp(handPos, originPos, 0.45f), 28, 105f, 0.34f, addMat));
+                yield return new WaitForSecondsRealtime(0.10f);
+
+                coroutineHost.StartCoroutine(SpawnCrystalSnowfallOverHand(
+                    fxLayer, handPos, shardCount: 95, barSpanX: 800f, fallHeight: 270f, fallDur: 0.46f, rising: false, addMat));
+                yield break;
+            }
+
+            // Direct Draw / Tutor (#442 = 65 fine flakes, #447 = 95 fine flakes, #453 = 130 fine flakes)
+            int shardCount = (spellCardId == 453) ? 130 : (spellCardId == 447 ? 95 : 65);
+            float barSpan  = (spellCardId == 453) ? 880f : (spellCardId == 447 ? 780f : 660f);
+            float fallH    = (spellCardId == 453) ? 305f : 265f;
+
+            coroutineHost.StartCoroutine(SpawnCrystalSnowfallOverHand(
+                fxLayer, handPos, shardCount, barSpan, fallH, 0.48f, rising: false, addMat));
+        }
+
+        /// <summary>
+        /// Spawns a brisk, sparkling snowfall of faceted prismatic frost-silver & sky-blue crystal shards
+        /// cascading rapidly across the Hand Card Bar (or lifting upward when rising=true).
+        /// </summary>
+        private static IEnumerator SpawnCrystalSnowfallOverHand(
+            Transform layer,
+            Vector3 handWorldPos,
+            int shardCount,
+            float barSpanX,
+            float fallHeight,
+            float fallDur,
+            bool rising,
+            Material addMat)
+        {
+            if (layer == null) yield break;
+            EnsureAssetsLoaded();
+
+            Vector3 localHand = layer.InverseTransformPoint(handWorldPos);
+
+            var root = new GameObject("ArcaneCrystalSnowfall");
+            root.transform.SetParent(layer, false);
+            var rrt = root.AddComponent<RectTransform>();
+            rrt.anchorMin = new Vector2(0.5f, 0.5f);
+            rrt.anchorMax = new Vector2(0.5f, 0.5f);
+            rrt.sizeDelta = new Vector2(barSpanX + 120f, fallHeight + 160f);
+            rrt.localPosition = new Vector3(localHand.x, localHand.y, 0f);
+            rrt.localScale = Vector3.one;
+
+            Material sharedShardMat = s_arcaneCrystalShardShader != null ? new Material(s_arcaneCrystalShardShader) : null;
+            if (sharedShardMat != null) sharedShardMat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 47.0f));
+
+            RectTransform[] rts = new RectTransform[shardCount];
+            RawImage[] imgs = new RawImage[shardCount];
+            float[] startX = new float[shardCount];
+            float[] startY = new float[shardCount];
+            float[] driftX = new float[shardCount];
+            float[] speedMult = new float[shardCount];
+            float[] delayFrac = new float[shardCount];
+            float[] baseRot = new float[shardCount];
+            float[] rotSpeed = new float[shardCount];
+            Color[] tints = new Color[shardCount];
+
+            for (int i = 0; i < shardCount; i++)
+            {
+                var sObj = new GameObject($"CrystalFlake_{i}");
+                sObj.transform.SetParent(root.transform, false);
+                var srt = sObj.AddComponent<RectTransform>();
+                srt.anchorMin = new Vector2(0.5f, 0.5f);
+                srt.anchorMax = new Vector2(0.5f, 0.5f);
+
+                // Smaller, delicate fine frost-diamond flakes + tiny sparkling snow dust
+                bool isLargeCrystal = (i % 4 == 0);
+                float w = isLargeCrystal ? UnityEngine.Random.Range(8.5f, 13.0f) : UnityEngine.Random.Range(4.0f, 8.0f);
+                float h = w * UnityEngine.Random.Range(1.08f, 1.35f);
+                srt.sizeDelta = new Vector2(w, h);
+
+                var simg = sObj.AddComponent<RawImage>();
+                if (sharedShardMat != null)
+                {
+                    simg.material = sharedShardMat;
+                }
+                else
+                {
+                    simg.texture = s_sparkTex != null ? s_sparkTex : s_bloomTex;
+                    simg.material = addMat;
+                }
+                Color c = Color.Lerp(ColElectric, ColFrost, UnityEngine.Random.Range(0.30f, 0.98f));
+                tints[i] = c;
+                simg.color = new Color(c.r, c.g, c.b, 0f);
+                simg.raycastTarget = false;
+
+                // Evenly distributed with jitter across the entire Hand Bar width
+                float u = (i + UnityEngine.Random.Range(0.1f, 0.9f)) / shardCount;
+                startX[i] = Mathf.Lerp(-barSpanX * 0.5f, barSpanX * 0.5f, u);
+                startY[i] = rising
+                    ? UnityEngine.Random.Range(-35f, 45f)
+                    : UnityEngine.Random.Range(fallHeight * 0.58f, fallHeight * 1.08f);
+                driftX[i] = UnityEngine.Random.Range(-38f, 38f);
+                speedMult[i] = UnityEngine.Random.Range(0.88f, 1.28f);
+                delayFrac[i] = UnityEngine.Random.Range(0.0f, 0.36f);
+                baseRot[i] = UnityEngine.Random.Range(-28f, 28f);
+                rotSpeed[i] = UnityEngine.Random.Range(-140f, 140f);
+
+                rts[i] = srt;
+                imgs[i] = simg;
+            }
+
+            float totalDur = fallDur + 0.34f;
+            float t = 0f;
+            while (t < totalDur)
+            {
+                if (root == null) { SafeDestroyMat(sharedShardMat); yield break; }
+                t += Time.unscaledDeltaTime;
+                float globalP = Mathf.Clamp01(t / totalDur);
+
+                for (int i = 0; i < shardCount; i++)
+                {
+                    if (rts[i] == null || imgs[i] == null) continue;
+                    if (globalP < delayFrac[i]) continue;
+
+                    float lp = Mathf.Clamp01(((globalP - delayFrac[i]) / (1f - delayFrac[i] + 0.001f)) * speedMult[i]);
+                    if (lp >= 1f)
+                    {
+                        Color doneC = tints[i]; doneC.a = 0f; imgs[i].color = doneC;
+                        continue;
+                    }
+
+                    // Smooth, silky brisk snowfall with gentle lateral flutter
+                    float travel = rising
+                        ? (EaseOutCubic(lp) * fallHeight)
+                        : -(Mathf.Pow(lp, 1.15f) * (fallHeight + 65f));
+                    float flutter = Mathf.Sin(lp * 8.0f + i * 1.3f) * 9f;
+                    float x = startX[i] + driftX[i] * lp + flutter;
+                    float y = startY[i] + travel;
+                    rts[i].anchoredPosition = new Vector2(x, y);
+                    rts[i].localRotation = Quaternion.Euler(0f, 0f, baseRot[i] + rotSpeed[i] * lp);
+
+                    // Soft dreamy fade-in & fade-out with delicate prism twinkle
+                    float fadeIn = Mathf.Clamp01(lp / 0.20f);
+                    float fadeOut = 1f - Mathf.Clamp01((lp - 0.58f) / 0.42f);
+                    float twinkle = 0.74f + 0.26f * Mathf.Sin(lp * 15f + i * 2.7f);
+                    Color c = tints[i];
+                    c.a = fadeIn * fadeOut * twinkle * 0.90f;
+                    imgs[i].color = c;
+                }
+                yield return null;
+            }
+
+            if (root != null) UnityEngine.Object.Destroy(root);
+            SafeDestroyMat(sharedShardMat);
+        }
+
+        /// <summary>
+        /// Compact radial burst of sparkling prismatic crystal shards at a focal point (Deck Vault / Discard pop).
+        /// </summary>
+        private static IEnumerator SpawnCrystalBurstAtPoint(
+            Transform layer, Vector3 worldPos, int count, float radius, float dur, Material addMat)
+        {
+            if (layer == null) yield break;
+            EnsureAssetsLoaded();
+
+            Vector3 localPos = layer.InverseTransformPoint(worldPos);
+            var root = new GameObject("ArcaneCrystalBurst");
+            root.transform.SetParent(layer, false);
+            var rrt = root.AddComponent<RectTransform>();
+            rrt.anchorMin = new Vector2(0.5f, 0.5f);
+            rrt.anchorMax = new Vector2(0.5f, 0.5f);
+            rrt.sizeDelta = new Vector2(radius * 2.4f, radius * 2.4f);
+            rrt.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+            rrt.localScale = Vector3.one;
+
+            Material shardMat = s_arcaneCrystalShardShader != null ? new Material(s_arcaneCrystalShardShader) : null;
+            if (shardMat != null) shardMat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 41.0f));
+
+            RectTransform[] rts = new RectTransform[count];
+            RawImage[] imgs = new RawImage[count];
+            Vector2[] dirs = new Vector2[count];
+            Color[] tints = new Color[count];
+
+            for (int i = 0; i < count; i++)
+            {
+                var sObj = new GameObject($"Shard_{i}");
+                sObj.transform.SetParent(root.transform, false);
+                var srt = sObj.AddComponent<RectTransform>();
+                srt.anchorMin = new Vector2(0.5f, 0.5f);
+                srt.anchorMax = new Vector2(0.5f, 0.5f);
+                float sz = UnityEngine.Random.Range(10f, 20f);
+                srt.sizeDelta = new Vector2(sz, sz * 1.4f);
+                float ang = (i / (float)count) * Mathf.PI * 2f + UnityEngine.Random.Range(-0.22f, 0.22f);
+                float dist = radius * UnityEngine.Random.Range(0.55f, 1.15f);
+                dirs[i] = new Vector2(Mathf.Cos(ang) * dist, Mathf.Sin(ang) * dist);
+                srt.localRotation = Quaternion.Euler(0f, 0f, ang * Mathf.Rad2Deg - 90f);
+
+                var simg = sObj.AddComponent<RawImage>();
+                if (shardMat != null) simg.material = shardMat;
+                else { simg.texture = s_sparkTex; simg.material = addMat; }
+                tints[i] = Color.Lerp(ColElectric, ColFrost, UnityEngine.Random.Range(0.3f, 0.95f));
+                simg.color = tints[i];
+                simg.raycastTarget = false;
+                rts[i] = srt;
+                imgs[i] = simg;
+            }
+
+            float t = 0f;
+            while (t < dur)
+            {
+                if (root == null) { SafeDestroyMat(shardMat); yield break; }
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                float ep = EaseOutCubic(p);
+                float a = Mathf.Clamp01(p / 0.14f) * (1f - Mathf.Clamp01((p - 0.52f) / 0.48f));
+                for (int i = 0; i < count; i++)
+                {
+                    if (rts[i] == null || imgs[i] == null) continue;
+                    rts[i].anchoredPosition = dirs[i] * ep;
+                    rts[i].localScale = Vector3.one * Mathf.Lerp(1.1f, 0.35f, p);
+                    Color c = tints[i]; c.a = a; imgs[i].color = c;
+                }
+                yield return null;
+            }
+
+            if (root != null) UnityEngine.Object.Destroy(root);
+            SafeDestroyMat(shardMat);
+        }
+
+        // =========================================================================
+        // GROUP 3: ArcaneHandEmpower (#443, #451, #459 Discount | #452, #457, #465 Copy/Echo)
+        // TWO DISTINCT VISUAL FAMILIES targeting the CASTER'S OWN HAND BAR:
+        //   - Cost Discount (#443, #451, #459): Silky Horizontal Harmony Wave sweeping across caster's Hand Bar
+        //   - Copy / Echo   (#452, #457, #465): Hair-Thin Concentric Starlight Echo Ripples on caster's Hand Bar
+        // =========================================================================
+        public static IEnumerator AnimateArcaneHandEmpower(
+            MonoBehaviour coroutineHost,
+            Transform fxLayer,
+            Vector3 originPos,
+            Vector3 deckPos,
+            Vector3 handPos,
+            int spellCardId)
+        {
+            if (coroutineHost == null || fxLayer == null) yield break;
+            EnsureAssetsLoaded();
+            Material addMat = CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+            // --- FAMILY 3A: COST DISCOUNT (#443, #451, #459) ---
+            if (spellCardId == 443 || spellCardId == 451 || spellCardId == 459)
+            {
+                bool isSingleBreeze = (spellCardId == 443);
+                bool isMagicTorrent = (spellCardId == 459);
+
+                float sweepW = isMagicTorrent ? 940f : (isSingleBreeze ? 680f : 860f);
+                float sweepH = isMagicTorrent ? 225f : 185f;
+                float sweepMode = isSingleBreeze ? 0f : 1f; // 0 = sleek breeze L->R, 1 = center-outward symphony wave
+
+                coroutineHost.StartCoroutine(SpawnHarmonyWaveOverHand(
+                    fxLayer, handPos, new Vector2(sweepW, sweepH), 0.46f, sweepMode, ColElectric, 0.96f));
+                coroutineHost.StartCoroutine(SpawnRisingAetherMotes(fxLayer, handPos, isMagicTorrent ? 24 : 16, sweepW * 0.34f, addMat));
+
+                if (isMagicTorrent)
+                {
+                    // #459 Magic Torrent (-2 all hand + draw 1): secondary frost-silver harmony wave + light crystal flurry!
+                    yield return new WaitForSecondsRealtime(0.11f);
+                    coroutineHost.StartCoroutine(SpawnHarmonyWaveOverHand(
+                        fxLayer, handPos, new Vector2(sweepW * 1.06f, sweepH * 1.12f), 0.44f, 1f, ColFrost, 0.88f));
+                    coroutineHost.StartCoroutine(SpawnCrystalSnowfallOverHand(
+                        fxLayer, handPos, shardCount: 38, barSpanX: 720f, fallHeight: 230f, fallDur: 0.40f, rising: false, addMat));
+                }
+                yield break;
+            }
+
+            // --- FAMILY 3B: ECHO / COPY INTO CASTER'S OWN HAND (#452, #457, #465) ---
+            if (spellCardId == 452)
+            {
+                // #452 Spell Salvage (copies cheapest T1-3 spell in your hand -> into your hand):
+                // Misty Echo Ripples + soft phantom star-petals directly over your Hand Bar!
+                coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, handPos, 285f, 0.62f, 3f, ColElectric, 0.95f));
+                coroutineHost.StartCoroutine(SpawnRisingAetherMotes(fxLayer, handPos, 20, 110f, addMat));
+                yield return new WaitForSecondsRealtime(0.11f);
+                coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, handPos + new Vector3(48f, 10f, 0f), 215f, 0.50f, 2f, ColFrost, 0.88f));
+                yield break;
+            }
+
+            if (spellCardId == 457)
+            {
+                // #457 Arcane Echo (adds 1 copy of your last spell to your hand at 1 mana):
+                // Ethereal misty echo at center -> cascades straight down to a luminous misty ripple on your Hand Bar!
+                coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, originPos, 245f, 0.52f, 2f, ColElectric, 0.90f));
+                yield return new WaitForSecondsRealtime(0.11f);
+                Vector3 midPt = Vector3.Lerp(originPos, handPos, 0.52f);
+                coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, midPt, 195f, 0.44f, 2f, ColFrost, 0.76f));
+                yield return new WaitForSecondsRealtime(0.10f);
+                coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, handPos, 295f, 0.60f, 3f, ColFrost, 0.96f));
+                coroutineHost.StartCoroutine(SpawnRisingAetherMotes(fxLayer, handPos, 22, 115f, addMat));
+                yield break;
+            }
+
+            // #465 Grand Echo (adds 2 discounted copies of your last spell to your hand!):
+            // Grand misty echo at center -> splits into TWO parallel misty echo ripples landing left & right on your Hand Bar!
+            coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, originPos, 285f, 0.58f, 3f, ColElectric, 0.94f));
+            yield return new WaitForSecondsRealtime(0.12f);
+            Vector3 leftHandPt  = handPos + new Vector3(-140f, 8f, 0f);
+            Vector3 rightHandPt = handPos + new Vector3(140f, 8f, 0f);
+            coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, leftHandPt, 275f, 0.62f, 3f, ColFrost, 0.95f));
+            coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, rightHandPt, 275f, 0.62f, 3f, ColElectric, 0.95f));
+            coroutineHost.StartCoroutine(SpawnRisingAetherMotes(fxLayer, leftHandPt, 18, 95f, addMat));
+            coroutineHost.StartCoroutine(SpawnRisingAetherMotes(fxLayer, rightHandPt, 18, 95f, addMat));
+        }
+
+        private static IEnumerator SpawnHarmonyWaveOverHand(
+            Transform layer, Vector3 handWorldPos, Vector2 size, float dur, float mode, Color tint, float alphaMult)
+        {
+            if (layer == null) yield break;
+            EnsureAssetsLoaded();
+
+            Vector3 localPos = layer.InverseTransformPoint(handWorldPos);
+            var obj = new GameObject("ArcaneHarmonyWave");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = size;
+            rt.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+            rt.localScale = Vector3.one;
+
+            Material mat = s_arcaneHarmonySweepShader != null ? new Material(s_arcaneHarmonySweepShader) : null;
+            if (mat != null)
+            {
+                mat.SetFloat("_Progress", 0f);
+                mat.SetFloat("_Mode", mode);
+                mat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 47.0f));
+            }
+
+            var img = obj.AddComponent<RawImage>();
+            if (mat != null) img.material = mat;
+            else { img.texture = s_bloomTex; img.material = CardStatusParticleVFX.GetAdditiveUIMaterial(); }
+            img.color = new Color(tint.r, tint.g, tint.b, alphaMult);
+            img.raycastTarget = false;
+
+            float t = 0f;
+            while (t < dur)
+            {
+                if (obj == null) { SafeDestroyMat(mat); yield break; }
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                if (mat != null) mat.SetFloat("_Progress", p);
+                yield return null;
+            }
+
+            if (obj != null) UnityEngine.Object.Destroy(obj);
+            SafeDestroyMat(mat);
+        }
+
+        private static IEnumerator SpawnEchoRippleAtPoint(
+            Transform layer, Vector3 worldPos, float size, float dur, float rings, Color tint, float alphaMult)
+        {
+            if (layer == null) yield break;
+            EnsureAssetsLoaded();
+
+            Vector3 localPos = layer.InverseTransformPoint(worldPos);
+            var obj = new GameObject("ArcaneEchoRipple");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(size, size);
+            rt.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+            rt.localScale = Vector3.one;
+
+            Material mat = s_arcaneEchoRippleShader != null ? new Material(s_arcaneEchoRippleShader) : null;
+            if (mat != null)
+            {
+                mat.SetFloat("_Progress", 0f);
+                mat.SetFloat("_Rings", rings);
+                mat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 49.0f));
+            }
+
+            var img = obj.AddComponent<RawImage>();
+            if (mat != null) img.material = mat;
+            else { img.texture = s_bloomTex; img.material = CardStatusParticleVFX.GetAdditiveUIMaterial(); }
+            img.color = new Color(tint.r, tint.g, tint.b, alphaMult);
+            img.raycastTarget = false;
+
+            float t = 0f;
+            while (t < dur)
+            {
+                if (obj == null) { SafeDestroyMat(mat); yield break; }
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                if (mat != null) mat.SetFloat("_Progress", p);
+                yield return null;
+            }
+
+            if (obj != null) UnityEngine.Object.Destroy(obj);
+            SafeDestroyMat(mat);
+        }
+
+        // =========================================================================
+        // GROUP 4: ArcaneSingleStrike (#444 Mana Overload, #469 Arcane Apocalypse, #460 Archive of Wisdom)
+        //   - #444 Mana Overload: Living branching GPU Lightning Bolt from card -> target enemy + ionized blast!
+        //   - #469 Arcane Apocalypse: Frost-blue rend bolt -> glowing crystal fracture cracks + falling armor shards!
+        //   - #460 Archive of Wisdom: Misty vortex engulfs enemy -> fine threads banish it to Enemy Deck + light draw snowfall!
+        // =========================================================================
+        public static IEnumerator AnimateArcaneSingleStrike(
+            MonoBehaviour coroutineHost,
+            Transform fxLayer,
+            Vector3 originPos,
+            Vector3 targetPos,
+            Vector3 enemyDeckPos,
+            Vector3 casterHandPos,
+            int spellCardId,
+            int spellsCastThisTurn,
+            GameObject heldBounceCardVisual = null,
+            Action onBounceVisualDone = null)
+        {
+            if (coroutineHost == null || fxLayer == null)
+            {
+                if (heldBounceCardVisual != null) UnityEngine.Object.Destroy(heldBounceCardVisual);
+                onBounceVisualDone?.Invoke();
+                yield break;
+            }
+            EnsureAssetsLoaded();
+            Material addMat = CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+            if (spellCardId == 460)
+            {
+                // #460 Archive of Wisdom: Vortex engulfs the held enemy monster right on its slot,
+                // then fine threads whisk the card itself straight into the opponent's Deck Vault + light draw snowfall!
+                coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, targetPos, 230f, 0.50f, 3f, ColElectric, 0.94f));
+                coroutineHost.StartCoroutine(SpawnCrystalBurstAtPoint(fxLayer, targetPos, 18, 86f, 0.36f, addMat));
+                yield return new WaitForSecondsRealtime(0.10f);
+
+                // Two fine gossamer banish threads pull the target straight into the opponent's Deck Vault!
+                coroutineHost.StartCoroutine(SpawnCurvedLightningConduit(
+                    coroutineHost, fxLayer, targetPos, enemyDeckPos,
+                    66f, 44f, 0.30f, 0.14f, ColElectric, addMat));
+                coroutineHost.StartCoroutine(SpawnCurvedLightningConduit(
+                    coroutineHost, fxLayer, targetPos, enemyDeckPos,
+                    -54f, 42f, 0.32f, 0.13f, ColFrost, addMat));
+
+                // Fly the held enemy card visual smoothly from its slot straight into the opponent's Deck Vault!
+                if (heldBounceCardVisual != null)
+                {
+                    Vector3 startScale = heldBounceCardVisual.transform.localScale;
+                    Vector3 diff = enemyDeckPos - targetPos;
+                    Vector3 perp = diff.sqrMagnitude > 1f ? new Vector3(-diff.normalized.y, diff.normalized.x, 0f) : Vector3.up;
+                    Vector3 midPt = (targetPos + enemyDeckPos) * 0.5f + perp * 52f;
+                    float flyDur = 0.28f;
+                    float ft = 0f;
+                    while (ft < flyDur)
+                    {
+                        if (heldBounceCardVisual == null) break;
+                        ft += Time.unscaledDeltaTime;
+                        float p = Mathf.Clamp01(ft / flyDur);
+                        float ep = EaseOutCubic(p);
+                        Vector3 q1 = Vector3.Lerp(targetPos, midPt, ep);
+                        Vector3 q2 = Vector3.Lerp(midPt, enemyDeckPos, ep);
+                        heldBounceCardVisual.transform.position = Vector3.Lerp(q1, q2, ep);
+                        heldBounceCardVisual.transform.localScale = Vector3.Lerp(startScale, startScale * 0.24f, ep);
+                        heldBounceCardVisual.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(0f, -18f, ep));
+                        yield return null;
+                    }
+                    if (heldBounceCardVisual != null) UnityEngine.Object.Destroy(heldBounceCardVisual);
+                    onBounceVisualDone?.Invoke();
+                }
+                else
+                {
+                    yield return new WaitForSecondsRealtime(0.20f);
+                }
+
+                coroutineHost.StartCoroutine(SpawnArcaneRuneBloom(fxLayer, enemyDeckPos, 175f, 0.46f, ColFrost, 0.90f));
+
+                // Light crystal snowfall on caster's Hand Bar for the 1 drawn Spell
+                coroutineHost.StartCoroutine(SpawnCrystalSnowfallOverHand(
+                    fxLayer, casterHandPos, shardCount: 34, barSpanX: 640f, fallHeight: 220f, fallDur: 0.40f, rising: false, addMat));
+                yield break;
+            }
+
+            if (spellCardId == 469)
+            {
+                // #469 Arcane Apocalypse (-50% current DEF): Sleek frost-silver rend strike -> glowing crystal fracture cracks + falling broken armor shards!
+                coroutineHost.StartCoroutine(SpawnArcaneLightningBolt(fxLayer, originPos, targetPos, 145f, 0.32f, 0.95f, ColFrost, addMat));
+                yield return new WaitForSecondsRealtime(0.06f);
+
+                coroutineHost.StartCoroutine(SpawnShatterCracksAtPoint(fxLayer, targetPos, 215f, 0.56f, ColElectric));
+                // Tumbling broken frost-crystal shards falling downward off the monster (visual armor melt!)
+                coroutineHost.StartCoroutine(SpawnCrystalSnowfallOverHand(
+                    fxLayer, targetPos + new Vector3(0f, -15f, 0f), shardCount: 28, barSpanX: 145f, fallHeight: 140f, fallDur: 0.42f, rising: false, addMat));
+                yield break;
+            }
+
+            // #444 Mana Overload: Living Branching Lightning Strike (scales intensity with spellsCastThisTurn!)
+            float overloadIntensity = Mathf.Clamp(1.0f + Mathf.Max(0, spellsCastThisTurn - 1) * 0.25f, 1.0f, 1.85f);
+            coroutineHost.StartCoroutine(SpawnArcaneLightningBolt(fxLayer, originPos, targetPos, 175f, 0.40f, overloadIntensity, ColElectric, addMat));
+            if (spellsCastThisTurn >= 2)
+            {
+                // Extra crackling secondary fork when Mana Overload is charged!
+                coroutineHost.StartCoroutine(SpawnArcaneLightningBolt(fxLayer, originPos, targetPos, 195f, 0.36f, overloadIntensity * 0.85f, ColFrost, addMat));
+            }
+
+            yield return new WaitForSecondsRealtime(0.06f);
+            // Crisp electric impact burst + shockwave ring + radial ionized sparks on struck enemy!
+            coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, targetPos, 195f * (0.9f + overloadIntensity * 0.15f), 0.42f, 2f, ColFrost, 0.92f));
+            coroutineHost.StartCoroutine(SpawnCrystalBurstAtPoint(fxLayer, targetPos, 22, 95f, 0.36f, addMat));
+        }
+
+        /// <summary>
+        /// Fires a living GPU branching lightning strike spanning 100% unbroken in local Canvas space from startPos -> endPos.
+        /// </summary>
+        public static IEnumerator SpawnArcaneLightningBolt(
+            Transform layer,
+            Vector3 startPos,
+            Vector3 endPos,
+            float quadHeight,
+            float dur,
+            float intensity,
+            Color tint,
+            Material addMat)
+        {
+            if (layer == null) yield break;
+            EnsureAssetsLoaded();
+
+            Vector3 localStart = layer.InverseTransformPoint(startPos);
+            Vector3 localEnd   = layer.InverseTransformPoint(endPos);
+            Vector2 localDiff  = new Vector2(localEnd.x - localStart.x, localEnd.y - localStart.y);
+            float localDist    = localDiff.magnitude;
+            if (localDist < 12f) yield break;
+
+            float ang = Mathf.Atan2(localDiff.y, localDiff.x) * Mathf.Rad2Deg;
+
+            var obj = new GameObject("ArcaneLightningStrike");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(localDist, quadHeight);
+            rt.localPosition = new Vector3((localStart.x + localEnd.x) * 0.5f, (localStart.y + localEnd.y) * 0.5f, 0f);
+            rt.localRotation = Quaternion.Euler(0f, 0f, ang);
+            rt.localScale = Vector3.one;
+
+            Material mat = s_arcaneLightningBoltShader != null ? new Material(s_arcaneLightningBoltShader) : null;
+            if (mat != null)
+            {
+                mat.SetFloat("_Progress", 0f);
+                mat.SetFloat("_Intensity", intensity);
+                mat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 49.0f));
+                mat.SetFloat("_QuadHeight", quadHeight);
+            }
+
+            var img = obj.AddComponent<RawImage>();
+            if (mat != null) img.material = mat;
+            else { img.texture = s_bloomTex; img.material = addMat; }
+            img.color = tint;
+            img.raycastTarget = false;
+
+            float t = 0f;
+            while (t < dur)
+            {
+                if (obj == null) { SafeDestroyMat(mat); yield break; }
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                if (mat != null) mat.SetFloat("_Progress", p);
+                yield return null;
+            }
+
+            if (obj != null) UnityEngine.Object.Destroy(obj);
+            SafeDestroyMat(mat);
+        }
+
+        private static IEnumerator SpawnShatterCracksAtPoint(
+            Transform layer, Vector3 worldPos, float size, float dur, Color tint)
+        {
+            if (layer == null) yield break;
+            EnsureAssetsLoaded();
+
+            Vector3 localPos = layer.InverseTransformPoint(worldPos);
+            var obj = new GameObject("ArcaneShatterCracks");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(size, size * 1.25f);
+            rt.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+            rt.localScale = Vector3.one;
+
+            Material mat = s_arcaneShatterCracksShader != null ? new Material(s_arcaneShatterCracksShader) : null;
+            if (mat != null)
+            {
+                mat.SetFloat("_Progress", 0f);
+                mat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 47.0f));
+            }
+
+            var img = obj.AddComponent<RawImage>();
+            if (mat != null) img.material = mat;
+            else { img.texture = s_bloomTex; img.material = CardStatusParticleVFX.GetAdditiveUIMaterial(); }
+            img.color = tint;
+            img.raycastTarget = false;
+
+            float t = 0f;
+            while (t < dur)
+            {
+                if (obj == null) { SafeDestroyMat(mat); yield break; }
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                if (mat != null) mat.SetFloat("_Progress", p);
+                yield return null;
+            }
+
+            if (obj != null) UnityEngine.Object.Destroy(obj);
+            SafeDestroyMat(mat);
+        }
+
         /// <summary>
         /// Renders ONE single unbroken RawImage curved via shader _CurveBow (quadratic Bezier arch)
         /// so delicate starlight threads + twinkling stardust glide seamlessly from startPos to endPos
@@ -508,6 +1169,196 @@ namespace MonsterCardGame.UI
 
             if (obj != null) UnityEngine.Object.Destroy(obj);
             SafeDestroyMat(mat);
+        }
+
+        // =========================================================================
+        // GROUP 5: ArcaneCommanderBeam (#455 Mind Storm)
+        // Braided psychic sky-blue lightning bolts surging straight from card -> Enemy Commander HP Bar!
+        // =========================================================================
+        public static IEnumerator AnimateArcaneCommanderBeam(
+            MonoBehaviour coroutineHost,
+            Transform fxLayer,
+            Vector3 originPos,
+            Vector3 defenderLeaderPos,
+            int handSpellCount)
+        {
+            if (coroutineHost == null || fxLayer == null) yield break;
+            EnsureAssetsLoaded();
+            Material addMat = CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+            int bolts = Mathf.Clamp(handSpellCount >= 3 ? 3 : 2, 2, 3);
+            float intensity = Mathf.Clamp(1.05f + handSpellCount * 0.14f, 1.05f, 1.75f);
+
+            for (int i = 0; i < bolts; i++)
+            {
+                Color tint = (i % 2 == 0) ? ColElectric : ColFrost;
+                float qh = 175f + i * 22f;
+                coroutineHost.StartCoroutine(SpawnArcaneLightningBolt(
+                    fxLayer, originPos, defenderLeaderPos, qh, 0.40f, intensity, tint, addMat));
+                if (i < bolts - 1) yield return new WaitForSecondsRealtime(0.055f);
+            }
+
+            yield return new WaitForSecondsRealtime(0.06f);
+            coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, defenderLeaderPos, 235f, 0.50f, 3f, ColElectric, 0.96f));
+            coroutineHost.StartCoroutine(SpawnCrystalBurstAtPoint(fxLayer, defenderLeaderPos, 24, 105f, 0.38f, addMat));
+            coroutineHost.StartCoroutine(SpawnRisingAetherMotes(fxLayer, defenderLeaderPos, 18, 90f, addMat));
+        }
+
+        // =========================================================================
+        // GROUP 6: ArcaneMultiVolley (#450 Arcane Bolt, #458 Arcane Cleave, #461 Starfall Volley, #462 Divine Power Burst)
+        //   - #450 Arcane Bolt: 3 crisp targeted lightning bolts from card -> each struck enemy/Commander
+        //   - #458 Arcane Cleave: Primary lightning strike -> forks into 2 Chain Lightning arcs hitting adjacent enemies!
+        //   - #461 Starfall Volley: 6 sleek GPU shooting-star comets (ArcaneStarfallCometUI) raining diagonally from sky!
+        //   - #462 Divine Power Burst: 4 towering vertical sky lightning pillars striking down onto hit targets!
+        // =========================================================================
+        public static IEnumerator AnimateArcaneMultiVolley(
+            MonoBehaviour coroutineHost,
+            Transform fxLayer,
+            Vector3 originPos,
+            Vector3 primaryTargetPos,
+            List<Vector3> targetPositions,
+            int spellCardId)
+        {
+            if (coroutineHost == null || fxLayer == null) yield break;
+            EnsureAssetsLoaded();
+            Material addMat = CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+            List<Vector3> pts = (targetPositions != null && targetPositions.Count > 0)
+                ? targetPositions
+                : new List<Vector3> { primaryTargetPos };
+
+            if (spellCardId == 458)
+            {
+                // #458 Arcane Cleave: Heavy central lightning bolt -> Chain Lightning forks to left & right neighbors!
+                coroutineHost.StartCoroutine(SpawnArcaneLightningBolt(
+                    fxLayer, originPos, primaryTargetPos, 185f, 0.42f, 1.45f, ColElectric, addMat));
+                yield return new WaitForSecondsRealtime(0.06f);
+                coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, primaryTargetPos, 215f, 0.46f, 2f, ColFrost, 0.94f));
+                coroutineHost.StartCoroutine(SpawnCrystalBurstAtPoint(fxLayer, primaryTargetPos, 22, 95f, 0.36f, addMat));
+
+                // Fork chain-lightning bolts straight OUT of primaryTargetPos to adjacent neighbors!
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    if (Vector3.Distance(pts[i], primaryTargetPos) < 15f) continue;
+                    coroutineHost.StartCoroutine(SpawnArcaneLightningBolt(
+                        fxLayer, primaryTargetPos, pts[i], 145f, 0.36f, 1.15f, ColFrost, addMat));
+                    coroutineHost.StartCoroutine(SpawnCrystalBurstAtPoint(fxLayer, pts[i], 16, 76f, 0.34f, addMat));
+                    coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, pts[i], 170f, 0.40f, 2f, ColElectric, 0.88f));
+                }
+                yield break;
+            }
+
+            if (spellCardId == 461)
+            {
+                // #461 Starfall Volley: 6 sleek GPU shooting-star comets raining diagonally from the sky!
+                int count = Mathf.Clamp(pts.Count, 4, 6);
+                for (int i = 0; i < count; i++)
+                {
+                    Vector3 landPos = pts[i % pts.Count];
+                    coroutineHost.StartCoroutine(SpawnStarfallComet(coroutineHost, fxLayer, landPos, 0.24f, 1.05f, addMat));
+                    if (i < count - 1) yield return new WaitForSecondsRealtime(0.055f);
+                }
+                yield break;
+            }
+
+            if (spellCardId == 462)
+            {
+                // #462 Divine Power Burst: 4 towering vertical sky lightning pillars slamming straight down from above!
+                int count = Mathf.Clamp(pts.Count, 3, 4);
+                for (int i = 0; i < count; i++)
+                {
+                    Vector3 landPos = pts[i % pts.Count];
+                    Vector3 skyStart = landPos + new Vector3(UnityEngine.Random.Range(-28f, 28f), 420f, 0f);
+                    Color tint = (i % 2 == 0) ? ColElectric : ColFrost;
+                    coroutineHost.StartCoroutine(SpawnArcaneLightningBolt(
+                        fxLayer, skyStart, landPos, 175f, 0.38f, 1.38f, tint, addMat));
+                    coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, landPos, 210f, 0.46f, 2f, ColFrost, 0.92f));
+                    coroutineHost.StartCoroutine(SpawnCrystalBurstAtPoint(fxLayer, landPos, 20, 92f, 0.36f, addMat));
+                    if (i < count - 1) yield return new WaitForSecondsRealtime(0.07f);
+                }
+                yield break;
+            }
+
+            // #450 Arcane Bolt: 3 crisp staggered electric bolts firing from card -> exact targets!
+            int boltCount = Mathf.Clamp(pts.Count, 3, 3);
+            for (int i = 0; i < boltCount; i++)
+            {
+                Vector3 dst = pts[i % pts.Count];
+                Color tint = (i % 2 == 0) ? ColElectric : ColFrost;
+                coroutineHost.StartCoroutine(SpawnArcaneLightningBolt(
+                    fxLayer, originPos, dst, 155f, 0.34f, 1.12f, tint, addMat));
+                coroutineHost.StartCoroutine(SpawnCrystalBurstAtPoint(fxLayer, dst, 16, 78f, 0.32f, addMat));
+                coroutineHost.StartCoroutine(SpawnEchoRippleAtPoint(fxLayer, dst, 165f, 0.38f, 2f, tint, 0.86f));
+                if (i < boltCount - 1) yield return new WaitForSecondsRealtime(0.075f);
+            }
+        }
+
+        /// <summary>
+        /// Drops a sleek GPU frost-silver & sky-blue shooting star diagonally from the sky onto landPos,
+        /// exploding on impact with a crisp starlight burst & subtle echo ripple.
+        /// </summary>
+        public static IEnumerator SpawnStarfallComet(
+            MonoBehaviour host, Transform layer, Vector3 landPos, float fallDur, float scale, Material addMat)
+        {
+            if (layer == null) yield break;
+            EnsureAssetsLoaded();
+
+            Vector3 localLand = layer.InverseTransformPoint(landPos);
+            Vector3 localSky  = localLand + new Vector3(UnityEngine.Random.Range(-210f, -120f), 410f, 0f);
+            Vector2 dir       = new Vector2(localLand.x - localSky.x, localLand.y - localSky.y);
+            float ang         = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+
+            var obj = new GameObject("ArcaneStarfallComet");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(210f * scale, 64f * scale);
+            rt.localPosition = localSky;
+            rt.localRotation = Quaternion.Euler(0f, 0f, ang);
+            rt.localScale = Vector3.one;
+
+            Material mat = s_arcaneStarfallCometShader != null ? new Material(s_arcaneStarfallCometShader) : null;
+            if (mat != null) mat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 47.0f));
+
+            var img = obj.AddComponent<RawImage>();
+            if (mat != null) img.material = mat;
+            else { img.texture = s_bloomTex; img.material = addMat; }
+            img.color = Color.white;
+            img.raycastTarget = false;
+
+            float t = 0f;
+            float sparkAcc = 0f;
+            while (t < fallDur)
+            {
+                if (obj == null) { SafeDestroyMat(mat); yield break; }
+                float dt = Time.unscaledDeltaTime;
+                t += dt;
+                sparkAcc += dt;
+                float p = Mathf.Clamp01(t / fallDur);
+                float ease = p * p * (1.7f - 0.7f * p);
+                Vector3 curLocal = Vector3.Lerp(localSky, localLand, ease);
+                rt.localPosition = curLocal;
+                img.color = new Color(1f, 1f, 1f, Mathf.Clamp01(p / 0.14f));
+
+                if (sparkAcc >= 0.022f && s_sparkTex != null && host != null)
+                {
+                    sparkAcc = 0f;
+                    Vector3 curWorld = layer.TransformPoint(curLocal);
+                    host.StartCoroutine(SpawnIonizedSpark(layer, curWorld, addMat, UnityEngine.Random.Range(4.5f, 9.0f)));
+                }
+                yield return null;
+            }
+
+            if (obj != null) UnityEngine.Object.Destroy(obj);
+            SafeDestroyMat(mat);
+
+            // Crisp astral starlight impact burst + delicate echo ripple on target!
+            if (host != null)
+            {
+                host.StartCoroutine(SpawnCrystalBurstAtPoint(layer, landPos, 18, 86f * scale, 0.34f, addMat));
+                host.StartCoroutine(SpawnEchoRippleAtPoint(layer, landPos, 175f * scale, 0.40f, 2f, ColFrost, 0.90f));
+            }
         }
 
         private static IEnumerator SpawnIonizedSpark(Transform layer, Vector3 pos, Material addMat, float size)

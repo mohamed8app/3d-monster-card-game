@@ -1564,9 +1564,9 @@
     {
       "id": 224,
       "en": "Titan Banish Bounce",
-      "en_hash": "8aff981de6",
+      "en_hash": "ae2250de8c",
       "name": "Rebote de destierro del titán",
-      "desc": "Devuelve los 2 enemigos no inmunes a hechizos más fuertes de cualquier nivel directamente al mazo del enemigo."
+      "desc": "Devuelve a la mano del enemigo los 2 enemigos no inmunes a hechizos más fuertes de cualquier nivel."
     },
     {
       "id": 225,
@@ -3216,9 +3216,9 @@
     {
       "id": 460,
       "en": "Archive of Wisdom",
-      "en_hash": "70ffb01dc7",
+      "en_hash": "b10db40a59",
       "name": "Archivo de Sabiduría",
-      "desc": "Devuelve el enemigo de nivel 1 a 5 de nivel más alto (por nivel y luego por ATK) al mazo del enemigo, luego roba 1 carta de hechizo de tu mazo."
+      "desc": "Devuelve el enemigo de nivel más alto, nivel 1-5 (por nivel y luego por ATK) a la mano del enemigo, luego roba 1 carta de hechizo de tu mazo."
     },
     {
       "id": 461,
@@ -8186,9 +8186,9 @@
     {
       "id": 1170,
       "en": "Dark Beasts Defender #1170",
-      "en_hash": "ae68151794",
+      "en_hash": "e0007b29cb",
       "name": "Defensor de las Bestias Oscuras #1170",
-      "desc": "Postura oculta A: si el oponente termina el turno con al menos 1 enemigo vivo sin barrera que no atacó (excluyendo los monstruos convocados este turno), toma el control permanente del tablero del enemigo inactivo sin barrera más fuerte (si el tablero está lleno, rebota en el mazo opuesto (las fichas desaparecen) y roba 1 carta de mano a -1 m) y copia la carta de mano de mayor costo del enemigo con 1 maná. | Postura oculta B: si todos los enemigos vivos que no son barreras atacaron (o 0 enemigos que no son barreras), otorga a todos los aliados vivos que no son barreras Sigilo y +30 % de evasión (límite 50 %), e invoca hasta 2 copias limpias distintas de los monstruos reales más fuertes del enemigo (o roba hasta 2 cartas de mano a -2 m si no hay ninguna convocada)."
+      "desc": "Postura oculta A: si el oponente termina el turno con al menos 1 enemigo vivo sin barrera que no atacó (excluyendo los monstruos convocados este turno), toma el control permanente del tablero del enemigo inactivo sin barrera más fuerte (si el tablero está lleno, rebota en la mano del enemigo (las fichas desaparecen) y roba 1 carta de mano a -1 m) y copia la carta de mano de mayor costo del enemigo con 1 maná. | Postura oculta B: si todos los enemigos vivos que no son barreras atacaron (o 0 enemigos que no son barreras), otorga a todos los aliados vivos que no son barreras Sigilo y +30 % de evasión (límite 50 %), e invoca hasta 2 copias limpias distintas de los monstruos reales más fuertes del enemigo (o roba hasta 2 cartas de mano a -2 m si no hay ninguna convocada)."
     },
     {
       "id": 1171,
@@ -8711,9 +8711,9 @@
     {
       "id": 1245,
       "en": "Light Undead Support #1245",
-      "en_hash": "28ab287ebf",
+      "en_hash": "0502e13f81",
       "name": "Soporte de muertos vivientes ligeros n.° 1245",
-      "desc": "Posición oculta A: en la segunda carta del enemigo jugada en el mismo turno (Monstruo/Hechizo/Especial), bloquea 3 maná en el siguiente turno, silencia a todos los enemigos hasta el siguiente turno y bloquea Aether Sacrifice en el siguiente turno. | Postura oculta B: si el oponente juega 0-1 cartas durante todo el turno, descarta 2 cartas aleatorias, pierde -1 Max Aether permanente y devuelve a su enemigo más fuerte a su mazo."
+      "desc": "Posición oculta A: en la segunda carta del enemigo jugada en el mismo turno (Monstruo/Hechizo/Especial), bloquea 3 maná en el siguiente turno, silencia a todos los enemigos hasta el siguiente turno y bloquea Aether Sacrifice en el siguiente turno. | Postura oculta B: si el oponente juega 0-1 cartas durante todo el turno, descarta 2 cartas aleatorias, pierde -1 Max Aether permanente y devuelve a su enemigo más fuerte a su mano."
     },
     {
       "id": 1246,

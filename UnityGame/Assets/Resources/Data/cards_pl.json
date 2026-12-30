@@ -1564,9 +1564,9 @@
     {
       "id": 224,
       "en": "Titan Banish Bounce",
-      "en_hash": "8aff981de6",
+      "en_hash": "ae2250de8c",
       "name": "Odbicie Tytana",
-      "desc": "Wróć 2 najsilniejszych nieodpornych na czary wrogów dowolnego poziomu bezpośrednio do talii wroga."
+      "desc": "Przywróć 2 najsilniejszych nieodpornych na czary wrogów dowolnego poziomu do ręki wroga."
     },
     {
       "id": 225,
@@ -3216,9 +3216,9 @@
     {
       "id": 460,
       "en": "Archive of Wisdom",
-      "en_hash": "70ffb01dc7",
+      "en_hash": "b10db40a59",
       "name": "Archiwum Mądrości",
-      "desc": "Przywróć wroga z poziomów 1-5 najwyższego poziomu (według poziomu, a następnie ataku) do talii wroga, a następnie dobierz 1 kartę Zaklęcia ze swojej talii."
+      "desc": "Przywróć wroga z poziomów 1-5 najwyższego poziomu (według poziomu, a następnie ataku) do ręki wroga, a następnie dobierz 1 kartę Zaklęcia ze swojej talii."
     },
     {
       "id": 461,
@@ -8186,9 +8186,9 @@
     {
       "id": 1170,
       "en": "Dark Beasts Defender #1170",
-      "en_hash": "ae68151794",
+      "en_hash": "e0007b29cb",
       "name": "Obrońca Mrocznych Bestii #1170",
-      "desc": "Ukryta postawa A: Jeśli przeciwnik zakończy turę z co najmniej 1 żywym wrogiem bez bariery, który nie zaatakował (z wyjątkiem potworów przywołanych w tej turze), przejmij na stałe kontrolę na planszy nad najsilniejszym, bezczynnym wrogiem bez bariery (jeśli plansza jest pełna, odrzuć ją do talii przeciwnika — żetony znikają — i ukradnij 1 kartę z ręki z odległości -1 m) i skopiuj najdroższą kartę z ręki wroga o wartości 1 many. | Ukryta postawa B: Jeśli wszyscy żyjący wrogowie bez bariery zostali zaatakowani (lub 0 niebędących barierami), daj wszystkim żyjącym sojusznikom bez bariery Stealizację i +30% Unikania (limit 50%) i przyzwij do 2 odrębnych czystych kopii najsilniejszych prawdziwych potworów wroga (lub ukradnij do 2 kart z ręki przy -2 m, jeśli żadna nie została przyzwana)."
+      "desc": "Ukryta postawa A: Jeśli przeciwnik zakończy turę z co najmniej 1 żywym wrogiem bez bariery, który nie zaatakował (z wyjątkiem potworów przywołanych w tej turze), przejmij na stałe kontrolę na planszy nad najsilniejszym bezczynnym wrogiem bez bariery (jeśli plansza jest pełna, odbij ją do ręki wroga — żetony znikają — i ukradnij 1 kartę z ręki z odległości -1 m) i skopiuj kartę z ręki wroga o najwyższym koszcie za 1 Mana. | Ukryta postawa B: Jeśli wszyscy żyjący wrogowie bez bariery zostali zaatakowani (lub 0 niebędących barierami), daj wszystkim żyjącym sojusznikom bez bariery Stealizację i +30% Unikania (limit 50%) i przyzwij do 2 odrębnych czystych kopii najsilniejszych prawdziwych potworów wroga (lub ukradnij do 2 kart z ręki przy -2 m, jeśli żadna nie została przyzwana)."
     },
     {
       "id": 1171,
@@ -8711,9 +8711,9 @@
     {
       "id": 1245,
       "en": "Light Undead Support #1245",
-      "en_hash": "28ab287ebf",
+      "en_hash": "0502e13f81",
       "name": "Lekkie wsparcie nieumarłych #1245",
-      "desc": "Ukryta postawa A: Na drugiej karcie wroga zagranej w tej samej turze (Potwór/Zaklęcie/Specjalne), zablokuj 3 Mana w następnej turze, Ucisz wszystkich wrogów w następnej turze i zablokuj Poświęcenie Eteru w następnej turze. | Ukryta postawa B: Jeśli przeciwnik zagrywa karty 0-1 przez całą turę, odrzuca 2 losowe karty, traci -1 na stałe Maksymalny eter i przywraca najsilniejszego wroga do swojej talii."
+      "desc": "Ukryta postawa A: Na drugiej karcie wroga zagranej w tej samej turze (Potwór/Zaklęcie/Specjalne), zablokuj 3 Mana w następnej turze, Ucisz wszystkich wrogów w następnej turze i zablokuj Poświęcenie Eteru w następnej turze. | Ukryta postawa B: Jeśli przeciwnik zagrywa karty 0-1 przez całą turę, odrzuca 2 losowe karty, traci -1 na stałe Maksymalny eter i przywraca najsilniejszego wroga do swojej ręki."
     },
     {
       "id": 1246,

@@ -7514,7 +7514,7 @@
         "kind": "banish_top2_enemies_to_deck",
         "cnt": 2
       },
-      "desc": "Return the 2 strongest non-Spell-Immune enemy monsters of any Tier directly into the opponent's deck.",
+      "desc": "Return the 2 strongest non-Spell-Immune enemy monsters of any Tier to the opponent's hand.",
       "win_path": "Playstyle"
     },
     {
@@ -13670,7 +13670,7 @@
         "kind": "archive_wisdom_bounce_deck_t5_tutor",
         "cap": 5
       },
-      "desc": "Return the highest-Tier Tier 1-5 enemy monster (by Tier then ATK) to the opponent's deck, then draw 1 Spell card from your deck.",
+      "desc": "Return the highest-Tier Tier 1-5 enemy monster (by Tier then ATK) to the opponent's hand, then draw 1 Spell card from your deck.",
       "win_path": "Playstyle"
     },
     {
@@ -41633,7 +41633,7 @@
       "visual_family_id": 8,
       "visual_family": "Dragons, Wyverns & Prehistoric Behemoths",
       "visual_family_ar": "التنانين البدائية والديناصورات والبهيموث",
-      "desc": "Hidden Stance A (Idle Betrayal): If opponent ends turn with at least 1 living non-barrier enemy that did not attack (excluding monsters summoned this turn), take permanent board control of the strongest idle non-barrier enemy (if board full, bounce it to opp deck — tokens vanish — and steal 1 hand card at -1m) and copy opponent's highest-cost hand card at 1 Mana. | Hidden Stance B (Mirror Legion): If all living non-barrier enemies attacked (or 0 non-barriers), grant all living non-barrier allies Stealth and +30% Evasion (cap 50%), and summon up to 2 distinct clean copies of opponent's strongest real monsters (or steal up to 2 hand cards at -2m if none summoned).",
+      "desc": "Hidden Stance A (Idle Betrayal): If opponent ends turn with at least 1 living non-barrier enemy that did not attack (excluding monsters summoned this turn), take permanent board control of the strongest idle non-barrier enemy (if board full, bounce it to opp hand — tokens vanish — and steal 1 hand card at -1m) and copy opponent's highest-cost hand card at 1 Mana. | Hidden Stance B (Mirror Legion): If all living non-barrier enemies attacked (or 0 non-barriers), grant all living non-barrier allies Stealth and +30% Evasion (cap 50%), and summon up to 2 distinct clean copies of opponent's strongest real monsters (or steal up to 2 hand cards at -2m if none summoned).",
       "win_path": "Playstyle"
     },
     {
@@ -44497,7 +44497,7 @@
       "visual_family_id": 4,
       "visual_family": "Skeletons & Bone Horrors",
       "visual_family_ar": "الهياكل العظمية وتنانين العظم",
-      "desc": "Hidden Stance A (Grand Lockdown): On opponent's 2nd card played in the same turn (Monster/Spell/Special), lock 3 Mana next turn, Silence all enemy monsters through next turn, and block Aether Sacrifice next turn. | Hidden Stance B (Grand Famine): If opponent plays 0-1 cards all turn, they discard 2 random cards, lose -1 permanent Max Aether (min 1), and return their strongest enemy monster to their deck (tokens vanish).",
+      "desc": "Hidden Stance A (Grand Lockdown): On opponent's 2nd card played in the same turn (Monster/Spell/Special), lock 3 Mana next turn, Silence all enemy monsters through next turn, and block Aether Sacrifice next turn. | Hidden Stance B (Grand Famine): If opponent plays 0-1 cards all turn, they discard 2 random cards, lose -1 permanent Max Aether (min 1), and return their strongest enemy monster to their hand (tokens vanish).",
       "win_path": "Playstyle"
     },
     {

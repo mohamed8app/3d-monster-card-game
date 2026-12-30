@@ -1564,9 +1564,9 @@
     {
       "id": 224,
       "en": "Titan Banish Bounce",
-      "en_hash": "8aff981de6",
+      "en_hash": "ae2250de8c",
       "name": "Salto de Banimento de Titã",
-      "desc": "Devolva os 2 inimigos mais fortes não imunes a feitiços de qualquer nível diretamente para o deck do inimigo."
+      "desc": "Devolva os 2 inimigos mais fortes não imunes a feitiços de qualquer nível para a mão do inimigo."
     },
     {
       "id": 225,
@@ -3216,9 +3216,9 @@
     {
       "id": 460,
       "en": "Archive of Wisdom",
-      "en_hash": "70ffb01dc7",
+      "en_hash": "b10db40a59",
       "name": "Arquivo da Sabedoria",
-      "desc": "Retorne o inimigo de nível 1 a 5 de nível mais alto (por nível e depois ATK) para o deck do inimigo e, em seguida, compre 1 carta de feitiço do seu deck."
+      "desc": "Retorne o inimigo de nível 1-5 de nível mais alto (por nível e depois ATK) para a mão do inimigo e, em seguida, compre 1 carta de feitiço do seu baralho."
     },
     {
       "id": 461,
@@ -8186,9 +8186,9 @@
     {
       "id": 1170,
       "en": "Dark Beasts Defender #1170",
-      "en_hash": "ae68151794",
+      "en_hash": "e0007b29cb",
       "name": "Defensor das Feras Negras #1170",
-      "desc": "Postura Oculta A: Se o oponente terminar o turno com pelo menos 1 inimigo vivo sem barreira que não atacou (excluindo monstros invocados neste turno), assuma o controle permanente do tabuleiro do inimigo ocioso sem barreira mais forte (se o tabuleiro estiver cheio, jogue-o no deck oposto - as fichas desaparecem - e roube 1 carta de mão a -1m) e copie a carta de mão de maior custo do inimigo com 1 Mana. | Postura Oculta B: Se todos os inimigos vivos sem barreira atacarem (ou 0 sem barreiras), conceda Furtividade e +30% de Evasão a todos os aliados vivos sem barreira (limite de 50%), e convoque até 2 cópias distintas e limpas dos monstros reais mais fortes do inimigo (ou roube até 2 cartas de mão a -2m se nenhuma for convocada)."
+      "desc": "Postura Oculta A: Se o oponente terminar o turno com pelo menos 1 inimigo vivo sem barreira que não atacou (excluindo monstros invocados neste turno), assuma o controle permanente do tabuleiro do inimigo ocioso sem barreira mais forte (se o tabuleiro estiver cheio, jogue-o para a mão do inimigo - as fichas desaparecem - e roube 1 carta de mão a -1m) e copie a carta de mão de maior custo do inimigo com 1 Mana. | Postura Oculta B: Se todos os inimigos vivos sem barreira atacarem (ou 0 sem barreiras), conceda Furtividade e +30% de Evasão a todos os aliados vivos sem barreira (limite de 50%), e convoque até 2 cópias distintas e limpas dos monstros reais mais fortes do inimigo (ou roube até 2 cartas de mão a -2m se nenhuma for convocada)."
     },
     {
       "id": 1171,
@@ -8711,9 +8711,9 @@
     {
       "id": 1245,
       "en": "Light Undead Support #1245",
-      "en_hash": "28ab287ebf",
+      "en_hash": "0502e13f81",
       "name": "Suporte para mortos-vivos leves #1245",
-      "desc": "Postura Oculta A: Na 2ª carta do inimigo jogada no mesmo turno (Monstro/Feitiço/Especial), bloqueie 3 Mana no próximo turno, silencie todos os inimigos no próximo turno e bloqueie o Aether Sacrifice no próximo turno. | Postura Oculta B: Se o oponente jogar 0-1 cartas durante todo o turno, ele descarta 2 cartas aleatórias, perde -1 Max Aether permanente e devolve seu inimigo mais forte ao seu deck."
+      "desc": "Postura Oculta A: Na 2ª carta do inimigo jogada no mesmo turno (Monstro/Feitiço/Especial), bloqueie 3 Mana no próximo turno, silencie todos os inimigos no próximo turno e bloqueie o Aether Sacrifice no próximo turno. | Postura Oculta B: Se o oponente jogar 0-1 cartas durante todo o turno, ele descarta 2 cartas aleatórias, perde -1 Max Aether permanente e devolve seu inimigo mais forte para sua mão."
     },
     {
       "id": 1246,

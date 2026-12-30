@@ -5820,10 +5820,8 @@ class BattleEngine:
             cnt_b = max(1, int(op.get("cnt", 2)))
             cands_b = sorted([eu for eu in opp.board_units() if not eu.spell_immune and eu.deff > 0], key=lambda x: (x.mana, x.atk + x.deff), reverse=True)[:cnt_b]
             for eu_b in cands_b:
-                opp.board[eu_b.slot] = None
-                if not eu_b.is_token and eu_b.card_id > 0:
-                    opp.deck.append(eu_b.card_id)
-                p.telemetry.disruptions_applied += 2
+                if self._recall_unit(1 - side, eu_b, source_side=side):
+                    p.telemetry.disruptions_applied += 1
         elif k == "piercing_bolt_overkill":
             t = self._pick_enemy_target(side, slot)
             if t is not None and not t.spell_immune:
@@ -7630,13 +7628,11 @@ class BattleEngine:
                 self._draw_one(side)
         elif k == "archive_wisdom_bounce_deck_t5_tutor":
             cap_aw = int(op.get("cap", 5))
-            elig_aw = [eu for eu in opp.board_units() if not eu.spell_immune and eu.tier <= cap_aw]
+            elig_aw = [eu for eu in opp.board_units() if not eu.spell_immune and eu.rooted <= 0 and not eu.is_spy and eu.tier <= cap_aw]
             if elig_aw:
                 top_e = max(elig_aw, key=lambda x: (x.tier, x.atk))
-                opp.board[top_e.slot] = None
-                if not top_e.is_token and top_e.card_id > 0:
-                    opp.deck.append(top_e.card_id)
-                p.telemetry.disruptions_applied += 2
+                if self._recall_unit(1 - side, top_e, source_side=side):
+                    p.telemetry.disruptions_applied += 1
             if len(p.hand) < p.hand_limit() and p.deck:
                 for i, cid in enumerate(p.deck):
                     if self.db.get(cid).type == "spell":
@@ -7775,18 +7771,11 @@ class BattleEngine:
         elif k == "recall_spell":
             cnt = int(op.get("cnt", 1))
             rc_cap = int(op.get("cap", 99) or 99)
-            to_deck = bool(op.get("to_deck", False))
             if op.get("enemy"):
                 for ri in range(cnt):
                     t = self._pick_enemy_target(side, slot if ri == 0 else -1, max_mana=rc_cap)
                     if t and not t.spell_immune:
-                        if to_deck:
-                            opp.board[t.slot] = None
-                            if not t.is_token and t.card_id > 0:
-                                opp.deck.append(t.card_id)
-                            p.telemetry.disruptions_applied += 1
-                        else:
-                            self._recall_unit(1 - side, t, source_side=side)
+                        self._recall_unit(1 - side, t, source_side=side)
             else:
                 for ri in range(cnt):
                     au = self._pick_ally_target(side, slot if ri == 0 else -1, max_mana=rc_cap)
@@ -9754,10 +9743,7 @@ class BattleEngine:
                         e_cands = [eu for eu in ap.board_units() if not eu.is_spy and eu.deff > 0 and not eu.spell_immune]
                         if e_cands:
                             top_e = max(e_cands, key=lambda x: (x.tier, x.atk, -x.slot))
-                            if 0 <= top_e.slot < BOARD_SLOTS and ap.board[top_e.slot] is top_e:
-                                ap.board[top_e.slot] = None
-                            if not top_e.is_token and top_e.card_id > 0:
-                                ap.deck.append(top_e.card_id)
+                            self._recall_unit(1 - defender_side, top_e, source_side=defender_side)
                         dp.telemetry.disruptions_applied += 3
 
                 # HS-118 (#621 T3 Bar): A=first attack (unit or face) with eff ATK>=10 -> Disarm attacker (dur=2) & lock 1 mana next | B=opp_end_turn 0 heavy ATK>=10 attacks -> skill tax +1 (dur=2) & lock 1st empty opp slot (dur=2)
@@ -10806,7 +10792,7 @@ class BattleEngine:
                             a.stealth = True
 
                 elif sid == 157:
-                    # #1170 (T7) A: EOT >=1 living non-barrier enemy did not attack -> Control-Steal strongest idle non-barrier enemy (or bounce to deck/vanish token + steal 1 hand card if board full) + copy highest-tier opp hand card at 1 Mana
+                    # #1170 (T7) A: EOT >=1 living non-barrier enemy did not attack -> Control-Steal strongest idle non-barrier enemy (or bounce to hand/vanish token + steal 1 hand card if board full) + copy highest-tier opp hand card at 1 Mana
                     # B: EOT all living non-barrier enemies attacked (or 0 non-barriers) -> all non-barrier allies Stealth & +30% Evasion (cap 50%), summon up to 2 distinct copies of strongest enemies (or steal up to 2 hand cards -2m)
                     if mode == 1 and event == "opp_end_turn":
                         idle_nb = [eu for eu in ap.board_units() if not eu.is_spy and not eu.is_barrier and eu.deff > 0 and not eu.hs_did_attack_turn and eu.summoned_turn < self.turn]
@@ -10823,8 +10809,8 @@ class BattleEngine:
                                 dp.board[empties[0]] = tgt
                             else:
                                 ap.board[tgt.slot] = None
-                                if tgt.card_id > 0:
-                                    ap.deck.append(tgt.card_id)
+                                if not tgt.is_token and tgt.card_id > 0:
+                                    ap.add_to_hand(tgt.card_id, cost_mod=0)
                                 if ap.hand and len(dp.hand) < dp.hand_limit():
                                     st = ap.hand.pop(self.rng.randrange(len(ap.hand)))
                                     dp.add_to_hand(st.card_id, cost_mod=-1, is_copied=True)

@@ -1564,9 +1564,9 @@
     {
       "id": 224,
       "en": "Titan Banish Bounce",
-      "en_hash": "8aff981de6",
+      "en_hash": "ae2250de8c",
       "name": "Titan Banish Bounce",
-      "desc": "Lege die 2 stärksten nicht zauberimmunen Feinde einer beliebigen Stufe direkt in das Deck des Feindes zurück."
+      "desc": "Bringe die 2 stärksten nicht zauberimmunen Feinde einer beliebigen Stufe auf die Hand des Feindes zurück."
     },
     {
       "id": 225,
@@ -3216,9 +3216,9 @@
     {
       "id": 460,
       "en": "Archive of Wisdom",
-      "en_hash": "70ffb01dc7",
+      "en_hash": "b10db40a59",
       "name": "Archiv der Weisheit",
-      "desc": "Lege den Feind mit der höchsten Stufe 1–5 (nach Stufe und dann nach ATK) in das Deck des Feindes zurück und ziehe dann 1 Zauberkarte aus deinem Deck."
+      "desc": "Bringe den Feind mit der höchsten Stufe der Stufen 1–5 (nach Stufe und dann nach ATK) auf die Hand des Feindes zurück und ziehe dann 1 Zauberkarte aus deinem Deck."
     },
     {
       "id": 461,
@@ -8186,9 +8186,9 @@
     {
       "id": 1170,
       "en": "Dark Beasts Defender #1170",
-      "en_hash": "ae68151794",
+      "en_hash": "e0007b29cb",
       "name": "Dark Beasts Defender #1170",
-      "desc": "Verborgene Haltung A: Wenn der Gegner seine Runde mit mindestens einem lebenden Nicht-Barriere-Feind beendet, der nicht angegriffen hat (mit Ausnahme von Monstern, die in dieser Runde beschworen wurden), übernehmen Sie permanent die Kontrolle über das Spielfeld des stärksten inaktiven Nicht-Barriere-Gegners (wenn das Spielbrett voll ist, werfen Sie es auf das Gegendeck – die Spielsteine ​​verschwinden – und stehlen Sie 1 Handkarte bei -1 m) und kopieren Sie die Handkarte des Gegners mit den höchsten Kosten bei 1 Mana. | Verborgene Haltung B: Wenn alle lebenden Nicht-Barriere-Feinde angegriffen haben (oder 0 Nicht-Barriere-Feinde), geben Sie allen lebenden Nicht-Barriere-Verbündeten Heimlichkeit und +30 % Ausweichen (Obergrenze 50 %) und beschwören Sie bis zu 2 eindeutige, saubere Kopien der stärksten echten Monster des Feindes (oder stehlen Sie bis zu 2 Handkarten auf -2 m, wenn keine beschworen werden)."
+      "desc": "Verborgene Haltung A: Wenn der Gegner seine Runde mit mindestens einem lebenden Nicht-Barriere-Gegner beendet, der nicht angegriffen hat (mit Ausnahme von Monstern, die in dieser Runde beschworen wurden), übernehmen Sie permanent die Kontrolle über das Spielfeld des stärksten inaktiven Nicht-Barriere-Gegners (wenn das Spielfeld voll ist, werfen Sie es auf die Hand des Gegners – Spielsteine ​​verschwinden – und stehlen Sie 1 Handkarte bei -1 m) und kopieren Sie die Handkarte des Gegners mit den höchsten Kosten bei 1 Mana. | Verborgene Haltung B: Wenn alle lebenden Nicht-Barriere-Feinde angegriffen haben (oder 0 Nicht-Barriere-Feinde), geben Sie allen lebenden Nicht-Barriere-Verbündeten Heimlichkeit und +30 % Ausweichen (Obergrenze 50 %) und beschwören Sie bis zu 2 eindeutige, saubere Kopien der stärksten echten Monster des Feindes (oder stehlen Sie bis zu 2 Handkarten auf -2 m, wenn keine beschworen werden)."
     },
     {
       "id": 1171,
@@ -8711,9 +8711,9 @@
     {
       "id": 1245,
       "en": "Light Undead Support #1245",
-      "en_hash": "28ab287ebf",
+      "en_hash": "0502e13f81",
       "name": "Unterstützung für leichte Untote #1245",
-      "desc": "Verborgene Haltung A: Bei der zweiten Karte des Gegners, die in derselben Runde gespielt wird (Monster/Zauber/Spezial), sperre in der nächsten Runde 3 Mana, bringe alle Feinde in der nächsten Runde zum Schweigen und blockiere Ätheropfer in der nächsten Runde. | Versteckte Haltung B: Wenn der Gegner in der gesamten Runde 0-1 Karten ausspielt, wirft er 2 zufällige Karten ab, verliert -1 permanenten Max-Äther und bringt seinen stärksten Feind in sein Deck zurück."
+      "desc": "Verborgene Haltung A: Bei der zweiten Karte des Gegners, die in derselben Runde gespielt wird (Monster/Zauber/Spezial), sperre in der nächsten Runde 3 Mana, bringe alle Feinde in der nächsten Runde zum Schweigen und blockiere Ätheropfer in der nächsten Runde. | Versteckte Haltung B: Wenn der Gegner die ganze Runde über 0-1 Karten spielt, wirft er 2 zufällige Karten ab, verliert -1 permanenten Max-Äther und nimmt seinen stärksten Feind auf seine Hand zurück."
     },
     {
       "id": 1246,

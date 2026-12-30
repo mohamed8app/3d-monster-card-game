@@ -1564,9 +1564,9 @@
     {
       "id": 224,
       "en": "Titan Banish Bounce",
-      "en_hash": "8aff981de6",
+      "en_hash": "ae2250de8c",
       "name": "Rimbalzo dell'Esilio dei Titani",
-      "desc": "Rimetti i 2 nemici più forti non immuni agli incantesimi di qualsiasi livello direttamente nel mazzo del nemico."
+      "desc": "Riporta i 2 nemici più forti non immuni agli incantesimi di qualsiasi livello nella mano del nemico."
     },
     {
       "id": 225,
@@ -3216,9 +3216,9 @@
     {
       "id": 460,
       "en": "Archive of Wisdom",
-      "en_hash": "70ffb01dc7",
+      "en_hash": "b10db40a59",
       "name": "Archivio della Sapienza",
-      "desc": "Rimetti il ​​nemico di livello 1-5 di livello più alto (in base al livello e all'ATK) nel mazzo del nemico, quindi pesca 1 carta Magia dal tuo mazzo."
+      "desc": "Fai ritornare il nemico di livello 1-5 di livello più alto (in base al livello e all'ATK) nella mano del nemico, quindi pesca 1 carta Magia dal tuo mazzo."
     },
     {
       "id": 461,
@@ -8186,9 +8186,9 @@
     {
       "id": 1170,
       "en": "Dark Beasts Defender #1170",
-      "en_hash": "ae68151794",
+      "en_hash": "e0007b29cb",
       "name": "Difensore delle Bestie Oscure #1170",
-      "desc": "Posizione nascosta A: se l'avversario termina il turno con almeno 1 nemico vivente non barriera che non ha attaccato (esclusi i mostri evocati in questo turno), prendi il controllo permanente del tabellone del nemico non barriera inattivo più forte (se il tabellone è pieno, rimbalzalo sul mazzo avversario - i token svaniscono - e ruba 1 carta in mano a -1 m) e copia la carta in mano con il costo più alto del nemico a 1 Mana. | Posizione nascosta B: se tutti i nemici viventi senza barriera attaccano (o 0 nemici senza barriera), conferisce a tutti gli alleati viventi senza barriera Furtività e +30% di Evasione (limite 50%) ed evoca fino a 2 copie distinte e pulite dei mostri reali più forti del nemico (o ruba fino a 2 carte in mano a -2 m se non ne viene evocata nessuna)."
+      "desc": "Posizione nascosta A: se l'avversario termina il turno con almeno 1 nemico vivente non barriera che non ha attaccato (esclusi i mostri evocati in questo turno), prendi il controllo permanente del tabellone del nemico non barriera inattivo più forte (se il tabellone è pieno, rimbalzalo nella mano del nemico - i segnalini svaniscono - e ruba 1 carta in mano a -1 m) e copia la carta in mano del nemico con il costo più alto a 1 Mana. | Posizione nascosta B: se tutti i nemici viventi senza barriera attaccano (o 0 nemici senza barriera), conferisce a tutti gli alleati viventi senza barriera Furtività e +30% di Evasione (limite 50%) ed evoca fino a 2 copie distinte e pulite dei mostri reali più forti del nemico (o ruba fino a 2 carte in mano a -2 m se non ne viene evocata nessuna)."
     },
     {
       "id": 1171,
@@ -8711,9 +8711,9 @@
     {
       "id": 1245,
       "en": "Light Undead Support #1245",
-      "en_hash": "28ab287ebf",
+      "en_hash": "0502e13f81",
       "name": "Supporto per non morti leggeri n. 1245",
-      "desc": "Posizione nascosta A: sulla seconda carta del nemico giocata nello stesso turno (Mostro/Magia/Speciale), blocca 3 Mana nel turno successivo, Silenzia tutti i nemici nel turno successivo e blocca il Sacrificio dell'etere nel turno successivo. | Posizione nascosta B: se l'avversario gioca 0-1 carte in tutto il turno, scarta 2 carte a caso, perde -1 Max Etere permanente e restituisce il suo nemico più forte nel suo mazzo."
+      "desc": "Posizione nascosta A: sulla seconda carta del nemico giocata nello stesso turno (Mostro/Magia/Speciale), blocca 3 Mana nel turno successivo, Silenzia tutti i nemici nel turno successivo e blocca il Sacrificio dell'etere nel turno successivo. | Posizione nascosta B: se l'avversario gioca 0-1 carte in tutto il turno, scarta 2 carte a caso, perde -1 Max Etere permanente e riprende in mano il suo nemico più forte."
     },
     {
       "id": 1246,

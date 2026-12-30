@@ -1564,9 +1564,9 @@
     {
       "id": 224,
       "en": "Titan Banish Bounce",
-      "en_hash": "8aff981de6",
+      "en_hash": "ae2250de8c",
       "name": "Titan Sürgün Sıçraması",
-      "desc": "Herhangi bir Seviyedeki Büyü Bağışıklığı olmayan en güçlü 2 düşmanı doğrudan düşmanın destesine geri gönderin."
+      "desc": "Herhangi bir Seviyedeki Büyü Bağışıklığına sahip olmayan en güçlü 2 düşmanı düşmanın eline geri gönderin."
     },
     {
       "id": 225,
@@ -3216,9 +3216,9 @@
     {
       "id": 460,
       "en": "Archive of Wisdom",
-      "en_hash": "70ffb01dc7",
+      "en_hash": "b10db40a59",
       "name": "Bilgelik Arşivi",
-      "desc": "En yüksek Seviye 1-5 düşmanı (Seviye ve ardından ATK'ya göre) düşmanın destesine geri gönderin, ardından destenizden 1 Büyü kartı çekin."
+      "desc": "En yüksek Seviye 1-5 düşmanı (Seviye ve ardından ATK'ya göre) düşmanın eline geri gönderin, ardından destenizden 1 Büyü kartı çekin."
     },
     {
       "id": 461,
@@ -8186,9 +8186,9 @@
     {
       "id": 1170,
       "en": "Dark Beasts Defender #1170",
-      "en_hash": "ae68151794",
+      "en_hash": "e0007b29cb",
       "name": "Karanlık Canavarların Savunucusu #1170",
-      "desc": "Gizli Duruş A: Rakip, saldırmayan en az 1 canlı, bariyersiz düşmanla turu bitirirse (bu tur çağrılan canavarlar hariç), boşta olan, bariyersiz en güçlü düşmanın kalıcı tahta kontrolünü ele geçirin (tahta doluysa, onu karşı desteye gönderin — jetonlar kaybolur — ve -1 m'de 1 el kartı çalın) ve düşmanın 1 Mana'daki en yüksek maliyetli el kartını kopyalayın. | Gizli Duruş B: Bariyer olmayan tüm canlı düşmanlara (veya bariyer olmayan 0 düşmana) saldırılırsa, tüm yaşayan, bariyer olmayan müttefiklere Gizlilik ve +%30 Kaçınma (kapak %50) verir ve düşmanın en güçlü gerçek canavarlarının 2 farklı temiz kopyasını çağırın (veya çağırılmamışsa -2 m'de en fazla 2 el kartı çalın)."
+      "desc": "Gizli Duruş A: Rakip, saldırmayan en az 1 canlı, bariyersiz düşmanla turu bitirirse (bu tur çağrılan canavarlar hariç), boştaki en güçlü, bariyersiz düşmanın kalıcı tahta kontrolünü ele geçirin (tahta doluysa, onu düşmanın eline sektirin - jetonlar kaybolur - ve -1 m'de 1 el kartı çalın) ve düşmanın 1 Mana'daki en yüksek maliyetli el kartını kopyalayın. | Gizli Duruş B: Bariyer olmayan tüm canlı düşmanlara (veya bariyer olmayan 0 düşmana) saldırılırsa, tüm yaşayan, bariyer olmayan müttefiklere Gizlilik ve +%30 Kaçınma (kapak %50) verir ve düşmanın en güçlü gerçek canavarlarının 2 farklı temiz kopyasını çağırın (veya çağırılmamışsa -2 m'de en fazla 2 el kartı çalın)."
     },
     {
       "id": 1171,
@@ -8711,9 +8711,9 @@
     {
       "id": 1245,
       "en": "Light Undead Support #1245",
-      "en_hash": "28ab287ebf",
+      "en_hash": "0502e13f81",
       "name": "Hafif Ölümsüz Desteği #1245",
-      "desc": "Gizli Duruş A: Düşmanın aynı turda oynadığı 2. kartında (Canavar/Büyü/Özel), sonraki turda 3 Mana'yı kilitleyin, sonraki turda tüm düşmanları susturun ve sonraki turda Aether Sacrifice'ı engelleyin. | Gizli Duruş B: Rakip tüm turda 0-1 kart oynarsa, rastgele 2 kart atar, -1 kalıcı Max Aether kaybeder ve en güçlü düşmanını destesine geri gönderir."
+      "desc": "Gizli Duruş A: Düşmanın aynı turda oynadığı 2. kartında (Canavar/Büyü/Özel), sonraki turda 3 Mana'yı kilitleyin, sonraki turda tüm düşmanları susturun ve sonraki turda Aether Sacrifice'ı engelleyin. | Gizli Duruş B: Rakip tüm turda 0-1 kart oynarsa, rastgele 2 kart atar, -1 kalıcı Max Aether kaybeder ve en güçlü düşmanını eline geri verir."
     },
     {
       "id": 1246,

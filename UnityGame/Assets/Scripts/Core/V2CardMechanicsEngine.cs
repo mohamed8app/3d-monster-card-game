@@ -6657,12 +6657,13 @@ namespace MonsterCardGame.Core
                         {
                             var bSl = candsB[bi];
                             var bm = bSl.currentMonster;
-                            if (bm != null && !IsUnitBounceImmune(target, bm))
+                            if (bm != null && !bm.IsLocked && !IsUnitBounceImmune(target, bm))
                             {
                                 var bData = bm.data;
+                                bool isTok = bm.isSummonedSpawn;
                                 bSl.ClearSlot();
-                                if (bData != null && bData.id > 0 && bData.id < 9000 && target.deck != null)
-                                    target.deck.Add(bData);
+                                if (!isTok && bData != null && bData.id > 0 && bData.id < 9000)
+                                    target.AddCardToHandWithBurnLimit(bData);
                             }
                         }
                     }
@@ -10367,7 +10368,7 @@ namespace MonsterCardGame.Core
                         var md = topE.currentMonster.data;
                         bool isTok = topE.currentMonster.isSummonedSpawn;
                         topE.ClearSlot();
-                        if (!isTok && md != null && md.id > 0 && target.deck != null) target.deck.Add(md);
+                        if (!isTok && md != null && md.id > 0) target.AddCardToHandWithBurnLimit(md);
                     }
                     if (caster.deck != null && caster.hand != null && caster.hand.Count < caster.maxHandSize)
                     {
@@ -14009,14 +14010,14 @@ namespace MonsterCardGame.Core
                                             if (topE == null || cn > co || (cn == co && (an > ao || (an == ao && es.slotIndex < topSl))))
                                             { topE = es.currentMonster; topSl = es.slotIndex; }
                                         }
-                                if (topE != null)
+                                if (topE != null && !topE.IsLocked && !IsUnitBounceImmune(attacker, topE))
                                 {
                                     var bCard = topE.data;
                                     bool isTok = topE.isSummonedSpawn || bCard == null || bCard.id <= 0;
                                     topE.currentSlot?.ClearSlot();
-                                    if (!isTok && attacker.deck != null) attacker.deck.Add(bCard);
+                                    if (!isTok) attacker.AddCardToHandWithBurnLimit(bCard);
                                 }
-                                revealText = "⚖️ T7 FAMINE DISCARD 2, -1 MAX MANA & DECK BOUNCE!";
+                                revealText = "⚖️ T7 FAMINE DISCARD 2, -1 MAX MANA & HAND BOUNCE!";
                             }
                             break;
 
@@ -15533,7 +15534,7 @@ namespace MonsterCardGame.Core
                                     if (emp != null) emp.PlaceMonster(idleT);
                                     else
                                     {
-                                        if (idleT.data != null && idleT.data.id > 0 && idleT.data.id < 9000) attacker.deck.Add(idleT.data);
+                                        if (!idleT.isSummonedSpawn && idleT.data != null && idleT.data.id > 0 && idleT.data.id < 9000) attacker.AddCardToHandWithBurnLimit(idleT.data);
                                         if (attacker.hand != null && attacker.hand.Count > 0 && defender.hand != null && defender.hand.Count < defender.maxHandSize)
                                         {
                                             int rIdx = UnityEngine.Random.Range(0, attacker.hand.Count);

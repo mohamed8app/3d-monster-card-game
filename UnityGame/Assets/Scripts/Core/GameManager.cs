@@ -1830,6 +1830,7 @@ namespace MonsterCardGame.Core
                 if (costCap < 99)
                 {
                     if ((v2op.kind == "mind_control" || v2op.kind == "dmg_single" || v2op.kind == "polymorph" || v2op.kind == "doppelganger_spell" ||
+                         v2op.kind == "archive_wisdom_bounce_deck_t5_tutor" ||
                          (v2op.kind == "recall_spell" && v2op.enemy) || (v2op.kind == "clone_board" && v2op.from_enemy))
                         && !HasSlotWithCostCap(validEnemies, costCap))
                     {

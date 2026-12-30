@@ -1564,9 +1564,9 @@
     {
       "id": 224,
       "en": "Titan Banish Bounce",
-      "en_hash": "8aff981de6",
+      "en_hash": "ae2250de8c",
       "name": "Rebond de bannissement des titans",
-      "desc": "Renvoyez les 2 ennemis non immunisés contre les sorts les plus puissants de n'importe quel niveau directement dans le deck de l'ennemi."
+      "desc": "Renvoyez les 2 ennemis non immunisés contre les sorts les plus puissants de n'importe quel niveau dans la main de l'ennemi."
     },
     {
       "id": 225,
@@ -3216,9 +3216,9 @@
     {
       "id": 460,
       "en": "Archive of Wisdom",
-      "en_hash": "70ffb01dc7",
+      "en_hash": "b10db40a59",
       "name": "Archives de la sagesse",
-      "desc": "Renvoyez l'ennemi de rang 1 à 5 le plus élevé (par rang puis ATK) dans le deck de l'ennemi, puis piochez 1 carte Magie de votre deck."
+      "desc": "Renvoyez l'ennemi de rang 1 à 5 le plus élevé (par rang puis ATK) dans la main de l'ennemi, puis piochez 1 carte Magie de votre deck."
     },
     {
       "id": 461,
@@ -8186,9 +8186,9 @@
     {
       "id": 1170,
       "en": "Dark Beasts Defender #1170",
-      "en_hash": "ae68151794",
+      "en_hash": "e0007b29cb",
       "name": "Défenseur des bêtes sombres #1170",
-      "desc": "Position cachée A : Si l'adversaire termine son tour avec au moins 1 ennemi vivant sans barrière qui n'a pas attaqué (à l'exclusion des monstres invoqués ce tour), prenez le contrôle permanent du plateau ennemi inactif sans barrière le plus puissant (si le plateau est plein, faites-le rebondir sur le deck d'opp - les jetons disparaissent - et volez 1 carte de main à -1 m) et copiez la carte de main la plus coûteuse de l'ennemi à 1 mana. | Position cachée B : Si tous les ennemis vivants sans barrière sont attaqués (ou 0 sans barrière), donnez à tous les alliés vivants sans barrière la furtivité et +30 % d'évasion (plafond 50 %), et invoquez jusqu'à 2 copies nettes distinctes des vrais monstres ennemis les plus puissants (ou volez jusqu'à 2 cartes de main à -2 m si aucun n'est invoqué)."
+      "desc": "Position cachée A : Si l'adversaire termine son tour avec au moins 1 ennemi vivant sans barrière qui n'a pas attaqué (à l'exclusion des monstres invoqués ce tour), prenez le contrôle permanent du plateau de l'ennemi inactif sans barrière le plus puissant (si le plateau est plein, faites-le rebondir dans la main de l'ennemi - les jetons disparaissent - et volez 1 carte de main à -1 m) et copiez la carte de main la plus coûteuse de l'ennemi à 1 mana. | Position cachée B : Si tous les ennemis vivants sans barrière sont attaqués (ou 0 sans barrière), donnez à tous les alliés vivants sans barrière la furtivité et +30 % d'évasion (plafond 50 %), et invoquez jusqu'à 2 copies nettes distinctes des vrais monstres ennemis les plus puissants (ou volez jusqu'à 2 cartes de main à -2 m si aucun n'est invoqué)."
     },
     {
       "id": 1171,
@@ -8711,9 +8711,9 @@
     {
       "id": 1245,
       "en": "Light Undead Support #1245",
-      "en_hash": "28ab287ebf",
+      "en_hash": "0502e13f81",
       "name": "Soutien aux morts-vivants légers #1245",
-      "desc": "Position cachée A : sur la deuxième carte de l'ennemi jouée au cours du même tour (Monstre/Sort/Spécial), verrouillez 3 manas au prochain tour, faites taire tous les ennemis jusqu'au prochain tour et bloquez le sacrifice d'Éther au prochain tour. | Position cachée B : si l'adversaire joue 0 à 1 carte tout le tour, il défausse 2 cartes aléatoires, perd -1 Max Aether permanent et renvoie son ennemi le plus puissant dans son deck."
+      "desc": "Position cachée A : sur la deuxième carte de l'ennemi jouée au cours du même tour (Monstre/Sort/Spécial), verrouillez 3 manas au prochain tour, faites taire tous les ennemis jusqu'au prochain tour et bloquez le sacrifice d'Éther au prochain tour. | Position cachée B : si l'adversaire joue 0 à 1 carte tout le tour, il défausse 2 cartes aléatoires, perd -1 Max Aether permanent et renvoie son ennemi le plus puissant dans sa main."
     },
     {
       "id": 1246,

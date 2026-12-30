@@ -165,10 +165,10 @@ Shader "UI/ArcaneLightningConduit"
                 float d2Scr = abs(yRelPx - y2Px) / pxPerScreenPx;
                 float d3Scr = abs(yRelPx - y3Px) / pxPerScreenPx;
 
-                // Razor-fine gossamer silk threads (ultra-thin sub-pixel-crisp filaments + whisper-light halo)
-                float thread1 = exp(-(d1Scr * d1Scr) / 0.72) * 1.28 + exp(-(d1Scr * d1Scr) / 4.8) * 0.12;
-                float thread2 = exp(-(d2Scr * d2Scr) / 0.60) * 1.02 + exp(-(d2Scr * d2Scr) / 3.8) * 0.09;
-                float thread3 = exp(-(d3Scr * d3Scr) / 0.52) * 0.80 + exp(-(d3Scr * d3Scr) / 3.2) * 0.07;
+                // Ultra-fine gossamer spider-silk threads (razor-delicate filaments + minimal whisper glow)
+                float thread1 = exp(-(d1Scr * d1Scr) / 0.36) * 1.25 + exp(-(d1Scr * d1Scr) / 2.4) * 0.08;
+                float thread2 = exp(-(d2Scr * d2Scr) / 0.30) * 1.00 + exp(-(d2Scr * d2Scr) / 1.9) * 0.06;
+                float thread3 = exp(-(d3Scr * d3Scr) / 0.25) * 0.78 + exp(-(d3Scr * d3Scr) / 1.6) * 0.05;
 
                 // Soft traveling shimmer along the threads
                 float shimmer = 0.82 + 0.30 * sin(x * 16.0 - t * 14.0 + _Seed);

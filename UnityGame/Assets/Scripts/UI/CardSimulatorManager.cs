@@ -383,6 +383,17 @@ namespace MonsterCardGame.UI
                 if (match) filteredQueue.Add(c);
             }
 
+            // Order Arcane spells strictly by VFX implementation group (Group 1 -> Group 2 -> ... -> Group 8)
+            if (filter == SimFilter.Spells && string.Equals(activeSpellPlaystyle, "Arcane", StringComparison.OrdinalIgnoreCase))
+            {
+                filteredQueue.Sort((a, b) =>
+                {
+                    int ga = GetArcaneVfxGroupOrder(a.id);
+                    int gb = GetArcaneVfxGroupOrder(b.id);
+                    return ga != gb ? ga.CompareTo(gb) : a.id.CompareTo(b.id);
+                });
+            }
+
             if (filteredQueue.Count == 0)
             {
                 currentIndex = 0;
@@ -397,6 +408,30 @@ namespace MonsterCardGame.UI
 
             UpdateFilterButtonHighlights();
             RefreshTopBarUI();
+        }
+
+        private static int GetArcaneVfxGroupOrder(int cardId)
+        {
+            switch (cardId)
+            {
+                // Group 1: ArcaneManaSurge
+                case 441: case 448: case 454: case 456: case 467: return 1;
+                // Group 2: ArcaneDrawTutor
+                case 442: case 446: case 447: case 453: case 463: return 2;
+                // Group 3: ArcaneHandEmpower
+                case 443: case 451: case 452: case 457: case 459: case 465: return 3;
+                // Group 4: ArcaneSingleStrike
+                case 444: case 460: case 469: return 4;
+                // Group 5: ArcaneCommanderBeam
+                case 455: return 5;
+                // Group 6: ArcaneMultiVolley
+                case 450: case 458: case 461: case 462: return 6;
+                // Group 7: ArcaneRowTempest
+                case 445: case 464: case 466: case 468: case 470: return 7;
+                // Group 8: ArcaneAllySurge
+                case 449: return 8;
+                default: return 99;
+            }
         }
 
         private void StepQueue(int delta, bool dealSingleToHand)

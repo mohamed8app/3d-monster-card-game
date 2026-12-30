@@ -1564,9 +1564,9 @@
     {
       "id": 224,
       "en": "Titan Banish Bounce",
-      "en_hash": "8aff981de6",
+      "en_hash": "ae2250de8c",
       "name": "Titan Usir Bouncing",
-      "desc": "Kembalikan 2 musuh terkuat yang tidak kebal mantra dari Tier mana pun langsung ke dek musuh."
+      "desc": "Mengembalikan 2 musuh terkuat yang tidak terkena Spell Immune dari Tier mana pun ke tangan musuh."
     },
     {
       "id": 225,
@@ -3216,9 +3216,9 @@
     {
       "id": 460,
       "en": "Archive of Wisdom",
-      "en_hash": "70ffb01dc7",
+      "en_hash": "b10db40a59",
       "name": "Arsip Kebijaksanaan",
-      "desc": "Kembalikan musuh Tier 1-5 tertinggi (berdasarkan Tier lalu ATK) ke dek musuh, lalu ambil 1 kartu Mantra dari dek Anda."
+      "desc": "Kembalikan musuh Tier 1-5 tertinggi (berdasarkan Tier lalu ATK) ke tangan musuh, lalu ambil 1 kartu Spell dari dek Anda."
     },
     {
       "id": 461,
@@ -8186,9 +8186,9 @@
     {
       "id": 1170,
       "en": "Dark Beasts Defender #1170",
-      "en_hash": "ae68151794",
+      "en_hash": "e0007b29cb",
       "name": "Pembela Binatang Gelap #1170",
-      "desc": "Posisi Tersembunyi A: Jika lawan mengakhiri giliran dengan setidaknya 1 musuh hidup non-penghalang yang tidak menyerang (tidak termasuk monster yang dipanggil pada giliran ini), ambil kendali papan permanen dari musuh non-penghalang yang menganggur terkuat (jika papan penuh, pantulkan ke dek opp — token hilang — dan curi 1 kartu tangan di -1m) dan salin kartu tangan musuh dengan biaya tertinggi di 1 Mana. | Posisi Tersembunyi B: Jika semua musuh non-penghalang menyerang (atau 0 non-penghalang), berikan Stealth dan +30% Evasion kepada semua sekutu non-penghalang yang masih hidup (batas 50%), dan panggil hingga 2 salinan bersih monster nyata terkuat milik musuh (atau curi hingga 2 kartu tangan pada jarak -2m jika tidak ada yang dipanggil)."
+      "desc": "Posisi Tersembunyi A: Jika lawan mengakhiri giliran dengan setidaknya 1 musuh hidup non-penghalang yang tidak menyerang (tidak termasuk monster yang dipanggil pada giliran ini), ambil kendali papan permanen dari musuh non-penghalang yang menganggur terkuat (jika papan penuh, pantulkan ke tangan musuh — token hilang — dan curi 1 kartu tangan pada jarak -1m) dan salin kartu tangan musuh dengan biaya tertinggi pada 1 Mana. | Posisi Tersembunyi B: Jika semua musuh non-penghalang menyerang (atau 0 non-penghalang), berikan Stealth dan +30% Evasion kepada semua sekutu non-penghalang yang masih hidup (batas 50%), dan panggil hingga 2 salinan bersih monster nyata terkuat milik musuh (atau curi hingga 2 kartu tangan pada jarak -2m jika tidak ada yang dipanggil)."
     },
     {
       "id": 1171,
@@ -8711,9 +8711,9 @@
     {
       "id": 1245,
       "en": "Light Undead Support #1245",
-      "en_hash": "28ab287ebf",
+      "en_hash": "0502e13f81",
       "name": "Dukungan Mayat Hidup Ringan #1245",
-      "desc": "Posisi Tersembunyi A: Pada kartu ke-2 musuh yang dimainkan pada giliran yang sama (Monster/Mantra/Spesial), kunci 3 Mana pada giliran berikutnya, Bungkam semua musuh pada giliran berikutnya, dan blokir Pengorbanan Aether pada giliran berikutnya. | Posisi Tersembunyi B: Jika lawan memainkan 0-1 kartu secara bergantian, mereka membuang 2 kartu acak, kehilangan -1 Max Aether permanen, dan mengembalikan musuh terkuatnya ke deknya."
+      "desc": "Posisi Tersembunyi A: Pada kartu ke-2 musuh yang dimainkan pada giliran yang sama (Monster/Mantra/Spesial), kunci 3 Mana pada giliran berikutnya, Bungkam semua musuh pada giliran berikutnya, dan blokir Pengorbanan Aether pada giliran berikutnya. | Posisi Tersembunyi B: Jika lawan memainkan 0-1 kartu secara bergantian, mereka membuang 2 kartu acak, kehilangan -1 Max Aether permanen, dan mengembalikan musuh terkuat ke tangan mereka."
     },
     {
       "id": 1246,
