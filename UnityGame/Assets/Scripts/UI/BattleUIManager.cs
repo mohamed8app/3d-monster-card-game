@@ -6603,8 +6603,94 @@ namespace MonsterCardGame.UI
                 return;
             }
 
-            // All other 9 playstyles remain clean zero-VFX reveal until each style is designed
+            // Arcane Playstyle: Center-Outward Crystalline Lightning Vaporization -> Real-Time GPU Arcane VFX!
+            if (spellCard != null && string.Equals(spellCard.playstyle, "Arcane", StringComparison.OrdinalIgnoreCase))
+            {
+                var arcaneArch = ResolveArcaneArchetype(spellCard);
+                if (arcaneArch != ArcaneSpellVFX.ArcaneSpellArchetype.None)
+                {
+                    PlayArcaneCardActivationVfx(spellCard, arcaneArch, casterIsHuman, primaryTargetSlot, primaryTargetIsAlly);
+                    return;
+                }
+            }
+
+            // All other playstyles remain clean zero-VFX reveal until each style is designed
             PlayCleanSpellCardReveal(spellCard, casterIsHuman);
+        }
+
+        private static ArcaneSpellVFX.ArcaneSpellArchetype ResolveArcaneArchetype(CardData spellCard)
+        {
+            if (spellCard == null) return ArcaneSpellVFX.ArcaneSpellArchetype.None;
+            switch (spellCard.id)
+            {
+                // Group 1: ArcaneManaSurge (5 cards)
+                case 441: case 448: case 454: case 456: case 467:
+                    return ArcaneSpellVFX.ArcaneSpellArchetype.ManaSurge;
+                default:
+                    return ArcaneSpellVFX.ArcaneSpellArchetype.None;
+            }
+        }
+
+        private void PlayArcaneCardActivationVfx(
+            CardData spellCard,
+            ArcaneSpellVFX.ArcaneSpellArchetype archetype,
+            bool casterIsHuman,
+            int primaryTargetSlot,
+            bool primaryTargetIsAlly)
+        {
+            if (spellCard == null) return;
+            Transform layer = (cardFlightLayer != null) ? cardFlightLayer : transform;
+            if (layer == null) return;
+
+            Vector3 centerPos = GetCenterArenaWorldPos();
+            Vector3 startPos = casterIsHuman
+                ? GetPlayerHandCardWorldPos(spellCard)
+                : (enemyHandContainer != null ? enemyHandContainer.position : GetDeckOriginWorldPos(false));
+
+            Vector3 deckPos = GetDeckOriginWorldPos(casterIsHuman);
+            Vector3 handPos = casterIsHuman
+                ? (playerHandContainer != null ? playerHandContainer.position : centerPos + new Vector3(0f, -240f, 0f))
+                : (enemyHandContainer != null ? enemyHandContainer.position : centerPos + new Vector3(0f, 240f, 0f));
+
+            bool targetsPermanentAether = (spellCard.id == 448 || spellCard.id == 454 || spellCard.id == 456 || spellCard.id == 467);
+            Text manaTextTarget = casterIsHuman
+                ? (targetsPermanentAether ? (playerAetherText != null ? playerAetherText : playerPowerText) : (playerPowerText != null ? playerPowerText : playerAetherText))
+                : (targetsPermanentAether ? (enemyAetherText != null ? enemyAetherText : enemyPowerText) : (enemyPowerText != null ? enemyPowerText : enemyAetherText));
+            Vector3 manaChamberPos = manaTextTarget != null
+                ? manaTextTarget.transform.position
+                : (casterIsHuman
+                    ? (playerPowerAnchor != null ? playerPowerAnchor.position : deckPos)
+                    : (enemyPowerAnchor != null ? enemyPowerAnchor.position : deckPos));
+
+            int tier = spellCard.tier_num > 0 ? spellCard.tier_num : spellCard.cost;
+
+            var visual = CreateFlyingCardVisual(spellCard, false, out _);
+            if (visual == null) return;
+            activeFlightVisuals.Add(visual);
+
+            StartCoroutine(ArcaneSpellVFX.AnimateArcaneCardActivation(
+                this,
+                visual,
+                layer,
+                startPos,
+                centerPos,
+                casterIsHuman,
+                () => activeFlightVisuals.Remove(visual),
+                () =>
+                {
+                    if (archetype == ArcaneSpellVFX.ArcaneSpellArchetype.ManaSurge)
+                    {
+                        StartCoroutine(ArcaneSpellVFX.AnimateArcaneManaSurge(
+                            this,
+                            layer,
+                            centerPos,
+                            manaChamberPos,
+                            deckPos,
+                            handPos,
+                            spellCard.id,
+                            tier));
+                    }
+                }));
         }
 
         private static BattleAnimations.PyroSpellArchetype ResolvePyroArchetype(CardData spellCard, out bool alsoHitsLeader)
@@ -6636,9 +6722,9 @@ namespace MonsterCardGame.UI
                     return BattleAnimations.PyroSpellArchetype.AoEFlameWave;
 
                 // Group 4b: Meteor Rain / Cataclysm (3 cards)
-                case 258: case 259:
+                case 258:
                     return BattleAnimations.PyroSpellArchetype.MeteorCataclysm;
-                case 260: // Starfire Cataclysm hits all enemies + Enemy Commander
+                case 259: case 260: // Pyro Apocalypse (conditional on kills) & Starfire Cataclysm hit Enemy Commander too
                     alsoHitsLeader = true;
                     return BattleAnimations.PyroSpellArchetype.MeteorCataclysm;
 
@@ -6692,7 +6778,7 @@ namespace MonsterCardGame.UI
             BattleAnimations.PyroSpellArchetype archetype = ResolvePyroArchetype(spellCard, out bool alsoHitsLeader);
             int tier = spellCard.tier_num > 0 ? spellCard.tier_num : spellCard.cost;
             bool isHeavyTier = tier >= 4;
-            bool isConditionalOverkillToLeader = (spellCard.id == 233 || spellCard.id == 243);
+            bool isConditionalOverkillToLeader = (spellCard.id == 233 || spellCard.id == 243 || spellCard.id == 259);
             int preCastDefenderLeaderHp = defenderState != null ? defenderState.currentHp : 0;
 
             // Snapshot every defender slot (and ally slots for #259 Pyro Apocalypse) BEFORE CastSpell applies damage
@@ -6751,6 +6837,8 @@ namespace MonsterCardGame.UI
                 float leaderImpactDelay = cardLaunchTime + impactTravel;
                 if (archetype == BattleAnimations.PyroSpellArchetype.SingleFireball && alsoHitsLeader)
                     leaderImpactDelay += 0.20f; // excess lance flies after primary impact
+                else if (archetype == BattleAnimations.PyroSpellArchetype.AoEFlameWave && alsoHitsLeader)
+                    leaderImpactDelay += 0.06f; // lance launches directly from under the card (0.22s travel)
                 else if (archetype == BattleAnimations.PyroSpellArchetype.MeteorCataclysm && alsoHitsLeader)
                     leaderImpactDelay += 0.35f;
                 HoldLeaderHpVisualUntilImpact(defenderIsPlayer, leaderImpactDelay);
@@ -6762,13 +6850,14 @@ namespace MonsterCardGame.UI
 
             if (archetype == BattleAnimations.PyroSpellArchetype.AllyGoldenSurge)
             {
-                if (spellCard.id == 256) // Supernova Surge: ALL living allied monsters
+                if (spellCard.id == 256) // Supernova Surge: ALL living attacking allied monsters
                 {
                     if (allyState != null && allyState.slots != null && allySlots != null)
                     {
                         for (int i = 0; i < Mathf.Min(allyState.slots.Length, allySlots.Length); i++)
                         {
-                            if (allyState.slots[i] != null && allyState.slots[i].IsOccupied && allySlots[i] != null)
+                            var m = allyState.slots[i]?.currentMonster;
+                            if (m != null && m.IsAlive && !m.IsBarrier && m.GetEffectiveAtk(null) > 0 && allySlots[i] != null)
                                 targetPositions.Add(allySlots[i].transform.position);
                         }
                     }

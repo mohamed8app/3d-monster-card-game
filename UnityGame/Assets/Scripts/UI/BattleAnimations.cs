@@ -2568,18 +2568,17 @@ namespace MonsterCardGame.UI
                     }
                     if (alsoHitsLeader)
                     {
-                        // #250 Volcanic Eruption & #252 Solar Sacrifice: sleek fire lance surges past the row into Commander HP bar!
-                        yield return new WaitForSecondsRealtime(0.16f);
+                        // #250 Volcanic Eruption & #252 Solar Sacrifice: sleek fire lance launches directly from under the spell card (originPos) into Commander HP bar!
                         coroutineHost.StartCoroutine(
-                            SpawnVolumetricFireLanceAndBlast(coroutineHost, fxLayer, addMat, rowMid, defenderLeaderPos, 0.20f, 0.88f));
+                            SpawnVolumetricFireLanceAndBlast(coroutineHost, fxLayer, addMat, originPos, defenderLeaderPos, 0.22f, 0.90f));
                     }
                     break;
                 }
 
                 case PyroSpellArchetype.MeteorCataclysm:
                 {
-                    // Group 4b: 100% Real-Time GPU Falling Solar-Meteor Comets with fiery bow-shock arcs
-                    // + clean luminous explosions (zero static clipart, zero black soot!)
+                    // Group 4b: Large painted falling flaming meteors (vfx_spell_pyro_meteor.png)
+                    // covering ALL affected slots across both boards (up to 12 for #259 Pyro Apocalypse) + cluster blasts!
                     List<Vector3> dropPts = (targetPositions != null && targetPositions.Count > 0)
                         ? targetPositions
                         : new List<Vector3>
@@ -2588,23 +2587,41 @@ namespace MonsterCardGame.UI
                             Vector3.Lerp(rowLeftPos, rowRightPos, 0.50f),
                             Vector3.Lerp(rowLeftPos, rowRightPos, 0.84f)
                         };
-                    int count = Mathf.Clamp(dropPts.Count, 3, 6);
-                    float sc = isHeavyTier ? 1.08f : 0.96f;
+                    int count = Mathf.Clamp(dropPts.Count, 3, 12);
+                    float sc = isHeavyTier ? 1.12f : 0.98f;
+                    float stagger = count > 6 ? 0.045f : 0.065f;
+                    Texture2D meteorBlastTex = s_pyroClusterBlastTex != null ? s_pyroClusterBlastTex : s_pyroImpactBurstTex;
                     for (int i = 0; i < count; i++)
                     {
                         Vector3 landPos = dropPts[i % dropPts.Count];
-                        coroutineHost.StartCoroutine(
-                            SpawnVolumetricMeteorCometAndBlast(coroutineHost, fxLayer, addMat, landPos, 0.24f, sc, 1.04f));
+                        if (s_pyroMeteorTex != null)
+                        {
+                            coroutineHost.StartCoroutine(
+                                SpawnPyroFallingMeteor(coroutineHost, fxLayer, s_pyroMeteorTex, meteorBlastTex, smokeTex, addMat, landPos, sc));
+                        }
+                        else
+                        {
+                            coroutineHost.StartCoroutine(
+                                SpawnVolumetricMeteorCometAndBlast(coroutineHost, fxLayer, addMat, landPos, 0.24f, sc, 1.04f));
+                        }
                         if (i < count - 1)
-                            yield return new WaitForSecondsRealtime(0.065f);
+                            yield return new WaitForSecondsRealtime(stagger);
                     }
                     yield return new WaitForSecondsRealtime(0.22f);
-                    coroutineHost.StartCoroutine(TriggerPyroBoardTremor(fxLayer, 5.2f, 0.18f));
+                    coroutineHost.StartCoroutine(TriggerPyroBoardTremor(fxLayer, 6.0f, 0.20f));
                     if (alsoHitsLeader)
                     {
-                        // #260 Starfire Cataclysm: focused blazing comet drops onto Enemy Commander with compact burst!
-                        coroutineHost.StartCoroutine(
-                            SpawnVolumetricMeteorCometAndBlast(coroutineHost, fxLayer, addMat, defenderLeaderPos, 0.22f, 0.86f, 0.68f));
+                        // #260 Starfire Cataclysm & #259 Pyro Apocalypse (when enemy monsters die): meteor drops onto Enemy Commander!
+                        if (s_pyroMeteorTex != null)
+                        {
+                            coroutineHost.StartCoroutine(
+                                SpawnPyroFallingMeteor(coroutineHost, fxLayer, s_pyroMeteorTex, meteorBlastTex, smokeTex, addMat, defenderLeaderPos, 0.82f));
+                        }
+                        else
+                        {
+                            coroutineHost.StartCoroutine(
+                                SpawnVolumetricMeteorCometAndBlast(coroutineHost, fxLayer, addMat, defenderLeaderPos, 0.22f, 0.86f, 0.68f));
+                        }
                     }
                     break;
                 }
@@ -2629,14 +2646,14 @@ namespace MonsterCardGame.UI
 
                 case PyroSpellArchetype.AllyGoldenSurge:
                 {
-                    // Group 6: Heroic sunlit golden-ember rising flame surge on allied unit(s)
+                    // Group 6: Heroic sunlit golden-flame stream from the spell card into allied unit(s) + clean additive aura
                     List<Vector3> allyPts = (targetPositions != null && targetPositions.Count > 0)
                         ? targetPositions
                         : new List<Vector3> { primaryTargetPos };
                     for (int i = 0; i < allyPts.Count; i++)
                     {
                         coroutineHost.StartCoroutine(
-                            SpawnPyroAllyGoldenSurge(coroutineHost, fxLayer, s_pyroEvoWrapTex, s_pyroEvoRimTex, s_pyroSparkTex, addMat, allyPts[i], isHeavyTier ? 1.14f : 1.0f));
+                            SpawnPyroAllyGoldenSurge(coroutineHost, fxLayer, originPos, s_pyroEvoRimTex, s_pyroBloomTex, s_pyroSparkTex, addMat, allyPts[i], isHeavyTier ? 1.12f : 1.0f));
                         if (i < allyPts.Count - 1)
                             yield return new WaitForSecondsRealtime(0.055f);
                     }
@@ -3516,38 +3533,104 @@ namespace MonsterCardGame.UI
         }
 
         private static IEnumerator SpawnPyroAllyGoldenSurge(
-            MonoBehaviour host, Transform layer, Texture2D wrapTex, Texture2D rimTex, Texture2D sparkTex, Material addMat, Vector3 pos, float scale)
+            MonoBehaviour host, Transform layer, Vector3 originPos, Texture2D rimTex, Texture2D bloomTex, Texture2D sparkTex, Material addMat, Vector3 pos, float scale)
         {
             if (layer == null) yield break;
-            host.StartCoroutine(SpawnPyroShockwaveRing(layer, pos, new Color(1f, 0.84f, 0.30f, 0.90f), 220f * scale, 0.32f));
+
+            // Phase A: Sleek golden-amber energy orb flies from under the burning spell card to the buffed ally (0.18s)
+            float flyDur = 0.18f;
+            if (Vector3.Distance(originPos, pos) > 20f)
+            {
+                var orbObj = new GameObject("PyroGoldenBuffOrb");
+                orbObj.transform.SetParent(layer, false);
+                var ort = orbObj.AddComponent<RectTransform>();
+                ort.anchorMin = new Vector2(0.5f, 0.5f);
+                ort.anchorMax = new Vector2(0.5f, 0.5f);
+                ort.sizeDelta = new Vector2(78f * scale, 78f * scale);
+                orbObj.transform.position = originPos;
+
+                var oimg = orbObj.AddComponent<RawImage>();
+                oimg.texture = bloomTex != null ? bloomTex : sparkTex;
+                oimg.material = addMat;
+                oimg.color = new Color(1f, 0.86f, 0.34f, 0.95f);
+                oimg.raycastTarget = false;
+
+                Vector3 midCtrl = (originPos + pos) * 0.5f + new Vector3(UnityEngine.Random.Range(-28f, 28f), 42f, 0f);
+                float ft = 0f;
+                float trailAcc = 0f;
+                while (ft < flyDur)
+                {
+                    if (orbObj == null) yield break;
+                    float dt = Time.unscaledDeltaTime;
+                    ft += dt;
+                    trailAcc += dt;
+                    float p = Mathf.Clamp01(ft / flyDur);
+                    float ep = EaseOutCubic(p);
+                    Vector3 a = Vector3.Lerp(originPos, midCtrl, ep);
+                    Vector3 b = Vector3.Lerp(midCtrl, pos, ep);
+                    Vector3 cur = Vector3.Lerp(a, b, ep);
+                    orbObj.transform.position = cur;
+                    ort.localScale = Vector3.one * Mathf.Lerp(0.75f, 1.15f, p);
+
+                    if (trailAcc >= 0.025f && sparkTex != null)
+                    {
+                        trailAcc = 0f;
+                        host.StartCoroutine(SpawnPyroTrailPuff(layer, null, addMat, cur, new Vector2(0f, 18f), scale * 0.42f, false));
+                    }
+                    yield return null;
+                }
+                if (orbObj != null) GameObject.Destroy(orbObj);
+            }
+
+            // Phase B: Clean luminous additive golden surge hugging the ally card (ZERO opaque rectangle!)
+            host.StartCoroutine(SpawnPyroShockwaveRing(layer, pos, new Color(1f, 0.84f, 0.30f, 0.92f), 215f * scale, 0.30f));
+
             var root = new GameObject("PyroAllyGoldenSurge");
             root.transform.SetParent(layer, false);
             var rrt = root.AddComponent<RectTransform>();
             rrt.anchorMin = new Vector2(0.5f, 0.5f);
             rrt.anchorMax = new Vector2(0.5f, 0.5f);
-            rrt.sizeDelta = new Vector2(174f * scale, 218f * scale);
+            rrt.sizeDelta = new Vector2(180f * scale, 230f * scale);
             root.transform.position = pos;
 
-            Material liveMat = CreateLiveFlameMat(0.032f, 3.6f, new Vector2(0f, -1.5f), 1.25f);
-            RawImage wrapImg = null;
-            RectTransform wrapRt = null;
-            if (wrapTex != null || rimTex != null)
+            // Soft additive radial golden bloom at card center
+            RawImage bloomImg = null;
+            RectTransform bloomRt = null;
+            if (bloomTex != null)
             {
-                var wObj = new GameObject("GoldenSurgeAura");
-                wObj.transform.SetParent(root.transform, false);
-                wrapRt = wObj.AddComponent<RectTransform>();
-                wrapRt.anchorMin = new Vector2(0.5f, 0.5f);
-                wrapRt.anchorMax = new Vector2(0.5f, 0.5f);
-                wrapRt.sizeDelta = new Vector2(174f * scale, 218f * scale);
-                wrapImg = wObj.AddComponent<RawImage>();
-                wrapImg.texture = wrapTex != null ? wrapTex : rimTex;
-                if (liveMat != null) wrapImg.material = liveMat;
-                else wrapImg.material = addMat;
-                wrapImg.color = new Color(1f, 0.84f, 0.32f, 0.95f);
-                wrapImg.raycastTarget = false;
+                var bObj = new GameObject("GoldenCoreBloom");
+                bObj.transform.SetParent(root.transform, false);
+                bloomRt = bObj.AddComponent<RectTransform>();
+                bloomRt.anchorMin = new Vector2(0.5f, 0.5f);
+                bloomRt.anchorMax = new Vector2(0.5f, 0.5f);
+                bloomRt.sizeDelta = new Vector2(210f * scale, 210f * scale);
+                bloomImg = bObj.AddComponent<RawImage>();
+                bloomImg.texture = bloomTex;
+                bloomImg.material = addMat;
+                bloomImg.color = new Color(1f, 0.82f, 0.28f, 0f);
+                bloomImg.raycastTarget = false;
             }
 
-            const int spCount = 14;
+            // Transparent-edge rim glow hugging the card frame with Additive blend
+            RawImage rimImg = null;
+            RectTransform rimRt = null;
+            if (rimTex != null)
+            {
+                var wObj = new GameObject("GoldenRimAura");
+                wObj.transform.SetParent(root.transform, false);
+                rimRt = wObj.AddComponent<RectTransform>();
+                rimRt.anchorMin = new Vector2(0.5f, 0.5f);
+                rimRt.anchorMax = new Vector2(0.5f, 0.5f);
+                rimRt.sizeDelta = new Vector2(168f * scale, 216f * scale);
+                rimImg = wObj.AddComponent<RawImage>();
+                rimImg.texture = rimTex;
+                rimImg.material = addMat;
+                rimImg.color = new Color(1f, 0.84f, 0.32f, 0f);
+                rimImg.raycastTarget = false;
+            }
+
+            // 18 rising sunlit-gold flame embers spiraling upward
+            const int spCount = 18;
             RectTransform[] spRts = new RectTransform[spCount];
             RawImage[] spImgs = new RawImage[spCount];
             float[] spX = new float[spCount];
@@ -3559,50 +3642,50 @@ namespace MonsterCardGame.UI
                 var srt = sObj.AddComponent<RectTransform>();
                 srt.anchorMin = new Vector2(0.5f, 0.5f);
                 srt.anchorMax = new Vector2(0.5f, 0.5f);
-                float sz = UnityEngine.Random.Range(10f, 22f);
+                float sz = UnityEngine.Random.Range(11f, 24f);
                 srt.sizeDelta = new Vector2(sz, sz);
                 var simg = sObj.AddComponent<RawImage>();
-                simg.texture = sparkTex;
+                simg.texture = sparkTex != null ? sparkTex : bloomTex;
                 simg.material = addMat;
                 simg.color = new Color(1f, 0.88f, 0.42f, 0f);
                 simg.raycastTarget = false;
                 spRts[i] = srt;
                 spImgs[i] = simg;
-                spX[i] = UnityEngine.Random.Range(-58f, 58f);
+                spX[i] = UnityEngine.Random.Range(-62f, 62f);
                 spPhase[i] = i / (float)spCount;
             }
 
-            float dur = 0.58f;
+            float dur = 0.54f;
             float t = 0f;
             while (t < dur)
             {
-                if (root == null) { CleanupPyroMat(liveMat); yield break; }
+                if (root == null) yield break;
                 t += Time.unscaledDeltaTime;
                 float p = Mathf.Clamp01(t / dur);
-                if (liveMat != null)
+                float env = Mathf.Sin(p * Mathf.PI);
+
+                if (bloomRt != null && bloomImg != null)
                 {
-                    float diss = Mathf.Clamp01((p - 0.45f) / 0.55f);
-                    liveMat.SetFloat("_Dissolve", diss * diss);
+                    bloomRt.localScale = Vector3.one * Mathf.Lerp(0.65f, 1.32f, EaseOutCubic(p));
+                    bloomImg.color = new Color(1f, 0.80f, 0.25f, env * 0.62f);
                 }
-                if (wrapRt != null && wrapImg != null)
+                if (rimRt != null && rimImg != null)
                 {
-                    wrapRt.anchoredPosition = new Vector2(0f, Mathf.Lerp(-28f, 34f, EaseOutCubic(p)));
-                    wrapRt.localScale = Vector3.one * Mathf.Lerp(0.84f, 1.16f, p);
-                    wrapImg.color = new Color(1f, 0.84f, 0.32f, Mathf.Clamp01(p / 0.16f));
+                    rimRt.localScale = Vector3.one * Mathf.Lerp(0.94f, 1.08f, EaseOutCubic(p));
+                    rimImg.color = new Color(1f, 0.86f, 0.34f, env * 0.92f);
                 }
                 for (int i = 0; i < spCount; i++)
                 {
                     if (spRts[i] == null || spImgs[i] == null) continue;
-                    float lp = Mathf.Clamp01((p - spPhase[i] * 0.32f) / 0.68f);
-                    float y = Mathf.Lerp(-76f, 98f, lp);
-                    float x = spX[i] + Mathf.Sin(lp * 7.2f + i) * 16f;
+                    float lp = Mathf.Clamp01((p - spPhase[i] * 0.30f) / 0.70f);
+                    float y = Mathf.Lerp(-82f, 108f, lp);
+                    float x = spX[i] + Mathf.Sin(lp * 7.6f + i) * 18f;
                     spRts[i].anchoredPosition = new Vector2(x, y);
-                    spImgs[i].color = new Color(1f, 0.88f, 0.42f, Mathf.Sin(lp * Mathf.PI));
+                    spImgs[i].color = new Color(1f, 0.90f, 0.44f, Mathf.Sin(lp * Mathf.PI));
                 }
                 yield return null;
             }
             if (root != null) GameObject.Destroy(root);
-            CleanupPyroMat(liveMat);
         }
 
         /// Phase 3 (overlapping last 0.08s of Phase 2):

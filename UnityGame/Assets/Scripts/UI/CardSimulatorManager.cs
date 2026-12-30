@@ -98,7 +98,7 @@ namespace MonsterCardGame.UI
         private Text enemyAtkToggleText;
         private Text autoStageToggleText;
         private Image autoStageToggleImg;
-        private bool autoStageSpellScenarios = true;
+        private bool autoStageSpellScenarios = false;
         private InputField jumpIdInput;
         private readonly Dictionary<SimFilter, Image> filterBtnImages = new Dictionary<SimFilter, Image>();
         private string activeSpellPlaystyle = "";
@@ -300,8 +300,8 @@ namespace MonsterCardGame.UI
             if (spawnModalRoot != null) spawnModalRoot.SetActive(false);
             if (debuffModalRoot != null) debuffModalRoot.SetActive(false);
 
-            // Start directly on Pyro Spells (#231-#260) every time for fast VFX testing
-            activeSpellPlaystyle = "Pyro";
+            // Start directly on Arcane Spells (#441-#470) every time for fast VFX testing
+            activeSpellPlaystyle = "Arcane";
             ApplyFilter(SimFilter.Spells, keepCurrentCardId: false);
             currentIndex = 0;
 
@@ -1449,12 +1449,13 @@ namespace MonsterCardGame.UI
         // =========================================================================
         private void BuildSimulatorUI(Transform root)
         {
-            // Top Dock cleanly occupies the top-center 1320x174 zone (Enemy hand area hidden during Simulator Mode)
+            // Top Dock cleanly occupies the top-center zone scaled 1.22x for crisp readability & comfortable clicks
             topBarPanel = GameBootstrapper.CreateOrnatePanel(
                 root, "SimulatorTopDock",
                 new Color(0.04f, 0.06f, 0.11f, 0.97f),
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -112f), new Vector2(1320f, 174f));
+                new Vector2(0f, -126f), new Vector2(1320f, 174f));
+            topBarPanel.transform.localScale = Vector3.one * 1.22f;
             var dockOut = topBarPanel.AddComponent<Outline>();
             dockOut.effectColor = new Color(0.24f, 0.68f, 0.96f, 0.92f);
             dockOut.effectDistance = new Vector2(2f, 2f);
@@ -1571,7 +1572,7 @@ namespace MonsterCardGame.UI
                 var pb = GameBootstrapper.CreateBeveledButton(
                     spellPlaystyleBar.transform, $"BtnSpellPS_{psLabels[i]}", psLabels[i],
                     new Color(0.14f, 0.18f, 0.28f, 0.98f), Color.white,
-                    new Vector2(bx, 0f), new Vector2(psW, 24f), 9,
+                    new Vector2(bx, 0f), new Vector2(psW, 26f), 11,
                     () =>
                     {
                         activeSpellPlaystyle = capturedPs;
@@ -1696,8 +1697,8 @@ namespace MonsterCardGame.UI
 
             // ---------------- ROW 3 (y = -54): Virtual Battlefield Setup Controls ----------------
             var autoStageBtn = GameBootstrapper.CreateBeveledButton(
-                topBarPanel.transform, "BtnAutoStage", "AUTO STAGE: ON",
-                new Color(0.10f, 0.50f, 0.28f, 0.98f), Color.white,
+                topBarPanel.transform, "BtnAutoStage", "AUTO STAGE: OFF",
+                new Color(0.24f, 0.26f, 0.34f, 0.98f), Color.white,
                 new Vector2(-598f, -54f), new Vector2(106f, 34f), 9,
                 () =>
                 {
@@ -1735,8 +1736,8 @@ namespace MonsterCardGame.UI
 
             GameBootstrapper.CreateBeveledButton(
                 topBarPanel.transform, "BtnSpawnCurEnemy", "CUR -> ENEMY",
-                new Color(0.42f, 0.16f, 0.44f, 0.98f), Color.white,
-                new Vector2(-181f, -54f), new Vector2(102f, 34f), 10,
+                new Color(0.54f, 0.18f, 0.56f, 0.98f), Color.white,
+                new Vector2(-181f, -54f), new Vector2(102f, 36f), 11,
                 () =>
                 {
                     if (activeFocusCard == null) return;

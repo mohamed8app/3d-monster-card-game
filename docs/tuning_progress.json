@@ -1502,12 +1502,12 @@
     1500
   ],
   "last_tab": "ability_tuning",
-  "last_card_id": 485,
+  "last_card_id": 140,
   "last_filters": {
-    "type": "all",
-    "playstyle": "all",
-    "tribe": "Beasts",
-    "element": "Fire",
+    "type": "covenant",
+    "playstyle": "Hive",
+    "tribe": "all",
+    "element": "all",
     "role": "all",
     "tier": "all",
     "subfaction": "الكل",
