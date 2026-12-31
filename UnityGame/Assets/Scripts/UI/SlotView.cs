@@ -4745,12 +4745,8 @@ namespace MonsterCardGame.UI
             bool animateTraitChanges = (lastTraitVfxUnit == instance) && isActiveAndEnabled;
             lastTraitVfxUnit = instance;
 
-            // Taunt (#18): Barriers get twin curved steel-gold side guard plates; Monsters get fierce crimson warrior mask!
-            bool isTaunt = instance.tauntGranted || instance.covTauntApplied ||
-                (notSilenced && (instance.HasPassiveSubstr("Taunt") != null ||
-                 V2CardMechanicsEngine.UnitHasPassiveKind(instance, "taunt") ||
-                 V2CardMechanicsEngine.UnitHasPassiveKind(instance, "taunt_reflect_pct") ||
-                 V2CardMechanicsEngine.UnitHasPassiveKind(instance, "taunt_evasion")));
+            // Taunt (#18): Single source of truth matches CombatSystem (including Covenant Taunt bans)
+            bool isTaunt = V2CardMechanicsEngine.IsMonsterTaunt(instance);
             bool showTauntBarrier = isTaunt && instance.IsBarrier;
             bool showTauntMonster = isTaunt && !instance.IsBarrier;
 
@@ -4794,7 +4790,9 @@ namespace MonsterCardGame.UI
                 tauntMonsterRoot.transform.SetAsLastSibling();
             }
 
-            bool isStealthed = notSilenced && (instance.stealthGranted || instance.HasPassiveSubstr("Night Stealth") != null || V2CardMechanicsEngine.UnitHasPassiveKind(instance, "stealth"));
+            bool isStealthed = instance.IsStealthed ||
+                (notSilenced && V2CardMechanicsEngine.UnitHasPassiveKind(instance, "stealth") &&
+                 !(slotOwner != null && V2CardMechanicsEngine.IsSelfTauntStealthBanned(slotOwner)));
             bool prevStealth = isStealthVisualActive;
             isStealthVisualActive = isStealthed;
             if (isStealthed != prevStealth)
@@ -4824,7 +4822,7 @@ namespace MonsterCardGame.UI
             }
 
             // Double Strike (#24a): Painted electric-cyan x2 directly UNDER the ATK circle
-            bool showDblStrike = instance.doubleStrike;
+            bool showDblStrike = instance.doubleStrike || instance.tempMcDoubleStrike;
             bool prevDS = isDoubleStrikeActive;
             isDoubleStrikeActive = showDblStrike;
             if (showDblStrike != prevDS)
@@ -4846,9 +4844,10 @@ namespace MonsterCardGame.UI
             }
 
             // 2x Skill (#24b): Painted solar-gold x2 directly ABOVE the Skill 1/2 gems
+            var covDblSk = (slotOwner != null && V2CardMechanicsEngine.IsCovenantActiveForPlayer(slotOwner))
+                ? V2CardMechanicsEngine.GetCovenantOps(slotOwner.activeCovenant) : null;
             bool isDblSkill = instance.doubleSkillOneTurn ||
-                (slotOwner != null && V2CardMechanicsEngine.IsCovenantActiveForPlayer(slotOwner) &&
-                 V2CardMechanicsEngine.GetCovenantOps(slotOwner.activeCovenant)?.rew_double_skill == true);
+                (covDblSk != null && (covDblSk.rew_double_skill || covDblSk.cov_all_skills_usable_twice_turn));
             bool prevDSk = isDoubleSkillActive;
             isDoubleSkillActive = isDblSkill;
             if (isDblSkill != prevDSk)
@@ -4909,9 +4908,9 @@ namespace MonsterCardGame.UI
             if (instance.bubbleShield || (notSilenced && ((!instance.salvationUsed && instance.HasPassiveSubstr("Shield of Salvation") != null) || V2CardMechanicsEngine.UnitHasPassiveKind(instance, "undying_1def"))))
                 traits.Add(("WARD", new Color(0.14f, 0.28f, 0.34f, 0.96f), new Color(0.68f, 0.95f, 1f, 1f), new Color(0.92f, 0.99f, 1f)));
 
-            bool isReflect = instance.bonusReflectFlat > 0 || instance.bonusReflectPct > 0 ||
+            bool isReflect = instance.bonusReflectFlat > 0 || instance.HasActiveReflectPct() ||
+                instance.mon694ReflectPct > 0 || instance.trDeTempReflect > 0 ||
                 (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "reflect") ||
-                 V2CardMechanicsEngine.UnitHasPassiveKind(instance, "taunt_reflect_pct") ||
                  instance.HasPassiveSubstr("Reflect") != null ||
                  instance.HasPassiveSubstr("Thorns") != null));
             bool prevReflect = isReflectVisualActive;
@@ -4941,10 +4940,11 @@ namespace MonsterCardGame.UI
                 reflectThornsRoot.transform.SetAsLastSibling();
             }
 
-            bool isEvasion = instance.bonusEvasionPct > 0 ||
-                (notSilenced && (V2CardMechanicsEngine.UnitHasPassiveKind(instance, "evasion") ||
-                 V2CardMechanicsEngine.UnitHasPassiveKind(instance, "taunt_evasion") ||
-                 instance.HasPassiveSubstr("Evasion") != null));
+            var gmEv = GameManager.Instance;
+            PlayerState evOwner = gmEv != null ? (isPlayerSide ? gmEv.humanPlayer : gmEv.aiPlayer) : null;
+            EnvironmentCardData evEnv = gmEv != null ? gmEv.activeEnvironment : null;
+            int displayEvPct = CombatSystem.GetEffectiveDisplayEvasionPct(evOwner, slotIndex, instance, evEnv, out bool hasEvCharge);
+            bool isEvasion = displayEvPct > 0 || hasEvCharge;
             bool prevEvasion = isEvasionVisualActive;
             isEvasionVisualActive = isEvasion;
             if (isEvasion != prevEvasion)

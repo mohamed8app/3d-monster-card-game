@@ -25,6 +25,72 @@ namespace MonsterCardGame.Core
 
         #region Passives & Active Skills Engine (Synced 100% with Simulator)
 
+        /// <summary>
+        /// Single source of truth for UI/VFX evasion visibility (SlotView wind VFX + Inspector badge).
+        /// Mirrors EVERY evasion source rolled in ExecuteSingleAttack (passives, bonus/temp evasion,
+        /// evasionTurns, Evade 1 charges, Evo/Barrier/Monster/Tribe auras, Leader, Covenant, Air/Sand Env)
+        /// without mutating any combat state.
+        /// </summary>
+        public static int GetEffectiveDisplayEvasionPct(
+            PlayerState owner,
+            int slotIdx,
+            MonsterInstance u,
+            EnvironmentCardData activeEnv,
+            out bool hasGuaranteedEvadeCharge)
+        {
+            hasGuaranteedEvadeCharge = false;
+            if (u == null || !u.IsAlive) return 0;
+
+            if (u.trHyEvadeCharges > 0 || u.trAbEvadeCharges > 0)
+                hasGuaranteedEvadeCharge = true;
+
+            int pct = Mathf.Max(u.bonusEvasionPct, u.evasionTurns > 0 ? 50 : 0);
+
+            if (owner != null)
+            {
+                pct += EvoMechanicsEngine.PeekExtraEvasion(owner, u);
+                pct += BarrierMechanicsEngine.GetEvasionBonus(owner, u);
+                pct += MonsterMechanicsEngine.GetEvasionBonus(owner, u);
+
+                float spiritEv = CommanderSpiritEffects.GetCombatEvasionChance(owner, slotIdx, u);
+                if (spiritEv > 0f) pct += Mathf.RoundToInt(spiritEv * 100f);
+
+                float covEv = V2CardMechanicsEngine.GetCovenantEvasionChance(owner);
+                if (covEv > 0f) pct += Mathf.RoundToInt(covEv * 100f);
+            }
+
+            bool notSilenced = u.silencedTurns <= 0;
+            if (notSilenced)
+            {
+                if (V2CardMechanicsEngine.UnitHasPassiveKind(u, "evasion") ||
+                    V2CardMechanicsEngine.UnitHasPassiveKind(u, "taunt_evasion") ||
+                    u.HasPassiveSubstr("Evasion") != null)
+                {
+                    pct = Mathf.Max(pct, 25);
+                }
+                if (u.HasPassiveSubstr("Skyborne Agility") != null &&
+                    (slotIdx == 0 || slotIdx == 1 || slotIdx == 4 || slotIdx == 5))
+                    pct = Mathf.Max(pct, 25);
+                if (u.HasPassiveSubstr("Mystic Intuition") != null || u.HasPassiveSubstr("Mystic Reflex") != null)
+                    pct = Mathf.Max(pct, 25);
+                if (u.HasPassiveSubstr("Phase Shift") != null)
+                    pct = Mathf.Max(pct, 30);
+                if (u.HasPassiveSubstr("Ethereal Body") != null)
+                    pct = Mathf.Max(pct, 35);
+            }
+
+            if (activeEnv != null && u.data != null && !u.IsBarrier)
+            {
+                int lvlIdx = Mathf.Clamp(activeEnv.level - 1, 0, 2);
+                if (IsEnvElement(activeEnv, "Air") && EnvironmentCardData.AreSameElement(u.data.element, "Air"))
+                    pct += new[] { 6, 12, 18 }[lvlIdx];
+                else if (IsEnvElement(activeEnv, "Sand") && EnvironmentCardData.AreSameElement(u.data.element, "Sand"))
+                    pct += new[] { 5, 10, 15 }[lvlIdx];
+            }
+
+            return Mathf.Clamp(pct, 0, 65);
+        }
+
         private static bool IsEnvElement(EnvironmentCardData env, string elem)
         {
             return env != null && (EnvironmentCardData.AreSameElement(env.buffedElement, elem) || EnvironmentCardData.AreSameElement(env.element, elem));

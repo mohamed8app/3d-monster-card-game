@@ -46,6 +46,33 @@ namespace MonsterCardGame.Core
         public List<CardData> hand = new List<CardData>();
         public List<CardData> graveyard = new List<CardData>();
         public Dictionary<CardData, int> handDrawnTurn = new Dictionary<CardData, int>();
+        public HashSet<CardData> copiedHandCards = new HashSet<CardData>();
+        public Dictionary<CardData, int> exactCardManaDiscounts = new Dictionary<CardData, int>();
+        public Dictionary<CardData, int> exactCardManaTaxes = new Dictionary<CardData, int>();
+        public HashSet<CardData> exactCardManaCap1 = new HashSet<CardData>();
+        public Dictionary<int, int> discountedCardIds = new Dictionary<int, int>();
+        public HashSet<int> recalledDiscountedIds = new HashSet<int>();
+
+        // Independent Per-Seat Turn / Spell / Tax State
+        public int nextSpellRepeats = 0;
+        public int nextSpellBonusPower = 0;
+        public int tempSpellPowerBonus = 0;
+        public int firstSpellDisc1t = 0;
+        public int evoFirstMageDisc = 0;
+        public int spellsPlayedThisTurn = 0;
+        public int cardsPlayedThisTurn = 0;
+        public int monstersSummonedThisTurn = 0;
+        public int manaSpentThisTurn = 0;
+        public int cardsDrawnThisTurn = 0;
+        public int spellTaxTurns = 0;
+        public int spellTaxAmt = 0;
+        public int monsterTaxTurns = 0;
+        public int monsterTaxAmt = 0;
+        public int skillTaxTurns = 0;
+        public int skillTaxAmt = 0;
+        public int noSacTurns = 0;
+        public int denyDrawSacTurns = 0;
+        public int noDrawTurns = 0;
 
         // Independent Leader & Covenant (scoped to owner)
         public CardData activeLeader = null;
@@ -80,6 +107,7 @@ namespace MonsterCardGame.Core
         [NonSerialized] public bool isPartnerAtomicAction = false;
         [NonSerialized] public bool isEnemyDuoTurnExecuting = false;
         private Coroutine partnerConcurrentRoutine = null;
+        private Coroutine enemyDuoRoutine = null;
 
         // 2v2 Exclusive Mechanics State
         [NonSerialized] public int environmentLockTurnsRemaining = 0;
@@ -279,6 +307,32 @@ namespace MonsterCardGame.Core
             seat.hand = new List<CardData>(ps.hand);
             seat.graveyard = new List<CardData>(ps.graveyard);
             seat.handDrawnTurn = new Dictionary<CardData, int>(ps.handDrawnTurn);
+            seat.copiedHandCards = new HashSet<CardData>(ps.copiedHandCards);
+            seat.exactCardManaDiscounts = new Dictionary<CardData, int>(ps.exactCardManaDiscounts);
+            seat.exactCardManaTaxes = new Dictionary<CardData, int>(ps.exactCardManaTaxes);
+            seat.exactCardManaCap1 = new HashSet<CardData>(ps.exactCardManaCap1);
+            seat.discountedCardIds = new Dictionary<int, int>(ps.discountedCardIds);
+            seat.recalledDiscountedIds = new HashSet<int>(ps.recalledDiscountedIds);
+
+            seat.nextSpellRepeats = ps.nextSpellRepeats;
+            seat.nextSpellBonusPower = ps.nextSpellBonusPower;
+            seat.tempSpellPowerBonus = ps.tempSpellPowerBonus;
+            seat.firstSpellDisc1t = ps.firstSpellDisc1t;
+            seat.evoFirstMageDisc = ps.evoFirstMageDisc;
+            seat.spellsPlayedThisTurn = ps.spellsPlayedThisTurn;
+            seat.cardsPlayedThisTurn = ps.cardsPlayedThisTurn;
+            seat.monstersSummonedThisTurn = ps.monstersSummonedThisTurn;
+            seat.manaSpentThisTurn = ps.manaSpentThisTurn;
+            seat.cardsDrawnThisTurn = ps.cardsDrawnThisTurn;
+            seat.spellTaxTurns = ps.spellTaxTurns;
+            seat.spellTaxAmt = ps.spellTaxAmt;
+            seat.monsterTaxTurns = ps.monsterTaxTurns;
+            seat.monsterTaxAmt = ps.monsterTaxAmt;
+            seat.skillTaxTurns = ps.skillTaxTurns;
+            seat.skillTaxAmt = ps.skillTaxAmt;
+            seat.noSacTurns = ps.noSacTurns;
+            seat.denyDrawSacTurns = ps.denyDrawSacTurns;
+            seat.noDrawTurns = ps.noDrawTurns;
 
             seat.activeLeader = ps.activeLeader;
             seat.activeCovenant = ps.activeCovenant;
@@ -309,6 +363,38 @@ namespace MonsterCardGame.Core
             ps.handDrawnTurn.Clear();
             foreach (var kv in seat.handDrawnTurn)
                 ps.handDrawnTurn[kv.Key] = kv.Value;
+            ps.copiedHandCards.Clear();
+            foreach (var c in seat.copiedHandCards) ps.copiedHandCards.Add(c);
+            ps.exactCardManaDiscounts.Clear();
+            foreach (var kv in seat.exactCardManaDiscounts) ps.exactCardManaDiscounts[kv.Key] = kv.Value;
+            ps.exactCardManaTaxes.Clear();
+            foreach (var kv in seat.exactCardManaTaxes) ps.exactCardManaTaxes[kv.Key] = kv.Value;
+            ps.exactCardManaCap1.Clear();
+            foreach (var c in seat.exactCardManaCap1) ps.exactCardManaCap1.Add(c);
+            ps.discountedCardIds.Clear();
+            foreach (var kv in seat.discountedCardIds) ps.discountedCardIds[kv.Key] = kv.Value;
+            ps.recalledDiscountedIds.Clear();
+            foreach (var id in seat.recalledDiscountedIds) ps.recalledDiscountedIds.Add(id);
+
+            ps.nextSpellRepeats = seat.nextSpellRepeats;
+            ps.nextSpellBonusPower = seat.nextSpellBonusPower;
+            ps.tempSpellPowerBonus = seat.tempSpellPowerBonus;
+            ps.firstSpellDisc1t = seat.firstSpellDisc1t;
+            ps.evoFirstMageDisc = seat.evoFirstMageDisc;
+            ps.spellsPlayedThisTurn = seat.spellsPlayedThisTurn;
+            ps.cardsPlayedThisTurn = seat.cardsPlayedThisTurn;
+            ps.monstersSummonedThisTurn = seat.monstersSummonedThisTurn;
+            ps.manaSpentThisTurn = seat.manaSpentThisTurn;
+            ps.cardsDrawnThisTurn = seat.cardsDrawnThisTurn;
+            ps.spellTaxTurns = seat.spellTaxTurns;
+            ps.spellTaxAmt = seat.spellTaxAmt;
+            ps.monsterTaxTurns = seat.monsterTaxTurns;
+            ps.monsterTaxAmt = seat.monsterTaxAmt;
+            ps.skillTaxTurns = seat.skillTaxTurns;
+            ps.skillTaxAmt = seat.skillTaxAmt;
+            ps.noSacTurns = seat.noSacTurns;
+            ps.denyDrawSacTurns = seat.denyDrawSacTurns;
+            ps.noDrawTurns = seat.noDrawTurns;
 
             ps.activeLeader = seat.activeLeader;
             ps.activeCovenant = seat.activeCovenant;
@@ -435,6 +521,20 @@ namespace MonsterCardGame.Core
             if (seat == null) return;
             seat.hasSacrificedThisTurn = false;
             seat.hasAetherDrawnThisTurn = false;
+            seat.spellsPlayedThisTurn = 0;
+            seat.cardsPlayedThisTurn = 0;
+            seat.monstersSummonedThisTurn = 0;
+            seat.manaSpentThisTurn = 0;
+            seat.cardsDrawnThisTurn = 0;
+            seat.tempSpellPowerBonus = 0;
+            seat.firstSpellDisc1t = 0;
+            seat.evoFirstMageDisc = 0;
+            if (seat.spellTaxTurns > 0) seat.spellTaxTurns--;
+            if (seat.monsterTaxTurns > 0) seat.monsterTaxTurns--;
+            if (seat.skillTaxTurns > 0) seat.skillTaxTurns--;
+            if (seat.noSacTurns > 0) seat.noSacTurns--;
+            if (seat.denyDrawSacTurns > 0) seat.denyDrawSacTurns--;
+            if (seat.noDrawTurns > 0) seat.noDrawTurns--;
             seat.lockedManaThisTurn = seat.lockedManaNext;
             seat.lockedManaNext = 0;
 
@@ -611,7 +711,28 @@ namespace MonsterCardGame.Core
         public void StopAllDuoTurnCoroutines()
         {
             StopPartnerConcurrentTurn();
+            if (enemyDuoRoutine != null)
+            {
+                StopCoroutine(enemyDuoRoutine);
+                enemyDuoRoutine = null;
+            }
             isEnemyDuoTurnExecuting = false;
+        }
+
+        public void StartEnemyDuoTurn(GameManager gm, Action onTurnFinished)
+        {
+            if (enemyDuoRoutine != null)
+            {
+                StopCoroutine(enemyDuoRoutine);
+                enemyDuoRoutine = null;
+            }
+            isEnemyDuoTurnExecuting = false;
+            if (gm == null || !gm.isDuoMode)
+            {
+                onTurnFinished?.Invoke();
+                return;
+            }
+            enemyDuoRoutine = StartCoroutine(ExecuteEnemyDuoTurnCoroutine(gm, onTurnFinished));
         }
 
         public void StopPartnerConcurrentTurn()

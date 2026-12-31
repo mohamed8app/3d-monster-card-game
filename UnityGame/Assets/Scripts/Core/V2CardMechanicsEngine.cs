@@ -5052,7 +5052,7 @@ namespace MonsterCardGame.Core
             {
                 if (oldOps.self_hp_cap > 0)
                 {
-                    player.maxHp = Mathf.Max(player.currentHp, 400 - player.covPermHpLost);
+                    player.maxHp = Mathf.Max(player.currentHp, 320 - player.covPermHpLost);
                 }
                 if (oldOps.max_hand_self > 0 && oldOps.max_hand_self < 7)
                 {

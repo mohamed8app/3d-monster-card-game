@@ -34,6 +34,11 @@ namespace MonsterCardGame.UI
         private static Shader s_alphaTimeRewindShader;
         private static Shader s_alphaSaintCrownShader;
         private static Shader s_alphaSacredVaporShader;
+        private static Shader s_alphaHealingTideShader;
+        private static Shader s_alphaMercyRainShader;
+        private static Shader s_alphaEdenBalanceShader;
+        private static Shader s_alphaCathedralArchShader;
+        private static Shader s_alphaRadiantLanceShader;
         private static Texture2D s_sparkTex;
         private static Texture2D s_bloomTex;
         private static Texture2D s_rimGlowTex;
@@ -61,6 +66,16 @@ namespace MonsterCardGame.UI
                 s_alphaSaintCrownShader = Resources.Load<Shader>("Shaders/AlphaSaintCrownUI") ?? Shader.Find("UI/AlphaSaintCrown");
             if (s_alphaSacredVaporShader == null)
                 s_alphaSacredVaporShader = Resources.Load<Shader>("Shaders/AlphaSacredVaporAuraUI") ?? Shader.Find("UI/AlphaSacredVaporAura");
+            if (s_alphaHealingTideShader == null)
+                s_alphaHealingTideShader = Resources.Load<Shader>("Shaders/AlphaHealingTideWaveUI") ?? Shader.Find("UI/AlphaHealingTideWave");
+            if (s_alphaMercyRainShader == null)
+                s_alphaMercyRainShader = Resources.Load<Shader>("Shaders/AlphaMercyRainUI") ?? Shader.Find("UI/AlphaMercyRain");
+            if (s_alphaEdenBalanceShader == null)
+                s_alphaEdenBalanceShader = Resources.Load<Shader>("Shaders/AlphaEdenBalanceUI") ?? Shader.Find("UI/AlphaEdenBalance");
+            if (s_alphaCathedralArchShader == null)
+                s_alphaCathedralArchShader = Resources.Load<Shader>("Shaders/AlphaCathedralArchUI") ?? Shader.Find("UI/AlphaCathedralArch");
+            if (s_alphaRadiantLanceShader == null)
+                s_alphaRadiantLanceShader = Resources.Load<Shader>("Shaders/AlphaRadiantLanceUI") ?? Shader.Find("UI/AlphaRadiantLance");
             if (s_sparkTex == null)
                 s_sparkTex = Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_spark") ?? Resources.Load<Texture2D>("StatusVFX/vfx_combat_num_bloom");
             if (s_bloomTex == null)
@@ -790,6 +805,599 @@ namespace MonsterCardGame.UI
             {
                 mat.SetFloat("_Progress", 0f);
                 mat.SetFloat("_WardMode", wardMode);
+                mat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 49.0f));
+            }
+
+            var img = obj.AddComponent<RawImage>();
+            if (mat != null) img.material = mat;
+            else { img.texture = s_bloomTex; img.material = CardStatusParticleVFX.GetAdditiveUIMaterial(); }
+            img.color = Color.white;
+            img.raycastTarget = false;
+
+            float t = 0f;
+            while (t < dur)
+            {
+                if (obj == null) { SafeDestroyMat(mat); yield break; }
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                if (mat != null) mat.SetFloat("_Progress", p);
+                yield return null;
+            }
+
+            if (obj != null) UnityEngine.Object.Destroy(obj);
+            SafeDestroyMat(mat);
+        }
+
+        // =========================================================================
+        // GROUP 4: AlphaBoardHealCleanse (#175, #176, #183, #185, #192, #193, #199)
+        // Rich Board-Wide Healing Vapor Tide, Shimmering Rain of Mercy & Miracle of Eden Equalization!
+        // =========================================================================
+        public static IEnumerator AnimateAlphaBoardHealCleanse(
+            MonoBehaviour coroutineHost,
+            Transform fxLayer,
+            Vector3 allyRowMidPos,
+            float allyRowWidth,
+            Vector3 casterLeaderPos,
+            List<Vector3> allyPositions,
+            int spellCardId)
+        {
+            if (coroutineHost == null || fxLayer == null) yield break;
+            EnsureAssetsLoaded();
+            Material addMat = CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+            List<Vector3> pts = (allyPositions != null && allyPositions.Count > 0)
+                ? allyPositions
+                : new List<Vector3> { allyRowMidPos };
+
+            // --- #199 Miracle of Eden: Dual Counter-Oscillating Emerald-Gold Equilibrium Waves converging into ONE perfectly level golden horizon! ---
+            if (spellCardId == 199)
+            {
+                float balW = Mathf.Max(940f, allyRowWidth + 200f);
+                coroutineHost.StartCoroutine(SpawnAlphaEdenBalance(fxLayer, allyRowMidPos, new Vector2(balW, 250f), 0.92f));
+                yield return new WaitForSecondsRealtime(0.42f);
+                // Synchronized gentle golden-emerald vapor bloom on every ally right as the wave levels out!
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(fxLayer, pts[i], new Vector2(205f, 235f), 0.56f, wardMode: 1f));
+                    coroutineHost.StartCoroutine(SpawnRisingHealingPetals(fxLayer, pts[i], 10, 105f, 130f, 0.58f, addMat));
+                }
+                yield break;
+            }
+
+            // --- #185 Rain of Mercy: Shimmering curtain of golden-emerald mercy rain + purifying vapor on every ally! ---
+            if (spellCardId == 185)
+            {
+                coroutineHost.StartCoroutine(SpawnAlphaMercyRain(
+                    fxLayer, allyRowMidPos + new Vector3(0f, 28f, 0f), new Vector2(Mathf.Max(940f, allyRowWidth + 200f), 320f), 0.86f));
+                yield return new WaitForSecondsRealtime(0.12f);
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(fxLayer, pts[i], new Vector2(215f, 250f), 0.68f, wardMode: 1f));
+                    if (i < pts.Count - 1) yield return new WaitForSecondsRealtime(0.035f);
+                }
+                yield break;
+            }
+
+            // --- #193 Heaven's Grace (T5): Grand Dual-Layer Healing Vapor Tide + Mercy Rain + Full Sacred Vapor on every ally! ---
+            if (spellCardId == 193)
+            {
+                float tideW = Mathf.Max(980f, allyRowWidth + 240f);
+                coroutineHost.StartCoroutine(SpawnAlphaHealingTideWave(fxLayer, allyRowMidPos, new Vector2(tideW, 290f), 0.72f, 1f));
+                coroutineHost.StartCoroutine(SpawnAlphaMercyRain(fxLayer, allyRowMidPos + new Vector3(0f, 32f, 0f), new Vector2(tideW, 340f), 0.90f));
+                yield return new WaitForSecondsRealtime(0.10f);
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(fxLayer, pts[i], new Vector2(230f, 265f), 0.78f, wardMode: 1f));
+                    coroutineHost.StartCoroutine(SpawnRisingHealingPetals(fxLayer, pts[i], 14, 120f, 150f, 0.72f, addMat));
+                    if (i < pts.Count - 1) yield return new WaitForSecondsRealtime(0.035f);
+                }
+                yield break;
+            }
+
+            // --- #175 Calm Blessing, #176 Purifying Spark, #183 Healing Tide, #192 Spring of Renewal ---
+            bool isGentle    = (spellCardId == 175 || spellCardId == 176);
+            bool isCleanse   = (spellCardId == 176);
+            bool healsLeader = (spellCardId == 183);
+            bool isSpring    = (spellCardId == 192);
+
+            float rowW = Mathf.Max(920f, allyRowWidth + 200f);
+            coroutineHost.StartCoroutine(SpawnAlphaHealingTideWave(
+                fxLayer, allyRowMidPos, new Vector2(rowW, isGentle ? 235f : 275f), isGentle ? 0.62f : 0.72f, isGentle ? 0f : 1f));
+
+            yield return new WaitForSecondsRealtime(0.08f);
+            for (int i = 0; i < pts.Count; i++)
+            {
+                Vector2 sz = isSpring ? new Vector2(230f, 265f) : new Vector2(205f, 240f);
+                coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(fxLayer, pts[i], sz, isGentle ? 0.62f : 0.74f, isCleanse ? 1f : 0f));
+                if (isSpring)
+                    coroutineHost.StartCoroutine(SpawnRisingHealingPetals(fxLayer, pts[i], 14, 120f, 150f, 0.68f, addMat));
+                if (i < pts.Count - 1) yield return new WaitForSecondsRealtime(0.035f);
+            }
+
+            if (healsLeader)
+            {
+                // #183 Healing Tide: Healing vapor + petals also bloom warmly onto your Commander!
+                yield return new WaitForSecondsRealtime(0.06f);
+                coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(fxLayer, casterLeaderPos, new Vector2(225f, 235f), 0.70f, wardMode: 0f));
+                coroutineHost.StartCoroutine(SpawnRisingHealingPetals(fxLayer, casterLeaderPos, 18, 145f, 150f, 0.68f, addMat));
+            }
+        }
+
+        public static IEnumerator SpawnAlphaHealingTideWave(
+            Transform layer, Vector3 worldPos, Vector2 size, float dur, float mode)
+        {
+            if (layer == null) yield break;
+            EnsureAssetsLoaded();
+
+            Vector3 localPos = layer.InverseTransformPoint(worldPos);
+            var obj = new GameObject("AlphaHealingTideWave");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = size;
+            rt.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+            rt.localScale = Vector3.one;
+
+            Material mat = s_alphaHealingTideShader != null ? new Material(s_alphaHealingTideShader) : null;
+            if (mat != null)
+            {
+                mat.SetFloat("_Progress", 0f);
+                mat.SetFloat("_Mode", mode);
+                mat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 47.0f));
+            }
+
+            var img = obj.AddComponent<RawImage>();
+            if (mat != null) img.material = mat;
+            else { img.texture = s_bloomTex; img.material = CardStatusParticleVFX.GetAdditiveUIMaterial(); }
+            img.color = Color.white;
+            img.raycastTarget = false;
+
+            float t = 0f;
+            while (t < dur)
+            {
+                if (obj == null) { SafeDestroyMat(mat); yield break; }
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                if (mat != null) mat.SetFloat("_Progress", p);
+                yield return null;
+            }
+
+            if (obj != null) UnityEngine.Object.Destroy(obj);
+            SafeDestroyMat(mat);
+        }
+
+        public static IEnumerator SpawnAlphaMercyRain(
+            Transform layer, Vector3 worldPos, Vector2 size, float dur)
+        {
+            if (layer == null) yield break;
+            EnsureAssetsLoaded();
+
+            Vector3 localPos = layer.InverseTransformPoint(worldPos);
+            var obj = new GameObject("AlphaMercyRain");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = size;
+            rt.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+            rt.localScale = Vector3.one;
+
+            Material mat = s_alphaMercyRainShader != null ? new Material(s_alphaMercyRainShader) : null;
+            if (mat != null)
+            {
+                mat.SetFloat("_Progress", 0f);
+                mat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 49.0f));
+            }
+
+            var img = obj.AddComponent<RawImage>();
+            if (mat != null) img.material = mat;
+            else { img.texture = s_bloomTex; img.material = CardStatusParticleVFX.GetAdditiveUIMaterial(); }
+            img.color = Color.white;
+            img.raycastTarget = false;
+
+            float t = 0f;
+            while (t < dur)
+            {
+                if (obj == null) { SafeDestroyMat(mat); yield break; }
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                if (mat != null) mat.SetFloat("_Progress", p);
+                yield return null;
+            }
+
+            if (obj != null) UnityEngine.Object.Destroy(obj);
+            SafeDestroyMat(mat);
+        }
+
+        private static IEnumerator SpawnAlphaEdenBalance(
+            Transform layer, Vector3 worldPos, Vector2 size, float dur)
+        {
+            if (layer == null) yield break;
+            EnsureAssetsLoaded();
+
+            Vector3 localPos = layer.InverseTransformPoint(worldPos);
+            var obj = new GameObject("AlphaEdenBalanceWave");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = size;
+            rt.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+            rt.localScale = Vector3.one;
+
+            Material mat = s_alphaEdenBalanceShader != null ? new Material(s_alphaEdenBalanceShader) : null;
+            if (mat != null)
+            {
+                mat.SetFloat("_Progress", 0f);
+                mat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 49.0f));
+            }
+
+            var img = obj.AddComponent<RawImage>();
+            if (mat != null) img.material = mat;
+            else { img.texture = s_bloomTex; img.material = CardStatusParticleVFX.GetAdditiveUIMaterial(); }
+            img.color = Color.white;
+            img.raycastTarget = false;
+
+            float t = 0f;
+            while (t < dur)
+            {
+                if (obj == null) { SafeDestroyMat(mat); yield break; }
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                if (mat != null) mat.SetFloat("_Progress", p);
+                yield return null;
+            }
+
+            if (obj != null) UnityEngine.Object.Destroy(obj);
+            SafeDestroyMat(mat);
+        }
+
+        // =========================================================================
+        // GROUP 5: AlphaGrandSanctuary (#195 Sanctuary Rite, #196 Sacred Balance, #200 Eternal Radiance T7!)
+        // Grand Cathedral Sanctuary Arch (flips cleanly toward the opponent when Enemy casts!) + Portrait Lotus!
+        // =========================================================================
+        public static IEnumerator AnimateAlphaGrandSanctuary(
+            MonoBehaviour coroutineHost,
+            Transform fxLayer,
+            Vector3 allyRowMidPos,
+            float allyRowWidth,
+            Vector3 casterPortraitPos,
+            List<Vector3> allyPositions,
+            int spellCardId,
+            bool casterIsHuman)
+        {
+            if (coroutineHost == null || fxLayer == null) yield break;
+            EnsureAssetsLoaded();
+            Material addMat = CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+            List<Vector3> pts = (allyPositions != null && allyPositions.Count > 0)
+                ? allyPositions
+                : new List<Vector3> { allyRowMidPos };
+            float archW = Mathf.Max(980f, allyRowWidth + 240f);
+            float archYOffset = casterIsHuman ? 36f : -36f;
+
+            if (spellCardId == 195)
+            {
+                // #195 Sanctuary Rite (1-round full immunity to all allies):
+                // Grand Cathedral Arch Canopy faces the opponent (inverted vertically when Enemy casts!)
+                coroutineHost.StartCoroutine(SpawnAlphaCathedralArch(
+                    fxLayer, allyRowMidPos + new Vector3(0f, archYOffset, 0f), new Vector2(archW, 310f), 0.96f, flipVertical: !casterIsHuman));
+                yield return new WaitForSecondsRealtime(0.10f);
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(fxLayer, pts[i], new Vector2(225f, 260f), 0.80f, wardMode: 1f));
+                    if (i < pts.Count - 1) yield return new WaitForSecondsRealtime(0.035f);
+                }
+                yield break;
+            }
+
+            if (spellCardId == 196)
+            {
+                // #196 Sacred Balance (Cleanse Anti-Heal + +75 Commander HP + Cleanse all allies):
+                coroutineHost.StartCoroutine(SpawnAlphaEdenBalance(fxLayer, allyRowMidPos, new Vector2(archW, 250f), 0.86f));
+                coroutineHost.StartCoroutine(SpawnAlphaLotusBloom(fxLayer, casterPortraitPos, 265f, 0.84f, 0.75f));
+                coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(fxLayer, casterPortraitPos, new Vector2(235f, 245f), 0.80f, wardMode: 1f));
+                coroutineHost.StartCoroutine(SpawnRisingHealingPetals(fxLayer, casterPortraitPos, 28, 175f, 165f, 0.78f, addMat));
+                yield return new WaitForSecondsRealtime(0.12f);
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(fxLayer, pts[i], new Vector2(215f, 250f), 0.72f, wardMode: 1f));
+                    if (i < pts.Count - 1) yield return new WaitForSecondsRealtime(0.035f);
+                }
+                yield break;
+            }
+
+            // #200 Eternal Radiance (T7 ULTIMATE!):
+            coroutineHost.StartCoroutine(SpawnAlphaCathedralArch(
+                fxLayer, allyRowMidPos + new Vector3(0f, archYOffset * 1.1f, 0f), new Vector2(archW + 40f, 340f), 1.08f, flipVertical: !casterIsHuman));
+            coroutineHost.StartCoroutine(SpawnAlphaMercyRain(fxLayer, allyRowMidPos + new Vector3(0f, 35f, 0f), new Vector2(archW, 340f), 0.96f));
+            coroutineHost.StartCoroutine(SpawnAlphaLotusBloom(fxLayer, casterPortraitPos, 280f, 0.90f, 1.0f));
+            coroutineHost.StartCoroutine(SpawnRisingHealingPetals(fxLayer, casterPortraitPos, 32, 185f, 175f, 0.84f, addMat));
+            yield return new WaitForSecondsRealtime(0.10f);
+            for (int i = 0; i < pts.Count; i++)
+            {
+                coroutineHost.StartCoroutine(SpawnAlphaSaintCrown(fxLayer, pts[i], new Vector2(255f, 215f), 0.84f));
+                coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(fxLayer, pts[i], new Vector2(220f, 255f), 0.80f, wardMode: 1f));
+                if (i < pts.Count - 1) yield return new WaitForSecondsRealtime(0.04f);
+            }
+        }
+
+        // =========================================================================
+        // GROUP 6: AlphaRadiantSmiteSiphon (#177 Siphon Claw, #191 Radiant Recompense, #194 Life Transfer)
+        // Blazing Solar Judgement Lance + Siphon Orbs to Commander Portrait + Mirror Recompense Smite!
+        // =========================================================================
+        public static IEnumerator AnimateAlphaRadiantSmiteSiphon(
+            MonoBehaviour coroutineHost,
+            Transform fxLayer,
+            Vector3 originPos,
+            Vector3 casterPortraitPos,
+            Vector3 targetAllyPos,
+            Vector3 targetEnemyPos,
+            Vector3 defenderLeaderPos,
+            int spellCardId)
+        {
+            if (coroutineHost == null || fxLayer == null) yield break;
+            EnsureAssetsLoaded();
+            Material addMat = CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+            if (spellCardId == 177)
+            {
+                // #177 Siphon Claw (Strip enemy buffs -> heal Commander 3x):
+                // Radiant lance strikes enemy -> strips buffs in golden vapor -> 9 stolen golden orbs fly into Commander Portrait!
+                coroutineHost.StartCoroutine(SpawnAlphaRadiantLance(fxLayer, originPos, targetEnemyPos, 115f, 0.36f, 1.05f));
+                yield return new WaitForSecondsRealtime(0.08f);
+                coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(fxLayer, targetEnemyPos, new Vector2(210f, 235f), 0.56f, wardMode: 0f));
+                coroutineHost.StartCoroutine(SpawnFloatingLifeOrbs(
+                    coroutineHost, fxLayer, targetEnemyPos, casterPortraitPos, 9, 0.38f, addMat));
+                yield return new WaitForSecondsRealtime(0.24f);
+                coroutineHost.StartCoroutine(SpawnAlphaLotusBloom(fxLayer, casterPortraitPos, 230f, 0.68f, 0.4f));
+                coroutineHost.StartCoroutine(SpawnRisingHealingPetals(fxLayer, casterPortraitPos, 22, 155f, 155f, 0.68f, addMat));
+                yield break;
+            }
+
+            if (spellCardId == 191)
+            {
+                // #191 Radiant Recompense (Heal ally +12 -> strike strongest enemy for 2x healed!):
+                // Emerald-gold healing on Ally -> beam transitions into BLAZING SOLAR AMBER-GOLD SMITE on enemy (zero green heal tint on enemy!)
+                coroutineHost.StartCoroutine(SpawnAlphaMendingSpiral(fxLayer, targetAllyPos, new Vector2(185f, 230f), 0.58f, 2f));
+                coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(fxLayer, targetAllyPos, new Vector2(210f, 245f), 0.62f, wardMode: 0f));
+                yield return new WaitForSecondsRealtime(0.16f);
+
+                coroutineHost.StartCoroutine(SpawnAlphaRadiantLance(fxLayer, targetAllyPos, targetEnemyPos, 145f, 0.44f, 1.38f));
+                yield return new WaitForSecondsRealtime(0.08f);
+                Color smiteAmber = new Color(1.00f, 0.52f, 0.14f, 1f);
+                coroutineHost.StartCoroutine(SpawnAlphaSmiteImpact(fxLayer, targetEnemyPos, 245f, 0.54f, smiteAmber, addMat));
+                yield break;
+            }
+
+            // #194 Life Transfer (T6): Solar Judgement Beam surges FROM your Commander Portrait -> blazing Solar Amber-Gold Smite on Enemy Commander!
+            coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(fxLayer, casterPortraitPos, new Vector2(220f, 220f), 0.60f, wardMode: 1f));
+            yield return new WaitForSecondsRealtime(0.08f);
+            coroutineHost.StartCoroutine(SpawnAlphaRadiantLance(fxLayer, casterPortraitPos, defenderLeaderPos, 175f, 0.52f, 1.68f));
+            yield return new WaitForSecondsRealtime(0.10f);
+            Color judgementAmber = new Color(1.00f, 0.48f, 0.12f, 1f);
+            coroutineHost.StartCoroutine(SpawnAlphaSmiteImpact(fxLayer, defenderLeaderPos, 275f, 0.66f, judgementAmber, addMat));
+        }
+
+        /// <summary>
+        /// Blazing Solar Amber-Gold Smite explosion on struck Enemy targets (#191 & #194 — clearly reads as DAMAGE, zero green heal look!).
+        /// </summary>
+        private static IEnumerator SpawnAlphaSmiteImpact(
+            Transform layer, Vector3 worldPos, float size, float dur, Color smiteTint, Material addMat)
+        {
+            if (layer == null) yield break;
+            EnsureAssetsLoaded();
+
+            Vector3 localPos = layer.InverseTransformPoint(worldPos);
+            var obj = new GameObject("AlphaSolarSmiteImpact");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(size, size);
+            rt.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+            rt.localScale = Vector3.one;
+
+            Material mat = s_alphaSacredVaporShader != null ? new Material(s_alphaSacredVaporShader) : null;
+            if (mat != null)
+            {
+                mat.SetFloat("_Progress", 0f);
+                mat.SetFloat("_WardMode", 0f);
+                mat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 47.0f));
+            }
+
+            var img = obj.AddComponent<RawImage>();
+            if (mat != null) img.material = mat;
+            else { img.texture = s_bloomTex; img.material = addMat; }
+            // Pure blazing Solar Amber-Crimson tint kills any green channel -> unmistakable radiant damage burst!
+            img.color = smiteTint;
+            img.raycastTarget = false;
+
+            float t = 0f;
+            while (t < dur)
+            {
+                if (obj == null) { SafeDestroyMat(mat); yield break; }
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                if (mat != null) mat.SetFloat("_Progress", p);
+                rt.localScale = Vector3.one * Mathf.Lerp(0.75f, 1.25f, EaseOutCubic(p));
+                yield return null;
+            }
+
+            if (obj != null) UnityEngine.Object.Destroy(obj);
+            SafeDestroyMat(mat);
+        }
+
+        // =========================================================================
+        // GROUP 7: AlphaAllyRescue (#181 Dawn Radiance)
+        // Integrated Emerald Mist Pull: card glides seamlessly home inside a trailing emerald-gold vapor wake!
+        // =========================================================================
+        public static IEnumerator AnimateAlphaAllyRescue(
+            MonoBehaviour coroutineHost,
+            Transform fxLayer,
+            Vector3 allyPos,
+            Vector3 casterHandPos,
+            GameObject heldRescueCardVisual,
+            Action onRescueDone)
+        {
+            if (coroutineHost == null || fxLayer == null)
+            {
+                if (heldRescueCardVisual != null) UnityEngine.Object.Destroy(heldRescueCardVisual);
+                onRescueDone?.Invoke();
+                yield break;
+            }
+            EnsureAssetsLoaded();
+            Material addMat = CardStatusParticleVFX.GetAdditiveUIMaterial();
+
+            // 1. Soft emerald-gold mist pull erupts around the ally card right on its slot
+            coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(fxLayer, allyPos, new Vector2(215f, 245f), 0.44f, wardMode: 0f));
+
+            // 2. Fly the held allied card smoothly into caster's Hand Bar with a LIVE emerald vapor aura LOCKED 1:1 to the moving card + trailing wisps!
+            if (heldRescueCardVisual != null)
+            {
+                // Attach a live emerald vapor RawImage right on top of the moving card so it tracks its EXACT position every frame!
+                var followObj = new GameObject("AlphaRescueFollowVapor");
+                followObj.transform.SetParent(fxLayer, false);
+                var followRt = followObj.AddComponent<RectTransform>();
+                followRt.anchorMin = new Vector2(0.5f, 0.5f);
+                followRt.anchorMax = new Vector2(0.5f, 0.5f);
+                followRt.sizeDelta = new Vector2(220f, 255f);
+                followRt.position = allyPos;
+                followRt.localScale = Vector3.one;
+
+                Material followMat = s_alphaSacredVaporShader != null ? new Material(s_alphaSacredVaporShader) : null;
+                if (followMat != null)
+                {
+                    followMat.SetFloat("_Progress", 0.15f);
+                    followMat.SetFloat("_WardMode", 0f);
+                    followMat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 49.0f));
+                }
+                var followImg = followObj.AddComponent<RawImage>();
+                if (followMat != null) followImg.material = followMat;
+                else { followImg.texture = s_bloomTex; followImg.material = addMat; }
+                followImg.color = Color.white;
+                followImg.raycastTarget = false;
+
+                Vector3 startScale = heldRescueCardVisual.transform.localScale;
+                Vector3 midPt = (allyPos + casterHandPos) * 0.5f + new Vector3(0f, 38f, 0f);
+                float flyDur = 0.38f;
+                float ft = 0f;
+                float puffAcc = 0f;
+                while (ft < flyDur)
+                {
+                    if (heldRescueCardVisual == null) break;
+                    float dt = Time.unscaledDeltaTime;
+                    ft += dt;
+                    puffAcc += dt;
+                    float p = Mathf.Clamp01(ft / flyDur);
+                    float ep = p * p * (3f - 2f * p);
+                    Vector3 q1 = Vector3.Lerp(allyPos, midPt, ep);
+                    Vector3 q2 = Vector3.Lerp(midPt, casterHandPos, ep);
+                    Vector3 cur = Vector3.Lerp(q1, q2, ep);
+                    heldRescueCardVisual.transform.position = cur;
+                    heldRescueCardVisual.transform.localScale = Vector3.Lerp(startScale, startScale * 0.36f, ep);
+
+                    // Lock the live emerald vapor 100% onto the exact card center every frame!
+                    if (followRt != null)
+                    {
+                        followRt.position = cur;
+                        followRt.localScale = Vector3.one * Mathf.Lerp(1.05f, 0.52f, ep);
+                        if (followMat != null) followMat.SetFloat("_Progress", Mathf.Lerp(0.15f, 0.85f, p));
+                    }
+
+                    // Soft trailing emerald mist wake right behind the moving card
+                    if (puffAcc >= 0.065f)
+                    {
+                        puffAcc = 0f;
+                        float puffSz = Mathf.Lerp(165f, 95f, ep);
+                        coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(
+                            fxLayer, cur, new Vector2(puffSz, puffSz * 1.1f), 0.32f, wardMode: 0f));
+                    }
+                    yield return null;
+                }
+                if (followObj != null) UnityEngine.Object.Destroy(followObj);
+                SafeDestroyMat(followMat);
+                if (heldRescueCardVisual != null) UnityEngine.Object.Destroy(heldRescueCardVisual);
+                onRescueDone?.Invoke();
+            }
+
+            // Soft landing emerald mist puff right where the rescued card arrives in Hand Bar
+            coroutineHost.StartCoroutine(SpawnAlphaSacredVaporAura(fxLayer, casterHandPos, new Vector2(195f, 165f), 0.42f, wardMode: 0f));
+            coroutineHost.StartCoroutine(SpawnRisingHealingPetals(fxLayer, casterHandPos, 16, 130f, 115f, 0.50f, addMat));
+        }
+
+        private static IEnumerator SpawnAlphaCathedralArch(
+            Transform layer, Vector3 worldPos, Vector2 size, float dur, bool flipVertical = false)
+        {
+            if (layer == null) yield break;
+            EnsureAssetsLoaded();
+
+            Vector3 localPos = layer.InverseTransformPoint(worldPos);
+            var obj = new GameObject("AlphaCathedralArch");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = size;
+            rt.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+            rt.localScale = new Vector3(1f, flipVertical ? -1f : 1f, 1f);
+
+            Material mat = s_alphaCathedralArchShader != null ? new Material(s_alphaCathedralArchShader) : null;
+            if (mat != null)
+            {
+                mat.SetFloat("_Progress", 0f);
+                mat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 47.0f));
+            }
+
+            var img = obj.AddComponent<RawImage>();
+            if (mat != null) img.material = mat;
+            else { img.texture = s_bloomTex; img.material = CardStatusParticleVFX.GetAdditiveUIMaterial(); }
+            img.color = Color.white;
+            img.raycastTarget = false;
+
+            float t = 0f;
+            while (t < dur)
+            {
+                if (obj == null) { SafeDestroyMat(mat); yield break; }
+                t += Time.unscaledDeltaTime;
+                float p = Mathf.Clamp01(t / dur);
+                if (mat != null) mat.SetFloat("_Progress", p);
+                yield return null;
+            }
+
+            if (obj != null) UnityEngine.Object.Destroy(obj);
+            SafeDestroyMat(mat);
+        }
+
+        private static IEnumerator SpawnAlphaRadiantLance(
+            Transform layer, Vector3 startPos, Vector3 endPos, float quadHeight, float dur, float intensity)
+        {
+            if (layer == null) yield break;
+            EnsureAssetsLoaded();
+
+            Vector3 localStart = layer.InverseTransformPoint(startPos);
+            Vector3 localEnd   = layer.InverseTransformPoint(endPos);
+            Vector2 localDiff  = new Vector2(localEnd.x - localStart.x, localEnd.y - localStart.y);
+            float localDist    = localDiff.magnitude;
+            if (localDist < 12f) yield break;
+
+            float ang = Mathf.Atan2(localDiff.y, localDiff.x) * Mathf.Rad2Deg;
+            var obj = new GameObject("AlphaRadiantLance");
+            obj.transform.SetParent(layer, false);
+            var rt = obj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(localDist, quadHeight);
+            rt.localPosition = new Vector3((localStart.x + localEnd.x) * 0.5f, (localStart.y + localEnd.y) * 0.5f, 0f);
+            rt.localRotation = Quaternion.Euler(0f, 0f, ang);
+            rt.localScale = Vector3.one;
+
+            Material mat = s_alphaRadiantLanceShader != null ? new Material(s_alphaRadiantLanceShader) : null;
+            if (mat != null)
+            {
+                mat.SetFloat("_Progress", 0f);
+                mat.SetFloat("_Intensity", intensity);
                 mat.SetFloat("_Seed", UnityEngine.Random.Range(0.5f, 49.0f));
             }
 

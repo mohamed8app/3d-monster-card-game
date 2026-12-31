@@ -348,7 +348,6 @@ namespace MonsterCardGame.UI
                 mobileInspectOverlay.SetActive(false);
             }
         }
-        public Image detailCardArt;
         public Text detailCostText;
         public Text detailAtkText;
         public Text detailDefText;
@@ -2088,13 +2087,58 @@ namespace MonsterCardGame.UI
         {
             if (hostImg == null) return;
             Sprite frameSp = MonsterArtLoader.GetCovenantFrameSprite();
+            float frameAspect = (frameSp != null && frameSp.rect.height > 0f)
+                ? (frameSp.rect.width / frameSp.rect.height)
+                : (1493f / 2000f);
 
-            Transform fillTr = hostImg.transform.Find("CovenantOctagonFill");
+            // Clean up any legacy direct children from before CovenantCardFit existed
+            Transform legacyFill = hostImg.transform.Find("CovenantOctagonFill");
+            if (legacyFill != null) UnityEngine.Object.Destroy(legacyFill.gameObject);
+            Transform legacyFront = hostImg.transform.Find("CovenantFrameFront");
+            if (legacyFront != null) UnityEngine.Object.Destroy(legacyFront.gameObject);
+
+            // Single shared aspect-locked container so the Blood-Oath tablet and the iron frame
+            // stay mathematically welded together pixel-for-pixel across ALL screen sizes & aspect ratios!
+            Transform fitTr = hostImg.transform.Find("CovenantCardFit");
+            AspectRatioFitter fitArf = null;
+            if (fitTr == null)
+            {
+                var fitObj = new GameObject("CovenantCardFit");
+                fitObj.transform.SetParent(hostImg.transform, false);
+                var fitRt = fitObj.AddComponent<RectTransform>();
+                fitRt.anchorMin = Vector2.zero;
+                fitRt.anchorMax = Vector2.one;
+                fitRt.offsetMin = Vector2.zero;
+                fitRt.offsetMax = Vector2.zero;
+                fitArf = fitObj.AddComponent<AspectRatioFitter>();
+                fitTr = fitObj.transform;
+            }
+            else
+            {
+                fitArf = fitTr.GetComponent<AspectRatioFitter>() ?? fitTr.gameObject.AddComponent<AspectRatioFitter>();
+            }
+            fitTr.SetSiblingIndex(0);
+            fitTr.gameObject.SetActive(true);
+            fitArf.aspectRatio = frameAspect;
+            fitArf.aspectMode = preserveAspect ? AspectRatioFitter.AspectMode.FitInParent : AspectRatioFitter.AspectMode.None;
+            if (!preserveAspect)
+            {
+                var fitRt = fitTr as RectTransform;
+                if (fitRt != null)
+                {
+                    fitRt.anchorMin = Vector2.zero;
+                    fitRt.anchorMax = Vector2.one;
+                    fitRt.offsetMin = Vector2.zero;
+                    fitRt.offsetMax = Vector2.zero;
+                }
+            }
+
+            Transform fillTr = fitTr.Find("CovenantOctagonFill");
             Image fillImg = null;
             if (fillTr == null)
             {
                 var clipObj = new GameObject("CovenantOctagonFill");
-                clipObj.transform.SetParent(hostImg.transform, false);
+                clipObj.transform.SetParent(fitTr, false);
                 var clipRt = clipObj.AddComponent<RectTransform>();
                 clipRt.anchorMin = new Vector2(0.206f, 0.122f);
                 clipRt.anchorMax = new Vector2(0.794f, 0.888f);
@@ -2115,7 +2159,7 @@ namespace MonsterCardGame.UI
                 fillImg.raycastTarget = false;
                 var arf = artObj.AddComponent<AspectRatioFitter>();
                 arf.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-                arf.aspectRatio = 0.7467f;
+                arf.aspectRatio = frameAspect;
             }
             else
             {
@@ -2141,12 +2185,12 @@ namespace MonsterCardGame.UI
                 }
             }
 
-            Transform frontTr = hostImg.transform.Find("CovenantFrameFront");
+            Transform frontTr = fitTr.Find("CovenantFrameFront");
             Image frontImg = frontTr != null ? frontTr.GetComponent<Image>() : null;
             if (frontImg == null)
             {
                 var frontObj = new GameObject("CovenantFrameFront");
-                frontObj.transform.SetParent(hostImg.transform, false);
+                frontObj.transform.SetParent(fitTr, false);
                 var rt = frontObj.AddComponent<RectTransform>();
                 rt.anchorMin = Vector2.zero;
                 rt.anchorMax = Vector2.one;
@@ -2159,7 +2203,7 @@ namespace MonsterCardGame.UI
             frontImg.gameObject.SetActive(true);
             frontImg.sprite = frameSp != null ? frameSp : GameBootstrapper.GetSpiritCrestSprite();
             frontImg.color = frameSp != null ? tint : new Color(0.96f, 0.78f, 0.34f) * tint;
-            frontImg.preserveAspect = preserveAspect;
+            frontImg.preserveAspect = false; // CovenantCardFit already enforces exact 1493:2000 aspect!
 
             hostImg.sprite = null;
             hostImg.color = new Color(1f, 1f, 1f, 0f);
@@ -2168,6 +2212,8 @@ namespace MonsterCardGame.UI
         public static void HideCovenantFrameLayers(Image hostImg)
         {
             if (hostImg == null) return;
+            Transform fitTr = hostImg.transform.Find("CovenantCardFit");
+            if (fitTr != null) fitTr.gameObject.SetActive(false);
             Transform fillTr = hostImg.transform.Find("CovenantOctagonFill");
             if (fillTr != null) fillTr.gameObject.SetActive(false);
             Transform frontTr = hostImg.transform.Find("CovenantFrameFront");
@@ -4137,229 +4183,6 @@ namespace MonsterCardGame.UI
             return cardRootObj;
         }
 
-        private void UpdateDetailArtNumber(CardData data, MonsterInstance instance = null)
-        {
-            if (detailCardArt == null || data == null) return;
-            Sprite customArt = (instance != null && instance.isEvolving && instance.evoStage >= 2)
-                ? (MonsterArtLoader.GetInspectorStageSprite(instance) ?? MonsterArtLoader.GetInspectorSprite(data))
-                : MonsterArtLoader.GetInspectorSprite(data);
-            if (customArt == null && data.cardType == CardType.Environment)
-            {
-                customArt = BattlefieldAtmosphereEngine.GetOrLoadGroundSprite(data.element, Mathf.Max(1, data.envLevel));
-            }
-            detailCardArt.gameObject.SetActive(true);
-
-            var numTr = detailCardArt.transform.Find("DetailBigNumber");
-            var spellSymTr = detailCardArt.transform.Find("InspectorSpellSymbol");
-            var clanBadgeTr = detailCardArt.transform.Find("InspectorClanEmblem");
-            var detailStandby = detailCardArt.GetComponent<MonsterStandbyAnimator>();
-
-            Sprite inspectorClanSprite = (data.cardType == CardType.Monster)
-                ? MonsterArtLoader.GetClanEmblemSprite(data.tribe)
-                : null;
-            if (inspectorClanSprite != null)
-            {
-                Image clanImg;
-                RectTransform clanRect;
-                if (clanBadgeTr == null)
-                {
-                    var clanObj = new GameObject("InspectorClanEmblem");
-                    clanObj.transform.SetParent(detailCardArt.transform, false);
-                    clanRect = clanObj.AddComponent<RectTransform>();
-                    clanImg = clanObj.AddComponent<Image>();
-                    clanImg.raycastTarget = false;
-                }
-                else
-                {
-                    clanBadgeTr.gameObject.SetActive(true);
-                    clanRect = clanBadgeTr.GetComponent<RectTransform>();
-                    clanImg = clanBadgeTr.GetComponent<Image>();
-                }
-                if (clanRect != null)
-                {
-                    clanRect.anchorMin = new Vector2(0f, 1f);
-                    clanRect.anchorMax = new Vector2(0f, 1f);
-                    clanRect.sizeDelta = new Vector2(44f, 44f);
-                    clanRect.anchoredPosition = new Vector2(27f, -27f);
-                }
-                if (clanImg != null)
-                {
-                    clanImg.sprite = inspectorClanSprite;
-                    clanImg.preserveAspect = true;
-                    clanImg.color = Color.white;
-                }
-            }
-            else if (clanBadgeTr != null)
-            {
-                clanBadgeTr.gameObject.SetActive(false);
-            }
-
-            if (data.cardType == CardType.Environment)
-            {
-                if (detailStandby != null) detailStandby.ClearStandby();
-                if (spellSymTr != null) spellSymTr.gameObject.SetActive(false);
-                if (clanBadgeTr != null) clanBadgeTr.gameObject.SetActive(false);
-                if (numTr != null) numTr.gameObject.SetActive(false);
-
-                detailCardArt.preserveAspect = true;
-                detailCardArt.color = Color.white;
-                Sprite envFramed = MonsterArtLoader.GetEnvironmentFramedSprite(data) ?? customArt;
-                if (envFramed != null)
-                {
-                    detailCardArt.sprite = envFramed;
-                }
-                return;
-            }
-
-            if (data.cardType == CardType.Spell)
-            {
-                if (detailStandby != null) detailStandby.ClearStandby();
-                Sprite scrollSprite = MonsterArtLoader.GetSpellScrollSprite(data);
-                if (scrollSprite != null)
-                {
-                    detailCardArt.sprite = scrollSprite;
-                    detailCardArt.color = Color.white;
-                    detailCardArt.preserveAspect = true;
-
-                    if (customArt != null)
-                    {
-                        Image symImg;
-                        RectTransform symRect;
-                        if (spellSymTr == null)
-                        {
-                            var symObj = new GameObject("InspectorSpellSymbol");
-                            symObj.transform.SetParent(detailCardArt.transform, false);
-                            symRect = symObj.AddComponent<RectTransform>();
-                            symImg = symObj.AddComponent<Image>();
-                            symImg.raycastTarget = false;
-                        }
-                        else
-                        {
-                            spellSymTr.gameObject.SetActive(true);
-                            symRect = spellSymTr.GetComponent<RectTransform>();
-                            symImg = spellSymTr.GetComponent<Image>();
-                        }
-                        if (symRect != null)
-                        {
-                            symRect.anchorMin = new Vector2(0.085f, 0.115f);
-                            symRect.anchorMax = new Vector2(0.915f, 0.865f);
-                            symRect.offsetMin = Vector2.zero;
-                            symRect.offsetMax = Vector2.zero;
-                        }
-                        if (symImg != null)
-                        {
-                            symImg.sprite = customArt;
-                            symImg.preserveAspect = false;
-                            symImg.color = Color.white;
-                        }
-                        if (numTr != null) numTr.gameObject.SetActive(false);
-                        return;
-                    }
-                    else
-                    {
-                        if (spellSymTr != null) spellSymTr.gameObject.SetActive(false);
-                    }
-                }
-            }
-            else
-            {
-                if (spellSymTr != null) spellSymTr.gameObject.SetActive(false);
-                detailCardArt.preserveAspect = (data.cardType == CardType.Leader);
-            }
-
-            if (customArt != null && data.cardType != CardType.Spell)
-            {
-                detailCardArt.sprite = customArt;
-                detailCardArt.color = Color.white;
-                if (MonsterArtLoader.HasStandby25DAssets(data))
-                {
-                    if (detailStandby == null) detailStandby = detailCardArt.gameObject.AddComponent<MonsterStandbyAnimator>();
-                    detailStandby.Configure(data, true);
-                }
-                else if (detailStandby != null)
-                {
-                    detailStandby.ClearStandby();
-                }
-                if (numTr != null) numTr.gameObject.SetActive(false);
-                return;
-            }
-            if (detailStandby != null) detailStandby.ClearStandby();
-
-            if (data.cardType == CardType.Leader)
-            {
-                detailCardArt.sprite = GameBootstrapper.GetSpiritCrestSprite();
-                detailCardArt.color = MonsterArtLoader.GetSpiritCategoryColor(data, true);
-                detailCardArt.preserveAspect = true;
-                if (numTr != null) numTr.gameObject.SetActive(false);
-                return;
-            }
-
-            if (data.cardType == CardType.Covenant)
-            {
-                ApplyCovenantFrameWithArt(detailCardArt, MonsterArtLoader.GetInspectorSprite(data), Color.white, true);
-            }
-            else
-            {
-                HideCovenantFrameLayers(detailCardArt);
-            }
-
-            bool hasScrollShown = (data.cardType == CardType.Spell && detailCardArt.sprite != null);
-            bool hasCovenantShown = (data.cardType == CardType.Covenant);
-            if (!hasScrollShown && !hasCovenantShown)
-            {
-                Sprite elemFrame = MonsterArtLoader.GetCardFrameOverlaySprite(data.element);
-                if (elemFrame != null)
-                {
-                    detailCardArt.sprite = elemFrame;
-                    detailCardArt.color = Color.white;
-                    detailCardArt.preserveAspect = true;
-                }
-                else
-                {
-                    detailCardArt.sprite = null;
-                    detailCardArt.color = MonsterArtLoader.GetEnvironmentAtmosphereColor(data.element);
-                }
-            }
-
-            Color textCol = hasScrollShown
-                ? new Color(0.22f, 0.12f, 0.05f)
-                : (hasCovenantShown ? new Color(0.96f, 0.80f, 0.38f) : MonsterArtLoader.GetElementColor(data.element));
-
-            string detailPlaceholderText = (data.cardType == CardType.Spell)
-                ? "🔮\nMAGIC SPELL"
-                : $"#{data.id}\n{data.name}";
-            Text numTxt;
-            if (numTr == null)
-            {
-                numTxt = GameBootstrapper.CreateText(detailCardArt.transform, "DetailBigNumber", detailPlaceholderText, 16,
-                    Color.Lerp(textCol, Color.white, 0.35f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(180, 100));
-                numTxt.fontStyle = FontStyle.Bold;
-                numTxt.resizeTextForBestFit = true;
-                numTxt.resizeTextMinSize = 10;
-                numTxt.resizeTextMaxSize = 16;
-                numTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
-                numTxt.verticalOverflow = VerticalWrapMode.Truncate;
-                numTxt.raycastTarget = false;
-                GameBootstrapper.AddTextShadow(numTxt);
-            }
-            else
-            {
-                numTr.gameObject.SetActive(true);
-                numTxt = numTr.GetComponent<Text>();
-                if (numTxt != null)
-                {
-                    numTxt.text = detailPlaceholderText;
-                    numTxt.color = Color.Lerp(textCol, Color.white, 0.35f);
-                    numTxt.fontSize = 16;
-                    numTxt.resizeTextForBestFit = true;
-                    numTxt.resizeTextMinSize = 10;
-                    numTxt.resizeTextMaxSize = 16;
-                    numTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
-                    numTxt.verticalOverflow = VerticalWrapMode.Truncate;
-                }
-            }
-        }
-
         private static string FormatCleanInspectorCardName(CardData data, MonsterInstance instance = null)
         {
             if (data == null) return string.Empty;
@@ -4382,8 +4205,6 @@ namespace MonsterCardGame.UI
         {
             if (data == null) return;
             if (mobileInspectOverlay == null && cardDetailsPanel != null) cardDetailsPanel.SetActive(true);
-
-            UpdateDetailArtNumber(data, instance);
 
             if (detailCostText != null)
             {
@@ -4633,25 +4454,44 @@ namespace MonsterCardGame.UI
             else if (m.IsLocked) parts.Add("<color=#9EE660>⚓ Locked</color>");
             if (m.weakenedTurns > 0) parts.Add($"<color=#FF88B4>⚔ Weakened -30% ({m.weakenedTurns}T)</color>");
             else if (m.weakenedAtkFlat > 0) parts.Add($"<color=#FF88B4>⚔ Weakened (-{m.weakenedAtkFlat} ATK)</color>");
-            if (m.covTauntApplied || m.tauntGranted || m.HasPassiveSubstr("Taunt") != null) parts.Add("<color=#FFD666>🛡️ Taunted</color>");
+            if (V2CardMechanicsEngine.IsMonsterTaunt(m)) parts.Add("<color=#FFD666>🛡️ Taunted</color>");
             if (m.IsStealthed) parts.Add("<color=#A6C0FF>🌫️ Stealth</color>");
+            if (m.spellImmuneGranted || m.spellImmuneTempTurns > 0) parts.Add("<color=#FFF0A8>✨ Spell Immune</color>");
             if (m.statusImmune) parts.Add("<color=#FFF0A8>🛡️ Status Immune</color>");
             if (m.shiftingCurseDmg > 0) parts.Add($"<color=#D478FF>☠️ Shifting Curse -{m.shiftingCurseDmg}/turn</color>");
             if (m.spyParasiteDmg > 0) parts.Add($"<color=#FF70A0>🕷️ Parasite -{m.spyParasiteDmg}/turn</color>");
             if (m.bonusReflectFlat > 0) parts.Add($"<color=#FFB86C>✴ +{m.bonusReflectFlat} Reflect</color>");
-            if (m.bonusReflectPct > 0) parts.Add($"<color=#FFB86C>✴ +{m.bonusReflectPct}% Reflect</color>");
-            if (m.bonusEvasionPct > 0) parts.Add($"<color=#98FFC8>💨 +{m.bonusEvasionPct}% Evade</color>");
+            if (m.bonusReflectPct > 0 || m.mon694ReflectPct > 0 || m.trDeTempReflect > 0)
+                parts.Add($"<color=#FFB86C>✴ +{Mathf.Max(m.bonusReflectPct, Mathf.Max(m.mon694ReflectPct, m.trDeTempReflect))}% Reflect</color>");
+            var gmBadge = GameManager.Instance;
+            PlayerState badgeOwner = null;
+            int badgeSlot = -1;
+            if (gmBadge != null)
+            {
+                if (gmBadge.humanPlayer?.slots != null)
+                {
+                    for (int si = 0; si < gmBadge.humanPlayer.slots.Length; si++)
+                        if (gmBadge.humanPlayer.slots[si]?.currentMonster == m) { badgeOwner = gmBadge.humanPlayer; badgeSlot = si; break; }
+                }
+                if (badgeOwner == null && gmBadge.aiPlayer?.slots != null)
+                {
+                    for (int si = 0; si < gmBadge.aiPlayer.slots.Length; si++)
+                        if (gmBadge.aiPlayer.slots[si]?.currentMonster == m) { badgeOwner = gmBadge.aiPlayer; badgeSlot = si; break; }
+                }
+            }
+            int effEvDisplay = CombatSystem.GetEffectiveDisplayEvasionPct(badgeOwner, badgeSlot, m, gmBadge != null ? gmBadge.activeEnvironment : null, out bool hasEvCharge);
+            if (hasEvCharge) parts.Add("<color=#98FFC8>💨 Evade Charge</color>");
+            else if (effEvDisplay > 0) parts.Add($"<color=#98FFC8>💨 {effEvDisplay}% Evade</color>");
             if (m.HasActiveBloodSiphon()) parts.Add($"<color=#FF5E8E>🩸 {m.GetTotalBloodSiphonPct()}% Blood Siphon</color>");
             else if (m.bonusLeechPct > 0) parts.Add($"<color=#FF6E88>🩸 +{m.bonusLeechPct}% Leech</color>");
             if (m.bonusPiercePct > 0 && m.silencedTurns > 0) parts.Add($"<color=#FFB090>🗡️ +{m.bonusPiercePct}% Pierce</color>");
-            if (m.doubleStrike) parts.Add("<color=#60E8FF>⚔️×2 Double</color>");
+            if (m.doubleStrike || m.tempMcDoubleStrike) parts.Add("<color=#60E8FF>⚔️×2 Double</color>");
             if (m.doubleSkillOneTurn) parts.Add("<color=#FFE066>⚡×2 2x Skill</color>");
             if (m.IsAllAttack) parts.Add("<color=#FF9E80>💥 All-Atk</color>");
             if (m.silencedTurns <= 0)
             {
-                if (V2CardMechanicsEngine.UnitHasPassiveKind(m, "spell_immune") || m.HasPassiveSubstr("Spell Ward") != null) parts.Add("<color=#FFF0A8>✨ Spell Immune</color>");
+                if (!m.spellImmuneGranted && m.spellImmuneTempTurns <= 0 && (V2CardMechanicsEngine.UnitHasPassiveKind(m, "spell_immune") || m.HasPassiveSubstr("Spell Ward") != null)) parts.Add("<color=#FFF0A8>✨ Spell Immune</color>");
                 if (V2CardMechanicsEngine.UnitHasPassiveKind(m, "reflect") || V2CardMechanicsEngine.UnitHasPassiveKind(m, "taunt_reflect_pct") || m.HasPassiveSubstr("Reflect") != null || m.HasPassiveSubstr("Thorns") != null) parts.Add("<color=#FFB86C>✴ Reflect</color>");
-                if (V2CardMechanicsEngine.UnitHasPassiveKind(m, "evasion") || V2CardMechanicsEngine.UnitHasPassiveKind(m, "taunt_evasion") || m.HasPassiveSubstr("Evasion") != null) parts.Add("<color=#98FFC8>💨 Evade</color>");
                 if (V2CardMechanicsEngine.UnitHasPassiveKind(m, "enrage") || m.HasPassiveSubstr("Enrage") != null) parts.Add("<color=#FF785A>🔥 Enrage</color>");
                 if (V2CardMechanicsEngine.GetUnitPiercePct(m) > 0) parts.Add("<color=#FFB090>🗡️ Pierce</color>");
                 if (V2CardMechanicsEngine.UnitHasPassiveKind(m, "cleave") || m.HasPassiveSubstr("Cleave") != null) parts.Add("<color=#FFA858>⚔ Cleave</color>");
@@ -4668,8 +4508,6 @@ namespace MonsterCardGame.UI
                 CardSimulatorManager.Instance.NotifyCardInspected(data);
             }
             if (mobileInspectOverlay == null && cardDetailsPanel != null) cardDetailsPanel.SetActive(true);
-
-            UpdateDetailArtNumber(data);
 
             if (detailCostText != null) detailCostText.text = data.cost.ToString();
             if (detailAtkText != null) detailAtkText.text = (data.cardType == CardType.Monster) ? $"ATK  {data.atk}" : "ATK  -";
@@ -6649,8 +6487,330 @@ namespace MonsterCardGame.UI
                 }
             }
 
+            // Sparta Playstyle: Forged-Steel Bilateral Clamp & Frost Shatter -> Real-Time GPU Sparta VFX!
+            if (spellCard != null && string.Equals(spellCard.playstyle, "Sparta", StringComparison.OrdinalIgnoreCase))
+            {
+                var spartaArch = ResolveSpartaArchetype(spellCard);
+                if (spartaArch != SpartaSpellVFX.SpartaSpellArchetype.None)
+                {
+                    PlaySpartaCardActivationVfx(spellCard, spartaArch, casterIsHuman, primaryTargetSlot, primaryTargetIsAlly);
+                    return;
+                }
+            }
+
             // All other playstyles remain clean zero-VFX reveal until each style is designed
             PlayCleanSpellCardReveal(spellCard, casterIsHuman);
+        }
+
+        private static SpartaSpellVFX.SpartaSpellArchetype ResolveSpartaArchetype(CardData spellCard)
+        {
+            if (spellCard == null) return SpartaSpellVFX.SpartaSpellArchetype.None;
+            switch (spellCard.id)
+            {
+                // Group 1: SpartaManaSiege (6 cards: #205, #214, #215, #217, #221, #226) — Rebuilt with Dark-Fantasy Glacial Iron Magic
+                case 205: case 214: case 215: case 217: case 221: case 226:
+                    return SpartaSpellVFX.SpartaSpellArchetype.ManaSiege;
+                // Groups 2-7 paused until Group 1 visual identity & palette are approved, then rebuilt to the same AAA organic standard
+                default:
+                    return SpartaSpellVFX.SpartaSpellArchetype.None;
+            }
+        }
+
+        private void PlaySpartaCardActivationVfx(
+            CardData spellCard,
+            SpartaSpellVFX.SpartaSpellArchetype archetype,
+            bool casterIsHuman,
+            int primaryTargetSlot,
+            bool primaryTargetIsAlly)
+        {
+            if (spellCard == null) return;
+            Transform layer = (cardFlightLayer != null) ? cardFlightLayer : transform;
+            if (layer == null) return;
+
+            Vector3 centerPos = GetCenterArenaWorldPos();
+            Vector3 startPos = casterIsHuman
+                ? GetPlayerHandCardWorldPos(spellCard)
+                : (enemyHandContainer != null ? enemyHandContainer.position : GetDeckOriginWorldPos(false));
+
+            var gm = GameManager.Instance;
+            bool defenderIsPlayer = !casterIsHuman;
+            PlayerState defenderState = gm != null ? (defenderIsPlayer ? gm.humanPlayer : gm.aiPlayer) : null;
+            SlotView[] defenderSlots  = defenderIsPlayer ? playerSlotViews : enemySlotViews;
+
+            Vector3 defenderDeckPos = GetDeckOriginWorldPos(defenderIsPlayer);
+            Vector3 casterDeckPos   = GetDeckOriginWorldPos(casterIsHuman);
+
+            Vector3 defenderHandPos = defenderIsPlayer
+                ? (playerHandContainer != null ? playerHandContainer.position : centerPos + new Vector3(0f, -240f, 0f))
+                : (enemyHandContainer  != null ? enemyHandContainer.position  : centerPos + new Vector3(0f, 240f, 0f));
+
+            RectTransform defGyAnchor = defenderIsPlayer ? playerGraveyardAnchor : enemyGraveyardAnchor;
+            Vector3 defenderGraveyardPos = defGyAnchor != null
+                ? defGyAnchor.position
+                : (defenderDeckPos + new Vector3(defenderIsPlayer ? -80f : 80f, 0f, 0f));
+
+            // Opponent's Turn Mana & Permanent Aether Gem positions
+            Text defManaTxt = defenderIsPlayer
+                ? (playerPowerText != null ? playerPowerText : playerAetherText)
+                : (enemyPowerText  != null ? enemyPowerText  : enemyAetherText);
+            Vector3 defenderManaPos = defManaTxt != null
+                ? defManaTxt.transform.position
+                : (defenderIsPlayer
+                    ? (playerPowerAnchor != null ? playerPowerAnchor.position : defenderDeckPos)
+                    : (enemyPowerAnchor  != null ? enemyPowerAnchor.position  : defenderDeckPos));
+
+            Text defAetherTxt = defenderIsPlayer
+                ? (playerAetherText != null ? playerAetherText : playerPowerText)
+                : (enemyAetherText  != null ? enemyAetherText  : enemyPowerText);
+            Vector3 defenderAetherPos = defAetherTxt != null ? defAetherTxt.transform.position : defenderManaPos;
+
+            // Caster's Turn Mana position (for #215 Power Siphon Rift)
+            Text casterManaTxt = casterIsHuman
+                ? (playerPowerText != null ? playerPowerText : playerAetherText)
+                : (enemyPowerText  != null ? enemyPowerText  : enemyAetherText);
+            Vector3 casterManaPos = casterManaTxt != null
+                ? casterManaTxt.transform.position
+                : (casterIsHuman
+                    ? (playerPowerAnchor != null ? playerPowerAnchor.position : casterDeckPos)
+                    : (enemyPowerAnchor  != null ? enemyPowerAnchor.position  : casterDeckPos));
+
+            // Opponent & Caster Commander Portrait positions
+            Transform defLeaderTr = GetLeaderTransform(defenderIsPlayer);
+            Vector3 defenderLeaderFallback = defLeaderTr != null
+                ? defLeaderTr.position
+                : (centerPos + new Vector3(0f, defenderIsPlayer ? -260f : 260f, 0f));
+            Image defAvatarImg = defenderIsPlayer ? playerAvatarImage : enemyAvatarImage;
+            Vector3 defenderCommanderPos = (defAvatarImg != null) ? defAvatarImg.transform.position : defenderLeaderFallback;
+
+            Transform casterLeaderTr = GetLeaderTransform(casterIsHuman);
+            Vector3 casterLeaderFallback = casterLeaderTr != null
+                ? casterLeaderTr.position
+                : (centerPos + new Vector3(0f, casterIsHuman ? -260f : 260f, 0f));
+            Image casterAvatarImg = casterIsHuman ? playerAvatarImage : enemyAvatarImage;
+            Vector3 casterCommanderPos = (casterAvatarImg != null) ? casterAvatarImg.transform.position : casterLeaderFallback;
+
+            // Opponent Covenant & Leader Card Art slots (for Group #7: #213, #219, #227, #229)
+            Image defCovImg = defenderIsPlayer ? playerCovenantCardArt : enemyCovenantCardArt;
+            Button defCovBtn = defenderIsPlayer ? playerCovenantSlotButton : enemyCovenantSlotButton;
+            Vector3 defenderCovenantPos = (defCovImg != null)
+                ? defCovImg.transform.position
+                : (defCovBtn != null ? defCovBtn.transform.position : defenderCommanderPos + new Vector3(130f, 0f, 0f));
+
+            Image defLeaderCardImg = defenderIsPlayer ? playerLeaderCardArt : enemyLeaderCardArt;
+            Vector3 defenderLeaderCardPos = (defLeaderCardImg != null) ? defLeaderCardImg.transform.position : defenderCommanderPos;
+
+            // Opponent Board Row geometry & occupied slots
+            Vector3 defRowLeft  = (defenderSlots != null && defenderSlots.Length >= 6 && defenderSlots[0] != null) ? defenderSlots[0].transform.position : (centerPos + new Vector3(-340f, defenderIsPlayer ? -140f : 140f, 0f));
+            Vector3 defRowRight = (defenderSlots != null && defenderSlots.Length >= 6 && defenderSlots[5] != null) ? defenderSlots[5].transform.position : (centerPos + new Vector3(340f, defenderIsPlayer ? -140f : 140f, 0f));
+            Vector3 defRowMid   = (defRowLeft + defRowRight) * 0.5f;
+            float defRowWidth   = Mathf.Max(760f, Vector3.Distance(defRowLeft, defRowRight) + 240f);
+
+            List<Vector3> occupiedEnemySlots = new List<Vector3>();
+            if (defenderState != null && defenderState.slots != null && defenderSlots != null)
+            {
+                for (int si = 0; si < Mathf.Min(6, Mathf.Min(defenderState.slots.Length, defenderSlots.Length)); si++)
+                {
+                    var m = defenderState.slots[si]?.currentMonster;
+                    if (m != null && m.IsAlive && defenderSlots[si] != null)
+                        occupiedEnemySlots.Add(defenderSlots[si].transform.position);
+                }
+            }
+
+            // Single enemy target position (Group #3)
+            int resolvedEnemySlot = primaryTargetSlot >= 0 ? primaryTargetSlot : FindFirstOccupiedSlot(defenderState);
+            Vector3 targetEnemyPos = (resolvedEnemySlot >= 0 && defenderSlots != null && resolvedEnemySlot < defenderSlots.Length && defenderSlots[resolvedEnemySlot] != null)
+                ? defenderSlots[resolvedEnemySlot].transform.position
+                : defRowMid;
+
+            // Group #4 target slot positions (#201 empty slot, #206 T1-3 monster, #212 flanks 0&5, #216 center 2&3)
+            List<Vector3> frostLockPositions = new List<Vector3>();
+            if (archetype == SpartaSpellVFX.SpartaSpellArchetype.FrostLaneLock && defenderSlots != null && defenderSlots.Length >= 6)
+            {
+                if (spellCard.id == 212) // Spartan Hook: Flank Slots 1 & 6 (indices 0 & 5)
+                {
+                    if (defenderSlots[0] != null) frostLockPositions.Add(defenderSlots[0].transform.position);
+                    if (defenderSlots[5] != null) frostLockPositions.Add(defenderSlots[5].transform.position);
+                }
+                else if (spellCard.id == 216) // Vanguard Freeze: Center Slots 3 & 4 (indices 2 & 3)
+                {
+                    if (defenderSlots[2] != null) frostLockPositions.Add(defenderSlots[2].transform.position);
+                    if (defenderSlots[3] != null) frostLockPositions.Add(defenderSlots[3].transform.position);
+                }
+                else if (spellCard.id == 201) // Lane Shackle: Empty enemy slot
+                {
+                    int emptyIdx = primaryTargetSlot;
+                    if (emptyIdx < 0 && defenderState != null && defenderState.slots != null)
+                    {
+                        for (int si = 0; si < Mathf.Min(6, defenderState.slots.Length); si++)
+                        {
+                            if (defenderState.slots[si]?.currentMonster == null) { emptyIdx = si; break; }
+                        }
+                    }
+                    if (emptyIdx < 0) emptyIdx = 0;
+                    if (emptyIdx < defenderSlots.Length && defenderSlots[emptyIdx] != null)
+                        frostLockPositions.Add(defenderSlots[emptyIdx].transform.position);
+                }
+                else // #206 Frost Pin: Single enemy monster
+                {
+                    frostLockPositions.Add(targetEnemyPos);
+                }
+            }
+
+            // Group #6 (#211 Forced Recall & #224 Titan Banish Bounce): Capture held-card visuals BEFORE spell resolves!
+            List<(Vector3 startPos, GameObject heldVisual)> recallTargets = new List<(Vector3, GameObject)>();
+            if (archetype == SpartaSpellVFX.SpartaSpellArchetype.ForcedRecall && defenderState != null && defenderState.slots != null && defenderSlots != null)
+            {
+                if (spellCard.id == 211)
+                {
+                    int rSlot = primaryTargetSlot;
+                    if (rSlot < 0)
+                    {
+                        for (int si = 0; si < Mathf.Min(6, defenderState.slots.Length); si++)
+                        {
+                            var m = defenderState.slots[si]?.currentMonster;
+                            if (m == null || !m.IsAlive || m.spellImmuneGranted) continue;
+                            int mt = m.data != null ? (m.data.tier_num > 0 ? m.data.tier_num : m.data.cost) : 1;
+                            if (mt <= 3) { rSlot = si; break; }
+                        }
+                    }
+                    if (rSlot < 0) rSlot = resolvedEnemySlot;
+                    if (rSlot >= 0 && rSlot < defenderSlots.Length && defenderSlots[rSlot] != null)
+                    {
+                        var m = defenderState.slots[rSlot]?.currentMonster;
+                        GameObject hv = (m != null && m.data != null) ? CreateFlyingCardVisual(m.data, false, out _) : null;
+                        if (hv != null)
+                        {
+                            hv.transform.position = defenderSlots[rSlot].transform.position;
+                            activeFlightVisuals.Add(hv);
+                        }
+                        recallTargets.Add((defenderSlots[rSlot].transform.position, hv));
+                    }
+                }
+                else if (spellCard.id == 224) // Titan Banish Bounce: 2 strongest non-Spell-Immune enemy monsters
+                {
+                    var candidates = new List<(int atk, int def, int slot, CardData data)>();
+                    for (int si = 0; si < Mathf.Min(6, defenderState.slots.Length); si++)
+                    {
+                        var m = defenderState.slots[si]?.currentMonster;
+                        if (m == null || !m.IsAlive || m.spellImmuneGranted) continue;
+                        candidates.Add((m.GetEffectiveAtk(null), m.currentDef, si, m.data));
+                    }
+                    candidates.Sort((a, b) => a.atk != b.atk ? b.atk.CompareTo(a.atk) : b.def.CompareTo(a.def));
+                    int take = Mathf.Min(2, candidates.Count);
+                    for (int ci = 0; ci < take; ci++)
+                    {
+                        int si = candidates[ci].slot;
+                        if (si >= 0 && si < defenderSlots.Length && defenderSlots[si] != null)
+                        {
+                            GameObject hv = candidates[ci].data != null ? CreateFlyingCardVisual(candidates[ci].data, false, out _) : null;
+                            if (hv != null)
+                            {
+                                hv.transform.position = defenderSlots[si].transform.position;
+                                activeFlightVisuals.Add(hv);
+                            }
+                            recallTargets.Add((defenderSlots[si].transform.position, hv));
+                        }
+                    }
+                }
+            }
+
+            if (spellCard.id == 217 || spellCard.id == 230)
+            {
+                float cardLaunchTime = (casterIsHuman ? 0.19f : 0.25f) + (casterIsHuman ? 0.06f : 0.30f) + 0.28f;
+                HoldLeaderHpVisualUntilImpact(defenderIsPlayer, cardLaunchTime + 0.48f);
+            }
+
+            int tier = spellCard.tier_num > 0 ? spellCard.tier_num : spellCard.cost;
+
+            var visual = CreateFlyingCardVisual(spellCard, false, out _);
+            if (visual == null) return;
+            activeFlightVisuals.Add(visual);
+
+            StartCoroutine(SpartaSpellVFX.AnimateSpartaCardActivation(
+                this,
+                visual,
+                layer,
+                startPos,
+                centerPos,
+                casterIsHuman,
+                () => activeFlightVisuals.Remove(visual),
+                () =>
+                {
+                    if (archetype == SpartaSpellVFX.SpartaSpellArchetype.ManaSiege)
+                    {
+                        StartCoroutine(SpartaSpellVFX.AnimateSpartaManaSiege(
+                            this,
+                            layer,
+                            defenderManaPos,
+                            defenderAetherPos,
+                            casterManaPos,
+                            defenderCommanderPos,
+                            spellCard.id,
+                            tier));
+                    }
+                    else if (archetype == SpartaSpellVFX.SpartaSpellArchetype.HandDeckSiege)
+                    {
+                        StartCoroutine(SpartaSpellVFX.AnimateSpartaHandDeckSiege(
+                            this,
+                            layer,
+                            defenderHandPos,
+                            defenderDeckPos,
+                            defenderGraveyardPos,
+                            defenderAetherPos,
+                            defenderCommanderPos,
+                            casterIsHuman,
+                            spellCard.id));
+                    }
+                    else if (archetype == SpartaSpellVFX.SpartaSpellArchetype.SingleControl)
+                    {
+                        StartCoroutine(SpartaSpellVFX.AnimateSpartaSingleControl(
+                            this,
+                            layer,
+                            targetEnemyPos,
+                            spellCard.id,
+                            tier));
+                    }
+                    else if (archetype == SpartaSpellVFX.SpartaSpellArchetype.FrostLaneLock)
+                    {
+                        StartCoroutine(SpartaSpellVFX.AnimateSpartaFrostLaneLock(
+                            this,
+                            layer,
+                            frostLockPositions,
+                            spellCard.id));
+                    }
+                    else if (archetype == SpartaSpellVFX.SpartaSpellArchetype.BoardSilencePurge)
+                    {
+                        StartCoroutine(SpartaSpellVFX.AnimateSpartaBoardSilencePurge(
+                            this,
+                            layer,
+                            defRowMid,
+                            defRowWidth,
+                            occupiedEnemySlots,
+                            casterIsHuman,
+                            spellCard.id));
+                    }
+                    else if (archetype == SpartaSpellVFX.SpartaSpellArchetype.ForcedRecall)
+                    {
+                        StartCoroutine(SpartaSpellVFX.AnimateSpartaForcedRecall(
+                            this,
+                            layer,
+                            recallTargets,
+                            defenderHandPos,
+                            casterIsHuman,
+                            (hv) => activeFlightVisuals.Remove(hv)));
+                    }
+                    else if (archetype == SpartaSpellVFX.SpartaSpellArchetype.RelicShatter)
+                    {
+                        StartCoroutine(SpartaSpellVFX.AnimateSpartaRelicShatter(
+                            this,
+                            layer,
+                            defenderCovenantPos,
+                            defenderLeaderCardPos,
+                            defenderCommanderPos,
+                            casterCommanderPos,
+                            spellCard.id));
+                    }
+                }));
         }
 
         private static AlphaSpellVFX.AlphaSpellArchetype ResolveAlphaArchetype(CardData spellCard)
@@ -6667,6 +6827,18 @@ namespace MonsterCardGame.UI
                 // Group 3: AlphaAllyBlessingWard (5 cards)
                 case 174: case 180: case 186: case 188: case 190:
                     return AlphaSpellVFX.AlphaSpellArchetype.AllyBlessingWard;
+                // Group 4: AlphaBoardHealCleanse (7 cards)
+                case 175: case 176: case 183: case 185: case 192: case 193: case 199:
+                    return AlphaSpellVFX.AlphaSpellArchetype.BoardHealCleanse;
+                // Group 5: AlphaGrandSanctuary (3 cards: #195, #196, #200)
+                case 195: case 196: case 200:
+                    return AlphaSpellVFX.AlphaSpellArchetype.GrandSanctuary;
+                // Group 6: AlphaRadiantSmiteSiphon (3 cards: #177, #191, #194)
+                case 177: case 191: case 194:
+                    return AlphaSpellVFX.AlphaSpellArchetype.RadiantSmiteSiphon;
+                // Group 7: AlphaAllyRescue (1 card: #181 Dawn Radiance)
+                case 181:
+                    return AlphaSpellVFX.AlphaSpellArchetype.AllyRescue;
                 default:
                     return AlphaSpellVFX.AlphaSpellArchetype.None;
             }
@@ -6689,13 +6861,31 @@ namespace MonsterCardGame.UI
                 : (enemyHandContainer != null ? enemyHandContainer.position : GetDeckOriginWorldPos(false));
 
             var gm = GameManager.Instance;
-            PlayerState casterState = gm != null ? (casterIsHuman ? gm.humanPlayer : gm.aiPlayer) : null;
-            SlotView[] allySlots    = casterIsHuman ? playerSlotViews : enemySlotViews;
+            PlayerState casterState   = gm != null ? (casterIsHuman ? gm.humanPlayer : gm.aiPlayer) : null;
+            PlayerState defenderState = gm != null ? (casterIsHuman ? gm.aiPlayer : gm.humanPlayer) : null;
+            SlotView[] allySlots      = casterIsHuman ? playerSlotViews : enemySlotViews;
+            SlotView[] defenderSlots  = casterIsHuman ? enemySlotViews  : playerSlotViews;
+
+            Vector3 casterHandPos = casterIsHuman
+                ? (playerHandContainer != null ? playerHandContainer.position : centerPos + new Vector3(0f, -240f, 0f))
+                : (enemyHandContainer != null ? enemyHandContainer.position : centerPos + new Vector3(0f, 240f, 0f));
+
+            Transform defLeaderTr = GetLeaderTransform(!casterIsHuman);
+            Vector3 defenderLeaderPos = defLeaderTr != null
+                ? defLeaderTr.position
+                : (centerPos + new Vector3(0f, casterIsHuman ? 260f : -260f, 0f));
 
             Transform casterLeaderTr = GetLeaderTransform(casterIsHuman);
             Vector3 casterLeaderPos = casterLeaderTr != null
                 ? casterLeaderTr.position
                 : (centerPos + new Vector3(0f, casterIsHuman ? -260f : 260f, 0f));
+            Image casterAvatarImg = casterIsHuman ? playerAvatarImage : enemyAvatarImage;
+            Vector3 casterPortraitPos = (casterAvatarImg != null) ? casterAvatarImg.transform.position : casterLeaderPos;
+
+            Vector3 allyRowLeft  = (allySlots != null && allySlots.Length >= 6 && allySlots[0] != null) ? allySlots[0].transform.position : (centerPos + new Vector3(-340f, casterIsHuman ? -140f : 140f, 0f));
+            Vector3 allyRowRight = (allySlots != null && allySlots.Length >= 6 && allySlots[5] != null) ? allySlots[5].transform.position : (centerPos + new Vector3(340f, casterIsHuman ? -140f : 140f, 0f));
+            Vector3 allyRowMid   = (allyRowLeft + allyRowRight) * 0.5f;
+            float allyRowWidth   = Mathf.Max(720f, Vector3.Distance(allyRowLeft, allyRowRight) + 220f);
 
             // Collect living ally positions (sorted by highest currentDef for #197 Restoring Meteor)
             List<Vector3> allySourcePts = new List<Vector3>();
@@ -6728,9 +6918,69 @@ namespace MonsterCardGame.UI
                 if (mostInjuredSlot >= 0) resolvedAllySlot = mostInjuredSlot;
             }
             if (resolvedAllySlot < 0) resolvedAllySlot = FindFirstOccupiedSlot(casterState);
-            Vector3 targetAllyPos = (resolvedAllySlot >= 0 && allySlots != null && resolvedAllySlot < allySlots.Length && allySlots[resolvedAllySlot] != null)
-                ? allySlots[resolvedAllySlot].transform.position
+            SlotView targetAllySlotView = (resolvedAllySlot >= 0 && allySlots != null && resolvedAllySlot < allySlots.Length)
+                ? allySlots[resolvedAllySlot]
+                : null;
+            Vector3 targetAllyPos = (targetAllySlotView != null)
+                ? targetAllySlotView.transform.position
                 : (centerPos + new Vector3(0f, casterIsHuman ? -140f : 140f, 0f));
+
+            // Resolve enemy target for Group 6 (#177 targeted enemy, #191 strongest enemy monster)
+            int resolvedEnemySlot = primaryTargetSlot;
+            if (spellCard.id == 191 && defenderState != null && defenderState.slots != null)
+            {
+                int bestS = -1, bestScore = -1;
+                for (int si = 0; si < Mathf.Min(6, defenderState.slots.Length); si++)
+                {
+                    var m = defenderState.slots[si]?.currentMonster;
+                    if (m == null || !m.IsAlive) continue;
+                    int sc = m.GetEffectiveAtk(null) * 100 + m.currentDef;
+                    if (sc > bestScore) { bestScore = sc; bestS = si; }
+                }
+                if (bestS >= 0) resolvedEnemySlot = bestS;
+            }
+            if (resolvedEnemySlot < 0) resolvedEnemySlot = FindFirstOccupiedSlot(defenderState);
+            Vector3 targetEnemyPos = (resolvedEnemySlot >= 0 && defenderSlots != null && resolvedEnemySlot < defenderSlots.Length && defenderSlots[resolvedEnemySlot] != null)
+                ? defenderSlots[resolvedEnemySlot].transform.position
+                : (centerPos + new Vector3(0f, casterIsHuman ? 140f : -140f, 0f));
+
+            // For #181 Dawn Radiance: hold a pixel-exact detached visual of the rescued ally on its slot until Dawn Vapor lifts it home!
+            GameObject heldRescueVisual = null;
+            if (spellCard.id == 181 && resolvedAllySlot >= 0 && casterState != null && casterState.slots != null && targetAllySlotView != null)
+            {
+                var rm = casterState.slots[resolvedAllySlot]?.currentMonster;
+                if (rm != null && rm.data != null)
+                {
+                    heldRescueVisual = CreateFlyingCardVisual(rm.data, false, out _);
+                    if (heldRescueVisual != null)
+                    {
+                        var rrt = heldRescueVisual.GetComponent<RectTransform>();
+                        var srcRt = targetAllySlotView.TokenRectTransform;
+                        if (rrt != null && srcRt != null && srcRt.rect.width > 10f && srcRt.rect.height > 10f)
+                            rrt.sizeDelta = srcRt.rect.size;
+                        if (srcRt != null && layer != null)
+                        {
+                            Vector3 srcLs = srcRt.lossyScale;
+                            Vector3 dstLs = layer.lossyScale;
+                            float sx = Mathf.Abs(dstLs.x) > 0.0001f ? (srcLs.x / dstLs.x) : 1f;
+                            float sy = Mathf.Abs(dstLs.y) > 0.0001f ? (srcLs.y / dstLs.y) : 1f;
+                            heldRescueVisual.transform.localScale = new Vector3(sx, sy, 1f);
+                        }
+                        heldRescueVisual.transform.position = targetAllyPos;
+                        activeFlightVisuals.Add(heldRescueVisual);
+                    }
+                }
+            }
+
+            if (archetype == AlphaSpellVFX.AlphaSpellArchetype.RadiantSmiteSiphon)
+            {
+                float cardLaunchTime = (casterIsHuman ? 0.20f : 0.26f) + (casterIsHuman ? 0.06f : 0.32f) + 0.31f;
+                float impactOffset = (spellCard.id == 191) ? 0.24f : 0.14f;
+                pendingSpellDeathDelay = cardLaunchTime + impactOffset;
+                pendingSpellDeathFrame = Time.frameCount;
+                if (spellCard.id == 194)
+                    HoldLeaderHpVisualUntilImpact(!casterIsHuman, cardLaunchTime + 0.18f);
+            }
 
             int tier = spellCard.tier_num > 0 ? spellCard.tier_num : spellCard.cost;
 
@@ -6776,6 +7026,51 @@ namespace MonsterCardGame.UI
                             casterLeaderPos,
                             targetAllyPos,
                             spellCard.id));
+                    }
+                    else if (archetype == AlphaSpellVFX.AlphaSpellArchetype.BoardHealCleanse)
+                    {
+                        StartCoroutine(AlphaSpellVFX.AnimateAlphaBoardHealCleanse(
+                            this,
+                            layer,
+                            allyRowMid,
+                            allyRowWidth,
+                            casterPortraitPos,
+                            allySourcePts,
+                            spellCard.id));
+                    }
+                    else if (archetype == AlphaSpellVFX.AlphaSpellArchetype.GrandSanctuary)
+                    {
+                        StartCoroutine(AlphaSpellVFX.AnimateAlphaGrandSanctuary(
+                            this,
+                            layer,
+                            allyRowMid,
+                            allyRowWidth,
+                            casterPortraitPos,
+                            allySourcePts,
+                            spellCard.id,
+                            casterIsHuman));
+                    }
+                    else if (archetype == AlphaSpellVFX.AlphaSpellArchetype.RadiantSmiteSiphon)
+                    {
+                        StartCoroutine(AlphaSpellVFX.AnimateAlphaRadiantSmiteSiphon(
+                            this,
+                            layer,
+                            centerPos,
+                            casterPortraitPos,
+                            targetAllyPos,
+                            targetEnemyPos,
+                            defenderLeaderPos,
+                            spellCard.id));
+                    }
+                    else if (archetype == AlphaSpellVFX.AlphaSpellArchetype.AllyRescue)
+                    {
+                        StartCoroutine(AlphaSpellVFX.AnimateAlphaAllyRescue(
+                            this,
+                            layer,
+                            targetAllyPos,
+                            casterHandPos,
+                            heldRescueVisual,
+                            () => { if (heldRescueVisual != null) activeFlightVisuals.Remove(heldRescueVisual); }));
                     }
                 }));
         }
@@ -7877,11 +8172,17 @@ namespace MonsterCardGame.UI
                 h = h * 13 + m.frozenTurns * 11 + m.silencedTurns * 13 + m.rootedTurns * 17 + m.weakenedTurns * 19;
                 h = h * 13 + m.vulnerableTurns * 23 + m.disarmTurns * 29 + m.skillLockedTurns * 31;
                 h = h * 13 + m.blindTurns * 37 + m.sleepTurns * 41 + m.antiHealTurns * 43 + m.berserkTurns * 47;
-                h = h * 13 + (m.tauntGranted ? 53 : 0) + (m.spellImmuneGranted ? 59 : 0) + (m.doubleStrike ? 61 : 0)
-                           + (m.doubleSkillOneTurn ? 67 : 0) + (m.spellReflectShield ? 71 : 0) + (m.stealthGranted ? 73 : 0)
+                h = h * 13 + (m.tauntGranted ? 53 : 0) + (m.covTauntApplied ? 55 : 0)
+                           + (m.spellImmuneGranted ? 59 : 0) + (m.spellImmuneTempTurns * 60)
+                           + (m.doubleStrike ? 61 : 0) + (m.tempMcDoubleStrike ? 63 : 0)
+                           + (m.doubleSkillOneTurn ? 67 : 0) + (m.spellReflectShield ? 71 : 0)
+                           + (m.stealthGranted ? 73 : 0) + (m.stealthTurns * 75) + (m.bubbleShield ? 77 : 0)
                            + (m.undyingTurns * 79) + (m.deathProphecyTurns * 83) + (m.sharedPainTurns * 89)
                            + (m.elixirRevive ? 97 : 0) + (m.cocoonTurns * 101) + (m.bonusEvasionPct * 103)
-                           + (m.bonusReflectFlat * 107) + (m.bonusLeechPct * 109) + (m.bonusBloodSiphonPct * 113);
+                           + (m.evasionTurns * 127) + (m.monTempEv * 131) + (m.evoTempEvasion * 137)
+                           + (m.trHyEvadeCharges * 139) + (m.trAbEvadeCharges * 149)
+                           + (m.bonusReflectFlat * 107) + (m.bonusReflectPct * 151) + (m.mon694ReflectPct * 157) + (m.trDeTempReflect * 163)
+                           + (m.bonusLeechPct * 109) + (m.bonusBloodSiphonPct * 113);
                 return h;
             }
         }
@@ -8589,17 +8890,6 @@ namespace MonsterCardGame.UI
         {
             if (!IsBattleScreenVisible) return;
             if (covCard == null) return;
-
-            // Fire the 2.0-second circular Ground Seal VFX directly on Player/Enemy arena floor
-            Transform screenHost = (centerBoardRect != null && centerBoardRect.parent != null)
-                ? centerBoardRect.parent
-                : (GetComponentInParent<Canvas>()?.transform);
-            if (screenHost != null)
-            {
-                var groundSeal = CovenantGroundSealVFX.GetOrCreate(screenHost, isPlayerSide);
-                groundSeal?.Play(covCard);
-            }
-
             string videoPath = ResolveCovenantCutInVideoPath(covCard.id);
             if (string.IsNullOrEmpty(videoPath)) return;
 

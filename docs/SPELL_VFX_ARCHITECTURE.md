@@ -30,7 +30,7 @@ Every Spell cast follows one unified, snappy 3-phase flow (**100% painted PNG gr
 | :-: | :--- | :--- | :--- | :--- | :-: |
 | 1 | **`Pyro`** (الحرق المباشر) | Crimson Red + Ember Yellow | Burning charred-parchment edge (`vfx_pyro_card_burn_front.png`) | Fireball / Wide Flame Wave / 7-Meteor Rain | ✅ **Implemented & Approved (`30/30`)** |
 | 2 | **`Arcane`** (مطر السحر) | Electric Sky-Blue + Frost Silver | Silky Aether-Mist Vaporization (`CardArcaneVaporizeUI.shader`) | Gossamer Mana Threads / Crystal Snowfall / Harmony Wave / Misty Echo Ripples / Branching Lightning / Starfall Comets / Polymorph Vortex (`ArcaneSpellVFX.cs`) | ✅ **Implemented & Approved (`30/30`)** |
-| 3 | **`Alpha`** (الشفاء) | Emerald Green + Warm Gold | Dissolves into rising golden-emerald light petals | Healing Beam / Rising Aura / Radiant Bloom | ⏳ Planned |
+| 3 | **`Alpha`** (الشفاء) | Emerald Green + Warm Gold | Rising Emerald-Gold Botanical Light Sublimation (`CardAlphaBloomUI.shader`) | Blooming Lotus / Floating Life Orbs / Rising Mending Scan / Reverse Golden Sands / Sacred Vapor Aura / Saint Wings / Healing Tide / Mercy Rain / Eden Balance / Cathedral Arch / Solar Smite (`AlphaSpellVFX.cs`) | ✅ **Implemented & Approved (`30/30`)** |
 | 4 | **`Sparta`** (حصار الموارد) | Steel Blue + Cold Silver | Clamped & crushed by forged steel plates | Steel Pike / Iron Shockwave / Siege Barrage | ⏳ Planned |
 | 5 | **`Viper`** (السم والنزيف) | Swamp Green + Blood Crimson | Slashed by crimson fangs & dissolving in venom | Venom Fang / Toxic Splash / Plague Rain | ⏳ Planned |
 | 6 | **`Bastion`** (الدفاع والحصن) | Burnished Bronze + Sapphire Blue | Solidifies into a hexagonal bronze crest | Sapphire Shield Dome / Fortress Wall | ⏳ Planned |

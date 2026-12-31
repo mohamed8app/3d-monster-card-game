@@ -511,9 +511,19 @@ class StatsStore:
             elif isinstance(v, bool):
                 dst[k] = bool(dst.get(k, False) or v)
             elif isinstance(v, (int, float)):
-                prev = dst.get(k, 0)
-                if isinstance(prev, (int, float)) and not isinstance(prev, bool):
-                    dst[k] = prev + v
+                prev = dst.get(k, None)
+                if prev is not None and isinstance(prev, (int, float)) and not isinstance(prev, bool):
+                    if k.startswith("min_") and not k.endswith(("_cnt", "_count", "_sum")):
+                        if prev <= 0:
+                            dst[k] = v
+                        elif v <= 0:
+                            dst[k] = prev
+                        else:
+                            dst[k] = min(prev, v)
+                    elif k.startswith("max_") and not k.endswith(("_cnt", "_count", "_sum")):
+                        dst[k] = max(prev, v)
+                    else:
+                        dst[k] = prev + v
                 else:
                     dst[k] = v
             elif isinstance(v, list):

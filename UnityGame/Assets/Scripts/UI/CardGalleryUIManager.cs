@@ -666,7 +666,7 @@ namespace MonsterCardGame.UI
             // =========================================================================
             // 4. BOTTOM-RIGHT PRIMARY ACTION ZONE: ACTIVE DECK BAR (51 — 5.97:1) + HERO PLAY BUTTON (48 — 5.09:1)
             // =========================================================================
-            var deckBarObj = new GameObject("ActiveDeckBar", typeof(RectTransform), typeof(Image));
+            var deckBarObj = new GameObject("ActiveDeckBar", typeof(RectTransform), typeof(Image), typeof(Button));
             deckBarObj.transform.SetParent(mainMenuOverlay.transform, false);
             var dbRt = deckBarObj.GetComponent<RectTransform>();
             dbRt.anchorMin = new Vector2(0.545f, 0.060f);
@@ -674,7 +674,19 @@ namespace MonsterCardGame.UI
             dbRt.offsetMin = Vector2.zero;
             dbRt.offsetMax = Vector2.zero;
             var dbImg = deckBarObj.GetComponent<Image>();
-            dbImg.raycastTarget = false;
+            dbImg.raycastTarget = true;
+            var dbBtn = deckBarObj.GetComponent<Button>();
+            dbBtn.targetGraphic = dbImg;
+            dbBtn.onClick.AddListener(() =>
+            {
+                ProLeague60DeckPicker.Open(mainMenuOverlay.transform, (pickedLabel) =>
+                {
+                    if (activeDeckLabelText != null)
+                        activeDeckLabelText.text = $"ACTIVE: {pickedLabel}";
+                    pendingFreshMatch = true;
+                    StartOrResumeMatch();
+                });
+            });
             if (MarbleUITheme.ApplySprite(dbImg, MarbleUITheme.PcActiveDeckBar, true))
             {
                 dbImg.type = Image.Type.Simple;

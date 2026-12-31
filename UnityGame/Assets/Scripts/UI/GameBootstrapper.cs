@@ -1326,7 +1326,6 @@ namespace MonsterCardGame.UI
                 AddTextShadow(ui.detailNameText);
 
                 // Strictly NO card art box, NO ATK box, NO DEF box — maximum clean space for card details & effects!
-                ui.detailCardArt = null;
                 ui.detailAtkText = null;
                 ui.detailDefText = null;
 
@@ -1532,7 +1531,6 @@ namespace MonsterCardGame.UI
             nameSh.effectColor = new Color(0f, 0f, 0f, 0.55f);
             nameSh.effectDistance = new Vector2(0.8f, -0.8f);
 
-            ui.detailCardArt = null;
             ui.detailAtkText = null;
             ui.detailDefText = null;
 

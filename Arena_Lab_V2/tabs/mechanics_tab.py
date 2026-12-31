@@ -312,7 +312,11 @@ class MechanicsPerformanceTab:
         st, tg, pts = self._grade_range(barriers_pm, 1.0, 4.0, 0.4, 5.5)
         diag = (
             f"الحواجز الدفاعية حاضرة ومؤثرة ({barriers_pm:.2f} حاجز/مباراة • فوز {bar_wr:.0f}%)." if tg == "ideal"
-            else f"الحواجز الدفاعية شبه مهجورة! ({barriers_pm:.2f} فقط/مباراة — ظهور {pres_pcts[2]:.0f}%، فوز {bar_wr:.0f}%)."
+            else (
+                f"إفراط في استدعاء الحواجز الدفاعية! ({barriers_pm:.2f}/مباراة — ظهور {pres_pcts[2]:.0f}%، فوز {bar_wr:.0f}%، تبطّئ القتال)."
+                if barriers_pm > 4.0
+                else f"الحواجز الدفاعية شبه مهجورة! ({barriers_pm:.2f} فقط/مباراة — ظهور {pres_pcts[2]:.0f}%، فوز {bar_wr:.0f}%)."
+            )
         )
         rows.append((3, "معدل استدعاء الحواجز الدفاعية (0 ATK)", f"{barriers_pm:.2f} / مباراة", "1.0 – 4.0", "0.4 – 5.5", st, diag, tg, pts))
 
@@ -350,7 +354,7 @@ class MechanicsPerformanceTab:
             f"كثافة مهارات ممتعة ومتوازنة ({actives_pm:.1f}/مباراة = {actives_pr:.1f}/جولة)." if tg == "ideal"
             else (f"كثافة عالية للمهارات الفعّالة ({actives_pm:.1f}/مباراة = {actives_pr:.1f}/جولة عبر ~{avg_rounds:.0f} جولة — تبتلع المانا وتسرّع القتل!)." if actives_pm > 16.0 else f"تفعيل المهارات الفعّالة قليل ({actives_pr:.1f}/جولة).")
         )
-        rows.append((7, "كثافة تشغيل المهارات الفعّالة (بالمباراة / بالجولة)", f"{actives_pm:.1f}/م ({actives_pr:.1f}/ج)", "6.0 – 16.0", "3.0 – 22.0", st, diag, tg, pts))
+        rows.append((7, "كثافة المهارات الفعّالة + تسليح A/B (بالمباراة / بالجولة)", f"{actives_pm:.1f}/م ({actives_pr:.1f}/ج)", "6.0 – 16.0", "3.0 – 22.0", st, diag, tg, pts))
 
         # 8. DoT Damage Share % (Burn / Poison / Bleed)
         st, tg, pts = self._grade_range(dot_share, 5.0, 18.0, 2.0, 26.0)

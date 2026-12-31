@@ -536,6 +536,13 @@ class ArenaAnalyticsApp:
             layer_box, text=rtl("الدوري:"), bg=BG_SUB, fg=ACCENT_GOLD, font=(FONT_UI, 8, "bold"),
         ).pack(side="right", padx=(4, 2))
         tk.Radiobutton(
+            layer_box, text=rtl("🏛️ كل المباريات"),
+            variable=self.layer_var, value="all_matches",
+            command=lambda: self._apply_data_source(silent=True),
+            bg=BG_SUB, fg="#C084FC", selectcolor=BG_INPUT, activebackground=BG_SUB, activeforeground="#C084FC",
+            font=(FONT_UI, 8, "bold"), cursor="hand2",
+        ).pack(side="right", padx=4)
+        tk.Radiobutton(
             layer_box, text=rtl("⭐ الكل (مجمّع)"),
             variable=self.layer_var, value="combined",
             command=lambda: self._apply_data_source(silent=True),
@@ -598,7 +605,6 @@ class ArenaAnalyticsApp:
         self._build_tab_combat_quality()
         self._build_tab_card_utilization()
         self._build_tab_resource_economy()
-        self._build_tab_archetype_balance()
         self._build_tab_mechanics_perf()
         self._build_tab_victory_cond()
         self._build_tab_strategic_intel()
@@ -617,6 +623,7 @@ class ArenaAnalyticsApp:
         self._build_tab_deep_mechanics()
         self._build_tab_status_effects()
         self._build_tab_equation_audit()
+        self._build_tab_archetype_balance()
 
         self._all_tabs = [
             self.pace_tab,
@@ -624,7 +631,6 @@ class ArenaAnalyticsApp:
             self.combat_tab,
             self.utilization_tab,
             self.resource_tab,
-            self.balance_tab,
             self.mechanics_tab,
             self.victory_tab,
             self.strategy_tab,
@@ -643,6 +649,7 @@ class ArenaAnalyticsApp:
             self.deep_mechanics_tab,
             self.status_effects_tab,
             self.equation_audit_tab,
+            self.balance_tab,
         ]
         # Build the 2-row stacked tab bar from all registered Notebook tabs
         self._build_two_row_tab_bar()
@@ -846,10 +853,48 @@ class ArenaAnalyticsApp:
                 pass
             self._schedule_auto_refresh()
 
+    @staticmethod
+    def _collect_all_match_sources(base_root: str) -> List[Tuple[str, str]]:
+        """Collect all active league + dev + archived StatsStore folders for grand game-spirit analytics."""
+        candidates: List[Tuple[str, str]] = [
+            (os.path.join(base_root, "logs_v3"), os.path.join(base_root, "saved_models_v3_decks")),
+            (os.path.join(base_root, "logs_v3_dev"), os.path.join(base_root, "saved_models_v3_decks")),
+            (os.path.join(base_root, "logs_open_meta"), os.path.join(base_root, "saved_models_open_meta")),
+            (os.path.join(base_root, "logs_meta_breaker_10"), os.path.join(base_root, "saved_models_meta_breaker_10")),
+        ]
+        archive_roots = (
+            os.path.join(base_root, "logs", "_archived_runs"),
+            os.path.join(base_root, "logs_open_meta_league", "_archived_runs"),
+            os.path.join(base_root, "logs_meta_breaker_league", "_archived_runs"),
+        )
+        default_models = os.path.join(base_root, "saved_models_v3_decks")
+        for ar in archive_roots:
+            if not os.path.isdir(ar):
+                continue
+            for root_dir, _dirs, files in os.walk(ar):
+                if "excitement_anomalies.json" in files or "card_stats.json" in files:
+                    candidates.append((root_dir, default_models))
+        seen: set[str] = set()
+        out: List[Tuple[str, str]] = []
+        for ld, sd in candidates:
+            if not os.path.isdir(ld):
+                continue
+            key = os.path.abspath(ld).lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append((ld, sd))
+        return out
+
     def _apply_data_source(self, silent: bool = False) -> None:
         mode = self.mode_var.get()
         layer = self.layer_var.get()
-        if layer == "combined":
+        if layer == "all_matches":
+            layer_folder = "logs_v3"
+            models_folder = "saved_models_v3_decks"
+            layer_badge = "🏛️ كل المباريات (Core30 + Dev + Open20 + Breaker10 + المؤرشف)"
+            badge_color = "#C084FC"
+        elif layer == "combined":
             layer_folder = "logs_v3"
             models_folder = "saved_models_v3_decks"
             layer_badge = "⭐ All Leagues Combined (Core30 + Open20 + Breaker10)"
@@ -876,7 +921,10 @@ class ArenaAnalyticsApp:
             badge_color = "#4ADE80"
 
         def _bind_store(base_root: str) -> None:
-            if layer == "combined":
+            if layer == "all_matches":
+                sources = self._collect_all_match_sources(base_root)
+                self.store.set_combined_sources(sources, read_only=True)
+            elif layer == "combined":
                 sources = [
                     (os.path.join(base_root, "logs_v3"), os.path.join(base_root, "saved_models_v3_decks")),
                     (os.path.join(base_root, "logs_open_meta"), os.path.join(base_root, "saved_models_open_meta")),
@@ -1076,100 +1124,100 @@ class ArenaAnalyticsApp:
         self.nb.add(tab, text=rtl("5. الموارد"))
         self.resource_tab = ResourceEconomyTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
-    def _build_tab_archetype_balance(self) -> None:
-        tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("6. التوازن"))
-        self.balance_tab = ArchetypeBalanceTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
-
     def _build_tab_mechanics_perf(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("7. الميكانيكيات"))
+        self.nb.add(tab, text=rtl("6. الميكانيكيات"))
         self.mechanics_tab = MechanicsPerformanceTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_victory_cond(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("8. طرق الفوز"))
+        self.nb.add(tab, text=rtl("7. طرق الفوز"))
         self.victory_tab = VictoryConditionsTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_strategic_intel(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("9. الذكاء"))
+        self.nb.add(tab, text=rtl("8. الذكاء"))
         self.strategy_tab = StrategicIntelligenceTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_enjoyment(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("10. المتعة"))
+        self.nb.add(tab, text=rtl("9. المتعة"))
         self.enjoyment_tab = GameplayEnjoymentTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_fairness(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("11. العدالة"))
+        self.nb.add(tab, text=rtl("10. العدالة"))
         self.fairness_tab = CompetitiveFairnessTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_integrity(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("12. السلامة"))
+        self.nb.add(tab, text=rtl("11. السلامة"))
         self.integrity_tab = SimulationIntegrityTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_meta(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("13. الميتا"))
+        self.nb.add(tab, text=rtl("12. الميتا"))
         self.meta_tab = MetaDiscoveryTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_decks(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("14. الديكات والاستقرار 🔒"))
+        self.nb.add(tab, text=rtl("13. الديكات والاستقرار 🔒"))
         self.decks_tab = FinalDecksTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_abilities_eval(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("15. القدرات والسحر"))
+        self.nb.add(tab, text=rtl("14. القدرات والسحر"))
         self.abilities_eval_tab = AbilitiesAndSpellsEvalTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_master_fun(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("16. المتعة القصوى ★"))
+        self.nb.add(tab, text=rtl("15. المتعة القصوى ★"))
         self.master_fun_tab = MasterFunTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_skill_pricing(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("17. تسعير المهارات ⚡"))
+        self.nb.add(tab, text=rtl("16. تسعير المهارات ⚡"))
         self.skill_pricing_tab = SkillPricingAdvisorTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_ai_iq(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text="18. V3 Master & Ladder")
+        self.nb.add(tab, text="17. V3 Master & Ladder")
         self.ai_iq_tab = ModelIntelligenceTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_benchmark(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("19. مقارنة المنافسين 🏆"))
+        self.nb.add(tab, text=rtl("18. مقارنة المنافسين 🏆"))
         self.benchmark_tab = CompetitiveBenchmarkTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_synergy_proof(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("20. إثبات التآزر 🔗"))
+        self.nb.add(tab, text=rtl("19. إثبات التآزر 🔗"))
         self.synergy_proof_tab = SynergyIdentityProofTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_candidate_analytics(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("21. تطور المرشحين 🧬"))
+        self.nb.add(tab, text=rtl("20. تطور المرشحين 🧬"))
         self.candidate_analytics_tab = CandidateAnalyticsTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_deep_mechanics(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("22. الميكانيكس العميقة 🔬"))
+        self.nb.add(tab, text=rtl("21. الميكانيكس العميقة 🔬"))
         self.deep_mechanics_tab = DeepMechanicsTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_status_effects(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("23. التأثيرات السلبية ⚠️"))
+        self.nb.add(tab, text=rtl("22. التأثيرات السلبية ⚠️"))
         self.status_effects_tab = StatusEffectsTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def _build_tab_equation_audit(self) -> None:
         tab = tk.Frame(self.nb, bg=BG_DARK)
-        self.nb.add(tab, text=rtl("24. تدقيق المعادلة 📐"))
+        self.nb.add(tab, text=rtl("23. تدقيق المعادلة 📐"))
         self.equation_audit_tab = EquationAuditTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
+
+    def _build_tab_archetype_balance(self) -> None:
+        tab = tk.Frame(self.nb, bg=BG_DARK)
+        self.nb.add(tab, text=rtl("24. التوازن"))
+        self.balance_tab = ArchetypeBalanceTab(tab, self.db, self.store, on_probe_complete=self._on_probe_updated)
 
     def refresh_all(self, force_all: bool = False) -> None:
         self.store.reload()
@@ -1177,7 +1225,15 @@ class ArenaAnalyticsApp:
         trained_cnt = sum(1 for r in self.store.roster.values() if r["matches"] > 0)
         cards_seen = sum(1 for v in self.store.card_stats.values() if v.get("drafted", 0) > 0)
         now_s = time.strftime("%H:%M:%S")
-        layer_txt = "طبقة التطوير الشاملة (logs_v3_dev)" if self.layer_var.get() == "dev" else "طبقة التقييم التنافسي (logs_v3)"
+        _layer_labels = {
+            "all_matches": "🏛️ كل المباريات (روح اللعبة — الحالي + التطوير + المؤرشف)",
+            "combined": "⭐ الكل المجمّع (Core30 + Open20 + Breaker10)",
+            "dev": "🧪 طبقة التطوير الشاملة (logs_v3_dev)",
+            "open_meta": "🌐 دوري الحر 20 (logs_open_meta)",
+            "meta_breaker": "🔴 كاسرو الميتا 10 (logs_meta_breaker_10)",
+            "competitive": "⚔️ طبقة التقييم التنافسي (logs_v3)",
+        }
+        layer_txt = _layer_labels.get(self.layer_var.get(), "⚔️ طبقة التقييم التنافسي (logs_v3)")
         self.summary_var.set(
             rtl(
                 f"[{layer_txt}]  |  المباريات المسجلة: {total_entries:,}  |  النماذج: {trained_cnt} / {len(self.store.roster)}  |  "

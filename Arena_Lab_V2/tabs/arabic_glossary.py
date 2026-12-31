@@ -1574,6 +1574,87 @@ def export_full_analytics_report(app: Any, out_dir: str) -> Tuple[str, str, str,
     except Exception:
         bench_export_dict = {}
 
+    # Section 15: Deep Mechanics (Tab 21 — Hidden Stance A/B, Covenants, Turn Mana Curve, Top Combos)
+    def _dump_tree_rows(tree_obj: Any, max_rows: int = 80) -> List[Dict[str, str]]:
+        out: List[Dict[str, str]] = []
+        if tree_obj is None:
+            return out
+        try:
+            cols = list(tree_obj["columns"])
+            headers = [_clean_cell_text(tree_obj.heading(c, "text")) or str(c) for c in cols]
+            for iid in tree_obj.get_children("")[:max_rows]:
+                vals = [_clean_cell_text(v) for v in tree_obj.item(iid, "values")]
+                out.append({headers[i]: (vals[i] if i < len(vals) else "") for i in range(len(headers))})
+        except Exception:
+            pass
+        return out
+
+    deep_mechanics_export: Dict[str, Any] = {}
+    if hasattr(app, "deep_mechanics_tab"):
+        try:
+            app.deep_mechanics_tab.refresh()
+        except Exception:
+            pass
+        dmt = app.deep_mechanics_tab
+        deep_mechanics_export = {
+            "matches_tracked": int(getattr(app.store, "deep_mechanics", {}).get("matches_tracked", 0)),
+            "hidden_stances_top40": _dump_tree_rows(getattr(dmt, "hs_tree", None), 40),
+            "covenants_all80": _dump_tree_rows(getattr(dmt, "cov_tree", None), 80),
+            "turn_mana_curve": _dump_tree_rows(getattr(dmt, "mana_tree", None), 25),
+            "top_coplay_combos_30": _dump_tree_rows(getattr(dmt, "combo_tree", None), 30),
+        }
+        md_lines.append("")
+        md_lines.append(
+            f"## 15. الميكانيكس العميقة (Tab #21 — `{deep_mechanics_export['matches_tracked']:,}` مباراة متتبّعة)"
+        )
+        for sec_title, sec_key in (
+            ("منحنى المانا واليد عبر الأدوار (Turn Mana Curve)", "turn_mana_curve"),
+            ("توازن العهود (Top 25 Covenants)", "covenants_all80"),
+            ("المواقف المخفية A/B (Top 20 Hidden Stances)", "hidden_stances_top40"),
+            ("أقوى ثنائيات التآزر (Top 15 Co-Play Combos)", "top_coplay_combos_30"),
+        ):
+            rows_dm = deep_mechanics_export.get(sec_key) or []
+            if rows_dm:
+                lim = 25 if sec_key == "covenants_all80" else (20 if sec_key == "hidden_stances_top40" else (15 if sec_key == "top_coplay_combos_30" else 25))
+                hdrs = list(rows_dm[0].keys())
+                md_lines.append(f"\n### {sec_title}")
+                md_lines.append("| " + " | ".join(hdrs) + " |")
+                md_lines.append("|" + "|".join("---" for _ in hdrs) + "|")
+                for row_d in rows_dm[:lim]:
+                    md_lines.append("| " + " | ".join(str(row_d.get(h, "")).replace("|", "/") for h in hdrs) + " |")
+
+    # Section 16: Status Effects (Tab 22)
+    status_effects_export: List[Dict[str, str]] = []
+    if hasattr(app, "status_effects_tab"):
+        try:
+            app.status_effects_tab.refresh()
+        except Exception:
+            pass
+        status_effects_export = _dump_tree_rows(getattr(app.status_effects_tab, "tree", None), 50)
+        if status_effects_export:
+            hdrs = list(status_effects_export[0].keys())
+            md_lines.append("\n## 16. التأثيرات السلبية والحالات (Tab #22 Status Effects)")
+            md_lines.append("| " + " | ".join(hdrs) + " |")
+            md_lines.append("|" + "|".join("---" for _ in hdrs) + "|")
+            for row_s in status_effects_export:
+                md_lines.append("| " + " | ".join(str(row_s.get(h, "")).replace("|", "/") for h in hdrs) + " |")
+
+    # Section 17: Equation Audit (Tab 23)
+    equation_audit_export: List[Dict[str, str]] = []
+    if hasattr(app, "equation_audit_tab"):
+        try:
+            app.equation_audit_tab.refresh()
+        except Exception:
+            pass
+        equation_audit_export = _dump_tree_rows(getattr(app.equation_audit_tab, "tree", None), 120)
+        if equation_audit_export:
+            hdrs = list(equation_audit_export[0].keys())
+            md_lines.append(f"\n## 17. تدقيق معادلة القوة (Tab #23 Equation Audit — أعلى {min(30, len(equation_audit_export))} بطاقة)")
+            md_lines.append("| " + " | ".join(hdrs) + " |")
+            md_lines.append("|" + "|".join("---" for _ in hdrs) + "|")
+            for row_e in equation_audit_export[:30]:
+                md_lines.append("| " + " | ".join(str(row_e.get(h, "")).replace("|", "/") for h in hdrs) + " |")
+
     md_text = "\n".join(md_lines)
     with open(md_path, "w", encoding="utf-8") as f:
         f.write(md_text)
@@ -1613,6 +1694,9 @@ def export_full_analytics_report(app: Any, out_dir: str) -> Tuple[str, str, str,
             "our_rank": bench_export_dict.get("our_rank"),
             "axes": bench_export_dict.get("axes", []),
         },
+        "deep_mechanics_tab21": deep_mechanics_export,
+        "status_effects_tab22": status_effects_export,
+        "equation_audit_tab23": equation_audit_export,
         "roster_42": roster_rows,
         "top_15_cards": [{"id": cid, "name": nm, "wr": round(wr, 2), "played": pl, "arabic_desc": exp} for wr, pl, cid, nm, exp in card_rows[:15]],
         "bottom_15_cards": [{"id": cid, "name": nm, "wr": round(wr, 2), "played": pl, "arabic_desc": exp} for wr, pl, cid, nm, exp in list(reversed(card_rows[-15:]))],

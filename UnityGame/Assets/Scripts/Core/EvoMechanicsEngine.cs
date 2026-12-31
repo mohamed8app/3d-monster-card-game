@@ -756,6 +756,39 @@ namespace MonsterCardGame.Core
             }
         }
 
+        /// <summary>Read-only preview of GetExtraEvasion for UI/VFX badges (never consumes evoFirstEvadeTurn).</summary>
+        public static int PeekExtraEvasion(PlayerState owner, MonsterInstance u)
+        {
+            if (owner == null || u == null || !u.IsAlive || u.IsBarrier) return 0;
+            int extra = u.evoTempEvasion;
+            if (u.silencedTurns <= 0)
+            {
+                var ownP = GetPassives(u);
+                if (ownP != null)
+                {
+                    foreach (var pa in ownP)
+                    {
+                        if (pa == null) continue;
+                        if (pa.kind == "evo_evasion_pct") extra += pa.pct;
+                        else if (pa.kind == "evo_air_first_evade_pct" && u.evoFirstEvadeTurn != CurrentTurn)
+                            extra += pa.pct > 0 ? pa.pct : 30;
+                    }
+                }
+            }
+            foreach (var au in LivingUnits(owner))
+            {
+                if (au.silencedTurns > 0) continue;
+                var ap = GetPassives(au);
+                if (ap == null) continue;
+                foreach (var pa in ap)
+                {
+                    if (pa != null && pa.kind == "evo_tribe_evasion_aura" && SameTribe(au, u))
+                        extra += pa.pct;
+                }
+            }
+            return extra;
+        }
+
         public static int GetExtraEvasion(PlayerState owner, MonsterInstance u)
         {
             if (owner == null || u == null || !u.IsAlive || u.IsBarrier) return 0;

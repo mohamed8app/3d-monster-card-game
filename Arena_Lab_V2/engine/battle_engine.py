@@ -4930,7 +4930,10 @@ class BattleEngine:
         elif k == "curse_vulnerable":
             t = self._pick_ability_enemy(side, target_slot)
             if t is not None:
+                _was_v = t.vulnerable_turns > 0
                 t.vulnerable_turns = max(t.vulnerable_turns, 1)
+                if not _was_v:
+                    self._rec_status(side, "vulnerable", applied=1)
                 if v1 > 0:
                     self._damage_unit(1 - side, t, v1 + bonus, source_side=side)
                 p.telemetry.disruptions_applied += 1
@@ -6046,7 +6049,10 @@ class BattleEngine:
         elif k == "apply_vulnerable_1r":
             t = self._pick_enemy_target(side, slot)
             if t is not None and not t.spell_immune and not t.status_immune:
+                _was_v = t.vulnerable_turns > 0
                 t.vulnerable_turns = max(t.vulnerable_turns, max(1, int(op.get("dur", 1))))
+                if not _was_v:
+                    self._rec_status(side, "vulnerable", applied=1)
                 p.telemetry.disruptions_applied += 1
         elif k == "apply_contagion_3r":
             t = self._pick_enemy_target(side, slot)
@@ -6101,7 +6107,10 @@ class BattleEngine:
                 dmg_am = max(6, pct_of(t.deff, pct_am)) + sp
                 self._damage_unit(1 - side, t, dmg_am, source_side=side)
                 if t.deff > 0 and not t.status_immune:
+                    _was_v = t.vulnerable_turns > 0
                     t.vulnerable_turns = max(t.vulnerable_turns, 2)
+                    if not _was_v:
+                        self._rec_status(side, "vulnerable", applied=1)
                 p.telemetry.disruptions_applied += 2
         elif k == "mercy_kill_dot_below_50":
             t = self._pick_enemy_target(side, slot)
@@ -6165,7 +6174,10 @@ class BattleEngine:
                 if not eu_pv.spell_immune and eu_pv.deff > 0:
                     self._apply_status(1 - side, eu_pv, "poison", 1, source_side=side)
                     if not eu_pv.status_immune:
+                        _was_v = eu_pv.vulnerable_turns > 0
                         eu_pv.vulnerable_turns = max(eu_pv.vulnerable_turns, dur_pv)
+                        if not _was_v:
+                            self._rec_status(side, "vulnerable", applied=1)
         elif k == "black_pestilence_triple_dot":
             top2_bp = sorted([eu for eu in opp.board_units() if not eu.spell_immune and eu.deff > 0], key=lambda x: (x.mana, x.atk + x.deff), reverse=True)[:max(1, int(op.get("cnt", 2)))]
             for eu_bp in top2_bp:
@@ -7105,7 +7117,10 @@ class BattleEngine:
                     if cands_fl:
                         eu = max(cands_fl, key=lambda x: (x.tier, x.atk + x.deff))
                 if eu is not None:
+                    _was_fl = au.fate_link_slot >= 0
                     au.fate_link_slot = eu.slot
+                    if not _was_fl:
+                        self._rec_status(side, "fate_link", applied=1)
         elif k == "return_two_grave_spells":
             cnt_rs = int(op.get("cnt", 2))
             for _ in range(cnt_rs):
@@ -7283,7 +7298,10 @@ class BattleEngine:
                     opp.board[src] = other
                     if other is not None:
                         other.slot = src
+                _was_v = t.vulnerable_turns > 0
                 t.vulnerable_turns = max(t.vulnerable_turns, 1)
+                if not _was_v:
+                    self._rec_status(side, "vulnerable", applied=1)
                 p.telemetry.disruptions_applied += 1
         elif k == "double_skill_burst_1_ally":
             au = self._pick_ally_target(side, slot)
@@ -9985,7 +10003,10 @@ class BattleEngine:
                             self._damage_unit(1 - defender_side, att, 8, source_side=defender_side)
                             if att.deff > 0:
                                 self._apply_status(1 - defender_side, att, "burn", 2, source_side=defender_side)
+                                _was_v = att.vulnerable_turns > 0
                                 att.vulnerable_turns = max(att.vulnerable_turns, 1)
+                                if not _was_v:
+                                    self._rec_status(defender_side, "vulnerable", applied=1)
                     elif mode == 2 and event == "opp_end_turn" and not u.hs_attacked_this_opp_turn:
                         u.hidden_stance_mode = 0
                         fired = True
@@ -12268,8 +12289,11 @@ class BattleEngine:
         if source_side in (0, 1) and source_side != owner_side:
             st = self.players[source_side].telemetry
             st.dmg_to_monsters += dealt
-            st.cq_raw_unit_dmg += amt
-            st.cq_overkill_dmg += overkill
+            if amt < 500:
+                st.cq_raw_unit_dmg += amt
+                st.cq_overkill_dmg += overkill
+            else:
+                st.cq_raw_unit_dmg += dealt
             st.cq_total_unit_hits += 1
             if 1 <= u.deff <= 2:
                 st.cq_near_death_hits += 1

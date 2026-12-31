@@ -300,8 +300,8 @@ namespace MonsterCardGame.UI
             if (spawnModalRoot != null) spawnModalRoot.SetActive(false);
             if (debuffModalRoot != null) debuffModalRoot.SetActive(false);
 
-            // Start directly on Alpha Spells (#171-#200) every time for fast VFX testing
-            activeSpellPlaystyle = "Alpha";
+            // Start directly on Sparta Spells (#201-#230) every time for fast VFX testing
+            activeSpellPlaystyle = "Sparta";
             ApplyFilter(SimFilter.Spells, keepCurrentCardId: false);
             currentIndex = 0;
 
@@ -402,6 +402,15 @@ namespace MonsterCardGame.UI
                     return ga != gb ? ga.CompareTo(gb) : a.id.CompareTo(b.id);
                 });
             }
+            else if (filter == SimFilter.Spells && string.Equals(activeSpellPlaystyle, "Sparta", StringComparison.OrdinalIgnoreCase))
+            {
+                filteredQueue.Sort((a, b) =>
+                {
+                    int ga = GetSpartaVfxGroupOrder(a.id);
+                    int gb = GetSpartaVfxGroupOrder(b.id);
+                    return ga != gb ? ga.CompareTo(gb) : a.id.CompareTo(b.id);
+                });
+            }
 
             if (filteredQueue.Count == 0)
             {
@@ -461,6 +470,28 @@ namespace MonsterCardGame.UI
                 case 177: case 191: case 194: return 6;
                 // Group 7: AlphaAllyRescue
                 case 181: return 7;
+                default: return 99;
+            }
+        }
+
+        private static int GetSpartaVfxGroupOrder(int cardId)
+        {
+            switch (cardId)
+            {
+                // Group 1: SpartaManaSiege
+                case 205: case 214: case 215: case 217: case 221: case 226: return 1;
+                // Group 2: SpartaHandDeckSiege
+                case 209: case 210: case 222: case 225: case 230: return 2;
+                // Group 3: SpartaSingleControl
+                case 202: case 203: case 204: case 207: case 220: case 228: return 3;
+                // Group 4: SpartaFrostLaneLock
+                case 201: case 206: case 212: case 216: return 4;
+                // Group 5: SpartaBoardSilencePurge
+                case 208: case 218: case 223: return 5;
+                // Group 6: SpartaForcedRecall
+                case 211: case 224: return 6;
+                // Group 7: SpartaRelicShatter
+                case 213: case 219: case 227: case 229: return 7;
                 default: return 99;
             }
         }

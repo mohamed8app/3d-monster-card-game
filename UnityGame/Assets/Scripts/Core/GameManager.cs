@@ -762,8 +762,46 @@ namespace MonsterCardGame.Core
             Debug.Log($"🧠 AI Opponent set to V2 Neural Model: {modelId}");
         }
 
+        public bool useProLeague60Override = false;
+        public string proLeaguePlayerDeckName = "";
+        public List<int> proLeaguePlayerCardIds = null;
+        public string proLeagueAllyDeckName = "";
+        public List<int> proLeagueAllyCardIds = null;
+        public string proLeagueEnemy1DeckName = "";
+        public List<int> proLeagueEnemy1CardIds = null;
+        public string proLeagueEnemy2DeckName = "";
+        public List<int> proLeagueEnemy2CardIds = null;
+
+        public void ConfigureProLeague60Match(
+            bool duoMode,
+            MonsterCardGame.UI.ProLeagueDeckEntry playerDeck,
+            MonsterCardGame.UI.ProLeagueDeckEntry allyDeck,
+            MonsterCardGame.UI.ProLeagueDeckEntry enemy1Deck,
+            MonsterCardGame.UI.ProLeagueDeckEntry enemy2Deck)
+        {
+            isDuoMode = duoMode;
+            useProLeague60Override = true;
+            aiUseRandomDeck = false;
+            proLeaguePlayerDeckName = playerDeck != null ? playerDeck.ShortLabel : "Pro Deck";
+            proLeaguePlayerCardIds = (playerDeck != null && playerDeck.cards != null) ? new List<int>(playerDeck.cards) : null;
+            proLeagueAllyDeckName = allyDeck != null ? allyDeck.ShortLabel : "";
+            proLeagueAllyCardIds = (allyDeck != null && allyDeck.cards != null) ? new List<int>(allyDeck.cards) : null;
+            proLeagueEnemy1DeckName = enemy1Deck != null ? enemy1Deck.ShortLabel : "Random Pro Deck";
+            proLeagueEnemy1CardIds = (enemy1Deck != null && enemy1Deck.cards != null) ? new List<int>(enemy1Deck.cards) : null;
+            proLeagueEnemy2DeckName = enemy2Deck != null ? enemy2Deck.ShortLabel : "";
+            proLeagueEnemy2CardIds = (enemy2Deck != null && enemy2Deck.cards != null) ? new List<int>(enemy2Deck.cards) : null;
+
+            if (aiOpponent != null)
+            {
+                aiOpponent.useV3MasterBrain = true;
+                aiOpponent.v3TierKey = "master_fighter_v3";
+            }
+            Debug.Log($"🏆 [ProLeague60] Configured {(duoMode ? "2v2" : "1v1")}: YOU={proLeaguePlayerDeckName} | ALLY={proLeagueAllyDeckName} | FOE1={proLeagueEnemy1DeckName} | FOE2={proLeagueEnemy2DeckName}");
+        }
+
         public void ConfigureRandomDeckDuel()
         {
+            useProLeague60Override = false;
             selectedPlayerDeck = PlayerDeckSelection.BalancedDraft;
             aiUseRandomDeck = true;
             if (aiOpponent != null)
@@ -869,8 +907,12 @@ namespace MonsterCardGame.Core
 
             LoadV2Roster41(forceReload: true);
 
-            var deckA = BuildPlayerSelectedDeck();
-            var deckB = BuildAIOpponentDeck();
+            var deckA = (useProLeague60Override && proLeaguePlayerCardIds != null && proLeaguePlayerCardIds.Count > 0)
+                ? BuildDeckFromIds(proLeaguePlayerCardIds)
+                : BuildPlayerSelectedDeck();
+            var deckB = (useProLeague60Override && proLeagueEnemy1CardIds != null && proLeagueEnemy1CardIds.Count > 0)
+                ? BuildDeckFromIds(proLeagueEnemy1CardIds)
+                : BuildAIOpponentDeck();
 
             var oppEntry = GetModelEntryById(selectedOpponentModelId);
             string oppId = oppEntry != null ? oppEntry.model_id : "free_01";
@@ -881,17 +923,25 @@ namespace MonsterCardGame.Core
                 aiOpponent.useV3MasterBrain = true;
                 aiOpponent.useNeuralBrain = true;
                 aiOpponent.combatStyle = AICombatStyle.Neural41;
-                if (aiUseRandomDeck)
+                if (aiUseRandomDeck || useProLeague60Override)
                 {
                     aiOpponent.v3TierKey = "master_fighter_v3";
                 }
-                aiOpponent.SetNeuralModel(oppId, oppName);
+                aiOpponent.SetNeuralModel(oppId, useProLeague60Override ? proLeagueEnemy1DeckName : oppName);
             }
-            aiPlayer.playerName = aiUseRandomDeck
-                ? "Master Fighter V4 [Random Deck]"
-                : ((aiOpponent != null && aiOpponent.IsV3MasterActive)
-                    ? $"{oppName} [V4 Master Fighter]"
-                    : $"{oppName} [Neural AI]");
+            if (useProLeague60Override)
+            {
+                humanPlayer.playerName = $"YOU: {proLeaguePlayerDeckName}";
+                aiPlayer.playerName = $"VS: {proLeagueEnemy1DeckName}";
+            }
+            else
+            {
+                aiPlayer.playerName = aiUseRandomDeck
+                    ? "Master Fighter V4 [Random Deck]"
+                    : ((aiOpponent != null && aiOpponent.IsV3MasterActive)
+                        ? $"{oppName} [V4 Master Fighter]"
+                        : $"{oppName} [Neural AI]");
+            }
 
             humanPlayer.InitializeDeck(deckA);
             aiPlayer.InitializeDeck(deckB);
@@ -947,12 +997,31 @@ namespace MonsterCardGame.Core
             if (isDuoMode)
             {
                 var duo = DuoModeManager.EnsureInstance();
-                var partnerDeck = BuildAIOpponentDeck();
-                var enemy2Deck = BuildAIOpponentDeck();
+                var partnerDeck = (useProLeague60Override && proLeagueAllyCardIds != null && proLeagueAllyCardIds.Count > 0)
+                    ? BuildDeckFromIds(proLeagueAllyCardIds)
+                    : GenerateDeck(defaultDeckSize);
+                var enemy2Deck = (useProLeague60Override && proLeagueEnemy2CardIds != null && proLeagueEnemy2CardIds.Count > 0)
+                    ? BuildDeckFromIds(proLeagueEnemy2CardIds)
+                    : GenerateDeck(defaultDeckSize);
                 duo.InitializeDuoMatch(this, deckA, partnerDeck, deckB, enemy2Deck);
                 duo.SyncInitialPrimarySeats(this);
-                humanPlayer.playerName = "YOU + AI PARTNER [2v2 DUO]";
-                aiPlayer.playerName = "ENEMY DUO [V4 Master Fighter]";
+                if (useProLeague60Override)
+                {
+                    humanPlayer.playerName = $"YOU: {proLeaguePlayerDeckName} + ALLY: {proLeagueAllyDeckName}";
+                    aiPlayer.playerName = $"FOE1: {proLeagueEnemy1DeckName} + FOE2: {proLeagueEnemy2DeckName}";
+                    if (duo.seats != null && duo.seats.Length >= 4)
+                    {
+                        if (duo.seats[0] != null) duo.seats[0].seatName = $"YOU: {proLeaguePlayerDeckName}";
+                        if (duo.seats[1] != null) duo.seats[1].seatName = $"ALLY: {proLeagueAllyDeckName}";
+                        if (duo.seats[2] != null) duo.seats[2].seatName = $"FOE1: {proLeagueEnemy1DeckName}";
+                        if (duo.seats[3] != null) duo.seats[3].seatName = $"FOE2: {proLeagueEnemy2DeckName}";
+                    }
+                }
+                else
+                {
+                    humanPlayer.playerName = "YOU + AI PARTNER [2v2 DUO]";
+                    aiPlayer.playerName = "ENEMY DUO [V4 Master Fighter]";
+                }
                 MonsterCardGame.UI.DuoModeHUD.EnsureAndRefresh();
                 Debug.Log($"⚔️ [2v2 DUO] Match Started! Shared Team HP: {DuoModeManager.DuoTeamMaxHp} | Frontline: 3+3 Unified Slots | Veil Portal + Env Lock ACTIVE.");
             }
@@ -1581,7 +1650,7 @@ namespace MonsterCardGame.Core
                 {
                     if (isDuoMode && DuoModeManager.Instance != null)
                     {
-                        StartCoroutine(DuoModeManager.Instance.ExecuteEnemyDuoTurnCoroutine(this, EndTurn));
+                        DuoModeManager.Instance.StartEnemyDuoTurn(this, EndTurn);
                     }
                     else
                     {
@@ -5806,6 +5875,8 @@ namespace MonsterCardGame.Core
         {
             CancelAutoEndTurn();
             isEndingPlayerTurnPending = false;
+            aiOpponent?.StopAllCoroutines();
+            CombatSystem.Instance?.StopAllCoroutines();
             DuoModeManager.Instance?.StopAllDuoTurnCoroutines();
             for (int i = 0; i < humanPlayer.slots.Length; i++)
             {
